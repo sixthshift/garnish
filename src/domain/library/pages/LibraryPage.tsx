@@ -3,7 +3,8 @@ import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Page, PageHeader } from "../../../components/Page";
 import { useLayout } from "../../../lib/useLayout";
-import { DesktopLibrary } from "../components/desktop/DesktopLibrary";
+import { Contents } from "../components/Contents";
+import { DesktopLibrary, type LibraryView } from "../components/desktop/DesktopLibrary";
 import { EntryChips, EntryRows } from "../components/EntryRows";
 import { type Entry, library, monthName, monthOf, SHELF_LABEL, SHELVES } from "../library";
 
@@ -23,12 +24,13 @@ const memberCount = (entry: Entry) => {
  * Everything ships with the page, so it reads offline as well as on.
  */
 export function LibraryPage() {
-  const { q = "" } = route.useSearch();
+  const { q = "", view } = route.useSearch();
   const navigate = route.useNavigate();
-  const setQuery = (next: string) => void navigate({ search: { q: next || undefined }, replace: true });
+  const setQuery = (next: string) => void navigate({ search: (prev) => ({ ...prev, q: next || undefined }), replace: true });
+  const setView = (next: LibraryView) => void navigate({ search: (prev) => ({ ...prev, view: next === "az" ? "az" : undefined }), replace: true });
   const now = monthOf(new Date());
   const desktop = useLayout() === "desktop";
-  if (desktop) return <DesktopLibrary q={q} onQuery={setQuery} />;
+  if (desktop) return <DesktopLibrary q={q} onQuery={setQuery} view={view ?? "contents"} onView={setView} />;
 
   const found = library.search(q);
   const seasonal = library.inSeason(now);
@@ -74,6 +76,12 @@ export function LibraryPage() {
               </section>
             );
           })}
+          <section aria-labelledby="contents" className="flex flex-col gap-2.5">
+            <SectionTitle as="h2" id="contents">
+              Contents
+            </SectionTitle>
+            <Contents />
+          </section>
         </>
       )}
     </Page>

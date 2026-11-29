@@ -2,7 +2,7 @@
 // is checked: the shipped content has no problems, and each kind of problem is
 // caught.
 import { describe, expect, test } from "vitest";
-import { type Entry, library, libraryProblems } from "../../../../src/domain/library/library";
+import { CONTENTS, contentsProblems, type Entry, library, libraryProblems } from "../../../../src/domain/library/library";
 
 describe("the shipped library", () => {
   test("has no problems", () => {
@@ -53,5 +53,35 @@ describe("libraryProblems", () => {
     expect(libraryProblems([term("fond", { summary: " " })])).toContain("fond: the summary is blank");
     const roma = { slug: "roma", kind: "ingredient", name: "Roma", summary: "s", about: "a", cooking: "c", months: [13] } as unknown as Entry;
     expect(libraryProblems([roma])).toContain("roma: 13 is not a month");
+  });
+});
+
+describe("the contents", () => {
+  test("reach every entry once and name only entries there are", () => {
+    expect(contentsProblems(CONTENTS, library.all)).toEqual([]);
+  });
+
+  test("number the chapters in order", () => {
+    expect(CONTENTS.map((chapter) => chapter.number)).toEqual(CONTENTS.map((_, index) => index + 1));
+  });
+
+  test("catch an entry they miss, one named twice, and one that is not there", () => {
+    const term = (slug: string): Entry => ({ slug, kind: "term", name: slug, summary: "s", definition: "d" });
+    const chapter = {
+      slug: "c",
+      number: 1,
+      title: "C",
+      intro: "i",
+      items: [
+        { name: "A", kind: "term" as const, slug: "a" },
+        { name: "A again", kind: "term" as const, slug: "a" },
+        { name: "Ghost", kind: "term" as const, slug: "ghost" },
+      ],
+    };
+    expect(contentsProblems([chapter], [term("a"), term("b")])).toEqual([
+      'c: "a" is in the contents twice',
+      'c: "ghost" is not an entry',
+      "b: not in the contents",
+    ]);
   });
 });

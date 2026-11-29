@@ -1,9 +1,11 @@
 import { Card } from "@sixthshift/design-system/card";
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
+import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { Link } from "@tanstack/react-router";
 import { Page } from "../../../../components/Page";
 import { type Entry, library } from "../../library";
+import { Contents } from "../Contents";
 
 const link = "underline-offset-[3px] decoration-border-strong hover:underline focus-visible:underline";
 
@@ -24,14 +26,33 @@ export function byLetter(entries: readonly Entry[]): [string, Entry[]][] {
 
 const anchor = (letter: string) => `letter-${letter === "#" ? "0" : letter.toLowerCase()}`;
 
+export type LibraryView = "contents" | "az";
+
+const views = [
+  { value: "contents", label: "Contents" },
+  { value: "az", label: "A to Z" },
+] as const;
+
 /**
- * A desktop's library (decisions.md rows 207, 231), for now its index: every
- * entry, A to Z, as the index at the back of a book, with the letters to jump
- * by and a search over it. A family is set bold, since it opens onto more.
- * The front page the library will have is still being found
- * (`docs/mockups/library.html`); this is what stands until then.
+ * A desktop's library (decisions.md rows 207, 231), for now its index, read
+ * two ways: the contents, chapter by chapter as a textbook's, with what is
+ * still to be written in grey; or every entry A to Z, as the index at the
+ * back of a book, with the letters to jump by. A search over both. A family
+ * is set bold, since it opens onto more. The front page the library will
+ * have is still being found (`docs/mockups/library.html`); this is what
+ * stands until then.
  */
-export function DesktopLibrary({ q, onQuery }: { q: string; onQuery: (next: string) => void }) {
+export function DesktopLibrary({
+  q,
+  onQuery,
+  view,
+  onView,
+}: {
+  q: string;
+  onQuery: (next: string) => void;
+  view: LibraryView;
+  onView: (next: LibraryView) => void;
+}) {
   const found = q.trim() ? library.search(q) : null;
   const letters = byLetter(library.all);
 
@@ -39,7 +60,7 @@ export function DesktopLibrary({ q, onQuery }: { q: string; onQuery: (next: stri
     <Page width="full" className="gap-8">
       <header className="flex flex-col items-center gap-4 pt-6 text-center">
         <SectionTitle as="p">The library</SectionTitle>
-        <h1 className="font-display text-5xl font-semibold tracking-tight text-fg-strong">Everything, A to Z</h1>
+        <h1 className="font-display text-5xl font-semibold tracking-tight text-fg-strong">{view === "az" ? "Everything, A to Z" : "Contents"}</h1>
         <SearchInput
           value={q}
           onValueChange={onQuery}
@@ -50,6 +71,18 @@ export function DesktopLibrary({ q, onQuery }: { q: string; onQuery: (next: stri
           className="w-[min(36rem,100%)]"
         />
         {found === null && (
+          <ToggleGroup
+            type="single"
+            appearance="segmented"
+            variant="outline"
+            size="sm"
+            aria-label="Read the library by"
+            options={views}
+            value={view}
+            onValueChange={(next: string) => next && onView(next === "az" ? "az" : "contents")}
+          />
+        )}
+        {found === null && view === "az" && (
           <nav aria-label="Letters">
             <ul className="flex flex-wrap justify-center gap-1.5">
               {letters.map(([letter]) => (
@@ -86,6 +119,10 @@ export function DesktopLibrary({ q, onQuery }: { q: string; onQuery: (next: stri
             <p className="text-center text-fg-subtle">Nothing in the library matches “{q.trim()}”.</p>
           )}
         </section>
+      ) : view === "contents" ? (
+        <Card size="lg" className="px-10 py-8">
+          <Contents />
+        </Card>
       ) : (
         <Card size="lg" className="columns-[15rem] gap-10 px-10 py-8">
           {letters.map(([letter, entries]) => (

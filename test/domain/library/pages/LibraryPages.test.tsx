@@ -87,8 +87,24 @@ test("an unknown entry is not found", async () => {
   expect(await renderRoute("/library/no-such-thing")).toContain(">Not found</h1>");
 });
 
-test("a desktop's library is the index: every entry under its letter, the letters to jump by", async () => {
+test("a desktop's library opens on the contents: the chapters in order, what is written linked, what is to come in grey", async () => {
   const html = await renderRoute("/library", "desktop");
+  expect(html).toContain(">Contents</h1>");
+  expect(html.indexOf("How cooking works")).toBeLessThan(html.indexOf("Food safety"));
+  expect(html).toContain('href="/library/braising"');
+  expect(html).toContain('What heat does<span class="sr-only"> (to come)</span>');
+  // A written family lists what it holds.
+  expect(html).toContain("Chuck, Rib");
+});
+
+test("the phone's library ends with the contents", async () => {
+  const html = await renderRoute("/library");
+  expect(html).toContain('id="contents"');
+  expect(html).toContain("How cooking works");
+});
+
+test("a desktop's A to Z: every entry under its letter, the letters to jump by", async () => {
+  const html = await renderRoute("/library?view=az", "desktop");
   expect(html).toContain("Everything, A to Z");
   for (const entry of library.all) expect(html).toContain(`href="/library/${entry.slug}"`);
   expect(html).toContain('href="#letter-b"');

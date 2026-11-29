@@ -1,0 +1,388 @@
+import type { Entry, EntryKind } from "./entry";
+
+/** What an article in the contents is: an entry's kind, or an essay (the theory, not yet a kind of entry). */
+export type ContentsKind = EntryKind | "essay";
+
+/**
+ * One article in the contents: written when it names an entry's `slug`,
+ * planned otherwise. A planned family lists the `members` it will hold; a
+ * written one has its children. `drawing` marks one that will be drawn,
+ * "moving" one whose drawing moves.
+ */
+export interface ContentsItem {
+  name: string;
+  kind: ContentsKind;
+  slug?: string;
+  drawing?: "still" | "moving";
+  members?: readonly string[];
+}
+
+/** A chapter of the library read as a textbook (`docs/library-contents.md`). */
+export interface Chapter {
+  slug: string;
+  number: number;
+  title: string;
+  intro: string;
+  items: readonly ContentsItem[];
+}
+
+type Extra = Omit<ContentsItem, "name" | "kind">;
+const item = (name: string, kind: ContentsKind, extra: Extra = {}): ContentsItem => ({ name, kind, ...extra });
+const essay = (name: string, extra?: Extra) => item(name, "essay", extra);
+const technique = (name: string, extra?: Extra) => item(name, "technique", extra);
+const equipment = (name: string, extra?: Extra) => item(name, "equipment", extra);
+const table = (name: string, extra?: Extra) => item(name, "table", extra);
+const family = (name: string, members: readonly string[], extra?: Extra) => item(name, "family", { members, ...extra });
+const ingredient = (name: string, extra?: Extra) => item(name, "ingredient", extra);
+const terms = (...names: string[]) => names.map((name) => item(name, "term"));
+const written = (name: string, kind: ContentsKind, slug: string, extra?: Extra) => item(name, kind, { slug, ...extra });
+
+/**
+ * The library's table of contents: fifteen chapters, every article planned,
+ * those written linked to their entries. Mirrors `docs/library-contents.md`,
+ * which carries each article's sources; `contentsProblems` keeps the two
+ * sets honest with each other.
+ */
+export const CONTENTS: readonly Chapter[] = [
+  {
+    slug: "how-cooking-works",
+    number: 1,
+    title: "How cooking works",
+    intro: "The theory the rest leans on: why food changes when it is heated, salted, soured or stirred.",
+    items: [
+      essay("What heat does", { drawing: "moving" }),
+      essay("Water in cooking"),
+      essay("Salt"),
+      essay("Fat"),
+      essay("Acid"),
+      essay("Browning: the Maillard reaction and caramelisation", { drawing: "still" }),
+      essay("Proteins and heat", { drawing: "still" }),
+      essay("Starch"),
+      essay("Emulsions", { drawing: "moving" }),
+      essay("Gels and thickening"),
+      essay("Taste and flavour"),
+      technique("Seasoning a dish"),
+      written("Maillard reaction", "term", "maillard-reaction"),
+      ...terms("Caramelisation", "Denature", "Emulsion", "Gelatinise", "Umami", "Osmosis"),
+    ],
+  },
+  {
+    slug: "the-kitchen",
+    number: 2,
+    title: "The kitchen",
+    intro: "What the cook works with, and how to set up to cook.",
+    items: [
+      written("Mise en place", "term", "mise-en-place"),
+      equipment("Knives"),
+      technique("Holding and using a knife", { drawing: "still" }),
+      table("The classic cuts", { drawing: "still" }),
+      technique("Dicing an onion", { drawing: "still" }),
+      technique("Sharpening and honing"),
+      essay("Pans and what they are made of"),
+      written("Cast-iron pan", "equipment", "cast-iron-pan"),
+      written("Carbon-steel pan", "equipment", "carbon-steel-pan"),
+      equipment("Stainless-steel pan"),
+      equipment("Non-stick pan"),
+      equipment("Dutch oven"),
+      equipment("Wok"),
+      written("Pressure cooker", "equipment", "pressure-cooker"),
+      equipment("Roasting tin"),
+      equipment("Saucepan"),
+      equipment("Thermometers"),
+      equipment("Scales and measuring"),
+      equipment("Ovens"),
+      ...terms("Brigade", "À la minute"),
+    ],
+  },
+  {
+    slug: "heat-and-its-methods",
+    number: 3,
+    title: "Heat and its methods",
+    intro: "The ways of applying heat, sorted as the textbooks sort them: dry, moist and combined.",
+    items: [
+      essay("Choosing a method", { drawing: "still" }),
+      written("Searing", "technique", "searing"),
+      technique("Sautéing"),
+      technique("Stir-frying"),
+      technique("Shallow frying"),
+      technique("Deep frying"),
+      technique("Roasting"),
+      technique("Grilling and barbecuing"),
+      technique("Grilling under the oven grill"),
+      technique("Boiling and simmering", { drawing: "still" }),
+      technique("Poaching"),
+      technique("Steaming"),
+      written("Braising", "technique", "braising"),
+      technique("Stewing"),
+      technique("Low and slow, and sous vide"),
+      technique("Smoking"),
+      written("Resting meat", "technique", "resting-meat"),
+      technique("Reverse searing"),
+      table("Oils and their smoke points", { drawing: "still" }),
+      written("Carryover cooking", "term", "carryover-cooking"),
+      written("Fond", "term", "fond"),
+      written("Deglaze", "term", "deglaze"),
+      ...terms("Sweat", "Blanch", "Refresh", "Baste", "Render", "Reduce", "Nappe"),
+    ],
+  },
+  {
+    slug: "stocks-sauces-and-soups",
+    number: 4,
+    title: "Stocks, sauces and soups",
+    intro: "Escoffier's foundations and what has grown from them.",
+    items: [
+      essay("Stock"),
+      technique("Brown stock"),
+      technique("White chicken stock"),
+      technique("Fish stock"),
+      technique("Vegetable stock"),
+      technique("Dashi"),
+      essay("The mother sauces", { drawing: "still" }),
+      technique("Roux"),
+      table("Thickening a sauce"),
+      technique("Pan sauces"),
+      technique("Mayonnaise and aïoli"),
+      technique("Hollandaise and béarnaise"),
+      technique("Beurre blanc"),
+      technique("Vinaigrette"),
+      technique("Gravy"),
+      essay("Soups"),
+      ...terms("Mirepoix", "Bouquet garni", "Sachet", "Monter au beurre", "Glace", "Demi-glace", "Jus", "Coulis"),
+    ],
+  },
+  {
+    slug: "meat",
+    number: 5,
+    title: "Meat",
+    intro: "How muscle becomes meat, and the Australian animals cut by cut.",
+    items: [
+      essay("What meat is", { drawing: "still" }),
+      essay("Buying meat in Australia"),
+      essay("Dry and wet ageing"),
+      technique("Brining and dry-brining"),
+      written("Doneness temperatures", "table", "doneness-temperatures"),
+      written("Meat", "family", "meat"),
+      written("Beef", "family", "beef", { drawing: "still" }),
+      family("Lamb", ["Shoulder", "Rack", "Loin", "Backstrap", "Leg", "Rump", "Shank", "Neck", "Forequarter chops", "Mince"], { drawing: "still" }),
+      family("Pork", ["Shoulder", "Belly", "Loin", "Cutlets", "Fillet", "Leg", "Hock", "Ribs", "Mince"], { drawing: "still" }),
+      family("Offal", ["Liver", "Kidney", "Cheek", "Tongue", "Marrow"]),
+      family("Cured meats", ["Bacon", "Pancetta", "Prosciutto", "Ham", "Guanciale"]),
+      technique("Cooking a steak"),
+      technique("Slow-cooking tough cuts"),
+      technique("Carving", { drawing: "still" }),
+    ],
+  },
+  {
+    slug: "poultry",
+    number: 6,
+    title: "Poultry",
+    intro: "The chicken, whole and in parts, and the birds beside it.",
+    items: [
+      family("Chicken", ["Breast", "Thigh", "Drumstick", "Wing", "Whole", "Maryland", "Tenderloin"], { drawing: "still" }),
+      technique("Breaking down a chicken", { drawing: "still" }),
+      technique("Roasting a whole bird"),
+      technique("Spatchcocking", { drawing: "still" }),
+      ingredient("Duck"),
+      essay("Free range, barn and caged in Australia"),
+      ...terms("Maryland", "Supreme", "Crown"),
+    ],
+  },
+  {
+    slug: "fish-and-shellfish",
+    number: 7,
+    title: "Fish and shellfish",
+    intro: "Why fish cooks in minutes, how to buy it, and the Australian catch by how it cooks.",
+    items: [
+      essay("What makes fish different"),
+      essay("Buying fresh fish"),
+      family("Fish", [
+        "Snapper",
+        "Flathead",
+        "Barramundi",
+        "Ling",
+        "Blue-eye trevalla",
+        "Salmon",
+        "Ocean trout",
+        "Mackerel",
+        "Sardine",
+        "Kingfish",
+        "Flounder",
+        "Tuna",
+      ]),
+      family("Shellfish", ["Prawns", "Mussels", "Clams", "Oysters", "Scallops", "Squid", "Octopus", "Crab", "Bugs", "Rock lobster"]),
+      technique("Filleting a round fish", { drawing: "moving" }),
+      technique("Cooking fish through"),
+      technique("Cleaning squid"),
+      technique("Cleaning mussels"),
+      ...terms("Pin bones", "En papillote", "Ceviche"),
+    ],
+  },
+  {
+    slug: "eggs-and-dairy",
+    number: 8,
+    title: "Eggs and dairy",
+    intro: "The egg and how it sets, the custards it makes, and milk in its forms.",
+    items: [
+      essay("The egg", { drawing: "still" }),
+      table("Boiled eggs", { drawing: "still" }),
+      technique("Poached eggs"),
+      technique("Scrambled eggs"),
+      technique("Fried eggs"),
+      technique("The French omelette"),
+      essay("Custards"),
+      technique("Meringue"),
+      ingredient("Milk and cream"),
+      ingredient("Butter"),
+      family("Cheese", ["Fresh", "Soft-ripened", "Washed-rind", "Semi-hard", "Hard", "Blue"]),
+      ingredient("Yoghurt and cultured cream"),
+      ...terms("Tempering", "Ribbon stage", "Curdle", "Crème fraîche"),
+    ],
+  },
+  {
+    slug: "vegetables-fruit-and-herbs",
+    number: 9,
+    title: "Vegetables, fruit and herbs",
+    intro: "How plants cook, the vegetables and fruit by family, and when each is at its best.",
+    items: [
+      essay("Plants in the kitchen"),
+      written("Fruit and vegetables", "family", "produce"),
+      written("Tomatoes", "family", "tomatoes"),
+      family("Alliums", ["Brown onion", "Red onion", "White onion", "Shallot", "Spring onion", "Leek", "Garlic"]),
+      family("Brassicas", ["Broccoli", "Cauliflower", "Cabbage", "Brussels sprouts", "Kale", "Bok choy"]),
+      family("Roots and tubers", ["Potatoes", "Sweet potato", "Carrot", "Beetroot", "Parsnip"]),
+      family("Nightshades", ["Capsicum", "Eggplant", "Chillies"]),
+      family("Squash", ["Pumpkin", "Zucchini", "Cucumber"]),
+      family("Leaves", ["Lettuces", "Rocket", "Spinach", "Silverbeet"]),
+      family("And more", ["Beans", "Peas", "Corn", "Mushrooms", "Asparagus"]),
+      essay("Potatoes: waxy and floury", { drawing: "still" }),
+      essay("Chillies and their heat"),
+      family("Fruit", ["Citrus", "Stone fruit", "Apples and pears", "Berries", "Tropical"]),
+      essay("Ripening"),
+      family("Herbs", ["Parsley", "Coriander", "Basil", "Mint", "Dill", "Chives", "Rosemary", "Thyme", "Oregano", "Bay", "Sage"]),
+      written("The seasons", "calendar", "seasons"),
+      technique("Roasting vegetables"),
+      ...terms("Concasse", "Chiffonade", "Zest"),
+    ],
+  },
+  {
+    slug: "grains-pasta-and-legumes",
+    number: 10,
+    title: "Grains, pasta and legumes",
+    intro: "Rice, pasta, noodles, beans and the other grains, and how each is cooked.",
+    items: [
+      family("Rice", ["Jasmine", "Basmati", "Arborio", "Carnaroli", "Sushi rice", "Glutinous", "Brown"]),
+      technique("Cooking rice"),
+      technique("Risotto"),
+      family("Pasta", ["Dried", "Fresh", "The shapes"], { drawing: "still" }),
+      technique("Cooking pasta"),
+      technique("Fresh egg pasta"),
+      family("Noodles", ["Udon", "Ramen", "Egg", "Rice", "Soba", "Glass"]),
+      family("Legumes", ["Lentils", "Chickpeas", "Beans"]),
+      family("Other grains", ["Couscous", "Polenta", "Quinoa", "Barley", "Freekeh", "Burghul"]),
+      ...terms("Al dente", "Mantecatura", "Pilaf"),
+    ],
+  },
+  {
+    slug: "bread-pastry-and-baking",
+    number: 11,
+    title: "Bread, pastry and baking",
+    intro: "Baking as chemistry: flour, gluten, yeast and the ratios that hold it together.",
+    items: [
+      essay("Baking is chemistry"),
+      family("Flour", ["Plain", "Self-raising", "Bread", "Cake", "00", "Wholemeal", "Rye"]),
+      essay("Gluten", { drawing: "moving" }),
+      essay("Yeast and fermentation"),
+      technique("Making bread", { drawing: "still" }),
+      essay("Leaveners"),
+      technique("Cake methods"),
+      family("Pastry", ["Shortcrust", "Sweet", "Rough puff", "Puff", "Choux", "Filo"], { drawing: "still" }),
+      essay("Sugar", { drawing: "still" }),
+      essay("Chocolate"),
+      table("Ratios"),
+      ...terms("Autolyse", "Proof", "Knock back", "Blind bake", "Crumb", "Oven spring"),
+    ],
+  },
+  {
+    slug: "flavour-and-the-pantry",
+    number: 12,
+    title: "Flavour and the pantry",
+    intro: "What the cupboard holds and what each brings to a dish.",
+    items: [
+      family("Salts", ["Cooking salt", "Sea salt flakes", "Kosher", "Curing salt"]),
+      family("Oils and fats", ["Olive", "Vegetable", "Peanut", "Sesame", "Coconut", "Ghee", "Lard", "Duck fat"]),
+      family("Vinegars", ["Wine", "Sherry", "Balsamic", "Rice", "Apple cider", "Malt", "Black"]),
+      family("Sauces of the pantry", ["Soy", "Fish sauce", "Oyster sauce", "Worcestershire", "Miso", "Gochujang"]),
+      essay("Umami"),
+      family("Spices", ["Whole", "Ground", "Blends"]),
+      technique("Toasting and blooming spices"),
+      family("Sugars and sweeteners", ["Caster", "Brown", "Palm", "Honey", "Golden syrup", "Maple"]),
+      essay("Pairing flavours"),
+      essay("Stocking a pantry"),
+    ],
+  },
+  {
+    slug: "preserving",
+    number: 13,
+    title: "Preserving",
+    intro: "Keeping food: salt, acid, sugar, fermentation and cold.",
+    items: [
+      essay("Why food spoils"),
+      technique("Quick pickles"),
+      technique("Lacto-fermentation"),
+      technique("Curing"),
+      technique("Jam and pectin"),
+      technique("Preserved lemons"),
+      essay("Freezing"),
+    ],
+  },
+  {
+    slug: "food-safety",
+    number: 14,
+    title: "Food safety",
+    intro: "Written against Food Standards Australia New Zealand, not memory.",
+    items: [
+      essay("The temperature danger zone", { drawing: "still" }),
+      technique("Cooling and storing leftovers"),
+      technique("Thawing"),
+      essay("Cross-contamination"),
+      essay("Raw and lightly cooked eggs"),
+      essay("Rice and Bacillus cereus"),
+      table("Safe internal temperatures"),
+    ],
+  },
+  {
+    slug: "reference",
+    number: 15,
+    title: "Reference",
+    intro: "The tables a cook looks something up in.",
+    items: [table("Oven temperatures"), table("Rice ratios"), table("Conversions"), table("Substitutions"), item("The glossary", "term")],
+  },
+];
+
+/**
+ * What is wrong between the contents and the entries, one line each: a
+ * written article naming an entry that is not there, an entry the contents
+ * name twice, and an entry the contents never reach, neither by its own
+ * slug nor through a family above it. Pure.
+ */
+export function contentsProblems(chapters: readonly Chapter[], entries: readonly Entry[]): string[] {
+  const problems: string[] = [];
+  const bySlug = new Map(entries.map((entry) => [entry.slug, entry]));
+  const named = new Set<string>();
+  for (const chapter of chapters)
+    for (const each of chapter.items) {
+      if (each.slug === undefined) continue;
+      if (!bySlug.has(each.slug)) problems.push(`${chapter.slug}: "${each.slug}" is not an entry`);
+      if (named.has(each.slug)) problems.push(`${chapter.slug}: "${each.slug}" is in the contents twice`);
+      named.add(each.slug);
+    }
+  for (const entry of entries) {
+    let at: Entry | undefined = entry;
+    while (at && !named.has(at.slug)) at = "parent" in at && at.parent ? bySlug.get(at.parent) : undefined;
+    if (!at) problems.push(`${entry.slug}: not in the contents`);
+  }
+  return problems;
+}
+
+/** How many of a chapter's articles are written. */
+export const writtenCount = (chapter: Chapter) => chapter.items.filter((each) => each.slug !== undefined).length;
