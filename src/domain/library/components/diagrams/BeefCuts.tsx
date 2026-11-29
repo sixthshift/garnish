@@ -76,10 +76,9 @@ const SHIN_HIND_LABEL = { x: 316, y: 192 };
  * The beef cut map: each cut a region to press, opening its entry. `current`
  * marks the cut whose page it is drawn on. Every cut is also listed in words
  * on the page, so the drawing is a shortcut, not the only way in; each
- * region is a link named for its cut all the same. `still` draws it with no
- * links, for a drawing that sits inside a link of its own.
+ * region is a link named for its cut all the same.
  */
-export function BeefCuts({ current, still = false, className }: { current?: string; still?: boolean; className?: string }) {
+export function BeefCuts({ current, className }: { current?: string; className?: string }) {
   const id = useId().replace(/:/g, "");
   const clip = `${id}-body`;
   return (
@@ -142,7 +141,6 @@ export function BeefCuts({ current, still = false, className }: { current?: stri
             ))}
           </>
         );
-        if (still) return <g key={region.slug}>{drawn}</g>;
         return (
           <Link
             key={region.slug}

@@ -19,7 +19,7 @@ const memberCount = (entry: Entry) => {
  * The library (decisions.md row 231): a search across every entry, what is
  * in season this month, then the shelves. On a phone the shelves are lists
  * of rows, Ingredients its outermost families; a desktop's is its own
- * design, a field guide's front pages (`DesktopLibrary`, row 207).
+ * design, for now the index, every entry A to Z (`DesktopLibrary`, row 207).
  * Everything ships with the page, so it reads offline as well as on.
  */
 export function LibraryPage() {
@@ -28,7 +28,7 @@ export function LibraryPage() {
   const setQuery = (next: string) => void navigate({ search: { q: next || undefined }, replace: true });
   const now = monthOf(new Date());
   const desktop = useLayout() === "desktop";
-  if (desktop) return <DesktopLibrary q={q} onQuery={setQuery} now={now} />;
+  if (desktop) return <DesktopLibrary q={q} onQuery={setQuery} />;
 
   const found = library.search(q);
   const seasonal = library.inSeason(now);

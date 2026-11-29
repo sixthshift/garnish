@@ -1,210 +1,108 @@
-import { Card, cardVariants } from "@sixthshift/design-system/card";
+import { Card } from "@sixthshift/design-system/card";
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
-import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
-import { Fragment } from "react";
 import { Page } from "../../../../components/Page";
-import { type Entry, type FamilyEntry, library, type Month, monthName, SHELF_LABEL, type Shelf } from "../../library";
-import { Diagram } from "../diagrams/Diagram";
+import { type Entry, library } from "../../library";
 
 const link = "underline-offset-[3px] decoration-border-strong hover:underline focus-visible:underline";
 
-/** An entry's name as a link, in the contents' type. */
-function EntryLink({ entry, className }: { entry: Entry; className?: string }) {
-  return (
-    <Link to="/library/$slug" params={{ slug: entry.slug }} className={cn(link, className)}>
-      {entry.name}
-    </Link>
-  );
+/**
+ * Every entry under the letter it starts with, the letters in order. A name
+ * that starts with a digit ("00 flour") is filed under "#", first. Pure.
+ */
+export function byLetter(entries: readonly Entry[]): [string, Entry[]][] {
+  const letters = new Map<string, Entry[]>();
+  const sorted = [...entries].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" }));
+  for (const entry of sorted) {
+    const first = entry.name.normalize("NFKD").charAt(0).toUpperCase();
+    const letter = /[A-Z]/.test(first) ? first : "#";
+    letters.set(letter, [...(letters.get(letter) ?? []), entry]);
+  }
+  return [...letters].sort(([a], [b]) => (a === "#" ? -1 : b === "#" ? 1 : a.localeCompare(b)));
 }
+
+const anchor = (letter: string) => `letter-${letter === "#" ? "0" : letter.toLowerCase()}`;
 
 /**
- * Ingredients as a contents page: each outermost family a heading, each
- * family under it a line, its members run on after it ("Beef — Chuck · Rib ·
- * …"), and a lone ingredient a line of its own.
+ * A desktop's library (decisions.md rows 207, 231), for now its index: every
+ * entry, A to Z, as the index at the back of a book, with the letters to jump
+ * by and a search over it. A family is set bold, since it opens onto more.
+ * The front page the library will have is still being found
+ * (`docs/mockups/library.html`); this is what stands until then.
  */
-function IngredientsContents() {
-  return (
-    <div className="flex flex-col gap-6">
-      {library.shelf("ingredients").map((top) => (
-        <section key={top.slug} className="flex flex-col gap-2.5">
-          <h3 className="font-display text-xl font-semibold">
-            <EntryLink entry={top} />
-          </h3>
-          <ul className="flex flex-col gap-2.5">
-            {library.children(top.slug).map((child) => {
-              const members = library.children(child.slug);
-              return (
-                <li key={child.slug} className="leading-relaxed">
-                  <EntryLink entry={child} className="font-semibold" />
-                  {members.length > 0 ? (
-                    <>
-                      <span className="text-fg-subtle"> — </span>
-                      {members.map((member, index) => (
-                        <Fragment key={member.slug}>
-                          {index > 0 && <span className="text-fg-subtle"> · </span>}
-                          <EntryLink entry={member} className="text-fg-subtle hover:text-fg-normal" />
-                        </Fragment>
-                      ))}
-                    </>
-                  ) : (
-                    <span className="text-fg-subtle"> — {child.summary}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-/** A shelf of single entries: each name, and its line under it. */
-function ShelfContents({ shelf }: { shelf: Shelf }) {
-  return (
-    <ul className="flex flex-col gap-3.5">
-      {library.shelf(shelf).map((entry) => (
-        <li key={entry.slug} className="flex flex-col">
-          <EntryLink entry={entry} className="font-semibold" />
-          <span className="text-sm leading-snug text-fg-subtle">{entry.summary}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** The family the front of the library features: the first with a drawing. */
-function featured(): FamilyEntry | undefined {
-  return library.all.find((entry): entry is FamilyEntry => entry.kind === "family" && entry.diagram !== undefined);
-}
-
-/**
- * A desktop's library (decisions.md rows 207, 231), laid out as a field
- * guide's front pages: the title and the search, then a plate (a family drawn
- * large, the whole of it a way in) beside this month's season, then the
- * contents, each shelf a column, the glossary run along the foot.
- */
-export function DesktopLibrary({ q, onQuery, now }: { q: string; onQuery: (next: string) => void; now: Month }) {
-  const found = library.search(q);
-  const plate = featured();
+export function DesktopLibrary({ q, onQuery }: { q: string; onQuery: (next: string) => void }) {
+  const found = q.trim() ? library.search(q) : null;
+  const letters = byLetter(library.all);
 
   return (
     <Page width="full" className="gap-8">
-      <header className="flex items-end justify-between gap-8 border-b border-border-normal pb-6">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-display text-5xl font-semibold tracking-tight text-fg-strong">Library</h1>
-          <p className="text-lg text-fg-subtle">A field guide to what you cook with, and how.</p>
-        </div>
+      <header className="flex flex-col items-center gap-4 pt-6 text-center">
+        <SectionTitle as="p">The library</SectionTitle>
+        <h1 className="font-display text-5xl font-semibold tracking-tight text-fg-strong">Everything, A to Z</h1>
         <SearchInput
           value={q}
           onValueChange={onQuery}
           onClear={() => onQuery("")}
           clearLabel="Clear the search"
-          placeholder="Search cuts, techniques, terms…"
+          placeholder={`Search ${library.all.length} entries…`}
           aria-label="Search the library"
-          className="w-[min(28rem,40%)]"
+          className="w-[min(36rem,100%)]"
         />
+        {found === null && (
+          <nav aria-label="Letters">
+            <ul className="flex flex-wrap justify-center gap-1.5">
+              {letters.map(([letter]) => (
+                <li key={letter}>
+                  <a
+                    href={`#${anchor(letter)}`}
+                    className="grid size-8 place-items-center rounded-full border border-border-normal bg-bg-normal text-sm font-semibold hover:bg-bg-normal-hovered"
+                  >
+                    {letter}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
 
-      {q.trim() ? (
+      {found !== null ? (
         <section aria-label="Found">
           {found.length > 0 ? (
             <Card size="lg">
               <ul className="columns-[20rem] gap-10">
                 {found.map((entry) => (
                   <li key={entry.slug} className="mb-4 flex break-inside-avoid flex-col">
-                    <EntryLink entry={entry} className="font-semibold" />
+                    <Link to="/library/$slug" params={{ slug: entry.slug }} className={`font-semibold ${link}`}>
+                      {entry.name}
+                    </Link>
                     <span className="text-sm leading-snug text-fg-subtle">{entry.summary}</span>
                   </li>
                 ))}
               </ul>
             </Card>
           ) : (
-            <p className="text-fg-subtle">Nothing in the library matches “{q.trim()}”.</p>
+            <p className="text-center text-fg-subtle">Nothing in the library matches “{q.trim()}”.</p>
           )}
         </section>
       ) : (
-        <>
-          <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(18rem,1fr)] gap-6">
-            {plate?.diagram && (
-              <Link
-                to="/library/$slug"
-                params={{ slug: plate.slug }}
-                className={cn(cardVariants({ size: "lg", interactive: true }), "group flex flex-col gap-4")}
-              >
-                <span className="flex items-baseline justify-between gap-4">
-                  <span className="font-display text-2xl font-semibold text-fg-strong">{plate.name}</span>
-                  <span className="text-sm text-fg-subtle group-hover:text-fg-normal">{library.children(plate.slug).length} cuts →</span>
-                </span>
-                <Diagram id={plate.diagram} still className="max-h-80" />
-                <span className="text-fg-subtle">{plate.summary}</span>
-              </Link>
-            )}
-            <Card size="lg" className="flex flex-col gap-4">
-              <div className="flex items-baseline justify-between gap-4">
-                <SectionTitle as="h2">In season</SectionTitle>
-                <Link to="/library/$slug" params={{ slug: "seasons" }} className={cn(link, "text-sm text-fg-subtle")}>
-                  The year →
-                </Link>
-              </div>
-              {/* This month, then the two after it: what is coming as well as what is here. */}
-              {[0, 1, 2].map((ahead) => {
-                const month = (((now - 1 + ahead) % 12) + 1) as Month;
-                const found = library.inSeason(month);
-                return (
-                  <section key={month} aria-label={monthName(month)} className="flex flex-col gap-1.5">
-                    <h3 className={cn("font-display font-semibold text-fg-strong", ahead === 0 ? "text-3xl" : "text-lg")}>
-                      {ahead === 0 ? monthName(month) : `Then ${monthName(month)}`}
-                    </h3>
-                    {found.length > 0 ? (
-                      <p className="leading-relaxed">
-                        {found.map((entry, index) => (
-                          <Fragment key={entry.slug}>
-                            {index > 0 && <span className="text-fg-subtle"> · </span>}
-                            <EntryLink entry={entry} className={ahead === 0 ? "font-medium" : "text-fg-subtle hover:text-fg-normal"} />
-                            {ahead === 0 && <span className="text-sm text-fg-subtle"> {library.trail(entry.slug).at(-1)?.name.toLowerCase()}</span>}
-                          </Fragment>
-                        ))}
-                      </p>
-                    ) : (
-                      <p className="text-sm text-fg-subtle">Nothing in the library yet.</p>
-                    )}
-                  </section>
-                );
-              })}
-            </Card>
-          </div>
-
-          <Card size="lg" className="flex flex-col gap-8">
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-x-12 gap-y-8">
-              {(["ingredients", "techniques", "equipment", "reference"] as const).map((shelf) => (
-                <section key={shelf} aria-labelledby={`shelf-${shelf}`} className="flex flex-col gap-4">
-                  <SectionTitle as="h2" id={`shelf-${shelf}`}>
-                    {SHELF_LABEL[shelf]}
-                  </SectionTitle>
-                  {shelf === "ingredients" ? <IngredientsContents /> : <ShelfContents shelf={shelf} />}
-                </section>
-              ))}
-            </div>
-            <section aria-labelledby="shelf-glossary" className="flex flex-col gap-3 border-t border-border-subtle pt-6">
-              <SectionTitle as="h2" id="shelf-glossary">
-                {SHELF_LABEL.glossary}
-              </SectionTitle>
-              <p className="leading-loose">
-                {[...library.shelf("glossary")]
-                  .sort((a, b) => a.name.localeCompare(b.name))
-                  .map((term, index) => (
-                    <Fragment key={term.slug}>
-                      {index > 0 && <span className="text-fg-subtle"> · </span>}
-                      <EntryLink entry={term} />
-                    </Fragment>
-                  ))}
-              </p>
+        <Card size="lg" className="columns-[15rem] gap-10 px-10 py-8">
+          {letters.map(([letter, entries]) => (
+            <section key={letter} id={anchor(letter)} aria-label={letter} className="mb-6 break-inside-avoid scroll-mt-[calc(var(--top-bar)+1rem)]">
+              <h2 className="mb-2 border-b border-border-subtle font-display text-2xl font-semibold text-fg-strong">{letter}</h2>
+              <ul className="flex flex-col">
+                {entries.map((entry) => (
+                  <li key={entry.slug} className="py-0.5">
+                    <Link to="/library/$slug" params={{ slug: entry.slug }} className={`${entry.kind === "family" ? "font-semibold" : ""} ${link}`}>
+                      {entry.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
-          </Card>
-        </>
+          ))}
+        </Card>
       )}
     </Page>
   );

@@ -3,6 +3,7 @@
 // it, matched through the household's foods (decisions.md row 231).
 import { expect, test, vi } from "vitest";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
+import { byLetter } from "../../../../src/domain/library/components/desktop/DesktopLibrary";
 import { BEEF_REGIONS } from "../../../../src/domain/library/components/diagrams/BeefCuts";
 import { library } from "../../../../src/domain/library/library";
 import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
@@ -86,15 +87,25 @@ test("an unknown entry is not found", async () => {
   expect(await renderRoute("/library/no-such-thing")).toContain(">Not found</h1>");
 });
 
-test("a desktop's library is a field guide's front: the plate, the season and the contents", async () => {
+test("a desktop's library is the index: every entry under its letter, the letters to jump by", async () => {
   const html = await renderRoute("/library", "desktop");
-  expect(html).toContain("A field guide to what you cook with, and how.");
-  // The plate is one link with a still drawing in it: no links inside a link.
-  expect(html).toContain("<title>The cuts of beef</title>");
-  expect(html).not.toContain('href="/library/beef-chuck" aria-label');
-  expect(html).toContain('href="/library/seasons"');
-  for (const shelf of ["Ingredients", "Techniques", "Equipment", "Reference", "Glossary"]) expect(html).toContain(`>${shelf}</`);
-  expect(html).toContain('href="/library/mise-en-place"');
+  expect(html).toContain("Everything, A to Z");
+  for (const entry of library.all) expect(html).toContain(`href="/library/${entry.slug}"`);
+  expect(html).toContain('href="#letter-b"');
+  expect(html).toContain('id="letter-b"');
+  // Beef sits under B, after Barramundi would and before Braising.
+  expect(html.indexOf(">Beef<")).toBeLessThan(html.indexOf(">Braising<"));
+});
+
+test("letters file every entry once, digits under # first", () => {
+  const letters = byLetter([
+    ...library.all.slice(0, 3),
+    { slug: "x", kind: "term", name: "00 flour", summary: "s", definition: "d" },
+    { slug: "y", kind: "term", name: "Éclair", summary: "s", definition: "d" },
+  ]);
+  expect(letters[0]?.[0]).toBe("#");
+  expect(letters.flatMap(([, entries]) => entries)).toHaveLength(5);
+  expect(letters.find(([letter]) => letter === "E")?.[1].map((entry) => entry.name)).toContain("Éclair");
 });
 
 test("a desktop's entry is a plate: the drawing large with the cut lit, its sections as columns, its recipes as photos", async () => {
