@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garnish library concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  The Library's front page on a desktop, five ways (decisions.md row 231).
+  One file, no build. The shelves hold the planned first set (about 150
+  entries), not the 34 shipped so far, so each layout is judged at the size it
+  will be. The width buttons draw the page at 1280, 1440 or 1920, scaled to fit.
+-->
+<style>
+:root {
+  --bg: #f7f2ed; --paper: #fffcf9; --sunk: #f1e9e2; --line: #e8ddd4; --line2: #d8c9bd;
+  --fg: #2a1f19; --fg2: #57473d; --muted: #8a7468;
+  --brand: #2c666c; --brand-soft: #d6eef0; --brand-50: #f2fafb;
+  --tone1: #f1e8e3; --tone2: #e6dad3; --tone3: #d8c9bd;
+  --r: 14px;
+  --display: "Fraunces", Georgia, serif;
+  --ui: "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #2b2420; font-family: var(--ui); color: var(--fg); font-size: 14px; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line2); }
+
+/* The mockup's own chrome */
+#chrome { position: sticky; top: 0; z-index: 10; background: #1d1815; color: #efe6de; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
+#chrome .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+#chrome h1 { font: 600 15px var(--display); margin: 0 6px 0 0; }
+#chrome .seg { display: flex; background: #2d2622; border-radius: 9px; padding: 3px; gap: 2px; }
+#chrome .seg button { background: none; border: 0; color: #cbbcb0; padding: 5px 10px; border-radius: 7px; font: 12.5px var(--ui); cursor: pointer; }
+#chrome .seg button.on { background: #efe6de; color: #1d1815; font-weight: 600; }
+#chrome .note { font-size: 13px; color: #d8cabe; line-height: 1.5; max-width: 1200px; }
+#chrome .note b { color: #fff; }
+#stage { padding: 16px; display: flex; justify-content: center; }
+#holder { position: relative; }
+#frame { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: var(--bg); border-radius: 10px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+
+/* The app's frame */
+.topbar { height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 24px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.logo { font: 600 19px var(--display); margin-right: 22px; display: flex; gap: 8px; align-items: center; }
+.logo i { width: 12px; height: 18px; border-radius: 6px 6px 2px 6px; background: var(--brand); display: inline-block; }
+.nav { padding: 8px 12px; border-radius: 8px; color: var(--fg2); font-size: 14.5px; }
+.nav.on { background: #eadfd7; color: var(--fg); font-weight: 500; }
+.cmdk { margin: 0 auto; width: 420px; background: var(--sunk); border-radius: 10px; padding: 8px 12px; color: var(--muted); }
+.page { padding: 32px 40px 64px; }
+
+/* Shared */
+.label { font-size: 11.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 1px 2px rgba(60,40,30,.05); }
+.muted { color: var(--muted); }
+.display { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; }
+.search { display: flex; align-items: center; gap: 10px; background: var(--paper); border: 1px solid var(--line2); border-radius: 12px; padding: 11px 16px; color: var(--muted); font-size: 15px; }
+.search svg { flex: none; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line2); border-radius: 999px; padding: 5px 12px; background: var(--paper); font-size: 13px; white-space: nowrap; }
+.glyph { color: var(--fg2); }
+.glyph svg { display: block; }
+.count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.dots > * + *::before { content: " · "; color: var(--line2); }
+</style>
+</head>
+<body>
+<div id="chrome">
+  <div class="row">
+    <h1>Library, desktop front page</h1>
+    <div class="seg" id="layouts"></div>
+    <div class="seg" id="widths"></div>
+  </div>
+  <div class="note" id="note"></div>
+</div>
+<div id="stage"><div id="holder"><div id="frame"></div></div></div>
+
+<script>
+// ── What the library will hold: the planned first set ───────────────────────
+const SHELVES = [
+  { key: "meat", name: "Meat", line: "How a cut cooks comes down to how hard the muscle worked.", families: [
+    ["Beef", 11, "cow", "Chuck · Rib · Striploin · Rump · Brisket · Shin"],
+    ["Lamb", 9, "sheep", "Shoulder · Leg · Rack · Loin · Shank · Neck"],
+    ["Pork", 10, "pig", "Shoulder · Belly · Loin · Leg · Hock · Cheek"],
+    ["Chicken", 8, "chicken", "Thigh · Breast · Drumstick · Wing · Whole"],
+    ["Game", 4, "deer", "Kangaroo · Venison · Duck · Rabbit"],
+  ]},
+  { key: "sea", name: "Seafood", line: "Australian fish and shellfish, and which can stand in for which.", families: [
+    ["Fish", 10, "fish", "Barramundi · Flathead · Snapper · Blue-eye · Salmon"],
+    ["Shellfish", 7, "prawn", "Prawns · Moreton Bay bugs · Mussels · Pipis"],
+  ]},
+  { key: "produce", name: "Fruit and vegetables", line: "What it is called, and when it is at its best.", families: [
+    ["Tomatoes", 5, "tomato", "Roma · San Marzano · Cherry · Oxheart"],
+    ["Potatoes", 6, "potato", "Dutch cream · Kipfler · Sebago · Desiree"],
+    ["Onions", 6, "onion", "Brown · Red · Shallot · Spring onion · Leek"],
+    ["Chillies", 7, "chilli", "Bird's eye · Jalapeño · Long red · Habanero"],
+    ["Citrus", 6, "citrus", "Lemon · Lime · Blood orange · Mandarin"],
+    ["Herbs", 12, "leaf", "Coriander · Basil · Thai basil · Dill · Mint"],
+  ]},
+  { key: "pantry", name: "Pantry", line: "The dry and the bottled: what each is for.", families: [
+    ["Rice", 7, "grain", "Jasmine · Basmati · Arborio · Sushi · Brown"],
+    ["Flour", 6, "wheat", "Plain · Bread · Self-raising · 00 · Rice"],
+    ["Pasta", 12, "pasta", "Spaghetti · Rigatoni · Orecchiette · Pappardelle"],
+    ["Sauces", 8, "bottle", "Light soy · Dark soy · Fish sauce · Oyster"],
+  ]},
+  { key: "dairy", name: "Dairy and eggs", line: "Fat, culture and age.", families: [
+    ["Cheese", 10, "cheese", "Parmesan · Pecorino · Feta · Haloumi · Gruyère"],
+    ["Cream", 5, "jug", "Pouring · Thickened · Double · Sour · Crème fraîche"],
+  ]},
+  { key: "native", name: "Native Australian", line: "What grew here first.", families: [
+    ["Native", 7, "sprig", "Lemon myrtle · Wattleseed · Finger lime · Saltbush"],
+  ]},
+];
+const TECHNIQUES = ["Braising", "Searing", "Roasting", "Resting meat", "Poaching", "Steaming", "Blanching", "Stir-frying", "Emulsifying", "Deglazing", "Brining", "Pickling", "Fermenting", "Proving", "Knife cuts"];
+const EQUIPMENT = ["Cast iron pan", "Carbon steel pan", "Wok", "Dutch oven", "Pressure cooker", "Rice cooker", "Stand mixer", "Chef's knife", "Probe thermometer", "Mortar and pestle", "Microplane", "Sheet pan"];
+const REFERENCE = [["Doneness temperatures", "table"], ["Ratios", "table"], ["Rice and grains", "table"], ["Oven temperatures", "table"], ["Smoke points", "table"], ["Substitutions", "table"], ["Storage", "table"], ["Seasons", "calendar"]];
+const GLOSSARY = ["Al dente", "Bain-marie", "Baste", "Beurre blanc", "Bloom", "Blind bake", "Brunoise", "Carryover cooking", "Chiffonade", "Confit", "Deglaze", "Emulsion", "Fond", "Julienne", "Liaison", "Maillard reaction", "Mise en place", "Mount", "Nappe", "Parboil", "Proof", "Reduce", "Render", "Roux", "Score", "Sweat", "Temper", "Velouté", "Zest"];
+const SEASON = {
+  November: ["Asparagus", "Broad beans", "Cherries", "Cherry tomatoes", "Mangoes", "Peas", "Strawberries", "New potatoes"],
+  December: ["Apricots", "Cherries", "Mangoes", "Nectarines", "Tomatoes", "Zucchini", "Corn"],
+  January: ["Peaches", "Plums", "Tomatoes", "Eggplant", "Basil", "Corn"],
+};
+const TECH_LINES = { Braising: "Browning, then cooking slowly, covered, part-submerged in liquid.", Searing: "Browning the surface hard in a very hot pan.", Roasting: "Dry heat all round, in the oven.", "Resting meat": "Letting it stand so it finishes and holds its juice." };
+const families = SHELVES.flatMap((s) => s.families);
+const total = families.reduce((n, f) => n + f[1] + 1, 0) + TECHNIQUES.length + EQUIPMENT.length + REFERENCE.length + GLOSSARY.length;
+
+// ── Glyphs: one line weight, one corner, drawn on a 48 grid ──────────────────
+const P = {
+  cow: '<path d="M10 22c0-5 4-8 9-8h15c5 0 8 3 8 8v5c0 3-2 5-5 5H14c-2 0-4-2-4-4z"/><path d="M14 32v7M20 32v7M33 32v7M38 32v7M10 22c-3 0-5-2-5-5 0-2 2-3 3-3h5M8 14l-1-4M42 20c3 1 4 5 3 8"/>',
+  sheep: '<path d="M12 20c-1-4 3-7 6-5 1-3 6-4 8-1 3-2 7 0 7 3 3-1 6 2 5 5 3 1 3 6 0 7 0 3-4 5-7 3-2 2-6 2-8 0-3 2-7 1-8-2-3 0-5-4-3-6-2-2-1-5 0-4z"/><path d="M8 20c-3 0-4 3-3 5l4 1M17 33v6M33 33v6"/>',
+  pig: '<path d="M10 25c0-7 6-11 14-11 9 0 15 4 15 11 0 6-5 9-14 9-9 0-15-3-15-9z"/><path d="M10 23H6v5h4M16 33v6M32 33v6M14 15l-2-4 6 3M39 23c3 0 4 2 3 4"/>',
+  chicken: '<path d="M14 16c0-4 3-6 6-6s5 3 5 6v4c6-2 14 0 16 6 1 6-4 11-12 11h-4c-7 0-12-5-11-12z"/><path d="M14 16l-5 1 4 2M20 10l1-3 2 3M22 37l-2 4M28 37l1 4"/>',
+  deer: '<path d="M14 22c0-4 4-6 8-6h12c4 0 7 3 7 7v4c0 3-2 5-5 5H17c-2 0-3-2-3-4z"/><path d="M17 32v8M23 32v8M33 32v8M38 32v8M14 22l-5-3c-2-1-2-3 0-4l5 1M12 15l-3-6M12 12l-4-1M14 14l2-6M15 11l3-1"/>',
+  fish: '<path d="M6 24c6-8 16-10 26-6 4 2 7 4 8 6-1 2-4 4-8 6-10 4-20 2-26-6z"/><path d="M40 24l5-6v12zM14 22h.1M22 18c2 4 2 8 0 12"/>',
+  prawn: '<path d="M38 14c-10-3-22 2-24 12-1 6 4 11 10 10 5-1 7-6 4-9"/><path d="M38 14l6-4M38 14l7 2M22 18l2 6M18 22l5 4M16 28l6 1M28 27l-3 6 4-1"/>',
+  tomato: '<circle cx="24" cy="27" r="14"/><path d="M24 13c-3-3-7-3-9-1 3 0 5 1 6 3M24 13c3-3 7-3 9-1-3 0-5 1-6 3M24 13V8"/>',
+  potato: '<path d="M10 28c-2-8 5-15 14-15 10 0 16 6 14 14-2 7-9 10-16 10-6 0-11-3-12-9z"/><path d="M18 22h.1M28 20h.1M30 30h.1M20 31h.1"/>',
+  onion: '<path d="M24 10c0 6-14 10-14 21 0 6 6 9 14 9s14-3 14-9c0-11-14-15-14-21z"/><path d="M24 10V6M18 40l-2 3M30 40l2 3M24 18c-4 5-6 10-6 14M24 18c4 5 6 10 6 14"/>',
+  chilli: '<path d="M14 14c2 10 6 20 18 26 4 2 6-2 3-5-8-7-10-14-12-22"/><path d="M14 14c2-3 7-4 9-1M17 12l-2-5"/>',
+  citrus: '<circle cx="24" cy="25" r="14"/><circle cx="24" cy="25" r="9"/><path d="M24 16v18M15 25h18M18 19l12 12M30 19L18 31"/>',
+  leaf: '<path d="M10 38C10 20 22 10 40 10c0 18-10 28-28 28z"/><path d="M10 38l18-18M20 28h-6M26 22v-6"/>',
+  grain: '<path d="M24 42V12M24 18c-4-1-6-4-6-8 4 1 6 4 6 8zM24 18c4-1 6-4 6-8-4 1-6 4-6 8zM24 26c-4-1-6-4-6-8 4 1 6 4 6 8zM24 26c4-1 6-4 6-8-4 1-6 4-6 8zM24 34c-4-1-6-4-6-8 4 1 6 4 6 8zM24 34c4-1 6-4 6-8-4 1-6 4-6 8z"/>',
+  wheat: '<path d="M14 40l20-28M30 18c-3 0-5-2-5-5 3 0 5 2 5 5zM30 18c0-3 2-5 5-5 0 3-2 5-5 5zM25 25c-3 0-5-2-5-5 3 0 5 2 5 5zM25 25c0-3 2-5 5-5 0 3-2 5-5 5zM20 32c-3 0-5-2-5-5 3 0 5 2 5 5zM20 32c0-3 2-5 5-5 0 3-2 5-5 5z"/>',
+  pasta: '<path d="M8 30c4-4 8 4 12 0s8 4 12 0 8 4 8 0M8 22c4-4 8 4 12 0s8 4 12 0 8 4 8 0M8 38c4-4 8 4 12 0s8 4 12 0 8 4 8 0"/>',
+  bottle: '<path d="M20 6h8v6l4 6v22a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V18l4-6z"/><path d="M16 26h16M16 34h16"/>',
+  cheese: '<path d="M6 30l30-16 6 6v14H6z"/><path d="M6 30h36M16 36h.1M26 34h.1M34 26h.1"/>',
+  jug: '<path d="M14 12h18l-2 6c4 2 6 6 4 10M14 12c-2 10-2 20 0 28h16c2-6 2-12 0-18"/><path d="M14 12l-4-2"/>',
+  sprig: '<path d="M24 42c-1-10 0-20 2-32M25 34c-6 0-9-3-10-8 6 0 9 3 10 8zM25 26c6 0 9-3 10-8-6 0-9 3-10 8zM26 18c-5 0-8-3-8-7 5 0 8 3 8 7z"/>',
+  pan: '<path d="M6 24h28a0 0 0 0 1 0 0c0 7-5 12-12 12h-4C11 36 6 31 6 24z"/><path d="M34 26l9-3"/>',
+  table: '<rect x="8" y="10" width="32" height="28" rx="3"/><path d="M8 18h32M8 26h32M18 10v28"/>',
+  calendar: '<rect x="8" y="12" width="32" height="28" rx="3"/><path d="M8 20h32M16 8v6M32 8v6M15 27h.1M24 27h.1M33 27h.1M15 33h.1M24 33h.1"/>',
+};
+const glyph = (name, size = 40) => `<span class="glyph"><svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P[name] ?? P.leaf}</svg></span>`;
+const searchIcon = '<svg width="17" height="17" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="m11 11 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+const search = (ph = "Search cuts, techniques, terms…", style = "") => `<div class="search" style="${style}">${searchIcon}<span>${ph}</span></div>`;
+
+// A small beef map for the plates: the app's, simplified.
+const beefMap = (h = 200) => `<svg viewBox="10 30 380 188" style="height:${h}px;width:auto;display:block" fill="none">
+  <path d="M363 86C376 104 378 132 373 160" stroke="#8a7468" stroke-width="3" stroke-linecap="round"/>
+  <path d="M92 70C80 56 62 50 46 54C32 58 22 70 20 84C18 98 26 110 40 114C54 118 68 112 80 104Z" fill="#fbf7f3" stroke="#8a7468" stroke-width="1.5"/>
+  <path d="M96 148H128L126 205Q126 212 119 212H105Q98 212 98 205ZM300 144H334L330 205Q330 212 323 212H309Q302 212 302 205Z" fill="var(--tone3)" stroke="#8a7468" stroke-width="1.5"/>
+  <clipPath id="b"><path d="M84 66C112 50 160 48 200 50L296 48C334 46 360 62 364 92C368 122 356 146 336 156L136 160C104 162 76 150 70 124C66 104 72 80 84 66Z"/></clipPath>
+  <g clip-path="url(#b)" stroke="#fffcf9" stroke-width="2.5">
+    <polygon points="30,0 152,0 148,108 30,100" fill="var(--tone3)"/><polygon points="152,0 208,0 206,106 148,108" fill="var(--tone1)"/>
+    <polygon points="208,0 266,0 266,104 206,106" fill="var(--tone1)"/><polygon points="266,0 316,0 312,98 266,104" fill="var(--tone1)"/>
+    <polygon points="316,0 338,0 336,240 300,240 300,150 266,104 312,98" fill="var(--tone2)"/><polygon points="338,0 420,0 420,240 336,240" fill="var(--tone3)"/>
+    <polygon points="30,100 148,108 150,240 30,240" fill="var(--tone3)"/><polygon points="148,108 206,106 210,240 150,240" fill="var(--tone3)"/>
+    <polygon points="206,106 266,104 300,150 300,240 210,240" fill="var(--tone1)"/>
+  </g>
+  <path d="M84 66C112 50 160 48 200 50L296 48C334 46 360 62 364 92C368 122 356 146 336 156L136 160C104 162 76 150 70 124C66 104 72 80 84 66Z" stroke="#8a7468" stroke-width="1.5"/>
+  <g font-family="Inter" font-size="10" font-weight="500" fill="#2a1f19" text-anchor="middle"><text x="112" y="72">Chuck</text><text x="178" y="72">Rib</text><text x="236" y="72">Striploin</text><text x="290" y="72">Rump</text><text x="110" y="138">Brisket</text><text x="178" y="138">Short rib</text><text x="248" y="140">Flank</text><text x="312" y="130">Topside</text></g>
+</svg>`;
+
+const topbar = () => `<div class="topbar"><span class="logo"><i></i>Garnish</span>${["Home", "Plan", "Shopping", "Recipes", "Library"].map((n) => `<span class="nav ${n === "Library" ? "on" : ""}">${n}</span>`).join("")}<span class="cmdk">Search, plan or add anything…</span><span class="nav">Settings</span></div>`;
+
+// ── A: The index of a book ──────────────────────────────────────────────────
+function indexOfABook() {
+  const letters = {};
+  const all = [...families.map((f) => f[0]), ...TECHNIQUES, ...EQUIPMENT, ...REFERENCE.map((r) => r[0]), ...GLOSSARY,
+    ...families.flatMap((f) => f[3].split(" · "))];
+  for (const name of [...new Set(all)].sort((a, b) => a.localeCompare(b, "en", { numeric: true }))) (letters[/[0-9]/.test(name[0]) ? "#" : name[0].toUpperCase()] ??= []).push(name);
+  return `<div class="page" style="display:flex;flex-direction:column;gap:28px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 0 12px;text-align:center">
+      <div class="label">The library</div>
+      <h1 class="display" style="font-size:54px;margin:0">Everything, A to Z</h1>
+      ${search("Search " + total + " entries…", "width:560px")}
+      <div style="display:flex;gap:6px;margin-top:4px">${Object.keys(letters).map((l) => `<a class="chip" style="padding:4px 9px;font-weight:600">${l}</a>`).join("")}</div>
+    </div>
+    <div class="card" style="padding:32px 40px;column-width:15rem;column-gap:40px">
+      ${Object.entries(letters).map(([l, names]) => `<section style="break-inside:avoid;margin-bottom:22px">
+        <div class="display" style="font-size:26px;color:var(--brand);border-bottom:1px solid var(--line);margin-bottom:8px">${l}</div>
+        ${names.map((n) => `<div style="padding:2.5px 0;${families.some((f) => f[0] === n) ? "font-weight:600" : ""}">${n}</div>`).join("")}
+      </section>`).join("")}
+    </div></div>`;
+}
+
+// ── B: The shelves as drawn tiles ───────────────────────────────────────────
+function drawnTiles() {
+  return `<div class="page" style="display:flex;flex-direction:column;gap:36px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+      <div><h1 class="display" style="font-size:44px;margin:0">Library</h1><div class="muted" style="font-size:16px;margin-top:4px">${total} entries: what you cook with, and how.</div></div>
+      ${search(undefined, "width:440px")}
+    </div>
+    ${SHELVES.map((s) => `<section style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:14px"><h2 class="display" style="font-size:24px;margin:0">${s.name}</h2><span class="muted">${s.line}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">
+        ${s.families.map((f) => `<a class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px;min-height:170px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">${glyph(f[2], 46)}<span class="count">${f[1]}</span></div>
+          <div class="display" style="font-size:20px;margin-top:auto">${f[0]}</div>
+          <div class="muted" style="font-size:12.5px;line-height:1.45">${f[3]}</div></a>`).join("")}
+      </div></section>`).join("")}
+    <section style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+      ${[["Techniques", TECHNIQUES, "pan"], ["Equipment", EQUIPMENT, "pan"], ["Reference", REFERENCE.map((r) => r[0]), "table"]].map(([t, list, g]) => `<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px">${glyph(g, 28)}<h2 class="display" style="font-size:20px;margin:0">${t}</h2><span class="count" style="margin-left:auto">${list.length}</span></div>
+        <div class="dots" style="line-height:1.9">${list.map((n) => `<a>${n}</a>`).join("")}</div></div>`).join("")}
+    </section></div>`;
+}
+
+// ── C: Search first, a reference app ────────────────────────────────────────
+function searchFirst() {
+  return `<div class="page" style="display:flex;flex-direction:column;gap:40px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:18px;padding:56px 0 24px;background:radial-gradient(ellipse at top, var(--paper), transparent 70%);border-radius:24px">
+      <h1 class="display" style="font-size:48px;margin:0;text-align:center">What do you want to know?</h1>
+      ${search("Chuck, braising, how hot is medium-rare…", "width:640px;padding:16px 20px;font-size:17px;box-shadow:0 8px 30px rgba(60,40,30,.08)")}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${["What is gravy beef?", "Waxy or floury?", "Medium-rare temperature", "Rice to water", "What's in season", "Fond"].map((q) => `<span class="chip">${q}</span>`).join("")}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px">
+      ${[["Ingredients", families.length + " families · " + families.reduce((n, f) => n + f[1], 0) + " entries", "cow"], ["Techniques", TECHNIQUES.length + " entries", "pan"], ["Equipment", EQUIPMENT.length + " entries", "jug"], ["Reference", REFERENCE.length + " tables and the seasons", "table"]].map(([t, c, g]) => `<a class="card" style="padding:22px;display:flex;align-items:center;gap:16px">${glyph(g, 44)}<div><div class="display" style="font-size:20px">${t}</div><div class="muted" style="font-size:13px">${c}</div></div></a>`).join("")}
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+      <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:14px">
+        <div class="label">Browse ingredients</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px 28px">
+          ${SHELVES.map((s) => `<div><div style="font-weight:600;margin-bottom:6px">${s.name}</div>${s.families.map((f) => `<div style="padding:2px 0;display:flex;justify-content:space-between"><a>${f[0]}</a><span class="count">${f[1]}</span></div>`).join("")}</div>`).join("")}
+        </div>
+      </div>
+      <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:12px">
+        <div class="label">In season · November</div>
+        <div class="dots" style="line-height:1.9;font-size:15px">${SEASON.November.map((n) => `<a>${n}</a>`).join("")}</div>
+        <div class="label" style="margin-top:10px">Glossary</div>
+        <div class="dots" style="line-height:1.9;color:var(--fg2)">${GLOSSARY.slice(0, 14).map((n) => `<a>${n}</a>`).join("")} <a class="muted">all ${GLOSSARY.length} →</a></div>
+      </div>
+    </div></div>`;
+}
+
+// ── D: Two panes, a browser ─────────────────────────────────────────────────
+function twoPanes() {
+  const nav = (t, items, on) => `<div style="display:flex;flex-direction:column;gap:2px"><div class="label" style="padding:0 10px 6px">${t}</div>${items.map((i) => `<a style="padding:7px 10px;border-radius:8px;display:flex;justify-content:space-between;${i[0] === on ? "background:#eadfd7;font-weight:600" : ""}"><span>${i[0]}</span><span class="count">${i[1] ?? ""}</span></a>`).join("")}</div>`;
+  const meat = SHELVES[0];
+  return `<div style="display:grid;grid-template-columns:280px 1fr;min-height:1000px">
+    <aside style="border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px;background:var(--paper)">
+      ${search("Search…", "padding:9px 12px;font-size:14px")}
+      ${nav("Ingredients", SHELVES.map((s) => [s.name, s.families.reduce((n, f) => n + f[1], 0)]), "Meat")}
+      ${nav("Cooking", [["Techniques", TECHNIQUES.length], ["Equipment", EQUIPMENT.length]])}
+      ${nav("Look up", [["Reference", REFERENCE.length], ["Seasons", ""], ["Glossary", GLOSSARY.length]])}
+    </aside>
+    <main style="padding:32px 40px;display:flex;flex-direction:column;gap:28px">
+      <div><div class="label">Ingredients</div><h1 class="display" style="font-size:42px;margin:4px 0 6px">Meat</h1><div class="muted" style="font-size:16px;max-width:60ch">${meat.line} The further from the hoof and the horn, the more tender.</div></div>
+      <a class="card" style="display:grid;grid-template-columns:auto 1fr;gap:28px;padding:24px;align-items:center">${beefMap(190)}<div><div class="display" style="font-size:28px">Beef</div><div class="muted" style="margin:6px 0 12px">11 cuts, from the shoulder to the hind leg.</div><div class="dots" style="line-height:1.9">${"Chuck · Rib · Striploin · Tenderloin · Rump · Topside · Silverside · Brisket · Short rib · Flank · Shin".split(" · ").map((n) => `<span>${n}</span>`).join("")}</div></div></a>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
+        ${meat.families.slice(1).map((f) => `<a class="card" style="padding:20px;display:flex;gap:18px;align-items:center">${glyph(f[2], 56)}<div><div style="display:flex;gap:10px;align-items:baseline"><span class="display" style="font-size:20px">${f[0]}</span><span class="count">${f[1]} cuts</span></div><div class="muted" style="font-size:13px;margin-top:4px">${f[3]}</div></div></a>`).join("")}
+      </div>
+    </main></div>`;
+}
+
+// ── E: A magazine's front ───────────────────────────────────────────────────
+function magazine() {
+  return `<div class="page" style="display:flex;flex-direction:column;gap:36px">
+    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--fg);padding-bottom:14px">
+      <h1 class="display" style="font-size:40px;margin:0">The Library</h1>
+      <div style="display:flex;gap:22px;align-items:center"><span class="muted">${total} entries</span>${search(undefined, "width:360px;padding:9px 14px")}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:stretch">
+      <a style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:var(--paper);border-radius:var(--r);padding:28px;display:flex;justify-content:center;border:1px solid var(--line)">${beefMap(260)}</div>
+        <div class="label" style="color:var(--brand)">Know your cuts</div>
+        <div class="display" style="font-size:34px;line-height:1.1">Beef, from the shoulder to the hind leg</div>
+        <div class="muted" style="font-size:16px;max-width:60ch">A working muscle braises; a lazy one sears. Eleven cuts, what Australian butchers call them, and what each is for.</div>
+      </a>
+      <div style="display:flex;flex-direction:column;gap:0;border-left:1px solid var(--line);padding-left:32px">
+        <div class="label" style="margin-bottom:10px">In season</div>
+        ${Object.entries(SEASON).map(([m, list], i) => `<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="display" style="font-size:${i === 0 ? 30 : 18}px;margin-bottom:6px">${i === 0 ? m : "Then " + m}</div><div class="dots" style="line-height:1.8;color:${i === 0 ? "var(--fg)" : "var(--fg2)"}">${list.map((n) => `<a>${n}</a>`).join("")}</div></div>`).join("")}
+      </div>
+    </div>
+    <section style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="label">Start here: the techniques everything else uses</div><a class="muted">All ${TECHNIQUES.length} techniques →</a></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">${Object.entries(TECH_LINES).map(([t, l], i) => `<a class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><span class="display" style="font-size:36px;color:var(--line2)">${i + 1}</span><span class="display" style="font-size:20px">${t}</span><span class="muted" style="font-size:13px">${l}</span></a>`).join("")}</div>
+    </section>
+    <section style="display:flex;flex-direction:column;gap:14px">
+      <div class="label">Ingredients</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${families.map((f) => `<a class="card" style="padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">${glyph(f[2], 42)}<span style="font-weight:600">${f[0]}</span><span class="count">${f[1]}</span></a>`).join("")}</div>
+    </section>
+    <section style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px;border-top:1px solid var(--line);padding-top:24px">
+      <div><div class="label" style="margin-bottom:10px">Equipment</div><div class="dots" style="line-height:1.9">${EQUIPMENT.map((n) => `<a>${n}</a>`).join("")}</div></div>
+      <div><div class="label" style="margin-bottom:10px">Look it up</div><div class="dots" style="line-height:1.9">${REFERENCE.map((n) => `<a>${n[0]}</a>`).join("")}</div></div>
+      <div><div class="label" style="margin-bottom:10px">Glossary</div><div class="dots" style="line-height:1.9;color:var(--fg2)">${GLOSSARY.map((n) => `<a>${n}</a>`).join("")}</div></div>
+    </section></div>`;
+}
+
+// ── F: Shelf columns with a ribbon ──────────────────────────────────────────
+function ribbon() {
+  return `<div style="background:var(--paper);border-bottom:1px solid var(--line);padding:28px 40px;display:grid;grid-template-columns:auto 1fr auto;gap:40px;align-items:center">
+      <div><h1 class="display" style="font-size:40px;margin:0">Library</h1><div class="muted">${total} entries</div></div>
+      ${search(undefined, "max-width:560px")}
+      <div style="display:flex;gap:10px;align-items:center"><span class="label">November</span>${SEASON.November.slice(0, 4).map((n) => `<span class="chip" style="background:var(--brand-50);border-color:var(--brand-soft)">${n}</span>`).join("")}<span class="muted">+${SEASON.November.length - 4}</span></div>
+    </div>
+    <div class="page" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0">
+      ${[["Ingredients", SHELVES.map((s) => `<div style="margin-bottom:18px"><div style="font-weight:600;margin-bottom:6px">${s.name}</div>${s.families.map((f) => `<a style="display:flex;align-items:center;gap:10px;padding:4px 0">${glyph(f[2], 22)}<span style="flex:1">${f[0]}</span><span class="count">${f[1]}</span></a>`).join("")}</div>`).join("")],
+         ["Techniques", TECHNIQUES.map((t) => `<a style="display:block;padding:4px 0">${t}</a>`).join("")],
+         ["Equipment", EQUIPMENT.map((t) => `<a style="display:block;padding:4px 0">${t}</a>`).join("")],
+         ["Look it up", REFERENCE.map((t) => `<a style="display:flex;align-items:center;gap:10px;padding:4px 0">${glyph(t[1], 20)}${t[0]}</a>`).join("") + `<div class="label" style="margin:22px 0 8px">Glossary</div><div class="dots" style="line-height:1.8;color:var(--fg2)">${GLOSSARY.map((n) => `<a>${n}</a>`).join("")}</div>`]]
+        .map(([t, body], i) => `<section style="padding:0 28px;${i ? "border-left:1px solid var(--line)" : "padding-left:0"}"><h2 class="display" style="font-size:22px;margin:0 0 16px">${t}</h2>${body}</section>`).join("")}
+    </div>`;
+}
+
+// ── The switcher ───────────────────────────────────────────────────────────
+const LAYOUTS = [
+  ["a", "A · Book index", indexOfABook, "<b>The index at the back of a book.</b> One alphabet of everything, every cut and term, with letters to jump by. Nothing is curated or featured: it is for looking up, not browsing. Honest about the library being reference; least inviting to wander."],
+  ["b", "B · Drawn tiles", drawnTiles, "<b>Every family a tile with its drawing.</b> Shelves as rows of tiles (a cow for Beef, a fish for Fish), techniques, equipment and reference as three plain cards at the foot. Visual and easy to scan; needs a drawing for every family, all in one style."],
+  ["c", "C · Search first", searchFirst, "<b>A reference app: the question first.</b> A big search with example questions, the four shelves as doors, the ingredients as a compact directory, the season and glossary beside. Best if you mostly arrive with a question."],
+  ["d", "D · Two panes", twoPanes, "<b>A browser.</b> The shelves as a menu down the left, the chosen shelf filling the rest: Meat with Beef's map as its lead and the other families as cards. Each shelf gets its own front page; nothing has to fit on one screen."],
+  ["e", "E · Magazine", magazine, "<b>A magazine's front.</b> A feature (Beef with its map) beside the season, then “start here” techniques, the families as a strip of drawn tiles, and equipment, reference and glossary as run-on lists at the foot. The most to look at; the feature would change."],
+  ["f", "F · Ribbon and columns", ribbon, "<b>A department store directory.</b> A band across the top (title, search, this month's produce), then four ruled columns: Ingredients by shelf with small glyphs, Techniques, Equipment, Look it up with the glossary. Dense and calm; everything one glance away."],
+];
+const WIDTHS = [1280, 1440, 1920];
+let layout = location.hash.slice(1) || "b", width = 1440;
+function draw() {
+  const [, , render, note] = LAYOUTS.find((l) => l[0] === layout) ?? LAYOUTS[1];
+  const frame = document.getElementById("frame");
+  frame.style.width = width + "px";
+  frame.innerHTML = topbar() + render();
+  const scale = Math.min(1, (window.innerWidth - 32) / width);
+  frame.style.transform = `scale(${scale})`;
+  const holder = document.getElementById("holder");
+  holder.style.width = width * scale + "px";
+  holder.style.height = frame.scrollHeight * scale + "px";
+  document.getElementById("note").innerHTML = note;
+  document.getElementById("layouts").innerHTML = LAYOUTS.map(([k, name]) => `<button class="${k === layout ? "on" : ""}" data-l="${k}">${name}</button>`).join("");
+  document.getElementById("widths").innerHTML = WIDTHS.map((w) => `<button class="${w === width ? "on" : ""}" data-w="${w}">${w}</button>`).join("");
+}
+document.getElementById("chrome").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.l) { layout = b.dataset.l; location.hash = layout; }
+  if (b.dataset.w) width = Number(b.dataset.w);
+  draw(); window.scrollTo(0, 0);
+});
+addEventListener("resize", draw);
+addEventListener("hashchange", () => { layout = location.hash.slice(1) || "b"; draw(); });
+document.fonts?.ready.then(draw);
+draw();
+</script>
+</body>
+</html>
