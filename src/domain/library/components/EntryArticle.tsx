@@ -10,7 +10,7 @@ import { EntryChips, EntryRows } from "./EntryRows";
 import { SeasonCalendar } from "./SeasonCalendar";
 
 /** One titled run of prose in the article. Nothing to say, nothing drawn. */
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
       <SectionTitle as="h2">{title}</SectionTitle>
@@ -19,7 +19,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Prose({ title, source }: { title: string; source: string | undefined }) {
+export function Prose({ title, source }: { title: string; source: string | undefined }) {
   if (!source) return null;
   return (
     <Section title={title}>
@@ -29,7 +29,7 @@ function Prose({ title, source }: { title: string; source: string | undefined })
 }
 
 /** The cut map's key: which shade means which way of cooking. */
-function DiagramKey() {
+export function DiagramKey() {
   return (
     <ul className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-fg-subtle">
       {(["fast", "roast", "slow"] as const).map((tone) => (
@@ -43,7 +43,7 @@ function DiagramKey() {
 }
 
 /** The twelve months as a strip, the entry's lit: when it is at its best, at a glance. */
-function MonthStrip({ months, now }: { months: readonly Month[]; now: Month }) {
+export function MonthStrip({ months, now }: { months: readonly Month[]; now: Month }) {
   return (
     <div className="flex flex-col gap-1.5">
       <ol className="grid grid-cols-12 gap-0.5" aria-hidden="true">
@@ -123,7 +123,7 @@ export function EntryAside({ entry }: { entry: Entry }) {
 
 function IngredientBody({ entry, now }: { entry: IngredientEntry; now: Month }) {
   // A cut is drawn on its family's map, marked: where on the animal it sits.
-  const drawnOn = library.trail(entry.slug).findLast((up): up is FamilyEntry => up.kind === "family" && up.diagram !== undefined);
+  const drawnOn = drawingFor(entry);
   return (
     <Card size="lg" className="flex flex-col gap-6">
       {drawnOn?.diagram && (
@@ -145,29 +145,42 @@ function IngredientBody({ entry, now }: { entry: IngredientEntry; now: Month }) 
           <MonthStrip months={entry.months} now={now} />
         </Section>
       )}
-      {entry.substitutes && entry.substitutes.length > 0 && (
-        <Section title="Instead">
-          <ul className="flex flex-col gap-1.5">
-            {entry.substitutes.map((substitute) => (
-              <li key={substitute.name} className="leading-relaxed">
-                {substitute.slug ? (
-                  <Link to="/library/$slug" params={{ slug: substitute.slug }} className="font-medium underline underline-offset-2">
-                    {substitute.name}
-                  </Link>
-                ) : (
-                  <span className="font-medium">{substitute.name}</span>
-                )}
-                {substitute.note && <span className="text-fg-subtle">: {substitute.note.charAt(0).toLowerCase() + substitute.note.slice(1)}</span>}
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
+      <Substitutes entry={entry} />
     </Card>
   );
 }
 
-function Table({ entry }: { entry: TableEntry }) {
+/** What will do instead, each linked where the library has it. Nothing listed, nothing drawn. */
+export function Substitutes({ entry }: { entry: IngredientEntry }) {
+  if (!entry.substitutes || entry.substitutes.length === 0) return null;
+  return (
+    <Section title="Instead">
+      <ul className="flex flex-col gap-1.5">
+        {entry.substitutes.map((substitute) => (
+          <li key={substitute.name} className="leading-relaxed">
+            {substitute.slug ? (
+              <Link to="/library/$slug" params={{ slug: substitute.slug }} className="font-medium underline underline-offset-2">
+                {substitute.name}
+              </Link>
+            ) : (
+              <span className="font-medium">{substitute.name}</span>
+            )}
+            {substitute.note && <span className="text-fg-subtle">: {substitute.note.charAt(0).toLowerCase() + substitute.note.slice(1)}</span>}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+/** The family whose drawing an entry sits on: its own for a family, the nearest above it with one for an ingredient. */
+export function drawingFor(entry: Entry): FamilyEntry | undefined {
+  if (entry.kind === "family" && entry.diagram) return entry;
+  if (entry.kind !== "ingredient") return undefined;
+  return library.trail(entry.slug).findLast((up): up is FamilyEntry => up.kind === "family" && up.diagram !== undefined);
+}
+
+export function Table({ entry }: { entry: TableEntry }) {
   return (
     <div className="min-w-0 overflow-x-auto">
       <table className="w-full border-collapse text-sm">

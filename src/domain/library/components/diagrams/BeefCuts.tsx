@@ -76,9 +76,10 @@ const SHIN_HIND_LABEL = { x: 316, y: 192 };
  * The beef cut map: each cut a region to press, opening its entry. `current`
  * marks the cut whose page it is drawn on. Every cut is also listed in words
  * on the page, so the drawing is a shortcut, not the only way in; each
- * region is a link named for its cut all the same.
+ * region is a link named for its cut all the same. `still` draws it with no
+ * links, for a drawing that sits inside a link of its own.
  */
-export function BeefCuts({ current, className }: { current?: string; className?: string }) {
+export function BeefCuts({ current, still = false, className }: { current?: string; still?: boolean; className?: string }) {
   const id = useId().replace(/:/g, "");
   const clip = `${id}-body`;
   return (
@@ -122,15 +123,8 @@ export function BeefCuts({ current, className }: { current?: string; className?:
             />
           );
         const labels: Region["label"][] = region.slug === "beef-shin" ? [region.label, SHIN_HIND_LABEL] : [region.label];
-        return (
-          <Link
-            key={region.slug}
-            to="/library/$slug"
-            params={{ slug: region.slug }}
-            aria-label={region.name}
-            aria-current={here ? "page" : undefined}
-            className="group cursor-pointer outline-none [&:focus-visible>polygon]:stroke-fg-brand [&:focus-visible>path]:stroke-fg-brand"
-          >
+        const drawn = (
+          <>
             {shape}
             {labels.map((label) => (
               <text
@@ -146,6 +140,19 @@ export function BeefCuts({ current, className }: { current?: string; className?:
                 {region.name}
               </text>
             ))}
+          </>
+        );
+        if (still) return <g key={region.slug}>{drawn}</g>;
+        return (
+          <Link
+            key={region.slug}
+            to="/library/$slug"
+            params={{ slug: region.slug }}
+            aria-label={region.name}
+            aria-current={here ? "page" : undefined}
+            className="group cursor-pointer outline-none [&:focus-visible>polygon]:stroke-fg-brand [&:focus-visible>path]:stroke-fg-brand"
+          >
+            {drawn}
           </Link>
         );
       })}

@@ -2,10 +2,10 @@ import type { DiagramId } from "../../library";
 import { BeefCuts } from "./BeefCuts";
 
 /** An entry's drawing by its id, with the member whose page it is drawn on marked. */
-export function Diagram({ id, current }: { id: DiagramId; current?: string }) {
+export function Diagram({ id, current, still, className }: { id: DiagramId; current?: string; still?: boolean; className?: string }) {
   switch (id) {
     case "beef-cuts":
-      return <BeefCuts current={current} />;
+      return <BeefCuts current={current} still={still} className={className} />;
   }
 }
 

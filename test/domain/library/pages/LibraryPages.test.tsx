@@ -85,3 +85,24 @@ test("an entry that is not a food has no recipes to list; one no food matches sa
 test("an unknown entry is not found", async () => {
   expect(await renderRoute("/library/no-such-thing")).toContain(">Not found</h1>");
 });
+
+test("a desktop's library is a field guide's front: the plate, the season and the contents", async () => {
+  const html = await renderRoute("/library", "desktop");
+  expect(html).toContain("A field guide to what you cook with, and how.");
+  // The plate is one link with a still drawing in it: no links inside a link.
+  expect(html).toContain("<title>The cuts of beef</title>");
+  expect(html).not.toContain('href="/library/beef-chuck" aria-label');
+  expect(html).toContain('href="/library/seasons"');
+  for (const shelf of ["Ingredients", "Techniques", "Equipment", "Reference", "Glossary"]) expect(html).toContain(`>${shelf}</`);
+  expect(html).toContain('href="/library/mise-en-place"');
+});
+
+test("a desktop's entry is a plate: the drawing large with the cut lit, its sections as columns, its recipes as photos", async () => {
+  await recipeWith("Ragu", "chuck steak");
+  const html = await renderRoute("/library/beef-chuck", "desktop");
+  expect(html).toContain(">Chuck</h1>");
+  expect(html).toContain("Also called");
+  for (const title of ["What it is", "Cooking", "Buying", "Instead"]) expect(html).toContain(`>${title}</`);
+  expect(html).toContain("Ragu");
+  expect(html).toContain("Lit on the");
+});
