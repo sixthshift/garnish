@@ -66,6 +66,21 @@ function MonthStrip({ months, now }: { months: readonly Month[]; now: Month }) {
 }
 
 function FamilyBody({ entry }: { entry: FamilyEntry }) {
+  return (
+    <Card size="lg" className="flex flex-col gap-5">
+      {entry.diagram && (
+        <figure className="flex flex-col gap-3">
+          <Diagram id={entry.diagram} />
+          <DiagramKey />
+        </figure>
+      )}
+      <Markdown source={entry.about} className="leading-relaxed" />
+    </Card>
+  );
+}
+
+/** A family's members, in its groups and then the rest. */
+function FamilyMembers({ entry }: { entry: FamilyEntry }) {
   const members = library.children(entry.slug);
   const grouped = new Set((entry.groups ?? []).flatMap((group) => group.members));
   const rest = members.filter((member) => !grouped.has(member.slug));
@@ -75,18 +90,9 @@ function FamilyBody({ entry }: { entry: FamilyEntry }) {
   };
   return (
     <>
-      <Card size="lg" className="flex flex-col gap-5">
-        {entry.diagram && (
-          <figure className="flex flex-col gap-3">
-            <Diagram id={entry.diagram} />
-            <DiagramKey />
-          </figure>
-        )}
-        <Markdown source={entry.about} className="leading-relaxed" />
-      </Card>
       {(entry.groups ?? []).map((group) => (
         <Section key={group.title} title={group.title}>
-          <EntryRows entries={group.members.map((slug) => library.get(slug)).filter((each): each is Entry => each !== undefined)} meta={count} />
+          <EntryRows entries={entriesOf(group.members)} meta={count} />
         </Section>
       ))}
       {rest.length > 0 && (
@@ -96,6 +102,23 @@ function FamilyBody({ entry }: { entry: FamilyEntry }) {
       )}
     </>
   );
+}
+
+/**
+ * What an entry points to beyond its own text: a family's members, what a
+ * technique suits. Under the article on a phone; beside it on a desktop,
+ * where each is a column of its own (decisions.md row 207). Nothing to
+ * point to, nothing drawn.
+ */
+export function EntryAside({ entry }: { entry: Entry }) {
+  if (entry.kind === "family") return <FamilyMembers entry={entry} />;
+  if (entry.kind === "technique" && entry.suits && entry.suits.length > 0)
+    return (
+      <Section title="Suits">
+        <EntryChips entries={entriesOf(entry.suits)} />
+      </Section>
+    );
+  return null;
 }
 
 function IngredientBody({ entry, now }: { entry: IngredientEntry; now: Month }) {
@@ -182,9 +205,8 @@ function Table({ entry }: { entry: TableEntry }) {
 const entriesOf = (slugs: readonly string[] | undefined) => (slugs ?? []).map((slug) => library.get(slug)).filter((each): each is Entry => each !== undefined);
 
 /**
- * The body of an entry, in its kind's fixed sections. Prose sits in one card
- * (it is the page's data, design-language rule 1); lists of other entries sit
- * under it in their own.
+ * The body of an entry, in its kind's fixed sections, in one card (it is the
+ * page's data, design-language rule 1). What it points to is `EntryAside`.
  */
 export function EntryArticle({ entry, now }: { entry: Entry; now: Month }) {
   switch (entry.kind) {
@@ -194,19 +216,12 @@ export function EntryArticle({ entry, now }: { entry: Entry; now: Month }) {
       return <IngredientBody entry={entry} now={now} />;
     case "technique":
       return (
-        <>
-          <Card size="lg" className="flex flex-col gap-6">
-            <Prose title="What it is" source={entry.about} />
-            <Prose title="Why it works" source={entry.why} />
-            <Prose title="How" source={entry.how} />
-            <Prose title="What goes wrong" source={entry.pitfalls} />
-          </Card>
-          {entry.suits && entry.suits.length > 0 && (
-            <Section title="Suits">
-              <EntryChips entries={entriesOf(entry.suits)} />
-            </Section>
-          )}
-        </>
+        <Card size="lg" className="flex flex-col gap-6">
+          <Prose title="What it is" source={entry.about} />
+          <Prose title="Why it works" source={entry.why} />
+          <Prose title="How" source={entry.how} />
+          <Prose title="What goes wrong" source={entry.pitfalls} />
+        </Card>
       );
     case "equipment":
       return (
