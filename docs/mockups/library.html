@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <!--
-  The Library's front page on a desktop, five ways (decisions.md row 231).
+  The Library's front page on a desktop: the shortlist, A (an index), B (drawn tiles) and C (search first), three ways each (decisions.md row 231).
   One file, no build. The shelves hold the planned first set (about 150
   entries), not the 34 shipped so far, so each layout is judged at the size it
   will be. The width buttons draw the page at 1280, 1440 or 1920, scaled to fit.
@@ -173,27 +173,6 @@ const beefMap = (h = 200) => `<svg viewBox="10 30 380 188" style="height:${h}px;
 
 const topbar = () => `<div class="topbar"><span class="logo"><i></i>Garnish</span>${["Home", "Plan", "Shopping", "Recipes", "Library"].map((n) => `<span class="nav ${n === "Library" ? "on" : ""}">${n}</span>`).join("")}<span class="cmdk">Search, plan or add anything…</span><span class="nav">Settings</span></div>`;
 
-// ── A: The index of a book ──────────────────────────────────────────────────
-function indexOfABook() {
-  const letters = {};
-  const all = [...families.map((f) => f[0]), ...TECHNIQUES, ...EQUIPMENT, ...REFERENCE.map((r) => r[0]), ...GLOSSARY,
-    ...families.flatMap((f) => f[3].split(" · "))];
-  for (const name of [...new Set(all)].sort((a, b) => a.localeCompare(b, "en", { numeric: true }))) (letters[/[0-9]/.test(name[0]) ? "#" : name[0].toUpperCase()] ??= []).push(name);
-  return `<div class="page" style="display:flex;flex-direction:column;gap:28px">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 0 12px;text-align:center">
-      <div class="label">The library</div>
-      <h1 class="display" style="font-size:54px;margin:0">Everything, A to Z</h1>
-      ${search("Search " + total + " entries…", "width:560px")}
-      <div style="display:flex;gap:6px;margin-top:4px">${Object.keys(letters).map((l) => `<a class="chip" style="padding:4px 9px;font-weight:600">${l}</a>`).join("")}</div>
-    </div>
-    <div class="card" style="padding:32px 40px;column-width:15rem;column-gap:40px">
-      ${Object.entries(letters).map(([l, names]) => `<section style="break-inside:avoid;margin-bottom:22px">
-        <div class="display" style="font-size:26px;color:var(--brand);border-bottom:1px solid var(--line);margin-bottom:8px">${l}</div>
-        ${names.map((n) => `<div style="padding:2.5px 0;${families.some((f) => f[0] === n) ? "font-weight:600" : ""}">${n}</div>`).join("")}
-      </section>`).join("")}
-    </div></div>`;
-}
-
 // ── B: The shelves as drawn tiles ───────────────────────────────────────────
 function drawnTiles() {
   return `<div class="page" style="display:flex;flex-direction:column;gap:36px">
@@ -243,89 +222,224 @@ function searchFirst() {
     </div></div>`;
 }
 
-// ── D: Two panes, a browser ─────────────────────────────────────────────────
-function twoPanes() {
-  const nav = (t, items, on) => `<div style="display:flex;flex-direction:column;gap:2px"><div class="label" style="padding:0 10px 6px">${t}</div>${items.map((i) => `<a style="padding:7px 10px;border-radius:8px;display:flex;justify-content:space-between;${i[0] === on ? "background:#eadfd7;font-weight:600" : ""}"><span>${i[0]}</span><span class="count">${i[1] ?? ""}</span></a>`).join("")}</div>`;
-  const meat = SHELVES[0];
-  return `<div style="display:grid;grid-template-columns:280px 1fr;min-height:1000px">
-    <aside style="border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:22px;background:var(--paper)">
-      ${search("Search…", "padding:9px 12px;font-size:14px")}
-      ${nav("Ingredients", SHELVES.map((s) => [s.name, s.families.reduce((n, f) => n + f[1], 0)]), "Meat")}
-      ${nav("Cooking", [["Techniques", TECHNIQUES.length], ["Equipment", EQUIPMENT.length]])}
-      ${nav("Look up", [["Reference", REFERENCE.length], ["Seasons", ""], ["Glossary", GLOSSARY.length]])}
-    </aside>
-    <main style="padding:32px 40px;display:flex;flex-direction:column;gap:28px">
-      <div><div class="label">Ingredients</div><h1 class="display" style="font-size:42px;margin:4px 0 6px">Meat</h1><div class="muted" style="font-size:16px;max-width:60ch">${meat.line} The further from the hoof and the horn, the more tender.</div></div>
-      <a class="card" style="display:grid;grid-template-columns:auto 1fr;gap:28px;padding:24px;align-items:center">${beefMap(190)}<div><div class="display" style="font-size:28px">Beef</div><div class="muted" style="margin:6px 0 12px">11 cuts, from the shoulder to the hind leg.</div><div class="dots" style="line-height:1.9">${"Chuck · Rib · Striploin · Tenderloin · Rump · Topside · Silverside · Brisket · Short rib · Flank · Shin".split(" · ").map((n) => `<span>${n}</span>`).join("")}</div></div></a>
-      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px">
-        ${meat.families.slice(1).map((f) => `<a class="card" style="padding:20px;display:flex;gap:18px;align-items:center">${glyph(f[2], 56)}<div><div style="display:flex;gap:10px;align-items:baseline"><span class="display" style="font-size:20px">${f[0]}</span><span class="count">${f[1]} cuts</span></div><div class="muted" style="font-size:13px;margin-top:4px">${f[3]}</div></div></a>`).join("")}
-      </div>
-    </main></div>`;
+// ── More to draw with: the kinds, the other names, the technique glyphs ────
+Object.assign(P, {
+  pot: '<path d="M8 20h32v14a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z"/><path d="M4 20h40M18 14c0-3 2-3 2-6M28 14c0-3 2-3 2-6M20 20v-2a4 4 0 0 1 8 0v2"/>',
+  flame: '<path d="M24 42c-8 0-12-5-12-11 0-8 8-11 8-20 5 3 8 8 8 13 2-1 3-3 3-5 3 3 5 7 5 12 0 6-4 11-12 11z"/><path d="M24 42c-3 0-5-2-5-5 0-3 3-5 3-8 3 2 6 5 6 8s-2 5-4 5z"/>',
+  knife: '<path d="M6 34L34 8c3-1 6 2 4 5L16 36z"/><path d="M16 36l4 4-6 4-4-4 4-6"/>',
+  whisk: '<path d="M24 26c-8-6-8-18 0-20 8 2 8 14 0 20zM24 26c-4-5-4-15 0-18M24 26c4-5 4-15 0-18M24 26v16"/>',
+  thermo: '<path d="M20 30V10a4 4 0 0 1 8 0v20a7 7 0 1 1-8 0z"/><path d="M24 16v18"/>',
+  book: '<path d="M8 10h12a4 4 0 0 1 4 4v26a3 3 0 0 0-3-3H8zM40 10H28a4 4 0 0 0-4 4v26a3 3 0 0 1 3-3h13z"/>',
+});
+const TECH_GLYPH = { Braising: "pot", Searing: "flame", Roasting: "flame", "Resting meat": "thermo", Poaching: "pot", Steaming: "pot", Blanching: "pot", "Stir-frying": "pan", Emulsifying: "whisk", Deglazing: "pan", Brining: "jug", Pickling: "jug", Fermenting: "jug", Proving: "wheat", "Knife cuts": "knife" };
+const EQUIP_GLYPH = { "Cast iron pan": "pan", "Carbon steel pan": "pan", Wok: "pan", "Dutch oven": "pot", "Pressure cooker": "pot", "Rice cooker": "pot", "Stand mixer": "whisk", "Chef's knife": "knife", "Probe thermometer": "thermo", "Mortar and pestle": "jug", Microplane: "knife", "Sheet pan": "table" };
+const ALSO = { "Gravy beef": "Shin", "Scotch fillet": "Rib", "Eye fillet": "Tenderloin", Porterhouse: "Striploin", Sirloin: "Striploin", "Casserole steak": "Chuck", "Osso buco": "Shin", Picanha: "Rump", "Corned beef": "Silverside", "Plum tomato": "Roma", "Egg tomato": "Roma", Scallion: "Spring onion", Cilantro: "Coriander", "Lamb cutlets": "Rack", Pancetta: "Belly", "Cream, thick": "Double", "King prawns": "Prawns", Bavette: "Flank" };
+const kindOf = (name) => families.some((f) => f[0] === name) ? "family" : TECHNIQUES.includes(name) ? "technique" : EQUIPMENT.includes(name) ? "tool" : REFERENCE.some((r) => r[0] === name) ? "table" : GLOSSARY.includes(name) ? "term" : "ingredient";
+const familyOf = (name) => families.find((f) => f[3].split(" · ").includes(name))?.[0];
+const allNames = () => [...new Set([...families.map((f) => f[0]), ...TECHNIQUES, ...EQUIPMENT, ...REFERENCE.map((r) => r[0]), ...GLOSSARY, ...families.flatMap((f) => f[3].split(" · "))])];
+const byLetter = (names) => {
+  const letters = {};
+  for (const name of [...names].sort((a, b) => a.localeCompare(b, "en", { numeric: true }))) (letters[/[0-9]/.test(name[0]) ? "#" : name[0].toUpperCase()] ??= []).push(name);
+  return letters;
+};
+const KIND_LABEL = { family: "family", ingredient: "", technique: "technique", tool: "tool", table: "table", term: "term" };
+
+// ── A1: the index, plain ────────────────────────────────────────────────────
+function a1() {
+  const letters = byLetter(allNames());
+  return `<div class="page" style="display:flex;flex-direction:column;gap:28px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 0 12px;text-align:center">
+      <div class="label">The library</div>
+      <h1 class="display" style="font-size:54px;margin:0">Everything, A to Z</h1>
+      ${search("Search " + total + " entries…", "width:560px")}
+      <div style="display:flex;gap:6px;margin-top:4px">${Object.keys(letters).map((l) => `<a class="chip" style="padding:4px 9px;font-weight:600">${l}</a>`).join("")}</div>
+    </div>
+    <div class="card" style="padding:32px 40px;column-width:15rem;column-gap:40px">
+      ${Object.entries(letters).map(([l, names]) => `<section style="break-inside:avoid;margin-bottom:22px">
+        <div class="display" style="font-size:26px;color:var(--brand);border-bottom:1px solid var(--line);margin-bottom:8px">${l}</div>
+        ${names.map((n) => `<div style="padding:2.5px 0;${kindOf(n) === "family" ? "font-weight:600" : ""}">${n}</div>`).join("")}
+      </section>`).join("")}
+    </div></div>`;
 }
 
-// ── E: A magazine's front ───────────────────────────────────────────────────
-function magazine() {
-  return `<div class="page" style="display:flex;flex-direction:column;gap:36px">
-    <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--fg);padding-bottom:14px">
-      <h1 class="display" style="font-size:40px;margin:0">The Library</h1>
-      <div style="display:flex;gap:22px;align-items:center"><span class="muted">${total} entries</span>${search(undefined, "width:360px;padding:9px 14px")}</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:stretch">
-      <a style="display:flex;flex-direction:column;gap:16px">
-        <div style="background:var(--paper);border-radius:var(--r);padding:28px;display:flex;justify-content:center;border:1px solid var(--line)">${beefMap(260)}</div>
-        <div class="label" style="color:var(--brand)">Know your cuts</div>
-        <div class="display" style="font-size:34px;line-height:1.1">Beef, from the shoulder to the hind leg</div>
-        <div class="muted" style="font-size:16px;max-width:60ch">A working muscle braises; a lazy one sears. Eleven cuts, what Australian butchers call them, and what each is for.</div>
-      </a>
-      <div style="display:flex;flex-direction:column;gap:0;border-left:1px solid var(--line);padding-left:32px">
-        <div class="label" style="margin-bottom:10px">In season</div>
-        ${Object.entries(SEASON).map(([m, list], i) => `<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="display" style="font-size:${i === 0 ? 30 : 18}px;margin-bottom:6px">${i === 0 ? m : "Then " + m}</div><div class="dots" style="line-height:1.8;color:${i === 0 ? "var(--fg)" : "var(--fg2)"}">${list.map((n) => `<a>${n}</a>`).join("")}</div></div>`).join("")}
+// ── A2: the index of a real book: other names as "see", families with their members ──
+function a2() {
+  const names = [...allNames(), ...Object.keys(ALSO)];
+  const letters = byLetter(names);
+  const line = (n) => {
+    if (ALSO[n]) return `<div style="padding:2.5px 0;color:var(--fg2)"><i>${n}</i>, <span class="muted">see</span> ${ALSO[n]}</div>`;
+    const kind = kindOf(n);
+    if (kind === "family") {
+      const fam = families.find((f) => f[0] === n);
+      return `<div style="padding:3px 0"><b>${n}</b><div style="padding-left:14px;font-size:13px;color:var(--fg2);line-height:1.6">${fam[3]}</div></div>`;
+    }
+    const fam = familyOf(n);
+    return `<div style="padding:2.5px 0;display:flex;justify-content:space-between;gap:8px"><span>${n}${fam ? `<span class="muted" style="font-size:12.5px">, ${fam.toLowerCase()}</span>` : ""}</span>${KIND_LABEL[kind] ? `<span class="muted" style="font-size:11.5px;font-style:italic">${KIND_LABEL[kind]}</span>` : ""}</div>`;
+  };
+  return `<div style="display:grid;grid-template-columns:64px 1fr 300px;min-height:1200px">
+    <nav style="border-right:1px solid var(--line);padding:28px 0;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative">
+      ${Object.keys(letters).map((l, i) => `<a style="font:600 13px var(--ui);padding:3px 8px;border-radius:6px;${i === 2 ? "background:var(--brand);color:#fff" : "color:var(--fg2)"}">${l}</a>`).join("")}
+    </nav>
+    <main style="padding:32px 40px;display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line);padding-bottom:18px">
+        <div><h1 class="display" style="font-size:44px;margin:0">Index</h1><div class="muted">Every entry, and every other name a thing goes by.</div></div>
+        ${search(undefined, "width:380px")}
       </div>
-    </div>
-    <section style="display:flex;flex-direction:column;gap:14px">
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="label">Start here: the techniques everything else uses</div><a class="muted">All ${TECHNIQUES.length} techniques →</a></div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">${Object.entries(TECH_LINES).map(([t, l], i) => `<a class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><span class="display" style="font-size:36px;color:var(--line2)">${i + 1}</span><span class="display" style="font-size:20px">${t}</span><span class="muted" style="font-size:13px">${l}</span></a>`).join("")}</div>
-    </section>
-    <section style="display:flex;flex-direction:column;gap:14px">
-      <div class="label">Ingredients</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${families.map((f) => `<a class="card" style="padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">${glyph(f[2], 42)}<span style="font-weight:600">${f[0]}</span><span class="count">${f[1]}</span></a>`).join("")}</div>
-    </section>
-    <section style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px;border-top:1px solid var(--line);padding-top:24px">
-      <div><div class="label" style="margin-bottom:10px">Equipment</div><div class="dots" style="line-height:1.9">${EQUIPMENT.map((n) => `<a>${n}</a>`).join("")}</div></div>
-      <div><div class="label" style="margin-bottom:10px">Look it up</div><div class="dots" style="line-height:1.9">${REFERENCE.map((n) => `<a>${n[0]}</a>`).join("")}</div></div>
-      <div><div class="label" style="margin-bottom:10px">Glossary</div><div class="dots" style="line-height:1.9;color:var(--fg2)">${GLOSSARY.map((n) => `<a>${n}</a>`).join("")}</div></div>
-    </section></div>`;
+      <div style="column-width:17rem;column-gap:44px">
+        ${Object.entries(letters).map(([l, ns]) => `<section style="margin-bottom:22px">
+          <div class="display" style="font-size:30px;line-height:1;margin-bottom:8px;break-after:avoid">${l}</div>
+          ${ns.map(line).join("")}
+        </section>`).join("")}
+      </div>
+    </main>
+    <aside style="border-left:1px solid var(--line);padding:32px 24px;display:flex;flex-direction:column;gap:22px;background:var(--paper)">
+      <div><div class="label" style="margin-bottom:8px">In season</div><div class="display" style="font-size:24px;margin-bottom:6px">November</div><div style="line-height:1.9">${SEASON.November.map((n) => `<div>${n}</div>`).join("")}</div></div>
+      <div><div class="label" style="margin-bottom:8px">Shelves</div>${["Ingredients", "Techniques", "Equipment", "Reference", "Glossary"].map((n) => `<div style="padding:3px 0">${n}</div>`).join("")}</div>
+    </aside></div>`;
 }
 
-// ── F: Shelf columns with a ribbon ──────────────────────────────────────────
-function ribbon() {
-  return `<div style="background:var(--paper);border-bottom:1px solid var(--line);padding:28px 40px;display:grid;grid-template-columns:auto 1fr auto;gap:40px;align-items:center">
-      <div><h1 class="display" style="font-size:40px;margin:0">Library</h1><div class="muted">${total} entries</div></div>
-      ${search(undefined, "max-width:560px")}
-      <div style="display:flex;gap:10px;align-items:center"><span class="label">November</span>${SEASON.November.slice(0, 4).map((n) => `<span class="chip" style="background:var(--brand-50);border-color:var(--brand-soft)">${n}</span>`).join("")}<span class="muted">+${SEASON.November.length - 4}</span></div>
+// ── A3: the index as a dictionary: each entry its line, on two pages ────────
+function a3() {
+  const names = allNames().filter((n) => kindOf(n) !== "ingredient" || familyOf(n));
+  const letters = byLetter(names);
+  const lineOf = (n) => {
+    const k = kindOf(n);
+    if (k === "family") return families.find((f) => f[0] === n)[3].split(" · ").length + " kinds: " + families.find((f) => f[0] === n)[3];
+    if (k === "technique") return TECH_LINES[n] ?? "A way of cooking.";
+    if (k === "tool") return "Equipment.";
+    if (k === "table") return "A table to look things up in.";
+    if (k === "term") return "A word, defined.";
+    return "In " + (familyOf(n) ?? "the library") + ".";
+  };
+  const shown = Object.entries(letters).filter(([l]) => "BCDEF".includes(l));
+  return `<div class="page" style="display:flex;flex-direction:column;gap:24px">
+    <div style="display:flex;align-items:center;gap:28px">
+      <h1 class="display" style="font-size:44px;margin:0">Library</h1>
+      ${search(undefined, "flex:1;max-width:520px")}
+      <div style="display:flex;gap:3px;margin-left:auto">${Object.keys(letters).map((l) => `<a style="font:600 12.5px var(--ui);padding:5px 7px;border-radius:6px;${l === "B" ? "background:#eadfd7" : "color:var(--fg2)"}">${l}</a>`).join("")}</div>
     </div>
-    <div class="page" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0">
-      ${[["Ingredients", SHELVES.map((s) => `<div style="margin-bottom:18px"><div style="font-weight:600;margin-bottom:6px">${s.name}</div>${s.families.map((f) => `<a style="display:flex;align-items:center;gap:10px;padding:4px 0">${glyph(f[2], 22)}<span style="flex:1">${f[0]}</span><span class="count">${f[1]}</span></a>`).join("")}</div>`).join("")],
-         ["Techniques", TECHNIQUES.map((t) => `<a style="display:block;padding:4px 0">${t}</a>`).join("")],
-         ["Equipment", EQUIPMENT.map((t) => `<a style="display:block;padding:4px 0">${t}</a>`).join("")],
-         ["Look it up", REFERENCE.map((t) => `<a style="display:flex;align-items:center;gap:10px;padding:4px 0">${glyph(t[1], 20)}${t[0]}</a>`).join("") + `<div class="label" style="margin:22px 0 8px">Glossary</div><div class="dots" style="line-height:1.8;color:var(--fg2)">${GLOSSARY.map((n) => `<a>${n}</a>`).join("")}</div>`]]
-        .map(([t, body], i) => `<section style="padding:0 28px;${i ? "border-left:1px solid var(--line)" : "padding-left:0"}"><h2 class="display" style="font-size:22px;margin:0 0 16px">${t}</h2>${body}</section>`).join("")}
-    </div>`;
+    <div class="card" style="padding:40px 48px;display:grid;grid-template-columns:1fr 1fr;gap:0 56px;position:relative">
+      <div style="position:absolute;top:32px;bottom:32px;left:50%;border-left:1px solid var(--line)"></div>
+      ${[shown.slice(0, 2), shown.slice(2, 5)].map((page) => `<div>${page.map(([l, ns]) => `<section style="margin-bottom:26px">
+        <div style="display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--fg);padding-bottom:6px;margin-bottom:12px"><span class="display" style="font-size:34px;line-height:1">${l}</span><span class="muted" style="font-size:12px">${ns[0]} – ${ns.at(-1)}</span></div>
+        ${ns.map((n) => `<div style="display:grid;grid-template-columns:150px 1fr auto;gap:14px;padding:6px 0;border-bottom:1px dotted var(--line2)">
+          <span style="font-weight:${kindOf(n) === "family" ? 700 : 600}">${n}</span><span class="muted" style="font-size:13px;line-height:1.45">${lineOf(n)}</span><span class="muted" style="font-size:11.5px;font-style:italic">${KIND_LABEL[kindOf(n)] || (familyOf(n) ?? "").toLowerCase()}</span></div>`).join("")}
+      </section>`).join("")}</div>`).join("")}
+    </div>
+    <div class="muted" style="text-align:center">B to F of ${Object.keys(letters).length} letters · the letters above turn the page</div></div>`;
+}
+
+// ── B1: drawn tiles, as first drawn ─────────────────────────────────────────
+const b1 = drawnTiles;
+
+// ── B2: big drawn tiles, the drawing on a panel of its own ──────────────────
+function b2() {
+  const tile = (name, count, g, members, wide = false) => `<a class="card" style="overflow:hidden;display:flex;flex-direction:column;${wide ? "grid-column:span 2" : ""}">
+      <div style="background:var(--sunk);display:flex;align-items:center;justify-content:center;height:150px;color:var(--fg2)">${name === "Beef" ? beefMap(130) : glyph(g, 84)}</div>
+      <div style="padding:16px 18px;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="display" style="font-size:21px">${name}</span><span class="count">${count}</span></div>
+        <div class="muted" style="font-size:12.5px;line-height:1.45">${members}</div></div></a>`;
+  return `<div class="page" style="display:flex;flex-direction:column;gap:40px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:24px">
+      <div><h1 class="display" style="font-size:48px;margin:0">Library</h1><div class="muted" style="font-size:16px;margin-top:4px">What you cook with, and how.</div></div>
+      <div style="display:flex;gap:10px;align-items:center">${["Ingredients", "Techniques", "Equipment", "Reference", "Glossary"].map((n, i) => `<a class="chip" style="${i === 0 ? "background:#eadfd7;border-color:transparent;font-weight:600" : ""}">${n}</a>`).join("")}${search("Search…", "width:280px;padding:9px 14px")}</div>
+    </div>
+    ${SHELVES.slice(0, 3).map((s) => `<section style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:baseline;gap:14px"><h2 class="display" style="font-size:26px;margin:0">${s.name}</h2><span class="muted">${s.line}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px">${s.families.map((f) => tile(f[0], f[1], f[2], f[3], f[0] === "Beef")).join("")}</div>
+    </section>`).join("")}
+    <div class="muted" style="text-align:center">Pantry, Dairy and eggs, Native Australian below, then Techniques and Equipment as tiles of their own…</div></div>`;
+}
+
+// ── B3: one mosaic, everything a tile ───────────────────────────────────────
+function b3() {
+  const t = (name, sub, g, opts = {}) => `<a class="card" style="padding:${opts.big ? 24 : 16}px;display:flex;flex-direction:column;gap:8px;grid-column:span ${opts.w ?? 1};grid-row:span ${opts.h ?? 1};${opts.tint ? `background:${opts.tint};` : ""}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">${opts.big ? "" : glyph(g, 34)}${opts.count ? `<span class="count">${opts.count}</span>` : ""}</div>
+      ${opts.big ? `<div style="flex:1;display:flex;align-items:center;justify-content:center">${beefMap(210)}</div>` : ""}
+      <div style="margin-top:auto"><div class="display" style="font-size:${opts.big ? 28 : 17}px">${name}</div>${sub ? `<div class="muted" style="font-size:12px;line-height:1.4;margin-top:2px">${sub}</div>` : ""}</div></a>`;
+  const famTiles = families.filter((f) => f[0] !== "Beef").map((f) => t(f[0], "", f[2], { count: f[1] }));
+  const techTiles = TECHNIQUES.slice(0, 6).map((n) => t(n, "", TECH_GLYPH[n], { tint: "var(--brand-50)" }));
+  const toolTiles = EQUIPMENT.slice(0, 4).map((n) => t(n, "", EQUIP_GLYPH[n], { tint: "#faf3e6" }));
+  return `<div class="page" style="display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:24px">
+      <h1 class="display" style="font-size:44px;margin:0">Library</h1>
+      <div style="display:flex;gap:16px;align-items:center;font-size:13px"><span style="display:flex;gap:6px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:var(--paper);border:1px solid var(--line2)"></i>Ingredients</span><span style="display:flex;gap:6px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:var(--brand-50);border:1px solid var(--brand-soft)"></i>Techniques</span><span style="display:flex;gap:6px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:#faf3e6;border:1px solid #ecdcbc"></i>Equipment</span>${search("Search…", "width:300px;padding:9px 14px")}</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:128px;grid-auto-flow:dense;gap:12px">
+      ${t("Beef", "11 cuts, from the shoulder to the hind leg.", "cow", { big: true, w: 4, h: 3, count: 11 })}
+      <div class="card" style="grid-column:span 2;grid-row:span 3;padding:20px;display:flex;flex-direction:column;gap:10px"><div class="label">In season</div><div class="display" style="font-size:26px">November</div><div style="line-height:1.9">${SEASON.November.map((n) => `<div>${n}</div>`).join("")}</div></div>
+      ${[...famTiles.slice(0, 6), ...techTiles.slice(0, 3), ...famTiles.slice(6, 12), ...toolTiles.slice(0, 2), ...techTiles.slice(3), ...famTiles.slice(12), ...toolTiles.slice(2)].join("")}
+      ${t("Doneness temperatures", "Rare to well done.", "thermo", { w: 2 })}${t("Glossary", GLOSSARY.length + " terms, fond to zest.", "book", { w: 2 })}
+    </div></div>`;
+}
+
+// ── C1: search first, as first drawn ────────────────────────────────────────
+const c1 = searchFirst;
+
+// ── C2: search first, with a search typed: answers grouped as they come ─────
+function c2() {
+  const group = (title, rows) => `<div style="display:flex;flex-direction:column;gap:2px"><div class="label" style="padding:0 14px 6px">${title}</div>${rows.join("")}</div>`;
+  const row = (name, sub, g, on = false) => `<div style="display:flex;align-items:center;gap:14px;padding:9px 14px;border-radius:10px;${on ? "background:var(--sunk)" : ""}">${glyph(g, 28)}<div style="flex:1"><div style="font-weight:600">${name}</div><div class="muted" style="font-size:12.5px">${sub}</div></div>${on ? '<kbd style="font:500 11px var(--ui);border:1px solid var(--line2);border-radius:5px;padding:1px 6px;color:var(--muted)">Enter</kbd>' : ""}</div>`;
+  return `<div class="page" style="display:flex;flex-direction:column;align-items:center;gap:22px;padding-top:56px;min-height:1000px">
+    <h1 class="display" style="font-size:44px;margin:0">What do you want to know?</h1>
+    <div style="width:720px;display:flex;flex-direction:column">
+      <div class="search" style="padding:16px 20px;font-size:17px;color:var(--fg);border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft);border-radius:14px 14px 0 0">${searchIcon}<span>chuck<span style="border-left:1.5px solid var(--fg);margin-left:1px"></span></span></div>
+      <div class="card" style="border-top:0;border-radius:0 0 14px 14px;padding:16px 8px;display:flex;flex-direction:column;gap:18px;box-shadow:0 16px 40px rgba(60,40,30,.1)">
+        ${group("Ingredients", [row("Chuck", "Beef · the shoulder: rich, marbled. Braise it.", "cow", true), row("Shin", "Beef · also sold as gravy beef; braises like chuck", "cow"), row("Short rib", "Beef · richer, on the bone", "cow")])}
+        ${group("Techniques", [row("Braising", "Browning, then cooking slowly, covered, in liquid.", "pot")])}
+        ${group("Your recipes with it", [`<div style="display:flex;gap:12px;padding:4px 14px">${["Slow-cooked ragù", "Beef rendang", "Red wine pie"].map((n) => `<div style="flex:1;display:flex;flex-direction:column;gap:6px"><div style="aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,#c9a58a,#8f5f45)"></div><span style="font-weight:500;font-size:13px">${n}</span></div>`).join("")}</div>`])}
+      </div>
+    </div>
+    <div class="muted" style="font-size:13px">The page under the search, shelves and season, as C1, waits below while you type.</div></div>`;
+}
+
+// ── C3: the shelves as the questions they answer ────────────────────────────
+function c3() {
+  const door = (q, shelf, g, examples, n) => `<a class="card" style="padding:24px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">${glyph(g, 44)}<span class="count">${n}</span></div>
+      <div><div class="display" style="font-size:24px;line-height:1.15">${q}</div><div class="label" style="margin-top:6px">${shelf}</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:auto">${examples.map((e) => `<div style="display:flex;gap:8px;color:var(--fg2)"><span class="muted">→</span>${e}</div>`).join("")}</div></a>`;
+  return `<div class="page" style="display:flex;flex-direction:column;gap:32px">
+    <div style="display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;padding:20px 0 8px">
+      <div><div class="label" style="margin-bottom:6px">The library</div><h1 class="display" style="font-size:52px;margin:0;line-height:1.05">Ask the kitchen.</h1></div>
+      ${search("Chuck, braising, how hot is medium-rare…", "width:520px;padding:15px 18px;font-size:16px")}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px">
+      ${door("What is it?", "Ingredients", "cow", ["What is gravy beef?", "Waxy or floury potato?", "Which rice for risotto?"], 156)}
+      ${door("How do I do it?", "Techniques", "pot", ["How do I braise?", "Why rest meat?", "How to blanch greens"], TECHNIQUES.length)}
+      ${door("What do I use?", "Equipment", "pan", ["Cast iron or carbon steel?", "Do I need a wok?", "Looking after a knife"], EQUIPMENT.length)}
+      ${door("How much? How hot?", "Reference", "thermo", ["Medium-rare temperature", "Rice to water", "Oil smoke points"], REFERENCE.length)}
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+      <div class="card" style="padding:24px;display:flex;flex-direction:column;gap:14px">
+        <div class="label">Every ingredient</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px 28px">
+          ${SHELVES.map((s) => `<div><div style="font-weight:600;margin-bottom:6px">${s.name}</div>${s.families.map((f) => `<div style="padding:2px 0;display:flex;align-items:center;gap:8px">${glyph(f[2], 18)}<a style="flex:1">${f[0]}</a><span class="count">${f[1]}</span></div>`).join("")}</div>`).join("")}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card" style="padding:24px"><div class="label" style="margin-bottom:8px">What's good now</div><div class="display" style="font-size:24px;margin-bottom:8px">November</div><div class="dots" style="line-height:1.9">${SEASON.November.map((n) => `<a>${n}</a>`).join("")}</div></div>
+        <div class="card" style="padding:24px"><div class="label" style="margin-bottom:8px">What does it mean?</div><div class="dots" style="line-height:1.9;color:var(--fg2)">${GLOSSARY.slice(0, 16).map((n) => `<a>${n}</a>`).join("")} <a class="muted">all ${GLOSSARY.length} →</a></div></div>
+      </div>
+    </div></div>`;
 }
 
 // ── The switcher ───────────────────────────────────────────────────────────
 const LAYOUTS = [
-  ["a", "A · Book index", indexOfABook, "<b>The index at the back of a book.</b> One alphabet of everything, every cut and term, with letters to jump by. Nothing is curated or featured: it is for looking up, not browsing. Honest about the library being reference; least inviting to wander."],
-  ["b", "B · Drawn tiles", drawnTiles, "<b>Every family a tile with its drawing.</b> Shelves as rows of tiles (a cow for Beef, a fish for Fish), techniques, equipment and reference as three plain cards at the foot. Visual and easy to scan; needs a drawing for every family, all in one style."],
-  ["c", "C · Search first", searchFirst, "<b>A reference app: the question first.</b> A big search with example questions, the four shelves as doors, the ingredients as a compact directory, the season and glossary beside. Best if you mostly arrive with a question."],
-  ["d", "D · Two panes", twoPanes, "<b>A browser.</b> The shelves as a menu down the left, the chosen shelf filling the rest: Meat with Beef's map as its lead and the other families as cards. Each shelf gets its own front page; nothing has to fit on one screen."],
-  ["e", "E · Magazine", magazine, "<b>A magazine's front.</b> A feature (Beef with its map) beside the season, then “start here” techniques, the families as a strip of drawn tiles, and equipment, reference and glossary as run-on lists at the foot. The most to look at; the feature would change."],
-  ["f", "F · Ribbon and columns", ribbon, "<b>A department store directory.</b> A band across the top (title, search, this month's produce), then four ruled columns: Ingredients by shelf with small glyphs, Techniques, Equipment, Look it up with the glossary. Dense and calm; everything one glance away."],
+  ["a1", "A1 · Index", a1, "<b>A · The book index, plain.</b> One alphabet of everything, letters to jump by. As first drawn."],
+  ["a2", "A2 · Real index", a2, "<b>A · An index as a book has one.</b> The other names a thing goes by are in it as <i>see</i> lines (<i>Gravy beef, see Shin</i>), each cut says its family, each entry not an ingredient says its kind, a family lists its members under it. A letter rail down the left that stays put; this month and the shelves down the right."],
+  ["a3", "A3 · Dictionary", a3, "<b>A · The index as a dictionary.</b> Two facing pages, each entry its name, its line and its kind on one ruled row, a heavy rule under each letter with the first and last word on it. The letters across the top turn the page: a few letters at a time rather than the whole alphabet."],
+  ["b1", "B1 · Tiles", b1, "<b>B · Drawn tiles, as first drawn.</b> A shelf a row of small tiles, a drawing and the members on each; techniques, equipment and reference as three plain cards at the foot."],
+  ["b2", "B2 · Big tiles", b2, "<b>B · Bigger tiles, the drawing on its own panel.</b> Beef twice the width with its cut map; the shelves as chips beside the search, so Techniques or Equipment is its own page of tiles rather than a footnote. Fewer, larger, more to look at."],
+  ["b3", "B3 · Mosaic", b3, "<b>B · One mosaic, everything a tile.</b> Like Home's desktop: Beef's map large, the season beside it, and the families, techniques and equipment all tiles in one grid, each kind its own faint tint (keyed at the top). Lively, but nothing is in order."],
+  ["c1", "C1 · Search first", c1, "<b>C · Search first, as first drawn.</b> The question, the example questions, the four shelves as doors, the ingredients as a directory, the season and glossary beside."],
+  ["c2", "C2 · Search typed", c2, "<b>C · What the search does as you type “chuck”.</b> The answers grouped under the box: ingredients (Chuck first, then what stands in for it), techniques, and your own recipes made with it. Enter opens the first. This is the page's main act; what sits under it matters less."],
+  ["c3", "C3 · Questions", c3, "<b>C · The shelves as the questions they answer.</b> “What is it?”, “How do I do it?”, “What do I use?”, “How much? How hot?”, each a door with examples under it, then every ingredient as a directory, the season and the glossary as “What does it mean?”."],
 ];
 const WIDTHS = [1280, 1440, 1920];
-let layout = location.hash.slice(1) || "b", width = 1440;
+let layout = location.hash.slice(1) || "a1", width = 1440;
 function draw() {
-  const [, , render, note] = LAYOUTS.find((l) => l[0] === layout) ?? LAYOUTS[1];
+  const [, , render, note] = LAYOUTS.find((l) => l[0] === layout) ?? LAYOUTS[0];
   const frame = document.getElementById("frame");
   frame.style.width = width + "px";
   frame.innerHTML = topbar() + render();
@@ -345,7 +459,7 @@ document.getElementById("chrome").addEventListener("click", (e) => {
   draw(); window.scrollTo(0, 0);
 });
 addEventListener("resize", draw);
-addEventListener("hashchange", () => { layout = location.hash.slice(1) || "b"; draw(); });
+addEventListener("hashchange", () => { layout = location.hash.slice(1) || "a1"; draw(); });
 document.fonts?.ready.then(draw);
 draw();
 </script>
