@@ -36,7 +36,17 @@ Rules:
 
 ## Tasks
 
-_(none: the next stage is written here when it is chosen, as `## Mxx Title` with `- [ ] **Mxx.y Name.**` tasks)_
+## M53 The Library (decisions.md row 231)
+
+The section, its pages, the tab bar's place and a first batch of content (Meat › Beef and its eleven cuts with the cut map, Tomatoes and five varieties, three techniques, three pieces of equipment, doneness, the seasons, five terms) are in. The UI is refined in place with Jason; what is left:
+
+- [ ] **M53.1 Lamb, pork and chicken.** Families and cuts, each family's map in the beef map's style (same frame, line, tones and type).
+- [ ] **M53.2 Fish and the everyday produce.** Australian fish and shellfish; potatoes, onions, chillies, citrus, herbs, leafy greens, with their months.
+- [ ] **M53.3 Pantry.** Rice, flours, pasta shapes, salts, vinegars, oils, soy and fish sauces.
+- [ ] **M53.4 Techniques, tools and tables.** A dozen of each; the ratio table (bread, vinaigrette, custard, brine).
+- [ ] **M53.5 Correcting a match.** Settings › Foods links a food to an entry or unlinks it; the correction is kept (a table of the household's, so it is in the backup) and wins over the names.
+- [ ] **M53.6 A note on an entry.** The household's line on any entry, kept and backed up.
+- [ ] **M53.7 From where you are.** An ingredient line opens its food's entry; In season on Home; the sprig's search finds entries.
 
 ## Blocked
 

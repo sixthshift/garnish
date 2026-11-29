@@ -78,6 +78,7 @@ describe("buildOptions", () => {
       ["Go to", "Plan"],
       ["Go to", "Shopping"],
       ["Go to", "Recipes"],
+      ["Go to", "Library"],
       ["Go to", "Settings"],
     ]);
     expect(options[1]).toMatchObject({ kind: "go", hint: "5 empty nights", target: { to: "/plan/fill", search: { week: "2026-11-09" } } });

@@ -21,7 +21,7 @@ function walk(dir: string, out: string[] = []): string[] {
 
 /**
  * Every folder that declares a surface. Under `src/domain` the top level is the
- * app's sections (home, plan, shopping, recipes); each holds its logic as
+ * app's sections (home, plan, shopping, recipes, library); each holds its logic as
  * modules one level down (`src/domain/recipes/recipe`), beside the section's
  * screens in `pages/` and `components/` and its addresses in `routes/`, which
  * are not modules (a `routes/index.ts` puts a subtree together). A feature of

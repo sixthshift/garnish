@@ -1,0 +1,87 @@
+// The library's two pages through the real route tree: the shelves and the
+// search, and an entry with its cut map and the household's recipes made with
+// it, matched through the household's foods (decisions.md row 231).
+import { expect, test, vi } from "vitest";
+import { createRecipe } from "../../../../src/api/rpc/recipes";
+import { BEEF_REGIONS } from "../../../../src/domain/library/components/diagrams/BeefCuts";
+import { library } from "../../../../src/domain/library/library";
+import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
+import { renderRoute } from "../../../helpers/routes";
+import { callServerFn, useTempDataDir } from "../../../helpers/server";
+
+const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<string, unknown>>) => {
+  const { runLocally } = await import("../../../helpers/server");
+  return runLocally(await importOriginal());
+});
+vi.mock("../../../../src/api/rpc/recipes", local);
+vi.mock("../../../../src/api/rpc/foods", local);
+
+useTempDataDir();
+
+const recipeWith = (name: string, food: string) =>
+  callServerFn(createRecipe, {
+    name,
+    parts: [{ name: "", ingredients: [{ quantity: 500, food: { id: crypto.randomUUID(), name: food } }], steps: [{ text: "Cook it." }] }],
+  } as RecipeInput);
+
+test("the library: its shelves, and a search across every entry", async () => {
+  const html = await renderRoute("/library");
+  expect(html).toContain(">Library</h1>");
+  for (const shelf of ["Ingredients", "Techniques", "Equipment", "Reference", "Glossary"]) expect(html).toContain(`>${shelf}</`);
+  expect(html).toContain('href="/library/meat"');
+  expect(html).toContain('href="/library/braising"');
+
+  const found = await renderRoute("/library?q=gravy");
+  expect(found).toContain('href="/library/beef-shin"');
+  expect(found).not.toContain('href="/library/braising"');
+});
+
+test("every region of the cut map is a cut of beef in the library, and every cut of beef is a region", () => {
+  expect(BEEF_REGIONS.map((region) => region.slug).sort()).toEqual(
+    library
+      .children("beef")
+      .map((entry) => entry.slug)
+      .sort()
+  );
+  for (const region of BEEF_REGIONS) expect(library.get(region.slug)?.name).toBe(region.name);
+});
+
+test("a family draws its cut map, each cut a link, and lists the recipes made with any of its cuts", async () => {
+  await recipeWith("Ragu", "chuck steak");
+  await recipeWith("Osso buco", "gravy beef");
+  await recipeWith("Lemon tart", "lemon");
+  const html = await renderRoute("/library/beef");
+  expect(html).toContain(">Beef</h1>");
+  expect(html).toContain("<title>The cuts of beef</title>");
+  for (const region of BEEF_REGIONS) expect(html).toContain(`href="/library/${region.slug}"`);
+  expect(html).toContain("Your recipes");
+  expect(html).toContain("Ragu");
+  expect(html).toContain("Osso buco");
+  expect(html).not.toContain("Lemon tart");
+});
+
+test("a cut marks itself on its family's map, says what else it is called, and finds only its own recipes", async () => {
+  await recipeWith("Ragu", "chuck steak");
+  await recipeWith("Osso buco", "gravy beef");
+  const html = await renderRoute("/library/beef-shin");
+  expect(html).toContain(">Shin</h1>");
+  // On the map only Shin is the page (the nav marks Library as well).
+  const marked = [...html.matchAll(/<a [^>]*aria-label="([^"]+)"[^>]*aria-current="page"|<a [^>]*aria-current="page"[^>]*aria-label="([^"]+)"/g)].map(
+    (m) => m[1] ?? m[2]
+  );
+  expect(marked).toEqual(["Shin"]);
+  expect(html).toContain("Also called gravy beef");
+  expect(html).toContain("Made with gravy beef");
+  expect(html).toContain("Osso buco");
+  expect(html).not.toContain("Ragu");
+  expect(html).toContain('href="/library/meat"');
+});
+
+test("an entry that is not a food has no recipes to list; one no food matches says so", async () => {
+  expect(await renderRoute("/library/braising")).not.toContain("Your recipes");
+  expect(await renderRoute("/library/roma-tomato")).toContain("None of your foods match this yet.");
+});
+
+test("an unknown entry is not found", async () => {
+  expect(await renderRoute("/library/no-such-thing")).toContain(">Not found</h1>");
+});

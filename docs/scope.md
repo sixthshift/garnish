@@ -31,7 +31,13 @@ Stages 7 to 15, in the order they were built. The argument for each is in [decis
 - Alternatives. A line can say what else it can be made with: beef strips or 400 g prawns for the stir-fry's chicken, 1 cup milk and 1 tbsp lemon juice per cup of buttermilk. Each shows under the line at its amount. The ones ticked "The plan picks it" are what the plan rotates through: each new entry takes the one least used before, Choose… on the entry changes it, and the recipe page, cook mode and the shopping list follow the choice (decisions rows 198 and 199).
 - A browser for the pages a fetch cannot get. When a site blocks a plain download or draws its recipe with JavaScript, the import opens the page in a headless Chromium carried in the image and reads that, then goes on to the same review (decisions.md row 202). taste.com.au, delicious.com.au and Smitten Kitchen wall that off too, so paste and the Save to Garnish bookmark stay as the ways round.
 
+- The Library. A read-only field guide that ships with garnish: ingredients nested as families (Meat › Beef › Chuck, Fruit and vegetables › Tomatoes › Roma), techniques, equipment, reference tables, the seasons and a glossary. A cut's page shows where it sits on its family's drawn cut map, a food's page lists the household's recipes made with it, matched through the foods, and it reads offline. A place on the tab bar of its own, beside a slot held empty for a sixth (decisions.md row 231).
+
 ## Later, in rough order
+
+- The Library filled out to its first set (about 150 entries: lamb, pork, chicken, Australian fish, the everyday produce, rice, flours, pasta, more techniques and tools, ratio tables), with a drawing for each family a map helps.
+- The Library's household layer: correcting a food match from Settings › Foods, a note on any entry; an ingredient line opening its entry; In season on Home; one search across recipes and the library.
+- The sixth place on the phone's tab bar (Journal and Projects are the candidates, decisions.md row 231).
 
 - In-editor AI help: unit conversion, rewording, suggesting alternatives (stored as row 199's).
 - Recipe variants: a choice that changes the steps too (prawns 2 minutes, beef seared in batches), built on parts.

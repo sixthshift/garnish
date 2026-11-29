@@ -60,6 +60,8 @@ The recipe page while cooked from is fullscreen and draws its own header line. D
 - Warm earth neutrals carry all other hierarchy.
 - **Three illustrations, one exception:** the pot an import simmers in while it waits (`SimmerPot`) and the card a restyle rewrites line by line (`PenCard`) and the week the planner fills (`WeekFill`) are drawn, not chrome: the pot's flames, their glow, a carrot's coin and a sparkle or two on each are amber. Nothing else takes amber but a warning.
 
+- **The Library's diagrams** (decisions.md row 231) are drawn as one set and take no amber: the theme's neutral steps, deeper the longer a cut cooks, keyed under the drawing; one line weight; the app's type. The entry being read is brand subtle, as genuine state, the one colour in them.
+
 When two axes could say the same thing, use the quieter one: typography and whitespace before depth, depth before colour.
 
 ## 6. Phone first, and measured

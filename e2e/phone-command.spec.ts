@@ -1,12 +1,12 @@
-// A phone's tab bar and its sprig (decisions.md rows 208, 218): Home, Plan, the sprig,
-// Shopping and Recipes, and the sprig a sheet that plans a recipe on a day,
+// A phone's tab bar and its sprig (decisions.md rows 208, 218, 231): Home, Plan, Shopping, the sprig,
+// Recipes, Library and a slot held empty, and the sprig a sheet that plans a recipe on a day,
 // adds a line to the shopping list, opens a recipe or goes to a page.
 import { createRecipe, expect, test, unique } from "./fixtures";
 
-test("the tab bar holds the four places and the sprig, and Settings is reached from the sheet", async ({ page, open }) => {
+test("the tab bar holds the five places, the sprig and an empty slot, and Settings is reached from the sheet", async ({ page, open }) => {
   await open("/");
   const bar = page.getByRole("navigation", { name: "Main" });
-  await expect(bar.getByRole("link")).toHaveText(["Home", "Plan", "Shopping", "Recipes"]);
+  await expect(bar.getByRole("link")).toHaveText(["Home", "Plan", "Shopping", "Recipes", "Library"]);
   await expect(bar.getByRole("link", { name: "Settings" })).toHaveCount(0);
 
   await bar.getByRole("button", { name: "Plan, add or find" }).click();

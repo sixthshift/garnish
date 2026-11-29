@@ -1,0 +1,78 @@
+import { SearchInput } from "@sixthshift/design-system/search-input";
+import { SectionTitle } from "@sixthshift/design-system/section-title";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { Page, PageHeader } from "../../../components/Page";
+import { EntryChips, EntryRows } from "../components/EntryRows";
+import { type Entry, library, monthName, monthOf, SHELF_LABEL, SHELVES } from "../library";
+
+const route = getRouteApi("/library/");
+
+/** How many entries sit under a family, for its row. */
+const memberCount = (entry: Entry) => {
+  const n = library.descendants(entry.slug).length;
+  return n > 0 ? `${n}` : undefined;
+};
+
+/**
+ * The library (decisions.md row 231): a search across every entry, what is
+ * in season this month, then the shelves, Ingredients as its outermost
+ * families and the others as their entries. Everything ships with the page,
+ * so it reads offline as well as on.
+ */
+export function LibraryPage() {
+  const { q = "" } = route.useSearch();
+  const navigate = route.useNavigate();
+  const setQuery = (next: string) => void navigate({ search: { q: next || undefined }, replace: true });
+  const now = monthOf(new Date());
+  const found = library.search(q);
+  const seasonal = library.inSeason(now);
+
+  return (
+    <Page>
+      <PageHeader title="Library" />
+      <SearchInput
+        value={q}
+        onValueChange={setQuery}
+        onClear={() => setQuery("")}
+        clearLabel="Clear the search"
+        placeholder="Search cuts, techniques, terms…"
+        aria-label="Search the library"
+      />
+      {q.trim() ? (
+        <section aria-label="Found" className="flex flex-col gap-2.5">
+          {found.length > 0 ? <EntryRows entries={found} /> : <p className="text-sm text-fg-subtle">Nothing in the library matches “{q.trim()}”.</p>}
+        </section>
+      ) : (
+        <>
+          {seasonal.length > 0 && (
+            <section aria-labelledby="in-season" className="flex flex-col gap-2.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <SectionTitle as="h2" id="in-season">
+                  In season in {monthName(now)}
+                </SectionTitle>
+                <Link to="/library/$slug" params={{ slug: "seasons" }} className="text-sm text-fg-subtle underline underline-offset-2">
+                  The year
+                </Link>
+              </div>
+              <EntryChips entries={seasonal} />
+            </section>
+          )}
+          <div className="grid grid-cols-1 gap-6 desktop:grid-cols-2">
+            {SHELVES.map((shelf) => {
+              const entries = library.shelf(shelf);
+              if (entries.length === 0) return null;
+              return (
+                <section key={shelf} aria-labelledby={`shelf-${shelf}`} className="flex flex-col gap-2.5">
+                  <SectionTitle as="h2" id={`shelf-${shelf}`}>
+                    {SHELF_LABEL[shelf]}
+                  </SectionTitle>
+                  <EntryRows entries={entries} meta={shelf === "ingredients" ? memberCount : undefined} />
+                </section>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </Page>
+  );
+}

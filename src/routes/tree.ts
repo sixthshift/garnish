@@ -7,6 +7,7 @@
 
 import { settingsRoute } from "../app/features/settings/routes/settings";
 import { homeRoute } from "../domain/home/routes/home";
+import { libraryRoutes } from "../domain/library/routes";
 import { planRoutes } from "../domain/plan/routes";
 import { recipesRoutes } from "../domain/recipes/routes";
 import { shoppingRoute } from "../domain/shopping/routes/shopping";
@@ -18,5 +19,5 @@ import { Route as rootRoute } from "./root";
 // behind it. The type stays the full list so both sides see one tree.
 const api = import.meta.env.SSR ? (await import("../api/rest")).restRoutes : ([] as unknown as typeof import("../api/rest").restRoutes);
 
-// In the nav's order: Home, Plan, Shopping, Recipes, Settings, each with the pages under it.
-export const routeTree = rootRoute.addChildren([homeRoute, planRoutes, shoppingRoute, recipesRoutes, settingsRoute, ...api]);
+// In the nav's order: Home, Plan, Shopping, Recipes, Library, Settings, each with the pages under it.
+export const routeTree = rootRoute.addChildren([homeRoute, planRoutes, shoppingRoute, recipesRoutes, libraryRoutes, settingsRoute, ...api]);

@@ -10,11 +10,18 @@ import { CommandSheet } from "./command/CommandSheet";
 // the bar and adds nothing to it. Change it with the bar's items or padding.
 export const APP_BAR_HEIGHT = "[--app-bar:calc(3.25rem_+_1px_+_max(0.375rem,env(safe-area-inset-bottom)))]";
 
-/** A phone's places: the four, without the `end` ones (Settings is a gear on Home, decisions.md row 208). */
+/** A phone's places: the five, without the `end` ones (Settings is a gear on Home, decisions.md row 208). */
 const places = navItems.filter((item) => !item.end);
 
+/**
+ * The bar keeps the same number of places either side of the sprig (decisions
+ * row 231): with five places a sixth slot is held empty at the end until a
+ * sixth place is chosen. It is nothing to press and nothing to read.
+ */
+const slots: readonly (NavItem | null)[] = places.length % 2 === 0 ? places : [...places, null];
+
 /** Where the sprig sits: in the middle, under the thumb. */
-const middle = Math.floor(places.length / 2);
+const middle = slots.length / 2;
 
 const icon = (path: ReactNode) => (
   <svg
@@ -47,12 +54,15 @@ const icons: Record<NavItem["to"], ReactNode> = {
     </>
   ),
   "/recipes": icon(<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5zM4 20.5A1.5 1.5 0 0 0 5.5 22H20M8 7h8" />),
+  // Books on a shelf, one leaning: the reference beside the household's own cookbook.
+  "/library": icon(<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.2 5.1l3.8-1 3 15.5-3.8 1z" />),
   "/settings": null,
 };
 
 /**
- * A phone's places, under the thumb (decisions.md row 208): Home, Plan, the
- * sprig that opens the command sheet (row 218), Shopping and Recipes. `z-app-bar` lifts the
+ * A phone's places, under the thumb (decisions.md row 208): Home, Plan,
+ * Shopping, the sprig that opens the command sheet (row 218), Recipes,
+ * Library and a slot held empty (row 231). `z-app-bar` lifts the
  * bar over page content (a card's heart is positioned too, and would
  * otherwise paint on top of it) and keeps it under sheets, popovers and
  * modals, which take the design system's higher layers.
@@ -69,16 +79,16 @@ export function TabBar({ className }: { className?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      {/* Wider than a phone the bar still spans the screen, but its five places keep together in the middle. */}
+      {/* Wider than a phone the bar still spans the screen, but its seven slots keep together in the middle. */}
       <nav
         aria-label="Main"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-app-bar grid grid-cols-5 items-start justify-center border-t border-border-normal sm:grid-cols-[repeat(5,minmax(0,7.5rem))] bg-bg-normal px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]",
+          "fixed inset-x-0 bottom-0 z-app-bar grid grid-cols-7 items-start justify-center border-t border-border-normal sm:grid-cols-[repeat(7,minmax(0,6.5rem))] bg-bg-normal px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]",
           className
         )}
       >
-        {places.map((item, index) => (
-          <Fragment key={item.to}>
+        {slots.map((item, index) => (
+          <Fragment key={item?.to ?? "empty"}>
             {index === middle && (
               <button
                 type="button"
@@ -90,13 +100,17 @@ export function TabBar({ className }: { className?: string }) {
                 <LogoMark size={32} decorative />
               </button>
             )}
-            <PlaceLink
-              item={item}
-              className="group flex min-w-0 flex-col items-center gap-0.5 rounded-md text-[0.6875rem] leading-4 font-medium text-fg-subtle data-[status=active]:text-fg-normal"
-            >
-              <span className="grid h-7 w-12 place-items-center rounded-full group-data-[status=active]:bg-bg-subtle-pressed">{icons[item.to]}</span>
-              {item.label}
-            </PlaceLink>
+            {item === null ? (
+              <span aria-hidden="true" />
+            ) : (
+              <PlaceLink
+                item={item}
+                className="group flex min-w-0 flex-col items-center gap-0.5 rounded-md text-[0.6875rem] leading-4 font-medium text-fg-subtle data-[status=active]:text-fg-normal"
+              >
+                <span className="grid h-7 w-12 place-items-center rounded-full group-data-[status=active]:bg-bg-subtle-pressed">{icons[item.to]}</span>
+                {item.label}
+              </PlaceLink>
+            )}
           </Fragment>
         ))}
       </nav>

@@ -1,5 +1,5 @@
-// A phone's tab bar and its sprig (decisions.md rows 208, 218): Home, Plan, the sprig,
-// Shopping and Recipes; the sprig opens the command sheet, which plans a recipe
+// A phone's tab bar and its sprig (decisions.md rows 208, 218, 231): Home, Plan,
+// Shopping, the sprig, Recipes, Library and an empty slot; the sprig opens the command sheet, which plans a recipe
 // on a day, adds a line to the shopping list or opens a recipe, then closes
 // with a toast, through the same rpc as a desktop's command bar.
 import { toastStore } from "@sixthshift/design-system/overlay";
@@ -54,11 +54,15 @@ async function openSheet(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole("dialog", { name: "Plan, add or find" });
 }
 
-test("the tab bar is Home, Plan, the sprig, Shopping and Recipes, with Home marked", async () => {
+test("the tab bar is Home, Plan, Shopping, the sprig, Recipes, Library and an empty slot, with Home marked", async () => {
   await app();
   const bar = screen.getByRole("navigation", { name: "Main" });
   const slots = [...bar.querySelectorAll("a, button")].map((slot) => slot.getAttribute("aria-label") ?? slot.textContent);
-  expect(slots).toEqual(["Home", "Plan", "Plan, add or find", "Shopping", "Recipes"]);
+  expect(slots).toEqual(["Home", "Plan", "Shopping", "Plan, add or find", "Recipes", "Library"]);
+  // Three either side of the sprig (decisions.md row 231): the seventh slot is held empty, nothing to press or read.
+  expect(bar.children).toHaveLength(7);
+  expect(bar.lastElementChild).toHaveAttribute("aria-hidden", "true");
+  expect(bar.lastElementChild).toBeEmptyDOMElement();
   expect(within(bar).queryByRole("link", { name: "Settings" })).toBeNull();
   expect(within(bar).getByRole("link", { current: "page" })).toHaveTextContent("Home");
 });
