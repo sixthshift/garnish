@@ -13,6 +13,7 @@ A personal recipe manager. Single household, runs on the LAN; the one public doo
 - [`docs/ux-review.md`](docs/ux-review.md) — the second UX pass over the four modes: plans being refined, not yet decided
 - [`docs/design-language.md`](docs/design-language.md) — the six rules for how it looks, and the divergences from the design system
 - [`docs/testing.md`](docs/testing.md) — unit, integration and e2e: which layer a test belongs in, and the helpers for each
+- [`docs/library-contents.md`](docs/library-contents.md) — the library as a textbook: its chapters, articles, sources and how each is written
 
 Keep the argument in `docs/`; keep operating constraints here.
 
