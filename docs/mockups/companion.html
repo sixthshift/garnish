@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The chef companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  The other half of the library: not the encyclopedia, but the chef at your
+  elbow. Five shapes it could take, each drawn on a phone where it would be
+  used. They are not exclusive; the last panel says how they might combine.
+  One file, no build. The address keeps the shape: #A to #F.
+-->
+<style>
+:root {
+  --page: #faf6f4; --paper: #fefcfb; --sunk: #f2ebe7; --line: #e8ddd6; --line2: #d4c4b9;
+  --ink: #211916; --mid: #5e4b40; --subtle: #7d6555; --faint: #b8a192;
+  --brand: #2c666c; --brand-soft: #d6eef0; --warn: #9a5b13; --warn-soft: #fbeedd;
+  --display: "Fraunces", Georgia, serif; --ui: "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #2b2420; font: 14px/1.45 var(--ui); color: var(--ink); }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 16px; background: #1d1714; }
+.bar button { background: transparent; color: #e8ddd6; border: 1px solid #5e4b40; border-radius: 6px; padding: 5px 11px; cursor: pointer; font: inherit; }
+.bar button.on { background: #e8ddd6; color: #1d1714; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 24px 16px 60px; }
+.intro { color: #e8ddd6; max-width: 900px; margin: 0 0 22px; }
+.intro h1 { font-family: var(--display); font-weight: 600; font-size: 30px; margin: 0 0 6px; }
+.intro p { margin: 0 0 8px; color: #d4c4b9; font-size: 15px; }
+.intro .tag { display: inline-block; font-size: 12px; color: #b8a192; margin-right: 10px; }
+.row { display: flex; gap: 26px; flex-wrap: wrap; align-items: flex-start; }
+.phone { width: 340px; height: 700px; border-radius: 36px; background: var(--page); border: 10px solid #0f0c0a; overflow: hidden; display: flex; flex-direction: column; position: relative; flex: none; }
+.cap { color: #b8a192; font-size: 12px; margin: 8px 4px 0; width: 340px; }
+.status { height: 26px; flex: none; }
+.scroll { flex: 1; overflow: hidden; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.tabs { flex: none; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid var(--line); background: var(--paper); padding: 8px 0 14px; font-size: 9.5px; color: var(--subtle); text-align: center; }
+.tabs .on { color: var(--ink); font-weight: 600; }
+.tabs .sprig { color: #fff; background: var(--brand); width: 34px; height: 34px; border-radius: 50%; margin: -14px auto 0; display: grid; place-items: center; font-size: 16px; }
+h2.t { font-family: var(--display); font-size: 26px; font-weight: 600; margin: 4px 0 0; letter-spacing: -0.01em; }
+.sub { color: var(--subtle); font-size: 13px; }
+.label { font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--subtle); font-weight: 500; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.chip { display: inline-block; border: 1px solid var(--line2); border-radius: 999px; padding: 4px 10px; font-size: 12px; background: var(--paper); margin: 0 4px 6px 0; }
+.chip.src { background: var(--sunk); border-color: transparent; color: var(--mid); }
+.input { border: 1px solid var(--line2); border-radius: 22px; padding: 10px 14px; color: var(--subtle); background: var(--paper); }
+.q { align-self: flex-end; background: var(--brand); color: #fff; border-radius: 16px 16px 4px 16px; padding: 9px 12px; max-width: 85%; }
+.a { background: var(--paper); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px; padding: 10px 12px; max-width: 92%; }
+.a p { margin: 0 0 7px; }
+.ctx { font-size: 11.5px; color: var(--brand); background: var(--brand-soft); border-radius: 8px; padding: 5px 9px; align-self: flex-start; }
+.step-n { font-size: 12px; color: var(--subtle); }
+.step { font-size: 19px; line-height: 1.4; }
+.term { border-bottom: 1.5px dotted var(--brand); color: var(--ink); }
+.fold { border-top: 1px solid var(--line); padding-top: 9px; }
+.fold b { font-weight: 600; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--paper); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 30px #0003; padding: 10px 18px 22px; display: flex; flex-direction: column; gap: 8px; }
+.grab { width: 40px; height: 4px; border-radius: 4px; background: var(--line2); margin: 0 auto 6px; }
+.dim { position: absolute; inset: 0; background: #0005; }
+.btn { border-radius: 12px; padding: 11px 14px; text-align: center; font-weight: 600; }
+.btn.primary { background: var(--brand); color: #fff; }
+.btn.ghost { border: 1px solid var(--line2); background: var(--paper); }
+.fab { position: absolute; right: 16px; bottom: 86px; background: var(--ink); color: #fff; border-radius: 999px; padding: 10px 16px; font-weight: 600; font-size: 13px; box-shadow: 0 6px 20px #0004; }
+.fab.warn { background: var(--warn); left: 16px; right: auto; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sym { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 11px 10px; font-weight: 500; font-size: 13px; }
+.sym small { display: block; color: var(--subtle); font-weight: 400; font-size: 11.5px; margin-top: 2px; }
+.now { background: var(--warn-soft); border-radius: 12px; padding: 10px 12px; }
+.now ol { margin: 6px 0 0; padding-left: 18px; }
+.now li { margin-bottom: 4px; }
+ol.plain { margin: 0; padding-left: 18px; } ol.plain li { margin-bottom: 4px; }
+.mono { width: 44px; height: 44px; border-radius: 50%; background: var(--sunk); display: grid; place-items: center; font-family: var(--display); font-size: 17px; color: var(--mid); flex: none; }
+.master { display: flex; gap: 12px; align-items: center; }
+.master .n { font-weight: 600; }
+.master .l { color: var(--subtle); font-size: 12.5px; }
+.pos { border-left: 3px solid var(--line2); padding: 2px 0 2px 10px; margin-bottom: 8px; }
+.pos b { display: block; font-size: 12.5px; }
+.skill { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.dots { display: flex; gap: 3px; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line2); } .dots i.f { background: var(--brand); }
+.thermo { height: 10px; border-radius: 6px; background: linear-gradient(90deg, #e9c6bd, #c98b7f 45%, #a7756a 70%, #8d6a5e); position: relative; margin: 14px 0 22px; }
+.thermo span { position: absolute; top: -18px; font-size: 11px; transform: translateX(-50%); color: var(--mid); }
+.thermo em { position: absolute; top: 14px; font-size: 11px; transform: translateX(-50%); color: var(--brand); font-style: normal; font-weight: 600; }
+.thermo .mk { position: absolute; top: -3px; width: 2px; height: 16px; background: var(--ink); }
+.panel { background: #f7f1ec; border-radius: 14px; padding: 18px 20px; max-width: 360px; color: var(--ink); align-self: stretch; }
+.panel h3 { font-family: var(--display); margin: 0 0 8px; font-size: 20px; }
+.panel p, .panel li { font-size: 13.5px; color: var(--mid); }
+.panel ul { padding-left: 18px; margin: 6px 0; }
+.note { font-size: 11px; color: var(--faint); }
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<div class="wrap" id="view"></div>
+<script>
+const TABS = (on) => `<div class="tabs">${["Home","Plan","Shop","","Recipes","Library","Chef"].map((t, i) => i === 3 ? `<div><div class="sprig">✦</div></div>` : `<div class="${t === on ? "on" : ""}">${t}</div>`).join("")}</div>`;
+const phone = (body, cap, tab = "Recipes", extra = "") => `<div><div class="phone"><div class="status"></div><div class="scroll">${body}</div>${extra}${TABS(tab)}</div><div class="cap">${cap}</div></div>`;
+const cookHead = (n) => `<div class="step-n">Beef ragù · step ${n} of 9</div>`;
+
+const S = {
+  A: {
+    name: "A · Ask the chef",
+    title: "Ask the chef",
+    pitch: "A conversation. You ask what you would ask a chef standing beside you, in your own words, and it answers as a mentor would: what to do now, briefly why, and where to read more. It knows what you are cooking and what is in your recipes, and every answer points to the library articles it rests on, so it is grounded in the encyclopedia rather than invented.",
+    tags: ["The Chef tab, and a button in cook mode", "Uses garnish's AI, so needs a model configured"],
+    screens: () => [
+      phone(`<h2 class="t">Ask the chef</h2><div class="sub">Anything about cooking. It knows your recipes and what you're making.</div>
+        <div class="input">Ask a question…</div>
+        <div class="label">You might ask</div>
+        <div><span class="chip">Why did my hollandaise split?</span><span class="chip">Can I use thighs instead of breast?</span><span class="chip">How do I know the oil is hot enough?</span><span class="chip">What can I make with leftover rice?</span><span class="chip">Is my chicken cooked?</span></div>
+        <div class="label">Lately</div>
+        <div class="card">Why is my ragù flat?<div class="sub">Beef ragù · yesterday</div></div>
+        <div class="card">Rest a steak or not?<div class="sub">Last week</div></div>`, "Its home: a question box and the kind of things people ask.", "Chef"),
+      phone(`<div class="ctx">Cooking now · Beef ragù, step 7</div>
+        <div class="q">It tastes flat. What's missing?</div>
+        <div class="a"><p>Almost always salt first, then acid. Take a spoonful into a cup, add a pinch of salt, and taste it beside the pot. If the cup tastes brighter, salt the pot to match.</p><p>If it's salted and still dull, a splash of red wine or a few drops of red wine vinegar will lift it. For depth rather than brightness, drop in a parmesan rind for the last half hour.</p><div><span class="chip src">Seasoning a dish</span><span class="chip src">Acid</span><span class="chip src">Building savoury depth</span></div></div>
+        <div class="q">How long can it keep?</div>
+        <div class="a"><p>Three to four days in the fridge once it has cooled, or frozen for three months. Cool it quickly in a shallow container and refrigerate it as soon as it stops steaming.</p><div><span class="chip src">Cooling and storing leftovers</span></div></div>
+        <div class="input">Ask a follow-up…</div>`, "A conversation, aware of the recipe and step you're on; each answer cites its library articles."),
+      phone(`${cookHead(7)}<div class="step">Simmer, uncovered, for 2 hours, stirring now and then, until thick and glossy.</div><div class="sub">Timer · 1:42:10 left</div>`, "In cook mode, it's one tap away with the recipe already in hand.", "Recipes", `<div class="fab">Ask the chef</div>`),
+    ],
+  },
+  B: {
+    name: "B · At your elbow",
+    title: "At your elbow",
+    pitch: "No new place at all: the chef's knowledge appears inside the recipe while you cook. Words the library explains are tappable. Each step can show why it matters and what to watch for, written from the library's techniques. Doneness steps show the temperature to pull it at. You learn by cooking your own recipes, a little at a time.",
+    tags: ["Lives in the recipe and cook mode", "Works without AI"],
+    screens: () => [
+      phone(`${cookHead(3)}<div class="step"><span class="term">Deglaze</span> the pot with the wine, scraping up the <span class="term">fond</span>, and let it bubble until reduced by half.</div>
+        <div class="fold"><b>Why this step</b><div class="sub">The browned bits on the bottom are concentrated flavour from the searing. The wine dissolves them back into the sauce.</div></div>
+        <div class="fold"><b>Watch for</b><div class="sub">The sharp smell of alcohol fading and the liquid turning syrupy. About 3 to 4 minutes.</div></div>
+        <div class="fold"><b>If it goes wrong</b><div class="sub">Black, bitter bits on the base: leave those behind rather than scraping them in.</div></div>`, "Underlined words open their entry; each step carries its why, its cue and its fault."),
+      phone(`${cookHead(3)}<div class="step">Deglaze the pot with the wine, scraping up the fond…</div>`, "Tapping a word opens it in a sheet without leaving the recipe.", "Recipes", `<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="label">Term</div><h2 class="t" style="font-size:22px">Fond</h2><div>The browned residue left on the base of a pan after searing or roasting: proteins and sugars that have caramelised and stuck. Dissolved with a liquid, it becomes the base of a sauce or gravy. Pale fond means the searing was too timid; black fond is burnt and bitter.</div><div class="btn ghost">Read more in the library</div></div>`),
+      phone(`<div class="step-n">Roast lamb rack · step 5 of 6</div><div class="step">Roast until the centre reaches medium-rare.</div>
+        <div class="card"><div class="label">Doneness</div><div class="thermo"><span style="left:8%">Rare</span><span style="left:40%">Med-rare</span><span style="left:70%">Medium</span><div class="mk" style="left:32%"></div><em style="left:32%">Pull at 52 °C</em></div><div class="sub">It climbs to about 57 °C while it rests for 10 minutes.</div></div>
+        <div class="fold"><b>No thermometer?</b><div class="sub">Press the thickest part: medium-rare feels like the base of your thumb with thumb and middle finger touching. Less reliable; a thermometer is worth having.</div></div>`, "Doneness steps show where to pull it, and what happens while it rests."),
+    ],
+  },
+  C: {
+    name: "C · Rescue",
+    title: "Rescue",
+    pitch: "For the moment something goes wrong. One button in cook mode, \"Something's wrong\", opens a short list of symptoms in plain words. Each gives what to do right now, in order, then why it happened and how to avoid it next time. The same guide can be browsed as a list of faults and fixes, the chef's experience organised by problem rather than by subject.",
+    tags: ["A button in cook mode, and a guide in the library", "Works without AI"],
+    screens: () => [
+      phone(`<div class="step-n">Eggs Benedict · step 5 of 8</div><div class="step">Whisk the butter into the yolks a little at a time until thick.</div>`, "Always there while cooking.", "Recipes", `<div class="fab warn">Something's wrong</div>`),
+      phone(`<h2 class="t">What's happening?</h2><div class="sub">Pick what you're seeing.</div>
+        <div class="grid2"><div class="sym">Split or curdled<small>sauce, custard, mayo</small></div><div class="sym">Too salty</div><div class="sym">Tastes flat</div><div class="sym">Too hot or spicy</div><div class="sym">Catching on the bottom</div><div class="sym">Too thin<small>won't thicken</small></div><div class="sym">Too thick</div><div class="sym">Meat is tough</div><div class="sym">Not browning</div><div class="sym">Soggy or greasy</div><div class="sym">Sticking to the pan</div><div class="sym">Something else…</div></div>`, "Symptoms in plain words, not in a cook's vocabulary."),
+      phone(`<div class="label">Split sauce</div><h2 class="t">Bring it back</h2>
+        <div class="now"><b>Right now</b><ol><li>Take the pan off the heat.</li><li>Put a teaspoon of warm water, or a fresh yolk, in a clean bowl.</li><li>Whisk the split sauce into it a spoonful at a time. It will come back together after the first few.</li></ol></div>
+        <div class="fold"><b>Why it happened</b><div class="sub">Either too hot, and the yolks began to set, or the butter went in faster than the yolks could hold it.</div></div>
+        <div class="fold"><b>Next time</b><div class="sub">Keep the bowl only warm to the touch and add the butter in a thin stream.</div></div>
+        <div><span class="chip src">Hollandaise and béarnaise</span><span class="chip src">Emulsions</span></div>`, "What to do this minute first; the explanation after."),
+    ],
+  },
+  D: {
+    name: "D · The masters",
+    title: "The masters",
+    pitch: "The chefs themselves: who they were or are, how they think, and the handful of lessons each is known for, told in our words rather than theirs. Where they disagree, it says so plainly and helps you choose. It can link to your own recipes that cook in their style.",
+    tags: ["A section of the Chef tab", "Works without AI; paraphrase, never long quotation"],
+    screens: () => [
+      phone(`<h2 class="t">The masters</h2><div class="sub">What the great cooks and writers teach, and where they disagree.</div>
+        <div class="card master"><div class="mono">MH</div><div><div class="n">Marcella Hazan</div><div class="l">Italian home cooking: few ingredients, chosen well, and patience.</div></div></div>
+        <div class="card master"><div class="mono">KL</div><div><div class="n">J. Kenji López-Alt</div><div class="l">Test it: the science of home cooking, myth by myth.</div></div></div>
+        <div class="card master"><div class="mono">SN</div><div><div class="n">Samin Nosrat</div><div class="l">Cook by salt, fat, acid and heat, not by recipe.</div></div></div>
+        <div class="card master"><div class="mono">HM</div><div><div class="n">Harold McGee</div><div class="l">Know what is happening in the pan and why.</div></div></div>
+        <div class="card master"><div class="mono">AE</div><div><div class="n">Auguste Escoffier</div><div class="l">Order, method and the foundations of the French kitchen.</div></div></div>`, "The people behind the bibliography."),
+      phone(`<div class="label">The masters</div><h2 class="t">Marcella Hazan</h2><div class="sub">1924–2013 · taught Italian cooking to the English-speaking world</div>
+        <div><b>How she thought</b><div class="sub">Italian food is home food. The flavour comes from the ingredients and the time given to them, not from additions.</div></div>
+        <div class="label">Five lessons</div>
+        <ol class="plain"><li>Salt the pasta water properly; it is the only seasoning the pasta gets.</li><li>Finish the pasta in its sauce, not with sauce on top.</li><li>Match the shape to the sauce.</li><li>Cook the base slowly: soffritto takes time.</li><li>Leave things out. Not every herb belongs.</li></ol>
+        <div class="label">Cook to learn from her</div><div><span class="chip">Tomato sauce with butter and onion</span><span class="chip">Your: Beef ragù</span></div>`, "A master's page: philosophy, lessons, and what to cook."),
+      phone(`<div class="label">Where they differ</div><h2 class="t">Should you rest a steak?</h2>
+        <div class="pos"><b>The classical kitchen</b>Rest it so the juices redistribute; cut too soon and they run onto the board.</div>
+        <div class="pos"><b>The testers</b>Measured losses are smaller than claimed, and what matters most is the temperature when you cut. Resting mostly lets carryover finish cooking.</div>
+        <div class="pos"><b>What we'd do</b>Pull it a few degrees early, rest it 5 minutes on a warm plate, and slice across the grain. You lose little either way; carryover is the reason that counts.</div>
+        <div><span class="chip src">Resting meat</span><span class="chip src">Carryover cooking</span></div>`, "Disagreements set side by side, with a recommendation."),
+    ],
+  },
+  E: {
+    name: "E · Apprenticeship",
+    title: "Apprenticeship",
+    pitch: "A path to getting better, the way a young cook learns in a kitchen. Skills grouped like a training brigade (knife, heat, seasoning, sauces, eggs, dough), each with a short lesson and a practice task. It picks this week's skill from what is on your plan, so the lesson is something you will actually cook.",
+    tags: ["A section of the Chef tab, nudged from Home", "Works without AI"],
+    screens: () => [
+      phone(`<h2 class="t">Your skills</h2><div class="sub">Learn by doing, one skill at a time.</div>
+        ${[["Knife work",3],["Heat control",2],["Seasoning",3],["Emulsions",1],["Eggs",2],["Braising",4],["Dough",0],["Fish",1]].map(([n,k]) => `<div class="skill"><span>${n}</span><span class="dots">${[0,1,2,3,4].map((i) => `<i class="${i < k ? "f" : ""}"></i>`).join("")}</span></div>`).join("")}`, "Skills, with how far along you are in each.", "Chef"),
+      phone(`<div class="label">This week's skill</div><h2 class="t">Emulsions</h2><div class="sub">You're making eggs Benedict on Sunday and a Caesar on Wednesday. Both depend on it.</div>
+        <div class="card"><b>The idea</b><div class="sub">Oil and water stay mixed only when something holds the droplets apart: an egg yolk, mustard, or constant whisking. Add the oil slowly and the yolk can wrap each drop.</div><div class="note" style="margin-top:6px">5 minute read · from Emulsions</div></div>
+        <div class="card"><b>Practice</b><div class="sub">Make a mayonnaise by hand, then break it on purpose by adding oil too fast, and bring it back with a teaspoon of water.</div></div>
+        <div class="btn primary">I've done it</div>`, "A lesson chosen from your plan, and something to practise."),
+      phone(`<div class="label">Emulsions</div><h2 class="t">What you've done</h2>
+        <div class="card">Mayonnaise by hand<div class="sub">Done · 3 Nov · "broke it, saved it"</div></div>
+        <div class="card">Hollandaise<div class="sub">Done · 9 Nov</div></div>
+        <div class="card">Vinaigrette that holds<div class="sub">Next</div></div>
+        <div class="card">Beurre blanc<div class="sub">Later</div></div>`, "A record of practice: a kitchen notebook."),
+    ],
+  },
+  F: {
+    name: "How they combine",
+    title: "How they might fit together",
+    pitch: "",
+    tags: [],
+    screens: () => [`<div class="panel" style="max-width:none;flex:1"><h3>One idea, three places</h3>
+      <p>These are not rivals; each suits a different moment. One way to put them together:</p>
+      <ul>
+        <li><b>While cooking, it comes to you:</b> B (the why, the cue and the terms in every step) and C (the "Something's wrong" button). Both live in the recipe and cook mode, need no AI, and draw on the library.</li>
+        <li><b>A sixth place, the Chef,</b> fills the empty seventh slot on the tab bar. Its home is A (ask anything), with D (the masters) and E (your skills) as its sections. When no model is set up, its home leads with the masters and skills instead of the question box.</li>
+        <li><b>The library stays the encyclopedia</b> under all of it: every answer, cue, fix and lesson links back to the article it rests on.</li>
+      </ul>
+      <p>If one has to come first: B and C, because they help in the moment without a new place or AI, and they show quickly whether the knowledge is useful at the stove.</p>
+      <p class="note">Content needed beyond today's library: a "why / watch for / if it goes wrong" note per technique step (B), a guide of about forty faults and fixes (C), a page per master and a set of "where they differ" questions (D), and a skills map with lessons and practice tasks (E).</p></div>`],
+  },
+};
+
+const bar = document.getElementById("bar");
+bar.innerHTML = Object.entries(S).map(([k, v]) => `<button data-k="${k}">${v.name}</button>`).join("");
+function render() {
+  const k = (location.hash.slice(1) || "A").toUpperCase();
+  const s = S[k] ?? S.A;
+  bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
+  document.getElementById("view").innerHTML = `<div class="intro"><h1>${s.title}</h1>${s.pitch ? `<p>${s.pitch}</p>` : ""}${s.tags.map((t) => `<span class="tag">· ${t}</span>`).join("")}</div><div class="row">${s.screens().join("")}</div>`;
+}
+bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) location.hash = b.dataset.k; });
+addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
