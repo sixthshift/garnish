@@ -17,7 +17,7 @@ export const poultryFish: readonly Entry[] = [
 
 The breast and the leg of a chicken are made of different kinds of muscle fibre. The breast muscles power the wings, which a domestic chicken uses only in brief bursts. They are made largely of *fast-twitch* fibres, which work quickly and tire quickly, drawing their energy from glycogen stored in the cell. These fibres need little oxygen and so contain little **myoglobin**, the red pigment that stores oxygen in muscle, and the meat is pale. The legs carry the bird all day. Their muscles are made largely of *slow-twitch* fibres, which work for long periods on fat burned with oxygen, and they are rich in myoglobin and in the enzymes and fat that go with it. The leg meat is therefore darker, fattier and more strongly flavoured, and because the legs bear the weight, it carries more connective tissue.
 
-These differences decide how each part is cooked. Breast meat is lean and fine-grained, and it dries quickly once its temperature passes the mid-60s. Leg meat has enough fat and collagen to stay moist at higher temperatures, and it improves when cooked to the point at which some of that collagen has softened. A whole bird roasted until the thighs are well done will have breast meat that has gone further than it should, and much of the craft of cooking chicken lies in managing the two.
+These differences decide how each part is cooked. Breast meat is lean and fine-grained, and it dries quickly once its temperature passes the mid-60s. Leg meat has enough fat and collagen to stay moist at higher temperatures, and it improves when cooked to the point at which some of that collagen has softened. A whole bird roasted until the thighs are well done will have breast meat that has gone further than it should, and the methods of roasting, spatchcocking and jointing described in their own articles are largely ways of bringing the two to their proper points together.
 
 ## Cooking temperatures and safety
 
@@ -57,7 +57,7 @@ Each side of the bird's chest carries one breast, the *pectoralis major*, which 
 
 ## Structure
 
-Breast meat is made of fast-twitch fibres with little myoglobin, little fat and little connective tissue. Skinless, it is among the leanest meats sold. The fibres are fine and run lengthwise, and the fillet is thick at the end that lay near the wing and tapers to a thin point. This uneven shape, more than anything else, is why breast fillets cook unevenly: the thin end is dry by the time the thick end is done.
+Breast meat is made of fast-twitch fibres with little myoglobin, little fat and little connective tissue. Skinless, it is among the leanest meats sold. The fibres are fine and run lengthwise, and the fillet is thick at the end that lay near the wing and tapers to a thin point. That taper is the chief cause of uneven cooking, since the thin end dries out while the thick end is still coming up to temperature.
 
 ## Cooking
 
@@ -112,7 +112,7 @@ Thigh fillets are sold in trays or loose by weight. Cutlets are less common in s
       { slug: "chicken-maryland", name: "Maryland", note: "The thigh with its drumstick, on the bone" },
       { slug: "chicken-breast", name: "Breast", note: "Leaner; cook it for less time" },
     ],
-    related: ["chicken-drumstick", "braising", "grilling-and-barbecuing"],
+    related: ["chicken-drumstick", "chicken-maryland", "braising", "grilling-and-barbecuing"],
   },
   {
     slug: "chicken-drumstick",
@@ -141,7 +141,7 @@ Drumsticks are sold in trays by weight and vary considerably in size; pieces of 
       { slug: "chicken-thigh", name: "Thigh cutlet", note: "More meat, cooks in about the same time" },
       { slug: "chicken-maryland", name: "Maryland", note: "The drumstick with its thigh" },
     ],
-    related: ["chicken-thigh", "roasting", "grilling-and-barbecuing"],
+    related: ["chicken-thigh", "roasting", "grilling-and-barbecuing", "braising"],
   },
   {
     slug: "chicken-wing",
@@ -165,7 +165,7 @@ The meat of the wing is pale, but the skin and tendons make it behave more like 
 Wings are sold by weight and are cheap. Wings for a single dish should be of a similar size so that they cook evenly. They keep for two days in the refrigerator, and the tips can be frozen and saved for stock.`,
     sources: [{ work: "acmf" }, { work: "food-lab" }, MCGEE_MEAT],
     substitutes: [{ slug: "chicken-drumstick", name: "Drumsticks", note: "More meat to each piece, and longer cooking" }],
-    related: ["white-chicken-stock", "deep-frying", "roasting"],
+    related: ["white-chicken-stock", "deep-frying", "roasting", "grilling-and-barbecuing"],
   },
   {
     slug: "whole-chicken",
@@ -180,7 +180,7 @@ Wings are sold by weight and are cheap. Wings for a single dish should be of a s
 
 Australian whole chickens are labelled with a size number that gives the weight in hundreds of grams, so a size 16 weighs about 1.6 kg and a size 20 about 2 kg. A size 16 or 18 bird serves four. Larger birds have a higher proportion of meat to bone, and a little more flavour, but take longer to cook through, and their breast is more likely to dry before the legs are done.
 
-The smallest birds are sold in Australia as **spatchcock**: young chickens of about 400 to 500 g, enough for one person, known elsewhere as poussin or spring chicken. In British and American usage spatchcock is a method of preparation rather than a kind of bird, and the two senses are explained under spatchcocking. Their meat is very tender and mild, and they are usually split and grilled or roasted whole for a short time in a hot oven.
+The smallest birds are sold in Australia as **spatchcock**: young chickens of roughly 400 to 600 g, enough for one person, known elsewhere as poussin or spring chicken. In British and American usage spatchcock is a method of preparation rather than a kind of bird, and the two senses are explained under spatchcocking. Their meat is very tender and mild, and they are usually split and grilled or roasted whole for a short time in a hot oven.
 
 ## Cooking
 
@@ -200,7 +200,7 @@ A whole chicken should be plump, with the breast rounded and the skin unbroken a
     name: "Maryland",
     summary: "The whole leg of the chicken, thigh and drumstick joined, on the bone and skin on.",
     aka: ["chicken maryland", "chicken marylands", "chicken leg", "chicken legs", "chicken leg quarter", "chicken leg quarters"],
-    body: `A maryland is the Australian name for the whole leg of a chicken: the thigh and the drumstick still joined at the knee, on the bone and with the skin on. Elsewhere it is called a leg quarter or simply a chicken leg. The name is taken from *chicken Maryland*, a dish of fried chicken named for the American state, which appears in Escoffier's repertoire; how it came to name the cut in Australia is not recorded with any certainty.
+    body: `A maryland is the Australian name for the whole leg of a chicken: the thigh and the drumstick still joined at the knee, on the bone and with the skin on. Elsewhere it is called a leg quarter or simply a chicken leg. The name is taken from *chicken Maryland*, a dish of fried chicken named for the American state, which became an international hotel dish in the early twentieth century; how it came to name the cut in Australia is not recorded with any certainty.
 
 ## Structure
 
@@ -208,7 +208,7 @@ The maryland carries all the dark meat of one side of the bird, with its skin, f
 
 ## Cooking
 
-Marylands are roasted, braised, barbecued and grilled. In a hot oven of about 200 °C they take 40 to 50 minutes, skin side up, until the skin is crisp and the meat near the bone reaches at least 75 °C; like all leg meat, they are better for being taken a little further. They are the usual cut for coq au vin and other braises in which the chicken is cooked in pieces, and for confit, where they are salted and cooked slowly in fat in the manner of duck. Because the thigh and drumstick are cooked together, the meat stays moister than either cooked alone.
+Marylands are roasted, braised, barbecued and grilled. In a hot oven of about 200 °C they take 40 to 50 minutes, skin side up, until the skin is crisp and the meat near the bone reaches at least 75 °C; like all leg meat, they are better for being taken a little further. They are the usual cut for coq au vin and other braises in which the chicken is cooked in pieces, and for confit, where they are salted and cooked slowly in fat in the manner of duck.
 
 ## Buying
 
@@ -226,8 +226,8 @@ Marylands are sold in trays, and butchers will separate them into thighs and dru
     parent: "chicken",
     name: "Tenderloin",
     summary: "The small inner muscle beneath each breast, a narrow strip of tender white meat that cooks in a few minutes.",
-    aka: ["chicken tenderloin", "chicken tenderloins", "chicken tenders", "chicken inner fillet", "chicken inner fillets", "chicken tenderlings"],
-    body: `The tenderloin is a narrow strip of muscle that lies beneath each breast, against the breastbone. It is the *pectoralis minor*, the muscle that raises the wing in flight, and in a whole breast fillet it is the loose flap on the underside. Processors remove it and sell it separately as tenderloins, and in some cuts called *inner fillets*.
+    aka: ["chicken tenderloin", "chicken tenderloins", "chicken tenders", "chicken inner fillet", "chicken inner fillets"],
+    body: `The tenderloin is a narrow strip of muscle that lies beneath each breast, against the breastbone. It is the *pectoralis minor*, the muscle that raises the wing in flight, and in a whole breast fillet it is the loose flap on the underside. Processors remove it and sell it separately as tenderloins, called *inner fillets* in some shops.
 
 ## Structure
 
@@ -235,7 +235,7 @@ The tenderloin is pale, lean and very tender, slightly finer in texture than the
 
 ## Cooking
 
-Being small and even in thickness, tenderloins cook through in three to four minutes in a hot pan, and they dry as quickly as the breast once overcooked. They are crumbed and fried, threaded on skewers, stir-fried and grilled, and they suit any dish that calls for strips of breast meat, without the need to cut them. The same rule of temperature applies as to the breast: done at 75 °C and taken off the heat without delay.
+Being small and even in thickness, tenderloins cook through in three to four minutes in a hot pan, and they dry as quickly as the breast once overcooked. They are crumbed and fried, threaded on skewers, stir-fried and grilled, and they suit any dish that calls for strips of breast meat, without the need to cut them. Like the breast, they are taken off the heat as soon as they reach 75 °C.
 
 ## Buying
 
@@ -249,7 +249,7 @@ Tenderloins are sold in trays by weight and are usually a little cheaper than br
     kind: "technique",
     name: "Breaking down a chicken",
     summary: "Cutting a whole chicken into its joints: two legs, two breasts and two wings, with the carcase left for stock.",
-    body: `Breaking down a chicken, also called jointing, is the division of a whole bird into its serving pieces. The usual result is eight pieces, the two breasts, two thighs, two drumsticks and two wings, with the backbone and the rest of the carcase left over for stock. The method follows the bird's anatomy: each piece is separated at a joint or along a bone, so that very little cutting through bone is needed and a sharp boning or chef's knife is the only tool required. Pépin's sequence, which is set out below in substance, is the one most professional kitchens teach.
+    body: `Breaking down a chicken, also called jointing, is the division of a whole bird into its serving pieces. The usual result is eight pieces, the two breasts, two thighs, two drumsticks and two wings, with the backbone and the rest of the carcase left over for stock. The method follows the bird's anatomy: each piece is separated at a joint or along a bone, so that very little cutting through bone is needed and a sharp boning or chef's knife is the only tool required. The sequence below follows the one Pépin teaches.
 
 ## Why it is done
 
@@ -290,7 +290,7 @@ A whole bird may be cut into ten pieces by halving each breast crosswise on the 
 
 ## Why the methods work
 
-Every method of roasting a whole bird is a way of narrowing that gap, either by cooking the legs faster or by slowing the breast. Starting the bird in a hot oven, around 220 °C, browns the skin and cooks the outside quickly. Spreading the legs away from the body, rather than trussing them tightly against it, exposes more of their surface to the oven's heat; López-Alt found that a trussed bird cooks less evenly for this reason, though trussing gives a neater shape for presentation and carving, and many classical texts prefer it. Placing the bird on a preheated pan or skillet sends heat into the legs from below. Taking the breast out of the cold refrigerator a little later than the legs, or setting a bag of ice on it for a short time before roasting, gives it a cooler start. Flattening the bird by spatchcocking does most of this at once, and is the most even method of all.
+Every method of roasting a whole bird is a way of narrowing that gap, either by cooking the legs faster or by slowing the breast. Starting the bird in a hot oven, around 220 °C, browns the skin and cooks the outside quickly. Spreading the legs away from the body, rather than trussing them tightly against it, exposes more of their surface to the oven's heat; López-Alt found that a trussed bird cooks less evenly for this reason, though trussing gives a neater shape for presentation and carving, and many classical texts prefer it. Placing the bird on a preheated pan or skillet sends heat into the legs from below. Setting a bag of ice on the breast for a short time before roasting, while the legs warm on the bench, gives the breast a cooler start. Flattening the bird by spatchcocking does most of this at once, and is the most even method of all.
 
 Crisp skin depends on dryness. Skin is largely water and collagen, and it cannot brown until the water at its surface has evaporated. A bird left uncovered in the refrigerator overnight, ideally after being salted, has a drier skin that browns sooner and crisps better. Salting a day ahead also seasons the meat and helps it retain juice.
 
@@ -325,7 +325,7 @@ A bird can be roasted at a lower temperature, around 160 to 180 °C, for longer,
     summary: "Removing the backbone of a bird and pressing it flat, so that it cooks quickly and evenly on the grill or in the oven.",
     body: `To spatchcock a bird is to cut out its backbone, open it like a book and press it flat. The term is old; it is usually explained as a contraction of "dispatch the cock", describing a bird killed, split and grilled at once, though the derivation is not certain. Butterflying is the same preparation under another name.
 
-In Australia the word has a second meaning. A **spatchcock** in a butcher's window is a small young chicken, of about 400 to 500 g, sold whole and known elsewhere as a poussin. The name passed from the preparation to the bird because such small chickens were so often split and grilled. A spatchcock in this sense can itself be spatchcocked, and the two meanings are distinguished by context.
+In Australia the word has a second meaning. A **spatchcock** in a butcher's window is a small young chicken, of roughly 400 to 600 g, sold whole and known elsewhere as a poussin. The name presumably passed from the preparation to the bird because such small chickens were so often split and grilled. A spatchcock in this sense can itself be spatchcocked, and the two meanings are distinguished by context.
 
 ## Why it works
 
@@ -348,7 +348,7 @@ The test is the same as for any chicken: the thickest part of the thigh should r
 
 ## Faults and their causes
 
-A bird that curls up as it cooks has not been pressed flat enough or the breastbone has not been cracked; skewers prevent it. Burnt wing tips and thin edges come from leaving them exposed. Uneven colour on the barbecue usually means the fire was too hot directly beneath the thickest part; the bird is better cooked over moderate heat with the lid closed. A carcase that has been cut too far along the backbone, into the thigh, loses some of the oyster and opens the meat to drying.
+A bird that curls up as it cooks has not been pressed flat enough or the breastbone has not been cracked; skewers prevent it. Burnt wing tips and thin edges come from leaving them exposed. Uneven colour on the barbecue usually means the fire was too hot directly beneath the thickest part; the bird is better cooked over moderate heat with the lid closed. Cutting too far from the backbone, into the thigh, takes away part of the oyster and opens the meat to drying.
 
 ## Variations
 
@@ -376,7 +376,7 @@ Most of the cooking of duck is the management of its fat. Left as it is, the lay
 
 ## Breast and legs
 
-The breast and the legs are best cooked differently. Restaurants serve the breast pink, at a core temperature in the mid-50s, as one would serve lamb, and Larousse and most French sources treat it as a red meat in this respect. This is below the 75 °C that FSANZ advises for all poultry, a figure that would make duck breast grey and dry, and the cook should know that the choice to serve it pink departs from the official guidance. The legs, by contrast, are cooked long and slowly, braised or confited, until their connective tissue has softened.
+The breast and the legs are best cooked differently. Restaurants serve the breast pink, at a core temperature in the mid-50s, as one would serve lamb, and French cookery has long treated the *magret* as a red meat in this respect. This is below the 75 °C that FSANZ advises for all poultry, a figure that would make duck breast grey and dry, and the cook should know that the choice to serve it pink departs from the official guidance. The legs, by contrast, are cooked long and slowly, braised or confited, until their connective tissue has softened.
 
 **Confit** is the classical method for the legs, from the south-west of France. They are salted overnight with garlic, thyme and pepper, rinsed and dried, then submerged in duck fat and cooked very gently, in an oven at about 120 to 140 °C, for two to three hours, until the meat is tender enough to pull from the bone. Stored covered in their fat in the refrigerator, they keep for weeks, and are crisped skin side down in a pan or a hot oven before serving.
 
@@ -396,7 +396,7 @@ Duck is sold fresh and frozen in supermarkets, poultry shops and Asian butchers.
     kind: "essay",
     name: "Free range, barn and caged in Australia",
     summary: "What the housing claims on Australian chicken meat and eggs mean, who sets them, and what they do and do not promise.",
-    body: `Chicken meat and eggs in Australian shops carry words that describe how the birds were kept: caged, cage-free, barn-laid, barn-raised, free range, organic, RSPCA Approved. These words are bought on trust. A cook cannot taste the difference between most of them, and cannot see the farm. What each claim promises depends on whether it appears on meat or on eggs, since the two industries keep different birds in different ways and the claims are governed by different rules. This article sets out what each term means and where its meaning comes from.
+    body: `Chicken meat and eggs in Australian shops carry words that describe how the birds were kept: caged, cage-free, barn-laid, barn-raised, free range, organic, RSPCA Approved. A cook can taste little difference between most of them and cannot see the farm, so they are taken on trust. What each claim promises depends on whether it appears on meat or on eggs, since the two industries keep different birds in different ways and the claims are governed by different rules.
 
 ## Two industries
 
@@ -408,11 +408,11 @@ Meat chickens in Australia are not kept in cages, whatever the label says or omi
 
 Nor are meat chickens given hormones. The belief that they are is widespread, but hormones are not approved for use in Australian poultry and have not been used for decades; the ACMF and independent sources such as CHOICE agree on this. The speed at which modern meat chickens grow is the result of breeding and feeding.
 
-The welfare claims on chicken meat concern space and outdoor access. The legal ceiling on stocking density in a conventional shed is 40 kg of live bird per square metre of floor. The RSPCA Approved scheme, a certification run by the RSPCA, sets a lower ceiling, of 34 kg per square metre in sheds with mechanical ventilation and 28 kg per square metre in naturally ventilated sheds, and requires enrichment such as perches and bales for the birds to use. RSPCA Australia reports that the large majority of Australian meat chickens are now raised to its standard, so much of the supermarket's ordinary chicken carries the RSPCA mark without any claim to be free range.
+The welfare claims on chicken meat concern space and outdoor access. The ceiling on stocking density in a conventional shed, set by the code of practice the states adopt, is 40 kg of live bird per square metre of floor. The RSPCA Approved scheme, a certification run by the RSPCA, sets a lower ceiling, of 28 to 34 kg per square metre according to how the shed is ventilated, with a further reduction due from 2031, and requires enrichment such as perches and bales for the birds to use. RSPCA Australia reports that most Australian meat chickens are now raised to its standard, so much of the supermarket's ordinary chicken carries the RSPCA mark without any claim to be free range.
 
 Free-range meat chickens are housed in sheds by night and given access to an outdoor range by day, once they are old enough to be feathered. The term is not defined in law for chicken meat in the way it is for eggs. It is given meaning by certification schemes, among them the RSPCA's free-range standard, Free Range Egg and Poultry Australia, and the organic certifiers, which set the conditions of outdoor access, range area and stocking density, and audit farms against them. A free-range claim without the name of a scheme behind it is backed only by the general prohibition on misleading conduct in the Australian Consumer Law.
 
-That prohibition has been tested. In 2013 the Federal Court found, in proceedings brought by the Australian Competition and Consumer Commission (ACCC), that the processors of Steggles chicken had misled consumers by describing their barn-raised birds as "free to roam" when the birds were kept in sheds at densities that left each less space than a sheet of A4 paper; the companies were ordered to pay $400,000 in penalties. The ACMF, which had made similar claims on its website, was fined $20,000, and the processor of La Ionica chicken had earlier agreed to withdraw the same claim and pay a penalty. The case established that a phrase evoking open space must correspond to what the birds actually experience.
+That prohibition has been tested. In 2013 the Federal Court found, in proceedings brought by the Australian Competition and Consumer Commission (ACCC), that the processors of Steggles chicken had misled consumers by describing their barn-raised birds as "free to roam" when the birds were kept in sheds at densities that left each less space than a sheet of A4 paper; the companies were ordered to pay $400,000 in penalties between them. The ACMF, which had made similar claims on its website, was ordered to pay $20,000. The court held that a phrase evoking open space has to correspond to what the birds actually experience.
 
 ## Eggs
 
@@ -430,15 +430,15 @@ The standard says nothing about conditions inside the shed, the size of the floc
 
 ## Certification schemes
 
-Beyond the legal minimum, independent schemes set stricter conditions and audit farms against them. RSPCA Approved covers barn and free-range eggs; the RSPCA has advocated an outdoor density of no more than 1,500 hens per hectare, or up to 2,500 where the range is rotated. Certified organic eggs and chicken, under certifiers such as Australian Certified Organic and NASAA, require free-range access at lower outdoor densities, organic feed and restrictions on routine medication. Free Range Egg and Poultry Australia certifies its own members. Each scheme's standards are published and differ in detail, and the logo of a recognised scheme carries more information than an unqualified claim.
+Beyond the legal minimum, independent schemes set stricter conditions and audit farms against them. RSPCA Approved covers barn and free-range eggs, and its free-range farms keep no more than 1,500 hens per hectare outdoors, or up to 2,500 where the hens are rotated between areas of range. Certified organic eggs and chicken, under certifiers such as Australian Certified Organic and NASAA, require free-range access at lower outdoor densities, organic feed and restrictions on routine medication. Free Range Egg and Poultry Australia certifies its own members. Each scheme's standards are published and differ in detail, and the logo of a recognised scheme carries more information than an unqualified claim.
 
 ## What the labels do and do not tell the cook
 
-The housing of a hen has little effect on the eating quality of her eggs. McGee notes that the flavour of an egg depends chiefly on its freshness and on the hen's feed, and that in blind tastings people are rarely able to tell eggs from different systems apart; the colour of the yolk follows the pigments in the feed, and a deep yellow yolk can be produced in any system by adding marigold or capsicum extracts to the ration. The colour of the shell depends on the breed.
+The housing of a hen has little direct effect on the eating quality of her eggs. As McGee explains, the flavour of an egg depends chiefly on its freshness and on the hen's feed, and a hen on range eats a more varied diet than one indoors but not necessarily a better one; the colour of the yolk follows the pigments in the feed, and a deep yellow yolk can be produced in any system by adding marigold or capsicum extracts to the ration. The colour of the shell depends on the breed.
 
 For chicken meat, most free-range birds in Australia are of the same fast-growing breeds as conventional birds, sometimes grown a little longer, and the difference in flavour and texture is generally slight. A bird of a slower-growing breed, or one grown to an older age whatever its housing, has firmer meat and a more pronounced flavour, and some small producers sell birds on this basis, stating the breed and age on the label.
 
-The labels are, for the most part, claims about the life of the animal rather than about the food. A household that chooses among them is choosing on welfare, and the reliable guide to what it is paying for is the standard named on the packet: the ACCC's definition and the stated stocking density for free-range eggs, and the name of a certification scheme for anything else.`,
+For the most part the labels describe the life of the animal rather than the food. A household that chooses among them is choosing on welfare, and the reliable guide to what it is paying for is the standard named on the packet: the ACCC's definition and the stated stocking density for free-range eggs, and the name of a certification scheme for anything else.`,
     sources: [{ work: "accc" }, { work: "acmf" }, { work: "mcgee", where: "Chapter 2, Eggs" }],
     related: ["chicken", "the-egg", "buying-meat-in-australia", "whole-chicken"],
   },
@@ -449,9 +449,10 @@ The labels are, for the most part, claims about the life of the animal rather th
     summary: "The Australian name for a chicken's whole leg, the thigh and drumstick joined at the knee.",
     body: `In Australia a *maryland* is the whole leg of a chicken, the thigh and the drumstick in one piece, on the bone and with the skin on. It is called a leg quarter in the United States and simply a chicken leg in Britain. The term is also applied to the legs of duck, and duck marylands are the usual cut for confit.
 
-The name is borrowed from *chicken Maryland*, a dish of fried chicken named for the American state, which appears in Escoffier's repertoire and is classically served with corn fritters and fried banana. The dish has largely gone from Australian menus, while the name has stayed with the cut. In a recipe, a maryland may be roasted or braised whole, or divided at the knee into a thigh cutlet and a drumstick.`,
+The name is borrowed from *chicken Maryland*, a dish of fried chicken named for the American state. Escoffier gave a version, crumbed and fried in butter, in *Ma Cuisine*, and hotel kitchens served it with garnishes such as fried banana and corn fritters. The dish has largely gone from Australian menus, while the name has stayed with the cut. In a recipe, a maryland may be roasted or braised whole, or divided at the knee into a thigh cutlet and a drumstick.`,
     sources: [{ work: "acmf" }, { work: "larousse" }],
     see: "chicken-maryland",
+    related: ["chicken-maryland", "chicken-thigh", "chicken-drumstick", "duck"],
   },
   {
     slug: "supreme",
@@ -463,6 +464,7 @@ The name is borrowed from *chicken Maryland*, a dish of fried chicken named for 
 The wing bone gives the piece a handle and a shape that holds well on the plate, and it slows the cooking a little at the thick end of the breast. A supreme is usually seared skin side down until the skin is crisp, then finished in the oven and rested before serving. In older French usage *suprême* also named the breast fillet of any bird, and *sauce suprême* is a velouté of chicken stock enriched with cream, a classical accompaniment to it.`,
     sources: [{ work: "larousse" }, { work: "pepin" }],
     see: "chicken-breast",
+    related: ["chicken-breast", "breaking-down-a-chicken", "chicken-wing"],
   },
   {
     slug: "crown",
@@ -474,6 +476,7 @@ The wing bone gives the piece a handle and a shape that holds well on the plate,
 Roasting the breast as a crown keeps it on the bone and under its skin, which protects the meat from drying, while sparing it the long cooking that the legs would need. The legs, removed beforehand, are cooked separately, often braised or confited, and each part reaches its proper temperature without the compromise that a whole roast requires. A crown is carved by cutting each breast from the bone in one piece and slicing it across the grain. The term should not be confused with a *crown roast*, a rack of lamb or pork tied into a ring with the bones upward.`,
     sources: [{ work: "larousse" }, { work: "pepin" }],
     see: "roasting-a-whole-bird",
+    related: ["roasting-a-whole-bird", "chicken-breast", "carving", "breaking-down-a-chicken"],
   },
   {
     slug: "what-makes-fish-different",
@@ -486,7 +489,7 @@ Roasting the breast as a crown keeps it on the bone and under its skin, which pr
 
 The muscle of a fish is arranged in a series of short blocks called *myotomes*, stacked along the body like the segments of a folding screen, each joined to the next by a thin sheet of connective tissue, the *myocomma* (plural *myocommata*). The fibres within each block are short, running only from one sheet to the next. Contracting the blocks in sequence flexes the body from side to side and drives the fish forward. When fish is cooked, the thin sheets of connective tissue soften and give way, and the blocks separate. These blocks are the flakes of cooked fish, and their size and shape, broad in a snapper, fine in a whiting, reflect the arrangement of the muscle in each species.
 
-Most of the muscle in most fish is white. A fish spends much of its time drifting or cruising slowly, and moves fast only in short bursts, to strike prey or escape. The white muscle that powers those bursts is made of fast-twitch fibres, like the breast of a chicken, with little myoglobin. A narrow band of darker muscle runs along each side beneath the skin, near the line of the lateral line; this is slow-twitch muscle, rich in myoglobin and fat, which keeps the fish cruising steadily. In fish that swim continuously over great distances, such as tuna, the dark muscle is far more extensive, and the flesh as a whole is red. The pink to orange colour of salmon and trout has another cause: it is a pigment, astaxanthin, that the fish take from the crustaceans they eat in the wild and from their feed when farmed.
+Most of the muscle in most fish is white. A fish spends much of its time drifting or cruising slowly, and moves fast only in short bursts, to strike prey or escape. The white muscle that powers those bursts is made of fast-twitch fibres, like the breast of a chicken, with little myoglobin. A narrow band of darker muscle runs along each side beneath the skin, following the lateral line; this is slow-twitch muscle, rich in myoglobin and fat, which keeps the fish cruising steadily. In fish that swim continuously over great distances, such as tuna, the dark muscle is far more extensive, and the flesh as a whole is red. The pink to orange colour of salmon and trout has another cause: it is a pigment, astaxanthin, that the fish take from the crustaceans they eat in the wild and from their feed when farmed.
 
 ## Little connective tissue
 
@@ -494,13 +497,13 @@ Because a fish's body is buoyed up by water, its muscles do not have to bear its
 
 ## Proteins adapted to the cold
 
-The proteins of fish muscle are also adapted to the temperature at which the fish lives, and those of cold-water fish unfold at lower temperatures than those of warm-blooded animals. McGee gives the stages for fish as a whole: the flesh begins to shrink as its proteins coagulate at about 50 °C, and begins to lose juice and become dry at about 60 °C, some ten degrees below the corresponding points for meat. The range between undercooked and overcooked is narrow, and it lies low. A fillet a couple of centimetres thick reaches 55 °C at its centre within minutes in a hot pan, and a minute or two later it has gone too far.
+The proteins of fish muscle are also adapted to the temperature at which the fish lives, and those of cold-water fish unfold at lower temperatures than those of warm-blooded animals. McGee gives the stages for fish as a whole: the flesh begins to shrink as its proteins coagulate at about 50 °C, and begins to lose juice and become dry at about 60 °C, some ten degrees below the corresponding points for meat, so that the margin between underdone and overdone is both narrow and low. A fillet a couple of centimetres thick reaches 55 °C at its centre within minutes in a hot pan, and a minute or two later it has gone too far.
 
 Fish muscle also contains enzymes that break down protein, and in some species these become more active as the flesh warms, before heat destroys them at about 55 to 60 °C. Cooking such fish very slowly, so that they spend a long time in the range in which the enzymes are active, can leave the flesh soft and mushy. Quick cooking passes through that range before the enzymes have done much harm.
 
 ## Fat
 
-Fish vary in fat far more than meat does. Lean white fish such as flathead, whiting and snapper store most of their fat in the liver and have less than 2 or 3 per cent in their flesh. Oily fish such as salmon, mackerel, sardines and mullet carry fat in the flesh itself, sometimes more than 10 per cent and varying with the season and the fish's condition. The fat of fish is liquid at the temperature of cold water, and it is highly unsaturated, rich in the omega-3 fatty acids for which fish is valued in the diet. The same unsaturation makes it prone to oxidation, which gives stale oily fish a rancid, painty flavour, and which is why oily fish keep less well than lean fish, even frozen.
+Fish vary in fat far more than meat does. Lean white fish such as flathead, whiting and snapper store most of their fat in the liver and have less than 2 or 3 per cent in their flesh. Oily fish such as salmon, mackerel, sardines and mullet carry fat in the flesh itself, sometimes more than 10 per cent and varying with the season and the fish's condition. The fat of fish is liquid at the temperature of cold water, and it is highly unsaturated, rich in the omega-3 fatty acids for which fish is valued in the diet. The same unsaturation makes it prone to oxidation, which gives stale oily fish a rancid, painty flavour and shortens the keeping life of oily fish, frozen as well as fresh.
 
 Oily fish tolerate cooking better than lean, for the same reason marbled beef does: the fat lubricates the fibres and masks some of the dryness of overcooking. They also suit methods, such as grilling and smoking, that would dry a lean fish quickly.
 
@@ -526,7 +529,7 @@ These facts explain most of the rules for cooking fish. It is cooked briefly and
     name: "Buying fresh fish",
     summary:
       "How to judge the freshness of whole fish and fillets, what the names on Australian fish labels mean, how to choose sustainably, and how to store what is bought.",
-    body: `Fish deteriorates faster than any other flesh the cook buys, and its quality depends more on how it has been handled between the water and the kitchen than on almost anything the cook does afterwards. Buying it well means being able to judge freshness by eye, nose and touch, knowing what the fish actually is, and knowing whether its stock can bear being fished. This article covers each in turn, and closes with how fish is kept at home.
+    body: `Fish deteriorates faster than any other flesh the cook buys, and its quality depends more on how it has been handled between the water and the kitchen than on almost anything the cook does afterwards. Buying it well means judging freshness by eye, nose and touch, knowing what the fish actually is, and knowing whether its stock can bear being fished.
 
 ## Signs of freshness in whole fish
 
@@ -548,7 +551,7 @@ Fresh is not always better than frozen. Fish frozen quickly on the boat soon aft
 
 ## The Australian Fish Names Standard
 
-The same fish has often been sold under several names in different states, and the same name has been used for several unrelated fish. The Australian Fish Names Standard, AS 5300, maintained by a committee under the Fisheries Research and Development Corporation, sets out a single standard name for each species of fish and seafood produced or traded in Australia, together with its scientific name. The standard is voluntary for the domestic market, but it is widely followed by fish markets and retailers, and it is the reference for anyone who wants to know which fish a name refers to. It covers some thousands of species, and it has particular value for names that were once used loosely, such as "flake" and "perch", which had been applied to many different species, some of them imported.
+The same fish has often been sold under several names in different states, and the same name has been used for several unrelated fish. The Australian Fish Names Standard, AS 5300, maintained by a committee under the Fisheries Research and Development Corporation, sets out a single standard name for each species of fish and seafood produced or traded in Australia, together with its scientific name. The standard is voluntary for the domestic market, but it is widely followed by fish markets and retailers, and it is the reference for anyone who wants to know which fish a name refers to. It covers some thousands of species, and it has particular value for names that were once used loosely. "Flake", for instance, had been applied to many sharks, some of them imported, and is now reserved for gummy shark and its New Zealand relative, rig.
 
 Separately from the name, the Food Standards Code requires fish and seafood sold unpackaged in Australian shops to be labelled with its country of origin, and packaged seafood carries the country of origin label common to other packaged foods. Imported fish, which makes up a large share of what Australians eat, can be identified this way.
 
@@ -560,9 +563,9 @@ Certification labels offer a second guide. The blue label of the Marine Stewards
 
 ## Storing fish at home
 
-Fish is kept as cold as possible from the moment it is bought. It travels home in an insulated bag with an ice brick, and goes at once into the coldest part of the refrigerator, at or below 4 °C. It keeps best on ice: a whole fish or fillets are set on a rack or in a colander over a container, covered with a sealed bag of ice or set on ice under plastic wrap, so that the meltwater drains away and does not soak the flesh. Kept this way, a whole gutted fish may keep for two or three days, and fillets for a day or two; without ice, they are best cooked the day they are bought. Whole fish should be gutted promptly, since the gut contains the enzymes and bacteria that spoil the flesh fastest.
+Fish is kept as cold as possible from the moment it is bought. It travels home in an insulated bag with an ice brick, and goes at once into the coldest part of the refrigerator, which should be at or below 5 °C. It keeps best on ice: a whole fish or fillets are set on a rack or in a colander over a container, covered with a sealed bag of ice or set on ice under plastic wrap, so that the meltwater drains away and does not soak the flesh. Kept this way, a whole gutted fish may keep for two or three days, and fillets for a day or two; without ice, they are best cooked the day they are bought. Whole fish should be gutted promptly, since the gut contains the enzymes and bacteria that spoil the flesh fastest.
 
-Fish to be frozen is wrapped closely to exclude air, which causes freezer burn and the oxidation of its fats. Lean white fish keeps for several months at -18 °C; oily fish for less, as its fat turns rancid even when frozen. Frozen fish is thawed overnight in the refrigerator, or, sealed in a bag, in cold water, and is cooked soon after it has thawed.`,
+Fish to be frozen is wrapped closely to exclude air, which causes freezer burn and the oxidation of its fats. Lean white fish keeps for several months at −18 °C; oily fish for less, as its fat turns rancid even when frozen. Frozen fish is thawed overnight in the refrigerator, or, sealed in a bag, in cold water, and is cooked soon after it has thawed.`,
     sources: [{ work: "afns" }, MCGEE_FISH, { work: "alexander" }, { work: "fsanz" }],
     related: ["what-makes-fish-different", "fish", "shellfish", "filleting-a-round-fish", "freezing", "thawing"],
   },
@@ -655,7 +658,7 @@ Steamed and poached fish are judged by the same signs, though they do not colour
     kind: "technique",
     name: "Cleaning squid",
     summary: "Separating the body of a squid from its head and innards, removing the quill and skin, and keeping the tentacles and ink.",
-    body: `Squid is sold in Australia whole, cleaned as tubes and tentacles, or cut into rings, and the whole squid is both cheaper and generally better than the prepared kinds, which are often imported and frozen. Several species are sold. The southern calamari, caught in the cooler waters of southern Australia, is the most prized, with thick, sweet, tender flesh, and the name *calamari* is applied in Australian markets to it and its relatives in the genus *Sepioteuthis*. Arrow squid, Gould's squid in the Australian Fish Names Standard, is cheaper and thinner-fleshed. The cleaning is the same for all, and takes a minute or two for each squid once the parts are familiar.
+    body: `Squid is sold in Australia whole, cleaned as tubes and tentacles, or cut into rings, and the whole squid is both cheaper and generally better than the prepared kinds, which are often imported and frozen. The two local species, southern calamari and the cheaper Gould's squid, are described under squid. The cleaning is the same for both, and for imported squid, and takes a minute or two for each once the parts are familiar.
 
 ## The parts of a squid
 
@@ -673,7 +676,7 @@ A squid has a long tubular body, the *hood* or mantle, with a fin on either side
 
 ## Cooking
 
-Squid muscle has fine fibres reinforced by layers of collagen running in different directions, and it behaves in a way unlike either fish or meat. Cooked very briefly at high heat, for a minute or two until it has just turned opaque, it is tender. Cooked longer, the collagen contracts and the flesh becomes tough and rubbery, and it stays so until it has been simmered gently for long enough, usually 45 minutes to an hour or more, for the collagen to soften, after which it becomes tender again. Squid is therefore cooked either very quickly, as in salt and pepper squid, stir-fries and grilled calamari, or for a long time, as in braises with tomato and wine, and never for times in between.
+Cleaned squid is cooked either for a minute or two at high heat or for the best part of an hour at a gentle simmer, and never for times in between, for the reasons given under squid. Pieces for quick cooking are patted dry first.
 
 ## Faults and their causes
 
@@ -683,15 +686,15 @@ Rubbery squid has been cooked too long for quick cooking and not long enough for
 
 Cuttlefish is cleaned the same way, except that its quill is replaced by a hard, white, oval cuttlebone, which is pressed out through a cut in the back of the body, and its ink sac is larger. Its flesh is thicker and is often scored before cooking. Small squid may be cooked whole after the quill and innards have been removed through the open end, and the hoods of larger squid are stuffed and braised. Squid ink is used to colour and flavour pasta and risotto.`,
     sources: [{ work: "alexander" }, MCGEE_FISH, { work: "larousse" }],
-    suits: ["shellfish"],
-    related: ["stir-frying", "deep-frying", "braising", "grilling-and-barbecuing"],
+    suits: ["squid", "octopus"],
+    related: ["squid", "stir-frying", "deep-frying", "braising", "grilling-and-barbecuing"],
   },
   {
     slug: "cleaning-mussels",
     kind: "technique",
     name: "Cleaning mussels",
     summary: "Sorting live mussels, scrubbing their shells and pulling out the beard immediately before cooking.",
-    body: `Mussels are sold alive and must be alive when they are cooked. Almost all mussels sold in Australia are blue mussels, farmed on ropes in the cold, clean waters of South Australia, Victoria, Tasmania and Western Australia, and farmed mussels are much cleaner than wild ones, with less grit, fewer barnacles and thinner beards. Many are now sold already scrubbed and debearded in sealed packs, ready for the pot. Loose mussels need cleaning, which consists of checking that each is alive, scrubbing the shell, and removing the *beard*, the tuft of fibres with which the mussel attaches itself to a rope or rock.
+    body: `Mussels are sold alive and must be alive when they are cooked. The Australian mussel is the blue mussel, farmed on ropes in Victoria, Tasmania, South Australia, southern Western Australia and southern New South Wales, and farmed mussels are much cleaner than wild ones, with less grit, fewer barnacles and thinner beards. Many are now sold already scrubbed and debearded in sealed packs, ready for the pot. Loose mussels need cleaning, which consists of checking that each is alive, scrubbing the shell, and removing the *beard*, the tuft of fibres with which the mussel attaches itself to a rope or rock.
 
 ## Why the order matters
 
@@ -721,14 +724,14 @@ Gritty mussels were wild-harvested or not rinsed well; the sauce can be strained
 
 ## Safety
 
-Shellfish filter large volumes of water as they feed, and can concentrate bacteria, viruses and the toxins of certain algae from it. Commercial mussel farms in Australia operate under state shellfish quality assurance programs that test the water and the shellfish and close harvesting areas when needed. Mussels gathered from the shore are not tested in this way, and should not be gathered near towns, drains or after warnings of algal blooms. Cooking does not destroy the algal toxins.
+Farmed mussels come from harvest areas tested under state shellfish programs, as described under shellfish. Mussels gathered from the shore have had no such testing, and are not gathered near towns or drains or after warnings of algal blooms, whose toxins survive cooking.
 
 ## Variations
 
 Clams and pipis are cleaned in a similar way, but since they live buried in sand they are first purged, by being left in a bowl of salted water, at about the salinity of the sea, for an hour or so to expel their grit. Mussels can also be opened by roasting in a hot oven or on a barbecue plate.`,
     sources: [{ work: "alexander" }, MCGEE_FISH, { work: "larousse" }],
-    suits: ["shellfish"],
-    related: ["steaming", "buying-fresh-fish", "what-makes-fish-different"],
+    suits: ["mussels", "clams"],
+    related: ["mussels", "clams", "steaming", "shellfish"],
   },
   {
     slug: "pin-bones",
@@ -740,6 +743,7 @@ Clams and pipis are cleaned in a similar way, but since they live buried in sand
 They are found by running a fingertip along the centre of the fillet, from the head end towards the tail, where their ends catch. Each is pulled out with fish tweezers or clean needle-nose pliers, gripped close to the flesh and drawn out in the direction in which it points, towards the head, while the other hand holds the flesh down. Pulling against the direction of the bone tears the fillet. Bones are easier to remove once the fish has passed out of rigor mortis. Alternatively, a narrow strip containing the bones can be cut from the fillet with a knife, which is often done with large fish, at the cost of dividing the fillet.`,
     sources: [{ work: "pepin" }, { work: "pro-chef" }],
     see: "filleting-a-round-fish",
+    related: ["filleting-a-round-fish", "salmon", "snapper", "whiting"],
   },
   {
     slug: "en-papillote",
@@ -751,6 +755,7 @@ They are found by running a fingertip along the centre of the fillet, from the h
 The method suits lean, delicate fish, which it keeps moist, and it concentrates the flavour of the aromatics in the juices, which form a small sauce. The classical presentation cuts the paper into a heart, seals it with egg white, and sends the parcel to the table to be opened before the diner. The Italian equivalent is *al cartoccio*. Because the food cannot be seen, it is judged by time and by the swelling of the parcel, and pieces of even thickness give the most reliable result.`,
     sources: [{ work: "larousse" }, { work: "pro-chef" }],
     see: "steaming",
+    related: ["steaming", "cooking-fish-through", "barramundi", "john-dory"],
   },
   {
     slug: "ceviche",
@@ -761,8 +766,9 @@ The method suits lean, delicate fish, which it keeps moist, and it concentrates 
 
 Older recipes leave the fish in the acid for several hours, by which time it is opaque throughout and firm; modern Peruvian practice is to dress it only minutes before serving, so that the outside is just set and the centre still translucent. Firm white fish such as snapper and kingfish suit it well.
 
-Acid does not cook fish in the sense of making it safe: it kills few bacteria and does not kill parasites. Fish for ceviche should therefore be very fresh and from a reliable source. Freezing kills parasites, and fish intended to be eaten raw is required in the European Union to be frozen at -20 °C or below for at least 24 hours, and recommended in the United States to be frozen at -20 °C for seven days; a domestic freezer may not reach these temperatures reliably. The Philippine *kinilaw* and the Fijian *kokoda* are related dishes.`,
+Acid does not cook fish in the sense of making it safe: it kills few bacteria and does not kill parasites. Fish for ceviche should therefore be very fresh and from a reliable source. Freezing kills parasites, and fish intended to be eaten raw is required in the European Union to be frozen at −20 °C or below for at least 24 hours, and recommended in the United States to be frozen at −20 °C for seven days; a domestic freezer may not reach these temperatures reliably. The Philippine *kinilaw* and the Fijian *kokoda* are related dishes.`,
     sources: [MCGEE_FISH, { work: "larousse" }],
     see: "what-makes-fish-different",
+    related: ["what-makes-fish-different", "kingfish", "snapper", "lime", "acid", "denature"],
   },
 ];

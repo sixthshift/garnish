@@ -8,23 +8,23 @@ export const stocksSauces: readonly Entry[] = [
     kind: "essay",
     name: "Stock",
     summary: "How bones, meat and vegetables give up flavour and gelatine to water, and how a stock is made clear, kept and concentrated.",
-    body: `A stock is water in which bones, meat or fish, aromatic vegetables and herbs have been cooked gently until their flavour and, in the case of bones, their gelatine have passed into it. It is rarely eaten on its own. Its purpose is to be the liquid of something else: a soup, a braise, a risotto, a pan sauce, or one of the classical sauces of the French kitchen, which Escoffier built almost entirely on stocks. The French name for a stock, *fond*, means a foundation, and *Le Guide Culinaire* opens its treatment of sauces with the stocks for that reason.
+    body: `A stock is water in which bones, meat or fish, aromatic vegetables and herbs have been cooked gently until their flavour and, in the case of bones, their gelatine have passed into it. It is rarely eaten on its own. Its purpose is to be the liquid of something else: a soup, a braise, a risotto, a pan sauce, or one of the classical sauces of the French kitchen, which Escoffier built almost entirely on stocks. The French name for a stock, *fond*, means a foundation, and *Le Guide Culinaire* begins with the stocks before it reaches a single sauce.
 
 ## What a stock extracts
 
 Three things leave the solids and enter the water. The first is flavour: the soluble compounds of meat and vegetables, including amino acids such as glutamate, nucleotides such as inosinate, sugars, salts and the many aromatic molecules of onion, carrot, celery and herbs. The second is gelatine, which gives a good stock its body. The third, less welcome, is a mixture of proteins, fat and fine particles which, if they are not removed, cloud the stock and can give it a dull, greasy taste.
 
-Gelatine comes from collagen, the protein of connective tissue, tendon, skin and the matrix of young bone. Collagen is insoluble and tough, but when it is held in hot water above about 70 °C its triple-stranded molecules gradually unwind and come apart, and the fragments dissolve as gelatine. As the stock cools, the gelatine molecules partly re-form their linked structure and trap the water among them, so that a rich stock sets to a jelly in the refrigerator. In the warm liquid the dissolved gelatine thickens the stock slightly and, once the stock is reduced, gives a sauce the glossy, lip-coating quality that flour or starch cannot imitate. A concentration of gelatine of around 1 per cent is enough to set a stock lightly when chilled, and a rich stock contains several times that.
+Gelatine comes from collagen, the protein of connective tissue, tendon, skin and the matrix of young bone. Collagen is insoluble and tough, but when it is held in hot water above about 70 °C its triple-stranded molecules gradually unwind and come apart, and the fragments dissolve as gelatine. As the stock cools, the gelatine molecules partly re-form their linked structure and trap the water among them, so that a rich stock sets to a jelly in the refrigerator. In the warm liquid the dissolved gelatine thickens the stock slightly and, once the stock is reduced, gives a sauce the glossy, lip-coating quality that flour or starch cannot imitate. A gelatine concentration of around 1 per cent is enough to set a stock lightly when chilled; a rich stock holds more.
 
 ## Bones and what they give
 
-Not all bones are equal sources of gelatine. Young animals have more collagen in their bones and connective tissue, and the collagen of young animals is less cross-linked and dissolves more readily. This is why veal bones are the classical choice for brown and white stocks: they give a great deal of gelatine and a fairly neutral flavour that does not dominate the sauce built on them. Beef bones give more flavour and less gelatine. Joints, knuckles, necks, feet and wings, which are rich in cartilage, tendon and skin, give more gelatine than long marrow bones, and chicken feet and pigs' trotters are added to stocks for that reason alone. Bones are usually cut or cracked into pieces of 5 to 8 cm so that more surface is exposed to the water.
+Not all bones are equal sources of gelatine. Young animals have more collagen in their bones and connective tissue, and it is less cross-linked and dissolves more readily. Veal bones are the classical choice for brown and white stocks on that account: they give a great deal of gelatine and a fairly neutral flavour that does not dominate the sauce built on them. Beef bones give more flavour and less gelatine. Joints, knuckles, necks, feet and wings, which are rich in cartilage, tendon and skin, give more gelatine than long marrow bones, and chicken feet and pigs' trotters are added to stocks for that reason alone. Bones are usually cut or cracked into pieces of 5 to 8 cm so that more surface is exposed to the water.
 
 Meat gives flavour rather than body. A stock made only from raw, meatless bones can be gelatinous but thin-tasting, and many cooks, Peterson among them, add meat trimmings, a shin or a few chicken wings for depth. A stock made with a large proportion of meat approaches a broth, which in the classical sense is the liquid in which meat has been cooked to be eaten, and which is often seasoned and served as it is.
 
 ## The ratio of water to solids
 
-A stock is concentrated by the ratio of solids to water as much as by its time on the stove. Professional texts commonly give something near 4 kg of bones to 5 or 6 litres of water, yielding about 4 litres of finished stock. Ruhlman reduces the proportion to 3 parts water to 2 parts bones by weight. The vegetables, usually a mirepoix of onion, carrot and celery, are in the order of a tenth of the weight of the bones, and the herbs are tied in a bouquet garni or a sachet. The water should cover the bones by a few centimetres at the start. Too much water gives a thin stock that can be concentrated only by long reduction, which costs freshness; too little leaves bones exposed as the water evaporates.
+A stock is concentrated by the ratio of solids to water as much as by its time on the stove. Professional texts commonly give something near 4 kg of bones to 5 or 6 litres of water, yielding about 4 litres of finished stock. Ruhlman's proportion, 3 parts water to 2 parts bones by weight, comes to much the same. The vegetables, usually a mirepoix of onion, carrot and celery, weigh in the order of an eighth to a tenth as much as the bones, and the herbs are tied in a bouquet garni or a sachet. The water should cover the bones by a few centimetres at the start. Too much water gives a thin stock that can be concentrated only by long reduction, which costs freshness; too little leaves bones exposed as the water evaporates.
 
 ## Why a stock is not boiled
 
@@ -32,7 +32,7 @@ A stock is brought slowly to the boil from cold, then lowered at once to a gentl
 
 Starting in cold water allows the soluble proteins of the meat and blood to dissolve before they coagulate. As the water heats they set into fine strands and clumps that rise to the surface with fat, forming a grey foam or scum that can be lifted off. Bones dropped into boiling water coagulate these proteins where they lie, in small particles that stay in suspension.
 
-Boiling does two kinds of harm. Its turbulence breaks coagulated protein into fine particles and beats the melted fat into tiny droplets, and both are held in suspension by the gelatine and dissolved proteins, which act as emulsifiers. The result is a cloudy, opaque stock, sometimes with a greasy or tallowy flavour, that cannot easily be cleared by straining. Boiling also drives off a greater part of the aromatic compounds, and in a long-cooked stock it begins to extract the bitter and mineral flavours of the bone itself. Of the two, clarity is the more visible loss, but a clear stock also tastes cleaner.
+Boiling does two kinds of harm. Its turbulence breaks coagulated protein into fine particles and beats the melted fat into tiny droplets, and both are held in suspension by the gelatine and dissolved proteins, which act as emulsifiers. The result is a cloudy, opaque stock, sometimes with a greasy or tallowy flavour, that cannot easily be cleared by straining. Boiling also drives off more of the aromatic compounds, so a boiled stock tastes duller as well as looking it.
 
 Clarity is not always wanted. Some stocks are boiled deliberately. Japanese *tonkotsu* and Korean *seolleongtang* are made by boiling pork or beef bones hard for many hours, precisely so that fat and gelatine emulsify into a milky, opaque liquid with a rich, coating texture.
 
@@ -42,7 +42,7 @@ The scum that rises as the stock comes to the boil is skimmed off with a ladle o
 
 ## How long it is cooked
 
-Cooking times reflect how long the bones take to give up their gelatine, balanced against the loss of fresh flavour from the vegetables and herbs. *The Professional Chef* gives about six to eight hours for veal and beef stocks, three to four for chicken, and thirty-five to forty-five minutes for fish, whose fine bones give up their gelatine quickly and turn bitter if cooked longer. Vegetable stocks need less than an hour. Mirepoix is often added for the last hour or so of a long stock, since its flavour is extracted fairly quickly and thereafter only fades. Salt is not added. A stock is a component, and it may later be reduced to a tenth of its volume, which would concentrate any salt in it beyond use.
+Cooking times reflect how long the bones take to give up their gelatine, balanced against the loss of fresh flavour from the vegetables and herbs. Professional texts commonly give six to eight hours for veal and beef stocks, three to four for chicken, and thirty to forty-five minutes for fish, whose fine bones give up their gelatine quickly and turn bitter if cooked longer. Vegetable stocks need an hour or less. Mirepoix is often added for the last hour or so of a long stock, since its flavour is extracted fairly quickly and thereafter only fades. Salt is not added. A stock is a component, and it may later be reduced to a tenth of its volume, which would concentrate any salt in it beyond use.
 
 A pressure cooker shortens the work considerably. At about 120 °C collagen converts several times faster, a chicken stock is finished in about an hour, and because the sealed liquid does not boil it is often clearer than one made in an open pot.
 
@@ -54,7 +54,7 @@ Reduction, the evaporation of water by boiling the strained stock uncovered, con
 
 ## Storing stock
 
-Stock is a moist, protein-rich food at a neutral pH, and it supports the growth of bacteria readily. A large pot of hot stock cools slowly, and it may remain for hours within the range in which bacteria multiply. FSANZ guidance for cooked food is that it should cool from 60 °C to 21 °C within two hours, and from 21 °C to 5 °C within a further four. To achieve this with stock, it is divided into shallow containers or smaller vessels, or the pot is stood in a sink of iced water and stirred, before it goes into the refrigerator. Refrigerated stock keeps for about three to four days. Frozen, it keeps for several months, and freezing it in small portions, or as reduced glace in ice-cube trays, makes it more useful in a home kitchen.
+Stock is a moist, protein-rich food at a neutral pH, and it supports the growth of bacteria readily. A large pot of hot stock cools slowly, and it may remain for hours within the range in which bacteria multiply. The Food Standards Code requires food businesses to cool cooked food from 60 °C to 21 °C within two hours, and from 21 °C to 5 °C within a further four, and the same rule serves at home. To achieve this with stock, it is divided into shallow containers or smaller vessels, or the pot is stood in a sink of iced water and stirred, before it goes into the refrigerator. Refrigerated stock keeps for about three to four days. Frozen, it keeps for several months, and freezing it in small portions, or as reduced glace in ice-cube trays, makes it more useful in a home kitchen.
 
 ## Commercial stocks
 
@@ -72,13 +72,13 @@ Stock sold in cartons, cubes, powders and pastes is usually salted, often contai
 
 ## Why the bones are roasted
 
-The Maillard reaction proceeds quickly only at temperatures well above the boiling point of water, and it cannot take place to any useful extent in the stockpot itself. The bones and the meat clinging to them are therefore browned in a hot oven first. The vegetables are browned as well, and tomato paste is usually cooked in the roasting tin until it turns a rusty brown, a step called *pinçage*, which deepens both colour and flavour and removes the raw, sharp taste of the paste. The browned residue left in the roasting tin is dissolved with water or wine and added to the pot, since it carries a large share of the roasted flavour.
+The Maillard reaction proceeds quickly only well above the boiling point of water, and barely at all in the stockpot, so the bones and the meat clinging to them are browned in a hot oven first. The vegetables are browned as well, and tomato paste is usually cooked in the roasting tin until it turns a rusty brown, a step called *pinçage*, which deepens both colour and flavour and removes the raw, sharp taste of the paste. The browned residue left in the roasting tin is dissolved with water or wine and added to the pot, since it carries a large share of the roasted flavour.
 
-The browning must stop short of burning. Charred bones or vegetables give the stock a bitter, acrid taste that reduction concentrates rather than diminishes.
+The browning stops short of burning, since charred bones or vegetables give the stock a bitter, acrid taste that later reduction only concentrates.
 
 ## Bones and proportions
 
-Knuckles, necks, shin and other joint bones give the most gelatine; veal bones are sold by Australian butchers, sometimes to order, and beef bones are widely available. A calf's or pig's foot, split, or a quantity of chicken feet may be added to increase the body. For about 4 kg of bones, a usual quantity is 5 to 6 litres of cold water, about 450 g of mirepoix, 2 to 3 tablespoons of tomato paste and a bouquet garni or sachet. Ruhlman's ratio of 3 parts water to 2 parts bones by weight gives a richer stock.
+Knuckles, necks, shin and other joint bones give the most gelatine; veal bones are sold by Australian butchers, sometimes to order, and beef bones are widely available. A calf's or pig's foot, split, or a quantity of chicken feet may be added to increase the body. For about 4 kg of bones, a usual quantity is 5 to 6 litres of cold water, about 450 g of mirepoix, 2 to 3 tablespoons of tomato paste and a bouquet garni or sachet. Water at the lower end of that range gives a richer stock.
 
 ## Method
 
@@ -97,12 +97,12 @@ A good brown stock is a clear, deep amber to mahogany colour, smells of roasted 
 
 ## Faults and their causes
 
-Cloudiness is the result of boiling, of stirring, of bones put into hot water, or of insufficient skimming. A bitter or acrid flavour comes from burnt bones or vegetables, or from tomato paste that scorched. A thin flavour comes from too much water, too short a cooking or poorly browned bones. A greasy taste comes from fat churned into the liquid by boiling, or from bones that were not drained of their roasting fat.
+Cloudiness comes from boiling, stirring or too little skimming, as described under stock. A bitter or acrid flavour comes from burnt bones or vegetables, or from tomato paste that scorched. A thin flavour comes from too much water, too short a cooking or poorly browned bones. A greasy taste comes from fat churned into the liquid by boiling, or from bones that were not drained of their roasting fat.
 
 ## Variations
 
 *Fond de veau brun* is brown veal stock, the classical standard. A brown chicken stock, made from roasted carcasses, wings and necks in about four hours, is lighter but serves for many of the same purposes, and is the version most home cooks make. Brown game stock uses the roasted bones of venison or game birds, and a brown lamb stock serves sauces for lamb. Reduced by about half, brown stock becomes the modern kitchen's demi-glace; reduced to a syrup, it becomes *glace de viande*.`,
-    sources: [{ work: "pro-chef" }, { work: "escoffier" }, { work: "peterson" }, { work: "ratio" }],
+    sources: [{ work: "pro-chef" }, { work: "escoffier" }, { work: "peterson" }],
     related: ["stock", "demi-glace", "glace", "the-mother-sauces", "maillard-reaction", "fond"],
   },
   {
@@ -120,7 +120,7 @@ A common proportion is about 2 kg of bones and parts to 3 to 4 litres of cold wa
 
 ## Blanching the bones
 
-*The Professional Chef* and Escoffier both describe blanching bones for white stocks: covering them with cold water, bringing them to the boil, then draining and rinsing them before starting the stock in fresh water. This removes much of the blood and surface protein that would otherwise rise as scum, and gives a clearer, paler stock. It also removes some flavour, and many cooks prefer to skip it for chicken and to rely on careful skimming instead. Thorough rinsing of the bones in cold water serves a similar purpose with less loss.
+Classical texts describe blanching the bones for white stocks: covering them with cold water, bringing them to the boil, then draining and rinsing them before starting the stock in fresh water. This removes much of the blood and surface protein that would otherwise rise as scum, and gives a clearer, paler stock. It also removes some flavour, and many cooks prefer to skip it for chicken and to rely on careful skimming instead. Thorough rinsing of the bones in cold water serves a similar purpose with less loss.
 
 ## Method
 
@@ -131,7 +131,7 @@ A common proportion is about 2 kg of bones and parts to 3 to 4 litres of cold wa
 5. Simmer gently for three to four hours, skimming occasionally. Add the mirepoix and the herbs for the last hour.
 6. Ladle or pour the stock through a fine sieve without pressing on the solids. Skim off the fat, cool the stock quickly and refrigerate it. Lift off any remaining fat once it has set.
 
-In a pressure cooker the same ingredients give a full-flavoured, clear stock in about an hour at high pressure, with a natural release.
+In a pressure cooker the same ingredients give a full-flavoured, clear stock in about an hour at high pressure, left to release naturally so that the liquid is not churned as the pressure drops.
 
 ## Judging the stock
 
@@ -156,7 +156,7 @@ A white veal stock, made from blanched veal bones over six to eight hours, is th
 
 ## Why it is cooked briefly
 
-The collagen of fish is less cross-linked than that of mammals and birds, since fish live in cold water and their connective tissue need not withstand high body temperatures; it dissolves into gelatine at lower temperatures and in less time. Fish bones are also fine and porous. In thirty to forty-five minutes of simmering they give up nearly all the flavour and gelatine they will give. Longer cooking begins to extract the calcium salts and other compounds of the bone, which make the stock taste chalky, bitter or harsh, and lets the delicate aromatic compounds of the fish oxidise and fade. *The Professional Chef* gives thirty-five to forty-five minutes, and many cooks give a fumet less. The bones are cut small so that they give up what they have within that time.
+The collagen of fish is less cross-linked than that of mammals and birds, since fish live in cold water and their connective tissue need not withstand high body temperatures; it dissolves into gelatine at lower temperatures and in less time. Fish bones are also fine and porous. In thirty to forty-five minutes of simmering they give up nearly all the flavour and gelatine they will give. Longer cooking draws bitter, harsh flavours from the bones and lets the delicate aromas of the fish fade, and many cooks give a fumet no more than twenty to thirty minutes. The bones are cut small so that they give up what they have within that time.
 
 ## Which fish to use
 
@@ -179,13 +179,13 @@ A good fish stock is clear or faintly cloudy, smells of the sea rather than of f
 
 ## Faults and their causes
 
-A bitter or chalky taste comes from cooking too long, from leaving the gills in or from boiling. A strong, fishy or rancid smell comes from oily fish or from bones that were not fresh. Cloudiness comes from boiling or from the blood left in the bones. A stock that turns grey has usually been made with dark-skinned or bloody bones that were not cleaned well.
+A bitter taste comes from cooking too long, from leaving the gills in or from boiling. A strong, fishy or rancid smell comes from oily fish or from bones that were not fresh. Cloudiness comes from boiling or from the blood left in the bones. A stock that turns grey has usually been made with dark-skinned or bloody bones that were not cleaned well.
 
 ## Variations
 
 A *court-bouillon*, a short-cooked liquid of water, wine or vinegar, aromatics and salt, is not a stock but a poaching liquid; the fish cooked in it gives it some flavour, and it can be reduced to start a sauce. A shellfish stock is made from crustacean shells sautéed until red, with tomato and brandy, and simmered for about forty-five minutes; it is the base of bisque. Japanese dashi, made in minutes from kelp and dried bonito, is in its own way a fish stock, made to an entirely different principle.`,
     sources: [{ work: "pro-chef" }, { work: "peterson" }, { work: "escoffier" }, MCGEE],
-    related: ["stock", "the-mother-sauces", "soups", "dashi", "fish"],
+    related: ["stock", "soups", "dashi", "fish", "shellfish", "poaching"],
   },
   {
     slug: "vegetable-stock",
@@ -202,14 +202,14 @@ Some vegetables are best left out. Brassicas such as cabbage, broccoli and cauli
 
 ## How long to cook it
 
-Vegetables give up their soluble flavour quickly, because their cells soften and break within a fairly short time. *The Professional Chef* gives thirty to forty-five minutes, and most authorities between thirty minutes and an hour. Longer cooking does not strengthen the stock but dulls it, as the fresh aromatic compounds are driven off and the vegetables begin to give a stewed, sometimes bitter taste. Cutting the vegetables small, or slicing them thinly, exposes more surface and shortens the time needed.
+Vegetables give up their soluble flavour quickly, because their cells soften and break within a fairly short time. Most authorities give between thirty minutes and an hour. Longer cooking does not strengthen the stock but dulls it, as the fresh aromatic compounds are driven off and the vegetables begin to give a stewed, sometimes bitter taste. Cutting the vegetables small, or slicing them thinly, exposes more surface and shortens the time needed.
 
 ## Method
 
 1. Wash and trim the vegetables and cut them into small, even pieces or thin slices.
 2. For a fuller flavour, sweat the vegetables in a little oil or butter over a moderate heat, covered, for about ten minutes until they soften, without browning them.
 3. Add cold water, about 1.5 to 2 litres for each kilogram of vegetables, with the herbs and peppercorns.
-4. Bring to a simmer and cook gently for 30 to 45 minutes.
+4. Bring to a simmer and cook gently for 30 to 60 minutes.
 5. Strain the stock through a fine sieve, pressing lightly on the vegetables if a fuller, slightly cloudier stock is acceptable.
 6. Cool it quickly and refrigerate it. Vegetable stock keeps for three to four days, or for several months frozen.
 
@@ -236,11 +236,11 @@ A *brown vegetable stock* is made by roasting or browning the vegetables first, 
 
 ## Why it tastes as it does
 
-The flavour of dashi rests on two compounds. Kombu is one of the richest natural sources of free glutamate, the amino acid responsible for the taste called umami; the white powder that forms on its surface is largely glutamate and mannitol, and should not be washed off. Katsuobushi is rich in inosinate, a nucleotide that has a savoury taste of its own. Together the two are synergistic: inosinate greatly intensifies the perceived savouriness of glutamate, so that the combination tastes far stronger than either would at the same concentration alone. Japanese research into dashi was the origin of the concept of umami, identified by Kikunae Ikeda in kombu broth in 1908.
+The flavour of dashi rests on two compounds. Kombu is one of the richest natural sources of free glutamate, the amino acid responsible for the taste called umami; the white powder on its surface is mostly mannitol, a mildly sweet sugar alcohol, with some of the glutamate, and is not washed off. Katsuobushi is rich in inosinate, a nucleotide that has a savoury taste of its own. Together the two are synergistic: inosinate greatly intensifies the perceived savouriness of glutamate, so that the combination tastes far stronger than either would at the same concentration alone. Japanese research into dashi was the origin of the concept of umami, identified by Kikunae Ikeda in kombu broth in 1908.
 
 ## Ichiban dashi
 
-*Ichiban dashi*, "first dashi", is the finer stock, used for clear soups where its fragrance and clarity are wanted. Its making is a matter of extracting the best of the two ingredients and nothing else. Kombu that is boiled releases a slippery, mucilaginous substance and a strong, seaweedy smell, so it is removed just before the water reaches the boil. Katsuobushi that is boiled or stirred, or squeezed after steeping, gives a fishy, bitter and astringent taste, so the flakes are steeped only briefly and drained without pressing.
+*Ichiban dashi*, "first dashi", is the finer stock, used for clear soups where its fragrance and clarity are wanted. It is made so as to draw out the clean flavours of the two ingredients and leave the rest behind. Kombu that is boiled releases a slippery, mucilaginous substance and a strong, seaweedy smell, so it is removed just before the water reaches the boil. Katsuobushi that is boiled or stirred, or squeezed after steeping, gives a fishy, bitter and astringent taste, so the flakes are steeped only briefly and drained without pressing.
 
 Usual proportions are, for about a litre of water, a piece of kombu of 10 to 30 g and 20 to 30 g of katsuobushi flakes. More of either gives a stronger dashi.
 
@@ -284,7 +284,7 @@ The first systematic classification is credited to Marie-Antoine Carême, the mo
 
 ## Escoffier's scheme
 
-Auguste Escoffier, in *Le Guide Culinaire* of 1903, simplified and reorganised the system for the restaurant kitchens of his day. He treated allemande as a derivative of velouté rather than a basic sauce, gave béchamel its modern form of milk thickened with roux, and added a tomato sauce. His basic sauces, the *grandes sauces de base*, were espagnole, velouté, béchamel and tomato, from which the warm derivative sauces descend. Hollandaise and mayonnaise he treated separately, as the bases of their own groups of warm and cold emulsified sauces. The commonly taught list of five mother sauces, espagnole, velouté, béchamel, tomato and hollandaise, is a later textbook simplification of Escoffier's arrangement, found in *The Professional Chef* and most cookery-school texts. Some authors add mayonnaise as a sixth, or treat demi-glace, rather than espagnole, as the true brown mother.
+Auguste Escoffier, in *Le Guide Culinaire* of 1903, simplified and reorganised the system for the restaurant kitchens of his day. He treated allemande as a derivative of velouté rather than a basic sauce, gave béchamel its modern form of milk thickened with roux, and added a tomato sauce. His *grandes sauces de base* were espagnole, velouté, béchamel and tomato, from which the warm derivative sauces descend; hollandaise and mayonnaise head their own groups of warm and cold emulsified sauces. The list of five mother sauces now taught, espagnole, velouté, béchamel, tomato and hollandaise, is usually credited to Escoffier, though it reads his arrangement more tidily than he set it out. It is the list of *The Professional Chef* and most cookery-school texts. Some authors add mayonnaise as a sixth, or treat demi-glace, rather than espagnole, as the true brown mother.
 
 ## Béchamel
 
@@ -310,7 +310,7 @@ Escoffier's tomato sauce was a cooked sauce of tomatoes with mirepoix, salt pork
 
 ## Hollandaise
 
-Hollandaise is an emulsion of melted or clarified butter in egg yolks warmed with a little acid, usually a reduction of vinegar or lemon juice. It differs from the other mothers in being thickened not by starch but by the emulsion itself and the gentle setting of the yolks, and it must be made close to service and held warm. Its family includes *béarnaise*, made with a reduction of tarragon, shallot and vinegar, which Escoffier lists separately but which is now taught as hollandaise's most important derivative; *maltaise*, with blood-orange juice and zest; *mousseline*, with whipped cream folded in; *Choron*, a béarnaise coloured with tomato; and *Foyot*, a béarnaise with meat glaze.
+Hollandaise is an emulsion of melted or clarified butter in egg yolks warmed with a little acid, usually a reduction of vinegar or lemon juice. It differs from the other mothers in being thickened not by starch but by the emulsion itself and the gentle setting of the yolks, and it must be made close to service and held warm. Its family, described in the entry on hollandaise and béarnaise, includes béarnaise itself, *maltaise* and *mousseline*.
 
 ## Sauces outside the scheme
 
@@ -320,9 +320,9 @@ The scheme does not cover every classical sauce, still less every modern one. Ma
 
 Since the 1970s professional sauce making has moved away from the flour-thickened mothers. The chefs of *nouvelle cuisine* objected to the heaviness of roux-based sauces and to the long holding they required, and they replaced them with reduced stocks and jus, sauces thickened by emulsions of butter and cream, purées of vegetables and fruits, and vinaigrettes. Peterson records this shift in detail, and observes that many restaurant kitchens no longer make espagnole at all, preparing their brown sauces instead from a well-reduced stock. *The Professional Chef* still teaches the five mothers in full, as the grounding from which a cook learns how sauces are thickened, flavoured and finished.
 
-For a home cook the scheme is most useful as an explanation. It shows that a sauce has a liquid, a means of thickening it and its flavourings, and that the same base can be turned in many directions by what is added at the end.`,
+For a home cook the scheme is most useful as an analysis. Each sauce in it is a liquid, a means of thickening and a set of flavourings, and the same base is turned in different directions by what is added at the end.`,
     sources: [{ work: "escoffier" }, { work: "peterson" }, { work: "pro-chef" }, { work: "larousse" }],
-    related: ["roux", "hollandaise-and-bearnaise", "demi-glace", "brown-stock", "thickening-a-sauce", "emulsions"],
+    related: ["roux", "hollandaise-and-bearnaise", "demi-glace", "thickening-a-sauce", "emulsions", "sauces-beyond-the-classics"],
   },
   {
     slug: "roux",
@@ -339,20 +339,20 @@ Flour is mostly starch, held in small granules. When the roux is whisked into a 
 
 A roux is cooked to a colour that suits the sauce. A *white roux* is cooked just long enough to remove the raw taste of the flour, a few minutes, without colouring, and is used for béchamel and other white sauces. A *blond roux* is cooked a little longer, until it is pale straw-coloured and smells faintly of biscuits, and is used for velouté. A *brown roux* is cooked slowly until it is light to deep brown and smells strongly nutty, and is used for espagnole and brown gravies. In Cajun and Creole cooking a roux is taken further still, to the colour of milk chocolate or darker, for gumbo and étouffée.
 
-The thickening power of a roux falls as it browns. Heat breaks some of the starch molecules into shorter fragments, a process called *dextrinisation*, and the shorter molecules thicken far less; the browning also damages the granules' capacity to swell. A dark brown roux may thicken only a third to a half as much as the same weight of white roux, and more of it is needed. This is one reason classical brown sauces are also thickened by long reduction.
+The thickening power of a roux falls as it browns. Heat breaks some of the starch molecules into shorter fragments, a process called *dextrinisation*, and the shorter molecules thicken far less; the browning also damages the granules' capacity to swell. A dark brown roux thickens far less than the same weight of white roux, by most accounts less than half as much, so more of it is needed, and classical brown sauces rely on long reduction as well.
 
 ## Proportions
 
-The common proportion is equal weights of flour and butter. Ruhlman gives 3 parts flour to 2 parts fat by weight, which makes a slightly firmer roux with less fat to separate from the finished sauce. Since butter is about four-fifths fat, a roux made with clarified butter or oil needs a little less fat.
+The common proportion is equal weights of flour and butter. Ruhlman gives 3 parts flour to 2 parts fat by weight, a slightly firmer roux with less fat to separate from the finished sauce. Since butter is about four-fifths fat, a roux made with clarified butter or oil needs a little less fat.
 
-The quantity of roux to liquid sets the thickness of the sauce. For a white roux of equal weights of flour and butter, about 60 to 80 g of roux per litre of liquid gives a thin sauce suited to soups; about 100 to 125 g per litre a medium sauce of coating consistency, the usual béchamel or velouté; and about 150 to 190 g per litre a thick sauce for binding. Brown roux needs more, as above.
+The quantity of flour to liquid sets the thickness of the sauce, and recipes vary widely. As a rough guide, about 30 to 50 g of flour per litre, cooked in as much butter, gives a thin sauce for soups; about 50 to 80 g a medium sauce of coating consistency, the usual béchamel or velouté; and 100 g or more a thick sauce for binding. Brown roux needs more.
 
 ## Method
 
 1. Melt the butter in a heavy saucepan over a moderate heat until it stops foaming.
 2. Add the flour all at once and stir with a wooden spoon or whisk until it forms a smooth paste, with no dry flour remaining.
 3. Cook, stirring constantly, to the colour wanted: two to three minutes for white, five or so for blond, and fifteen minutes to half an hour or more over a lower heat for brown. The roux should bubble gently and smell toasted, never acrid.
-4. Add the liquid gradually, whisking constantly. Classical texts give two approaches. *The Professional Chef* notes that lumps are least likely when the roux and the liquid differ in temperature: a hot roux with cool or cold liquid, or a roux that has been allowed to cool with hot liquid. Adding a third of the liquid first and whisking it into a smooth paste before adding the rest also prevents lumps.
+4. Add the liquid gradually, whisking constantly. Lumps are least likely when the roux and the liquid differ in temperature, a hot roux with cool liquid or a cooled roux with hot liquid. Whisking in a third of the liquid to a smooth paste before adding the rest also prevents them.
 5. Bring the sauce to the boil, whisking, then lower it to a gentle simmer.
 6. Simmer for at least 20 minutes and preferably longer, stirring and skimming from time to time, to cook out the taste of flour and give a smooth, glossy sauce. Classical velouté and espagnole are simmered much longer.
 7. Strain the sauce through a fine sieve if it is to be perfectly smooth.
@@ -380,7 +380,7 @@ A roux may be made in quantity, cooled and kept in the refrigerator for several 
 
 ## Choosing a thickener
 
-The choice depends on the sauce. Flour, as roux or beurre manié, gives an opaque, matte body and stands up to long simmering and reheating, which is why it is used for the classical sauces and gravies. Purified starches, such as cornflour, arrowroot and potato starch, thicken more strongly by weight, give a clear and glossy finish, and are added at the end; they suit Chinese stir-fry sauces, fruit sauces and a quick thickening of a jus. Egg yolks enrich as well as thicken, but they must be held below the point at which they curdle. Reduction gives the purest flavour and, with a gelatinous stock, the finest texture, at the cost of time and quantity. Emulsions of butter or oil give richness and a smooth, coating texture, and are made at the last minute.
+The choice depends on the sauce. Flour, as roux or beurre manié, gives an opaque, matte body and stands up to long simmering and reheating, the qualities the classical sauces and gravies need. Purified starches, such as cornflour, arrowroot and potato starch, thicken more strongly by weight, give a clear and glossy finish, and are added at the end; they suit Chinese stir-fry sauces, fruit sauces and a quick thickening of a jus. Egg yolks enrich as well as thicken, but they must be held below the point at which they curdle. Reduction gives the purest flavour and, with a gelatinous stock, the finest texture, at the cost of time and quantity. Emulsions of butter or oil give richness and a smooth, coating texture, and are made at the last minute.
 
 ## Australian cornflour
 
@@ -394,13 +394,13 @@ Starch thickeners are weakened by acid and by long or vigorous cooking, both of 
       [
         "Roux",
         "Flour starch gelatinises in the hot liquid; the fat keeps the flour grains apart",
-        "Cooked first, whisked into the liquid, simmered at least 20 minutes; about 100 to 125 g per litre for a medium sauce",
+        "Cooked first, whisked into the liquid, simmered at least 20 minutes; about 50 to 80 g of flour per litre for a medium sauce",
         "Opaque, matte, stable through long simmering and reheating; brown roux thickens less",
       ],
       [
         "Cornflour slurry",
         "Pure starch gelatinises and thickens near the boil",
-        "Mixed with cold water, stirred into the simmering sauce, brought just to the boil; about 1 tablespoon per 250 ml",
+        "Mixed with cold water, stirred into the simmering sauce, brought just to the boil; about 2 to 3 teaspoons per 250 ml",
         "Translucent and glossy; thins if boiled long or stirred hard; turns spongy if frozen",
       ],
       [
@@ -418,7 +418,7 @@ Starch thickeners are weakened by acid and by long or vigorous cooking, both of 
       [
         "Liaison",
         "Egg-yolk proteins set into a fine network as they heat",
-        "1 part yolk to about 3 parts cream, tempered with hot sauce, stirred in off the boil and held below about 85 °C",
+        "1 part yolk to about 3 parts cream, tempered with hot sauce, stirred in off the boil and held below about 82 °C",
         "Velvety and rich; curdles if boiled; cannot be reheated hard",
       ],
       [
@@ -569,7 +569,7 @@ A blender or stick blender makes either sauce quickly and reliably. The yolks an
 
 ## Holding the sauce
 
-The sauce is held warm, at about 60 to 65 °C, in a vacuum flask or a bowl set over warm, not hot, water, and whisked from time to time. That temperature is within the range in which bacteria grow, and professional practice is to hold it for no more than about two hours before discarding it.
+The sauce is held warm, at about 60 to 63 °C, in a vacuum flask or a bowl set over warm, not hot, water, and whisked from time to time. Much hotter and the yolks curdle; that temperature is only just above the range in which bacteria grow, and a sauce held a little cooler to keep it stable is inside it. Professional texts therefore limit holding to about an hour and a half to two hours, after which the sauce is thrown away, never chilled and reused.
 
 ## Faults and their causes
 
@@ -591,9 +591,9 @@ A curdled, granular sauce has been overheated and the yolks have scrambled; a sp
 
 ## How it holds
 
-Butter is itself an emulsion, of droplets of water and milk solids in butterfat, and about 80 per cent of it is fat. When cold butter is whisked into a hot liquid gradually, it softens and its fat disperses as fine droplets in the water of the reduction, held there by the milk proteins and phospholipids that the butter brings with it. The sauce is a reversal of butter's own structure, fat in water rather than water in fat.
+Butter is itself an emulsion, of droplets of water and milk solids in butterfat; the Food Standards Code requires it to be at least 80 per cent fat. When cold butter is whisked into a hot liquid gradually, it softens and its fat disperses as fine droplets in the water of the reduction, held there by the milk proteins and phospholipids that the butter brings with it. The sauce is a reversal of butter's own structure, fat in water rather than water in fat.
 
-The balance is delicate. If the sauce becomes too hot, above about 60 °C, the milk proteins lose their hold and the fat separates out as clear, oily butter. If it cools too much, below about 30 °C, the butterfat begins to crystallise and the sauce sets and grains. It is best held at about 50 to 55 °C. The butter must be added gradually and the pan kept at a low heat, or moved on and off it, throughout.
+The balance is delicate. If the sauce grows much hotter than about 60 °C, the milk proteins lose their hold and the fat separates as clear, oily butter. If it cools below about 30 °C, the butterfat begins to crystallise and the sauce sets and grains. It is held warm but well short of hot, at roughly 50 to 55 °C. The butter must be added gradually and the pan kept at a low heat, or moved on and off it, throughout.
 
 Many cooks stabilise the sauce with a few tablespoons of cream, reduced with the wine and vinegar before the butter goes in. The cream contributes more emulsifying proteins and makes the sauce much less likely to break. Purists object that it changes the sauce, and the version with cream is sometimes distinguished as *beurre nantais*, though the name is used loosely.
 
@@ -625,7 +625,7 @@ A sauce that separates into oil and liquid has been overheated or had its butter
     kind: "technique",
     name: "Vinaigrette",
     summary: "A dressing of oil and vinegar, seasoned and usually emulsified with mustard, in a proportion of about three parts oil to one of acid.",
-    body: `A vinaigrette is a mixture of oil and an acid, most often vinegar, seasoned with salt and pepper and frequently with mustard, shallot or herbs. It is the dressing of green salads, and it serves equally as a cold sauce for vegetables, grains, legumes, fish and cold meats, and as a marinade. Its proportions are simple and widely agreed, and the variations on it are numberless.
+    body: `A vinaigrette is a mixture of oil and an acid, most often vinegar, seasoned with salt and pepper and frequently with mustard, shallot or herbs. It is the dressing of green salads, and it serves equally as a cold sauce for vegetables, grains, legumes, fish and cold meats, and as a marinade.
 
 ## Proportions
 
@@ -660,14 +660,14 @@ A dressing that separates at once had too little emulsifier or was not mixed har
 A warm vinaigrette, made with bacon fat or with warm oil, is used to wilt robust leaves such as frisée or spinach. A *ravigote* adds capers, herbs and shallot; a *gribiche* adds chopped hard-boiled egg, capers and gherkins. Japanese dressings use rice vinegar, soy sauce and toasted sesame oil, and Vietnamese *nước chấm* replaces the oil altogether with a balance of fish sauce, lime, sugar and chilli.`,
     sources: [{ work: "ratio" }, { work: "sfah" }, MCGEE, { work: "pro-chef" }],
     suits: ["leaves", "potatoes-waxy-and-floury", "legumes", "green-beans"],
-    related: ["emulsions", "acid", "vinegars", "mayonnaise-and-aioli", "seasoning-a-dish"],
+    related: ["emulsions", "acid", "vinegars", "mayonnaise-and-aioli", "dressings-and-dipping-sauces", "leaves"],
   },
   {
     slug: "gravy",
     kind: "technique",
     name: "Gravy",
     summary: "The sauce of the roast, made in the roasting tin from its fat, juices and browned residue, thickened with flour and loosened with stock.",
-    body: `Gravy is a sauce made from the juices and browned residue that a roast leaves in its tin, with stock or the water in which vegetables were cooked, and usually thickened with flour. It belongs to the British and Australian roast dinner, and to the American Thanksgiving table, more than to the French kitchen, whose equivalent is the *jus*, the same juices left unthickened. The gravy of the Australian Sunday roast is a sauce whose quality depends on what is left in the tin, and on care in removing the fat.
+    body: `Gravy is a sauce made from the juices and browned residue that a roast leaves in its tin, with stock or the water in which vegetables were cooked, and usually thickened with flour. It belongs to the British and Australian roast dinner, and to the American Thanksgiving table, more than to the French kitchen, whose equivalent is the *jus*, the same juices left unthickened. In Australia it is made from the drippings of roast lamb, beef, pork or chicken, and in many households from a packet of gravy powder or granules, which are mostly starch, salt and flavourings.
 
 ## Why it works
 
@@ -711,7 +711,7 @@ An onion gravy is made with sliced onions cooked slowly in the fat until brown b
     kind: "essay",
     name: "Soups",
     summary: "The classes of soup the professional kitchen recognises, clear, thick, purée, cream, velouté and bisque, and how each is made and judged.",
-    body: `A soup is a liquid food served, usually hot, in a bowl, as a first course or a meal in itself. Almost every cuisine has its soups, and most are home dishes made from whatever was to hand. The classical French kitchen and the professional textbooks that follow it sort them by their structure: *clear soups*, which are stocks or broths served with or without a garnish, and *thick soups*, given body by a thickener, by a purée of their own ingredients, by cream or by egg yolks. The classes are a convenience rather than a rigid scheme, and many soups, minestrone or laksa among them, fall between them or outside them altogether. They are useful for what they teach of method.
+    body: `A soup is a liquid food served, usually hot, in a bowl, as a first course or a meal in itself. Almost every cuisine has its soups, and most are home dishes made from whatever was to hand. The classical French kitchen and the professional textbooks that follow it sort them by their structure: *clear soups*, which are stocks or broths served with or without a garnish, and *thick soups*, given body by a thickener, by a purée of their own ingredients, by cream or by egg yolks. The classes are a convenience rather than a rigid scheme, and many soups, minestrone or laksa among them, fall between them or outside them altogether, but each class has its own method.
 
 ## Clear soups
 
@@ -737,7 +737,7 @@ A *cream soup*, in the classical sense, is a soup of a vegetable, or of poultry 
 
 ## Velouté soups
 
-A *velouté soup* is a purée in a velouté of the appropriate stock, finished with a *liaison*: egg yolks beaten with cream, tempered with a ladleful of the hot soup and then stirred into the rest. The yolks set as the soup heats, giving it a velvety, rich texture. A liaison is added at the end and the soup kept below about 85 °C thereafter, since boiling curdles the yolks. Escoffier distinguishes velouté soups from cream soups by this finishing, though many later writers use the names loosely.
+A *velouté soup* is a purée in a velouté of the appropriate stock, finished with a *liaison*: egg yolks beaten with cream, tempered with a ladleful of the hot soup and then stirred into the rest. The yolks set as the soup heats, giving it a velvety, rich texture. A liaison is added at the end and the soup kept below about 82 °C thereafter, since boiling curdles the yolks. Escoffier distinguishes velouté soups from cream soups by this finishing, though many later writers use the names loosely.
 
 ## Bisque
 
@@ -757,7 +757,7 @@ Cold dulls the perception of taste, and of salt in particular, so a soup to be s
 
 A soup is seasoned at the end, after any reduction, and tasted again just before serving. Acid, from lemon juice or a little vinegar, often lifts a heavy or flat soup more than additional salt. Garnishes, croutons, a swirl of cream or oil, fresh herbs, add contrast in texture and flavour.
 
-A soup made in quantity is cooled quickly and stored as stock is: divided into shallow containers, cooled from 60 °C to 21 °C within two hours and to 5 °C within a further four, as FSANZ advises, and used within three or four days or frozen. Soups thickened with cream or egg yolks do not freeze well, and are best frozen before the cream or liaison is added.`,
+A soup made in quantity is cooled quickly and stored as stock is, and used within three or four days or frozen. Soups thickened with cream or egg yolks do not freeze well, and are best frozen before the cream or liaison is added.`,
     sources: [{ work: "pro-chef" }, { work: "escoffier" }, { work: "larousse" }, { work: "fsanz" }],
     related: ["stock", "white-chicken-stock", "vegetable-stock", "the-mother-sauces", "thickening-a-sauce", "cooling-and-storing-leftovers"],
   },
@@ -799,7 +799,7 @@ The contents vary with the dish. Rosemary, sage, tarragon, fennel fronds or a st
     summary: "To finish a sauce by whisking or swirling in cold butter off the heat, giving it gloss, richness and a light body.",
     body: `*Monter au beurre*, French for "to mount with butter", is the finishing of a sauce by adding pieces of cold butter at the end of its cooking and whisking or swirling the pan until they are absorbed. The butter does not melt into a layer of fat but disperses as fine droplets held by its own milk proteins, forming a light emulsion that thickens the sauce slightly and gives it gloss and a rounded, rich flavour. It is the usual finish of a pan sauce, and the principle on which beurre blanc is built.
 
-The butter must be cold and added in small pieces, and the sauce must be hot but not boiling: the pan is taken off the heat or held over a very low one. A sauce that boils after its butter has been added separates and turns greasy. For this reason a butter-mounted sauce is finished at the last moment, and cannot be reheated hard.`,
+The butter must be cold and added in small pieces, and the sauce must be hot but not boiling: the pan is taken off the heat or held over a very low one. A sauce that boils after its butter has been added separates and turns greasy, so a butter-mounted sauce is finished at the last moment and cannot be reheated hard.`,
     sources: [{ work: "peterson" }, { work: "pro-chef" }],
     see: "pan-sauces",
   },
@@ -832,7 +832,7 @@ Since the 1970s most restaurant kitchens have made demi-glace without espagnole 
     summary: "The natural juices of roast meat, or a light sauce made from them with stock, served unthickened or only lightly thickened.",
     body: `*Jus*, French for "juice", is the natural juice that runs from meat as it roasts, and, in kitchen usage, a light sauce made from it. Meat served *au jus* is served with these juices, skimmed of fat and moistened with a little stock or water, without flour. In restaurant kitchens a *jus* is usually made by browning trimmings and bones of the same meat, deglazing them and simmering them with stock, then straining and reducing the liquid to a concentrated, clear, intensely flavoured sauce. A *jus lié*, "bound juice", is a jus thickened lightly with arrowroot or cornflour, which gives it a slight body and a glossy, translucent finish.
 
-A jus is thinner than a gravy and much lighter than a classical brown sauce. Its rise in professional cooking since the 1970s reflects the move away from flour-thickened sauces towards those that rely on reduction and the gelatine of a well-made stock.`,
+A jus is thinner than a gravy and much lighter than a classical brown sauce, and since *nouvelle cuisine* it has taken the brown sauce's place on many restaurant plates.`,
     sources: [{ work: "peterson" }, { work: "pro-chef" }, { work: "larousse" }],
     see: "gravy",
   },

@@ -18,7 +18,7 @@ const memberCount = (entry: Entry) => {
 
 /**
  * The library (decisions.md row 231): a search across every entry, what is
- * in season this month, then the shelves. On a phone the shelves are lists
+ * in season this month, the contents' chapters, then the shelves. On a phone the shelves are lists
  * of rows, Ingredients its outermost families; a desktop's is its own
  * design, for now the index, every entry A to Z (`DesktopLibrary`, row 207).
  * Everything ships with the page, so it reads offline as well as on.
@@ -64,6 +64,12 @@ export function LibraryPage() {
               <EntryChips entries={seasonal} />
             </section>
           )}
+          <section aria-labelledby="contents" className="flex flex-col gap-2.5">
+            <SectionTitle as="h2" id="contents">
+              Contents
+            </SectionTitle>
+            <ChapterTiles compact />
+          </section>
           {SHELVES.map((shelf) => {
             const entries = library.shelf(shelf);
             if (entries.length === 0) return null;
@@ -76,12 +82,6 @@ export function LibraryPage() {
               </section>
             );
           })}
-          <section aria-labelledby="contents" className="flex flex-col gap-2.5">
-            <SectionTitle as="h2" id="contents">
-              Contents
-            </SectionTitle>
-            <ChapterTiles compact />
-          </section>
         </>
       )}
     </Page>

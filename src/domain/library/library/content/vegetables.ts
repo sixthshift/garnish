@@ -19,15 +19,15 @@ export const vegetables: readonly Entry[] = [
 
 Each cell of a vegetable is surrounded by a wall made of three main materials. **Cellulose** forms long, strong fibres that give the wall its framework. **Hemicelluloses** are shorter, branched carbohydrates that bind to the cellulose. **Pectin** is a gel-forming carbohydrate that fills the spaces in the wall and, in a layer between neighbouring cells, cements them together. Inside the wall, a thin membrane holds the cell's contents, which are mostly water, together with sugars, acids, salts, pigments and, in some vegetables, granules of starch. Much of the volume of a cell is taken up by a single large *vacuole*, a watery sac whose contents press outward against the wall.
 
-That pressure, called **turgor**, is what makes a fresh vegetable crisp. A lettuce leaf or a stick of celery is stiff because each of its cells is inflated with water like a tyre, and the walls are held taut. When the vegetable loses water after harvest, the pressure falls and it becomes limp. Limp vegetables can often be partly revived by soaking them in cold water, which the cells take up again by osmosis, provided their membranes are still intact. Salting does the reverse, since dissolved salt on the surface draws water out of the cells, which is why salted cucumber or cabbage softens and weeps.
+That pressure, called **turgor**, is what makes a fresh vegetable crisp. A lettuce leaf or a stick of celery is stiff because each of its cells is inflated with water like a tyre, and the walls are held taut. When the vegetable loses water after harvest, the pressure falls and it becomes limp. Limp vegetables can often be partly revived by soaking them in cold water, which the cells take up again by osmosis, provided their membranes are still intact. Salting does the reverse: dissolved salt on the surface draws water out of the cells, and salted cucumber or cabbage softens and weeps.
 
 Between the cells, many vegetables contain pockets of air. A raw potato, apple or eggplant contains a significant proportion of air by volume, and this is one reason why such vegetables absorb oil readily, and why some raw vegetables look pale and opaque compared with their cooked state.
 
 ## How heat softens vegetables
 
-Heat damages the cell membranes first, at temperatures around 60 °C, and the cells lose their turgor. A vegetable that has been heated only this far is limp rather than tender, as anyone who has under-blanched green beans will recognise. Real softening comes later and is caused by changes in the walls. As the temperature approaches the boil, the pectin that cements the cells together begins to break down and dissolve, and some of the hemicelluloses dissolve with it. The cells come apart from one another, and the tissue becomes tender. Cellulose is scarcely affected by ordinary cooking, which is why the fibrous strings of celery or the skin of a pea survive long boiling.
+Heat damages the cell membranes first, at temperatures around 60 °C, and the cells lose their turgor. A vegetable that has been heated only this far is limp rather than tender, as anyone who has under-blanched green beans will recognise. Real softening comes later and is caused by changes in the walls. As the temperature approaches the boil, the pectin that cements the cells together begins to break down and dissolve, and some of the hemicelluloses dissolve with it. The cells come apart from one another, and the tissue becomes tender. Cellulose is scarcely affected by ordinary cooking, and the fibrous strings of celery or the skin of a pea survive long boiling.
 
-The rate of softening depends on the temperature, and it is much slower below the boil. McGee notes that most vegetables need temperatures close to 100 °C to soften in a reasonable time, which is why vegetables steamed or boiled cook in minutes, while the same vegetables in a slow cooker or a low oven take considerably longer. It also depends on the vegetable. Leaves, with thin walls and little structure, soften in a minute or two. Dense roots and stems, with thick walls and much pectin, may take half an hour or more.
+The rate of softening depends on the temperature, and it is much slower below the boil. McGee notes that most vegetables need temperatures close to 100 °C to soften in a reasonable time. Steamed or boiled, they cook in minutes; the same vegetables in a slow cooker or a low oven take considerably longer. It also depends on the vegetable. Leaves, with thin walls and little structure, soften in a minute or two. Dense roots and stems, with thick walls and much pectin, may take half an hour or more.
 
 ## Vegetables that stay firm
 
@@ -41,11 +41,11 @@ Some vegetables soften slowly, or never fully soften, and some cooking condition
 
 **Precooking at a moderate temperature** firms vegetables in a way that persists after further cooking. Plant tissue contains an enzyme, pectin methylesterase, that is activated by temperatures of roughly 55 to 60 °C and alters the pectin so that calcium can bind to it more effectively. McGee describes the effect: potatoes, carrots and other vegetables held at this temperature for twenty to thirty minutes before they are cooked through remain intact even with long cooking. Commercial makers of potato salad and frozen chips use the principle, and so do some home cooks for chips and roast potatoes.
 
-A few vegetables keep some crispness however long they are cooked. Water chestnuts, bamboo shoots and lotus root are the usual examples. Their cell walls are reinforced with phenolic compounds, such as ferulic acid, that bind the wall carbohydrates together and do not dissolve on heating. The water chestnut's crunch in a stir-fry or a dumpling filling is a product of this chemistry.
+A few vegetables keep some crispness however long they are cooked. Water chestnuts, bamboo shoots and lotus root are the usual examples. Their cell walls are reinforced with phenolic compounds, such as ferulic acid, that bind the wall carbohydrates together and do not dissolve on heating.
 
 ## Alkali
 
-Alkali has the opposite effect to acid. In alkaline conditions the hemicelluloses dissolve readily, and the pectin breaks down quickly, so vegetables cooked with bicarbonate of soda soften very fast and soon become mushy. A small amount of bicarbonate in the soaking or cooking water of dried chickpeas helps their skins soften, which is why it is a traditional addition for hummus. López-Alt uses a little bicarbonate in the water for parboiling potatoes before roasting, so that their surfaces break down into a starchy paste that becomes a thick crust in the oven. In larger amounts alkali also destroys vitamin C and thiamine and gives a soapy taste, and it has no place in the routine cooking of green vegetables.
+Alkali has the opposite effect to acid. In alkaline conditions the hemicelluloses dissolve readily, and the pectin breaks down quickly, so vegetables cooked with bicarbonate of soda soften very fast and soon become mushy. A small amount of bicarbonate in the soaking or cooking water of dried chickpeas helps their skins soften, and it is a traditional addition when they are cooked for hummus. López-Alt uses a little bicarbonate in the water for parboiling potatoes before roasting, so that their surfaces break down into a starchy paste that becomes a thick crust in the oven. In larger amounts alkali also destroys vitamin C and thiamine and gives a soapy taste, and it has no place in the routine cooking of green vegetables.
 
 ## Starch in vegetables
 
@@ -69,7 +69,7 @@ Acidic dressings and sauces turn cooked green vegetables olive within minutes or
 
 ## Carotenoids
 
-The yellow, orange and red of carrots, pumpkins, sweet potatoes, capsicums, tomatoes and apricots come from **carotenoids**, among them beta-carotene and lycopene. These pigments are soluble in fat but not in water, and they are stable to ordinary cooking. A carrot keeps its colour through long braising, and its pigment colours butter or oil, which is why a carrot soup finished with cream or a tomato sauce cooked in olive oil takes on a rich orange. Cooking and the presence of fat also make carotenoids easier for the body to absorb. Prolonged high heat and exposure to air will eventually fade them, as in vegetables dried in the sun, but in the kitchen they are the most reliable of the pigments.
+The yellow, orange and red of carrots, pumpkins, sweet potatoes, capsicums, tomatoes and apricots come from **carotenoids**, among them beta-carotene and lycopene. These pigments are soluble in fat but not in water, and they are stable to ordinary cooking. A carrot keeps its colour through long braising, and its pigment dissolves into butter or oil, so that a carrot soup finished with cream or a tomato sauce cooked in olive oil takes on a rich orange. Cooking and the presence of fat also make carotenoids easier for the body to absorb. Prolonged high heat and exposure to air will eventually fade them, as in vegetables dried in the sun, but ordinary cooking leaves them largely intact.
 
 ## Anthocyanins and anthoxanthins
 
@@ -79,7 +79,7 @@ The related **anthoxanthins**, pale yellow or colourless, are found in cauliflow
 
 ## Betalains
 
-Beetroot, silverbeet stems and amaranth owe their colours to **betalains**, a separate group of pigments from the anthocyanins, found in only a few plant families. They are intensely coloured, red-purple or yellow, and water-soluble, and they bleed into anything that touches the cut vegetable, from a salad to a cutting board. Beetroot is therefore usually cooked whole and unpeeled, either boiled or roasted in its skin, and peeled afterwards, so that as little pigment as possible escapes. Betalains are more stable in mildly acidic conditions, and a splash of vinegar helps beetroot keep its colour.
+Beetroot, silverbeet stems and amaranth owe their colours to **betalains**, a separate group of pigments from the anthocyanins, found in only a few plant families. They are intensely coloured, red-purple or yellow, and water-soluble, and they bleed into anything that touches the cut vegetable, from a salad to a cutting board. Beetroot is usually cooked whole and unpeeled, either boiled or roasted in its skin, and peeled afterwards, so that as little pigment as possible escapes. Betalains are more stable in mildly acidic conditions, and a splash of vinegar helps beetroot keep its colour.
 
 ## Cut surfaces and browning
 
@@ -87,11 +87,11 @@ Many fruits and vegetables, among them potatoes, apples, avocados, eggplant and 
 
 ## Flavour from damage
 
-Some of the strongest flavours in the vegetable kitchen are not present in the intact plant at all but form when its cells are broken. Onions, garlic, leeks and their relatives store odourless sulfur-containing precursors in one part of the cell and an enzyme in another, and cutting or crushing brings the two together to produce their pungent, tear-provoking compounds. Cabbage, mustard, horseradish, rocket and the other members of the cabbage family hold glucosinolates that an enzyme converts into sharp, sometimes peppery mustard oils. The finer a vegetable of either family is cut or crushed, the more of these compounds forms. Heating destroys the enzymes and converts many of the pungent compounds into milder, sweeter ones, which is why a long-cooked onion is sweet. Prolonged boiling of cabbage-family vegetables, on the other hand, breaks their sulfur compounds into hydrogen sulfide and similar substances, which produce the smell of overcooked cabbage. These vegetables are at their best either cooked briefly or cooked long with other ingredients that absorb and soften their flavour.
+Some of the strongest flavours in the vegetable kitchen are not present in the intact plant at all but form when its cells are broken. Onions, garlic, leeks and their relatives store odourless sulfur-containing precursors in one part of the cell and an enzyme in another, and cutting or crushing brings the two together to produce their pungent, tear-provoking compounds. Cabbage, mustard, horseradish, rocket and the other members of the cabbage family hold glucosinolates that an enzyme converts into sharp, sometimes peppery mustard oils. The finer a vegetable of either family is cut or crushed, the more of these compounds forms. Heating destroys the enzymes and converts many of the pungent compounds into milder, sweeter ones, and a long-cooked onion tastes sweet. Prolonged boiling of the cabbage family, on the other hand, breaks their sulfur compounds into hydrogen sulfide and similar substances, the smell of overcooked cabbage. The entries on alliums and brassicas take up how each is best cooked.
 
 ## Nutrients and cooking
 
-Cooking both destroys and releases nutrients. Water-soluble vitamins, vitamin C and folate above all, leach into cooking water and are damaged by heat and by air, so vegetables boiled at length in much water lose more of them than vegetables steamed, microwaved or stir-fried briefly. On the other hand, cooking softens cell walls and makes carotenoids and some minerals more available, and it inactivates some substances that interfere with digestion. No single method is best for every vegetable and every nutrient, and in the kitchen the choice is usually made for flavour and texture.`,
+Cooking both destroys and releases nutrients. Water-soluble vitamins, vitamin C and folate above all, leach into cooking water and are damaged by heat and by air, so vegetables boiled at length in much water lose more of them than vegetables steamed, microwaved or stir-fried briefly. Cooking also softens cell walls, makes carotenoids and some minerals easier to absorb, and inactivates some substances that interfere with digestion. Steaming and microwaving generally keep more of the water-soluble vitamins than boiling. When vegetables are boiled, a short time limits the loss, and a cooking liquid used in a soup or sauce keeps what has leached into it.`,
     sources: [MCGEE5, MCGEE6, { work: "food-lab" }, { work: "cookwise" }],
     related: ["produce", "acid", "osmosis", "starch", "blanch", "refresh"],
   },
@@ -112,11 +112,11 @@ Waxy potatoes also differ in other ways that are less important to the cook. The
 
 ## Telling them apart
 
-A potato cannot reliably be classed by its appearance. Floury potatoes are often, but not always, long and rough-skinned; waxy ones are often small with smooth, thin skins. A simple test, described by McGee, sorts potatoes by density, since starch is denser than the rest of the tuber: in a brine of about one part salt to eleven parts water, floury potatoes sink and waxy ones float. Cooks more often learn the varieties by name, or cut a raw potato and look at it. A floury potato tends to be drier and more matte on its cut surface, and leaves a white starchy residue on the knife; a waxy one looks glassy and moist.
+A potato cannot reliably be classed by its appearance. Floury potatoes are often, but not always, long and rough-skinned; waxy ones are often small with smooth, thin skins. Since starch is denser than the rest of the tuber, potatoes can be sorted by density, a test McGee describes and potato growers use: in a strong salt brine, floury potatoes sink and waxy ones float. Published recipes for the brine vary, from about one part salt to eight of water to one part in eleven, and the dividing line shifts with the strength. Cooks more often learn the varieties by name, or cut a raw potato and look at it. A floury potato tends to be drier and more matte on its cut surface, and leaves a white starchy residue on the knife; a waxy one looks glassy and moist.
 
 ## Australian varieties
 
-Australian greengrocers and supermarkets sell a relatively small number of varieties under their own names, and the sources on which this library draws do not always agree on where each falls. The account below follows the general consensus of Australian cooking guides, Alexander's among them, and notes where opinion differs.
+Australian greengrocers and supermarkets sell a fairly small number of varieties by name. Guides do not always agree where each one falls, and the account below says so where they differ.
 
 At the floury end are **Russet Burbank**, the long, rough-skinned potato grown in Australia mainly for the chip industry and occasionally sold for baking, and **King Edward**, an old English variety with pink-blushed cream skin and white flesh, one of the best for mash and roast potatoes. **Sebago**, for many decades the standard brushed potato of the Australian market, sold with its soil still on it, is classed by some guides as floury and by others as an all-rounder; it mashes and roasts well and holds together reasonably when boiled. **Coliban**, a white, smooth-skinned variety bred in Australia and sold in large quantities as a washed potato, is similarly classed by some as floury and by others as all-purpose. **Pontiac**, red-skinned with white flesh, sits in the middle.
 
@@ -128,7 +128,7 @@ Supermarket potatoes sold by use rather than variety are usually one of these: a
 
 **Floury potatoes** suit any dish in which the potato should be light, dry and absorbent. They make the fluffiest mash, the best baked potatoes, roast potatoes with a crisp crust and a soft, crumbly interior, and chips that are crisp outside and fluffy within. Their dryness also suits gnocchi, which need as little water in the dough as possible, so that little flour is needed to bind it. Because they break up readily, floury potatoes thicken soups and stews in which they are cooked, which is useful in a potato and leek soup but unwelcome where the pieces are meant to stay whole. Boiled, they tend to fall apart at the edges before the centre is cooked; they are better steamed, or boiled gently in their skins.
 
-**Waxy potatoes** suit dishes in which the potato should keep its shape. They make the best potato salad, since they absorb dressing without crumbling, and they suit gratins and layered dishes, braises, curries, soups with chunks of potato, and potatoes boiled and served whole with butter and herbs. Sliced and pan-fried, they brown well and hold together. They make a dense, almost creamy mash that some cooks, Joël Robuchon's famous purée among their models, prefer, but they need care, since they turn gluey quickly if overworked. They are less suited to baking whole, where their flesh stays heavy, and they make chips that are crisp but dense and liable to brown too quickly because of their higher sugar.
+**Waxy potatoes** suit dishes in which the potato should keep its shape. They make the best potato salad, since they absorb dressing without crumbling, and they suit gratins and layered dishes, braises, curries, soups with chunks of potato, and potatoes boiled and served whole with butter and herbs. Sliced and pan-fried, they brown well and hold together. They make a dense, almost creamy mash, the style of Joël Robuchon's celebrated purée, made with the small, firm La Ratte and a great deal of butter, but they turn gluey quickly if overworked. They are less suited to baking whole, where their flesh stays heavy, and they make chips that are crisp but dense and liable to brown too quickly because of their higher sugar.
 
 **All-rounders** such as Desiree, Sebago, Coliban and Pontiac do most things adequately and serve the household that keeps one kind of potato for every purpose.
 
@@ -138,18 +138,18 @@ When a cooked potato is mashed, its cells are separated from one another. If the
 
 ## Storage
 
-Potatoes keep best in a cool, dark, well-ventilated place, ideally between about 7 and 10 °C. In the refrigerator, below about 6 °C, they convert some of their starch to sugar, a change known as *cold-induced sweetening*. The potatoes taste sweet, and when fried or roasted they brown too fast and too darkly; the extra sugar also increases the formation of acrylamide, a compound of concern in very browned starchy foods, and Food Standards Australia New Zealand advises against storing potatoes in the refrigerator for this reason. Potatoes that have been chilled recover some of their quality if left at room temperature for a few days.
+Potatoes keep best in a cool, dark, well-ventilated place, ideally between about 7 and 10 °C. In the refrigerator, below about 6 °C, they convert some of their starch to sugar, a change known as *cold-induced sweetening*. The potatoes taste sweet, and when fried or roasted they brown too fast and too darkly; the extra sugar also increases the formation of acrylamide, a compound of concern in very browned starchy foods, and Food Standards Australia New Zealand advises against storing potatoes in the refrigerator for this reason. The British Food Standards Agency has since relaxed the same advice, after a study found that household refrigeration made little practical difference to acrylamide. Potatoes that have been chilled recover some of their quality if left at room temperature for a few days.
 
 Exposed to light, potatoes turn green under the skin. The green is chlorophyll and is harmless in itself, but it marks the conditions in which the tuber also produces *glycoalkaloids*, chiefly solanine, bitter compounds that are toxic in quantity. Green patches and any sprouts should be cut away generously, and a potato that is green throughout or tastes bitter should be discarded.`,
     sources: [MCGEE6, { work: "alexander" }, { work: "food-lab" }, { work: "fsanz" }],
-    related: ["potatoes", "starch", "roasting-vegetables", "plants-in-the-kitchen", "boiling-and-simmering"],
+    related: ["potatoes", "starch", "roasting-vegetables", "plants-in-the-kitchen", "boiling-and-simmering", "gnocchi"],
   },
   {
     slug: "chillies-and-their-heat",
     kind: "essay",
     name: "Chillies and their heat",
     summary: "What makes a chilli hot, how that heat is measured, where in the fruit it sits, and how a cook controls it in the dish and in the mouth.",
-    body: `Chillies are the fruits of plants of the genus *Capsicum*, native to the tropical Americas and cultivated there for several thousand years before Columbus encountered them in the Caribbean. Spanish and Portuguese traders carried them across the world in the sixteenth century, and within a few generations they had become central to the cooking of India, Thailand, Sichuan, Korea and much of Africa, regions that are now hard to imagine without them. The sweet capsicum belongs to the same species as most of the hot varieties, and the difference between them lies almost entirely in one group of compounds.
+    body: `Chillies are the fruits of plants of the genus *Capsicum*, native to the tropical Americas and cultivated there for several thousand years before Columbus encountered them in the Caribbean. Spanish and Portuguese traders carried them across the world in the sixteenth century, and within a few generations they had become central to the cooking of India, Thailand, Sichuan, Korea and much of Africa. The sweet capsicum belongs to the same species as most of the hot varieties, and the difference between them lies almost entirely in one group of compounds.
 
 ## The species
 
@@ -157,11 +157,11 @@ Five species are cultivated. *Capsicum annuum* is by far the most widely grown a
 
 ## Capsaicin
 
-The heat of chillies comes from a family of compounds called **capsaicinoids**, of which *capsaicin* and *dihydrocapsaicin* account for most of the pungency in most varieties. They are produced in glands on the **placenta**, the pale, spongy tissue to which the seeds are attached, and on the ribs that run from it down the inside of the fruit. The seeds themselves contain little capsaicin, though they become coated with it from the placenta around them, and the flesh of the wall carries less again. The common advice to remove the seeds to reduce the heat therefore works mainly because the placenta and ribs come away with them. The tip of a chilli, furthest from the stem, is usually the mildest part.
+The heat of chillies comes from a family of compounds called **capsaicinoids**, of which *capsaicin* and *dihydrocapsaicin* account for most of the pungency in most varieties. They are produced in glands on the **placenta**, the pale, spongy tissue to which the seeds are attached, and on the ribs that run from it down the inside of the fruit. The seeds themselves contain little capsaicin, though they become coated with it from the placenta around them, and the flesh of the wall carries less again. The common advice to remove the seeds to reduce the heat works mainly because the placenta and ribs come away with them. The tip of a chilli, furthest from the stem, is usually the mildest part.
 
 Capsaicin is not a taste in the way that saltiness or sourness is. It acts on a receptor in the nerve endings of the mouth, and of the skin, called **TRPV1**, whose ordinary function is to signal painful heat, at temperatures above about 43 °C. Capsaicin opens the same receptor at body temperature, and the brain reads the signal as burning, though no burn takes place. The sensation builds over several seconds, peaks, and fades over some minutes. Repeated exposure dulls the receptors, and regular eaters of chilli do develop a tolerance, both in the short term, over the course of a hot meal, and over months and years.
 
-Capsaicin is almost insoluble in water but dissolves readily in fat and in alcohol. It is also very stable. It is not destroyed by ordinary cooking, by drying or by freezing, and the heat of a chilli survives months in the pantry. Its fat-solubility governs both how it is used in cooking and how its effects are relieved.
+Capsaicin is almost insoluble in water but dissolves readily in fat and in alcohol. It is also very stable. It is not destroyed by ordinary cooking, by drying or by freezing, and the heat of a chilli survives months in the pantry.
 
 ## Measuring heat
 
@@ -205,7 +205,7 @@ Water spreads capsaicin around the mouth without dissolving it and gives only mo
 
 ## Correcting an over-hot dish
 
-A dish made too hot cannot be made milder by cooking, and the only remedy is to dilute the capsaicin. The dish can be extended with more of its other ingredients, or served with plain rice, bread, yoghurt or a cooling side dish. Cream, coconut milk or yoghurt stirred into a curry dilutes the heat and gives the capsaicin fat in which to dissolve, and a little sugar or acid can make the heat seem less dominant by giving the palate other sensations to balance against it. For this reason a recipe that calls for chilli is usually best made with the lower quantity given, tasted, and adjusted at the end.`,
+A dish made too hot cannot be made milder by cooking, and the only remedy is to dilute the capsaicin. The dish can be extended with more of its other ingredients, or served with plain rice, bread, yoghurt or a cooling side dish. Cream, coconut milk or yoghurt stirred into a curry dilutes the heat and gives the capsaicin fat in which to dissolve, and a little sugar or acid can make the heat seem less dominant by giving the palate other sensations to balance against it. With fresh chillies of unknown strength, the safer course is to use the lower quantity a recipe gives, taste, and add more at the end.`,
     sources: [MCGEE8, { work: "thesaurus" }, { work: "alexander" }, { work: "food-lab" }],
     related: ["chillies", "capsicum", "nightshades", "taste-and-flavour", "spices", "fat"],
   },
@@ -214,7 +214,7 @@ A dish made too hot cannot be made milder by cooking, and the only remedy is to 
     kind: "technique",
     name: "Roasting vegetables",
     summary: "Cooking vegetables in a hot oven with a little fat until they are tender within and browned on their surfaces.",
-    body: `Roasting cooks vegetables in the dry, hot air of an oven, usually at 200 to 230 °C, with enough fat to coat them. As they roast, the interior of each piece cooks in its own moisture until it is tender, while the surface dries and then browns, developing a flavour that no moist method produces. A roasted carrot, pumpkin or cauliflower tastes sweeter and more concentrated than the same vegetable boiled, because it has lost water, and more complex, because its surface has browned.
+    body: `Roasting cooks vegetables in the dry, hot air of an oven, usually at 200 to 230 °C, with enough fat to coat them. As they roast, the interior of each piece cooks in its own moisture until it is tender, while the surface dries and then browns, developing a flavour that no moist method produces. Roasted, a carrot or a wedge of pumpkin tastes sweeter and more concentrated than the same vegetable boiled, having lost water and gained a browned surface.
 
 ## Why it works
 
@@ -265,8 +265,21 @@ Vegetables that cook at different rates can share a tray if they are cut to suit
       { work: "mcgee", where: "Chapter 14, Cooking Methods and Utensil Materials" },
       { work: "alexander" },
     ],
-    suits: ["roots-and-tubers", "potatoes", "carrot", "beetroot", "parsnip", "brassicas", "cauliflower", "brussels-sprouts", "capsicum", "eggplant", "squash"],
-    related: ["roasting", "maillard-reaction", "browning", "roasting-tin", "potatoes-waxy-and-floury", "plants-in-the-kitchen"],
+    suits: [
+      "roots-and-tubers",
+      "potatoes",
+      "sweet-potato",
+      "carrot",
+      "beetroot",
+      "parsnip",
+      "brassicas",
+      "cauliflower",
+      "brussels-sprouts",
+      "capsicum",
+      "eggplant",
+      "pumpkin",
+    ],
+    related: ["roasting", "maillard-reaction", "roasting-tin", "potatoes-waxy-and-floury", "oils-and-their-smoke-points", "vegetable-cooking-times"],
   },
   {
     slug: "alliums",
@@ -275,7 +288,7 @@ Vegetables that cook at different rates can share a tray if they are cut to suit
     name: "Alliums",
     summary: "The onion family, bulbs and leaves of the genus Allium whose pungency comes from sulfur compounds released when their cells are cut.",
     aka: ["onion", "onions", "allium"],
-    body: `The alliums are the plants of the genus *Allium*: the onion in its many forms, the shallot, the spring onion, the leek, garlic and chives, among several hundred species, most of them native to Central Asia and the temperate regions of the northern hemisphere. They are the aromatic foundation of more of the world's savoury cooking than any other group of vegetables. Few European, Asian, Middle Eastern or Latin American dishes do not begin with one of them softening in fat.
+    body: `The alliums are the plants of the genus *Allium*: the onion in its many forms, the shallot, the spring onion, the leek, garlic and chives, among several hundred species, most of them native to Central Asia and the temperate regions of the northern hemisphere. In European, Asian, Middle Eastern and Latin American kitchens alike, a great many savoury dishes begin with one of them softening in fat.
 
 ## What they have in common
 
@@ -287,7 +300,9 @@ Heat destroys the enzyme and transforms the pungent compounds into milder ones, 
 
 ## Cooking
 
-Alliums are cooked in four broad ways, according to the effect wanted. **Sweating**, cooking gently in fat with little or no colour, softens them and draws out their sweetness, and is the usual start to a soup, a risotto or a braise. **Browning** over higher heat develops the flavours of the Maillard reaction and caramelisation, and is used for gravies, curries and much Asian frying. **Long, slow cooking**, for forty-five minutes or more, produces caramelised onions. **Using them raw**, finely cut, gives sharpness to salads, salsas and dressings, and the raw bite can be tempered by soaking the cut onion briefly in cold water, by salting it, or by steeping it in an acid such as lime juice or vinegar.
+How an allium is cooked depends on the effect wanted. Sweated, that is cooked gently in fat with little or no colour, it softens and turns sweet, the usual start to a soup, a risotto or a braise. Over higher heat it browns, developing the flavours of the Maillard reaction and caramelisation that gravies, curries and much Asian frying rely on. Cooked slowly for forty-five minutes or more, onions collapse into the soft brown mass of caramelised onions. Raw and finely cut, alliums give sharpness to salads, salsas and dressings; their bite is tempered by soaking the cut onion briefly in cold water, by salting it, or by steeping it in lime juice or vinegar.
+
+Cutting onions brings tears because the irritant compound rises from the broken cells to the eyes. A sharp knife, which crushes fewer cells than a blunt one, helps, and so does chilling the onion for half an hour beforehand, which slows the reaction and the escape of the vapour.
 
 Garlic browns much faster than onion, because its pieces are small and dense in sugar, and burnt garlic is acrid. Where both go into the pan, the onion is generally softened first and the garlic added for the last minute or two.
 
@@ -308,7 +323,7 @@ Dry bulb onions, shallots and garlic keep best in a cool, dark, dry and airy pla
       { title: "Garlic", members: ["garlic"] },
     ],
     sources: [MCGEE6, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["dicing-an-onion", "sweat", "caramelisation", "mirepoix", "plants-in-the-kitchen"],
+    related: ["dicing-an-onion", "sweat", "caramelisation", "mirepoix", "plants-in-the-kitchen", "chives"],
   },
   {
     slug: "brown-onion",
@@ -317,7 +332,7 @@ Dry bulb onions, shallots and garlic keep best in a cool, dark, dry and airy pla
     name: "Brown onion",
     summary: "The firm, pungent, brown-skinned onion that is the everyday cooking onion of Australian kitchens.",
     aka: ["brown onions", "yellow onion", "yellow onions", "cooking onion", "cooking onions"],
-    body: `The brown onion is a bulb onion, *Allium cepa*, with dry, golden-brown outer skins and firm, cream to pale yellow flesh. It is the onion meant when an Australian recipe calls simply for an onion, and corresponds to the yellow onion of North American recipes.
+    body: `When an Australian recipe calls simply for an onion, it means the brown onion: a bulb of *Allium cepa* with dry, golden-brown outer skins and firm, cream to pale yellow flesh, the counterpart of the yellow onion of North American recipes.
 
 ## Character
 
@@ -325,18 +340,18 @@ Brown onions are pungent raw, with a high content of the sulfur compounds that m
 
 ## Cooking
 
-The brown onion is the base of most savoury cooking: sweated for soups, stews and sauces, browned for gravies and curries, cooked long and slowly into caramelised onions, roasted in wedges, or sliced into rings and fried. For a soup or braise in which the onion should melt away, it is diced finely and sweated for ten minutes or more before other ingredients are added. Caramelised onions take at least forty-five minutes over low to moderate heat, with frequent stirring, and recipes that promise them in ten minutes describe browned onions.
+The brown onion is the base of most savoury cooking: sweated for soups, stews and sauces, browned for gravies and curries, cooked long and slowly into caramelised onions, roasted in wedges, or sliced into rings and fried. For a soup or braise in which the onion should melt away, it is diced finely and sweated for ten minutes or more before other ingredients are added. Caramelised onions take at least forty-five minutes over low to moderate heat, with frequent stirring; ten minutes gives browned onions, which are a different thing. A pinch of salt at the start draws out water and helps the onion soften without colouring.
 
 ## Buying and storage
 
-A good brown onion is heavy for its size, hard when squeezed, and has dry, tight skins with no soft spots, sprouting or dark mould at the neck. Australian onions are grown in most states, with large crops from South Australia, Tasmania, Victoria and Queensland, and are harvested at different times in different regions, chiefly from spring into autumn. Stored onions are sold throughout the year, and they remain a staple without a season in the ordinary sense. They keep for several weeks, or longer, in a cool, dry, dark and ventilated place.`,
+A good brown onion is heavy for its size, hard when squeezed, and has dry, tight skins with no soft spots, sprouting or dark mould at the neck. Australian onions are grown in most states, with large crops from South Australia, Tasmania, Victoria and Queensland, and are harvested at different times in different regions, chiefly from spring into autumn. Stored onions fill the gaps, so they are sold throughout the year without a season in the ordinary sense. They keep for several weeks, or longer, in a cool, dry, dark and ventilated place.`,
     substitutes: [
       { slug: "white-onion", name: "White onion", note: "Sharper and crisper, keeps less well" },
       { slug: "red-onion", name: "Red onion", note: "Milder, and colours a pale sauce" },
       { slug: "shallot", name: "Shallot", note: "Finer and sweeter; use more" },
     ],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["dicing-an-onion", "sweat", "caramelisation"],
+    related: ["dicing-an-onion", "sweat", "caramelisation", "alliums", "soups"],
   },
   {
     slug: "red-onion",
@@ -345,11 +360,11 @@ A good brown onion is heavy for its size, hard when squeezed, and has dry, tight
     name: "Red onion",
     summary: "A bulb onion with purple-red skins and red-ringed flesh, milder than the brown onion and much used raw.",
     aka: ["red onions", "spanish onion", "spanish onions", "purple onion", "purple onions"],
-    body: `The red onion is a bulb onion with deep purple-red outer skins and white flesh in which each layer is edged with red. It is still sometimes sold in Australia as the *Spanish onion*, a name that elsewhere is given to large, mild yellow onions. Red onions are generally milder and sweeter than brown onions and contain a little more water, and they are the onion most often eaten raw.
+    body: `Purple-red outside, and white within with each layer edged in red, the red onion is generally milder, sweeter and a little juicier than the brown, and it is the onion most often eaten raw. Australians still sometimes call it the *Spanish onion*, a name that elsewhere belongs to large, mild yellow onions.
 
 ## Colour
 
-The red colour comes from anthocyanins, pigments concentrated in the outer surface of each layer. Like all anthocyanins they are sensitive to acidity. In vinegar or lime juice the colour brightens to a vivid pink, which is why quickly pickled red onion turns magenta within half an hour. With long cooking in a neutral or slightly alkaline dish the pigment fades and may turn a dull blue-grey, and a red onion stewed in a pale sauce gives it a muddy tint.
+The red colour comes from anthocyanins, pigments concentrated in the outer surface of each layer. Like all anthocyanins they are sensitive to acidity. In vinegar or lime juice the colour brightens to a vivid pink, and quickly pickled red onion turns magenta within half an hour. With long cooking in a neutral or slightly alkaline dish the pigment fades and may turn a dull blue-grey, and a red onion stewed in a pale sauce gives it a muddy tint.
 
 ## Uses
 
@@ -364,7 +379,7 @@ Red onions should be firm and heavy, with glossy, dry skins. They keep less well
       { slug: "brown-onion", name: "Brown onion", note: "For cooking; too pungent raw" },
     ],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["quick-pickles", "plants-in-the-kitchen", "acid"],
+    related: ["quick-pickles", "alliums", "plants-in-the-kitchen", "acid"],
   },
   {
     slug: "white-onion",
@@ -373,7 +388,7 @@ Red onions should be firm and heavy, with glossy, dry skins. They keep less well
     name: "White onion",
     summary: "A bulb onion with thin white skins and crisp, juicy white flesh, sharp when raw and clean-tasting when cooked.",
     aka: ["white onions"],
-    body: `The white onion has thin, papery white skins and crisp white flesh with a high water content. Its flavour is sharp and clean when raw, without the sweetness of the red onion or the heavier pungency of the brown, and it softens to a mild, delicate onion taste with cooking. In Mexican cooking it is the standard onion, chopped raw for salsas, scattered over tacos and soups, and cooked into sauces, and it is much used in Asian and Latin American cooking generally.
+    body: `Under thin, papery white skins, the white onion has crisp flesh with a high water content. Its flavour is sharp and clean when raw, without the sweetness of the red onion or the heavier pungency of the brown, and it softens to a mild, delicate onion taste with cooking. In Mexican cooking it is the standard onion, chopped raw for salsas, scattered over tacos and soups, and cooked into sauces, and it is much used in Asian and Latin American cooking generally.
 
 ## Uses
 
@@ -387,7 +402,7 @@ A white onion should be firm, with unblemished, dry skins. Because of their thin
       { slug: "red-onion", name: "Red onion", note: "Milder and sweeter, with colour" },
     ],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["brown-onion", "red-onion"],
+    related: ["alliums", "brown-onion", "red-onion", "quick-pickles"],
   },
   {
     slug: "shallot",
@@ -407,11 +422,11 @@ A white onion should be firm, with unblemished, dry skins. Because of their thin
       "red shallot",
       "red shallots",
     ],
-    body: `The shallot is a small bulb allium that divides as it grows, forming a cluster of bulbs joined at the base, and it is classed by most botanists as a variety of the onion, *Allium cepa*, of the group *Aggregatum*. Its flesh is finer-grained than an onion's, its flavour sweeter and more delicate, with a hint of garlic, and it is less watery.
+    body: `Rather than a single bulb, the shallot forms a cluster of small bulbs joined at the base, and most botanists class it as a variety of the onion, *Allium cepa*, of the group *Aggregatum*. Its flesh is finer-grained than an onion's, its flavour sweeter and more delicate, with a hint of garlic, and it is less watery.
 
 ## Names
 
-In most of the English-speaking world the word *shallot* refers to this vegetable alone. In New South Wales and parts of Queensland, however, it is widely used for the spring onion, and the true shallot is sold under the name *eschalot* or *French shallot*. A New South Wales recipe calling for "shallots", sliced and scattered over a dish, usually means spring onions; a French or classical recipe calling for shallots means this vegetable. Two forms are commonly sold in Australia. The **golden** or **French** shallot is pear-shaped, with coppery skin and pale purple-tinged flesh. The smaller **red** or **Asian** shallot, with pink-purple flesh, is the shallot of Thai, Malaysian, Indonesian and Vietnamese cooking.
+Because *shallot* means the spring onion in New South Wales and parts of Queensland, as explained under the alliums, Australian shops usually label this vegetable *eschalot* or *French shallot*. A French or classical recipe calling for shallots means this vegetable. Two forms are commonly sold. The **golden** or **French** shallot is pear-shaped, with coppery skin and pale purple-tinged flesh. The smaller **red** or **Asian** shallot, with pink-purple flesh, is the shallot of Thai, Malaysian, Indonesian and Vietnamese cooking.
 
 ## Uses
 
@@ -427,7 +442,7 @@ Shallots should be firm and dry, with tight skins and no sprouting. They keep fo
       { slug: "white-onion", name: "White onion", note: "Sharper, with garlic for depth" },
     ],
     sources: [MCGEE6, { work: "alexander" }, { work: "larousse" }],
-    related: ["spring-onion", "beurre-blanc", "hollandaise-and-bearnaise", "vinaigrette"],
+    related: ["alliums", "beurre-blanc", "hollandaise-and-bearnaise", "vinaigrette", "curry-pastes-and-spice-pastes"],
   },
   {
     slug: "spring-onion",
@@ -436,7 +451,7 @@ Shallots should be firm and dry, with tight skins and no sprouting. They keep fo
     name: "Spring onion",
     summary: "A young onion harvested green, with a slender white base and hollow green leaves, eaten raw or briefly cooked.",
     aka: ["spring onions", "scallion", "scallions", "green onion", "green onions", "salad onion", "salad onions", "bunching onion", "bunching onions"],
-    body: `The spring onion is an onion harvested young and green, with a slender white or pale base and long, hollow green leaves, sold in bunches. In New South Wales and parts of Queensland it is generally called a *shallot*, in North America a *scallion* or *green onion*. Several plants are sold under these names. Some are young bulb onions, *Allium cepa*, pulled before the bulb has formed or when it has just begun to swell; others are the Welsh or Japanese bunching onion, *Allium fistulosum*, which never forms a bulb and is grown for its leaves. Bunches with a small round bulb at the base are sometimes distinguished as *salad onions* or *bulb spring onions*. In the kitchen they are used in the same ways.
+    body: `Harvested young and green, the spring onion has a slender white or pale base and long, hollow green leaves, and is sold in bunches. In New South Wales and parts of Queensland it is generally called a *shallot*, and in North America a *scallion* or *green onion*. Several plants are sold under these names. Some are young bulb onions, *Allium cepa*, pulled before the bulb has formed or when it has just begun to swell; others are the Welsh or Japanese bunching onion, *Allium fistulosum*, which never forms a bulb and is grown for its leaves. Bunches with a small round bulb at the base are sometimes distinguished as *salad onions* or *bulb spring onions*. In the kitchen they are used in the same ways.
 
 ## Flavour and uses
 
@@ -452,7 +467,7 @@ Spring onions should have crisp, bright green leaves and firm white bases, with 
       { slug: "leek", name: "Leek", note: "For cooking, the white and pale green part only" },
     ],
     sources: [MCGEE6, { work: "alexander" }, { work: "young" }],
-    related: ["shallot", "stir-frying", "alliums"],
+    related: ["alliums", "shallot", "chives", "stir-frying"],
   },
   {
     slug: "leek",
@@ -480,7 +495,7 @@ The best leeks have a long white section and firm, straight stems with fresh, un
     ],
     months: winter,
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["sweat", "soups", "bouquet-garni", "vegetable-stock"],
+    related: ["alliums", "sweat", "soups", "bouquet-garni", "vegetable-stock"],
   },
   {
     slug: "garlic",
@@ -493,7 +508,7 @@ The best leeks have a long white section and firm, straight stems with fresh, un
 
 ## Flavour
 
-An intact clove has little smell. When it is cut or crushed, the enzyme alliinase converts a sulfur compound, alliin, into *allicin*, which gives raw garlic its hot, sharp, persistent flavour; allicin in turn breaks down into a range of other sulfur compounds. The intensity depends on how thoroughly the cells are broken. A whole clove gives a gentle flavour, a sliced clove a moderate one, and a clove crushed to a paste, minced finely or grated on a microplane the strongest. Raw garlic in aioli, pesto and dressings is therefore used in small quantities and prepared with care.
+An intact clove has little smell. When it is cut or crushed, the enzyme alliinase converts a sulfur compound, alliin, into *allicin*, which gives raw garlic its hot, sharp, persistent flavour; allicin in turn breaks down into a range of other sulfur compounds. The intensity depends on how thoroughly the cells are broken. A whole clove gives a gentle flavour, a sliced clove a moderate one, and a clove crushed to a paste, minced finely or grated on a microplane the strongest. Raw garlic in aioli, pesto and dressings is used sparingly, and how finely it is cut matters as much as how much goes in.
 
 Cooking changes garlic markedly. Gently fried, it becomes nutty and sweet. Fried too hot or too long, it browns in seconds and turns bitter, and garlic is generally added to the pan after onions, for the last minute of their cooking. Roasted or simmered whole, in the skin, the cloves become soft, sweet and spreadable, with little pungency, since the enzyme is destroyed by heat before the cells are broken. Chopped garlic in pickles and acidic mixtures sometimes turns blue-green, a harmless reaction of its sulfur compounds with amino acids.
 
@@ -503,7 +518,7 @@ Garlic varieties are broadly divided into *hardneck* types, which send up a stif
 
 ## Australian and imported garlic
 
-Much of the garlic sold in Australia is imported, a large part of it from China and some from Spain, Mexico and Argentina. Imported garlic must be treated under Australian biosecurity requirements and has its roots and the base trimmed away. Australian-grown garlic, often sold with its roots intact, is harvested from late spring into summer, and new-season garlic, with moist skins and juicy cloves, is available from about November into the new year. Locally grown garlic is generally firmer and more strongly flavoured, and keeps for several months.
+Much of the garlic sold in Australia is imported, a large part of it from China and some from Spain, Mexico and Argentina. Imported fresh garlic needs an import permit and must be treated against pests, usually by fumigation, under Australian biosecurity conditions, and it usually arrives with its roots trimmed off. Australian garlic, often sold with its roots intact, is harvested from late spring into summer, beginning in southern Queensland from late September and finishing in Tasmania and the south in January. New-season garlic, with moist skins and juicy cloves, is in the shops from about November to February, and these are the months this entry gives; cured local garlic is sold for several months after that. Fresh local garlic is often firmer and more strongly flavoured than imported bulbs that have spent months in storage.
 
 ## Buying and storage
 
@@ -511,7 +526,7 @@ A good bulb is hard and heavy for its size, with tight, dry skins and no soft or
     substitutes: [{ slug: "shallot", name: "Shallot", note: "Much milder; for a dressing" }],
     months: [11, 12, 1, 2],
     sources: [MCGEE6, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["alliums", "mayonnaise-and-aioli", "plants-in-the-kitchen"],
+    related: ["alliums", "mayonnaise-and-aioli", "pesto", "plants-in-the-kitchen"],
   },
   {
     slug: "brassicas",
@@ -526,13 +541,13 @@ A good bulb is hard and heavy for its size, with tight, dry skins and no soft or
 
 All brassicas contain *glucosinolates*, sulfur-containing compounds that the plant uses as a chemical defence. When the tissue is cut or chewed, an enzyme, *myrosinase*, converts them into pungent isothiocyanates, the *mustard oils*, which give mustard, horseradish and rocket their heat and raw cabbage and broccoli their faint bite. The amount varies between members and between varieties: brussels sprouts and some kales are high in glucosinolates and noticeably bitter, cauliflower and the Asian brassicas generally milder.
 
-Cooking first destroys the enzyme and mellows the flavour. With prolonged cooking in water, however, the sulfur compounds break down further into hydrogen sulfide and related substances, and the smell of the vegetable becomes stronger and more unpleasant the longer it is cooked. McGee notes that the production of these compounds in boiled cabbage roughly doubles between five and seven minutes of cooking. This chemistry explains the reputation of brassicas among people who grew up eating them boiled for half an hour, and it determines how they are best cooked.
+Cooking first destroys the enzyme and mellows the flavour. With prolonged cooking in water, however, the sulfur compounds break down further into hydrogen sulfide and related substances, and the smell of the vegetable becomes stronger and more unpleasant the longer it is cooked. McGee reports that the hydrogen sulfide given off by boiling cabbage roughly doubles between the fifth and the seventh minute, and it goes on rising for some time after. Generations who knew brassicas only boiled for half an hour learned to dislike them for this reason.
 
 ## Cooking them
 
-Brassicas take well to two opposite approaches. They may be cooked quickly, by blanching, steaming, stir-frying or high-heat roasting, until just tender and still bright green, before their sulfur compounds develop. Or they may be cooked slowly with other ingredients that absorb and round out their flavour, as cabbage is braised with apples and vinegar, with bacon, or in a soup with beans, or as kale is stewed with garlic and olive oil. The middle course, boiling for a long time in plain water, gives the worst of both.
+Brassicas take well to two opposite approaches. They may be cooked quickly, by blanching, steaming, stir-frying or high-heat roasting, until just tender and still bright green, before their sulfur compounds develop. Or they may be cooked slowly with other ingredients that absorb and round out their flavour, as cabbage is braised with apples and vinegar, with bacon, or in a soup with beans, or as kale is stewed with garlic and olive oil. Long boiling in plain water, which neither preserves the fresh flavour nor gives it anything to blend with, is the method to avoid.
 
-Roasting at a high temperature has become one of the most popular ways of cooking broccoli, cauliflower and brussels sprouts, because their sugars and proteins brown readily and the dry heat drives off some of their volatile sulfur compounds, leaving a sweet, nutty flavour. Raw, finely shredded cabbage, kale and brussels sprouts are eaten as slaws and salads, where their mustard oils give a pleasant sharpness.
+High-heat roasting has become one of the most popular ways of cooking broccoli, cauliflower and brussels sprouts: their sugars and proteins brown readily, and the dry heat drives off some of the volatile sulfur compounds, leaving a sweet, nutty flavour. Raw, finely shredded cabbage, kale and brussels sprouts are eaten as slaws and salads, where their mustard oils give a pleasant sharpness.
 
 ## Season
 
@@ -540,14 +555,14 @@ Brassicas are cool-season crops. They grow best at moderate temperatures and man
 
 ## Choosing among them
 
-Broccoli, broccolini and cauliflower, the flowering brassicas, are the most versatile and the mildest of the European members, suited to quick cooking or roasting. Cabbage is the most economical and the most adaptable, eaten raw, braised, stuffed or fermented. Kale and brussels sprouts are stronger, and repay roasting or careful cooking with fat and acid. Bok choy and gai lan are the quick-cooking greens of Chinese cooking, steamed, blanched or stir-fried in a minute or two. Turnips, though brassicas, are described with the roots.`,
+Broccoli, broccolini and cauliflower, the flowering brassicas, are the most versatile and the mildest of the European members, suited to quick cooking or roasting. Cabbage is the most economical and the most adaptable, eaten raw, braised, stuffed or fermented. Kale and brussels sprouts are stronger, and repay roasting or careful cooking with fat and acid. Bok choy and gai lan are the quick-cooking greens of Chinese cooking, steamed, blanched or stir-fried in a minute or two. Turnips are described with the roots, the radish among the stalks and bulbs, and rocket with the leaves.`,
     groups: [
       { title: "Flower heads", members: ["broccoli", "broccolini", "cauliflower"] },
       { title: "Heads and leaves", members: ["cabbage", "brussels-sprouts", "kale"] },
       { title: "Asian greens", members: ["bok-choy", "gai-lan"] },
     ],
     sources: [MCGEE6, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["roasting-vegetables", "blanch", "stir-frying", "plants-in-the-kitchen", "lacto-fermentation"],
+    related: ["roasting-vegetables", "blanch", "stir-frying", "plants-in-the-kitchen", "lacto-fermentation", "radish"],
   },
   {
     slug: "broccoli",
@@ -556,7 +571,7 @@ Broccoli, broccolini and cauliflower, the flowering brassicas, are the most vers
     name: "Broccoli",
     summary: "The green flowering head of a brassica, a dense cluster of unopened buds on thick, tender stalks.",
     aka: ["broccoli florets", "calabrese"],
-    body: `Broccoli is the immature flowering head of a form of *Brassica oleracea*, developed in Italy, from which its name comes: *broccoli* is the plural of the Italian *broccolo*, the flowering top of a cabbage. The common variety sold in Australia, with a single large, domed head of tightly closed green buds on a thick stalk, is the type called *calabrese* in Britain. Purple and white sprouting broccoli, which produce many small heads on long stems, are grown by home gardeners and sold occasionally at markets.
+    body: `The name is Italian, the plural of *broccolo*, the flowering top of a cabbage, and so is the vegetable: a form of *Brassica oleracea* developed in Italy and grown for its immature flowering head. The common variety sold in Australia, with a single large, domed head of tightly closed green buds on a thick stalk, is the type called *calabrese* in Britain. Purple and white sprouting broccoli, which produce many small heads on long stems, are grown by home gardeners and sold occasionally at markets.
 
 ## Structure and preparation
 
@@ -568,7 +583,7 @@ Broccoli cooks quickly. Florets are tender in three to five minutes in boiling w
 
 ## Buying and storage
 
-A good head is firm and compact, with tightly closed buds of an even deep green, sometimes with a purple tinge, and a firm, moist cut end. Yellowing indicates that the buds are beginning to open or that the head is old, and its flavour will be stronger. Broccoli is refrigerated in a loosely closed bag and is best used within a few days, since it respires rapidly. It is grown in Australia year round, in Queensland in winter and in Victoria and Tasmania in summer, and is at its best in the cooler months.`,
+A good head is firm and compact, with tightly closed buds of an even deep green, sometimes with a purple tinge, and a firm, moist cut end. Yellowing indicates that the buds are beginning to open or that the head is old, and its flavour will be stronger. Broccoli is refrigerated in a loosely closed bag and is best used within a few days, since it respires rapidly. It is grown in Australia year round, in Queensland in winter and in Victoria and Tasmania in summer, and is at its best in the cooler months, from late autumn into early spring.`,
     substitutes: [
       { slug: "broccolini", name: "Broccolini", note: "Longer, sweeter stems; cooks faster" },
       { slug: "cauliflower", name: "Cauliflower", note: "Milder, for roasting or gratins" },
@@ -576,7 +591,7 @@ A good head is firm and compact, with tightly closed buds of an even deep green,
     ],
     months: winter,
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["blanch", "refresh", "roasting-vegetables", "steaming"],
+    related: ["brassicas", "blanch", "refresh", "roasting-vegetables", "steaming"],
   },
   {
     slug: "broccolini",
@@ -585,7 +600,7 @@ A good head is firm and compact, with tightly closed buds of an even deep green,
     name: "Broccolini",
     summary: "A cross between broccoli and gai lan, with long, slender, tender stems and small heads, eaten whole.",
     aka: ["baby broccoli", "tenderstem", "tenderstem broccoli", "broccoletti"],
-    body: `Broccolini is a hybrid of broccoli and gai lan, the Chinese broccoli, developed in Japan in the early 1990s by the seed company Sakata. It grows as a series of long, thin, tender stems, each topped with a small, loose head of buds and a few leaves. *Broccolini* is a registered trade name, and the same or similar vegetables are sold as *baby broccoli* in Australian supermarkets and as *Tenderstem* in Britain. It should not be confused with the Italian *cime di rapa* or *broccoli rabe*, a bitter leafy relative of the turnip.
+    body: `A cross of broccoli and gai lan, the Chinese broccoli, broccolini was developed in Japan in the early 1990s by the seed company Sakata. It grows as a series of long, thin, tender stems, each topped with a small, loose head of buds and a few leaves. *Broccolini* is a registered trade name, and the same or similar vegetables are sold as *baby broccoli* in Australian supermarkets and as *Tenderstem* in Britain. It should not be confused with the Italian *cime di rapa* or *broccoli rabe*, a bitter leafy relative of the turnip.
 
 ## Flavour and cooking
 
@@ -601,7 +616,7 @@ The stems should be firm and bright green, with closed buds and no yellowing. Br
     ],
     months: [4, 5, 6, 7, 8, 9, 10],
     sources: [{ work: "alexander" }, MCGEE6],
-    related: ["broccoli", "gai-lan", "grilling-and-barbecuing"],
+    related: ["broccoli", "gai-lan", "grilling-and-barbecuing", "stir-frying"],
   },
   {
     slug: "cauliflower",
@@ -610,7 +625,7 @@ The stems should be firm and bright green, with closed buds and no yellowing. Br
     name: "Cauliflower",
     summary: "A brassica grown for its compact white head of undeveloped flower buds, mild and nutty in flavour.",
     aka: ["cauliflowers", "cauliflower florets"],
-    body: `Cauliflower is a form of *Brassica oleracea* in which the flowering shoots have developed into a dense, rounded head, the *curd*, of undeveloped flower buds on short, thick, branching stalks. The curd is white because the large outer leaves wrap over it as it grows and keep it from the light, which would otherwise produce chlorophyll and green it. Orange, purple and green varieties are also grown, as is *romanesco*, a lime-green cauliflower whose florets form pointed spirals.
+    body: `In cauliflower the flowering shoots of *Brassica oleracea* have developed into a dense, rounded head, the *curd*, of undeveloped flower buds on short, thick, branching stalks. The curd is white because the large outer leaves wrap over it as it grows and keep it from the light, which would otherwise produce chlorophyll and green it. Orange, purple and green varieties are also grown, as is *romanesco*, a lime-green cauliflower whose florets form pointed spirals.
 
 ## Flavour and colour
 
@@ -622,11 +637,11 @@ The head is trimmed of its leaves and cut into florets, or cut through the core 
 
 ## Buying and storage
 
-A good cauliflower is heavy for its size, with a firm, tightly packed white or cream curd free of brown spots, and fresh, green outer leaves. Loose or separating florets indicate age. It is refrigerated, wrapped, and keeps for up to a week. In Australia cauliflower is at its best through late autumn and winter.`,
+A good cauliflower is heavy for its size, with a firm, tightly packed white or cream curd free of brown spots, and fresh, green outer leaves. Loose or separating florets indicate age. It is refrigerated, wrapped, and keeps for up to a week. In Australia cauliflower is sold all year and is at its best from late autumn through winter into early spring.`,
     substitutes: [{ slug: "broccoli", name: "Broccoli", note: "Greener and slightly stronger" }],
     months: winter,
     sources: [MCGEE6, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["roasting-vegetables", "plants-in-the-kitchen", "the-mother-sauces"],
+    related: ["brassicas", "roasting-vegetables", "plants-in-the-kitchen", "the-mother-sauces", "quick-pickles"],
   },
   {
     slug: "cabbage",
@@ -635,7 +650,7 @@ A good cauliflower is heavy for its size, with a firm, tightly packed white or c
     name: "Cabbage",
     summary: "The tightly packed head of leaves of the cabbage plant, in green, savoy and red forms, eaten raw, braised or fermented.",
     aka: ["cabbages", "green cabbage", "savoy cabbage", "red cabbage", "drumhead cabbage", "sugarloaf cabbage"],
-    body: `Cabbage is the oldest form of cultivated *Brassica oleracea*, a plant in which the terminal bud has swollen into a tight head of overlapping leaves. It has been a staple of northern and eastern European cooking for centuries, because it grows in cool climates, stands in the field through winter, and keeps for months after harvest.
+    body: `A cabbage is a terminal bud swollen into a tight head of overlapping leaves, and it is among the oldest cultivated forms of *Brassica oleracea*. It has been a staple of northern and eastern European cooking for centuries, since it grows in cool climates, stands in the field through winter and keeps for months after harvest.
 
 ## Kinds
 
@@ -645,18 +660,18 @@ Several forms are sold in Australia. **Drumhead** cabbage is the familiar large,
 
 Raw cabbage, finely shredded, is the basis of coleslaw and of many salads. Salting the shreds and leaving them to drain for an hour before dressing softens them and stops them diluting the dressing. Cooked briefly, by stir-frying, steaming or blanching, cabbage keeps its sweetness and some crunch; cooked long and slowly with fat, onions, bacon, apples, wine or vinegar, it becomes soft and deeply flavoured. Overcooking in plain water produces the strong sulfurous smell for which cabbage is notorious. Whole leaves are blanched until pliable and used to wrap fillings, as in the stuffed cabbage rolls of eastern Europe and the Middle East.
 
-Red cabbage changes colour with acidity. Its anthocyanin pigments turn blue or greenish in neutral or slightly alkaline conditions, and it is therefore usually braised with vinegar, wine or tart apples, which keep it red. Cabbage is also the classic vegetable for fermentation: salted, shredded cabbage ferments into sauerkraut, and wombok into kimchi.
+Red cabbage changes colour with acidity. Its anthocyanin pigments turn blue or greenish in neutral or slightly alkaline conditions, and it is usually braised with vinegar, wine or tart apples, which keep it red. Cabbage is also the classic vegetable for fermentation: salted, shredded cabbage ferments into sauerkraut, and wombok into kimchi.
 
 ## Buying and storage
 
-A good cabbage is heavy for its size, with crisp, unblemished outer leaves, and in the case of drumhead and red cabbage, a tight, solid head. Whole cabbages keep for two weeks or more in the refrigerator, much longer than leafy greens. Cut halves and quarters should be wrapped closely and used within a few days. Cabbage is sold throughout the year in Australia and is at its best and cheapest in the cooler months.`,
+A good cabbage is heavy for its size, with crisp, unblemished outer leaves, and in the case of drumhead and red cabbage, a tight, solid head. Whole cabbages keep for two weeks or more in the refrigerator, much longer than leafy greens. Cut halves and quarters should be wrapped closely and used within a few days. Cabbage is sold throughout the year in Australia and is at its best and cheapest in the cooler months, from late autumn into early spring.`,
     substitutes: [
       { slug: "brussels-sprouts", name: "Brussels sprouts", note: "Shredded, for a slaw" },
       { slug: "kale", name: "Kale", note: "Stronger and chewier" },
     ],
     months: winter,
     sources: [MCGEE6, { work: "alexander" }, { work: "katz" }],
-    related: ["lacto-fermentation", "plants-in-the-kitchen", "osmosis", "brassicas"],
+    related: ["brassicas", "lacto-fermentation", "braising", "plants-in-the-kitchen", "osmosis"],
   },
   {
     slug: "brussels-sprouts",
@@ -665,7 +680,7 @@ A good cabbage is heavy for its size, with crisp, unblemished outer leaves, and 
     name: "Brussels sprouts",
     summary: "The small cabbage-like buds that grow along the tall stem of a brassica, best roasted or cooked briefly.",
     aka: ["brussels sprout", "brussel sprouts", "brussel sprout"],
-    body: `Brussels sprouts are the side buds of a form of *Brassica oleracea* that grows as a tall stem, with the buds forming in the angles between the stem and its leaves, from the base upwards. Each bud is a miniature cabbage head, two to four centimetres across. The vegetable is named for the region around Brussels, where it was grown in quantity by the eighteenth century.
+    body: `On the tall stem of this form of *Brassica oleracea*, side buds form in the angles of the leaves from the base upwards, each a miniature cabbage two to four centimetres across. The vegetable is named for the region around Brussels, where it was grown in quantity by the eighteenth century.
 
 ## Flavour
 
@@ -684,7 +699,7 @@ Good sprouts are firm, compact and bright green, with tightly wrapped leaves and
     ],
     months: [5, 6, 7, 8],
     sources: [MCGEE6, { work: "alexander" }, { work: "food-lab" }],
-    related: ["roasting-vegetables", "brassicas"],
+    related: ["brassicas", "roasting-vegetables", "sauteing", "pancetta"],
   },
   {
     slug: "kale",
@@ -693,11 +708,11 @@ Good sprouts are firm, compact and bright green, with tightly wrapped leaves and
     name: "Kale",
     summary: "A leafy brassica that forms no head, with tough, deeply coloured leaves, including curly kale and cavolo nero.",
     aka: ["curly kale", "cavolo nero", "tuscan kale", "lacinato kale", "black kale", "red russian kale"],
-    body: `Kale is the form of *Brassica oleracea* closest to the wild cabbage: a plant that forms no head and is grown for its loose, thick leaves on tough central ribs. It is among the hardiest of vegetables, standing in the field through frost, which sweetens it.
+    body: `Of the cultivated forms of *Brassica oleracea*, kale stays closest to the wild cabbage: it forms no head and is grown for its loose, thick leaves on tough central ribs. It is among the hardiest of vegetables, standing in the field through frost, which sweetens it.
 
 ## Kinds
 
-**Curly kale** has frilled, tightly ruffled green leaves and a robust, slightly bitter flavour. **Cavolo nero**, also called Tuscan or lacinato kale, has long, narrow, blue-black leaves with a puckered surface and a deep, sweetish flavour; it is the kale of Tuscan cooking, essential to *ribollita*, the bread and bean soup. **Red Russian** kale has flat, deeply cut grey-green leaves with purple ribs, and is the most tender of the three. Young leaves of any kind are sold as *baby kale* for salads.
+**Curly kale** has frilled, tightly ruffled green leaves and a robust, slightly bitter flavour. **Cavolo nero**, also called Tuscan or lacinato kale, has long, narrow, blue-black leaves with a puckered surface and a deep, sweetish flavour; it is the kale of Tuscan cooking, essential to *ribollita*, the bread and bean soup. **Red Russian** kale, which belongs to a different species, *Brassica napus*, has flat, deeply cut grey-green leaves with purple ribs, and is the most tender of the three. Young leaves of any kind are sold as *baby kale* for salads.
 
 ## Preparation and cooking
 
@@ -707,14 +722,14 @@ Kale is braised or stewed with olive oil and garlic, added to soups and bean dis
 
 ## Buying and storage
 
-Kale should be firm and deeply coloured, without yellowing, wilting or damp patches. It is refrigerated loosely wrapped and keeps for several days, longer than most leafy greens. Kale is grown in Australia much of the year and is at its best in the cool months, from late autumn through winter.`,
+Kale should be firm and deeply coloured, without yellowing, wilting or damp patches. It is refrigerated loosely wrapped and keeps for several days, longer than most leafy greens. Kale is grown in Australia much of the year and is at its best in the cool months, from late autumn through winter into early spring.`,
     substitutes: [
-      { name: "Silverbeet", note: "More tender, cooks faster" },
+      { slug: "silverbeet", name: "Silverbeet", note: "More tender, cooks faster" },
       { slug: "cabbage", name: "Savoy cabbage", note: "For soups and braises" },
     ],
     months: winter,
     sources: [MCGEE6, { work: "alexander" }, { work: "hazan" }],
-    related: ["brassicas", "soups", "leaves"],
+    related: ["brassicas", "leaves", "silverbeet", "soups"],
   },
   {
     slug: "bok-choy",
@@ -737,15 +752,15 @@ Bok choy is stir-fried with garlic and ginger, steamed or blanched and served wi
 
 ## Buying and storage
 
-Look for firm, unblemished stems and fresh, deep green leaves without yellowing or slime. Bok choy is refrigerated in a bag and is best within two or three days. It is grown throughout the year in Australia, and is at its best in the cooler months.`,
+Look for firm, unblemished stems and fresh, deep green leaves without yellowing or slime. Bok choy is refrigerated in a bag and is best within two or three days. It is grown throughout the year in Australia, and is at its best in the cooler months, from autumn into early spring.`,
     substitutes: [
       { slug: "gai-lan", name: "Gai lan", note: "More bitter, with thicker stems" },
       { name: "Choy sum", note: "Thinner stems, small yellow flowers" },
-      { name: "Silverbeet", note: "Stems separated, cooked a little longer" },
+      { slug: "silverbeet", name: "Silverbeet", note: "Stems separated, cooked a little longer" },
     ],
     months: [4, 5, 6, 7, 8, 9],
     sources: [{ work: "young" }, { work: "alexander" }],
-    related: ["stir-frying", "gai-lan", "steaming", "wok"],
+    related: ["brassicas", "stir-frying", "gai-lan", "steaming", "oyster-sauce"],
   },
   {
     slug: "gai-lan",
@@ -754,7 +769,7 @@ Look for firm, unblemished stems and fresh, deep green leaves without yellowing 
     name: "Gai lan",
     summary: "Chinese broccoli, a brassica grown for its thick, tender stems, broad dark leaves and small flower buds.",
     aka: ["chinese broccoli", "kai lan", "gai laan", "kai laan", "chinese kale"],
-    body: `Gai lan, known in English as Chinese broccoli or Chinese kale, is a form of *Brassica oleracea*, the same species as broccoli and cabbage, cultivated in southern China and Southeast Asia. It has thick, round, blue-green stems, broad, flat, matte leaves and a few small heads of flower buds, sometimes with white flowers beginning to open. It was one of the parents of broccolini.
+    body: `Known in English as Chinese broccoli or Chinese kale, gai lan belongs to the same species as broccoli and cabbage, *Brassica oleracea*, and is grown throughout southern China and Southeast Asia. It has thick, round, blue-green stems, broad, flat, matte leaves and a few small heads of flower buds, sometimes with white flowers beginning to open. It was one of the parents of broccolini.
 
 ## Flavour and cooking
 
@@ -764,7 +779,7 @@ In the classic Cantonese preparation the whole stems are blanched in boiling wat
 
 ## Buying and storage
 
-Look for firm, straight stems of moderate thickness, with deep green leaves and tight buds, and few open flowers; thick, hollow or woody stems are a sign of age. Gai lan is refrigerated, loosely wrapped, and keeps for a few days. It is grown in Australia throughout the year, and is at its best through the cooler months.`,
+Look for firm, straight stems of moderate thickness, with deep green leaves and tight buds, and few open flowers; thick, hollow or woody stems are a sign of age. Gai lan is refrigerated, loosely wrapped, and keeps for a few days. It is grown in Australia throughout the year, and is at its best through the cooler months, from autumn into early spring.`,
     substitutes: [
       { slug: "broccolini", name: "Broccolini", note: "Sweeter and milder" },
       { slug: "broccoli", name: "Broccoli", note: "Cut into long florets with stalk" },
@@ -772,7 +787,7 @@ Look for firm, straight stems of moderate thickness, with deep green leaves and 
     ],
     months: [4, 5, 6, 7, 8, 9],
     sources: [{ work: "young" }, { work: "alexander" }],
-    related: ["stir-frying", "blanch", "broccolini", "wok"],
+    related: ["stir-frying", "blanch", "broccolini", "oyster-sauce", "wok"],
   },
   {
     slug: "roots-and-tubers",
@@ -799,7 +814,7 @@ Roots and tubers are boiled, steamed, mashed and puréed; roasted, where their s
 
 ## Choosing among them
 
-Potatoes and sweet potatoes are the starchy staples, substantial enough to be the centre of a meal. Carrots, beetroot and parsnips are the sweet roots, roasted, glazed or puréed, and eaten raw in the case of carrots and young beetroot. Turnips and celeriac are less sweet and more savoury, the turnip peppery and the celeriac tasting of celery, and they lighten a mash or purée of potato. Ginger, used as a flavouring rather than as a vegetable, is included here as a rhizome.
+Potatoes and sweet potatoes are the starchy staples, substantial enough to be the centre of a meal. Carrots, beetroot and parsnips are the sweet roots, roasted, glazed or puréed, and eaten raw in the case of carrots and young beetroot. Turnips and celeriac are less sweet and more savoury, the turnip peppery and the celeriac tasting of celery, and either lightens a mash or purée of potato. Ginger is used as a flavouring rather than as a vegetable, and appears here because it is a rhizome. The radish, though a root, is described among the stalks and bulbs, since it is eaten raw far more often than cooked.
 
 ## Storage
 
@@ -811,7 +826,7 @@ Most roots keep best in the refrigerator crisper in a bag that lets some moistur
       { title: "Rhizomes", members: ["ginger"] },
     ],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["roasting-vegetables", "potatoes-waxy-and-floury", "plants-in-the-kitchen", "starch", "soups"],
+    related: ["roasting-vegetables", "potatoes-waxy-and-floury", "plants-in-the-kitchen", "starch", "stalks-and-bulbs", "vegetable-cooking-times"],
   },
   {
     slug: "potatoes",
@@ -820,31 +835,33 @@ Most roots keep best in the refrigerator crisper in a bag that lets some moistur
     name: "Potatoes",
     summary: "The starchy tubers of Solanum tuberosum, grown in many varieties that range from floury to waxy.",
     aka: ["potato", "spud", "spuds", "new potatoes", "new potato", "chat potatoes", "chats", "baby potatoes", "washed potatoes", "brushed potatoes"],
-    body: `The potato, *Solanum tuberosum*, is the swollen underground stem of a plant of the nightshade family, domesticated in the Andes of southern Peru and Bolivia several thousand years ago. Spanish explorers brought it to Europe in the sixteenth century, and it became the staple food of much of northern Europe within two hundred years.
+    body: `Domesticated in the Andes of southern Peru and Bolivia several thousand years ago, the potato, *Solanum tuberosum*, is the swollen underground stem of a nightshade. Spanish explorers brought it to Europe in the sixteenth century, and within two hundred years it had become the staple food of much of northern Europe.
 
 ## Structure
 
-A potato tuber is about four-fifths water. The rest is mainly starch, held as granules in the cells of the flesh, with smaller amounts of protein, sugar and fibre and a useful amount of vitamin C. The *eyes* are buds, from which shoots grow when the tuber begins to sprout. The proportion of starch varies with the variety, and it determines the most important difference between potatoes for the cook, whether they cook to a floury or a waxy texture, which is the subject of a separate essay.
+A potato tuber is about four-fifths water. The rest is mainly starch, held as granules in the cells of the flesh, with smaller amounts of protein, sugar and fibre and a useful amount of vitamin C. The *eyes* are buds, from which shoots grow when the tuber begins to sprout. The proportion of starch varies with the variety and decides whether a potato cooks to a floury or a waxy texture, the distinction that matters most to the cook; the essay on waxy and floury potatoes explains it and sorts the Australian varieties.
 
 ## Cooking
 
-Potatoes are boiled, steamed, baked, roasted, mashed, fried, sautéed, braised and layered into gratins. Boiled potatoes are started in cold, well-salted water, so that they heat through evenly and are seasoned throughout, and they are cooked at a gentle simmer until the point of a knife slides into them without resistance. Cut potatoes for frying or roasting are often rinsed in cold water to remove surface starch, which helps them crisp without sticking. Peeled or cut potatoes darken when exposed to the air and are held under cold water until they are cooked.
+Potatoes are boiled, steamed, baked, roasted, mashed, fried, sautéed, braised and layered into gratins. Boiled potatoes are started in cold, well-salted water, so that they heat through evenly and are seasoned throughout, and cooked at a gentle simmer until the point of a knife slides into them without resistance: about fifteen to twenty minutes for medium potatoes cut in halves or quarters, longer for whole ones. A hard boil breaks up the outside before the centre is done. Steaming suits floury potatoes, which take up water and fall apart when boiled.
+
+Cut potatoes for frying or roasting are often rinsed or soaked in cold water to remove surface starch, which helps them crisp without sticking. Chips are usually fried twice, first at about 160 °C until cooked through and still pale, then, after resting, at about 180 to 190 °C until crisp and golden. Peeled or cut potatoes darken when exposed to the air and are held under cold water until they are cooked.
 
 ## Buying in Australia
 
 Potatoes are grown in every Australian state, with the largest crops in South Australia, Victoria, Tasmania and Western Australia, and are available throughout the year. They are sold either *brushed*, with dry soil left on the skin, which protects them from light and helps them keep, or *washed*, which shows the skin but shortens their keeping time. Small potatoes are sold as *chats*, and freshly dug immature potatoes with thin, scuffing skins as *new potatoes*, mainly in late spring and summer.
 
-Potatoes should be firm, without soft spots, sprouts, cracks or green patches. Green areas indicate the presence of bitter, toxic glycoalkaloids and must be cut away generously.
+Potatoes should be firm, without soft spots, sprouts, cracks or green patches. Green areas mark the presence of bitter, toxic glycoalkaloids and are cut away generously.
 
 ## Storage
 
-Potatoes are stored in a cool, dark, airy place, away from onions, in a paper or hessian bag rather than plastic. They are not refrigerated, since cold converts their starch to sugar, which makes them sweet and causes them to brown too darkly in frying.`,
+Potatoes are stored in a cool, dark, airy place, in a paper or hessian bag rather than plastic, and kept apart from onions, whose moisture and gases hasten sprouting. They are not refrigerated, for the reasons given in the essay on waxy and floury potatoes. Brushed potatoes stored this way keep for several weeks, washed ones for rather less, and new potatoes, with their thin skins, for only a few days.`,
     substitutes: [
       { slug: "sweet-potato", name: "Sweet potato", note: "Sweeter, softer, cooks faster" },
       { slug: "celeriac", name: "Celeriac", note: "For mash, lighter" },
     ],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["potatoes-waxy-and-floury", "roasting-vegetables", "starch", "nightshades"],
+    related: ["potatoes-waxy-and-floury", "roasting-vegetables", "deep-frying", "gnocchi", "nightshades"],
   },
   {
     slug: "sweet-potato",
@@ -853,7 +870,7 @@ Potatoes are stored in a cool, dark, airy place, away from onions, in a paper or
     name: "Sweet potato",
     summary: "The sweet, starchy tuberous root of a tropical vine of the morning glory family, most often with orange flesh.",
     aka: ["sweet potatoes", "sweetpotato", "sweetpotatoes", "kumara", "kumaras", "gold sweet potato", "purple sweet potato"],
-    body: `The sweet potato, *Ipomoea batatas*, is the tuberous root of a trailing vine of the morning glory family, native to tropical Central and South America. Despite its name it is unrelated to the potato. It is called *kumara* in New Zealand, a name also used in Australia, and in the United States the orange-fleshed kinds are often, and incorrectly, called *yams*. True yams are the tubers of an unrelated tropical plant and are seldom sold in Australia.
+    body: `Despite its name, the sweet potato, *Ipomoea batatas*, is no relation of the potato: it is the tuberous root of a trailing vine of the morning glory family, native to tropical Central and South America. It is called *kumara* in New Zealand, a name also used in Australia, and in the United States the orange-fleshed kinds are often, and incorrectly, called *yams*. True yams are the tubers of an unrelated tropical plant and are seldom sold in Australia.
 
 ## Kinds
 
@@ -861,17 +878,17 @@ Three kinds are commonly sold in Australia. The **gold** sweet potato, with copp
 
 ## Cooking
 
-The flesh of a sweet potato contains enzymes that convert some of its starch to sugar as it is heated, chiefly between about 60 and 75 °C. A sweet potato baked whole and slowly, so that it spends a long time in this range, becomes markedly sweeter and more syrupy than one boiled or microwaved quickly. It is baked whole in its skin, roasted in wedges or chunks, mashed or puréed, made into soups, curries and fritters, and fried as chips, which crisp less readily than potato chips because of the sugar and moisture in the flesh. Because sweet potatoes cook faster than potatoes and soften more, they are cut larger when the two are roasted together. The orange colour comes from beta-carotene, which is fat-soluble and stable in cooking.
+Enzymes in the flesh convert some of its starch to sugar as it heats, as described in the essay on plants in the kitchen, so a sweet potato baked whole and slowly becomes markedly sweeter and more syrupy than one boiled or microwaved quickly. It is baked whole in its skin, roasted in wedges or chunks, mashed or puréed, made into soups, curries and fritters, and fried as chips, which crisp less readily than potato chips because of the sugar and moisture in the flesh. Because sweet potatoes cook faster than potatoes and soften more, they are cut larger when the two are roasted together. The orange colour comes from beta-carotene, which is fat-soluble and stable in cooking.
 
 ## Buying and storage
 
-Choose firm, heavy sweet potatoes with smooth, unbroken skins and no soft or sunken spots. They are tropical in origin and suffer chilling injury below about 10 °C, developing hard cores and off flavours, so they are kept out of the refrigerator, in a cool, dry, dark and airy place, where they keep for a week or two.`,
+Choose firm, heavy sweet potatoes with smooth, unbroken skins and no soft or sunken spots. Being tropical, they suffer chilling injury in the refrigerator, below about 12 °C, developing hard cores that will not soften in cooking, and off flavours. They are kept instead in a dry, dark and airy place at room temperature, where they keep for two or three weeks.`,
     substitutes: [
-      { name: "Pumpkin", slug: "squash", note: "Moister; for roasting and soup" },
+      { name: "Pumpkin", slug: "pumpkin", note: "Moister; for roasting and soup" },
       { slug: "potatoes", name: "Potatoes", note: "Starchier, not sweet" },
     ],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["roasting-vegetables", "plants-in-the-kitchen", "potatoes"],
+    related: ["roasting-vegetables", "plants-in-the-kitchen", "pumpkin", "potatoes"],
   },
   {
     slug: "carrot",
@@ -880,7 +897,7 @@ Choose firm, heavy sweet potatoes with smooth, unbroken skins and no soft or sun
     name: "Carrot",
     summary: "The sweet orange taproot of Daucus carota, one of the basic aromatic vegetables and as good raw as cooked.",
     aka: ["carrots", "dutch carrots", "dutch carrot", "baby carrots", "bunched carrots", "heirloom carrots"],
-    body: `The carrot, *Daucus carota*, is the taproot of a plant of the family that includes parsnips, celery, fennel and parsley. Early cultivated carrots, grown in Central Asia and the Middle East, were purple or yellow; orange carrots were developed in Europe, most probably in the Netherlands, by the seventeenth century, and are now the standard. Their colour comes from beta-carotene, which the body converts to vitamin A.
+    body: `A member of the family that includes the parsnip, celery, fennel and parsley, the carrot, *Daucus carota*, is grown for its taproot. Early cultivated carrots, grown in Central Asia and the Middle East, were purple or yellow; orange carrots were developed in Europe, most probably in the Netherlands, by the seventeenth century, and are now the standard. Their colour comes from beta-carotene, which the body converts to vitamin A.
 
 ## Character
 
@@ -895,10 +912,10 @@ Carrots are one of the three vegetables of the French *mirepoix*, the aromatic b
 Good carrots are firm, smooth and brightly coloured, without cracks, soft patches or sprouting rootlets. Carrots sold with their leaves attached are sold in Australia as *Dutch* or *bunched* carrots; the leaves should be fresh, and are removed for storage, since they draw moisture from the root. Purple, yellow and white carrots are sold as *heirloom* carrots. Carrots are refrigerated in a bag and keep for several weeks. They are grown in Australia throughout the year, notably in Western Australia, Victoria, Tasmania and South Australia, and have no marked season.`,
     substitutes: [
       { slug: "parsnip", name: "Parsnip", note: "Sweeter and softer, for roasting" },
-      { name: "Pumpkin", slug: "squash", note: "For soups and purées" },
+      { name: "Pumpkin", slug: "pumpkin", note: "For soups and purées" },
     ],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["mirepoix", "roasting-vegetables", "plants-in-the-kitchen"],
+    related: ["mirepoix", "roasting-vegetables", "vegetable-stock", "parsnip", "plants-in-the-kitchen"],
   },
   {
     slug: "beetroot",
@@ -907,7 +924,7 @@ Good carrots are firm, smooth and brightly coloured, without cracks, soft patche
     name: "Beetroot",
     summary: "The swollen root of Beta vulgaris, deep red-purple or golden, sweet and earthy, usually cooked whole in its skin.",
     aka: ["beetroots", "beet", "beets", "golden beetroot", "baby beetroot", "chioggia beetroot"],
-    body: `Beetroot is the swollen root, with the base of its stem, of *Beta vulgaris*, the species that also gives silverbeet, chard and the sugar beet. In Australia it is the name for the vegetable that North Americans call the beet, and it has a particular place in Australian eating as the sliced, tinned beetroot of the hamburger and the salad sandwich.
+    body: `Beetroot, the swollen root and stem base of *Beta vulgaris*, shares its species with silverbeet and the sugar beet. In Australia it is the name for the vegetable that North Americans call the beet, and it has a particular place in Australian eating as the sliced, tinned beetroot of the hamburger and the salad sandwich.
 
 ## Character
 
@@ -925,7 +942,7 @@ Choose firm, smooth beetroot of small to medium size, heavy for their size, with
     substitutes: [{ slug: "carrot", name: "Carrot", note: "For roasting; without the earthiness" }],
     months: [5, 6, 7, 8, 9, 10],
     sources: [MCGEE6, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["plants-in-the-kitchen", "roasting-vegetables", "quick-pickles"],
+    related: ["plants-in-the-kitchen", "roasting-vegetables", "quick-pickles", "silverbeet", "goats-cheese"],
   },
   {
     slug: "parsnip",
@@ -934,7 +951,7 @@ Choose firm, smooth beetroot of small to medium size, heavy for their size, with
     name: "Parsnip",
     summary: "A cream-coloured taproot related to the carrot, sweet and nutty, and at its best after cold weather.",
     aka: ["parsnips"],
-    body: `The parsnip, *Pastinaca sativa*, is the long, cream-coloured taproot of a plant of the carrot family, native to Europe and western Asia. Before the potato reached Europe it was one of the principal starchy vegetables of the northern European winter, and before cane sugar was cheap it was used to sweeten cakes and jams.
+    body: `Before the potato reached Europe, the parsnip, *Pastinaca sativa*, was one of the principal starchy vegetables of the northern European winter, and before cane sugar was cheap it sweetened cakes and jams. It is the long, cream-coloured taproot of a plant of the carrot family, native to Europe and western Asia.
 
 ## Character
 
@@ -951,9 +968,9 @@ Choose firm, smooth, unblemished parsnips of small to medium size, with no limpn
       { slug: "carrot", name: "Carrot", note: "Less sweet, firmer" },
       { slug: "celeriac", name: "Celeriac", note: "For purée and mash" },
     ],
-    months: winter,
+    months: [5, 6, 7, 8],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["roasting-vegetables", "carrot", "soups"],
+    related: ["roasting-vegetables", "carrot", "roots-and-tubers", "soups"],
   },
   {
     slug: "turnip",
@@ -962,7 +979,7 @@ Choose firm, smooth, unblemished parsnips of small to medium size, with no limpn
     name: "Turnip",
     summary: "The white, purple-shouldered root of a brassica, crisp and peppery raw and mild and sweet when cooked.",
     aka: ["turnips", "baby turnips", "baby turnip"],
-    body: `The turnip, *Brassica rapa*, is a swollen root and stem base of the same species as bok choy and the Chinese cabbage. The common turnip is round and white, with a purple flush where its top has been exposed to the light. It has been grown in Europe and Asia since prehistoric times, as food for people and as winter fodder for stock.
+    body: `Round and white, with a purple flush where its top has been exposed to the light, the common turnip is the swollen root and stem base of *Brassica rapa*, the species of bok choy and the Chinese cabbage. It has been grown in Europe and Asia since prehistoric times, as food for people and as winter fodder for stock.
 
 The turnip is distinct from the **swede**, *Brassica napus*, a larger root with yellow flesh and a sweeter, stronger flavour, which is called *rutabaga* in North America. In Scotland and parts of northern England the swede is called a turnip, and *neeps*, served with haggis, are swedes.
 
@@ -978,11 +995,12 @@ Choose turnips that are firm and smooth, heavy for their size, with fresh leaves
     substitutes: [
       { name: "Swede", note: "Sweeter and denser" },
       { name: "Kohlrabi", note: "Milder and juicier" },
+      { slug: "radish", name: "Radish", note: "Raw, in salads" },
       { slug: "celeriac", name: "Celeriac", note: "In mash or soup" },
     ],
-    months: winter,
+    months: [5, 6, 7, 8],
     sources: [MCGEE6, { work: "alexander" }],
-    related: ["brassicas", "roasting-vegetables", "quick-pickles"],
+    related: ["brassicas", "roasting-vegetables", "quick-pickles", "dashi", "radish"],
   },
   {
     slug: "celeriac",
@@ -991,7 +1009,7 @@ Choose turnips that are firm and smooth, heavy for their size, with fresh leaves
     name: "Celeriac",
     summary: "A knobbly root of a variety of celery, with dense white flesh that tastes of celery and parsley.",
     aka: ["celery root", "celery roots", "celeriac root"],
-    body: `Celeriac is a variety of celery, *Apium graveolens* var. *rapaceum*, grown not for its stalks but for the swollen base of its stem, a rough, round, knobbly mass with a tangle of small roots at its base. Beneath its thick, brown, gnarled skin is dense, creamy-white flesh with the flavour of celery and parsley and a nutty sweetness. It is popular in France, Germany and central Europe and has become well known in Australia in the last few decades.
+    body: `A variety of celery grown not for its stalks but for the swollen base of its stem, celeriac (*Apium graveolens* var. *rapaceum*) forms a rough, round, knobbly mass with a tangle of small roots at its base. Beneath its thick, brown, gnarled skin is dense, creamy-white flesh with the flavour of celery and parsley and a nutty sweetness. It is popular in France, Germany and central Europe and has become well known in Australia in the last few decades.
 
 ## Preparation
 
@@ -1005,13 +1023,13 @@ Raw celeriac is cut into fine matchsticks for *céleri rémoulade*, the French s
 
 Choose celeriac that is firm and heavy for its size; a light one may be hollow or spongy at the centre. Smaller roots have less waste. Celeriac keeps well, refrigerated, for two weeks or more. It is a cool-season crop in Australia, at its best from autumn through winter.`,
     substitutes: [
-      { name: "Celery", note: "With potato, in soup or purée" },
+      { slug: "celery", name: "Celery", note: "With potato, in soup or purée" },
       { slug: "parsnip", name: "Parsnip", note: "Sweeter, for purée" },
       { slug: "turnip", name: "Turnip", note: "Sharper" },
     ],
     months: [4, 5, 6, 7, 8],
     sources: [MCGEE6, { work: "alexander" }, { work: "larousse" }],
-    related: ["mayonnaise-and-aioli", "plants-in-the-kitchen", "soups"],
+    related: ["celery", "mayonnaise-and-aioli", "potatoes", "soups", "plants-in-the-kitchen"],
   },
   {
     slug: "ginger",
@@ -1020,7 +1038,7 @@ Choose celeriac that is firm and heavy for its size; a light one may be hollow o
     name: "Ginger",
     summary: "The pungent, aromatic rhizome of Zingiber officinale, used fresh, dried, pickled and candied throughout Asian and European cooking.",
     aka: ["fresh ginger", "ginger root", "root ginger", "young ginger", "green ginger", "knob of ginger"],
-    body: `Ginger, *Zingiber officinale*, is the rhizome, or underground stem, of a tropical plant native to southern Asia, related to turmeric, galangal and cardamom. It is among the oldest of traded spices, and is used fresh in the cooking of China, Japan, South and Southeast Asia, and dried, mainly in baking, in Europe. Fresh ginger is sometimes called *green ginger* in Australia, meaning fresh rather than dried.
+    body: `The rhizome, or underground stem, of a tropical plant native to southern Asia, ginger (*Zingiber officinale*) is related to turmeric, galangal and cardamom. It is among the oldest of traded spices, and is used fresh in the cooking of China, Japan, South and Southeast Asia, and dried, mainly in baking, in Europe. Fresh ginger is sometimes called *green ginger* in Australia, meaning fresh rather than dried.
 
 ## Flavour
 
@@ -1041,7 +1059,7 @@ Raw ginger contains a protein-digesting enzyme, *zingibain*, that tenderises mea
 Fresh ginger should be firm and heavy, with smooth, taut skin; wrinkled skin and fibrous, dry flesh show age. It keeps for a few weeks wrapped in the refrigerator, and freezes well; frozen ginger can be grated without thawing. Australian-grown ginger is available for most of the year.`,
     substitutes: [{ name: "Ground ginger", note: "About ¼ teaspoon for 1 tablespoon fresh; hotter, without the freshness" }],
     sources: [MCGEE8, { work: "thesaurus" }, { work: "alexander" }],
-    related: ["stir-frying", "spices", "chillies-and-their-heat"],
+    related: ["stir-frying", "spices", "turmeric", "curry-pastes-and-spice-pastes", "chillies-and-their-heat"],
   },
   {
     slug: "nightshades",
@@ -1056,7 +1074,7 @@ In this library the tomato has a family of its own, since its varieties are many
 
 ## What they have in common
 
-Apart from the potato, the edible nightshades are fruits in the botanical sense, the seed-bearing parts of the plant, but are cooked and eaten as vegetables. They are warm-season crops, sensitive to cold in the field and after harvest. Below about 10 °C their tissues suffer *chilling injury*, developing pitting, softening, a loss of flavour and, in the eggplant, browning of the seeds and flesh, so they are best kept in a cool room rather than the refrigerator if they will be eaten within a few days. They are summer vegetables, at their best in Australia from December into autumn.
+Apart from the potato, the edible nightshades are fruits in the botanical sense, the seed-bearing parts of the plant, but are cooked and eaten as vegetables. They are warm-season crops, sensitive to cold in the field and after harvest. Held below about 7 to 10 °C, according to the vegetable, their tissues suffer *chilling injury*, developing pitting, softening, a loss of flavour and, in the eggplant, browning of the seeds and flesh, so they are best kept in a cool room rather than the refrigerator if they will be eaten within a few days. They are summer vegetables, at their best in Australia from December into autumn.
 
 The family is known for the alkaloids that make many of its wild members poisonous. In the edible species these are present chiefly in the leaves and stems and in unripe fruit, and in potatoes that have turned green in the light. In ripe fruit, and in sound potatoes, the levels are too low to matter. The suggestion that nightshades as a group cause inflammation or arthritis is widely repeated but is not supported by good evidence.
 
@@ -1081,7 +1099,7 @@ The capsicum is sweet and juicy, eaten raw in salads or cooked until soft and sw
     name: "Capsicum",
     summary: "The large, sweet, thick-walled fruit of Capsicum annuum, green when unripe and red, yellow or orange when ripe.",
     aka: ["capsicums", "bell pepper", "bell peppers", "peppers", "sweet pepper", "sweet peppers", "red capsicum", "green capsicum", "yellow capsicum"],
-    body: `The capsicum is the large, sweet, thick-walled fruit of *Capsicum annuum*, the species that also includes most chillies. Australians call it by its botanical name; in North America it is the *bell pepper*, and in Britain simply the *pepper*. It contains no capsaicin, owing to a single recessive gene, and so has none of the heat of its relatives.
+    body: `Australians call it by its botanical name. The large, sweet, thick-walled fruit of *Capsicum annuum*, the species that also includes most chillies, is the *bell pepper* of North America and simply the *pepper* of Britain. It contains no capsaicin, owing to a single recessive gene, and so has none of the heat of its relatives.
 
 ## Colour and ripeness
 
@@ -1095,14 +1113,14 @@ Roasted capsicum has a softer texture and a smoky sweetness. The whole capsicum 
 
 ## Buying and storage
 
-Choose capsicums that are firm, glossy and heavy for their size, with taut skin and a green, fresh stem; wrinkles and soft spots show age. Capsicums are grown in Queensland in winter and in the southern states in summer, and are sold throughout the year, but they are at their best and cheapest from summer into autumn. They keep for about a week in the refrigerator crisper; for longer storage they suffer chilling injury, and they are best bought for use within a few days.`,
+Choose capsicums that are firm, glossy and heavy for their size, with taut skin and a green, fresh stem; wrinkles and soft spots show age. Capsicums are grown in Queensland in winter and in the southern states in summer, and are sold throughout the year, but they are at their best and cheapest from summer into autumn. They keep for about a week in the refrigerator crisper. A household refrigerator is colder than the 7 °C or so below which capsicums are injured, so a longer stay brings soft, sunken patches, and they are best bought for use within a few days.`,
     substitutes: [
       { name: "Jarred roasted capsicum", note: "For sauces and salads, ready peeled" },
       { slug: "chillies", name: "Long mild chillies", note: "Some heat; use fewer" },
     ],
     months: summer,
     sources: [MCGEE6, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["roasting-vegetables", "chillies-and-their-heat", "grilling-under-the-oven-grill", "plants-in-the-kitchen"],
+    related: ["nightshades", "roasting-vegetables", "chillies-and-their-heat", "grilling-under-the-oven-grill", "plants-in-the-kitchen"],
   },
   {
     slug: "eggplant",
@@ -1111,7 +1129,7 @@ Choose capsicums that are firm, glossy and heavy for their size, with taut skin 
     name: "Eggplant",
     summary: "The glossy, spongy-fleshed fruit of Solanum melongena, which turns soft and creamy with thorough cooking.",
     aka: ["eggplants", "aubergine", "aubergines", "brinjal", "brinjals", "lebanese eggplant", "japanese eggplant", "thai eggplant"],
-    body: `The eggplant, *Solanum melongena*, is the fruit of a plant domesticated in India and Southeast Asia, which reached the Mediterranean through Arab traders in the Middle Ages. Its English name comes from early white, egg-shaped varieties; in Britain and France it is the *aubergine*, and in India and South Africa the *brinjal*.
+    body: `Domesticated in India and Southeast Asia, the eggplant, *Solanum melongena*, reached the Mediterranean with Arab traders in the Middle Ages. Its English name comes from early white, egg-shaped varieties; in Britain and France it is the *aubergine*, and in India and South Africa the *brinjal*.
 
 ## Kinds
 
@@ -1132,10 +1150,10 @@ Eggplant is fried, often after salting, for *parmigiana* and moussaka; roasted o
 ## Buying and storage
 
 A good eggplant is firm, glossy and heavy for its size, with tight, unblemished skin and a fresh green calyx. Soft, dull or wrinkled fruit is old and may be bitter and seedy. Eggplants are sensitive to cold and are best kept in a cool place and used within a few days. They are grown in Australia mainly in Queensland and are at their best from summer into mid-autumn.`,
-    substitutes: [{ name: "Zucchini", note: "Firmer and moister; less oil" }],
+    substitutes: [{ slug: "zucchini", name: "Zucchini", note: "Firmer and moister; less oil" }],
     months: summer,
     sources: [MCGEE6, { work: "alexander" }, { work: "food-lab" }],
-    related: ["salt", "roasting-vegetables", "nightshades", "shallow-frying"],
+    related: ["nightshades", "salt", "roasting-vegetables", "shallow-frying", "miso"],
   },
   {
     slug: "chillies",
@@ -1161,29 +1179,29 @@ A good eggplant is firm, glossy and heavy for its size, with tight, unblemished 
       "jalapeños",
       "jalapeno",
     ],
-    body: `Chillies are the fruits of several species of *Capsicum*, native to the Americas, that contain the compound capsaicin and are therefore hot. In Australia the word is spelt *chilli*, with two l's, while American writers use *chili* or the Spanish *chile*. How and why they are hot, and how that heat is controlled, is the subject of a separate essay.
+    body: `Any *Capsicum* fruit that contains capsaicin is a chilli. The plants are native to the Americas, and the hot fruits come from several species. Australian usage spells the word *chilli*, with two l's; American writers use *chili*, or the Spanish *chile*. Where the heat sits in the fruit, how it is measured and how it is handled are the subject of the essay on chillies and their heat.
 
 ## Kinds sold in Australia
 
-The chilli most commonly sold in Australian greengrocers and supermarkets is the **long red chilli**, a cayenne type about 10 to 15 centimetres long, of moderate heat; it is also sold green, picked unripe. The **bird's eye chilli**, small, slender and red or green, is much hotter and is the chilli of Thai and much Southeast Asian cooking. **Jalapeños**, plump and green or red, are moderately hot and are often pickled. **Habaneros** and the related Scotch bonnets, lantern-shaped and orange, red or yellow, are among the hottest varieties commonly sold, with a distinctive fruity, floral aroma. Specialist growers and farmers' markets sell many other varieties in season, and dried chillies of Mexican, Indian, Korean and Chinese types are sold in delicatessens and Asian grocers.
+The chilli most commonly sold in Australian greengrocers and supermarkets is the **long red chilli**, a cayenne type about 10 to 15 centimetres long and of moderate heat, also sold green, picked unripe. It is the chilli meant when a recipe asks for "a long red chilli" without further description. The **bird's eye chilli**, small and slender, red or green, sometimes sold as the Thai chilli or, colloquially, the *scud*, is much hotter and is the chilli of Thai and much Southeast Asian cooking. **Jalapeños**, plump, thick-walled and green or red, are moderately hot and are often pickled or stuffed. **Habaneros** and the related Scotch bonnets, lantern-shaped and orange, red or yellow, are among the hottest varieties commonly sold, with a distinctive fruity, floral aroma. Mild, pale yellow-green **banana chillies** are stuffed or fried. Specialist growers and farmers' markets sell many other varieties in season, and Asian, Indian and Latin American grocers sell dried chillies of their own cuisines: Kashmiri for colour, the smoked jalapeño or *chipotle*, the dried poblano or *ancho*, and the small, fierce dried chillies of Sichuan and Thai cooking.
 
 ## Preparation and use
 
-Most of a chilli's heat is concentrated in the pale placenta to which the seeds are attached, and in the ribs that run from it. For a milder result, the chilli is split lengthwise and the placenta, ribs and seeds scraped out with the tip of a knife. Hot varieties are best handled with gloves, and hands, knives and boards are washed well with soap after cutting them.
+A chilli is milder with its pale inner ribs and seeds scraped out, since most of its heat sits there. Hot varieties are cut wearing gloves, and the hands, knife and board are washed with soap afterwards. Fresh chillies are sliced into stir-fries, curries, salads and salsas, pounded into curry pastes and sambals, and pickled in vinegar; they are also charred whole over a flame or under the grill, like a capsicum, and peeled, which softens their heat and adds a smoky sweetness. Dried chillies are toasted briefly in a dry pan, then soaked in hot water and puréed, or fried in oil, which takes up their colour and heat.
 
-Fresh chillies are sliced or chopped into stir-fries, curries, salads and salsas, pounded into curry pastes and sambals, and pickled. Chillies fried in oil at the start of cooking flavour the oil and the whole dish; chillies added at the end give fresher, sharper heat. Because chillies vary in heat even within a variety, a cook tastes a small piece before deciding how many to use.
+Chillies vary in heat even within a variety and from one batch to the next, so a small piece is tasted before deciding how many to use.
 
 ## Buying and storage
 
-Fresh chillies should be glossy, firm and smooth-skinned, with fresh green stems. They keep for a week or more in the refrigerator, wrapped in paper inside a bag, and freeze well whole; frozen chillies can be chopped without thawing. They can also be dried by threading them on string and hanging them in a warm, dry, airy place. Chillies are grown in Australia throughout the year, with northern crops in winter, and are at their best and most varied from summer into autumn.`,
+Fresh chillies should be glossy, firm and smooth-skinned, with fresh green stems; soft or wrinkled fruit is past its best. They keep for a week or more in the refrigerator, wrapped in paper inside a bag, and freeze well whole; frozen chillies can be sliced without thawing. They can also be dried by threading them on string and hanging them in a warm, dry, airy place, and dried chillies keep their heat for a year or more in an airtight jar, though their colour and aroma fade. Chillies are grown in Australia throughout the year, with northern crops in winter, and are at their best and most varied from summer into autumn.`,
     substitutes: [
-      { name: "Chilli flakes", note: "About ½ teaspoon for one long red chilli" },
+      { slug: "chilli-flakes", name: "Chilli flakes", note: "About ½ teaspoon for one long red chilli" },
       { name: "Chilli paste or sambal", note: "Adds salt and other flavours" },
       { slug: "capsicum", name: "Capsicum", note: "For the flavour without the heat" },
     ],
     months: summer,
     sources: [MCGEE8, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["chillies-and-their-heat", "capsicum", "stir-frying", "spices"],
+    related: ["chillies-and-their-heat", "capsicum", "chilli-flakes", "curry-pastes-and-spice-pastes", "quick-pickles"],
   },
   {
     slug: "concasse",
@@ -1195,6 +1213,7 @@ Fresh chillies should be glossy, firm and smooth-skinned, with fresh green stems
 To prepare it, the tomato is cored, scored with a shallow cross at its base, plunged into boiling water for ten to thirty seconds until the skin begins to lift, and refreshed in iced water. The skin is then peeled away, the tomato quartered, and the seeds and jelly scraped out, leaving the firm outer walls, which are cut into small, regular dice. Some cooks reserve the seeds and jelly, which carry much of the tomato's flavour, to add to a sauce or stock. Concasse is used in sauces finished at the last moment, in salsas and dressings, over fish and pasta, and as a garnish. It is best made in summer, with ripe tomatoes.`,
     sources: [{ work: "pro-chef" }, { work: "larousse" }, { work: "escoffier" }],
     see: "tomatoes",
+    related: ["tomatoes", "blanch", "refresh", "the-classic-cuts"],
   },
   {
     slug: "chiffonade",
@@ -1203,9 +1222,10 @@ To prepare it, the tomato is cored, scored with a shallow cross at its base, plu
     summary: "Leaves rolled tightly and sliced across into fine ribbons.",
     body: `A *chiffonade* is a cut in which leaves, usually of herbs or leafy vegetables, are sliced into fine ribbons. The word comes from the French *chiffon*, a rag. The leaves are washed and dried, stacked flat on one another, rolled tightly lengthwise into a cylinder and then sliced thinly across the roll with a sharp knife, so that they fall away as long, even threads, usually 1 to 3 millimetres wide.
 
-The cut is applied to basil, sage, mint, spinach, sorrel, lettuce and silverbeet, among others, and is used to garnish soups, salads, pasta and other dishes, or to cook leaves quickly and evenly; in classical French cookery, sorrel or lettuce in chiffonade, softened in butter, was a standard garnish for soups. A sharp knife and a single slicing stroke are needed, since a dull knife bruises the leaves, and bruised basil and mint blacken within minutes. The chiffonade is therefore cut just before it is used.`,
+The cut is applied to basil, sage, mint, spinach, sorrel, lettuce and silverbeet, among others, and is used to garnish soups, salads, pasta and other dishes, or to cook leaves quickly and evenly; in classical French cookery, sorrel or lettuce in chiffonade, softened in butter, was a standard garnish for soups. A sharp knife and a single slicing stroke are needed, since a dull knife bruises the leaves, and bruised basil and mint blacken within minutes; for the same reason the chiffonade is cut just before it is used.`,
     sources: [{ work: "pro-chef" }, { work: "pepin" }, { work: "larousse" }],
     see: "the-classic-cuts",
+    related: ["the-classic-cuts", "basil", "knives", "holding-and-using-a-knife"],
   },
   {
     slug: "zest",
@@ -1219,5 +1239,6 @@ Zest is removed with a fine rasp grater such as a microplane, which takes only t
 Most citrus sold in Australia is washed and coated with a thin food-grade wax after harvest to reduce moisture loss. Fruit to be zested is scrubbed in warm water and dried first, or unwaxed fruit is bought from growers and markets.`,
     sources: [{ work: "mcgee", where: "Chapter 7, A Survey of Common Fruits" }, { work: "pro-chef" }, { work: "larousse" }],
     see: "citrus",
+    related: ["citrus", "lemon", "lime", "orange"],
   },
 ];

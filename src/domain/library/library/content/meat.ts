@@ -20,25 +20,25 @@ Fat is stored in two places that matter to the cook. *Intermuscular* fat lies in
 
 ## What heat does to meat
 
-As meat is heated, its proteins **denature**: their folded molecules unwind and bond to one another. Myosin begins to coagulate at around 50 °C, and the meat turns from translucent to opaque. Between about 60 and 70 °C the collagen sheaths shrink and squeeze the fibres, and the meat loses juice rapidly; by 70 °C most cuts have given up a good part of their moisture and become firm and dry. The progression from rare through medium to well done is the progression through these changes, and the core temperatures that mark each stage are set out in the doneness table.
+As meat is heated, its proteins **denature**: their folded molecules unwind and bond to one another. Myosin begins to coagulate at around 50 °C, and the meat turns from translucent to opaque. From about 60 °C the collagen sheaths shrink and squeeze the fibres, and the meat loses juice rapidly; by 70 °C most cuts have given up a good part of their moisture and become firm and dry. Rare, medium and well done are stages along this progression, and the core temperatures that mark each are set out in the doneness table. The entry on what meat is treats the structure and chemistry in more depth.
 
 Collagen behaves differently. Held in a moist environment above about 70 °C, it gradually dissolves into **gelatine**, which is soft and succulent and thickens the surrounding liquid. The conversion takes hours rather than minutes, and it is faster the higher the temperature. A tough cut can therefore be made tender, but only by cooking it well past the point at which its fibres have dried out, and relying on the gelatine to make it moist again in the mouth.
 
 ## The two approaches to cooking
 
-These facts divide cuts into two broad groups. Tender cuts, with little collagen, are cooked quickly by dry heat (grilling, pan-frying, roasting) and taken off the heat while their fibres still hold most of their juice, typically between rare and medium. Further cooking gains them nothing and costs them moisture.
+These facts divide cuts into two broad groups. Tender cuts, with little collagen, are cooked quickly by dry heat (grilling, pan-frying, roasting) and taken off the heat while their fibres still hold most of their juice, typically between rare and medium. Cooking them further costs moisture and gains nothing in tenderness.
 
 Tough cuts, rich in collagen, are cooked slowly, usually in liquid, at a temperature below the boil, for long enough to convert their collagen to gelatine. Braising, stewing and pot-roasting are the usual methods, and a pressure cooker accomplishes the same conversion in less time. Cooked quickly to a moderate temperature, these cuts remain tough; cooked long, they become tender and rich. Many cuts fall between the two groups and can be cooked either way with some care.
 
 ## Flavour and browning
 
-The flavour of meat comes partly from the lean tissue and partly from the fat, which carries the compounds that distinguish beef from lamb or pork. Browning the surface at high heat produces a much wider range of flavours through the Maillard reaction, which proceeds rapidly only once the surface has dried and risen well above 100 °C. For this reason meat is browned in a hot pan before it is braised, and a steak is patted dry before it is seared. The browned residue left in the pan, the fond, is dissolved into the sauce.
+The flavour of meat comes partly from the lean tissue and partly from the fat, which carries the compounds that distinguish beef from lamb or pork. Browning the surface at high heat produces a much wider range of flavours through the Maillard reaction, which proceeds rapidly only once the surface has dried and risen well above 100 °C. Meat is therefore browned in a hot pan before it is braised, and a steak is patted dry before it is seared. The browned residue left in the pan, the fond, is dissolved into the sauce.
 
 ## Resting and carving
 
 When meat comes off the heat, its centre continues to rise in temperature for some minutes, a process known as carryover cooking, and the juices in the outer layers redistribute. A roast or a thick steak is therefore removed a few degrees short of its target and allowed to rest before carving. Meat is carved across the grain, so that each slice contains short lengths of fibre that are easily chewed.`,
     sources: [MCGEE, { work: "modernist" }, { work: "river-cottage" }],
-    related: ["braising", "searing", "resting-meat", "doneness-temperatures"],
+    related: ["what-meat-is", "buying-meat-in-australia", "braising", "searing", "resting-meat", "doneness-temperatures"],
   },
   {
     slug: "beef",
@@ -47,33 +47,25 @@ When meat comes off the heat, its centre continues to rise in temperature for so
     name: "Beef",
     summary: "The meat of cattle, divided into cuts from the shoulder to the hind leg that range from very tender to very tough.",
     aka: ["beef"],
-    body: `Beef is the meat of cattle, in Australia mostly of young steers and heifers. It is a dense, deeply coloured meat with a pronounced flavour, and because the animal is large and heavy, the difference in tenderness between its hardest-working and its least-used muscles is greater than in lamb or pork.
+    body: `In Australia beef comes mostly from young steers and heifers. It is a dense, deeply coloured meat with a pronounced flavour, and because the animal is large and heavy, the difference in tenderness between its hardest-working and its least-used muscles is greater than in lamb or pork.
 
 ## The carcase and its divisions
 
 The carcase is split along the backbone into two sides, and each side is divided between two ribs into a **forequarter** and a **hindquarter**. The forequarter carries the chuck and blade (the shoulder and neck), the rib, the brisket (the chest) and the fore shin. The hindquarter carries the loin, which comprises the striploin and the tenderloin, together with the rump, the flank, and the muscles of the hind leg: the topside, the silverside, the knuckle and the hind shin.
 
-The general principle set out for meat applies directly. The muscles along the top of the back, the rib, the striploin and the tenderloin, do little work and are the tenderest; they are cut into steaks and roasts. The rump and the leg muscles are leaner and firmer and suit roasting or, sliced thin, quick cooking. The shoulder, chest and shins carry the animal's weight and are full of connective tissue; they are braised.
+The principle set out under meat applies directly. The muscles along the top of the back, in the rib, the striploin and the tenderloin, do little work and are the tenderest; they are cut into steaks and roasts. The rump and the leg muscles are leaner and firmer and suit roasting or, sliced thin, quick cooking. The shoulder, chest and shins carry the animal's weight and are full of connective tissue; they are braised.
 
 ## Australian names
 
 Australian cuts are described by the AUS-MEAT language, the industry standard maintained with Meat & Livestock Australia, and several retail names differ from those used in Britain or North America. *Scotch fillet* is the boneless rib eye, and the whole boneless rib section from which it is cut is the *cube roll*. *Eye fillet* is the tenderloin. *Porterhouse* and *sirloin* are both names for a boneless steak from the striploin, which in the United States is called a New York strip. *Gravy beef* is boneless shin. *Oyster blade* and *bolar blade* come from the blade, part of the shoulder. *Thick flank* is not flank at all but the knuckle, a lean muscle at the front of the hind leg above the knee.
 
-## Grass-fed and grain-fed
+## Feeding, grading and ageing
 
-Most Australian cattle are raised on pasture, and much of the beef sold is grass-fed throughout. Grain-fed beef comes from cattle finished for a period, usually some months, on a grain ration in a feedlot. Grain finishing tends to produce more marbling, whiter fat and a milder flavour; grass-fed beef is generally leaner, with more yellow fat and a stronger, more mineral taste. Wagyu, a Japanese breed and its crosses, is raised in Australia chiefly for its exceptional capacity to marble.
-
-## Grading
-
-Meat Standards Australia (MSA) is a voluntary grading system run by MLA that predicts eating quality from measurements taken on the carcase, including marbling, the colour of the meat and fat, the animal's maturity and the way it was handled before and after slaughter. Unlike most grading systems, it grades each cut for a particular method of cooking, and a label may read, for example, 4-star for grilling. The grades are 3-star (good everyday), 4-star (better than everyday) and 5-star (premium). Marbling is also scored separately under the AUS-MEAT scale, on which a higher number means more intramuscular fat.
-
-## Ageing
-
-Beef improves for some time after slaughter, as enzymes in the muscle break down the proteins that hold the fibres together. *Wet ageing*, in a vacuum bag under refrigeration, is the usual commercial practice and tenderises without much change in flavour. *Dry ageing*, with the meat exposed to cold, circulating air for several weeks, also concentrates the flavour and develops nutty, savoury notes, at the cost of weight lost to evaporation and a dried crust that must be trimmed away.
+Most Australian cattle are raised on pasture, and the labels *grass-fed* and *grain-fed* describe how they were finished in the months before slaughter. Grain finishing tends to give more marbling, whiter fat and a milder flavour; grass-fed beef is generally leaner, with creamier or more yellow fat and a stronger, more mineral taste. Wagyu, a Japanese breed and its crosses, is raised in Australia chiefly for its capacity to marble. Meat Standards Australia (MSA), a voluntary program run by MLA, grades each cut for a particular method of cooking, as 3-star, 4-star or 5-star; marbling is scored separately, on the AUS-MEAT scale of 0 to 9. Nearly all beef is wet-aged in its vacuum bag on the way to the shop, and some is dry-aged in open air for flavour. The meanings of these labels, and what each guarantees, are set out under buying meat in Australia, and ageing under dry and wet ageing.
 
 ## Buying and storage
 
-Fresh beef is a bright cherry red on its cut surfaces; meat that has been vacuum-packed is a darker purplish red until it is exposed to the air, which is normal. The fat should be firm and white to cream, or more yellow in grass-fed beef. Beef keeps for three to five days in its wrapping at or below 4 °C, mince for one to two days. It freezes well, and is best thawed slowly in the refrigerator.`,
+Fresh beef is a bright cherry red on its cut surfaces; meat from a vacuum pack is a darker purplish red until it has been exposed to the air for a few minutes, which is normal. The fat should be firm and white to cream, or more yellow in grass-fed beef. Beef keeps for three to five days in its wrapping at or below 5 °C, mince for one to two days. It freezes well, and is best thawed slowly in the refrigerator.`,
     sources: [{ work: "mla" }, MCGEE, { work: "river-cottage" }, { work: "alexander" }],
     diagram: "beef-cuts",
     groups: [
@@ -81,7 +73,7 @@ Fresh beef is a bright cherry red on its cut surfaces; meat that has been vacuum
       { title: "Roast", members: ["beef-topside"] },
       { title: "Low and slow", members: ["beef-chuck", "beef-brisket", "beef-short-rib", "beef-shin", "beef-silverside"] },
     ],
-    related: ["braising", "searing", "doneness-temperatures"],
+    related: ["buying-meat-in-australia", "dry-and-wet-ageing", "cooking-a-steak", "slow-cooking-tough-cuts", "doneness-temperatures"],
   },
   {
     slug: "beef-chuck",
@@ -90,7 +82,7 @@ Fresh beef is a bright cherry red on its cut surfaces; meat that has been vacuum
     name: "Chuck",
     summary: "The shoulder and lower neck, a well-marbled cut with abundant connective tissue that is best braised.",
     aka: ["chuck steak", "beef chuck", "chuck beef", "casserole steak", "stewing steak", "diced beef"],
-    body: `Chuck is the classic braising cut of beef, and the one most butchers sell diced for casseroles and stews.
+    body: `Most of the diced beef sold for casseroles and stews is chuck, the classic braising cut.
 
 ## Where it comes from
 
@@ -98,24 +90,24 @@ The chuck lies in the forequarter, between the neck and the rib, above the brisk
 
 ## Structure
 
-Because its muscles work continuously, chuck has coarse fibres and a large amount of connective tissue, which runs through it in visible seams between the individual muscles. It is also well marbled. The collagen makes it tough when cooked quickly, and the fat and the activity of the muscles give it a deep flavour.
+The muscles work continuously, so the fibres are coarse and the connective tissue plentiful, running in visible seams between the individual muscles. Chuck is also well marbled. Its collagen makes it tough when cooked quickly; its fat and the work its muscles did give it a deep flavour.
 
 ## Cooking
 
-Chuck is cooked slowly in liquid, at a bare simmer on the stove or in a low oven of about 150 to 160 °C, for two to three hours, until the collagen has dissolved and the meat can be broken apart with a spoon. The gelatine it releases gives the sauce body. It suits beef in red wine, ragù, curries and rendang, and pie fillings. In a pressure cooker the same result takes about an hour. The pieces are usually browned first for flavour, in batches so that the pan stays hot enough to sear rather than stew them.
+Chuck is cooked slowly in liquid, at a bare simmer on the stove or in a low oven of about 150 to 160 °C, for two to three hours, until the collagen has dissolved and the meat can be broken apart with a spoon, and the gelatine it releases gives the sauce body. The pieces are usually browned first, in batches so that the pan stays hot enough to sear rather than stew them. In a pressure cooker the same result takes about an hour. Beef in red wine, ragù, curries, rendang and pie fillings are all made with it.
 
 Its fat and flavour also make chuck one of the best cuts for mince, and freshly minced chuck is a standard choice for hamburgers. Cooked quickly as a steak, it remains chewy.
 
 ## Buying
 
-Chuck is sold as *chuck steak*, in thick slices across the muscles, or already diced as *casserole* or *stewing steak*. Diced beef of unstated origin may come from several cuts, which do not all cook in the same time, so buying chuck steak and dicing it at home gives a more even result. A good piece shows fine marbling and thin seams of connective tissue; these are what turn to gelatine, and need not be trimmed away.`,
+Chuck is sold as *chuck steak*, in thick slices across the muscles, or already diced as *casserole* or *stewing steak*. Diced beef of unstated origin may come from several cuts, which do not all cook in the same time, so buying chuck steak and dicing it at home gives a more even result. A good piece shows fine marbling and thin seams of connective tissue, which turn to gelatine and need not be trimmed away.`,
     sources: [MCGEE, { work: "river-cottage" }, { work: "mla" }],
     substitutes: [
       { slug: "beef-shin", name: "Shin", note: "More gelatinous, and takes a little longer" },
       { slug: "beef-short-rib", name: "Short rib", note: "Richer, with the bone in" },
       { slug: "beef-brisket", name: "Brisket", note: "Holds slices rather than falling to shreds" },
     ],
-    related: ["braising", "pressure-cooker"],
+    related: ["braising", "stewing", "slow-cooking-tough-cuts", "pressure-cooker"],
   },
   {
     slug: "beef-rib",
@@ -124,7 +116,7 @@ Chuck is sold as *chuck steak*, in thick slices across the muscles, or already d
     name: "Rib",
     summary: "The rib section of the back, sold as scotch fillet and rib eye, the most marbled of the tender cuts.",
     aka: ["scotch fillet", "rib eye", "ribeye", "rib eye steak", "cube roll", "rib roast", "standing rib roast", "prime rib", "rib fillet"],
-    body: `The rib is the richest of the tender cuts of beef, prized for its marbling and generally regarded as the most flavourful steak.
+    body: `Of the tender cuts of beef the rib carries the most marbling, and many cooks rank its steaks as the most flavourful.
 
 ## Where it comes from
 
@@ -136,17 +128,17 @@ The eye has fine fibres and little connective tissue, and it carries more intram
 
 ## Cooking
 
-Rib is cooked by high, dry heat. Steaks are seared in a very hot pan or over coals until well browned and served medium-rare to medium, a little further than a lean steak, so that the marbling softens and renders. A thick steak may be browned and then finished in a moderate oven, or cooked gently first and seared at the end. A whole rib roast is roasted, rested for fifteen to twenty minutes, and carved. The rendering fat spits and may flare over coals, and a well-ventilated kitchen is an advantage.
+Steaks from the rib are seared in a very hot pan or over coals until well browned and served medium-rare to medium, a little further than a lean steak, so that the marbling softens and renders. A thick steak may be browned and then finished in a moderate oven, or cooked gently first and seared at the end. A whole rib roast is roasted, rested for fifteen to twenty minutes, and carved. The rendering fat spits in a pan and may flare over coals.
 
 ## Buying
 
-In Australia the boneless steak is *scotch fillet*, cut from the boneless section called the *cube roll*. With the rib bone left on, the steak is a *rib eye*, and several ribs roasted together are a *standing rib roast*, or in the United States *prime rib*. Some butchers also call scotch fillet *rib fillet*. Marbling should be visible as fine flecks through the eye, not only as fat around its edge. A steak at least 3 cm thick is easier to brown deeply without overcooking the centre.`,
+In Australia the boneless steak is *scotch fillet*, cut from the boneless section called the *cube roll*; some butchers call it *rib fillet*. With the rib bone left on, the steak is usually sold as *rib eye* or *rib steak*, though *rib eye* is also used loosely for the boneless steak, and a recipe that needs one or the other should say so. Several ribs roasted together are a *standing rib roast*, in the United States *prime rib*. Marbling should be visible as fine flecks through the eye, not only as fat around its edge. A steak at least 3 cm thick is easier to brown deeply without overcooking the centre.`,
     sources: [MCGEE, { work: "mla" }, { work: "food-lab" }, { work: "river-cottage" }],
     substitutes: [
       { slug: "beef-striploin", name: "Striploin", note: "Leaner, with a firmer bite" },
       { slug: "beef-rump", name: "Rump", note: "Less tender, more beefy, much cheaper" },
     ],
-    related: ["searing", "resting-meat", "doneness-temperatures", "cast-iron-pan"],
+    related: ["cooking-a-steak", "searing", "resting-meat", "doneness-temperatures", "dry-and-wet-ageing"],
   },
   {
     slug: "beef-striploin",
@@ -156,11 +148,11 @@ In Australia the boneless steak is *scotch fillet*, cut from the boneless sectio
     summary:
       "The muscle along the back behind the rib, sold in Australia as sirloin or porterhouse steak, firm and full-flavoured with a strip of fat along one edge.",
     aka: ["sirloin", "sirloin steak", "porterhouse", "porterhouse steak", "new york strip", "strip steak", "strip loin"],
-    body: `The striploin gives the classic restaurant steak: firm, evenly shaped and full-flavoured, with a band of fat along one side.
+    body: `Sold in Australia as sirloin or porterhouse, the striploin gives the classic restaurant steak, firm, evenly shaped and full-flavoured, with a band of fat along one side.
 
 ## Where it comes from
 
-The striploin is the continuation of the rib eye muscle along the back, behind the last ribs and in front of the rump, in the hindquarter. Beneath it, on the other side of the backbone, lies the tenderloin. Like the rib, it supports the spine rather than moving a limb, and it is tender.
+The muscle continues the rib eye along the back, behind the last ribs and in front of the rump, in the hindquarter. Beneath it, on the other side of the backbone, lies the tenderloin. Like the rib, it supports the spine rather than moving a limb, and it is tender.
 
 ## Structure
 
@@ -168,7 +160,7 @@ The muscle is a single, regular eye with fine fibres and little connective tissu
 
 ## Cooking
 
-Striploin is cooked by high, dry heat, as the rib is, and served medium-rare to medium. Standing the steak on its fat edge in the hot pan for a minute or two before searing the faces renders some of the fat and browns it. Roasted whole, the striploin carves into neat, uniform slices, and because it is of even thickness along its length it cooks evenly. Steaks are rested for a few minutes before serving.
+Striploin is cooked as the rib is, by high, dry heat, and served medium-rare to medium. Standing the steak on its fat edge in the hot pan for a minute or two before searing the faces renders some of the fat and browns it. Roasted whole, the striploin carves into neat, uniform slices, and because it is of even thickness along its length it cooks evenly. Steaks are rested for a few minutes before serving.
 
 ## Buying
 
@@ -178,7 +170,7 @@ In Australia a boneless steak from the striploin is sold as *porterhouse* or as 
       { slug: "beef-rib", name: "Rib", note: "Richer and more forgiving" },
       { slug: "beef-rump", name: "Rump", note: "Firmer and cheaper" },
     ],
-    related: ["searing", "resting-meat", "doneness-temperatures"],
+    related: ["cooking-a-steak", "searing", "resting-meat", "doneness-temperatures"],
   },
   {
     slug: "beef-tenderloin",
@@ -187,15 +179,15 @@ In Australia a boneless steak from the striploin is sold as *porterhouse* or as 
     name: "Tenderloin",
     summary: "The eye fillet, a long lean muscle beneath the backbone that is the tenderest cut of beef and mild in flavour.",
     aka: ["eye fillet", "beef fillet", "fillet steak", "filet mignon", "beef tenderloin"],
-    body: `The tenderloin, called *eye fillet* in Australia, is the tenderest muscle in the carcase and the most expensive by weight.
+    body: `Called *eye fillet* in Australia, the tenderloin is the tenderest muscle in the carcase and the most expensive by weight.
 
 ## Where it comes from
 
-The tenderloin lies inside the body cavity, beneath the backbone, running from the rump forward under the striploin. It is a postural muscle that is barely used, and it is protected from work by its position.
+It lies inside the body cavity, beneath the backbone, running from the rump forward under the striploin, and its position spares it almost all work.
 
 ## Structure
 
-Its fibres are very fine and it has almost no connective tissue within the muscle, though its surface is covered by a thin, tough membrane, the *silverskin*, which does not soften with cooking and is removed. It carries little marbling. The flavour is accordingly mild, and the cut is valued for its texture rather than its taste.
+Its fibres are very fine and it has almost no connective tissue within the muscle, though its surface is covered by a thin, tough membrane, the *silverskin*, which does not soften with cooking and is removed. It carries little marbling, its flavour is mild, and it is bought for its texture rather than its taste.
 
 ## Cooking
 
@@ -206,7 +198,7 @@ Eye fillet is cooked quickly at high heat, as steaks, or roasted whole after bei
 A whole tenderloin tapers from a thick *head* at the rump end to a thin *tail*. The even centre section, from which the *chateaubriand* is cut, is the most useful for roasting, and steaks from it are sometimes sold as *filet mignon*. A trimmed fillet has had its side strap, a narrow muscle along one side, and its silverskin removed; an untrimmed one is cheaper, and the butcher will usually trim it on request.`,
     sources: [{ work: "mla" }, MCGEE, { work: "larousse" }],
     substitutes: [{ slug: "beef-striploin", name: "Striploin", note: "More flavour, a firmer bite" }],
-    related: ["searing", "resting-meat", "doneness-temperatures"],
+    related: ["cooking-a-steak", "roasting", "searing", "resting-meat", "doneness-temperatures"],
   },
   {
     slug: "beef-rump",
@@ -215,7 +207,7 @@ A whole tenderloin tapers from a thick *head* at the rump end to a thin *tail*. 
     name: "Rump",
     summary: "The top of the hip, a group of muscles giving a firm, full-flavoured steak at a moderate price.",
     aka: ["rump steak", "beef rump", "rump cap", "picanha"],
-    body: `Rump is one of the most popular steaks in Australia, chosen for its flavour and its price rather than its tenderness.
+    body: `Australians buy rump for its flavour and its price rather than its tenderness, and it is one of the country's most popular steaks.
 
 ## Where it comes from
 
@@ -237,7 +229,7 @@ Rump steaks are best cut at least 2.5 cm thick, which allows a good crust while 
       { slug: "beef-striploin", name: "Striploin", note: "More tender, dearer" },
       { slug: "beef-flank", name: "Flank", note: "For slicing thin after a marinade" },
     ],
-    related: ["searing", "resting-meat"],
+    related: ["cooking-a-steak", "searing", "resting-meat", "stir-frying", "carving"],
   },
   {
     slug: "beef-topside",
@@ -246,11 +238,11 @@ Rump steaks are best cut at least 2.5 cm thick, which allows a good crust while 
     name: "Topside",
     summary: "The large lean muscle on the inside of the hind leg, roasted to pink and carved thin.",
     aka: ["topside roast", "topside steak", "top round", "minute steak"],
-    body: `Topside is a lean and economical roasting joint, and the usual source of minute steak.
+    body: `A lean and economical roasting joint, topside is also the usual source of minute steak.
 
 ## Where it comes from
 
-Topside is the large muscle on the inside of the hind leg, the inner thigh, in the hindquarter. It lies beside the silverside, which forms the outside of the leg, and is known in the United States as *top round*.
+This is the large muscle on the inside of the hind leg, the inner thigh. It lies beside the silverside, which forms the outside of the leg, and is known in the United States as *top round*.
 
 ## Structure
 
@@ -265,7 +257,7 @@ Topside is best roasted to rare or medium-rare, rested and carved thinly across 
 Topside is sold as a roasting joint, often tied into a regular shape and sometimes with a layer of fat tied over it to baste it in the oven, or as thin steaks. A joint of even thickness roasts more evenly than a tapering one.`,
     sources: [{ work: "mla" }, { work: "river-cottage" }, { work: "alexander" }],
     substitutes: [{ slug: "beef-silverside", name: "Silverside", note: "Better slow-cooked than roasted" }],
-    related: ["resting-meat", "doneness-temperatures"],
+    related: ["roasting", "resting-meat", "carving", "doneness-temperatures"],
   },
   {
     slug: "beef-silverside",
@@ -274,23 +266,23 @@ Topside is sold as a roasting joint, often tied into a regular shape and sometim
     name: "Silverside",
     summary: "The lean outside of the hind leg, sold in Australia mostly as corned beef.",
     aka: ["corned beef", "corned silverside", "bottom round", "silverside roast"],
-    body: `Silverside is best known in Australia in its cured form, as corned beef, simmered and served hot with white sauce or cold in sandwiches.
+    body: `Most Australians know silverside as corned beef, simmered and served hot with white sauce or cold in sandwiches.
 
 ## Where it comes from
 
-Silverside is the outside of the hind leg, the outer thigh, in the hindquarter, lying beside the topside. It takes its name from the silvery membrane of connective tissue along one face. In the United States the corresponding cut is the *bottom round*.
+The cut is the outside of the hind leg, the outer thigh, lying beside the topside. It takes its name from the silvery membrane of connective tissue along one face. In the United States the corresponding cut is the *bottom round*.
 
 ## Structure
 
-It is a lean, dense muscle with a coarser grain than topside and somewhat more connective tissue, being more heavily worked. It has little marbling. Roasted dry like topside, it is chewy.
+A lean, dense muscle that works harder than the topside, it has a coarser grain, somewhat more connective tissue and little marbling. Roasted dry like topside, it is chewy.
 
 ## Corning
 
-*Corning* is curing in a brine of salt, usually with sugar and sodium nitrite. The nitrite fixes the pink colour and gives the meat its characteristic cured flavour; the name comes from the coarse "corns" of salt once used. In Australia the cut corned is almost always silverside, whereas in Ireland and the United States corned beef is more often made from brisket.
+*Corning* is curing in a brine of salt, usually with sugar and sodium nitrite, which fixes the pink colour and gives the cured flavour; the name comes from the coarse "corns" of salt once used. In Australia the cut corned is almost always silverside, whereas in Ireland and the United States corned beef is more often made from brisket.
 
 ## Cooking
 
-Corned silverside is placed in cold water, often with onion, carrot, peppercorns, cloves, bay and a little vinegar or brown sugar, brought slowly to a simmer and kept there, below the boil, until tender: commonly about an hour to an hour and a half per kilogram. Vigorous boiling tightens the fibres and makes the meat stringy. It is best left to cool for a time in its liquid before slicing. Fresh, uncured silverside makes a good pot roast, braised slowly with a little liquid.
+Corned silverside is placed in cold water, often with onion, carrot, peppercorns, cloves, bay and a little vinegar or brown sugar, brought slowly to a simmer and kept there, below the boil, until a skewer passes easily through the thickest part, commonly after about an hour to an hour and a half per kilogram. Vigorous boiling tightens the fibres and makes the meat stringy. It is best left to cool for a time in its liquid before slicing. Fresh, uncured silverside makes a good pot roast, braised slowly with a little liquid.
 
 ## Buying
 
@@ -300,7 +292,7 @@ Corned silverside is sold vacuum-packed in its brine and is pink throughout. If 
       { slug: "beef-topside", name: "Topside", note: "For roasting rather than simmering" },
       { slug: "beef-brisket", name: "Brisket", note: "Fattier, and corned in other countries" },
     ],
-    related: ["braising"],
+    related: ["boiling-and-simmering", "curing", "braising", "carving"],
   },
   {
     slug: "beef-brisket",
@@ -309,11 +301,11 @@ Corned silverside is sold vacuum-packed in its brine and is pink throughout. If 
     name: "Brisket",
     summary: "The chest, a coarse-grained cut with a heavy fat cover, cooked for many hours by smoking or braising.",
     aka: ["beef brisket", "point end brisket", "navel end brisket", "brisket point", "brisket flat"],
-    body: `Brisket is the cut of American barbecue, of Jewish pot roast and of the Vietnamese beef noodle soup pho, and it rewards very long cooking more than almost any other.
+    body: `Texan barbecue, the Jewish pot roast and the Vietnamese beef noodle soup phở all depend on brisket, a cut that rewards very long cooking more than almost any other.
 
 ## Where it comes from
 
-The brisket is the chest of the animal, the lower part of the forequarter below the chuck and between the front legs. Its muscles bear a large share of the animal's weight when it stands and lies down.
+This is the chest of the animal, the lower part of the forequarter below the chuck and between the front legs. Its muscles bear a large share of the animal's weight when it stands and lies down.
 
 ## Structure
 
@@ -321,7 +313,7 @@ The fibres are long and coarse and the cut contains a great deal of connective t
 
 ## Cooking
 
-Brisket is cooked at a low temperature for many hours, typically eight hours or more for a whole brisket smoked in the American manner at around 110 to 120 °C, or three to four hours for a piece braised in a low oven. The collagen dissolves slowly, and the cut remains tough until it has. Unlike chuck, cooked brisket holds together and is served in slices. It is sliced across the grain, and since the grain changes direction between the two muscles, a whole brisket is usually separated at the seam of fat and each piece sliced in its own direction. Simmered in stock, it is the classic beef for pho and for the French pot-au-feu.
+Brisket is cooked at a low temperature for many hours, typically eight hours or more for a whole brisket smoked in the American manner at around 110 to 120 °C, or three to four hours for a piece braised in a low oven. The collagen dissolves slowly, and the cut remains tough until it has. Unlike chuck, cooked brisket holds together and is served in slices. It is sliced across the grain, and since the grain changes direction between the two muscles, a whole brisket is usually separated at the seam of fat and each piece sliced in its own direction. Simmered in stock, it goes into phở and the French pot-au-feu.
 
 ## Buying
 
@@ -331,7 +323,7 @@ Australian butchers divide the brisket into the *point end*, the forward part ne
       { slug: "beef-chuck", name: "Chuck", note: "Shreds rather than slices" },
       { slug: "beef-short-rib", name: "Short rib", note: "Richer, on the bone" },
     ],
-    related: ["braising"],
+    related: ["braising", "smoking", "slow-cooking-tough-cuts", "carving"],
   },
   {
     slug: "beef-short-rib",
@@ -340,11 +332,11 @@ Australian butchers divide the brisket into the *point end*, the forward part ne
     name: "Short rib",
     summary: "Lengths of rib bone with a thick layer of marbled meat, from below the rib and chuck, very rich when braised.",
     aka: ["short ribs", "beef short ribs", "beef ribs", "flanken"],
-    body: `Short ribs are among the richest braising cuts of beef, with marbled meat and bones that add body to the sauce.
+    body: `With marbled meat and bones that add body to the sauce, short ribs are among the richest braising cuts of beef.
 
 ## Where it comes from
 
-Short ribs are cut from the lower portion of the ribs, below the rib eye and the chuck, in the forequarter, where the rib bones run down towards the brisket. The meat on them is the muscle that lies between and over the bones.
+They are cut from the lower portion of the ribs, below the rib eye and the chuck, where the rib bones run down towards the brisket. The meat on them is the muscle that lies between and over the bones.
 
 ## Structure
 
@@ -362,7 +354,7 @@ Short ribs are sold in two styles. *English cut* is a single bone with its meat 
       { slug: "beef-chuck", name: "Chuck", note: "Boneless, a little leaner" },
       { slug: "beef-shin", name: "Shin", note: "On the bone too, with marrow" },
     ],
-    related: ["braising", "pressure-cooker"],
+    related: ["braising", "slow-cooking-tough-cuts", "pressure-cooker", "grilling-and-barbecuing"],
   },
   {
     slug: "beef-flank",
@@ -371,11 +363,11 @@ Short ribs are sold in two styles. *English cut* is a single bone with its meat 
     name: "Flank",
     summary: "A flat muscle from the belly with long, visible fibres, marinated, seared quickly and sliced thinly across the grain.",
     aka: ["flank steak", "beef flank"],
-    body: `Flank steak is a lean, flavourful cut that is tough or tender almost entirely according to how it is sliced.
+    body: `Whether flank steak eats tough or tender depends almost entirely on how it is sliced.
 
 ## Where it comes from
 
-The flank steak is a flat muscle from the abdominal wall of the hindquarter, below the loin and in front of the hind leg. In AUS-MEAT terms it is taken from the *thin flank*. It should not be confused with *thick flank*, the Australian name for the knuckle, a lean roasting muscle of the hind leg.
+It is a flat muscle from the abdominal wall of the hindquarter, below the loin and in front of the hind leg. In AUS-MEAT terms it is taken from the *thin flank*. It should not be confused with *thick flank*, the Australian name for the knuckle, a lean roasting muscle of the hind leg.
 
 ## Structure
 
@@ -383,14 +375,14 @@ The muscle is broad, thin and lean, and its fibres run in long, coarse, clearly 
 
 ## Cooking
 
-Flank is often marinated, which flavours its surface, and is then seared very quickly over high heat to rare or medium-rare, rested for a few minutes, and **sliced thinly across the grain**. Sliced across the grain, each piece contains only short lengths of fibre and is tender; sliced along it, the same steak is stringy and chewy. Cooking beyond medium makes it dry and tough whichever way it is cut. It is used for fajitas, stir-fries, steak salads and the American *London broil*.
+Flank is often marinated, which flavours its surface, then seared very quickly over high heat to rare or medium-rare, rested for a few minutes and sliced thinly across the grain. Each slice then holds only short lengths of fibre and is tender; sliced along the grain, the same steak is stringy and chewy. Cooking beyond medium makes it dry and tough whichever way it is cut. It is used for fajitas, stir-fries, steak salads and the American *London broil*.
 
 ## Buying
 
 Flank is sold as a single flat steak, usually 500 g to 1 kg, of even thickness with the grain plainly visible. It is not always on display in Australian butchers and may need to be ordered. *Skirt steak*, from the diaphragm, is a close relative with a similar coarse grain and is cooked and sliced in the same way.`,
     sources: [MCGEE, { work: "mla" }, { work: "food-lab" }],
     substitutes: [{ slug: "beef-rump", name: "Rump", note: "Thicker, cut into strips" }],
-    related: ["searing"],
+    related: ["cooking-a-steak", "searing", "carving", "stir-frying"],
   },
   {
     slug: "beef-shin",
@@ -399,7 +391,7 @@ Flank is sold as a single flat steak, usually 500 g to 1 kg, of even thickness w
     name: "Shin",
     summary: "The lower leg, sold boneless as gravy beef or cut through the bone as osso buco, the most gelatinous cut for braising.",
     aka: ["gravy beef", "beef shin", "shin", "osso buco", "beef osso buco", "shank", "beef shank"],
-    body: `Shin is the toughest cut of beef and, cooked slowly, one of the most rewarding, giving a sauce of exceptional body.
+    body: `The toughest cut of beef, shin gives, when cooked slowly, a sauce of exceptional body.
 
 ## Where it comes from
 
@@ -407,11 +399,11 @@ The shin is the lower part of the leg, front or hind, between the knee and the h
 
 ## Structure
 
-Shin is lean, but it is woven through with connective tissue, both in sheaths around the many small muscles and in tendons running through it. This collagen is what makes it so tough when cooked quickly and so rich when cooked slowly; on long cooking the gelatine it releases is enough that the cooking liquid sets to a jelly when cold. Cut across the bone, it also contains marrow, which melts into the sauce.
+Shin is lean, but it is woven through with connective tissue, both in sheaths around the many small muscles and in tendons running through it. The collagen makes it tough when cooked quickly and rich when cooked slowly; after long cooking the liquid holds enough gelatine to set to a jelly when cold. Cut across the bone, it also contains marrow, which melts into the sauce.
 
 ## Cooking
 
-Shin needs long, slow, moist cooking, three hours or more at a bare simmer or in a low oven, or about an hour in a pressure cooker. It suits stews, pies, braises, rich soups and stocks, and in Italy cross-cut shin is braised as *osso buco*. When cooked, the meat separates easily into its small muscles and the sinew has become soft and translucent. Cooked for a shorter time, it is tough and rubbery.
+Shin needs long, slow, moist cooking, three hours or more at a bare simmer or in a low oven, or about an hour in a pressure cooker. It suits stews, pies, braises, rich soups and stocks, and in Italy cross-cut shin is braised as *osso buco*. It is ready when the meat separates easily into its small muscles and the sinew has turned soft and translucent; taken off sooner, it is tough and rubbery.
 
 ## Buying
 
@@ -421,6 +413,6 @@ In Australia boneless shin is sold as *gravy beef*, diced or in pieces with visi
       { slug: "beef-chuck", name: "Chuck", note: "Fattier, a little quicker" },
       { slug: "beef-short-rib", name: "Short rib", note: "Richer, on the bone" },
     ],
-    related: ["braising", "pressure-cooker"],
+    related: ["braising", "slow-cooking-tough-cuts", "pressure-cooker", "bone-marrow", "stock"],
   },
 ];

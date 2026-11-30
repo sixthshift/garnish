@@ -16,11 +16,11 @@ export const baking: readonly Entry[] = [
 
 A cup of flour can weigh anywhere from about 120 to 160 grams, depending on whether the flour was sifted, spooned into the cup or scooped from the bag and packed down. The difference between the lightest and heaviest of these is more than a quarter, enough to turn a tender cake dry or a supple bread dough stiff. Sugar, cocoa, brown sugar and salt vary in the same way. The Australian metric cup holds 250 millilitres and the American cup about 237, and recipes written for one and made with the other carry a further small error.
 
-Weighing removes these uncertainties. A digital scale that reads in single grams is accurate enough for flour, sugar, fat and liquids, and one that reads to a tenth of a gram is useful for yeast, salt and leaveners in small batches. Liquids are conveniently weighed too, since a millilitre of water weighs a gram and milk very nearly so. Eggs vary considerably in size, and a formula that depends on them is best followed by weighing the beaten egg. An Australian large egg, sold at a minimum of 600 grams to the dozen, weighs about 50 grams in its shell and a little under 45 grams out of it, of which the white is a little under two-thirds and the yolk a little over one-third.
+Weighing removes these uncertainties. A digital scale that reads in single grams is accurate enough for flour, sugar, fat and liquids, and one that reads to a tenth of a gram is useful for yeast, salt and leaveners in small batches. Liquids are conveniently weighed too, since a millilitre of water weighs a gram and milk very nearly so. Eggs vary considerably in size, and a formula that depends on them is best followed by weighing the beaten egg. Australian cartons are graded by the weight of the dozen: a carton of large eggs weighs at least 600 grams, so that each egg averages 50 grams or more in its shell, and a carton of extra-large eggs at least 700 grams. Most Australian recipes assume an egg of 59 to 60 grams, which gives a little over 50 grams out of the shell; roughly two-thirds of that is white and one-third yolk.
 
 ## Baker's percentages
 
-Professional bakers express a formula not as a list of quantities but as proportions of the flour. The total weight of flour is taken as 100 per cent, and every other ingredient is stated as a percentage of it. A lean bread dough might read flour 100 per cent, water 68 per cent, salt 2 per cent and instant yeast 0.7 per cent. The figures add to more than 100, which is deliberate: the flour is the reference, not the whole.
+Professional bakers express a formula not as a list of quantities but as proportions of the flour. The total weight of flour is taken as 100 per cent, and every other ingredient is stated as a percentage of it. A lean bread dough might read flour 100 per cent, water 68 per cent, salt 2 per cent and instant yeast 0.7 per cent. The figures add to more than 100, since the flour is the reference rather than the whole.
 
 The system has several advantages, which Hamelman sets out at length. A formula can be scaled to any batch size by multiplying each percentage by the weight of flour. Two formulas can be compared at a glance, since the proportion of water, which bakers call the *hydration*, or of salt or fat is stated directly. And a change to one ingredient can be judged against what is normal: a lean loaf with salt at 3 per cent will taste salty, and a dough at 80 per cent hydration will be slack and sticky to handle. Where a formula uses several flours, such as white and rye, their weights together make up the 100 per cent. Ruhlman's ratios, which express doughs and batters as simple parts by weight, are a related idea suited to home cooks: bread dough as five parts flour to three of water, for example.
 
@@ -34,11 +34,11 @@ Water allows the gluten proteins to hydrate and bond, dissolves the sugar and sa
 
 ## Fat
 
-Fat coats the gluten proteins and limits the extent to which they can join, which is why a fat-rich dough or batter is tender. The baking term *shortening* comes from this effect: fat shortens the gluten strands. How the fat is incorporated matters as much as how much there is. Butter rubbed finely into flour waterproofs it and gives a crumbly, sandy texture; butter left in flat pieces or in layers separates the dough into sheets and gives flakiness; butter creamed with sugar holds air that becomes the start of a cake's rise. Butter is about 80 to 82 per cent fat and about 16 per cent water, and the water contributes steam. Oils are liquid at room temperature and give a moist, tender crumb that stays soft when cold, as in chiffon and carrot cakes.
+Fat coats the gluten proteins and limits the extent to which they can join, so a fat-rich dough or batter bakes tender. The baking term *shortening* comes from this effect: fat shortens the gluten strands. How the fat is incorporated matters as much as how much there is. Butter rubbed finely into flour waterproofs it and gives a crumbly, sandy texture; butter left in flat pieces or in layers separates the dough into sheets and gives flakiness; butter creamed with sugar holds air that becomes the start of a cake's rise. Butter is about 80 to 82 per cent fat and about 16 per cent water, and the water contributes steam. Oils are liquid at room temperature and give a moist, tender crumb that stays soft when cold, as in chiffon and carrot cakes.
 
 ## Sugar
 
-Sugar sweetens, but in baking it is as much a tenderiser and a source of moisture. It attracts and holds water, competing with the flour proteins and the starch for it, which delays the setting of the eggs, slows the gelatinisation of the starch and keeps a cake soft for longer after baking. Creamed with fat, its crystals cut tiny air cells into the mixture. It feeds yeast in small quantities, though in large ones it draws water from the yeast cells and slows fermentation. And it browns: by caramelising on its own at high temperatures and, together with proteins, by the Maillard reaction, which gives crust its colour and much of its flavour.
+Sugar sweetens, but in baking it is as much a tenderiser and a source of moisture. It attracts and holds water, competing with the flour proteins and the starch for it, which delays the setting of the eggs, slows the gelatinisation of the starch and keeps a cake soft for longer after baking. Creamed with fat, its crystals cut tiny air cells into the mixture. It feeds yeast in small quantities, though in large ones it draws water from the yeast cells and slows fermentation. It also browns, caramelising on its own at high temperatures and reacting with proteins in the Maillard reaction, which together give a crust its colour and much of its flavour.
 
 ## Eggs
 
@@ -46,7 +46,7 @@ Eggs both bind and enrich. Their proteins coagulate as they heat and set the str
 
 ## Leavening
 
-A baked good rises because gas inside it expands. The gas comes from three sources: carbon dioxide produced by yeast or by chemical leaveners, air beaten into the mixture, and water turned to steam in the oven. Nearly every cake and bread uses more than one of them. None of them creates the holes from nothing. Leavening gases can only enlarge bubbles that already exist, which is why mixing, creaming and whisking, by forming those bubbles in the first place, are as much a part of leavening as baking powder or yeast.
+A baked good rises because gas inside it expands. The gas comes from three sources: carbon dioxide produced by yeast or by chemical leaveners, air beaten into the mixture, and water turned to steam in the oven. Nearly every cake and bread uses more than one of them. Leavening gases enlarge bubbles that already exist rather than forming new ones, so that the mixing, creaming and whisking that create those bubbles are part of the leavening too; the essay on leaveners treats the subject in full.
 
 ## Salt
 
@@ -56,11 +56,11 @@ Salt seasons, and without it bread tastes flat. It also tightens the gluten netw
 
 The oven turns a fragile foam into a solid. As the mixture heats, a sequence of changes takes place in a broadly predictable order. Gases expand and water begins to vaporise, and the dough or batter rises. Yeast becomes very active and then, at about 55 to 60 °C, dies. Egg proteins coagulate from about 60 to 80 °C, and starch gelatinises over a similar range, so that the walls around the gas cells set and the expansion stops. At the surface, which dries and reaches temperatures well above the boiling point of water, the crust forms and browns.
 
-If the outside sets before the inside has finished rising, a cake domes and cracks or a loaf tears along its side; if the structure sets too late, the gas escapes and the middle sinks. Oven temperature, the size and material of the tin and the position in the oven all affect the balance. Fan-forced ovens transfer heat faster than conventional ones, and recipes written for a conventional oven are usually baked about 20 °C lower with the fan on. Domestic ovens frequently run hotter or cooler than their dials suggest, and an oven thermometer is a sound investment for anyone who bakes regularly.
+If the outside sets before the inside has finished rising, a cake domes and cracks or a loaf tears along its side; if the structure sets too late, the gas escapes and the middle sinks. Oven temperature, the size and material of the tin and the position in the oven all affect the balance. Fan-forced ovens transfer heat faster than conventional ones, and recipes written for a conventional oven are usually baked 10 to 20 °C lower with the fan on; Australian recipes most often give the difference as 20 °C. Domestic ovens frequently run hotter or cooler than their dials suggest, and an oven thermometer is a sound investment for anyone who bakes regularly.
 
 ## Measuring doneness
 
-Bread is done when its centre has reached about 93 to 99 °C, the higher figure for lean crusty loaves and the lower for enriched breads, or when it sounds hollow when tapped underneath. Cakes are done when a skewer inserted in the centre comes out clean or with a few moist crumbs, when the top springs back when pressed lightly, and when the edges have begun to shrink from the tin. Custard-set mixtures such as cheesecake are taken out while the centre still wobbles, since they continue to set as they cool.`,
+A lean, crusty loaf is done when its centre has reached about 96 to 99 °C, and an enriched loaf of butter, milk and eggs at a lower 88 to 90 °C; a loaf that sounds hollow when tapped underneath is usually done. The signs for cakes are given under cake methods. Custard-set mixtures such as cheesecake are taken out while the centre still wobbles, since they continue to set as they cool.`,
     sources: [MCGEE_DOUGHS, { work: "hamelman" }, { work: "ratio" }, { work: "bakewise" }, { work: "fsanz" }],
     related: ["flour", "gluten", "leaveners", "ratios", "scales-and-measuring", "ovens"],
   },
@@ -85,7 +85,7 @@ White flour is the endosperm alone. Wholemeal flour contains the whole kernel, b
 
 ## Fortification
 
-Wheat flour sold in Australia for making bread must by law contain added thiamin and folic acid; folic acid has been mandatory since 2009, to reduce the incidence of neural tube defects. Organic flour is exempt. The additions have no effect on how the flour behaves.
+Under the Food Standards Code, wheat flour sold in Australia for making bread must contain added thiamin, required since 1991, and folic acid, required since 2009 to reduce the incidence of neural tube defects in babies. Flour represented as organic is exempt from the folic acid requirement. Neither addition affects how the flour behaves.
 
 ## Choosing a flour
 
@@ -100,7 +100,7 @@ Flour keeps best in an airtight container in a cool, dry cupboard, where white f
       { title: "Other grains", members: ["rye-flour", "spelt-flour"] },
       { title: "Starch", members: ["cornflour"] },
     ],
-    related: ["gluten", "baking-is-chemistry", "making-bread", "starch"],
+    related: ["gluten", "baking-is-chemistry", "making-bread", "starch", "baking-pantry"],
   },
   {
     slug: "plain-flour",
@@ -140,7 +140,7 @@ Plain flour is sold in every supermarket, usually in 1 and 2 kilogram bags. It k
 
 ## What it contains
 
-Australian self-raising flours list raising agents 450 and 500 among their ingredients: sodium acid pyrophosphate, the acid, and sodium bicarbonate, the alkali, which together make up a baking powder. Unlike American self-rising flour, Australian self-raising flour does not normally contain added salt. The quantity of leavening is set for general use, which suits most cakes but may be too much for a delicate sponge or too little for a heavy fruit cake.
+Australian self-raising flours list their leaveners as raising agents by code number, commonly 450, 341 and 339, which are phosphate acids such as sodium acid pyrophosphate, and 500, sodium bicarbonate, the alkali; together they make up a baking powder. Unlike American self-rising flour, Australian self-raising flour contains no added salt. The quantity of leavening is set for general use, which suits most cakes but may be too much for a delicate sponge or too little for a heavy fruit cake.
 
 ## Making it
 
@@ -153,7 +153,7 @@ Where a recipe calls for self-raising flour and also adds baking powder or bicar
     substitutes: [
       { slug: "plain-flour", name: "Plain flour with baking powder", note: "Two teaspoons of baking powder to each 150 g of flour, sifted together" },
     ],
-    related: ["leaveners", "plain-flour", "cake-methods"],
+    related: ["leaveners", "plain-flour", "cake-methods", "scones"],
   },
   {
     slug: "bread-flour",
@@ -190,7 +190,7 @@ Supermarkets sell bread flour alongside plain flour, and flour mills and special
 
 ## Character
 
-With so little protein, cake flour forms only a weak gluten network, and cakes made with it are tender, light and fine-grained. American cake flour is also chlorinated, a bleaching treatment that alters its starch so that it absorbs more water and sugar and sets a batter more firmly; this allows the high-sugar, high-liquid cakes of American baking to hold their shape without collapsing. Chlorine is not a permitted flour treatment in Australia, and Australian cake flours are simply low-protein, finely milled flours. Corriher discusses the differences between the two at length, and recipes developed for chlorinated flour may need adjusting.
+With so little protein, cake flour forms only a weak gluten network, and cakes made with it are tender, light and fine-grained. American cake flour is also chlorinated, a bleaching treatment that alters its starch so that it absorbs more water and sugar and sets a batter more firmly; this allows the high-sugar, high-liquid cakes of American baking to hold their shape without collapsing. Corriher discusses the effects of chlorination at length. Cake flours sold in Australian shops are seldom labelled as chlorinated and are best thought of simply as low-protein, finely milled flours; American recipes developed for chlorinated flour may need adjusting, usually by a little less liquid or sugar.
 
 ## Availability in Australia
 
@@ -198,10 +198,10 @@ Cake flour is not stocked as widely as plain and self-raising flour, but some su
 
 ## Making do with plain flour
 
-Most cake recipes give good results with plain flour. Where a finer crumb is wanted, the Australian practice of replacing part of the flour with cornflour lowers the protein: about two tablespoons of each cup of plain flour, or roughly 15 per cent of its weight, is replaced with cornflour and the two are sifted together several times. The traditional Australian sponge, made with a large proportion of cornflour, is built on the same idea.`,
+Most cake recipes give good results with plain flour. Where a finer crumb is wanted, the Australian practice of replacing part of the flour with cornflour lowers the protein: about an eighth to a sixth of the plain flour by weight, or two tablespoons in each cup, is replaced with cornflour and the two are sifted together several times. The traditional Australian sponge, made with a large proportion of cornflour, is built on the same idea.`,
     sources: [{ work: "bakewise" }, MCGEE_DOUGHS],
     substitutes: [
-      { slug: "plain-flour", name: "Plain flour with cornflour", note: "Replace about 15 per cent of the plain flour with cornflour and sift" },
+      { slug: "plain-flour", name: "Plain flour with cornflour", note: "Replace an eighth to a sixth of the plain flour with cornflour and sift" },
       { slug: "plain-flour", name: "Plain flour", note: "A slightly coarser, firmer crumb" },
     ],
     related: ["cake-methods", "cornflour", "gluten", "flour"],
@@ -401,7 +401,7 @@ Dried yeast keeps for many months unopened; once opened it is best sealed and re
 
 ## Sourdough
 
-Before commercial yeast, bread was leavened with a portion of the previous batch's dough, and sourdough continues the practice. A *starter*, or *levain*, is a culture of flour and water in which wild yeasts and lactic acid bacteria have established a stable community. The yeasts, which are of several species, raise the dough. The bacteria, chiefly of the lactobacilli, produce lactic and acetic acids, which give the bread its sourness, help it keep, and lower the dough's pH so that the starter resists contamination by other organisms. Katz describes the culture as an ecosystem that maintains itself through its own acidity.
+Before commercial yeast, bread was leavened with a portion of the previous batch's dough, and sourdough continues the practice. A *starter*, or *levain*, is a culture of flour and water in which wild yeasts and lactic acid bacteria have established a stable community. The yeasts, which are of several species, raise the dough. The bacteria, chiefly of the lactobacilli, produce lactic and acetic acids, which give the bread its sourness, help it keep, and lower the dough's pH so that the starter resists contamination by other organisms. The culture maintains itself largely through this acidity.
 
 A starter is begun by mixing flour, often wholemeal or rye for the micro-organisms they carry, with water and refreshing it daily, discarding part and adding fresh flour and water, until after about one to two weeks it rises and falls predictably within some hours of each feeding. It is then maintained by regular feeding, at room temperature if used daily or in the refrigerator if used less often. Its proportions of water to flour vary: a stiff starter, at about 50 to 60 per cent hydration, favours acetic acid and a sharper sourness, while a liquid one, at 100 per cent or more, favours lactic acid and a milder, more yoghurt-like flavour. Cooler fermentation also favours acetic acid. Hamelman gives detailed schedules for both.
 
@@ -415,7 +415,7 @@ Between straight yeasted dough and sourdough lie the *pre-ferments*, portions of
 
 Fermentation time and temperature are interchangeable within limits, and the baker uses one to control the other. The amount of yeast sets the pace as well: less yeast gives a slower fermentation and allows a longer, cooler schedule. A dough left in the refrigerator, at about 4 °C, ferments very slowly, and many bakers *retard* shaped loaves overnight in this way, both for convenience and for flavour. Over-fermentation exhausts the sugars, weakens the gluten through acidity and enzyme activity, and gives a loaf that spreads, browns poorly, and tastes sour and alcoholic. Under-fermentation gives a dense loaf with a tight crumb that tears open in the oven.`,
     sources: [{ work: "hamelman" }, { work: "katz" }, MCGEE_DOUGHS],
-    related: ["making-bread", "proof", "gluten", "lacto-fermentation", "bread-flour"],
+    related: ["making-bread", "sourdough-starter", "proof", "gluten", "lacto-fermentation"],
   },
   {
     slug: "making-bread",
@@ -472,7 +472,7 @@ A dense, heavy loaf with a tight crumb is usually under-fermented or under-proof
 Enriched doughs, with butter, eggs, milk and sugar, ferment more slowly and are kneaded longer, since fat interferes with the gluten; in brioche the butter is worked in after the gluten has developed. No-knead breads use a wet dough, a small amount of yeast and a fermentation of twelve hours or more, and are baked in a preheated covered pot. Sourdough follows the same stages with a starter in place of commercial yeast, and with longer times throughout.`,
     sources: [{ work: "hamelman" }, MCGEE_DOUGHS, { work: "food-lab" }],
     suits: ["bread-flour", "wholemeal-flour", "rye-flour", "spelt-flour", "00-flour"],
-    related: ["yeast-and-fermentation", "gluten", "proof", "oven-spring", "crumb", "autolyse"],
+    related: ["yeast-and-fermentation", "sourdough-starter", "pizza-dough", "proof", "oven-spring", "autolyse"],
   },
   {
     slug: "leaveners",
@@ -483,7 +483,7 @@ Enriched doughs, with butter, eggs, milk and sugar, ferment more slowly and are 
 
 ## The principle
 
-A leavener does not create bubbles. Carbon dioxide released in a batter dissolves in its liquid and then diffuses into whatever small bubbles of air are already there, and as the oven heats, those bubbles expand further as the gas warms and water vaporises into them. A batter with few bubbles will rise poorly however much leavener it contains, and the fineness of a cake's crumb reflects the number and size of the air cells created when it was mixed. This is why creaming butter and sugar, or whisking eggs, matters as much as the baking powder.
+A leavener does not create bubbles. Carbon dioxide released in a batter dissolves in its liquid and then diffuses into whatever small bubbles of air are already there, and as the oven heats, those bubbles expand further as the gas warms and water vaporises into them. A batter with few bubbles will rise poorly however much leavener it contains, and the fineness of a cake's crumb reflects the number and size of the air cells created when it was mixed. Creaming butter and sugar, or whisking eggs, therefore matters as much as the baking powder.
 
 ## Bicarbonate of soda
 
@@ -495,7 +495,7 @@ Because the reaction starts as soon as the ingredients are wet, a batter leavene
 
 *Baking powder* is bicarbonate of soda mixed with one or more dry acids in the proportions that neutralise each other, and with a starch, usually cornflour or rice flour, which keeps the powder dry and separates the reactants. It needs only moisture, and heat, to work.
 
-The acids differ in when they react. Some, such as cream of tartar and monocalcium phosphate, dissolve and react quickly at room temperature, releasing most of their gas during mixing. Others, such as sodium acid pyrophosphate and sodium aluminium sulphate, react slowly until the batter is heated. *Single-acting* baking powder contains one acid, *double-acting* two, one fast and one slow, so that some gas is produced in the bowl and the rest in the oven. Double-acting powders, common in North America, allow a batter to stand for some time before baking. Australian baking powders are generally based on sodium acid pyrophosphate, which reacts partly on mixing and mostly with heat, and they behave in practice much like double-acting powders.
+The acids differ in when they react. Some, such as cream of tartar and monocalcium phosphate, dissolve and react quickly at room temperature, releasing most of their gas during mixing. Others, such as sodium acid pyrophosphate and sodium aluminium sulphate, react slowly until the batter is heated. *Single-acting* baking powder contains one acid, *double-acting* two, one fast and one slow, so that some gas is produced in the bowl and the rest in the oven. Double-acting powders, common in North America, allow a batter to stand for some time before baking. Australian baking powders are commonly based on sodium acid pyrophosphate, often with a faster phosphate acid beside it; the pyrophosphate reacts partly on mixing and mostly with heat, and the powders behave in practice much like double-acting ones.
 
 Corriher argues that many recipes use more baking powder than they need, and that excess leavening makes a cake rise and then fall, with a coarse, crumbly texture and a bitter edge. Around one to one and a quarter teaspoons per cup of flour suffices for most cakes. Baking powder loses its strength with age and humidity. A teaspoon stirred into hot water should fizz vigorously.
 
@@ -519,7 +519,7 @@ Air is incorporated mechanically in several ways. Creaming solid fat with sugar 
 
 Where a recipe uses both bicarbonate and baking powder, the bicarbonate neutralises the acid ingredients and the baking powder supplies most of the lift. Substitution between them is not direct: baking powder can replace bicarbonate only at about three to four times the quantity, and with some loss of browning; bicarbonate cannot replace baking powder unless an acid is added with it. Self-raising flour already contains baking powder, at about two teaspoons per 150 grams of flour. Chemical leaveners are measured with level spoons, or weighed, since small errors have large effects.`,
     sources: [{ work: "bakewise" }, MCGEE_DOUGHS, { work: "alexander" }],
-    related: ["self-raising-flour", "cake-methods", "meringue", "baking-is-chemistry", "yeast-and-fermentation"],
+    related: ["self-raising-flour", "cake-methods", "scones", "biscuits", "meringue", "baking-is-chemistry"],
   },
   {
     slug: "cake-methods",
@@ -568,7 +568,7 @@ The *all-in-one* method combines every ingredient in one bowl and beats them bri
 
 ## Judging doneness
 
-A cake is done when it has risen and set, the top springs back when pressed lightly in the centre, the edges have begun to pull from the tin, and a skewer pushed into the middle comes out clean or with a few moist crumbs. A sponge is also judged by its sound: pressed gently, it should feel springy and make no bubbling noise. The internal temperature of most butter cakes when done is about 95 to 99 °C.
+A cake is done when it has risen and set, the top springs back when pressed lightly in the centre, the edges have begun to pull from the tin, and a skewer pushed into the middle comes out clean or with a few moist crumbs. A sponge is also judged by its sound: pressed gently, it should feel springy and make no bubbling noise. The centre of a butter cake, when done, is usually at about 93 to 99 °C.
 
 ## Faults and their causes
 
@@ -810,7 +810,7 @@ The stages were named for the way a little of the syrup behaves when dropped int
 - Firm ball, 118 to 120 °C. The ball holds its shape but yields when pressed. Used for soft caramels.
 - Hard ball, 121 to 130 °C. The ball is firm but still somewhat pliable. Used for nougat, marshmallow and chewy toffees.
 - Soft crack, 132 to 143 °C. The syrup forms threads that are hard but bend before breaking. Used for butterscotch and taffy.
-- Hard crack, 146 to 154 °C. The threads are brittle and snap cleanly. Used for toffee, brittles, spun sugar and toffee apples.
+- Hard crack, 149 to 154 °C. The threads are brittle and snap cleanly. Used for toffee, brittles, spun sugar and toffee apples.
 - Caramel, from about 160 °C. The syrup has lost almost all its water, and the sugar begins to break down and colour, from pale gold at about 160 °C to deep amber at about 175 to 180 °C. Beyond about 190 °C it becomes bitter and then burns.
 
 At the soft-ball stage the syrup is about 85 per cent sugar; at hard crack, about 99 per cent. A syrup should be heated steadily and its temperature watched closely near the target, since it rises more quickly as the water is driven off. At altitude, where water boils at a lower temperature, the targets fall by roughly 1 °C for every 300 metres, though few places in Australia are high enough for this to matter.
@@ -827,7 +827,7 @@ It is prevented in several ways. The sugar is dissolved completely before the sy
 
 ## Inverting
 
-Acid and heat, or the enzyme invertase, split sucrose into its two components, glucose and fructose. The mixture is called *invert sugar*, because it rotates polarised light in the opposite direction to sucrose. Invert sugar is sweeter than sucrose, more hygroscopic and much less inclined to crystallise, since a mixture of three sugars cannot easily form a regular crystal. This is why a squeeze of lemon juice or a pinch of cream of tartar keeps a syrup clear, and why honey, which is largely invert sugar, and golden syrup, a partially inverted cane syrup made in Australia by CSR, keep cakes and biscuits moist and soft. Prolonged boiling with acid inverts much of the sugar in a syrup, and a confectioner who has added too much acid finds that the toffee stays soft and sticky.
+Acid and heat, or the enzyme invertase, split sucrose into its two components, glucose and fructose. The mixture is called *invert sugar*, because it rotates polarised light in the opposite direction to sucrose. Invert sugar is sweeter than sucrose, more hygroscopic and much less inclined to crystallise, since a mixture of three sugars cannot easily form a regular crystal. A squeeze of lemon juice or a pinch of cream of tartar keeps a syrup clear on the same principle, and honey, which is largely invert sugar, and golden syrup, a partially inverted cane syrup, keep cakes and biscuits moist and soft. Prolonged boiling with acid inverts much of the sugar in a syrup, and a confectioner who has added too much acid finds that the toffee stays soft and sticky.
 
 ## Glucose syrup
 
@@ -848,11 +848,11 @@ The percentage on a bar of dark chocolate is the proportion of its weight that c
 
 Milk chocolate contains milk solids and usually 25 to 40 per cent cacao. White chocolate contains cocoa butter, sugar and milk solids, and no cocoa mass; it is chocolate only by convention. *Cocoa powder* is cocoa mass from which much of the cocoa butter has been pressed; *Dutch-processed* cocoa has been treated with an alkali to darken it and soften its acidity, and since it is not acidic it does not react with bicarbonate of soda in a recipe, as natural cocoa does.
 
-*Couverture* is chocolate with a higher proportion of cocoa butter, made for coating and moulding, where it gives a thinner, glossier shell. The international Codex standard requires at least 31 per cent cocoa butter in dark couverture. *Compound chocolate*, sold for coating and in many of the products labelled as chocolate melts, replaces some or all of the cocoa butter with other vegetable fats. It sets glossy and hard without tempering, which is its convenience, but it lacks the flavour and clean melt of true chocolate. The ingredient list shows which is which.
+*Couverture* is chocolate with a higher proportion of cocoa butter, made for coating and moulding, where it gives a thinner, glossier shell. The international Codex standard for chocolate requires couverture to contain at least 35 per cent total cocoa solids, of which at least 31 per cent is cocoa butter. *Compound chocolate*, sold for coating and in many of the products labelled as chocolate melts, replaces some or all of the cocoa butter with other vegetable fats. It sets glossy and hard without tempering, which is its convenience, but it lacks the flavour and clean melt of true chocolate. The ingredient list shows which is which.
 
 ## Cocoa butter and its crystals
 
-Chocolate's snap, gloss and melt depend on cocoa butter, a fat that is solid and brittle at room temperature and melts at just below body temperature, which is why good chocolate melts cleanly on the tongue. Cocoa butter can crystallise in six different forms, each with its own melting point. Only one, *form V*, which melts at about 34 °C, gives chocolate that is glossy, snaps cleanly and contracts slightly as it sets so that it releases from a mould. Chocolate that is melted and simply left to cool sets with a mixture of the other forms: it is dull, soft, streaked with grey and crumbly, a condition called *fat bloom*. A greyish dusting that wipes off, *sugar bloom*, has a different cause: moisture, usually from refrigeration, dissolving sugar at the surface, which recrystallises as the water evaporates.
+Chocolate's snap, gloss and melt depend on cocoa butter, a fat that is solid and brittle at room temperature and melts at just below body temperature, and good chocolate melts cleanly on the tongue. Cocoa butter can crystallise in six different forms, each with its own melting point. Only one, *form V*, which melts at about 34 °C, gives chocolate that is glossy, snaps cleanly and contracts slightly as it sets so that it releases from a mould. Chocolate that is melted and simply left to cool sets with a mixture of the other forms: it is dull, soft, streaked with grey and crumbly, a condition called *fat bloom*. A greyish dusting that wipes off, *sugar bloom*, has a different cause: moisture, usually from refrigeration, dissolving sugar at the surface, which recrystallises as the water evaporates.
 
 ## Tempering
 
@@ -872,7 +872,7 @@ Chocolate burns easily and is best melted gently, either in a heatproof bowl ove
 
 ## Seizing
 
-Melted chocolate is a suspension of fine, dry particles of cocoa and sugar in liquid cocoa butter. If a small amount of water gets into it, a drop of steam or a wet spoon, the particles absorb the water, become sticky and clump together, and the chocolate turns at once into a thick, grainy paste. This is *seizing*. It is caused by too little water rather than too much. A large quantity of liquid dissolves the sugar and disperses the particles evenly, which is why chocolate can be melted safely with cream, butter or a generous amount of water or liqueur. Seized chocolate cannot be tempered, but stirring in more hot liquid, a spoonful at a time, will usually turn it into a smooth sauce for use in baking.
+Melted chocolate is a suspension of fine, dry particles of cocoa and sugar in liquid cocoa butter. If a small amount of water gets into it, a drop of steam or a wet spoon, the particles absorb the water, become sticky and clump together, and the chocolate turns at once into a thick, grainy paste. This is *seizing*. It is caused by too little water rather than too much. A large quantity of liquid dissolves the sugar and disperses the particles evenly, so chocolate can be melted safely with cream, butter or a generous amount of water or liqueur. Seized chocolate cannot be tempered, but stirring in more hot liquid, a spoonful at a time, will usually turn it into a smooth sauce for use in baking.
 
 ## Ganache
 
@@ -889,7 +889,7 @@ Melted chocolate is a suspension of fine, dry particles of cocoa and sugar in li
 
 ## Reading the table
 
-Each ratio is read in the order of the ingredients listed beside it. Bread at 5 : 3 means five parts flour to three parts water, so that 500 grams of flour takes 300 grams of water, and 1 kilogram takes 600. The parts are by weight, not volume, which is what makes them reliable: a part may be a gram, an ounce or a kilogram, so long as the same unit is used throughout. Eggs are weighed out of the shell; the 59 to 60 gram egg that most Australian recipes assume gives about 50 grams, and its yolk about 18 to 20 grams.
+Each ratio is read in the order of the ingredients listed beside it. Bread at 5 : 3 means five parts flour to three parts water, so that 500 grams of flour takes 300 grams of water, and 1 kilogram takes 600. The parts are by weight, not volume, which is what makes them reliable: a part may be a gram, an ounce or a kilogram, so long as the same unit is used throughout. Eggs are weighed out of the shell; the 59 gram egg that most Australian recipes assume gives a little over 50 grams, of which the yolk is about 17 to 18 grams.
 
 ## Using the ratios
 
@@ -923,9 +923,9 @@ In the sponge, the butter is melted and folded in at the end, as for a génoise;
 
 In mayonnaise, the liquid is the yolk together with any lemon juice, vinegar or water; one yolk will emulsify far more oil than the ratio suggests, and the ratio describes the finished consistency.
 
-A brine of 20 : 1 is 5 per cent salt, at the stronger end of the range used for meat; many cooks brine at 3 to 6 per cent. The weight of salt by volume varies with the crystal, and salt for a brine is best weighed.`,
+A brine of 20 : 1 is about 5 per cent salt by weight of the water, a moderate strength for meat and poultry; brines for meat commonly run from about 3 to 6 per cent, and the weaker ones suit longer soaks. The weight of salt by volume varies with the crystal, and salt for a brine is best weighed.`,
     sources: [{ work: "ratio" }, { work: "hamelman" }, { work: "alexander" }],
-    related: ["baking-is-chemistry", "scales-and-measuring", "conversions", "pastry", "cake-methods"],
+    related: ["baking-is-chemistry", "scales-and-measuring", "conversions", "pastry", "cake-methods", "batters"],
   },
   {
     slug: "autolyse",

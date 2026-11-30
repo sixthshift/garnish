@@ -8,7 +8,7 @@ export const meatMore: readonly Entry[] = [
     kind: "essay",
     name: "What meat is",
     summary: "The structure and chemistry of muscle, fat and connective tissue, and how they decide the colour, tenderness and flavour of a cut.",
-    body: `A piece of meat records the life of the muscle it came from. How hard that muscle worked, how old the animal was, what it ate and how it was treated in the hours around slaughter are all written into the meat's texture, colour and flavour, and most of them can be read by a cook who knows what to look for. The family entry on meat sets out the broad division between tender and tough cuts. This essay goes further into the material itself.
+    body: `How hard a muscle worked, how old the animal was, what it ate and how it was treated in the hours around slaughter all show in the texture, colour and flavour of the meat, and most of them can be read by a cook who knows what to look for. The family entry on meat sets out the broad division between tender and tough cuts; this essay goes further into the material itself.
 
 ## The muscle fibre
 
@@ -20,13 +20,13 @@ The thickness of the fibres varies with the work the muscle does. Exercise cause
 
 Not all fibres are alike. Muscles contain two broad kinds in different proportions. **Fast** fibres contract quickly and powerfully for short bursts; they fuel themselves mainly from glycogen, a store of glucose, without needing a steady supply of oxygen, and they are pale. **Slow** fibres contract more slowly but can work for long periods; they burn fat as well as glucose, need a constant supply of oxygen, and are red, because they hold the oxygen-storing pigment myoglobin and are packed with the structures that use it.
 
-The balance between them is the reason for the light and dark meat of a chicken. The breast moves the wings in brief flapping and is almost all fast, white fibre; the legs support and move the bird all day and are largely slow, red fibre. In cattle, sheep and pigs the distinction is less stark, since almost all their muscles do sustained work, but the same logic holds. Red, slow fibres carry more fat within them and more of the compounds that become flavour on cooking, so the working muscles of an animal taste fuller than the idle ones, as anyone comparing chuck with eye fillet can confirm.
+The balance between them is the reason for the light and dark meat of a chicken. The breast moves the wings in brief flapping and is almost all fast, white fibre; the legs support and move the bird all day and are largely slow, red fibre. In cattle, sheep and pigs the distinction is less stark, since almost all their muscles do sustained work, but the same logic holds. Red, slow fibres carry more fat within them and more of the compounds that become flavour on cooking, so the working muscles of an animal, such as the chuck, taste fuller than idle ones such as the eye fillet.
 
 ## Connective tissue
 
 Every fibre is sheathed in a fine film of connective tissue, every bundle of fibres in a thicker one, and the whole muscle in a tough outer layer that runs into the tendon at either end. This framework is made principally of **collagen**, a fibrous protein built of three chains wound together like a rope. Collagen is strong and inelastic, which is what a muscle needs to transmit force to the bone, and it is the main source of toughness in meat.
 
-Two properties of collagen matter in the kitchen. The first is its quantity, which rises with the work a muscle does: the shin, which moves the whole weight of the animal, has several times the connective tissue of the tenderloin. The second is the degree to which its chains are linked to one another. As an animal ages, collagen forms more and stronger cross-links, so it becomes less soluble and slower to break down. The collagen of a young animal dissolves into gelatine readily when it is cooked moist; that of an old animal needs longer and may never soften entirely. This is one reason veal and lamb braise more quickly than mature beef and mutton, and why the meat of an old laying hen, the classic boiling fowl, needs hours.
+Two properties of collagen matter in the kitchen. The first is its quantity, which rises with the work a muscle does: the shin, which moves the whole weight of the animal, has several times the connective tissue of the tenderloin. The second is the degree to which its chains are linked to one another. As an animal ages, collagen forms more and stronger cross-links, so it becomes less soluble and slower to break down. The collagen of a young animal dissolves into gelatine readily when it is cooked moist; that of an old animal needs longer and may never soften entirely. Veal and lamb therefore braise more quickly than mature beef and mutton, and an old laying hen, the classic boiling fowl, needs hours.
 
 A second connective protein, **elastin**, forms the yellowish, rubbery sheets found especially in the neck and around some muscles, and the thin, pearly membrane called silverskin that covers the tenderloin and the backstrap of lamb. Elastin does not dissolve at cooking temperatures however long it is cooked, so it is trimmed away rather than cooked tender.
 
@@ -36,7 +36,7 @@ Fat in meat is stored in cells grouped into tissue, and it is laid down in a par
 
 Marbling contributes to eating quality in three ways. It interrupts the bundles of fibres, so that the meat parts more easily under the teeth. As it melts, it lubricates the meat in the mouth and stimulates saliva, which reads as juiciness even when the meat has lost much of its own water. And it carries flavour, because many of the aromatic compounds characteristic of a species are soluble in fat. The difference in taste between beef, lamb and pork lies largely in their fat; lean muscle from the three, cooked plain, tastes much more alike than their fat does.
 
-The fat of ruminants (cattle and sheep) is more saturated and firmer than that of pigs and poultry, because microbes in the ruminant's stomach saturate the fats in its feed before they are absorbed. Lamb fat in particular sets hard as it cools, which is why lamb is best eaten hot. The colour of fat also records diet. Cattle grazed on green pasture take in beta-carotene, the orange pigment of grass, and store it in their fat, which is therefore creamy to yellow; grain-finished cattle have whiter fat. Yellow fat is not a fault, though it is penalised in some markets.
+The fat of ruminants (cattle and sheep) is more saturated and firmer than that of pigs and poultry, because microbes in the ruminant's stomach saturate the fats in its feed before they are absorbed. Lamb fat in particular sets hard as it cools, and lamb is best eaten hot. The colour of fat also records diet. Cattle grazed on green pasture take in beta-carotene, the orange pigment of grass, and store it in their fat, which is therefore creamy to yellow; grain-finished cattle have whiter fat. Yellow fat is not a fault, though it is penalised in some markets.
 
 ## Myoglobin and colour
 
@@ -44,7 +44,7 @@ The red colour of meat comes almost entirely from **myoglobin**, a protein in th
 
 Myoglobin changes colour according to what is bound to the iron at its centre, and these changes explain most of what a shopper sees at the counter. Freshly cut meat, or meat sealed away from air, is a dull purplish red, the colour of myoglobin without oxygen. Exposed to the air for a quarter of an hour or so, the surface takes up oxygen and blooms to the bright cherry red of **oxymyoglobin**, which is the colour usually taken to mean fresh. Over days, as the meat ages in the presence of a little oxygen, the iron is oxidised and the pigment becomes **metmyoglobin**, which is brown. Browning on the surface of raw meat is therefore a sign of age and exposure rather than of spoilage as such, though the two tend to go together. Vacuum-packed meat, being kept from the air, is purplish when opened and reddens within minutes.
 
-Heat changes myoglobin too. As meat cooks, the pigment begins to denature at around 60 °C, and the meat turns from red through pink to the grey-brown of well-done meat as more of it is altered. This is why colour serves as a guide to doneness, though an imperfect one. Some conditions keep meat pink well past the temperature that would normally turn it brown: the nitrite of curing salts, and the nitric oxide and carbon monoxide in wood smoke, bind to the pigment and fix it pink, producing the pink of ham and the pink ring beneath the surface of smoked brisket. Conversely, meat that has been held some time before cooking may brown early. A thermometer is the reliable test.
+Heat changes myoglobin too. As meat cooks, the pigment begins to denature at around 60 °C, and the meat turns from red through pink to the grey-brown of well-done meat as more of it is altered. Colour is therefore a guide to doneness, though an imperfect one. Some conditions keep meat pink well past the temperature that would normally turn it brown: the nitrite of curing salts, and the nitric oxide and carbon monoxide in wood smoke, bind to the pigment and fix it pink, producing the pink of ham and the pink ring beneath the surface of smoked brisket. Conversely, meat that has been held some time before cooking may turn brown at a lower temperature than usual, and only a thermometer gives a reliable reading.
 
 ## From muscle to meat
 
@@ -56,13 +56,13 @@ The handling of the animal and carcase affects all of this. An animal stressed b
 
 About three-quarters of lean meat is water, most of it held among the filaments within the fibres. How much of it stays in the meat during cooking determines whether the result is juicy. Two things drive water out as meat heats. The contractile proteins coagulate and tighten from around 50 °C, squeezing fluid from the fibres; and between about 60 and 70 °C the collagen sheaths shrink lengthwise and wring the fibres further. By the time the centre of a steak is well done it may have lost a quarter or more of its weight.
 
-The pH of the meat affects how much water it holds. Muscle proteins hold water least well at about pH 5.1 to 5.2, close to the acidity of normal meat, and better the further the pH is from that point, which is one reason dark-cutting beef is unusually moist and why brining and certain marinades increase juiciness. Salt also loosens the structure of the filaments and allows them to take up more water, as the entry on brining describes.
+The pH of the meat affects how much water it holds. Muscle proteins hold water least well at about pH 5.1 to 5.2, close to the acidity of normal meat, and better the further the pH is from that point, so dark-cutting beef is unusually moist, and brining and certain marinades increase juiciness. Salt also loosens the structure of the filaments and allows them to take up more water, as the entry on brining describes.
 
 ## Flavour
 
 The flavour of raw meat is mild: a little salty, faintly sour from the lactic acid, with some savouriness from free amino acids and from the breakdown products of the energy molecule ATP, which include inosinate, one of the substances that taste of umami. Cooking transforms it. Fats and the fatty membranes of the cells oxidise into aromatic fragments that give each species its character; sugars and amino acids react in the Maillard reaction to produce the roasted, browned notes of a seared surface; and the long, moist cooking of a stew breaks down proteins into a broth rich in savoury compounds.
 
-The more a muscle has worked and the older the animal, the more of these flavour precursors the meat holds, so the general rule, noted by McGee and by Fearnley-Whittingstall, is that flavour and tenderness pull in opposite directions. Veal is tender and mild, mutton tougher and much more pronounced; the eye fillet is the tenderest and blandest beef, the shin and the cheek among the toughest and most flavourful. Most of the choices in cooking meat follow from where a cut sits on that scale.`,
+The more a muscle has worked and the older the animal, the more of these flavour precursors the meat holds, and as a general rule flavour and tenderness pull in opposite directions. Veal is tender and mild, mutton tougher and much more pronounced; the eye fillet is the tenderest and blandest beef, the shin and the cheek among the toughest and most flavourful.`,
     sources: [MCGEE, { work: "modernist" }, { work: "river-cottage" }, { work: "mla" }],
     related: ["meat", "proteins-and-heat", "dry-and-wet-ageing", "buying-meat-in-australia", "brining-and-dry-brining", "denature"],
   },
@@ -71,7 +71,7 @@ The more a muscle has worked and the older the animal, the more of these flavour
     kind: "essay",
     name: "Buying meat in Australia",
     summary: "How Australian meat is described and graded, from the AUS-MEAT language and MSA stars to marble scores, feeding claims and the age of a sheep.",
-    body: `Australian meat is sold under one of the most fully specified systems of description in the world. Most of it is built for the export trade rather than for the household shopper, but enough of it reaches the label, the butcher's ticket and the supermarket tray that a cook who understands it can buy with far more precision than the price alone allows. This essay sets out what the common terms mean and which of them carry a guarantee.
+    body: `Australian meat is described under one of the most fully specified systems in the world. It was built for the export trade rather than the household shopper, but enough of it reaches the label, the butcher's ticket and the supermarket tray that a cook who understands it can buy with far more precision than the price alone allows. What follows sets out what the common terms mean and which of them carry a guarantee.
 
 ## The AUS-MEAT language
 
@@ -97,19 +97,19 @@ A marble score is a statement about fat, not quality as a whole. Grass-fed beef 
 
 Most Australian cattle spend most of their lives on pasture, and the distinction drawn on labels concerns how they are finished, in the months before slaughter. Under the AUS-MEAT standards, beef sold as **grain fed** must come from cattle fed in an accredited feedlot on a ration of which grain is the largest part, for at least 100 days; *grain-fed young beef* for at least 70 days (60 for heifers); and a shorter category, *grain fed finished*, for at least 35 days with MSA grading. Long-fed beef, typically sold to restaurants and export markets, may spend 150 days or more on feed.
 
-There is no equivalent legal minimum for the word *grass-fed* used loosely, but certified claims exist. The Pasturefed Cattle Assurance System (PCAS) certifies cattle raised on pasture all their lives, never confined to a feedlot and never fed grain, and certified beef carries its mark. Beef that is simply labelled grass-fed without certification may be truthful but carries no audited standard.
+There is no equivalent legal minimum for *grass-fed*. For many years the industry's Pasturefed Cattle Assurance System (PCAS) certified cattle that had grazed pasture all their lives and had never been confined or fed grain, but it closed at the end of 2025, and certified grass-fed claims are now made mostly under the audited programs of individual processors, whose brand names appear on the pack. Beef simply labelled grass-fed, without a named program behind it, may well be truthful but carries no audited standard.
 
-The differences in the meat are general rather than absolute. Grain-finished beef is usually more marbled and more uniform, with whiter fat and a milder, sweeter flavour. Grass-fed beef is leaner, with creamy or yellow fat and a stronger, more mineral and grassy flavour that some prefer. Grass-fed beef varies more with season and region, since it depends on the condition of the pasture. Each has its uses; a slow-cooked shin is less affected by the distinction than a steak.
+The differences in the meat are general rather than absolute. Grain-finished beef is usually more marbled and more uniform, with whiter fat and a milder, sweeter flavour. Grass-fed beef is leaner, with creamy or yellow fat and a stronger, more mineral and grassy flavour that some prefer. Grass-fed beef varies more with season and region, since it depends on the condition of the pasture. The distinction matters more in a steak than in a slow-cooked shin.
 
 ## Lamb, hogget and mutton
 
-The age of a sheep is defined by its teeth. Since 1 July 2019, under the AUS-MEAT standards, **lamb** is the meat of a sheep that is under twelve months old or has no permanent incisor teeth in wear; previously a lamb could have no erupted permanent incisors at all. **Hogget** is a young sheep with one or two permanent incisors in wear, roughly one to two years old. **Mutton** is the meat of an older sheep. The three differ as the general principles predict: lamb is tender, pale red and mild; hogget darker and more flavoursome; mutton darker still, firmer, fattier and much more strongly flavoured, best suited to long, slow cooking.
+Sheep meat is classed by the animal's teeth, as set out under lamb. Since 1 July 2019 **lamb** has been meat from a sheep under twelve months old or with no permanent incisor in wear; before then, a lamb could have no erupted permanent incisor at all, so the change admits slightly older animals. **Hogget** has one or two permanent incisors in wear, and **mutton** comes from older sheep.
 
-Mutton and hogget have largely disappeared from Australian retail in favour of lamb, though both are increasingly sold by specialist butchers. *Milk-fed* or *suckling* lamb is very young and pale. *New-season* or *spring* lamb, by tradition the young lambs first available in the southern spring, is less meaningful now that lamb is produced year round. Sheep breed, feed (pasture, saltbush or grain) and region each have their following, and some are sold by name.
+Mutton and hogget have largely disappeared from supermarkets, though specialist butchers increasingly sell both. *Milk-fed* or *suckling* lamb is very young and pale. *New-season* or *spring* lamb, by tradition the young lambs first available in the southern spring, is less meaningful now that lamb is produced year round. Sheep breed, feed (pasture, saltbush or grain) and region each have their following, and some are sold by name.
 
 ## Pork, veal and other labels
 
-Pork has no equivalent of MSA grading in Australia. Labels describe how the pigs were raised. Under the industry's Australian Pork Industry Quality (APIQ) program, **free range** pork comes from pigs with access to the outdoors throughout their lives, while **outdoor bred** (or *bred free range*) means the sows were kept outdoors but their young were raised in sheds, usually on straw. Pork labelled simply *Australian pork* may have been raised in any of these systems. Much of the bacon and ham sold in Australia is made from imported pork, which may be brought in only for processing and is not sold fresh; the country-of-origin label, required by law on most foods, shows the proportion of Australian ingredients as a bar.
+Pork has no equivalent of MSA grading in Australia. Labels describe how the pigs were raised. There is no legal definition of free-range pork, and the claims are defined by certifying schemes. Under the industry's Australian Pork Industry Quality (APIQ) program, **free range** pork comes from pigs kept outdoors, with shelter, at every stage of their lives, while **outdoor bred, raised indoors on straw** means the breeding sows live outdoors but their young are raised in sheds after weaning. That second label was once *bred free range*, and was renamed after the ACCC found it misleading. RSPCA Approved is a separate certification. Pork labelled simply *Australian pork* may have been raised in any system, most often indoors. Much of the bacon and ham sold in Australia is made from imported pork, which may be brought in only for processing and is not sold fresh; the country-of-origin label, required by law on most foods, shows the proportion of Australian ingredients as a bar.
 
 Veal in Australia is the meat of young cattle, generally under a year old; it is much less commonly sold than in Europe and is usually pale pink rather than white. *Yearling* beef is from cattle somewhat older, and is mild and tender.
 
@@ -119,7 +119,7 @@ Organic meat is certified by one of several bodies accredited under the national
 
 Labels aside, the meat can be judged by eye. Fresh beef and lamb exposed to air should be bright red on the cut surface, pork a pale pink, with no grey-green tinge, no sour or sulphurous smell and no tacky film. Vacuum-packed meat is purplish until opened and may have a slight smell for a few moments afterwards that clears in the air. Marbling should be seen as fine flecks within the muscle, not merely fat around it. The fat should be firm, white to cream in grain-fed beef and pork, cream to yellow in grass-fed beef. A cut should be of even thickness, and steaks for grilling at least 2.5 cm thick.
 
-A good butcher remains the best source of all this, and can say where the animal came from, how long the meat has been aged, and which of the less familiar cuts will serve a particular purpose. Meat is sold with a use-by date, after which it should not be eaten, and it keeps best in the coldest part of the refrigerator at or below 5 °C.`,
+A good butcher can say where the animal came from, how long the meat has been aged, and which of the less familiar cuts will serve a particular purpose. Packaged meat carries a use-by date, after which it should not be eaten, and keeps best in the coldest part of the refrigerator, at or below 5 °C.`,
     sources: [{ work: "mla" }, MCGEE, { work: "river-cottage" }, { work: "alexander" }],
     related: ["beef", "lamb", "pork", "dry-and-wet-ageing", "what-meat-is"],
   },
@@ -129,13 +129,13 @@ A good butcher remains the best source of all this, and can say where the animal
     name: "Dry and wet ageing",
     summary:
       "Holding meat under refrigeration for days or weeks after slaughter, in a vacuum bag or in open air, to make it more tender and, when dry, more flavoursome.",
-    body: `Meat is better eaten some days after slaughter than at once. In the first hours the muscle sets hard in rigor mortis, and if it were cooked then it would be tough; over the following days and weeks it softens, and when kept in the right conditions it also develops in flavour. Holding meat under refrigeration for this purpose is called **ageing**, and it is done in two ways, sealed in plastic or exposed to the air.
+    body: `Meat eats better some days after slaughter than at once. In the first hours the muscle sets hard in rigor mortis, and cooked then it would be tough; over the following days and weeks it softens, and in the right conditions it also gains flavour. Holding meat under refrigeration for this purpose is called **ageing**, and it is done either sealed in plastic or exposed to the air.
 
 ## What happens during ageing
 
 The tenderising of meat after rigor is the work of enzymes already present in the muscle. The most important are the **calpains**, which become active as the calcium held in the fibres is released after death. They cut the proteins that anchor the contractile filaments to the structure of the fibre and hold the fibres in register, so that the muscle loses its rigidity and breaks more easily under the teeth. Later, and more slowly, a second group of enzymes, the **cathepsins**, begin to break down proteins more generally. The collagen of the connective tissue is little affected, so ageing improves the tender and moderately tender cuts much more than the tough ones, which owe their toughness to collagen.
 
-The rate of change falls off with time. In beef, much of the gain in tenderness is achieved in the first week or two after slaughter, and further ageing brings smaller improvements. Lamb, with its smaller muscles and more active enzymes, ages faster, and a week is commonly enough; pork and poultry faster still, which is why they are seldom aged deliberately. Game birds and venison have traditionally been hung for flavour as much as for tenderness.
+The rate of change falls off with time. In beef, much of the gain in tenderness is achieved in the first week or two after slaughter, and further ageing brings smaller improvements. Lamb, with its smaller muscles and more active enzymes, ages faster, and a week is commonly enough; pork and poultry age faster still and are seldom aged deliberately. Game birds and venison have traditionally been hung for flavour as much as for tenderness.
 
 At the same time the enzymes break proteins into amino acids and smaller fragments, and the fats and the remnants of the energy molecule ATP break down into further compounds. Several of these products, including glutamate and inosinate, have a savoury taste, and others contribute aroma once the meat is cooked. In sealed meat these flavours develop only modestly. In meat aged in air they are joined by the effects of drying and of the surface, and the flavour changes substantially.
 
@@ -147,11 +147,11 @@ Its effect on flavour is less favourable. Sealed in its own juice, the meat deve
 
 ## Dry ageing
 
-In **dry ageing**, whole primals or bone-in sections, often the rib and the striploin, are held unwrapped in a cold room with controlled humidity and constantly moving air, for anything from about two weeks to two months, and occasionally much longer. The conditions are a balance. MLA's guidance for long ageing is a temperature close to 0 °C, around −0.5 °C plus or minus one degree, with somewhat higher temperatures of 2 to 3 °C acceptable for shorter periods; relative humidity in commercial rooms is commonly kept at about 70 to 85 %. Lower humidity restricts the growth of bacteria on the surface but increases drying and the waste trimmed away; higher humidity encourages spoilage. There is no single legal standard for the conditions, and each producer has its own.
+In **dry ageing**, whole primals or bone-in sections, often the rib and the striploin, are held unwrapped in a cold room with controlled humidity and constantly moving air, for anything from about two weeks to two months, and occasionally much longer. The conditions are a balance. MLA's guidance for long ageing is a temperature close to 0 °C, around −0.5 °C plus or minus one degree, with somewhat higher temperatures of 2 to 3 °C acceptable for shorter periods; relative humidity in commercial rooms is commonly kept at about 70 to 85 %. Lower humidity restricts the growth of bacteria on the surface but increases drying and the waste trimmed away; higher humidity encourages spoilage. Requirements differ between states: Victoria's regulator, PrimeSafe, for example, sets upper limits of 3 °C and 85 % relative humidity, and within those limits each producer has its own practice.
 
-Three things happen. The enzymes tenderise the meat as they do in wet ageing. The surface dries to a hard, dark crust, and the meat beneath it loses water, concentrating its flavour. And the surface, being exposed, oxidises and is colonised to some degree by moulds and yeasts, which contribute flavour of their own. The result is meat with a deeper, more savoury taste, often described as nutty, and in long-aged beef as resembling blue cheese or mushrooms. Steaks cut from it brown readily because their surface is already relatively dry.
+The enzymes tenderise the meat as they do in wet ageing. Meanwhile the surface dries to a hard, dark crust, and the meat beneath it loses water, concentrating its flavour. And the surface, being exposed, oxidises and is colonised to some degree by moulds and yeasts, which contribute flavour of their own. The result is meat with a deeper, more savoury taste, often described as nutty, and in long-aged beef as resembling blue cheese or mushrooms. Steaks cut from it brown readily because their surface is already relatively dry.
 
-The cost is considerable. The crust must be trimmed off before the meat is cut into steaks, and evaporation and trimming together commonly take a fifth or more of the weight of a long-aged primal. Dry ageing also ties up cold-room space and stock for weeks, and only well-marbled meat with a good covering of fat ages well, since the fat protects the lean beneath from drying out. These costs are why dry-aged beef is expensive.
+The cost is considerable. The crust must be trimmed off before the meat is cut into steaks, and evaporation and trimming together commonly take a fifth or more of the weight of a long-aged primal. Dry ageing also ties up cold-room space and stock for weeks, and only well-marbled meat with a good covering of fat ages well, since the fat protects the lean beneath from drying out. Dry-aged beef is priced accordingly.
 
 ## The question of length
 
@@ -159,7 +159,7 @@ How long to dry-age beef is a matter of taste rather than of right and wrong. Mo
 
 ## Ageing at home
 
-Dry ageing in a household refrigerator is often attempted and seldom worth it, for reasons the *Food Lab* sets out. Individual steaks have too much surface relative to their volume; they dry out through and lose much of their weight before any useful flavour has developed. A whole bone-in rib section, by contrast, can be aged on a rack in a refrigerator that is used for nothing else, but a household refrigerator is opened often, fluctuates in temperature and humidity, and holds other food whose odours the meat will take up and to which its moulds may spread. Bags made of a film that lets water vapour through, sold for home dry ageing, give a result between dry and wet ageing and keep the meat cleaner.
+Dry ageing in a household refrigerator is often attempted and seldom worth it, as López-Alt's tests in *The Food Lab* found. Individual steaks have too much surface relative to their volume; they dry out through and lose much of their weight before any useful flavour has developed. A whole bone-in rib section, by contrast, can be aged on a rack in a refrigerator that is used for nothing else, but a household refrigerator is opened often, fluctuates in temperature and humidity, and holds other food whose odours the meat will take up and to which its moulds may spread. Bags made of a film that lets water vapour through, sold for home dry ageing, give a result between dry and wet ageing and keep the meat cleaner.
 
 Leaving a steak uncovered on a rack in the refrigerator for a day or two before cooking is a different and useful practice. It does not age the meat in any meaningful sense, but it dries the surface, so that the steak sears quickly and well. It combines naturally with dry-brining.
 
@@ -185,7 +185,7 @@ In dry-brining, the salt first draws liquid out of the surface by osmosis, and f
 
 ## Choosing between them
 
-The two methods have their advocates. A wet brine gives the juiciest result in the strict sense of retained water, and it is the traditional treatment for the Christmas turkey and for pork chops. Its disadvantages are that it needs a container large enough to submerge the meat and room in the refrigerator for it, that the added water dilutes the meat's flavour slightly, and that the wet surface browns and crisps less readily. López-Alt has come to prefer dry-brining for most purposes for these reasons, and Judy Rodgers of the Zuni Café made the early salting of meat and poultry a hallmark of her cooking. Dry-brining is simpler, needs no extra space, intensifies rather than dilutes flavour, and gives better browning and crisper skin. For steaks, chops and roasts of red meat, which are not usually brined in liquid, dry-salting in advance is the standard practice.
+The two methods have their advocates. A wet brine gives the juiciest result in the strict sense of retained water, and it is the traditional treatment for the Christmas turkey and for pork chops. Its disadvantages are that it needs a container large enough to submerge the meat and room in the refrigerator for it, that the added water dilutes the meat's flavour slightly, and that the wet surface browns and crisps less readily. López-Alt prefers dry-brining for most purposes for these reasons. Dry-brining is simpler, needs no extra space, intensifies rather than dilutes flavour, and gives better browning and crisper skin. For steaks, chops and roasts of red meat, which are not usually brined in liquid, dry-salting in advance is the standard practice.
 
 ## Concentrations and quantities
 
@@ -212,7 +212,7 @@ For a dry brine:
 
 ## Timing and the forty-minute rule
 
-The period immediately after salting is the worst time to cook. For roughly the first fifteen to forty minutes, the surface is wet with drawn-out brine that has not yet been reabsorbed, and the meat will steam rather than sear. Salt should therefore be applied either just before the meat goes into the pan, or at least forty minutes ahead, and preferably much longer. This is the reasoning behind the advice in the entry on searing.
+The period immediately after salting is the worst time to cook. For roughly the first fifteen to forty minutes, the surface is wet with drawn-out brine that has not yet been reabsorbed, and the meat will steam rather than sear. Salt should therefore be applied either just before the meat goes into the pan, or at least forty minutes ahead, and preferably much longer. The entry on searing gives the same advice.
 
 ## Judging the result
 
@@ -220,7 +220,7 @@ Properly brined meat is seasoned evenly to the centre, and the cooked meat is no
 
 ## Cautions
 
-Meat that has already been salted or injected should not be brined. Many turkeys and some chickens sold in Australia are labelled *self-basting* or *basted*, meaning they have been injected with a solution of salt, fat and flavourings, and brining these makes them too salty. Kosher poultry, which is salted as part of its preparation, is treated the same way. Corned meats and ham are of course already salted.
+Meat that has already been salted or injected should not be brined. Many turkeys and some chickens sold in Australia are labelled *self-basting* or *basted*, meaning they have been injected with a solution of salt, fat and flavourings, and brining these makes them too salty. Kosher poultry, salted as part of its preparation, is treated the same way, and corned meats and ham are already salted.
 
 Brining must be done in the refrigerator, at or below 5 °C, and if a container is too large for the refrigerator it should be kept cold with ice packs sealed in bags rather than with loose ice, which dilutes the brine. Brined drippings are saltier than usual, and gravy made from them should be tasted before any salt is added.
 
@@ -245,7 +245,7 @@ The steaks commonly sold in Australia come from the tender muscles along the bac
 
 ## Thickness
 
-Thickness matters more than the cut to the result. A steak of 2.5 to 4 cm is the easiest to cook well in a pan or on a barbecue, since it takes long enough to cook through that the outside can brown fully, but not so long that a deep band of overcooked meat develops beneath the crust. A thin steak of 1 to 1.5 cm cooks through before it can brown much and is best cooked as fast and hot as possible, for a minute or so each side, and accepted as medium. A very thick steak, 5 cm or more, is better started gently in the oven and seared at the end, as described under reverse searing.
+Thickness affects the result more than the cut does. A steak of 2.5 to 4 cm is the easiest to cook well in a pan or on a barbecue, since it takes long enough to cook through that the outside can brown fully, but not so long that a deep band of overcooked meat develops beneath the crust. A thin steak of 1 to 1.5 cm cooks through before it can brown much and is best cooked as fast and hot as possible, for a minute or so each side, and accepted as medium. A very thick steak, 5 cm or more, is better started gently in the oven and seared at the end, as described under reverse searing.
 
 ## Preparation
 
@@ -263,7 +263,7 @@ Taking the steak out of the refrigerator half an hour before cooking is traditio
 
 ## Flipping once or often
 
-The conventional rule is to turn a steak once, so that each face sears undisturbed. McGee pointed out, and López-Alt has since demonstrated, that frequent turning, every thirty seconds or so, cooks a steak faster and more evenly: each face is alternately heated and allowed to shed heat to the air, so that the heat enters more gradually from both sides, the interior cooks more evenly and the grey band beneath the crust is narrower. The crust still forms, since the surface remains well above the temperature at which browning proceeds. Either method produces a good steak; frequent turning is more forgiving of a thick steak and an uneven heat.
+The conventional rule is to turn a steak once, so that each face sears undisturbed. McGee pointed out, and López-Alt has since demonstrated, that frequent turning, every thirty seconds or so, cooks a steak faster and more evenly: each face is alternately heated and allowed to shed heat to the air, so that the heat enters more gradually from both sides, the interior cooks more evenly and the grey band beneath the crust is narrower. The crust still forms, since the surface remains well above the temperature at which browning proceeds. Both methods give a good steak, but frequent turning is more forgiving of a thick steak and an uneven heat.
 
 ## On the barbecue
 
@@ -296,7 +296,7 @@ The **reverse sear**, cooking a thick steak in a low oven of about 110 to 120 °
     name: "Slow-cooking tough cuts",
     summary:
       "Cooking cuts rich in connective tissue gently and for a long time, usually in liquid, until their collagen has turned to gelatine and the meat is tender.",
-    body: `The shoulder, shin, neck, cheek, tail, brisket and ribs of an animal are tough because they did the most work and are full of connective tissue. They are also among the most flavourful and cheapest cuts. Cooked quickly they remain tough; cooked slowly and for long enough, their collagen dissolves into gelatine and they become soft enough to break with a spoon, rich and moist, in a sauce given body by the gelatine they release. Braising, stewing, pot-roasting and the low, slow cooking of a barbecue pit all exploit the same transformation.
+    body: `The shoulder, shin, neck, cheek, tail, brisket and ribs of an animal are tough because they did the most work and are full of connective tissue. They are also among the most flavourful and cheapest cuts. Cooked quickly they remain tough; cooked slowly and for long enough, their collagen dissolves into gelatine and they become soft enough to break with a spoon, rich and moist, in a sauce given body by the gelatine they release. Braising, stewing, pot-roasting and the low, slow cooking of a barbecue pit all rely on this change.
 
 ## Why it works
 
@@ -342,11 +342,11 @@ A pressure cooker raises the boiling point of water to about 120 °C and does th
     kind: "technique",
     name: "Carving",
     summary: "Slicing a cooked joint or bird into portions across the grain of its muscles, with a long, sharp knife and a steady fork.",
-    body: `Carving divides a roasted or braised joint into portions, and it affects how the meat eats as much as how it looks. The same piece of meat can be tender or chewy depending on the direction in which it is sliced, and a careless carver can lose much of a roast's juice to the board. The principles are few, and they apply to every joint.
+    body: `Carving divides a roasted or braised joint into portions, and it affects how the meat eats as much as how it looks. The same piece of meat can be tender or chewy depending on the direction in which it is sliced, and a careless carver can lose much of a roast's juice to the board.
 
 ## Across the grain
 
-The fibres of a muscle run in bundles in one direction, visible on the surface of cooked meat as the **grain**. Cut along the grain, a slice consists of long, intact fibres that the teeth must sever one by one; cut across it, each slice contains short lengths of fibre that separate easily. For tender cuts the difference is modest, but for firmer ones, such as rump, brisket, flank, skirt and leg of lamb, carving across the grain is what makes them tender to eat. Slicing at an angle to the board, on the bias, makes the fibres shorter still and gives broader slices.
+The fibres of a muscle run in bundles in one direction, visible on the surface of cooked meat as the **grain**. Cut along the grain, a slice consists of long, intact fibres that the teeth must sever one by one; cut across it, each slice contains short lengths of fibre that separate easily. For tender cuts the difference is modest, but firmer ones, such as rump, brisket, flank, skirt and leg of lamb, are tender to eat only when carved across it. Slicing at an angle to the board, on the bias, makes the fibres shorter still and gives broader slices.
 
 A large joint often contains several muscles with their grains running in different directions. A brisket has two, the flat and the point, lying at an angle to each other; a leg of lamb has several. The carver looks at each muscle as it is exposed, and if necessary separates the muscles along their natural seams and carves each one across its own grain.
 
@@ -410,7 +410,7 @@ Offal is more perishable than muscle meat. The organs in particular carry more e
 
 ## Food safety
 
-FSANZ advises that liver and other offal be cooked to at least 75 °C at the centre. For poultry livers its guidance is specific, since they can carry *Campylobacter* inside rather than only on the surface: a light sear is not enough, and whole livers should reach 70 °C held for at least two minutes, which is a standard of cooking equivalent to reaching 75 °C. This matters most for chicken liver pâté, where the livers are often deliberately left pink, and which should be made by a method that brings the whole mixture to temperature, such as baking in a water bath. Liver from cattle and lamb is traditionally served pink in many cuisines; doing so departs from this guidance.
+FSANZ advises that liver and other offal be cooked to at least 75 °C at the centre. Its guidance on poultry livers is more specific, since they can carry *Campylobacter* inside rather than only on the surface: a light sear is not enough, and whole livers should reach 70 °C at the centre and be held there for at least two minutes. This matters most for chicken liver pâté, for which the livers are often deliberately left pink; FSANZ suggests instead a method that brings the whole mixture to temperature, such as baking it in a water bath. Liver from cattle and lamb is traditionally served pink in many cuisines; doing so departs from this guidance.
 
 Liver is very rich in vitamin A, and pregnant women are advised to limit how much of it they eat and to avoid refrigerated pâté, which can carry *Listeria*.
 
@@ -457,7 +457,7 @@ Before cooking, the outer membrane is peeled off where it can be lifted with a f
 
 Sliced liver is cooked fast. Slices about 1 cm thick are dusted with seasoned flour if wished and seared in a hot pan with butter or oil for a minute or two on each side, until browned outside and set but still moist within. Overcooked liver becomes dry, grainy and bitter. The Venetian *fegato alla veneziana*, as Hazan gives it, cuts calf's liver into very thin strips and cooks them in moments with a quantity of slowly softened onions. Chicken livers are sautéed or simmered gently for pâté, then blended with butter. Acid, such as a splash of vinegar, wine or lemon, balances liver's richness.
 
-FSANZ advises that liver be cooked to 75 °C at the centre, and that poultry livers in particular not be left pink, as set out under offal. A pâté is best made by a method that brings the whole mixture to temperature.
+FSANZ advises that liver be cooked to 75 °C at the centre, with a separate rule for whole poultry livers, 70 °C held for two minutes, at which they may still be slightly pink but never bloody or raw, as set out under offal. A pâté is best made by a method that brings the whole mixture to temperature.
 
 ## Buying and storing
 
@@ -711,7 +711,7 @@ Pancetta is made in two shapes. **Rolled pancetta**, *arrotolata*, is the belly 
 
 ## Cooking
 
-Pancetta's main role is as the foundation of a dish. Cut into small dice and rendered slowly in olive oil or butter, it releases its fat and seasons the soffritto of onion, carrot and celery on which many Italian sauces, soups and braises are built. Hazan uses it in this way throughout, and in her bolognese ragù among others. Thin slices are wrapped around lean meats, such as chicken breast or pork fillet, to baste them as they roast. Since pancetta is not smoked, it gives a cleaner, more porky flavour than bacon, and where a recipe calls for it bacon is a reasonable substitute only when its smokiness will not intrude.
+Pancetta's main role is as the foundation of a dish. Cut into small dice and rendered slowly in olive oil or butter, it releases its fat and seasons the soffritto of onion, carrot and celery on which many Italian sauces, soups and braises are built. Hazan uses it this way throughout her Italian cooking. Thin slices are wrapped around lean meats, such as chicken breast or pork fillet, to baste them as they roast. Since pancetta is not smoked, it gives a cleaner, more porky flavour than bacon, and where a recipe calls for it bacon is a reasonable substitute only when its smokiness will not intrude.
 
 ## Buying and storing
 
@@ -734,7 +734,7 @@ Pancetta is sold sliced and diced in packs, and sliced to order by delicatessens
 
 ## How it is made
 
-The leg is salted, rested under refrigeration while the salt penetrates and the meat dries, then washed and hung in cool, airy rooms to age. The exposed face of the meat is covered with a paste of lard and flour to keep it from drying too fast. Over the months of ageing the meat loses a large part of its water, its proteins are broken down by enzymes into savoury amino acids, and its fat develops a sweet, nutty aroma. Prosciutto di Parma is made with salt alone, without nitrite, and aged for at least a year. Its deep rose colour comes from the long ageing rather than from curing salts. Prosciutto is also made in Australia, some of it to the same methods.
+The leg is salted, rested under refrigeration while the salt penetrates and the meat dries, then washed and hung in cool, airy rooms to age. The exposed face of the meat is covered with a paste of lard and flour to keep it from drying too fast. Over the months of ageing the meat loses a large part of its water, its proteins are broken down by enzymes into savoury amino acids, and its fat develops a sweet, nutty aroma. Prosciutto di Parma is made with sea salt alone, without nitrite or nitrate, and its deep rose colour comes from the long ageing rather than from curing salts. The consortium's rules required at least twelve months' ageing until 2023, when the minimum was raised to fourteen. Prosciutto is also made in Australia, some of it to the same methods.
 
 ## Using it
 
@@ -796,7 +796,7 @@ Guanciale is cut into thick strips or small batons, the hard rind and the heavil
 ## Buying and storing
 
 Guanciale is sold by Italian delicatessens and some butchers, imported or made in Australia, as a whole piece or sliced. A piece keeps for several weeks wrapped in paper in the refrigerator. Where it cannot be found, pancetta is the usual substitute, with a little extra fat; bacon brings a smokiness the Roman dishes do not have.`,
-    sources: [{ work: "larousse" }, { work: "hazan" }],
+    sources: [MCGEE, { work: "hazan" }],
     substitutes: [
       { slug: "pancetta", name: "Pancetta", note: "Leaner, milder" },
       { slug: "bacon", name: "Bacon", note: "Smoked, which changes the dish" },
@@ -840,7 +840,7 @@ Cured chorizo keeps for weeks in the refrigerator, and once cut it is wrapped an
 
 Salami is made from minced lean meat, usually pork or pork with beef, and diced hard fat, mixed with salt, nitrite or nitrate, spices and sometimes wine or garlic, and packed into casings. The sausages are then **fermented**, held warm and humid for a day or more while lactic acid bacteria, either naturally present or added as a starter culture, consume sugars in the mixture and produce lactic acid. The acid sharpens the flavour, firms the meat as it lowers its pH, and with the salt inhibits harmful bacteria. The sausages are then hung to dry in cool, humid rooms for weeks or months, losing a third or more of their weight, during which a white bloom of mould may grow on the casing. Some, like Hungarian salami, are smoked.
 
-Because salami is made from minced raw meat and never cooked, its safety depends entirely on the fermentation and drying. After a fatal outbreak in South Australia in 1995 traced to contaminated mettwurst, the making of uncooked fermented sausage in Australia has been governed by specific requirements in the Food Standards Code.
+Because salami is made from minced raw meat and never cooked, its safety depends entirely on the fermentation and drying. After the 1995 outbreak of a severe *E. coli* illness in South Australia, traced to contaminated mettwurst, in which a child died, the making of uncooked fermented sausage was brought under specific requirements of the Food Standards Code, now in Standard 4.2.3, which requires a controlled fermentation and production under a food safety management system.
 
 ## Kinds
 

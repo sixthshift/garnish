@@ -6,17 +6,17 @@ export const equipment: readonly Entry[] = [
     kind: "equipment",
     name: "Cast iron pan",
     summary: "A heavy pan cast in one piece of iron, slow to heat but able to store a large quantity of heat and so to sear evenly.",
-    body: `A cast iron pan is made by pouring molten iron into a sand mould, and the pan and its handle are usually a single casting. Cast iron is iron containing about 2 to 4 per cent carbon, which makes it easy to cast but hard and brittle. To be strong enough it must be thick, typically 4 to 5 millimetres, and a frying pan of 26 centimetres weighs in the region of 2.5 to 3.5 kilograms. Bare cast iron is protected by *seasoning*, a coating of oil baked onto the surface. Enamelled cast iron, used chiefly for casseroles and the heavy lidded pot known as a Dutch oven, is coated instead with vitreous enamel, a layer of glass fused to the metal, and needs no seasoning.
+    body: `A cast iron pan is made by pouring molten iron into a sand mould, and the pan and its handle are usually a single casting. Cast iron is iron containing about 2 to 4 per cent carbon, which makes it easy to cast but hard and brittle. To be strong enough it must be thick, commonly 3.5 to 5 millimetres, and a frying pan of 26 centimetres weighs about 2.5 kilograms, a 30-centimetre one about 3.5. Bare cast iron is protected by *seasoning*, a coating of oil baked onto the surface. Enamelled cast iron, used chiefly for the heavy lidded casserole known as a Dutch oven, is coated instead with vitreous enamel, a layer of glass fused to the metal, needs no seasoning and does not react with acid; it is described in that entry.
 
 ## Behaviour with heat
 
 Two properties of a pan's material govern how it cooks. *Conductivity* is the rate at which heat moves through the metal, and determines how evenly heat spreads from the burner across the base. *Heat capacity* is the quantity of heat the pan holds for each degree of its temperature, and determines how far its temperature falls when cold food is added. Iron is a poor conductor among cooking metals, about a quarter as conductive as aluminium and an eighth as conductive as copper, though three or four times more conductive than stainless steel. A cast iron pan therefore heats slowly and unevenly, and on a burner smaller than its base it develops a hot zone over the flame and cooler edges.
 
-Its weight gives it a large heat capacity. Once fully heated, it stores so much heat that its surface temperature falls only a little when a cold steak is laid on it, and it recovers quickly. This is the quality for which it is valued. A pan that holds its temperature continues to brown the meat's surface, where a thinner pan would cool to the point at which the meat releases its juices and begins to steam. To make use of it, the pan should be heated slowly and thoroughly, for five to ten minutes over a moderate flame or in a hot oven, so that the heat has time to spread evenly through the metal before food is added.
+Its weight gives it a large heat capacity, and that is the quality for which it is valued. Once fully heated, it stores so much heat that its surface temperature falls only a little when a cold steak is laid on it, and it recovers quickly. A pan that holds its temperature continues to brown the meat's surface, where a thinner pan would cool to the point at which the meat releases its juices and begins to steam. To make use of it, the pan should be heated slowly and thoroughly, for five to ten minutes over a moderate flame or in a hot oven, so that the heat has time to spread evenly through the metal before food is added.
 
 ## Seasoning
 
-Seasoning is a layer of polymerised oil. When a thin film of fat is heated well beyond its smoke point on iron, its fatty acids oxidise and bond to one another and to the metal, forming a hard, dark, resin-like coating. Oils high in unsaturated fatty acids, such as linseed, canola and sunflower, polymerise more readily than saturated fats. The coating protects the iron from rust and, once built up, releases food readily. It is a series of very thin layers, each applied and baked separately; a thick layer of oil baked in one application does not harden fully and remains sticky.
+Seasoning is a layer of polymerised oil. When a thin film of fat is heated well beyond its smoke point on iron, its fatty acids oxidise and bond to one another and to the metal, forming a hard, dark, resin-like coating. Oils high in unsaturated fatty acids, such as canola, sunflower and linseed, polymerise more readily than saturated fats; linseed oil gives a hard coating but one that some cooks find prone to flaking. The coating protects the iron from rust and, once built up, releases food readily. It is a series of very thin layers, each applied and baked separately; a thick layer of oil baked in one application does not harden fully and remains sticky.
 
 Most cast iron pans are now sold already seasoned by the manufacturer. A new bare pan, or one that has been stripped of rust, is seasoned as follows.
 
@@ -37,18 +37,16 @@ The weight of a cast iron pan makes it difficult to toss food or to pour from wi
 
 ## Care
 
-The pan is washed in hot water with a brush or a non-scratch scourer. A little detergent does not harm sound seasoning; the old advice against soap dates from soaps made with lye, which is strongly alkaline. The pan should be dried at once and completely, preferably over a low flame, and wiped while warm with a very thin film of oil. It should not be left to soak or put in a dishwasher, either of which will rust it. Rust is removed with steel wool and the pan seasoned again. A surface that has become sticky has too much unpolymerised oil on it and is cured by heating the pan until the oil hardens.
-
-Enamelled cast iron needs no seasoning and does not react with acid, and is suited to braising and long simmering. The enamel can chip if knocked or crack if the empty pot is heated over a high flame, and it is cleaned with detergent and a non-abrasive pad.`,
+The pan is washed in hot water with a brush or a non-scratch scourer. A little detergent does not harm sound seasoning; the old advice against soap dates from soaps made with lye, which is strongly alkaline. The pan should be dried at once and completely, preferably over a low flame, and wiped while warm with a very thin film of oil. It should not be left to soak or put in a dishwasher, either of which will rust it. Rust is removed with steel wool and the pan seasoned again. A surface that has become sticky has too much unpolymerised oil on it and is cured by heating the pan until the oil hardens. Second-hand pans, common in Australian op shops and markets, are usually sound under their rust and can be scrubbed back and reseasoned; one that is cracked or badly warped is not worth saving.`,
     sources: [{ work: "mcgee", where: "Chapter 14, Cooking Methods and Utensil Materials" }, { work: "food-lab" }, { work: "pro-chef" }],
-    related: ["carbon-steel-pan", "searing"],
+    related: ["carbon-steel-pan", "pans-and-what-they-are-made-of", "searing", "dutch-oven", "cooking-a-steak"],
   },
   {
     slug: "carbon-steel-pan",
     kind: "equipment",
     name: "Carbon steel pan",
     summary: "A pan of thin, seasoned steel, lighter and quicker to respond than cast iron, used for frying and in the form of the wok.",
-    body: `A carbon steel pan is pressed or spun from a sheet of steel, an alloy of iron with less than about 2 per cent carbon, and usually around 1 per cent or less in cookware. Unlike cast iron it is not brittle, and it can be rolled and shaped into thin sheet. Frying pans are commonly 2 to 3 millimetres thick and woks often less, so a carbon steel pan weighs roughly half as much as a cast iron pan of the same size. It is the traditional frying pan of French professional kitchens, including the shallow pans used for crêpes and omelettes, and most woks are made of it. Like cast iron, it is protected by *seasoning*, a coating of oil baked onto the metal.
+    body: `A carbon steel pan is pressed or spun from a sheet of steel, an alloy of iron with less than about 2 per cent carbon, and usually around 1 per cent or less in cookware. Unlike cast iron it is not brittle, and it can be rolled and shaped into thin sheet. Frying pans are commonly 2 to 3 millimetres thick and woks often less, so a carbon steel pan is appreciably lighter than a cast iron pan of the same size. It is the traditional frying pan of French professional kitchens, including the shallow pans used for crêpes and omelettes, and most woks are made of it. Like cast iron, it is protected by *seasoning*, a coating of oil baked onto the metal.
 
 ## Behaviour with heat
 
@@ -67,7 +65,7 @@ The colour of the seasoning develops with use from bronze through patchy browns 
 
 ## In cooking
 
-Carbon steel suits cooking that calls for very high heat and quick changes of temperature: searing, stir-frying, sautéing, and the cooking of crêpes and omelettes. Once well seasoned, its surface is nearly as non-stick as a coated pan, and eggs and fish release cleanly. Its light weight allows food to be tossed, which is the basis of stir-frying in a wok. The wok's rounded base, heated intensely at its centre, gives a range of temperatures across the pan, and its curved sides allow food to be pushed up away from the hottest point. All-metal pans may be used in the oven, and carbon steel works on induction cooktops, though a round-bottomed wok needs a flat-bottomed design or a specially shaped induction element.
+Carbon steel suits cooking that calls for very high heat and quick changes of temperature: searing, stir-frying, sautéing, and the cooking of crêpes and omelettes. Once well seasoned, its surface is nearly as non-stick as a coated pan, and eggs and fish release cleanly. Its light weight allows food to be tossed, which is the basis of stir-frying in a wok. The wok, its shapes and its seasoning are described in their own entry. All-metal pans may be used in the oven, and carbon steel works on induction cooktops provided the base is flat.
 
 ## Limitations
 
@@ -77,14 +75,14 @@ Carbon steel stores less heat than cast iron and is less effective for searing a
 
 The pan is rinsed in hot water and cleaned with a brush or a non-scratch scourer; a little detergent does not harm established seasoning. It is dried immediately over heat and wiped while warm with a very thin film of oil. It should not be soaked or put in a dishwasher. Rust and damaged seasoning are scrubbed back to bare metal with steel wool and the pan seasoned again.`,
     sources: [{ work: "mcgee", where: "Chapter 14, Cooking Methods and Utensil Materials" }, { work: "young" }, { work: "food-lab" }, { work: "pro-chef" }],
-    related: ["cast-iron-pan", "searing"],
+    related: ["cast-iron-pan", "wok", "pans-and-what-they-are-made-of", "the-french-omelette", "searing"],
   },
   {
     slug: "pressure-cooker",
     kind: "equipment",
     name: "Pressure cooker",
     summary: "A sealed pot that raises the boiling point of water to about 120 °C, shortening moist cooking times by roughly two-thirds.",
-    body: `In an open pan, water boils at 100 °C at sea level, and no amount of additional heat will raise its temperature further; the extra energy only converts more of it to steam. Anything cooked in liquid or steam is therefore limited to 100 °C. A pressure cooker removes that limit by trapping the steam.
+    body: `In an open pan, water boils at 100 °C at sea level, and no amount of additional heat will raise its temperature further; the extra energy only converts more of it to steam. Anything cooked in liquid or steam is therefore limited to 100 °C. A pressure cooker raises that limit by trapping the steam.
 
 ## How it works
 
@@ -119,6 +117,6 @@ The gasket and the valves should be inspected before each use. A gasket that has
       { work: "mcgee", where: "Chapter 14, Cooking Methods and Utensil Materials" },
       { work: "modernist", where: "Volume 2, Traditional Cooking" },
     ],
-    related: ["braising"],
+    related: ["braising", "water-in-cooking", "stock", "legumes", "slow-cooking-tough-cuts"],
   },
 ];

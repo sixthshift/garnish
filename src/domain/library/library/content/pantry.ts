@@ -19,11 +19,11 @@ export const pantry: readonly Entry[] = [
 
 Salt crystallises as cubes when brine is boiled or evaporated quickly in closed vessels, and fine table salt is made in this way. When brine evaporates slowly in an open pan, crystals form on the surface and grow outward and downward into hollow pyramids or thin plates, which are the flake salts. Mined salt, or salt from evaporating ponds, is crushed and screened to a chosen size.
 
-The shape of the crystal decides three things. It decides how much salt a spoonful holds, since dense cubes pack closely and flakes trap air; a teaspoon of fine salt weighs about twice as much as a teaspoon of the lightest kosher salt. It decides how fast the salt dissolves, which matters on the surface of a finished dish, where a flake dissolves slowly enough to be felt as a small crunch and a burst of saltiness. And it decides how well the salt sticks to food, flakes clinging to the surface of meat better than hard round grains.
+The shape of the crystal governs how much salt a spoonful holds, since dense cubes pack closely and flakes trap air; a teaspoon of fine salt weighs about twice as much as a teaspoon of the lightest kosher salt. Shape also sets how fast the salt dissolves, which matters on the surface of a finished dish, where a flake dissolves slowly enough to be felt as a small crunch and a burst of saltiness. Flakes cling to the surface of meat better than hard, rounded grains, which bounce and roll off.
 
 ## What is added
 
-Table salt in Australia commonly contains an anti-caking agent, which keeps it free-flowing in humid weather, and much of it is iodised. Iodised salt is permitted to contain between 25 and 65 milligrams of iodine per kilogram under the Food Standards Code. The amounts of both additives are small and do not affect the taste of food, though anti-caking agents can cloud a pickling brine. Curing salts are a separate case: they contain sodium nitrite, and sometimes nitrate, in measured proportions, and are not interchangeable with ordinary salt.
+Table salt in Australia commonly contains an anti-caking agent, which keeps it free-flowing in humid weather, and much of it is iodised, as described under cooking salt. The amounts of both additives are small and do not affect the taste of food, though anti-caking agents can cloud a pickling brine. Curing salts are a separate case: they contain sodium nitrite, and sometimes nitrate, in measured proportions, and are not interchangeable with ordinary salt.
 
 The trace minerals of unrefined sea salts and of coloured rock salts, chiefly magnesium, calcium and iron compounds, are present in quantities too small to matter nutritionally. In large crystals tasted alone they can give a faintly bitter or mineral edge; dissolved in a dish they are imperceptible.
 
@@ -98,7 +98,7 @@ A teaspoon of flakes holds much less salt by weight than a teaspoon of fine salt
     parent: "salts",
     name: "Kosher salt",
     summary: "A coarse, light salt widely used in American kitchens and recipes, named for its use in koshering meat.",
-    aka: ["kosher salt", "diamond crystal", "diamond crystal kosher salt", "koshering salt"],
+    aka: ["diamond crystal", "diamond crystal kosher salt", "morton kosher salt", "koshering salt"],
     body: `Kosher salt takes its name not from any religious certification, though much of it is certified, but from its traditional use in koshering, the Jewish practice of salting freshly slaughtered meat to draw out blood. For that purpose a coarse salt that sits on the surface of the meat without dissolving into it quickly is wanted. The same qualities have made it the standard cooking salt of American restaurants and of most American recipe writers.
 
 ## Two kinds
@@ -162,7 +162,7 @@ For seasoning in cooking, rock salt is slow to dissolve and awkward to measure; 
 
 ## What nitrite does
 
-Nitrite has three effects on meat. It reacts with the muscle pigment myoglobin to form a stable pink compound, which is why ham, bacon and corned beef stay pink when cooked where unsalted pork would turn grey. It gives the sharp, savoury flavour that distinguishes cured from merely salted meat. And it inhibits the growth of *Clostridium botulinum*, the bacterium whose toxin causes botulism, which is the reason nitrite is used in sausages and in meats cured slowly at temperatures where the bacterium could otherwise grow. It also slows the development of rancid flavours in the fat.
+Nitrite has three effects on meat. It reacts with the muscle pigment myoglobin to form a stable pink compound, and ham, bacon and corned beef stay pink when cooked where unsalted pork would turn grey. It gives the sharp, savoury flavour that distinguishes cured from merely salted meat. And it inhibits the growth of *Clostridium botulinum*, the bacterium whose toxin causes botulism, which is the reason nitrite is used in sausages and in meats cured slowly at temperatures where the bacterium could otherwise grow. It also slows the development of rancid flavours in the fat.
 
 ## The two kinds
 
@@ -282,7 +282,7 @@ Bottles are best kept closed and out of the light. A neutral oil that smells of 
 
 ## Refined and unrefined
 
-Most peanut oil sold in Australia is refined: pale, almost without flavour and with a smoke point around 230 °C. It is the classic oil for deep frying in American and Chinese cooking and for stir-frying in a wok, where the oil is heated close to smoking before the food goes in. Grace Young describes peanut oil as the traditional choice of Cantonese cooks for this reason.
+Most peanut oil sold in Australia is refined: pale, almost without flavour and with a smoke point around 230 °C. It is the classic oil for deep frying in American and Chinese cooking and for stir-frying in a wok, where the oil is heated close to smoking before the food goes in, and many Chinese cooks prefer it for this.
 
 Unrefined or roasted peanut oil, pressed from roasted nuts and common in Chinese and some West African cooking, is darker and tastes clearly of peanuts. Its smoke point is lower. It is used where its flavour is wanted, in stir-fries, noodles and dressings.
 
@@ -317,7 +317,7 @@ Oil pressed from raw seeds is pale gold and mild. In southern India it is called
 
 ## Keeping
 
-Sesame oil contains antioxidants of its own, sesamol and related compounds, which formed during roasting in the toasted oil, and it resists rancidity better than most oils high in polyunsaturated fat. Toasted oil nonetheless loses its aroma over months once opened and is best bought in small bottles. Sesame is a declared allergen in Australia and must be listed on labels.`,
+Sesame oil contains antioxidants of its own, the lignans sesamin and sesamolin, and in the toasted oil sesamol, formed from them during roasting; it resists rancidity better than most oils high in polyunsaturated fat. Toasted oil nonetheless loses its aroma over months once opened and is best bought in small bottles. Sesame is a declared allergen in Australia and must be listed on labels.`,
     sources: [MCGEE_SEEDS, { work: "young" }, { work: "tsuji" }],
     related: ["oils-and-fats", "stir-frying", "sauces-of-the-pantry"],
   },
@@ -406,8 +406,8 @@ Lard is sold in blocks in some Australian supermarkets, usually in the refrigera
     parent: "oils-and-fats",
     name: "Duck fat",
     summary: "The rendered fat of duck, soft and well flavoured, used for confit and for roasting potatoes.",
-    aka: ["duck fats", "rendered duck fat", "goose fat"],
-    body: `Duck fat is rendered from the thick layer of fat beneath a duck's skin and from the fat inside the cavity. Ducks carry much more fat than chickens, insulation for a bird that spends its time on cold water, and a single roast duck may yield a cup or more. Goose fat, which is very similar and used in the same ways, is sold in the same places.
+    aka: ["duck fats", "rendered duck fat"],
+    body: `Duck fat is rendered from the thick layer of fat beneath a duck's skin and from the fat inside the cavity. Ducks carry much more fat than chickens, insulation for a bird that spends its time on cold water, and a single roast duck may yield a cup or more. Goose fat is very similar, is used in the same ways and can replace it.
 
 ## Character
 
@@ -465,7 +465,7 @@ Fat from a roast is poured off into a heatproof bowl and left to set; the jellie
 
 ## Strength
 
-The Food Standards Code requires anything sold as vinegar to contain at least 40 grams of acetic acid per kilogram, about 4 per cent. Most table vinegars contain between 4 and 7 per cent, with Japanese rice vinegar near the bottom of the range and sherry and some wine vinegars near the top. The difference is enough to matter in a dressing or a pickle, and a cook changing from one vinegar to another tastes and adjusts. Pickling recipes that depend on acidity for safety specify a vinegar of known strength, usually at least 4 per cent, and should not be made with a weaker one or one diluted further than the recipe says. *Imitation vinegar*, diluted acetic acid, must be labelled as such.
+The Food Standards Code requires anything sold as vinegar to contain at least 40 grams of acetic acid per kilogram, about 4 per cent. Most table vinegars contain between 4 and 7 per cent, with Japanese rice vinegar near the bottom of the range and sherry and some wine vinegars near the top. The difference is enough to matter in a dressing or a pickle, and a cook changing from one vinegar to another tastes and adjusts. Pickling recipes that depend on acidity for safety specify a vinegar of known strength, usually at least 4 per cent, and should not be made with a weaker one or one diluted further than the recipe says. *Imitation vinegar*, acetic acid diluted with water, is sold under that name and must meet the same minimum strength.
 
 ## Methods of making
 
@@ -558,7 +558,7 @@ What most shops sell is *aceto balsamico di Modena*, protected under a geographi
 
 ## Using it
 
-Everyday balsamic is used in dressings, often with olive oil alone, on tomatoes and roasted vegetables, in marinades, and reduced to a glaze for meat. It is sweet as well as sour, and a dressing made with it needs less oil and less sugar. Its colour darkens pale food. In Italian cooking it was long a condiment of its own region rather than a general vinegar, and Hazan cautions against using it in place of wine vinegar where a recipe means wine vinegar.`,
+Everyday balsamic is used in dressings, often with olive oil alone, on tomatoes and roasted vegetables, in marinades, and reduced to a glaze for meat. It is sweet as well as sour, and a dressing made with it needs less oil and less sugar. Its colour darkens pale food. In Italian cooking it was long a condiment of its own region rather than a general vinegar, and Hazan warns against its indiscriminate use; where an Italian recipe asks for vinegar it means wine vinegar.`,
     sources: [{ work: "hazan" }, MCGEE_DRINKS, { work: "larousse" }],
     substitutes: [
       { slug: "sherry-vinegar", name: "Sherry vinegar", note: "With a little honey or brown sugar" },
@@ -679,22 +679,23 @@ Black vinegar is the classic dipping vinegar for dumplings and xiaolongbao, serv
 
 ## The members
 
-Most of the family comes from East and Southeast Asia. The soybean ferments are the largest group: soy sauce, the liquid; miso, the Japanese paste; gochujang, the Korean paste with chilli; and doubanjiang, the Sichuan paste of broad beans and chilli. Fish sauce and oyster sauce come from the sea. Worcestershire sauce is England's contribution, a fermented sauce of vinegar, tamarind and anchovies made in the nineteenth century from ideas brought back from India. Shaoxing wine and mirin are not sauces but rice wines, kept beside them because they are used with them, the first in Chinese cooking and the second in Japanese.
+Most of the family comes from East and Southeast Asia. The bean ferments are the largest group: soy sauce, the liquid; miso, the Japanese paste; gochujang, the Korean paste of chilli, rice and fermented soybean; and doubanjiang, the Sichuan paste of broad beans and chilli. Fish sauce and oyster sauce come from the sea. Worcestershire sauce is England's contribution, a fermented sauce of vinegar, tamarind and anchovies made in the nineteenth century from ideas brought back from India. Shaoxing wine and mirin are not sauces but rice wines, kept beside them because they are used with them, the first in Chinese cooking and the second in Japanese.
 
 ## What they do
 
-Each brings salt, in quantities that must be allowed for: a tablespoon of soy sauce carries roughly the salt of a third to half a teaspoon of fine salt, and a tablespoon of fish sauce rather more, so that a dish seasoned with them may need no salt at all. Each brings savoury depth, the taste called umami, which the essay on building savoury depth describes. And each carries aromas from its fermentation, roasted and caramel in soy, meaty and cheesy in fish sauce, fruity and alcoholic in the wines, which define the flavour of their cuisines. Soy, ginger and Shaoxing wine together are as recognisably Chinese as garlic, tomato and olive oil are Italian.
+All of them carry salt, in quantities that must be allowed for. A tablespoon of soy sauce holds roughly the salt of a third to half a teaspoon of fine salt, and a tablespoon of fish sauce rather more, so that a dish seasoned with them may need no salt at all. They also bring savoury depth, the taste called umami, which the essay on building savoury depth describes, and the aromas of their fermentation, roasted and caramel in soy, meaty and cheesy in fish sauce, fruity and alcoholic in the wines, which define the flavour of their cuisines. Soy, ginger and Shaoxing wine together are as recognisably Chinese as garlic, tomato and olive oil are Italian.
 
 ## Choosing and keeping
 
 The labels to look for are those that say *naturally brewed* or *traditionally fermented*, and that list few ingredients. Cheaper versions of soy and oyster sauce are made quickly by chemical hydrolysis, with colour and flavour added, and taste harsher. Soy sauce, fish sauce, Worcestershire sauce and the wines keep for a year or more in a cool cupboard, though they darken and lose aroma once open, and many cooks refrigerate soy and fish sauce to slow this. Oyster sauce, miso, gochujang and doubanjiang are refrigerated once opened, where they keep for months.`,
     sources: [MCGEE_SEEDS, { work: "young" }, { work: "tsuji" }, { work: "katz" }],
     groups: [
-      { title: "From soybeans", members: ["soy-sauce", "miso", "gochujang", "doubanjiang"] },
+      { title: "From fermented beans", members: ["soy-sauce", "miso", "gochujang", "doubanjiang"] },
       { title: "From the sea", members: ["fish-sauce", "oyster-sauce"] },
+      { title: "From England", members: ["worcestershire-sauce"] },
       { title: "Rice wines", members: ["shaoxing-wine", "mirin"] },
     ],
-    related: ["savoury-depth", "umami", "seasoning-a-dish", "stir-frying"],
+    related: ["savoury-depth", "umami", "condiments", "tofu-and-soy", "stir-frying"],
   },
   {
     slug: "soy-sauce",
@@ -703,19 +704,7 @@ The labels to look for are those that say *naturally brewed* or *traditionally f
     name: "Soy sauce",
     summary:
       "The salty, savoury liquid pressed from a fermented mash of soybeans, wheat and brine, made in Chinese and Japanese styles that differ in colour, strength and use.",
-    aka: [
-      "soy",
-      "soya sauce",
-      "light soy sauce",
-      "dark soy sauce",
-      "tamari",
-      "shoyu",
-      "japanese soy sauce",
-      "kecap manis",
-      "sweet soy sauce",
-      "usukuchi",
-      "koikuchi",
-    ],
+    aka: ["soy", "soya sauce", "light soy sauce", "dark soy sauce", "tamari", "shoyu", "japanese soy sauce", "usukuchi", "koikuchi"],
     body: `Soy sauce has been made in China for some two thousand years and in Japan since the Middle Ages. Soybeans are cooked and mixed with roasted, cracked wheat, inoculated with the mould *Aspergillus oryzae*, the *koji* mould, and left for a few days while the mould grows through them and produces enzymes. The mass is then mixed with brine into a mash, *moromi*, and left to ferment for months, during which the enzymes break proteins and starches down into amino acids and sugars, and yeasts and lactic bacteria add their own aromas. The mash is pressed, and the liquid is pasteurised and bottled.
 
 ## Chinese soy sauces
@@ -732,7 +721,7 @@ Indonesian *kecap manis* is a thick soy sauce sweetened with palm sugar, used in
 
 ## Using and keeping
 
-A tablespoon of soy sauce contains roughly as much salt as a third to half a teaspoon of fine salt, and dishes seasoned with it are salted with care. Soy sauce keeps for a year or more, but darkens and loses its aroma once opened, and refrigeration slows both.`,
+Soy sauce is salty enough that a dish seasoned with it is salted with care, as the family entry explains. It keeps for a year or more, but darkens and loses its aroma once opened, and refrigeration slows both.`,
     sources: [MCGEE_SEEDS, { work: "tsuji" }, { work: "young" }, { work: "katz" }],
     substitutes: [
       { slug: "fish-sauce", name: "Fish sauce", note: "Saltier and fishier; use about half" },
@@ -805,7 +794,7 @@ Vegetarian oyster sauce, made from shiitake or other mushrooms, is used in Buddh
 
 ## Character
 
-It is thin and dark brown, sour, sweet, salty and savoury at once, with the fruity sourness of tamarind, the depth of fermented anchovy and a warmth of cloves and chilli. It is used in small quantities, a few dashes to a tablespoon, as a seasoning rather than a sauce.
+It is thin and dark brown, sour, sweet, salty and savoury at once, with the fruity sourness of tamarind, the depth of fermented anchovy and the warmth of its spices. It is used in small quantities, a few dashes to a tablespoon, as a seasoning rather than a sauce.
 
 ## Using it
 
@@ -833,7 +822,7 @@ Misos are distinguished by the koji, the proportion of salt and koji, and the le
 
 ## Using it
 
-The best-known use is miso soup, in which miso is dissolved into dashi just before serving; Tsuji and other Japanese authorities stress that it should not boil once added, as boiling dulls its aroma. Miso is mixed with sake, mirin and sugar for glazes, as for grilled eggplant (*nasu dengaku*) and the marinated fish *saikyo yaki*; it dresses vegetables, seasons stir-fries and marinades, and is used in Western cooking to deepen dressings, gravies and braises and with butter on corn or roast vegetables.
+The best-known use is miso soup, in which miso is dissolved into dashi just before serving; Japanese cooks take care that it does not boil once added, since boiling dulls its aroma. Miso is mixed with sake, mirin and sugar for glazes, as for grilled eggplant (*nasu dengaku*) and the marinated fish *saikyo yaki*; it dresses vegetables, seasons stir-fries and marinades, and is used in Western cooking to deepen dressings, gravies and braises and with butter on corn or roast vegetables.
 
 ## Buying and keeping
 
@@ -906,7 +895,7 @@ It is sold in jars and bags in Asian grocers. Refrigerated after opening, it kee
     name: "Shaoxing wine",
     summary: "An amber Chinese rice wine from Shaoxing in Zhejiang, with a nutty flavour like dry sherry, used in marinades, stir-fries and braises.",
     aka: ["shaoxing", "shao hsing wine", "shaoxing rice wine", "chinese cooking wine", "chinese rice wine", "huangjiu"],
-    body: `Shaoxing wine is the best known of China's *huangjiu*, yellow wines, brewed from glutinous rice in and around the city of Shaoxing, in Zhejiang province, for many centuries. The rice is fermented with a starter of wheat cultures and aged, sometimes for many years, in earthenware jars. It is amber to brown, with an alcohol content usually around 15 per cent, and tastes nutty, slightly sweet and faintly caramel, rather like a dry or medium sherry, which is its closest Western equivalent.
+    body: `Shaoxing wine is the best known of China's *huangjiu*, yellow wines, brewed from glutinous rice in and around the city of Shaoxing, in Zhejiang province, for many centuries. The rice is fermented with a starter of wheat cultures and aged, sometimes for many years, in earthenware jars. It is amber to brown, with an alcohol content usually of about 14 to 18 per cent, and tastes nutty, slightly sweet and faintly caramel, rather like a dry or medium sherry, which is its closest Western equivalent.
 
 ## Drinking and cooking grades
 
@@ -914,7 +903,7 @@ Fine Shaoxing wine is drunk, often warmed, in China. Most sold in Australia is c
 
 ## Using it
 
-Shaoxing wine is one of the defining seasonings of Chinese cooking, especially of the eastern and southern regions. A spoonful goes into marinades for meat and seafood with soy sauce and cornflour; it is splashed around the hot sides of the wok during stir-frying, where it sizzles and evaporates and leaves its aroma, a technique Grace Young describes as giving a stir-fry its fragrance; it is a principal liquid of red-braised pork and of drunken chicken, in which poached chicken is steeped in the wine; and it goes into dumpling fillings and steamed fish. Its alcohol also helps to dispel strong odours in fish and offal.
+Shaoxing wine is one of the defining seasonings of Chinese cooking, especially of the eastern and southern regions. A spoonful goes into marinades for meat and seafood with soy sauce and cornflour; it is splashed around the hot sides of the wok during stir-frying, where it sizzles and evaporates and leaves its aroma; it is a principal liquid of red-braised pork and of drunken chicken, in which poached chicken is steeped in the wine; and it goes into dumpling fillings and steamed fish. Its alcohol also helps to dispel strong odours in fish and offal.
 
 ## Keeping
 
@@ -937,11 +926,11 @@ It keeps for months in a cool cupboard once opened, longer refrigerated, and los
 
 ## Mirin and mirin-style seasonings
 
-Much of what is sold as mirin outside Japan, and some within it, is a *mirin-style seasoning*, sometimes called *aji mirin*, made from glucose syrup, rice, alcohol or flavourings, with little or no alcohol. It is cheaper and serves in most recipes, but lacks the rounded flavour of hon mirin. Labels show which is which.
+Much of what is sold as mirin outside Japan, and some within it, is a *mirin-style seasoning*, made largely from glucose or corn syrup with rice and flavourings; Kikkoman's *aji-mirin* is a widely sold example. Some contain almost no alcohol, and others contain alcohol with salt added. They are cheaper and serve in most recipes, but lack the rounded flavour of hon mirin, and a salted one needs allowing for. Labels show which is which.
 
 ## Using it
 
-Mirin is one of the basic seasonings of the Japanese kitchen, used with soy sauce, sake and dashi. It sweetens and gives a glossy finish to *teriyaki* sauce and the glazes of grilled fish and chicken; it is an ingredient of the dipping sauce and broth for soba and tempura; and it balances the saltiness of soy in simmered dishes, *nimono*. Tsuji explains that it also helps simmered fish and vegetables hold their shape. When mirin is used uncooked, in a dressing or dipping sauce, its alcohol is often first burnt off by bringing it to the boil, a step called *nikiri*.
+Mirin is one of the basic seasonings of the Japanese kitchen, used with soy sauce, sake and dashi. It sweetens and gives a glossy finish to *teriyaki* sauce and the glazes of grilled fish and chicken; it is an ingredient of the dipping sauce and broth for soba and tempura; and it balances the saltiness of soy in simmered dishes, *nimono*, where it also helps fish and vegetables hold their shape. When mirin is used uncooked, in a dressing or dipping sauce, its alcohol is often first burnt off by bringing it to the boil, a step called *nikiri*.
 
 ## Keeping
 
@@ -1005,7 +994,7 @@ A dish rich in savoury flavour is balanced by acid, such as a squeeze of lemon, 
 
 Cooking without meat or fish loses the main sources of inosinate, and vegetarian traditions have developed their own ways of building depth. Japanese Buddhist temple cooking makes its dashi from kombu and dried shiitake, joining glutamate to guanylate. Western vegetarian cooks combine mushrooms, tomato paste, soy or miso, aged cheese, nutritional yeast and slowly caramelised onions. Each step that browns, concentrates or ferments adds something, and together they can give a vegetable dish the fullness that meat would otherwise supply.`,
     sources: [MCGEE_MOLECULES, { work: "food-lab" }, { work: "sfah", where: "Salt" }, { work: "tsuji" }, { work: "hazan" }, { work: "fsanz" }],
-    related: ["umami", "taste-and-flavour", "sauces-of-the-pantry", "dashi", "seasoning-a-dish", "maillard-reaction"],
+    related: ["umami", "taste-and-flavour", "sauces-of-the-pantry", "seaweed-and-dried-mushrooms", "dashi", "seasoning-a-dish"],
   },
   {
     slug: "spices",
@@ -1037,7 +1026,7 @@ Many cuisines combine spices into standard mixtures: garam masala and panch phor
       { title: "Bought ground or flaked", members: ["paprika", "turmeric", "chilli-flakes", "sumac", "saffron"] },
       { title: "Blends", members: ["garam-masala", "five-spice"] },
     ],
-    related: ["toasting-and-blooming-spices", "herbs", "pairing-flavours", "chillies-and-their-heat"],
+    related: ["toasting-and-blooming-spices", "herbs", "pairing-flavours", "chillies-and-their-heat", "mortar-and-pestle", "curry-pastes-and-spice-pastes"],
   },
   {
     slug: "black-pepper",
@@ -1054,7 +1043,7 @@ The berries grow in long spikes. For black pepper they are picked green, just be
 
 ## Character
 
-Pepper's pungency comes from piperine, which is stable and lasts. Its aroma, woody, citrus and floral, comes from volatile terpenes that begin to escape as soon as it is ground, which is why pre-ground pepper tastes flat and harsh beside freshly ground. Tellicherry pepper, from larger berries left longer on the vine, is particularly aromatic.
+Pepper's pungency comes from piperine, which is stable and lasts. Its aroma, woody, citrus and floral, comes from volatile terpenes that begin to escape as soon as it is ground, and pre-ground pepper tastes flat and harsh beside freshly ground. Tellicherry pepper, from larger berries left longer on the vine, is particularly aromatic.
 
 ## Using it
 
@@ -1151,7 +1140,7 @@ Paprika loses both colour and flavour quickly, turning brownish and dull; it is 
 
 ## True cinnamon and cassia
 
-*Ceylon* or true cinnamon, *Cinnamomum verum*, comes chiefly from Sri Lanka. Its quills are made of many thin, papery layers rolled one inside another, pale tan and brittle, and its flavour is delicate, sweet and complex. *Cassia*, from *Cinnamomum cassia* of southern China and related species from Indonesia and Vietnam, is a thicker, harder, single layer of darker bark, with a stronger, sweeter and more pungent flavour. Both owe their character mainly to cinnamaldehyde. Most ground cinnamon and many sticks sold in Australia, as in North America, are cassia, though the label rarely says so; the true cinnamon is the usual cinnamon of Mexico, Britain and much of Europe.
+*Ceylon* or true cinnamon, *Cinnamomum verum*, comes chiefly from Sri Lanka. Its quills are made of many thin, papery layers rolled one inside another, pale tan and brittle, and its flavour is delicate, sweet and complex. *Cassia*, from *Cinnamomum cassia* of southern China and related species from Indonesia and Vietnam, is a thicker, harder, single layer of darker bark, with a stronger, sweeter and more pungent flavour. Both owe their character mainly to cinnamaldehyde. Most ground cinnamon and many sticks sold in Australia, as in North America, are cassia, though the label rarely says so; true cinnamon is the usual kind in Mexico and Sri Lanka and is easier to find in parts of Europe.
 
 Cassia contains much more coumarin than true cinnamon, a compound that in large regular doses can harm the liver. The quantities in ordinary cooking are of no concern; people who take cinnamon daily in large amounts as a supplement are advised to use the Ceylon kind.
 
@@ -1231,7 +1220,7 @@ Cloves owe their pungent, warm, medicinal aroma chiefly to eugenol, which makes 
 
 ## Using it
 
-Cloves are used whole and sparingly. In European cooking they are pressed into a baked ham, stuck into an onion to flavour a béchamel or the bread sauce served with roast poultry, and infused in mulled wine, poached pears and stocks. Ground, they appear in Christmas puddings, gingerbread and spiced biscuits, in mixed spice and in many pickles. In India they are among the whole spices fried at the start of a biryani or pilaf and a component of garam masala; in China, of five-spice. In Indonesia most of the world's cloves are smoked in *kretek* cigarettes.
+Cloves are used whole and sparingly. In European cooking they are pressed into a baked ham, stuck into an onion to flavour a béchamel or the bread sauce served with roast poultry, and infused in mulled wine, poached pears and stocks. Ground, they appear in Christmas puddings, gingerbread and spiced biscuits, in mixed spice and in many pickles. In India they are among the whole spices fried at the start of a biryani or pilaf and a component of garam masala; in China, of five-spice. Indonesia grows most of the world's cloves, and most of its crop is smoked in *kretek* cigarettes.
 
 Whole cloves are counted, and removed before serving, since biting one is unpleasant. Ground cloves are measured in pinches.
 
@@ -1341,7 +1330,7 @@ Whole seeds keep for a year or more and grind easily; ground fennel loses its ar
 
 ## Kinds
 
-Italian *peperoncino* is fiery and simple. Turkish *pul biber*, also called Aleppo pepper after the Syrian city whose chillies it originally came from, is a semi-dried, oily, deep red flake, moderately hot, fruity and slightly salty. *Urfa biber*, from south-eastern Turkey, is dried in a way that makes it dark purple-black, with smoky, raisin-like flavours. Korean *gochugaru* is a flake or coarse powder of sun-dried chillies, bright red, fruity and of moderate heat, the chilli of kimchi and of gochujang. Sichuan chilli flakes, often toasted, are the base of the chilli oil of western China.
+Italian *peperoncino* is fiery and simple. Turkish *pul biber*, sold in the West as Aleppo pepper after the Syrian city whose chillies it resembles, is a semi-dried, oily, deep red flake, moderately hot, fruity and slightly salty. *Urfa biber*, from south-eastern Turkey, is dried in a way that makes it dark purple-black, with smoky, raisin-like flavours. Korean *gochugaru* is a flake or coarse powder of sun-dried chillies, bright red, fruity and of moderate heat, the chilli of kimchi and of gochujang. Sichuan chilli flakes, often toasted, are the base of the chilli oil of western China.
 
 ## Character and cooking
 
@@ -1349,7 +1338,7 @@ The heat of chillies comes from capsaicin, which is concentrated in the pale mem
 
 ## Keeping
 
-Chilli flakes lose their colour and aroma over months, browning and tasting dusty, though the heat persists. They are kept closed, away from light. The chapter on chillies describes heat and its measurement.`,
+Chilli flakes lose their colour and aroma over months, browning and tasting dusty, though the heat persists. They are kept closed, away from light. The essay on chillies and their heat describes capsaicin and how heat is measured.`,
     sources: [MCGEE_SPICES, { work: "thesaurus" }],
     substitutes: [{ slug: "paprika", name: "Hot paprika", note: "Finer and milder" }],
     related: ["spices", "chillies-and-their-heat", "toasting-and-blooming-spices", "gochujang"],
@@ -1459,7 +1448,7 @@ A blend made by toasting the whole spices lightly and grinding them finely is mo
 
 Heat changes spices in three ways. It drives volatile aromatic compounds out of the oil cells, so that a toasted spice smells much stronger than a raw one. It dries the spice, which makes seeds brittle and easy to grind finely. And at the surface of a seed heated well above the boiling point of water, browning reactions produce new roasted, nutty flavours that the raw spice did not have, so that toasted cumin or coriander tastes not only stronger but different.
 
-Fat adds a further effect. Most of the aromatic compounds of spices dissolve much more readily in fat than in water, as do the colouring pigments of paprika, turmeric and chilli and the heat of capsaicin. When spices are fried in oil or ghee, these compounds pass into the fat, which then coats the other ingredients and carries the flavour evenly through the dish and across the palate. Fat also holds aromas that would otherwise evaporate, and releases them slowly as the food is eaten. A spice simmered only in water leaves much of its flavour locked in the solid particles. This is why so many cuisines begin by frying their aromatics and spices in fat: the onions and cumin of an Indian curry, the doubanjiang of a Sichuan braise fried until the oil turns red, the paprika stirred into the lard of a goulash.
+Fat adds a further effect. Most of the aromatic compounds of spices dissolve much more readily in fat than in water, as do the colouring pigments of paprika, turmeric and chilli and the heat of capsaicin. When spices are fried in oil or ghee, these compounds pass into the fat, which then coats the other ingredients and carries the flavour evenly through the dish and across the palate. Fat also holds aromas that would otherwise evaporate, and releases them slowly as the food is eaten. A spice simmered only in water leaves much of its flavour locked in the solid particles, and so many cuisines begin by frying their aromatics and spices in fat: the onions and cumin of an Indian curry, the doubanjiang of a Sichuan braise fried until the oil turns red, the paprika stirred into the lard of a goulash.
 
 ## Dry-toasting whole spices
 
@@ -1636,7 +1625,7 @@ Palm sugar keeps for a year or more in a closed container, though it hardens wit
     summary:
       "The concentrated nectar of flowers made by honey bees, mostly fructose and glucose, whose flavour and colour vary with the flowers the bees worked.",
     aka: ["honeys", "raw honey", "creamed honey", "leatherwood honey", "manuka honey"],
-    body: `Honey is made by bees from the nectar of flowers. They collect it, add enzymes that split its sucrose into glucose and fructose, and evaporate it in the hive until it is thick enough not to ferment. The result is about four-fifths sugars, mainly fructose and glucose, with most of the remainder water and small amounts of acids, minerals, proteins and aromatic compounds from the flowers. Under the Food Standards Code, honey must contain at least 60 per cent reducing sugars and no more than 21 per cent moisture; honey from Australia's native stingless bees, which is thinner and more acidic, now has a standard of its own.
+    body: `Honey is made by bees from the nectar of flowers. They collect it, add enzymes that split its sucrose into glucose and fructose, and evaporate it in the hive until it is thick enough not to ferment. The result is about four-fifths sugars, mainly fructose and glucose, with most of the remainder water and small amounts of acids, minerals, proteins and aromatic compounds from the flowers. Under the Food Standards Code, honey must contain at least 60 per cent reducing sugars and no more than 21 per cent moisture; honey from Australia's native stingless bees, which is thinner, more acidic and higher in moisture, has had a standard of its own, Standard 2.8.3, since 2024.
 
 ## Floral honeys
 
@@ -1668,7 +1657,7 @@ Honey can contain spores of *Clostridium botulinum*, harmless to adults and olde
     summary:
       "A thick, amber syrup of partly inverted cane sugar, with a buttery caramel flavour, essential to Anzac biscuits and British and Australian puddings.",
     aka: ["golden syrups", "light treacle"],
-    body: `Golden syrup was first sold in London in the 1880s by the sugar refiner Abram Lyle, made from a by-product of refining cane sugar. It is a syrup of sucrose partly split into glucose and fructose, either by acid or by enzymes, which prevents it from crystallising. In Australia it has been made by CSR for over a century and is a fixture of the pantry.
+    body: `Golden syrup was first sold in London in the 1880s by the sugar refiner Abram Lyle, made from a by-product of refining cane sugar. It is a syrup of sucrose partly split into glucose and fructose, either by acid or by enzymes, which prevents it from crystallising. In Australia CSR's golden syrup is the familiar brand and a fixture of the pantry.
 
 ## Character
 
@@ -1736,7 +1725,7 @@ In Australia and Britain the cook's product is often sold as *treacle*. Australi
 
 ## Character
 
-Molasses is bittersweet, with strong flavours of burnt sugar, liquorice and coffee, and a mineral, slightly acrid edge. It is about a third less sweet than sugar, and slightly acidic.
+Molasses is bittersweet, with strong flavours of burnt sugar, liquorice and coffee, and a mineral, slightly acrid edge. It is markedly less sweet than sugar, and slightly acidic.
 
 ## Using it
 
@@ -1841,6 +1830,6 @@ Rotation is the shop's rule of first in, first out, applied at home: new packets
 
 Buying in bulk saves money only on what will be used before it deteriorates: rice, sugar, tinned tomatoes and pasta, yes; ground spices, nuts and wholemeal flour, rarely. A household that cooks mainly Italian food needs a different set of spices and sauces from one that cooks mainly Indian or Chinese, and the pantry is best built gradually from the recipes the household actually makes, each new ingredient bought for a particular dish and kept if it is used again.`,
     sources: [{ work: "fsanz" }, { work: "alexander" }, MCGEE_SPICES],
-    related: ["spices", "salts", "oils-and-fats", "why-food-spoils", "freezing", "cooling-and-storing-leftovers"],
+    related: ["tins-and-jars", "baking-pantry", "spices", "why-food-spoils", "freezing", "cooling-and-storing-leftovers"],
   },
 ];

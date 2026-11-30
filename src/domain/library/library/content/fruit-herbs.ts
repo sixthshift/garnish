@@ -19,7 +19,7 @@ export const fruitHerbs: readonly Entry[] = [
 
 Cooks divide the family by the age at which it is picked. **Summer squash**, among them zucchini, scallopini (the small, scalloped pattypan) and the cucumber, are harvested a week or so after the flower is pollinated, while the skin is thin and edible, the seeds are soft and the flesh is pale, watery and mild. They keep for days rather than weeks and are at their best in the warm months.
 
-**Winter squash**, which in Australia are simply called pumpkins, are left on the vine until the fruit is fully mature, the rind has hardened and the seeds are ripe. By then the flesh has filled with starch, much of which converts to sugar in the weeks after harvest, and it has taken on the orange colour of its carotenoid pigments. A sound pumpkin with its stalk intact will keep for months in a cool, airy place, which is why the name "winter squash" attaches to a crop harvested in autumn.
+**Winter squash**, which in Australia are simply called pumpkins, are left on the vine until the fruit is fully mature, the rind has hardened and the seeds are ripe. By then the flesh has filled with starch, much of which converts to sugar in the weeks after harvest, and it has taken on the orange colour of its carotenoid pigments. A sound pumpkin with its stalk intact will keep for months in a cool, airy place, and it is this keeping quality that gives the name "winter squash" to a crop harvested in autumn.
 
 ## Structure and cooking
 
@@ -39,7 +39,7 @@ For roasting, pumpkin of a dense, dry variety such as Jap or Queensland Blue giv
       { title: "Picked young, with tender skins", members: ["zucchini", "cucumber"] },
     ],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "larousse" }],
-    related: ["pumpkin", "zucchini", "cucumber", "roasting-vegetables", "nightshades"],
+    related: ["pumpkin", "zucchini", "cucumber", "roasting-vegetables", "osmosis", "soups"],
   },
   {
     slug: "pumpkin",
@@ -60,15 +60,21 @@ For roasting, pumpkin of a dense, dry variety such as Jap or Queensland Blue giv
       "queensland blue",
       "queensland blue pumpkin",
     ],
-    body: `In Australia the word pumpkin covers every mature, hard-skinned squash, where an American cook would say winter squash and reserve pumpkin for the round orange kind carved at Halloween. Australians have grown and eaten pumpkin in quantity since the nineteenth century, and the roast pumpkin and pumpkin soup of the Australian table are as common as anywhere in the world.
+    body: `In Australia the word pumpkin covers every mature, hard-skinned squash, where an American cook would say winter squash and reserve pumpkin for the round orange kind carved at Halloween. Roast pumpkin, pumpkin soup and pumpkin scones have been fixtures of Australian home cooking since the nineteenth century, and the country grows a range of varieties not much seen elsewhere.
 
 ## Varieties
 
 **Butternut** (*Cucurbita moschata*) is long, with a bulbous base and a smooth beige skin that is easily peeled. Its flesh is fine, sweet and moderately moist, and the long neck is solid, without seeds, which makes it the most convenient pumpkin for cutting into even dice. **Jap**, also sold as **Kent** (*C. maxima*), is a squat pumpkin with a mottled green and tan skin and dense, dry, nutty yellow flesh; it is the Australian name for the Japanese type called kabocha. Its skin softens enough in roasting to be eaten. **Queensland Blue** (*C. maxima*) is a large, deeply ribbed pumpkin with a hard blue-grey skin and firm, dry, deep orange flesh. It is often sold in wedges, and it is the traditional choice for roasting. Golden nugget, a small, round, orange pumpkin, is usually halved and baked.
 
+## Preparing
+
+A whole pumpkin is hard and round, and it is cut on a damp cloth or towel laid under the board so that it cannot roll. A slice is first taken off one side to give the pumpkin a flat base, and it is then cut through with a heavy knife, pushed down from the spine by the flat of the other hand rather than forced in a sawing motion. A few minutes in a microwave oven softens a very hard skin enough to make the job easier. The seeds and stringy fibres are scraped out with a metal spoon. Butternut is peeled with a vegetable peeler; Jap and Queensland Blue have thicker, harder skins, cut away with a knife, though the skin of Jap softens enough in roasting to be eaten and is often left on.
+
 ## Cooking
 
-The drier varieties, Jap and Queensland Blue, roast best: cut into wedges or chunks, tossed in oil and salt and roasted at 200 to 220 °C for 30 to 45 minutes, they brown and caramelise at the edges and become tender within. Butternut, a little moister, roasts more evenly and makes a smoother purée. For soup, pumpkin is simmered in stock until soft and blended; it needs little else, though onion, nutmeg, cumin or ginger are the usual additions. Boiled pumpkin absorbs water and is best drained well and dried over heat before it is mashed.
+The drier varieties, Jap and Queensland Blue, roast best. Cut into wedges or chunks, tossed in oil and salt and roasted at 200 to 220 °C for 30 to 45 minutes, they brown at the edges and turn tender within. Butternut, a little moister, roasts more evenly and makes a smoother purée. For soup, pumpkin is simmered in stock until soft and blended, usually with onion and perhaps nutmeg, cumin or ginger; roasting the pumpkin first gives a deeper flavour. Boiled pumpkin absorbs water, and is drained well and dried over a low heat before it is mashed. Steamed or roasted pumpkin, being drier, is the better base for scones and gnocchi. The scraped seeds, rinsed of fibre, dried and roasted with oil and salt at about 160 °C until crisp, make a snack.
+
+A pumpkin picked immature, or one from a poor season, may be pale, watery and bland whatever the variety, and no cooking improves it; a deep orange colour in the cut flesh is the best sign of a good one.
 
 ## Buying and storing
 
@@ -83,7 +89,7 @@ Pumpkins are harvested in late summer and autumn and stored through the winter, 
     ],
     months: [3, 4, 5, 6, 7, 8],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["squash", "roasting-vegetables", "soups"],
+    related: ["squash", "roasting-vegetables", "soups", "sage", "scones", "gnocchi"],
   },
   {
     slug: "zucchini",
@@ -96,7 +102,9 @@ Pumpkins are harvested in late summer and autumn and stored through the winter, 
 
 ## Character
 
-A zucchini is mostly water, held in soft flesh with a core of small, tender seeds, and its flavour is mild and slightly sweet. Small zucchini, no more than about 15 centimetres long, are firm and fine-textured; larger ones become seedy and watery and their flavour thins. A zucchini left on the plant can grow to the size of a marrow in a few days, which is what a marrow is.
+A zucchini is mostly water, held in soft flesh with a core of small, tender seeds, and its flavour is mild and slightly sweet. Small zucchini, no more than about 15 centimetres long, are firm and fine-textured; larger ones become seedy and watery and their flavour thins. One missed at picking can swell in a few days into a marrow, the English name for a summer squash left to grow large; its flesh is coarse, and it is usually stuffed and baked.
+
+A zucchini should never taste markedly bitter. Bitterness comes from cucurbitacins, compounds the plant's wild relatives make in defence, and in rare fruit, usually from home gardens and often from plants stressed by heat or drought or crossed with ornamental gourds, they reach levels that cause severe stomach upset. A bitter zucchini is spat out and the whole fruit thrown away; cooking does not destroy the compounds.
 
 ## Cooking
 
@@ -119,7 +127,7 @@ Zucchini is available all year from Queensland, but is at its best and cheapest 
     ],
     months: [11, 12, 1, 2, 3],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "hazan" }],
-    related: ["squash", "sauteing", "grilling-and-barbecuing", "osmosis"],
+    related: ["squash", "sauteing", "grilling-and-barbecuing", "osmosis", "batters"],
   },
   {
     slug: "cucumber",
@@ -137,7 +145,7 @@ Zucchini is available all year from Queensland, but is at its best and cheapest 
       "english cucumber",
       "baby cucumbers",
     ],
-    body: `The cucumber, *Cucumis sativus*, is native to the foothills of the Himalaya and has been cultivated in India for at least three thousand years. It is picked before it is mature, while its seeds are still soft, and is about 96 per cent water, which accounts for its crispness and its cool taste. Its flavour is faint and green, from aldehydes formed by enzymes when the flesh is cut.
+    body: `India has grown the cucumber, *Cucumis sativus*, for at least three thousand years, and from there it spread west to the Mediterranean in antiquity. It is picked well before maturity, while the seeds are still soft, and at that stage it is about 96 per cent water held in crisp, turgid cells. Its mild, green flavour, a little like melon, comes from aldehydes that enzymes form when the flesh is cut or chewed.
 
 ## Kinds sold in Australia
 
@@ -147,7 +155,7 @@ The **Lebanese cucumber** is short, about 15 centimetres long, smooth and thin-s
 
 Most cucumbers are eaten raw: sliced in salads, in tzatziki and raita, or in sandwiches. When their water would dilute a dressing or a sauce, they are halved lengthwise, the seeds scraped out with a spoon, and the flesh salted for 20 to 30 minutes and patted dry. Thin slices salted in this way and dressed with vinegar and sugar make the quick pickle served with many Asian dishes. Cucumbers can also be cooked briefly, stir-fried or braised in butter, when they become translucent and tender.
 
-Some cucumbers, particularly older varieties grown in stressed conditions, contain cucurbitacins, bitter compounds concentrated near the stem end and in the skin. Modern varieties are bred to be free of them.
+A mild bitterness near the stem end and in the skin of some cucumbers comes from cucurbitacins, the compounds described under zucchini. Modern varieties are bred to be nearly free of them; a cucumber that is strongly bitter throughout is discarded.
 
 ## Buying and storing
 
@@ -159,7 +167,7 @@ Cucumbers are grown in glasshouses throughout the year. Field-grown fruit is at 
     substitutes: [{ slug: "zucchini", name: "Zucchini", note: "Small and very fresh, shaved raw" }],
     months: [11, 12, 1, 2, 3],
     sources: [MCGEE_VEG, { work: "alexander" }],
-    related: ["squash", "quick-pickles", "osmosis"],
+    related: ["squash", "quick-pickles", "osmosis", "dill", "yoghurt-and-cultured-cream", "dressings-and-dipping-sauces"],
   },
   {
     slug: "leaves",
@@ -168,7 +176,7 @@ Cucumbers are grown in glasshouses throughout the year. Field-grown fruit is at 
     name: "Leaves",
     summary: "The leafy vegetables eaten raw in salads or wilted by cooking, from lettuces and rocket to spinach and silverbeet.",
     aka: ["salad leaves", "salad greens", "leafy greens", "mixed leaves", "mixed salad leaves"],
-    body: `A leaf is the plant's organ for catching light, and its structure follows from that work. It is thin, broad and full of air spaces through which gases move, its cells are rich in chlorophyll, and it is supported by little more than the pressure of water in its cells and a network of veins. For the cook this means that leaves are the most perishable of vegetables, the quickest to wilt, and the quickest to cook.
+    body: `A leaf is the plant's organ for catching light, and its structure follows from that work. It is thin, broad and full of air spaces through which gases move, its cells are rich in chlorophyll, and it is supported by little more than the pressure of water in its cells and a network of veins. Once picked, a leaf loses water faster than any other part of a plant, so leaves wilt sooner than other vegetables and cook in a minute or two.
 
 ## The members
 
@@ -178,7 +186,7 @@ The leaves grouped here come from unrelated plants. **Lettuces** belong to the d
 
 A leaf eaten raw is valued for its crispness, which depends on its cells being full of water. Washed leaves are dried thoroughly before they are dressed, since water on their surface dilutes the dressing and keeps oil from clinging, and they are dressed only at the last moment, because salt and acid draw water from the cells and oil penetrates the waxy surface, and within minutes the leaves go limp.
 
-Cooking collapses a leaf almost at once. Heat ruptures its cell membranes, the air between the cells is driven out, and the volume falls to a fraction of the raw weight: a kilogram of spinach cooks down to a few hundred grams. Leaves are therefore cooked briefly, wilted in a pan with the water left on them after washing or blanched in a large pot of boiling salted water. Long cooking, or cooking with acid, turns their bright green to olive, as chlorophyll loses its magnesium.
+Cooking collapses a leaf almost at once. Heat ruptures its cell membranes, the air between the cells is driven out, and the volume falls to a fraction of the raw weight: a kilogram of spinach cooks down to a few hundred grams. Leaves are cooked briefly, wilted in a pan with the water left on them after washing or blanched in a large pot of boiling salted water. Long cooking, or cooking with acid, turns their bright green to olive, as chlorophyll loses its magnesium.
 
 ## Bitterness and pepper
 
@@ -192,7 +200,7 @@ Leaves should be crisp and bright, with no yellowing, slime or brown cut ends. T
       { title: "Raw or cooked", members: ["spinach", "silverbeet"] },
     ],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "sfah" }],
-    related: ["lettuces", "spinach", "vinaigrette", "blanch", "brassicas"],
+    related: ["lettuces", "spinach", "vinaigrette", "blanch", "brassicas", "kale"],
   },
   {
     slug: "lettuces",
@@ -238,7 +246,7 @@ Lettuces are grown somewhere in Australia throughout the year, in the south thro
       { slug: "spinach", name: "Baby spinach", note: "Softer, with more flavour" },
     ],
     sources: [MCGEE_VEG, { work: "alexander" }],
-    related: ["leaves", "vinaigrette", "rocket"],
+    related: ["leaves", "vinaigrette", "rocket", "dressings-and-dipping-sauces"],
   },
   {
     slug: "rocket",
@@ -247,7 +255,7 @@ Lettuces are grown somewhere in Australia throughout the year, in the south thro
     name: "Rocket",
     summary: "A peppery salad leaf of the mustard family, eaten raw or wilted at the last moment.",
     aka: ["arugula", "rucola", "roquette", "wild rocket", "baby rocket", "rocket leaves"],
-    body: `Rocket, *Eruca vesicaria* subsp. *sativa*, is a Mediterranean plant of the brassica family, long eaten in Italy, where it is *rucola*, and in France, where it is *roquette*. The American name, arugula, comes from a southern Italian dialect word. It was a minor herb in Australia until the 1990s and is now among the most commonly sold salad leaves.
+    body: `Italians have eaten rocket for centuries as *rucola*, the French as *roquette*, and the American name, arugula, comes from a southern Italian dialect word. The plant, *Eruca vesicaria* subsp. *sativa*, is a Mediterranean member of the brassica family. Little seen in Australian shops before the late twentieth century, it is now among the commonest salad leaves sold.
 
 ## Character
 
@@ -272,7 +280,7 @@ Rocket grows fast in cool weather and runs to seed in summer heat, and the leaf 
     ],
     months: [4, 5, 6, 7, 8, 9, 10],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["leaves", "lettuces", "brassicas"],
+    related: ["leaves", "lettuces", "brassicas", "pesto", "pizza-dough"],
   },
   {
     slug: "spinach",
@@ -281,11 +289,11 @@ Rocket grows fast in cool weather and runs to seed in summer heat, and the leaf 
     name: "Spinach",
     summary: "A tender, dark green leaf eaten raw when young and wilted in moments when cooked, sold in Australia as English spinach.",
     aka: ["english spinach", "baby spinach", "baby spinach leaves", "spinach leaves"],
-    body: `Spinach, *Spinacia oleracea*, originated in Persia and reached Europe by way of Moorish Spain in the Middle Ages. It is a cool-season plant with soft, smooth or crinkled dark green leaves on thin stems, and is grown both to maturity, when it is sold in bunches, and as baby spinach, cut young and sold loose or in bags.
+    body: `Persian cooks grew spinach, *Spinacia oleracea*, long before it reached Europe by way of Moorish Spain in the Middle Ages. It is a cool-season plant with soft, smooth or crinkled dark green leaves on thin stems, and is grown both to maturity, when it is sold in bunches, and as baby spinach, cut young and sold loose or in bags.
 
 ## The name in Australia
 
-In Australian usage the name is ambiguous. For generations, "spinach" on a greengrocer's sign or in a family recipe often meant **silverbeet**, a much larger and coarser leaf with a thick white stalk. True spinach was therefore distinguished as **English spinach**, and the name persists. A recipe of Australian origin that calls for a bunch of spinach to be cooked with its stalks removed may well mean silverbeet; one from Europe or America means English spinach. Baby spinach is always the true plant.
+In Australian usage the name is ambiguous. For generations, "spinach" on a greengrocer's sign or in a family recipe often meant **silverbeet**, a much larger and coarser leaf with a thick white stalk. True spinach came to be distinguished as **English spinach**, and the name persists. A recipe of Australian origin that calls for a bunch of spinach to be cooked with its stalks removed may well mean silverbeet; one from Europe or America means English spinach. Baby spinach is always the true plant.
 
 ## Character
 
@@ -308,7 +316,7 @@ English spinach is at its best in the cooler months, from late autumn to spring.
     ],
     months: [5, 6, 7, 8, 9, 10],
     sources: [MCGEE_VEG, { work: "alexander" }],
-    related: ["leaves", "silverbeet", "blanch", "refresh"],
+    related: ["leaves", "silverbeet", "blanch", "refresh", "filo-pastry"],
   },
   {
     slug: "silverbeet",
@@ -317,7 +325,7 @@ English spinach is at its best in the cooler months, from late autumn to spring.
     name: "Silverbeet",
     summary: "A large-leaved beet grown for its crinkled green leaves and broad white stalks, which are cooked separately.",
     aka: ["silver beet", "swiss chard", "chard", "rainbow chard", "rainbow silverbeet", "ruby chard"],
-    body: `Silverbeet is a form of the beet, *Beta vulgaris*, selected for its leaves and stalks rather than its root. It is called Swiss chard or simply chard in Britain and North America, and silverbeet in Australia and New Zealand, where it has long been one of the most commonly grown vegetables in home gardens because it crops for most of the year and tolerates heat and cold alike. Older Australian recipes often call it spinach.
+    body: `Silverbeet is a form of the beet, *Beta vulgaris*, selected for its leaves and stalks rather than its root. It is called Swiss chard or simply chard in Britain and North America, and silverbeet in Australia and New Zealand, where it has long been one of the most commonly grown vegetables in home gardens because it crops for most of the year and tolerates heat and cold alike. It is the "spinach" of many older Australian recipes, a confusion explained under spinach.
 
 ## Structure
 
@@ -340,7 +348,7 @@ Silverbeet is available throughout the year and is at its best and most tender i
     ],
     months: [5, 6, 7, 8, 9, 10],
     sources: [MCGEE_VEG, { work: "alexander" }],
-    related: ["leaves", "spinach", "blanch"],
+    related: ["leaves", "spinach", "blanch", "kale", "filo-pastry"],
   },
   {
     slug: "green-beans",
@@ -349,7 +357,7 @@ Silverbeet is available throughout the year and is at its best and most tender i
     name: "Green beans",
     summary: "The immature pods of the common bean, picked before the seeds swell and cooked briefly to keep their colour and snap.",
     aka: ["green bean", "french beans", "french bean", "string beans", "dwarf beans", "baby beans", "runner beans", "flat beans"],
-    body: `Green beans are the young pods of *Phaseolus vulgaris*, the common bean of Central and South America, the same species that, left to mature, gives kidney, borlotti and cannellini beans. For eating whole the pods are picked while the seeds inside are still small and the walls tender. They are sold in Australia as green beans or French beans; the slender, round kind are sometimes labelled baby beans, the broad flat kind (often a runner bean, *P. coccineus*) as flat or runner beans, and the yellow wax beans as butter beans.
+    body: `Green beans are the young pods of *Phaseolus vulgaris*, the common bean of Central and South America, the same species that, left to mature, gives kidney, borlotti and cannellini beans. For eating whole the pods are picked while the seeds inside are still small and the walls tender. They are sold in Australia as green beans or French beans; the slender, round kind are sometimes labelled baby beans, the broad flat kind as flat, Italian or runner beans (some are true runner beans, *P. coccineus*, most are flat-podded varieties of the common bean), and the yellow wax beans as butter beans.
 
 ## Structure
 
@@ -357,7 +365,7 @@ The pod is a fleshy wall around a row of seeds, joined along two seams. In older
 
 ## Cooking
 
-Green beans are boiled, steamed, blanched for salads or cooked directly in a pan. Dropped into a large pot of well-salted water at a full boil, they are crisp-tender in three to five minutes, depending on their thickness. The large volume of water returns quickly to the boil and keeps the cooking short, and the beans keep their bright green. If they are to be served cold or reheated later, they are refreshed in iced water as soon as they are drained, which stops the cooking and fixes the colour. Beans cooked for long, or with an acid such as lemon juice or vinegar added before serving, turn olive-drab as their chlorophyll changes; dressings are therefore added at the table.
+Green beans are boiled, steamed, blanched for salads or cooked directly in a pan. Dropped into a large pot of well-salted water at a full boil, they are crisp-tender in three to five minutes, depending on their thickness. The large volume of water returns quickly to the boil and keeps the cooking short, and the beans keep their bright green. If they are to be served cold or reheated later, they are refreshed in iced water as soon as they are drained, which stops the cooking and fixes the colour. Beans cooked for long, or with an acid such as lemon juice or vinegar added before serving, turn olive-drab as their chlorophyll changes; a dressing goes on at the table.
 
 Beans are also cooked slowly to softness, in the manner of Greek *fasolakia*, braised in olive oil and tomato for 45 minutes or more, when they lose their colour but gain a sweet, rich flavour. Stir-fried over high heat, or blistered in a dry pan, they char and wrinkle. Raw beans contain a lectin, phytohaemagglutinin, which cooking destroys; they should not be eaten raw in quantity.
 
@@ -374,7 +382,7 @@ Beans are grown in Queensland through the winter, and in the south from late spr
     ],
     months: [11, 12, 1, 2, 3],
     sources: [MCGEE_VEG, { work: "alexander" }],
-    related: ["blanch", "refresh", "boiling-and-simmering", "legumes", "peas"],
+    related: ["blanch", "refresh", "boiling-and-simmering", "peas", "legumes", "vegetable-cooking-times"],
   },
   {
     slug: "peas",
@@ -397,7 +405,7 @@ Beans are grown in Queensland through the winter, and in the south from late spr
       "sugar snaps",
       "snap peas",
     ],
-    body: `The garden pea, *Pisum sativum*, is one of the oldest cultivated plants of the Middle East, grown for millennia as a dried seed. Eating peas fresh and green, before they mature, became fashionable in France in the seventeenth century, and the green pea has since become one of the most widely eaten of all vegetables, largely in frozen form.
+    body: `For most of its history the garden pea, *Pisum sativum*, one of the first crops of the ancient Middle East, was grown to be dried, and eaten as a pulse. Eating peas fresh and green, before they mature, became a fashion at the French court in the seventeenth century, and the green pea has since become one of the most widely eaten of all vegetables, most of it frozen.
 
 ## Shelling peas
 
@@ -409,7 +417,11 @@ Snow peas, called mangetout in Britain, are varieties bred for a flat pod withou
 
 ## Cooking
 
-Shelled fresh peas cook in two to four minutes in boiling salted water, frozen peas in one or two. They are classically braised with lettuce, spring onion and butter in the French manner, puréed for soup, stirred through risotto or pasta, or crushed with mint. Snow peas and sugar snaps are blanched for 30 seconds to a minute, or stir-fried briefly, and are also eaten raw. As with all green vegetables, long cooking or acid dulls their colour.
+Shelled fresh peas cook in two to four minutes in boiling salted water, frozen peas in one or two. They are classically braised with lettuce, spring onion and butter in the French manner, puréed for soup, stirred through risotto or pasta, or crushed with mint. Snow peas and sugar snaps are blanched for 30 seconds to a minute, or stir-fried briefly, and are also eaten raw. Like green beans, they dull to olive with long cooking or acid.
+
+## Buying and storing
+
+Peas in the pod are bought as close to picking as possible, kept cold in the refrigerator and shelled just before cooking, ideally the day they are bought. Snow peas should be flat, bright and crisp, with the seeds barely visible; sugar snaps plump and glossy, snapping cleanly. Both keep three or four days in a bag in the refrigerator. Frozen peas keep for months, and are cooked from frozen.
 
 ## Season
 
@@ -420,7 +432,7 @@ Fresh peas are a cool-season crop, at their best in late winter and spring; snow
     ],
     months: [8, 9, 10, 11],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "larousse" }],
-    related: ["green-beans", "blanch", "freezing", "risotto"],
+    related: ["green-beans", "blanch", "freezing", "risotto", "mint", "legumes"],
   },
   {
     slug: "sweet-corn",
@@ -449,7 +461,7 @@ Sweet corn is harvested in the south through summer and early autumn, from about
     substitutes: [{ name: "Frozen or tinned kernels", note: "In fritters, soups and salads" }],
     months: [12, 1, 2, 3],
     sources: [{ work: "mcgee" }, { work: "alexander" }],
-    related: ["grilling-and-barbecuing", "starch", "boiling-and-simmering"],
+    related: ["grilling-and-barbecuing", "starch", "boiling-and-simmering", "polenta", "soups"],
   },
   {
     slug: "mushrooms",
@@ -477,7 +489,7 @@ Sweet corn is harvested in the south through summer and early autumn, from about
       "pine mushrooms",
       "slippery jacks",
     ],
-    body: `Mushrooms are not plants. They are the reproductive structures of fungi, organisms that live as a mass of fine threads, the mycelium, in soil or wood and feed on organic matter, and that send up a mushroom to scatter their spores. The kitchen has long treated them as vegetables, but their substance differs: their cell walls are built of chitin, the material of insect shells, rather than cellulose, and they are rich in the free amino acids and nucleotides that give a savoury, umami taste.
+    body: `A mushroom is the spore-bearing body of a fungus, an organism that lives unseen as a mass of fine threads, the mycelium, in soil or wood, feeding on organic matter, and sends up mushrooms to scatter its spores. The kitchen has long treated them as vegetables, but their substance differs: their cell walls are built of chitin, the material of insect shells, rather than cellulose, and they are rich in the free amino acids and nucleotides that give a savoury, umami taste.
 
 ## Cultivated kinds
 
@@ -489,7 +501,7 @@ In autumn, two European species that grow under pine plantations, the **saffron 
 
 ## Cooking
 
-Mushrooms are about 90 per cent water and give much of it up when heated. In a crowded pan they stew in their own liquid; given room, high heat and enough fat, they first release their water, then, once it has evaporated, brown and develop a deep flavour. They are therefore cooked in batches, and salted towards the end, since salt draws out the water early. Mushrooms absorb fat readily at first and release some of it again as they collapse. They need not be peeled; they are wiped or brushed clean, or rinsed briefly just before cooking, which adds little water. Dried mushrooms, porcini and shiitake especially, are soaked in hot water, and the strained soaking liquid is a concentrated stock.
+Mushrooms are about 90 per cent water and give much of it up when heated. In a crowded pan they stew in their own liquid; given room, high heat and enough fat, they first release their water, then, once it has evaporated, brown and develop a deep flavour. A large quantity is cooked in batches, and salted towards the end, since salt draws out the water early. Mushrooms absorb fat readily at first and release some of it again as they collapse. They need not be peeled; they are wiped or brushed clean, or rinsed briefly just before cooking, which adds little water. Dried mushrooms, porcini and shiitake especially, are soaked in hot water, and the strained soaking liquid is a concentrated stock.
 
 ## Buying and storing
 
@@ -500,7 +512,7 @@ Mushrooms should be firm, dry and unblemished. They keep for up to a week in the
 Cultivated mushrooms are grown indoors and are of the same quality throughout the year. Wild pine mushrooms and slippery jacks appear from about March to May, after the autumn rains.`,
     substitutes: [{ name: "Dried porcini or shiitake", note: "Soaked, a little goes a long way for flavour" }],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "food-lab" }],
-    related: ["umami", "sauteing", "browning", "maillard-reaction"],
+    related: ["umami", "sauteing", "browning", "seaweed-and-dried-mushrooms", "savoury-depth"],
   },
   {
     slug: "asparagus",
@@ -509,7 +521,7 @@ Cultivated mushrooms are grown indoors and are of the same quality throughout th
     name: "Asparagus",
     summary: "The young shoots of a perennial plant, cut in spring and at their sweetest within a day or two of harvest.",
     aka: ["asparagus spears", "green asparagus", "white asparagus", "purple asparagus"],
-    body: `Asparagus, *Asparagus officinalis*, is a perennial plant of the Mediterranean and western Asia whose spears are the young shoots that grow from an underground crown each spring. A bed takes two or three years to establish and then crops for fifteen years or more, the spears being cut daily for some weeks before the plant is left to grow into its tall, feathery fern and replenish the crown. Most Australian asparagus is grown around Koo Wee Rup in Gippsland, Victoria, with earlier crops from Mildura and from South Australia and New South Wales.
+    body: `The spears of asparagus are the young shoots that a perennial plant of the Mediterranean and western Asia, *Asparagus officinalis*, sends up from its underground crown each spring. A bed takes two or three years to establish and then crops for fifteen years or more, the spears being cut daily for some weeks before the plant is left to grow into its tall, feathery fern and replenish the crown. Most Australian asparagus is grown around Koo Wee Rup in Gippsland, Victoria, with earlier crops from Mildura and from South Australia and New South Wales.
 
 ## Colours
 
@@ -533,7 +545,7 @@ Australian asparagus is cut from about late August to December, most heavily fro
     substitutes: [{ slug: "green-beans", name: "Green beans", note: "Thin beans, cooked the same way" }],
     months: [9, 10, 11],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "larousse" }],
-    related: ["hollandaise-and-bearnaise", "blanch", "roasting-vegetables", "seasons"],
+    related: ["hollandaise-and-bearnaise", "blanch", "roasting-vegetables", "seasons", "stalks-and-bulbs"],
   },
   {
     slug: "fruit",
@@ -546,13 +558,13 @@ Australian asparagus is cut from about late August to December, most heavily fro
 
 ## Why fruit is sweet
 
-Fruit has evolved to be eaten. A plant that surrounds its seeds with sweet, fragrant, brightly coloured flesh enlists animals to carry the seeds away and deposit them elsewhere. Until the seeds are mature, the fruit is kept unattractive: hard, green, sour and often astringent with tannins. As it ripens it softens, its starch and acids give way to sugars, its colour changes, and it produces the volatile compounds that make up its aroma. The process, and the gas ethylene that governs it in many fruits, is the subject of the essay on ripening.
+A plant that surrounds its seeds with sweet, fragrant, brightly coloured flesh enlists animals to eat the fruit and carry the seeds away, depositing them elsewhere. Until the seeds are mature, the fruit is kept unattractive, being hard, green, sour and often astringent with tannins. As it ripens it softens, its starch and acids give way to sugars, its colour changes, and it produces the volatile compounds that make up its aroma. The process, and the gas ethylene that governs it in many fruits, is the subject of the essay on ripening.
 
 ## The groups
 
 Fruits are grouped in the kitchen roughly by botanical family and by the kind of fruit they are. **Citrus** fruits are segmented berries with an oily, aromatic rind. **Stone fruit**, the peach, plum, apricot and cherry, each enclose a single seed in a hard stone; the mango is a stone fruit of another family. **Apples and pears**, with the quince, are pomes, in which the flesh grows from the base of the flower around a papery core. **Berries** in the cook's sense are small soft fruits eaten whole, though botanically only some are berries. The **tropical fruits** come from the warm north: bananas, pineapples, passionfruit and papaya, with the avocado, which is eaten as a vegetable but ripens as a fruit.
 
-Other fruits grown in Australia, among them grapes, figs, melons, kiwifruit and lychees, are not given entries of their own here.
+Grapes, kiwifruit, the melons, figs, pomegranates, lychees, persimmons, feijoas and rhubarb, which is a stalk but is cooked as a fruit, are described under more fruit.
 
 ## In the kitchen
 
@@ -566,7 +578,7 @@ Fruit tastes most of itself when it is grown in its season and picked close to r
       { title: "Subtropical and tropical", members: ["citrus", "tropical-fruit"] },
     ],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "larousse" }],
-    related: ["ripening", "produce", "jam-and-pectin", "acid"],
+    related: ["ripening", "more-fruit", "jam-and-pectin", "seasons", "australian-native-foods", "acid"],
   },
   {
     slug: "citrus",
@@ -581,11 +593,11 @@ Fruit tastes most of itself when it is grown in its season and picked close to r
 
 A citrus fruit is a specialised berry with three distinct layers. The outer rind, the **zest** or flavedo, is coloured and dotted with oil glands that hold the fruit's aromatic essential oils, chiefly limonene with smaller amounts of compounds particular to each kind. Beneath it lies the **pith** or albedo, a white, spongy layer rich in pectin and often bitter. The inside is divided into segments, each a sac filled with small, elongated juice vesicles, and held in a thin membrane.
 
-The juice carries the taste: sugars and citric acid in proportions that range from the lemon and lime, with around 5 to 6 per cent acid and little sugar, to the sweet orange and mandarin, in which sugar far exceeds acid. The zest carries the aroma. The two are used separately, and a dish can take the zest of a lemon for fragrance without its sourness, or the juice for acidity without the perfume.
+The juice carries the taste: sugars and citric acid in proportions that range from the lemon and lime, whose juice is about 5 per cent citric acid with little sugar, to the sweet orange and mandarin, in which sugar far exceeds acid. The zest carries the aroma. The two are used separately, and a dish can take the zest of a lemon for fragrance without its sourness, or the juice for acidity without the perfume.
 
 ## Using citrus
 
-Zest is removed with a fine grater or a peeler, taking only the coloured layer and leaving the bitter pith. The oils are volatile and are best added late in cooking or to cold dishes, or infused into sugar, fat or cream, which dissolves and holds them. Juice is squeezed at the last moment, since its flavour dulls within hours and it oxidises; a room-temperature fruit, rolled firmly on the bench first, yields more. Citrus juice is the commonest acid for finishing a dish, balancing fat and lifting flavours, and it "cooks" fish in ceviche by denaturing its proteins. The pith and the seeds are rich in pectin, which is why citrus peel sets a marmalade.
+Zest is removed with a fine grater or a peeler, taking only the coloured layer and leaving the bitter pith. The oils are volatile and are best added late in cooking or to cold dishes, or infused into sugar, fat or cream, which dissolves and holds them. Juice is squeezed at the last moment, since its flavour dulls within hours and it oxidises; a room-temperature fruit, rolled firmly on the bench first, yields more. Citrus juice is the commonest acid for finishing a dish, balancing fat and lifting flavours, and it "cooks" fish in ceviche by denaturing its proteins. The pith and the seeds are rich in pectin, and it is their pectin that sets a marmalade.
 
 ## Season and storage
 
@@ -604,11 +616,11 @@ Citrus fruits are non-climacteric: they do not ripen further once picked, and ga
     name: "Lemon",
     summary: "The most used of the sour citrus fruits, for its acid juice and its fragrant zest.",
     aka: ["lemons", "meyer lemon", "meyer lemons", "lemon juice", "lemon zest", "lemon rind"],
-    body: `The lemon, *Citrus limon*, is a hybrid of the citron and the bitter orange that probably arose in north-western India and reached the Mediterranean by the early centuries of the common era. Of all fruits it is the one most used to season other food, and a lemon is the acid of first resort in a great deal of cooking, from a squeeze over fried fish to the juice that brightens a soup or balances a rich sauce.
+    body: `No other fruit is used so much to season other food. A squeeze of lemon finishes fried fish, brightens a soup and balances a rich sauce, and in much Mediterranean and Middle Eastern cooking it is the acid of first resort. The lemon, *Citrus limon*, is a hybrid of the citron and the bitter orange that probably arose in north-western India and reached the Mediterranean by the early centuries of the common era.
 
 ## Varieties
 
-The commercial lemons in Australia are chiefly **Eureka** and **Lisbon**, the classic sour, aromatic, thick-skinned lemons with juice of about 5 to 6 per cent citric acid. Eureka crops through much of the year and is nearly thornless; Lisbon is a hardier tree with a main winter crop. The **Meyer lemon**, a cross between a lemon and a mandarin or orange, is rounder, with a thin, smooth, deep yellow skin and juice that is less sour and faintly floral; it is the lemon of countless Australian backyards. Recipes for preserved lemons and lemon curd turn out differently with Meyers, sweeter and less sharp.
+The commercial lemons in Australia are chiefly **Eureka** and **Lisbon**, sour and aromatic, with juice of about 5 per cent citric acid, or some 45 to 50 grams a litre. Eureka crops through much of the year and is nearly thornless; Lisbon is a hardier tree with a main winter crop. The **Meyer lemon**, a cross between a lemon and a mandarin or orange, is rounder, with a thin, smooth, deep yellow skin and juice that is less sour and faintly floral; it is the lemon of countless Australian backyards. Recipes for preserved lemons and lemon curd turn out differently with Meyers, sweeter and less sharp.
 
 ## In the kitchen
 
@@ -627,7 +639,7 @@ Lemons are available throughout the year, as the Eureka crops more or less conti
     ],
     months: [6, 7, 8, 9],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "sfah" }],
-    related: ["citrus", "zest", "preserved-lemons", "acid", "seasoning-a-dish"],
+    related: ["citrus", "zest", "preserved-lemons", "acid", "seasoning-a-dish", "custards"],
   },
   {
     slug: "lime",
@@ -640,7 +652,7 @@ Lemons are available throughout the year, as the Eureka crops more or less conti
 
 ## Character
 
-A Tahitian lime is roughly the size of a small lemon and slightly more acid, with a sharper, greener, more floral aroma. Left on the tree it ripens to yellow and becomes juicier, and Australian growers sell some fruit when it is turning; there is nothing wrong with a yellowing lime, though it is often discounted. The zest is fragrant and less bitter than a lemon's.
+A Tahitian lime is roughly the size of a small lemon. Its juice is about as acid, measured, as a lemon's, but it tastes sharper, and its aroma is greener and more floral. Left on the tree it ripens to yellow and becomes juicier, and Australian growers sell some fruit when it is turning; there is nothing wrong with a yellowing lime, though it is often discounted. The zest is fragrant and less bitter than a lemon's.
 
 ## In the kitchen
 
@@ -652,14 +664,14 @@ Choose limes that are heavy, smooth-skinned and give slightly when squeezed; har
 
 ## Season
 
-Tahitian limes are grown in Queensland and northern New South Wales and the Northern Territory, and are in good supply through most of the year. They are most plentiful and cheapest from about January to April and scarcest and dearest in winter.`,
+Tahitian limes are grown chiefly in Queensland, from Bundaberg north to the Atherton Tableland, with smaller crops in northern New South Wales and the Northern Territory, and they are in the shops all year. Supply is heaviest and prices lowest from about January to April; June to August are the leanest months.`,
     substitutes: [
       { slug: "lemon", name: "Lemon", note: "Less sharp and less floral" },
       { slug: "finger-lime", name: "Finger lime", note: "As a garnish, not for juice" },
     ],
     months: [1, 2, 3, 4],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["citrus", "ceviche", "zest", "acid"],
+    related: ["citrus", "ceviche", "zest", "dressings-and-dipping-sauces", "kaffir-lime-leaves"],
   },
   {
     slug: "orange",
@@ -700,14 +712,14 @@ A good orange is heavy for its size, with a firm, fine-textured skin; colour is 
 
 ## Season
 
-Navels are at their best from June to September, Valencias from November to February.`,
+Navels, which make up most of the fresh crop, are at their best from June to September. Valencias carry the supply through the summer, from about November to February.`,
     substitutes: [
       { slug: "mandarin", name: "Mandarin", note: "Sweeter and more aromatic" },
       { name: "Tangelo", note: "Juicier, with more acid" },
     ],
     months: [6, 7, 8, 9],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["citrus", "zest", "jam-and-pectin", "duck"],
+    related: ["citrus", "zest", "jam-and-pectin", "duck", "mandarin"],
   },
   {
     slug: "mandarin",
@@ -716,7 +728,7 @@ Navels are at their best from June to September, Valencias from November to Febr
     name: "Mandarin",
     summary: "A small, loose-skinned, sweet citrus fruit, the common winter fruit of Australian lunchboxes.",
     aka: ["mandarins", "tangerine", "tangerines", "clementine", "clementines", "imperial mandarin", "imperial mandarins", "murcott", "murcott mandarins"],
-    body: `The mandarin, *Citrus reticulata*, is one of the ancestral citrus species, native to southern China and northern Vietnam, and a parent of the sweet orange and the grapefruit. It is distinguished by its small, slightly flattened fruit, its thin, loose skin that peels away easily by hand, and segments that separate readily. Tangerine is an old name for the deeper orange-red mandarins, and clementines are a group of small, usually seedless mandarins grown chiefly in the Mediterranean; in Australia all are sold as mandarins.
+    body: `One of the few ancestral species from which nearly all cultivated citrus descends, the mandarin, *Citrus reticulata*, is native to southern China and northern Vietnam, and is a parent of the sweet orange and, through it, the grapefruit. It is distinguished by its small, slightly flattened fruit, its thin, loose skin that peels away easily by hand, and segments that separate readily. Tangerine is an old name for the deeper orange-red mandarins, and clementines are a group of small, usually seedless mandarins grown chiefly in the Mediterranean; in Australia all are sold as mandarins.
 
 ## Australian varieties
 
@@ -732,11 +744,11 @@ Mandarins should be heavy, glossy and firm, without soft spots; a puffy skin tha
 
 ## Season
 
-Mandarins are at their best from April to August, Imperials early and Murcotts late.`,
+Mandarins are at their best from April to September: Imperials from April to about July, then Afourers and other mid-season varieties, and Murcotts last, into early spring.`,
     substitutes: [{ slug: "orange", name: "Orange", note: "Less sweet and aromatic" }],
-    months: [4, 5, 6, 7, 8],
+    months: [4, 5, 6, 7, 8, 9],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["citrus", "orange", "zest"],
+    related: ["citrus", "orange", "zest", "ice-cream-and-frozen-desserts"],
   },
   {
     slug: "grapefruit",
@@ -745,7 +757,7 @@ Mandarins are at their best from April to August, Imperials early and Murcotts l
     name: "Grapefruit",
     summary: "A large, bitter-sweet citrus fruit with white, pink or red flesh, eaten fresh and in salads.",
     aka: ["grapefruits", "ruby grapefruit", "ruby red grapefruit", "pink grapefruit", "white grapefruit"],
-    body: `The grapefruit, *Citrus* × *paradisi*, is a natural hybrid of the pummelo and the sweet orange that was first recorded in Barbados in the eighteenth century; the name is said to come from the way the fruit hangs in clusters. It is the largest of the commonly sold citrus fruits apart from the pummelo itself, and the most bitter of those eaten raw.
+    body: `Where most citrus came out of Asia, the grapefruit, *Citrus* × *paradisi*, arose in the Caribbean, as a chance hybrid of the pummelo and the sweet orange first recorded in Barbados in the eighteenth century. Its English name is said to come from the way the fruit hangs in clusters, like grapes. It is the largest of the commonly sold citrus fruits apart from the pummelo itself, and the most bitter of those eaten raw.
 
 ## Character
 
@@ -770,7 +782,7 @@ Grapefruit are harvested through winter and into spring, and are at their best f
     ],
     months: [6, 7, 8, 9, 10],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["citrus", "orange"],
+    related: ["citrus", "orange", "avocado", "prawns", "ice-cream-and-frozen-desserts"],
   },
   {
     slug: "finger-lime",
@@ -779,7 +791,7 @@ Grapefruit are harvested through winter and into spring, and are at their best f
     name: "Finger lime",
     summary: "A native Australian citrus whose finger-shaped fruit is filled with small, separate, sharp-tasting juice vesicles.",
     aka: ["finger limes", "native finger lime", "native finger limes", "citrus caviar", "lime caviar"],
-    body: `The finger lime, *Citrus australasica*, is a thorny understorey shrub of the subtropical rainforests of south-east Queensland and northern New South Wales, and one of six citrus species native to Australia. It was used by Aboriginal people of the region long before European settlement, and since the 1990s it has been grown commercially, first for restaurants and increasingly for retail sale.
+    body: `Of the six citrus species native to Australia, the finger lime, *Citrus australasica*, is the one now grown widely for market. It is a thorny understorey shrub of the subtropical rainforests of south-east Queensland and northern New South Wales. It was used by Aboriginal people of the region long before European settlement, and since the 1990s it has been grown commercially, first for restaurants and increasingly for retail sale.
 
 ## Character
 
@@ -795,11 +807,11 @@ Finger limes should be firm and plump, without wrinkled or soft skin. They keep 
 
 ## Season
 
-The main harvest runs from about January to June, varying with district and variety, and is heaviest from about March to May. Some growers supply fruit for most of the year.`,
+The main harvest runs from about January to June, varying with district and variety, and fruit is picked in volume from about February to May. Frozen fruit is sold for the rest of the year, and a few growers supply fresh fruit out of season.`,
     substitutes: [{ slug: "lime", name: "Lime", note: "Juice or finely diced segments, without the texture" }],
     months: [2, 3, 4, 5],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["citrus", "lime", "ceviche", "shellfish"],
+    related: ["citrus", "lime", "ceviche", "oysters", "australian-native-foods", "native-ingredients"],
   },
   {
     slug: "stone-fruit",
@@ -820,7 +832,7 @@ Their kernels, like apple seeds, contain amygdalin, which releases traces of hyd
 
 Peaches, nectarines, plums and apricots are climacteric fruits: they soften and grow juicier and more aromatic after harvest, though they gain no sugar, which comes only from the tree. Fruit picked too immature never ripens properly, but fruit picked at a sound, firm-ripe stage will soften on the bench in one to three days. Cherries are non-climacteric and do not improve after picking. Mangoes, like peaches, ripen fully off the tree.
 
-Stone fruit is especially prone to chilling injury. Hard fruit stored in the refrigerator, particularly in the range of about 2 to 8 °C, may develop *internal breakdown*, in which the flesh becomes dry and mealy (*woolly*) or browns around the stone, and fails to ripen when warmed. Stone fruit is therefore ripened at room temperature and refrigerated only once ripe, and then for no more than a few days.
+Hard stone fruit is also prone to a form of chilling injury, described under ripening, in which fruit held at refrigerator temperatures turns dry and mealy, or browns at the stone, and never ripens properly. It is ripened at room temperature and refrigerated only once ripe, for a few days at most.
 
 ## In the kitchen
 
@@ -834,7 +846,7 @@ Stone fruit should smell of itself at the stalk end, feel heavy, and give slight
       { title: "Tropical", members: ["mango"] },
     ],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["ripening", "fruit", "jam-and-pectin", "poaching"],
+    related: ["ripening", "fruit", "jam-and-pectin", "poaching", "nuts-and-seeds"],
   },
   {
     slug: "peach",
@@ -843,7 +855,7 @@ Stone fruit should smell of itself at the stalk end, feel heavy, and give slight
     name: "Peach",
     summary: "A fragrant, downy-skinned stone fruit of summer, with white or yellow flesh that clings to or separates from its stone.",
     aka: ["peaches", "white peach", "white peaches", "yellow peach", "yellow peaches", "donut peach", "donut peaches", "flat peach", "flat peaches"],
-    body: `The peach, *Prunus persica*, was domesticated in China several thousand years ago and travelled west along the trade routes through Persia, which gave it its botanical name. It is the most widely grown stone fruit after the plum, and the summer fruit most closely associated with fragrance.
+    body: `Chinese growers domesticated the peach several thousand years ago, and it travelled west along the trade routes through Persia, which gave it its botanical name, *Prunus persica*. It is the most widely grown of the *Prunus* fruits. In Australia most peaches for canning come from Victoria's Goulburn Valley, and fresh fruit from orchards across the stone-fruit districts.
 
 ## Kinds
 
@@ -866,7 +878,7 @@ Australian peaches are harvested from November to April, and are at their best f
     ],
     months: [12, 1, 2],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "escoffier" }],
-    related: ["stone-fruit", "nectarine", "ripening", "poaching"],
+    related: ["stone-fruit", "nectarine", "ripening", "poaching", "raspberry"],
   },
   {
     slug: "nectarine",
@@ -875,7 +887,7 @@ Australian peaches are harvested from November to April, and are at their best f
     name: "Nectarine",
     summary: "A smooth-skinned peach, with the same white or yellow flesh and a slightly firmer texture.",
     aka: ["nectarines", "white nectarine", "white nectarines", "yellow nectarine", "yellow nectarines"],
-    body: `The nectarine is not a separate fruit but a peach, *Prunus persica*, carrying a single recessive gene that makes its skin smooth instead of downy. Nectarines arise naturally on peach trees and peaches occasionally from nectarine stones, and the two have been recorded in Europe together since the seventeenth century. Modern breeding has made nectarines larger, redder and firmer than the old varieties, and they now rival peaches in Australian production.
+    body: `The nectarine is not a separate fruit but a peach, *Prunus persica*, carrying a single recessive gene that makes its skin smooth instead of downy. Nectarines arise naturally on peach trees and peaches occasionally from nectarine stones, and the two have been recorded in Europe together since the seventeenth century. Modern breeding has made nectarines larger, redder and firmer than the old varieties.
 
 ## Character
 
@@ -895,7 +907,7 @@ Nectarines follow the peach season, from November to April, and are at their bes
     substitutes: [{ slug: "peach", name: "Peach", note: "Interchangeable; peel it for cooking" }],
     months: [12, 1, 2],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["stone-fruit", "peach", "ripening"],
+    related: ["stone-fruit", "peach", "ripening", "pork", "grilling-and-barbecuing"],
   },
   {
     slug: "plum",
@@ -912,11 +924,11 @@ The **Japanese plum**, *Prunus salicina*, in fact originated in China and was de
 
 ## European plums
 
-The **European plum**, *P. domestica*, is generally oval, with firmer, denser, less juicy flesh that is often freestone and higher in sugar. The prune plums, such as d'Agen, are dried whole into prunes; Australia's prune industry is centred on the Riverina around Young. Damsons, small, dark and astringent, are made into jam and gin. Greengages are sweet, green European plums. These are later fruit, in late summer and autumn.
+The **European plum**, *P. domestica*, is generally oval, with firmer, denser, less juicy flesh that is often freestone and higher in sugar. The prune plums, such as d'Agen, are dried whole into prunes; Australia's prune industry is centred on the Riverina, around Griffith and Leeton, and on Young. Damsons, small, dark and astringent, are made into jam and gin. Greengages are sweet, green European plums. These are later fruit, in late summer and autumn.
 
 ## In the kitchen
 
-Plums cook superbly: their skins colour the cooking juices deep red and lend acidity, and they hold together well. They are stewed, roasted with spices or red wine, baked into cakes and clafoutis, and made into jam, chutney and the plum sauces of Chinese and Australian cooking. Their sharpness suits rich meats such as pork and duck. Raw, a ripe blood plum is one of the best fruits of summer.
+Plums take to cooking better than most fruit. Their skins colour the juices deep red and add acidity, and the flesh holds together. They are stewed, roasted with spices or red wine, baked into cakes and clafoutis, and made into jam, chutney and the plum sauces of Chinese and Australian cooking, and their sharpness suits rich meats such as pork and duck. A plum that is to be cooked can be a little underripe; one to be eaten raw should be soft and fragrant.
 
 ## Buying and storing
 
@@ -928,7 +940,7 @@ Japanese plums are at their best from December to February; European plums from 
     substitutes: [{ slug: "apricot", name: "Apricot", note: "Less juicy, in cakes and tarts" }],
     months: [12, 1, 2, 3],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["stone-fruit", "jam-and-pectin", "duck"],
+    related: ["stone-fruit", "jam-and-pectin", "duck", "pork", "condiments"],
   },
   {
     slug: "apricot",
@@ -945,7 +957,7 @@ Apricots are fragile. Their flavour depends heavily on ripening on the tree, and
 
 ## In the kitchen
 
-Cooking brings apricots into their own: halved and poached, baked in tarts with frangipane, roasted with honey, or stewed to a thick, sharp purée. Apricot jam, sieved and warmed, is the standard glaze for fruit tarts. Apricots pair with almonds, which are their botanical cousin, with vanilla and cardamom, and with lamb and chicken in the cooking of Morocco and the Middle East. Dried apricots, which are usually treated with sulphur dioxide to keep their orange colour, are an Australian specialty of the Riverland and Murray districts; untreated ones dry to brown and have a deeper, toffee flavour.
+Even an ordinary apricot improves with heat. It is halved and poached, baked in tarts over frangipane, roasted with honey, or stewed to a thick, sharp purée. Apricot jam, sieved and warmed, is the standard glaze for fruit tarts. Apricots pair with almonds, which are their botanical cousin, with vanilla and cardamom, and with lamb and chicken in the cooking of Morocco and the Middle East. Dried apricots, which are usually treated with sulphur dioxide to keep their orange colour, are an Australian specialty of the Riverland and Murray districts; untreated ones dry to brown and have a deeper, toffee flavour.
 
 ## Buying and storing
 
@@ -953,14 +965,14 @@ Choose apricots that are a deep orange with no green near the stem, plump and sl
 
 ## Season
 
-Australian apricots are a short crop, from about November to January, and are at their best in December.`,
+Australian apricots are a short crop, from about November to January, at its height in December.`,
     substitutes: [
       { slug: "peach", name: "Peach or nectarine", note: "Juicier and milder" },
       { slug: "plum", name: "Plum", note: "Sharper, and colours the dish red" },
     ],
     months: [11, 12, 1],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["stone-fruit", "jam-and-pectin", "ripening"],
+    related: ["stone-fruit", "jam-and-pectin", "ripening", "pastry", "lamb"],
   },
   {
     slug: "cherries",
@@ -973,7 +985,7 @@ Australian apricots are a short crop, from about November to January, and are at
 
 ## Character
 
-Cherries are non-climacteric: they do not ripen further once picked, and are harvested ripe. Their flavour, sweetness and colour are therefore fixed at purchase. A good cherry is firm and crisp, with a taut skin, a green, flexible stalk and deep colour for its variety. A dried brown stalk shows that the fruit has been off the tree for some time.
+Cherries neither ripen nor sweeten once picked; they are harvested ripe, and their flavour, sweetness and colour are fixed at purchase. A good cherry is firm and crisp, with a taut skin, a green, flexible stalk and deep colour for its variety. A dried brown stalk shows that the fruit has been off the tree for some time.
 
 ## In the kitchen
 
@@ -985,11 +997,11 @@ Cherries are refrigerated as soon as they are bought, unwashed, and keep for up 
 
 ## Season
 
-The Australian cherry season is short, from about mid-November to January, beginning in New South Wales around Young and Orange and in the Adelaide Hills, and ending with Victorian and Tasmanian fruit, some of which runs into February. Cherries are traditionally a fruit of the Australian Christmas.`,
+The Australian cherry season lasts about a hundred days. The first fruit is picked in late October or November in New South Wales, around Young and Orange, and in northern Victoria; the season ends in February with fruit from Tasmania and the cooler hills. Most of the crop is picked in December and January, and cherries are traditionally a fruit of the Australian Christmas.`,
     substitutes: [{ slug: "plum", name: "Dark plums", note: "In cooked dishes" }],
-    months: [11, 12, 1],
+    months: [12, 1],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "larousse" }],
-    related: ["stone-fruit", "ripening", "duck"],
+    related: ["stone-fruit", "ripening", "duck", "chocolate", "batters"],
   },
   {
     slug: "mango",
@@ -998,7 +1010,7 @@ The Australian cherry season is short, from about mid-November to January, begin
     name: "Mango",
     summary: "A tropical stone fruit with rich, aromatic flesh, grown in northern Australia and in season through the summer.",
     aka: ["mangoes", "mangos", "kensington pride", "kensington pride mango", "bowen mango", "calypso mango", "r2e2", "green mango", "green mangoes"],
-    body: `The mango, *Mangifera indica*, is native to the region between north-eastern India and Myanmar and has been cultivated in India for at least four thousand years. It belongs to the Anacardiaceae, the family of the cashew and the pistachio, and is a drupe with a large, flat, fibrous stone. In Australia it is grown across the north, in the Northern Territory around Darwin and Katherine, in north Queensland around Mareeba and Bowen, and in the Kimberley.
+    body: `India has cultivated the mango, *Mangifera indica*, for at least four thousand years, and the tree is native to the region between north-eastern India and Myanmar. It belongs to the Anacardiaceae, the family of the cashew and the pistachio, and is a drupe with a large, flat, fibrous stone. In Australia it is grown across the north, in the Northern Territory around Darwin and Katherine, in north Queensland around Mareeba and Bowen, and in the Kimberley.
 
 ## Varieties
 
@@ -1006,7 +1018,7 @@ The traditional Australian mango is the **Kensington Pride**, also called the Bo
 
 ## Ripening and handling
 
-Mangoes are climacteric and ripen fully off the tree. A mango is ripe when it gives to gentle pressure and smells sweet at the stem end; skin colour varies by variety and is no sure guide. Mangoes ripen at room temperature and are refrigerated only when ripe; below about 10 °C an unripe mango suffers chilling injury, its skin greying and its flesh failing to ripen. The sap and skin contain urushiol-related compounds, of the kind found in poison ivy, that can irritate sensitive skin.
+Mangoes are climacteric and ripen fully off the tree. A mango is ripe when it gives to gentle pressure and smells sweet at the stem end; skin colour varies by variety and is no sure guide. Mangoes ripen at room temperature and are refrigerated only when ripe. Held below about 10 to 13 °C, the threshold varying with variety, an unripe mango suffers chilling injury, its skin greying or pitting and its flesh failing to ripen. Ripe fruit tolerates the refrigerator for a few days. The sap and skin contain urushiol-related compounds, of the kind found in poison ivy, that can irritate sensitive skin.
 
 ## In the kitchen
 
@@ -1014,14 +1026,14 @@ The usual way to cut a mango is to slice the two cheeks from either side of the 
 
 ## Season
 
-The Australian season begins with Northern Territory fruit in September and runs to March, and is at its best from November to February.`,
+The Australian season opens with Northern Territory fruit in September and moves on to Queensland, from Bowen and the Burdekin to Mareeba, and to Western Australia, with the last fruit in March. Supply is heaviest from October to January, peaking around Christmas.`,
     substitutes: [
       { slug: "peach", name: "Peach", note: "In salads and desserts" },
       { slug: "papaya", name: "Papaya", note: "Less sweet and aromatic" },
     ],
-    months: [11, 12, 1, 2],
+    months: [10, 11, 12, 1],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["stone-fruit", "tropical-fruit", "ripening"],
+    related: ["stone-fruit", "tropical-fruit", "ripening", "glutinous-rice", "ice-cream-and-frozen-desserts"],
   },
   {
     slug: "apples-and-pears",
@@ -1034,9 +1046,9 @@ The Australian season begins with Northern Territory fruit in September and runs
 
 ## What they share
 
-The pomes are firm fruits with a high proportion of air between their cells, which is why a cut apple floats and why a fresh one is crisp. Their flesh contains phenolic compounds and the enzyme polyphenol oxidase, which together brown the cut surface within minutes on exposure to air; acid, such as lemon juice, slows the reaction, and cooking stops it. They are rich in pectin, especially in the skin and core, and so set well into jams, jellies and pastes. Their seeds, like stone fruit kernels, contain small quantities of amygdalin.
+The pomes are firm fruits with a high proportion of air between their cells, enough to make an apple float. Their flesh contains phenolic compounds and the enzyme polyphenol oxidase, which together brown the cut surface within minutes on exposure to air; acid, such as lemon juice, slows the reaction, and cooking stops it. They are rich in pectin, especially in the skin and core, and so set well into jams, jellies and pastes. Their seeds, like stone fruit kernels, contain small quantities of amygdalin.
 
-They are climacteric, producing large amounts of ethylene as they ripen. Apples are picked mature and are ripe or nearly so at harvest; pears are picked mature but hard and must be ripened off the tree. Both are stored commercially in controlled-atmosphere rooms, cold and with reduced oxygen, which slow their respiration so far that an apple picked in April can be sold in good condition the following summer. Apples and pears give off enough ethylene to hasten the ripening and decline of other produce stored with them.
+They are climacteric, producing large amounts of ethylene as they ripen. Apples are picked mature and are ripe or nearly so at harvest; pears are picked mature but hard and must be ripened off the tree. Both are stored commercially for months in cold, low-oxygen rooms, as the essay on ripening describes. Apples and pears give off enough ethylene to hasten the ripening and decline of other produce stored with them.
 
 ## How they differ
 
@@ -1050,7 +1062,7 @@ Apples and pears are eaten fresh, in salads with cheese, nuts and bitter leaves,
 
 Apples are grown in the Huon Valley and the north of Tasmania, the Goulburn Valley and the Yarra Valley in Victoria, the Adelaide Hills, Batlow and Orange in New South Wales, Stanthorpe in Queensland, and the south-west of Western Australia. Pears are grown chiefly in the Goulburn Valley around Shepparton.`,
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "larousse" }],
-    related: ["ripening", "fruit", "jam-and-pectin", "pork"],
+    related: ["ripening", "fruit", "jam-and-pectin", "pork", "pastry"],
   },
   {
     slug: "apple",
@@ -1080,7 +1092,7 @@ Apples are grown in the Huon Valley and the north of Tasmania, the Goulburn Vall
 
 ## Australian varieties
 
-**Granny Smith** arose as a chance seedling in the orchard of Maria Ann Smith at Eastwood in Sydney in the 1860s. It is a bright green, very crisp, tart apple that keeps exceptionally well, and it is the common Australian cooking apple. **Pink Lady**, the trademarked name for the variety Cripps Pink, was bred in Western Australia in the 1970s from Golden Delicious and Lady Williams; it is firm, sweet-tart and late-ripening. Among the others widely sold are **Royal Gala**, sweet and mild, early in the season; **Fuji**, very sweet and dense; **Red Delicious**, mild and softer; and and **Jazz** and **Kanzi**, modern crosses that are crisp and sweet-sharp.
+**Granny Smith** arose as a chance seedling in the orchard of Maria Ann Smith at Eastwood in Sydney in the 1860s. It is a bright green, very crisp, tart apple that keeps exceptionally well, and it is the common Australian cooking apple. **Pink Lady**, the trademarked name for the variety Cripps Pink, was bred in Western Australia in the 1970s from Golden Delicious and Lady Williams; it is firm, sweet-tart and late-ripening. Among the others widely sold are **Royal Gala**, sweet and mild, early in the season; **Fuji**, very sweet and dense; **Red Delicious**, mild and softer; and **Jazz** and **Kanzi**, modern crosses that are crisp and sweet-sharp.
 
 ## Cooking
 
@@ -1088,7 +1100,7 @@ Apples differ greatly in how they behave when cooked, according to their structu
 
 ## Buying and storing
 
-Apples should be firm, with no soft or bruised patches; the colour of the skin varies by variety and with sun exposure. They soften far faster at room temperature than in the refrigerator, and are kept cold, in a bag in the crisper, where they hold their crispness for weeks. They give off ethylene, and are kept away from leafy vegetables.
+Apples should be firm, with no soft or bruised patches; the colour of the skin varies by variety and with sun exposure. They soften far faster at room temperature than in the refrigerator, and are kept cold, in a bag in the crisper, where they hold their crispness for weeks. They give off ethylene, and are kept away from leafy vegetables. An apple whose flesh has turned soft and mealy, its cells separating rather than breaking crisply when bitten, has been stored too long or too warm, and is better cooked down into a sauce than eaten.
 
 ## Season
 
@@ -1096,7 +1108,7 @@ Australian apples are harvested from February to May, Gala first and Pink Lady a
     substitutes: [{ slug: "pear", name: "Pear", note: "Softer and sweeter; choose firm pears for cooking" }],
     months: [3, 4, 5, 6],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["apples-and-pears", "pear", "pastry", "ripening"],
+    related: ["apples-and-pears", "pear", "pastry", "pork", "apple-cider-vinegar"],
   },
   {
     slug: "pear",
@@ -1121,11 +1133,11 @@ Australian apples are harvested from February to May, Gala first and Pink Lady a
       "nashi pear",
       "nashi pears",
     ],
-    body: `The European pear, *Pyrus communis*, has been cultivated around the Mediterranean since antiquity and was the subject of intense breeding in France and Belgium in the eighteenth and nineteenth centuries, from which many of today's varieties descend. Its flesh is finer and juicier than an apple's and, when ripe, melting and buttery.
+    body: `Most of the pears grown today descend from the intense breeding of the European pear, *Pyrus communis*, in France and Belgium in the eighteenth and nineteenth centuries, though the tree had been grown around the Mediterranean since antiquity. Its flesh is finer and juicier than an apple's and, when ripe, melting and buttery.
 
 ## Ripening
 
-Pears are one of the few fruits that ripen badly on the tree. Left to soften there, they turn mealy and brown at the core. They are therefore picked mature but hard, and ripened at room temperature, which takes from a few days to a week. A pear is ripe when the flesh near the stem gives slightly to gentle pressure from the thumb; the body remains firmer, and by the time it softens the fruit is often overripe. Ripening can be hastened by putting pears in a paper bag with a banana or an apple. Ripe pears are then refrigerated to hold them.
+Pears are one of the few fruits that ripen badly on the tree. Left to soften there, they turn mealy and brown at the core. Growers pick them mature but hard, and ripened at room temperature, which takes from a few days to a week. A pear is ripe when the flesh near the stem gives slightly to gentle pressure from the thumb; the body remains firmer, and by the time it softens the fruit is often overripe. Ripening can be hastened by putting pears in a paper bag with a banana or an apple. Ripe pears are then refrigerated to hold them.
 
 ## Varieties
 
@@ -1141,7 +1153,7 @@ Australian pears are harvested from about January to April, Williams first and P
     substitutes: [{ slug: "apple", name: "Apple", note: "Crisper and sharper" }],
     months: [2, 3, 4, 5, 6],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["apples-and-pears", "ripening", "poaching"],
+    related: ["apples-and-pears", "ripening", "poaching", "blue-cheese", "quince"],
   },
   {
     slug: "quince",
@@ -1150,11 +1162,11 @@ Australian pears are harvested from about January to April, Williams first and P
     name: "Quince",
     summary: "A hard, fragrant pome fruit, inedible raw, that slow cooking turns soft and deep rose red.",
     aka: ["quinces", "quince paste", "membrillo"],
-    body: `The quince, *Cydonia oblonga*, is native to the Caucasus and northern Iran and was cultivated in the ancient Near East before the apple. Its large, pear- or apple-shaped fruit is covered in a grey down that rubs off to reveal a golden-yellow skin, and a single ripe quince scents a room. It was once commonly grown in Australian orchards and gardens and is again widely sold in autumn.
+    body: `A single ripe quince scents a room. The fruit of *Cydonia oblonga*, a tree native to the Caucasus and northern Iran and cultivated in the Near East since ancient times, it is large, pear- or apple-shaped and covered in a grey down that rubs off to reveal a golden-yellow skin. It was once commonly grown in Australian orchards and gardens and is again widely sold in autumn.
 
 ## Character
 
-Raw, the flesh is hard, dry and astringent, from its high content of tannins, and it is almost never eaten uncooked. Long, gentle cooking transforms it. The flesh softens, and the colourless phenolic compounds in it, procyanidins, are converted by heat and acid into anthocyanin pigments, so that the pale flesh turns first pink and then, after several hours, a deep garnet red. The flavour becomes honeyed and floral. The quince is also very high in pectin, which is why it is the classic fruit for pastes and jellies; the word marmalade comes from the Portuguese for quince, *marmelo*.
+Raw, the flesh is hard, dry and astringent, from its high content of tannins, and it is almost never eaten uncooked. Long, gentle cooking transforms it. The flesh softens, and the colourless phenolic compounds in it, procyanidins, are converted by heat and acid into anthocyanin pigments, so that the pale flesh turns first pink and then, after several hours, a deep garnet red. The flavour becomes honeyed and floral. The quince is also very high in pectin and sets readily, and it is the classic fruit for pastes and jellies; the word marmalade comes from the Portuguese for quince, *marmelo*.
 
 ## In the kitchen
 
@@ -1166,11 +1178,11 @@ Choose quinces that are firm, fragrant and fully yellow, without soft brown patc
 
 ## Season
 
-Quinces are harvested from March to June and are at their best in April and May.`,
+Quinces are harvested from March to June, most of them in April and May.`,
     substitutes: [{ slug: "pear", name: "Firm pear", note: "Poached; less fragrant, and does not turn red" }],
     months: [3, 4, 5, 6],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "larousse" }],
-    related: ["apples-and-pears", "jam-and-pectin", "poaching"],
+    related: ["apples-and-pears", "jam-and-pectin", "poaching", "cheese", "lamb"],
   },
   {
     slug: "berries",
@@ -1183,9 +1195,9 @@ Quinces are harvested from March to June and are at their best in April and May.
 
 ## What they share
 
-Berries have thin or no skins, a high proportion of water and sugar, and delicate cells that bruise and break under their own weight. They are among the most perishable of fruits, prone to the grey mould *Botrytis*, which spreads from fruit to fruit in a punnet within a day or two at room temperature. All of them are non-climacteric: they do not ripen or sweeten after picking, though they soften and may change colour. A berry should therefore be bought ripe and eaten soon after.
+Berries have thin or no skins, a high proportion of water and sugar, and delicate cells that bruise and break under their own weight. They are among the most perishable of fruits, prone to the grey mould *Botrytis*, which spreads from fruit to fruit in a punnet within a day or two at room temperature. All of them are non-climacteric: they do not ripen or sweeten after picking, though they soften and may change colour. A berry is bought ripe and eaten soon after.
 
-They are also rich in pigments, the red, purple and blue anthocyanins, which change colour with acidity: redder in acid conditions and bluer or greyer in alkaline ones, which is why blueberries can turn greenish in a batter containing too much bicarbonate of soda.
+Their red, purple and blue pigments are anthocyanins, which change colour with acidity, turning redder in acid conditions and bluer, greyer or even greenish in alkaline ones, as in a batter with too much bicarbonate of soda.
 
 ## Handling
 
@@ -1199,7 +1211,7 @@ Berries are eaten fresh with cream, yoghurt or ice cream, on pavlova and in tart
 
 Berries are summer fruit in the south, but Australian growers now supply strawberries and blueberries for most of the year, from Queensland and northern New South Wales in the winter and spring and from Victoria, Tasmania and Western Australia in the summer.`,
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["fruit", "coulis", "jam-and-pectin", "freezing"],
+    related: ["fruit", "coulis", "jam-and-pectin", "freezing", "meringue", "ice-cream-and-frozen-desserts"],
   },
   {
     slug: "strawberry",
@@ -1224,11 +1236,11 @@ Choose berries that are glossy, firm and evenly red, with fresh green calyxes, a
 
 ## Season
 
-Queensland's Sunshine Coast supplies the winter and spring crop, from about June to October, and Victoria, Tasmania and Western Australia the late-spring and summer crop. Supply is greatest and quality highest from about August to December.`,
+South-east Queensland, from Caboolture and Wamuran to the Sunshine Coast, grows the winter and spring crop, from about June to October, and is the largest producing state. Victoria, Tasmania, South Australia and Western Australia supply the summer crop, from about October into autumn, at its height from December to March. Supply is greatest from about August to December, when the Queensland crop is at its height and the southern crops begin.`,
     substitutes: [{ slug: "raspberry", name: "Raspberry", note: "Softer and sharper" }],
     months: [8, 9, 10, 11, 12],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["berries", "jam-and-pectin", "osmosis"],
+    related: ["berries", "jam-and-pectin", "osmosis", "meringue", "balsamic-vinegar"],
   },
   {
     slug: "raspberry",
@@ -1237,7 +1249,7 @@ Queensland's Sunshine Coast supplies the winter and spring crop, from about June
     name: "Raspberry",
     summary: "A soft, hollow, sharply aromatic berry made of many small drupelets, the most fragile of the common berries.",
     aka: ["raspberries", "frozen raspberries"],
-    body: `The raspberry, *Rubus idaeus*, grows wild across Europe and northern Asia, and was cultivated in Europe from the Middle Ages. It is an aggregate fruit made up of dozens of tiny drupelets, each with its own small seed, clustered around a central core, the receptacle, from which the ripe fruit pulls away to leave its characteristic hollow. Red raspberries are the most common, with golden and black varieties also grown.
+    body: `A ripe raspberry pulls away from its stalk to leave a hollow where its core, the receptacle, has stayed behind on the plant. The fruit of *Rubus idaeus*, which grows wild across Europe and northern Asia and has been cultivated since the Middle Ages, it is an aggregate fruit made up of dozens of tiny drupelets, each with its own small seed, clustered around that core. Red raspberries are the most common, with golden and black varieties also grown.
 
 ## Character
 
@@ -1260,7 +1272,7 @@ Australian raspberries are grown in Tasmania, Victoria's Yarra Valley and northe
     ],
     months: [12, 1, 2, 3],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["berries", "coulis", "jam-and-pectin"],
+    related: ["berries", "coulis", "jam-and-pectin", "chocolate", "peach"],
   },
   {
     slug: "blueberry",
@@ -1285,11 +1297,11 @@ Blueberries keep better than other berries, up to two weeks in the refrigerator,
 
 ## Season
 
-Australian blueberries are available for most of the year, with the main crop from about October to February. Northern New South Wales supplies fruit through the winter and spring.`,
+Australian blueberries are sold all year. The Coffs Harbour district picks from about June to December, most heavily in September and October, and Victoria and Tasmania supply the summer, so national supply is greatest from about September to December.`,
     substitutes: [{ slug: "raspberry", name: "Raspberry", note: "Softer and sharper, in baking" }],
-    months: [11, 12, 1, 2],
+    months: [9, 10, 11, 12],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["berries", "leaveners", "freezing"],
+    related: ["berries", "leaveners", "freezing", "batters"],
   },
   {
     slug: "blackberry",
@@ -1318,7 +1330,7 @@ Wild and cultivated blackberries ripen from late December to March, and are at t
     substitutes: [{ slug: "raspberry", name: "Raspberry", note: "Sweeter and more delicate" }],
     months: [1, 2, 3],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["berries", "jam-and-pectin", "apple"],
+    related: ["berries", "jam-and-pectin", "apple", "game-and-other-meats"],
   },
   {
     slug: "tropical-fruit",
@@ -1335,23 +1347,23 @@ The **banana** is the fruit of a giant herb, and the most widely eaten of all. T
 
 ## Ripening and cold
 
-Most tropical fruits are climacteric. Bananas, papaya, avocados, passionfruit and mangoes ripen after harvest and are usually sold firm, to be ripened at home. The pineapple is the exception: it is non-climacteric, does not sweeten after picking and must be harvested ripe.
+Bananas, papaya, avocados and mangoes are climacteric, ripening after harvest, and are usually sold firm to be ripened at home. The pineapple is non-climacteric and gains no sweetness after picking, so it is harvested ripe. Passionfruit, though climacteric, is gathered when ripe, often from the ground where it has fallen, and changes after that chiefly by drying.
 
-All of them, as plants of warm climates, are susceptible to chilling injury. Held below a threshold that is usually between about 7 and 13 °C, depending on the fruit, their cell membranes are damaged, and they may develop dark skins, pitted or watery flesh, off-flavours or a failure to ripen. Bananas held in the refrigerator turn black-skinned; unripe avocados and papaya ripen unevenly. These fruits are therefore ripened at room temperature, and refrigerated, if at all, only once ripe and then briefly. The essay on ripening gives the detail.
+As plants of warm climates, all of them are susceptible to chilling injury. Held below a threshold that lies, according to the fruit, somewhere between about 7 and 13 °C, they may develop dark skins, pitted or watery flesh and off-flavours, or fail to ripen at all. These fruits are ripened at room temperature and refrigerated, if at all, only once ripe and then briefly; the essay on ripening explains the injury.
 
 ## Enzymes
 
-Several tropical fruits contain protein-digesting enzymes, which have practical consequences. Pineapple contains **bromelain** and papaya **papain**, and passionfruit and kiwifruit have similar enzymes. Raw, these fruits break down the proteins in gelatine, so a jelly made with them will not set, and in dairy they can turn cream or yoghurt bitter and thin. They also tenderise meat in a marinade, too readily if left long, when the surface turns mushy. Cooking destroys the enzymes, and tinned pineapple, which has been heated, sets in jelly.
+Pineapple contains the protein-digesting enzyme **bromelain** and papaya **papain**, and the kiwifruit and fig, among the fruits described elsewhere, have enzymes of the same kind. Raw, these fruits break down the proteins in gelatine, so a jelly made with them will not set, and in dairy they can turn cream or yoghurt bitter and thin. They also tenderise meat in a marinade, too readily if left long, when the surface turns mushy. Cooking destroys the enzymes, and tinned pineapple, which has been heated, sets in jelly.
 
 ## In the kitchen
 
 Tropical fruits are eaten mostly fresh and in desserts, smoothies and fruit salads. In the cooking of South-East Asia, the Pacific and Latin America they are also cooked and used unripe: green papaya in Thai salad, plantain and green banana fried or boiled, pineapple in curries and sweet-and-sour dishes.`,
     groups: [
-      { title: "Ripen on the bench", members: ["banana", "papaya", "passionfruit", "avocado"] },
-      { title: "Bought ripe", members: ["pineapple"] },
+      { title: "Ripen on the bench", members: ["banana", "papaya", "avocado"] },
+      { title: "Bought ripe", members: ["pineapple", "passionfruit"] },
     ],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["ripening", "fruit", "mango", "gels-and-thickening"],
+    related: ["ripening", "fruit", "mango", "more-fruit", "gels-and-thickening", "marinades"],
   },
   {
     slug: "banana",
@@ -1370,7 +1382,7 @@ Tropical fruits are eaten mostly fresh and in desserts, smoothies and fruit sala
       "plantain",
       "plantains",
     ],
-    body: `The banana is the fruit of a giant herbaceous plant of the genus *Musa*, native to South-East Asia and New Guinea, where it was domesticated perhaps seven thousand years ago. The edible bananas are sterile hybrids, seedless and propagated by suckers, so that every plant of a variety is genetically identical. Most Australian bananas are grown around Tully and Innisfail in far north Queensland, with smaller crops in northern New South Wales, Carnarvon and Kununurra in Western Australia, and the Northern Territory.
+    body: `What looks like a banana tree is a giant herb of the genus *Musa*, its "trunk" a column of tightly furled leaf stalks. Bananas are native to South-East Asia and New Guinea, where they were domesticated perhaps seven thousand years ago. The edible kinds are sterile hybrids, seedless and propagated by suckers, so every plant of a variety is genetically identical. Most Australian bananas are grown around Tully and Innisfail in far north Queensland, with smaller crops in northern New South Wales, at Carnarvon and Kununurra in Western Australia, and in the Northern Territory. Fresh bananas are not imported, for biosecurity, so every banana sold in Australia is grown here.
 
 ## Varieties
 
@@ -1380,17 +1392,19 @@ The **Cavendish** makes up the large majority of the Australian crop: a long, cu
 
 Bananas are picked green and hard, full of starch. They are shipped to ripening rooms near the city markets, where they are warmed and exposed to ethylene, which triggers the climacteric. Over a few days nearly all their starch converts to sugar, the flesh softens and the skin turns yellow. As ripening continues the skin develops brown freckles, the sugar content peaks, and the aroma deepens.
 
-Bananas are sensitive to cold. Below about 13 °C their skins darken and go grey or black, and unripe fruit stops ripening. A ripe banana can be refrigerated for a few days: the skin blackens, but the flesh stays sound.
-
 ## In the kitchen
 
-Bananas are eaten raw and used in smoothies and desserts. Very ripe, heavily freckled or even black bananas, with the most sugar and aroma and the softest flesh, are best for banana bread, cakes and pancakes. Sliced bananas brown quickly once cut and are tossed in lemon or lime juice. Frozen ripe bananas, blended, have the texture of soft-serve ice cream.
+Bananas are eaten raw and used in smoothies and desserts. Very ripe, heavily freckled or even black bananas, with the most sugar and aroma and the softest flesh, are best for banana bread, cakes and pancakes. Sliced bananas brown quickly once cut and are tossed in lemon or lime juice. Frozen ripe bananas, blended, have the texture of soft-serve ice cream. Plantains and green bananas are cooked like a starchy vegetable, peeled with a knife, since their skins cling, and fried, boiled or added to curries.
+
+## Buying and storing
+
+Bananas are bought at whatever stage suits the days ahead: green-tipped for later in the week, fully yellow for now. They ripen on the bench, away from other produce if it is not wanted ripe, and a bunch ripens faster in a paper bag. Bananas are among the fruits most sensitive to cold. Below about 13 °C their skins turn grey to black, and unripe fruit stops ripening and never recovers its flavour. A banana that is already ripe can be refrigerated for a few days to hold it; the skin blackens, but the flesh stays sound. Overripe bananas are peeled and frozen for baking.
 
 ## Season
 
 Bananas are grown and sold throughout the year, with the fullest supply in summer and autumn.`,
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["tropical-fruit", "ripening", "leaveners"],
+    related: ["tropical-fruit", "ripening", "leaveners", "freezing", "ice-cream-and-frozen-desserts"],
   },
   {
     slug: "pineapple",
@@ -1403,11 +1417,11 @@ Bananas are grown and sold throughout the year, with the fullest supply in summe
 
 ## Ripening
 
-The pineapple is non-climacteric. It stores starch in the plant's stem rather than the fruit, and its sugar is delivered from the plant in the final weeks before harvest; once cut, it does not sweeten. It may change colour and soften somewhat, but it will not improve. Pineapples are therefore picked ripe, and the colour of the skin, which varies by variety, is a poor guide. A ripe pineapple smells sweet at its base, feels heavy for its size and has fresh, green leaves. The sweetness is concentrated at the base, which is the oldest part of the fruit.
+The pineapple is non-climacteric. It holds almost no starch at harvest, and its sugar is delivered from the plant in the final weeks on the stem, so once cut it does not sweeten. It may change colour and soften somewhat, but it will not improve. Pineapples are picked ripe, and the colour of the skin, which varies by variety, is a poor guide. A ripe pineapple smells sweet at its base, feels heavy for its size and has fresh, green leaves. The sweetness is concentrated at the base, which is the oldest part of the fruit.
 
 ## The enzyme
 
-Raw pineapple contains bromelain, a protein-digesting enzyme. It prevents gelatine from setting, turns dairy desserts bitter and curdled, and tenderises meat in a marinade, though in more than an hour or two it turns the surface pasty. It also causes the stinging sensation that a quantity of fresh pineapple leaves in the mouth. Heating destroys it, and tinned pineapple, which is cooked in the can, does not have this effect.
+Raw pineapple contains bromelain, the protein-digesting enzyme described under tropical fruit, which stops gelatine setting and curdles dairy. In a marinade it tenderises meat, but left more than an hour or two it turns the surface pasty. It is also the cause of the stinging a quantity of fresh pineapple leaves in the mouth. Tinned pineapple, heated in the can, has none of these effects.
 
 ## In the kitchen
 
@@ -1415,11 +1429,11 @@ Pineapple is peeled by cutting off the top and base, standing it upright and sli
 
 ## Storing and season
 
-A whole pineapple keeps a few days at room temperature or a week in the refrigerator; cut, it keeps three or four days refrigerated. Queensland pineapples are available all year, with the main crop in summer, from about November to February.`,
+A whole pineapple keeps a few days at room temperature or a week in the refrigerator; cut, it keeps three or four days refrigerated. Queensland pineapples are available all year. The main crop comes from north Queensland in summer, from about November to February, and a smaller winter crop from the south-east of the state.`,
     substitutes: [{ slug: "mango", name: "Mango", note: "In salsas, sweeter and less acid" }],
     months: [11, 12, 1, 2],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["tropical-fruit", "ripening", "gels-and-thickening"],
+    related: ["tropical-fruit", "ripening", "gels-and-thickening", "ham", "marinades"],
   },
   {
     slug: "passionfruit",
@@ -1436,7 +1450,7 @@ The common **purple passionfruit** is about the size of an egg, with a hard, glo
 
 ## Character
 
-Inside the shell, each black seed is enclosed in a sac of yellow-orange, juicy, intensely aromatic pulp, sweet and sharply acid. The fruit is climacteric: picked mature, it develops sugar and aroma over several days at room temperature, and its shell, smooth when picked, gradually wrinkles. A lightly wrinkled passionfruit is sweeter and more fragrant than a smooth one, though one that is very shrivelled will have dried out.
+Inside the shell, each black seed is enclosed in a sac of yellow-orange, juicy, intensely aromatic pulp, sweet and sharply acid. Passionfruit is harvested ripe, commercially often gathered once it has fallen from the vine. Over the following days its shell, smooth and glossy at first, loses moisture and wrinkles, and its acidity softens; a lightly wrinkled passionfruit tastes sweeter than a smooth one, but a badly shrivelled one has dried out inside.
 
 ## In the kitchen
 
@@ -1448,10 +1462,10 @@ Choose fruit that are heavy for their size. They keep a week or so at room tempe
 
 ## Season
 
-Passionfruit are grown in Queensland and northern New South Wales and are available most of the year, with the main crop from about December to May.`,
-    months: [12, 1, 2, 3, 4, 5],
+Passionfruit are grown chiefly in Queensland, around Mareeba and Bundaberg, and in northern New South Wales, and are in the shops from about November to August. The vines crop in two flushes, in summer from about December to February and in winter from about June to August, and these are the months given here. September to November are the scarcest and dearest months.`,
+    months: [12, 1, 2, 6, 7, 8],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["tropical-fruit", "meringue", "ripening"],
+    related: ["tropical-fruit", "meringue", "custards", "ice-cream-and-frozen-desserts"],
   },
   {
     slug: "papaya",
@@ -1460,7 +1474,7 @@ Passionfruit are grown in Queensland and northern New South Wales and are availa
     name: "Papaya",
     summary: "A soft, melon-like tropical fruit, sold in Australia as red-fleshed papaya and yellow-fleshed pawpaw, and used green as a vegetable.",
     aka: ["papayas", "pawpaw", "pawpaws", "papaw", "papaws", "red papaya", "green papaya", "yellow pawpaw"],
-    body: `The papaya, *Carica papaya*, is the fruit of a fast-growing, short-lived tree native to southern Mexico and Central America. It was spread through the tropics by Spanish and Portuguese traders and is now grown throughout them. In Australia it is grown chiefly in north Queensland, around Innisfail and Mareeba.
+    body: `Spanish and Portuguese traders carried the papaya through the tropics from its home in southern Mexico and Central America, where it grows on a quick-growing, short-lived tree, *Carica papaya*. In Australia it is grown chiefly in north Queensland, around Innisfail and Mareeba.
 
 ## The names in Australia
 
@@ -1478,14 +1492,10 @@ Ripe papaya is eaten fresh, halved and seeded, with a squeeze of lime juice, whi
 
 ## Buying and storing
 
-Choose fruit without dark bruises or soft, sunken spots. Unripe fruit ripens at room temperature in two to four days; once ripe it is refrigerated and eaten within a few days. Below about 10 °C unripe fruit suffers chilling injury and fails to ripen.
-
-## Season
-
-Papaya is available all year from Queensland.`,
+Choose fruit without dark bruises or soft, sunken spots. Unripe fruit ripens at room temperature in two to four days; once ripe it is refrigerated and eaten within a few days. Hard green fruit is the most sensitive to cold, and held for long below about 10 °C it suffers chilling injury, develops sunken patches and rots, and fails to ripen. Papaya is grown and sold all year.`,
     substitutes: [{ slug: "mango", name: "Mango", note: "Sweeter and more aromatic" }],
     sources: [MCGEE_FRUIT, { work: "alexander" }],
-    related: ["tropical-fruit", "ripening", "lime"],
+    related: ["tropical-fruit", "ripening", "lime", "marinades", "mortar-and-pestle"],
   },
   {
     slug: "avocado",
@@ -1494,7 +1504,7 @@ Papaya is available all year from Queensland.`,
     name: "Avocado",
     summary: "A rich, buttery fruit eaten as a vegetable, which ripens only after it has been picked.",
     aka: ["avocados", "avo", "avos", "hass avocado", "hass avocados", "shepard avocado", "shepard avocados"],
-    body: `The avocado, *Persea americana*, is the fruit of a tree of the laurel family native to Mexico and Central America, where it has been eaten for some ten thousand years. Its name comes, by way of Spanish, from the Nahuatl *ahuacatl*. Unlike almost all other fruits it is rich in fat rather than sugar, commonly a fifth or more of its weight, depending on the variety and the maturity, most of it monounsaturated, and it is eaten as a vegetable. Australian avocados are grown in Queensland, northern New South Wales, Western Australia, and the Riverland and Sunraysia districts.
+    body: `People in Mexico and Central America have eaten the avocado for some ten thousand years. It is the fruit of *Persea americana*, a tree of the laurel family. Its name comes, by way of Spanish, from the Nahuatl *ahuacatl*. Unlike almost all other fruits it stores fat rather than sugar, from around a tenth to a fifth or more of its weight according to the variety and how long it has hung, most of it monounsaturated, and it is eaten as a vegetable. Australian avocados are grown in Queensland, northern New South Wales, Western Australia, and the Riverland and Sunraysia districts.
 
 ## Varieties
 
@@ -1512,7 +1522,7 @@ An avocado is halved lengthwise around its stone and twisted apart; the stone is
 
 With Hass from May to February and Shepard from February to May, Australian avocados are available all year.`,
     sources: [{ work: "mcgee" }, { work: "alexander" }],
-    related: ["tropical-fruit", "ripening", "lime", "fat"],
+    related: ["tropical-fruit", "ripening", "lime", "fat", "sushi-rice"],
   },
   {
     slug: "ripening",
@@ -1520,25 +1530,25 @@ With Hass from May to February and Shepard from February to May, Australian avoc
     name: "Ripening",
     summary:
       "How fruit turns from hard, sour and green to soft, sweet and fragrant, which fruits continue to ripen after picking, and how cold and ethylene affect them.",
-    body: `A fruit becomes ripe through a coordinated series of changes that take it from a protective state, in which it discourages animals from eating it before its seeds are ready, to an attractive one. Its flesh softens; its starch, where it has any, is converted to sugar; its acids decline; its astringent tannins diminish or become bound; its green chlorophyll breaks down to reveal or give way to yellow, orange and red pigments; and it produces the volatile compounds that make its aroma. Beyond ripeness lies senescence, in which the tissue loses its integrity and the fruit becomes overripe, mealy, mushy and eventually rotten. Much of the handling of fruit in the kitchen is the management of this process: bringing fruit to ripeness, holding it there, and keeping it from going past.
+    body: `Until its seeds are ready, a fruit discourages animals from eating it. Ripening is the coordinated set of changes that reverses this, turning a hard, sour, green and often astringent fruit into a soft, sweet, coloured and fragrant one. Beyond ripeness lies senescence, in which the tissue loses its integrity and the fruit becomes overripe, mealy or mushy, and finally rots. Much of a cook's handling of fruit consists of bringing it to ripeness at home and then slowing its decline long enough to eat it.
 
 ## What changes as fruit ripens
 
 **Softening** comes from enzymes that act on the cell walls. Pectin, the material that cements neighbouring cells together, is partly dissolved, and the cellulose and hemicellulose framework of the walls is loosened. In fruits such as peaches and pears this produces a melting, juicy flesh; where the cell walls break down without the cells releasing their juice, the result is a dry, mealy texture, as in an overripe apple.
 
-**Sweetness** has two sources. Some fruits, among them bananas, apples, pears, mangoes and kiwifruit, store starch while they grow and convert it to sugar as they ripen, so that their sugar content can rise markedly after harvest. Others, including stone fruit, berries, citrus, grapes, melons and pineapples, store little or no starch, and all the sugar they will have is imported from the plant while they are attached to it. These fruits can soften and become more aromatic after picking, but they cannot become sweeter.
+**Sweetness** has two sources. Some fruits, among them bananas, apples, pears, mangoes and kiwifruit, store starch while they grow and convert it to sugar as they ripen, so that their sugar content can rise markedly after harvest. Others, including stone fruit, berries, citrus, grapes, melons and pineapples, hold little or no starch at harvest, and all the sugar they will have is imported from the plant while they are attached to it. These fruits can soften and become more aromatic after picking, but they cannot become sweeter.
 
 **Acidity** generally falls as fruit ripens, and the balance between sugar and acid shifts in favour of sugar. **Colour** changes as chlorophyll is broken down and carotenoids and anthocyanins are revealed or newly formed. **Aroma** develops late and quickly, often in the last days of ripening, as the fruit synthesises esters, aldehydes and other volatile compounds; it is often the most reliable indication that a fruit is ripe.
 
 ## Climacteric and non-climacteric fruit
 
-Fruits fall into two classes according to how they ripen, and the distinction governs how they should be bought and kept.
+How a fruit should be bought and kept depends largely on which of two classes it falls into.
 
 **Climacteric** fruits undergo a sudden rise in respiration at the onset of ripening, the *climacteric*, accompanied by a burst of ethylene production. Ethylene is a simple gas that acts as a plant hormone: it triggers and coordinates the ripening changes, and because the fruit produces more ethylene in response to ethylene, the process, once begun, accelerates of itself. A climacteric fruit picked when mature but unripe will ripen fully off the plant. Apples, pears, quinces, bananas, avocados, mangoes, papaya, passionfruit, kiwifruit, tomatoes, and the stone fruits (peaches, nectarines, plums and apricots) are climacteric.
 
-**Non-climacteric** fruits show no such surge and produce little ethylene. They ripen gradually, and only while attached to the plant; once picked, they change little except to deteriorate. Citrus, grapes, cherries, strawberries and other berries, pineapples, melons such as watermelon, and most capsicums are non-climacteric. They must be harvested ripe, and the cook should buy them ripe, since keeping them will not improve them.
+**Non-climacteric** fruits show no such surge and produce little ethylene. They ripen gradually, and only while attached to the plant; once picked, they change little except to deteriorate. Citrus, grapes, cherries, strawberries and other berries, pineapples, melons such as watermelon, and most capsicums are non-climacteric. They must be harvested ripe and bought ripe, since keeping them will not improve them.
 
-Two fruits are notable exceptions to the general pattern. The **avocado** is climacteric but does not ripen on the tree, because a substance supplied by the tree inhibits ripening; it begins only once the fruit is picked. The **pear** ripens badly on the tree, becoming coarse and brown at the core, and is picked mature but hard to be ripened off it. Among stone fruit, the climacteric fruits gain no sugar after picking, because they have no starch to convert; what they gain is softness, juiciness and aroma, which is why a peach picked too early softens without ever tasting ripe.
+Two climacteric fruits behave unusually. The **avocado** is climacteric but does not ripen on the tree, because a substance supplied by the tree inhibits ripening; it begins only once the fruit is picked. The **pear** ripens badly on the tree, becoming coarse and brown at the core, and is picked mature but hard to be ripened off it. Among stone fruit, the climacteric fruits gain no sugar after picking, because they have no starch to convert; what they gain is softness, juiciness and aroma, and a peach picked too early softens without ever tasting ripe.
 
 ## Ripening at home
 
@@ -1550,17 +1560,17 @@ The same gas causes harm to produce that is not meant to ripen. Ethylene from ap
 
 Cold slows respiration and ripening, and for most temperate produce the colder the better, down to about 0 °C. Produce from tropical and subtropical climates, which never evolved to withstand cold, is the exception. Held below a threshold that is typically between about 7 and 13 °C, though some temperate fruits are susceptible at lower temperatures, these fruits suffer **chilling injury**: their cell membranes are damaged, their metabolism is disrupted, and they develop symptoms that often appear only after they have been returned to room temperature. The symptoms include darkened or pitted skin, watery or discoloured flesh, loss of flavour, increased decay and a failure to ripen at all. The injury depends on both the temperature and the time; a short spell in the refrigerator usually does little damage, while a week or more can ruin the fruit.
 
-Bananas are among the most sensitive, their skins turning grey to black below about 13 °C. Mangoes, papaya, pineapples, passionfruit, unripe avocados and tomatoes are also susceptible, as are cucumbers, eggplants, capsicums, zucchini, green beans and basil among the vegetables and herbs. Stone fruit suffers a particular form of chilling injury, sometimes called *internal breakdown* or *woolliness*: hard fruit held in the range of roughly 2 to 8 °C for some time ripens with dry, mealy flesh and browning near the stone. Commercially it is managed by holding the fruit very close to 0 °C or above about 10 °C, avoiding the damaging middle range in which most domestic refrigerators operate.
+Bananas are among the most sensitive, their skins turning grey to black below about 13 °C. Mangoes, depending on the variety, are injured below about 10 to 13 °C, and basil below about 12 °C, severely below 10 °C. Papaya, pineapples, passionfruit, unripe avocados and tomatoes are also susceptible, as are cucumbers, eggplants, capsicums, zucchini and green beans among the vegetables. Stone fruit suffers a particular form of chilling injury, sometimes called *internal breakdown* or *woolliness*: hard fruit held in the range of roughly 2 to 8 °C for some time ripens with dry, mealy flesh and browning near the stone. Commercially it is managed by holding the fruit very close to 0 °C or above about 10 °C, avoiding the damaging middle range in which most domestic refrigerators operate.
 
 Ripe fruit is generally more tolerant than unripe. A ripe banana or avocado can be refrigerated for a few days with little harm to the flesh, though a banana's skin will darken.
 
 ## What to keep out of the refrigerator
 
-The practical rules that follow are these. Climacteric fruits that are not yet ripe (stone fruit, pears, avocados, mangoes, bananas, papaya and tomatoes) are kept at room temperature until they are ripe. Tropical fruits and warm-season vegetables are kept out of the refrigerator altogether, or in its warmest part for short periods. Non-climacteric fruits that keep well at room temperature, such as citrus and pineapple, may be kept either way; berries and cherries, which do not ripen and spoil quickly, go into the refrigerator at once. Apples, unlike most climacteric fruits, keep their crispness far longer in the cold, and are refrigerated.
+In a household kitchen this comes down to a few rules. Climacteric fruits that are not yet ripe (stone fruit, pears, avocados, mangoes, bananas, papaya and tomatoes) are kept at room temperature until they are ripe. Tropical fruits and warm-season vegetables are kept out of the refrigerator altogether, or in its warmest part for short periods. Non-climacteric fruits that keep well at room temperature, such as citrus and pineapple, may be kept either way; berries and cherries, which do not ripen and spoil quickly, go into the refrigerator at once. Apples, unlike most climacteric fruits, keep their crispness far longer in the cold, and are refrigerated.
 
 ## Commercial ripening and storage
 
-Much of the fruit sold in Australia has been managed after harvest. Bananas are picked green and ripened in rooms near the markets, where controlled warmth and ethylene bring a whole consignment to the same stage. Apples and pears are stored for months in *controlled atmosphere*, close to 0 °C with oxygen reduced to a few per cent and carbon dioxide raised, which slows their respiration almost to a standstill; some are also treated with 1-methylcyclopropene (1-MCP), a compound that blocks the fruit's response to ethylene and keeps it crisp. These methods are why apples taste much the same in December as in April, and why a stored apple that seems sound may soften quickly once it is brought home and warmed.`,
+Much of the fruit sold in Australia has been managed after harvest. Bananas are picked green and ripened in rooms near the markets, where controlled warmth and ethylene bring a whole consignment to the same stage. Apples and pears are stored for months in *controlled atmosphere*, close to 0 °C with oxygen reduced to a few per cent and carbon dioxide raised, which slows their respiration almost to a standstill; some are also treated with 1-methylcyclopropene (1-MCP), a compound that blocks the fruit's response to ethylene and keeps it crisp. An apple picked in April can be sold in good condition the following summer, though one that has spent months in store may soften quickly once it is brought home and warmed.`,
     sources: [MCGEE_PLANTS, { work: "alexander" }],
     related: ["fruit", "produce", "tropical-fruit", "stone-fruit", "apples-and-pears", "seasons"],
   },
@@ -1575,7 +1585,7 @@ Much of the fruit sold in Australia has been managed after harvest. Bananas are 
 
 ## Where the flavour comes from
 
-A herb's aroma comes from essential oils, mixtures of volatile compounds held in specialised glands on the surface of the leaf or in channels within it. The plant produces them largely in defence, to deter insects and grazing animals and to resist infection. Most of the Mediterranean herbs, among them basil, mint, rosemary, thyme, oregano and sage, belong to the mint family, the Lamiaceae, and carry their oils in glandular hairs on the leaf surface; this is why their scent rises as soon as the leaf is brushed. Parsley, coriander and dill belong to the carrot family, the Apiaceae, and carry their oils in internal canals. The oils are released by cutting, bruising and heat, and dissipate with time and heat, so the moment at which a herb is added largely determines its effect.
+A herb's aroma comes from essential oils, mixtures of volatile compounds held in specialised glands on the surface of the leaf or in channels within it. The plant produces them largely in defence, to deter insects and grazing animals and to resist infection. Most of the Mediterranean herbs, among them basil, mint, rosemary, thyme, oregano and sage, belong to the mint family, the Lamiaceae, and carry their oils in glandular hairs on the leaf surface, so that their scent rises as soon as the leaf is brushed. Parsley, coriander and dill belong to the carrot family, the Apiaceae, and carry their oils in internal canals. The oils are released by cutting, bruising and heat, and dissipate with time and heat, so the moment at which a herb is added largely determines its effect.
 
 ## Soft and woody herbs
 
@@ -1604,7 +1614,7 @@ Many cooks grow their own, which ensures freshness and a supply of the herbs tha
       { title: "South and South-East Asian", members: ["vietnamese-mint", "curry-leaves", "lemongrass", "kaffir-lime-leaves"] },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }, { work: "sfah" }],
-    related: ["chiffonade", "bouquet-garni", "spices", "pairing-flavours", "taste-and-flavour"],
+    related: ["chiffonade", "bouquet-garni", "spices", "pairing-flavours", "pesto", "salsa-verde-and-chimichurri"],
   },
   {
     slug: "parsley",
@@ -1621,23 +1631,19 @@ Many cooks grow their own, which ensures freshness and a supply of the herbs tha
 
 ## In the kitchen
 
-Parsley is chopped and stirred through dishes at the end of cooking, scattered over finished food, and used in quantity in salads such as tabbouleh. It is the basis of a number of sauces and mixtures: salsa verde, chimichurri, gremolata (with lemon zest and garlic, for osso buco) and persillade (with garlic). The stems are more strongly flavoured than the leaves and are used in stocks, in the bouquet garni and in the soffritto that begins many Italian dishes. Because its flavour is fresh rather than assertive, parsley tolerates being used generously, and a handful rather than a tablespoon is often what a dish needs.
+Parsley is chopped and stirred through dishes at the end of cooking, scattered over finished food, and used in quantity in salads such as tabbouleh. It is the basis of a number of sauces and mixtures: salsa verde, chimichurri, gremolata (with lemon zest and garlic, for osso buco) and persillade (with garlic). The stems are more strongly flavoured than the leaves and are used in stocks, in the bouquet garni and in the soffritto that begins many Italian dishes. Its flavour is mild enough to be used by the handful rather than the spoonful.
 
 Parsley is chopped with a sharp knife on a dry board. A blunt knife bruises the leaves, turns them dark and wet, and loses their aroma to the board.
 
 ## Buying and storing
 
-Bunches should be bright green and crisp, without yellow leaves. Stood in a glass of water in the refrigerator under a loose bag, parsley keeps for a week or more. It dries poorly, but freezes well chopped, for use in cooked dishes.
-
-## Season
-
-Parsley is grown all year and has no marked season.`,
+Bunches should be bright green and crisp, without yellow leaves. Stood in a glass of water in the refrigerator under a loose bag, parsley keeps for a week or more. It dries poorly, but freezes well chopped, for use in cooked dishes. It is grown all year and has no marked season.`,
     substitutes: [
       { slug: "coriander", name: "Coriander", note: "A very different, stronger flavour; only where it suits the dish" },
       { name: "Chervil", note: "Milder, with a hint of aniseed" },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }, { work: "sfah" }],
-    related: ["herbs", "bouquet-garni", "mirepoix"],
+    related: ["herbs", "bouquet-garni", "salsa-verde-and-chimichurri", "chiffonade", "garlic"],
   },
   {
     slug: "coriander",
@@ -1646,7 +1652,7 @@ Parsley is grown all year and has no marked season.`,
     name: "Coriander",
     summary: "A pungent soft herb of the carrot family whose leaves, stems and roots are used throughout Asian, Middle Eastern and Latin American cooking.",
     aka: ["cilantro", "coriander leaves", "fresh coriander", "coriander leaf", "coriander root", "coriander roots", "coriander stems", "chinese parsley"],
-    body: `Coriander, *Coriandrum sativum*, is an annual of the carrot family native to the eastern Mediterranean and western Asia, and probably the most widely eaten fresh herb in the world. In Australia and Britain the name coriander serves for the whole plant; in North America the leaves are called cilantro, from the Spanish, and coriander means the seeds. The dried seed is a spice with a quite different, warm, citrus flavour, and has its own place among the spices.
+    body: `Probably no fresh herb is eaten more widely in the world than coriander, *Coriandrum sativum*, an annual of the carrot family from the eastern Mediterranean and western Asia. In Australia and Britain the name coriander serves for the whole plant; in North America the leaves are called cilantro, from the Spanish, and coriander means the seeds. The dried seed is a spice with a quite different, warm, citrus flavour, and has its own place among the spices.
 
 ## Character
 
@@ -1669,7 +1675,7 @@ Coriander runs quickly to seed in hot weather and grows best in the cooler month
     ],
     months: [4, 5, 6, 7, 8, 9, 10],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "lime", "chillies-and-their-heat", "spices"],
+    related: ["herbs", "lime", "coriander-seed", "curry-pastes-and-spice-pastes", "chillies-and-their-heat"],
   },
   {
     slug: "basil",
@@ -1678,7 +1684,7 @@ Coriander runs quickly to seed in hot weather and grows best in the cooler month
     name: "Basil",
     summary: "A tender, sweet, aromatic summer herb of the mint family, the herb of pesto and of Thai stir-fries.",
     aka: ["sweet basil", "basil leaves", "genovese basil", "thai basil", "holy basil", "purple basil"],
-    body: `Basil, *Ocimum basilicum*, is a tender annual of the mint family native to tropical Asia, probably India, and long cultivated around the Mediterranean. It is a plant of heat: it grows vigorously in summer, dies with the first frost and is harmed by cold at any stage, including in the refrigerator.
+    body: `Though it is now thought of as Italian, basil, *Ocimum basilicum*, is a tender annual of the mint family from tropical Asia, probably India, long cultivated around the Mediterranean. It needs heat, growing vigorously in summer and dying with the first frost, and it is harmed by cold at any stage, including in the refrigerator.
 
 ## Kinds
 
@@ -1690,7 +1696,7 @@ Sweet basil is used raw or added at the end of cooking, since long heat dulls it
 
 ## Buying and storing
 
-Basil should be bright and perky, with no black spots. It is the one herb that should not be refrigerated: below about 10 °C its leaves suffer chilling injury and turn black within a day or two. Bunches are stood in a glass of water at room temperature, out of direct sun, where they keep for several days; a potted plant on the windowsill keeps longest.
+Basil should be bright and perky, with no black spots. Unlike other herbs it is not refrigerated. Below about 12 °C its leaves suffer chilling injury, and in an ordinary refrigerator they brown and blacken within a day or two. Bunches are stood in a glass of water at room temperature, out of direct sun, where they keep for several days; a potted plant on the windowsill keeps longest.
 
 ## Season
 
@@ -1701,7 +1707,7 @@ Basil is at its best from December to March. Glasshouse basil is sold through th
     ],
     months: [12, 1, 2, 3],
     sources: [MCGEE_HERBS, { work: "thesaurus" }, { work: "hazan" }],
-    related: ["herbs", "chiffonade", "tomatoes", "ripening"],
+    related: ["herbs", "chiffonade", "tomatoes", "pesto", "ripening"],
   },
   {
     slug: "mint",
@@ -1710,7 +1716,7 @@ Basil is at its best from December to March. Glasshouse basil is sold through th
     name: "Mint",
     summary: "A cool, refreshing soft herb, chiefly spearmint, used raw in salads, sauces and drinks across many cuisines.",
     aka: ["mint leaves", "fresh mint", "spearmint", "peppermint", "garden mint", "common mint"],
-    body: `The mints are species of *Mentha*, perennials of the family that bears their name, the Lamiaceae, native across Europe, Asia and Africa. They hybridise freely and spread by running roots, which is why a mint planted in the open garden quickly overruns it, and why gardeners confine it to a pot.
+    body: `A mint planted in the open garden soon overruns it, spreading by running roots, and gardeners learn to confine it to a pot. The mints are species of *Mentha*, perennials of the Lamiaceae, the family named for them, native across Europe, Asia and Africa, and they hybridise freely.
 
 ## Kinds
 
@@ -1726,14 +1732,14 @@ Bunches should be fresh and green, without wilting or black spots. Stood in wate
 
 ## Season
 
-Mint grows most vigorously from spring to autumn and is at its best in summer, though it is sold all year.`,
+Mint grows most vigorously in the warm months and is at its best from late spring to early autumn, though it is sold all year.`,
     substitutes: [
       { slug: "basil", name: "Basil", note: "Sweeter, in salads" },
       { slug: "vietnamese-mint", name: "Vietnamese mint", note: "Hotter, in South-East Asian salads" },
     ],
     months: [11, 12, 1, 2, 3],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "lamb", "peas"],
+    related: ["herbs", "lamb", "peas", "vietnamese-mint", "yoghurt-and-cultured-cream"],
   },
   {
     slug: "dill",
@@ -1742,7 +1748,7 @@ Mint grows most vigorously from spring to autumn and is at its best in summer, t
     name: "Dill",
     summary: "A feathery soft herb of the carrot family with a fresh, faintly aniseed flavour, much used with fish, cucumber and potatoes.",
     aka: ["dill fronds", "dill weed", "fresh dill", "dill sprigs"],
-    body: `Dill, *Anethum graveolens*, is an annual of the carrot family native to western Asia and the eastern Mediterranean. Its leaves, the fine, threadlike fronds sometimes sold as dill weed, are used as a herb, and its seeds as a spice. It is the characteristic herb of Scandinavian, Russian, Eastern European, Greek and Iranian cooking, and is used widely in Vietnam, where it is cooked with fish in the dish *chả cá*.
+    body: `An annual of the carrot family from western Asia and the eastern Mediterranean, dill, *Anethum graveolens*, gives the cook two things. Its leaves, the fine, threadlike fronds sometimes sold as dill weed, are used as a herb, and its seeds as a spice. It is the characteristic herb of Scandinavian, Russian, Eastern European, Greek and Iranian cooking, and is used widely in Vietnam, where it is cooked with fish in the dish *chả cá*.
 
 ## Character
 
@@ -1758,14 +1764,14 @@ Dill wilts very quickly. It should be bought crisp and bright, and kept stood in
 
 ## Season
 
-Like coriander, dill runs to seed in hot weather and is at its best in spring and autumn. It is sold all year.`,
+Like coriander, dill runs to seed in hot weather and is at its best in the cooler months, from autumn to spring. It is sold all year.`,
     substitutes: [
       { name: "Fennel fronds", note: "A similar aniseed note" },
       { slug: "tarragon", name: "Tarragon", note: "Stronger aniseed; with fish and eggs" },
     ],
-    months: [9, 10, 11],
+    months: [4, 5, 6, 7, 8, 9, 10],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "cucumber", "curing", "fish"],
+    related: ["herbs", "cucumber", "curing", "salmon", "quick-pickles"],
   },
   {
     slug: "chives",
@@ -1774,7 +1780,7 @@ Like coriander, dill runs to seed in hot weather and is at its best in spring an
     name: "Chives",
     summary: "The thin, hollow leaves of a small allium, with a mild onion flavour, snipped raw over finished dishes.",
     aka: ["chive", "fresh chives", "garlic chives", "chinese chives", "garlic chive"],
-    body: `Chives, *Allium schoenoprasum*, are the smallest of the culinary alliums, the onion family, and the only one grown chiefly for its leaves. They are a hardy perennial native to Europe and Asia, forming clumps of slender, hollow, grass-like leaves topped in spring with round mauve flowers.
+    body: `The smallest of the culinary alliums, the onion family, chives, *Allium schoenoprasum*, are the one among them used purely as a herb. They are a hardy perennial native to Europe and Asia, forming clumps of slender, hollow, grass-like leaves topped in spring with round mauve flowers.
 
 ## Character
 
@@ -1788,14 +1794,10 @@ Chives are finely snipped with scissors or sliced with a very sharp knife, which
 
 ## Buying and storing
 
-Chives should be bright green and firm, without slimy or yellow tips. They keep for about a week in the refrigerator wrapped in damp paper in a container or bag. They grow easily in a pot and can be cut repeatedly.
-
-## Season
-
-Chives grow most vigorously from spring to autumn and die back somewhat in cold winters; they are sold all year.`,
+Chives should be bright green and firm, without slimy or yellow tips. They keep for about a week in the refrigerator wrapped in damp paper in a container or bag. They grow easily in a pot and can be cut repeatedly, most vigorously from spring to autumn; the plants die back somewhat in cold winters, though chives are sold all year.`,
     substitutes: [{ name: "Spring onion", note: "The green tops, finely sliced; stronger" }],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "alliums", "scrambled-eggs"],
+    related: ["herbs", "alliums", "scrambled-eggs", "the-french-omelette", "beurre-blanc"],
   },
   {
     slug: "tarragon",
@@ -1804,7 +1806,7 @@ Chives grow most vigorously from spring to autumn and die back somewhat in cold 
     name: "Tarragon",
     summary: "A soft herb with a pronounced aniseed flavour, essential to French cooking and to béarnaise sauce.",
     aka: ["french tarragon", "fresh tarragon", "tarragon leaves"],
-    body: `Tarragon, *Artemisia dracunculus*, is a perennial of the daisy family native to Siberia and Central Asia. It is used far more in French cooking than in any other, and is one of the four herbs of the *fines herbes*, with parsley, chives and chervil.
+    body: `A perennial of the daisy family from Siberia and Central Asia, tarragon, *Artemisia dracunculus*, is above all a herb of French cooking, though it is also used in Russia, Georgia and Iran, and is one of the four herbs of the *fines herbes*, with parsley, chives and chervil.
 
 ## French and Russian tarragon
 
@@ -1820,14 +1822,14 @@ Tarragon is not always easy to find; it is sold in bunches by specialist greengr
 
 ## Season
 
-Tarragon is a summer herb that dies back in winter, and fresh tarragon is in best supply from late spring to autumn.`,
+Tarragon is a summer herb that dies back in winter, and fresh tarragon is in best supply from late spring to early autumn.`,
     substitutes: [
       { slug: "dill", name: "Dill", note: "Milder aniseed" },
       { name: "Chervil", note: "Gentler, also anise-scented" },
     ],
     months: [11, 12, 1, 2, 3],
     sources: [MCGEE_HERBS, { work: "thesaurus" }, { work: "escoffier" }],
-    related: ["herbs", "hollandaise-and-bearnaise", "vinegars"],
+    related: ["herbs", "hollandaise-and-bearnaise", "vinegars", "chicken", "the-french-omelette"],
   },
   {
     slug: "rosemary",
@@ -1848,17 +1850,13 @@ Rosemary suits long cooking and strong flavours. Whole sprigs are roasted with l
 
 ## Buying and storing
 
-Rosemary keeps for one to two weeks wrapped in paper in the refrigerator, and dries well, though dried needles are hard and are best crumbled or ground. A garden plant supplies it all year.
-
-## Season
-
-Rosemary is evergreen and available throughout the year.`,
+Rosemary keeps for one to two weeks wrapped in paper in the refrigerator, and dries well, though dried needles are hard and are best crumbled or ground. The plant is evergreen, and a bush in the garden supplies it all year.`,
     substitutes: [
       { slug: "thyme", name: "Thyme", note: "Milder, and works in most of the same dishes" },
       { name: "Dried rosemary", note: "A third of the quantity, crumbled fine" },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "lamb", "roasting", "making-bread"],
+    related: ["herbs", "lamb-leg", "roasting", "making-bread", "potatoes"],
   },
   {
     slug: "thyme",
@@ -1867,7 +1865,7 @@ Rosemary is evergreen and available throughout the year.`,
     name: "Thyme",
     summary: "A small-leaved woody herb with a warm, earthy, savoury aroma, the most versatile of the herbs for long cooking.",
     aka: ["thyme sprigs", "thyme sprig", "fresh thyme", "thyme leaves", "dried thyme", "lemon thyme"],
-    body: `Garden thyme, *Thymus vulgaris*, is a small, woody, evergreen shrub of the mint family native to the western Mediterranean, where it grows wild on dry hillsides. There are many species and varieties of thyme, and their scents range widely, from the garden thyme of the kitchen to lemon thyme, caraway thyme and the creeping thymes grown between paving stones.
+    body: `On the dry hillsides of the western Mediterranean, garden thyme, *Thymus vulgaris*, grows wild as a small, woody, evergreen shrub of the mint family. There are many species and varieties of thyme, and their scents range widely, from the garden thyme of the kitchen to lemon thyme, caraway thyme and the creeping thymes grown between paving stones.
 
 ## Character
 
@@ -1879,17 +1877,13 @@ Thyme is a herb of slow cooking. Sprigs go into the bouquet garni with parsley s
 
 ## Buying and storing
 
-Fresh thyme keeps for a week or two wrapped in paper in the refrigerator. It dries very well, keeping much of its flavour, and dried thyme is a standard substitute in cooked dishes at about a third of the quantity of fresh.
-
-## Season
-
-Thyme is evergreen and available throughout the year.`,
+Fresh thyme keeps for a week or two wrapped in paper in the refrigerator. It dries very well, keeping much of its flavour, and dried thyme is a standard substitute in cooked dishes at about a third of the quantity of fresh. Thyme is evergreen, and fresh sprigs are sold all year.`,
     substitutes: [
       { slug: "oregano", name: "Oregano", note: "Stronger and more peppery" },
       { name: "Dried thyme", note: "A third of the quantity" },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }, { work: "pro-chef" }],
-    related: ["herbs", "bouquet-garni", "braising", "stock"],
+    related: ["herbs", "bouquet-garni", "braising", "stock", "marinades"],
   },
   {
     slug: "oregano",
@@ -1910,17 +1904,13 @@ Oregano belongs with tomato, olive oil, garlic, lemon and lamb. Dried oregano is
 
 ## Buying and storing
 
-Fresh oregano keeps a week in the refrigerator wrapped in damp paper. Dried oregano keeps its flavour for several months in a sealed jar away from light; Greek dried oregano sold in bunches on the stem is usually the most aromatic.
-
-## Season
-
-Oregano is a perennial available throughout the year, most vigorous in summer.`,
+Fresh oregano keeps a week in the refrigerator wrapped in damp paper. Dried oregano keeps its flavour for several months in a sealed jar away from light; Greek dried oregano sold in bunches on the stem is usually the most aromatic. The plant is a perennial, most vigorous in summer, and fresh oregano is sold all year.`,
     substitutes: [
       { name: "Marjoram", note: "Sweeter and milder" },
       { slug: "thyme", name: "Thyme", note: "Gentler, with a similar warmth" },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "tomatoes", "lamb"],
+    related: ["herbs", "tomato-sauce", "lamb", "pizza-dough", "marinades"],
   },
   {
     slug: "bay-leaves",
@@ -1929,7 +1919,7 @@ Oregano is a perennial available throughout the year, most vigorous in summer.`,
     name: "Bay leaves",
     summary: "The tough, aromatic leaves of the bay laurel, cooked whole in stocks, braises and sauces and removed before serving.",
     aka: ["bay leaf", "fresh bay leaves", "fresh bay leaf", "dried bay leaves", "dried bay leaf", "laurel leaves"],
-    body: `The bay laurel, *Laurus nobilis*, is an evergreen tree of the eastern Mediterranean whose leaves wreathed the victors of ancient Greece and Rome. It grows easily in southern Australia, as a tree or a clipped shrub, and many cooks pick their bay leaves from their own garden.
+    body: `Bay leaves wreathed the victors of ancient Greece and Rome. They come from the bay laurel, *Laurus nobilis*, an evergreen tree of the eastern Mediterranean. It grows easily in southern Australia, as a tree or a clipped shrub, and many cooks pick their bay leaves from their own garden.
 
 ## Character
 
@@ -1943,14 +1933,10 @@ Bay is used whole, and its flavour emerges slowly. A leaf or two goes into stock
 
 ## Buying and storing
 
-Dried bay leaves keep for six months to a year in a sealed jar away from light. Fresh leaves keep for a couple of weeks in the refrigerator and can be dried by laying them flat in a warm, airy place for a week or two.
-
-## Season
-
-Bay is evergreen and available throughout the year.`,
+Dried bay leaves keep for six months to a year in a sealed jar away from light. Fresh leaves keep for a couple of weeks in the refrigerator and can be dried by laying them flat in a warm, airy place for a week or two. The tree is evergreen, and leaves can be picked from it in any month.`,
     substitutes: [{ slug: "thyme", name: "Thyme", note: "A sprig, in stocks and braises" }],
     sources: [MCGEE_HERBS, { work: "thesaurus" }, { work: "larousse" }],
-    related: ["herbs", "bouquet-garni", "stock", "the-mother-sauces"],
+    related: ["herbs", "bouquet-garni", "stock", "the-mother-sauces", "custards"],
   },
   {
     slug: "sage",
@@ -1959,7 +1945,7 @@ Bay is evergreen and available throughout the year.`,
     name: "Sage",
     summary: "A woody herb with soft, grey-green leaves and a strong, slightly bitter, camphorous flavour, classically cooked with pork, veal and butter.",
     aka: ["sage leaves", "fresh sage", "dried sage"],
-    body: `Common sage, *Salvia officinalis*, is a small evergreen shrub of the mint family native to the northern Mediterranean. Its Latin name, from *salvere*, to be well, records its long use as a medicinal herb. It has velvety, grey-green, oval leaves, and there are purple, golden and variegated forms with similar flavour.
+    body: `Sage takes its Latin name, *Salvia*, from *salvere*, to be well, a record of its long use as a medicine. Common sage, *Salvia officinalis*, is a small evergreen shrub of the mint family native to the northern Mediterranean. It has velvety, grey-green, oval leaves, and there are purple, golden and variegated forms with similar flavour.
 
 ## Character
 
@@ -1971,17 +1957,13 @@ Sage is used with rich, fatty meats that it balances: pork and pork sausages, du
 
 ## Buying and storing
 
-Fresh sage keeps for a week or more wrapped in paper in the refrigerator. It dries well, though dried sage is mustier and stronger than fresh, and rubbed dried sage, crumbled to a fluffy powder, is used in stuffings.
-
-## Season
-
-Sage is evergreen and available throughout the year, though it is at its most tender in spring.`,
+Fresh sage keeps for a week or more wrapped in paper in the refrigerator. It dries well, though dried sage is mustier and stronger than fresh, and rubbed dried sage, crumbled to a fluffy powder, is used in stuffings. The plant is evergreen and can be picked all year; its new leaves in spring are the most tender.`,
     substitutes: [
       { slug: "rosemary", name: "Rosemary", note: "Sharper and more resinous" },
       { slug: "thyme", name: "Thyme", note: "Milder" },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }, { work: "hazan" }],
-    related: ["herbs", "pork", "butter", "pumpkin"],
+    related: ["herbs", "pork", "butter", "pumpkin", "gnocchi"],
   },
   {
     slug: "vietnamese-mint",
@@ -1998,7 +1980,7 @@ The leaves have a sharp, hot, peppery flavour with a citrus, coriander-like arom
 
 ## In the kitchen
 
-Vietnamese mint is used raw, in quantity, as Vietnamese cooking uses its herbs. It is one of the herbs served on the plate alongside pho and other noodle soups, goes into chicken and cabbage salads, and is eaten with *hột vịt lộn*, the fertilised duck egg. In Malaysian and Singaporean cooking it is shredded over laksa and used in *nasi ulam*, a rice salad of many herbs. It is added at the end, since cooking dulls it.
+Vietnamese mint is used raw, in quantity, as Vietnamese cooking uses its herbs. It is the herb of the Vietnamese chicken and cabbage salad, *gỏi gà*, appears among the herbs served with many rice-paper rolls and noodle dishes, and is eaten with *hột vịt lộn*, the fertilised duck egg. In Malaysian and Singaporean cooking it is shredded over laksa and used in *nasi ulam*, a rice salad of many herbs. It is added at the end, since cooking dulls it.
 
 ## Buying and storing
 
@@ -2013,7 +1995,7 @@ Vietnamese mint grows vigorously in warm, wet weather and is at its best from la
     ],
     months: [11, 12, 1, 2, 3, 4],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "coriander", "mint", "noodles"],
+    related: ["herbs", "coriander", "mint", "noodles", "rice-noodles"],
   },
   {
     slug: "curry-leaves",
@@ -2022,7 +2004,7 @@ Vietnamese mint grows vigorously in warm, wet weather and is at its best from la
     name: "Curry leaves",
     summary: "The small, glossy, aromatic leaves of a South Asian tree, fried in oil to flavour the cooking of southern India and Sri Lanka.",
     aka: ["curry leaf", "fresh curry leaves", "curry leaf sprig", "kari leaves", "karuveppilai"],
-    body: `Curry leaves come from *Murraya koenigii*, a small tree of the citrus family, the Rutaceae, native to India and Sri Lanka. The leaves grow as pairs of small, glossy, pointed leaflets on a central stem, and are sold as whole sprigs. They have nothing to do with curry powder, and are not related to the curry plant, a grey-leaved ornamental of the daisy family.
+    body: `The curry leaf tree, *Murraya koenigii*, is a small tree of the citrus family, the Rutaceae, native to India and Sri Lanka. The leaves grow as pairs of small, glossy, pointed leaflets on a central stem, and are sold as whole sprigs. They have nothing to do with curry powder, and are not related to the curry plant, a grey-leaved ornamental of the daisy family.
 
 ## Character
 
@@ -2036,14 +2018,10 @@ The leaves spit violently when they meet hot oil, particularly if wet, and shoul
 
 ## Buying and storing
 
-Curry leaves are sold in Indian and Asian grocers and some greengrocers, on the stem. They keep a week or two in a sealed bag in the refrigerator and freeze well on the stem, losing little aroma; they can be added to the pan straight from the freezer. The tree grows well in frost-free parts of Australia, including Sydney and Brisbane, and in pots further south.
-
-## Season
-
-Curry leaves are available throughout the year.`,
+Curry leaves are sold in Indian and Asian grocers and some greengrocers, on the stem. They keep a week or two in a sealed bag in the refrigerator and freeze well on the stem, losing little aroma; they can be added to the pan straight from the freezer. They are sold all year. The tree grows well in frost-free parts of Australia, including Sydney and Brisbane, and in pots further south.`,
     substitutes: [{ slug: "kaffir-lime-leaves", name: "Makrut lime leaves", note: "Different, but also a fragrant citrus-family leaf; use a few" }],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "toasting-and-blooming-spices", "spices", "legumes"],
+    related: ["herbs", "toasting-and-blooming-spices", "lentils", "curry-pastes-and-spice-pastes", "ghee"],
   },
   {
     slug: "lemongrass",
@@ -2052,7 +2030,7 @@ Curry leaves are available throughout the year.`,
     name: "Lemongrass",
     summary: "A tropical grass whose pale lower stalk carries a fresh lemon scent, used in the curry pastes, soups and marinades of South-East Asia.",
     aka: ["lemon grass", "lemongrass stalk", "lemongrass stalks", "lemongrass stem", "lemongrass stems", "serai", "takrai"],
-    body: `Lemongrass, *Cymbopogon citratus*, is a tall, clumping tropical grass native to South and South-East Asia. It is grown throughout the tropics and in frost-free parts of Australia, and is sold in stalks, usually trimmed of their upper leaves.
+    body: `Sold in Australia as stalks, usually trimmed of their upper leaves, lemongrass, *Cymbopogon citratus*, is a tall, clumping tropical grass native to South and South-East Asia. It is grown throughout the tropics and in frost-free Australian gardens, where a clump planted from a supermarket stalk that has rooted in water will crop for years.
 
 ## Character
 
@@ -2064,17 +2042,13 @@ To prepare lemongrass, the root end and the green upper part are cut off and the
 
 ## Buying and storing
 
-Stalks should be firm, heavy and pale, with a fresh lemon scent when scratched, not dry, wrinkled or brown. They keep for two to three weeks wrapped in the refrigerator and freeze well, whole or sliced. Jars of prepared lemongrass paste are convenient but lack freshness.
-
-## Season
-
-Lemongrass grows most vigorously in summer and autumn and is sold throughout the year.`,
+Stalks should be firm, heavy and pale, with a fresh lemon scent when scratched, not dry, wrinkled or brown. They keep for two to three weeks wrapped in the refrigerator and freeze well, whole or sliced. Jars of prepared lemongrass paste are convenient but lack freshness. Lemongrass grows most vigorously in summer and autumn and is sold all year.`,
     substitutes: [
       { slug: "lemon", name: "Lemon zest", note: "Strips of zest; sharper and less herbal" },
       { slug: "kaffir-lime-leaves", name: "Makrut lime leaves", note: "A different citrus aroma, in soups and curries" },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "kaffir-lime-leaves", "savoury-depth"],
+    related: ["herbs", "kaffir-lime-leaves", "curry-pastes-and-spice-pastes", "mortar-and-pestle", "ginger"],
   },
   {
     slug: "kaffir-lime-leaves",
@@ -2095,16 +2069,12 @@ Makrut lime leaves are used in two ways. Torn or bruised whole, with the tough c
 
 ## Buying and storing
 
-Fresh leaves are sold in packets or on small branches in Asian grocers and many supermarkets. They keep for a week or two in a bag in the refrigerator and freeze very well, keeping almost all their aroma, and can be used straight from the freezer. Dried leaves are much inferior. The tree grows well in pots and in frost-free gardens.
-
-## Season
-
-Makrut lime leaves are available throughout the year.`,
+Fresh leaves are sold in packets or on small branches in Asian grocers and many supermarkets. They keep for a week or two in a bag in the refrigerator and freeze very well, keeping almost all their aroma, and can be used straight from the freezer. Dried leaves are much inferior. The leaves are sold all year, and the tree grows well in pots and in frost-free gardens.`,
     substitutes: [
       { slug: "lime", name: "Lime zest", note: "Finely grated; much less fragrant" },
       { slug: "lemongrass", name: "Lemongrass", note: "A different citrus note, in soups and curries" },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }],
-    related: ["herbs", "lemongrass", "lime", "chiffonade"],
+    related: ["herbs", "lemongrass", "lime", "chiffonade", "curry-pastes-and-spice-pastes"],
   },
 ];

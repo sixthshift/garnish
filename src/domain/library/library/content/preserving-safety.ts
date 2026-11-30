@@ -12,7 +12,7 @@ export const preservingSafety: readonly Entry[] = [
 
 Bacteria, yeasts and moulds are present on almost all raw food, on the hands and surfaces that touch it, and in the air. Most are harmless and some are useful, but a few cause illness, and many more cause spoilage: the slime on old meat, the sour smell of milk past its date, the soft rot of a stored apple. A spoiled food and a dangerous one are not the same thing. Several of the bacteria that cause food poisoning, *Salmonella* and *Listeria* among them, multiply without any change in the smell, taste or appearance of the food, while a food that smells unpleasant may cause no illness at all.
 
-Microbes need water, nutrients, a suitable temperature and, for most of them, a pH that is not too acidic. Most of the bacteria of concern in food grow best at around body temperature and multiply quickly between about 5 and 60 °C, which is why that range is called the temperature danger zone. Given those conditions, a population of bacteria can double in twenty to thirty minutes, and a few hundred cells can become millions within hours.
+Microbes need water, nutrients, a suitable temperature and, for most of them, a pH that is not too acidic. Most of the bacteria of concern in food grow best at around body temperature and multiply quickly between about 5 and 60 °C, the range Australian guidance calls the temperature danger zone. In those conditions a population of bacteria can double in twenty to thirty minutes, and a few hundred cells can become millions within hours.
 
 Some bacteria form *spores*, dormant cells with tough coats that survive boiling and drying and germinate when conditions become favourable again. *Clostridium botulinum*, the cause of botulism, and *Bacillus cereus*, the bacterium associated with cooked rice, are spore-formers. Some bacteria also produce *toxins* in the food, and certain of these toxins are not destroyed by later cooking. Both facts limit what cooking alone can achieve: heat kills most growing bacteria, but it may leave spores alive and toxins intact.
 
@@ -32,33 +32,33 @@ Most methods of preserving act on microbes first, since they spoil food fastest 
 
 ## Drying, salt and sugar
 
-Microbes cannot grow without water in a form they can use. The measure of this is *water activity*: the proportion of a food's water that is free to take part in chemical reactions and to support growth, on a scale from 0 for completely dry to 1 for pure water. Most bacteria need a water activity above about 0.91, most yeasts above about 0.87 and most moulds above about 0.80. Drying lowers water activity directly, which is why dried fruit, jerky, pasta, rice and dried legumes keep for months. Salt and sugar lower it by another route: dissolved in the food's water, they bind it so that it is no longer available, and by osmosis they draw water out of microbial cells. Salt cod, prosciutto and preserved lemons rely on salt; jam, candied peel and sweetened condensed milk rely on sugar. Salt is effective at lower concentrations than sugar, and moulds and some yeasts tolerate both better than bacteria do, which is why the surface of a jam or a hard cheese may grow mould when it will grow nothing else.
+Microbes cannot grow without water in a form they can use. The measure of this is *water activity*: the proportion of a food's water that is free to take part in chemical reactions and to support growth, on a scale from 0 for completely dry to 1 for pure water. Most bacteria need a water activity above about 0.91, most yeasts above about 0.87 and most moulds above about 0.80. Drying lowers water activity directly; dried fruit, jerky, pasta, rice and dried legumes keep for months on the strength of it. Salt and sugar lower it by another route: dissolved in the food's water, they bind it so that it is no longer available, and by osmosis they draw water out of microbial cells. Salt cod, prosciutto and preserved lemons rely on salt; jam, candied peel and sweetened condensed milk rely on sugar. Salt is effective at lower concentrations than sugar, and moulds and some yeasts tolerate both better than bacteria do, so the surface of a jam or a hard cheese may grow mould when nothing else will grow on it.
 
 ## Acid
 
-Most bacteria that cause food poisoning cannot grow in strongly acidic conditions. The figure used throughout food safety is pH 4.6: below it, *Clostridium botulinum* cannot grow or produce its toxin. Pickles made with vinegar are acidified directly, while fermented vegetables, yoghurt and salami are acidified by lactic acid bacteria that convert the food's sugars as they grow. Acid is usually combined with another barrier, such as refrigeration, salt or heat, since moulds and yeasts tolerate acid well.
+Most bacteria that cause food poisoning cannot grow in strongly acidic conditions. The figure used throughout food safety is pH 4.6: at or below it, *Clostridium botulinum* cannot grow or produce its toxin, and food regulators class such foods as acid or acidified. Pickles made with vinegar are acidified directly, while fermented vegetables, yoghurt and salami are acidified by lactic acid bacteria that convert the food's sugars as they grow. Acid is usually combined with another barrier, such as refrigeration, salt or heat, since moulds and yeasts tolerate acid well.
 
 ## Cold
 
-Refrigeration at 5 °C or below slows the growth of most bacteria greatly, and slows enzymes and oxidation too. It does not stop them. *Listeria monocytogenes* in particular can multiply slowly at refrigerator temperatures, which is why chilled ready-to-eat foods have short lives. Freezing stops microbial growth altogether, since at −18 °C the water in the food is almost all ice, but it kills few microbes, and those that survive resume growing once the food thaws.
+Refrigeration at 5 °C or below slows the growth of most bacteria greatly, and slows enzymes and oxidation too. It does not stop them. *Listeria monocytogenes* in particular can multiply slowly at refrigerator temperatures, and chilled ready-to-eat foods are given short lives for that reason. Freezing stops microbial growth altogether, since at −18 °C the water in the food is almost all ice, but it kills few microbes, and those that survive resume growing once the food thaws.
 
 ## Heat and sealing
 
-Cooking kills most bacteria, yeasts and moulds, and destroys enzymes. Heat on its own preserves nothing, since a cooked food is soon recontaminated, but heat combined with a seal does. In canning and bottling the food is heated in its container, which is then sealed against new microbes. For acidic foods, such as fruit, jam and pickles, the temperature of boiling water suffices, since spores that survive cannot grow at their low pH. Low-acid foods, such as vegetables, meat and fish, must be processed under pressure, at around 116 to 121 °C, to destroy the spores of *C. botulinum*. This is the reason vegetables, stock and meat should not be bottled at home in a water bath.
+Cooking kills most bacteria, yeasts and moulds, and destroys enzymes. Heat on its own preserves nothing, since a cooked food is soon recontaminated, but heat combined with a seal does. In canning and bottling the food is heated in its container, which is then sealed against new microbes. For acidic foods, such as fruit, jam and pickles, the temperature of boiling water suffices, since spores that survive cannot grow at their low pH. Low-acid foods, such as vegetables, meat and fish, must be processed under pressure, at around 116 to 121 °C, to destroy the spores of *C. botulinum*. Vegetables, stock and meat should therefore never be bottled at home in a boiling-water bath.
 
 ## Excluding air, and smoke
 
-Excluding oxygen stops moulds and slows oxidation, as in vacuum packing and in confit, where meat is stored under its own fat. It does not stop all bacteria, and it favours those that grow without oxygen, *C. botulinum* among them, which is why garlic or herbs kept in oil at room temperature are a known cause of botulism. Smoke deposits compounds on the surface of food that slow microbial growth and oxidation, though in modern practice smoking is used chiefly for flavour and is combined with salting or cooking.
+Excluding oxygen stops moulds and slows oxidation, as in vacuum packing and in confit, where meat is stored under its own fat. It does not stop all bacteria, and it favours those that grow without oxygen, *C. botulinum* among them; garlic or herbs kept in oil at room temperature are a known cause of botulism, and such mixtures belong in the refrigerator and are used within a few days. Smoke deposits compounds on the surface of food that slow microbial growth and oxidation, though in modern practice smoking is used chiefly for flavour and is combined with salting or cooking.
 
 ## Fermentation
 
-Fermentation preserves food by encouraging harmless microbes to take it over. Lactic acid bacteria in sauerkraut or kimchi grow faster than spoilage organisms in salted vegetables, and as they grow they consume the available sugar and produce acid. The food is then occupied, depleted and acidified, and other microbes find little room.
+Fermentation preserves food by encouraging harmless microbes to take it over. Lactic acid bacteria in sauerkraut or kimchi grow faster than spoilage organisms in salted vegetables, and as they grow they consume the available sugar and produce acid. By the time the fermentation slows, the sugar that other microbes would feed on is gone and the food is too acidic for most of them.
 
 ## Combining barriers
 
 Few preserved foods rely on a single method. A sauerkraut is salted, acidified by fermentation and kept cool; a ham is salted, cured with nitrite, sometimes smoked and partly dried; a jam is high in sugar, acidic, heated and sealed. Food scientists call this the *hurdle* approach: several moderate barriers together stop microbes that any one of them alone would let through, and they allow each barrier to be gentler than it would otherwise need to be, so that the food is less salty, sweet or sour.
 
-The corollary is that changing one element of a traditional recipe can remove a barrier on which the others depend. Reducing the sugar in a jam, the salt in a cure or the vinegar in a pickle, or storing at room temperature a preserve meant for the refrigerator, may make a recipe that was safe unsafe. Tested recipes are written with this in mind, and their quantities and methods are best followed as given.`,
+The corollary is that changing one element of a traditional recipe can remove a barrier on which the others depend. Reducing the sugar in a jam, the salt in a cure or the vinegar in a pickle, or storing at room temperature a preserve meant for the refrigerator, may make a recipe that was safe unsafe. Tested recipes are written with the balance of barriers in mind, and their quantities and methods should be followed as given.`,
     sources: [{ work: "mcgee" }, { work: "modernist", where: "Volume 1, Microbiology for Cooks" }, { work: "katz" }, { work: "fsanz" }],
     related: ["quick-pickles", "lacto-fermentation", "curing", "freezing", "the-temperature-danger-zone", "osmosis"],
   },
@@ -74,13 +74,11 @@ The corollary is that changing one element of a traditional recipe can remove a 
 
 Vinegar is a solution of acetic acid in water. Under the Australia New Zealand Food Standards Code, a product sold as vinegar must contain at least 40 grams of acetic acid per kilogram, about 4 per cent. Many Australian white and cider vinegars are sold at about that strength, while wine and malt vinegars and some imported vinegars are 5 to 6 per cent or more; the acidity is usually stated on the label. American pickling recipes generally assume vinegar of 5 per cent, so the vinegar in a recipe from the United States may be stronger than the one on an Australian shelf.
 
-The acid of the brine penetrates the vegetables over hours and days and lowers their pH. Below pH 4.6, *Clostridium botulinum* cannot grow, and most other bacteria of concern are inhibited well before that point. Salt seasons the pickle and draws some water from the vegetables, firming them; sugar balances the sourness. A hot brine penetrates faster and softens the vegetables somewhat, while a cold brine keeps them crisper but takes longer to flavour them.
+The acid of the brine penetrates the vegetables over hours and days and lowers their pH. At or below pH 4.6, *Clostridium botulinum* cannot grow; a few other pathogens, *Salmonella* and *Listeria* among them, tolerate somewhat more acid, and a finished pickle is usually well below that line, at around pH 3.5 to 4. Salt seasons the pickle and draws some water from the vegetables, firming them; sugar balances the sourness. A hot brine penetrates faster and softens the vegetables somewhat, while a cold brine keeps them crisper but takes longer to flavour them.
 
 ## Refrigerator pickles and shelf-stable pickles
 
-Pickles fall into two classes, and the difference between them is a matter of safety, not of taste.
-
-*Refrigerator pickles* are packed into a clean jar, covered with brine and kept in the refrigerator. They need no particular acid strength, since cold is their main protection, and a brine of equal parts vinegar and water is common. They are usually eaten within a few weeks, losing crispness steadily. Because the brine may be weak and the vegetables are not heated through, they should not be kept at room temperature.
+*Refrigerator pickles* are packed into a clean jar, covered with brine and kept in the refrigerator. Cold is their main protection, so they need no particular acid strength, and a brine of equal parts vinegar and water is common. They are usually eaten within a few weeks, losing crispness steadily. Because the brine may be weak and the vegetables are not heated through, they should not be kept at room temperature.
 
 *Shelf-stable pickles* are sealed and heat-processed so that they keep in the pantry. They depend entirely on the acidity of the finished pickle, and must be made from a tested recipe whose proportion of vinegar to vegetables and water is designed to bring the whole contents of the jar below pH 4.6. The filled jars are processed in a boiling-water bath for the time the recipe gives, which kills yeasts and moulds and drives air out so that the lids seal. The proportions of a tested recipe should not be altered: the vinegar should not be diluted further, low-acid vegetables should not be added in greater quantity, and a vinegar weaker than the one specified should not be used. Home cooks without a means of measuring pH are advised to keep any pickle whose recipe has not been tested in the refrigerator.
 
@@ -103,7 +101,7 @@ Soft or mushy pickles result from over-ripe vegetables, from cucumbers whose blo
 
 ## Variations
 
-Japanese *tsukemono* include quick pickles in rice vinegar, which is milder, at about 4 per cent. Pickled red onions, sliced thin and covered with hot vinegar, are ready within half an hour and are among the most useful garnishes a cook can keep. Sweet spiced pickles of fruit, such as pickled pears or cherries, use a higher proportion of sugar and are served with cold meats and cheese.`,
+Japanese *tsukemono* include quick pickles in rice vinegar, which is milder, at about 4 per cent. Red onions sliced thin and covered with hot seasoned vinegar are ready within half an hour and keep for a couple of weeks in the refrigerator. Sweet spiced pickles of fruit, such as pickled pears or cherries, use a higher proportion of sugar and are served with cold meats and cheese.`,
     sources: [{ work: "mcgee" }, { work: "katz" }, { work: "fsanz" }],
     related: ["why-food-spoils", "lacto-fermentation", "vinegars", "acid", "preserved-lemons"],
   },
@@ -112,7 +110,7 @@ Japanese *tsukemono* include quick pickles in rice vinegar, which is milder, at 
     kind: "technique",
     name: "Lacto-fermentation",
     summary: "Preserving vegetables in salt, so that lactic acid bacteria sour them, as in sauerkraut, kimchi and fermented pickles.",
-    body: `Lacto-fermentation is the souring of vegetables by lactic acid bacteria, which are naturally present on them, in a salted environment that favours those bacteria over others. The bacteria convert the vegetables' sugars into lactic acid, which preserves them and gives them a complex sourness quite unlike that of vinegar. Sauerkraut, kimchi, fermented dill cucumbers and many of the pickles of Eastern Europe, Korea, China and India are made this way. Katz's *The Art of Fermentation* is the most thorough modern account of the practice, and much of what follows is consistent with it.
+    body: `Lacto-fermentation is the souring of vegetables by lactic acid bacteria, which are naturally present on them, in a salted environment that favours those bacteria over others. The bacteria convert the vegetables' sugars into lactic acid, which preserves them and gives them a complex sourness quite unlike that of vinegar. Sauerkraut, kimchi, fermented dill cucumbers and many of the pickles of Eastern Europe, Korea, China and India are made this way. Sandor Katz's *The Art of Fermentation* is the most thorough modern account of the practice.
 
 ## How it works
 
@@ -165,7 +163,7 @@ Almost any firm vegetable can be fermented: carrots, cauliflower, beans, beetroo
 
 ## How it works
 
-Salt draws water from the surface of the meat by osmosis and then diffuses into it, lowering its water activity so that bacteria cannot readily grow. Within the meat it dissolves part of the muscle protein, which is why cured meat becomes firm, dense and translucent rather than soft. Sugar softens the harshness of the salt, adds flavour and feeds the bacteria that develop flavour in long-cured products. Spices and herbs are added for flavour alone.
+Salt draws water from the surface of the meat by osmosis and then diffuses into it, lowering its water activity so that bacteria cannot readily grow. Within the meat it dissolves part of the muscle protein, and the cured meat becomes firm, dense and translucent rather than soft. Sugar softens the harshness of the salt, adds flavour and feeds the bacteria that develop flavour in long-cured products. Spices and herbs are added for flavour alone.
 
 *Nitrite*, added as sodium nitrite in a curing salt, does several things salt cannot. It strongly inhibits *Clostridium botulinum*, which matters in sausages and in hams, where the interior of the meat is without oxygen. It reacts with the meat's myoglobin to form the stable pink of ham and bacon, which survives cooking. And it gives cured meat its characteristic flavour and slows the oxidation of its fat. Nitrate, an older curing agent, works only after bacteria in the meat convert it to nitrite, and is used now mainly in long dry cures.
 
@@ -186,7 +184,7 @@ In a *dry cure* the salt mixture is rubbed onto the meat, which then sits in the
 
 ## Gravlax
 
-Gravlax is Scandinavian cured salmon. A side of very fresh salmon is covered with a mixture of salt and sugar, in roughly equal weights or with rather more sugar than salt, and a generous layer of chopped dill, then wrapped, weighted and refrigerated for two to three days, turned daily. The cure firms and seasons the fish and draws out liquid; it is then scraped clean and sliced thinly. Gravlax is not cooked, and salt and sugar at this strength do not reliably kill parasites. FSANZ advises that freezing raw fish for at least seven days will kill any parasites present, though not bacteria, so the fish is best bought frozen for that time or frozen at home before curing. FSANZ advises that pregnant women, the elderly and those who are ill should not eat raw fish, a group that includes cured fish such as gravlax.
+Gravlax is Scandinavian cured salmon. A side of very fresh salmon is covered with a mixture of salt and sugar, in roughly equal weights or with rather more sugar than salt, and a generous layer of chopped dill, then wrapped, weighted and refrigerated for two to three days, turned daily. The cure firms and seasons the fish and draws out liquid; it is then scraped clean and sliced thinly. Gravlax is not cooked, and salt and sugar at this strength do not reliably kill parasites. Freezing does: the United States Food and Drug Administration specifies at least seven days at −20 °C or below for fish to be eaten raw, and European rules at least 24 hours at −20 °C. A domestic freezer at −18 °C is a little warmer than either, so salmon for gravlax is best bought already frozen by a supplier who sells it for raw eating, or frozen at home for at least a week before curing. Freezing does not kill bacteria. FSANZ's advice on *Listeria* lists raw and cold-smoked seafood among the foods that pregnant women, older people and people with weakened immune systems should avoid, and gravlax belongs with them.
 
 ## Judging the cure
 
@@ -210,7 +208,7 @@ Meat that turns slimy or smells sour or putrid during curing has spoiled, usuall
 
 Pectin molecules are long chains that, in fruit, help bind the cell walls together. Cooking frees them into the juice. In water the chains carry negative charges and are surrounded by water molecules, which keep them apart. A set requires them to come together into a network, and two conditions bring this about. Acid, at a pH of about 2.8 to 3.4, neutralises the charges on the chains. Sugar, at a high concentration, takes up the water that would otherwise surround them. With both present, and with enough pectin, the chains bond to each other at many points as the jam cools, trapping the syrup in a gel.
 
-This explains the classical proportions. A jam set with natural pectin needs about 60 to 65 per cent sugar in the finished product, which in practice means roughly equal weights of fruit and sugar for most fruit, and it needs acidity, which is why lemon juice is added to fruit low in acid. The sugar also preserves the jam, by lowering its water activity below what most microbes need.
+The classical proportions follow from this chemistry. A jam set with natural pectin needs about 60 to 65 per cent sugar in the finished product, which in practice means roughly equal weights of fruit and sugar for most fruit, and it needs acidity, supplied by lemon juice when the fruit is low in acid. The sugar also preserves the jam, by lowering its water activity below what most microbes need.
 
 ## Fruit and its pectin
 
@@ -296,7 +294,7 @@ A quick version, made in a few days, uses lemons sliced thinly and layered with 
 
 Most food is largely water, held within and between its cells together with dissolved salts, sugars and proteins. As food is cooled below 0 °C, the water begins to crystallise. Because of the dissolved substances, it does not all freeze at once: as some of the water becomes ice, the remaining liquid becomes more concentrated and its freezing point falls further. At −18 °C, the standard temperature of a domestic freezer, almost all the water in most foods is frozen.
 
-Microbes cannot grow without liquid water, so at −18 °C none multiply. Few are killed, however, and those that survive resume growth when the food thaws; freezing preserves food in whatever state of contamination it was in when it went into the freezer. Some parasites are killed by sufficient freezing, which is why FSANZ advises freezing raw fish for at least seven days before it is eaten raw. Enzymes and the oxidation of fats are greatly slowed at −18 °C, but not stopped, and it is these slow processes, rather than microbes, that limit how long food keeps its quality in the freezer.
+Microbes cannot grow without liquid water, so at −18 °C none multiply. Few are killed, however, and those that survive resume growth when the food thaws; freezing preserves food in whatever state of contamination it was in when it went into the freezer. Parasites in fish are killed by sufficiently long, cold freezing, as described in the entry on curing under gravlax. Enzymes and the oxidation of fats are greatly slowed at −18 °C, but not stopped, and it is these slow processes, rather than microbes, that limit how long food keeps its quality in the freezer.
 
 ## Ice crystals and texture
 
@@ -318,7 +316,7 @@ Most vegetables are blanched before freezing: dropped into boiling water for one
 
 *Freezer burn* is the dry, discoloured, leathery patches that develop on food exposed to air in the freezer. It is caused by *sublimation*, the direct passage of water from ice to vapour without melting, which goes on slowly even at −18 °C wherever the surface of the food is in contact with air. The surface dries out, its proteins become tough, and its fats, now exposed, oxidise and become rancid. Freezer-burnt food is safe to eat, but the affected parts are dry and stale-tasting and are best cut away.
 
-The remedy is packing that excludes air and does not let moisture pass. Heavy freezer bags with the air pressed out, vacuum-sealed bags and rigid containers filled close to the top all work well. Liquids expand by about a tenth as they freeze, so containers of soup or stock need a little headspace, otherwise they may crack. Food wrapped only in the butcher's paper or the supermarket's tray and film suffers freezer burn quickly. Each package should be labelled with its contents and the date, since frozen food is hard to identify and easy to forget.
+The remedy is packing that excludes air and does not let moisture pass. Heavy freezer bags with the air pressed out, vacuum-sealed bags and rigid containers filled close to the top all work well. Water expands by about a tenth as it freezes, so containers of soup or stock need a little headspace or they may crack. Food wrapped only in the butcher's paper or the supermarket's tray and film suffers freezer burn quickly. Each package should be labelled with its contents and the date, since frozen food is hard to identify and easy to forget.
 
 ## Storage times
 
@@ -326,7 +324,7 @@ Food held continuously at −18 °C or below stays safe indefinitely, since no m
 
 ## Refreezing
 
-Food that has thawed in the refrigerator, and has stayed at 5 °C or below, has not been in conditions that allow significant microbial growth, and food safety agencies in several countries, the United States Department of Agriculture among them, regard it as safe to refreeze, though each freezing and thawing further damages its texture. Food that has thawed at room temperature, or has been above 5 °C for some time, should be cooked promptly and not refrozen raw. Raw food that has been thawed and then cooked can be frozen again as a cooked dish. FSANZ's consumer guidance on power failures advises that frozen food which has thawed should not be refrozen. Thawing itself is described in the entry on thawing.`,
+Food that has thawed in the refrigerator, and has stayed at 5 °C or below, has not been in conditions that allow significant microbial growth, and the United States Department of Agriculture regards it as safe to refreeze, though each freezing and thawing further damages its texture. Food that has thawed at room temperature, or has been above 5 °C for some time, should be cooked promptly and not refrozen raw. Raw food that has been thawed and then cooked can be frozen again as a cooked dish. FSANZ's consumer guidance takes the stricter line: its advice for power failures is that frozen food which has thawed should not be refrozen, and a household that wants a single rule can follow it. Thawing itself is described in the entry on thawing.`,
     sources: [{ work: "mcgee" }, { work: "modernist" }, { work: "fsanz" }],
     related: ["thawing", "why-food-spoils", "blanch", "cooling-and-storing-leftovers", "water-in-cooking"],
   },
@@ -335,13 +333,13 @@ Food that has thawed in the refrigerator, and has stayed at 5 °C or below, has 
     kind: "essay",
     name: "The temperature danger zone",
     summary: "The range from 5 °C to 60 °C in which food poisoning bacteria multiply, and the rules for how long food may safely spend in it.",
-    body: `Food Standards Australia New Zealand, the body that sets Australia's food standards, describes the range of temperatures between 5 °C and 60 °C as the *temperature danger zone*: the range in which the bacteria that cause food poisoning can multiply quickly. Keeping cold food at 5 °C or colder, and hot food at more than 60 °C, is the foundation of FSANZ's guidance for households and the legal requirement for food businesses in Australia. Much of the rest of food safety in the kitchen follows from it.
+    body: `Food Standards Australia New Zealand, the body that sets Australia's food standards, describes the range of temperatures between 5 °C and 60 °C as the *temperature danger zone*: the range in which the bacteria that cause food poisoning can multiply quickly. Keeping cold food at 5 °C or colder, and hot food at more than 60 °C, is the foundation of FSANZ's guidance for households and the legal requirement for food businesses in Australia. 
 
 ## Why these temperatures
 
 Bacteria multiply by dividing, and under favourable conditions some species double in number every twenty minutes or so. Their rate of growth depends strongly on temperature. Most food poisoning bacteria grow fastest at temperatures near that of the human body, around 35 to 40 °C, and progressively more slowly above and below it. At 5 °C and below, the growth of most of them slows to very little; *Listeria monocytogenes* is an important exception, since it can multiply slowly even in a refrigerator. Above 60 °C, most food poisoning bacteria cannot grow, and as the temperature rises further they are killed, faster the higher it goes.
 
-The boundaries of the zone are therefore not points at which bacteria suddenly begin or cease to grow, but practical limits chosen with a margin of safety. Different countries draw them slightly differently: the United States uses 40 °F and 140 °F, about 4 and 60 °C, and the United Kingdom requires chilled food to be kept at 8 °C or below. Some older Australian material puts the upper limit at 65 °C. The current FSANZ figures are 5 °C and 60 °C.
+The boundaries of the zone are therefore not points at which bacteria suddenly begin or cease to grow, but practical limits chosen with a margin of safety. Different countries draw them slightly differently: the United States uses 40 °F and 140 °F, about 4 and 60 °C, and the United Kingdom requires food businesses to keep chilled food at 8 °C or below while advising households to run their refrigerators at 5 °C or below. FSANZ's figures are 5 °C and 60 °C.
 
 Bacteria multiplying in food is only part of the danger. Some, such as *Staphylococcus aureus* and *Bacillus cereus*, produce toxins in the food as they grow, and some of these toxins are not destroyed by cooking or reheating. Food left in the danger zone for too long may therefore remain unsafe even after it has been heated thoroughly.
 
@@ -397,17 +395,17 @@ Cooking kills most bacteria in food but not all of them. Some survive as heat-re
 
 ## Storing
 
-Leftovers keep in the refrigerator at 5 °C or colder. FSANZ's general guidance is to use perishable leftovers within a few days. Its guidance on *Bacillus cereus* is more specific, advising that refrigerated leftovers not eaten within 3 to 4 days be thrown away, or within 1 day for vulnerable people, a group that includes pregnant women, young children and older people. The Food Safety Information Council advises using leftovers within two to three days. Food that is not going to be eaten within that time is better frozen from the start, while it is fresh, than frozen at the end of its refrigerator life.
+Leftovers keep in the refrigerator at 5 °C or colder. FSANZ's general guidance is to use perishable leftovers within a few days. Its guidance on *Bacillus cereus* is more specific: refrigerated leftovers not eaten within 3 to 4 days are thrown away, or within 1 day for vulnerable people, a group that includes pregnant women, young children, older people and people with weakened immune systems. The Food Safety Information Council advises using leftovers within two to three days, and the shorter figure is the safer one to keep to. Food that is not going to be eaten within that time is better frozen from the start, while it is fresh, than frozen at the end of its refrigerator life.
 
 Raw meat should be stored below cooked food and other ready-to-eat food in the refrigerator, in sealed containers, so that its juices cannot drip onto them. Tinned food that has been opened and is not used at once should be moved from the tin to a covered container, since the tin's metal may pass into the food once the tin is open.
 
 ## Reheating
 
-Leftovers are reheated quickly until they are piping hot throughout, which means steaming and too hot to hold a finger in. The Food Safety Information Council advises a temperature of at least 75 °C at the centre. Food heated in a microwave oven heats unevenly, and should be stirred partway through and left to stand briefly so that the heat evens out. Reheating does not make up for poor storage: some bacteria, *Bacillus cereus* and *Staphylococcus aureus* among them, produce toxins that reheating will not destroy. Leftovers are best reheated only once, and only the portion that is to be eaten.
+Leftovers are reheated quickly until they are piping hot throughout, steaming and too hot to hold a finger in. FSANZ's guidance on *Listeria* puts a figure on steaming hot, 75 °C, and the Food Safety Information Council advises at least 75 °C at the centre. Food heated in a microwave oven heats unevenly, and should be stirred partway through and left to stand briefly so that the heat evens out. Reheating does not make up for poor storage: some bacteria, *Bacillus cereus* and *Staphylococcus aureus* among them, produce toxins that reheating will not destroy. Agencies differ on reheating more than once: New Zealand's advises against it, while the Food Safety Information Council holds that food may be reheated again provided it reaches 75 °C each time. Reheating only the portion to be eaten avoids the question.
 
 ## Faults and their causes
 
-Food left to cool overnight on the bench or the stove has spent many hours in the danger zone and should be thrown away, however thoroughly it is reheated. Food that smells or looks wrong should be discarded, but food that seems normal is not necessarily safe, since the bacteria that cause illness rarely change the taste or appearance of food. A refrigerator running above 5 °C shortens the safe life of everything in it, which is why a refrigerator thermometer is worth having.`,
+Food left to cool overnight on the bench or the stove has spent many hours in the danger zone and should be thrown away, however thoroughly it is reheated. Food that smells or looks wrong should be discarded, but food that seems normal is not necessarily safe, since the bacteria that cause illness rarely change the taste or appearance of food. A refrigerator running above 5 °C shortens the safe life of everything in it, and only a refrigerator thermometer will show it.`,
     sources: [{ work: "fsanz" }],
     related: ["the-temperature-danger-zone", "freezing", "rice-and-bacillus-cereus", "safe-internal-temperatures", "thawing"],
   },
@@ -420,15 +418,15 @@ Food left to cool overnight on the bench or the stove has spent many hours in th
 
 ## Why not on the bench
 
-A piece of meat or a whole chicken left on the kitchen bench to thaw may take many hours to soften at the centre. Its surface, meanwhile, has thawed early and spent most of that time at room temperature, in the temperature danger zone between 5 °C and 60 °C, where bacteria on it multiply. The larger the piece, the greater the difference between surface and centre and the longer the surface spends in the zone. FSANZ's guidance for businesses notes the same point: thawing at room temperature is faster, but makes it more likely that the outer part of the food rises above 5 °C.
+A piece of meat or a whole chicken left on the kitchen bench to thaw may take many hours to soften at the centre. Its surface, meanwhile, has thawed early and spent most of that time at room temperature, in the temperature danger zone between 5 °C and 60 °C, where bacteria on it multiply. The larger the piece, the greater the difference between surface and centre and the longer the surface spends in the zone. 
 
 ## Method in the refrigerator
 
 1. Leave the food in its wrapping, or put it in a container or on a deep plate to catch the liquid that drips from it as it thaws.
 2. Place it on the bottom shelf of the refrigerator, below cooked and ready-to-eat foods, so that drips cannot fall on them.
-3. Allow enough time. Small items such as chops, steaks and fish fillets thaw overnight. Larger joints and whole birds take much longer, about a day for every 2 to 2.5 kilograms in a refrigerator at 4 to 5 °C, and a large turkey may need three or four days.
+3. Allow enough time. Small items such as chops, steaks and fish fillets thaw overnight. Larger joints and whole birds take much longer, about a day for every 2 kilograms in a refrigerator at 4 to 5 °C, and a large turkey may need three or four days.
 4. Check that the food has thawed right through before cooking it, by pressing at the thickest part or, for a bird, inside the cavity, where ice crystals linger longest.
-5. Cook it promptly. FSANZ advises that fish, once thawed, be used within two days; meat and poultry are best cooked within a day or two as well.
+5. Cook it promptly. FSANZ's guide for food businesses advises using fresh or thawed fish within two days, and thawed meat and poultry are best cooked within a day or two as well.
 
 ## Method in the microwave
 
@@ -440,15 +438,15 @@ Many foods can be cooked without thawing: vegetables, fish fillets, prawns, saus
 
 ## Thawing in cold water
 
-Food sealed in a leak-proof bag and submerged in cold water thaws much faster than in a refrigerator, since water conducts heat far better than air. Food safety agencies in the United States advise this method, with the water changed every thirty minutes so that it stays cold and the food cooked as soon as it has thawed. FSANZ's consumer guidance does not list it among its methods; a household that uses it should keep the water cold, with ice if necessary, and cook the food immediately.
+Food sealed in a leak-proof bag and submerged in cold water thaws much faster than in a refrigerator, since water conducts heat far better than air. The United States Department of Agriculture advises this method, with the water changed every thirty minutes so that it stays cold, and FSANZ's guide for food businesses allows it for fish on the same terms. FSANZ's consumer guidance names only the refrigerator and the microwave; a household that uses cold water should keep it cold, with ice if necessary, and cook the food as soon as it has thawed.
 
 ## Fish
 
-Some fish, particularly tuna, mackerel and other oily fish, can form histamine if they are allowed to warm, and histamine causes an allergy-like illness, scombroid poisoning. Cooking does not destroy it. FSANZ advises that such fish should always be thawed in the refrigerator or the microwave, and fish intended to be eaten raw should be thawed in a sealed container on the bottom shelf of the refrigerator.
+Some fish, particularly tuna, mackerel and other oily fish, can form histamine if they are allowed to warm, and histamine causes an allergy-like illness, scombroid poisoning. Cooking does not destroy it. Such fish should be kept cold from purchase to cooking and thawed in the refrigerator, never on the bench, and fish to be eaten raw is thawed in a sealed container on the bottom shelf of the refrigerator.
 
 ## Refreezing
 
-Raw food that has been thawed in the refrigerator, and has stayed cold, may be refrozen, with some loss of quality; food thawed in the microwave or in water should be cooked first. Raw food that has been thawed and then cooked can be frozen again as a cooked dish. FSANZ's advice for power failures is that food which has thawed should not be refrozen. The entry on freezing discusses this further.`,
+Food thawed in the microwave or in water is cooked before it goes back into the freezer, and raw food that has been thawed and then cooked can be frozen again as a cooked dish. Whether raw food thawed in the refrigerator may be refrozen is a point on which agencies differ, as the entry on freezing explains.`,
     sources: [{ work: "fsanz" }, { work: "food-lab" }],
     suits: ["meat", "chicken", "fish"],
     related: ["freezing", "the-temperature-danger-zone", "cross-contamination", "cooling-and-storing-leftovers"],
@@ -463,7 +461,7 @@ Raw food that has been thawed in the refrigerator, and has stayed cold, may be r
 
 ## Where the bacteria come from
 
-Raw poultry is the most important single source in Australian kitchens. *Campylobacter* and *Salmonella* live in the intestines of chickens and are spread onto the carcasses during processing; FSANZ reports that *Campylobacter* was found in 84 per cent of samples in Australian surveys of raw chicken meat. *Campylobacter* is the commonest cause of bacterial gastroenteritis in Australia, and only a small number of the bacteria are needed to cause illness. Raw meat of all kinds, raw seafood and eggshells also carry bacteria, as do the soil on unwashed vegetables, pets, and the hands of the cook.
+Raw poultry is the most important single source in Australian kitchens. *Campylobacter* and *Salmonella* live in the intestines of chickens and are spread onto the carcasses during processing; FSANZ's baseline survey of Australian chicken meat processing found *Campylobacter* on 84 per cent of carcasses at the end of slaughter, and retail surveys find it on a similar or greater share of raw chicken. *Campylobacter* is the commonest cause of bacterial gastroenteritis in Australia, and only a small number of the bacteria are needed to cause illness. Raw meat of all kinds, raw seafood and eggshells also carry bacteria, as do the soil on unwashed vegetables, pets, and the hands of the cook.
 
 Bacteria move by contact. They are carried on hands, on chopping boards, knives and other utensils, on dish cloths and tea towels, in drips of liquid from raw meat, and in splashes of water. A cloth used to wipe up juices from a chicken and then to dry a plate carries the bacteria with it; so does a tea towel used to wipe the hands after handling raw meat. Damp cloths and sponges also allow bacteria to multiply in them between uses.
 
@@ -509,23 +507,23 @@ The same principles apply to allergens, with one difference: an allergen is not 
 
 The commoner way in Australia is on the outside of the shell. The bacteria live in the intestines of hens, and eggs can be contaminated by droppings in the nest and during handling. Strains of *Salmonella* Typhimurium have been the main cause of egg-associated outbreaks in Australia. The shell is a barrier, but it is porous, and bacteria on it can pass inside through a crack, or through the pores if the shell is wet, and can be transferred to the egg's contents when it is broken.
 
-The second way is from inside the hen, where *Salmonella* Enteritidis can infect the ovaries and enter the egg before the shell forms. This strain has been the main concern with eggs in Europe and North America, and Australia's laying flocks were long regarded as free of it. In 2018 and 2019, however, an outbreak of a rare strain of *S.* Enteritidis linked to eggs caused more than two hundred cases of illness, mostly in New South Wales, and the strain was detected on layer farms in New South Wales and one in Victoria, leading to recalls of eggs. The internal contamination of eggs therefore cannot be ruled out in Australia either.
+The second way is from inside the hen, where *Salmonella* Enteritidis can infect the ovaries and enter the egg before the shell forms. This strain has been the main concern with eggs in Europe and North America, and Australia's laying flocks were long regarded as free of it. In 2018 and 2019, however, an outbreak of *S.* Enteritidis linked to eggs caused more than two hundred cases of illness, mostly in New South Wales, and the strain was found on layer farms in New South Wales and later in Victoria, leading to recalls of eggs. The internal contamination of eggs therefore cannot be ruled out in Australia either.
 
 ## Choosing and storing eggs
 
-Eggs sold in Australia must, under the Food Standards Code, not be sold cracked or dirty, since both increase the chance that bacteria have entered. A household is advised likewise not to use eggs that are cracked or dirty in any dish where the egg will be eaten raw or lightly cooked. The Food Safety Information Council advises that a cracked egg be either thrown away or used in a dish that will be thoroughly cooked, such as a cake.
+Eggs sold in Australia must, under the Food Standards Code, not be sold cracked or dirty, since both increase the chance that bacteria have entered. A household should likewise not use a cracked or dirty egg in any dish where the egg will be eaten raw or lightly cooked; such an egg is thrown away, or used only where it will be thoroughly cooked, as in a cake.
 
-Eggs should not be washed. Water on the shell makes it easier for bacteria on the surface to pass through the pores, which is why commercially washed eggs are washed under controlled conditions. Backyard eggs that are dirty are cleaned with a dry paper towel or brush, the hands are washed afterwards, and such eggs are best used only in thoroughly cooked dishes. Eggs keep best in the refrigerator, at 5 °C or below, in their carton; at that temperature *Salmonella* that may be present cannot multiply. The hands should be washed after handling eggshells.
+Eggs should not be washed. Water on the shell helps bacteria on the surface pass through the pores; commercial graders wash eggs only under controlled conditions of temperature and sanitiser that prevent this. Backyard eggs that are dirty are cleaned with a dry paper towel or brush, the hands are washed afterwards, and such eggs are best used only in thoroughly cooked dishes. Eggs keep best in the refrigerator, at 5 °C or below, in their carton; at that temperature *Salmonella* that may be present cannot multiply. The hands should be washed after handling eggshells.
 
 ## Making raw egg dishes more safely
 
-FSANZ's national guidelines for raw and lightly cooked egg foods are written for food businesses, but their principles serve a household equally well.
+FSANZ's national guidelines for raw and lightly cooked egg foods, revised in 2025, are written for food businesses, but their principles serve a household equally well.
 
 Raw egg dishes are best made with *pasteurised* egg, which has been heated enough to kill *Salmonella* without cooking it. In Australia pasteurised whole egg, yolk and white are sold chilled in cartons, and commercial mayonnaise and aïoli are made from pasteurised egg. Where fresh eggs are used, they should be clean, uncracked, and within their best-before date.
 
 Acid slows the growth of *Salmonella*, and the guidelines advise acidifying raw egg sauces such as mayonnaise and aïoli to a pH of 4.2 or below, with vinegar or lemon juice. Acidification at that level slows the bacteria but does not reliably kill them, and it is not a substitute for refrigeration. In practice the pH of a homemade mayonnaise cannot be measured without a meter, which is a further reason for caution.
 
-A raw egg dish should be made shortly before it is to be eaten, kept in the refrigerator at 5 °C or below until then, and not kept for long. The FSANZ guidelines advise that raw egg products be stored at 5 °C or below and used within 24 hours. Warm, lightly cooked egg sauces such as hollandaise and béarnaise, which are held at a temperature where bacteria grow well, are made as close as possible to serving and used within about 2 hours.
+A raw egg dish should be made shortly before it is to be eaten, kept in the refrigerator at 5 °C or below until then, and not kept for long. The guidance applied by the state food authorities is that raw egg products be stored at 5 °C or below and used within 24 hours of making. Warm, lightly cooked egg sauces such as hollandaise and béarnaise are held at a temperature at which bacteria grow well; they are made as close as possible to serving, never kept over, and count against the 2-hour/4-hour rule like any other perishable food.
 
 ## Lightly cooked eggs
 
@@ -558,13 +556,13 @@ The same applies to other cooked starchy foods. FSANZ names pasta, cereals and p
 
 ## Cooling and storing
 
-FSANZ advises cooling cooked food quickly if it is to be used later, putting it in the refrigerator or freezer as soon as it stops steaming, and dividing large quantities into smaller containers so that it cools faster. For rice this means spreading it in a shallow layer, in a wide container or on a tray, rather than leaving it in the deep pot or the rice cooker in which it was made. It should be refrigerated within an hour or so of cooking; it does not need to be cold first.
+FSANZ advises cooling cooked food quickly if it is to be used later, putting it in the refrigerator or freezer as soon as it stops steaming, and dividing large quantities into smaller containers so that it cools faster. For rice this means spreading it in a shallow layer, in a wide container or on a tray, rather than leaving it in the deep pot or the rice cooker in which it was made. It goes into the refrigerator as soon as it stops steaming, usually within an hour of cooking; it does not need to be cold first.
 
-Cooked rice kept in a refrigerator at 5 °C or below can be kept for the times FSANZ gives for leftovers generally: 3 to 4 days, or 1 day for vulnerable people. Cooked rice freezes well. Rice that has been left at room temperature for more than a few hours, and especially rice left out overnight, should be thrown away rather than reheated. The Food Safety Information Council has drawn attention to this, reporting that in a national survey a fifth of Australians thought it acceptable to leave cooked rice out of the refrigerator for up to six hours or overnight.
+Cooked rice kept in a refrigerator at 5 °C or below can be kept for the times FSANZ gives for leftovers generally: 3 to 4 days, or 1 day for vulnerable people. Cooked rice freezes well. Rice that has been left at room temperature for more than a few hours, and especially rice left out overnight, should be thrown away rather than reheated. The practice is common: in a 2014 national survey for the Food Safety Information Council, 22 per cent of Australians thought it acceptable to leave cooked rice out of the refrigerator for up to six hours or overnight.
 
 ## Keeping rice warm
 
-Rice cookers commonly have a keep-warm setting, and rice held on it for an hour or two to serve a meal is not a concern provided it stays hot. Held for many hours, rice can fall into a range at which *B. cereus* grows, particularly in older or cheaper cookers, or where the lid is opened often. The Food Safety Information Council warns that keeping rice warm in a rice cooker can allow the bacterium to grow and produce toxins. Rice kept hot for serving should be above 60 °C.
+Rice cookers commonly have a keep-warm setting, and rice held on it for an hour or two to serve a meal is not a concern provided it stays hot. Held for many hours, rice can fall into a range at which *B. cereus* grows, particularly in older or cheaper cookers, or where the lid is opened often. FSANZ's advice is to serve cooked rice at once or keep it at 60 °C or hotter, and a thermometer pushed into the middle of the rice in the cooker shows whether a particular cooker manages it.
 
 ## Reheating
 
@@ -577,7 +575,7 @@ Rice that has been cooled quickly and kept cold is reheated until it is steaming
     kind: "table",
     name: "Safe internal temperatures",
     summary: "The temperatures at the centre of cooked food that Australian food safety guidance recommends, by kind of food.",
-    body: `The table gives the temperatures that Food Standards Australia New Zealand recommends food reach at its centre to be safe to eat, with related figures from the Food Safety Information Council where FSANZ gives none. They concern safety, not eating quality, and for the degrees of doneness of a steak or roast the table of doneness temperatures should be read alongside it.
+    body: `The table gives the temperatures that Food Standards Australia New Zealand recommends food reach at its centre to be safe to eat, with related figures from the Food Safety Information Council where FSANZ gives none. They concern safety rather than eating quality; for the degrees of doneness of a steak or roast the table of doneness temperatures should be read alongside it.
 
 ## How the figures are set
 
@@ -591,17 +589,28 @@ A temperature is taken with a clean probe thermometer, inserted into the thickes
     columns: ["Food", "Temperature at the centre", "Guidance"],
     rows: [
       ["All poultry, whole, in pieces or minced", "75 °C", "FSANZ. Measured in the thickest part, and in any stuffing."],
-      ["Minced meat: sausages, hamburgers, meatballs, mince", "75 °C", "FSANZ. Applies to beef, lamb, pork and kangaroo."],
+      ["Minced meat: sausages, hamburgers, meatballs, mince", "75 °C", "FSANZ. The Food Safety Information Council names beef, lamb, pork and kangaroo."],
       ["Rolled and stuffed roasts, and their stuffing", "75 °C", "FSANZ."],
-      ["Liver and other offal", "75 °C", "FSANZ's general advice for offal."],
-      ["Whole poultry livers, as for pâté", "70 °C, held for 2 minutes", "FSANZ. May be slightly pink, never bloody or raw."],
-      ["Whole cuts of beef and lamb: steaks, chops, roasts", "To preference", "FSANZ. Bacteria are on the surface, which cooking kills."],
+      ["Liver and other offal", "75 °C", "FSANZ's general advice for offal, and the Food Safety Information Council's for all livers."],
+      ["Whole poultry livers, cooked through as for pâté", "70 °C, held for 2 minutes", "FSANZ. May be slightly pink at the centre, never bloody or raw."],
+      [
+        "Whole cuts of beef and lamb: steaks, chops, roasts",
+        "To preference; 63 °C for medium-rare",
+        "Bacteria are on the surface, which cooking kills. The Food Safety Information Council gives 63 °C medium-rare, 71 °C medium and 77 °C well done, rested 3 to 5 minutes.",
+      ],
+      [
+        "Whole cuts of pork: steaks, chops, roasts",
+        "70 °C; roasts 70 to 75 °C",
+        "The Food Safety Information Council's figures, given for quality as well as safety.",
+      ],
+      ["Fish fillets", "About 63 °C, or until the flesh flakes", "The Food Safety Information Council."],
+      ["Egg dishes such as quiche", "75 °C", "The Food Safety Information Council."],
       ["Other cooked food in general", "70 °C", "FSANZ's general figure."],
-      ["Leftovers and other reheated food", "75 °C, steaming hot", "FSANZ advises piping hot; the figure is the Food Safety Information Council's."],
+      ["Leftovers and other reheated food", "75 °C, steaming hot", "FSANZ, in its guidance on Listeria, and the Food Safety Information Council."],
       ["Hot food held for serving", "Above 60 °C", "FSANZ."],
-      ["Eggs for people at greater risk", "White and yolk firm", "FSANZ and the Food Safety Information Council."],
+      ["Eggs for people at greater risk", "White and yolk firm, about 72 °C", "FSANZ."],
     ],
-    notes: `Whole cuts of pork, and fish, are not named separately in FSANZ's consumer guidance and fall under its general figure of 70 °C. Minced and rolled pork, and pork sausages, belong with minced meat at 75 °C.
+    notes: `Whole cuts of pork, and fish, are not named separately in FSANZ's consumer guidance and fall under its general figure of 70 °C; the Food Safety Information Council's more specific figures are given for them. Minced and rolled pork, and pork sausages, belong with minced meat at 75 °C.
 
 The figures are the Australian consumer guidance. Other countries' agencies give slightly different ones; the United States Department of Agriculture, for example, gives 74 °C (165 °F) for poultry and 71 °C (160 °F) for minced meat. Food businesses in Australia work to the same principles under the Food Standards Code and may use validated time and temperature combinations, such as those of sous vide cooking, that differ from these single figures.
 
@@ -661,10 +670,10 @@ In the *absorption method* the rice, usually rinsed, is brought to the boil in t
     columns: ["Rice", "Water by volume", "Water by weight", "Time", "Method"],
     rows: [
       ["Long-grain white", "1½ : 1", "1.9 : 1", "15 minutes", "Absorption"],
-      ["Jasmine", "1¼ : 1", "1.5 : 1", "12 to 15 minutes", "Absorption, rinsed"],
+      ["Jasmine", "1¼ : 1", "1.6 : 1", "12 to 15 minutes", "Absorption, rinsed"],
       ["Basmati", "1½ : 1", "1.9 : 1", "12 to 15 minutes", "Absorption, rinsed and often soaked; or boiled and drained"],
-      ["Medium-grain white", "1¼ : 1", "1.5 : 1", "15 minutes", "Absorption"],
-      ["Short-grain (sushi)", "1.1 to 1.2 : 1", "1.3 to 1.5 : 1", "15 minutes, then 10 to 15 resting", "Absorption, rinsed and drained"],
+      ["Medium-grain white", "1¼ : 1", "1.6 : 1", "15 minutes", "Absorption"],
+      ["Short-grain (sushi)", "1.1 to 1.2 : 1", "1.4 to 1.5 : 1", "15 minutes, then 10 to 15 resting", "Absorption, rinsed and drained"],
       ["Arborio, carnaroli (risotto)", "3 to 4 : 1, as stock", "4 to 5 : 1", "18 to 20 minutes", "Hot stock added gradually, stirred"],
       ["Calasparra, bomba (paella)", "2½ to 3 : 1, as stock", "3 to 4 : 1", "18 to 20 minutes", "Simmered uncovered, not stirred"],
       ["Brown", "2 : 1", "2.5 : 1", "35 to 45 minutes", "Absorption; or boiled and drained"],

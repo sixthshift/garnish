@@ -12,7 +12,7 @@ export const produce: readonly Entry[] = [
 
 ## Composition
 
-Most fresh produce is between 80 and 95 per cent water, held in plant cells under pressure. Each cell is enclosed by a wall of cellulose, hemicellulose and pectin, and it is the pressure of water against these walls that makes a fresh vegetable crisp. When produce loses water after harvest, the cells slacken and it becomes limp. Cooking softens it for a different reason. Heat breaks down the pectin that cements neighbouring cells together, and the cells begin to separate. Acid slows this breakdown and alkali hastens it, which is why vegetables cooked with tomato or wine stay firm for longer.
+Most fresh produce is between 80 and 95 per cent water, held in plant cells under pressure. Each cell is enclosed by a wall of cellulose, hemicellulose and pectin, and it is the pressure of water against these walls that makes a fresh vegetable crisp. When produce loses water after harvest, the cells slacken and it becomes limp. Cooking softens it for a different reason. Heat breaks down the pectin that cements neighbouring cells together, and the cells begin to separate. Acid slows this breakdown and alkali hastens it, so that vegetables cooked with tomato or wine stay firm for longer.
 
 The flavour of produce comes from its sugars and acids, which register as taste, and from a large number of volatile compounds, which register as aroma. Many of these aromas form only as the fruit ripens or when the tissue is cut and enzymes mix with their substrates, as in a sliced onion or a crushed clove of garlic.
 
@@ -24,15 +24,15 @@ Fruits divide into two groups by how they ripen. *Climacteric* fruits, among the
 
 ## Storage
 
-Cold slows respiration, and most vegetables, leafy greens above all, keep best in the refrigerator at close to 0 °C with high humidity. Produce from warm climates is the exception. Tomatoes, eggplants, cucumbers, capsicums, basil and bananas suffer *chilling injury* below about 10 °C: their cell membranes are damaged, and they develop off flavours, pitting, a mealy texture or blackening, sometimes only after they have been returned to room temperature. Potatoes held in the refrigerator convert some of their starch to sugar, which makes them sweet and causes them to brown too quickly when fried. Onions, garlic and potatoes keep best in a cool, dark, dry place.
+Cold slows respiration, and most vegetables, leafy greens above all, keep best in the refrigerator at close to 0 °C with high humidity. Produce from warm climates is the exception. Tomatoes, eggplants, cucumbers, capsicums, sweet potatoes, basil and bananas suffer *chilling injury* when held below a threshold that postharvest studies put, for most of them, at around 7 to 13 °C: their cell membranes are damaged, and they develop off flavours, pitting, a mealy texture or blackening, sometimes only after they have been returned to room temperature. The damage builds with time, so a day or two in the refrigerator does less harm than a week. Potatoes, onions and garlic keep best out of the refrigerator altogether, in a cool, dark, dry place; the reasons are given in their own entries.
 
-Ripening fruit gives off ethylene, which hastens the ripening and decline of produce stored near it. Leafy vegetables, cucumbers and broccoli in particular should be kept apart from bananas, apples and tomatoes.
+Ripening fruit gives off ethylene, which hastens the ripening and decline of produce stored near it. Leafy vegetables, cucumbers, broccoli and carrots are the most affected and are best kept apart from bananas, apples, pears and tomatoes. The same gas can be put to use: an unripe avocado or pear shut in a paper bag with a banana ripens a day or two sooner.
 
 ## Season
 
 Produce is at its best when it is grown outdoors in its natural season and sold close to where it was grown, since it can then be picked ripe and eaten soon after. Out of season it is grown under cover, held in storage or carried long distances, and fruit that must travel is picked before it is ripe. Australia's range of climates, from the tropical north to cool-temperate Tasmania, means that much produce is available all year, with northern growers supplying the southern cities through the winter. The seasons given in this library are the southern hemisphere's: summer is December to February, autumn March to May, winter June to August and spring September to November.`,
     sources: [{ work: "mcgee", where: "Chapter 5, Edible Plants: An Introduction to Fruits and Vegetables, Herbs and Spices" }, { work: "alexander" }],
-    related: ["seasons"],
+    related: ["seasons", "plants-in-the-kitchen", "ripening", "fruit", "stalks-and-bulbs", "native-ingredients"],
   },
   {
     slug: "tomatoes",
@@ -55,7 +55,7 @@ The taste of a tomato comes from the balance of its sugars, chiefly glucose and 
 
 The tomato is a climacteric fruit and continues to ripen after picking. Commercial tomatoes are usually picked at the *breaker* stage, when colour first shows at the blossom end, so that they survive handling, and they ripen in transit or on the shelf. A tomato ripened on the vine generally has more sugar and aroma, because it continues to draw on the plant until it is picked.
 
-Tomatoes should be kept at room temperature, out of direct sun, until ripe. Below about 10 °C they suffer chilling injury: ripening stops, aroma compounds are lost, and the flesh becomes mealy. The damage is not reversed when the fruit is warmed again. A cut tomato, or one that is fully ripe and will not be used within a day, is better refrigerated than left to spoil, and should be brought back to room temperature before it is eaten.
+Tomatoes are kept at room temperature, stem end down and out of direct sun, until ripe. In the cold they suffer the chilling injury described under fruit and vegetables: ripening stops, aroma is lost and the flesh turns mealy, and warming the fruit again does not undo it. Green and part-coloured fruit is the most sensitive and should never be refrigerated. A ripe tomato tolerates the cold rather better, and one that will not be used within a day or two, or one that has been cut, is better refrigerated than left to spoil, then brought back to room temperature for an hour before it is eaten.
 
 ## Season
 
@@ -63,12 +63,17 @@ Field-grown tomatoes in southern Australia are harvested from about December to 
 
 ## Peeling and seeding
 
-The skin of a tomato does not soften in cooking and separates into tough curls in a sauce. It is loosened by scoring a shallow cross in the base, immersing the tomato in boiling water for ten to thirty seconds, until the skin begins to lift at the cut, and then plunging it into iced water. A riper tomato needs less time. For a smooth sauce, the alternative is to cook the tomatoes whole and pass them through a food mill, which removes skin and seed together.`,
+The skin of a tomato does not soften in cooking and separates into tough curls in a sauce. It is loosened by scoring a shallow cross in the base, immersing the tomato in boiling water for ten to thirty seconds, until the skin begins to lift at the cut, and then plunging it into iced water. A riper tomato needs less time. For a smooth sauce, the alternative is to cook the tomatoes whole and pass them through a food mill, which removes skin and seed together. Grating a halved tomato on the coarse side of a box grater, cut face to the blades, leaves the skin in the hand and gives a fresh pulp for a quick sauce or for *pan con tomate*.
+
+## Choosing among them
+
+For a cooked sauce the plum tomatoes, the roma and the San Marzano, give the thickest result in the least time, and out of season a tin of whole peeled plum tomatoes does better than any fresh fruit. For eating raw, flavour matters more than shape: oxhearts and other heirlooms in summer, and cherry tomatoes, which are the most dependable fresh tomato through the winter. Round slicing tomatoes from the supermarket are the general-purpose fruit, at their best in late summer from local fields.`,
     groups: [
       { title: "For sauce", members: ["roma-tomato", "san-marzano-tomato"] },
       { title: "For eating raw", members: ["cherry-tomato", "oxheart-tomato", "heirloom-tomatoes"] },
     ],
     sources: [{ work: "mcgee", where: "Chapter 6, A Survey of Common Vegetables" }, { work: "alexander", where: "Tomatoes" }, { work: "thesaurus" }],
+    related: ["concasse", "tomato-sauce", "nightshades", "ripening", "umami", "seasons"],
   },
   {
     slug: "roma-tomato",
@@ -77,19 +82,19 @@ The skin of a tomato does not soften in cooking and separates into tough curls i
     name: "Roma",
     summary: "An oval plum tomato with thick flesh and little seed or juice, the most common tomato for cooking in Australia.",
     aka: ["roma tomato", "roma tomatoes", "plum tomato", "plum tomatoes", "egg tomato", "egg tomatoes"],
-    body: `The roma is the most widely grown plum tomato, a group of elongated varieties bred for cooking and processing. It is oval, about 7 to 8 centimetres long, and firm, with thick walls, two or three small seed chambers and comparatively little jelly. It is sold in Australia as roma, plum or egg tomato.
+    body: `Oval, firm and about 7 to 8 centimetres long, the roma is the most widely grown of the plum tomatoes, the elongated varieties bred for cooking and processing. Its walls are thick, its two or three seed chambers small, and it holds comparatively little jelly. Australian shops sell it as roma, plum or egg tomato.
 
 ## In cooking
 
-Because a roma contains less water than a round tomato, it reduces to a thick sauce in a shorter time, and with less loss of fresh aroma. Its firm flesh holds its shape when diced, which suits salsas and dishes in which the tomato should remain in pieces. It roasts well, and halved and dried slowly in a low oven at about 100 °C for several hours it concentrates into a semi-dried tomato. Raw, it is milder and less juicy than a slicing tomato, and it is not the best choice for a salad in which the tomato is the principal ingredient.
+With less water than a round tomato, a roma reduces to a thick sauce sooner and loses less of its fresh aroma on the way. Its firm flesh holds its shape when diced, which suits salsas and dishes in which the tomato should remain in pieces. It roasts well, and halved and dried slowly in a low oven at about 100 °C for several hours it concentrates into a semi-dried tomato. Raw, it is milder and less juicy than a slicing tomato, and a poor choice for a salad that depends on the tomato.
 
 ## Selection
 
-A ripe roma is an even, deep red, feels heavy for its size and yields slightly to gentle pressure. Fruit that is pale or hard will ripen at room temperature in one to three days. Romas are among the tomatoes most often picked under-ripe for transport, and in winter they may lack flavour however long they are kept.
+A ripe roma is an even, deep red, feels heavy for its size and yields slightly to gentle pressure. Fruit that is pale or hard will ripen at room temperature in one to three days. Romas are among the tomatoes most often picked under-ripe for transport, and in winter, when the supply comes from northern Queensland, they may lack flavour however long they are kept. Field-grown romas from the southern states are at their best from December to March.
 
 ## Substitutes
 
-San Marzano tomatoes are the traditional alternative in Italian sauces and are sweeter and less acidic. Out of season, tinned whole peeled tomatoes, which are usually plum varieties packed at full ripeness, generally make a better sauce than fresh romas.`,
+In Italian sauces the San Marzano is the traditional alternative, sweeter and less acidic. Out of season, tinned whole peeled tomatoes, usually plum varieties packed at full ripeness, make a better sauce than fresh romas.`,
     substitutes: [
       { slug: "san-marzano-tomato", name: "San Marzano", note: "Sweeter, the classic for Italian sauce" },
       { name: "Tinned whole tomatoes", note: "Better than fresh out of season" },
@@ -99,6 +104,7 @@ San Marzano tomatoes are the traditional alternative in Italian sauces and are s
       { work: "alexander", where: "Tomatoes" },
       { work: "mcgee", where: "Chapter 6, A Survey of Common Vegetables" },
     ],
+    related: ["tomato-sauce", "san-marzano-tomato", "concasse", "roasting-vegetables", "tins-and-jars"],
   },
   {
     slug: "san-marzano-tomato",
@@ -107,15 +113,15 @@ San Marzano tomatoes are the traditional alternative in Italian sauces and are s
     name: "San Marzano",
     summary: "A long Italian plum tomato, prized for sauce and bought mostly in tins.",
     aka: ["san marzano tomato", "san marzano tomatoes", "san marzano"],
-    body: `San Marzano is a variety of plum tomato named for the town of San Marzano sul Sarno, south-east of Naples. It is longer, narrower and more pointed than a roma, with thin skin, dense flesh, few seeds and a sweet, only moderately acidic flavour. It is regarded in southern Italy as the standard tomato for sauce, and in particular for the sauce of the Neapolitan pizza.
+    body: `Named for the town of San Marzano sul Sarno, south-east of Naples, this plum tomato is longer, narrower and more pointed than a roma, with thin skin, dense flesh, few seeds and a sweet, only moderately acidic flavour. Southern Italian cooks hold it as the standard tomato for sauce, and above all for the sauce of the Neapolitan pizza.
 
 ## Designation
 
-Tomatoes of this variety grown in the volcanic soils of the Sarno valley, in the provinces of Salerno, Naples and Avellino, may be sold under the protected designation *Pomodoro San Marzano dell'Agro Sarnese-Nocerino DOP*. The designation applies to whole or halved peeled tomatoes in tins or jars that carry the consortium's seal and a certification number. Tins labelled simply "San Marzano" without the designation contain the same variety grown elsewhere, or sometimes a similar plum tomato, and vary in quality.
+Fruit of the variety grown in the volcanic soils of the Sarno valley, in the provinces of Salerno, Naples and Avellino, may be sold under the protected designation *Pomodoro San Marzano dell'Agro Sarnese-Nocerino DOP*. The designation applies to whole or halved peeled tomatoes in tins or jars that carry the consortium's seal and a certification number. Tins labelled simply "San Marzano" without the designation contain the same variety grown elsewhere, or sometimes a similar plum tomato, and vary in quality.
 
 ## In cooking
 
-San Marzano tomatoes break down readily into a smooth, sweet sauce. For a sauce with some texture, tinned tomatoes are crushed by hand or with a wooden spoon in the pan. Whole peeled tomatoes are preferable to diced: diced tomatoes are generally treated with calcium chloride, a firming agent that keeps the pieces intact and prevents them from breaking down fully in a sauce.
+The flesh breaks down readily into a smooth, sweet sauce. For a sauce with some texture, the tinned tomatoes are crushed by hand or with a wooden spoon in the pan. Whole peeled tomatoes are preferable to diced, which are generally treated with calcium chloride, a firming agent that keeps the pieces intact and stops them collapsing into a sauce. For an uncooked pizza sauce, the drained tomatoes are passed through a food mill or crushed by hand and seasoned only with salt.
 
 ## Availability
 
@@ -123,6 +129,7 @@ Fresh San Marzano tomatoes are seldom sold in Australian shops. They are grown b
     substitutes: [{ slug: "roma-tomato", name: "Roma", note: "A little more acidic" }],
     months: [1, 2, 3],
     sources: [{ work: "alexander", where: "Tomatoes" }],
+    related: ["tomato-sauce", "pizza-dough", "roma-tomato", "tins-and-jars"],
   },
   {
     slug: "cherry-tomato",
@@ -131,20 +138,21 @@ Fresh San Marzano tomatoes are seldom sold in Australian shops. They are grown b
     name: "Cherry tomato",
     summary: "A small, thin-skinned tomato with more sugar than the larger varieties, eaten raw or roasted whole.",
     aka: ["cherry tomato", "cherry tomatoes", "grape tomato", "grape tomatoes", "cherry truss tomatoes"],
-    body: `Cherry tomatoes are small round tomatoes, usually 2 to 3 centimetres across, in red, yellow, orange and near-black varieties. Grape tomatoes are a related oval type with slightly firmer flesh and a thicker skin. Both are generally higher in sugar and acid than larger tomatoes, and so more intense in flavour. They are grown in glasshouses throughout the year, and because they are less dependent on outdoor ripening than larger tomatoes, the glasshouse fruit is usually of reasonable quality in any season. Field-grown fruit is at its best from late spring to early autumn.
+    body: `Small and round, usually 2 to 3 centimetres across, cherry tomatoes come in red, yellow, orange and near-black varieties. Grape tomatoes are a related oval type with slightly firmer flesh and a thicker skin. Both tend to carry more sugar and acid than larger tomatoes and taste more intensely of tomato. Glasshouses grow them throughout the year, and since small fruit ripens well under cover, the winter supply is usually of reasonable quality. Field-grown fruit is at its best from late spring to early autumn.
 
 ## In cooking
 
-Cherry tomatoes are eaten raw, halved in salads, or cooked whole. Roasted at about 200 °C, they soften and split in fifteen to twenty minutes and their juices concentrate. In a hot frying pan with oil they blister and burst within a few minutes, and with garlic and the pasta's cooking water they form a quick sauce. Their high proportion of skin and seed to flesh makes them unsuitable for peeling or for a smooth sauce.
+Cherry tomatoes are eaten raw, halved in salads, or cooked whole. Roasted at about 200 °C, they soften and split in fifteen to twenty minutes and their juices concentrate. In a hot frying pan with oil they blister and burst within a few minutes, and with garlic and the pasta's cooking water they form a quick sauce. With so much skin and seed to their flesh, they are not worth peeling, and they make a rustic sauce rather than a smooth one.
 
 ## Selection and storage
 
-Good cherry tomatoes have taut, glossy skins and a distinct tomato smell at the stem. Those sold on the vine keep somewhat longer, though the vine contributes aroma rather than flavour to the fruit. Like all tomatoes, they should be kept at room temperature.`,
+Good cherry tomatoes have taut, glossy skins and a distinct tomato smell at the stem. Fruit sold on the vine keeps a little longer, though much of the green, tomato-leaf smell of a truss comes from the stems rather than the fruit. Split or wrinkled fruit in a punnet spoils the rest and is picked out. Like all tomatoes, they are kept at room temperature.`,
     months: [11, 12, 1, 2, 3],
     sources: [
       { work: "alexander", where: "Tomatoes" },
       { work: "mcgee", where: "Chapter 6, A Survey of Common Vegetables" },
     ],
+    related: ["tomatoes", "roasting-vegetables", "cooking-pasta", "basil"],
   },
   {
     slug: "oxheart-tomato",
@@ -153,18 +161,19 @@ Good cherry tomatoes have taut, glossy skins and a distinct tomato smell at the 
     name: "Oxheart",
     summary: "A large, heart-shaped tomato with dense, meaty flesh, used for slicing.",
     aka: ["oxheart tomato", "oxheart tomatoes", "ox heart tomato", "bullsheart tomato"],
-    body: `Oxhearts are large tomatoes, often 300 grams or more, broad at the shoulders and tapering to a point, frequently with ribbing near the stem. Their flesh is dense and fills most of the fruit, with small seed chambers and little juice. Colour ranges from pink to deep red. The name covers a group of old varieties rather than a single one, and most are open-pollinated heirlooms, and they are widely grown by home gardeners in Australia.
+    body: `Often 300 grams or more, the oxheart is broad at the shoulders and tapers to a point, frequently with ribbing near the stem. Their flesh is dense and fills most of the fruit, with small seed chambers and little juice. Colour ranges from pink to deep red. The name covers a group of old varieties rather than a single one. Most are open-pollinated heirlooms, and they are widely grown by Australian home gardeners.
 
 ## In cooking
 
-The oxheart is a slicing tomato. Its dense flesh holds together in thick slices for a sandwich or for a plate of tomato dressed with salt and olive oil, and it remains firm in a salad without flooding it with juice. The same low juice makes it suitable for a raw sauce, grated or finely chopped, for pasta or bruschetta. It can be cooked, but its qualities are less apparent once cooked.
+The oxheart is a slicing tomato. Its dense flesh holds together in thick slices for a sandwich or for a plate of tomato dressed with salt and olive oil, and it remains firm in a salad without flooding it with juice. The same low juice makes it suitable for a raw sauce, grated or finely chopped, for pasta or bruschetta. It can be cooked, but cooking hides the qualities it is bought for.
 
 ## Selection
 
-A ripe oxheart is heavy for its size, fragrant, and gives slightly at the shoulders. Irregular shapes, folds and small healed cracks around the stem are characteristic of the type and not a fault, though fruit with open or weeping cracks should be used the same day. Oxhearts bruise easily and are best bought ripe from a greengrocer or market and used within two or three days.`,
+A ripe oxheart is heavy for its size, fragrant, and gives slightly at the shoulders. Irregular shapes, folds and small healed cracks around the stem are characteristic of the type and not a fault, though fruit with open or weeping cracks should be used the same day. Oxhearts bruise easily and are best bought ripe from a greengrocer or market and used within two or three days. They are a summer tomato, at their best from December to March.`,
     substitutes: [{ slug: "heirloom-tomatoes", name: "Heirloom", note: "Any large slicing variety" }],
     months: summer,
     sources: [{ work: "alexander", where: "Tomatoes" }],
+    related: ["heirloom-tomatoes", "tomatoes", "olive-oil", "sea-salt-flakes"],
   },
   {
     slug: "heirloom-tomatoes",
@@ -179,13 +188,14 @@ Heirlooms occur in a wide range of colours, among them yellow, orange, green whe
 
 ## In cooking
 
-Heirloom tomatoes are best eaten raw with little dressing, where the differences between varieties are apparent: sliced and arranged by colour with salt, olive oil and basil, or in a simple salad. Cooking reduces those differences, and there is little reason to use them in a sauce.
+Raw, with little dressing, the differences between varieties show: sliced and laid out by colour with flaky salt, olive oil and basil, or in a plain salad. Salting the slices ten minutes ahead draws out juice to mix with the oil. Cooking blurs the differences, and a cheaper tomato serves as well in a sauce.
 
 ## Selection and storage
 
 Heirlooms are soft, irregular and often cracked, and they do not travel or keep well. They should be bought ripe, kept at room temperature and eaten within one or two days. Ripeness is judged by smell and by slight give rather than by colour, since a green-when-ripe variety never turns red. They are most plentiful at farmers' markets from mid-summer into early autumn.`,
     substitutes: [{ slug: "oxheart-tomato", name: "Oxheart", note: "The easiest heirloom to find" }],
     months: [1, 2, 3],
+    related: ["oxheart-tomato", "tomatoes", "basil", "vinaigrette"],
     sources: [
       { work: "mcgee", where: "Chapter 6, A Survey of Common Vegetables" },
       { work: "alexander", where: "Tomatoes" },

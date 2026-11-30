@@ -190,6 +190,20 @@ export const WORKS = {
     kind: "authority",
     about: "The national standard for what may be sold as free-range eggs.",
   },
+  anfab: {
+    author: "Australian Native Food and Botanicals",
+    title: "Guidance and species information on Australian native foods",
+    edition: "current",
+    kind: "authority",
+    about: "The peak body for Australia's native food industry: the commercial species, their uses and how they are grown and harvested.",
+  },
+  csiro: {
+    author: "CSIRO",
+    title: "Research on Australian native foods",
+    edition: "current",
+    kind: "authority",
+    about: "The national science agency's studies of native food plants: their composition, safety and the species that are eaten.",
+  },
 } as const satisfies Record<string, Work>;
 
 export type WorkKey = keyof typeof WORKS;

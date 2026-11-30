@@ -1,6 +1,6 @@
 # The library's contents
 
-The library read as a cookery textbook: its chapters, the articles each will hold, and the books each draws on. Every article listed here is written (511 entries with the members of each family, 2026-11-30); `library/contents.ts` holds the contents the app shows, and a test fails while any article in them is unwritten. The **(in)** marks are the first 33, since rewritten to this bar.
+The library read as a cookery textbook: its chapters, the articles each will hold, and the books each draws on. Every article listed here is written, with the additions of the second round below (636 entries with the members of each family, about 370,000 words, 2026-11-30), and every chapter has been edited and its figures checked against the authorities; `library/contents.ts` holds the contents the app shows, and a test fails while any article in them is unwritten. The **(in)** marks are the first 33, since rewritten to this bar.
 
 ## How an article is written
 
@@ -255,6 +255,19 @@ The tables and lists a cook looks something up in.
 
 - Doneness temperatures **(in)** · oven temperatures (fan and conventional, °C and gas marks) · smoke points · the classic cuts · boiled eggs · rice ratios · baking ratios · conversions (cups, spoons, Australian 20 ml tablespoon) · substitutions (buttermilk, self-raising, eggs) · table
 - **The seasons (in)** · calendar
+
+## Added in the second round
+
+- **The kitchen:** slow cooker, air fryer, microwave oven, food processor and blender, stand mixer, mortar and pestle, chopping boards, rice cooker.
+- **Stocks, sauces and soups:** sauces beyond the classics, pesto, salsa verde and chimichurri, tomato sauce, curry pastes and spice pastes, marinades, dressings and dipping sauces.
+- **Meat:** game and other meats (kangaroo, venison, rabbit, goat, veal, quail).
+- **Eggs and dairy:** taleggio and the washed-rind cheeses, gouda, manchego, paneer, cream cheese, cottage cheese.
+- **Vegetables, fruit and herbs:** stalks and bulbs (celery, fennel, globe artichoke, radish, bean sprouts), more fruit (grapes, melons, figs, kiwifruit, pomegranate, rhubarb, lychee, persimmon, feijoa), Australian native foods and the native ingredients (lemon myrtle, wattleseed, pepperberry, Davidson plum, quandong, saltbush, warrigal greens, bush tomato, riberry, desert lime), cited to ANFAB and CSIRO.
+- **Grains, pasta and legumes:** nuts and seeds (fourteen), tofu and soy (five), toasting nuts and seeds.
+- **Bread, pastry and baking:** sourdough starter, pizza dough, batters, scones, biscuits, ice cream and frozen desserts.
+- **Flavour and the pantry:** tins and jars, condiments, the baking pantry, seaweed and dried mushrooms (34 entries); the planned Umami essay became Building savoury depth.
+- **Food safety:** food allergens, food safety in pregnancy, kitchen hygiene.
+- **Reference:** roasting times, vegetable cooking times, pasta shapes and their sauces.
 
 ## The order of writing
 

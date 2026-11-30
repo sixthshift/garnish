@@ -145,7 +145,7 @@ Arborio is cooked by the risotto method, with hot stock added gradually to rice 
 
 ## Buying in Australia
 
-Imported Italian arborio is widely sold, and rice of the arborio type grown in the Riverina has been sold under Australian brands. Packs should contain whole, unbroken grains of even size.`,
+Imported Italian arborio is sold in every supermarket, alongside risotto rice packed under Australian brands; the pack states where the rice was grown. Good arborio has whole, unbroken grains of even size, each with a visible chalky centre.`,
     sources: [{ work: "hazan" }, MCGEE_SEEDS, { work: "alexander" }],
     substitutes: [
       { slug: "carnaroli-rice", name: "Carnaroli rice", note: "Firmer and more forgiving" },
@@ -196,7 +196,7 @@ Tsuji describes the Japanese method, in which the care lies in the washing. The 
 
 ## Australian-grown rice
 
-Koshihikari seed was brought from Japan in the 1990s and is grown in the Riverina, along with the Australian-bred variety Opus, which has similar qualities. Australian Koshihikari is sold under local brands. The Australian medium-grain rice sold as calrose is of the same broad japonica type and is softer and less refined, but it serves for everyday Japanese and Korean meals.`,
+Koshihikari seed was brought from Japan in the 1990s and is grown in the Riverina, where the warm days and cool nights suit it; Australian Koshihikari is sold under local brands and much of the crop is exported to Japan. The Australian medium-grain rice sold as calrose is of the same broad japonica type and is softer and less refined, but it serves for everyday Japanese and Korean meals.`,
     sources: [{ work: "tsuji" }, MCGEE_SEEDS, { work: "alexander" }],
     substitutes: [
       { slug: "arborio-rice", name: "Arborio rice", note: "Similar stickiness, firmer centre" },
@@ -238,7 +238,7 @@ Glutinous rice is sold by Asian grocers and many supermarkets in Australia, ofte
 
 ## Character
 
-The bran gives brown rice a tan colour, a chewy outer layer and a nutty flavour, along with more fibre, oil, vitamins and minerals than white rice. Red and black rices are unmilled rices whose bran carries red or purple pigments. The bran is also a barrier to water, which is why brown rice takes about twice as long to cook as white, and its oils are why it keeps poorly.
+The bran gives brown rice a tan colour, a chewy outer layer and a nutty flavour, along with more fibre, oil, vitamins and minerals than white rice. Red and black rices are unmilled rices whose bran carries red or purple pigments. The bran is also a barrier to water, so brown rice takes about twice as long to cook as white, and the oils of bran and germ shorten its keeping time.
 
 ## Cooking
 
@@ -252,7 +252,7 @@ The oils of the bran and germ oxidise and turn rancid at room temperature, so br
       { slug: "long-grain-rice", name: "White rice", note: "Softer and quicker; less flavour" },
       { slug: "farro", name: "Farro", note: "Similar chew, a wheat flavour" },
     ],
-    related: ["cooking-rice", "rice-ratios"],
+    related: ["rice", "cooking-rice", "rice-ratios", "wild-rice"],
   },
   {
     slug: "wild-rice",
@@ -276,7 +276,7 @@ Wild rice is simmered in about three to four times its volume of water for forty
 Wild rice is imported and fairly expensive. It is sold alone and in blends with brown and red rice, which suit a single cooking time only if the blend was made with that in mind. It keeps well in an airtight container.`,
     sources: [MCGEE_SEEDS, { work: "larousse" }],
     substitutes: [{ slug: "brown-rice", name: "Brown or red rice", note: "Softer and milder" }],
-    related: ["cooking-rice", "rice-ratios"],
+    related: ["rice", "cooking-rice", "rice-ratios", "brown-rice", "roasting-a-whole-bird"],
   },
   {
     slug: "cooking-rice",
@@ -300,7 +300,7 @@ Soaking, for twenty to thirty minutes, lets water reach the centre of the grain 
 
 ## Water and rice
 
-The quantity of water in the absorption method is the sum of what the rice will absorb and what will evaporate. Absorption is proportional to the quantity of rice and depends on its kind; evaporation depends mainly on the size of the pan, the tightness of the lid and the length of cooking, and hardly at all on the quantity of rice. This is why a fixed ratio works well for the quantity a recipe was written for but gives wetter rice when the batch is doubled in the same pan, and drier rice when a small quantity is cooked in a wide one.
+The quantity of water in the absorption method is the sum of what the rice will absorb and what will evaporate. Absorption is proportional to the quantity of rice and depends on its kind; evaporation depends mainly on the size of the pan, the tightness of the lid and the length of cooking, and hardly at all on the quantity of rice. A fixed ratio therefore works well for the quantity a recipe was written for but gives wetter rice when the batch is doubled in the same pan, and drier rice when a small quantity is cooked in a wide one.
 
 Typical proportions by volume of water to rice, for rice that has been rinsed but not soaked, are about 1¼ to 1½ to 1 for jasmine, 1½ to 1¾ to 1 for plain long-grain, 1½ to 1 for basmati after soaking, about 1.1 to 1.2 to 1 for Japanese short-grain after soaking, and about 2 to 1 for brown rice. These are starting points, and the rice-ratios table sets them out with their times. New-crop rice holds more moisture and needs a little less water, and old rice a little more.
 
@@ -339,7 +339,7 @@ Rice that is hard at the centre had too little water, or too little time, or los
 
 ## Keeping cooked rice
 
-Rice carries the spores of the bacterium *Bacillus cereus*, which survive cooking. If cooked rice is held warm or left at room temperature, the spores germinate and the bacteria multiply and may form a toxin that reheating does not destroy. Cooked rice should be cooled quickly, spread out in a shallow container, refrigerated within an hour or two, and eaten within a day or two. Day-old refrigerated rice is preferred for fried rice because its grains have firmed and their surfaces dried.`,
+Rice carries the spores of the bacterium *Bacillus cereus*, which survive cooking. If cooked rice is held warm or left at room temperature, the spores germinate and the bacteria multiply and may form a toxin that reheating does not destroy. Cooked rice should be cooled quickly, spread out in a shallow container, refrigerated as soon as it stops steaming, and eaten within three to four days, or within a day for anyone vulnerable, as FSANZ advises. Day-old refrigerated rice is preferred for fried rice because its grains have firmed and their surfaces dried.`,
     sources: [MCGEE_SEEDS, { work: "tsuji" }, { work: "food-lab" }, { work: "fsanz" }],
     suits: ["jasmine-rice", "basmati-rice", "long-grain-rice", "sushi-rice", "brown-rice", "wild-rice"],
     related: ["rice", "rice-ratios", "pilaf", "rice-and-bacillus-cereus", "gelatinise", "risotto"],
@@ -449,7 +449,7 @@ Spaghetti is sold everywhere in Australia, in Italian and Australian brands. The
       { slug: "linguine", name: "Linguine", note: "Flatter, a little more surface" },
       { slug: "bucatini", name: "Bucatini", note: "Thicker and hollow" },
     ],
-    related: ["cooking-pasta", "al-dente"],
+    related: ["pasta", "cooking-pasta", "al-dente", "pecorino", "tomato-sauce", "pasta-shapes-and-their-sauces"],
   },
   {
     slug: "linguine",
@@ -458,21 +458,25 @@ Spaghetti is sold everywhere in Australia, in Italian and Australian brands. The
     name: "Linguine",
     summary: "Long, narrow, flattened strands of dried pasta from Liguria, suited to pesto and seafood.",
     aka: ["linguini", "bavette", "trenette"],
-    body: `Linguine, "little tongues", are long strands of dried pasta with a flattened, elliptical cross-section, about the width of spaghetti but thinner. They come from Liguria and the coast of Campania. *Bavette* and *trenette* are closely related Ligurian shapes, and trenette is the traditional pasta for pesto with potatoes and green beans.
+    body: `Linguine, "little tongues", are long strands of dried pasta with a flattened, elliptical cross-section, about as wide as spaghetti but thinner from face to face. They come from Liguria, the coast around Genoa, and are equally at home on the coast of Campania. *Bavette* are an almost identical Ligurian shape, and *trenette*, a little narrower, are the traditional pasta for *pesto alla genovese* served with boiled potato and green beans cooked in the same pot as the pasta.
+
+## Character
+
+The flattened section gives linguine more surface for their weight than a round strand, and two broad faces that sauce can coat. They have a slightly springier, more substantial bite than spaghetti of the same cooking time, and they twirl on the fork in tidy, flat bundles.
 
 ## Cooking and sauces
 
-Linguine are cooked like spaghetti, for nine to eleven minutes, and finished in the sauce. Their flat surfaces carry more sauce than a round strand, and they are the classic pasta for *pesto alla genovese* and for sauces of clams (*alle vongole*), prawns and other seafood, whose light, oily or brothy sauces cling to them. They suit the same olive oil and tomato sauces as spaghetti, and do not suit heavy meat sauces.
+Dried linguine cook in about nine to eleven minutes in plenty of salted water and are finished in the sauce for the last minute, with some of the cooking water. They are the classic pasta for pesto and for sauces of clams (*linguine alle vongole*), mussels, prawns, crab and other seafood, whose light, oily or brothy sauces coat the flat faces evenly. For clams and mussels the shellfish are opened in the pan in wine and oil, and the barely cooked linguine finish in their juices, absorbing the flavour. They suit the same olive oil and light tomato sauces as spaghetti, and a lemon, garlic and parsley sauce. Heavy, chunky meat sauces slide off them, and are better on ribbons or tubes.
 
 ## Buying
 
-Dried linguine are widely sold in Australia. Fresh linguine, made with egg, are sold chilled; they cook in two or three minutes and suit butter and cream sauces better than the dried kind.`,
+Dried linguine are sold in supermarkets and Italian delicatessens, in standard and thinner (*linguine fini*) gauges; bronze-die linguine have a rougher surface and hold a sauce better. Fresh linguine made with egg are sold chilled and cook in two or three minutes; they are softer and more absorbent, and suit butter and cream sauces better than seafood.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     substitutes: [
       { slug: "spaghetti", name: "Spaghetti", note: "Round, carries a little less sauce" },
       { slug: "tagliatelle", name: "Tagliatelle", note: "Egg pasta, softer and wider" },
     ],
-    related: ["cooking-pasta", "al-dente"],
+    related: ["pasta", "cooking-pasta", "al-dente", "pesto", "shellfish", "cleaning-mussels"],
   },
   {
     slug: "bucatini",
@@ -481,18 +485,22 @@ Dried linguine are widely sold in Australia. Fresh linguine, made with egg, are 
     name: "Bucatini",
     summary: "Thick, long strands of dried pasta with a fine hole through the centre, the traditional pasta of Rome's amatriciana.",
     aka: ["perciatelli"],
-    body: `Bucatini are long, thick strands of dried pasta, a little thicker than spaghetti, with a narrow hole, the *buco*, running through their length. They are associated with Rome and Lazio, and in Naples a similar shape is called *perciatelli*.
+    body: `Bucatini are long, thick strands of dried pasta, a little thicker than spaghetti, with a narrow hole, the *buco*, running through their whole length. They belong to Rome and Lazio, and in Naples and further south a similar shape is called *perciatelli*. The hole is formed as the dough is extruded around a fine pin in the die.
+
+## Character
+
+The hollow centre lets the boiling water reach the inside of the strand as well as the outside, so bucatini cook through evenly despite a thickness at which a solid strand would stay raw at the core while its surface turned soft. Cooked, they are firm, springy and noticeably chewier than spaghetti, and they hold their bite well in a sauce.
 
 ## Cooking and sauces
 
-The hole allows water to reach the inside of the strand, so bucatini cook evenly despite their thickness, generally in ten to twelve minutes. They are firm and chewy, and they suit robust sauces of tomato and cured pork: they are the classic pasta for *bucatini all'amatriciana*, with guanciale, tomato and pecorino, and are often served *alla gricia* and with cacio e pepe. Because the strands are stiff and slippery, they splash sauce when eaten, and they are better with sauces that cling than with thin, brothy ones.
+Bucatini cook in about ten to twelve minutes and, like all long pasta, are drained a little short of done and finished in their sauce. They suit robust sauces of tomato and cured pork. They are the classic pasta for *bucatini all'amatriciana*, with guanciale, tomato, chilli and pecorino, and are often served *alla gricia*, the same dish without tomato, and with *cacio e pepe*. A sauce for bucatini should be clinging and well emulsified, worked with some of the cooking water so that it coats the strands. Thin, brothy sauces run off them, and the stiff, slippery strands spring and splash when wound on the fork. A sauce with large pieces is better on rigatoni.
 
 ## Buying
 
-Bucatini are sold by Italian delicatessens and many supermarkets in Australia. Bronze-die bucatini hold their sauce noticeably better than smooth ones.`,
+Bucatini are sold by Italian delicatessens and many supermarkets. Bronze-die bucatini, with a dull, floury surface, hold their sauce noticeably better than smooth, shiny ones. Because they are long and thick, they snap if forced into a small pan; a wide pan, or pushing them under the water as they soften, avoids breaking them.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     substitutes: [{ slug: "spaghetti", name: "Spaghetti", note: "Thinner and solid; cooks a little faster" }],
-    related: ["cooking-pasta", "al-dente"],
+    related: ["pasta", "cooking-pasta", "al-dente", "pecorino", "cured-meats"],
   },
   {
     slug: "pappardelle",
@@ -500,15 +508,19 @@ Bucatini are sold by Italian delicatessens and many supermarkets in Australia. B
     parent: "pasta",
     name: "Pappardelle",
     summary: "The widest of the flat egg ribbons, from Tuscany, served with rich ragù of game, duck and beef.",
-    body: `Pappardelle are broad ribbons of egg pasta, about 2 to 3 cm wide, sometimes cut with a fluted wheel. The name comes from the Tuscan *pappare*, to gobble. They are a pasta of Tuscany and central Italy.
+    body: `Pappardelle are broad ribbons of egg pasta, about 2 to 3 cm wide, sometimes cut with a fluted pastry wheel to give a frilled edge. The name comes from the Tuscan *pappare*, to gobble. They are a pasta of Tuscany and central Italy, made traditionally at home from the same egg dough as tagliatelle and cut wider.
+
+## Character
+
+The width and the porous surface of egg pasta give pappardelle a great deal of surface to hold sauce, and a soft, silky texture that wraps around pieces of meat. They are rolled to about the same thickness as tagliatelle, around 1 mm; thicker, they become heavy and doughy.
 
 ## Cooking and sauces
 
-Their width and the porous texture of egg pasta make pappardelle the pasta for the richest, most robust sauces: ragù of hare (*pappardelle alla lepre*), wild boar or duck, braised beef or lamb shoulder, and mushroom sauces. Fresh pappardelle cook in two to four minutes and dried egg pappardelle, which are sold in nests, in about six to eight. Because the ribbons stick together easily, they are added to well-salted water at a full boil and stirred at once.
+Pappardelle are the pasta for the richest, most robust sauces: slow-cooked ragù of hare (*pappardelle alla lepre*), wild boar, duck or rabbit, braised beef or lamb shoulder shredded into its sauce, and mushroom sauces, porcini above all. A braise for pappardelle is cooked until the meat falls into shreds that cling to the ribbons. Fresh pappardelle cook in two to four minutes, and dried egg pappardelle, sold in nests, in about six to eight. The ribbons stick together easily, so they go into well-salted water at a full boil, are separated with tongs at once, and are tossed with the sauce as soon as they are drained, since cooked egg ribbons left to stand in a colander set into a mass.
 
 ## Making and buying
 
-Pappardelle are cut by hand from rolled sheets of fresh egg pasta, rolled to about the thickness used for tagliatelle. Fresh and dried pappardelle are both sold in Australia. A short-cut alternative is to cut fresh lasagne sheets into wide strips.`,
+Pappardelle are cut from rolled sheets of fresh egg pasta, as described in the entry on fresh egg pasta; the sheet is left to dry for a few minutes, rolled loosely and cut across, or cut flat with a wheel. Fresh pappardelle are sold chilled by delicatessens and supermarkets, and dried nests in Italian grocers. Fresh lasagne sheets cut into wide strips make a serviceable substitute. Fresh pappardelle freeze well in loose nests and are cooked from frozen.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     substitutes: [
       { slug: "tagliatelle", name: "Tagliatelle", note: "Narrower ribbons" },
@@ -546,21 +558,29 @@ Tagliatelle are made by rolling fresh egg pasta to about 1 mm, letting the sheet
     name: "Penne",
     summary: "Short tubes of dried pasta cut on the diagonal, smooth or ridged, for tomato sauces and baked dishes.",
     aka: ["penne rigate", "penne lisce", "pennette", "mostaccioli"],
-    body: `Penne, "quills" or "pens", are short tubes of dried pasta about 5 cm long, cut at an angle at each end like the nib of a quill pen. They are made smooth (*lisce*) or ridged (*rigate*); the ridged kind holds more sauce and is now the more common. *Pennette* are a smaller version.
+    body: `Penne, "quills" or "pens", are short tubes of dried pasta about 5 cm long, cut at a steep angle at each end like the nib of a quill pen. They are made smooth (*penne lisce*) or ridged (*penne rigate*); the ridged kind holds more sauce and is now by far the more common outside Italy, though smooth penne are still preferred for some dishes in the south. *Pennette* are a smaller version and *pennoni* a larger.
+
+## Character
+
+Penne have fairly thick walls and a narrow bore. The hollow centre and the ridges trap sauce, and the angled ends scoop it up. Because the walls are thick, the time from a chalky centre to soft is shorter than it looks, and penne are best tested by biting, a minute or two before the time on the packet, rather than by time alone.
 
 ## Cooking and sauces
 
-Penne cook in ten to thirteen minutes. The hollow centre and the ridges trap sauce, and the angled ends scoop it, so penne suit tomato sauces with some body, such as *all'arrabbiata*, with chilli and garlic, and creamy sauces including *alla vodka*. They hold their shape well in pasta bakes and keep reasonably in a pasta salad. Their thick walls make the outer and inner surfaces cook at the same rate, and they are best tested by biting rather than by time alone.
+Penne cook in ten to thirteen minutes. They suit tomato sauces with some body, such as the Roman *penne all'arrabbiata*, "angry" with chilli and garlic, and creamy sauces, of which *penne alla vodka*, tomato and cream sharpened with vodka, is the best known. They take vegetable sauces with pieces small enough to enter the tube, sausage and ricotta. The narrow bore holds smooth and finely chopped sauces better than large chunks, which suit the wider rigatoni.
+
+## Baked and cold
+
+Penne hold their shape well in a pasta bake. For baking they are boiled two or three minutes short of done, since they go on absorbing liquid in the oven, and the sauce is made a little looser than for serving at once. In a pasta salad they keep reasonably well, though they firm and lose some tenderness when chilled, and are best dressed while still warm.
 
 ## Buying
 
-Penne are sold everywhere in Australia, in white, wholemeal and gluten-free versions. The gluten-free kinds, of corn, rice or legume flours, are softer and break more easily.`,
+Penne are sold in every supermarket, in durum wheat, wholemeal and gluten-free versions. The gluten-free kinds, of corn, rice or legume flours, are softer, break more easily and turn mushy if overcooked; they are drained promptly and not held.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     substitutes: [
       { slug: "rigatoni", name: "Rigatoni", note: "Wider and squarer-cut" },
       { slug: "fusilli", name: "Fusilli", note: "Holds sauce in its spirals" },
     ],
-    related: ["cooking-pasta", "al-dente"],
+    related: ["pasta", "cooking-pasta", "al-dente", "tomato-sauce", "pasta-shapes-and-their-sauces"],
   },
   {
     slug: "rigatoni",
@@ -569,21 +589,29 @@ Penne are sold everywhere in Australia, in white, wholemeal and gluten-free vers
     name: "Rigatoni",
     summary: "Large, ridged tubes of dried pasta, cut square, that hold heavy meat sauces inside and out.",
     aka: ["mezze maniche", "tortiglioni"],
-    body: `Rigatoni are wide tubes of dried pasta, about 4 to 5 cm long, with ridges along their length and ends cut square. The name comes from *rigato*, ridged. They are associated with Rome and the south. *Mezze maniche*, "half sleeves", are a shorter version, and *tortiglioni* have spiral ridges.
+    body: `Rigatoni are wide tubes of dried pasta, about 4 to 5 cm long, with deep ridges along their length and ends cut square. The name comes from *rigato*, ridged. They are associated with Rome and the south, and with the Roman trattoria above all. *Mezze maniche*, "half sleeves", are a shorter version, and *tortiglioni* are similar tubes with spiral ridges.
+
+## Character
+
+Rigatoni have a wider bore and thicker walls than penne, and a firm, substantial bite that survives a sauce and an oven. The wide bore takes in pieces of meat and vegetable, and the ridges hold sauce on the outside, so a forkful carries sauce inside and out.
 
 ## Cooking and sauces
 
-Rigatoni take eleven to fourteen minutes to cook and have a firm, substantial bite. The wide bore takes in pieces of meat and vegetable, and the ridges hold sauce on the outside, so they are suited to heavy sauces: meat ragù, sausage and braised meats, eggplant (*alla Norma*), and the Roman *carbonara*, *gricia* and *amatriciana*, for which rigatoni are as often used as spaghetti or bucatini. They are also the pasta of many baked dishes, since they keep their structure in the oven.
+Rigatoni take eleven to fourteen minutes and are drained a minute short of done, to finish in the sauce. They are suited to heavy, chunky sauces: meat ragù, sausage and fennel, braised meats shredded into their sauce, and eggplant with tomato and ricotta salata (*alla Norma*). In Rome they are as often used as spaghetti or bucatini for *carbonara*, *gricia* and *amatriciana*, and they are the traditional pasta for *rigatoni con la pajata*, with the intestines of milk-fed veal. Their ridges also hold a creamy sauce of cheese and pasta water.
+
+## Baked
+
+Rigatoni are the pasta of many baked dishes, the *pasta al forno* of southern Italy, since they keep their structure in the oven and fill with sauce. As with penne, they are undercooked by two or three minutes before baking.
 
 ## Buying
 
-Rigatoni are widely sold in Australia. The ridges should be distinct and the surface rough.`,
+Rigatoni are widely sold by supermarkets and delicatessens. The ridges should be distinct and sharp-edged and the surface matt and slightly rough, the sign of a bronze die; shallow ridges and a glossy surface hold far less sauce.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     substitutes: [
       { slug: "penne", name: "Penne", note: "Narrower; a lighter sauce" },
       { slug: "pappardelle", name: "Pappardelle", note: "Egg ribbons for the same ragù" },
     ],
-    related: ["cooking-pasta", "al-dente"],
+    related: ["pasta", "cooking-pasta", "al-dente", "braising", "pasta-shapes-and-their-sauces"],
   },
   {
     slug: "fusilli",
@@ -592,21 +620,29 @@ Rigatoni are widely sold in Australia. The ridges should be distinct and the sur
     name: "Fusilli",
     summary: "Short spirals of dried pasta that hold thick sauces and pesto in their turns.",
     aka: ["rotini", "spirals", "pasta spirals", "fusilli lunghi"],
-    body: `Fusilli are short corkscrews of dried pasta, about 4 cm long. The name comes from *fuso*, a spindle, since the shape was originally made by wrapping a thin rod of fresh dough around a spindle or knitting needle, a method still used for handmade fusilli in the south. Industrial fusilli are extruded with three or so interleaved blades twisted into a spiral. *Fusilli lunghi* are long spirals, and *rotini*, the American name, are a tighter version.
+    body: `Fusilli are short corkscrews of dried pasta, about 4 cm long. The name comes from *fuso*, a spindle, since the shape was first made by wrapping a thin rod of fresh dough around a spindle or a slender iron rod, a method still used in Campania, Calabria and Basilicata for handmade *fusilli al ferretto*, which are hollow and longer. Industrial fusilli are extruded as a strand with several interleaved blades that twists as it leaves the die. *Fusilli lunghi* are long spirals, and *rotini*, the North American name, is usually given to a tighter, shorter version.
+
+## Character
+
+Extruded fusilli have a large surface for their weight, with deep grooves between the turns of the spiral. They cook to a firm, springy texture and keep it better than most shapes when cold, or when they sit in a sauce for a few minutes.
 
 ## Cooking and sauces
 
-Fusilli cook in ten to twelve minutes. The spiral grooves hold thick, clinging sauces, pesto and finely chopped ingredients, and fusilli suit tomato and vegetable sauces, sauces of ricotta, and sausage. They keep their texture well cold, and are one of the commonest shapes for pasta salads. They are less suited to brothy or very thin sauces, which run off the ridges.
+Fusilli cook in ten to twelve minutes. The spiral grooves hold thick, clinging sauces and finely chopped ingredients: pesto, which collects in the grooves, tomato and vegetable sauces, sauces of ricotta, and crumbled sausage. They are less suited to brothy or very thin sauces, which run straight off the ridges, and to large chunks of meat, which the spirals cannot hold.
+
+## Pasta salads
+
+Fusilli are among the commonest shapes for pasta salad because the spirals hold dressing and small pieces and keep their texture when cold. For a salad they are cooked to al dente rather than short of it, since they will not cook further in a sauce, rinsed briefly or spread out to cool so that they do not stick, and dressed while still slightly warm, when they absorb the dressing. Pasta salad is refrigerated once it has cooled and eaten within a day or two.
 
 ## Buying
 
-Fusilli are sold in every supermarket in Australia, often labelled spirals, along with wholemeal, tricolour and gluten-free versions.`,
+Fusilli are sold in every supermarket, often labelled spirals, in durum wheat, wholemeal, tricolour and gluten-free versions. Spirals that are tightly and evenly formed, with a matt surface, hold sauce best.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     substitutes: [
       { slug: "penne", name: "Penne", note: "Hollow tubes instead of spirals" },
       { slug: "orecchiette", name: "Orecchiette", note: "For pesto and vegetable sauces" },
     ],
-    related: ["cooking-pasta", "al-dente"],
+    related: ["pasta", "cooking-pasta", "al-dente", "pesto", "pasta-shapes-and-their-sauces"],
   },
   {
     slug: "orecchiette",
@@ -615,21 +651,25 @@ Fusilli are sold in every supermarket in Australia, often labelled spirals, alon
     name: "Orecchiette",
     summary: "Small, ear-shaped discs of semolina pasta from Puglia, thick at the rim and thin at the centre.",
     aka: ["orecchietti"],
-    body: `Orecchiette, "little ears", are a pasta of Puglia, in the heel of Italy. They are made from a dough of durum wheat semolina and water without egg, rolled into a rope, cut into small pieces and dragged across a board with the tip of a knife, then turned inside out over the thumb to give a small cupped disc with a rough outside and a smooth, thin centre.
+    body: `Orecchiette, "little ears", are the pasta of Puglia, in the heel of Italy, and of Bari above all, where they are still made by hand in the street outside houses in the old town. They are made from a dough of durum wheat semolina and water, without egg, rolled into a rope, cut into small pieces and dragged across a wooden board with the tip of a blunt knife, which curls each piece and roughens its surface; each is then turned inside out over the thumb, giving a small cupped disc, thicker at the rim, thin at the centre, rough on the outside and smooth within.
+
+## Character
+
+The uneven thickness is the point of the shape. The thick rim stays chewy while the thin centre softens, so each piece has two textures, and the cup collects sauce and small pieces of vegetable or meat. Semolina without egg gives a firm, slightly coarse bite.
 
 ## Cooking and sauces
 
-Fresh orecchiette cook in about five to eight minutes and dried ones in twelve to fifteen. The thick rim stays chewy while the thin centre softens, and the cup collects sauce and small pieces. The classic dish is *orecchiette con le cime di rapa*, with turnip tops, garlic, chilli and anchovy; broccoli or broccolini are the usual substitute in Australia. They also suit sausage, tomato, ricotta and other vegetable sauces.
+Fresh orecchiette cook in about five to eight minutes and dried ones in twelve to fifteen. The classic dish is *orecchiette con le cime di rapa*: the bitter leafy tops of a turnip-like brassica are boiled in the same pot as the pasta, then tossed with garlic, chilli and anchovy softened in olive oil, and sometimes toasted breadcrumbs. Cime di rapa are sold as rapini by some Australian greengrocers in the cooler months; broccoli or broccolini are the usual substitute. Orecchiette also suit sausage and fennel, tomato sauces with ricotta, and other vegetable sauces with small pieces, and in Puglia they are served with a *ragù* of braised meat rolls.
 
-## Buying and making
+## Making and buying
 
-Dried orecchiette are sold by Italian delicatessens and larger supermarkets. Because they are thick, they are better than most dried shapes for a pasta that sits in its sauce for a few minutes. Making them by hand is slow work but needs no equipment beyond a knife.`,
+Making orecchiette by hand is slow at first but needs no equipment beyond a board and a knife, and the dough is the plain semolina and water described in the entry on pasta. Dried orecchiette are sold by Italian delicatessens and larger supermarkets, and fresh ones by some pasta makers. Because they are thick, dried orecchiette tolerate a few minutes in their sauce better than most dried shapes, and suit a dish that must wait.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     substitutes: [
       { slug: "fusilli", name: "Fusilli", note: "Holds sauce differently" },
       { slug: "penne", name: "Penne" },
     ],
-    related: ["cooking-pasta", "brassicas"],
+    related: ["pasta", "cooking-pasta", "brassicas", "al-dente"],
   },
   {
     slug: "orzo",
@@ -638,19 +678,23 @@ Dried orecchiette are sold by Italian delicatessens and larger supermarkets. Bec
     name: "Risoni",
     summary: "Small, rice-shaped pieces of dried pasta, called risoni in Australia and orzo elsewhere, for soups, salads and bakes.",
     aka: ["orzo", "orzo pasta", "risoni pasta", "kritharaki"],
-    body: `Risoni, "big rice", are small pieces of dried durum wheat pasta shaped like grains of rice, about 1 cm long. The shape is sold in Australia as risoni and in most other English-speaking countries as *orzo*, Italian for barley. It is a *pastina*, one of the small pastas made for soups, and in Greece, as *kritharaki*, it is baked with lamb in *giouvetsi*.
+    body: `Risoni, "big rice", are small pieces of dried durum wheat pasta shaped like grains of rice, about 1 cm long. The shape is sold in Australia as risoni and in most other English-speaking countries as *orzo*, Italian for barley, which the grains also resemble. It is a *pastina*, one of the small pastas made in Italy for soups, and it is used widely in Greece, as *kritharaki*, where it is baked with lamb or beef and tomato in the dish called *giouvetsi*.
+
+## Character
+
+Risoni cook to small, smooth, slippery grains with a firm bite. Their small size means that they release starch freely and take up liquid quickly, and they bind a dish together in a way that larger pasta does not.
 
 ## Cooking
 
-Risoni are boiled in salted water for eight to ten minutes and drained, or cooked directly in soups and stews, where they take up liquid and thicken the dish. They can also be cooked by a method resembling risotto, toasted in fat and simmered in stock added gradually, which gives a creamy result in about fifteen minutes. Toasting dry risoni first in a little oil gives a nuttier flavour, as with a pilaf.
+Risoni are boiled in plenty of salted water for eight to ten minutes and drained, or cooked directly in soups and stews, where they take up liquid and thicken the dish; a soup made with them is cooked shortly before serving, since the pasta keeps absorbing broth and turns soft if left. Risoni can also be cooked by a method resembling risotto, first toasted in a little oil or butter and then simmered in hot stock added a ladleful at a time, which gives a creamy dish in about fifteen minutes; toasting gives a nuttier flavour, as it does with a pilaf. Cooked in the oven in a covered dish with stock, tomato and meat or seafood, they absorb the liquid in about thirty minutes.
 
 ## Uses
 
-Risoni are used in soups, in salads with herbs, vegetables and feta, in baked dishes with tomato and meat or seafood, and as a side dish in place of rice. Once cooked, they stick together as they cool unless tossed with a little oil.
+Risoni are used in soups, especially the Italian *minestrone* and chicken soups, in salads with herbs, roasted vegetables, olives and feta, in baked dishes, and as a side dish in place of rice. Once cooked and drained, they stick together into a mass as they cool unless tossed at once with a little oil or dressing; for a salad they are rinsed briefly under cold water.
 
 ## Buying
 
-Risoni are sold in every Australian supermarket.`,
+Risoni are sold in every Australian supermarket, under the name risoni, and in Greek and Italian grocers as orzo or kritharaki. Like other dried pasta, they keep for a year or more in a cool cupboard.`,
     sources: [{ work: "larousse" }, { work: "alexander" }],
     substitutes: [
       { slug: "arborio-rice", name: "Arborio rice", note: "For a risotto-style dish; takes longer" },
@@ -680,7 +724,7 @@ A lasagne is assembled in a buttered dish with a layer of sauce first, so that t
 Dried, instant and fresh sheets are all sold in Australian supermarkets, the fresh in the refrigerated section, where they keep for some days.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     substitutes: [{ name: "Fresh egg pasta sheets", note: "Rolled at home; thinner and more tender" }],
-    related: ["fresh-egg-pasta", "the-mother-sauces"],
+    related: ["pasta", "fresh-egg-pasta", "the-mother-sauces", "parmesan"],
   },
   {
     slug: "gnocchi",
@@ -704,7 +748,7 @@ Gnocchi are dropped into plenty of salted water at a gentle boil, and are done s
 Shelf-stable potato gnocchi in vacuum packs are sold in every supermarket, and fresh gnocchi in the chilled section. Packaged gnocchi contain more flour and starch than homemade and are firmer and denser; pan-frying them suits them better than boiling alone.`,
     sources: [{ work: "hazan" }, { work: "larousse" }, { work: "alexander" }],
     substitutes: [{ slug: "orecchiette", name: "Orecchiette", note: "A pasta of similar size and bite" }],
-    related: ["potatoes-waxy-and-floury", "cooking-pasta"],
+    related: ["pasta", "potatoes-waxy-and-floury", "cooking-pasta", "butter"],
   },
   {
     slug: "cooking-pasta",
@@ -715,7 +759,7 @@ Shelf-stable potato gnocchi in vacuum packs are sold in every supermarket, and f
 
 ## What happens as pasta cooks
 
-As dried pasta is heated in water, water penetrates from the surface inward, and the starch granules in the semolina absorb it, swell and gelatinise, while the gluten proteins around them set into a firm network. The outside of a piece cooks before the centre. At the stage called *al dente* the outer layers are fully softened while a thin core near the centre is still slightly firm. The swelling starch at the surface also sheds some starch into the water, which is why pasta water turns cloudy, and why the first minute or two, before the surface has set, is when pieces stick to one another.
+As dried pasta is heated in water, water penetrates from the surface inward, and the starch granules in the semolina absorb it, swell and gelatinise, while the gluten proteins around them set into a firm network. The outside of a piece cooks before the centre. At the stage called *al dente* the outer layers are fully softened while a thin core near the centre is still slightly firm. The swelling granules at the surface also shed starch into the water, turning it cloudy, and in the first minute or two, before the surface has set, the pieces stick readily to one another.
 
 ## Water and salt
 
@@ -861,7 +905,7 @@ Shelf-stable vacuum-packed udon are sold in supermarkets and are convenient but 
       { slug: "hokkien-noodles", name: "Hokkien noodles", note: "Yellow, alkaline and firmer" },
       { slug: "egg-noodles", name: "Thick egg noodles" },
     ],
-    related: ["dashi", "noodles"],
+    related: ["noodles", "dashi", "soba", "deep-frying"],
   },
   {
     slug: "ramen-noodles",
@@ -888,7 +932,7 @@ Fresh and frozen ramen noodles are sold by Japanese and Asian grocers, and dried
       { slug: "egg-noodles", name: "Thin egg noodles", note: "Similar bite" },
       { slug: "hokkien-noodles", name: "Hokkien noodles", note: "Thicker" },
     ],
-    related: ["noodles", "stock"],
+    related: ["noodles", "stock", "boiled-eggs", "egg-noodles"],
   },
   {
     slug: "egg-noodles",
@@ -946,7 +990,7 @@ Fresh egg noodles are sold refrigerated by Asian grocers and some supermarkets, 
 
 ## Cooking
 
-Dried rice noodles are soaked rather than boiled. Vermicelli need only a few minutes in just-boiled water; rice sticks need some minutes in hot water, or longer in warm, until pliable but still firm at the centre if they will be stir-fried, since they finish softening in the wok. They are then drained and rinsed. Fresh rice noodles are separated gently, warmed briefly in hot water or the microwave if cold and stiff, and added at the end of cooking. Grace Young describes stir-frying fresh rice noodles, as for beef chow fun, as a test of the cook: they break and stick unless the wok is very hot and well seasoned and the noodles are tossed gently rather than stirred.
+Dried rice noodles are soaked rather than boiled. Vermicelli need only a few minutes in just-boiled water; rice sticks need some minutes in hot water, or longer in warm, until pliable but still firm at the centre if they will be stir-fried, since they finish softening in the wok. They are then drained and rinsed. Fresh rice noodles are separated gently, warmed briefly in hot water or the microwave if cold and stiff, and added at the end of cooking. Stir-fried fresh rice noodles, as in beef chow fun, are among the more demanding wok dishes: the noodles break and stick unless the wok is very hot and well seasoned, the noodles are separated before they go in, and they are lifted and tossed rather than stirred.
 
 ## Buying in Australia
 
@@ -980,7 +1024,7 @@ Soba are boiled in a generous quantity of unsalted water, dried soba for about f
 Buckwheat is a significant allergen, and soba restaurants usually cook in shared water. In Australia dried soba are sold by supermarkets and Asian grocers; the proportion of buckwheat is given in the ingredients, and noodles for people avoiding gluten must be of buckwheat alone.`,
     sources: [{ work: "tsuji" }, MCGEE_SEEDS],
     substitutes: [{ slug: "udon", name: "Udon", note: "Wheat; thicker and milder" }],
-    related: ["dashi", "noodles"],
+    related: ["noodles", "dashi", "udon", "food-allergens"],
   },
   {
     slug: "glass-noodles",
@@ -1004,7 +1048,7 @@ Glass noodles are soaked in hot water for about ten to fifteen minutes, until so
 Glass noodles are sold in small bundles in supermarkets and Asian grocers, often labelled bean thread or vermicelli; the ingredients distinguish them from rice vermicelli. They keep indefinitely in a dry cupboard.`,
     sources: [{ work: "young" }, MCGEE_SEEDS],
     substitutes: [{ slug: "rice-noodles", name: "Rice vermicelli", note: "Softer and white, not clear" }],
-    related: ["noodles", "starch"],
+    related: ["noodles", "starch", "rice-noodles", "deep-frying"],
   },
   {
     slug: "hokkien-noodles",
@@ -1150,7 +1194,7 @@ Australia is one of the world's largest exporters of chickpeas, most of them des
       { slug: "cannellini-beans", name: "Cannellini beans", note: "Softer and creamier" },
       { slug: "lentils", name: "Brown lentils", note: "Quicker; for stews" },
     ],
-    related: ["legumes", "pressure-cooker"],
+    related: ["legumes", "pressure-cooker", "lentils", "toasting-and-blooming-spices"],
   },
   {
     slug: "cannellini-beans",
@@ -1177,7 +1221,7 @@ Dried and canned cannellini are sold in every supermarket, and in Australian rec
       { slug: "borlotti-beans", name: "Borlotti beans", note: "Richer, and turn brown" },
       { slug: "chickpeas", name: "Chickpeas", note: "Firmer and nuttier" },
     ],
-    related: ["legumes", "soups"],
+    related: ["legumes", "soups", "borlotti-beans", "red-kidney-beans"],
   },
   {
     slug: "borlotti-beans",
@@ -1224,7 +1268,7 @@ Dried kidney beans are soaked for at least five hours, and usually overnight, dr
 
 Raw kidney beans contain a high concentration of the lectin *phytohaemagglutinin*, a protein that binds to the cells lining the gut. Eating a handful of raw or undercooked beans can cause severe nausea, vomiting and diarrhoea within a few hours; recovery is usually rapid. Other varieties of the same species contain the lectin in smaller amounts.
 
-The toxin is destroyed by boiling, but not by gentle heat. Food-safety authorities warn that beans heated to around 80 °C, as in a slow cooker or a low oven, can be more toxic than raw beans, since the moderate heat does not inactivate the lectin and may release more of it. Australia's Food Safety Information Council and Health Canada advise soaking dried kidney beans for at least five hours, discarding the water, and boiling them briskly in fresh water for at least ten minutes; the US Food and Drug Administration and the European Food Safety Authority advise boiling for at least thirty minutes. Dried kidney beans should never be cooked from raw in a slow cooker; they are boiled first, and may then be added. Canned kidney beans have been fully cooked in the can and are safe to use as they are.
+The toxin is destroyed by boiling, but not by gentle heat. The FDA warns that beans heated to around 80 °C, as in a slow cooker or a low oven, can be more toxic than raw beans, since the moderate heat does not inactivate the lectin and may release more of it. Australia's Food Safety Information Council and Health Canada advise soaking dried kidney beans for at least five hours, discarding the water, and boiling them vigorously in fresh water for at least ten minutes. The US Food and Drug Administration gives the same soak but advises boiling for at least thirty minutes, to be sure the whole of each bean reaches boiling temperature for long enough; the longer boil costs nothing, since the beans need far longer than that to become tender. Dried kidney beans should never be cooked from raw in a slow cooker; they are boiled first, and may then be added. Canned kidney beans have been fully cooked in the can and are safe to use as they are.
 
 ## Buying in Australia
 
@@ -1263,7 +1307,7 @@ Dried and canned black beans are sold in supermarkets and Latin American grocers
       { slug: "red-kidney-beans", name: "Red kidney beans", note: "Larger and firmer" },
       { slug: "borlotti-beans", name: "Borlotti beans" },
     ],
-    related: ["legumes", "pressure-cooker"],
+    related: ["legumes", "pressure-cooker", "red-kidney-beans", "rice"],
   },
   {
     slug: "split-peas",
@@ -1300,7 +1344,7 @@ The same grain can reach the kitchen in several forms, and the form governs the 
 
 ## How they differ
 
-The grains differ in their starch and in their proteins. Wheat and its relatives, spelt, emmer and freekeh, and burghul and couscous, which are made from wheat, all contain gluten, as do barley and rye. Barley and oats are also rich in *beta-glucans*, soluble fibres that make their cooking liquids thick and slippery, which is why barley thickens a soup and oats make a creamy porridge. Maize, quinoa and rice contain no gluten. Oats contain a related protein, avenin, which some people with coeliac disease tolerate and others do not, and under the Australia New Zealand Food Standards Code oats and oat products cannot be labelled gluten-free.
+The grains differ in their starch and in their proteins. Wheat and its relatives, spelt, emmer and freekeh, and burghul and couscous, which are made from wheat, all contain gluten, as do barley and rye. Barley and oats are also rich in *beta-glucans*, soluble fibres that make their cooking liquids thick and slippery; barley thickens a soup and oats make a creamy porridge for this reason. Maize, quinoa and rice contain no gluten. Oats contain a related protein, avenin, which some people with coeliac disease tolerate and others do not, and under the Australia New Zealand Food Standards Code oats and oat products cannot be labelled gluten-free.
 
 ## Cooking
 
@@ -1345,7 +1389,7 @@ Instant couscous, wholemeal couscous and pearl couscous are sold in every superm
       { slug: "quinoa", name: "Quinoa", note: "Gluten-free; firmer" },
       { slug: "orzo", name: "Risoni", note: "For pearl couscous" },
     ],
-    related: ["other-grains", "steaming"],
+    related: ["other-grains", "steaming", "burghul", "stewing"],
   },
   {
     slug: "polenta",
@@ -1400,7 +1444,7 @@ Quinoa is sold in supermarkets and health-food shops, imported chiefly from Sout
       { slug: "couscous", name: "Couscous", note: "Contains gluten; softer" },
       { slug: "burghul", name: "Burghul", note: "Contains gluten; chewier" },
     ],
-    related: ["other-grains", "cooking-rice"],
+    related: ["other-grains", "cooking-rice", "couscous", "burghul"],
   },
   {
     slug: "pearl-barley",
@@ -1417,7 +1461,7 @@ The barley grain is enclosed in a tough, inedible husk fused to it, which must b
 
 ## Character and cooking
 
-Barley is rich in *beta-glucans*, soluble fibres concentrated throughout the grain rather than only in the bran, and as it cooks they dissolve into the liquid and thicken it. This is why barley gives body to Scotch broth, to beef and barley soup and to Polish *krupnik*. Pearl barley is simmered in water or stock for about thirty to forty-five minutes, until tender but still chewy; it absorbs about three times its volume of liquid and swells considerably. For salads it is boiled in plenty of water and drained, which removes most of the thickening starch. Cooked like a risotto, with stock added gradually, it makes the Italian *orzotto*, which keeps its separate, chewy grains more than rice does.
+Barley is rich in *beta-glucans*, soluble fibres concentrated throughout the grain rather than only in the bran, and as it cooks they dissolve into the liquid and thicken it. Barley gives body in this way to Scotch broth, to beef and barley soup and to Polish *krupnik*. Pearl barley is simmered in water or stock for about thirty to forty-five minutes, until tender but still chewy; it absorbs about three times its volume of liquid and swells considerably. For salads it is boiled in plenty of water and drained, which removes most of the thickening starch. Cooked like a risotto, with stock added gradually, it makes the Italian *orzotto*, which keeps its separate, chewy grains more than rice does.
 
 Barley contains gluten and is not suitable for people with coeliac disease.
 
@@ -1456,7 +1500,7 @@ Freekeh is grown and processed in Australia as well as imported from the Middle 
       { slug: "burghul", name: "Coarse burghul", note: "Not smoky; quicker" },
       { slug: "farro", name: "Farro", note: "Similar chew" },
     ],
-    related: ["other-grains", "pilaf"],
+    related: ["other-grains", "pilaf", "burghul", "farro"],
   },
   {
     slug: "burghul",
@@ -1524,7 +1568,7 @@ Farro is imported from Italy and sold by delicatessens, health-food shops and la
     summary:
       "The grain of Avena sativa, sold steamed and rolled or cut, cooked as porridge and used in baking, rich in the soluble fibre that makes them creamy.",
     aka: ["rolled oats", "oat", "porridge oats", "quick oats", "instant oats", "steel-cut oats", "steel cut oats", "pinhead oats", "oatmeal", "oat groats"],
-    body: `Oats, *Avena sativa*, are a cereal of cool, damp climates, long the staple grain of Scotland and northern Europe. They are higher in fat and protein than most cereals, and the enzymes in the grain that would turn the fat rancid are inactivated by heat during processing, which is why nearly all oats are steamed or kilned before sale.
+    body: `Oats, *Avena sativa*, are a cereal of cool, damp climates, long the staple grain of Scotland and northern Europe. They are higher in fat and protein than most cereals, and the enzymes in the grain that would turn the fat rancid are inactivated by heat during processing, and nearly all oats are steamed or kilned before sale for that reason.
 
 ## Forms
 
@@ -1543,7 +1587,7 @@ Oats do not contain gluten in the strict sense, but they contain a related prote
 Australia is one of the world's larger producers and exporters of oats, grown across the southern cropping regions. Rolled, quick and steel-cut oats are sold everywhere. They keep for some months in an airtight container, and oats that smell stale or bitter have turned rancid.`,
     sources: [MCGEE_SEEDS, { work: "fsanz" }, { work: "alexander" }],
     substitutes: [{ slug: "quinoa", name: "Quinoa flakes", note: "For a gluten-free porridge" }],
-    related: ["other-grains", "baking-is-chemistry"],
+    related: ["other-grains", "baking-is-chemistry", "pearl-barley", "biscuits"],
   },
   {
     slug: "al-dente",
@@ -1563,7 +1607,7 @@ The term is used chiefly of dried pasta, whose durum wheat keeps a definite bite
     summary: "The final stage of making risotto, in which cold butter and grated cheese are beaten in off the heat to make it creamy and glossy.",
     body: `*Mantecatura* is the last step in making a risotto. When the rice is just cooked and still slightly loose, the pan is taken off the heat and cold butter, cut in pieces, and freshly grated parmesan are added and beaten in vigorously with a wooden spoon. The risotto is then usually covered and left to stand for a minute or two before it is served. The verb is *mantecare*, from *manteca*, an old word for a soft fat or butter.
 
-The beating emulsifies the butter and cheese with the starchy liquid around the grains, so that the risotto becomes creamy and glossy rather than greasy, and the brief rest lets the rice settle to its final consistency. The butter is used cold so that it melts gradually into the emulsion. A risotto that is too dry at this stage cannot be properly finished, which is why it is taken off the heat a little looser than it is wanted. Seafood risottos are generally finished with butter or olive oil alone, without cheese.`,
+The beating emulsifies the butter and cheese with the starchy liquid around the grains, so that the risotto becomes creamy and glossy rather than greasy, and the brief rest lets the rice settle to its final consistency. The butter is used cold so that it melts gradually into the emulsion. A risotto that is already too dry at this stage cannot be properly finished, so the rice comes off the heat a little looser than it is wanted at the table. Seafood risottos are generally finished with butter or olive oil alone, without cheese.`,
     sources: [{ work: "hazan" }, { work: "larousse" }],
     see: "risotto",
   },

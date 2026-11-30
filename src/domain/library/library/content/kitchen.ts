@@ -8,7 +8,7 @@ export const kitchen: readonly Entry[] = [
     kind: "equipment",
     name: "Knives",
     summary: "The knives a cook relies on, how their blades, edges and steels differ, and how to choose among them.",
-    body: `Most of the cutting in a kitchen can be done with three knives: a chef's knife for general work, a paring knife for small and hand-held work, and a serrated knife for bread and for foods with a hard skin over soft flesh. A boning knife and a cleaver extend the range to meat and bone. Professional kitchens carry many more, each designed for one task, but the textbooks are agreed that a cook is better served by a few good knives kept sharp than by a large set.
+    body: `Most of the cutting in a kitchen can be done with three knives: a chef's knife for general work, a paring knife for small and hand-held work, and a serrated knife for bread and for foods with a hard skin over soft flesh. A boning knife and a cleaver extend the range to meat and bone. Professional kitchens carry many more, each shaped for one task. A household is better served by a few good knives kept sharp than by a block of indifferent ones, and most professional texts advise building a collection that way.
 
 ## The parts of a knife
 
@@ -24,7 +24,7 @@ The *boning knife* has a narrow blade of 12 to 15 centimetres that can follow th
 
 ## Western and Japanese blades
 
-Knives in the German tradition are made of a relatively soft stainless steel, hardened to about 56 to 58 on the Rockwell C scale (HRC), and their edges are commonly ground at about 20 degrees on each side, though many makers now use 14 to 15 degrees. They are robust, tolerate twisting and contact with bone, and are easily kept in condition with a honing steel. Japanese knives are generally made of harder steel, around 60 to 64 HRC, and ground to finer angles of 10 to 15 degrees on each side. A harder steel holds a finer edge for longer, but is more brittle; such an edge can chip if it strikes bone or a frozen food, or if the knife is twisted in the cut. Many Japanese-made knives for the export market, including the gyuto and santoku, are sharpened on both sides like Western knives. The traditional Japanese professional knives, among them the *yanagiba* for slicing raw fish, the *deba* for breaking down fish and the *usuba* for vegetables, have a *single bevel*: one side is ground to the edge and the other is flat or slightly hollow. Tsuji describes these knives and the precise cutting they make possible.
+Knives in the German tradition are made of a relatively soft stainless steel, hardened to about 56 to 58 on the Rockwell C scale (HRC), and their edges are commonly ground at about 20 degrees on each side, though many makers now use 14 to 15 degrees. They are robust, tolerate twisting and contact with bone, and are easily kept in condition with a honing steel. Japanese knives are generally made of harder steel, around 60 to 64 HRC, and ground to finer angles of 10 to 15 degrees on each side. A harder steel holds a finer edge for longer, but is more brittle; such an edge can chip if it strikes bone or a frozen food, or if the knife is twisted in the cut. Many Japanese-made knives for the export market, including the gyuto and santoku, are sharpened on both sides like Western knives. The traditional Japanese professional knives, among them the *yanagiba* for slicing raw fish, the *deba* for breaking down fish and the *usuba* for vegetables, have a *single bevel*: one side is ground to the edge and the other is flat or slightly hollow. Tsuji describes them and the cuts made with each.
 
 ## Carbon and stainless steel
 
@@ -32,20 +32,20 @@ Knives in the German tradition are made of a relatively soft stainless steel, ha
 
 ## Choosing a knife
 
-The chef's knife should be chosen in the hand. It should feel balanced at about the point where blade meets handle, the handle should fill the grip without straining it, and there should be room for the knuckles above the board when the edge is flat on it. Length is a matter of the cook's comfort and the size of the board; a 20-centimetre blade suits most home kitchens. A heavy forged Western knife suits a cook who works with bone and pumpkin and prefers to hone often; a lighter Japanese knife suits fine slicing and a cook prepared to work with a whetstone. The textbooks advise buying the chef's knife and the paring knife of good quality and adding others as the need arises.
+The chef's knife should be chosen in the hand. It should feel balanced at about the point where blade meets handle, the handle should fill the grip without straining it, and there should be room for the knuckles above the board when the edge is flat on it. Length is a matter of comfort and of the size of the board; a 20-centimetre blade suits most home kitchens, and a cook with a large board and large hands may prefer 24. A heavy forged Western knife suits a cook who works with bone and pumpkin and prefers to hone often; a lighter Japanese knife suits fine slicing and a cook prepared to work with a whetstone. The chef's knife and the paring knife are worth buying well; a serrated knife need not be expensive, and the others can be added as the need arises. In Australia good knives are sold by kitchenware shops that let a knife be held before it is bought, and many offer a sharpening service.
 
 ## Care
 
-Knives are washed by hand, dried at once, and stored where the edges touch nothing: in a block, on a magnetic strip, or in a sheath. A dishwasher dulls edges against the racks and other utensils, and its heat and detergents damage wooden handles. Cutting boards of wood or plastic are kind to an edge; glass, stone, ceramic and metal surfaces dull it quickly. A sharp knife is the safer one, since it needs less force and is less likely to slip off the food.`,
+Knives are washed by hand, dried at once, and stored where the edges touch nothing: in a block, on a magnetic strip, or in a sheath. A dishwasher dulls edges against the racks and other utensils, and its heat and detergents damage wooden handles. Cutting boards of wood or plastic are kind to an edge; glass, stone, ceramic and metal surfaces dull it quickly. A dull knife is also the more dangerous, since it needs more force and slides off the skin of the food rather than biting into it. Carbon steel blades are wiped dry straight after cutting acidic food, and a knife stored for long is given a thin film of oil.`,
     sources: [{ work: "pro-chef" }, { work: "food-lab" }, { work: "tsuji" }, { work: "pepin" }],
-    related: ["holding-and-using-a-knife", "sharpening-and-honing", "the-classic-cuts"],
+    related: ["holding-and-using-a-knife", "sharpening-and-honing", "the-classic-cuts", "dicing-an-onion", "chopping-boards"],
   },
   {
     slug: "holding-and-using-a-knife",
     kind: "technique",
     name: "Holding and using a knife",
     summary: "How to grip a knife, guide the food with the other hand and make the basic cuts safely and evenly.",
-    body: `Control of a knife depends as much on the hand that steadies the food, and on a board that does not move, as on the grip of the knife hand. With all of them right, the cuts become controlled, even and quick, and most of the injuries that come from a knife slipping are avoided. The method below is that taught in professional kitchens and described by Pépin and *The Professional Chef*.
+    body: `Control of a knife depends as much on the hand that steadies the food, and on a board that does not move, as on the grip of the knife hand. When all three are right the cuts come out even, speed follows with practice, and most of the injuries caused by a slipping knife are avoided. The method below is the one taught in professional kitchens and set out by Pépin and *The Professional Chef*.
 
 ## Setting up the board
 
@@ -57,7 +57,7 @@ The usual grip is the *pinch grip*. The handle is held in the lower three finger
 
 ## The guiding hand
 
-The other hand holds the food in the *claw*. The fingertips are curled under and tucked back behind the first knuckles, and the thumb is held behind the fingers. The flat of the blade rests against the knuckles, which guide it, and because the fingertips are behind the knuckles, the edge cannot reach them so long as it is not raised higher than the knuckles. The width of each cut is set by moving the claw back along the food by that distance after each stroke. A cook working this way can cut quickly without looking at the fingers, since the knuckles and blade are in constant contact.
+The other hand holds the food in the *claw*. The fingertips are curled under and tucked back behind the first knuckles, and the thumb is held behind the fingers. The flat of the blade rests against the knuckles, which guide it, and because the fingertips are behind the knuckles, the edge cannot reach them so long as it is not raised higher than the knuckles. The width of each cut is set by moving the claw back along the food by that distance after each stroke. Since knuckles and blade stay in contact, a practised cook can work quickly without watching the fingers.
 
 ## The cuts
 
@@ -90,14 +90,19 @@ Food that sticks together in a chain of pieces has been pressed rather than slic
     kind: "table",
     name: "The classic cuts",
     summary: "The standard shapes and sizes into which vegetables are cut in classical and professional cookery.",
-    body: `The classic cuts give names to a set of standard shapes and sizes, so that a recipe or a chef can call for a cut and have it made the same way each time. Uniform pieces cook at the same rate, which is the main reason for them; they also look orderly on the plate. The sizes below are those taught in *The Professional Chef*, converted from the American inch measurements to the nearest practical millimetre. French and other texts give slightly different figures, and the names are used more loosely outside professional kitchens.
+    body: `The classic cuts give names to a set of standard shapes and sizes, so that a recipe or a chef can call for a cut and have it made the same way each time. Pieces of one size cook at one rate, and that is the main reason for the standard; they also look orderly on the plate. The sizes below are those of *The Professional Chef*, which gives them in inches (a julienne is 1/8 by 1/8 inch and 1 to 2 inches long), converted to the nearest practical millimetre. French and other texts give slightly different figures, and the names are used more loosely outside professional kitchens.
 
 Most of the cuts are made in sequence from a squared-off block. The vegetable is trimmed into a rectangular block, sliced into planks of the required thickness, and the planks cut into sticks. The sticks are the strip cuts, the julienne and batonnet; cutting the sticks across into cubes gives the dice, the brunoise from a julienne and the small dice from a batonnet. Trimming wastes some of the vegetable, and the trimmings are kept for stocks, soups and purées.`,
     columns: ["Cut", "Shape", "Size", "Used for"],
     rows: [
-      ["Fine julienne", "Thin stick", "1.5 mm × 1.5 mm, 3 to 5 cm long", "Garnishes, consommés, salads"],
-      ["Julienne", "Stick", "3 mm × 3 mm, 3 to 5 cm long", "Stir-fries, salads, garnishes, quick sautés"],
-      ["Allumette", "Stick", "3 mm × 3 mm, 3 to 5 cm long (as julienne)", "The name usually used for potatoes cut to julienne size, fried as matchstick chips"],
+      ["Fine julienne", "Thin stick", "1.5 mm × 1.5 mm, 2.5 to 5 cm long", "Garnishes, consommés, salads"],
+      ["Julienne", "Stick", "3 mm × 3 mm, 2.5 to 5 cm long", "Stir-fries, salads, garnishes, quick sautés"],
+      [
+        "Allumette",
+        "Stick",
+        "3 mm × 3 mm, 2.5 to 5 cm long (as julienne)",
+        "The name usually used for potatoes cut to julienne size, fried as matchstick chips",
+      ],
       ["Batonnet", "Stick", "6 mm × 6 mm, 5 to 6 cm long", "Crudités, sautéed and glazed vegetables, the starting point for small dice"],
       ["Fine brunoise", "Cube", "1.5 mm", "Garnishes, sauces"],
       ["Brunoise", "Cube", "3 mm", "Garnishes, sauces, fine aromatic bases, stuffings"],
@@ -117,7 +122,7 @@ Most of the cuts are made in sequence from a squared-off block. The vegetable is
     kind: "technique",
     name: "Dicing an onion",
     summary: "The classical method for cutting an onion into even dice by using its root to hold the layers together.",
-    body: `An onion is the vegetable most often diced in a kitchen, and its structure lends itself to a particular method. A bulb is made of concentric layers, the swollen bases of its leaves, held together at the root end by a flat disc of stem tissue, the *basal plate*. If the root is left in place while the onion is cut, the layers stay joined until the final cuts, and the onion can be cut in two directions while held as one piece. The method is taught in much the same form by Pépin, *The Professional Chef* and López-Alt.
+    body: `An onion is the vegetable most often diced in a kitchen, and its structure lends itself to a particular method. A bulb is made of concentric layers, the swollen bases of its leaves, held together at the root end by a flat disc of stem tissue, the *basal plate*. If the root is left in place while the onion is cut, the layers stay joined until the final cuts, and the onion can be cut in two directions while held as one piece. Pépin and *The Professional Chef* teach it in much the same form.
 
 ## Preparing the onion
 
@@ -133,11 +138,11 @@ The stem end, opposite the root, is cut off. The onion is then halved from stem 
 
 ## Why the cuts are made this way
 
-The vertical cuts in step 2 follow the onion's layers in one direction, and the layers themselves supply the divisions in the other. Because the layers are curved, the pieces near the board come out longer than those at the top, and the horizontal cuts in step 3 shorten them. Authorities differ on how much they achieve. Pépin and *The Professional Chef* include them. Others, López-Alt among them, have examined the geometry and found that horizontal cuts make little difference to a small onion, and that a more uniform dice comes from making the vertical cuts radially, angled towards a point below the centre of the onion rather than parallel to one another. A home cook may reasonably omit the horizontal cuts on a small or medium onion.
+The vertical cuts in step 2 follow the onion's layers in one direction, and the layers themselves supply the divisions in the other. Because the layers are curved, the pieces near the board come out longer than those at the top, and the horizontal cuts in step 3 shorten them. Authorities differ on how much they achieve. Pépin and *The Professional Chef* include them. López-Alt, who has worked through the geometry, and the mathematical analyses that followed his, found that one or two horizontal cuts do little for the evenness of the dice, and that the vertical cuts give more uniform pieces when they are made radially, each angled towards a point roughly half the onion's radius below the board, rather than parallel to one another. López-Alt adds that the difference matters little in the pan. A home cook may leave out the horizontal cuts on a small or medium onion without loss.
 
 ## Judging the result
 
-Well-diced onion is in separate, square-edged pieces of even size, with little liquid on the board. Pieces of the same size soften and brown at the same rate, so none scorch while others remain raw.
+Well-diced onion lies in separate, square-edged pieces of even size, with little liquid on the board. Even pieces soften and brown together in the pan; a mixed dice leaves the small pieces scorched while the large ones are still raw.
 
 ## Faults and their causes
 
@@ -145,7 +150,7 @@ Pieces that remain joined in strings have been cut with a dull knife or have not
 
 ## Tears
 
-Cutting an onion breaks its cells and allows an enzyme, alliinase, to act on sulphur compounds that the onion stores; a further enzyme converts the products into a volatile compound, syn-propanethial S-oxide, which irritates the eyes and causes tears. McGee and López-Alt both note that a sharp knife, which breaks fewer cells, reduces the effect, and that chilling the onion beforehand slows the release of the volatile compound. Working with the root end, where the compounds are most concentrated, cut last also helps.
+Cutting an onion breaks its cells and allows an enzyme, alliinase, to act on sulphur compounds that the onion stores; a further enzyme converts the products into a volatile compound, syn-propanethial S-oxide, which irritates the eyes and causes tears. A sharp knife, which breaks fewer cells, reduces the effect, and chilling the onion beforehand makes the compound less volatile. Cutting the root end last, as the method above does, also helps, since the flesh near the base is commonly said to be the most pungent.
 
 ## Variations
 
@@ -158,7 +163,7 @@ For slices rather than dice, the half onion is laid flat and cut from stem to ro
     kind: "technique",
     name: "Sharpening and honing",
     summary: "How a knife's edge is restored by grinding it on a stone and kept straight between sharpenings with a steel or rod.",
-    body: `A knife's edge is the line where two ground faces of the blade meet. Under magnification even a new edge is not perfectly straight, and in use it is worn in two ways. The thin metal at the very edge is bent over to one side or the other, so that the edge rolls and no longer meets the food squarely; and the metal itself is worn and rounded away, so that the edge becomes broad. The first is corrected by *honing*, the second only by *sharpening*. The two are often confused, and a cook who hones a knife that needs sharpening will find that it does not improve.
+    body: `A knife's edge is the line where two ground faces of the blade meet. Under magnification even a new edge is not perfectly straight, and in use it is worn in two ways. The thin metal at the very edge is bent over to one side or the other, so that the edge rolls and no longer meets the food squarely; and the metal itself is worn and rounded away, so that the edge becomes broad. The first is corrected by *honing*, the second only by *sharpening*. The two are often confused, and honing a knife that needs sharpening does not improve it.
 
 ## Honing
 
@@ -174,7 +179,7 @@ The steel is held vertically with its tip planted on a damp cloth on the bench, 
 4. Repeat on the other side of the blade at the same angle.
 5. Alternate sides for five to ten strokes in all, with very light pressure.
 
-The pressure should be no more than the weight of the knife. Holding the angle constant matters more than its exact value, and fewer, lighter strokes are better than many heavy ones.
+The pressure should be no more than the weight of the knife. A constant angle matters more than its exact value, and heavy strokes do more harm than good.
 
 ## Sharpening
 
@@ -201,14 +206,14 @@ Single-bevel Japanese knives are sharpened mainly on the bevelled side, with the
 
 An edge that never forms a burr is being sharpened at too low an angle to reach the edge or with too little time on the coarse stone. A rounded, dull edge after sharpening comes from a wavering angle, which grinds a convex face. Scratches high on the blade come from holding the spine too low. An edge that feels sharp but quickly dulls has a burr left on it that has broken off in use.`,
     sources: [{ work: "pro-chef" }, { work: "food-lab" }, { work: "tsuji" }],
-    related: ["knives", "holding-and-using-a-knife"],
+    related: ["knives", "holding-and-using-a-knife", "the-classic-cuts"],
   },
   {
     slug: "pans-and-what-they-are-made-of",
     kind: "essay",
     name: "Pans and what they are made of",
     summary: "How the metal or coating of a pan governs the way it heats, holds heat and reacts with food.",
-    body: `A pan stands between the heat source and the food, and its material decides how heat passes from one to the other. On a gas flame, an electric element or an induction coil, the heat arrives unevenly: concentrated in a ring of flame or a coil, strongest at the centre, weakest at the edges. A good pan spreads that heat across its base, holds enough of it to keep cooking when cold food is added, and does not react with what it holds. No single material does all of these well, which is why the cookware sold today is so varied, and why many pans are built of several materials bonded together.
+    body: `A pan stands between the heat source and the food, and its material decides how heat passes from one to the other. On a gas flame, an electric element or an induction coil, the heat arrives unevenly: concentrated in a ring of flame or a coil, strongest at the centre, weakest at the edges. A good pan spreads that heat across its base, holds enough of it to keep cooking when cold food is added, and does not react with what it holds. No single material does all of these well. Hence the variety of cookware on sale, and the many pans built of several metals bonded together.
 
 ## Conductivity
 
@@ -220,7 +225,7 @@ What matters in a pan is not conductivity alone but conductivity combined with t
 
 *Heat capacity* is the quantity of heat a pan must absorb to raise its temperature by one degree, and therefore the quantity it stores and gives up as it cools. It depends on the mass of the pan and the *specific heat* of the metal, the heat each gram stores per degree. By weight, aluminium stores about twice as much heat per degree as iron, copper or stainless steel; but because aluminium is light, a pan of a given thickness made of iron or copper stores more heat than an aluminium one of the same size. In practice, a heavy pan stores more heat than a light one whatever it is made of.
 
-Heat capacity governs how a pan behaves when food is added. Cold meat laid in a pan takes heat from it, and the pan's surface temperature falls. If it falls far enough, the surface of the meat stops browning, its juices run, and it begins to stew. A heavy cast iron pan, preheated thoroughly, stores enough heat that its temperature hardly falls, which is why it is favoured for searing. A light pan cools sharply but also heats quickly, and responds at once when the flame is turned up or down. A cook chooses between stored heat and responsiveness according to the task: a thick steak wants the first, a sauce or a delicate fish the second.
+Heat capacity governs how a pan behaves when food is added. Cold meat laid in a pan takes heat from it, and the pan's surface temperature falls. If it falls far enough, the surface of the meat stops browning, its juices run, and it begins to stew. A heavy cast iron pan, preheated thoroughly, stores so much heat that its temperature hardly falls, and searing is what it is favoured for. A light pan cools sharply but also heats quickly, and responds at once when the flame is turned up or down. Stored heat suits a thick steak; responsiveness suits a sauce or a delicate fish.
 
 ## Reactivity
 
@@ -228,13 +233,13 @@ Some metals react with food, particularly with acids such as tomato, wine, vineg
 
 ## The materials
 
-*Copper* is the best conductor and gives the most even and responsive heating of any pan, which is why it has long been prized for sauces and sugar work. It is expensive, heavy in the thicknesses used for cooking, must be lined, and needs polishing to keep its colour. Unlined copper is used only for whisking egg whites, where a trace of copper stabilises the foam, and for jam and sugar, whose high concentration of sugar limits the reaction.
+*Copper* is the best conductor and gives the most even and responsive heating of any pan, and it has long been prized for sauces and sugar work. It is expensive, heavy in the thicknesses used for cooking, must be lined, and needs polishing to keep its colour. Unlined copper is used only for whisking egg whites, where a trace of copper stabilises the foam, and for jam and sugar, whose high concentration of sugar limits the reaction.
 
-*Aluminium* is a good conductor, light and inexpensive, and most of the world's commercial cookware is made of it. Its faults are softness, which lets thin pans dent and warp, and reactivity, which anodising or a non-stick coating overcomes. Heavy-gauge aluminium is the usual sauté pan and stockpot of restaurant kitchens.
+*Aluminium* is a good conductor, light and inexpensive, and much commercial cookware is made of it. Its faults are softness, which lets thin pans dent and warp, and reactivity, which anodising or a non-stick coating overcomes. Heavy-gauge aluminium is the usual sauté pan and stockpot of restaurant kitchens.
 
 *Cast iron* and *carbon steel* are relatively poor conductors but tolerate very high heat. Cast iron's thickness gives it the greatest heat capacity of common pans; carbon steel is thinner and more responsive. Both are protected by seasoning, a polymerised coating of oil, and both rust if neglected. They are described in their own entries.
 
-*Stainless steel* is an alloy of iron with chromium, usually 18 per cent, and often nickel, usually 8 or 10 per cent; the familiar marking 18/10 gives the two proportions. It is hard, durable, does not react with food, and keeps its appearance. It is, however, a poor conductor, and a pan made of stainless steel alone heats very unevenly. For this reason good stainless cookware is almost always combined with a more conductive metal.
+*Stainless steel* is an alloy of iron with chromium, usually 18 per cent, and often nickel, usually 8 or 10 per cent; the familiar marking 18/10 gives the two proportions. It is hard, durable, does not react with food, and keeps its appearance. It is, however, a poor conductor, and a pan made of stainless steel alone heats very unevenly; good stainless cookware is almost always combined with a more conductive metal, as described below.
 
 *Enamel* is a coating of glass fused to iron or steel at high temperature. It is unreactive and easily cleaned, and enamelled cast iron is the material of the Dutch oven and the heavy casserole. Enamel itself is a poor conductor and can chip or crack under impact or sudden changes of temperature.
 
@@ -250,7 +255,7 @@ An induction cooktop heats by a rapidly alternating magnetic field that induces 
 
 ## Choosing pans
 
-The textbooks suggest a small set chosen by task rather than a matched collection. A clad stainless frying pan or sauté pan suits browning followed by a pan sauce, since fond forms on it and acid does not harm it. A cast iron or carbon steel pan suits searing and high-heat frying. A non-stick pan suits eggs and delicate fish. A heavy saucepan with a thick base, a stockpot, and an enamelled cast iron casserole for braising complete the core. The size of a pan should match the quantity of food, since a pan too large for its contents scorches in the empty spaces, and one too small crowds the food so that it steams rather than browns.`,
+A small set chosen by task serves better than a matched collection. A clad stainless frying pan or sauté pan suits browning followed by a pan sauce, since fond forms on it and acid does not harm it. A cast iron or carbon steel pan suits searing and high-heat frying. A non-stick pan suits eggs and delicate fish. A heavy saucepan with a thick base, a stockpot, and an enamelled cast iron casserole for braising complete the core. The size of a pan should match the quantity of food, since a pan too large for its contents scorches in the empty spaces, and one too small crowds the food so that it steams rather than browns.`,
     sources: [MCGEE, { work: "food-lab" }, { work: "pro-chef" }, { work: "modernist" }],
     related: ["cast-iron-pan", "carbon-steel-pan", "stainless-steel-pan", "non-stick-pan", "what-heat-does", "searing"],
   },
@@ -264,15 +269,15 @@ The textbooks suggest a small set chosen by task rather than a matched collectio
 
 ## Forms
 
-A *frying pan*, or skillet, has low, flared sides that let steam escape and allow food to be tossed and turned. A *sauté pan* has straight, higher sides and a larger flat base, holds more liquid, and usually has a lid; it suits browning followed by braising or reducing a sauce in the same pan. In French terminology the straight-sided pan is a *sautoir*, and a pan with sloping sides is a *sauteuse*. Common sizes for a household are frying pans of 24 to 30 centimetres across and a sauté pan of 26 to 28 centimetres. Most clad pans have riveted stainless handles and can go into a hot oven, and those with a magnetic outer layer work on induction.
+A *frying pan*, or skillet, has low, flared sides that let steam escape and allow food to be tossed and turned. A *sauté pan* has straight, higher sides and a larger flat base, holds more liquid, and usually has a lid; it suits browning followed by braising or reducing a sauce in the same pan. In the French terms of the classical kitchen and *The Professional Chef*, the straight-sided pan is a *sautoir* and the shallower pan with sloping sides a *sauteuse*; some makers now use sauteuse for a deep two-handled pan instead. Common sizes for a household are frying pans of 24 to 30 centimetres across and a sauté pan of 26 to 28 centimetres. Most clad pans have riveted stainless handles and can go into a hot oven, and those with a magnetic outer layer work on induction.
 
 ## In cooking
 
-The stainless-steel pan is the usual choice where food is browned and a sauce is then made from what it leaves behind. Meat seared in it sticks briefly and leaves a layer of browned residue, the *fond*, which dissolves when the pan is deglazed with wine or stock and becomes the base of a pan sauce. A non-stick pan leaves little fond, and a seasoned iron pan is harmed by the acid of a wine reduction, so the stainless pan is the only one suited to both stages. It also tolerates high heat, metal utensils, and scrubbing, and it does not need seasoning.
+The stainless-steel pan is the usual choice where food is browned and a sauce is then made from what it leaves behind. Meat seared in it sticks briefly and leaves a layer of browned residue, the *fond*, which dissolves when the pan is deglazed with wine or stock and becomes the base of a pan sauce. A non-stick pan leaves little fond, and a long acidic reduction is hard on the seasoning of an iron pan, so the stainless pan is the one best suited to both stages. It also tolerates high heat, metal utensils, and scrubbing, and it does not need seasoning.
 
 ## Preheating and sticking
 
-Food sticks to stainless steel more readily than to seasoned iron or a coated pan, because proteins in contact with the hot metal bond to it. A pan heated properly before the fat and food go in sticks far less. The usual practice is to heat the empty pan over a moderate to high flame for a minute or two, then adding the fat and heating it until it shimmers, before adding the food. A common test for the empty pan is a few drops of water: on a moderately hot pan they boil and evaporate; on a hotter pan, above the *Leidenfrost point*, they form beads that glide across the surface on a cushion of their own vapour. Meat laid in a properly heated pan sticks at first and releases by itself once a crust has formed, and should not be moved until it does.
+Food sticks to stainless steel more readily than to seasoned iron or a coated pan, because proteins in contact with the hot metal bond to it. A pan heated properly before the fat and food go in sticks far less. The usual practice is to heat the empty pan over a moderate to high flame for a minute or two, then add the fat and heat it until it shimmers before the food goes in. A common test for the empty pan is a few drops of water: on a moderately hot pan they boil and evaporate; on a hotter pan, above the *Leidenfrost point*, they form beads that glide across the surface on a cushion of their own vapour. Meat laid in a properly heated pan sticks at first and releases by itself once a crust has formed, and should not be moved until it does.
 
 ## Care
 
@@ -285,11 +290,11 @@ Stainless steel tolerates detergent, scourers and dishwashers, though the dishwa
     kind: "equipment",
     name: "Non-stick pan",
     summary: "A pan coated with PTFE or a ceramic layer so that food releases with little fat, suited to eggs, fish and delicate work at moderate heat.",
-    body: `A non-stick pan is a frying pan or saucepan, usually of aluminium, coated on the inside with a material to which food does not readily bond. The most common coating is *polytetrafluoroethylene* (PTFE), the polymer sold as Teflon among other names, which is so chemically inert and has so little surface attraction that almost nothing adheres to it. The second is the *ceramic* coating, a thin layer of silica-based material applied as a liquid and cured hard, which is marketed as free of PTFE. Both let eggs, pancakes, delicate fish and starchy foods cook and release with little or no fat, and both make cleaning simple. Both also wear out, and both limit how hot the pan may be used.
+    body: `A non-stick pan is a frying pan or saucepan, usually of aluminium, coated on the inside with a material to which food does not readily bond. The most common coating is *polytetrafluoroethylene* (PTFE), the polymer sold as Teflon among other names, which is so chemically inert and has so little surface attraction that almost nothing adheres to it. The second is the *ceramic* coating, a thin layer of silica-based material applied as a liquid and cured hard, which is marketed as free of PTFE. Either lets eggs, pancakes, delicate fish and starchy foods cook and release with little or no fat, and makes cleaning simple. Both coatings wear out, and both limit how hot the pan may be used.
 
 ## PTFE coatings
 
-PTFE is stable at ordinary cooking temperatures. Manufacturers generally advise against heating it above about 260 °C, the temperature at which it begins to break down; above about 350 °C it decomposes appreciably and gives off fumes that can cause a temporary flu-like illness in people and are lethal to pet birds. In normal cooking, where food and fat in the pan keep the surface well below these temperatures, the coating is not a hazard. An empty pan left over a high flame, however, can exceed them within a few minutes, and the advice of manufacturers and of the textbooks is never to preheat a non-stick pan empty over high heat. Perfluorooctanoic acid (PFOA), a chemical formerly used in making PTFE and the cause of the environmental and health concerns raised about non-stick cookware, has been phased out of its manufacture by the major makers since the early 2010s.
+PTFE is stable at ordinary cooking temperatures. Its makers advise against heating it above about 260 °C, near where it begins slowly to break down; from roughly 300 to 350 °C it decomposes appreciably and gives off fumes that cause a temporary flu-like illness in people, *polymer fume fever*, and can kill pet birds. In normal cooking, where food and fat in the pan keep the surface well below these temperatures, the coating is not a hazard. An empty pan left over a high flame, however, can exceed them within a few minutes, and the makers' advice is never to preheat a non-stick pan empty over high heat. Perfluorooctanoic acid (PFOA), a chemical formerly used in making PTFE and the source of most of the environmental and health concerns raised about non-stick cookware, was phased out by the major manufacturers under an agreement with the United States Environmental Protection Agency completed in 2015. PTFE itself belongs to the wider PFAS family of fluorinated chemicals, and some cooks prefer to avoid it for that reason.
 
 ## Ceramic coatings
 
@@ -301,20 +306,20 @@ A non-stick pan is the right tool for eggs in all forms, from an omelette to fri
 
 ## Care
 
-Non-stick coatings are damaged by metal utensils, scourers and abrasive cleaners, and should be used with wooden, silicone or nylon tools and cleaned with a soft sponge. Washing by hand prolongs their life even where the maker states the pan is dishwasher-safe. Pans should be stored so that other pans do not scrape the coating, with a cloth or a pan protector between them if stacked. Sudden cooling of a hot pan in water can warp it and loosen the coating. A pan whose surface is badly scratched, flaking or no longer releases food has reached the end of its useful life and should be replaced; the coating cannot be renewed at home. Most non-stick pans of good quality last several years in regular use, far less than a pan of bare metal.`,
+Non-stick coatings are damaged by metal utensils, scourers and abrasive cleaners, and should be used with wooden, silicone or nylon tools and cleaned with a soft sponge. Washing by hand prolongs their life even where the maker states the pan is dishwasher-safe. Pans should be stored so that other pans do not scrape the coating, with a cloth or a pan protector between them if stacked. Sudden cooling of a hot pan in water can warp it and loosen the coating. A pan whose surface is badly scratched, flaking or no longer releases food has reached the end of its useful life and should be replaced; the coating cannot be renewed at home. A good PTFE pan lasts several years in regular use, far less than a pan of bare metal, and it is best bought as a frying pan of medium weight for eggs and fish rather than as a whole set.`,
     sources: [MCGEE, { work: "food-lab" }, { work: "modernist" }],
-    related: ["pans-and-what-they-are-made-of", "fried-eggs", "the-french-omelette", "stainless-steel-pan"],
+    related: ["pans-and-what-they-are-made-of", "fried-eggs", "the-french-omelette", "stainless-steel-pan", "carbon-steel-pan"],
   },
   {
     slug: "dutch-oven",
     kind: "equipment",
     name: "Dutch oven",
     summary: "A heavy, lidded pot, now usually of enamelled cast iron, used on the stove and in the oven for braising, stewing, soups and bread.",
-    body: `A Dutch oven is a heavy pot with a close-fitting lid, made to go both on the stove and in the oven. The name is American and old; it is usually traced to the English ironmaster Abraham Darby, who in 1707 patented a method of casting iron pots in sand that he had learnt from Dutch practice. In Australia the same pot is more often called a *casserole* or *casserole dish*, a *French oven*, or by the French name *cocotte*, and many cooks call it by the maker's name. The original Dutch oven was of bare cast iron, with legs and a rimmed lid on which hot coals were heaped, and that form survives as the camp oven of Australian outdoor cooking. The pot found in most kitchens is the enamelled cast iron casserole, made in France since the 1920s, though bare cast iron and heavy clad stainless versions are also sold.
+    body: `A Dutch oven is a heavy pot with a close-fitting lid, made to go both on the stove and in the oven. The origin of the name is uncertain. One common account links it with the English ironmaster Abraham Darby, who in 1707 patented a method of casting iron pots in sand after seeing brass pots cast that way in the Netherlands; others credit Dutch traders or Dutch settlers in America, and none is documented. In Australia the same pot is more often called a *casserole* or *casserole dish*, a *French oven*, or by the French name *cocotte*, and many cooks call it by the maker's name. The original Dutch oven was of bare cast iron, with legs and a rimmed lid on which hot coals were heaped, and that form survives as the camp oven of Australian outdoor cooking. The pot found in most kitchens is the enamelled cast iron casserole, made in France since the 1920s, though bare cast iron and heavy clad stainless versions are also sold.
 
 ## How it cooks
 
-Cast iron's thickness gives the pot a large heat capacity. Once heated it holds an even, steady temperature and gives it up slowly, which suits the long, gentle cooking of a braise. The heavy lid fits closely, so that little steam escapes; much of what rises condenses on the lid and runs back into the pot, and the liquid reduces only slowly. In the oven, the whole pot is surrounded by heat, and its contents are cooked from all sides at once rather than from the base, which reduces the risk of catching and scorching that a long simmer on the stove carries. A braise in a Dutch oven in a low oven, at around 150 to 160 °C, needs little attention.
+Cast iron's thickness gives the pot a large heat capacity. Once heated it holds an even, steady temperature and gives it up slowly, which suits the long, gentle cooking of a braise. The heavy lid fits closely, so that little steam escapes; much of what rises condenses on the lid and runs back into the pot, and the liquid reduces only slowly. In the oven, the whole pot is surrounded by heat, and its contents are cooked from all sides at once rather than from the base, which reduces the risk of catching and scorching that a long simmer on the stove carries. A braise in a covered pot in an oven at about 150 to 160 °C needs little attention.
 
 ## In cooking
 
@@ -335,7 +340,7 @@ The enamel is unreactive and can hold acidic food indefinitely. It is cleaned wi
     kind: "equipment",
     name: "Wok",
     summary: "A round, deep pan of thin carbon steel or cast iron, the vessel of Chinese stir-frying and also used for deep frying, steaming and braising.",
-    body: `The wok is the general cooking vessel of China and of much of East and South-East Asia. Its shape, a wide, deep bowl with sloping sides, allows food to be tossed and stirred continuously over intense heat, and to be pushed up the cooler sides away from the hottest point at the centre. The same pan serves for stir-frying, deep frying, steaming over a rack, braising and smoking. Grace Young's *The Breath of a Wok* is the standard account in English of the wok and its use in Chinese homes and restaurants, and takes its title from *wok hei*, the Cantonese term for the seared, slightly smoky flavour that food acquires when stir-fried in a very hot, well-seasoned wok.
+    body: `The wok is the general cooking vessel of China and of much of East and South-East Asia. Its shape, a wide, deep bowl with sloping sides, allows food to be tossed and stirred continuously over intense heat, and to be pushed up the cooler sides away from the hottest point at the centre. The same pan serves for stir-frying, deep frying, steaming over a rack, braising and smoking. Grace Young's *The Breath of a Wok* is among the fullest accounts in English of the wok and its use in Chinese homes and restaurants. Its title translates *wok hei*, the Cantonese term for the seared, slightly smoky flavour of food stir-fried in a very hot, well-seasoned wok, which is discussed under stir-frying.
 
 ## Materials
 
@@ -351,11 +356,11 @@ A new carbon steel wok is supplied coated with a protective film of oil or lacqu
 
 ## Home burners
 
-The heat of a restaurant wok burner, which may deliver several times the output of a domestic one, cannot be matched at home. On a home cooktop, the wok should be heated empty until a drop of water vaporises within a second or two of contact, and the food cooked in small batches, since a full wok cools below the temperature at which food sears and it begins to stew. Young stresses cooking in small quantities as the means of compensating for the lower heat. Many Australian gas cooktops include a larger *wok burner*, which helps. On an induction cooktop, a flat-bottomed wok heats only where its base touches the glass, and its sides stay relatively cool.
+The heat of a restaurant wok burner, which may deliver several times the output of a domestic one, cannot be matched at home. The home cook compensates by heating the wok thoroughly before the oil goes in and by cooking in small batches, as the entry on stir-frying describes; a full wok cools below searing temperature and its contents stew. Many Australian gas cooktops include a larger *wok burner*, and outdoor wok burners that run from a barbecue gas cylinder are sold for those who want more heat. On an induction cooktop, a flat-bottomed wok heats only where its base touches the glass, and its sides stay relatively cool.
 
 ## Care
 
-A seasoned wok is washed in hot water with a soft brush or a bamboo wok brush, preferably without detergent while the seasoning is new, then dried over heat and wiped with a very thin film of oil. It should not be soaked or put in a dishwasher. Rust is scrubbed away and the patch seasoned again.`,
+A seasoned wok is washed in hot water with a soft brush or a bamboo wok brush, with little or no detergent while the seasoning is new, then dried over heat and wiped with a very thin film of oil. It should not be soaked or put in a dishwasher. Rust is scrubbed away and the patch seasoned again.`,
     sources: [{ work: "young" }, { work: "food-lab" }, MCGEE],
     related: ["stir-frying", "carbon-steel-pan", "deep-frying", "steaming", "smoking"],
   },
@@ -400,11 +405,11 @@ Because a saucepan holds liquid that conducts heat around the pan by convection,
 
 A *stockpot* is a tall, narrow pot with two loop handles, holding from about 8 to 20 litres in a household and much more in a restaurant. Its height reduces the surface from which liquid evaporates, so that a long-simmered stock loses less of its volume, and its depth lets bones and vegetables stay submerged. A stockpot also serves for boiling pasta, blanching large quantities of vegetables and cooking corn. As it holds mostly liquid, a disc base is adequate.
 
-The French names for shallow pans are used inconsistently. In the classical kitchen and in *The Professional Chef*, a *sautoir* is a straight-sided sauté pan and a *sauteuse* a shallower pan with sloping sides, used for sautéing and for reducing sauces quickly, since its flared sides give a larger surface for evaporation. Some makers now call a deep, straight-sided casserole with two handles a sauteuse. A *saucier* is a saucepan with rounded, flaring sides where the base meets the wall, so that a whisk or spatula reaches every part of the pan and nothing catches in a corner; it is the best pan for custards, risotto, polenta, sauces bound with egg, and reductions.
+The shallow *sautoir* and *sauteuse* are described with the stainless-steel pan; the sauteuse's flared sides give a large surface for reducing a sauce quickly. A *saucier* is a saucepan with rounded, flaring sides where the base meets the wall, so that a whisk or spatula reaches every part of the pan and nothing catches in a corner; it is the best pan for custards, risotto, polenta, sauces bound with egg, and reductions.
 
 ## Choosing
 
-A saucepan should have a base thick enough not to warp, a handle that stays cool on the stove and is securely riveted or welded, and a lid that fits. Pans with pouring lips and measurement markings inside are convenient. Those to be used on induction need a magnetic base. Lids with a steam vent prevent milk and starchy water from boiling over but let more liquid evaporate.
+A saucepan should have a base thick enough not to warp, a handle that stays cool on the stove and is securely riveted or welded, and a lid that fits. Pans with pouring lips and measurement markings inside are convenient. Those to be used on induction need a magnetic base. A vented lid lets steam out, which keeps starchy water from boiling over and lets more liquid evaporate.
 
 ## Use
 
@@ -421,9 +426,9 @@ The size of the pan should suit the quantity. A small quantity of sauce in a lar
 
 ## Instant-read thermometers
 
-An *instant-read* thermometer has a thin probe that is pushed into the food and gives a reading within a few seconds. The best digital models use a *thermocouple*, a junction of two metals that produces a small voltage varying with temperature, and read in two to three seconds; cheaper digital models use a *thermistor*, a resistor whose resistance varies with temperature, and take several seconds longer. Older dial thermometers, which use a bimetallic coil, are slow, sensing temperature along the bottom few centimetres of the stem rather than at the tip, and are poorly suited to thin food.
+An *instant-read* thermometer has a thin probe that is pushed into the food and gives a reading within a few seconds. Digital models use either a *thermocouple*, a junction of two metals that produces a small voltage varying with temperature, or a *thermistor*, a resistor whose resistance varies with temperature. The fastest read in two or three seconds; cheap ones can take ten or more, long enough for a steak to overcook while the reading settles. Older dial thermometers, which use a bimetallic coil, are slow, sensing temperature along the bottom few centimetres of the stem rather than at the tip, and are poorly suited to thin food.
 
-To read the temperature of meat, the probe is inserted into the thickest part, away from bone and fat, which conduct heat differently. Since the centre is the last part to cook, the lowest reading found as the probe is pushed through is the one that matters. In a whole bird the thickest part of the thigh and the thickest part of the breast are both checked.
+To read the temperature of meat, the probe is inserted into the thickest part, away from bone and fat, which conduct heat differently. Since the centre is the last part to cook, the lowest reading found as the probe is pushed through is the one that matters. In a whole bird the thickest part of the thigh and the thickest part of the breast are both checked. Australian food-safety guidance gives 75 °C at the centre for poultry and for minced meat and sausages; whole cuts of beef and lamb are cooked to the cook's taste, as the table of doneness sets out.
 
 ## Probe thermometers
 
@@ -431,7 +436,7 @@ A *leave-in probe* thermometer has a probe on a heat-resistant cable connected t
 
 ## Oven thermometers
 
-An oven's thermostat measures the temperature at one point, and the dial setting is often several degrees, sometimes 20 °C or more, away from the true temperature at the centre of the oven. An *oven thermometer*, a dial or digital thermometer that sits on the rack, shows what the oven is actually doing. It should be placed in the centre of the oven and read after the oven has been at temperature for at least 15 minutes, since ovens overshoot and cycle as they heat.
+An oven's dial can be well away from the true temperature at the centre of the oven, for the reasons given under ovens. An *oven thermometer*, a dial or digital thermometer that sits on the rack, shows what the oven is actually doing. It is placed in the centre and read after the oven has been at temperature for at least 15 minutes, and read again over several minutes, since the temperature cycles above and below the setting.
 
 ## Sugar and deep-frying thermometers
 
@@ -498,15 +503,15 @@ A *conventional* setting, sometimes shown as top and bottom heat, uses elements 
 
 A *fan-forced* setting uses an element around a fan in the back wall, which drives hot air around the oven. Moving air transfers heat to food much faster than still air, and it disturbs the cool layer of air and steam that otherwise surrounds food, so a fan-forced oven cooks faster and browns more readily than a conventional one at the same dial temperature. It also heats the oven more evenly, so that several trays can be cooked at once. Some ovens also have a *fan-assisted* setting, in which the fan circulates the heat of the top and bottom elements.
 
-The usual rule in Australia is to set a fan-forced oven about 20 °C lower than the temperature given for a conventional oven, or to keep the temperature and check the food earlier. Australian recipes generally state which they assume, and many give both. Recipes from the United States, where fan ovens are less common, normally assume a conventional oven. The rule is approximate: the effect of the fan depends on the oven and on how full it is, and the cook should rely on the food's appearance and internal temperature rather than on time.
+The usual rule in Australia, given in oven manuals and most recipe books, is to set a fan-forced oven about 20 °C lower than the temperature given for a conventional oven (160 °C fan for 180 °C conventional), or to keep the temperature and check the food earlier. Australian recipes generally state which they assume, and many give both. Recipes from the United States, where fan ovens are less common, normally assume a conventional oven. The rule is approximate: the effect of the fan depends on the oven and on how full it is, and the cook should rely on the food's appearance and internal temperature rather than on time.
 
 ## The grill
 
-What Australians and the British call the *grill* is the element in the roof of the oven, or in a separate compartment above it, which cooks by intense radiant heat from above. Americans call it the *broiler*. It browns and crisps surfaces quickly, melts and colours cheese, and cooks thin cuts of meat and fish. Food is placed close to the element for fast browning and further away for thicker pieces that must cook through. The grill is usually used with the door closed in modern ovens, though some older designs and makers' instructions specify that the door be left ajar; the maker's instruction should be followed. A *fan grill* setting, combining the grill element with the fan, roasts poultry and joints quickly with good browning.
+What Australians and the British call the *grill* is the element in the roof of the oven, or in a separate compartment above it, which cooks by intense radiant heat from above. Americans call it the *broiler*. It browns and crisps surfaces quickly, melts and colours cheese, and cooks thin cuts of meat and fish. Food is placed close to the element for fast browning and further away for thicker pieces that must cook through. Whether the door is closed or left ajar while grilling depends on the oven's design, and the maker's instruction should be followed. A *fan grill* setting, combining the grill element with the fan, roasts poultry and joints quickly with good browning. Grilling itself has its own entry.
 
 ## Thermostats and hot spots
 
-An oven's thermostat switches the heat on and off to hold an average temperature, so the air temperature swings above and below the setting, often by 10 °C or more. The dial may also be wrong. An oven thermometer in the centre of the oven shows the true temperature, and a cook who knows the oven's error can allow for it.
+An oven's thermostat switches the heat on and off to hold an average temperature, so the air swings above and below the setting, by a few degrees in a good oven and by 10 °C or more in some. The dial may also be wrong, and consumer tests regularly find domestic ovens running 10 °C or more from their setting. An oven thermometer in the centre of the oven shows the true temperature, and a cook who knows the oven's error can allow for it.
 
 Most ovens also heat unevenly, with zones near the back, the elements or the door that run hotter or cooler. A simple test is to cover a tray with slices of white bread and bake them at about 180 °C until they toast; the pattern of browning shows where the oven runs hot. Trays that bake unevenly are turned halfway through cooking, and, in a conventional oven, swapped between shelves.
 
@@ -534,9 +539,9 @@ At its head is the *chef de cuisine*, with the *sous-chef* as deputy. Beneath th
     kind: "term",
     name: "À la minute",
     summary: "Cooked to order, at the moment a dish is wanted, rather than prepared in advance and held.",
-    body: `*À la minute*, French for "at the minute", describes food cooked to order, as each dish is called for, rather than cooked in advance and kept hot. In a restaurant, sautéed and grilled dishes, pan sauces, omelettes and many fish dishes are cooked à la minute, while stocks, braises and the base sauces are prepared beforehand. The term distinguishes these from dishes made in quantity before service.
+    body: `*À la minute*, French for "at the minute", describes food cooked to order, as each dish is called for, rather than cooked in advance and kept hot. In a restaurant, sautéed and grilled dishes, pan sauces, omelettes and many fish dishes are cooked à la minute, while stocks, braises and the base sauces are prepared beforehand and held.
 
-Cooking à la minute depends on thorough *mise en place*: the ingredients cut, measured and ready, so that the final cooking takes only a few minutes. It suits dishes that deteriorate if held, because their texture, temperature or the emulsion of their sauce will not survive waiting. The same principle applies at home to a stir-fry, a steak or a beurre blanc, which are best cooked when everyone is ready to eat.`,
+Cooking à la minute depends on thorough *mise en place*: the ingredients cut, measured and ready, so that the final cooking takes only a few minutes. It suits dishes that deteriorate if held: a crisp surface softens, a thin cut overcooks in its own heat, a butter sauce separates. The same principle applies at home to a stir-fry, a steak or a beurre blanc, which are best cooked when everyone is ready to eat.`,
     sources: [{ work: "pro-chef" }, { work: "larousse" }],
     related: ["mise-en-place", "brigade", "sauteing", "pan-sauces"],
   },

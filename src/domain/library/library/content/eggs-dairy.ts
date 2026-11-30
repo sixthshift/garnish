@@ -10,7 +10,7 @@ export const eggsDairy: readonly Entry[] = [
     name: "The egg",
     summary:
       "How a hen's egg is built, what happens to its white and yolk as they heat, how it ages, and how eggs are sized, stored and handled safely in Australia.",
-    body: `A hen's egg is a single cell, enlarged and provisioned to feed an embryo, wrapped in a white that protects it and a shell that holds the whole together. For the cook it is two quite different ingredients in one package. The white is almost pure protein in water, and sets into a tender gel or whips into a foam. The yolk is rich in fat, protein and emulsifiers, and thickens sauces and custards, binds doughs and holds oil in suspension. Most egg cookery is a matter of managing how far, and how quickly, these two are heated.
+    body: `A hen's egg is a single cell, enlarged and provisioned to feed an embryo, wrapped in a white that protects it and a shell that holds the whole together. For the cook it is two quite different ingredients in one package. The white is almost pure protein in water, and sets into a tender gel or whips into a foam. The yolk is rich in fat, protein and emulsifiers, and thickens sauces and custards, binds doughs and holds oil in suspension. Most egg cookery turns on how far, and how quickly, each of the two is heated.
 
 ## Structure
 
@@ -34,17 +34,17 @@ A yolk that is cooked for too long, or cooled slowly after boiling, develops a g
 
 ## How eggs age
 
-An egg begins to change as soon as it is laid. Carbon dioxide escapes through the pores of the shell, and as it does the white becomes more alkaline; McGee gives its pH as about 7.6 in a newly laid egg and as high as about 9.2 after some weeks. Water evaporates through the shell, so the air cell enlarges. The thick white loses its structure and becomes runny, and water moves from the white into the yolk, which swells, stretches its membrane and flattens.
+An egg begins to change as soon as it is laid. Carbon dioxide escapes through the pores of the shell, and as it does the white becomes more alkaline: McGee describes its pH rising from just under 8 in a newly laid egg to above 9 after a few weeks in storage. Water evaporates through the shell, so the air cell enlarges. The thick white loses its structure and becomes runny, and water moves from the white into the yolk, which swells, stretches its membrane and flattens.
 
-These changes matter in different ways. A fresh egg holds its shape when poached or fried, with a compact white and a domed yolk, and is the better choice for both. An older egg spreads, and its yolk breaks more easily when it is separated. On the other hand an older egg peels more easily when hard-boiled, because the more alkaline white adheres less firmly to the inner membrane. For baking, scrambling and custards the age of an egg within its best-before date makes little difference.
+A fresh egg holds its shape when poached or fried, with a compact white and a domed yolk, and is the better choice for both. An older egg spreads, and its yolk breaks more easily when it is separated. On the other hand an older egg peels more easily when hard-boiled, because the more alkaline white adheres less firmly to the inner membrane. For baking, scrambling and custards the age of an egg within its best-before date makes little difference.
 
 ## Judging freshness
 
-The age of an egg can be judged roughly by placing it in a bowl of water. Because the air cell grows with age, a very fresh egg sinks and lies flat on the bottom; an egg a few weeks old sinks but stands up on its pointed end, with the blunt end lifted by the air cell; an egg that floats has lost a great deal of moisture and is old. The test measures age, not safety, and an egg that sinks may still be contaminated. A floating egg is nevertheless best discarded. Broken onto a plate, a fresh egg has a high yolk and a thick white that stands up around it; an old egg spreads thinly.
+The age of an egg can be judged roughly by placing it in a bowl of water. Because the air cell grows with age, a very fresh egg sinks and lies flat on the bottom; an egg a few weeks old sinks but stands up on its pointed end, with the blunt end lifted by the air cell; an egg that floats has lost a great deal of moisture and is old. The test measures age, not safety, and an egg that sinks may still be contaminated. A floating egg is nonetheless best discarded. Broken onto a plate, a fresh egg has a high yolk and a thick white that stands up around it; an old egg spreads thinly.
 
 ## Sizes in Australia
 
-Australian eggs are sold by the minimum weight of a carton of twelve rather than by the weight of each egg. The common grades are 600 g, 700 g and 800 g cartons, with 500 g and heavier cartons also found, and the names on the carton (large, extra large, jumbo) vary between producers. A 700 g carton, often labelled extra large, holds eggs that average at least about 58 g each. Australian recipes generally assume an egg of 59 to 60 g, which is the egg of a 700 g carton; a recipe from Britain or the United States assumes a somewhat smaller one. Where precision matters, as in baking and custards, eggs can be weighed out of the shell. An egg of 60 g gives roughly 35 g of white and 18 g of yolk.
+Australian eggs are graded by the minimum weight of a carton of twelve rather than by the weight of each egg, so the eggs within one carton may vary a little. The common grades are 600 g, 700 g and 800 g cartons, with lighter and heavier ones also found, and the names printed beside the weight (large, extra large, jumbo) are the producer's own and are not used consistently. A 700 g carton, usually labelled extra large, holds eggs averaging a little over 58 g. Australian recipes generally assume an egg of 59 to 60 g, which is the egg of a 700 g carton; a recipe from Britain or the United States assumes a somewhat smaller one. Where precision matters, as in baking and custards, eggs can be weighed out of the shell. An egg of 60 g gives roughly 35 g of white and 18 g of yolk.
 
 ## Free range, barn and cage
 
@@ -52,7 +52,7 @@ Australian eggs are labelled by how the hens are kept. Under the national inform
 
 ## Storage
 
-Eggs are best kept in the refrigerator in their carton, at 5 °C or below. The carton protects them from absorbing the smells of other foods through the porous shell and from losing moisture, and it carries the best-before date. In the cold an egg keeps its quality for several weeks; at room temperature it ages several times faster. Eggs should not be washed at home, since water can carry bacteria on the shell through its pores. For whipping, whites beat to a greater volume at room temperature, and eggs for baking are usually taken out of the refrigerator half an hour before use.
+Eggs are best kept in the refrigerator in their carton, at 5 °C or below. The carton protects them from absorbing the smells of other foods through the porous shell and from losing moisture, and it carries the best-before date. In the cold an egg keeps its quality for several weeks; at room temperature it ages several times faster. Eggs should not be washed at home, since water can carry bacteria on the shell through its pores. Eggs for baking and for whipping are usually taken out of the refrigerator half an hour before use, since whites at room temperature foam more readily and cold eggs can stiffen a creamed batter.
 
 Separated whites keep in a covered container in the refrigerator for several days and freeze well; frozen whites whip almost as well as fresh. Yolks dry out and form a skin, and are best covered closely and used within a day or two. Yolks frozen alone become thick and gummy, a change that a pinch of salt or sugar stirred in before freezing largely prevents.
 
@@ -75,7 +75,7 @@ The times are for an egg of about 60 g, the size sold in a 700 g carton, taken s
 
 ## Starting in boiling water
 
-Many older recipes start eggs in cold water and bring it to the boil. The method is gentle, but the time the egg spends heating depends on the size of the pan, the volume of water and the strength of the burner, so the result varies from kitchen to kitchen. Starting in boiling water gives consistent timings. López-Alt also found that eggs started in boiling water peel much more cleanly than those started cold, because the outer layer of white sets quickly before it can bond to the shell membrane. The eggs are lowered in gently on a spoon or in a basket so that they do not crack against the base of the pan. Steaming the eggs over boiling water, in a covered pan, gives similar results with less water.
+Many older recipes start eggs in cold water and bring it to the boil. The method is gentle, but the time the egg spends heating depends on the size of the pan, the volume of water and the strength of the burner, so the result varies from kitchen to kitchen. Starting in boiling water gives consistent timings. López-Alt found as well that eggs started in boiling water peel much more cleanly than those started cold, because the outer layer of white sets quickly before it can bond to the shell membrane. The eggs are lowered in gently on a spoon or in a basket so that they do not crack against the base of the pan. Steaming the eggs over boiling water, in a covered pan, gives similar results with less water.
 
 ## Cooling
 
@@ -94,7 +94,7 @@ Eggs peel most easily when cold, starting at the blunt end where the air cell li
       ["10 min", "Firm", "Set, still moist and deep yellow", "Halving and slicing, devilled eggs"],
       ["12 min", "Firm", "Fully set, pale and crumbly", "Egg salad, sandwiches, grating"],
     ],
-    notes: `The times assume a 60 g egg from the refrigerator, lowered into boiling water and simmered briskly, then cooled at once in iced water. Eggs of other sizes, eggs at room temperature and a crowded pan all change the time, as described above. The first time a particular stove, pan and carton are used, it is worth cooking one egg as a test.
+    notes: `The times assume a 60 g egg from the refrigerator, lowered into boiling water and simmered briskly, then cooled at once in iced water. Eggs of other sizes, eggs at room temperature and a crowded pan all change the time, as described above. With an unfamiliar stove, pan or carton, one egg cooked first as a test settles the time.
 
 Eggs boiled for much longer than twelve minutes become rubbery, and their yolks develop a grey-green surface and a sulfurous smell. Eggs for anyone who is pregnant, very young, elderly or immune-compromised should be cooked until both white and yolk are firm, from about ten minutes in the table.`,
     sources: [{ work: "food-lab" }, EGGS, { work: "fsanz" }],
@@ -109,7 +109,7 @@ Eggs boiled for much longer than twelve minutes become rubbery, and their yolks 
 
 ## What makes an egg hold together
 
-The shape of a poached egg depends almost entirely on the thick white. In a fresh egg the thick white stands up around the yolk and sets into a compact, smooth envelope; the thin white runs off into the water and sets as ragged, wispy threads. As an egg ages its thick white becomes thinner, and an old egg poached in the same way spreads into a flat, untidy shape however carefully it is handled. Fresh eggs are therefore the first requirement.
+The shape of a poached egg depends almost entirely on the thick white. In a fresh egg the thick white stands up around the yolk and sets into a compact, smooth envelope; the thin white runs off into the water and sets as ragged, wispy threads. As an egg ages its thick white becomes thinner, and an old egg poached in the same way spreads into a flat, untidy shape however carefully it is handled.
 
 López-Alt's method deals with the thin white directly. The egg is broken into a fine sieve and allowed to drain for a few seconds, so that the thin white runs through and only the yolk and thick white go into the water. The result is a neat egg with no trailing threads, even with eggs that are less than perfectly fresh.
 
@@ -183,7 +183,7 @@ Eggs that are dry, firm and grainy have been overcooked, usually over heat that 
 
 ## Variations
 
-Fines herbes, chives and cheese are added towards the end, when the eggs are almost set. Smoked salmon, crab and truffle are folded in off the heat. A double boiler or a bowl over simmering water gives the slowest and most forgiving heat, and is the classical way to cook *oeufs brouillés* for a large number. In Indian cooking, *anda bhurji* scrambles eggs with onion, tomato, chilli and spices.`,
+Fines herbes, chives or grated cheese are added towards the end, when the eggs are almost set. Smoked salmon, crab and truffle are folded in off the heat. A double boiler or a bowl over simmering water gives the slowest and most forgiving heat, and is the classical way to cook *oeufs brouillés* for a large number. In Indian cooking, *anda bhurji* scrambles eggs with onion, tomato, chilli and spices.`,
     sources: [{ work: "pepin" }, { work: "food-lab" }, EGGS, { work: "escoffier" }],
     related: ["the-egg", "the-french-omelette", "curdle", "non-stick-pan"],
   },
@@ -192,11 +192,11 @@ Fines herbes, chives and cheese are added towards the end, when the eggs are alm
     kind: "technique",
     name: "Fried eggs",
     summary: "Eggs broken into a pan of hot fat and cooked until the white sets, from a soft, pale egg in butter to one with crisp, lacy edges in hot oil.",
-    body: `A fried egg is cooked whole in a shallow layer of fat, with the yolk left intact. Its character depends on the temperature of the fat. In butter over moderate heat the white sets smoothly and tenderly with no colour; in oil heated until it shimmers the white puffs, blisters and develops crisp brown edges while the yolk stays liquid. Both are fried eggs, and the choice between them is a matter of taste and of what the egg is served with.
+    body: `A fried egg is cooked whole in a shallow layer of fat, with the yolk left intact. Its character depends on the temperature of the fat. In butter over moderate heat the white sets smoothly and tenderly with no colour; in oil heated until it shimmers the white puffs, blisters and develops crisp brown edges while the yolk stays liquid. The tender egg suits toast and a cooked breakfast; the crisp one sits well on rice, noodles and salads.
 
 ## The problem of the top surface
 
-Heat reaches a fried egg from below, and the white sets first where it touches the pan. The thick white around the yolk is deeper than the thin white at the edges, and the top surface of the white beside the yolk is the last part to set. By the time it has, the base and edges may have overcooked or the yolk may have begun to thicken. Each of the ways of finishing a fried egg is an answer to this.
+Heat reaches a fried egg from below, and the white sets first where it touches the pan. The thick white around the yolk is deeper than the thin white at the edges, and the top surface of the white beside the yolk is the last part to set. By the time it has, the base and edges may have overcooked or the yolk may have begun to thicken. There are three ways of setting it without overcooking the rest.
 
 The egg can be *basted*, by tilting the pan and spooning hot fat over the top until the white sets. It can be covered with a lid, so that steam from the egg, or from a teaspoon of water added to the pan, sets the top; this also films the yolk with white, which turns it pale. It can be turned over briefly, which in American usage gives eggs *over easy* (the yolk still runny), *over medium* (partly set) and *over hard* (fully set). An egg cooked on one side only and not covered or basted is *sunny side up*.
 
@@ -239,7 +239,7 @@ In Thai cooking, *khai dao* is fried in a wok in a generous quantity of very hot
 
 ## The rolled and the folded omelette
 
-There are two broad styles. The rolled French omelette is described in the method below. The folded omelette, the style of American diners and of most Australian cafés, is cooked a little more slowly with less stirring, so that it sets as a single sheet with a lightly browned underside; a filling is laid across one half and the omelette folded over it into a half-moon. It is firmer and more robust, and easier to fill generously. The two styles are different dishes rather than better and worse versions of one.
+There are two broad styles. The rolled French omelette is described in the method below. The folded omelette, the style of American diners and of most Australian cafés, is cooked a little more slowly with less stirring, so that it sets as a single sheet with a lightly browned underside; a filling is laid across one half and the omelette folded over it into a half-moon. It is firmer and more robust, and easier to fill generously.
 
 Pépin also demonstrates what he calls a country omelette, flat and browned, with its filling cooked into the egg, which is close to a Spanish *tortilla* or an Italian *frittata*. Those thicker, flat omelettes are cooked slowly, often finished in the oven or turned onto a plate and slid back into the pan, and are served in wedges, warm or at room temperature.
 
@@ -282,7 +282,7 @@ Classical fillings are few and light: fines herbes, a mixture of chopped chervil
 
 The egg proteins that set the white of a boiled egg at 62 to 80 °C behave differently when they are diluted. In a custard they are surrounded by water, fat and sugar, and they must be heated further before they meet and bond often enough to form a network. Most custards thicken between about 75 and 85 °C. Sugar raises the temperature further, since its molecules come between the proteins; a sweet custard sets at a higher temperature than an unsweetened one. More egg in proportion to the liquid lowers it, and makes a firmer set.
 
-The margin between thickened and curdled is narrow. If the custard is heated past its setting point the network tightens, the proteins clump into small, firm curds, and the liquid they held is squeezed out; the custard becomes grainy and thin, with visible lumps. McGee puts the danger point for a stirred custard at around 85 °C. Because the edge of the pan is hotter than the centre, a stirred custard can begin to curdle at the base and sides while its average temperature is still safe, which is why it is stirred constantly and cooked over moderate heat.
+The margin between thickened and curdled is narrow. If the custard is heated past its setting point the network tightens, the proteins clump into small, firm curds, and the liquid they held is squeezed out; the custard becomes grainy and thin, with visible lumps. McGee puts the danger point for a stirred custard at around 85 °C. Because the edge of the pan is hotter than the centre, a stirred custard can begin to curdle at the base and sides while its average temperature is still safe, so it is stirred constantly, reaching into the corners of the pan, and cooked over moderate heat.
 
 Yolks and whites contribute differently. Yolks give richness, a deeper colour and a soft, creamy set, and they thicken a liquid without making it firm enough to stand. Whites set more firmly and contribute structure but no richness. A custard made only with yolks, like crème anglaise or crème brûlée, is soft and rich; one that must hold its shape out of the mould, like crème caramel, includes whole eggs.
 
@@ -337,11 +337,11 @@ Custards cooked to the temperatures above are cooked well beyond the point at wh
 
 The proteins in egg white are folded into compact shapes. Whisking stretches and unfolds them where they meet the air, and the unfolded proteins bond loosely to one another, forming a thin, elastic film around each bubble. As whisking continues, the bubbles become smaller and more numerous and the foam stiffens. If whisking goes too far, the proteins bond too tightly, the films lose their elasticity and begin to break, and the foam becomes dry, grainy and lumpy and starts to leak liquid.
 
-Fat interferes with foaming, since it competes with the proteins at the surface of the bubbles. A trace of yolk, or a bowl or whisk with a film of grease on it, can prevent whites from whipping fully. Bowls of glass, ceramic or stainless steel are suitable; plastic bowls hold grease and are best avoided. A copper bowl, used in the French kitchen for centuries, stabilises the foam because copper ions bond with one of the white's proteins and prevent it from tightening too far. A pinch of cream of tartar, a mild acid, has a similar effect, and Corriher recommends about an eighth of a teaspoon per white where a copper bowl is not used. Whites at room temperature foam more quickly than cold whites.
+Fat interferes with foaming, since it competes with the proteins at the surface of the bubbles. A trace of yolk, or a bowl or whisk with a film of grease on it, can prevent whites from whipping fully. Bowls of glass, ceramic or stainless steel are suitable; plastic bowls hold grease and are best avoided. A copper bowl, used in the French kitchen for centuries, stabilises the foam because copper ions bond with one of the white's proteins and prevent it from tightening too far. A pinch of cream of tartar, a mild acid, has a similar effect, and Corriher recommends about an eighth of a teaspoon for each white where a copper bowl is not used. Whites at room temperature foam more quickly than cold whites.
 
 ## The role of sugar
 
-Sugar dissolves in the water of the white and makes it more viscous, so that the films drain more slowly and the foam is more stable. It also delays the formation of the foam, which is why it is added only once the whites have begun to thicken, and gradually, so that it dissolves. Sugar that has not dissolved remains as grains in the meringue and draws moisture from the air, forming beads of syrup on the surface after baking.
+Sugar dissolves in the water of the white and makes it more viscous, so that the films drain more slowly and the foam is more stable. It also delays the formation of the foam, so it is added only once the whites have begun to thicken, and gradually, so that each addition dissolves. Sugar that has not dissolved remains as grains in the meringue and draws moisture from the air, forming beads of syrup on the surface after baking.
 
 The proportion of sugar to white decides the character of the meringue. Soft meringues for pie toppings use about equal weights of sugar and white or a little more. Hard meringues, baked until dry and crisp, and pavlova use about twice the weight of sugar to white; with a 60 g egg giving roughly 35 g of white, that is about 60 to 70 g of sugar per white. Caster sugar is used because its fine crystals dissolve readily.
 
@@ -353,7 +353,7 @@ Whites pass through recognisable stages as they are beaten. At first they turn f
 
 *French meringue*, also called simple or cold meringue, is made by whipping whites to soft peaks and then adding sugar gradually while whipping on to stiff peaks. It is the lightest and least stable, and is used for baked meringues, pavlova and folding into batters.
 
-*Swiss meringue* is made by whisking the whites and sugar together over a pan of simmering water until the sugar has dissolved and the mixture is hot, typically 60 to 70 °C, then whipping off the heat until stiff and cool. It is denser and more stable than French meringue, smooth and glossy, and is used for buttercream, for decorations and for toppings.
+*Swiss meringue* is made by whisking the whites and sugar together over a pan of simmering water until the sugar has dissolved and the mixture is hot, usually somewhere between 60 and 75 °C according to the recipe, then whipping off the heat until stiff and cool. It is denser and more stable than French meringue, smooth and glossy, and is used for buttercream, for decorations and for toppings.
 
 *Italian meringue* is made by pouring a sugar syrup boiled to about 118 to 121 °C in a thin stream into whites whipping at soft peaks, and continuing to whip until the meringue is cool. The hot syrup partly cooks the whites and gives the most stable and dense of the three, which holds for hours. It is the meringue of buttercreams, macarons, frozen desserts, and toppings browned with a blowtorch.
 
@@ -437,7 +437,7 @@ Milk and cream are kept at 5 °C or below and used by the date on the carton; on
 
 ## Salted, unsalted and cultured
 
-Salted butter contains about 1.5 to 2 per cent salt, which was once a preservative and is now a matter of taste. Unsalted butter lets the cook control the salt, which matters in pastry, baking and sauces such as beurre blanc, and most professional recipes assume it. *Cultured butter* is made from cream that has been ripened with lactic bacteria before churning, the traditional method in France and much of Europe; the bacteria produce a mild acidity and the aroma compound diacetyl, which gives a fuller, slightly tangy, nutty flavour. Australian dairies make cultured butters, often labelled European-style or cultured.
+Australian salted butter contains about 1.5 per cent salt, judging by the sodium on its labels; salt was once added as a preservative and is now there for flavour. Unsalted butter lets the cook control the salt, which matters in pastry, baking and sauces such as beurre blanc, and most professional recipes assume it. *Cultured butter* is made from cream that has been ripened with lactic bacteria before churning, the traditional method in France and much of Europe; the bacteria produce a mild acidity and the aroma compound diacetyl, which gives a fuller, slightly tangy, nutty flavour. Australian dairies make cultured butters, often labelled European-style or cultured.
 
 ## Cooking with butter
 
@@ -482,13 +482,13 @@ Butter is kept refrigerated and wrapped, since its fat readily absorbs other fla
 
 ## Yoghurt
 
-Yoghurt is milk fermented by two bacteria, *Lactobacillus delbrueckii* subspecies *bulgaricus* and *Streptococcus thermophilus*, which work together at warm temperatures. The milk is first heated, often to 85 °C or more, which denatures the whey proteins so that they join the casein gel and give a thicker, smoother yoghurt. It is cooled to about 40 to 45 °C, inoculated with a spoonful of an existing yoghurt or a starter, and kept warm for some hours until set. McGee and Katz both describe this process, and Katz notes that a household can maintain its own yoghurt by keeping back a little from each batch.
+Yoghurt is milk fermented by two bacteria, *Lactobacillus delbrueckii* subspecies *bulgaricus* and *Streptococcus thermophilus*, which work together at warm temperatures. The milk is first heated, often to 85 °C or more, which denatures the whey proteins so that they join the casein gel and give a thicker, smoother yoghurt. It is cooled to about 40 to 45 °C, inoculated with a spoonful of an existing yoghurt or a starter, and kept warm for some hours until set. Katz describes keeping a household yoghurt going indefinitely by saving a little of each batch to start the next.
 
 *Greek-style* yoghurt is thicker and richer than ordinary yoghurt, made either by straining off part of the whey or by adding milk solids or cream; the label generally says which. *Labneh* is yoghurt strained further, through cloth, until it is thick enough to spread or roll into balls, often salted and kept under olive oil.
 
 ## Sour cream and buttermilk
 
-*Sour cream* is cream fermented with lactic bacteria until it thickens and sours. Australian sour cream is typically around 35 per cent fat, and light sour cream around half that. *Buttermilk* was originally the liquid left after churning butter; what is sold today is cultured buttermilk, low-fat milk fermented to a thick, tangy liquid. Its acidity tenderises batters and reacts with bicarbonate of soda to leaven scones, pancakes and soda bread. Milk soured with lemon juice, about a tablespoon to 250 ml, is a common substitute in baking.
+*Sour cream* is cream fermented with lactic bacteria until it thickens and sours. Australian sour cream is typically about 35 per cent fat and light sour cream about 18 per cent, according to the makers' labels. *Buttermilk* was originally the liquid left after churning butter; what is sold today is cultured buttermilk, low-fat milk fermented to a thick, tangy liquid. Its acidity tenderises batters and reacts with bicarbonate of soda to leaven scones, pancakes and soda bread. Milk soured with lemon juice, about a tablespoon to 250 ml, is a common substitute in baking.
 
 ## Cooking
 
@@ -510,7 +510,7 @@ All are kept refrigerated and used by the date on the pack. Whey that separates 
     name: "Cheese",
     summary: "Milk curdled, drained of whey and often ripened, giving foods that range from fresh, mild curds to hard, crystalline cheeses aged for years.",
     aka: ["cheeses"],
-    body: `Cheese is a means of keeping milk. The milk is curdled, either by acid or by rennet, an enzyme taken traditionally from the stomach of a calf and now often made by microbial fermentation. The curd, a gel of casein holding fat, is cut and drained of most of its whey, then salted, shaped and, in most cheeses, left to ripen. During ripening, enzymes from the milk, the rennet, added bacteria and moulds break down protein and fat into a great range of flavour compounds. McGee counts well over a thousand named cheeses, all variations on these few steps.
+    body: `Cheese is a means of keeping milk. The milk is curdled, either by acid or by rennet, an enzyme taken traditionally from the stomach of a calf and now often made by microbial fermentation. The curd, a gel of casein holding fat, is cut and drained of most of its whey, then salted, shaped and, in most cheeses, left to ripen. During ripening, enzymes from the milk, the rennet, added bacteria and moulds break down protein and fat into a great range of flavour compounds. The named cheeses of the world run to well over a thousand, and nearly all are variations on these few steps.
 
 ## What makes cheeses differ
 
@@ -518,24 +518,28 @@ The differences between cheeses come chiefly from four choices. The first is the
 
 ## The types
 
-Cheeses are grouped by their texture and the way they ripen, a classification that tells the cook more than the country of origin. *Fresh cheeses*, such as ricotta, mascarpone, fresh mozzarella and young goat's cheese, are unripened, moist and mild, and are eaten within days or weeks. Feta and haloumi are kept in brine, which preserves them and gives them their saltiness. *Soft-ripened* or bloomy-rind cheeses, such as brie and camembert, are ripened from the outside in by a white mould on their surface and soften towards the centre as they age. *Washed-rind* cheeses, such as taleggio and époisses, are rubbed or washed with brine during ripening, which encourages orange, pungent-smelling bacteria on the rind; their smell is far stronger than their taste. *Semi-hard* cheeses, such as young cheddar, gouda and haloumi, are pressed and moderately aged, firm but supple. *Hard* cheeses, such as aged cheddar, gruyère, parmesan and pecorino, are pressed, low in moisture and aged for many months, developing deep, savoury flavours and sometimes crunchy crystals of the amino acid tyrosine. *Blue cheeses* are pierced to let air into the paste, so that the blue mould growing within can spread through it.
+Cheeses are grouped by their texture and the way they ripen, a classification that tells the cook more than the country of origin. *Fresh cheeses*, such as ricotta, mascarpone, fresh mozzarella and young goat's cheese, are unripened, moist and mild, and are eaten within days or weeks. Feta and haloumi are kept in brine, which preserves them and gives them their saltiness. *Soft-ripened* or bloomy-rind cheeses, such as brie and camembert, are ripened from the outside in by a white mould on their surface and soften towards the centre as they age. *Washed-rind* cheeses, such as taleggio and époisses, are rubbed or washed with brine, and sometimes beer, wine or spirits, during ripening, which encourages orange, pungent-smelling bacteria on the rind; their smell is far stronger than their taste. *Semi-hard* cheeses, such as young cheddar, gouda, manchego and haloumi, are pressed and moderately aged, firm but supple. *Hard* cheeses, such as aged cheddar, gruyère, parmesan and pecorino, are pressed, low in moisture and aged for many months, developing deep, savoury flavours and sometimes crunchy crystals of the amino acid tyrosine. *Blue cheeses* are pierced to let air into the paste, so that the blue mould growing within can spread through it.
 
 ## Cheese in cooking
 
-How a cheese behaves when heated depends on its moisture, its acidity and its age. Moist, young cheeses such as mozzarella and young cheddar melt smoothly and stretch. Aged hard cheeses do not stretch but grate finely and dissolve into sauces and pasta, adding salt and savoury depth. Fresh acid-set cheeses such as ricotta, and brined cheeses such as haloumi and paneer, soften but do not melt, which is why haloumi can be grilled. Cheese melted too hot or for too long tightens and separates into a rubbery mass and a pool of fat; cheese sauces are made by adding grated cheese off the heat or over gentle heat, and a little starch or acid helps keep them smooth.
+How a cheese behaves when heated depends on its moisture, its acidity and its age. Moist, young cheeses such as mozzarella and young cheddar melt smoothly and stretch. Aged hard cheeses do not stretch but grate finely and dissolve into sauces and pasta, adding salt and savoury depth. Cheeses set by acid and heat, such as ricotta and paneer, and haloumi, whose curd is cooked a second time, soften but do not melt, so they can be grilled or fried in slices. Cheese melted too hot or for too long tightens and separates into a rubbery mass and a pool of fat; cheese sauces are made by adding grated cheese off the heat or over gentle heat, and a little starch or acid helps keep them smooth.
 
 ## Buying and storing in Australia
 
 Australia makes cheese of almost every type, from large industrial cheddars to small farmhouse cheeses. Cheese is best cut to order or bought in pieces small enough to finish within a week or two of cutting. It is kept in the refrigerator wrapped in waxed or baking paper and then loosely in a bag or box, which lets it breathe without drying; plastic wrap pressed directly onto it traps moisture and taints the surface. Hard cheeses keep for weeks, soft and fresh cheeses for days. Cheese is served at room temperature, taken from the refrigerator half an hour to an hour beforehand, since cold dulls its flavour and stiffens its texture.`,
     sources: [DAIRY, { work: "larousse" }, { work: "alexander" }, { work: "fsanz" }],
     groups: [
-      { title: "Fresh", members: ["ricotta", "mascarpone", "fresh-mozzarella", "goats-cheese", "feta"] },
+      {
+        title: "Fresh",
+        members: ["ricotta", "cottage-cheese", "cream-cheese", "mascarpone", "fresh-mozzarella", "goats-cheese", "feta", "paneer"],
+      },
       { title: "Soft-ripened", members: ["brie-and-camembert"] },
-      { title: "Semi-hard", members: ["haloumi", "cheddar"] },
+      { title: "Washed-rind", members: ["taleggio"] },
+      { title: "Semi-hard", members: ["haloumi", "gouda", "manchego", "cheddar"] },
       { title: "Hard", members: ["gruyere", "parmesan", "pecorino"] },
       { title: "Blue", members: ["blue-cheese"] },
     ],
-    related: ["milk-and-cream", "yoghurt-and-cultured-cream", "umami", "pasta"],
+    related: ["milk-and-cream", "yoghurt-and-cultured-cream", "curdle", "umami", "pasta"],
   },
   {
     slug: "ricotta",
@@ -559,7 +563,7 @@ Ricotta fills cannelloni, ravioli and lasagne, is baked into cheesecakes and the
 Australian delicatessens sell fresh ricotta by weight, cut from a basket-moulded wheel, which is far better than the smooth, tubbed product of supermarkets, though that is convenient for baking. Fresh ricotta spoils quickly and should be eaten within a few days.`,
     sources: [DAIRY, { work: "hazan" }, { work: "alexander" }],
     substitutes: [
-      { name: "Cottage cheese", note: "Drained and pressed through a sieve; saltier and coarser" },
+      { slug: "cottage-cheese", name: "Cottage cheese", note: "Drained and pressed through a sieve; saltier and coarser" },
       { slug: "mascarpone", name: "Mascarpone", note: "Much richer, for sweet dishes" },
     ],
     related: ["cheese", "mascarpone", "fresh-egg-pasta"],
@@ -599,7 +603,7 @@ Fresh mozzarella is kept in its liquid in the refrigerator and eaten within days
 
 ## Character
 
-The curd is cut, drained and salted, then cut into blocks and left to mature in brine. The brine keeps it and gives it its saltiness and tang. Sheep's milk feta is rich, sharp and crumbly; cow's milk versions are milder, and the soft, creamy cheeses sold as Danish feta are made by a different process and are smoother and less salty. *Persian feta*, developed in Victoria's Yarra Valley and now made by several dairies, is a soft, creamy cow's milk feta marinated in oil with herbs and garlic.
+The curd is cut, drained and salted, then cut into blocks and left to mature in brine. The brine keeps it and gives it its saltiness and tang. Sheep's milk feta is rich, sharp and crumbly; cow's milk versions are milder, and the soft, creamy cheeses sold as Danish feta are made by a different process and are smoother and less salty. *Persian feta*, first made by Yarra Valley Dairy in Victoria in the mid-1990s and now imitated by many makers, is a soft, creamy cow's milk feta marinated in oil with herbs and garlic.
 
 ## Cooking
 
@@ -636,7 +640,7 @@ Haloumi is cooked in slices about 1 cm thick, in a dry or lightly oiled pan over
 
 Unopened, vacuum-packed haloumi keeps for months in the refrigerator. Once opened it is kept in brine or wrapped, and used within a week or two.`,
     sources: [DAIRY, { work: "alexander" }],
-    substitutes: [{ name: "Paneer", note: "Milder and not salty; also holds its shape when fried" }],
+    substitutes: [{ slug: "paneer", name: "Paneer", note: "Milder and not salty; also holds its shape when fried" }],
     related: ["cheese", "feta", "grilling-and-barbecuing", "shallow-frying"],
   },
   {
@@ -664,7 +668,7 @@ Australian makers produce goat's curd and fresh and ripened goat's cheeses. Fres
       { slug: "feta", name: "Feta", note: "Saltier and firmer" },
       { slug: "ricotta", name: "Ricotta", note: "Milder, with none of the tang" },
     ],
-    related: ["cheese", "feta"],
+    related: ["cheese", "feta", "ricotta", "brie-and-camembert"],
   },
   {
     slug: "brie-and-camembert",
@@ -688,7 +692,7 @@ They are chiefly eaten as they are, at room temperature. A whole camembert, bake
 A cheese that gives slightly when pressed at its centre is ripe. They are kept refrigerated in their wrapping and, once cut, eaten within a few days.`,
     sources: [DAIRY, { work: "larousse" }, { work: "alexander" }],
     substitutes: [{ name: "Other bloomy-rind cheeses", note: "Any soft white-rinded cheese of similar size" }],
-    related: ["cheese", "blue-cheese"],
+    related: ["cheese", "taleggio", "blue-cheese"],
   },
   {
     slug: "cheddar",
@@ -723,9 +727,9 @@ Cheddar keeps well, for weeks once cut, wrapped in paper in the refrigerator. A 
     sources: [DAIRY, { work: "larousse" }, { work: "alexander" }],
     substitutes: [
       { slug: "gruyere", name: "Gruyère", note: "Nuttier, melts more smoothly" },
-      { name: "Gouda or colby", note: "Milder, softer melting cheeses" },
+      { slug: "gouda", name: "Gouda", note: "Milder and sweeter; melts smoothly" },
     ],
-    related: ["cheese", "gruyere"],
+    related: ["cheese", "gruyere", "gouda"],
   },
   {
     slug: "gruyere",
@@ -734,25 +738,25 @@ Cheddar keeps well, for weeks once cut, wrapped in paper in the refrigerator. A 
     name: "Gruyère",
     summary: "A hard Swiss cow's milk cheese with a nutty, savoury flavour, valued for melting smoothly in gratins and fondue.",
     aka: ["gruyère", "gruyere cheese", "gruyère cheese", "le gruyère"],
-    body: `Gruyère is a large, hard cheese from the canton of Fribourg and the surrounding regions of western Switzerland, made from raw cow's milk. Its curd is cut fine, heated and pressed into heavy wheels, which are rubbed with brine during ripening and aged for at least five months and often a year or more. In the European Union and Switzerland the name is protected. The French cheeses comté and beaufort are close relatives, and Australian makers produce cheeses in the same style.
+    body: `Gruyère is a large, hard cheese from the canton of Fribourg and the neighbouring cantons of western Switzerland, made from raw cow's milk. The curd is cut fine, heated and pressed into wheels of about 35 kg, which are rubbed with brine through their ripening and aged for at least five months; cheeses sold as *réserve* have been aged for ten months or more. The name is protected in Switzerland and the European Union as Le Gruyère AOP, and genuine wheels carry it stamped into the rind. The French cheeses comté and beaufort are close relatives, made in the same way on the other side of the Jura.
 
 ## Character
 
-Gruyère is dense and firm, with few or no holes, and a flavour that is nutty and sweet when young and becomes more complex, earthy and savoury with age, sometimes with small crystals.
+Gruyère is dense and firm, with few or no holes, and a smooth, slightly moist paste. Young cheeses are sweet, nutty and mild; with longer ageing the flavour becomes deeper, earthier and more savoury, and small crunchy crystals form in the paste. The rind, shaped by months of brining and turning, is hard, brown and not eaten.
 
 ## Cooking
 
-Gruyère is the classic melting cheese of French and Swiss cooking. It melts smoothly without becoming stringy or oily, which suits it to fondue, gratin dauphinois, croque monsieur, French onion soup and quiche. It is also grated over vegetables and into soufflés and omelettes.
+Gruyère is the classic melting cheese of French and Swiss cooking. It has enough moisture and enough intact protein to melt into a smooth, flowing mass, and enough age to carry a full flavour, without the rubbery strings of a young cheese or the oiliness of a very old one. It is the cheese of fondue, often half and half with vacherin fribourgeois; of the croque monsieur and the crust on French onion soup; of gratins, quiche and cheese soufflés. In fondue the wine's tartaric acid and a little starch keep the melted cheese from separating into fat and a stiff curd, as McGee explains. It is also grated over vegetables and into omelettes, and eaten on its own with bread and fruit.
 
 ## Buying and storing
 
-Gruyère is bought from a delicatessen in pieces, wrapped in paper, and keeps for some weeks in the refrigerator.`,
+Swiss gruyère is sold by delicatessens and cheese shops, cut from the wheel, and some supermarkets stock it pre-packed; it is expensive, and a well-aged comté does the same work. Australian makers produce cheeses in the alpine style under their own names. A piece wrapped in waxed or baking paper and kept in the vegetable crisper keeps for several weeks.`,
     sources: [DAIRY, { work: "larousse" }],
     substitutes: [
       { name: "Comté or emmental", note: "Comté is closest; emmental milder" },
       { slug: "cheddar", name: "Cheddar", note: "Sharper and less smooth when melted" },
     ],
-    related: ["cheese", "cheddar", "the-french-omelette"],
+    related: ["cheese", "cheddar", "taleggio", "the-french-omelette"],
   },
   {
     slug: "parmesan",
@@ -788,22 +792,22 @@ Parmesan grated as needed from a piece has far more flavour than pre-grated chee
     name: "Pecorino",
     summary: "Italian sheep's milk cheese, of which the hard, salty pecorino romano is the one most used for grating.",
     aka: ["pecorino romano", "pecorino sardo", "pecorino toscano", "romano", "pecorino cheese"],
-    body: `*Pecorino*, from *pecora*, sheep, is the name for Italian cheeses made from sheep's milk. They are made in many regions and at many ages, from soft young cheeses to hard ones aged for a year or more. The one most familiar outside Italy is *pecorino romano*, a hard, salty grating cheese from Lazio and Sardinia; pecorino sardo and pecorino toscano are generally milder and are eaten as table cheeses as well as grated.
+    body: `*Pecorino*, from *pecora*, sheep, is the name for Italian cheeses made from sheep's milk. They are made in almost every region and at every age, from soft fresh cheeses eaten within days to hard ones aged for a year or more. The one most familiar outside Italy is *pecorino romano*, a hard, salty grating cheese. Despite its name, most of it is now made in Sardinia, with the rest from Lazio and the province of Grosseto in Tuscany, the three areas its protected designation allows. *Pecorino sardo* and *pecorino toscano* are generally milder and less salty, and are eaten as table cheeses as well as grated.
 
 ## Character
 
-Sheep's milk is richer in fat and protein than cow's milk, and pecorino has a fuller, more pungent and often slightly animal flavour than parmesan. Pecorino romano in particular is heavily salted and sharp, and is used more sparingly.
+Sheep's milk is richer in fat and protein than cow's milk, and pecorino has a fuller, more pungent, often slightly animal flavour than parmesan. Pecorino romano is salted heavily, by rubbing dry salt into the rind over several weeks, and is sharp and salty enough that a little goes a long way. Young pecorinos are softer and sweeter, with a grassy, milky flavour.
 
 ## Cooking
 
-Pecorino romano is the cheese of the Roman pasta dishes *cacio e pepe*, *carbonara* and *amatriciana*, and of pesto in some versions. Because of its saltiness, the seasoning of a dish that uses it is adjusted at the end. Young pecorino is eaten with fresh broad beans, pears and honey.
+Pecorino romano is the cheese of the Roman pasta dishes *cacio e pepe*, *carbonara*, *amatriciana* and *gricia*, and of pesto in some versions, often mixed with parmesan. It is grated finely for these dishes. In cacio e pepe it is first mixed to a paste with a little warm pasta water and added off the heat or over very gentle heat, because pecorino heated too fast tightens into rubbery clumps instead of melting into a sauce. Because of its saltiness, a dish made with it is seasoned only at the end, and the pasta water is salted more lightly than usual. In Rome young pecorino is eaten in spring with raw broad beans; aged pecorino goes well with pears and honey.
 
 ## Buying and storing
 
-Pecorino is bought in pieces and grated as needed. Wrapped in paper it keeps for weeks in the refrigerator.`,
+Imported pecorino romano is sold by delicatessens and most supermarkets, and Australian makers produce sheep's milk cheeses in similar styles. It is bought in a piece and grated as needed. Wrapped in paper, it keeps for weeks in the refrigerator.`,
     sources: [DAIRY, { work: "hazan" }, { work: "larousse" }],
     substitutes: [{ slug: "parmesan", name: "Parmesan", note: "Milder and less salty" }],
-    related: ["cheese", "parmesan", "pasta"],
+    related: ["cheese", "parmesan", "manchego", "cooking-pasta"],
   },
   {
     slug: "blue-cheese",
@@ -827,7 +831,7 @@ Blue cheese is eaten with pears, walnuts, honey and fortified wines, crumbled in
 Blue cheese is wrapped well, in paper and then foil or a container, since its mould and smell spread to other foods. Soft blues keep for a week or two, firm ones longer.`,
     sources: [DAIRY, { work: "larousse" }],
     substitutes: [{ name: "Another blue", note: "Softer blues for sauces, firmer ones for crumbling" }],
-    related: ["cheese", "brie-and-camembert"],
+    related: ["cheese", "brie-and-camembert", "taleggio", "apples-and-pears"],
   },
   {
     slug: "mascarpone",
@@ -836,25 +840,209 @@ Blue cheese is wrapped well, in paper and then foil or a container, since its mo
     name: "Mascarpone",
     summary: "A very rich, smooth, spreadable fresh cheese from Lombardy, made by setting cream with acid.",
     aka: ["mascarpone cheese"],
-    body: `Mascarpone is a fresh cheese from Lombardy, made not from milk but from cream. The cream is heated and set with an acid, traditionally citric or tartaric, and the soft curd is drained without rennet and without ripening. With a fat content often above 40 per cent, it is closer to a thick cream than to most cheeses.
+    body: `Mascarpone is a fresh cheese from Lombardy, made not from milk but from cream. The cream is heated, to around 85 to 90 °C, and set with an acid, traditionally citric or tartaric; the soft curd is drained, without rennet and without ripening. With a fat content often above 40 per cent, it is closer to a very thick cream than to most cheeses.
 
 ## Character
 
-Mascarpone is ivory-coloured, smooth and dense, with a sweet, buttery, very faintly tangy flavour. It is not salted.
+Mascarpone is ivory-coloured, smooth and dense, with a sweet, buttery and very faintly tangy flavour. It is not salted, and it is equally at home in sweet and savoury dishes.
 
 ## Cooking
 
-It is the cheese of tiramisu, beaten with egg yolks and sugar and layered with coffee-soaked biscuits. It is also folded into whipped cream to stabilise it, spooned beside fruit and tarts, and stirred into risotto and pasta sauces at the end for richness. Beaten for too long, particularly with sugar, it can turn grainy and separate, like over-whipped cream, so it is mixed only until smooth.
+Mascarpone is the cheese of tiramisu, beaten with egg yolks and sugar, lightened with whipped cream or beaten whites, and layered with biscuits soaked in coffee. Since the eggs in a classic tiramisu are raw, the cautions in the entry on raw and lightly cooked eggs apply to it. Mascarpone is also folded into whipped cream to stabilise it for filling cakes, spooned beside fruit and tarts, and stirred into risotto and pasta sauces at the end for richness. It does not curdle when heated in a sauce, as long as it is not boiled hard for long. Beaten for too long, particularly with sugar, it turns grainy and separates, much as over-whipped cream does, so it is mixed only until smooth and folded rather than beaten once other ingredients are in.
+
+## Making it at home
+
+Mascarpone is among the simplest cheeses to make. Pure cream is heated in a bowl over simmering water to 85 to 90 °C, a little lemon juice or tartaric acid is stirred in until it thickens enough to coat a spoon, and the cream is cooled, then drained overnight in the refrigerator through muslin set in a sieve. The result is softer than most bought mascarpone and is used within a few days.
 
 ## Buying and storing
 
-Mascarpone is sold in tubs. It is kept refrigerated and, once opened, used within a few days.`,
+Mascarpone is sold in tubs, imported and Australian-made. It is kept refrigerated and, once opened, used within a few days; a sour smell or a pink or grey bloom on the surface means it has spoiled.`,
     sources: [DAIRY, { work: "hazan" }, { work: "larousse" }],
     substitutes: [
-      { name: "Cream cheese", note: "Firmer and tangier" },
+      { slug: "cream-cheese", name: "Cream cheese", note: "Firmer and tangier" },
       { slug: "creme-fraiche", name: "Crème fraîche", note: "Thinner and more sour" },
     ],
-    related: ["cheese", "ricotta", "milk-and-cream"],
+    related: ["cheese", "ricotta", "cream-cheese", "raw-and-lightly-cooked-eggs"],
+  },
+  {
+    slug: "cottage-cheese",
+    kind: "ingredient",
+    parent: "cheese",
+    name: "Cottage cheese",
+    summary: "A mild, moist fresh cheese of loose white curds, made from skim milk set mainly by acid and usually dressed with a little cream.",
+    aka: ["cottage cheeses", "creamed cottage cheese", "low fat cottage cheese", "low-fat cottage cheese"],
+    body: `Cottage cheese takes its name from the small-scale cheese once made in farm kitchens from the skim milk left after the cream had been taken for butter. Today it is made in dairies from pasteurised skim milk, soured by lactic bacteria, often with a very little rennet to firm the set. The soft curd is cut into cubes, heated gently in its whey until the pieces firm and shrink, then drained and washed in cold water, which rinses away acid and lactose, cools the curd and keeps the pieces separate. Most cottage cheese is then *creamed*, mixed with a dressing of cream or milk and a little salt, which gives it its moist, slightly loose texture.
+
+## Character
+
+Good cottage cheese has distinct, tender curds, large or small, in a creamy dressing, and a clean, mild, faintly sour flavour. It is lower in fat than most cheeses, since it is made from skim milk, and high in protein. Unlike ricotta, whose fine curds come from whey proteins set by heat, cottage cheese is made from the casein of the milk and its curds are larger and more defined.
+
+## Cooking
+
+Cottage cheese is eaten as it is, with fruit or on crackers, and used in salads and sandwiches. Pressed through a sieve or blended smooth, and drained if it is wet, it stands in for ricotta in lasagne, cannelloni and baked cheesecakes, giving a lighter and slightly saltier filling. It softens but does not melt when baked, and like other fresh acid-set cheeses it separates and weeps if boiled, so in a hot dish it goes in near the end.
+
+## Buying and storing
+
+Australian cottage cheese is sold in tubs in the supermarket's chilled cabinet, in full-cream and reduced-fat versions, sometimes with added flavourings. It is kept at 5 °C or below and, once opened, eaten within a few days; liquid that separates on standing is stirred back in.`,
+    sources: [DAIRY, { work: "larousse" }],
+    substitutes: [
+      { slug: "ricotta", name: "Ricotta", note: "Finer and sweeter; for fillings" },
+      { slug: "paneer", name: "Paneer", note: "Pressed into a block; for cooking" },
+    ],
+    related: ["cheese", "ricotta", "cream-cheese", "curdle"],
+  },
+  {
+    slug: "cream-cheese",
+    kind: "ingredient",
+    parent: "cheese",
+    name: "Cream cheese",
+    summary: "A smooth, rich, mildly tangy fresh cheese of milk and cream set by lactic bacteria, sold in blocks for baking and in tubs for spreading.",
+    aka: ["cream cheeses", "block cream cheese", "spreadable cream cheese", "light cream cheese", "cream cheese spread"],
+    body: `Cream cheese is an American fresh cheese, first made in New York State in the 1870s from a mixture of milk and cream. The milk and cream are pasteurised, homogenised and soured by lactic bacteria, sometimes with a little rennet, until the mixture sets into a soft acid curd. The curd is heated, separated from its whey, salted and blended smooth, usually with a small amount of a vegetable gum to stabilise it, and packed while still warm. Nothing is ripened, and the cheese is ready to eat as soon as it is made.
+
+## Character
+
+Cream cheese is white, dense and smooth, with a rich, mild flavour and a gentle lactic tang. The block kind sold for baking is firm enough to slice and contains about a third fat; the spreadable cream cheese sold in tubs is softer, often lighter in fat, and has more moisture and stabiliser. Light cream cheese has less fat again, and is looser and more acid.
+
+## Cooking
+
+Cream cheese is the basis of baked cheesecakes of the New York kind and of many unbaked ones set with gelatine, and of the cream cheese icing spread on carrot cake. For both it is used in block form and at room temperature, beaten smooth before the other ingredients go in, since cold cream cheese forms lumps that no later beating removes. A baked cheesecake is a custard in which cream cheese replaces much of the milk, and is cooked gently, often in a water bath, as described in the entry on custards. Cream cheese also enriches dips, pasta sauces and mashed potato, and goes with smoked salmon on bagels. It softens but does not melt into strings, and it splits if boiled hard with acid.
+
+Tub spreads are not interchangeable with block cream cheese in baking: their extra water and stabilisers make a cheesecake that sets soft and an icing that runs.
+
+## Buying and storing
+
+Block and tub cream cheese are sold in every Australian supermarket. Both are kept refrigerated and, once opened, used within a week or so; cream cheese freezes poorly, turning crumbly, though frozen cheese can still be used in a baked cheesecake.`,
+    sources: [DAIRY, { work: "bakewise" }],
+    substitutes: [
+      { slug: "mascarpone", name: "Mascarpone", note: "Richer and less tangy; softer set" },
+      { slug: "cottage-cheese", name: "Cottage cheese", note: "Blended smooth and drained; leaner" },
+    ],
+    related: ["cheese", "mascarpone", "custards", "cottage-cheese"],
+  },
+  {
+    slug: "paneer",
+    kind: "ingredient",
+    parent: "cheese",
+    name: "Paneer",
+    summary: "An unsalted, unripened Indian cheese of whole milk set with acid and pressed into a block, which holds its shape when fried or simmered.",
+    aka: ["panir", "paneer cheese", "fresh paneer"],
+    body: `Paneer is the fresh cheese of northern India, Pakistan and Bangladesh, made at home and by dairies from whole milk. The milk is brought to the boil and curdled with an acid, usually lemon juice, vinegar or the whey of an earlier batch. No rennet is used. The curds are gathered in a cloth, rinsed, and pressed under a weight for an hour or more into a firm block, which is cut into cubes.
+
+## Why it does not melt
+
+Because paneer is set by acid at near-boiling temperatures, its casein is bound into a tight, firm network with the heat-set whey proteins, and the cheese softens but does not melt or run when it is heated, much as ricotta and haloumi behave. It can be fried until golden, grilled on skewers as *paneer tikka*, or simmered for some minutes in a sauce and still hold its shape. It is unsalted and mild, with a clean milky flavour, and takes on the flavour of its sauce.
+
+## Cooking
+
+Paneer is cut into cubes about 2 cm across and often fried first in a little oil or ghee until coloured at the edges, then added to sauces: spinach in *palak paneer*, peas in *mattar paneer*, and the tomato, butter and cream of *paneer makhani*. Fried cubes are dropped into hot salted water for some minutes before they go into a sauce, which keeps them soft; without it, fried paneer can turn chewy. Crumbled, it is cooked with spices as *paneer bhurji* or used in stuffings for breads and pastries.
+
+## Making it
+
+Two litres of full-cream milk, brought to the boil and curdled with about 60 ml of lemon juice, gives roughly 300 g of paneer. The acid is stirred in off the heat a little at a time until the curds separate cleanly and the whey runs clear and greenish. Pressed lightly, the cheese is soft and crumbly; pressed hard, it slices.
+
+## Buying and storing
+
+Vacuum-packed paneer is sold by Indian grocers and most supermarkets. It keeps unopened until its date and, once opened, for a few days in the refrigerator, covered in water that is changed daily. It freezes reasonably well in cubes.`,
+    sources: [DAIRY, { work: "larousse" }],
+    substitutes: [
+      { slug: "haloumi", name: "Haloumi", note: "Salty and springier; rinse or soak to temper the salt" },
+      { name: "Firm tofu", note: "For a dairy-free curry; softer" },
+    ],
+    related: ["cheese", "haloumi", "ricotta", "curdle", "shallow-frying"],
+  },
+  {
+    slug: "taleggio",
+    kind: "ingredient",
+    parent: "cheese",
+    name: "Taleggio",
+    summary: "A soft, square Italian washed-rind cow's milk cheese, pungent in smell and mild, milky and fruity in taste.",
+    aka: ["taleggio cheese", "washed rind cheese", "washed-rind cheese"],
+    body: `Taleggio is a soft cow's milk cheese from Lombardy, named for the Val Taleggio in the mountains above Bergamo, where it was made and ripened in caves. It is made today across Lombardy and in neighbouring parts of Piedmont and the Veneto, the area of its protected designation, from raw or pasteurised milk, in flat squares of about 2 kg. During a ripening of at least five weeks the squares are washed weekly with brine, and this washing is what makes it a washed-rind cheese.
+
+## Washed-rind cheeses
+
+Washing the surface keeps it moist and salty, conditions that discourage most moulds and favour salt-tolerant bacteria and yeasts, among them *Brevibacterium linens*. These form a sticky, pinkish-orange rind and break down the protein beneath it, producing the strong, meaty, often farmyard smell for which washed-rind cheeses are known. The smell is much stronger than the taste: inside, the paste is soft and mild. Munster, époisses and the Belgian and Trappist monastery cheeses belong to the same group, and some are washed with beer, wine or spirits rather than plain brine.
+
+## Character
+
+A ripe taleggio has a thin, slightly damp rind marked with orange and grey, and a pale, supple paste that softens and bulges as it ages, most of all just under the rind. Its flavour is buttery and mildly tangy, with a fruity, savoury depth. An overripe cheese smells of ammonia and its rind becomes slimy and dark.
+
+## Cooking
+
+Taleggio melts superbly, smooth and flowing. It is melted into soft polenta, risotto, gratins of potato or cabbage, and toasted sandwiches, and laid on pizza and in tarts. On a cheese board it goes with pears, walnuts and bread. The rind is edible, though many people trim it before cooking.
+
+## Australian washed-rind cheeses
+
+Australian cheesemakers produce washed-rind cheeses of their own, from soft, oozing rounds to firmer squares in the taleggio style; Milawa in north-east Victoria was among the first to make them, and makers in Victoria, Tasmania and South Australia now offer cow's, goat's and mixed-milk versions, some washed in local wine. They are sold under their makers' names by cheese shops and larger delicatessens.
+
+## Buying and storing
+
+A taleggio that yields evenly when pressed is ripe; a firm, chalky centre means it is young. It is wrapped in waxed paper and then a container, since its smell travels, and once cut is eaten within a week.`,
+    sources: [DAIRY, { work: "larousse" }],
+    substitutes: [
+      { slug: "brie-and-camembert", name: "Brie or camembert", note: "Milder; for melting" },
+      { slug: "fresh-mozzarella", name: "Fresh mozzarella", note: "For melting only; far milder" },
+    ],
+    related: ["cheese", "brie-and-camembert", "polenta", "risotto"],
+  },
+  {
+    slug: "gouda",
+    kind: "ingredient",
+    parent: "cheese",
+    name: "Gouda",
+    summary: "A Dutch cow's milk cheese of washed, pressed curd, mild and supple when young and dense, sweet and crystalline when aged.",
+    aka: ["gouda cheese", "aged gouda", "young gouda", "smoked gouda", "dutch gouda", "goudas"],
+    body: `Gouda takes its name from the town of Gouda in South Holland, long the market where farmhouse cheeses of the region were weighed and sold. It is the most widely made of Dutch cheeses, and the name is not protected in itself, so cheese called gouda is made around the world; *Gouda Holland* is the protected name for cheese made in the Netherlands from Dutch milk.
+
+## How it is made
+
+Gouda is a *washed-curd* cheese. After the curd is cut, part of the whey is drawn off and replaced with warm water. This rinses out some of the lactose, so less acid forms as the cheese ripens, and the result is a cheese that stays supple and develops a sweet, rather than sharp, flavour with age. The curd is pressed into round wheels with rounded edges, brined for some days, and coated in a plastic or wax coating, usually yellow, for ripening. Edam is made in much the same way from partly skimmed milk, in small balls coated in red wax.
+
+## Young and aged
+
+Gouda is sold by age. Young gouda, ripened for some weeks to a few months, is pale, soft, smooth and mild, and melts well. As it ages it becomes firmer and darker, and its flavour grows richer and sweeter, with notes of caramel and butterscotch. Gouda aged for a year or more is hard and dark yellow, with white crunchy crystals of tyrosine and calcium lactate, and is eaten in shards rather than sliced. Some gouda is flavoured with cumin or smoked.
+
+## Cooking
+
+Young gouda melts smoothly and is used in toasted sandwiches, burgers, gratins and cheese sauces. Aged gouda is eaten on its own or with fruit, and grated over salads and vegetables; it melts less smoothly, becoming oily if heated hard.
+
+## Buying and storing
+
+Imported Dutch gouda, young and aged, is sold by supermarkets and delicatessens, and Australian makers produce gouda-style cheeses. A cut piece is wrapped in paper and keeps for weeks in the refrigerator; aged gouda keeps longer than young.`,
+    sources: [DAIRY, { work: "larousse" }],
+    substitutes: [
+      { slug: "cheddar", name: "Cheddar", note: "Sharper; for melting choose a young one" },
+      { slug: "manchego", name: "Manchego", note: "Sheep's milk; for aged gouda on a board" },
+    ],
+    related: ["cheese", "cheddar", "manchego"],
+  },
+  {
+    slug: "manchego",
+    kind: "ingredient",
+    parent: "cheese",
+    name: "Manchego",
+    summary: "A firm Spanish cheese of Manchega sheep's milk from La Mancha, with a zigzag rind and a nutty, buttery flavour that sharpens with age.",
+    aka: ["manchego cheese", "queso manchego", "aged manchego", "manchego curado"],
+    body: `Manchego is the sheep's milk cheese of La Mancha, the high plateau south of Madrid. Under its protected designation, *Queso Manchego* must be made in La Mancha from the whole milk of the Manchega breed of sheep, raw or pasteurised, and aged for at least sixty days and at most two years. The curd is pressed into tall cylinders whose sides carry the zigzag pattern of the woven esparto-grass moulds once used to shape them, now imitated by plastic moulds, and whose ends are marked with the flower pattern of the wooden boards they were pressed between.
+
+## Ages
+
+Manchego is sold by its age. *Semicurado*, of about two to four months, is supple and mild, with a milky, slightly grassy flavour. *Curado*, of about four to seven months, is firmer, nuttier and more pronounced, and is the age most often sold. *Viejo*, aged for a year or more, is hard, crumbly and sharp, with a deep, peppery flavour and small crystals. The paste is ivory to pale straw, with a few small, irregular holes, and the natural rind is often coated in wax or treated with olive oil. The rind is not eaten.
+
+## Cooking
+
+Manchego is above all a table cheese, cut into thin wedges and served with membrillo, the Spanish quince paste, with almonds, olives and cured ham, or as a tapa with sherry or red wine. Young manchego melts reasonably well and is used in sandwiches and baked dishes; aged manchego is grated over salads and vegetables in the manner of parmesan.
+
+## Buying and storing
+
+Manchego is imported from Spain and sold by supermarkets and delicatessens; the label of a genuine cheese carries the designation and states the age. Cheeses described as manchego-style are often of mixed or cow's milk. A cut piece wrapped in paper keeps for several weeks in the refrigerator.`,
+    sources: [DAIRY, { work: "larousse" }],
+    substitutes: [
+      { slug: "pecorino", name: "Young pecorino", note: "Also sheep's milk; saltier" },
+      { slug: "gouda", name: "Aged gouda", note: "Cow's milk; sweeter" },
+    ],
+    related: ["cheese", "pecorino", "gouda"],
   },
   {
     slug: "tempering",

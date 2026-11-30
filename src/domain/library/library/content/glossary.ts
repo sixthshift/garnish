@@ -8,9 +8,10 @@ export const glossary: readonly Entry[] = [
     summary: "The browned residue left on the base of a pan after searing meat or vegetables.",
     body: `Fond is the layer of browned residue that remains stuck to the base of a pan after meat, poultry or vegetables have been seared or roasted in it. It forms from the juices and fragments of protein that escape from the food, dry against the hot metal and brown by the Maillard reaction. Because it is both concentrated and browned, it carries a large share of the flavour developed during searing. Dissolved in a liquid by deglazing, it becomes the base of a pan sauce, a gravy or the liquid of a braise.
 
-The word is French for "base" or "bottom", and in classical French cookery it also means a stock, the foundation of a sauce; the two senses share the idea of a foundation for what follows. Fond should be a deep golden to dark brown. Residue that has turned black has burnt, and it gives a sauce a bitter, acrid taste; such a pan is better wiped out before any liquid is added. Fond forms most readily in pans of stainless steel, cast iron or carbon steel, and very little forms in a non-stick pan.`,
+The word is French for "base" or "bottom", and in classical French cookery it also means a stock, the foundation of a sauce, as in *fond brun*, brown stock. In the pan, fond should be a deep golden to dark brown. Residue that has turned black has burnt, and it gives a sauce a bitter, acrid taste; such a pan is better wiped out before any liquid is added. Fond forms most readily in pans of stainless steel, cast iron or carbon steel, and very little forms in a non-stick pan.`,
     sources: [{ work: "pro-chef" }, { work: "peterson" }, { work: "larousse" }],
     see: "searing",
+    related: ["deglaze", "pan-sauces", "searing", "stainless-steel-pan", "maillard-reaction"],
   },
   {
     slug: "deglaze",
@@ -22,6 +23,7 @@ The word is French for "base" or "bottom", and in classical French cookery it al
 The deglazing liquid is generally reduced, which concentrates its flavour and, in the case of wine or spirits, drives off much of the alcohol and the harshness that accompanies it. It is then finished as a pan sauce, enriched with stock, cream or cold butter, or used as the liquid for a braise. In a braise, deglazing follows the browning of the meat and the softening of the aromatic vegetables, so that the flavour developed in the pot passes into the sauce.`,
     sources: [{ work: "pro-chef" }, { work: "peterson" }, { work: "pepin" }],
     see: "braising",
+    related: ["fond", "pan-sauces", "reduce", "gravy", "braising"],
   },
   {
     slug: "mise-en-place",
@@ -32,6 +34,7 @@ The deglazing liquid is generally reduced, which concentrates its flavour and, i
 
 The practice matters most where the cooking is fast. In a stir-fry, a sauté or a pan sauce, each stage follows the last within seconds or minutes, and there is no opportunity to chop or measure once the pan is hot. It also allows a cook to read through the recipe in full before beginning, to confirm that nothing is missing, and to keep the work surface clear while cooking.`,
     sources: [{ work: "pro-chef" }, { work: "larousse" }],
+    related: ["brigade", "a-la-minute", "stir-frying", "scales-and-measuring", "the-classic-cuts"],
   },
   {
     slug: "maillard-reaction",
@@ -42,9 +45,10 @@ The practice matters most where the cooking is fast. In a stir-fry, a sauté or 
 
 The reaction takes place slowly at moderate temperatures, and it becomes rapid only when the surface of a food is dry and well above the boiling point of water, from about 140 °C. For this reason food cooked in water or steam, which cannot rise above 100 °C at normal pressure, browns little or not at all, and food must be dried before it is seared. Alkaline conditions accelerate the reaction, and acidity slows it.
 
-The Maillard reaction is distinct from caramelisation, the browning of sugar on its own, which requires no protein and generally takes place at higher temperatures. In most foods the two occur together.`,
+The Maillard reaction is distinct from caramelisation, the browning of sugar on its own, which needs no protein and, for sucrose and glucose, a higher temperature. In most foods the two occur together, and the essay on browning treats both.`,
     sources: [{ work: "mcgee" }, { work: "modernist" }, { work: "food-lab" }],
     see: "browning",
+    related: ["browning", "caramelisation", "searing", "fond", "water-in-cooking"],
   },
   {
     slug: "carryover-cooking",
@@ -56,5 +60,6 @@ The Maillard reaction is distinct from caramelisation, the browning of sugar on 
 The rise depends on the size and shape of the piece, the temperature at which it was cooked and the temperature reached at its centre. A thin steak may rise by only one or two degrees, while a large roast cooked in a hot oven may rise by 5 to 10 °C. Meat cooked at a low temperature, in a slow oven or a water bath, carries over very little because its outside is barely hotter than its centre. Meat, poultry and fish are therefore taken from the heat a few degrees short of the intended doneness and allowed to reach it while they rest. The same effect continues the cooking of eggs, custards and vegetables left in a hot pan.`,
     sources: [{ work: "food-lab" }, { work: "modernist" }],
     see: "resting-meat",
+    related: ["resting-meat", "doneness-temperatures", "thermometers", "reverse-searing", "what-heat-does"],
   },
 ];

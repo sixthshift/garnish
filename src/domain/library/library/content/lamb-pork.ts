@@ -10,15 +10,15 @@ export const lambPork: readonly Entry[] = [
     name: "Lamb",
     summary: "The meat of young sheep, a fine-grained red meat with a distinctive flavour, sold in Australia as lamb, hogget or mutton by the animal's age.",
     aka: ["lamb", "hogget", "mutton", "sheep meat"],
-    body: `Australia is one of the world's largest producers and exporters of sheep meat, and lamb has long held the place in the Australian kitchen that beef holds in North America, as the usual meat of the Sunday roast and the barbecue. Because the animal is small and slaughtered young, its cuts are smaller and more uniformly tender than those of beef, and many of them can be cooked either quickly or slowly with good results.
+    body: `Australia is the world's largest exporter of sheep meat, and at home lamb has long been the meat of the Sunday roast and the barbecue chop. Because the animal is small and slaughtered young, its cuts are smaller and more uniformly tender than those of beef, and many of them can be cooked either quickly or slowly with good results.
 
 ## Lamb, hogget and mutton
 
-Australian sheep meat is classified by age, judged from the animal's teeth. Under the AUS-MEAT definitions, revised in 2019 to match New Zealand's, **lamb** is from a sheep under twelve months old or without any permanent incisor teeth in wear. **Hogget** is from a female or castrated male with one or two permanent incisors in wear, usually an animal of roughly one to two years. **Mutton** is from an older animal with more permanent incisors. The distinction matters to the cook because flavour and toughness both increase with age. Lamb is mild and tender; hogget is fuller in flavour and a little firmer, and suits the same cuts and methods with slightly longer cooking; mutton has a pronounced, gamey character and firm flesh that is best braised or stewed for a long time. Mutton was the everyday meat of colonial Australia and is now sold mainly by specialist butchers.
+Australian sheep meat is classified by age, judged from the animal's teeth. Under the AUS-MEAT definitions, revised in 2019 to match New Zealand's, **lamb** is from a sheep under twelve months old or without any permanent incisor teeth in wear. **Hogget** is from a female or castrated male with one or two permanent incisors in wear, usually an animal of roughly one to two years. **Mutton** is from an older female or castrated male. Flavour and firmness both increase with age. Lamb is mild and tender; hogget is fuller in flavour and a little firmer, and suits the same cuts and methods with slightly longer cooking; mutton has a pronounced, gamey character and firm flesh that is best braised or stewed for a long time. Mutton was the everyday meat of colonial Australia and is now sold mainly by specialist butchers.
 
 ## What distinguishes lamb
 
-Lamb has a finer grain than beef and a paler red colour, which deepens with age. Its characteristic flavour comes chiefly from its fat. McGee attributes the smell of sheep meat to branched-chain fatty acids peculiar to ruminant fat, together with compounds from the animal's diet, and the taste becomes stronger as the animal ages and in animals raised on certain pastures. For this reason trimming the external fat moderates the flavour, and recipes from regions that favour mutton often pair it with assertive spices. Lamb fat has a high melting point and is unpleasant when it congeals on a cooling plate, so lamb is served hot or carved thin when cold.
+Lamb has a finer grain than beef and a paler red colour, which deepens with age. Its characteristic flavour lies chiefly in its fat. Research for the Australian industry attributes the "mutton" note mainly to branched-chain fatty acids in sheep fat, which increase with age, and a separate "pastoral" note to skatole and related compounds from a pasture diet. Trimming the external fat therefore moderates the flavour, and cuisines that favour mutton often pair it with assertive spices. Lamb fat has a high melting point and turns waxy as it cools on the plate, so lamb is served hot, or carved thin when cold.
 
 ## The carcase and its cuts
 
@@ -26,18 +26,18 @@ A lamb carcase is small enough to be broken down by a butcher into a handful of 
 
 ## Choosing a cut
 
-The rack, the loin and its backstrap, and the rump are cooked quickly by dry heat and served pink. The leg is roasted, either pink or, in the older Australian manner, well done. The shoulder, neck, forequarter chops and shanks are cooked slowly, in liquid or in a covered dish in a low oven, until their connective tissue has softened. Where a recipe calls for lamb and names no cut, boneless shoulder is the most useful all-purpose choice for dicing, being well marbled and forgiving.
+The rack, the loin and its backstrap, and the rump are cooked quickly by dry heat and served pink. The leg is roasted, either pink or, in the older Australian manner, well done. The shoulder, neck, forequarter chops and shanks are cooked slowly, in liquid or in a covered dish in a low oven, until their connective tissue has softened. Where a recipe asks for diced lamb and names no cut, boneless shoulder is the most useful choice, being well marbled and forgiving.
 
 ## Buying and storage
 
-Lamb is produced throughout the year, though new-season or spring lamb, born in winter and early spring, reaches the market from late spring. Good lamb has firm, fine-grained flesh of a light to medium red and firm white fat. Much Australian lamb is graded under Meat Standards Australia, which, as for beef, rates each cut for a particular method of cooking. Fresh lamb keeps for three to five days at or below 4 °C, and mince for one to two days.`,
+Lamb is produced throughout the year, though new-season or spring lamb, born in winter and early spring, reaches the market from late spring. Good lamb has firm, fine-grained flesh of a light to medium red and firm white fat. Much Australian lamb is sold under Meat Standards Australia, which for lamb sets requirements for how the animals and carcases are handled rather than awarding stars, as described under buying meat in Australia. Fresh lamb keeps for three to five days at or below 5 °C, and mince for one to two days.`,
     sources: [{ work: "mla" }, MCGEE, { work: "river-cottage" }, { work: "alexander" }],
     groups: [
       { title: "Fast and hot", members: ["lamb-rack", "lamb-loin", "lamb-backstrap", "lamb-rump"] },
       { title: "Roast", members: ["lamb-leg"] },
       { title: "Low and slow", members: ["lamb-shoulder", "lamb-shank", "lamb-neck", "lamb-forequarter-chops"] },
     ],
-    related: ["roasting", "braising", "slow-cooking-tough-cuts", "doneness-temperatures"],
+    related: ["buying-meat-in-australia", "roasting", "braising", "slow-cooking-tough-cuts", "doneness-temperatures"],
   },
   {
     slug: "lamb-shoulder",
@@ -46,11 +46,11 @@ Lamb is produced throughout the year, though new-season or spring lamb, born in 
     name: "Shoulder",
     summary: "The front shoulder of the lamb, a well-marbled cut with plenty of connective tissue, slow-roasted on the bone or diced for braising.",
     aka: ["lamb shoulder", "shoulder of lamb", "boned lamb shoulder", "rolled lamb shoulder", "lamb shoulder roast", "diced lamb", "square cut shoulder"],
-    body: `The shoulder is the most versatile of the lamb cuts and, for many cooks, the most flavourful, since it carries more fat and connective tissue than the leg.
+    body: `Carrying more fat and connective tissue than the leg, the shoulder is the most versatile of the lamb cuts and, for many cooks, the most flavourful.
 
 ## Where it comes from
 
-The shoulder is cut from the forequarter, over the shoulder blade and upper foreleg, between the neck and the rack. It contains a number of small muscles running in different directions, separated by seams of fat and connective tissue, with the blade bone and part of the foreleg bone within it.
+It is cut from the forequarter, over the shoulder blade and upper foreleg, between the neck and the rack. It contains a number of small muscles running in different directions, separated by seams of fat and connective tissue, with the blade bone and part of the foreleg bone within it.
 
 ## Structure
 
@@ -58,7 +58,7 @@ The muscles work constantly in carrying the animal's weight, and their fibres ar
 
 ## Cooking
 
-A whole shoulder on the bone is best slow-roasted, covered for most of the time, in an oven of about 150 to 160 °C for four hours or more, until the meat can be pulled from the bone with a fork. It is then uncovered and the oven raised to brown the surface. The Greek dish *kleftiko* and many Middle Eastern preparations treat it this way. Boned and rolled, it roasts more evenly and carves into neat slices, though it still benefits from slower cooking than the leg. Diced, it is the standard cut for curries, tagines, navarins and Irish stew, and is braised for one and a half to two hours.
+A whole shoulder on the bone is best slow-roasted, covered for most of the time, in an oven of about 150 to 160 °C for four hours or more, until the meat can be pulled from the bone with a fork. It is then uncovered and the oven raised to brown the surface. Greek *kleftiko* and many Middle Eastern dishes treat it this way. Boned and rolled, it roasts more evenly and carves into neat slices, though it still benefits from slower cooking than the leg. Diced, it is the standard cut for curries, tagines, navarins and Irish stew, and is braised for one and a half to two hours.
 
 ## Buying
 
@@ -78,15 +78,15 @@ The shoulder is sold whole on the bone, as a *square-cut shoulder* with the neck
     name: "Rack",
     summary: "The row of rib bones and their eye of meat between the shoulder and the loin, roasted whole or cut into cutlets.",
     aka: ["rack of lamb", "lamb rack", "lamb racks", "lamb cutlets", "lamb cutlet", "frenched lamb cutlets", "frenched rack", "crown roast"],
-    body: `The rack is the most prized cut of lamb for roasting, and its individual chops, the cutlets, are the most elegant.
+    body: `Roasted whole or cut into cutlets, the rack is the lamb cut most often chosen for an occasion.
 
 ## Where it comes from
 
-The rack is the rib section of the back, behind the shoulder and in front of the loin. An Australian rack usually carries eight ribs. Its main muscle, the eye, is the forward continuation of the backstrap that runs along the loin.
+This is the rib section of the back, behind the shoulder and in front of the loin. An Australian rack usually carries eight ribs, though the trade specification allows fewer or more. Its main muscle, the eye, is the forward continuation of the backstrap that runs along the loin.
 
 ## Structure
 
-The eye is fine-grained and tender, with moderate marbling. Over it lies a layer of fat and a thin outer muscle, the *cap*, which some butchers remove to leave the eye bare. The bones add flavour and some protection from the heat during roasting.
+The eye is fine-grained and tender, with moderate marbling. Over it lies a layer of fat and a thin outer muscle, the *cap*, which some butchers remove to leave the eye bare. The bones give some protection from the heat during roasting.
 
 ## Cooking
 
@@ -109,11 +109,11 @@ A rack is sold with the bones *frenched*, scraped clean of meat and fat for a fe
     name: "Loin",
     summary: "The back between the rack and the rump, holding the backstrap and the tenderloin, cut into loin chops or roasted whole.",
     aka: ["lamb loin", "loin of lamb", "lamb loin chops", "loin chops", "lamb shortloin", "saddle of lamb", "lamb noisettes"],
-    body: `The loin is the tenderest part of the lamb, and its chops, each a small T-bone, are among the best for the grill.
+    body: `The tenderest part of the lamb, the loin is cut into chops that are each a small T-bone, among the best of all cuts for the grill.
 
 ## Where it comes from
 
-The loin runs along the back from the last rib to the rump. On one side of the backbone lies the long *eye of loin*, sold boneless as the backstrap; on the other, beneath it, the small tenderloin. The section between the rack and the rump is the *shortloin*, and the two loins left joined across the backbone form the *saddle*, a classical roasting joint.
+It runs along the back from the last rib to the rump. On one side of the backbone lies the long *eye of loin*, sold boneless as the backstrap; on the other, beneath it, the small tenderloin. The section between the rack and the rump is the *shortloin*, and the two loins left joined across the backbone form the *saddle*, a classical roasting joint.
 
 ## Structure
 
@@ -141,11 +141,11 @@ Loin chops are cut across the shortloin through the backbone, with the eye on on
     name: "Backstrap",
     summary: "The boneless eye of the lamb loin, trimmed of fat and sinew, a small tender cut cooked quickly and served pink.",
     aka: ["lamb backstrap", "lamb backstraps", "backstraps", "eye of loin", "lamb eye of loin", "lamb fillet", "lamb fillets", "lamb tenderloin"],
-    body: `The backstrap is an Australian name, used throughout the trade and in recipes, for the boneless eye of the lamb loin. It is lean, tender and quick to cook, and among the dearest lamb cuts by weight.
+    body: `*Backstrap* is the Australian name, used throughout the trade and in recipes, for the boneless eye of the lamb loin: lean, tender, quick to cook, and among the dearest lamb cuts by weight.
 
 ## Where it comes from
 
-It is the long muscle running along either side of the backbone through the loin, the same muscle that forms the eye of the rack and the larger part of the loin chop. It is sold fully trimmed of its fat cover and the tough membrane, the silverskin, beneath it. The much smaller tenderloin, from under the backbone, is sold as *lamb fillet* and is cooked in the same way in even less time.
+The muscle runs along either side of the backbone through the loin, and is the same one that forms the eye of the rack and the larger part of the loin chop. It is sold fully trimmed of its fat cover and the tough membrane, the silverskin, beneath it. The much smaller tenderloin, from under the backbone, is sold as *lamb fillet* and is cooked in the same way in even less time.
 
 ## Structure
 
@@ -172,11 +172,11 @@ Backstraps are usually 150 to 250 g each, enough for one or two serves, and are 
     name: "Leg",
     summary: "The hind leg, the traditional Australian roast, a large lean joint sold whole on the bone, easy-carve or butterflied.",
     aka: ["leg of lamb", "lamb leg", "lamb leg roast", "butterflied lamb leg", "butterflied leg of lamb", "easy carve leg", "lamb leg steaks"],
-    body: `The roast leg of lamb, studded with garlic and rosemary and served with roast vegetables and gravy, has been the centre of the Australian Sunday dinner for generations.
+    body: `Studded with garlic and rosemary and served with roast vegetables and gravy, a roast leg of lamb has been the centre of the Australian Sunday dinner for generations.
 
 ## Where it comes from
 
-The leg is the hind leg from the hip to the shank, in the hindquarter. A whole leg may include the chump, the top of the hip, or have it removed; the *short-cut* leg has the chump off. It contains several large muscles, including the topside, silverside and knuckle, which in beef are sold separately.
+The cut runs from the hip to the shank of the hind leg. A whole leg may include the chump, the top of the hip, or have it removed; the *short-cut* leg has the chump off. It contains several large muscles, including the topside, silverside and knuckle, which in beef are sold separately.
 
 ## Structure
 
@@ -184,7 +184,7 @@ The leg muscles are lean, with moderate connective tissue and little marbling, a
 
 ## Cooking
 
-A whole leg on the bone, typically 2 to 2.5 kg, is roasted at about 180 °C for one and a half to two hours to reach medium, a little less for pink, and rested for fifteen to twenty minutes. Many Australian recipes once cooked it well done; it is now more often served pink, though a leg slow-roasted for five or six hours until it falls from the bone is a well-established alternative. A *butterflied* leg, boned and opened flat, is grilled or barbecued over moderate heat in about thirty to forty minutes, and its uneven thickness gives slices from pink to well done. Diced leg suits kebabs and quick curries, and leg steaks are grilled.
+A whole leg on the bone, typically 2 to 2.5 kg, is roasted at about 180 °C for one and a half to two hours to reach medium, a little less for pink, and rested for fifteen to twenty minutes. Older Australian recipes cooked it well done; it is now more often served pink, though a leg slow-roasted for five or six hours until it falls from the bone is a well-established alternative. A *butterflied* leg, boned and opened flat, is grilled or barbecued over moderate heat in about thirty to forty minutes, and its uneven thickness gives slices from pink to well done. Diced leg suits kebabs and quick curries, and leg steaks are grilled.
 
 ## Buying
 
@@ -203,7 +203,7 @@ The leg is sold whole on the bone, as an *easy-carve* leg with the hip bone remo
     name: "Rump",
     summary: "The boneless top of the hip between the loin and the leg, a small, full-flavoured roast for one or two, sold on the bone as chump chops.",
     aka: ["lamb rump", "lamb rumps", "lamb chump", "chump chops", "lamb chump chops", "chump"],
-    body: `Lamb rump is a small, thick, boneless joint that roasts in less than half an hour, and it gives more flavour than the backstrap for less money.
+    body: `A small, thick, boneless joint, the lamb rump roasts in less than half an hour and gives more flavour than the backstrap for less money.
 
 ## Where it comes from
 
@@ -234,11 +234,11 @@ Rumps are sold singly, usually *cap on*, with the fat layer left in place, which
     name: "Shank",
     summary: "The lower leg of the lamb, a sinewy cut on the bone that becomes gelatinous and tender after long braising.",
     aka: ["lamb shank", "lamb shanks", "frenched lamb shanks"],
-    body: `Lamb shanks were once among the cheapest cuts in the butcher's case and became, through the 1990s, a fixture of Australian restaurant and home cooking in winter, braised whole and served one to a person.
+    body: `Once among the cheapest cuts in the butcher's case, lamb shanks became from about the 1990s a fixture of Australian winter cooking, in restaurants and at home, braised whole and served one to a person.
 
 ## Where it comes from
 
-The shank is the lower part of the leg, from the knee down. The *fore shank*, from the front leg, is the smaller and more common in Australian shops; the *hind shank*, from the rear leg, is larger and meatier and is often left attached to a whole leg.
+The cut is the lower part of the leg, from the knee down. The *fore shank*, from the front leg, is the smaller and more common in Australian shops; the *hind shank*, from the rear leg, is larger and meatier and is often left attached to a whole leg.
 
 ## Structure
 
@@ -246,11 +246,11 @@ The shank's muscles are small and heavily worked, wrapped in connective tissue a
 
 ## Cooking
 
-Shanks are browned and then braised, covered, in wine, stock or tomato at a bare simmer or in an oven at about 150 to 160 °C, for two to three hours, until the meat begins to come away from the bone. A pressure cooker takes about forty-five minutes to an hour. They suit red wine and rosemary, Moroccan spices and preserved lemon, and white beans. Cooked a day ahead and chilled in their liquid, they can be lifted from the set fat before reheating.
+Shanks are browned and then braised, covered, in wine, stock or tomato at a bare simmer or in an oven at about 150 to 160 °C, for two to three hours, until the meat begins to come away from the bone. A pressure cooker takes about forty-five minutes to an hour. They suit red wine and rosemary, Moroccan spices and preserved lemon, and white beans. Cooked a day ahead and chilled in their liquid, they can be lifted from the set fat before reheating, which also improves the sauce.
 
 ## Buying
 
-Shanks are sold whole, often *frenched*, with the knuckle end trimmed and the bone cleaned to give a neat handle, or cut in half across the bone. A fore shank of about 350 to 450 g serves one. Shanks of similar size cook in the same time.`,
+Shanks are sold whole, often *frenched*, with the knuckle end trimmed and the bone cleaned to give a neat handle, or cut in half across the bone. A fore shank of about 350 to 450 g serves one, and shanks of similar size should be chosen so that they are ready together.`,
     sources: [{ work: "mla" }, MCGEE, { work: "alexander" }],
     substitutes: [
       { slug: "lamb-neck", name: "Neck", note: "Similar texture, less tidy to serve" },
@@ -265,11 +265,11 @@ Shanks are sold whole, often *frenched*, with the knuckle end trimmed and the bo
     name: "Neck",
     summary: "The neck of the lamb, cut into chops, rosettes or a boneless fillet, rich and well marbled and best cooked slowly.",
     aka: ["lamb neck", "lamb neck chops", "neck chops", "lamb neck rosettes", "neck rosettes", "lamb neck fillet", "neck fillet", "scrag end"],
-    body: `The neck is one of the cheapest and most flavourful cuts of lamb, the traditional meat of Irish stew and Lancashire hotpot.
+    body: `Cheap and full of flavour, the neck is the traditional meat of Irish stew and Lancashire hotpot.
 
 ## Where it comes from
 
-The neck lies at the front of the forequarter, ahead of the shoulder. Butchers sell it cut across the vertebrae into *neck chops*, boned and rolled and sliced into *rosettes*, or as the *neck fillet*, the boneless muscle running along the top of the neck into the shoulder. In older British usage the bony lower end is the *scrag end* and the meatier part nearer the shoulder the *middle neck*.
+It lies at the front of the forequarter, ahead of the shoulder. Butchers sell it cut across the vertebrae into *neck chops*, boned and rolled and sliced into *rosettes*, or as the *neck fillet*, the boneless muscle running along the top of the neck into the shoulder. In older British usage the bony lower end is the *scrag end* and the meatier part nearer the shoulder the *middle neck*.
 
 ## Structure
 
@@ -297,11 +297,11 @@ Neck chops are sold in most butchers and some supermarkets. Rosettes and neck fi
     name: "Forequarter chops",
     summary: "Large, inexpensive chops cut across the lamb shoulder through the bone, grilled on the barbecue or braised.",
     aka: ["forequarter chops", "lamb forequarter chops", "forequarter chop", "shoulder chops", "lamb shoulder chops", "barbecue chops"],
-    body: `Forequarter chops are the everyday Australian lamb chop, cheap, large and full-flavoured, and a staple of the barbecue as much as of the casserole.
+    body: `Cheap, large and full-flavoured, the forequarter chop is the everyday Australian lamb chop, as much at home on the barbecue as in the casserole.
 
 ## Where it comes from
 
-They are cut across the shoulder of the lamb, through the blade and the end of the backbone, from the section between the neck and the rack. Each chop is a cross-section of the many muscles of the shoulder, with pieces of bone and seams of fat and connective tissue between them.
+The chops are cut across the shoulder of the lamb, through the blade and the end of the backbone, from the section between the neck and the rack. Each chop is a cross-section of the many muscles of the shoulder, with pieces of bone and seams of fat and connective tissue between them.
 
 ## Structure
 
@@ -309,7 +309,7 @@ Because each chop holds several muscles running in different directions, its tex
 
 ## Cooking
 
-Forequarter chops can be cooked two ways. Grilled or barbecued over moderate to high heat for four to five minutes a side, to medium or a little beyond, so that the fat has rendered, they are chewy but well flavoured, and a marinade helps them. Braised, browned first and then cooked slowly in liquid for one and a half to two hours, they become tender, and the bone and fat enrich the sauce. Australian chop casseroles and curries, and many versions of Irish stew, use them.
+Grilled or barbecued over moderate to high heat for four to five minutes a side, to medium or a little beyond, so that the fat has rendered, they are chewy but well flavoured, and a marinade helps them. Braised, browned first and then cooked slowly in liquid for one and a half to two hours, they become tender, and the bone and fat enrich the sauce. Australian chop casseroles and curries, and many versions of Irish stew, use them.
 
 ## Buying
 
@@ -329,7 +329,7 @@ The chops vary in size and in their proportion of bone across the shoulder. Thic
     name: "Mince",
     summary: "Minced lamb from the forequarter and trimmings, used for kofta, moussaka, shepherd's pie and spiced meatballs.",
     aka: ["lamb mince", "minced lamb", "ground lamb"],
-    body: `Lamb mince is made from the shoulder, neck, breast and the trimmings of other cuts, and it is generally fattier than beef mince of the ordinary grade.
+    body: `Minced from the shoulder, neck, breast and the trimmings of other cuts, lamb mince is generally fattier than ordinary beef mince.
 
 ## Character
 
@@ -337,11 +337,11 @@ The fat carries lamb's characteristic flavour, which is stronger in mince than i
 
 ## Cooking
 
-Lamb mince is browned in a hot, dry pan without crowding, so that it fries rather than stews in its own liquid, and the rendered fat is often poured off before the other ingredients are added. For kofta and meatballs, its fat keeps the mixture moist on the grill. As with all mince, the surface bacteria of the original meat are distributed through it in mincing, and FSANZ advises cooking it to an internal temperature of 75 °C, so lamb burgers and kofta are cooked through rather than served pink.
+Lamb mince is browned in a hot, dry pan without crowding, so that it fries rather than stews in its own liquid, and the rendered fat is often poured off before the other ingredients are added. For kofta and meatballs, its fat keeps the mixture moist on the grill. Mincing spreads the bacteria from the surface of the meat through the whole mass, and FSANZ advises cooking all mince to 75 °C at the centre, so lamb burgers and kofta are cooked through rather than served pink.
 
 ## Buying and storage
 
-Fat content varies by butcher; mince from shoulder alone is a reliable choice, and a butcher will mince a chosen piece on request. Fresh mince keeps for one to two days at or below 4 °C and freezes well, preferably flattened in its bag so that it thaws quickly in the refrigerator.`,
+Fat content varies by butcher; mince from shoulder alone is a reliable choice, and a butcher will mince a chosen piece on request. Fresh mince keeps for one to two days at or below 5 °C and freezes well, preferably flattened in its bag so that it thaws quickly in the refrigerator.`,
     sources: [{ work: "fsanz" }, { work: "mla" }, { work: "alexander" }],
     substitutes: [{ slug: "lamb-shoulder", name: "Shoulder", note: "Minced at home or by the butcher" }],
     related: ["safe-internal-temperatures", "browning", "grilling-and-barbecuing"],
@@ -353,13 +353,13 @@ Fat content varies by butcher; mince from shoulder alone is a reliable choice, a
     name: "Pork",
     summary: "The meat of pigs, pale and mild, whose cuts range from the very lean loin and fillet to the fat-layered belly and shoulder.",
     aka: ["pork"],
-    body: `Pork is the most widely eaten meat in the world and, in Australia, a meat of two distinct traditions: the British roast with its crackling and the Christmas ham, and the Chinese, Vietnamese and other Asian cooking in which pork is the everyday meat. The pig is bred and fed to grow quickly and is slaughtered young, usually at around five to six months, so most of its cuts are tender, and its fat, rather than its connective tissue, is what most often decides how a cut is cooked.
+    body: `Pork is among the most widely eaten meats in the world and, in Australia, belongs to two traditions: the British roast with its crackling and the Christmas ham, and the Chinese, Vietnamese and other Asian cooking in which pork is the everyday meat. Pigs are bred and fed to grow quickly and are slaughtered young, usually at around five to six months, so most cuts are tender, and a cut's fat, more than its connective tissue, usually decides how it is cooked.
 
 ## What distinguishes pork
 
-Pork is pale pink when raw and turns white or pale grey when cooked through. It is classed as a red meat nutritionally but is lighter in colour than beef or lamb because its muscles contain less myoglobin, the pigment that stores oxygen in the muscle. Its flavour is mild and slightly sweet. The fat is softer than that of beef or lamb and melts at a lower temperature. Modern Australian pork is far leaner than that of a generation ago, the result of breeding to meet demand for lean meat, and the lean cuts, the loin and the fillet, have little marbling and dry quickly when overcooked. Many cooks now brine them for this reason.
+Pork is pale pink when raw and turns white or pale grey when cooked through. It is classed as a red meat nutritionally but is lighter in colour than beef or lamb because its muscles contain less myoglobin, the pigment that stores oxygen in the muscle. Its flavour is mild and slightly sweet. The fat is softer than that of beef or lamb and melts at a lower temperature. Breeding for lean meat has made modern Australian pork far leaner than that of a generation ago, and the loin and the fillet have little marbling and dry quickly when overcooked; many cooks now brine them.
 
-The pig's skin is cooked and eaten, which is unusual among the meats. Roasted dry at high heat, the skin of the loin, belly, shoulder or leg puffs into **crackling**; simmered, it releases a great deal of gelatine, which is why trotters and hocks are added to stocks and terrines.
+The pig's skin is cooked and eaten, which is unusual among the meats. Roasted dry at high heat, the skin of the loin, belly, shoulder or leg puffs into **crackling**; simmered, it releases a great deal of gelatine, and trotters and hocks are added to stocks and terrines for that reason.
 
 ## The carcase and its cuts
 
@@ -371,18 +371,18 @@ The fillet and cutlets are cooked fast at high heat. The loin and the leg are ro
 
 ## Doneness and safety
 
-Pork was long cooked until grey throughout for fear of the parasite *Trichinella spiralis*. Australia's commercial pig herd is free of that parasite, and modern production has greatly reduced the risk elsewhere. Australian Pork Limited, the industry body, advises that whole cuts of pork may be eaten with a hint of pink in the centre, the exceptions being mince and sausages. The Food Safety Information Council recommends cooking pork steaks and pieces to 70 °C and roasts to 70 to 75 °C at the centre, then resting them. In the United States the Department of Agriculture lowered its figure for whole cuts in 2011 to 63 °C followed by a three-minute rest, at which pork is faintly pink and markedly juicier. Minced pork and sausages are another matter: mincing spreads surface bacteria through the meat, and FSANZ advises cooking them to 75 °C at the centre.
+Pork was long cooked until grey throughout for fear of the parasite *Trichinella spiralis*. Australia's commercial pig herd is free of it, and modern production has greatly reduced the risk elsewhere. Australian Pork Limited, the industry body, says that whole cuts may be eaten with a hint of pink in the middle, mince and sausages excepted. The Food Safety Information Council recommends cooking pork steaks and pieces to 70 °C and roasts to 70 to 75 °C at the centre, then resting them for three to five minutes. In the United States the Department of Agriculture lowered its figure for whole cuts in 2011 to 63 °C followed by a three-minute rest, at which pork is faintly pink and markedly juicier. Minced pork and sausages are different, as explained under pork mince, and are cooked to 75 °C at the centre.
 
 ## Buying and storage
 
-All fresh pork sold in Australia is Australian-grown; imported pork may be used only in processed products such as ham and bacon, and a large share of the ham and bacon sold here is made from it, which the country-of-origin label shows. Labels such as *free range* and *outdoor bred, raised indoors* describe the pigs' housing and are certified by industry schemes. Good pork is pale pink, firm and only slightly moist, with white fat; meat that is very pale, soft and wet gives up its water on cooking. It keeps for three to five days at or below 4 °C, mince for one to two days.`,
+All fresh pork sold in Australia is Australian-grown. Imported pork may be used only in processed products, and a large share of the ham and bacon sold here is made from it, as the country-of-origin label shows. Labels such as *free range* and *outdoor bred, raised indoors on straw* describe how the pigs were kept; there is no legal definition of either, and they mean most when certified, as set out under buying meat in Australia. Good pork is pale pink, firm and only slightly moist, with white fat; meat that is very pale, soft and wet gives up its water on cooking. It keeps for three to five days at or below 5 °C, mince for one to two days.`,
     sources: [{ work: "fsanz" }, MCGEE, { work: "river-cottage" }, { work: "food-lab" }, { work: "alexander" }],
     groups: [
       { title: "Fast and hot", members: ["pork-fillet", "pork-cutlets"] },
       { title: "Roast", members: ["pork-loin", "pork-leg"] },
       { title: "Low and slow", members: ["pork-shoulder", "pork-belly", "pork-hock", "pork-ribs"] },
     ],
-    related: ["roasting", "slow-cooking-tough-cuts", "brining-and-dry-brining", "doneness-temperatures", "cured-meats"],
+    related: ["buying-meat-in-australia", "roasting", "slow-cooking-tough-cuts", "brining-and-dry-brining", "cured-meats", "safe-internal-temperatures"],
   },
   {
     slug: "pork-shoulder",
@@ -403,11 +403,11 @@ All fresh pork sold in Australia is Australian-grown; imported pork may be used 
       "pork shoulder roast",
       "diced pork",
     ],
-    body: `The shoulder is the pork cook's most forgiving cut: well marbled, generously fatty and full of flavour, it can be roasted, braised, smoked or minced and remain moist.
+    body: `Well marbled, generously fatty and full of flavour, the pork shoulder stays moist whether it is roasted, braised, smoked or minced, and it is the most forgiving cut of the pig.
 
 ## Where it comes from
 
-The shoulder is the forequarter of the pig, above the foreleg. Its upper part, along the neck, contains a long, marbled muscle that continues the eye of the loin forward; boned out, this is sold in Australia as *scotch fillet*, *collar butt* or *pork neck*, and in the United States the upper shoulder is the *Boston butt*. The lower part, over the foreleg, is the *hand* or, in American usage, the *picnic shoulder*.
+The shoulder is the pig's forequarter, above the foreleg. Its upper part, along the neck, contains a long, marbled muscle that continues the eye of the loin forward; boned out, this is sold in Australia as *scotch fillet*, *collar butt* or *pork neck*, and in the United States the upper shoulder is the *Boston butt*. The lower part, over the foreleg, is the *hand* or, in American usage, the *picnic shoulder*.
 
 ## Structure
 
@@ -435,11 +435,11 @@ The shoulder is sold bone-in with its skin, boned and rolled, as whole scotch fi
     name: "Belly",
     summary: "The underside of the pig, alternating layers of fat and lean beneath the skin, roasted for crackling or braised slowly.",
     aka: ["pork belly", "pork belly strips", "pork belly slices", "roast pork belly", "siu yuk"],
-    body: `Pork belly is the richest cut of the pig, prized in Chinese cooking for centuries and, since the early 2000s, in Australian restaurants and homes for its crackling.
+    body: `The richest cut of the pig, belly has been prized in Chinese cooking for centuries, and in the last few decades it has become a favourite of Australian restaurants and home cooks for its crackling.
 
 ## Where it comes from
 
-The belly is the underside of the pig, below the loin, between the shoulder and the leg. The bones of the lower ribs run through its upper part; they are sold separately as spare ribs, and boneless belly is the usual retail form. Cured, the belly becomes streaky bacon and pancetta.
+It is the underside of the pig, below the loin, between the shoulder and the leg. The bones of the lower ribs run through its upper part; they are sold separately as spare ribs, and boneless belly is the usual retail form. Cured, the belly becomes streaky bacon and pancetta.
 
 ## Structure
 
@@ -447,7 +447,7 @@ The belly consists of the skin, a thick layer of fat beneath it, and then altern
 
 ## Cooking
 
-For crackling, the skin is scored, dried thoroughly, ideally uncovered in the refrigerator overnight, rubbed with salt and roasted. Cooks disagree on the order of temperatures: some start in a very hot oven, 220 to 240 °C, for twenty to thirty minutes to blister the skin, then lower it to about 160 °C for one and a half to two hours; others cook slowly first and finish with high heat. Either works so long as the skin is dry and level, so that it browns evenly. Cantonese *siu yuk* pricks the skin densely and salts it to the same end. Braised, belly is cooked in soy, sugar and rice wine for the Chinese red-cooked pork, *hong shao rou*, or in caramel for Vietnamese *thit kho*; simmered and sliced, it is used in buns and noodle soups.
+For crackling, the skin is scored, dried thoroughly, ideally uncovered in the refrigerator overnight, rubbed with salt and roasted. Cooks disagree on the order of temperatures: some start in a very hot oven, 220 to 240 °C, for twenty to thirty minutes to blister the skin, then lower it to about 160 °C for one and a half to two hours; others cook slowly first and finish with high heat. Either works if the skin is dry and level, so that it browns evenly. Cantonese *siu yuk* pricks the skin densely and salts it to the same end. Braised, belly is cooked in soy, sugar and rice wine for the Chinese red-cooked pork, *hong shao rou*, or in caramel for Vietnamese *thit kho*; simmered and sliced, it is used in buns and noodle soups.
 
 ## Buying
 
@@ -466,11 +466,11 @@ Belly is sold in a whole sheet, as a square for roasting, or as thick strips. Fo
     name: "Loin",
     summary: "The long lean muscle along the pig's back, roasted with its skin for crackling or cut into loin chops and steaks.",
     aka: ["pork loin", "pork loin roast", "rolled pork loin", "pork loin chops", "pork loin chop", "pork loin steaks", "pork medallions", "pork rack"],
-    body: `The loin is the leanest large cut of pork and the classic roasting joint with crackling, but its leanness also makes it the cut most often overcooked.
+    body: `The classic roasting joint with crackling, the pork loin is also the leanest large cut of the pig and the one most often overcooked.
 
 ## Where it comes from
 
-The loin runs along the back from the shoulder to the leg, above the belly. Its main muscle, the eye, continues forward into the shoulder as the scotch fillet. The front portion, with the rib bones, is the *rack*, from which cutlets are cut; the rear portion, behind the ribs, is the *middle* or *short loin*, which carries the fillet beneath the backbone.
+It runs along the back from the shoulder to the leg, above the belly. Its main muscle, the eye, continues forward into the shoulder as the scotch fillet. The front portion, with the rib bones, is the *rack*, from which cutlets are cut; the rear portion, behind the ribs, is the *middle* or *short loin*, which carries the fillet beneath the backbone.
 
 ## Structure
 
@@ -498,7 +498,7 @@ The loin is sold as a rolled roast, skin on or off, as a rack, as bone-in loin c
     name: "Cutlets",
     summary: "Chops cut from the pork rack, each with a rib bone and an eye of loin, pan-fried or grilled.",
     aka: ["pork cutlets", "pork cutlet", "frenched pork cutlets", "pork rib chops"],
-    body: `Pork cutlets are the Australian butcher's name for the chop cut from the rack, the rib end of the loin, and they are the pork chop most often called for in Australian recipes.
+    body: `In Australian butchers' usage a pork cutlet is the chop cut from the rack, the rib end of the loin, and it is the pork chop most Australian recipes mean.
 
 ## Where it comes from
 
@@ -510,7 +510,7 @@ The eye is lean and tender, and the rib bone and the fat around it give some pro
 
 ## Cooking
 
-Cutlets are pan-fried, grilled or barbecued over moderately high heat, about three to five minutes a side for a cutlet 2.5 cm thick, until browned and just cooked, with the fat edge first rendered and crisped against the pan. Australian Pork notes that a cutlet a little thicker than 2.5 cm, cooked this way, will finish blushing pink at its centre, which many cooks prefer for its juiciness. Brining for an hour or two, or salting the cutlets some hours ahead, seasons them and helps them stay moist. They are rested for a few minutes before serving.
+Cutlets are pan-fried, grilled or barbecued over moderately high heat, about three to five minutes a side for a cutlet 2.5 cm thick, until browned and just cooked, with the fat edge first rendered and crisped against the pan. Cooked this way, a cutlet a little over 2.5 cm thick finishes faintly pink at the centre, which many cooks prefer for its juiciness and which Australian Pork's guidance accepts for whole cuts. Brining for an hour or two, or salting the cutlets some hours ahead, seasons them and helps them stay moist. They are rested for a few minutes before serving.
 
 ## Buying
 
@@ -530,11 +530,11 @@ Cutlets are sold singly or in packs, often *frenched*, with the end of the bone 
     name: "Fillet",
     summary: "The pork tenderloin, a small lean muscle from beneath the backbone, the tenderest cut of the pig and quick to cook.",
     aka: ["pork fillet", "pork fillets", "pork tenderloin", "pork tenderloins"],
-    body: `Pork fillet, the tenderloin, is the pork counterpart of beef eye fillet: small, very tender, lean and mild, and ready in twenty minutes.
+    body: `Small, very tender, lean and mild, pork fillet is the pig's tenderloin, the counterpart of beef eye fillet, and it is ready in twenty minutes.
 
 ## Where it comes from
 
-The fillet lies beneath the backbone, inside the body cavity, towards the rear of the loin. It is a little-used muscle, and each pig yields two. A whole fillet weighs about 300 to 500 g and tapers from a thick head to a thin tail.
+The muscle lies beneath the backbone, inside the body cavity, towards the rear of the loin, and does little work. Each pig yields two. A whole fillet weighs roughly 250 to 450 g and tapers from a thick head to a thin tail.
 
 ## Structure
 
@@ -561,11 +561,11 @@ Fillets are sold whole, singly or in pairs, and are often vacuum-packed. One fil
     name: "Leg",
     summary: "The pig's hind leg, a large lean joint roasted with its crackling, and the cut that is cured as ham.",
     aka: ["pork leg", "leg of pork", "pork leg roast", "pork leg steaks", "pork schnitzel", "pork leg schnitzel"],
-    body: `The leg is the largest joint of the pig. Fresh, it is roasted with its skin for crackling; cured, it becomes ham, including the whole ham on the bone of the Australian Christmas table.
+    body: `The largest joint of the pig is roasted fresh with its skin for crackling, or cured as ham, the whole ham on the bone of the Australian Christmas table among them.
 
 ## Where it comes from
 
-The leg is the hind leg, from the hip to the hock. Like the leg of beef, it is made up of several large muscles, which Australian butchers separate as the topside, silverside, knuckle and rump of the pork leg for smaller roasts and steaks. A whole leg may weigh 7 to 10 kg, and it is more often sold as half legs or boned and rolled.
+The cut is the hind leg, from the hip to the hock. Like the leg of beef, it is made up of several large muscles, which Australian butchers separate as the topside, silverside, knuckle and rump of the pork leg for smaller roasts and steaks. A whole leg is too large for most households and is more often sold as half legs or boned and rolled.
 
 ## Structure
 
@@ -577,7 +577,7 @@ A leg roast is scored, dried and salted for crackling and roasted with an initia
 
 ## Buying
 
-The leg is sold as a whole or half leg on the bone, boned and rolled with skin on, as mini roasts from single muscles, and as steaks. For crackling, the skin should be dry and finely scored. Ham is labelled by country of origin, since much ham made in Australia uses imported pork.`,
+The leg is sold as a whole or half leg on the bone, boned and rolled with skin on, as mini roasts from single muscles, and as steaks. For crackling, the skin should be dry and finely scored. Ham is treated in its own entry.`,
     sources: [{ work: "river-cottage" }, { work: "alexander" }, { work: "fsanz" }],
     substitutes: [
       { slug: "pork-loin", name: "Loin", note: "A more tender roast, smaller" },
@@ -592,15 +592,15 @@ The leg is sold as a whole or half leg on the bone, boned and rolled with skin o
     name: "Hock",
     summary: "The lower leg of the pig, skin, sinew and bone around a little meat, sold fresh or smoked and simmered for soup or roasted.",
     aka: ["pork hock", "pork hocks", "ham hock", "ham hocks", "smoked hock", "smoked hocks", "smoked pork hock", "pork knuckle", "eisbein", "schweinshaxe"],
-    body: `The hock is a cut more valued for what it gives to a dish than for its meat, though in German and central European cooking it is a dish in its own right.
+    body: `Most cooks buy a hock for what it gives to a pot of soup rather than for its meat, though in German and central European cooking it is a dish in its own right.
 
 ## Where it comes from
 
-The hock is the section of the leg between the shank and the trotter, front or hind, around the joint. It is sold with its skin and bone. The front hock is sometimes called the *forehock*, and the term *pork knuckle* is used for the hock in European recipes.
+It is the section of the leg above the trotter, front or hind, around the joint. It is sold with its skin and bone. The front hock is sometimes called the *forehock*, and the term *pork knuckle* is used for the hock in European recipes.
 
 ## Structure
 
-Under its thick skin, the hock contains small muscles, a good deal of tendon and connective tissue, and the joint. Its collagen content is very high, which makes it unpleasant when undercooked and very gelatinous when cooked long.
+Under its thick skin, the hock contains small muscles, a good deal of tendon and connective tissue, and the joint. Its collagen content is very high, so it is unpleasant when undercooked and very gelatinous when cooked long.
 
 ## Cooking
 
@@ -634,7 +634,7 @@ Smoked hocks are widely sold in supermarkets and delicatessens; they vary in sal
       "st louis ribs",
       "chinese pork ribs",
     ],
-    body: `Pork ribs come in several cuts, and the names used for them in Australian shops do not always match those in the American recipes that made them popular.
+    body: `Several cuts are sold as pork ribs, and the names on Australian labels do not always match those in the American recipes that made them popular.
 
 ## Where it comes from
 
@@ -665,7 +665,7 @@ Allow about 400 to 500 g of bone-in ribs a person for a main course. A rack with
     name: "Mince",
     summary: "Minced pork, mild and moderately fatty, the meat of dumplings, meatballs, larb and sausage fillings, cooked to 75 °C.",
     aka: ["pork mince", "minced pork", "ground pork"],
-    body: `Pork mince is a staple of Chinese, Vietnamese, Thai and Italian cooking, valued for its mild flavour and for the fat that keeps fillings moist.
+    body: `Chinese, Vietnamese, Thai and Italian cooks rely on pork mince for its mild flavour and for the fat that keeps fillings moist.
 
 ## Character
 
@@ -677,7 +677,7 @@ Pork mince is browned in a hot pan, broken up as it cooks, for stir-fries, *san 
 
 ## Buying and storage
 
-A butcher will mince shoulder to order, which gives a known cut and fat content. Fresh mince keeps for one to two days at or below 4 °C and freezes well.`,
+A butcher will mince shoulder to order, which gives a known cut and fat content. Fresh mince keeps for one to two days at or below 5 °C and freezes well.`,
     sources: [{ work: "fsanz" }, MCGEE, { work: "alexander" }],
     substitutes: [{ slug: "pork-shoulder", name: "Shoulder", note: "Minced by the butcher or chopped by hand" }],
     related: ["safe-internal-temperatures", "stir-frying", "the-temperature-danger-zone"],
