@@ -39,8 +39,11 @@ function DrawingMark({ drawing }: { drawing: ContentsItem["drawing"] }) {
 }
 
 /** How a chapter stands: its articles written of all it will hold. */
+/** Whether the library holds the entry at an address: a written article rather than a planned one. */
+export const written = (slug: string) => library.get(slug) !== undefined;
+
 function Progress({ chapter }: { chapter: Chapter }) {
-  return <ProgressBar completed={writtenCount(chapter)} total={chapter.items.length} label={`${chapter.title}: articles written`} />;
+  return <ProgressBar completed={writtenCount(chapter, written)} total={chapter.items.length} label={`${chapter.title}: articles written`} />;
 }
 
 /**
@@ -79,7 +82,7 @@ export function ChapterTiles({ compact = false }: { compact?: boolean }) {
 
 /** What sits under an article's name: a written one's line, a family's members, or nothing yet. */
 function underline(each: ContentsItem): string | undefined {
-  if (each.slug !== undefined) {
+  if (written(each.slug)) {
     if (each.kind === "family")
       return library
         .children(each.slug)
@@ -109,7 +112,7 @@ export function ChapterArticles({ chapter }: { chapter: Chapter }) {
               return (
                 <li key={each.name} className="flex flex-col">
                   <span>
-                    {each.slug !== undefined ? (
+                    {written(each.slug) ? (
                       <Link
                         to="/library/$slug"
                         params={{ slug: each.slug }}

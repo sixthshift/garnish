@@ -4,7 +4,7 @@ import { cn } from "@sixthshift/design-system/utils";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Page } from "../../../components/Page";
 import { useLayout } from "../../../lib/useLayout";
-import { ChapterArticles } from "../components/Contents";
+import { ChapterArticles, written } from "../components/Contents";
 import { CONTENTS, chapterOf, writtenCount } from "../library";
 
 const route = getRouteApi("/library/chapters/$chapter");
@@ -47,7 +47,7 @@ export function LibraryChapterPage() {
         {chapter.title}
       </h1>
       <p className="leading-snug text-fg-subtle">{chapter.intro}</p>
-      <ProgressBar completed={writtenCount(chapter)} total={chapter.items.length} label="Articles written" />
+      <ProgressBar completed={writtenCount(chapter, written)} total={chapter.items.length} label="Articles written" />
     </div>
   );
 

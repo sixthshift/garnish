@@ -105,11 +105,16 @@ describe("the contents", () => {
     expect(contentsProblems(CONTENTS, library.all)).toEqual([]);
   });
 
+  test("are written, every article in them", () => {
+    const planned = CONTENTS.flatMap((chapter) => chapter.items.filter((each) => !library.get(each.slug)).map((each) => each.slug));
+    expect(planned).toEqual([]);
+  });
+
   test("number the chapters in order", () => {
     expect(CONTENTS.map((chapter) => chapter.number)).toEqual(CONTENTS.map((_, index) => index + 1));
   });
 
-  test("catch an entry they miss, one named twice, and one that is not there", () => {
+  test("catch an entry they miss, one named twice, and one written as another kind; one not written yet is planned", () => {
     const term = (slug: string): Entry => ({ slug, kind: "term", name: slug, summary: "s", body: "b", sources: [{ work: "mcgee" }] });
     const chapter = {
       slug: "c",
@@ -120,11 +125,12 @@ describe("the contents", () => {
         { name: "A", kind: "term" as const, slug: "a" },
         { name: "A again", kind: "term" as const, slug: "a" },
         { name: "Ghost", kind: "term" as const, slug: "ghost" },
+        { name: "C", kind: "essay" as const, slug: "c" },
       ],
     };
-    expect(contentsProblems([chapter], [term("a"), term("b")])).toEqual([
+    expect(contentsProblems([chapter], [term("a"), term("b"), term("c")])).toEqual([
       'c: "a" is in the contents twice',
-      'c: "ghost" is not an entry',
+      'c: "c" is planned as an essay but written as a term',
       "b: not in the contents",
     ]);
   });

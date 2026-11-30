@@ -100,7 +100,7 @@ test("the phone's library ends with the chapters", async () => {
   expect(html).toContain('href="/library/chapters/how-cooking-works"');
 });
 
-test("a chapter's page: its articles by what they are, the written linked with their line, the rest to come", async () => {
+test("a chapter's page: its articles by what they are, each linked with its line", async () => {
   for (const layout of ["mobile", "desktop"] as const) {
     const html = await renderRoute("/library/chapters/heat-and-its-methods", layout);
     expect(html).toContain("Heat and its methods</h1>");
@@ -108,7 +108,8 @@ test("a chapter's page: its articles by what they are, the written linked with t
     expect(html.indexOf(">Techniques</h2>")).toBeLessThan(html.indexOf(">Terms</h2>"));
     expect(html).toContain('href="/library/braising"');
     expect(html).toContain(library.get("braising")?.summary);
-    expect(html).toContain('Stewing<span class="sr-only"> (to come)</span>');
+    expect(html).toContain('href="/library/stewing"');
+    expect(html).not.toContain("(to come)");
   }
   const desktop = await renderRoute("/library/chapters/meat", "desktop");
   // A written family lists what it holds; the chapters to step to sit beside.

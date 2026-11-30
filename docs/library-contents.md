@@ -1,6 +1,6 @@
 # The library's contents
 
-The library read as a cookery textbook: its chapters, the articles each will hold, and the books each draws on. This is the plan for Jason to check before the writing starts (decisions.md row 231). Nothing here is written yet except what is marked **(in)**, and those 33 are rewritten to this bar too.
+The library read as a cookery textbook: its chapters, the articles each will hold, and the books each draws on. Every article listed here is written (511 entries with the members of each family, 2026-11-30); `library/contents.ts` holds the contents the app shows, and a test fails while any article in them is unwritten. The **(in)** marks are the first 33, since rewritten to this bar.
 
 ## How an article is written
 
@@ -221,7 +221,7 @@ How muscle becomes meat, and the Australian animals cut by cut.
 - **Oils and fats** · family: olive (extra virgin and refined), vegetable, peanut, sesame, coconut, butter, ghee, lard, duck fat · McGee, SFAH
 - **Vinegars** · family: wine, sherry, balsamic, rice, apple cider, malt, black · McGee, SFAH
 - **Sauces of the pantry** · family: soy (light, dark, tamari), fish sauce, oyster sauce, Worcestershire, miso, gochujang · Tsuji, Young, McGee
-- **Umami** · essay (glutamates and nucleotides, why parmesan and anchovy work) · McGee, Food Lab
+- **Building savoury depth** · essay (glutamates and nucleotides in practice, why parmesan and anchovy work; the term Umami is chapter 1's) · McGee, Food Lab
 - **Spices** · family by use, and **toasting and blooming spices** · technique · Thesaurus, McGee
 - **Sugars and sweeteners** · family: caster, brown, palm, honey, golden syrup, maple · McGee, Alexander
 - **Pairing flavours** · essay (what goes with what, and why some pairings are classic) · Thesaurus
@@ -255,7 +255,6 @@ The tables and lists a cook looks something up in.
 
 - Doneness temperatures **(in)** · oven temperatures (fan and conventional, °C and gas marks) · smoke points · the classic cuts · boiled eggs · rice ratios · baking ratios · conversions (cups, spoons, Australian 20 ml tablespoon) · substitutions (buttermilk, self-raising, eggs) · table
 - **The seasons (in)** · calendar
-- **The glossary** · every term, from à la minute to zest
 
 ## The order of writing
 
@@ -264,4 +263,4 @@ The tables and lists a cook looks something up in.
 3. The 33 entries in now, rewritten to this bar with sources.
 4. Then chapter by chapter, most used first: heat and its methods, meat, vegetables, stocks and sauces, eggs, grains, pantry, food safety, fish, poultry, baking, preserving, the kitchen, reference.
 
-About 250 entries when it is done.
+Written: 511 entries, about 250,000 words, across the fifteen chapters.

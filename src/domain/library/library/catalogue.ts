@@ -15,6 +15,33 @@ export function catalogue(entries: readonly Entry[]) {
   const children = (slug: string) => entries.filter((entry) => parentOf(entry) === slug);
   const descendants = (slug: string): Entry[] => children(slug).flatMap((child) => [child, ...descendants(child.slug)]);
 
+  // Who claims each name a food goes by: as its own name, or as another name it goes by.
+  const ownClaims = new Map<string, Set<string>>();
+  const akaClaims = new Map<string, Set<string>>();
+  const claim = (claims: Map<string, Set<string>>, name: string, slug: string) => claims.set(name, (claims.get(name) ?? new Set()).add(slug));
+  for (const entry of entries.filter(isFoodEntry)) {
+    claim(ownClaims, foldName(entry.name), entry.slug);
+    for (const aka of entry.aka ?? []) claim(akaClaims, foldName(aka), entry.slug);
+  }
+  /**
+   * The names one food entry answers to on its own. Its own name, unless
+   * another entry shares it ("Rump" is beef's and lamb's), when its family's
+   * name goes in front ("lamb rump"); each other name it goes by, unless that
+   * is another entry's own name or another's other name too, when it says
+   * nothing and is dropped. So a food matches one entry, never two.
+   */
+  const ownNames = (entry: Entry): string[] => {
+    if (!isFoodEntry(entry)) return [];
+    const name = foldName(entry.name);
+    const parent = entry.parent === undefined ? undefined : bySlug.get(entry.parent);
+    const own = (ownClaims.get(name)?.size ?? 0) > 1 && parent ? foldName(`${parent.name} ${entry.name}`) : name;
+    const akas = (entry.aka ?? [])
+      .map(foldName)
+      .filter((aka) => !ownClaims.has(aka) || ownClaims.get(aka)?.has(entry.slug))
+      .filter((aka) => (akaClaims.get(aka)?.size ?? 0) === 1 || ownClaims.get(aka)?.has(entry.slug));
+    return [own, ...akas];
+  };
+
   return {
     all: entries,
 
@@ -84,8 +111,7 @@ export function catalogue(entries: readonly Entry[]) {
     foodNames(slug: string): string[] {
       const entry = bySlug.get(slug);
       if (!entry || !isFoodEntry(entry)) return [];
-      const names = [entry, ...descendants(slug)].filter(isFoodEntry).flatMap((each) => [each.name, ...(each.aka ?? [])]);
-      return [...new Set(names.map(foldName))];
+      return [...new Set([entry, ...descendants(slug)].flatMap(ownNames))];
     },
   };
 }

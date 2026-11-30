@@ -4,15 +4,16 @@ import type { Entry, EntryKind } from "./entry";
 export type ContentsKind = EntryKind;
 
 /**
- * One article in the contents: written when it names an entry's `slug`,
- * planned otherwise. A planned family lists the `members` it will hold; a
- * written one has its children. `drawing` marks one that will be drawn,
- * "moving" one whose drawing moves.
+ * One article in the contents, at the address it has or will have: written
+ * when the library holds an entry at its `slug`, planned until then. A
+ * planned family lists the `members` it will hold; a written one has its
+ * children. `drawing` marks one that will be drawn, "moving" one whose
+ * drawing moves.
  */
 export interface ContentsItem {
   name: string;
   kind: ContentsKind;
-  slug?: string;
+  slug: string;
   drawing?: "still" | "moving";
   members?: readonly string[];
 }
@@ -26,8 +27,16 @@ export interface Chapter {
   items: readonly ContentsItem[];
 }
 
-type Extra = Omit<ContentsItem, "name" | "kind">;
-const item = (name: string, kind: ContentsKind, extra: Extra = {}): ContentsItem => ({ name, kind, ...extra });
+type Extra = Partial<Omit<ContentsItem, "name" | "kind">>;
+/** An address from a name: "Sautéing" is `sauteing`, "Free range, barn and caged" `free-range-barn-and-caged`. */
+const slugOf = (name: string) =>
+  name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+const item = (name: string, kind: ContentsKind, extra: Extra = {}): ContentsItem => ({ name, kind, ...extra, slug: extra.slug ?? slugOf(name) });
 const essay = (name: string, extra?: Extra) => item(name, "essay", extra);
 const technique = (name: string, extra?: Extra) => item(name, "technique", extra);
 const equipment = (name: string, extra?: Extra) => item(name, "equipment", extra);
@@ -35,7 +44,7 @@ const table = (name: string, extra?: Extra) => item(name, "table", extra);
 const family = (name: string, members: readonly string[], extra?: Extra) => item(name, "family", { members, ...extra });
 const ingredient = (name: string, extra?: Extra) => item(name, "ingredient", extra);
 const terms = (...names: string[]) => names.map((name) => item(name, "term"));
-const written = (name: string, kind: ContentsKind, slug: string, extra?: Extra) => item(name, kind, { slug, ...extra });
+const written = (name: string, kind: ContentsKind, slug: string, extra?: Extra) => item(name, kind, { ...extra, slug });
 
 /**
  * The library's table of contents: fifteen chapters, every article planned,
@@ -258,7 +267,11 @@ export const CONTENTS: readonly Chapter[] = [
       family("Nightshades", ["Capsicum", "Eggplant", "Chillies"]),
       family("Squash", ["Pumpkin", "Zucchini", "Cucumber"]),
       family("Leaves", ["Lettuces", "Rocket", "Spinach", "Silverbeet"]),
-      family("And more", ["Beans", "Peas", "Corn", "Mushrooms", "Asparagus"]),
+      ingredient("Green beans"),
+      ingredient("Peas"),
+      ingredient("Sweet corn"),
+      ingredient("Mushrooms"),
+      ingredient("Asparagus"),
       essay("Potatoes: waxy and floury", { drawing: "still" }),
       essay("Chillies and their heat"),
       family("Fruit", ["Citrus", "Stone fruit", "Apples and pears", "Berries", "Tropical"]),
@@ -317,7 +330,7 @@ export const CONTENTS: readonly Chapter[] = [
       family("Oils and fats", ["Olive", "Vegetable", "Peanut", "Sesame", "Coconut", "Ghee", "Lard", "Duck fat"]),
       family("Vinegars", ["Wine", "Sherry", "Balsamic", "Rice", "Apple cider", "Malt", "Black"]),
       family("Sauces of the pantry", ["Soy", "Fish sauce", "Oyster sauce", "Worcestershire", "Miso", "Gochujang"]),
-      essay("Umami"),
+      essay("Building savoury depth", { slug: "savoury-depth" }),
       family("Spices", ["Whole", "Ground", "Blends"]),
       technique("Toasting and blooming spices"),
       family("Sugars and sweeteners", ["Caster", "Brown", "Palm", "Honey", "Golden syrup", "Maple"]),
@@ -360,26 +373,30 @@ export const CONTENTS: readonly Chapter[] = [
     number: 15,
     title: "Reference",
     intro: "The tables a cook looks something up in.",
-    items: [table("Oven temperatures"), table("Rice ratios"), table("Conversions"), table("Substitutions"), item("The glossary", "term")],
+    items: [table("Oven temperatures"), table("Rice ratios"), table("Conversions"), table("Substitutions")],
   },
 ];
 
 /**
- * What is wrong between the contents and the entries, one line each: a
- * written article naming an entry that is not there, an entry the contents
- * name twice, and an entry the contents never reach, neither by its own
- * slug nor through a family above it. Pure.
+ * What is wrong between the contents and the entries, one line each: an
+ * address the contents give twice, an entry written as a different kind
+ * from the one the contents plan, and an entry the contents never reach,
+ * neither by its own slug nor through a family above it. An address with no
+ * entry yet is planned, not wrong. Pure.
  */
+const article = (kind: string) => `${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind}`;
+
 export function contentsProblems(chapters: readonly Chapter[], entries: readonly Entry[]): string[] {
   const problems: string[] = [];
   const bySlug = new Map(entries.map((entry) => [entry.slug, entry]));
   const named = new Set<string>();
   for (const chapter of chapters)
     for (const each of chapter.items) {
-      if (each.slug === undefined) continue;
-      if (!bySlug.has(each.slug)) problems.push(`${chapter.slug}: "${each.slug}" is not an entry`);
       if (named.has(each.slug)) problems.push(`${chapter.slug}: "${each.slug}" is in the contents twice`);
       named.add(each.slug);
+      const entry = bySlug.get(each.slug);
+      if (entry && entry.kind !== each.kind)
+        problems.push(`${chapter.slug}: "${each.slug}" is planned as ${article(each.kind)} but written as ${article(entry.kind)}`);
     }
   for (const entry of entries) {
     let at: Entry | undefined = entry;
@@ -408,5 +425,5 @@ export function chapterGroups(chapter: Chapter): { title: string; items: Content
 /** The chapter at an address, or undefined. */
 export const chapterOf = (slug: string) => CONTENTS.find((chapter) => chapter.slug === slug);
 
-/** How many of a chapter's articles are written. */
-export const writtenCount = (chapter: Chapter) => chapter.items.filter((each) => each.slug !== undefined).length;
+/** How many of a chapter's articles are written, `has` saying which addresses the library holds. */
+export const writtenCount = (chapter: Chapter, has: (slug: string) => boolean) => chapter.items.filter((each) => has(each.slug)).length;

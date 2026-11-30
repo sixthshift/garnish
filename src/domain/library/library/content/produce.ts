@@ -128,7 +128,7 @@ Fresh San Marzano tomatoes are seldom sold in Australian shops. They are grown b
     slug: "cherry-tomato",
     kind: "ingredient",
     parent: "tomatoes",
-    name: "Cherry",
+    name: "Cherry tomato",
     summary: "A small, thin-skinned tomato with more sugar than the larger varieties, eaten raw or roasted whole.",
     aka: ["cherry tomato", "cherry tomatoes", "grape tomato", "grape tomatoes", "cherry truss tomatoes"],
     body: `Cherry tomatoes are small round tomatoes, usually 2 to 3 centimetres across, in red, yellow, orange and near-black varieties. Grape tomatoes are a related oval type with slightly firmer flesh and a thicker skin. Both are generally higher in sugar and acid than larger tomatoes, and so more intense in flavour. They are grown in glasshouses throughout the year, and because they are less dependent on outdoor ripening than larger tomatoes, the glasshouse fruit is usually of reasonable quality in any season. Field-grown fruit is at its best from late spring to early autumn.
