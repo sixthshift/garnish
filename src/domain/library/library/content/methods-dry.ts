@@ -457,14 +457,14 @@ The smoke points are approximate ranges for typical commercial products, drawn f
       ["Coconut oil, refined", "200 to 230 °C", "Neutral; mostly saturated", "Frying, baking"],
       ["Sesame oil, toasted", "about 175 °C", "Strongly flavoured", "Seasoning and finishing, not frying"],
       ["Lard", "about 180 to 200 °C", "Mild; mostly saturated and monounsaturated", "Shallow frying, roasting, pastry"],
-      ["Beef dripping, tallow", "about 200 to 250 °C", "Beefy; mostly saturated and monounsaturated", "Roasting potatoes, deep frying"],
+      ["Beef dripping, tallow", "about 205 °C", "Beefy; mostly saturated and monounsaturated", "Roasting potatoes, deep frying"],
     ],
-    notes: `Home-rendered lard and dripping contain more impurities than commercial ones and smoke at the lower end of their ranges. The published figures for dripping and tallow disagree widely. The University of Nebraska–Lincoln's extension service gives about 205 °C (400 °F) and widely reproduced compilations 250 °C, and no laboratory measurement has been found that settles the matter.
+    notes: `Home-rendered lard and dripping contain more impurities than commercial ones and smoke at the lower end of their ranges. The figure for dripping and tallow is the one given in the University of Nebraska–Lincoln's peer-reviewed extension guide to cooking fats, 400 °F or about 205 °C; the 250 °C often quoted for tallow appears in compilations without a measurement behind it.
 
 A fat that has begun to smoke in the pan should be taken off the heat and allowed to cool slightly before food goes in; the first wisps of smoke are a signal that the surface of the pan is at or above the oil's smoke point, which in searing is often deliberate and brief.
 
 Fat heated well beyond its smoke point can ignite; what to do then is set out under deep frying.`,
-    sources: [{ work: "mcgee", where: "Chapter 15, The Four Basic Food Molecules" }, { work: "food-lab" }, { work: "modernist" }],
+    sources: [{ work: "mcgee", where: "Chapter 15, The Four Basic Food Molecules" }, { work: "food-lab" }, { work: "modernist" }, { work: "unl" }],
     related: ["fat", "oils-and-fats", "deep-frying", "searing", "stir-frying"],
   },
 ];

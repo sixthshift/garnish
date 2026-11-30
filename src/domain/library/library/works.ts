@@ -204,6 +204,13 @@ export const WORKS = {
     kind: "authority",
     about: "The peak body for Australia's native food industry: the commercial species, their uses and how they are grown and harvested.",
   },
+  unl: {
+    author: "Shelley A. Curry and Dustin T. Yates, University of Nebraska–Lincoln Extension",
+    title: "The Big Fat Comparison: Tallow, Butter, & Seed Oils as Culinary Options (NebGuide G2369)",
+    edition: "April 2026",
+    kind: "authority",
+    about: "A peer-reviewed extension guide comparing animal fats, butter and seed oils: their smoke points, composition and keeping.",
+  },
   csiro: {
     author: "CSIRO",
     title: "Research on Australian native foods",

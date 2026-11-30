@@ -48,6 +48,10 @@ The library read as a cookery textbook: its chapters, the articles each will hol
 | AFNS | Australian Fish Names Standard (AS SSA 5300) |
 | ACMF | Australian Chicken Meat Federation, its guides to the industry and the cuts |
 | ACCC | Australian Competition and Consumer Commission, the free-range egg information standard |
+| ANFAB | Australian Native Food and Botanicals, its guidance and species information |
+| CSIRO | CSIRO's research on Australian native foods |
+| Goldwyn | Meathead Goldwyn, *Meathead: The Science of Great Barbecue and Grilling* (2016) |
+| UNL | Curry and Yates, *The Big Fat Comparison* (University of Nebraska–Lincoln Extension, NebGuide G2369, 2026) |
 
 ## The chapters
 

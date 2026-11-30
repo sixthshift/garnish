@@ -109,7 +109,7 @@ Venison is a dark red, close-grained meat with very little fat within the muscle
 
 ## Cuts and cooking
 
-The tender cuts are the **loin**, sold as backstrap, and the **fillet** beneath it, together with the separated muscles of the leg, which in Australia are often sold under the New Zealand name **Denver leg** and cut into steaks or small roasts. These are cooked as kangaroo is, seared hot and served rare to medium-rare, then rested and carved across the grain. A whole backstrap of about 5 cm across takes roughly 8 to 12 minutes in a hot pan, turned often, or a sear followed by a few minutes in a hot oven; a thermometer is the surer guide, the meat coming off at about 52 °C for medium-rare.
+The tender cuts are the **loin**, sold as backstrap, and the **fillet** beneath it, together with the separated muscles of the leg, which in Australia are often sold under the New Zealand name **Denver leg** and cut into steaks or small roasts. These are cooked as kangaroo is, seared hot and served rare to medium-rare, then rested and carved across the grain. A whole backstrap is seared in a hot pan and turned often, or seared and finished briefly in a hot oven. Being lean and of no fixed thickness, it is judged by thermometer rather than by the clock, the meat coming off at about 52 °C for medium-rare.
 
 The **shoulder**, **neck** and **shanks** are hard-worked and full of connective tissue. They are braised or stewed slowly in red wine or stock, often after a marinade, until the meat yields; with no fat to keep it moist, venison is not slow-roasted dry as lamb shoulder is. Diced shoulder makes a good ragù or pie filling. Venison mince and sausages usually have pork fat added.
 
