@@ -57,6 +57,7 @@ Open questions carried over from the finished stages, each Jason's call:
 
 - The house style: statements alone, or statements plus exemplars (a few hand-edited recipes passed alongside the ticked rules)? Waiting for a recipe the statements cannot get right (decisions row 92).
 - The restyle: should the model answer each step's ingredient rows, so Apply writes those links rather than `suggestLinks` guessing from text? A bigger change to the answer schema, the check and the sheet.
+- The chef companion, the library's other half (`docs/mockups/companion.html`): which shape, if any — ask the chef, notes at your elbow while cooking, rescue, the masters, an apprenticeship? Parked 2026-11-30 for more thought. What is settled if it goes ahead: a recipe's own notes speak first, the library fills in and shows where it differs, food safety overrides, and AI-drafted notes are saved into the recipe to keep or edit.
 - The import: keep the JSON-LD a recipe was made from (`recipe.import_source`), so a better prompt or model can re-sort it later without fetching again?
 
 ## Log
