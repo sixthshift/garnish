@@ -217,7 +217,7 @@ Smoke also contains compounds that are harmful in quantity, including polycyclic
 
 ## Hot smoking
 
-In hot smoking the food is cooked in the smoker at the same time as it takes on flavour. For American-style barbecue, which has become widespread in Australia, the cooking chamber is kept between about 105 and 135 °C, and large, tough cuts such as brisket, pork shoulder and beef short ribs are cooked for many hours until their collagen has dissolved, much as in a braise. A dark, firm crust called the bark forms from the rub, the smoke and the drying surface, and a pink layer known as the smoke ring forms just beneath it, where gases from the fire react with the meat's pigment. Fish such as salmon, trout and mullet is brined or salted and then hot-smoked at a gentler heat, with the chamber at about 50 to 80 °C, until it is cooked through and flakes. Hot-smoked food must reach the same safe internal temperatures as food cooked by any other method.
+In hot smoking the food is cooked in the smoker at the same time as it takes on flavour. For American-style barbecue, which has become widespread in Australia, the cooking chamber is kept between about 105 and 135 °C, and large, tough cuts such as brisket, pork shoulder and beef short ribs are cooked for many hours until their collagen has dissolved, much as in a braise. Meathead Goldwyn recommends about 107 °C (225 °F) for cooking low and slow, and Aaron Franklin, in *Franklin Barbecue*, takes 135 °C (275 °F) as his reference point. A dark, firm crust called the bark forms from the rub, the smoke and the drying surface, and a pink layer known as the smoke ring forms just beneath it, where gases from the fire react with the meat's pigment. Fish such as salmon, trout and mullet is brined or salted and then hot-smoked at a gentler heat, with the chamber at about 50 to 80 °C, until it is cooked through and flakes. Hot-smoked food must reach the same safe internal temperatures as food cooked by any other method.
 
 ## Cold smoking
 
@@ -239,7 +239,7 @@ Only hardwoods are used, seasoned and free of bark, paint, treatment or glue; so
 ## Faults and their causes
 
 Food that is bitter and acrid, or coated in black, was smoked over a dirty, smouldering fire with thick white smoke, or was exposed to smoke for too long. Food with little smoke flavour had a wet surface, or the wood was burning too cleanly. A brisket whose internal temperature stalls for hours at about 65 to 75 °C is not at fault. Evaporation from its surface is cooling it as fast as the smoker heats it, and the temperature will resume rising, more quickly if the meat is wrapped in butcher's paper or foil.`,
-    sources: [{ work: "modernist" }, { work: "food-lab" }, { work: "mcgee", where: "Chapter 3, Meat" }, { work: "fsanz" }],
+    sources: [{ work: "modernist" }, { work: "goldwyn" }, { work: "food-lab" }, { work: "mcgee", where: "Chapter 3, Meat" }, { work: "fsanz" }],
     suits: ["beef-brisket", "beef-short-rib", "pork-shoulder", "pork-ribs", "salmon", "duck"],
     related: ["low-and-slow-and-sous-vide", "curing", "cured-meats", "grilling-and-barbecuing", "thermometers"],
   },

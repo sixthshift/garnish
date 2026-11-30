@@ -99,6 +99,13 @@ export const WORKS = {
     kind: "book",
     about: "The comprehensive treatment of stocks and sauces, classical and modern.",
   },
+  goldwyn: {
+    author: "Meathead Goldwyn",
+    title: "Meathead: The Science of Great Barbecue and Grilling",
+    edition: "2016",
+    kind: "book",
+    about: "American barbecue and grilling examined by experiment, from the physics of the smoker and the stall to the chemistry of smoke and meat.",
+  },
   cookwise: {
     author: "Shirley O. Corriher",
     title: "CookWise: The Secrets of Cooking Revealed",

@@ -59,7 +59,7 @@ The muscles work constantly in carrying the animal's weight, and their fibres ar
 
 ## Cooking
 
-A whole shoulder on the bone is best slow-roasted, covered for most of the time, in an oven of about 150 to 160 °C for four hours or more, until the meat can be pulled from the bone with a fork. It is then uncovered and the oven raised to brown the surface. Greek *kleftiko* and many Middle Eastern dishes treat it this way. Boned and rolled, it roasts more evenly and carves into neat slices, though it still benefits from slower cooking than the leg. Diced, it is the standard cut for curries, tagines, navarins and Irish stew, and is braised for one and a half to two hours.
+A whole shoulder on the bone is best slow-roasted, covered for most of the time, in an oven of about 160 to 180 °C, until the meat can be pulled from the bone with a fork. Australian Lamb's recipes brown a shoulder of about 1.5 kg in a hot oven for half an hour and then cook it covered for two to two and a half hours more; a larger shoulder or a lower oven takes longer. The browning may instead be left to the end, with the shoulder uncovered and the oven raised. Greek *kleftiko* and many Middle Eastern dishes treat it this way. Boned and rolled, it roasts more evenly and carves into neat slices, though it still benefits from slower cooking than the leg. Diced, it is the standard cut for curries, tagines, navarins and Irish stew, and is braised for one and a half to two hours.
 
 ## Buying
 

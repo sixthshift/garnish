@@ -94,7 +94,7 @@ The muscles work continuously, so the fibres are coarse and the connective tissu
 
 ## Cooking
 
-Chuck is cooked slowly in liquid, at a bare simmer on the stove or in a low oven of about 150 to 160 °C, for two to three hours, until the collagen has dissolved and the meat can be broken apart with a spoon, and the gelatine it releases gives the sauce body. The pieces are usually browned first, in batches so that the pan stays hot enough to sear rather than stew them. In a pressure cooker the same result takes about an hour. Beef in red wine, ragù, curries, rendang and pie fillings are all made with it.
+Chuck is cooked slowly in liquid, at a bare simmer on the stove or in a moderate oven of about 160 to 180 °C, for two to three hours, until the collagen has dissolved and the meat can be broken apart with a spoon, and the gelatine it releases gives the sauce body. The pieces are usually browned first, in batches so that the pan stays hot enough to sear rather than stew them. Australian Beef allows two to two and a half hours for chuck diced into 2 to 3 cm cubes. In a pressure cooker the same result takes about an hour. Beef in red wine, ragù, curries, rendang and pie fillings are all made with it.
 
 Its fat and flavour also make chuck one of the best cuts for mince, and freshly minced chuck is a standard choice for hamburgers. Cooked quickly as a steak, it remains chewy.
 

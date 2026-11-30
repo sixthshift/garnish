@@ -41,7 +41,7 @@ Rules:
 The section, its pages, the tab bar's place and a first batch of content (Meat › Beef and its eleven cuts with the cut map, Tomatoes and five varieties, three techniques, three pieces of equipment, doneness, the seasons, five terms) are in. The UI is refined in place with Jason; what is left:
 
 - [ ] **M53.2 Chapter 1's drawings.** Heat moving (conduction, convection, radiation), the browning temperature ladder, proteins setting by temperature, an emulsion forming; charts in code, any picture traced from a public-domain plate (decisions.md row 234), placed among the paragraphs.
-- [ ] **M53.3 The weaker sources.** Every figure has been checked; the few that rest on secondary sources are listed in `docs/library-unverified.md`, to be confirmed against the primary source when it can be reached.
+- [ ] **M53.3 The weaker sources.** Every figure has been checked, and the last secondary ones taken to the primary source where it could be reached (2026-11-30: ten confirmed or corrected). Four remain in `docs/library-unverified.md`, each with the reason it could not be settled: López-Alt's salting window (Serious Eats and the book unreadable), the tallow smoke point (sources disagree, said so), the veal row and venison backstrap (no Australian body publishes them) and whether any Australian mill chlorinates cake flour.
 - [ ] **M53.4 A map for chicken**, traced like Beeton's beef, lamb and pork (decisions.md row 234; lamb and pork are done), every member of the family numbered or keyed.
 - [ ] **M53.6 A note on an entry.** The household's line on any entry, kept and backed up.
 - [ ] **M53.7 From where you are.** An ingredient line opens its food's entry; In season on Home; the sprig's search finds entries.

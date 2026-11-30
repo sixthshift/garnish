@@ -424,7 +424,7 @@ Mackerel, like tuna, can develop histamine if it is not kept cold from the momen
     name: "Australian sardine",
     summary: "A small, oily schooling fish of southern waters, also called pilchard, cheap and strong-flavoured, best grilled whole.",
     aka: ["sardine", "sardines", "pilchard", "pilchards", "fresh sardines", "mulies"],
-    body: `Small, silvery and travelling in vast schools, the Australian sardine is caught in temperate waters from Fraser Island in Queensland around the southern coast to Kalbarri in Western Australia. Older books and fishers call it *pilchard*, and in Western Australia it is *mulies*. The South Australian sardine fishery lands more fish by weight than any other fishery in the country, some 50,000 tonnes in 2023 by the state government's figures, and almost all of its catch feeds the southern bluefin tuna fattened in pens off Port Lincoln.
+    body: `Small, silvery and travelling in vast schools, the Australian sardine is caught in temperate waters from Fraser Island in Queensland around the southern coast to Kalbarri in Western Australia. Older books and fishers call it *pilchard*, and in Western Australia it is *mulies*. The South Australian sardine fishery lands more fish by weight than any other fishery in the country, some 47,000 tonnes in 2022 against an allowable catch of 50,000 tonnes, by the national *Status of Australian Fish Stocks* report, and almost all of its catch feeds the southern bluefin tuna fattened in pens off Port Lincoln.
 
 ## Character
 
