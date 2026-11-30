@@ -86,6 +86,36 @@ ol.plain { margin: 0; padding-left: 18px; } ol.plain li { margin-bottom: 4px; }
 .panel p, .panel li { font-size: 13.5px; color: var(--mid); }
 .panel ul { padding-left: 18px; margin: 6px 0; }
 .note { font-size: 11px; color: var(--faint); }
+.src-line { margin-bottom: 3px; }
+.from { display: inline-block; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; border-radius: 6px; padding: 2px 7px; }
+.from.recipe { background: var(--sunk); color: var(--mid); }
+.from.lib { background: var(--brand-soft); color: var(--brand); }
+.from.safe { background: #f6dcd6; color: #8a2f1f; }
+.from.ai { background: #ece6f6; color: #5a4a86; }
+.differ { background: #eef6f7; border-radius: 12px; padding: 10px 12px; }
+.safety { background: #fbe9e5; border-radius: 12px; padding: 10px 12px; }
+.draft { border: 1px dashed var(--line2); border-radius: 12px; padding: 10px 12px; background: var(--paper); }
+.draft b { display: block; margin-top: 6px; }
+.mini { font-size: 11px; color: var(--brand); margin-top: 6px; }
+.desk-wrap { margin-top: 30px; }
+.desk { width: 100%; max-width: 1280px; border-radius: 12px; overflow: hidden; background: var(--page); border: 8px solid #0f0c0a; }
+.d-top { display: flex; gap: 22px; align-items: center; padding: 12px 22px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--mid); }
+.d-top b { font-family: var(--display); font-size: 17px; color: var(--ink); margin-right: 12px; }
+.d-top .on { background: var(--line); padding: 4px 10px; border-radius: 8px; color: var(--ink); }
+.d-body { padding: 24px; min-height: 420px; }
+.d-recipe { display: grid; grid-template-columns: 220px minmax(0,1fr) 340px; gap: 28px; }
+.d-list { margin: 8px 0 0; padding-left: 18px; color: var(--mid); } .d-list li { margin-bottom: 5px; }
+.d-steps { display: flex; flex-direction: column; gap: 10px; }
+.d-step { display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; color: var(--subtle); }
+.d-step .n { font-family: var(--display); font-size: 20px; width: 22px; flex: none; }
+.d-step.on { background: var(--paper); border: 1px solid var(--line2); color: var(--ink); }
+.d-step.done { opacity: .6; }
+.d-side { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; align-self: start; }
+.d-two { display: grid; grid-template-columns: minmax(0,1fr) 460px; gap: 28px; }
+.d-recipe-mini { display: flex; flex-direction: column; gap: 10px; }
+.d-chat { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.d-masters { display: grid; grid-template-columns: 240px minmax(0,1fr) 300px; gap: 30px; }
+.d-masters p { color: var(--mid); }
 </style>
 </head>
 <body>
@@ -122,18 +152,40 @@ const S = {
   B: {
     name: "B · At your elbow",
     title: "At your elbow",
-    pitch: "No new place at all: the chef's knowledge appears inside the recipe while you cook. Words the library explains are tappable. Each step can show why it matters and what to watch for, written from the library's techniques. Doneness steps show the temperature to pull it at. You learn by cooking your own recipes, a little at a time.",
-    tags: ["Lives in the recipe and cook mode", "Works without AI"],
+    pitch: "The chef's knowledge appears inside the recipe while you cook, in layers. The recipe speaks first: each step's own note says why, what to look for and what can go wrong for this dish, drafted by garnish's AI from the library and the recipe and kept in the recipe, where you can read and change it. The library fills gaps and explains words, labelled as general. Where the two differ, the recipe's choice stands and the other way is shown beside it; where a recipe falls short of food safety, the library says so whatever the recipe says.",
+    tags: ["Lives in the recipe and cook mode", "Notes drafted by AI once, then kept and editable; reading them needs no AI"],
     screens: () => [
       phone(`${cookHead(3)}<div class="step"><span class="term">Deglaze</span> the pot with the wine, scraping up the <span class="term">fond</span>, and let it bubble until reduced by half.</div>
-        <div class="fold"><b>Why this step</b><div class="sub">The browned bits on the bottom are concentrated flavour from the searing. The wine dissolves them back into the sauce.</div></div>
-        <div class="fold"><b>Watch for</b><div class="sub">The sharp smell of alcohol fading and the liquid turning syrupy. About 3 to 4 minutes.</div></div>
-        <div class="fold"><b>If it goes wrong</b><div class="sub">Black, bitter bits on the base: leave those behind rather than scraping them in.</div></div>`, "Underlined words open their entry; each step carries its why, its cue and its fault."),
-      phone(`${cookHead(3)}<div class="step">Deglaze the pot with the wine, scraping up the fond…</div>`, "Tapping a word opens it in a sheet without leaving the recipe.", "Recipes", `<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="label">Term</div><h2 class="t" style="font-size:22px">Fond</h2><div>The browned residue left on the base of a pan after searing or roasting: proteins and sugars that have caramelised and stuck. Dissolved with a liquid, it becomes the base of a sauce or gravy. Pale fond means the searing was too timid; black fond is burnt and bitter.</div><div class="btn ghost">Read more in the library</div></div>`),
-      phone(`<div class="step-n">Roast lamb rack · step 5 of 6</div><div class="step">Roast until the centre reaches medium-rare.</div>
-        <div class="card"><div class="label">Doneness</div><div class="thermo"><span style="left:8%">Rare</span><span style="left:40%">Med-rare</span><span style="left:70%">Medium</span><div class="mk" style="left:32%"></div><em style="left:32%">Pull at 52 °C</em></div><div class="sub">It climbs to about 57 °C while it rests for 10 minutes.</div></div>
-        <div class="fold"><b>No thermometer?</b><div class="sub">Press the thickest part: medium-rare feels like the base of your thumb with thumb and middle finger touching. Less reliable; a thermometer is worth having.</div></div>`, "Doneness steps show where to pull it, and what happens while it rests."),
+        <div class="fold"><div class="src-line"><span class="from recipe">This recipe</span></div><b>Why this step</b><div class="sub">The brown crust from browning the beef is where this ragù's depth comes from; the wine lifts it into the sauce.</div></div>
+        <div class="fold"><b>Watch for</b><div class="sub">The sharp smell of alcohol gone and the wine thick enough to coat the meat, about 4 minutes in this pot.</div></div>
+        <div class="fold"><div class="src-line"><span class="from lib">From the library · general</span></div><b>If it goes wrong</b><div class="sub">Black, bitter bits on the base are burnt, not fond: leave them behind rather than scraping them in.</div></div>`, "Each cue says where it comes from. The recipe's own notes first; the library fills what the recipe doesn't say."),
+      phone(`${cookHead(3)}<div class="step">Deglaze the pot with the wine, scraping up the fond…</div>`, "Words mean the same in every recipe, so they always open the library's entry.", "Recipes", `<div class="dim"></div><div class="sheet"><div class="grab"></div><div class="src-line"><span class="from lib">From the library</span></div><h2 class="t" style="font-size:22px">Fond</h2><div>The browned residue left on the base of a pan after searing or roasting: proteins and sugars that have browned and stuck. Dissolved with a liquid, it becomes the base of a sauce or gravy. Pale fond means the searing was too timid; black fond is burnt and bitter.</div><div class="btn ghost">Read more in the library</div></div>`),
+      phone(`<div class="step-n">Slow-roast lamb shoulder · step 4 of 6</div><div class="step">Roast covered at 160 °C for 4 hours, until the meat pulls from the bone.</div>
+        <div class="fold"><div class="src-line"><span class="from recipe">This recipe</span></div><b>Watch for</b><div class="sub">A fork twisted in the thickest part should turn freely. If it resists, give it another 30 minutes; covered, it can't really overcook.</div></div>
+        <div class="differ"><div class="src-line"><span class="from lib">The library differs</span></div><div class="sub">Lamb is often served pink, taken out at about 52 °C. This recipe takes the shoulder far past that on purpose: four hours turns its connective tissue to gelatine. Both are right for what they're making.</div><div class="mini">Doneness temperatures · Lamb shoulder</div></div>`, "When the recipe's intent differs from the general rule, the recipe stands and the reason is shown."),
+      phone(`<div class="step-n">Grilled chicken thighs · step 5 of 6</div><div class="step">Grill 5 minutes a side, until just pink at the bone.</div>
+        <div class="safety"><div class="src-line"><span class="from safe">Food safety</span></div><b>Chicken should reach 75 °C at the centre</b><div class="sub">FSANZ advises cooking all poultry to at least 75 °C. Thighs stay juicy well past that, so there's no need to stop at pink: check the thickest part near the bone.</div><div class="mini">Safe internal temperatures</div></div>
+        <div class="fold"><div class="src-line"><span class="from recipe">This recipe</span></div><b>Watch for</b><div class="sub">Charred edges, and skin that releases from the grill without tearing.</div></div>`, "Safety is the exception: the library flags a recipe that falls short, whatever the recipe says."),
+      phone(`<div class="label">Beef ragù · editing</div><h2 class="t" style="font-size:22px">Step 7 · Simmer</h2>
+        <div class="sub">Simmer, uncovered, for 2 hours, stirring now and then, until thick and glossy.</div>
+        <div class="draft"><div class="src-line"><span class="from ai">Drafted from the library and this recipe</span></div><b>Watch for</b><div class="sub">The fat beginning to separate and pool glossy on top, and a spoon drawn across the base leaving a clear line.</div><b>If it goes wrong</b><div class="sub">Catching on the base: lower the heat, add a splash of water, and don't scrape the burnt layer in.</div>
+        <div class="grid2" style="margin-top:8px"><div class="btn primary">Keep</div><div class="btn ghost">Edit</div></div></div>
+        <div class="note">Notes are drafted once, when a recipe is imported or restyled, and saved into it. You read them and can change them; the next cook sees what you kept.</div>`, "Where the notes come from: drafted once, kept in the recipe, yours to edit."),
     ],
+    desktop: () => desk(`<div class="d-recipe">
+      <div class="d-ing"><div class="label">Ingredients</div><ul class="d-list"><li>1 kg beef chuck, diced</li><li>2 brown onions, diced</li><li>2 carrots, diced</li><li>250 ml red wine</li><li>2 × 400 g tinned tomatoes</li><li>parmesan rind</li></ul></div>
+      <div class="d-steps">
+        <div class="d-step done"><span class="n">2</span><div>Brown the beef in batches over high heat until deeply coloured. Lift out.</div></div>
+        <div class="d-step on"><span class="n">3</span><div><div class="step"><span class="term">Deglaze</span> the pot with the wine, scraping up the <span class="term">fond</span>, and let it bubble until reduced by half.</div></div></div>
+        <div class="d-step"><span class="n">4</span><div>Return the beef with the onions and carrots and cook until soft.</div></div>
+        <div class="d-step"><span class="n">5</span><div>Add the tomatoes and the parmesan rind; bring to a bare simmer.</div></div>
+      </div>
+      <div class="d-side">
+        <div class="label">Step 3</div>
+        <div class="fold" style="border:0;padding-top:0"><div class="src-line"><span class="from recipe">This recipe</span></div><b>Why this step</b><div class="sub">The brown crust from browning the beef is where this ragù's depth comes from; the wine lifts it into the sauce.</div><b style="display:block;margin-top:8px">Watch for</b><div class="sub">The smell of alcohol gone and the wine thick enough to coat the meat, about 4 minutes.</div></div>
+        <div class="fold"><div class="src-line"><span class="from lib">From the library · general</span></div><b>If it goes wrong</b><div class="sub">Black, bitter bits are burnt, not fond: leave them behind.</div></div>
+        <div class="fold"><div class="src-line"><span class="from lib">From the library</span></div><b>Fond</b><div class="sub">The browned residue left on a pan after searing; dissolved, it becomes the base of a sauce.</div><div class="mini">Read the entry · Deglaze · Browning</div></div>
+      </div></div>`, "On a desktop the step's notes sit in a column beside the method, following the step you're on, with the words of the current step explained beneath.", "Recipes"),
   },
   C: {
     name: "C · Rescue",
@@ -202,7 +254,7 @@ const S = {
     screens: () => [`<div class="panel" style="max-width:none;flex:1"><h3>One idea, three places</h3>
       <p>These are not rivals; each suits a different moment. One way to put them together:</p>
       <ul>
-        <li><b>While cooking, it comes to you:</b> B (the why, the cue and the terms in every step) and C (the "Something's wrong" button). Both live in the recipe and cook mode, need no AI, and draw on the library.</li>
+        <li><b>While cooking, it comes to you:</b> B (each step's own notes, drafted once from the library and kept in the recipe; the library explaining words, showing where it differs, and flagging safety) and C (the "Something's wrong" button). Both live in the recipe and cook mode, need no AI, and draw on the library.</li>
         <li><b>A sixth place, the Chef,</b> fills the empty seventh slot on the tab bar. Its home is A (ask anything), with D (the masters) and E (your skills) as its sections. When no model is set up, its home leads with the masters and skills instead of the question box.</li>
         <li><b>The library stays the encyclopedia</b> under all of it: every answer, cue, fix and lesson links back to the article it rests on.</li>
       </ul>
@@ -211,13 +263,27 @@ const S = {
   },
 };
 
+const desk = (body, cap, on = "Chef") => `<div class="desk-wrap"><div class="desk"><div class="d-top"><b>Garnish</b>${["Home","Plan","Shopping","Recipes","Library","Chef"].map((t) => `<span class="${t === on ? "on" : ""}">${t}</span>`).join("")}</div><div class="d-body">${body}</div></div><div class="cap" style="width:auto">${cap}</div></div>`;
+const DESKS = {
+  A: () => desk(`<div class="d-two"><div class="d-recipe-mini"><div class="step-n">Cooking now</div><h2 class="t">Beef ragù</h2><div class="d-step on"><span class="n">7</span><div>Simmer, uncovered, for 2 hours, stirring now and then, until thick and glossy.</div></div><div class="sub">Timer · 1:42:10 left</div></div>
+    <div class="d-chat"><div class="ctx">Knows: Beef ragù, step 7</div><div class="q">It tastes flat. What's missing?</div><div class="a"><p>Almost always salt first, then acid. Take a spoonful into a cup, add a pinch of salt, and taste it beside the pot. If the cup tastes brighter, salt the pot to match.</p><p>If it's salted and still dull, a splash of red wine or a few drops of red wine vinegar will lift it; for depth, a parmesan rind for the last half hour.</p><div><span class="chip src">Seasoning a dish</span><span class="chip src">Acid</span><span class="chip src">Building savoury depth</span></div></div><div class="input">Ask a follow-up…</div></div></div>`, "On a desktop the conversation sits beside the recipe you're cooking, so both stay in view."),
+  C: () => desk(`<div class="d-two"><div class="d-recipe-mini"><div class="step-n">Eggs Benedict · step 5 of 8</div><div class="step">Whisk the butter into the yolks a little at a time until thick.</div><div class="btn" style="background:var(--warn);color:#fff;margin-top:14px;width:max-content">Something's wrong</div></div>
+    <div class="d-chat"><div class="label">Split sauce</div><h2 class="t">Bring it back</h2><div class="now"><b>Right now</b><ol><li>Take the pan off the heat.</li><li>Put a teaspoon of warm water, or a fresh yolk, in a clean bowl.</li><li>Whisk the split sauce into it a spoonful at a time.</li></ol></div><div class="grid2"><div><b>Why it happened</b><div class="sub">Too hot, or the butter went in faster than the yolks could hold it.</div></div><div><b>Next time</b><div class="sub">Keep the bowl only warm; add the butter in a thin stream.</div></div></div><div class="label" style="margin-top:6px">Other faults</div><div><span class="chip">Too salty</span><span class="chip">Tastes flat</span><span class="chip">Too thin</span><span class="chip">Catching</span><span class="chip">Tough meat</span></div></div></div>`, "On a desktop the rescue opens beside the step, so the method stays in sight while you fix it.", "Recipes"),
+  D: () => desk(`<div class="d-masters"><div><div class="label">The masters</div>${[["MH","Marcella Hazan"],["KL","J. Kenji López-Alt"],["SN","Samin Nosrat"],["HM","Harold McGee"],["AE","Auguste Escoffier"]].map(([m,n],i)=>`<div class="master" style="padding:7px 0;${i===0?"font-weight:600":""}"><div class="mono" style="width:34px;height:34px;font-size:14px">${m}</div><div>${n}</div></div>`).join("")}<div class="label" style="margin-top:14px">Where they differ</div><div class="sub">Resting a steak<br>Salting meat ahead<br>Stirring risotto<br>Cream in carbonara</div></div>
+    <div><h2 class="t">Marcella Hazan</h2><div class="sub">1924–2013 · taught Italian home cooking to the English-speaking world</div><p><b>How she thought.</b> Italian food is home food. Its flavour comes from the ingredients and the time given to them, not from additions.</p><div class="label">Five lessons</div><ol class="plain"><li>Salt the pasta water properly; it is the only seasoning the pasta gets.</li><li>Finish the pasta in its sauce.</li><li>Match the shape to the sauce.</li><li>Cook the base slowly.</li><li>Leave things out.</li></ol></div>
+    <div><div class="label">Cook to learn from her</div><div class="card" style="margin:6px 0">Tomato sauce with butter and onion<div class="sub">Library · Tomato sauce</div></div><div class="card">Beef ragù<div class="sub">Your recipe</div></div><div class="label" style="margin-top:12px">Her books</div><div class="sub"><i>Essentials of Classic Italian Cooking</i> (1992)</div></div></div>`, "On a desktop the masters list, a master's page and what to cook sit side by side."),
+  E: () => desk(`<div class="d-masters"><div><div class="label">Your skills</div>${[["Knife work",3],["Heat control",2],["Seasoning",3],["Emulsions",1],["Eggs",2],["Braising",4],["Dough",0],["Fish",1]].map(([n,k]) => `<div class="skill"><span>${n}</span><span class="dots">${[0,1,2,3,4].map((i) => `<i class="${i < k ? "f" : ""}"></i>`).join("")}</span></div>`).join("")}</div>
+    <div><div class="label">This week's skill</div><h2 class="t">Emulsions</h2><div class="sub">You're making eggs Benedict on Sunday and a Caesar on Wednesday.</div><div class="card" style="margin-top:10px"><b>The idea</b><div class="sub">Oil and water stay mixed only when something holds the droplets apart: an egg yolk, mustard, or constant whisking.</div></div><div class="card" style="margin-top:8px"><b>Practice</b><div class="sub">Make a mayonnaise by hand, break it on purpose, then bring it back with a teaspoon of water.</div></div></div>
+    <div><div class="label">Done</div><div class="card" style="margin:6px 0">Mayonnaise by hand<div class="sub">3 Nov · "broke it, saved it"</div></div><div class="card">Hollandaise<div class="sub">9 Nov</div></div><div class="label" style="margin-top:12px">Next</div><div class="sub">Vinaigrette that holds · Beurre blanc</div></div></div>`, "On a desktop the skills, this week's lesson and the practice record are three columns."),
+};
+
 const bar = document.getElementById("bar");
 bar.innerHTML = Object.entries(S).map(([k, v]) => `<button data-k="${k}">${v.name}</button>`).join("");
 function render() {
   const k = (location.hash.slice(1) || "A").toUpperCase();
   const s = S[k] ?? S.A;
   bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === k));
-  document.getElementById("view").innerHTML = `<div class="intro"><h1>${s.title}</h1>${s.pitch ? `<p>${s.pitch}</p>` : ""}${s.tags.map((t) => `<span class="tag">· ${t}</span>`).join("")}</div><div class="row">${s.screens().join("")}</div>`;
+  document.getElementById("view").innerHTML = `<div class="intro"><h1>${s.title}</h1>${s.pitch ? `<p>${s.pitch}</p>` : ""}${s.tags.map((t) => `<span class="tag">· ${t}</span>`).join("")}</div><div class="row">${s.screens().join("")}</div>${s.desktop ? s.desktop() : DESKS[k] ? DESKS[k]() : ""}`;
 }
 bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) location.hash = b.dataset.k; });
 addEventListener("hashchange", render);
