@@ -32,6 +32,7 @@ The rack, the loin and its backstrap, and the rump are cooked quickly by dry hea
 
 Lamb is produced throughout the year, though new-season or spring lamb, born in winter and early spring, reaches the market from late spring. Good lamb has firm, fine-grained flesh of a light to medium red and firm white fat. Much Australian lamb is sold under Meat Standards Australia, which for lamb sets requirements for how the animals and carcases are handled rather than awarding stars, as described under buying meat in Australia. Fresh lamb keeps for three to five days at or below 5 °C, and mince for one to two days.`,
     sources: [{ work: "mla" }, MCGEE, { work: "river-cottage" }, { work: "alexander" }],
+    diagram: "lamb-cuts",
     groups: [
       { title: "Fast and hot", members: ["lamb-rack", "lamb-loin", "lamb-backstrap", "lamb-rump"] },
       { title: "Roast", members: ["lamb-leg"] },
@@ -377,6 +378,7 @@ Pork was long cooked until grey throughout for fear of the parasite *Trichinella
 
 All fresh pork sold in Australia is Australian-grown. Imported pork may be used only in processed products, and a large share of the ham and bacon sold here is made from it, as the country-of-origin label shows. Labels such as *free range* and *outdoor bred, raised indoors on straw* describe how the pigs were kept; there is no legal definition of either, and they mean most when certified, as set out under buying meat in Australia. Good pork is pale pink, firm and only slightly moist, with white fat; meat that is very pale, soft and wet gives up its water on cooking. It keeps for three to five days at or below 5 °C, mince for one to two days.`,
     sources: [{ work: "fsanz" }, MCGEE, { work: "river-cottage" }, { work: "food-lab" }, { work: "alexander" }],
+    diagram: "pork-cuts",
     groups: [
       { title: "Fast and hot", members: ["pork-fillet", "pork-cutlets"] },
       { title: "Roast", members: ["pork-loin", "pork-leg"] },

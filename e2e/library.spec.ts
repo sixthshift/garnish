@@ -18,9 +18,9 @@ test("the library is a place on the tab bar: search, a cut map to press, and the
   await expect(page.getByText("Also called gravy beef")).toBeVisible();
 
   // The cut is marked on its family's map; the map's Chuck opens Chuck.
-  // The map comes before the page's other Chuck, the substitute. A cut is a
-  // polygon clipped to the body, so its box's middle may fall outside what is
-  // drawn: it is pressed from the keyboard, as a link.
+  // The map comes before the page's other Chuck, the substitute. A cut is the
+  // area an engraving's lines enclose, so its box's middle may fall outside
+  // it: it is pressed from the keyboard, as a link.
   await page.getByRole("link", { name: "Chuck", exact: true }).first().focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Chuck" })).toBeVisible();

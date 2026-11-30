@@ -10,7 +10,7 @@ The library read as a cookery textbook: its chapters, the articles each will hol
 - **The voice of a professional text.** Measured, precise and declarative, as McGee or *The Professional Chef* read. Plain descriptive headings ("How it works", "Care and safety"), continuous prose, lists only for a true sequence of steps, figures given with their conditions, a term defined where it first appears. None of the tics of machine writing: no punchy fragments or set-ups ("It sounds small. But…"), no aphorisms to close a paragraph, no clever headings, no bold lead-ins on list items, no colon reveals, no reflexive groups of three, no drama aimed at the reader.
 - **As long as it needs to be.** A term is a paragraph; an essay on heat may run to a few thousand words with its own headings. No length is set for its own sake.
 - **Australian.** Metric, en-AU names first (capsicum, coriander, eggplant, rump), the other names under "also called"; southern-hemisphere seasons.
-- **Drawings where a picture teaches** (✎), in the beef map's style: one frame, one line, one set of tones. A few move (▶), where the change is the point. Most articles have neither.
+- **Drawings where a picture teaches** (✎). A picture is traced from a public-domain engraving, the cut maps from Mrs Beeton (decisions.md row 234); a chart that should look exact may be drawn in code; both take one set of tones. A few move (▶), where the change is the point. Most articles have neither.
 
 ## The model
 
@@ -132,8 +132,8 @@ How muscle becomes meat, and the Australian animals cut by cut.
 - **Doneness temperatures (in)** · table · Food Lab, MLA, FSANZ
 - **Meat (in)** · family
 - **Beef (in)** · family with eleven cuts **(in)** and the cut map ✎ **(in)**; adds oyster blade, skirt, hanger, cheek, oxtail, mince · MLA, River Cottage
-- **Lamb** · family: shoulder, rack, loin, backstrap, leg, rump, shank, neck, forequarter chops, mince · ✎ the map · MLA, River Cottage
-- **Pork** · family: shoulder (collar butt), belly, loin, cutlets, fillet, leg, hock, ribs, mince · ✎ the map · MLA (Australian Pork), River Cottage
+- **Lamb** · family: shoulder, rack, loin, backstrap, leg, rump, shank, neck, forequarter chops, mince · ✎ the map **(in)** · MLA, River Cottage
+- **Pork** · family: shoulder (collar butt), belly, loin, cutlets, fillet, leg, hock, ribs, mince · ✎ the map **(in)** · MLA (Australian Pork), River Cottage
 - **Offal** · family: liver, kidney, cheek, tongue, marrow · River Cottage, Larousse
 - **Cured meats** · family: bacon, pancetta, prosciutto, ham, guanciale · River Cottage, Hazan
 - **Slow-cooking tough cuts** and **cooking a steak** · technique · Food Lab, MLA

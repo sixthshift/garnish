@@ -24,8 +24,8 @@ export const SHELF_LABEL: Record<Shelf, string> = {
 /** A month of the year, 1 for January. Australian seasons: summer is December to February. */
 export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
-/** A drawing an entry carries. Each is a component in the section's `components/diagrams/`. */
-export type DiagramId = "beef-cuts";
+/** A drawing an entry carries: a cut map in the section's `components/diagrams/`, traced from a public-domain engraving. */
+export type DiagramId = "beef-cuts" | "lamb-cuts" | "pork-cuts";
 
 /** Where an entry's knowledge comes from: the work, and the chapter or section in it. Never a page number. */
 export type Citation = { work: WorkKey; where?: string };

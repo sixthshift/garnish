@@ -6,7 +6,7 @@ import { listFoods } from "../../../../src/api/rpc/foods";
 import { setFoodLink } from "../../../../src/api/rpc/library";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { byLetter } from "../../../../src/domain/library/components/desktop/DesktopLibrary";
-import { BEEF_REGIONS } from "../../../../src/domain/library/components/diagrams/BeefCuts";
+import { MAPS } from "../../../../src/domain/library/components/diagrams/Diagram";
 import { CONTENTS, library, sectionsOf } from "../../../../src/domain/library/library";
 import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
 import { renderRoute } from "../../../helpers/routes";
@@ -40,14 +40,27 @@ test("the library: its shelves, and a search across every entry", async () => {
   expect(found).not.toContain('href="/library/braising"');
 });
 
-test("every region of the cut map is a cut of beef in the library, and every cut of beef is a region", () => {
-  expect(BEEF_REGIONS.map((region) => region.slug).sort()).toEqual(
-    library
-      .children("beef")
-      .map((entry) => entry.slug)
-      .sort()
-  );
-  for (const region of BEEF_REGIONS) expect(library.get(region.slug)?.name).toBe(region.name);
+test("every cut of a family with a map is on it, as a numbered part or in its key, named and shaded as the family groups it", () => {
+  for (const family of library.all) {
+    if (family.kind !== "family" || !family.diagram) continue;
+    const map = MAPS[family.diagram];
+    const linked = [...map.parts.flatMap((part) => (part.slug ? [{ slug: part.slug, name: part.name }] : [])), ...map.asides];
+    expect(linked.map((cut) => cut.slug).sort()).toEqual(
+      library
+        .children(family.slug)
+        .map((entry) => entry.slug)
+        .sort()
+    );
+    for (const cut of linked) expect(library.get(cut.slug)?.name).toBe(cut.name);
+    const tone = { "Fast and hot": "fast", Roast: "roast", "Low and slow": "slow" } as const;
+    for (const part of map.parts) {
+      expect(map.trace.regions[part.region], part.region).toBeTruthy();
+      for (const mark of part.marks ?? [part.region]) expect(map.trace.marks[mark], mark).toBeTruthy();
+      const group = family.groups?.find((g) => part.slug && g.members.includes(part.slug));
+      if (group) expect(tone[group.title as keyof typeof tone], part.name).toBe(part.tone);
+    }
+  }
+  expect(Object.keys(MAPS).sort()).toEqual(["beef-cuts", "lamb-cuts", "pork-cuts"]);
 });
 
 test("a family draws its cut map, each cut a link, and lists the recipes made with any of its cuts", async () => {
@@ -57,7 +70,7 @@ test("a family draws its cut map, each cut a link, and lists the recipes made wi
   const html = await renderRoute("/library/beef");
   expect(html).toContain(">Beef</h1>");
   expect(html).toContain("<title>The cuts of beef</title>");
-  for (const region of BEEF_REGIONS) expect(html).toContain(`href="/library/${region.slug}"`);
+  for (const cut of library.children("beef")) expect(html).toContain(`href="/library/${cut.slug}"`);
   expect(html).toContain("Your recipes");
   expect(html).toContain("Ragu");
   expect(html).toContain("Osso buco");
