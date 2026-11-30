@@ -732,7 +732,7 @@ Navels, which make up most of the fresh crop, are at their best from June to Sep
 
 ## Australian varieties
 
-The season opens in autumn with the **Imperial**, an Australian variety selected near Sydney in the nineteenth century, small, pale, fragrant and very easy to peel, which is in the shops from about April to July. It is followed through winter by varieties with deeper colour and richer flavour, among them **Afourer** and the late **Murcott**, a mandarin hybrid with a tighter skin and very sweet juice, which runs into early spring. Queensland, particularly the Central Burnett around Gayndah and Mundubbera, grows a large share of the national crop.
+The season opens in autumn with the **Imperial**, an Australian variety that arose about 1890 at Emu Plains, west of Sydney, small, pale, fragrant and very easy to peel, which is in the shops from about April to July. It is followed through winter by varieties with deeper colour and richer flavour, among them **Afourer** and the late **Murcott**, a mandarin hybrid with a tighter skin and very sweet juice, which runs into early spring. Queensland, particularly the Central Burnett around Gayndah and Mundubbera, grows a large share of the national crop.
 
 ## Character and use
 
@@ -1092,7 +1092,7 @@ Apples are grown in the Huon Valley and the north of Tasmania, the Goulburn Vall
 
 ## Australian varieties
 
-**Granny Smith** arose as a chance seedling in the orchard of Maria Ann Smith at Eastwood in Sydney in the 1860s. It is a bright green, very crisp, tart apple that keeps exceptionally well, and it is the common Australian cooking apple. **Pink Lady**, the trademarked name for the variety Cripps Pink, was bred in Western Australia in the 1970s from Golden Delicious and Lady Williams; it is firm, sweet-tart and late-ripening. Among the others widely sold are **Royal Gala**, sweet and mild, early in the season; **Fuji**, very sweet and dense; **Red Delicious**, mild and softer; and **Jazz** and **Kanzi**, modern crosses that are crisp and sweet-sharp.
+**Granny Smith** arose as a chance seedling on the farm of Maria Ann Smith at Eastwood in Sydney, where local growers were shown it in 1868. It is a bright green, very crisp, tart apple that keeps exceptionally well, and it is the common Australian cooking apple. **Pink Lady**, the trademarked name for the variety Cripps Pink, was bred in Western Australia in the 1970s from Golden Delicious and Lady Williams; it is firm, sweet-tart and late-ripening. Among the others widely sold are **Royal Gala**, sweet and mild, early in the season; **Fuji**, very sweet and dense; **Red Delicious**, mild and softer; and **Jazz** and **Kanzi**, modern crosses that are crisp and sweet-sharp.
 
 ## Cooking
 
@@ -1450,7 +1450,7 @@ The common **purple passionfruit** is about the size of an egg, with a hard, glo
 
 ## Character
 
-Inside the shell, each black seed is enclosed in a sac of yellow-orange, juicy, intensely aromatic pulp, sweet and sharply acid. Passionfruit is harvested ripe, commercially often gathered once it has fallen from the vine. Over the following days its shell, smooth and glossy at first, loses moisture and wrinkles, and its acidity softens; a lightly wrinkled passionfruit tastes sweeter than a smooth one, but a badly shrivelled one has dried out inside.
+Inside the shell, each black seed is enclosed in a sac of yellow-orange, juicy, intensely aromatic pulp, sweet and sharply acid. Passionfruit is harvested ripe, commercially often gathered once it has fallen from the vine. Over the following days its shell, smooth and glossy at first, loses moisture and wrinkles; a lightly wrinkled passionfruit is still good to eat, but a badly shrivelled one has dried out inside.
 
 ## In the kitchen
 

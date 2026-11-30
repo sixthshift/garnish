@@ -109,7 +109,7 @@ Venison is a dark red, close-grained meat with very little fat within the muscle
 
 ## Cuts and cooking
 
-The tender cuts are the **loin**, sold as backstrap, and the **fillet** beneath it, together with the separated muscles of the leg, which in Australia are often sold under the New Zealand name **Denver leg** and cut into steaks or small roasts. These are cooked as kangaroo is, seared hot and served rare to medium-rare, then rested and carved across the grain. A whole backstrap of about 5 cm across takes roughly 8 to 12 minutes in a hot pan, or a sear followed by a few minutes in a hot oven, depending on its thickness.
+The tender cuts are the **loin**, sold as backstrap, and the **fillet** beneath it, together with the separated muscles of the leg, which in Australia are often sold under the New Zealand name **Denver leg** and cut into steaks or small roasts. These are cooked as kangaroo is, seared hot and served rare to medium-rare, then rested and carved across the grain. A whole backstrap of about 5 cm across takes roughly 8 to 12 minutes in a hot pan, turned often, or a sear followed by a few minutes in a hot oven; a thermometer is the surer guide, the meat coming off at about 52 °C for medium-rare.
 
 The **shoulder**, **neck** and **shanks** are hard-worked and full of connective tissue. They are braised or stewed slowly in red wine or stock, often after a marinade, until the meat yields; with no fat to keep it moist, venison is not slow-roasted dry as lamb shoulder is. Diced shoulder makes a good ragù or pie filling. Venison mince and sausages usually have pork fat added.
 
@@ -237,7 +237,7 @@ Veal schnitzel, cutlets, osso buco and mince are carried by most butchers and so
     name: "Quail",
     summary: "A small farmed game bird, sold whole or butterflied, with tender, faintly gamey flesh that is grilled, roasted or fried in minutes.",
     aka: ["quails", "jumbo quail", "butterflied quail", "boneless quail", "whole quail"],
-    body: `Quail sold in Australia are farmed Japanese quail, *Coturnix japonica*, a domesticated bird that is the largest part of the country's game-bird industry. The native quails, such as the stubble quail, are protected and not sold. Quail are raised quickly and processed at a few weeks old, and a whole bird weighs about 150 to 250 g, the larger ones sold as jumbo quail. One makes a first course, and two a main course.
+    body: `Quail sold in Australia are farmed Japanese quail, *Coturnix japonica*, a domesticated bird that is the largest part of the country's game-bird industry. The native quails, such as the stubble quail, are protected and not sold. Quail are raised quickly and processed at a few weeks old, and a whole dressed bird weighs about 150 to 250 g, the larger ones sold as jumbo quail, and some specialist breeders' birds reach about 400 g. One makes a first course, and two a main course.
 
 ## Character
 
@@ -249,12 +249,12 @@ Quail are sold whole, butterflied, or partly boned, with the rib cage removed an
 
 ## Cooking
 
-Butterflied quail is grilled or barbecued over high heat for about three to four minutes a side, until the skin is browned and the breast just firm, and served pink at the bone or barely cooked through. A whole bird is roasted in a hot oven, around 220 °C, for 12 to 15 minutes, often after browning in a pan, and wrapped in vine leaves or bacon in the European manner to protect the breast. In Cantonese restaurants quail is deep-fried whole or in pieces with salt and pepper, and in the Middle East and the Mediterranean it is grilled over charcoal. Overcooked, the breast becomes dry and stringy; the legs are more forgiving.
+Butterflied quail is grilled or barbecued over high heat for about three to four minutes a side, until the skin is browned and the breast just firm. Restaurants often serve quail pink at the bone, but quail is poultry, and FSANZ advises cooking all poultry to 75 °C at the centre; at home it is cooked just through, which for so small a bird takes only a minute or two more. A whole bird is roasted in a hot oven, around 220 °C, for 12 to 15 minutes, often after browning in a pan, and wrapped in vine leaves or bacon in the European manner to protect the breast. In Cantonese restaurants quail is deep-fried whole or in pieces with salt and pepper, and in the Middle East and the Mediterranean it is grilled over charcoal. Overcooked, the breast becomes dry and stringy; the legs are more forgiving.
 
 ## Buying and storing
 
 Quail are sold fresh and frozen by poultry shops, Asian grocers, game butchers and some supermarkets, all year. They keep for two days in the refrigerator.`,
-    sources: [{ work: "alexander" }, { work: "larousse" }],
+    sources: [{ work: "alexander" }, { work: "larousse" }, { work: "fsanz" }],
     substitutes: [
       { name: "Spatchcock", note: "A small young chicken; larger and milder, takes about twice as long" },
       { slug: "chicken-thigh", name: "Chicken thigh", note: "Similar flavour and texture; cook through" },

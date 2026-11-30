@@ -472,7 +472,7 @@ Australian lychees are grown in Queensland and northern New South Wales. The har
 
 ## Astringent and non-astringent
 
-Persimmons fall into two groups, and the difference governs how they are eaten. **Astringent** varieties, such as Hachiya, are full of soluble tannins while firm, and are inedibly mouth-puckering until they are fully, softly ripe. As they ripen the tannins bind together into insoluble forms that can no longer be tasted, and the flesh becomes a sweet, rich, translucent jelly. **Non-astringent** varieties, such as Fuyu and Jiro, lose their soluble tannins while still on the tree and can be eaten crisp, like an apple, though they soften and sweeten further if kept. Most of the Australian crop is of the non-astringent kind, sometimes sold as sweet persimmons.
+Persimmons fall into two groups, and the difference governs how they are eaten. **Astringent** varieties, such as Hachiya, are full of soluble tannins while firm, and are inedibly mouth-puckering until they are fully, softly ripe. As they ripen the tannins bind together into insoluble forms that can no longer be tasted, and the flesh becomes a sweet, rich, translucent jelly. **Non-astringent** varieties, such as Fuyu and Jiro, lose their soluble tannins while still on the tree and can be eaten crisp, like an apple, though they soften and sweeten further if kept. Most persimmons sold in Australia are of the non-astringent kind, sometimes sold as sweet persimmons.
 
 ## In the kitchen
 
@@ -500,7 +500,7 @@ Persimmons are grown in Queensland, New South Wales, Victoria, South Australia a
 
 ## Character
 
-The fruit is oval, about the size of an egg, with a thin, matt green skin that stays green when ripe. The flesh is cream-coloured with a soft, jelly-like centre holding small seeds, and its outer layer has a fine grittiness, from *stone cells*, like that of a pear. The aroma is intense and distinctive, likened to pineapple, guava and mint, with a sweet-sharp taste. Its fleshy flower petals are sweet and edible as well.
+The fruit is oval, about the size of an egg, with a thin, matt green skin that stays green when ripe. The flesh is cream-coloured with a soft, jelly-like centre holding small seeds, and its outer layer is finely granular, with a slight grittiness like that of a pear. The aroma is intense and distinctive, likened to pineapple, guava and mint, with a sweet-sharp taste. Its fleshy flower petals are sweet and edible as well.
 
 ## Ripeness
 
@@ -539,7 +539,7 @@ Colonists made little use of native plants. A few were taken up. Warrigal greens
 
 ## The modern industry
 
-A commercial native food industry began in the 1980s, when restaurateurs, chefs and suppliers, first in a few capital cities and in northern New South Wales, began buying and selling a small number of species. The species it has concentrated on include lemon myrtle, anise myrtle, Tasmanian pepper (berry and leaf), wattleseed, bush tomato, Davidson plum, quandong, riberry, muntries, Kakadu plum, lemon aspen, desert lime and finger lime, with leaves such as saltbush and warrigal greens sold as well. Most are sold dried, ground, frozen or as ingredients in manufactured products rather than fresh. Some are grown in orchards and plantations, lemon myrtle and Davidson plum in northern New South Wales and Queensland, for instance; others, such as bush tomato and much of the wattleseed and pepperberry, still come largely from wild harvest. Estimates of the industry's value vary widely and depend on what is counted.
+A commercial native food industry began in the 1980s, when restaurateurs, chefs and suppliers, first in a few capital cities and in northern New South Wales, began buying and selling a small number of species. Industry research funded by the Rural Industries Research and Development Corporation, now AgriFutures, named thirteen priority species, and the industry body ANFAB keeps a similar list. The species most traded include lemon myrtle, anise myrtle, Tasmanian pepper (berry and leaf), wattleseed, bush tomato, Davidson plum, quandong, riberry, muntries, Kakadu plum, lemon aspen, desert lime and finger lime, with leaves such as saltbush and warrigal greens sold as well. Most are sold dried, ground, frozen or as ingredients in manufactured products rather than fresh. Some are grown in orchards and plantations, lemon myrtle and Davidson plum in northern New South Wales and Queensland, for instance; others, such as bush tomato and much of the wattleseed and pepperberry, still come largely from wild harvest. Estimates of the industry's value vary widely and depend on what is counted.
 
 Aboriginal and Torres Strait Islander people have had only a small share in it. A survey in 2018 found that about one per cent of those working in the industry were Indigenous, and the Indigenous Land and Sea Corporation has described First Nations businesses as less than one per cent of its growers, managers and exporters, producing about one per cent of its produce and value. The industry's national body, Australian Native Food and Botanicals (ANFAB), was incorporated in 2006 as Australian Native Food Industries Limited and represents growers, processors and businesses generally. After the first national Indigenous bush food symposium, held in Sydney in November 2019, Indigenous people in the industry set up the First Nations Bushfood and Botanical Alliance Australia, an Indigenous-led body working for greater ownership, benefit and control by Aboriginal and Torres Strait Islander people and for the protection of their knowledge. A growing number of Indigenous-owned enterprises grow, harvest, process and sell native foods under their own names.
 
@@ -704,7 +704,7 @@ The fruit is grown in orchards in northern New South Wales and Queensland and is
     name: "Quandong",
     summary: "The tart red fruit of a small desert tree of the sandalwood family, sold mostly dried and cooked into pies, jams and sauces.",
     aka: ["quandongs", "desert quandong", "desert quandongs", "native peach", "wild peach"],
-    body: `*Santalum acuminatum*, the quandong, is a small tree of the sandalwood family that grows across the arid and semi-arid south of the continent, from Western Australia through South Australia and the Northern Territory to western New South Wales and Victoria. It is a *hemiparasite*: it makes its own sugars through its leaves but attaches to the roots of neighbouring plants for water and nutrients, which has made it difficult to cultivate. The name comes from Wiradjuri, a language of central New South Wales.
+    body: `*Santalum acuminatum*, the quandong, is a small tree of the sandalwood family that grows across the arid and semi-arid south of the continent, from Western Australia through South Australia and the Northern Territory to western New South Wales and Victoria. It is a *hemiparasite*: it makes its own sugars through its leaves but attaches to the roots of neighbouring plants for water and nutrients, which has made it difficult to cultivate. The name is adapted from the Wiradjuri *guwandhang*; Wiradjuri is a language of central New South Wales.
 
 ## Character
 
@@ -716,7 +716,7 @@ Quandongs are cooked, usually with sugar. They are made into jam, chutney and sa
 
 ## Buying and sourcing
 
-The supply comes partly from wild trees and increasingly from orchards, chiefly in South Australia, planted with varieties selected for fruit size and yield, work in which CSIRO took part from the 1970s. Dried quandongs keep for many months in an airtight container in a cool, dark place.`,
+The supply comes partly from wild trees and increasingly from orchards, chiefly in South Australia, planted with selected varieties, the result of domestication work begun by Brian Powell at Quorn in South Australia and supported by CSIRO from the 1970s. Dried quandongs keep for many months in an airtight container in a cool, dark place.`,
     substitutes: [{ slug: "apricot", name: "Dried apricots", note: "Sweeter, without the earthiness" }],
     sources: [{ work: "anfab" }, { work: "csiro" }],
     related: ["native-ingredients", "australian-native-foods", "pastry", "jam-and-pectin"],

@@ -252,7 +252,7 @@ The rice is washed if it is a kind that benefits from it, and measured with the 
 
 ## Keeping rice warm
 
-Cooked rice holds *Bacillus cereus* spores, which survive cooking and germinate as the rice cools, producing toxins that reheating does not destroy. Rice kept on the warm setting is held above 60 °C, out of the temperature danger zone, and many households keep it there for several hours. It dries, yellows and develops a stale smell over a long hold, and makers' manuals commonly set a limit of around twelve hours. Rice that is not to be eaten from the cooker is cooled quickly and refrigerated, not left in a cooker that has been switched off.`,
+Cooked rice holds *Bacillus cereus* spores, which survive cooking and germinate as the rice cools, producing toxins that reheating does not destroy. Rice kept on the warm setting is held above 60 °C, out of the temperature danger zone, and many households keep it there for several hours. It dries, yellows and develops a stale smell over a long hold, and Zojirushi recommends keeping it warm for no more than twelve hours in most of its models. Rice that is not to be eaten from the cooker is cooled quickly and refrigerated, not left in a cooker that has been switched off.`,
     sources: [{ work: "tsuji" }, { work: "modernist" }, { work: "fsanz" }],
     related: ["cooking-rice", "rice", "rice-ratios", "rice-and-bacillus-cereus", "the-temperature-danger-zone"],
   },

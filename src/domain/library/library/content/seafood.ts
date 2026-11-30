@@ -176,7 +176,7 @@ Thick blue-eye fillets are cut into portions and pan-roasted: seared on one face
 
 ## Buying
 
-Blue-eye is sold almost entirely as skinless, boneless fillets or cutlets from fish of several kilograms, and rarely whole. The fillets are easy to portion. It is a slow-growing deep-water fish, caught under quota in the Commonwealth's south-east fisheries, and it is relatively expensive.`,
+Blue-eye is sold almost entirely as skinless, boneless fillets or cutlets from fish of commonly about 3 kg and 60 cm, and rarely whole. The fillets are easy to portion. It is a slow-growing deep-water fish, which can reach 1.4 m and whose females mature only at eleven or twelve years old, and the Australian Fisheries Management Authority manages its catch by quota in the Southern and Eastern Scalefish and Shark Fishery. It is relatively expensive.`,
     sources: [{ work: "afns" }, { work: "alexander" }],
     substitutes: [
       { slug: "ling", name: "Ling", note: "Leaner and firmer" },
@@ -280,7 +280,7 @@ Large reef predators can accumulate ciguatoxins from the reef food chain, and co
     name: "Flounder",
     summary: "Flat fish of southern Australian bays, with both eyes on one side and thin, delicate fillets, usually cooked whole.",
     aka: ["flounders", "greenback flounder", "whole flounder"],
-    body: `As a flounder grows from its larva, one eye migrates across the head, and the adult lies on the sea floor on its blind side with both eyes facing upward. The upper side is brown or olive and mottled to match the sand; the underside is white. The species most sold in Australia is the *greenback flounder*, caught in the bays and estuaries of Tasmania, Victoria and South Australia; the *large-toothed flounder* is caught on the east coast. Soles are a separate family of flat fish, with a more elongated shape; a little is caught locally and much is imported.
+    body: `As a flounder grows from its larva, one eye migrates across the head, and the adult lies on the sea floor on its blind side with both eyes facing upward. The upper side is brown or olive and mottled to match the sand; the underside is white. The usual species of southern markets is the *greenback flounder*, which lives in bays, estuaries and inshore waters from Jervis Bay in New South Wales to the Great Australian Bight and around Tasmania, and grows to about 45 cm. Soles are a separate family of flat fish, with a more elongated shape; a little is caught locally and much is imported.
 
 ## Character
 
@@ -424,7 +424,7 @@ Mackerel, like tuna, can develop histamine if it is not kept cold from the momen
     name: "Australian sardine",
     summary: "A small, oily schooling fish of southern waters, also called pilchard, cheap and strong-flavoured, best grilled whole.",
     aka: ["sardine", "sardines", "pilchard", "pilchards", "fresh sardines", "mulies"],
-    body: `Small, silvery and travelling in vast schools, the Australian sardine is caught in temperate waters from southern Queensland around the southern coast to Western Australia. Older books and fishers call it *pilchard*, and in Western Australia it is *mulies*. The South Australian sardine fishery, centred on Spencer Gulf, lands more fish by weight than any other fishery in the country, and much of its catch feeds the southern bluefin tuna fattened in pens off Port Lincoln.
+    body: `Small, silvery and travelling in vast schools, the Australian sardine is caught in temperate waters from Fraser Island in Queensland around the southern coast to Kalbarri in Western Australia. Older books and fishers call it *pilchard*, and in Western Australia it is *mulies*. The South Australian sardine fishery lands more fish by weight than any other fishery in the country, some 50,000 tonnes in 2023 by the state government's figures, and almost all of its catch feeds the southern bluefin tuna fattened in pens off Port Lincoln.
 
 ## Character
 
@@ -716,7 +716,7 @@ The meat is white, sweet, delicate and slightly nutty, with a soft, moist textur
 
 ## Cooking
 
-A live crab is first chilled and killed, as described under shellfish. Whole crabs are steamed or boiled in well-salted water until the shell is bright orange, which recipes commonly give as eight to ten minutes for a crab of average size. Halved or quartered raw crabs are stir-fried with chilli, ginger and garlic or added to pasta and curries. Cooked crabs are picked for their meat, which goes into salads, omelettes, pasta and sandwiches and is only gently warmed, never cooked again. The shells make a good stock or bisque.
+A live crab is first chilled and killed, as described under shellfish. Whole crabs are steamed or boiled in well-salted water until the shell is bright orange. Sydney Fish Market gives eight minutes for each 500 g of crab up to a kilogram, counted from when the water returns to the boil, so a blue swimmer of 250 to 300 g needs about four to five minutes. Halved or quartered raw crabs are stir-fried with chilli, ginger and garlic or added to pasta and curries. Cooked crabs are picked for their meat, which goes into salads, omelettes, pasta and sandwiches and is only gently warmed, never cooked again. The shells make a good stock or bisque.
 
 ## Buying
 
@@ -745,7 +745,7 @@ The meat is sweet, rich and moist, with a stronger flavour than the blue swimmer
 
 ## Cooking
 
-A mud crab is chilled and killed, as described under shellfish, and then steamed or boiled, which recipes commonly give as 12 to 20 minutes according to size, or cut into pieces raw for the wok, as in Singapore chilli crab or crab with black pepper. The claws are cracked before cooking so that the sauce reaches the meat, and the pieces may be part-cooked by steaming before they go into the wok. Cooked whole and served cold, a mud crab needs nothing more than mayonnaise or melted butter.
+A mud crab is chilled and killed, as described under shellfish, and then steamed or boiled, by Sydney Fish Market's rule eight minutes for each 500 g up to a kilogram and five minutes for each further 500 g, so that a 1.5 kg crab takes about 20 minutes, or cut into pieces raw for the wok, as in Singapore chilli crab or crab with black pepper. The claws are cracked before cooking so that the sauce reaches the meat, and the pieces may be part-cooked by steaming before they go into the wok. Cooked whole and served cold, a mud crab needs nothing more than mayonnaise or melted butter.
 
 ## Buying
 
@@ -831,7 +831,7 @@ The meat of the tail is white, sweet, rich and moist, and the legs and body of t
 
 ## Cooking
 
-A live rock lobster is chilled and killed, as described under shellfish, then boiled or steamed: in boiling, well-salted water a lobster of about a kilogram is commonly given ten to twelve minutes, until the shell is red and the tail meat just opaque. It may instead be split raw and grilled or barbecued, flesh side up with butter, until just opaque. Cold, cooked lobster is served with mayonnaise; hot, with butter sauces or as thermidor. The shells and head make an excellent stock or bisque.
+A live rock lobster is chilled and killed, as described under shellfish, then boiled or steamed: in boiling, well-salted water a lobster of about a kilogram takes about thirteen minutes from when the water returns to the boil, as Sydney Fish Market gives it, until the shell is red and the tail meat just opaque. It may instead be split raw and grilled or barbecued, flesh side up with butter, until just opaque. Cold, cooked lobster is served with mayonnaise; hot, with butter sauces or as thermidor. The shells and head make an excellent stock or bisque.
 
 ## Buying
 

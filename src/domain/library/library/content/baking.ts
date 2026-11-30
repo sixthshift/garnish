@@ -190,7 +190,7 @@ Supermarkets sell bread flour alongside plain flour, and flour mills and special
 
 ## Character
 
-With so little protein, cake flour forms only a weak gluten network, and cakes made with it are tender, light and fine-grained. American cake flour is also chlorinated, a bleaching treatment that alters its starch so that it absorbs more water and sugar and sets a batter more firmly; this allows the high-sugar, high-liquid cakes of American baking to hold their shape without collapsing. Corriher discusses the effects of chlorination at length. Cake flours sold in Australian shops are seldom labelled as chlorinated and are best thought of simply as low-protein, finely milled flours; American recipes developed for chlorinated flour may need adjusting, usually by a little less liquid or sugar.
+With so little protein, cake flour forms only a weak gluten network, and cakes made with it are tender, light and fine-grained. American cake flour is usually also chlorinated, a bleaching treatment that alters its starch so that it absorbs more water and sugar and sets a batter more firmly; this allows the high-sugar, high-liquid cakes of American baking to hold their shape without collapsing. Corriher discusses the effects of chlorination at length. The Food Standards Code permits chlorine as a bleaching agent for any food, with a limit on the chlorine left in it, but a processing aid need not be declared on the packet, and cake flours sold in Australian shops are not marketed as chlorinated; they are best thought of simply as low-protein, finely milled flours; American recipes developed for chlorinated flour may need adjusting, usually by a little less liquid or sugar.
 
 ## Availability in Australia
 
@@ -217,7 +217,7 @@ Most cake recipes give good results with plain flour. Where a finer crumb is wan
 
 ## Character
 
-The grade says nothing about protein, which is a common misunderstanding. 00 flours range from about 9 per cent protein, for cakes and pastry, to 12 or 13 per cent, for pizza and long-fermented bread. The bag usually says what the flour is for, and some give its strength as a *W* value, a measure of dough strength used in Italy; pizza flours generally fall between about 250 and 320. Because it is so finely milled, 00 flour absorbs water quickly and gives a silky, smooth dough.
+The grade says nothing about protein, which is a common misunderstanding. 00 flours range from about 9 per cent protein, for cakes and pastry, to 12 or 13 per cent, for pizza and long-fermented bread. The bag usually says what the flour is for, and some give its strength as a *W* value, a measure of dough strength taken with an alveograph and used in Italy. Flours sold for pizza mostly fall between about W 200 and W 320, and the Associazione Verace Pizza Napoletana asks for a medium-strength flour of W 250 to 320 for Neapolitan pizza. Because it is so finely milled, 00 flour absorbs water quickly and gives a silky, smooth dough.
 
 ## Uses
 
@@ -725,7 +725,7 @@ Puff pastry is used for vol-au-vents, millefeuille, palmiers, cheese straws, sau
 
 ## How it is made
 
-Water, or water and milk, is brought to the boil with butter and a pinch of salt and sugar. The flour is added all at once and beaten over the heat until the paste forms a smooth ball that leaves the sides of the pan and a thin film forms on its base. This cooking, the *panade*, gelatinises the starch and drives off some water. The paste is cooled slightly and eggs are beaten in one at a time until it is smooth and glossy and falls from the spoon in a thick V-shaped ribbon. Ruhlman gives the proportion as two parts water to one of butter, one of flour and two of eggs, by weight, though the final quantity of egg is judged by the consistency.
+Water, or water and milk, is brought to the boil with butter and a pinch of salt and sugar. The flour is added all at once and beaten over the heat until the paste forms a smooth ball that leaves the sides of the pan and a thin film forms on its base. This cooking, the *panade*, gelatinises the starch and drives off some water. The paste is cooled slightly and eggs are beaten in one at a time until it is smooth and glossy and falls from the spoon in a thick V-shaped ribbon. The usual proportion is two parts water to one of butter, one of flour and two of eggs, by weight, though the final quantity of egg is judged by the consistency.
 
 ## How it rises
 
@@ -876,7 +876,7 @@ Melted chocolate is a suspension of fine, dry particles of cocoa and sugar in li
 
 ## Ganache
 
-*Ganache* is an emulsion of chocolate and cream, usually made by pouring hot cream over chopped chocolate, leaving it a minute, and stirring from the centre outward until smooth and glossy. Its consistency is determined by the proportion of chocolate to cream. For dark chocolate of 55 to 70 per cent, a ratio of one part chocolate to one part cream by weight gives a soft ganache for glazing, filling cakes or, once cooled and whipped, frosting; two parts chocolate to one of cream gives a firm ganache that can be rolled into truffles; and one part chocolate to two of cream gives a pourable sauce, or, chilled and whipped, a light mousse-like cream. Milk and white chocolate contain less cocoa solids and set less firmly, and need more chocolate for the same consistency: roughly two to two and a half parts milk chocolate, or two and a half to three parts white chocolate, to one of cream for a firm ganache. A ganache that splits, turning oily and grainy, can usually be brought back by stirring in a little warm cream or blending it with a stick blender.`,
+*Ganache* is an emulsion of chocolate and cream, usually made by pouring hot cream over chopped chocolate, leaving it a minute, and stirring from the centre outward until smooth and glossy. Its consistency is determined by the proportion of chocolate to cream. For dark chocolate of 55 to 70 per cent, equal weights of chocolate and cream give a ganache firm enough to ice or fill a cake, which the Culinary Institute of America gives as its standard; about two parts chocolate to one of cream gives the heavy ganache rolled into truffles; and more cream than chocolate gives a thinner ganache that pours as a sauce and, chilled, whips more easily. Milk and white chocolate contain less cocoa solids and set less firmly, and need more chocolate for the same consistency: Ewald Notter gives about two and a half parts milk or white chocolate to one of cream for a heavy ganache. A ganache that splits, turning oily and grainy, can usually be brought back by stirring in a little warm cream or blending it with a stick blender.`,
     sources: [MCGEE_SUGARS, { work: "bakewise" }, { work: "pro-chef" }, { work: "larousse" }],
     related: ["sugar", "emulsions", "emulsion", "custards", "milk-and-cream"],
   },
@@ -921,7 +921,7 @@ The classic shortcrust of English and Australian cookery is two parts flour to o
 
 In the sponge, the butter is melted and folded in at the end, as for a génoise; a fatless sponge omits it. A custard set firm enough to unmould, such as crème caramel, uses a higher proportion of egg than a stirred custard or a pouring sauce.
 
-In mayonnaise, the liquid is the yolk together with any lemon juice, vinegar or water; one yolk will emulsify far more oil than the ratio suggests, and the ratio describes the finished consistency.
+In mayonnaise, the liquid is the lemon juice, vinegar or water, and the yolk is added to it: Ruhlman's own mayonnaise takes 250 ml of oil to two teaspoons of lemon juice and water and one yolk. One yolk will emulsify far more oil than this, and the ratio describes the finished consistency.
 
 A brine of 20 : 1 is about 5 per cent salt by weight of the water, a moderate strength for meat and poultry; brines for meat commonly run from about 3 to 6 per cent, and the weaker ones suit longer soaks. The weight of salt by volume varies with the crystal, and salt for a brine is best weighed.`,
     sources: [{ work: "ratio" }, { work: "hamelman" }, { work: "alexander" }],

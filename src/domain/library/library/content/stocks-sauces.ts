@@ -343,7 +343,7 @@ The thickening power of a roux falls as it browns. Heat breaks some of the starc
 
 ## Proportions
 
-The common proportion is equal weights of flour and butter. Ruhlman gives 3 parts flour to 2 parts fat by weight, a slightly firmer roux with less fat to separate from the finished sauce. Since butter is about four-fifths fat, a roux made with clarified butter or oil needs a little less fat.
+The common proportion is equal weights of flour and butter. Some cooks use 3 parts flour to 2 parts fat by weight, a slightly firmer roux with less fat to separate from the finished sauce. Since butter is about four-fifths fat, a roux made with clarified butter or oil needs a little less fat.
 
 The quantity of flour to liquid sets the thickness of the sauce, and recipes vary widely. As a rough guide, about 30 to 50 g of flour per litre, cooked in as much butter, gives a thin sauce for soups; about 50 to 80 g a medium sauce of coating consistency, the usual béchamel or velouté; and 100 g or more a thick sauce for binding. Brown roux needs more.
 
@@ -368,7 +368,7 @@ Lumps come from adding liquid too fast, from liquid and roux at the same high te
 ## Making ahead
 
 A roux may be made in quantity, cooled and kept in the refrigerator for several weeks, and added in pieces to a simmering liquid as needed. A flour toasted dry in the oven can be used to make a brown roux quickly, a technique some Louisiana cooks use to save time.`,
-    sources: [{ work: "pro-chef" }, { work: "peterson" }, { work: "ratio" }, MCGEE],
+    sources: [{ work: "pro-chef" }, { work: "peterson" }, MCGEE],
     related: ["the-mother-sauces", "thickening-a-sauce", "gelatinise", "starch", "nappe", "beurre-blanc"],
   },
   {
@@ -543,7 +543,7 @@ Raw egg can carry *Salmonella* bacteria, and FSANZ identifies foods made with ra
 
 ## How the sauce holds
 
-The sauce is an emulsion of butterfat in the water of the yolks, the acid and the butter itself, stabilised by the emulsifiers of the yolk. It differs from mayonnaise in that the yolks are also cooked. As they are whisked over gentle heat their proteins begin to unfold and bond, and the yolks thicken to a foam that holds the butter in finer droplets and gives the finished sauce its body. The yolks thicken at about 60 to 70 °C and begin to curdle into granules above about 75 to 80 °C. The sauce must therefore be cooked and kept within a narrow range of temperature: warm enough to thicken the yolks and keep the butter fluid, cool enough not to scramble them. Butter solidifies below about 30 °C, so a sauce allowed to cool too far becomes stiff and grainy and may separate when rewarmed.
+The sauce is an emulsion of butterfat in the water of the yolks, the acid and the butter itself, stabilised by the emulsifiers of the yolk. It differs from mayonnaise in that the yolks are also cooked. As they are whisked over gentle heat their proteins begin to unfold and bond, and the yolks thicken to a foam that holds the butter in finer droplets and gives the finished sauce its body. Yolk sets to a gel between about 61 and 70 °C, and yolks taken much beyond that curdle into granules. The sauce must therefore be cooked and kept within a narrow range of temperature: warm enough to thicken the yolks and keep the butter fluid, cool enough not to scramble them. Butter solidifies below about 30 °C, so a sauce allowed to cool too far becomes stiff and grainy and may separate when rewarmed.
 
 ## Butter and yolks
 
@@ -593,7 +593,7 @@ A curdled, granular sauce has been overheated and the yolks have scrambled; a sp
 
 Butter is itself an emulsion, of droplets of water and milk solids in butterfat; the Food Standards Code requires it to be at least 80 per cent fat. When cold butter is whisked into a hot liquid gradually, it softens and its fat disperses as fine droplets in the water of the reduction, held there by the milk proteins and phospholipids that the butter brings with it. The sauce is a reversal of butter's own structure, fat in water rather than water in fat.
 
-The balance is delicate. If the sauce grows much hotter than about 60 °C, the milk proteins lose their hold and the fat separates as clear, oily butter. If it cools below about 30 °C, the butterfat begins to crystallise and the sauce sets and grains. It is held warm but well short of hot, at roughly 50 to 55 °C. The butter must be added gradually and the pan kept at a low heat, or moved on and off it, throughout.
+The balance is delicate. If the sauce grows much hotter than about 60 °C, the milk proteins lose their hold and the fat separates as clear, oily butter. If it cools below about 30 °C, the butterfat begins to crystallise and the sauce sets and grains. It is held warm but well short of hot, at roughly 40 to 50 °C. The butter must be added gradually and the pan kept at a low heat, or moved on and off it, throughout.
 
 Many cooks stabilise the sauce with a few tablespoons of cream, reduced with the wine and vinegar before the butter goes in. The cream contributes more emulsifying proteins and makes the sauce much less likely to break. Purists object that it changes the sauce, and the version with cream is sometimes distinguished as *beurre nantais*, though the name is used loosely.
 

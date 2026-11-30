@@ -90,7 +90,7 @@ The eye is fine-grained and tender, with moderate marbling. Over it lies a layer
 
 ## Cooking
 
-A whole rack is seared on its fat side until browned and then roasted in a hot oven, about 200 to 220 °C, for fifteen to twenty-five minutes depending on its size and the doneness required, and rested for ten minutes before it is cut between the bones. It is usually served pink. Cutlets are pan-fried or grilled over high heat for two to three minutes a side, or crumbed and shallow-fried, a dish long familiar in Australian households. Two racks may be tied in a ring, bones outward, as a *crown roast*, or interlocked as a *guard of honour*.
+A whole rack is seared on its fat side until browned and then roasted in a hot oven, about 200 to 220 °C, for fifteen to twenty-five minutes depending on its size and the doneness required, less than MLA's roasting chart allows for a rack put in unseared, 24 minutes per 500 g at 200 °C for rare and 33 for medium, and rested for ten minutes before it is cut between the bones. It is usually served pink. Cutlets are pan-fried or grilled over high heat for two to three minutes a side, or crumbed and shallow-fried, a dish long familiar in Australian households. Two racks may be tied in a ring, bones outward, as a *crown roast*, or interlocked as a *guard of honour*.
 
 ## Buying
 
@@ -184,7 +184,7 @@ The leg muscles are lean, with moderate connective tissue and little marbling, a
 
 ## Cooking
 
-A whole leg on the bone, typically 2 to 2.5 kg, is roasted at about 180 °C for one and a half to two hours to reach medium, a little less for pink, and rested for fifteen to twenty minutes. Older Australian recipes cooked it well done; it is now more often served pink, though a leg slow-roasted for five or six hours until it falls from the bone is a well-established alternative. A *butterflied* leg, boned and opened flat, is grilled or barbecued over moderate heat in about thirty to forty minutes, and its uneven thickness gives slices from pink to well done. Diced leg suits kebabs and quick curries, and leg steaks are grilled.
+A whole leg on the bone, typically 2 to 2.5 kg, is roasted at about 180 °C for about 30 minutes per 500 g to reach medium, some two to two and a half hours, a little less for pink, and rested for fifteen to twenty minutes. Older Australian recipes cooked it well done; it is now more often served pink, though a leg slow-roasted for five or six hours until it falls from the bone is a well-established alternative. A *butterflied* leg, boned and opened flat, is grilled or barbecued over moderate heat in about thirty to forty minutes, and its uneven thickness gives slices from pink to well done. Diced leg suits kebabs and quick curries, and leg steaks are grilled.
 
 ## Buying
 
@@ -234,7 +234,7 @@ Rumps are sold singly, usually *cap on*, with the fat layer left in place, which
     name: "Shank",
     summary: "The lower leg of the lamb, a sinewy cut on the bone that becomes gelatinous and tender after long braising.",
     aka: ["lamb shank", "lamb shanks", "frenched lamb shanks"],
-    body: `Once among the cheapest cuts in the butcher's case, lamb shanks became from about the 1990s a fixture of Australian winter cooking, in restaurants and at home, braised whole and served one to a person.
+    body: `Once among the cheapest cuts in the butcher's case, lamb shanks have become a fixture of Australian winter cooking, in restaurants and at home, braised whole and served one to a person.
 
 ## Where it comes from
 
@@ -371,7 +371,7 @@ The fillet and cutlets are cooked fast at high heat. The loin and the leg are ro
 
 ## Doneness and safety
 
-Pork was long cooked until grey throughout for fear of the parasite *Trichinella spiralis*. Australia's commercial pig herd is free of it, and modern production has greatly reduced the risk elsewhere. Australian Pork Limited, the industry body, says that whole cuts may be eaten with a hint of pink in the middle, mince and sausages excepted. The Food Safety Information Council recommends cooking pork steaks and pieces to 70 °C and roasts to 70 to 75 °C at the centre, then resting them for three to five minutes. In the United States the Department of Agriculture lowered its figure for whole cuts in 2011 to 63 °C followed by a three-minute rest, at which pork is faintly pink and markedly juicier. Minced pork and sausages are different, as explained under pork mince, and are cooked to 75 °C at the centre.
+Pork was long cooked until grey throughout for fear of the parasite *Trichinella spiralis*. Wildlife Health Australia reports that *T. spiralis* has never been diagnosed in an animal in Australia and that the country's domestic pigs are free of the other species of the parasite too, and modern production has greatly reduced the risk elsewhere. Australian Pork Limited, the industry body, says that whole cuts may be eaten with a hint of pink in the middle, mince and sausages excepted. The Food Safety Information Council recommends cooking pork steaks and pieces to 70 °C and roasts to 70 to 75 °C at the centre, then resting them for three to five minutes. In the United States the Department of Agriculture lowered its figure for whole cuts in 2011 to 63 °C followed by a three-minute rest, at which pork is faintly pink and markedly juicier. Minced pork and sausages are different, as explained under pork mince, and are cooked to 75 °C at the centre.
 
 ## Buying and storage
 

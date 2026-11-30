@@ -205,9 +205,9 @@ Most of the oil in fried food is taken up not during frying but in the moments a
 
 The right temperature depends on the size of the food and on how long it needs to cook through relative to how quickly its surface browns. Small, quick-cooking items take hotter oil; large or raw, dense items take cooler oil so that their centres are cooked before the outside darkens.
 
-Small seafood such as calamari and whitebait is fried hot and briefly, at about 180 to 190 °C. Battered fish fillets take about 175 to 190 °C, the thicker fillets at the lower end, and tempura of seafood and vegetables is commonly fried at about 170 to 180 °C. Doughnuts and other yeast-raised doughs are fried at about 175 to 180 °C. Fried chicken on the bone needs cooler oil, about 160 to 170 °C, since the meat near the bone takes several minutes to reach a safe temperature.
+Most food is deep-fried at about 175 to 190 °C. Small seafood such as calamari and whitebait, and thin pieces of battered fish, are fried at the hotter end of that range and briefly. Thicker fillets, doughnuts and other yeast-raised doughs sit lower in it. Fried chicken on the bone is fried cooler still, at or a little below the bottom of the range, since the meat near the bone takes several minutes to reach a safe temperature.
 
-Chips are usually fried twice. In the first frying, at about 130 to 150 °C, the potato cooks through and its surface starch gelatinises without much colour. The chips are drained and cooled, and then fried again at about 180 to 190 °C, when they brown and crisp quickly. The method is traditional in Belgium and widely used by chip shops; Heston Blumenthal's triple-cooked chips add a simmer in water before two fryings at these temperatures. López-Alt found that a short simmer in water acidulated with vinegar helps the chips keep their shape.
+Chips are usually fried twice. In the first frying, at about 150 to 160 °C, the potato cooks through and its surface starch gelatinises without much colour. The chips are drained and cooled, and then fried again at about 180 to 190 °C, when they brown and crisp quickly. The method is traditional in Belgium and widely used by chip shops; Heston Blumenthal's triple-cooked chips add a simmer in water before the two fryings. López-Alt found that a short simmer in water acidulated with vinegar helps the chips keep their shape.
 
 ## Batters and coatings
 
@@ -452,12 +452,12 @@ The smoke points are approximate ranges for typical commercial products, drawn f
       ["Rice bran oil", "230 to 255 °C", "Neutral; stable", "Stir-frying, deep frying, searing"],
       ["Grapeseed oil", "200 to 215 °C", "Neutral; high in polyunsaturated fat", "Sautéing, dressings"],
       ["Avocado oil, refined", "250 to 270 °C", "Neutral", "Searing, high-heat cooking"],
-      ["Avocado oil, unrefined", "about 190 to 250 °C", "Green, grassy; varies widely", "Dressings, moderate heat"],
+      ["Avocado oil, unrefined", "about 200 to 250 °C", "Green, grassy; varies widely", "Dressings, moderate heat"],
       ["Coconut oil, virgin", "about 175 °C", "Coconut flavour; mostly saturated", "Moderate-heat cooking, baking"],
       ["Coconut oil, refined", "200 to 230 °C", "Neutral; mostly saturated", "Frying, baking"],
       ["Sesame oil, toasted", "about 175 °C", "Strongly flavoured", "Seasoning and finishing, not frying"],
       ["Lard", "about 180 to 200 °C", "Mild; mostly saturated and monounsaturated", "Shallow frying, roasting, pastry"],
-      ["Beef dripping, tallow", "about 190 to 215 °C", "Beefy; mostly saturated and monounsaturated", "Roasting potatoes, deep frying"],
+      ["Beef dripping, tallow", "about 200 to 250 °C", "Beefy; mostly saturated and monounsaturated", "Roasting potatoes, deep frying"],
     ],
     notes: `Home-rendered lard and dripping contain more impurities than commercial ones and smoke at the lower end of their ranges.
 

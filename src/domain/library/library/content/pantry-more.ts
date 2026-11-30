@@ -792,7 +792,7 @@ Cocoa keeps for a year or more in an airtight container in a cool, dry cupboard.
 
 ## Bloom strength
 
-The strength of a gelatine is measured by its *Bloom* number, the force in grams needed to press a plunger a set distance into a standard gel; the higher the number, the firmer the set from a given weight. Leaf gelatine is graded by metal names. In the European system, bronze, silver, gold and platinum leaves rise in Bloom strength, roughly from 140 to 230 or more, and fall in weight, from about 3.3 g to about 1.7 g, so that one leaf of any of these grades sets about the same volume of liquid; a gold leaf weighs about 2 g. Australian supermarkets sell mainly *titanium* leaves, which stand outside that scheme: their Bloom is lower, commonly given as about 120, but each leaf weighs about 5 g, so that one titanium leaf sets a good deal more than one gold. Powdered gelatine weighs about 3 g to the level teaspoon; its Bloom is rarely stated on Australian packets.
+The strength of a gelatine is measured by its *Bloom* number, the force in grams needed to press a plunger a set distance into a standard gel; the higher the number, the firmer the set from a given weight. Leaf gelatine is graded by metal names. In the European system, bronze, silver, gold and platinum leaves rise in Bloom strength, roughly from 140 to 230 or more, and fall in weight, from about 3.3 g to about 1.7 g, so that one leaf of any of these grades sets about the same volume of liquid; a gold leaf weighs about 2 g. Australian supermarkets sell mainly *titanium* leaves, which stand outside that scheme: each leaf weighs about 5 g, so that one titanium leaf sets a good deal more than one gold. Powdered gelatine weighs about 3 g to the level teaspoon; its Bloom is rarely stated on Australian packets.
 
 ## Converting
 
@@ -804,7 +804,7 @@ Leaves are soaked in cold water for about five minutes until soft, squeezed and 
 
 ## Alternatives
 
-Gelatine is an animal product and is not suitable for vegetarians, and pork gelatine is avoided in halal and kosher cooking; beef and fish gelatines are made for those markets. Agar, extracted from red seaweeds, is the usual vegetarian alternative, but it behaves differently. It must be boiled to dissolve, sets at about 35 to 40 °C, quickly and at room temperature, and does not melt again until it is heated to around 85 °C, so its jellies are firm, clean-cutting and slightly brittle and do not melt in the mouth. It sets at a far smaller weight than gelatine, and since powders vary, the quantity given on its packet or in a recipe written for it is safer than a conversion.
+Gelatine is an animal product and is not suitable for vegetarians, and pork gelatine is avoided in halal and kosher cooking; beef and fish gelatines are made for those markets. Agar, extracted from red seaweeds, is the usual vegetarian alternative, but it behaves differently. It must be boiled to dissolve, sets at about 32 to 42 °C, quickly and at room temperature, and does not melt again until it is heated above 85 °C, so its jellies are firm, clean-cutting and slightly brittle and do not melt in the mouth. It sets at a far smaller weight than gelatine, and since powders vary, the quantity given on its packet or in a recipe written for it is safer than a conversion.
 
 ## Keeping
 

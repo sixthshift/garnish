@@ -47,7 +47,7 @@ A cloudy, greasy stock has been boiled. Pasta that is gummy and stuck together w
     kind: "technique",
     name: "Poaching",
     summary: "Cooking delicate food gently in liquid held below a simmer, at about 70 to 80 °C.",
-    body: `Poaching cooks food in a liquid that is hot but not bubbling, generally between about 70 and 85 °C, where the surface moves only slightly and small bubbles cling to the base of the pan. The method is kept for foods that are tender to begin with and easily toughened or broken, such as eggs, fish, chicken breast and fruit. With the liquid well below the boil, the outside of the food is not driven far past the temperature of its centre, and the food is not knocked about by the movement of the liquid.
+    body: `Poaching cooks food in a liquid that is hot but not bubbling, generally at about 70 to 80 °C, where the surface moves only slightly and small bubbles cling to the base of the pan. The method is kept for foods that are tender to begin with and easily toughened or broken, such as eggs, fish, chicken breast and fruit. With the liquid well below the boil, the outside of the food is not driven far past the temperature of its centre, and the food is not knocked about by the movement of the liquid.
 
 ## Why it works
 
@@ -217,7 +217,7 @@ Smoke also contains compounds that are harmful in quantity, including polycyclic
 
 ## Hot smoking
 
-In hot smoking the food is cooked in the smoker at the same time as it takes on flavour. For American-style barbecue, which has become widespread in Australia, the cooking chamber is kept between about 105 and 135 °C, and large, tough cuts such as brisket, pork shoulder and beef short ribs are cooked for many hours until their collagen has dissolved, much as in a braise. A dark, firm crust called the bark forms from the rub, the smoke and the drying surface, and a pink layer known as the smoke ring forms just beneath it, where gases from the fire react with the meat's pigment. Fish such as salmon, trout and mullet is brined or salted and then hot-smoked at a gentler heat, commonly somewhere below 90 °C, until it is cooked through and flakes. Hot-smoked food must reach the same safe internal temperatures as food cooked by any other method.
+In hot smoking the food is cooked in the smoker at the same time as it takes on flavour. For American-style barbecue, which has become widespread in Australia, the cooking chamber is kept between about 105 and 135 °C, and large, tough cuts such as brisket, pork shoulder and beef short ribs are cooked for many hours until their collagen has dissolved, much as in a braise. A dark, firm crust called the bark forms from the rub, the smoke and the drying surface, and a pink layer known as the smoke ring forms just beneath it, where gases from the fire react with the meat's pigment. Fish such as salmon, trout and mullet is brined or salted and then hot-smoked at a gentler heat, with the chamber at about 50 to 80 °C, until it is cooked through and flakes. Hot-smoked food must reach the same safe internal temperatures as food cooked by any other method.
 
 ## Cold smoking
 

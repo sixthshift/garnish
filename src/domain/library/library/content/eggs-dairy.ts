@@ -738,7 +738,7 @@ Cheddar keeps well, for weeks once cut, wrapped in paper in the refrigerator. A 
     name: "Gruyère",
     summary: "A hard Swiss cow's milk cheese with a nutty, savoury flavour, valued for melting smoothly in gratins and fondue.",
     aka: ["gruyère", "gruyere cheese", "gruyère cheese", "le gruyère"],
-    body: `Gruyère is a large, hard cheese from the canton of Fribourg and the neighbouring cantons of western Switzerland, made from raw cow's milk. The curd is cut fine, heated and pressed into wheels of about 35 kg, which are rubbed with brine through their ripening and aged for at least five months; cheeses sold as *réserve* have been aged for ten months or more. The name is protected in Switzerland and the European Union as Le Gruyère AOP, and genuine wheels carry it stamped into the rind. The French cheeses comté and beaufort are close relatives, made in the same way on the other side of the Jura.
+    body: `Gruyère is a large, hard cheese from the canton of Fribourg and the neighbouring cantons of western Switzerland, made from raw cow's milk. The curd is cut fine, heated and pressed into wheels of 25 to 40 kg, which are rubbed with brine through their ripening and aged for at least five months; cheeses sold as *réserve* have been aged for ten months or more. The name is protected in Switzerland and the European Union as Le Gruyère AOP, and genuine wheels carry it stamped into the rind. The French cheeses comté and beaufort are close relatives, made in the same way on the other side of the Jura.
 
 ## Character
 
@@ -902,7 +902,7 @@ Australian cottage cheese is sold in tubs in the supermarket's chilled cabinet, 
 
 ## Character
 
-Cream cheese is white, dense and smooth, with a rich, mild flavour and a gentle lactic tang. The block kind sold for baking is firm enough to slice and contains about a third fat; the spreadable cream cheese sold in tubs is softer, often lighter in fat, and has more moisture and stabiliser. Light cream cheese has less fat again, and is looser and more acid.
+Cream cheese is white, dense and smooth, with a rich, mild flavour and a gentle lactic tang. The block kind sold for baking is firm enough to slice and contains about 30 per cent fat, Philadelphia's original block 30 g in 100 g; the spreadable cream cheese sold in tubs is softer, often lighter in fat, and has more moisture and stabiliser. Light cream cheese has less fat again, about 22 per cent in Philadelphia's light block, and is looser and more acid.
 
 ## Cooking
 
@@ -1024,7 +1024,7 @@ Imported Dutch gouda, young and aged, is sold by supermarkets and delicatessens,
     name: "Manchego",
     summary: "A firm Spanish cheese of Manchega sheep's milk from La Mancha, with a zigzag rind and a nutty, buttery flavour that sharpens with age.",
     aka: ["manchego cheese", "queso manchego", "aged manchego", "manchego curado"],
-    body: `Manchego is the sheep's milk cheese of La Mancha, the high plateau south of Madrid. Under its protected designation, *Queso Manchego* must be made in La Mancha from the whole milk of the Manchega breed of sheep, raw or pasteurised, and aged for at least sixty days and at most two years. The curd is pressed into tall cylinders whose sides carry the zigzag pattern of the woven esparto-grass moulds once used to shape them, now imitated by plastic moulds, and whose ends are marked with the flower pattern of the wooden boards they were pressed between.
+    body: `Manchego is the sheep's milk cheese of La Mancha, the high plateau south of Madrid. Under its protected designation, *Queso Manchego* must be made in La Mancha from the whole milk of the Manchega breed of sheep, raw or pasteurised, and aged for at least sixty days, or thirty for small cheeses of up to 1.5 kg, and at most two years. The curd is pressed into tall cylinders whose sides carry the zigzag pattern of the woven esparto-grass moulds once used to shape them, now imitated by plastic moulds, and whose ends are marked with the flower pattern of the wooden boards they were pressed between.
 
 ## Ages
 
