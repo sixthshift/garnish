@@ -26,6 +26,7 @@ const data: SettingsData = {
   foods: [food("f1", "apple"), food("f2", "basil"), food("f3", "zucchini")],
   foodUsage: {},
   foodPacks: [],
+  foodLinks: [],
   tags: [],
   recipes: [],
   styleRules: [],

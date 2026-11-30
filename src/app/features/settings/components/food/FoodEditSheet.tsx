@@ -13,6 +13,8 @@ import type { Aisle, FoodConversionInput, FoodPack, FoodPackInput } from "../../
 import { picker } from "../../../../../lib/ui/picker";
 import { ConversionRows } from "./ConversionRows";
 import { aliasesText, type ConversionDraft, conversionDraft, type PackDraft, packDraft, parseAliases, parseConversions, parsePacks } from "./foodEditDraft";
+import { type LinkChoice, sameChoice } from "./foodLink";
+import { LibraryField } from "./LibraryField";
 import { PackRows } from "./PackRows";
 
 /** A recipe as the "Made by a recipe" Combobox offers it. */
@@ -32,6 +34,8 @@ export type FoodPatch = {
   conversions: FoodConversionInput[];
   /** Replaces the sizes the food is sold in wholesale (decisions.md row 184). */
   packs: FoodPackInput[];
+  /** How the food meets the library, when the sheet changed it (decisions.md row 233). */
+  library?: LinkChoice;
 };
 
 export type FoodEditSheetContentProps = {
@@ -43,6 +47,8 @@ export type FoodEditSheetContentProps = {
   units?: readonly Unit[];
   /** Every recipe, for "Made by a recipe". Empty hides the field. */
   recipes?: readonly RecipeOption[];
+  /** How the food meets the library now, for "In the library"; absent hides the field (only Settings › Foods shows it). */
+  library?: LinkChoice;
   onSave: (patch: FoodPatch) => void;
   onCancel: () => void;
   /** Creates (or finds) an aisle by name, for the Combobox's "Create" row. */
@@ -56,6 +62,7 @@ export function FoodEditSheetContent({
   aisles,
   units = [],
   recipes = [],
+  library,
   onSave,
   onCancel,
   onCreateAisle,
@@ -70,6 +77,7 @@ export function FoodEditSheetContent({
   const [sizes, setSizes] = useState<PackDraft[]>(() => packs.map(packDraft));
   const [aisleText, setAisleText] = useState(() => aisles.find((aisle) => aisle.id === food.aisleId)?.name ?? "");
   const [recipeId, setRecipeId] = useState(food.recipeId);
+  const [link, setLink] = useState(library);
   const [recipeText, setRecipeText] = useState(() => recipes.find((recipe) => recipe.id === food.recipeId)?.name ?? "");
   const [error, setError] = useState<string | null>(null);
 
@@ -100,6 +108,7 @@ export function FoodEditSheetContent({
       skipShopping,
       conversions: parsed.conversions,
       packs: parsedSizes.packs,
+      ...(library && link && !sameChoice(library, link) ? { library: link } : {}),
     });
   };
 
@@ -172,6 +181,7 @@ export function FoodEditSheetContent({
               />
             </FormField>
           )}
+          {link && <LibraryField food={food} choice={link} busy={busy} onChange={setLink} />}
           <FormField label="Aliases" description="One per line.">
             <Textarea value={aliases} disabled={busy} onChange={(event) => setAliases(event.target.value)} />
           </FormField>

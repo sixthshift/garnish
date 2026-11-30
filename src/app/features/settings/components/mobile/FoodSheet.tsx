@@ -7,9 +7,11 @@ import { TagChip } from "@sixthshift/design-system/tag-chip";
 import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodRow } from "../../../../../domain/recipes/reference";
 import { recipeImageUrl } from "../../../../../lib/images";
+import { FoodLibraryLink } from "../food/FoodLibraryLink";
 import { useFoodUsage } from "../food/useFoodUsage";
 
 /** What a tap in the sheet saves at once. */
@@ -17,6 +19,8 @@ export type FoodSheetPatch = Partial<Pick<FoodRow, "aliases" | "aisleId">>;
 
 export type FoodSheetProps = {
   food: FoodRow;
+  /** The household's link to the library for this food, if it made one (decisions.md row 233). */
+  link?: FoodLink;
   aisles: readonly Aisle[];
   /** How many recipes use it, from the page's loader, shown until the list arrives. */
   usage: number;
@@ -42,7 +46,7 @@ export function withAlias(aliases: readonly string[], name: string): string[] {
  * and Merge and Delete. The rarer fields stay in the full editor, one press
  * away, rather than built twice.
  */
-export function FoodSheet({ food, aisles, usage, onPatch, onClose, onEditAll, onMerge, onDelete }: FoodSheetProps) {
+export function FoodSheet({ food, link, aisles, usage, onPatch, onClose, onEditAll, onMerge, onDelete }: FoodSheetProps) {
   const [adding, setAdding] = useState<string | null>(null);
   const using = useFoodUsage(food.id);
 
@@ -131,6 +135,12 @@ export function FoodSheet({ food, aisles, usage, onPatch, onClose, onEditAll, on
               ))}
             </ul>
           )}
+        </Field>
+
+        <Field label="In the library">
+          <p className="text-sm">
+            <FoodLibraryLink food={food} link={link} />
+          </p>
         </Field>
 
         <div className="flex flex-col gap-2">

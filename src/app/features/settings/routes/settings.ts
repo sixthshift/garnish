@@ -4,6 +4,7 @@ import { getAiStatus } from "../../../../api/rpc/ai";
 import { listAisles } from "../../../../api/rpc/aisles";
 import { listDiagnostics } from "../../../../api/rpc/diagnostics";
 import { listFoodPacks, listFoods, listFoodUsage } from "../../../../api/rpc/foods";
+import { listFoodLinks } from "../../../../api/rpc/library";
 import { getMcpStatus, type McpStatus } from "../../../../api/rpc/mcp";
 import { listPlannerRules } from "../../../../api/rpc/planner";
 import { listRecipes } from "../../../../api/rpc/recipes";
@@ -11,6 +12,7 @@ import { listStyleRules } from "../../../../api/rpc/style";
 import { listTagUsage } from "../../../../api/rpc/tags";
 import { listUnits } from "../../../../api/rpc/units";
 import type { DiagnosticEvent } from "../../../../db/models/diagnostic/repo";
+import type { FoodLink } from "../../../../domain/library/library";
 import type { PlannerRule } from "../../../../domain/plan/planner";
 import type { RecipeSummary } from "../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, TagUsage, Unit } from "../../../../domain/recipes/reference";
@@ -27,6 +29,8 @@ export type SettingsData = {
   foodUsage: Record<string, number>;
   /** Every food's sizes, for the food sheet's "Sold in" (decisions.md row 184). */
   foodPacks: FoodPack[];
+  /** The foods linked to the library by hand, for the food's "In the library" (decisions.md row 233). */
+  foodLinks: FoodLink[];
   tags: TagUsage[];
   recipes: RecipeSummary[];
   styleRules: StyleRule[];
@@ -47,12 +51,13 @@ export const settingsRoute = createRoute({
   path: "settings",
   validateSearch: SettingsSearch,
   loader: async (): Promise<SettingsData> => {
-    const [aisles, units, foods, foodUsage, foodPacks, tags, recipes, styleRules, plannerRules, ai, mcp, diagnostics] = await Promise.all([
+    const [aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, styleRules, plannerRules, ai, mcp, diagnostics] = await Promise.all([
       listAisles({ data: {} }),
       listUnits({ data: {} }),
       listFoods({ data: {} }),
       listFoodUsage(),
       listFoodPacks(),
+      listFoodLinks(),
       listTagUsage(),
       // For the food sheet's "Made by a recipe".
       listRecipes({ data: { sort: "name", dir: "asc" } }),
@@ -68,6 +73,7 @@ export const settingsRoute = createRoute({
       foods,
       foodUsage: Object.fromEntries(foodUsage.map((row) => [row.foodId, row.recipes])),
       foodPacks,
+      foodLinks,
       tags,
       recipes,
       styleRules,

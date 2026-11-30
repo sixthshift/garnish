@@ -70,6 +70,8 @@ export function sampleBackup(): Backup {
         skipShopping: false,
         conversions: [{ id: IDS.conversion, unitId: IDS.kilogram, quantity: 1, toUnitId: IDS.gram, toQuantity: 1000 }],
         packs: [{ id: IDS.pack, quantity: 250, unitId: IDS.gram }],
+        // Linked to the library by hand (decisions.md row 233).
+        library: { entry: "butter" },
       },
       {
         id: IDS.hollandaise,
@@ -81,6 +83,8 @@ export function sampleBackup(): Backup {
         skipShopping: false,
         conversions: [],
         packs: [],
+        // Kept out of the library by hand.
+        library: { entry: null },
       },
     ],
     recipes: [

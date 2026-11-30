@@ -21,7 +21,7 @@ export type {
   TermEntry,
 } from "./entry";
 export { isFoodEntry, SHELF_LABEL, SHELVES, sectionsOf, shelfOf } from "./entry";
-export { matchFoods, type NamedFood } from "./foods";
+export type { FoodLink, NamedFood } from "./foods";
 export { MONTHS, monthName, monthOf, monthShort, monthsLabel, seasonOf } from "./seasons";
 export { isWorkKey, WORKS, type Work, type WorkKey } from "./works";
 

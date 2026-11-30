@@ -54,3 +54,30 @@ test("Settings › Foods: add a food, find it by an alias, tap its row to edit i
   await expect(page.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
   await expect(page.getByRole("button", { name: /^almond meal/ })).toHaveCount(0);
 });
+
+test("Settings › Foods: a food no name finds is linked to its library entry by hand, and the link opens the entry (row 233)", async ({ page, open }) => {
+  const name = unique("Stewing steak").toLowerCase();
+  await open("/settings?section=foods");
+  await page.getByRole("button", { name: "Add food" }).click();
+  const sheet = page.getByRole("dialog", { name: "New food" });
+  await sheet.getByRole("textbox", { name: "Name" }).fill(name);
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await expect(sheet).toBeHidden();
+
+  await page.getByRole("textbox", { name: "Search foods" }).fill(name);
+  await page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  const food = page.getByRole("dialog", { name });
+  await food.getByRole("button", { name: "Edit all fields" }).click();
+  const editor = page.getByRole("dialog", { name: `Edit ${name}` });
+  await expect(editor.getByText("None of its names is in the library.")).toBeVisible();
+  await editor.getByRole("combobox", { name: "In the library" }).fill("chuck");
+  await page.getByRole("option", { name: "Chuck · Beef" }).click();
+  await expect(editor.getByText("Linked by hand.")).toBeVisible();
+  await editor.getByRole("button", { name: "Save" }).click();
+  await expect(editor).toBeHidden();
+
+  await page.getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  await expect(food.getByText("(linked by hand)")).toBeVisible();
+  await food.getByRole("link", { name: "Chuck" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Chuck" })).toBeVisible();
+});

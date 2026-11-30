@@ -24,7 +24,7 @@ const route = getRouteApi("/settings");
 type Place = { label: string; sections: (SettingsGroup["sections"][number] & { value: SettingsSectionId; count?: number })[] };
 
 export function SettingsPage() {
-  const { aisles, units, foods, foodUsage, foodPacks, tags, recipes, styleRules, plannerRules, ai, mcp, diagnostics } = route.useLoaderData();
+  const { aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, styleRules, plannerRules, ai, mcp, diagnostics } = route.useLoaderData();
   const { section } = route.useSearch();
   const navigate = route.useNavigate();
   const recent = recentCount(diagnostics, new Date());
@@ -43,9 +43,9 @@ export function SettingsPage() {
           count: foods.length,
           content:
             layout === "desktop" ? (
-              <FoodsGrid foods={foods} usage={foodUsage} packs={foodPacks} aisles={aisles} units={units} recipes={recipes} />
+              <FoodsGrid foods={foods} usage={foodUsage} packs={foodPacks} links={foodLinks} aisles={aisles} units={units} recipes={recipes} />
             ) : (
-              <FoodsList foods={foods} usage={foodUsage} packs={foodPacks} aisles={aisles} units={units} recipes={recipes} />
+              <FoodsList foods={foods} usage={foodUsage} packs={foodPacks} links={foodLinks} aisles={aisles} units={units} recipes={recipes} />
             ),
         },
         { value: at("units"), label: "Units", wide: true, count: units.length, content: <UnitsTab units={units} /> },

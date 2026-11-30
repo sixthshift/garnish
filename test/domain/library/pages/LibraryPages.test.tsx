@@ -2,6 +2,8 @@
 // search, and an entry with its cut map and the household's recipes made with
 // it, matched through the household's foods (decisions.md row 231).
 import { expect, test, vi } from "vitest";
+import { listFoods } from "../../../../src/api/rpc/foods";
+import { setFoodLink } from "../../../../src/api/rpc/library";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { byLetter } from "../../../../src/domain/library/components/desktop/DesktopLibrary";
 import { BEEF_REGIONS } from "../../../../src/domain/library/components/diagrams/BeefCuts";
@@ -16,6 +18,7 @@ const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<strin
 });
 vi.mock("../../../../src/api/rpc/recipes", local);
 vi.mock("../../../../src/api/rpc/foods", local);
+vi.mock("../../../../src/api/rpc/library", local);
 
 useTempDataDir();
 
@@ -76,6 +79,19 @@ test("a cut marks itself on its family's map, says what else it is called, and f
   expect(html).toContain("Osso buco");
   expect(html).not.toContain("Ragu");
   expect(html).toContain('href="/library/meat"');
+});
+
+test("a food the household linked by hand counts for the entry it chose, and not for the one its name found (row 233)", async () => {
+  await recipeWith("Stew", "stewing steak");
+  await recipeWith("Osso buco", "gravy beef");
+  const foods = await callServerFn(listFoods, {});
+  const id = (name: string) => foods.find((food) => food.name === name)!.id;
+  await callServerFn(setFoodLink, { foodId: id("stewing steak"), link: { by: "entry", entry: "beef-shin" } });
+  await callServerFn(setFoodLink, { foodId: id("gravy beef"), link: { by: "none" } });
+  const html = await renderRoute("/library/beef-shin");
+  expect(html).toContain("Made with stewing steak");
+  expect(html).toContain("Stew");
+  expect(html).not.toContain("Osso buco");
 });
 
 test("an entry that is not a food has no recipes to list; one no food matches says so", async () => {

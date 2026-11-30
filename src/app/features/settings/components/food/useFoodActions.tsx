@@ -3,6 +3,7 @@ import { useState } from "react";
 import { findOrCreateAisle } from "../../../../../api/rpc/aisles";
 import { deleteFood, mergeFood, usingFood } from "../../../../../api/rpc/foods";
 import { UsageConfirmDialog } from "../../../../../components/ui/UsageConfirmDialog";
+import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
 import { useMutate } from "../../../../../lib/mutate";
@@ -10,6 +11,7 @@ import { toastError } from "../../../../../lib/toast";
 import { MergeDialog } from "../MergeDialog";
 import { dedupeSummaries, foodsLabel } from "../settingsLabels";
 import { FoodEditSheet, type FoodPatch } from "./FoodEditSheet";
+import { choiceOf } from "./foodLink";
 import { saveFood } from "./saveFood";
 
 /** A food not saved yet: what Add food opens the sheet on. The empty id is how a save knows to create. */
@@ -24,6 +26,8 @@ export type FoodActionsProps = {
   aisles: readonly Aisle[];
   units: readonly Unit[];
   recipes: readonly RecipeSummary[];
+  /** The household's links to the library; given, the sheet shows "In the library" (decisions.md row 233). */
+  links?: readonly FoodLink[];
   /** After a delete lands, with the ids that went: the desktop grid drops them from its selection and its pane. */
   onDeleted?: (ids: string[]) => void;
 };
@@ -34,7 +38,7 @@ export type FoodActionsProps = {
  * names the recipes it touches, and the merge. One place, so the two lists
  * cannot drift on what Delete warns about or what Merge asks.
  */
-export function useFoodActions({ foods, packs = [], aisles, units, recipes, onDeleted }: FoodActionsProps) {
+export function useFoodActions({ foods, packs = [], aisles, units, recipes, links, onDeleted }: FoodActionsProps) {
   const mutate = useMutate();
   const [editing, setEditing] = useState<FoodRow | null>(null);
   const [deleting, setDeleting] = useState<FoodRow[] | null>(null);
@@ -104,6 +108,7 @@ export function useFoodActions({ foods, packs = [], aisles, units, recipes, onDe
           aisles={aisles}
           units={units}
           recipes={recipes}
+          library={links && choiceOf(links.find((link) => link.foodId === editing.id))}
           busy={busy}
           onCancel={() => !busy && setEditing(null)}
           onSave={(patch) => void saveEdit(patch)}

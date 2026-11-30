@@ -116,6 +116,11 @@ export const backupFoodSchema = z.object({
   skipShopping: z.boolean().default(false),
   conversions: z.array(backupConversionSchema).default([]),
   packs: z.array(backupPackSchema).default([]),
+  /**
+   * The household's link to the library (decisions.md row 233): null for none
+   * made, matched by its names; `{ entry: null }` for nothing in the library.
+   */
+  library: z.object({ entry: z.string().nullable() }).nullable().default(null),
 });
 
 // --- Recipes ----------------------------------------------------------------

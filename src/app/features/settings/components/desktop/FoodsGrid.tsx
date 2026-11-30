@@ -12,6 +12,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useStat
 import { updateFood } from "../../../../../api/rpc/foods";
 import { Menu } from "../../../../../components/ui/Menu";
 import { useWindowTableRows } from "../../../../../components/ui/useWindowTableRows";
+import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
 import { useMutate } from "../../../../../lib/mutate";
@@ -42,6 +43,7 @@ export function FoodsGrid({
   foods,
   usage,
   packs = [],
+  links = [],
   aisles,
   units,
   recipes,
@@ -49,6 +51,8 @@ export function FoodsGrid({
   foods: readonly FoodRow[];
   usage: Readonly<Record<string, number>>;
   packs?: readonly FoodPack[];
+  /** The household's links to the library (decisions.md row 233). */
+  links?: readonly FoodLink[];
   aisles: readonly Aisle[];
   units: readonly Unit[];
   recipes: readonly RecipeSummary[];
@@ -70,6 +74,7 @@ export function FoodsGrid({
   const actions = useFoodActions({
     foods,
     packs,
+    links,
     aisles,
     units,
     recipes,
@@ -308,6 +313,7 @@ export function FoodsGrid({
             aisles={aisles}
             units={units}
             packs={packs.filter((pack) => pack.foodId === open.id)}
+            link={links.find((link) => link.foodId === open.id)}
             recipes={recipes}
             usage={usage[open.id] ?? 0}
             onPatch={(patch) => void save(open, patch)}

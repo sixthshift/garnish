@@ -1,4 +1,5 @@
 import { type Entry, type IngredientEntry, isFoodEntry, type Month, parentOf, type Shelf, shelfOf } from "./entry";
+import type { FoodLink, NamedFood } from "./foods";
 
 /** Lower case, accents dropped, runs of space as one: how two names are compared. Pure. */
 export function foldName(value: string): string {
@@ -42,6 +43,45 @@ export function catalogue(entries: readonly Entry[]) {
     return [own, ...akas];
   };
 
+  // Each name a food entry answers to, to that entry: one owner a name (`ownNames`), the first if ever two.
+  const byFoodName = new Map<string, string>();
+  for (const entry of entries) for (const name of ownNames(entry)) if (!byFoodName.has(name)) byFoodName.set(name, entry.slug);
+
+  /** The families above an entry, the outermost first: Chuck's is Meat, Beef. */
+  const trail = (slug: string): Entry[] => {
+    const above: Entry[] = [];
+    const seen = new Set<string>([slug]);
+    let parent = bySlug.get(slug) && parentOf(bySlug.get(slug)!);
+    while (parent && !seen.has(parent)) {
+      const entry = bySlug.get(parent);
+      if (!entry) break;
+      above.unshift(entry);
+      seen.add(parent);
+      parent = parentOf(entry);
+    }
+    return above;
+  };
+
+  /**
+   * The entry a food is about. The household's link wins when it made one:
+   * its entry, or none when it said the food is not in the library. A link
+   * to an entry the library no longer has is passed over. Otherwise the first
+   * of the food's names (its name, plural, then aliases) an entry answers to,
+   * folded and whole: "beef stock" is not beef.
+   */
+  const entryOf = (food: NamedFood, link?: FoodLink): Entry | null => {
+    if (link) {
+      if (link.entry === null) return null;
+      const linked = bySlug.get(link.entry);
+      if (linked && isFoodEntry(linked)) return linked;
+    }
+    for (const name of [food.name, food.pluralName, ...food.aliases]) {
+      const slug = name == null ? undefined : byFoodName.get(foldName(name));
+      if (slug) return bySlug.get(slug) ?? null;
+    }
+    return null;
+  };
+
   return {
     all: entries,
 
@@ -55,20 +95,7 @@ export function catalogue(entries: readonly Entry[]) {
     /** The entries that cite a work, in the order they are written. */
     citing: (work: string): Entry[] => entries.filter((entry) => entry.sources.some((source) => source.work === work)),
 
-    /** The families above an entry, the outermost first: Chuck's is Meat, Beef. */
-    trail(slug: string): Entry[] {
-      const trail: Entry[] = [];
-      const seen = new Set<string>([slug]);
-      let parent = bySlug.get(slug) && parentOf(bySlug.get(slug)!);
-      while (parent && !seen.has(parent)) {
-        const entry = bySlug.get(parent);
-        if (!entry) break;
-        trail.unshift(entry);
-        seen.add(parent);
-        parent = parentOf(entry);
-      }
-      return trail;
-    },
+    trail,
 
     /** A shelf's entries with no parent above them, in the order they are written: Ingredients is its outermost families. */
     shelf: (shelf: Shelf): Entry[] => entries.filter((entry) => shelfOf(entry) === shelf && parentOf(entry) === undefined),
@@ -112,6 +139,24 @@ export function catalogue(entries: readonly Entry[]) {
       const entry = bySlug.get(slug);
       if (!entry || !isFoodEntry(entry)) return [];
       return [...new Set([entry, ...descendants(slug)].flatMap(ownNames))];
+    },
+
+    /** The entries a food can be linked to: every food entry, in the order they are written. */
+    foodEntries: (): Entry[] => entries.filter(isFoodEntry),
+
+    entryOf,
+
+    /**
+     * The household's foods an entry is about, in their order: each whose
+     * entry (`entryOf`, the household's links first) is this one or one under
+     * it, so the Beef page lists the foods that are Chuck. Pure.
+     */
+    foodsOf<F extends NamedFood>(slug: string, foods: readonly F[], links: readonly FoodLink[]): F[] {
+      const linkOf = new Map(links.map((link) => [link.foodId, link]));
+      return foods.filter((food) => {
+        const entry = entryOf(food, linkOf.get(food.id));
+        return entry !== null && (entry.slug === slug || trail(entry.slug).some((above) => above.slug === slug));
+      });
     },
   };
 }

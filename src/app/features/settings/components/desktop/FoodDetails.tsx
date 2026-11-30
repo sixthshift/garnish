@@ -8,8 +8,10 @@ import { Select } from "@sixthshift/design-system/select";
 import { TagChip } from "@sixthshift/design-system/tag-chip";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
+import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
+import { FoodLibraryLink } from "../food/FoodLibraryLink";
 import { useFoodUsage } from "../food/useFoodUsage";
 import { conversionsText, packsText, parseAliasList } from "./foodGrid";
 
@@ -27,6 +29,8 @@ export type FoodDetailsProps = {
   units: readonly Unit[];
   /** This food's sizes. */
   packs: readonly FoodPack[];
+  /** The household's link to the library for this food, if it made one (decisions.md row 233). */
+  link?: FoodLink;
   /** Every recipe, to name the one this food is made by. */
   recipes: readonly RecipeSummary[];
   /** How many recipes use it, from the page's loader, shown before the list arrives. */
@@ -47,7 +51,7 @@ export type FoodDetailsProps = {
  * (sizes, conversions, plural, made by a recipe) are shown here and changed in
  * the sheet, which already edits them well, rather than built twice.
  */
-export function FoodDetails({ food, aisles, units, packs, recipes, usage, onPatch, onClose, onEdit, onMerge, onDelete }: FoodDetailsProps) {
+export function FoodDetails({ food, aisles, units, packs, link, recipes, usage, onPatch, onClose, onEdit, onMerge, onDelete }: FoodDetailsProps) {
   const [adding, setAdding] = useState<string | null>(null);
   const using = useFoodUsage(food.id);
   // A half-typed alias belongs to the food it was typed on.
@@ -127,6 +131,9 @@ export function FoodDetails({ food, aisles, units, packs, recipes, usage, onPatc
         <Fact term="Plural">{food.pluralName ?? "—"}</Fact>
         <Fact term="Sold in">{sizes === "" ? "—" : sizes}</Fact>
         <Fact term="Converts">{conversions === "" ? "—" : conversions}</Fact>
+        <Fact term="Library">
+          <FoodLibraryLink food={food} link={link} />
+        </Fact>
         <Fact term="Made by">
           {madeBy === null ? (
             "—"

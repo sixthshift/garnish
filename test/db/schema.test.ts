@@ -100,6 +100,7 @@ test("the migrations create every table in architecture.md", () => {
     "diagnostic_event",
     "food",
     "food_conversion",
+    "food_library",
     "food_pack",
     "ingredient",
     "mcp_pairing",

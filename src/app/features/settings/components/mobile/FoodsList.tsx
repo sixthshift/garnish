@@ -11,6 +11,7 @@ import { type PointerEvent, useLayoutEffect, useMemo, useRef, useState } from "r
 import { PlusIcon } from "../../../../../components/ui/icons";
 import { Menu } from "../../../../../components/ui/Menu";
 import { SwipeRow } from "../../../../../components/ui/SwipeRow";
+import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
 import { useMutate } from "../../../../../lib/mutate";
@@ -61,6 +62,8 @@ export type FoodsListProps = {
   foods: readonly FoodRow[];
   usage: Readonly<Record<string, number>>;
   packs?: readonly FoodPack[];
+  /** The household's links to the library (decisions.md row 233). */
+  links?: readonly FoodLink[];
   aisles: readonly Aisle[];
   units: readonly Unit[];
   recipes: readonly RecipeSummary[];
@@ -77,12 +80,12 @@ export type FoodsListProps = {
  * drawn once, over the list, for the row it is on, since a drawn row is
  * placed by the virtual list and cannot stick by itself.
  */
-export function FoodsList({ foods, usage, packs = [], aisles, units, recipes }: FoodsListProps) {
+export function FoodsList({ foods, usage, packs = [], links = [], aisles, units, recipes }: FoodsListProps) {
   const _mutate = useMutate();
   const [query, setQuery] = useState("");
   const [onHandOnly, setOnHandOnly] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const actions = useFoodActions({ foods, packs, aisles, units, recipes });
+  const actions = useFoodActions({ foods, packs, links, aisles, units, recipes });
   // A tap's change shows at once, before the reload brings it back saved.
   const { shown: withPending, save: saveFood } = usePendingFoods(foods);
   const shown = useMemo(() => withPending.filter((food) => !onHandOnly || food.skipShopping), [withPending, onHandOnly]);
@@ -223,6 +226,7 @@ export function FoodsList({ foods, usage, packs = [], aisles, units, recipes }: 
       {open !== null && (
         <FoodSheet
           food={open}
+          link={links.find((link) => link.foodId === open.id)}
           aisles={aisles}
           usage={usage[open.id] ?? 0}
           onPatch={(patch) => void save(open, patch)}
