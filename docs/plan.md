@@ -41,7 +41,7 @@ Rules:
 The section, its pages, the tab bar's place and a first batch of content (Meat › Beef and its eleven cuts with the cut map, Tomatoes and five varieties, three techniques, three pieces of equipment, doneness, the seasons, five terms) are in. The UI is refined in place with Jason; what is left:
 
 - [ ] **M53.2 Chapter 1's drawings.** Heat moving (conduction, convection, radiation), the browning temperature ladder, proteins setting by temperature, an emulsion forming; in the beef map's style, placed among the paragraphs.
-- [ ] **M53.3 Checking the figures the writers could not.** Each chapter's writer listed what it wrote from memory (brine strengths, smoke points, Australian seasons for fruit and vegetables, cooking times, a few standards' exact limits); check each against its authority and correct or cut it.
+- [ ] **M53.3 Checking the figures the writers could not.** Each chapter's writer listed what it wrote from memory (brine strengths, smoke points, Australian seasons for fruit and vegetables, cooking times, a few standards' exact limits); check each against its authority and correct or cut it (`docs/library-unverified.md` lists them by chapter).
 - [ ] **M53.4 Maps for lamb, pork and chicken**, in the beef map's style, each family's regions its members exactly.
 - [ ] **M53.5 Correcting a match.** Settings › Foods links a food to an entry or unlinks it; the correction is kept (a table of the household's, so it is in the backup) and wins over the names.
 - [ ] **M53.6 A note on an entry.** The household's line on any entry, kept and backed up.
