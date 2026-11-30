@@ -7,11 +7,12 @@ import { Page } from "../../../../components/Page";
 import { RecipeLink } from "../../../../components/recipe/RecipeLink";
 import { recipeImageUrl } from "../../../../lib/images";
 import type { RecipeSummary } from "../../../recipes/recipe";
-import { type Entry, type Month, SHELF_LABEL, shelfOf } from "../../library";
+import { type Entry, type Month, SHELF_LABEL, sectionsOf, shelfOf } from "../../library";
 import { Diagram } from "../diagrams/Diagram";
 import { DiagramKey, drawingFor, EntryArticle, EntryAside, entriesOf } from "../EntryArticle";
-import { EntryChips } from "../EntryRows";
+import { EntryRows } from "../EntryRows";
 import { madeWith } from "../YourRecipes";
+import { OnThisPage } from "./OnThisPage";
 
 /** The household's recipes made with it, as photo tiles. */
 function RecipeTiles({ recipes, foods }: { recipes: readonly RecipeSummary[]; foods: readonly string[] }) {
@@ -49,12 +50,14 @@ function RecipeTiles({ recipes, foods }: { recipes: readonly RecipeSummary[]; fo
 }
 
 /**
- * One entry on a desktop (decisions.md rows 207, 231): the name set large,
- * the family's drawing across the page with the entry lit on it, then the
- * entry as a standard article, read top to bottom at a reading width (a
- * family's members under its text), with what it points to (what a
- * technique suits, what to read next) in a column beside it, and the household's recipes as photos
- * under both. The seasons, a calendar, take the page's width.
+ * One entry on a desktop (decisions.md rows 207, 231, 232): a standard
+ * article, its sections read top to bottom at a reading width, with a column
+ * beside it that stays in view while it is read: the article's own contents,
+ * what a technique suits, what to read next. The two sit together in the
+ * middle of the page, the name and its line over the article, so the page is
+ * balanced at any width rather than set against its left edge. A family's
+ * drawing spans both, above; its members follow its text; the household's
+ * recipes run under both. The seasons, a calendar, take the whole width.
  */
 export function DesktopEntry({
   entry,
@@ -73,97 +76,101 @@ export function DesktopEntry({
 }) {
   const plate = drawingFor(entry);
   const related = entriesOf(entry.related);
-  // A family's members are its substance, read under its text; what a technique suits is a pointer, beside it.
   const family = entry.kind === "family";
-  const pointsOn = (entry.kind === "technique" && (entry.suits?.length ?? 0) > 0) || related.length > 0;
+  const headings = sectionsOf(entry.body).flatMap((section) => (section.heading === undefined ? [] : [section.heading]));
+  const suits = entry.kind === "technique" && (entry.suits?.length ?? 0) > 0;
   const wide = entry.kind === "calendar";
+  const rail = !wide && (headings.length >= 2 || suits || related.length > 0);
 
   return (
-    <Page width="full" as="article" className="gap-8">
-      <header className="flex flex-col gap-3 border-b border-border-normal pb-6">
-        <nav aria-label="Where this is" className="text-sm text-fg-subtle">
-          <ol className="flex flex-wrap items-center gap-x-1.5">
-            <li>
-              <Link to="/library" className="hover:text-fg-normal hover:underline">
-                Library
-              </Link>
-            </li>
-            {(trail.length === 0 ? [null] : trail).map((up) => (
-              <Fragment key={up?.slug ?? "shelf"}>
-                <li aria-hidden="true">›</li>
-                <li>
-                  {up ? (
-                    <Link to="/library/$slug" params={{ slug: up.slug }} className="hover:text-fg-normal hover:underline">
-                      {up.name}
-                    </Link>
-                  ) : (
-                    SHELF_LABEL[shelfOf(entry)]
-                  )}
-                </li>
-              </Fragment>
-            ))}
-          </ol>
-        </nav>
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-          <div className="flex max-w-[60ch] flex-col gap-2">
-            <h1 className="font-display text-5xl font-semibold tracking-tight text-fg-strong">{entry.name}</h1>
-            <p className="text-xl leading-snug text-fg-subtle">{entry.summary}</p>
-          </div>
-          {also.length > 0 && (
-            <div className="flex max-w-[40rem] flex-col items-end gap-1.5">
-              <span className="text-xs tracking-wide text-fg-subtle uppercase">Also called</span>
-              <ul className="flex flex-wrap justify-end gap-1.5">
-                {also.map((name) => (
-                  <li key={name} className="rounded-full bg-bg-subtle-pressed px-2.5 py-0.5 text-sm">
-                    {name}
+    <Page width="full" as="article" className="items-center">
+      <div
+        className={cn(
+          "grid w-full items-start gap-x-12 gap-y-8",
+          rail ? "max-w-[66rem] grid-cols-[minmax(0,1fr)_16rem]" : wide ? "max-w-none" : "max-w-[46rem]"
+        )}
+      >
+        <header className="col-span-full flex flex-col gap-3">
+          <nav aria-label="Where this is" className="text-sm text-fg-subtle">
+            <ol className="flex flex-wrap items-center gap-x-1.5">
+              <li>
+                <Link to="/library" className="hover:text-fg-normal hover:underline">
+                  Library
+                </Link>
+              </li>
+              {(trail.length === 0 ? [null] : trail).map((up) => (
+                <Fragment key={up?.slug ?? "shelf"}>
+                  <li aria-hidden="true">›</li>
+                  <li>
+                    {up ? (
+                      <Link to="/library/$slug" params={{ slug: up.slug }} className="hover:text-fg-normal hover:underline">
+                        {up.name}
+                      </Link>
+                    ) : (
+                      SHELF_LABEL[shelfOf(entry)]
+                    )}
                   </li>
-                ))}
-              </ul>
-            </div>
+                </Fragment>
+              ))}
+            </ol>
+          </nav>
+          <h1 className="font-display text-5xl font-semibold tracking-tight text-fg-strong">{entry.name}</h1>
+          <p className="max-w-[46rem] text-xl leading-snug text-fg-subtle">{entry.summary}</p>
+          {also.length > 0 && (
+            <p className="max-w-[46rem] text-sm text-fg-subtle">
+              <span className="font-medium text-fg-normal">Also called</span> {also.join(", ")}
+            </p>
           )}
-        </div>
-      </header>
+        </header>
 
-      {plate?.diagram && (
-        <Card size="lg" className="flex flex-col items-center gap-3">
-          <figure className="flex w-full flex-col items-center gap-3">
-            <Diagram id={plate.diagram} current={entry.slug === plate.slug ? undefined : entry.slug} className="max-h-[26rem]" />
-            <figcaption className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
-              <DiagramKey />
-              {entry.slug !== plate.slug && (
-                <span className="text-xs text-fg-subtle">
-                  Lit on the{" "}
-                  <Link to="/library/$slug" params={{ slug: plate.slug }} className="underline underline-offset-2">
-                    {plate.name.toLowerCase()}
-                  </Link>
-                </span>
-              )}
-            </figcaption>
-          </figure>
-        </Card>
-      )}
+        {plate?.diagram && (
+          <Card size="lg" className="col-span-full flex flex-col items-center gap-3">
+            <figure className="flex w-full flex-col items-center gap-3">
+              <Diagram id={plate.diagram} current={entry.slug === plate.slug ? undefined : entry.slug} className="max-h-[26rem]" />
+              <figcaption className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
+                <DiagramKey />
+                {entry.slug !== plate.slug && (
+                  <span className="text-xs text-fg-subtle">
+                    Lit on the{" "}
+                    <Link to="/library/$slug" params={{ slug: plate.slug }} className="underline underline-offset-2">
+                      {plate.name.toLowerCase()}
+                    </Link>
+                  </span>
+                )}
+              </figcaption>
+            </figure>
+          </Card>
+        )}
 
-      <div className={cn("grid items-start gap-10", pointsOn && !wide && "grid-cols-[minmax(0,46rem)_minmax(15rem,22rem)]")}>
-        <div className={cn("flex min-w-0 flex-col gap-6", !wide && "max-w-[46rem]")}>
+        <div className="flex min-w-0 flex-col gap-6">
           <EntryArticle entry={entry} now={now} drawn={false} />
           {family && <EntryAside entry={entry} />}
         </div>
-        {pointsOn && (
-          <aside aria-label="Beside it" className="flex flex-col gap-6">
+
+        {rail && (
+          <aside
+            aria-label="Beside it"
+            className="sticky top-[calc(var(--top-bar)+1.5rem)] flex max-h-[calc(100dvh-var(--top-bar)-3rem)] flex-col gap-8 overflow-y-auto"
+          >
+            <OnThisPage headings={headings} />
             {!family && <EntryAside entry={entry} />}
             {related.length > 0 && (
-              <section aria-labelledby="related" className="flex flex-col gap-2">
+              <section aria-labelledby="related" className="flex flex-col gap-2.5">
                 <SectionTitle as="h2" id="related">
                   Read next
                 </SectionTitle>
-                <EntryChips entries={related} />
+                <EntryRows entries={related} />
               </section>
             )}
           </aside>
         )}
-      </div>
 
-      {recipes !== null && <RecipeTiles recipes={recipes} foods={foods} />}
+        {recipes !== null && (
+          <div className="col-span-full">
+            <RecipeTiles recipes={recipes} foods={foods} />
+          </div>
+        )}
+      </div>
     </Page>
   );
 }

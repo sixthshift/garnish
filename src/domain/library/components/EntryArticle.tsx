@@ -4,6 +4,7 @@ import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Markdown } from "../../../components/ui/Markdown";
+import { slugify } from "../../../lib/names";
 import {
   type Entry,
   type FamilyEntry,
@@ -21,15 +22,18 @@ import { Diagram, TONE_LABEL, TONE_SWATCH } from "./diagrams/Diagram";
 import { EntryChips, EntryRows } from "./EntryRows";
 import { SeasonCalendar } from "./SeasonCalendar";
 
+/** A section heading's anchor in an article, so the contents beside it on a desktop can jump to it. */
+export const sectionId = (heading: string) => `s-${slugify(heading)}`;
+
 /** A heading in an article: its own sections and the data set among them (Season, Instead). */
 function ArticleHeading({ children }: { children: ReactNode }) {
   return <h2 className="font-display text-2xl font-semibold tracking-tight text-fg-strong">{children}</h2>;
 }
 
 /** One titled part of an article. Nothing to say, nothing drawn. */
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section id={id} className="flex scroll-mt-[calc(var(--top-bar)+1.5rem)] flex-col gap-3">
       <ArticleHeading>{title}</ArticleHeading>
       {children}
     </section>
@@ -47,7 +51,7 @@ export function ArticleBody({ body }: { body: string }) {
           // biome-ignore lint/suspicious/noArrayIndexKey: an article's sections are fixed text; the opening has no heading to key by.
           <Markdown key={index} source={section.text} className={prose} />
         ) : (
-          <Section key={section.heading} title={section.heading}>
+          <Section key={section.heading} id={sectionId(section.heading)} title={section.heading}>
             <Markdown source={section.text} className={prose} />
           </Section>
         )
@@ -59,8 +63,12 @@ export function ArticleBody({ body }: { body: string }) {
 /** Where an entry's knowledge comes from: each work cited, and where in it, opening the work's page. */
 export function Sources({ entry }: { entry: Entry }) {
   return (
-    <section aria-labelledby="sources" className="flex flex-col gap-2 border-t border-border-subtle pt-5">
-      <SectionTitle as="h2" id="sources">
+    <section
+      id="sources"
+      aria-labelledby="sources-title"
+      className="flex scroll-mt-[calc(var(--top-bar)+1.5rem)] flex-col gap-2 border-t border-border-subtle pt-5"
+    >
+      <SectionTitle as="h2" id="sources-title">
         Sources
       </SectionTitle>
       <ul className="flex flex-col gap-1.5 text-sm leading-snug text-fg-subtle">
