@@ -384,5 +384,24 @@ export function contentsProblems(chapters: readonly Chapter[], entries: readonly
   return problems;
 }
 
+/** A chapter's articles as its page lists them: by what they are, theory first and the terms last. Empty groups are left out. */
+const GROUPS: readonly { title: string; kinds: readonly ContentsKind[] }[] = [
+  { title: "Theory", kinds: ["essay"] },
+  { title: "Techniques", kinds: ["technique"] },
+  { title: "Ingredients", kinds: ["family", "ingredient"] },
+  { title: "Equipment", kinds: ["equipment"] },
+  { title: "Tables", kinds: ["table", "calendar"] },
+  { title: "Terms", kinds: ["term"] },
+];
+
+export function chapterGroups(chapter: Chapter): { title: string; items: ContentsItem[] }[] {
+  return GROUPS.map(({ title, kinds }) => ({ title, items: chapter.items.filter((each) => kinds.includes(each.kind)) })).filter(
+    (group) => group.items.length > 0
+  );
+}
+
+/** The chapter at an address, or undefined. */
+export const chapterOf = (slug: string) => CONTENTS.find((chapter) => chapter.slug === slug);
+
 /** How many of a chapter's articles are written. */
 export const writtenCount = (chapter: Chapter) => chapter.items.filter((each) => each.slug !== undefined).length;

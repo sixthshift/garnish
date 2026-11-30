@@ -5,7 +5,7 @@ import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { Link } from "@tanstack/react-router";
 import { Page } from "../../../../components/Page";
 import { type Entry, library } from "../../library";
-import { Contents } from "../Contents";
+import { ChapterTiles } from "../Contents";
 
 const link = "underline-offset-[3px] decoration-border-strong hover:underline focus-visible:underline";
 
@@ -35,8 +35,8 @@ const views = [
 
 /**
  * A desktop's library (decisions.md rows 207, 231), for now its index, read
- * two ways: the contents, chapter by chapter as a textbook's, with what is
- * still to be written in grey; or every entry A to Z, as the index at the
+ * two ways: the contents, the chapters as tiles that open onto their pages,
+ * as a textbook's; or every entry A to Z, as the index at the
  * back of a book, with the letters to jump by. A search over both. A family
  * is set bold, since it opens onto more. The front page the library will
  * have is still being found (`docs/mockups/library.html`); this is what
@@ -120,9 +120,7 @@ export function DesktopLibrary({
           )}
         </section>
       ) : view === "contents" ? (
-        <Card size="lg" className="px-10 py-8">
-          <Contents />
-        </Card>
+        <ChapterTiles />
       ) : (
         <Card size="lg" className="columns-[15rem] gap-10 px-10 py-8">
           {letters.map(([letter, entries]) => (

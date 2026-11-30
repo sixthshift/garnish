@@ -3,7 +3,7 @@ import { CONTENT } from "./content";
 
 export { type Catalogue, catalogue, foldName } from "./catalogue";
 export { libraryProblems } from "./check";
-export { type Chapter, CONTENTS, type ContentsItem, type ContentsKind, contentsProblems, writtenCount } from "./contents";
+export { type Chapter, CONTENTS, type ContentsItem, type ContentsKind, chapterGroups, chapterOf, contentsProblems, writtenCount } from "./contents";
 export type {
   CalendarEntry,
   DiagramId,

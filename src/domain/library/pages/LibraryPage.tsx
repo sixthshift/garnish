@@ -3,7 +3,7 @@ import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { Page, PageHeader } from "../../../components/Page";
 import { useLayout } from "../../../lib/useLayout";
-import { Contents } from "../components/Contents";
+import { ChapterTiles } from "../components/Contents";
 import { DesktopLibrary, type LibraryView } from "../components/desktop/DesktopLibrary";
 import { EntryChips, EntryRows } from "../components/EntryRows";
 import { type Entry, library, monthName, monthOf, SHELF_LABEL, SHELVES } from "../library";
@@ -80,7 +80,7 @@ export function LibraryPage() {
             <SectionTitle as="h2" id="contents">
               Contents
             </SectionTitle>
-            <Contents />
+            <ChapterTiles compact />
           </section>
         </>
       )}

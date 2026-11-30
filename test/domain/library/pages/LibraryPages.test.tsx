@@ -5,7 +5,7 @@ import { expect, test, vi } from "vitest";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { byLetter } from "../../../../src/domain/library/components/desktop/DesktopLibrary";
 import { BEEF_REGIONS } from "../../../../src/domain/library/components/diagrams/BeefCuts";
-import { library } from "../../../../src/domain/library/library";
+import { CONTENTS, library } from "../../../../src/domain/library/library";
 import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
 import { renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
@@ -87,20 +87,37 @@ test("an unknown entry is not found", async () => {
   expect(await renderRoute("/library/no-such-thing")).toContain(">Not found</h1>");
 });
 
-test("a desktop's library opens on the contents: the chapters in order, what is written linked, what is to come in grey", async () => {
+test("a desktop's library opens on the contents: the fifteen chapters as tiles, each opening its page", async () => {
   const html = await renderRoute("/library", "desktop");
   expect(html).toContain(">Contents</h1>");
+  for (const chapter of CONTENTS) expect(html).toContain(`href="/library/chapters/${chapter.slug}"`);
   expect(html.indexOf("How cooking works")).toBeLessThan(html.indexOf("Food safety"));
-  expect(html).toContain('href="/library/braising"');
-  expect(html).toContain('What heat does<span class="sr-only"> (to come)</span>');
-  // A written family lists what it holds.
-  expect(html).toContain("Chuck, Rib");
 });
 
-test("the phone's library ends with the contents", async () => {
+test("the phone's library ends with the chapters", async () => {
   const html = await renderRoute("/library");
-  expect(html).toContain('id="contents"');
-  expect(html).toContain("How cooking works");
+  expect(html).toContain('aria-label="Chapters"');
+  expect(html).toContain('href="/library/chapters/how-cooking-works"');
+});
+
+test("a chapter's page: its articles by what they are, the written linked with their line, the rest to come", async () => {
+  for (const layout of ["mobile", "desktop"] as const) {
+    const html = await renderRoute("/library/chapters/heat-and-its-methods", layout);
+    expect(html).toContain("Heat and its methods</h1>");
+    expect(html.indexOf(">Theory</h2>")).toBeLessThan(html.indexOf(">Techniques</h2>"));
+    expect(html.indexOf(">Techniques</h2>")).toBeLessThan(html.indexOf(">Terms</h2>"));
+    expect(html).toContain('href="/library/braising"');
+    expect(html).toContain(library.get("braising")?.summary);
+    expect(html).toContain('Stewing<span class="sr-only"> (to come)</span>');
+  }
+  const desktop = await renderRoute("/library/chapters/meat", "desktop");
+  // A written family lists what it holds; the chapters to step to sit beside.
+  expect(desktop).toContain("Chuck, Rib");
+  expect(desktop).toMatch(/aria-current="page"[^>]*href="\/library\/chapters\/meat"|href="\/library\/chapters\/meat"[^>]*aria-current="page"/);
+});
+
+test("an unknown chapter is not found", async () => {
+  expect(await renderRoute("/library/chapters/no-such-chapter")).toContain(">Not found</h1>");
 });
 
 test("a desktop's A to Z: every entry under its letter, the letters to jump by", async () => {

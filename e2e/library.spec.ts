@@ -32,3 +32,19 @@ test("the library is a place on the tab bar: search, a cut map to press, and the
   await expect(page.getByRole("heading", { level: 1, name: "Beef" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Brisket", exact: true }).first()).toBeVisible();
 });
+
+test("the contents open a chapter, and a chapter its written articles", async ({ page, open }) => {
+  await open("/library");
+  await page
+    .getByRole("list", { name: "Chapters" })
+    .getByRole("link", { name: /Chapter 5: Meat/ })
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: /Meat/ })).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "Articles written" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.getByRole("link", { name: "Beef", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Beef" })).toBeVisible();
+  await page.goBack();
+  await page.getByRole("link", { name: "Contents" }).click();
+  await expect(page.getByRole("list", { name: "Chapters" })).toBeVisible();
+});
