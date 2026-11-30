@@ -41,7 +41,6 @@ Rules:
 The section, its pages, the tab bar's place and a first batch of content (Meat › Beef and its eleven cuts with the cut map, Tomatoes and five varieties, three techniques, three pieces of equipment, doneness, the seasons, five terms) are in. The UI is refined in place with Jason; what is left:
 
 - [ ] **M53.2 Chapter 1's drawings.** Heat moving (conduction, convection, radiation), the browning temperature ladder, proteins setting by temperature, an emulsion forming; charts in code, any picture traced from a public-domain plate (decisions.md row 234), placed among the paragraphs.
-- [ ] **M53.3 The weaker sources.** Every figure has been taken to its primary source but one: López-Alt's steak-salting window, attributed to him and consistent across every account, waits on a reading of *The Food Lab*'s steak chapter (`docs/library-unverified.md`).
 - [ ] **M53.4 A map for chicken**, traced like Beeton's beef, lamb and pork (decisions.md row 234; lamb and pork are done), every member of the family numbered or keyed.
 - [ ] **M53.6 A note on an entry.** The household's line on any entry, kept and backed up.
 - [ ] **M53.7 From where you are.** An ingredient line opens its food's entry; In season on Home; the sprig's search finds entries.
