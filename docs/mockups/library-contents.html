@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library contents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!--
+  The library's contents page (docs/library-contents.md), three ways:
+    A  a printed book's contents: a numeral, the title, an italic intro, the articles grouped by kind
+    B  chapter blocks: one panel a chapter, its progress and its first articles
+    C  two levels: the fifteen chapters as tiles; a chapter opens onto its own page
+  Each drawn twice: with the design system as it is today (garnish's tokens:
+  strong ink = normal ink, one grey below it, Inter only below h1, no icons,
+  Card the only container), and with the four changes proposed for it (a
+  middle ink, a reading serif and a label style, a small icon set, a plain
+  section surface). The data is the real contents, 221 articles.
+  One file, no build. State is in the address: #A-today-desk.
+-->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #2b2420; font: 14px/1.45 "Inter", system-ui, sans-serif; }
+button { font: inherit; }
+.bar { position: sticky; top: 0; z-index: 9; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: #1d1714; color: #e8ddd6; }
+.bar .grp { display: flex; gap: 4px; align-items: center; }
+.bar .lbl { font-size: 12px; color: #b8a192; margin-right: 4px; }
+.bar button { background: transparent; color: #e8ddd6; border: 1px solid #5e4b40; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.bar button.on { background: #e8ddd6; color: #1d1714; border-color: #e8ddd6; }
+.bar .note { font-size: 12px; color: #b8a192; flex-basis: 100%; }
+.stage { padding: 20px; display: flex; justify-content: center; }
+.frame { transform-origin: top center; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 40px #0008; }
+
+/* ---------- tokens ---------- */
+.today {
+  --page: #faf6f4; --paper: #fefcfb; --line: #f2ebe7; --line2: #e8ddd6;
+  --ink-strong: #211916; --ink: #211916; --ink-mid: #7d6555; --ink-subtle: #7d6555; --ink-faint: #7d6555;
+  --brand: #2c666c; --brand-soft: #d6eef0;
+}
+.improved {
+  --page: #f8f3ef; --paper: #fffdfb; --line: #efe6e0; --line2: #e2d5cc; --plain: #f2ebe6;
+  --ink-strong: #120c0a; --ink: #2a201b; --ink-mid: #5e4b40; --ink-subtle: #8a7262; --ink-faint: #b8a192;
+  --brand: #2c666c; --brand-soft: #d6eef0;
+}
+.page { background: var(--page); color: var(--ink); min-height: 900px; }
+.page a { color: inherit; text-decoration: none; }
+.page a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.serif { font-family: "Fraunces", Georgia, serif; font-optical-sizing: auto; }
+
+/* app chrome, the same in all */
+.top { display: flex; align-items: center; gap: 22px; padding: 12px 28px; border-bottom: 1px solid var(--line2); background: var(--paper); font-size: 13px; }
+.top b { font-family: "Fraunces", serif; font-size: 17px; }
+.top .on { background: var(--line2); padding: 4px 10px; border-radius: 8px; }
+.top .q { margin-left: auto; margin-right: auto; width: 360px; border: 1px solid var(--line2); border-radius: 8px; padding: 5px 10px; color: var(--ink-subtle); }
+.tabs { display: flex; justify-content: space-around; border-top: 1px solid var(--line2); background: var(--paper); padding: 10px 0 14px; font-size: 10px; color: var(--ink-subtle); position: sticky; bottom: 0; }
+
+.wrap { padding: 32px 40px 64px; }
+.phone .wrap { padding: 16px 16px 40px; }
+.hdr { text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; margin-bottom: 28px; }
+.hdr h1 { font-family: "Fraunces", serif; font-size: 48px; font-weight: 600; margin: 0; color: var(--ink-strong); letter-spacing: -0.01em; }
+.phone .hdr h1 { font-size: 32px; }
+.hdr .search { width: min(560px, 100%); border: 1px solid var(--line2); background: var(--paper); border-radius: 10px; padding: 9px 12px; color: var(--ink-subtle); text-align: left; }
+.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; font-size: 12px; }
+.seg span { padding: 5px 12px; } .seg .on { background: var(--line2); }
+
+/* label: today's SectionTitle vs the proposed */
+.today .label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-subtle); font-weight: 500; }
+.improved .label { font-size: 12.5px; font-weight: 600; color: var(--ink-mid); letter-spacing: .01em; }
+
+.card { background: var(--paper); border: 1px solid var(--line2); border-radius: 16px; padding: 28px 32px; }
+.phone .card { padding: 18px; border-radius: 12px; }
+.today .written { color: var(--ink-strong); font-weight: 500; }
+.today .planned { color: var(--ink-subtle); }
+.improved .written { color: var(--ink-strong); font-weight: 500; }
+.improved .planned { color: var(--ink-mid); }
+.mark { display: inline-flex; vertical-align: -2px; margin-left: 5px; color: var(--ink-faint); }
+.today .mark { font-size: 11px; vertical-align: 0; color: var(--ink-subtle); }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); margin-right: 8px; vertical-align: 2px; }
+.nodot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--ink-faint); margin-right: 8px; vertical-align: 2px; }
+.members { display: block; font-size: 12px; color: var(--ink-subtle); line-height: 1.35; margin: 1px 0 2px; }
+.improved .members { padding-left: 14px; }
+.count { font-size: 12px; color: var(--ink-subtle); font-variant-numeric: tabular-nums; }
+.bar-p { height: 4px; background: var(--line2); border-radius: 4px; overflow: hidden; }
+.bar-p i { display: block; height: 100%; background: var(--brand); }
+
+/* ---------- A: a book's contents ---------- */
+.A-ch { display: grid; grid-template-columns: 110px 1fr; gap: 0 28px; padding: 28px 0; border-top: 1px solid var(--line2); }
+.A-ch:first-child { border-top: 0; padding-top: 4px; }
+.phone .A-ch { grid-template-columns: 1fr; padding: 22px 0; }
+.A-num { font-size: 72px; line-height: .9; color: var(--ink-faint); font-weight: 400; }
+.today .A-num { font-family: "Inter", sans-serif; font-size: 40px; font-weight: 300; color: var(--ink-subtle); }
+.phone .A-num { font-size: 40px; margin-bottom: 4px; }
+.A-title { margin: 0; font-size: 28px; font-weight: 600; color: var(--ink-strong); display: flex; align-items: baseline; gap: 14px; }
+.today .A-title { font-family: "Inter", sans-serif; font-size: 20px; }
+.A-title .count { margin-left: auto; font-weight: 400; }
+.A-intro { margin: 4px 0 16px; font-size: 16px; color: var(--ink-mid); max-width: 60ch; }
+.improved .A-intro { font-family: "Fraunces", serif; font-style: italic; font-size: 17px; }
+.today .A-intro { font-size: 13px; color: var(--ink-subtle); }
+.A-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px 32px; }
+.A-groups ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.A-terms { grid-column: 1 / -1; font-size: 13px; color: var(--ink-mid); }
+.A-terms .written { font-weight: 500; }
+
+/* ---------- B: chapter blocks ---------- */
+.B-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
+.phone .B-grid { grid-template-columns: 1fr; gap: 14px; }
+.B-ch { display: flex; flex-direction: column; gap: 10px; padding: 24px 26px; border-radius: 16px; }
+.today .B-ch { background: var(--paper); border: 1px solid var(--line2); }
+.improved .B-ch { background: var(--plain); }
+.B-head { display: flex; align-items: baseline; gap: 12px; }
+.B-num { font-size: 40px; line-height: 1; color: var(--ink-faint); }
+.today .B-num { font-family: "Inter", sans-serif; font-weight: 300; font-size: 28px; color: var(--ink-subtle); }
+.B-title { margin: 0; font-size: 22px; font-weight: 600; color: var(--ink-strong); }
+.today .B-title { font-family: "Inter", sans-serif; font-size: 17px; }
+.B-intro { margin: 0; color: var(--ink-mid); font-size: 14.5px; }
+.improved .B-intro { font-family: "Fraunces", serif; font-style: italic; font-size: 15.5px; }
+.today .B-intro { font-size: 13px; color: var(--ink-subtle); }
+.B-meta { display: flex; align-items: center; gap: 12px; } .B-meta .bar-p { flex: 1; }
+.B-list { list-style: none; margin: 4px 0 0; padding: 0; columns: 2; column-gap: 20px; }
+.B-list li { break-inside: avoid; padding: 2px 0; }
+.B-more { font-size: 13px; color: var(--ink-mid); margin-top: auto; padding-top: 6px; }
+.improved .B-more { color: var(--brand); font-weight: 500; }
+
+/* ---------- C: two levels ---------- */
+.C-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.phone .C-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+.C-tile { display: flex; flex-direction: column; gap: 8px; padding: 20px 22px 18px; border-radius: 16px; cursor: pointer; min-height: 200px; }
+.phone .C-tile { min-height: 150px; padding: 14px; }
+.today .C-tile { background: var(--paper); border: 1px solid var(--line2); }
+.improved .C-tile { background: var(--paper); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line2); }
+.C-tile:hover { border-color: var(--ink-faint); }
+.C-num { font-size: 54px; line-height: .9; color: var(--ink-faint); }
+.today .C-num { font-family: "Inter", sans-serif; font-weight: 300; font-size: 30px; color: var(--ink-subtle); }
+.phone .C-num { font-size: 34px; }
+.C-title { margin: 0; font-size: 20px; font-weight: 600; color: var(--ink-strong); line-height: 1.15; }
+.today .C-title { font-family: "Inter", sans-serif; font-size: 16px; }
+.phone .C-title { font-size: 16px; }
+.C-intro { margin: 0; font-size: 13px; color: var(--ink-mid); flex: 1; }
+.improved .C-intro { font-family: "Fraunces", serif; font-style: italic; font-size: 14px; }
+.today .C-intro { color: var(--ink-subtle); }
+.phone .C-intro { display: none; }
+.C-foot { display: flex; align-items: center; gap: 10px; } .C-foot .bar-p { flex: 1; }
+.C-back { font-size: 13px; color: var(--ink-mid); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; margin-bottom: 18px; }
+.C-page { display: grid; grid-template-columns: 300px 1fr; gap: 48px; }
+.phone .C-page { grid-template-columns: 1fr; gap: 20px; }
+.C-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 20px; align-self: start; }
+.phone .C-side { position: static; }
+.C-side .C-num { font-size: 96px; }
+.today .C-side .C-num { font-size: 44px; }
+.C-side h2 { margin: 0; font-size: 36px; font-weight: 600; color: var(--ink-strong); line-height: 1.1; }
+.today .C-side h2 { font-family: "Inter", sans-serif; font-size: 26px; }
+.C-side p { margin: 0; color: var(--ink-mid); font-size: 17px; }
+.improved .C-side p { font-family: "Fraunces", serif; font-style: italic; }
+.today .C-side p { font-size: 14px; color: var(--ink-subtle); }
+.C-side nav { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; font-size: 13px; }
+.C-side nav span { color: var(--ink-subtle); cursor: pointer; padding: 3px 0; }
+.C-side nav span.on { color: var(--ink-strong); font-weight: 600; }
+.C-groups { display: flex; flex-direction: column; gap: 32px; }
+.C-group ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 28px; }
+.C-art { display: flex; flex-direction: column; }
+.C-art .sum { font-size: 13px; color: var(--ink-mid); line-height: 1.4; }
+.C-art .soon { font-size: 12px; color: var(--ink-faint); }
+.today .C-art .soon { color: var(--ink-subtle); }
+.improved .C-group > .label { padding-bottom: 6px; border-bottom: 1px solid var(--line2); display: block; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp"><span class="lbl">Layout</span><button data-k="l" data-v="A">A · Book contents</button><button data-k="l" data-v="B">B · Chapter blocks</button><button data-k="l" data-v="C">C · Two levels</button></div>
+  <div class="grp"><span class="lbl">Design system</span><button data-k="t" data-v="today">Today</button><button data-k="t" data-v="improved">Improved</button></div>
+  <div class="grp"><span class="lbl">Width</span><button data-k="w" data-v="desk">Desktop 1440</button><button data-k="w" data-v="phone">Phone 390</button></div>
+  <div class="note" id="note"></div>
+</div>
+<div class="stage"><div class="frame" id="frame"></div></div>
+<script>
+const DATA = [{"n":1,"t":"How cooking works","i":"The theory the rest leans on: why food changes when it is heated, salted, soured or stirred.","a":[{"n":"What heat does","k":"essay","w":0,"d":2,"m":[]},{"n":"Water in cooking","k":"essay","w":0,"d":0,"m":[]},{"n":"Salt","k":"essay","w":0,"d":0,"m":[]},{"n":"Fat","k":"essay","w":0,"d":0,"m":[]},{"n":"Acid","k":"essay","w":0,"d":0,"m":[]},{"n":"Browning: the Maillard reaction and caramelisation","k":"essay","w":0,"d":1,"m":[]},{"n":"Proteins and heat","k":"essay","w":0,"d":1,"m":[]},{"n":"Starch","k":"essay","w":0,"d":0,"m":[]},{"n":"Emulsions","k":"essay","w":0,"d":2,"m":[]},{"n":"Gels and thickening","k":"essay","w":0,"d":0,"m":[]},{"n":"Taste and flavour","k":"essay","w":0,"d":0,"m":[]},{"n":"Seasoning a dish","k":"technique","w":0,"d":0,"m":[]},{"n":"Maillard reaction","k":"term","w":1,"d":0,"m":[],"s":"The browning of proteins and sugars that tastes roasted and savoury."},{"n":"Caramelisation","k":"term","w":0,"d":0,"m":[]},{"n":"Denature","k":"term","w":0,"d":0,"m":[]},{"n":"Emulsion","k":"term","w":0,"d":0,"m":[]},{"n":"Gelatinise","k":"term","w":0,"d":0,"m":[]},{"n":"Umami","k":"term","w":0,"d":0,"m":[]},{"n":"Osmosis","k":"term","w":0,"d":0,"m":[]}]},{"n":2,"t":"The kitchen","i":"What the cook works with, and how to set up to cook.","a":[{"n":"Mise en place","k":"term","w":1,"d":0,"m":[],"s":"Everything prepared and in its place before the cooking starts."},{"n":"Knives","k":"equipment","w":0,"d":0,"m":[]},{"n":"Holding and using a knife","k":"technique","w":0,"d":1,"m":[]},{"n":"The classic cuts","k":"table","w":0,"d":1,"m":[]},{"n":"Dicing an onion","k":"technique","w":0,"d":1,"m":[]},{"n":"Sharpening and honing","k":"technique","w":0,"d":0,"m":[]},{"n":"Pans and what they are made of","k":"essay","w":0,"d":0,"m":[]},{"n":"Cast-iron pan","k":"equipment","w":1,"d":0,"m":[],"s":"Heavy, slow to heat, and holds that heat like nothing else."},{"n":"Carbon-steel pan","k":"equipment","w":1,"d":0,"m":[],"s":"Light, quick and fierce: the restaurant frying pan, and the wok."},{"n":"Stainless-steel pan","k":"equipment","w":0,"d":0,"m":[]},{"n":"Non-stick pan","k":"equipment","w":0,"d":0,"m":[]},{"n":"Dutch oven","k":"equipment","w":0,"d":0,"m":[]},{"n":"Wok","k":"equipment","w":0,"d":0,"m":[]},{"n":"Pressure cooker","k":"equipment","w":1,"d":0,"m":[],"s":"A sealed pot that cooks at about 120 °C: a braise in a third of the time."},{"n":"Roasting tin","k":"equipment","w":0,"d":0,"m":[]},{"n":"Saucepan","k":"equipment","w":0,"d":0,"m":[]},{"n":"Thermometers","k":"equipment","w":0,"d":0,"m":[]},{"n":"Scales and measuring","k":"equipment","w":0,"d":0,"m":[]},{"n":"Ovens","k":"equipment","w":0,"d":0,"m":[]},{"n":"Brigade","k":"term","w":0,"d":0,"m":[]},{"n":"À la minute","k":"term","w":0,"d":0,"m":[]}]},{"n":3,"t":"Heat and its methods","i":"The ways of applying heat, sorted as the textbooks sort them: dry, moist and combined.","a":[{"n":"Choosing a method","k":"essay","w":0,"d":1,"m":[]},{"n":"Searing","k":"technique","w":1,"d":0,"m":[],"s":"Browning the surface hard in a very hot pan, for flavour and crust."},{"n":"Sautéing","k":"technique","w":0,"d":0,"m":[]},{"n":"Stir-frying","k":"technique","w":0,"d":0,"m":[]},{"n":"Shallow frying","k":"technique","w":0,"d":0,"m":[]},{"n":"Deep frying","k":"technique","w":0,"d":0,"m":[]},{"n":"Roasting","k":"technique","w":0,"d":0,"m":[]},{"n":"Grilling and barbecuing","k":"technique","w":0,"d":0,"m":[]},{"n":"Grilling under the oven grill","k":"technique","w":0,"d":0,"m":[]},{"n":"Boiling and simmering","k":"technique","w":0,"d":1,"m":[]},{"n":"Poaching","k":"technique","w":0,"d":0,"m":[]},{"n":"Steaming","k":"technique","w":0,"d":0,"m":[]},{"n":"Braising","k":"technique","w":1,"d":0,"m":[],"s":"Browning, then cooking slowly, covered, part-submerged in liquid."},{"n":"Stewing","k":"technique","w":0,"d":0,"m":[]},{"n":"Low and slow, and sous vide","k":"technique","w":0,"d":0,"m":[]},{"n":"Smoking","k":"technique","w":0,"d":0,"m":[]},{"n":"Resting meat","k":"technique","w":1,"d":0,"m":[],"s":"Letting meat stand after cooking, so it finishes cooking and holds its juice."},{"n":"Reverse searing","k":"technique","w":0,"d":0,"m":[]},{"n":"Oils and their smoke points","k":"table","w":0,"d":1,"m":[]},{"n":"Carryover cooking","k":"term","w":1,"d":0,"m":[],"s":"Food going on cooking from its own heat after it leaves the pan."},{"n":"Fond","k":"term","w":1,"d":0,"m":[],"s":"The brown bits stuck to the pan after searing."},{"n":"Deglaze","k":"term","w":1,"d":0,"m":[],"s":"Pouring liquid into a hot pan to lift the fond."},{"n":"Sweat","k":"term","w":0,"d":0,"m":[]},{"n":"Blanch","k":"term","w":0,"d":0,"m":[]},{"n":"Refresh","k":"term","w":0,"d":0,"m":[]},{"n":"Baste","k":"term","w":0,"d":0,"m":[]},{"n":"Render","k":"term","w":0,"d":0,"m":[]},{"n":"Reduce","k":"term","w":0,"d":0,"m":[]},{"n":"Nappe","k":"term","w":0,"d":0,"m":[]}]},{"n":4,"t":"Stocks, sauces and soups","i":"Escoffier's foundations and what has grown from them.","a":[{"n":"Stock","k":"essay","w":0,"d":0,"m":[]},{"n":"Brown stock","k":"technique","w":0,"d":0,"m":[]},{"n":"White chicken stock","k":"technique","w":0,"d":0,"m":[]},{"n":"Fish stock","k":"technique","w":0,"d":0,"m":[]},{"n":"Vegetable stock","k":"technique","w":0,"d":0,"m":[]},{"n":"Dashi","k":"technique","w":0,"d":0,"m":[]},{"n":"The mother sauces","k":"essay","w":0,"d":1,"m":[]},{"n":"Roux","k":"technique","w":0,"d":0,"m":[]},{"n":"Thickening a sauce","k":"table","w":0,"d":0,"m":[]},{"n":"Pan sauces","k":"technique","w":0,"d":0,"m":[]},{"n":"Mayonnaise and aïoli","k":"technique","w":0,"d":0,"m":[]},{"n":"Hollandaise and béarnaise","k":"technique","w":0,"d":0,"m":[]},{"n":"Beurre blanc","k":"technique","w":0,"d":0,"m":[]},{"n":"Vinaigrette","k":"technique","w":0,"d":0,"m":[]},{"n":"Gravy","k":"technique","w":0,"d":0,"m":[]},{"n":"Soups","k":"essay","w":0,"d":0,"m":[]},{"n":"Mirepoix","k":"term","w":0,"d":0,"m":[]},{"n":"Bouquet garni","k":"term","w":0,"d":0,"m":[]},{"n":"Sachet","k":"term","w":0,"d":0,"m":[]},{"n":"Monter au beurre","k":"term","w":0,"d":0,"m":[]},{"n":"Glace","k":"term","w":0,"d":0,"m":[]},{"n":"Demi-glace","k":"term","w":0,"d":0,"m":[]},{"n":"Jus","k":"term","w":0,"d":0,"m":[]},{"n":"Coulis","k":"term","w":0,"d":0,"m":[]}]},{"n":5,"t":"Meat","i":"How muscle becomes meat, and the Australian animals cut by cut.","a":[{"n":"What meat is","k":"essay","w":0,"d":1,"m":[]},{"n":"Buying meat in Australia","k":"essay","w":0,"d":0,"m":[]},{"n":"Dry and wet ageing","k":"essay","w":0,"d":0,"m":[]},{"n":"Brining and dry-brining","k":"technique","w":0,"d":0,"m":[]},{"n":"Doneness temperatures","k":"table","w":1,"d":0,"m":[],"s":"How hot the middle of a steak or roast is at each doneness."},{"n":"Meat","k":"family","w":1,"d":0,"m":["Beef"],"s":"How a cut cooks comes down to how hard the muscle worked."},{"n":"Beef","k":"family","w":1,"d":1,"m":["Chuck","Rib","Striploin","Tenderloin","Rump","Topside","Silverside","Brisket","Short rib","Flank","Shin"],"s":"The cuts of a steer, from the shoulder to the hind leg."},{"n":"Lamb","k":"family","w":0,"d":1,"m":["Shoulder","Rack","Loin","Backstrap","Leg","Rump","Shank","Neck","Forequarter chops","Mince"]},{"n":"Pork","k":"family","w":0,"d":1,"m":["Shoulder","Belly","Loin","Cutlets","Fillet","Leg","Hock","Ribs","Mince"]},{"n":"Offal","k":"family","w":0,"d":0,"m":["Liver","Kidney","Cheek","Tongue","Marrow"]},{"n":"Cured meats","k":"family","w":0,"d":0,"m":["Bacon","Pancetta","Prosciutto","Ham","Guanciale"]},{"n":"Cooking a steak","k":"technique","w":0,"d":0,"m":[]},{"n":"Slow-cooking tough cuts","k":"technique","w":0,"d":0,"m":[]},{"n":"Carving","k":"technique","w":0,"d":1,"m":[]}]},{"n":6,"t":"Poultry","i":"The chicken, whole and in parts, and the birds beside it.","a":[{"n":"Chicken","k":"family","w":0,"d":1,"m":["Breast","Thigh","Drumstick","Wing","Whole","Maryland","Tenderloin"]},{"n":"Breaking down a chicken","k":"technique","w":0,"d":1,"m":[]},{"n":"Roasting a whole bird","k":"technique","w":0,"d":0,"m":[]},{"n":"Spatchcocking","k":"technique","w":0,"d":1,"m":[]},{"n":"Duck","k":"ingredient","w":0,"d":0,"m":[]},{"n":"Free range, barn and caged in Australia","k":"essay","w":0,"d":0,"m":[]},{"n":"Maryland","k":"term","w":0,"d":0,"m":[]},{"n":"Supreme","k":"term","w":0,"d":0,"m":[]},{"n":"Crown","k":"term","w":0,"d":0,"m":[]}]},{"n":7,"t":"Fish and shellfish","i":"Why fish cooks in minutes, how to buy it, and the Australian catch by how it cooks.","a":[{"n":"What makes fish different","k":"essay","w":0,"d":0,"m":[]},{"n":"Buying fresh fish","k":"essay","w":0,"d":0,"m":[]},{"n":"Fish","k":"family","w":0,"d":0,"m":["Snapper","Flathead","Barramundi","Ling","Blue-eye trevalla","Salmon","Ocean trout","Mackerel","Sardine","Kingfish","Flounder","Tuna"]},{"n":"Shellfish","k":"family","w":0,"d":0,"m":["Prawns","Mussels","Clams","Oysters","Scallops","Squid","Octopus","Crab","Bugs","Rock lobster"]},{"n":"Filleting a round fish","k":"technique","w":0,"d":2,"m":[]},{"n":"Cooking fish through","k":"technique","w":0,"d":0,"m":[]},{"n":"Cleaning squid","k":"technique","w":0,"d":0,"m":[]},{"n":"Cleaning mussels","k":"technique","w":0,"d":0,"m":[]},{"n":"Pin bones","k":"term","w":0,"d":0,"m":[]},{"n":"En papillote","k":"term","w":0,"d":0,"m":[]},{"n":"Ceviche","k":"term","w":0,"d":0,"m":[]}]},{"n":8,"t":"Eggs and dairy","i":"The egg and how it sets, the custards it makes, and milk in its forms.","a":[{"n":"The egg","k":"essay","w":0,"d":1,"m":[]},{"n":"Boiled eggs","k":"table","w":0,"d":1,"m":[]},{"n":"Poached eggs","k":"technique","w":0,"d":0,"m":[]},{"n":"Scrambled eggs","k":"technique","w":0,"d":0,"m":[]},{"n":"Fried eggs","k":"technique","w":0,"d":0,"m":[]},{"n":"The French omelette","k":"technique","w":0,"d":0,"m":[]},{"n":"Custards","k":"essay","w":0,"d":0,"m":[]},{"n":"Meringue","k":"technique","w":0,"d":0,"m":[]},{"n":"Milk and cream","k":"ingredient","w":0,"d":0,"m":[]},{"n":"Butter","k":"ingredient","w":0,"d":0,"m":[]},{"n":"Cheese","k":"family","w":0,"d":0,"m":["Fresh","Soft-ripened","Washed-rind","Semi-hard","Hard","Blue"]},{"n":"Yoghurt and cultured cream","k":"ingredient","w":0,"d":0,"m":[]},{"n":"Tempering","k":"term","w":0,"d":0,"m":[]},{"n":"Ribbon stage","k":"term","w":0,"d":0,"m":[]},{"n":"Curdle","k":"term","w":0,"d":0,"m":[]},{"n":"Crème fraîche","k":"term","w":0,"d":0,"m":[]}]},{"n":9,"t":"Vegetables, fruit and herbs","i":"How plants cook, the vegetables and fruit by family, and when each is at its best.","a":[{"n":"Plants in the kitchen","k":"essay","w":0,"d":0,"m":[]},{"n":"Fruit and vegetables","k":"family","w":1,"d":0,"m":["Tomatoes"],"s":"What grows, what it is called, and when it is at its best."},{"n":"Tomatoes","k":"family","w":1,"d":0,"m":["Roma","San Marzano","Cherry","Oxheart","Heirloom"],"s":"From sweet cherries to meaty oxhearts: which tomato for which job."},{"n":"Alliums","k":"family","w":0,"d":0,"m":["Brown onion","Red onion","White onion","Shallot","Spring onion","Leek","Garlic"]},{"n":"Brassicas","k":"family","w":0,"d":0,"m":["Broccoli","Cauliflower","Cabbage","Brussels sprouts","Kale","Bok choy"]},{"n":"Roots and tubers","k":"family","w":0,"d":0,"m":["Potatoes","Sweet potato","Carrot","Beetroot","Parsnip"]},{"n":"Nightshades","k":"family","w":0,"d":0,"m":["Capsicum","Eggplant","Chillies"]},{"n":"Squash","k":"family","w":0,"d":0,"m":["Pumpkin","Zucchini","Cucumber"]},{"n":"Leaves","k":"family","w":0,"d":0,"m":["Lettuces","Rocket","Spinach","Silverbeet"]},{"n":"And more","k":"family","w":0,"d":0,"m":["Beans","Peas","Corn","Mushrooms","Asparagus"]},{"n":"Potatoes: waxy and floury","k":"essay","w":0,"d":1,"m":[]},{"n":"Chillies and their heat","k":"essay","w":0,"d":0,"m":[]},{"n":"Fruit","k":"family","w":0,"d":0,"m":["Citrus","Stone fruit","Apples and pears","Berries","Tropical"]},{"n":"Ripening","k":"essay","w":0,"d":0,"m":[]},{"n":"Herbs","k":"family","w":0,"d":0,"m":["Parsley","Coriander","Basil","Mint","Dill","Chives","Rosemary","Thyme","Oregano","Bay","Sage"]},{"n":"The seasons","k":"calendar","w":1,"d":0,"m":[],"s":"What is at its best in Australia, month by month."},{"n":"Roasting vegetables","k":"technique","w":0,"d":0,"m":[]},{"n":"Concasse","k":"term","w":0,"d":0,"m":[]},{"n":"Chiffonade","k":"term","w":0,"d":0,"m":[]},{"n":"Zest","k":"term","w":0,"d":0,"m":[]}]},{"n":10,"t":"Grains, pasta and legumes","i":"Rice, pasta, noodles, beans and the other grains, and how each is cooked.","a":[{"n":"Rice","k":"family","w":0,"d":0,"m":["Jasmine","Basmati","Arborio","Carnaroli","Sushi rice","Glutinous","Brown"]},{"n":"Cooking rice","k":"technique","w":0,"d":0,"m":[]},{"n":"Risotto","k":"technique","w":0,"d":0,"m":[]},{"n":"Pasta","k":"family","w":0,"d":1,"m":["Dried","Fresh","The shapes"]},{"n":"Cooking pasta","k":"technique","w":0,"d":0,"m":[]},{"n":"Fresh egg pasta","k":"technique","w":0,"d":0,"m":[]},{"n":"Noodles","k":"family","w":0,"d":0,"m":["Udon","Ramen","Egg","Rice","Soba","Glass"]},{"n":"Legumes","k":"family","w":0,"d":0,"m":["Lentils","Chickpeas","Beans"]},{"n":"Other grains","k":"family","w":0,"d":0,"m":["Couscous","Polenta","Quinoa","Barley","Freekeh","Burghul"]},{"n":"Al dente","k":"term","w":0,"d":0,"m":[]},{"n":"Mantecatura","k":"term","w":0,"d":0,"m":[]},{"n":"Pilaf","k":"term","w":0,"d":0,"m":[]}]},{"n":11,"t":"Bread, pastry and baking","i":"Baking as chemistry: flour, gluten, yeast and the ratios that hold it together.","a":[{"n":"Baking is chemistry","k":"essay","w":0,"d":0,"m":[]},{"n":"Flour","k":"family","w":0,"d":0,"m":["Plain","Self-raising","Bread","Cake","00","Wholemeal","Rye"]},{"n":"Gluten","k":"essay","w":0,"d":2,"m":[]},{"n":"Yeast and fermentation","k":"essay","w":0,"d":0,"m":[]},{"n":"Making bread","k":"technique","w":0,"d":1,"m":[]},{"n":"Leaveners","k":"essay","w":0,"d":0,"m":[]},{"n":"Cake methods","k":"technique","w":0,"d":0,"m":[]},{"n":"Pastry","k":"family","w":0,"d":1,"m":["Shortcrust","Sweet","Rough puff","Puff","Choux","Filo"]},{"n":"Sugar","k":"essay","w":0,"d":1,"m":[]},{"n":"Chocolate","k":"essay","w":0,"d":0,"m":[]},{"n":"Ratios","k":"table","w":0,"d":0,"m":[]},{"n":"Autolyse","k":"term","w":0,"d":0,"m":[]},{"n":"Proof","k":"term","w":0,"d":0,"m":[]},{"n":"Knock back","k":"term","w":0,"d":0,"m":[]},{"n":"Blind bake","k":"term","w":0,"d":0,"m":[]},{"n":"Crumb","k":"term","w":0,"d":0,"m":[]},{"n":"Oven spring","k":"term","w":0,"d":0,"m":[]}]},{"n":12,"t":"Flavour and the pantry","i":"What the cupboard holds and what each brings to a dish.","a":[{"n":"Salts","k":"family","w":0,"d":0,"m":["Cooking salt","Sea salt flakes","Kosher","Curing salt"]},{"n":"Oils and fats","k":"family","w":0,"d":0,"m":["Olive","Vegetable","Peanut","Sesame","Coconut","Ghee","Lard","Duck fat"]},{"n":"Vinegars","k":"family","w":0,"d":0,"m":["Wine","Sherry","Balsamic","Rice","Apple cider","Malt","Black"]},{"n":"Sauces of the pantry","k":"family","w":0,"d":0,"m":["Soy","Fish sauce","Oyster sauce","Worcestershire","Miso","Gochujang"]},{"n":"Umami","k":"essay","w":0,"d":0,"m":[]},{"n":"Spices","k":"family","w":0,"d":0,"m":["Whole","Ground","Blends"]},{"n":"Toasting and blooming spices","k":"technique","w":0,"d":0,"m":[]},{"n":"Sugars and sweeteners","k":"family","w":0,"d":0,"m":["Caster","Brown","Palm","Honey","Golden syrup","Maple"]},{"n":"Pairing flavours","k":"essay","w":0,"d":0,"m":[]},{"n":"Stocking a pantry","k":"essay","w":0,"d":0,"m":[]}]},{"n":13,"t":"Preserving","i":"Keeping food: salt, acid, sugar, fermentation and cold.","a":[{"n":"Why food spoils","k":"essay","w":0,"d":0,"m":[]},{"n":"Quick pickles","k":"technique","w":0,"d":0,"m":[]},{"n":"Lacto-fermentation","k":"technique","w":0,"d":0,"m":[]},{"n":"Curing","k":"technique","w":0,"d":0,"m":[]},{"n":"Jam and pectin","k":"technique","w":0,"d":0,"m":[]},{"n":"Preserved lemons","k":"technique","w":0,"d":0,"m":[]},{"n":"Freezing","k":"essay","w":0,"d":0,"m":[]}]},{"n":14,"t":"Food safety","i":"Written against Food Standards Australia New Zealand, not memory.","a":[{"n":"The temperature danger zone","k":"essay","w":0,"d":1,"m":[]},{"n":"Cooling and storing leftovers","k":"technique","w":0,"d":0,"m":[]},{"n":"Thawing","k":"technique","w":0,"d":0,"m":[]},{"n":"Cross-contamination","k":"essay","w":0,"d":0,"m":[]},{"n":"Raw and lightly cooked eggs","k":"essay","w":0,"d":0,"m":[]},{"n":"Rice and Bacillus cereus","k":"essay","w":0,"d":0,"m":[]},{"n":"Safe internal temperatures","k":"table","w":0,"d":0,"m":[]}]},{"n":15,"t":"Reference","i":"The tables a cook looks something up in.","a":[{"n":"Oven temperatures","k":"table","w":0,"d":0,"m":[]},{"n":"Rice ratios","k":"table","w":0,"d":0,"m":[]},{"n":"Conversions","k":"table","w":0,"d":0,"m":[]},{"n":"Substitutions","k":"table","w":0,"d":0,"m":[]},{"n":"The glossary","k":"term","w":0,"d":0,"m":[]}]}];
+const NOTES = {
+  today: "Today: garnish's tokens as they are. Strong ink equals normal ink, one brown-grey below it; Inter everywhere below the h1; the small uppercase SectionTitle as the label; text glyphs for marks; a Card for every surface.",
+  improved: "Improved: the four design-system changes. A middle ink (planned articles read as text, not as disabled); Fraunces as a reading face for intros and numerals; a sentence-case label; a small line icon set; a plain sunk surface beside Card.",
+};
+const GROUPS = [
+  ["Theory", (k) => k === "essay"],
+  ["Techniques", (k) => k === "technique"],
+  ["Ingredients", (k) => k === "family" || k === "ingredient"],
+  ["Equipment", (k) => k === "equipment"],
+  ["Tables", (k) => k === "table" || k === "calendar"],
+];
+const ICON = {
+  still: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2.5l3 3-8 8H2.5v-3z"/><path d="M9 4l3 3"/></svg>',
+  moving: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M6.6 5.6v4.8L10.4 8z" fill="currentColor"/></svg>',
+  back: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 3.5L5.5 8l4.5 4.5"/></svg>',
+};
+const S = { l: "A", t: "today", w: "desk", ch: 0 };
+const read = () => { const [l, t, w, ch] = location.hash.slice(1).split("-"); Object.assign(S, { l: l || "A", t: t || "today", w: w || "desk", ch: +ch || 0 }); };
+const write = () => { location.hash = [S.l, S.t, S.w, S.ch].join("-"); };
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const imp = () => S.t === "improved";
+const mark = (d) => !d ? "" : imp() ? `<span class="mark" title="${d === 2 ? "Moving drawing" : "Drawing"}">${d === 2 ? ICON.moving : ICON.still}</span>` : `<span class="mark">${d === 2 ? "▶" : "✎"}</span>`;
+const status = (a) => imp() ? (a.w ? '<span class="dot"></span>' : '<span class="nodot"></span>') : "";
+const name = (a) => `<a href="javascript:void 0" class="${a.w ? "written" : "planned"}">${esc(a.n)}</a>`;
+const done = (c) => c.a.filter((a) => a.w).length;
+const terms = (c) => c.a.filter((a) => a.k === "term");
+const grouped = (c) => GROUPS.map(([t, f]) => [t, c.a.filter((a) => f(a.k))]).filter(([, xs]) => xs.length);
+const label = (t) => `<span class="label">${t}</span>`;
+const termLine = (c) => terms(c).length ? `<div class="A-terms">${label("Terms")} &nbsp;${terms(c).map(name).join('<span style="color:var(--ink-faint)"> · </span>')}</div>` : "";
+const progress = (c) => `<div class="bar-p"><i style="width:${(100 * done(c)) / c.a.length}%"></i></div><span class="count">${done(c)} of ${c.a.length}</span>`;
+const total = DATA.reduce((s, c) => s + c.a.length, 0), written = DATA.reduce((s, c) => s + done(c), 0);
+
+function header(title) {
+  return `<div class="hdr">${label("The library")}<h1>${title}</h1><div class="search">Search the library…</div>
+  <div class="seg"><span class="on">Contents</span><span>A to Z</span></div>
+  <div class="count">${written} of ${total} articles written</div></div>`;
+}
+
+function A() {
+  const body = DATA.map((c) => `<section class="A-ch">
+    <div class="A-num serif">${c.n}</div>
+    <div><h2 class="A-title serif">${esc(c.t)}<span class="count">${done(c)} of ${c.a.length}</span></h2>
+      <p class="A-intro">${esc(c.i)}</p>
+      <div class="A-groups">${grouped(c).map(([t, xs]) => `<div>${label(t)}<ul>${xs.map((a) => `<li>${status(a)}${name(a)}${mark(a.d)}${a.m.length ? `<span class="members">${esc(a.m.join(", "))}</span>` : ""}</li>`).join("")}</ul></div>`).join("")}${termLine(c)}</div>
+    </div></section>`).join("");
+  return header("Contents") + (imp() ? `<div style="max-width:1180px;margin:0 auto">${body}</div>` : `<div class="card">${body}</div>`);
+}
+
+function B() {
+  const show = S.w === "phone" ? 6 : 8;
+  return header("Contents") + `<div class="B-grid">${DATA.map((c) => {
+    const arts = c.a.filter((a) => a.k !== "term");
+    const first = [...arts.filter((a) => a.w), ...arts.filter((a) => !a.w)].slice(0, show);
+    const more = c.a.length - first.length;
+    return `<section class="B-ch"><div class="B-head"><span class="B-num serif">${c.n}</span><h2 class="B-title serif">${esc(c.t)}</h2></div>
+      <p class="B-intro">${esc(c.i)}</p><div class="B-meta">${progress(c)}</div>
+      <ul class="B-list">${first.map((a) => `<li>${status(a)}${name(a)}${mark(a.d)}</li>`).join("")}</ul>
+      <a class="B-more" href="javascript:void 0">${more > 0 ? `And ${more} more${terms(c).length ? `, ${terms(c).length} of them terms` : ""}` : "All of it"} ${imp() ? "→" : ""}</a></section>`;
+  }).join("")}</div>`;
+}
+
+function C() {
+  if (!S.ch) return header("Contents") + `<div class="C-grid">${DATA.map((c) => `<div class="C-tile" data-ch="${c.n}">
+    <span class="C-num serif">${c.n}</span><h2 class="C-title serif">${esc(c.t)}</h2><p class="C-intro">${esc(c.i)}</p>
+    <div class="C-foot">${progress(c)}</div></div>`).join("")}</div>`;
+  const c = DATA[S.ch - 1];
+  const all = [...grouped(c), ...(terms(c).length ? [["Terms", terms(c)]] : [])];
+  return `<div class="C-back" data-ch="0">${imp() ? ICON.back : "‹"} Contents</div>
+  <div class="C-page"><aside class="C-side"><span class="C-num serif">${c.n}</span><h2 class="serif">${esc(c.t)}</h2><p>${esc(c.i)}</p>
+    <div class="C-foot">${progress(c)}</div>
+    <nav>${DATA.map((d) => `<span data-ch="${d.n}" class="${d.n === c.n ? "on" : ""}">${d.n}&nbsp; ${esc(d.t)}</span>`).join("")}</nav></aside>
+  <div class="${imp() ? "" : "card"} C-groups">${all.map(([t, xs]) => `<section class="C-group">${label(t)}<ul>${xs.map((a) => `<li class="C-art"><span>${status(a)}${name(a)}${mark(a.d)}</span>${a.w && a.s ? `<span class="sum">${esc(a.s)}</span>` : a.m.length ? `<span class="sum">${esc(a.m.join(", "))}</span>` : ""}</li>`).join("")}</ul></section>`).join("")}</div></div>`;
+}
+
+function render() {
+  read();
+  document.querySelectorAll(".bar button").forEach((b) => b.classList.toggle("on", S[b.dataset.k] === b.dataset.v));
+  document.getElementById("note").textContent = NOTES[S.t];
+  const w = S.w === "phone" ? 390 : 1440;
+  const f = document.getElementById("frame");
+  f.style.width = w + "px";
+  const top = `<div class="top"><b>Garnish</b>${S.w === "phone" ? "" : `<span>Home</span><span>Plan</span><span>Shopping</span><span>Recipes</span><span class="on">Library</span><span class="q">Search, plan or add anything…</span><span>Settings</span>`}</div>`;
+  const tabs = S.w === "phone" ? `<div class="tabs"><span>Home</span><span>Plan</span><span>·</span><span>Shop</span><span>Recipes</span><span><b>Library</b></span></div>` : "";
+  f.innerHTML = `<div class="page ${S.t} ${S.w}">${top}<div class="wrap">${{ A, B, C }[S.l]()}</div>${tabs}</div>`;
+  const scale = Math.min(1, (innerWidth - 40) / w);
+  f.style.transform = `scale(${scale})`;
+  f.parentElement.style.height = f.offsetHeight * scale + 40 + "px";
+}
+document.querySelector(".bar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S[b.dataset.k] = b.dataset.v; if (b.dataset.k === "l") S.ch = 0; write(); });
+document.getElementById("frame").addEventListener("click", (e) => { const t = e.target.closest("[data-ch]"); if (!t) return; S.ch = +t.dataset.ch; write(); scrollTo(0, 0); });
+addEventListener("hashchange", render); addEventListener("resize", render);
+render();
+</script>
+</body>
+</html>
