@@ -2,91 +2,16 @@ import { Card } from "@sixthshift/design-system/card";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
-import { Fragment, type ReactNode } from "react";
+import { Fragment } from "react";
 import { Page } from "../../../../components/Page";
 import { RecipeLink } from "../../../../components/recipe/RecipeLink";
 import { recipeImageUrl } from "../../../../lib/images";
 import type { RecipeSummary } from "../../../recipes/recipe";
-import { type Entry, type FamilyEntry, library, type Month, SHELF_LABEL, shelfOf } from "../../library";
+import { type Entry, type Month, SHELF_LABEL, shelfOf } from "../../library";
 import { Diagram } from "../diagrams/Diagram";
-import { DiagramKey, drawingFor, EntryArticle, entriesOf, MonthStrip, Prose, Section, Substitutes } from "../EntryArticle";
+import { DiagramKey, drawingFor, EntryArticle, EntryAside, entriesOf } from "../EntryArticle";
 import { EntryChips } from "../EntryRows";
 import { madeWith } from "../YourRecipes";
-
-/** A family's group as a column: its title, each member's name and line. */
-function MemberColumn({ title, members }: { title: string; members: readonly Entry[] }) {
-  return (
-    <Section title={title}>
-      <ul className="flex flex-col gap-3">
-        {members.map((member) => (
-          <li key={member.slug} className="flex flex-col">
-            <Link to="/library/$slug" params={{ slug: member.slug }} className="font-semibold underline-offset-[3px] hover:underline">
-              {member.name}
-            </Link>
-            <span className="text-sm leading-snug text-fg-subtle">{member.summary}</span>
-          </li>
-        ))}
-      </ul>
-    </Section>
-  );
-}
-
-function familyColumns(entry: FamilyEntry): ReactNode[] {
-  const grouped = new Set((entry.groups ?? []).flatMap((group) => group.members));
-  const rest = library.children(entry.slug).filter((member) => !grouped.has(member.slug));
-  return [
-    <Prose key="about" title="About" source={entry.about} />,
-    ...(entry.groups ?? []).map((group) => <MemberColumn key={group.title} title={group.title} members={entriesOf(group.members)} />),
-    rest.length > 0 && <MemberColumn key="rest" title={entry.groups ? "And more" : "In this family"} members={rest} />,
-  ];
-}
-
-/** The entry's sections as columns, for the kinds that read as several short runs; null for the ones read whole. */
-function columns(entry: Entry, now: Month): ReactNode[] | null {
-  switch (entry.kind) {
-    case "family":
-      return familyColumns(entry);
-    case "ingredient":
-      return [
-        <Prose key="about" title="What it is" source={entry.about} />,
-        <Prose key="cooking" title="Cooking" source={entry.cooking} />,
-        <Prose key="buying" title="Buying" source={entry.buying} />,
-        (entry.months?.length || entry.substitutes?.length) && (
-          <div key="more" className="flex flex-col gap-6">
-            {entry.months && entry.months.length > 0 && (
-              <Section title="Season">
-                <MonthStrip months={entry.months} now={now} />
-              </Section>
-            )}
-            <Substitutes entry={entry} />
-          </div>
-        ),
-      ];
-    case "technique":
-      return [
-        <Prose key="about" title="What it is" source={entry.about} />,
-        <Prose key="why" title="Why it works" source={entry.why} />,
-        <Prose key="how" title="How" source={entry.how} />,
-        <div key="wrong" className="flex flex-col gap-6">
-          <Prose title="What goes wrong" source={entry.pitfalls} />
-          {entry.suits && entry.suits.length > 0 && (
-            <Section title="Suits">
-              <EntryChips entries={entriesOf(entry.suits)} />
-            </Section>
-          )}
-        </div>,
-      ];
-    case "equipment":
-      return [
-        <Prose key="about" title="What it is" source={entry.about} />,
-        <Prose key="good" title="Good at" source={entry.goodAt} />,
-        <Prose key="bad" title="Not so good at" source={entry.badAt} />,
-        <Prose key="care" title="Looking after it" source={entry.care} />,
-      ];
-    default:
-      return null;
-  }
-}
 
 /** The household's recipes made with it, as photo tiles. */
 function RecipeTiles({ recipes, foods }: { recipes: readonly RecipeSummary[]; foods: readonly string[] }) {
@@ -124,11 +49,12 @@ function RecipeTiles({ recipes, foods }: { recipes: readonly RecipeSummary[]; fo
 }
 
 /**
- * One entry on a desktop (decisions.md rows 207, 231), as a field guide's
- * plate: the name set large, the family's drawing across the page with the
- * entry lit on it, then its sections side by side as columns, the
- * household's recipes as photos, and what to read next. A table, a term and
- * the seasons are read whole, as the phone has them.
+ * One entry on a desktop (decisions.md rows 207, 231): the name set large,
+ * the family's drawing across the page with the entry lit on it, then the
+ * entry as a standard article, read top to bottom at a reading width (a
+ * family's members under its text), with what it points to (what a
+ * technique suits, what to read next) in a column beside it, and the household's recipes as photos
+ * under both. The seasons, a calendar, take the page's width.
  */
 export function DesktopEntry({
   entry,
@@ -146,8 +72,11 @@ export function DesktopEntry({
   foods: readonly string[];
 }) {
   const plate = drawingFor(entry);
-  const cols = columns(entry, now)?.filter(Boolean);
   const related = entriesOf(entry.related);
+  // A family's members are its substance, read under its text; what a technique suits is a pointer, beside it.
+  const family = entry.kind === "family";
+  const pointsOn = (entry.kind === "technique" && (entry.suits?.length ?? 0) > 0) || related.length > 0;
+  const wide = entry.kind === "calendar";
 
   return (
     <Page width="full" as="article" className="gap-8">
@@ -214,33 +143,27 @@ export function DesktopEntry({
         </Card>
       )}
 
-      {cols ? (
-        <Card size="lg">
-          <div className={cn("grid gap-x-12 gap-y-8", "grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]")}>
-            {cols.map((column, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the columns are fixed per kind and keyed inside; the index only places them.
-              <div key={index} className="min-w-0">
-                {column}
-              </div>
-            ))}
-          </div>
-        </Card>
-      ) : (
-        <div className={cn("flex flex-col gap-6", entry.kind !== "calendar" && "max-w-4xl")}>
-          <EntryArticle entry={entry} now={now} />
+      <div className={cn("grid items-start gap-10", pointsOn && !wide && "grid-cols-[minmax(0,46rem)_minmax(15rem,22rem)]")}>
+        <div className={cn("flex min-w-0 flex-col gap-6", !wide && "max-w-[46rem]")}>
+          <EntryArticle entry={entry} now={now} drawn={false} />
+          {family && <EntryAside entry={entry} />}
         </div>
-      )}
+        {pointsOn && (
+          <aside aria-label="Beside it" className="flex flex-col gap-6">
+            {!family && <EntryAside entry={entry} />}
+            {related.length > 0 && (
+              <section aria-labelledby="related" className="flex flex-col gap-2">
+                <SectionTitle as="h2" id="related">
+                  Read next
+                </SectionTitle>
+                <EntryChips entries={related} />
+              </section>
+            )}
+          </aside>
+        )}
+      </div>
 
       {recipes !== null && <RecipeTiles recipes={recipes} foods={foods} />}
-
-      {related.length > 0 && (
-        <section aria-labelledby="related" className="flex flex-col gap-3">
-          <SectionTitle as="h2" id="related">
-            Read next
-          </SectionTitle>
-          <EntryChips entries={related} />
-        </section>
-      )}
     </Page>
   );
 }

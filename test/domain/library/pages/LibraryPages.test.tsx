@@ -141,12 +141,19 @@ test("letters file every entry once, digits under # first", () => {
   expect(letters.find(([letter]) => letter === "E")?.[1].map((entry) => entry.name)).toContain("Éclair");
 });
 
-test("a desktop's entry is a plate: the drawing large with the cut lit, its sections as columns, its recipes as photos", async () => {
+test("a desktop's entry: the drawing large with the cut lit, then a standard article with what it points to beside, its recipes as photos", async () => {
   await recipeWith("Ragu", "chuck steak");
   const html = await renderRoute("/library/beef-chuck", "desktop");
   expect(html).toContain(">Chuck</h1>");
   expect(html).toContain("Also called");
-  for (const title of ["What it is", "Cooking", "Buying", "Instead"]) expect(html).toContain(`>${title}</`);
+  // The sections in reading order, one after another, not set side by side.
+  const at = ["What it is", "Cooking", "Buying", "Instead"].map((title) => html.indexOf(`>${title}</`));
+  expect(at.every((i) => i > 0)).toBe(true);
+  expect(at).toEqual([...at].sort((x, y) => x - y));
+  expect(html).not.toContain("auto-fit");
+  // Drawn once, large, not again inside the article.
+  expect(html.match(/Where it sits on the/g)).toBeNull();
+  expect(html).toContain('aria-label="Beside it"');
   expect(html).toContain("Ragu");
   expect(html).toContain("Lit on the");
 });

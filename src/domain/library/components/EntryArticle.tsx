@@ -65,10 +65,10 @@ export function MonthStrip({ months, now }: { months: readonly Month[]; now: Mon
   );
 }
 
-function FamilyBody({ entry }: { entry: FamilyEntry }) {
+function FamilyBody({ entry, drawn }: { entry: FamilyEntry; drawn: boolean }) {
   return (
     <Card size="lg" className="flex flex-col gap-5">
-      {entry.diagram && (
+      {drawn && entry.diagram && (
         <figure className="flex flex-col gap-3">
           <Diagram id={entry.diagram} />
           <DiagramKey />
@@ -121,9 +121,9 @@ export function EntryAside({ entry }: { entry: Entry }) {
   return null;
 }
 
-function IngredientBody({ entry, now }: { entry: IngredientEntry; now: Month }) {
+function IngredientBody({ entry, now, drawn }: { entry: IngredientEntry; now: Month; drawn: boolean }) {
   // A cut is drawn on its family's map, marked: where on the animal it sits.
-  const drawnOn = drawingFor(entry);
+  const drawnOn = drawn ? drawingFor(entry) : undefined;
   return (
     <Card size="lg" className="flex flex-col gap-6">
       {drawnOn?.diagram && (
@@ -219,14 +219,16 @@ const entriesOf = (slugs: readonly string[] | undefined) => (slugs ?? []).map((s
 
 /**
  * The body of an entry, in its kind's fixed sections, in one card (it is the
- * page's data, design-language rule 1). What it points to is `EntryAside`.
+ * page's data, design-language rule 1), read top to bottom as an article.
+ * What it points to is `EntryAside`. `drawn` false leaves out the family's
+ * drawing, for a page that draws it large above.
  */
-export function EntryArticle({ entry, now }: { entry: Entry; now: Month }) {
+export function EntryArticle({ entry, now, drawn = true }: { entry: Entry; now: Month; drawn?: boolean }) {
   switch (entry.kind) {
     case "family":
-      return <FamilyBody entry={entry} />;
+      return <FamilyBody entry={entry} drawn={drawn} />;
     case "ingredient":
-      return <IngredientBody entry={entry} now={now} />;
+      return <IngredientBody entry={entry} now={now} drawn={drawn} />;
     case "technique":
       return (
         <Card size="lg" className="flex flex-col gap-6">
