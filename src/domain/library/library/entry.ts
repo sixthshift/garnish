@@ -1,14 +1,19 @@
 // What a library entry is (decisions.md row 231). The library is read-only
 // reference that ships with the app: each entry is written once, in
-// `content/`, and taken as correct. Every kind has its own fixed fields, so
-// every page of a kind reads the same; prose fields are the small Markdown
-// the app already renders (paragraphs, lists, bold, italic).
+// `content/`, and taken as correct. Every entry is an article: a summary, a
+// body of prose under headings chosen for its subject, and the sources it
+// draws on. What the app does something with (the names a food goes by, its
+// family, its months, what will do instead, what a technique suits, a
+// drawing, a table's rows) is fixed data beside the prose, by kind.
+
+import type { WorkKey } from "./works";
 
 /** The library's shelves, in the order the library shows them. */
-export const SHELVES = ["ingredients", "techniques", "equipment", "reference", "glossary"] as const;
+export const SHELVES = ["theory", "ingredients", "techniques", "equipment", "reference", "glossary"] as const;
 export type Shelf = (typeof SHELVES)[number];
 
 export const SHELF_LABEL: Record<Shelf, string> = {
+  theory: "Theory",
   ingredients: "Ingredients",
   techniques: "Techniques",
   equipment: "Equipment",
@@ -22,12 +27,24 @@ export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 /** A drawing an entry carries. Each is a component in the section's `components/diagrams/`. */
 export type DiagramId = "beef-cuts";
 
+/** Where an entry's knowledge comes from: the work, and the chapter or section in it. Never a page number. */
+export type Citation = { work: WorkKey; where?: string };
+
 type Base = {
   /** The address, `/library/<slug>`, and how other entries name this one. Unique across the library. */
   slug: string;
   name: string;
   /** One line under the name, and the entry's line in a list. */
   summary: string;
+  /**
+   * The article: the small Markdown the app renders (paragraphs, lists,
+   * bold, italic), its sections begun by a line `## Heading`. What comes
+   * before the first heading opens the article. Written in the voice
+   * `docs/library-contents.md` sets.
+   */
+  body: string;
+  /** The works it draws on, at least one. */
+  sources: readonly Citation[];
   /** Other entries worth reading next, by slug. */
   related?: readonly string[];
 };
@@ -40,13 +57,15 @@ type Base = {
  */
 type GoesBy = { aka?: readonly string[] };
 
+/** The theory: how heat, salt or an emulsion works. Prose alone. */
+export type EssayEntry = Base & { kind: "essay" };
+
 /** A group of things: Meat, Beef, Tomatoes. Its members name it as `parent`. */
 export type FamilyEntry = Base &
   GoesBy & {
     kind: "family";
     /** The family it belongs to, if any: Beef's is Meat. */
     parent?: string;
-    about: string;
     diagram?: DiagramId;
     /** How the members are grouped on the page, each by slug; a member left out is listed after them. */
     groups?: readonly { title: string; members: readonly string[] }[];
@@ -57,12 +76,6 @@ export type IngredientEntry = Base &
   GoesBy & {
     kind: "ingredient";
     parent?: string;
-    /** What it is and where it comes from. */
-    about: string;
-    /** How it behaves under heat, and what it is best for. */
-    cooking: string;
-    /** What to look for, and what it is sold as. */
-    buying?: string;
     /** What will do instead, and what changes. */
     substitutes?: readonly { slug?: string; name: string; note?: string }[];
     /** The months it is at its best in Australia. Omitted: no season to speak of. */
@@ -72,56 +85,39 @@ export type IngredientEntry = Base &
 /** A way of cooking: braising, searing. */
 export type TechniqueEntry = Base & {
   kind: "technique";
-  about: string;
-  /** Why it works. */
-  why: string;
-  /** How to do it: usually a numbered list. */
-  how: string;
-  /** What goes wrong, and how to tell. */
-  pitfalls?: string;
-  /** What it suits, by slug where the library has the entry. */
+  /** What it suits, by slug. */
   suits?: readonly string[];
 };
 
 /** A tool: a carbon steel pan, a pressure cooker. */
-export type EquipmentEntry = Base & {
-  kind: "equipment";
-  about: string;
-  goodAt: string;
-  badAt?: string;
-  /** Looking after it. */
-  care?: string;
-};
+export type EquipmentEntry = Base & { kind: "equipment" };
 
-/** A table to look something up in: doneness temperatures. */
+/** A table to look something up in: doneness temperatures. The body comes before it, `notes` after. */
 export type TableEntry = Base & {
   kind: "table";
-  about?: string;
   columns: readonly string[];
   rows: readonly (readonly string[])[];
   notes?: string;
 };
 
 /** The seasons: twelve months, each listing the ingredient entries whose `months` include it. Its rows come from those entries. */
-export type CalendarEntry = Base & {
-  kind: "calendar";
-  about?: string;
-};
+export type CalendarEntry = Base & { kind: "calendar" };
 
-/** A word, defined in a line or two: fond, mise en place. */
+/** A word, defined in a paragraph or two: fond, mise en place. */
 export type TermEntry = Base & {
   kind: "term";
-  definition: string;
   /** The longer entry that explains it, if there is one. */
   see?: string;
 };
 
-export type Entry = FamilyEntry | IngredientEntry | TechniqueEntry | EquipmentEntry | TableEntry | CalendarEntry | TermEntry;
+export type Entry = EssayEntry | FamilyEntry | IngredientEntry | TechniqueEntry | EquipmentEntry | TableEntry | CalendarEntry | TermEntry;
 export type EntryKind = Entry["kind"];
 
 /** Which shelf an entry sits on: decided by its kind. */
 export function shelfOf(entry: Entry): Shelf {
   switch (entry.kind) {
+    case "essay":
+      return "theory";
     case "family":
     case "ingredient":
       return "ingredients";
@@ -145,4 +141,23 @@ export function isFoodEntry(entry: Entry): entry is FamilyEntry | IngredientEntr
 /** The entry's parent slug, for the kinds that nest. */
 export function parentOf(entry: Entry): string | undefined {
   return isFoodEntry(entry) ? entry.parent : undefined;
+}
+
+/** An article's body as its sections: the opening (no heading) and each `## ` section after it. Pure. */
+export function sectionsOf(body: string): { heading?: string; text: string }[] {
+  const sections: { heading?: string; text: string }[] = [];
+  let current: { heading?: string; lines: string[] } = { lines: [] };
+  const close = () => {
+    const text = current.lines.join("\n").trim();
+    if (current.heading !== undefined || text !== "") sections.push(current.heading === undefined ? { text } : { heading: current.heading, text });
+  };
+  for (const line of body.split("\n")) {
+    const heading = /^##\s+(.+?)\s*$/.exec(line);
+    if (heading) {
+      close();
+      current = { heading: heading[1], lines: [] };
+    } else current.lines.push(line);
+  }
+  close();
+  return sections;
 }

@@ -4,27 +4,80 @@ import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Markdown } from "../../../components/ui/Markdown";
-import { type Entry, type FamilyEntry, type IngredientEntry, isFoodEntry, library, type Month, monthShort, monthsLabel, type TableEntry } from "../library";
+import {
+  type Entry,
+  type FamilyEntry,
+  type IngredientEntry,
+  isFoodEntry,
+  library,
+  type Month,
+  monthShort,
+  monthsLabel,
+  sectionsOf,
+  type TableEntry,
+  WORKS,
+} from "../library";
 import { Diagram, TONE_LABEL, TONE_SWATCH } from "./diagrams/Diagram";
 import { EntryChips, EntryRows } from "./EntryRows";
 import { SeasonCalendar } from "./SeasonCalendar";
 
-/** One titled run of prose in the article. Nothing to say, nothing drawn. */
+/** A heading in an article: its own sections and the data set among them (Season, Instead). */
+function ArticleHeading({ children }: { children: ReactNode }) {
+  return <h2 className="font-display text-2xl font-semibold tracking-tight text-fg-strong">{children}</h2>;
+}
+
+/** One titled part of an article. Nothing to say, nothing drawn. */
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <SectionTitle as="h2">{title}</SectionTitle>
+    <section className="flex flex-col gap-3">
+      <ArticleHeading>{title}</ArticleHeading>
       {children}
     </section>
   );
 }
 
-export function Prose({ title, source }: { title: string; source: string | undefined }) {
-  if (!source) return null;
+const prose = "gap-4 text-[1.0625rem] leading-relaxed";
+
+/** An article's body: its opening, then each of its sections under its heading. */
+export function ArticleBody({ body }: { body: string }) {
   return (
-    <Section title={title}>
-      <Markdown source={source} className="leading-relaxed" />
-    </Section>
+    <div className="flex flex-col gap-8">
+      {sectionsOf(body).map((section, index) =>
+        section.heading === undefined ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: an article's sections are fixed text; the opening has no heading to key by.
+          <Markdown key={index} source={section.text} className={prose} />
+        ) : (
+          <Section key={section.heading} title={section.heading}>
+            <Markdown source={section.text} className={prose} />
+          </Section>
+        )
+      )}
+    </div>
+  );
+}
+
+/** Where an entry's knowledge comes from: each work cited, and where in it, opening the work's page. */
+export function Sources({ entry }: { entry: Entry }) {
+  return (
+    <section aria-labelledby="sources" className="flex flex-col gap-2 border-t border-border-subtle pt-5">
+      <SectionTitle as="h2" id="sources">
+        Sources
+      </SectionTitle>
+      <ul className="flex flex-col gap-1.5 text-sm leading-snug text-fg-subtle">
+        {entry.sources.map((source) => {
+          const work = WORKS[source.work];
+          return (
+            <li key={source.work}>
+              {work.author},{" "}
+              <Link to="/library/sources/$work" params={{ work: source.work }} className="italic text-fg-normal underline-offset-2 hover:underline">
+                {work.title}
+              </Link>{" "}
+              ({work.edition}){source.where ? `, ${source.where}` : ""}.
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -65,20 +118,6 @@ export function MonthStrip({ months, now }: { months: readonly Month[]; now: Mon
   );
 }
 
-function FamilyBody({ entry, drawn }: { entry: FamilyEntry; drawn: boolean }) {
-  return (
-    <Card size="lg" className="flex flex-col gap-5">
-      {drawn && entry.diagram && (
-        <figure className="flex flex-col gap-3">
-          <Diagram id={entry.diagram} />
-          <DiagramKey />
-        </figure>
-      )}
-      <Markdown source={entry.about} className="leading-relaxed" />
-    </Card>
-  );
-}
-
 /** A family's members, in its groups and then the rest. */
 function FamilyMembers({ entry }: { entry: FamilyEntry }) {
   const members = library.children(entry.slug);
@@ -91,14 +130,16 @@ function FamilyMembers({ entry }: { entry: FamilyEntry }) {
   return (
     <>
       {(entry.groups ?? []).map((group) => (
-        <Section key={group.title} title={group.title}>
+        <section key={group.title} className="flex flex-col gap-2.5">
+          <SectionTitle as="h2">{group.title}</SectionTitle>
           <EntryRows entries={entriesOf(group.members)} meta={count} />
-        </Section>
+        </section>
       ))}
       {rest.length > 0 && (
-        <Section title={entry.groups ? "And more" : "In this family"}>
+        <section className="flex flex-col gap-2.5">
+          <SectionTitle as="h2">{entry.groups ? "And more" : "In this family"}</SectionTitle>
           <EntryRows entries={rest} meta={count} />
-        </Section>
+        </section>
       )}
     </>
   );
@@ -106,47 +147,43 @@ function FamilyMembers({ entry }: { entry: FamilyEntry }) {
 
 /**
  * What an entry points to beyond its own text: a family's members, what a
- * technique suits. Under the article on a phone; beside it on a desktop,
- * where each is a column of its own (decisions.md row 207). Nothing to
+ * technique suits. Under the article on a phone; on a desktop a family's
+ * members are under it too, and what a technique suits beside it. Nothing to
  * point to, nothing drawn.
  */
 export function EntryAside({ entry }: { entry: Entry }) {
   if (entry.kind === "family") return <FamilyMembers entry={entry} />;
   if (entry.kind === "technique" && entry.suits && entry.suits.length > 0)
     return (
-      <Section title="Suits">
+      <section className="flex flex-col gap-2.5">
+        <SectionTitle as="h2">Suits</SectionTitle>
         <EntryChips entries={entriesOf(entry.suits)} />
-      </Section>
+      </section>
     );
   return null;
 }
 
-function IngredientBody({ entry, now, drawn }: { entry: IngredientEntry; now: Month; drawn: boolean }) {
-  // A cut is drawn on its family's map, marked: where on the animal it sits.
-  const drawnOn = drawn ? drawingFor(entry) : undefined;
+/** The drawing an entry sits on, its family's, with the entry lit; a family's own unlit with its key. */
+function Drawing({ entry }: { entry: Entry }) {
+  const plate = drawingFor(entry);
+  if (!plate?.diagram) return null;
+  if (plate.slug === entry.slug)
+    return (
+      <figure className="flex flex-col gap-3">
+        <Diagram id={plate.diagram} />
+        <DiagramKey />
+      </figure>
+    );
   return (
-    <Card size="lg" className="flex flex-col gap-6">
-      {drawnOn?.diagram && (
-        <figure className="flex flex-col gap-1">
-          <Diagram id={drawnOn.diagram} current={entry.slug} />
-          <figcaption className="text-center text-xs text-fg-subtle">
-            Where it sits on the{" "}
-            <Link to="/library/$slug" params={{ slug: drawnOn.slug }} className="underline underline-offset-2">
-              {drawnOn.name.toLowerCase()}
-            </Link>
-          </figcaption>
-        </figure>
-      )}
-      <Prose title="What it is" source={entry.about} />
-      <Prose title="Cooking" source={entry.cooking} />
-      <Prose title="Buying" source={entry.buying} />
-      {entry.months && entry.months.length > 0 && (
-        <Section title="Season">
-          <MonthStrip months={entry.months} now={now} />
-        </Section>
-      )}
-      <Substitutes entry={entry} />
-    </Card>
+    <figure className="flex flex-col gap-1">
+      <Diagram id={plate.diagram} current={entry.slug} />
+      <figcaption className="text-center text-xs text-fg-subtle">
+        Where it sits on the{" "}
+        <Link to="/library/$slug" params={{ slug: plate.slug }} className="underline underline-offset-2">
+          {plate.name.toLowerCase()}
+        </Link>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -217,68 +254,63 @@ export function Table({ entry }: { entry: TableEntry }) {
 
 const entriesOf = (slugs: readonly string[] | undefined) => (slugs ?? []).map((slug) => library.get(slug)).filter((each): each is Entry => each !== undefined);
 
-/**
- * The body of an entry, in its kind's fixed sections, in one card (it is the
- * page's data, design-language rule 1), read top to bottom as an article.
- * What it points to is `EntryAside`. `drawn` false leaves out the family's
- * drawing, for a page that draws it large above.
- */
-export function EntryArticle({ entry, now, drawn = true }: { entry: Entry; now: Month; drawn?: boolean }) {
+/** What a kind sets among its prose: a cut's season and what will do instead, a table's rows, a term's longer entry. */
+function KindData({ entry, now }: { entry: Entry; now: Month }) {
   switch (entry.kind) {
-    case "family":
-      return <FamilyBody entry={entry} drawn={drawn} />;
     case "ingredient":
-      return <IngredientBody entry={entry} now={now} drawn={drawn} />;
-    case "technique":
       return (
-        <Card size="lg" className="flex flex-col gap-6">
-          <Prose title="What it is" source={entry.about} />
-          <Prose title="Why it works" source={entry.why} />
-          <Prose title="How" source={entry.how} />
-          <Prose title="What goes wrong" source={entry.pitfalls} />
-        </Card>
-      );
-    case "equipment":
-      return (
-        <Card size="lg" className="flex flex-col gap-6">
-          <Prose title="What it is" source={entry.about} />
-          <Prose title="Good at" source={entry.goodAt} />
-          <Prose title="Not so good at" source={entry.badAt} />
-          <Prose title="Looking after it" source={entry.care} />
-        </Card>
+        <>
+          {entry.months && entry.months.length > 0 && (
+            <Section title="Season">
+              <MonthStrip months={entry.months} now={now} />
+            </Section>
+          )}
+          <Substitutes entry={entry} />
+        </>
       );
     case "table":
       return (
-        <Card size="lg" className="flex flex-col gap-4">
-          {entry.about && <Markdown source={entry.about} className="leading-relaxed" />}
-          <Table entry={entry} />
-          {entry.notes && <Markdown source={entry.notes} className="text-sm leading-relaxed text-fg-subtle" />}
-        </Card>
-      );
-    case "calendar":
-      return (
         <>
-          {entry.about && <Markdown source={entry.about} className="leading-relaxed" />}
-          <SeasonCalendar now={now} />
+          <Table entry={entry} />
+          {entry.notes && <Markdown source={entry.notes} className="gap-3 text-sm leading-relaxed text-fg-subtle" />}
         </>
       );
+    case "calendar":
+      return <SeasonCalendar now={now} />;
     case "term": {
       const see = entry.see ? library.get(entry.see) : undefined;
+      if (!see) return null;
       return (
-        <Card size="lg" className="flex flex-col gap-4">
-          <Markdown source={entry.definition} className="leading-relaxed" />
-          {see && (
-            <p className="text-sm">
-              More in{" "}
-              <Link to="/library/$slug" params={{ slug: see.slug }} className="font-medium underline underline-offset-2">
-                {see.name}
-              </Link>
-            </p>
-          )}
-        </Card>
+        <p>
+          More in{" "}
+          <Link to="/library/$slug" params={{ slug: see.slug }} className="font-medium underline underline-offset-2">
+            {see.name}
+          </Link>
+          .
+        </p>
       );
     }
+    default:
+      return null;
   }
+}
+
+/**
+ * An entry as an article, in one card (it is the page's data,
+ * design-language rule 1): its drawing, its body under its own headings,
+ * what its kind sets among the prose (a season, what will do instead, a
+ * table), and its sources. What it points to is `EntryAside`. `drawn` false
+ * leaves the drawing out, for a page that draws it large above.
+ */
+export function EntryArticle({ entry, now, drawn = true }: { entry: Entry; now: Month; drawn?: boolean }) {
+  return (
+    <Card size="lg" className="flex flex-col gap-8">
+      {drawn && <Drawing entry={entry} />}
+      <ArticleBody body={entry.body} />
+      <KindData entry={entry} now={now} />
+      <Sources entry={entry} />
+    </Card>
+  );
 }
 
 /**

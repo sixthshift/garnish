@@ -1,4 +1,5 @@
-import { type Entry, isFoodEntry, parentOf } from "./entry";
+import { type Entry, isFoodEntry, parentOf, sectionsOf } from "./entry";
+import { isWorkKey } from "./works";
 
 /**
  * What is wrong with a set of entries, one line each; empty when nothing is.
@@ -6,8 +7,10 @@ import { type Entry, isFoodEntry, parentOf } from "./entry";
  * check, it checks: every slug unique and fit for an address, every name an
  * entry gives another resolving, a parent a family and no family its own
  * ancestor, a family's groups holding only its members, a table's rows as
- * wide as its columns, and no prose left blank. It cannot check that what
- * the prose says is true. Pure.
+ * wide as its columns, no prose left blank, every section of an article
+ * with something under its heading, and every entry citing at least one
+ * work the bibliography holds, no place in one twice. It cannot check that what the
+ * prose says is true. Pure.
  */
 export function libraryProblems(entries: readonly Entry[]): string[] {
   const problems: string[] = [];
@@ -27,6 +30,18 @@ export function libraryProblems(entries: readonly Entry[]): string[] {
   for (const entry of entries) {
     filled(entry, entry.name, "the name");
     filled(entry, entry.summary, "the summary");
+    filled(entry, entry.body, "the body");
+    for (const section of sectionsOf(entry.body)) if (section.text === "") problems.push(`${entry.slug}: the section "${section.heading}" is empty`);
+    if (entry.sources.length === 0) problems.push(`${entry.slug}: cites no source`);
+    const cited = new Set<string>();
+    for (const source of entry.sources) {
+      if (!isWorkKey(source.work)) problems.push(`${entry.slug}: "${source.work}" is not in the bibliography`);
+      // A work may be cited once for each chapter it is drawn on, never the same place twice.
+      const at = `${source.work}|${source.where ?? ""}`;
+      if (cited.has(at)) problems.push(`${entry.slug}: cites "${source.work}"${source.where ? ` at "${source.where}"` : ""} twice`);
+      cited.add(at);
+      filled(entry, source.where, "where in a source");
+    }
     for (const slug of entry.related ?? []) resolves(entry, slug, "related");
     if ((entry.related ?? []).includes(entry.slug)) problems.push(`${entry.slug}: relates to itself`);
 
@@ -54,7 +69,6 @@ export function libraryProblems(entries: readonly Entry[]): string[] {
 
     switch (entry.kind) {
       case "family": {
-        filled(entry, entry.about, "about");
         const members = new Set(entries.filter((each) => parentOf(each) === entry.slug).map((each) => each.slug));
         for (const group of entry.groups ?? [])
           for (const member of group.members)
@@ -62,38 +76,27 @@ export function libraryProblems(entries: readonly Entry[]): string[] {
         break;
       }
       case "ingredient":
-        filled(entry, entry.about, "about");
-        filled(entry, entry.cooking, "cooking");
-        filled(entry, entry.buying, "buying");
         for (const substitute of entry.substitutes ?? []) if (substitute.slug) resolves(entry, substitute.slug, "substitute");
         for (const month of entry.months ?? [])
           if (!Number.isInteger(month) || month < 1 || month > 12) problems.push(`${entry.slug}: ${month} is not a month`);
         if (new Set(entry.months ?? []).size !== (entry.months ?? []).length) problems.push(`${entry.slug}: a month is listed twice`);
         break;
       case "technique":
-        filled(entry, entry.about, "about");
-        filled(entry, entry.why, "why");
-        filled(entry, entry.how, "how");
-        filled(entry, entry.pitfalls, "pitfalls");
         for (const slug of entry.suits ?? []) resolves(entry, slug, "suits");
         break;
+      case "essay":
       case "equipment":
-        filled(entry, entry.about, "about");
-        filled(entry, entry.goodAt, "good at");
-        filled(entry, entry.badAt, "bad at");
-        filled(entry, entry.care, "care");
+      case "calendar":
         break;
       case "table":
         if (entry.columns.length === 0) problems.push(`${entry.slug}: a table has columns`);
         if (entry.rows.length === 0) problems.push(`${entry.slug}: a table has rows`);
+        filled(entry, entry.notes, "the notes");
         entry.rows.forEach((row, index) => {
           if (row.length !== entry.columns.length) problems.push(`${entry.slug}: row ${index + 1} has ${row.length} cells for ${entry.columns.length} columns`);
         });
         break;
-      case "calendar":
-        break;
       case "term":
-        filled(entry, entry.definition, "the definition");
         if (entry.see !== undefined) resolves(entry, entry.see, "see");
         break;
     }

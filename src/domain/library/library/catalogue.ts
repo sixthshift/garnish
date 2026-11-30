@@ -25,6 +25,9 @@ export function catalogue(entries: readonly Entry[]) {
 
     descendants,
 
+    /** The entries that cite a work, in the order they are written. */
+    citing: (work: string): Entry[] => entries.filter((entry) => entry.sources.some((source) => source.work === work)),
+
     /** The families above an entry, the outermost first: Chuck's is Meat, Beef. */
     trail(slug: string): Entry[] {
       const trail: Entry[] = [];

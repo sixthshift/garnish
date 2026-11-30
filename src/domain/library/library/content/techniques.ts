@@ -5,20 +5,49 @@ export const techniques: readonly Entry[] = [
     slug: "braising",
     kind: "technique",
     name: "Braising",
-    summary: "Browning, then cooking slowly, covered, part-submerged in liquid.",
-    about: `To braise is to brown a tough cut, then cook it gently in a covered pot with a little liquid, stock, wine, tomatoes, coming partway up the meat. Hours later the meat is tender and the liquid has become a sauce. A stew is the same thing with the meat cut small and fully covered.`,
-    why: `The connective tissue that makes a working muscle tough is collagen. Held below the boil for long enough, it slowly melts into gelatine, which loosens the meat's fibres and gives the sauce its body. The heat must stay gentle: a hard boil tightens the muscle fibres and squeezes them dry before the collagen has had time to melt.`,
-    how: `1. Dry the meat and season it. Brown it well in batches in a heavy pot, then lift it out.
-2. Soften the aromatics, onion, carrot, garlic, in the fat, and add tomato paste or spices if using.
-3. Deglaze the pot with wine or stock, scraping up the brown bits stuck to the bottom.
-4. Return the meat. Add liquid to come about halfway to two-thirds up it.
-5. Bring to a bare simmer, cover, and cook on the lowest heat or in an oven at about 150 °C until a fork slides in with no resistance: usually two to four hours.
-6. Skim off the fat. Reduce the liquid if it is thin.`,
-    pitfalls: `**Tough after hours:** it is either not done yet, or it boiled. Turn it down and keep going; collagen needs time.
+    summary: "Cooking a browned cut slowly in a covered pot with liquid coming partway up it, until the connective tissue has softened into gelatine.",
+    body: `Braising is a moist-heat method for the tougher cuts of meat. The meat is usually browned first, then set in a heavy pot with a measured quantity of liquid, such as stock, wine or tomatoes, that comes partway up its sides. The pot is covered and held at a low, steady heat for several hours, during which the meat becomes tender and the liquid is transformed into a sauce. A stew is prepared on the same principle, with the meat cut into smaller pieces and fully covered by the liquid.
 
-**Dry and stringy:** the heat was too high, or the cut was too lean to braise. Lean cuts from the loin or the leg have no collagen to melt.
+## Why it works
 
-**Thin, pale sauce:** the meat was not browned, or there was too much liquid. Reduce it with the lid off at the end.`,
+The cuts suited to braising come from muscles the animal used constantly, such as the shoulder, the shin and the brisket. These muscles contain a high proportion of connective tissue, much of it the protein collagen, which is what makes them tough when cooked quickly. When collagen is held in the presence of moisture at temperatures above about 70 °C, it gradually unravels and dissolves into gelatine. The conversion depends on time as well as temperature: at the heat of a gentle braise it takes several hours to complete. As the collagen dissolves, the muscle fibres are no longer bound tightly together and the meat can be pulled apart with a fork. The gelatine passes into the liquid and gives the finished sauce its body and its glossy, lip-coating quality.
+
+The muscle fibres themselves respond to heat in the opposite way. Between about 60 and 75 °C their proteins contract and expel much of the water they hold, and the hotter the meat becomes, the more water it loses. Braised meat is therefore not moist because it sits in liquid; it has in fact lost a good deal of its own moisture, and its succulence comes from the softened connective tissue and from the gelatine-rich sauce that coats it. This is the reason the heat must be kept low. A liquid at a full boil drives the interior of the meat toward 100 °C, which tightens the fibres and squeezes them dry long before the collagen has been converted. A liquid that barely trembles, at perhaps 85 to 95 °C, converts the collagen at a reasonable pace while keeping the loss of moisture from the fibres as small as the method allows.
+
+The initial browning contributes flavour rather than tenderness. The Maillard reaction, the browning of proteins and sugars at high surface temperatures, cannot take place in a liquid at or below 100 °C, so the roasted, savoury flavours it produces must be developed in a hot pan before the liquid goes in. The browned residue left in the pot, the fond, is then dissolved into the braising liquid.
+
+## Method
+
+1. Dry the meat thoroughly and season it with salt. Large cuts may be salted several hours ahead, or the day before.
+2. Heat a little fat in a heavy pot, preferably one just large enough to hold the meat, and brown the meat well on all sides, in batches if necessary so that the pot is not crowded. Lift it out and set it aside.
+3. Lower the heat and cook the aromatic vegetables, typically onion, carrot and celery, in the remaining fat until softened and lightly coloured. Tomato paste or dry spices, if used, are added at this stage and cooked briefly.
+4. Deglaze the pot with wine or stock, scraping the base to dissolve the fond, and allow the liquid to reduce somewhat.
+5. Return the meat to the pot with any juices it has released. Add liquid to come between one-half and two-thirds of the way up the meat.
+6. Bring the liquid to a bare simmer on the stove, cover the pot, and transfer it to an oven at about 140 to 160 °C. Cook until the meat is tender, commonly two to four hours depending on the cut and the size of the pieces, turning large pieces once or twice.
+7. Lift out the meat. Skim the fat from the liquid, then reduce the liquid on the stove to the consistency of a sauce, and strain it if a smooth sauce is wanted. Return the meat to the sauce to reheat.
+
+An oven is preferred to the stove top because it heats the pot from all sides and holds a steadier temperature, so the base of the pot does not scorch and the liquid is less likely to boil. The setting of the oven matters less than the behaviour of the liquid, which should show no more than an occasional bubble at the surface. López-Alt found that leaving the lid slightly ajar keeps the liquid noticeably cooler than a tightly sealed pot, and allows the sauce to reduce as the meat cooks.
+
+## Judging when it is done
+
+A braise is done when the meat is tender, not when it reaches a particular temperature; the meat passes well beyond any conventional doneness temperature early in the cooking, and what follows is the slower work of dissolving the collagen. The usual test is to insert a fork or a thin skewer into the thickest part. When it slides in and is withdrawn with little resistance, and the meat begins to separate along its natural seams, the braise is complete. A cut that offers resistance needs more time. Cooked much past this point, the meat becomes stringy and dry as the fibres continue to lose water and fall apart.
+
+Braises improve in flavour and are easier to finish when made a day ahead. Cooled overnight in its liquid, the meat reabsorbs some moisture, and the fat sets on the surface, where it can be lifted off in one piece.
+
+## Common faults
+
+Meat that is still tough after several hours is either undercooked or has been boiled. If the liquid has been kept at a gentle simmer, the collagen simply needs more time; if it has been boiling, the fibres will have tightened and dried, and further cooking at a lower heat will soften the connective tissue but cannot restore the lost moisture.
+
+Meat that is dry and stringy despite being tender has usually been cooked at too high a temperature or for too long. The same result follows when a lean cut is braised. Cuts from the loin, the rump or the round contain little collagen, so they gain nothing from long cooking and lose moisture throughout it.
+
+A thin, pale sauce results when the meat and vegetables were not browned well, when too much liquid was used, or when the liquid was not reduced at the end. The proportion of liquid matters: a braise that is fully submerged becomes a stew, and its liquid needs more reduction to reach the same concentration.
+
+A greasy sauce has not been skimmed. Fat rises during cooking and is most easily removed from the cooled liquid.
+
+## Variations
+
+A pot roast is a large single cut braised whole, often with root vegetables added for the final hour. Stewing uses smaller pieces of meat covered completely by liquid, and cooks more quickly for the smaller size. Some braises, such as a *blanquette* of veal, omit the initial browning to keep the meat and sauce pale, and are known as white braises. In a pressure cooker the liquid reaches about 120 °C, which shortens the cooking to roughly a third of the time, at some cost to the meat's moisture; the liquid does not reduce in the sealed pot and must be reduced afterward. Vegetables such as fennel, leeks and cabbage may also be braised, in which case the aim is to soften their cell walls and concentrate their flavour rather than to convert collagen.`,
+    sources: [{ work: "mcgee", where: "Meat" }, { work: "food-lab" }, { work: "pro-chef", where: "Braising and stewing" }, { work: "modernist" }],
     suits: ["beef-chuck", "beef-shin", "beef-brisket", "beef-short-rib", "beef-silverside"],
     related: ["searing", "fond", "deglaze", "pressure-cooker"],
   },
@@ -26,21 +55,46 @@ export const techniques: readonly Entry[] = [
     slug: "searing",
     kind: "technique",
     name: "Searing",
-    summary: "Browning the surface hard in a very hot pan, for flavour and crust.",
-    about: `Searing is browning the outside of meat, or anything else, over high heat until it forms a dark crust. It is the first step of a braise and the whole job for a steak.`,
-    why: `Above about 140 °C, the proteins and sugars on a dry surface react and brown: the **Maillard reaction**, which makes hundreds of the compounds that taste roasted, meaty and savoury. Water stops it, because a wet surface cannot get hotter than 100 °C until the water has gone. That is why the meat must be dry and the pan uncrowded.
+    summary: "Browning the surface of meat or other food over high heat to develop a crust and the flavours of the Maillard reaction.",
+    body: `Searing is the browning of the surface of a food, most often meat, in a very hot pan or over a fierce direct heat, until a dark, firm crust has formed. For a steak or a chop it may be the whole of the cooking. For a braise, a stew or a roast it is a preliminary step, carried out to develop flavour before the slower cooking begins.
 
-Searing does not "seal in the juices"; a seared steak loses as much moisture as an unseared one. It is done for flavour.`,
-    how: `1. Take the meat out of the fridge a little ahead, and pat it completely dry. Salt it.
-2. Heat a heavy pan until it is very hot, then add a thin film of an oil that takes high heat.
-3. Lay the meat in, away from you, with space around each piece. Do not crowd the pan; work in batches.
-4. Leave it alone until it releases from the pan by itself and the underside is deep brown.
-5. Turn and brown the other sides.`,
-    pitfalls: `**Grey and steaming:** the pan was not hot enough, the meat was wet, or the pan was crowded. Take some out and let the pan recover.
+## Why it works
 
-**Stuck fast:** it was moved too soon. A crust that has formed lets go on its own.
+The colour and flavour of a seared surface come from the Maillard reaction, a series of reactions between amino acids and reducing sugars that produces brown pigments and several hundred aromatic compounds with roasted, meaty and savoury qualities. The reaction proceeds very slowly at the temperatures of moist cooking and becomes rapid only when the surface of the food is well above the boiling point of water, at about 140 °C and higher. Above about 180 °C the surface begins to char, and the flavours turn acrid and bitter.
 
-**Burnt, bitter crust:** the heat was too high for too long, or the oil was past its smoke point. Wipe the pan and start again lower.`,
+Water is the principal obstacle to searing. As long as the surface of the meat is wet, the heat of the pan goes into evaporating that water, and the surface temperature cannot rise above 100 °C. A wet surface therefore steams and turns grey before it can brown. The same thing happens when a pan is crowded: the pieces release more moisture than can evaporate, the pan cools under the load of cold meat, and the liquid collects around them. For a good sear the surface must be dry, the pan must be hot enough and heavy enough not to lose much heat when the food goes in, and the pieces must have room between them for steam to escape.
+
+## The question of sealing
+
+It has long been held that searing seals the surface of meat and keeps its juices in. The idea is usually traced to the German chemist Justus von Liebig in the mid-nineteenth century, and it was shown to be false by cooking experiments in the 1930s. A seared crust is not waterproof; meat continues to lose moisture through it, and seared meat loses as much juice as unseared meat cooked to the same internal temperature, sometimes slightly more. López-Alt reached the same result in his own trials. Searing is worth doing for the flavour and texture of the crust, not for any effect on juiciness.
+
+The order of searing has also been questioned. In the method known as the reverse sear, a thick steak or roast is first cooked gently in a low oven until it is a few degrees short of the desired doneness, and then seared briefly in a very hot pan. The surface has already been partly dried by the oven and browns quickly, and because the interior is cooked evenly the band of overcooked meat beneath the crust is narrower than with a conventional sear.
+
+## Method
+
+1. Take the meat from the refrigerator in advance if convenient, and dry its surface thoroughly with paper towel. Season it with salt, either just before cooking or at least forty minutes ahead; salt applied in between draws moisture to the surface, where it hinders browning.
+2. Heat a heavy pan of cast iron or carbon steel over high heat until it is very hot, then add a thin film of an oil with a high smoke point.
+3. Lay the meat in the pan, placing it away from the cook to avoid splashes, with space around each piece. Cook in batches if the pan cannot hold all the pieces without crowding.
+4. Leave the meat undisturbed until the underside is deeply browned and the meat releases from the pan without being forced.
+5. Turn the meat and brown the remaining sides. Thick pieces may be turned repeatedly, every minute or so, which cooks the interior more evenly without harming the crust.
+6. If the piece is too thick to cook through in the pan, finish it in a moderate oven, or remove it for the slower cooking of a braise.
+
+## Judging the result
+
+A good sear is an even, deep brown across the whole surface, with a crisp texture and a roasted smell. Black patches indicate that part of the surface has burnt; grey or pale patches indicate that it steamed. For a steak cooked entirely in the pan, doneness is judged by the internal temperature, read with a probe thermometer at the centre of the thickest part, and the meat is removed a few degrees short of the target to allow for carryover cooking.
+
+## Common faults
+
+Meat that turns grey and sits in its own liquid was wet, crowded or placed in a pan that was not hot enough. Removing some of the pieces and allowing the pan to recover its heat is the remedy.
+
+Meat that sticks fast to the pan has usually been moved too soon. Protein bonds to a hot metal surface on contact and releases once the crust has formed and dried, so meat that resists turning generally needs more time.
+
+A crust that is black and bitter has been cooked over too high a heat for too long, or in fat that was heated well past its smoke point. Some burnt residue may also be left in the pan, where it will spoil any sauce made by deglazing; the pan should be wiped out and the heat reduced.
+
+## Other foods
+
+Fish, scallops, mushrooms, tofu and firm vegetables are seared on the same principles. Scallops and fish need to be particularly dry and cook through in very little time, so the pan must be hot enough to brown them before the interior overcooks. Mushrooms release a great deal of water when heated and brown only after that water has evaporated.`,
+    sources: [{ work: "mcgee", where: "Meat" }, { work: "food-lab" }, { work: "modernist" }, { work: "pro-chef" }],
     suits: ["beef-rib", "beef-striploin", "beef-tenderloin", "beef-rump", "beef-flank"],
     related: ["maillard-reaction", "resting-meat", "cast-iron-pan", "carbon-steel-pan", "fond"],
   },
@@ -48,18 +102,38 @@ Searing does not "seal in the juices"; a seared steak loses as much moisture as 
     slug: "resting-meat",
     kind: "technique",
     name: "Resting meat",
-    summary: "Letting meat stand after cooking, so it finishes cooking and holds its juice.",
-    about: `Resting is leaving cooked meat to stand, loosely covered, before carving. A steak wants about five minutes; a large roast fifteen to thirty.`,
-    why: `The outside of a roast is much hotter than the middle when it comes off the heat. While it stands, that heat keeps moving inwards and the centre goes on cooking: **carryover cooking**, a few degrees for a steak and as much as 5 to 10 °C for a large roast. Take it off before the doneness you want.
+    summary: "Letting meat stand for a period after cooking, during which its centre continues to cook and it loses less juice when carved.",
+    body: `Resting is the practice of leaving meat to stand, loosely covered, between the end of cooking and carving. Conventional guidance allows about five minutes for a steak, ten to fifteen minutes for a roast chicken, and fifteen to thirty minutes for a large joint. Two effects take place during the rest. The temperature at the centre of the meat continues to rise for a time, and the meat as a whole cools slightly, which reduces the amount of juice that runs out when it is cut. The second effect, and the explanation usually given for it, have been the subject of some disagreement.
 
-As the meat cools a little, its juices thicken and less of them run out when it is cut.`,
-    how: `1. Take the meat off the heat a few degrees short of the doneness you want.
-2. Move it to a warm plate or board and cover it loosely with foil. Wrapping it tightly steams the crust soft.
-3. Rest a steak about 5 minutes, a roast chicken 10 to 15, a large roast 15 to 30.
-4. Pour the juices from the board into the sauce.`,
-    pitfalls: `**Overcooked after resting:** it came off at the doneness you wanted rather than before it. Allow for the carryover next time.
+## Carryover cooking
 
-**A soggy crust:** it was wrapped tightly, or rested too long. Sear a steak's crust again for a moment if you need to.`,
+When meat is roasted or seared, its outer layers are much hotter than its centre at the moment it is taken from the heat. Heat continues to flow from the hotter outside toward the cooler centre, so the internal temperature keeps rising for some minutes before the whole piece begins to cool. This is known as carryover cooking. Its magnitude depends on the size of the piece, the temperature at which it was cooked and the temperature reached at the centre. A thin steak may rise by only one or two degrees. A thick steak seared over high heat may rise by three to five degrees, and a large roast cooked in a hot oven by as much as 5 to 10 °C. Meat cooked gently, in a low oven or a water bath, has a small difference between its surface and its centre and carries over very little.
+
+Carryover is the most dependable reason to rest meat, and it must be allowed for. Meat intended for a particular doneness should be taken from the heat several degrees below the target temperature and allowed to reach it during the rest.
+
+## Resting and juiciness
+
+The traditional explanation is that the heat drives the juices toward the centre of the meat, and that during the rest they redistribute themselves through the piece, so that less is lost when the meat is cut. This account has little support. Muscle fibres do not pump their fluid inward, and the internal pressure differences required by the explanation have not been shown to exist.
+
+That rested meat loses less juice on carving is better established. López-Alt, in a test of steaks cooked to the same temperature and sliced at intervals after cooking, found that the amount of juice released fell steadily over the first several minutes of resting, and he continues to recommend a rest. The usual explanation for the effect is that juices become more viscous as they cool and the meat holds them more readily, a point also made in *Modernist Cuisine*. Later work has qualified the finding. Chris Young, one of the authors of *Modernist Cuisine*, and others have argued that when steaks are compared at the same internal temperature at the moment of slicing, rather than at the same temperature when taken from the heat, the difference in juice loss largely disappears, and that what resting achieves is a lower temperature at carving. On this view, meat that is carved hot loses more juice because it is hotter, and resting is one way, but not the only way, of bringing it to a cooler temperature.
+
+The practical conclusion is less dramatic than chef lore suggests. A short rest does no harm to a seared steak or a roast, allows carryover cooking to finish, and somewhat reduces the juice lost on the board. It does not improve meat that has been overcooked, and for meat cooked gently by the reverse sear or in a water bath it is of little consequence. A long rest has its own cost, since the crust softens as steam from the interior passes through it.
+
+## Method
+
+1. Remove the meat from the heat when its centre is a few degrees below the desired doneness: about 2 to 3 °C below for a steak, and about 5 °C or more below for a large roast cooked at a high oven temperature.
+2. Transfer it to a warm plate or carving board. Cover it loosely with foil if the room is cool or the rest will be long; wrapping it tightly traps steam and softens the crust.
+3. Rest a steak for about five minutes, a roast chicken for ten to fifteen minutes, and a large joint for fifteen to thirty minutes. Check the internal temperature toward the end of the rest if precision matters.
+4. Carve across the grain, and add any juices that collect on the board to the sauce or gravy.
+
+## Common faults
+
+Meat that is overcooked after resting was taken from the heat at the target temperature rather than below it, so the carryover took it past the intended doneness. The remedy is to allow for carryover the next time, taking larger and hotter-cooked pieces off earlier.
+
+A crust that has become soft and damp was wrapped tightly or rested for too long. A steak's crust can be restored by returning it briefly to a very hot pan, or by pouring a little very hot fat over it just before serving.
+
+Meat that is lukewarm when served has been rested longer than its size warrants. Thin cuts lose heat quickly, and plates warmed in advance help to keep them hot.`,
+    sources: [{ work: "food-lab" }, { work: "modernist" }, { work: "mcgee", where: "Meat" }],
     suits: ["beef-rib", "beef-striploin", "beef-tenderloin", "beef-topside"],
     related: ["doneness-temperatures", "carryover-cooking"],
   },

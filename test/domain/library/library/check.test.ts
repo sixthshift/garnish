@@ -25,7 +25,8 @@ describe("the shipped library", () => {
 });
 
 describe("libraryProblems", () => {
-  const term = (slug: string, extra: Partial<Entry> = {}): Entry => ({ slug, kind: "term", name: slug, summary: "s", definition: "d", ...extra }) as Entry;
+  const term = (slug: string, extra: Partial<Entry> = {}): Entry =>
+    ({ slug, kind: "term", name: slug, summary: "s", body: "b", sources: [{ work: "mcgee" }], ...extra }) as Entry;
 
   test("a slug used twice, or unfit for an address", () => {
     expect(libraryProblems([term("fond"), term("fond")])).toContain("fond: the slug is used twice");
@@ -38,21 +39,64 @@ describe("libraryProblems", () => {
   });
 
   test("a parent that is missing or not a family, and a family its own ancestor", () => {
-    const ingredient = (slug: string, parent: string): Entry => ({ slug, kind: "ingredient", parent, name: slug, summary: "s", about: "a", cooking: "c" });
+    const ingredient = (slug: string, parent: string): Entry => ({
+      slug,
+      kind: "ingredient",
+      parent,
+      name: slug,
+      summary: "s",
+      body: "b",
+      sources: [{ work: "mcgee" }],
+    });
     expect(libraryProblems([ingredient("shin", "beef")])).toContain('shin: parent "beef" is not an entry');
     expect(libraryProblems([term("beef"), ingredient("shin", "beef")])).toContain('shin: parent "beef" is not a family');
-    const family = (slug: string, parent: string): Entry => ({ slug, kind: "family", parent, name: slug, summary: "s", about: "a" });
+    const family = (slug: string, parent: string): Entry => ({
+      slug,
+      kind: "family",
+      parent,
+      name: slug,
+      summary: "s",
+      body: "b",
+      sources: [{ work: "mcgee" }],
+    });
     expect(libraryProblems([family("a", "b"), family("b", "a")])).toContain("a: is its own ancestor");
   });
 
   test("a group holding a stranger, a ragged table, a blank field, a month that is not one", () => {
-    const family: Entry = { slug: "beef", kind: "family", name: "Beef", summary: "s", about: "a", groups: [{ title: "Fast", members: ["fond"] }] };
+    const family: Entry = {
+      slug: "beef",
+      kind: "family",
+      name: "Beef",
+      summary: "s",
+      body: "b",
+      sources: [{ work: "mcgee" }],
+      groups: [{ title: "Fast", members: ["fond"] }],
+    };
     expect(libraryProblems([family, term("fond")])).toContain('beef: group "Fast" holds "fond", which is not a member');
-    const table: Entry = { slug: "t", kind: "table", name: "T", summary: "s", columns: ["a", "b"], rows: [["1"]] };
+    const table: Entry = { slug: "t", kind: "table", name: "T", summary: "s", body: "b", sources: [{ work: "mcgee" }], columns: ["a", "b"], rows: [["1"]] };
     expect(libraryProblems([table])).toContain("t: row 1 has 1 cells for 2 columns");
     expect(libraryProblems([term("fond", { summary: " " })])).toContain("fond: the summary is blank");
-    const roma = { slug: "roma", kind: "ingredient", name: "Roma", summary: "s", about: "a", cooking: "c", months: [13] } as unknown as Entry;
+    const roma = { slug: "roma", kind: "ingredient", name: "Roma", summary: "s", body: "b", sources: [{ work: "mcgee" }], months: [13] } as unknown as Entry;
     expect(libraryProblems([roma])).toContain("roma: 13 is not a month");
+  });
+
+  test("an article with an empty section, a source missing, unknown or cited twice", () => {
+    expect(libraryProblems([term("fond", { body: "Opening.\n\n## Empty\n\n## Full\n\nText." })])).toContain('fond: the section "Empty" is empty');
+    expect(libraryProblems([term("fond", { sources: [] })])).toContain("fond: cites no source");
+    expect(libraryProblems([term("fond", { sources: [{ work: "nobody" }] } as unknown as Partial<Entry>)])).toContain(
+      'fond: "nobody" is not in the bibliography'
+    );
+    expect(libraryProblems([term("fond", { sources: [{ work: "mcgee" }, { work: "mcgee" }] })])).toContain('fond: cites "mcgee" twice');
+    expect(
+      libraryProblems([
+        term("fond", {
+          sources: [
+            { work: "mcgee", where: "Chapter 2" },
+            { work: "mcgee", where: "Chapter 3" },
+          ],
+        }),
+      ])
+    ).toEqual([]);
   });
 });
 
@@ -66,7 +110,7 @@ describe("the contents", () => {
   });
 
   test("catch an entry they miss, one named twice, and one that is not there", () => {
-    const term = (slug: string): Entry => ({ slug, kind: "term", name: slug, summary: "s", definition: "d" });
+    const term = (slug: string): Entry => ({ slug, kind: "term", name: slug, summary: "s", body: "b", sources: [{ work: "mcgee" }] });
     const chapter = {
       slug: "c",
       number: 1,

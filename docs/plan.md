@@ -40,9 +40,7 @@ Rules:
 
 The section, its pages, the tab bar's place and a first batch of content (Meat › Beef and its eleven cuts with the cut map, Tomatoes and five varieties, three techniques, three pieces of equipment, doneness, the seasons, five terms) are in. The UI is refined in place with Jason; what is left:
 
-- [ ] **M53.1 Chapters, essays and sources.** Each entry names its chapter; an essay kind (free markdown with headings, drawings among the paragraphs); sources on every entry from the bibliography in `docs/library-contents.md`, each book a page of its own; `libraryProblems` fails an entry without a source or citing a book not listed.
-- [ ] **M53.2 Chapter 1, How cooking works.** The essays and terms listed in `docs/library-contents.md`, with their drawings.
-- [ ] **M53.3 The 33 rewritten.** The first batch brought to the contents' bar, each with its sources and its chapter.
+- [ ] **M53.2 Chapter 1's drawings.** Heat moving (conduction, convection, radiation), the browning temperature ladder, proteins setting by temperature, an emulsion forming; in the beef map's style, placed among the paragraphs.
 - [ ] **M53.4 The other chapters**, in the order `docs/library-contents.md` gives, a chapter a task when it is reached.
 - [ ] **M53.5 Correcting a match.** Settings › Foods links a food to an entry or unlinks it; the correction is kept (a table of the household's, so it is in the backup) and wins over the names.
 - [ ] **M53.6 A note on an entry.** The household's line on any entry, kept and backed up.

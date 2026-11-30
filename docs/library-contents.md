@@ -12,12 +12,13 @@ The library read as a cookery textbook: its chapters, the articles each will hol
 - **Australian.** Metric, en-AU names first (capsicum, coriander, eggplant, rump), the other names under "also called"; southern-hemisphere seasons.
 - **Drawings where a picture teaches** (✎), in the beef map's style: one frame, one line, one set of tones. A few move (▶), where the change is the point. Most articles have neither.
 
-## What changes in the model
+## The model
 
-- **Chapter.** Every entry names the chapter it belongs to; the kinds and shelves stay, chapters sit on top. The table of contents is a candidate for the library's front page.
-- **Essay**, a new kind: a title, a lead, then free markdown with its own headings, with drawings placed among the paragraphs. For the theory.
-- **Sources** on every entry, each a book from the bibliography below and the chapter; the test fails an entry without one, or one that cites a book not in the list.
-- **Each book is a page**: who wrote it, why it matters, and every article that draws on it.
+- **Every entry is an article** (`library/entry.ts`): a name, a one-line summary, a body of Markdown whose sections begin `## Heading`, and its sources. What the app uses is fixed data beside the prose, by kind: a food's other names and family, an ingredient's months and substitutes, what a technique suits, a family's drawing and groups, a table's rows.
+- **Essay** is the kind for the theory. It sits on the Theory shelf.
+- **Sources** on every entry, each a work from the bibliography (`library/works.ts`) and, where certain, the chapter; `libraryProblems` fails an entry without one, citing a work not listed, or citing one twice.
+- **Each work is a page** (`/library/sources/$work`): who wrote it, the edition, why the library leans on it, and every entry that cites it.
+- **Chapters** are held by the contents (`library/contents.ts`), which name each written entry; `contentsProblems` holds them to reaching every entry once.
 
 ## The bibliography
 

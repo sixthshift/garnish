@@ -5,7 +5,7 @@ import { expect, test, vi } from "vitest";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { byLetter } from "../../../../src/domain/library/components/desktop/DesktopLibrary";
 import { BEEF_REGIONS } from "../../../../src/domain/library/components/diagrams/BeefCuts";
-import { CONTENTS, library } from "../../../../src/domain/library/library";
+import { CONTENTS, library, sectionsOf } from "../../../../src/domain/library/library";
 import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
 import { renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
@@ -133,8 +133,8 @@ test("a desktop's A to Z: every entry under its letter, the letters to jump by",
 test("letters file every entry once, digits under # first", () => {
   const letters = byLetter([
     ...library.all.slice(0, 3),
-    { slug: "x", kind: "term", name: "00 flour", summary: "s", definition: "d" },
-    { slug: "y", kind: "term", name: "Éclair", summary: "s", definition: "d" },
+    { slug: "x", kind: "term", name: "00 flour", summary: "s", body: "b", sources: [{ work: "mcgee" }] },
+    { slug: "y", kind: "term", name: "Éclair", summary: "s", body: "b", sources: [{ work: "mcgee" }] },
   ]);
   expect(letters[0]?.[0]).toBe("#");
   expect(letters.flatMap(([, entries]) => entries)).toHaveLength(5);
@@ -146,14 +146,25 @@ test("a desktop's entry: the drawing large with the cut lit, then a standard art
   const html = await renderRoute("/library/beef-chuck", "desktop");
   expect(html).toContain(">Chuck</h1>");
   expect(html).toContain("Also called");
-  // The sections in reading order, one after another, not set side by side.
-  const at = ["What it is", "Cooking", "Buying", "Instead"].map((title) => html.indexOf(`>${title}</`));
+  // The article's own sections in reading order, one after another, not set side by side, then its sources.
+  const headings = sectionsOf(library.get("beef-chuck")?.body ?? "").flatMap((section) => (section.heading ? [section.heading] : []));
+  expect(headings.length).toBeGreaterThan(1);
+  const at = [...headings, "Sources"].map((title) => html.indexOf(`>${title}</h2>`));
   expect(at.every((i) => i > 0)).toBe(true);
   expect(at).toEqual([...at].sort((x, y) => x - y));
+  expect(html).toContain('href="/library/sources/mcgee"');
   expect(html).not.toContain("auto-fit");
   // Drawn once, large, not again inside the article.
   expect(html.match(/Where it sits on the/g)).toBeNull();
   expect(html).toContain('aria-label="Beside it"');
   expect(html).toContain("Ragu");
   expect(html).toContain("Lit on the");
+});
+
+test("a work's page: who wrote it, the edition, and every entry that cites it", async () => {
+  const html = await renderRoute("/library/sources/mcgee");
+  expect(html).toContain("On Food and Cooking");
+  expect(html).toContain("2nd edition, 2004");
+  for (const entry of library.citing("mcgee")) expect(html).toContain(`href="/library/${entry.slug}"`);
+  expect(await renderRoute("/library/sources/nobody")).toContain(">Not found</h1>");
 });

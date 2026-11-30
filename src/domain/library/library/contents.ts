@@ -1,7 +1,7 @@
 import type { Entry, EntryKind } from "./entry";
 
-/** What an article in the contents is: an entry's kind, or an essay (the theory, not yet a kind of entry). */
-export type ContentsKind = EntryKind | "essay";
+/** What an article in the contents is: the kind of entry it is or will be. */
+export type ContentsKind = EntryKind;
 
 /**
  * One article in the contents: written when it names an entry's `slug`,
@@ -50,20 +50,25 @@ export const CONTENTS: readonly Chapter[] = [
     title: "How cooking works",
     intro: "The theory the rest leans on: why food changes when it is heated, salted, soured or stirred.",
     items: [
-      essay("What heat does", { drawing: "moving" }),
-      essay("Water in cooking"),
-      essay("Salt"),
-      essay("Fat"),
-      essay("Acid"),
-      essay("Browning: the Maillard reaction and caramelisation", { drawing: "still" }),
-      essay("Proteins and heat", { drawing: "still" }),
-      essay("Starch"),
-      essay("Emulsions", { drawing: "moving" }),
-      essay("Gels and thickening"),
-      essay("Taste and flavour"),
-      technique("Seasoning a dish"),
+      written("What heat does", "essay", "what-heat-does", { drawing: "moving" }),
+      written("Water in cooking", "essay", "water-in-cooking"),
+      written("Salt", "essay", "salt"),
+      written("Fat", "essay", "fat"),
+      written("Acid", "essay", "acid"),
+      written("Browning: the Maillard reaction and caramelisation", "essay", "browning", { drawing: "still" }),
+      written("Proteins and heat", "essay", "proteins-and-heat", { drawing: "still" }),
+      written("Starch", "essay", "starch"),
+      written("Emulsions", "essay", "emulsions", { drawing: "moving" }),
+      written("Gels and thickening", "essay", "gels-and-thickening"),
+      written("Taste and flavour", "essay", "taste-and-flavour"),
+      written("Seasoning a dish", "technique", "seasoning-a-dish"),
       written("Maillard reaction", "term", "maillard-reaction"),
-      ...terms("Caramelisation", "Denature", "Emulsion", "Gelatinise", "Umami", "Osmosis"),
+      written("Caramelisation", "term", "caramelisation"),
+      written("Denature", "term", "denature"),
+      written("Emulsion", "term", "emulsion"),
+      written("Gelatinise", "term", "gelatinise"),
+      written("Umami", "term", "umami"),
+      written("Osmosis", "term", "osmosis"),
     ],
   },
   {

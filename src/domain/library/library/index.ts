@@ -6,10 +6,12 @@ export { libraryProblems } from "./check";
 export { type Chapter, CONTENTS, type ContentsItem, type ContentsKind, chapterGroups, chapterOf, contentsProblems, writtenCount } from "./contents";
 export type {
   CalendarEntry,
+  Citation,
   DiagramId,
   Entry,
   EntryKind,
   EquipmentEntry,
+  EssayEntry,
   FamilyEntry,
   IngredientEntry,
   Month,
@@ -18,9 +20,10 @@ export type {
   TechniqueEntry,
   TermEntry,
 } from "./entry";
-export { isFoodEntry, SHELF_LABEL, SHELVES, shelfOf } from "./entry";
+export { isFoodEntry, SHELF_LABEL, SHELVES, sectionsOf, shelfOf } from "./entry";
 export { matchFoods, type NamedFood } from "./foods";
 export { MONTHS, monthName, monthOf, monthShort, monthsLabel, seasonOf } from "./seasons";
+export { isWorkKey, WORKS, type Work, type WorkKey } from "./works";
 
 /** The library garnish ships: everything in `content/`, read-only (decisions.md row 231). */
 export const library = catalogue(CONTENT);

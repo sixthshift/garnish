@@ -4,8 +4,8 @@ import { describe, expect, test } from "vitest";
 import { catalogue, type Entry, foldName } from "../../../../src/domain/library/library";
 
 const entries: Entry[] = [
-  { slug: "meat", kind: "family", name: "Meat", summary: "Muscle.", about: "About meat." },
-  { slug: "beef", kind: "family", parent: "meat", name: "Beef", summary: "A steer.", aka: ["beef"], about: "About beef." },
+  { slug: "meat", kind: "family", name: "Meat", summary: "Muscle.", body: "b", sources: [{ work: "mcgee" }] },
+  { slug: "beef", kind: "family", parent: "meat", name: "Beef", summary: "A steer.", aka: ["beef"], body: "b", sources: [{ work: "mcgee" }] },
   {
     slug: "beef-shin",
     kind: "ingredient",
@@ -13,12 +13,12 @@ const entries: Entry[] = [
     name: "Shin",
     summary: "The lower leg.",
     aka: ["gravy beef", "Osso Buco"],
-    about: "a",
-    cooking: "b",
+    body: "b",
+    sources: [{ work: "mcgee" }],
   },
-  { slug: "roma", kind: "ingredient", name: "Roma", summary: "A plum tomato.", about: "a", cooking: "b", months: [12, 1, 2] },
-  { slug: "braising", kind: "technique", name: "Braising", summary: "Slow and wet, for shin.", about: "a", why: "b", how: "c" },
-  { slug: "fond", kind: "term", name: "Fond", summary: "Brown bits.", definition: "d" },
+  { slug: "roma", kind: "ingredient", name: "Roma", summary: "A plum tomato.", body: "b", sources: [{ work: "mcgee" }], months: [12, 1, 2] },
+  { slug: "braising", kind: "technique", name: "Braising", summary: "Slow and wet, for shin.", body: "b", sources: [{ work: "mcgee" }] },
+  { slug: "fond", kind: "term", name: "Fond", summary: "Brown bits.", body: "b", sources: [{ work: "mcgee" }] },
 ];
 const lib = catalogue(entries);
 
