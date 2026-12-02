@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- The docs folder read through Docsify: `bun run docs` (scripts/docs.ts). A developer's reader, not part of the app. -->
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>garnish docs</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@5.1.0/dist/themes/core.min.css" />
+    <link rel="stylesheet" media="(prefers-color-scheme: dark)" href="https://cdn.jsdelivr.net/npm/docsify@5.1.0/dist/themes/addons/core-dark.min.css" />
+    <style>
+      /* decisions.md is one long table: let it scroll sideways rather than squeeze its columns. */
+      .markdown-section table { display: block; overflow-x: auto; }
+      /* The text diagrams in mcp.md need their full width. */
+      .markdown-section pre > code { white-space: pre; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      window.$docsify = {
+        name: "garnish",
+        homepage: "intent.md",
+        loadSidebar: true,
+        // One sidebar for every folder: reference/ pages use the root one.
+        alias: { "/.*/_sidebar.md": "/_sidebar.md" },
+        subMaxLevel: 2,
+        auto2top: true,
+        relativePath: true,
+        search: { depth: 3, placeholder: "Search the docs", noData: "Nothing found" },
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify@5.1.0/dist/docsify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docsify@5.1.0/dist/plugins/search.min.js"></script>
+  </body>
+</html>

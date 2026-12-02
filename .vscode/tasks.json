@@ -17,6 +17,22 @@
           "endsPattern": "Local:\\s+http"
         }
       }
+    },
+    {
+      "label": "docs",
+      "type": "shell",
+      "command": "bun run docs",
+      "isBackground": true,
+      "presentation": { "reveal": "always", "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "docs",
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "bun run scripts/docs.ts",
+          "endsPattern": "garnish docs on http"
+        }
+      }
     }
   ]
 }

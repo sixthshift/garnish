@@ -27,11 +27,12 @@
     }
   },
 
-  "forwardPorts": [9988, 5173, 4983],
+  "forwardPorts": [9988, 5173, 4983, 9990],
   "portsAttributes": {
     "9988": { "label": "Garnish dev server, via http://garnish.localhost or localhost:9988", "onAutoForward": "notify" },
     "5173": { "label": "Vite Dev Server", "onAutoForward": "notify" },
-    "4983": { "label": "Drizzle Studio", "onAutoForward": "silent" }
+    "4983": { "label": "Drizzle Studio", "onAutoForward": "silent" },
+    "9990": { "label": "Docs (bun run docs)", "onAutoForward": "silent" }
   },
 
   "postCreateCommand": "install -m 600 /run/host-codex-auth.json /root/.codex/auth.json",
