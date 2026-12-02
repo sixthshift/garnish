@@ -31,6 +31,57 @@
   }
 }
 
+/* Long reading: the library's articles (decisions.md row 237). The body in
+   the reading face at a book's size and leading; the opening paragraph's
+   first letter dropped; a numbered list set as a method, its numbers large
+   in the margin, as a textbook's steps. Unlayered, so it outranks the
+   Markdown component's own list utilities. */
+.reading {
+  font-family: var(--font-reading);
+  font-size: 1.1875rem;
+  line-height: 1.62;
+  color: var(--fg-normal);
+  hyphens: auto;
+  font-optical-sizing: auto;
+}
+:where([data-layout="mobile"]) .reading {
+  font-size: 1.125rem;
+}
+.reading-opening > p:first-child::first-letter {
+  font-family: var(--font-display);
+  float: left;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.06em 0.08em 0 0;
+  font-weight: 600;
+  color: var(--fg-strong);
+}
+.reading ol {
+  list-style: none;
+  padding-left: 0;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+.reading ol > li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 2.6em;
+}
+.reading ol > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -0.08em;
+  width: 1.6em;
+  text-align: right;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.35em;
+  color: var(--fg-mid);
+}
+
 /* Loading: the sprig that fills a page while it loads (RoutePending) and the
    bar along the top during a navigation (NavigationProgress). Each waits
    before it shows, so a load that finishes quickly shows nothing. CSS, not

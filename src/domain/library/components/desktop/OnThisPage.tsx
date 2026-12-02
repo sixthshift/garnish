@@ -1,6 +1,6 @@
 import { cn } from "@sixthshift/design-system/utils";
-import { useEffect, useState } from "react";
 import { sectionId } from "../EntryArticle";
+import { useCurrentSection } from "../useCurrentSection";
 
 /**
  * An article's own contents, beside it on a desktop: its headings, then its
@@ -10,28 +10,7 @@ import { sectionId } from "../EntryArticle";
  */
 export function OnThisPage({ headings }: { headings: readonly string[] }) {
   const items = [...headings.map((heading) => ({ id: sectionId(heading), label: heading })), { id: "sources", label: "Sources" }];
-  const [current, setCurrent] = useState<string | undefined>(undefined);
-  // The ids joined: the article's fixed text, so the observer is set up once per article.
-  const key = items.map((item) => item.id).join("|");
-
-  useEffect(() => {
-    const targets = key
-      .split("|")
-      .map((id) => document.getElementById(id))
-      .filter((each): each is HTMLElement => each !== null);
-    if (targets.length === 0 || typeof IntersectionObserver === "undefined") return;
-    // The section read is the last whose heading has passed the top third of the window.
-    const observer = new IntersectionObserver(
-      () => {
-        const line = window.innerHeight / 3;
-        const passed = targets.filter((target) => target.getBoundingClientRect().top <= line);
-        setCurrent(passed.at(-1)?.id);
-      },
-      { rootMargin: "0px 0px -66% 0px", threshold: [0, 1] }
-    );
-    for (const target of targets) observer.observe(target);
-    return () => observer.disconnect();
-  }, [key]);
+  const current = useCurrentSection(items.map((item) => item.id));
 
   if (headings.length < 2) return null;
   return (

@@ -44,6 +44,11 @@ describe("libraryProblems", () => {
     );
   });
 
+  test("a glance row with no label or no value", () => {
+    expect(libraryProblems([term("fond", { glance: [{ label: "Oven", value: "" }] })])).toContain('fond: the glance\'s "Oven" is blank');
+    expect(libraryProblems([term("fond", { glance: [{ label: " ", value: "160 °C" }] })])).toContain("fond: a glance's label is blank");
+  });
+
   test("a name that does not resolve", () => {
     expect(libraryProblems([term("fond", { related: ["nowhere"] })])).toContain('fond: related "nowhere" is not an entry');
     expect(libraryProblems([term("fond", { see: "nowhere" } as Partial<Entry>)])).toContain('fond: see "nowhere" is not an entry');

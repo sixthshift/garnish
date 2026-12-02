@@ -70,6 +70,13 @@ A pot roast is a large single cut braised whole, often with root vegetables adde
       { work: "modernist" },
       { work: "larousse", where: "Braising" },
     ],
+    glance: [
+      { label: "Oven", value: "140–160 °C, the liquid barely trembling" },
+      { label: "Liquid", value: "One-half to two-thirds of the way up the meat" },
+      { label: "Time", value: "Two to four hours; chicken on the bone 45 minutes to an hour" },
+      { label: "Done", value: "A fork slides in and out with little resistance" },
+      { label: "Gear", value: "A heavy pot with a close-fitting lid, just large enough" },
+    ],
     suits: ["beef-chuck", "beef-shin", "beef-brisket", "beef-short-rib", "lamb-shoulder", "lamb-shank", "pork-shoulder"],
     related: ["stewing", "slow-cooking-tough-cuts", "searing", "fond", "dutch-oven", "pressure-cooker"],
     practice: [

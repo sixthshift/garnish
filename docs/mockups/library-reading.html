@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<!--
+  The library's three pages redesigned for reading and learning: the contents,
+  a chapter (3, Heat and its methods) and a lesson (Braising). Phone and
+  desktop each. The words are the library's own, unchanged; the only thing
+  not already in the library is the "At a glance" panel, whose figures are
+  taken from the article's own text and would be data beside the prose.
+  One file, no build. State is in the address: #article-desktop-serif.
+-->
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: #2b2420; font: 14px/1.45 "Inter", system-ui, sans-serif; color: #211916; }
+button { font: inherit; }
+
+/* ---------- the review bar ---------- */
+.bar { position: sticky; top: 0; z-index: 50; display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 10px 16px; background: #1d1714; color: #e8ddd6; }
+.bar .grp { display: flex; gap: 4px; align-items: center; }
+.bar .lbl { font-size: 12px; color: #b8a192; margin-right: 4px; }
+.bar button { background: transparent; color: #e8ddd6; border: 1px solid #5e4b40; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.bar button.on { background: #e8ddd6; color: #1d1714; border-color: #e8ddd6; }
+.stage { display: flex; gap: 24px; padding: 20px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+.frame { background: var(--page); border-radius: 12px; overflow: auto; box-shadow: 0 10px 40px #0008; position: relative; flex: none; }
+.frame.phone { border-radius: 28px; }
+.frame.tablet { border-radius: 20px; }
+.size { font: 12px "Inter"; color: #b8a192; text-align: center; margin-top: 8px; }
+.notes { width: 340px; flex: none; color: #e8ddd6; font-size: 13.5px; line-height: 1.55; }
+.notes h2 { font: 600 15px "Inter"; margin: 0 0 10px; color: #fff; }
+.notes ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.notes b { color: #fff; font-weight: 600; }
+.notes .aside { margin-top: 16px; padding-top: 12px; border-top: 1px solid #5e4b40; color: #b8a192; font-size: 12.5px; }
+
+/* ---------- tokens: garnish's today, plus one middle ink ---------- */
+:root {
+  --page: #faf6f4; --paper: #fefcfb; --line: #f2ebe7; --line2: #e8ddd6; --tint: #f4ece7;
+  --ink-strong: #211916; --ink: #2a201b; --ink-mid: #5e4b40; --ink-subtle: #7d6555; --ink-faint: #b8a192;
+  --brand: #2c666c; --brand-soft: #e3f0f1;
+  --body-font: "Source Serif 4", Georgia, serif; --body-size: 19px; --body-lead: 1.62;
+}
+.sans { --body-font: "Inter", system-ui, sans-serif; --body-size: 17px; --body-lead: 1.7; }
+.phone { --body-size: 18px; }
+.phone.sans { --body-size: 16.5px; }
+
+.app { min-height: 100%; background: var(--page); color: var(--ink); display: flex; flex-direction: column; }
+.app a { color: inherit; text-decoration: none; }
+.display { font-family: "Fraunces", Georgia, serif; font-optical-sizing: auto; color: var(--ink-strong); letter-spacing: -0.01em; }
+.eyebrow { font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-subtle); }
+.meta { font-size: 13px; color: var(--ink-subtle); }
+.sep { margin: 0 6px; color: var(--ink-faint); }
+
+/* chrome, as the app has it */
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 10px 28px; background: var(--paper); border-bottom: 1px solid var(--line2); font-size: 14px; }
+.topbar .logo { font-family: "Fraunces", serif; font-weight: 600; font-size: 18px; margin-right: 18px; color: var(--ink-strong); }
+.topbar .tab { padding: 6px 12px; border-radius: 8px; color: var(--ink-subtle); }
+.topbar .tab.on { background: var(--line2); color: var(--ink-strong); }
+.topbar .q { margin: 0 auto; width: 420px; border: 1px solid var(--line2); background: var(--page); border-radius: 9px; padding: 7px 12px; color: var(--ink-subtle); font-size: 13.5px; }
+.tabbar { position: sticky; bottom: 0; z-index: 5; margin-top: auto; display: flex; justify-content: space-around; align-items: center; padding: 8px 4px 18px; background: var(--paper); border-top: 1px solid var(--line2); font-size: 10.5px; color: var(--ink-subtle); }
+.tabbar span { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tabbar i { width: 22px; height: 18px; border: 1.6px solid currentColor; border-radius: 5px; display: block; }
+.tabbar .on { color: var(--ink-strong); }
+.tabbar .on i { background: var(--line2); }
+.tabbar .fab { width: 50px; height: 50px; border-radius: 50%; background: var(--brand); margin-top: -26px; }
+
+.search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line2); background: var(--paper); border-radius: 10px; padding: 10px 12px; color: var(--ink-subtle); font-size: 14.5px; }
+.search::before { content: ""; width: 13px; height: 13px; border: 1.6px solid currentColor; border-radius: 50%; flex: none; }
+.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; font-size: 12.5px; background: var(--paper); }
+.seg span { padding: 5px 12px; color: var(--ink-subtle); } .seg .on { background: var(--line2); color: var(--ink-strong); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 9px; padding: 9px 14px; font-size: 14px; font-weight: 500; border: 1px solid var(--line2); background: var(--paper); color: var(--ink-strong); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.card { background: var(--paper); border: 1px solid var(--line2); border-radius: 16px; box-shadow: 0 1px 2px #2119160a; }
+.kind { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 2px 8px; border-radius: 999px; background: var(--tint); color: var(--ink-mid); white-space: nowrap; }
+.kind.lesson { background: var(--brand-soft); color: var(--brand); }
+
+/* ---------- contents ---------- */
+.contents { padding: 40px 48px 64px; max-width: 1180px; margin: 0 auto; width: 100%; }
+.contents .head { display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: end; margin-bottom: 36px; }
+.contents h1 { font-size: 56px; font-weight: 600; margin: 6px 0 10px; line-height: 1; }
+.contents .tagline { font-family: "Source Serif 4", serif; font-size: 19px; line-height: 1.5; color: var(--ink-mid); margin: 0 0 18px; max-width: 34em; }
+.begin { display: flex; flex-direction: column; gap: 10px; padding: 20px 22px; }
+.begin .t { font-family: "Fraunces", serif; font-size: 20px; font-weight: 500; color: var(--ink-strong); }
+.season { display: flex; align-items: baseline; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); margin-bottom: 32px; font-size: 14px; }
+.season .words { color: var(--ink-mid); flex: 1; }
+.season .words a { border-bottom: 1px solid var(--line2); }
+.season .year { color: var(--brand); white-space: nowrap; font-weight: 500; }
+.parts { display: flex; flex-direction: column; gap: 30px; }
+.part h2 { margin: 0 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.tile { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 16px; min-height: 196px; transition: border-color .15s; }
+.tile:hover { border-color: var(--ink-faint); }
+.tile .n { font-family: "Fraunces", serif; font-weight: 300; font-size: 38px; line-height: 1; color: var(--ink-faint); }
+.tile .t { font-family: "Fraunces", serif; font-weight: 600; font-size: 20px; line-height: 1.2; color: var(--ink-strong); margin-top: 6px; }
+.tile .i { font-size: 13.5px; color: var(--ink-subtle); line-height: 1.45; flex: 1; }
+.tile .meta { font-size: 12.5px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tile.ref { background: transparent; box-shadow: none; }
+
+.phone .contents { padding: 20px 20px 32px; }
+.phone .contents .head { display: block; margin-bottom: 18px; }
+.phone .contents h1 { font-size: 40px; }
+.phone .contents .tagline { font-size: 17px; margin-bottom: 14px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin: 0 -20px; padding: 0 20px 6px; scrollbar-width: none; }
+.chip { flex: none; border: 1px solid var(--line2); background: var(--paper); border-radius: 999px; padding: 7px 13px; font-size: 14px; color: var(--ink); }
+.list { padding: 0; margin: 0; list-style: none; }
+.list li + li { border-top: 1px solid var(--line); }
+.crow { display: grid; grid-template-columns: 40px 1fr; gap: 4px 10px; padding: 14px 16px; }
+.crow .n { font-family: "Fraunces", serif; font-weight: 300; font-size: 26px; color: var(--ink-faint); line-height: 1.1; grid-row: span 3; }
+.crow .t { font-family: "Fraunces", serif; font-weight: 600; font-size: 18px; color: var(--ink-strong); line-height: 1.25; }
+.crow .i { font-size: 13.5px; color: var(--ink-subtle); line-height: 1.4; }
+.crow .meta { font-size: 12px; }
+
+/* ---------- chapter ---------- */
+.chapter { display: grid; grid-template-columns: 340px 1fr; gap: 56px; padding: 32px 48px 64px; max-width: 1240px; margin: 0 auto; width: 100%; align-items: start; }
+.opener { position: sticky; top: 90px; display: flex; flex-direction: column; gap: 14px; }
+.opener .back { font-size: 14px; color: var(--ink-subtle); }
+.opener .n { font-family: "Fraunces", serif; font-weight: 300; font-size: 96px; line-height: .9; color: var(--ink-faint); }
+.opener h1 { font-size: 44px; line-height: 1.05; font-weight: 600; margin: 0; }
+.opener .intro { font-family: "Source Serif 4", serif; font-size: 19px; line-height: 1.5; color: var(--ink-mid); margin: 0; }
+.opener .others { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line2); font-size: 13.5px; display: grid; grid-template-columns: 22px 1fr; gap: 6px 4px; color: var(--ink-subtle); }
+.opener .others .on { color: var(--ink-strong); font-weight: 600; }
+.group + .group { margin-top: 34px; }
+.group > .eyebrow { display: block; margin: 0 0 10px 4px; }
+.lrow { display: grid; grid-template-columns: 56px 1fr auto; gap: 2px 14px; padding: 16px 20px; align-items: baseline; }
+.lrow:hover { background: var(--page); }
+.lrow .no { font-variant-numeric: tabular-nums; color: var(--ink-faint); font-size: 14px; }
+.lrow .t { font-family: "Fraunces", serif; font-size: 20px; font-weight: 500; color: var(--ink-strong); }
+.lrow .s { grid-column: 2; font-size: 14px; color: var(--ink-subtle); line-height: 1.45; max-width: 46em; }
+.lrow .r { grid-row: 1; grid-column: 3; display: flex; gap: 8px; align-items: center; }
+.lrow.current { background: var(--brand-soft); }
+.terms { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; padding: 6px 20px; }
+.term { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--ink-subtle); line-height: 1.45; }
+.term b { color: var(--ink-strong); font-weight: 600; }
+.phone .chapter { display: block; padding: 18px 20px 32px; }
+.phone .opener { position: static; margin-bottom: 26px; }
+.phone .opener .n { font-size: 64px; }
+.phone .opener h1 { font-size: 34px; }
+.phone .opener .intro { font-size: 17px; }
+.phone .lrow { grid-template-columns: 36px 1fr; padding: 14px 16px; }
+.phone .lrow .r { grid-row: auto; grid-column: 2; margin-top: 6px; }
+.phone .lrow .t { font-size: 18px; }
+.phone .terms { grid-template-columns: 1fr; padding: 4px 16px; }
+
+/* ---------- article ---------- */
+.crumbs { font-size: 13.5px; color: var(--ink-subtle); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.crumbs a:hover { color: var(--ink-strong); }
+.art { display: grid; grid-template-columns: minmax(0, 680px) 300px; gap: 36px 72px; justify-content: center; padding: 28px 48px 72px; width: 100%; }
+.art header { grid-column: 1 / -1; max-width: 900px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+.art h1 { font-size: 64px; font-weight: 600; line-height: 1; margin: 8px 0 4px; }
+.standfirst { font-family: "Source Serif 4", serif; font-style: italic; font-size: 23px; line-height: 1.45; color: var(--ink-mid); margin: 0; max-width: 32em; }
+.body { font-family: var(--body-font); font-size: var(--body-size); line-height: var(--body-lead); color: var(--ink); }
+.body p { margin: 0 0 1em; hyphens: auto; }
+.body > p:first-child::first-letter { font-family: "Fraunces", serif; float: left; font-size: 3.6em; line-height: .82; padding: .06em .08em 0 0; color: var(--ink-strong); font-weight: 600; }
+.body h2 { font-family: "Fraunces", serif; font-weight: 600; font-size: 30px; line-height: 1.15; color: var(--ink-strong); margin: 1.8em 0 .55em; letter-spacing: -0.01em; scroll-margin-top: 90px; }
+.body h2 .sn { display: block; font: 500 12px "Inter"; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; }
+.body ol.steps { list-style: none; padding: 0; margin: 0 0 1.2em; counter-reset: s; }
+.body ol.steps li { counter-increment: s; position: relative; padding-left: 2.6em; margin-bottom: .7em; }
+.body ol.steps li::before { content: counter(s); position: absolute; left: 0; top: -.08em; font-family: "Fraunces", serif; font-weight: 500; font-size: 1.35em; color: var(--brand); width: 1.6em; text-align: right; }
+.body em { font-style: italic; }
+.figure { margin: 1.6em 0; }
+.figure .plate { aspect-ratio: 16 / 9; border: 1.5px dashed var(--ink-faint); border-radius: 12px; display: grid; place-items: center; color: var(--ink-faint); font: 500 13px "Inter"; text-align: center; padding: 20px; background: repeating-linear-gradient(45deg, transparent 0 12px, #e8ddd622 12px 13px); }
+.figure figcaption { font: 13.5px/1.5 "Inter"; color: var(--ink-subtle); margin-top: 10px; }
+.figure figcaption b { color: var(--ink-mid); }
+
+.glance { padding: 18px 20px; display: flex; flex-direction: column; gap: 0; }
+.glance .eyebrow { margin-bottom: 8px; }
+.glance dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; font-size: 14px; line-height: 1.45; }
+.glance dt { color: var(--ink-subtle); padding: 9px 0; border-top: 1px solid var(--line); }
+.glance dd { margin: 0; padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink-strong); }
+.glance dd a { border-bottom: 1px solid var(--line2); }
+.glance .src { font-size: 11.5px; color: var(--ink-faint); margin-top: 8px; }
+
+.rail { align-self: start; position: sticky; top: 84px; display: flex; flex-direction: column; gap: 26px; }
+.toc { display: flex; flex-direction: column; border-left: 1px solid var(--line2); font-size: 13.5px; }
+.toc a { padding: 5px 0 5px 14px; margin-left: -1px; border-left: 2px solid transparent; color: var(--ink-subtle); }
+.toc a.on { border-color: var(--ink-strong); color: var(--ink-strong); font-weight: 500; }
+.toc .sub { padding-left: 26px; font-size: 13px; }
+
+.practice-intro { font-family: var(--body-font); font-size: var(--body-size); line-height: var(--body-lead); margin: 0 0 22px; }
+.recipe { margin: 0 0 22px; overflow: hidden; }
+.recipe .rh { padding: 22px 26px 18px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.recipe .rh .t { font-family: "Fraunces", serif; font-size: 28px; font-weight: 600; color: var(--ink-strong); line-height: 1.1; }
+.recipe .shows { font-family: "Source Serif 4", serif; font-style: italic; font-size: 17px; line-height: 1.5; color: var(--ink-mid); margin: 6px 0 0; padding-left: 14px; border-left: 2px solid var(--brand); }
+.recipe .rb { display: grid; grid-template-columns: 250px 1fr; }
+.recipe .ing { padding: 18px 22px 22px 26px; background: var(--page); border-right: 1px solid var(--line); }
+.recipe .ing table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.4; }
+.recipe .ing td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.recipe .ing td.a { width: 74px; padding-right: 10px; font-variant-numeric: tabular-nums; color: var(--ink-strong); font-weight: 500; white-space: nowrap; }
+.recipe .ing td .prep { color: var(--ink-subtle); }
+.recipe .mth { padding: 18px 26px 22px 22px; }
+.recipe .mth ol { list-style: none; padding: 0; margin: 0; counter-reset: s; font-size: 15.5px; line-height: 1.6; }
+.recipe .mth li { counter-increment: s; position: relative; padding-left: 34px; margin-bottom: 12px; }
+.recipe .mth li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--tint); color: var(--ink-mid); font: 600 12.5px/24px "Inter"; text-align: center; }
+.recipe .rf { display: flex; gap: 10px; padding: 14px 26px; border-top: 1px solid var(--line); align-items: center; }
+.recipe .rf .meta { margin-left: auto; font-size: 12px; }
+.recipe h4 { font: 600 12px "Inter"; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-subtle); margin: 0 0 8px; }
+
+.sources { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line2); }
+.sources ol { margin: 8px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.55; color: var(--ink-subtle); display: flex; flex-direction: column; gap: 4px; }
+.sources i { color: var(--ink-mid); }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 40px; }
+.pager a { padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.pager .d { font-size: 12.5px; color: var(--ink-subtle); }
+.pager .t { font-family: "Fraunces", serif; font-size: 19px; font-weight: 600; color: var(--ink-strong); }
+.pager .next { text-align: right; }
+.related { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13.5px; }
+.related .chip { font-size: 13px; padding: 5px 11px; }
+
+.phone .art { display: block; padding: 0 20px 32px; }
+.phone .art header { gap: 10px; padding-top: 14px; }
+.phone .art h1 { font-size: 44px; }
+.phone .standfirst { font-size: 19px; }
+.phone .body h2 { font-size: 25px; scroll-margin-top: 60px; }
+.phone .glance { margin: 6px 0 26px; }
+.phone .recipe { margin-left: -8px; margin-right: -8px; }
+.phone .recipe .rb { display: block; }
+.phone .recipe .rh, .phone .recipe .ing, .phone .recipe .mth, .phone .recipe .rf { padding-left: 18px; padding-right: 18px; }
+.phone .recipe .ing { border-right: 0; border-bottom: 1px solid var(--line); }
+.phone .recipe .rh .t { font-size: 24px; }
+.phone .recipe .rf { flex-wrap: wrap; }
+.phone .pager { grid-template-columns: 1fr; }
+/* a tablet gets the phone's experience (the split is at 64rem), with the measure held */
+.tablet .art { max-width: 720px; margin: 0 auto; padding: 0 40px 40px; }
+.tablet .contents, .tablet .chapter { max-width: 760px; margin: 0 auto; padding-left: 40px; padding-right: 40px; }
+.tablet .contents h1 { font-size: 52px; }
+.tablet .opener .n { font-size: 80px; }
+.tablet .opener h1 { font-size: 44px; }
+.tablet .art h1 { font-size: 56px; }
+.tablet .recipe { margin-left: 0; margin-right: 0; }
+.tablet .recipe .rb { display: grid; grid-template-columns: 230px 1fr; }
+.tablet .recipe .ing { border-right: 1px solid var(--line); border-bottom: 0; }
+.tablet .pager { grid-template-columns: 1fr 1fr; }
+.tablet .terms { grid-template-columns: 1fr 1fr; }
+/* narrower desktops: the rail and the gaps give way first */
+.narrow .art { grid-template-columns: minmax(0, 640px) 260px; gap: 32px 44px; padding-left: 36px; padding-right: 36px; }
+.narrow .chapter { grid-template-columns: 290px 1fr; gap: 40px; padding-left: 36px; padding-right: 36px; }
+.narrow .opener .n { font-size: 80px; } .narrow .opener h1 { font-size: 38px; }
+.narrow .contents { padding-left: 36px; padding-right: 36px; }
+.narrow .contents .head { grid-template-columns: 1fr 320px; gap: 32px; }
+.narrow .grid { grid-template-columns: repeat(3, 1fr); }
+.narrow .topbar .q { width: 300px; }
+.narrow .recipe .rb { grid-template-columns: 220px 1fr; }
+.wide .grid { grid-template-columns: repeat(4, 1fr); }
+.minibar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line2); font-size: 13.5px; }
+.minibar .back { color: var(--ink-subtle); }
+.minibar .where { flex: 1; text-align: center; color: var(--ink-strong); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.minibar .where small { color: var(--ink-subtle); font-weight: 400; }
+.minibar .prog { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--brand); width: 18%; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="grp"><span class="lbl">Page</span><button data-k="page" data-v="contents">Contents</button><button data-k="page" data-v="chapter">Chapter</button><button data-k="page" data-v="article">Article</button></div>
+  <div class="grp"><span class="lbl">Screen</span><button data-k="device" data-v="360">Small phone 360</button><button data-k="device" data-v="390">Phone 390</button><button data-k="device" data-v="430">Large phone 430</button><button data-k="device" data-v="768">Tablet 768</button><button data-k="device" data-v="1024">Small laptop 1024</button><button data-k="device" data-v="1280">Laptop 1280</button><button data-k="device" data-v="1440">Desktop 1440</button><button data-k="device" data-v="1920">Wide 1920</button></div>
+  <div class="grp"><span class="lbl">Body type</span><button data-k="type" data-v="serif">Book serif</button><button data-k="type" data-v="sans">Inter, as today</button></div>
+</div>
+<div class="stage">
+  <div id="frame" class="frame"></div>
+  <aside class="notes" id="notes"></aside>
+</div>
+
+<script type="application/json" id="data">{"chapters":[{"slug":"how-cooking-works","number":1,"title":"How cooking works","intro":"The theory the rest leans on: why food changes when it is heated, salted, soured or stirred.","articles":20,"lessons":13,"recipes":17,"words":21915},{"slug":"the-kitchen","number":2,"title":"The kitchen","intro":"What the cook works with, and how to set up to cook.","articles":31,"lessons":13,"recipes":18,"words":24644},{"slug":"heat-and-its-methods","number":3,"title":"Heat and its methods","intro":"The ways of applying heat, sorted as the textbooks sort them: dry, moist and combined.","articles":29,"lessons":16,"recipes":30,"words":26153,"items":[{"slug":"choosing-a-method","name":"Choosing a method","kind":"essay","summary":"How the cooking methods are classified by the medium that carries the heat, and how a cook matches a method to the size, structure and tenderness of a food.","recipes":0,"words":1572},{"slug":"searing","name":"Searing","kind":"technique","summary":"Browning the surface of meat or other food over high heat to develop a crust and the flavours of the Maillard reaction.","recipes":2,"words":1414},{"slug":"sauteing","name":"Sautéing","kind":"technique","summary":"Cooking small or thin pieces of tender food quickly in a little fat in a hot, wide pan, often with a pan sauce made afterwards from the browned residue.","recipes":2,"words":1214},{"slug":"stir-frying","name":"Stir-frying","kind":"technique","summary":"Cooking small, evenly cut pieces of food in a wok over very high heat in a little oil, keeping them in constant motion so that they sear without stewing.","recipes":2,"words":1351},{"slug":"shallow-frying","name":"Shallow frying","kind":"technique","summary":"Cooking food in a layer of hot fat that comes partway up its sides, turning it once, usually after coating it in flour or crumbs.","recipes":2,"words":1312},{"slug":"deep-frying","name":"Deep frying","kind":"technique","summary":"Cooking food fully immersed in oil held at about 160 to 190 °C, which crisps its surface and cooks it quickly from all sides at once.","recipes":2,"words":1795},{"slug":"roasting","name":"Roasting","kind":"technique","summary":"Cooking meat, poultry or vegetables uncovered in the dry, hot air of an oven, so that the surface browns while the interior cooks through.","recipes":2,"words":1628},{"slug":"grilling-and-barbecuing","name":"Grilling and barbecuing","kind":"technique","summary":"Cooking over an open source of heat, on the bars or the hotplate of an Australian barbecue or on a chargrill, by direct or indirect heat.","recipes":2,"words":1512},{"slug":"grilling-under-the-oven-grill","name":"Grilling under the oven grill","kind":"technique","summary":"Cooking or browning food beneath the intense radiant heat of an overhead element, the method Americans call broiling.","recipes":1,"words":920},{"slug":"boiling-and-simmering","name":"Boiling and simmering","kind":"technique","summary":"Cooking food submerged in water or stock, at a full boil of 100 °C or at a simmer a little below it.","recipes":1,"words":1344},{"slug":"poaching","name":"Poaching","kind":"technique","summary":"Cooking delicate food gently in liquid held below a simmer, at about 70 to 80 °C.","recipes":2,"words":1129},{"slug":"steaming","name":"Steaming","kind":"technique","summary":"Cooking food above boiling water in the steam it gives off, quickly and without the food touching the liquid.","recipes":2,"words":930},{"slug":"braising","name":"Braising","kind":"technique","summary":"Cooking a browned cut slowly in a covered pot with liquid coming partway up it, until the connective tissue has softened into gelatine.","recipes":2,"words":1849},{"slug":"stewing","name":"Stewing","kind":"technique","summary":"Cooking small pieces of meat or vegetables slowly while covered completely by a liquid that becomes the sauce.","recipes":2,"words":1050},{"slug":"low-and-slow-and-sous-vide","name":"Low and slow, and sous vide","kind":"technique","summary":"Cooking at temperatures close to the desired final temperature of the food, in a low oven or a controlled water bath, for precise and even doneness.","recipes":2,"words":1321},{"slug":"smoking","name":"Smoking","kind":"technique","summary":"Flavouring and often cooking food in the smoke of smouldering wood, hot enough to cook it or cool enough to leave it raw.","recipes":2,"words":1415},{"slug":"resting-meat","name":"Resting meat","kind":"technique","summary":"Letting meat stand for a period after cooking, during which its centre continues to cook and it loses less juice when carved.","recipes":0,"words":822},{"slug":"reverse-searing","name":"Reverse searing","kind":"technique","summary":"Cooking a thick steak or roast slowly in a low oven to just short of its target temperature, then searing it hard to brown the outside.","recipes":2,"words":1102},{"slug":"oils-and-their-smoke-points","name":"Oils and their smoke points","kind":"table","summary":"The approximate temperatures at which common cooking oils and fats begin to smoke, refined and unrefined, and what else decides whether an oil suits high heat.","recipes":0,"words":699},{"slug":"carryover-cooking","name":"Carryover cooking","kind":"term","summary":"The continued rise in a food's internal temperature after it has been taken from the heat.","recipes":0,"words":176},{"slug":"fond","name":"Fond","kind":"term","summary":"The browned residue left on the base of a pan after searing meat or vegetables.","recipes":0,"words":184},{"slug":"deglaze","name":"Deglaze","kind":"term","summary":"To dissolve the fond from the base of a pan by adding liquid and scraping it while the liquid boils.","recipes":0,"words":148},{"slug":"sweat","name":"Sweat","kind":"term","summary":"To cook vegetables gently in a little fat until they soften and release their moisture without browning.","recipes":0,"words":171},{"slug":"blanch","name":"Blanch","kind":"term","summary":"To cook food briefly in boiling water or steam, usually as a step before further cooking, freezing or serving cold.","recipes":0,"words":191},{"slug":"refresh","name":"Refresh","kind":"term","summary":"To plunge just-cooked food into iced or very cold water to stop it cooking.","recipes":0,"words":174},{"slug":"baste","name":"Baste","kind":"term","summary":"To spoon or brush fat or liquid over food while it cooks.","recipes":0,"words":168},{"slug":"render","name":"Render","kind":"term","summary":"To melt fat out of meat or fatty tissue by slow, gentle heat.","recipes":0,"words":197},{"slug":"reduce","name":"Reduce","kind":"term","summary":"To boil or simmer a liquid uncovered so that water evaporates and the liquid becomes more concentrated and thicker.","recipes":0,"words":197},{"slug":"nappe","name":"Nappe","kind":"term","summary":"The consistency of a sauce thick enough to coat the back of a spoon evenly.","recipes":0,"words":168}]},{"slug":"stocks-sauces-and-soups","number":4,"title":"Stocks, sauces and soups","intro":"Escoffier's foundations and what has grown from them.","articles":34,"lessons":22,"recipes":37,"words":29085},{"slug":"meat","number":5,"title":"Meat","intro":"How muscle becomes meat, and the Australian animals cut by cut.","articles":20,"lessons":18,"recipes":33,"words":24941},{"slug":"poultry","number":6,"title":"Poultry","intro":"The chicken, whole and in parts, and the birds beside it.","articles":11,"lessons":7,"recipes":14,"words":9432},{"slug":"fish-and-shellfish","number":7,"title":"Fish and shellfish","intro":"Why fish cooks in minutes, how to buy it, and the Australian catch by how it cooks.","articles":13,"lessons":8,"recipes":14,"words":10086},{"slug":"eggs-and-dairy","number":8,"title":"Eggs and dairy","intro":"The egg and how it sets, the custards it makes, and milk in its forms.","articles":19,"lessons":14,"recipes":26,"words":16716},{"slug":"vegetables-fruit-and-herbs","number":9,"title":"Vegetables, fruit and herbs","intro":"How plants cook, the vegetables and fruit by family, and when each is at its best.","articles":30,"lessons":11,"recipes":20,"words":24336},{"slug":"grains-pasta-and-legumes","number":10,"title":"Grains, pasta and legumes","intro":"Rice, pasta, noodles, beans and the other grains, and how each is cooked.","articles":17,"lessons":13,"recipes":26,"words":15934},{"slug":"bread-pastry-and-baking","number":11,"title":"Bread, pastry and baking","intro":"Baking as chemistry: flour, gluten, yeast and the ratios that hold it together.","articles":31,"lessons":24,"recipes":47,"words":35732},{"slug":"flavour-and-the-pantry","number":12,"title":"Flavour and the pantry","intro":"What the cupboard holds and what each brings to a dish.","articles":14,"lessons":9,"recipes":16,"words":11673},{"slug":"preserving","number":13,"title":"Preserving","intro":"Keeping food: salt, acid, sugar, fermentation and cold.","articles":11,"lessons":10,"recipes":21,"words":14994},{"slug":"food-safety","number":14,"title":"Food safety","intro":"Written against Food Standards Australia New Zealand, not memory.","articles":10,"lessons":0,"recipes":0,"words":9913},{"slug":"reference","number":15,"title":"Reference","intro":"The tables a cook looks something up in.","articles":7,"lessons":0,"recipes":0,"words":2557},{"slug":"drinks","number":16,"title":"Drinks","intro":"Coffee, tea and cocoa, and the drinks made in a kitchen: cordials, ginger beer, milkshakes, eggnog and mulled wine.","articles":11,"lessons":10,"recipes":21,"words":9857}],"article":{"slug":"braising","kind":"technique","name":"Braising","summary":"Cooking a browned cut slowly in a covered pot with liquid coming partway up it, until the connective tissue has softened into gelatine.","body":"Braising is a moist-heat method for the tougher cuts of meat. The meat is usually browned first, then set in a heavy pot with a measured quantity of liquid, such as stock, wine or tomatoes, that comes partway up its sides. The pot is covered and held at a low, steady heat for several hours, during which the meat becomes tender and the liquid is transformed into a sauce. A stew is prepared on the same principle, with the meat cut into smaller pieces and fully covered by the liquid.\n\n## Why it works\n\nThe cuts suited to braising come from muscles the animal used constantly, such as the shoulder, the shin and the brisket. These muscles contain a high proportion of connective tissue, much of it the protein collagen, which is what makes them tough when cooked quickly. When collagen is held in the presence of moisture at temperatures above about 70 °C, it gradually unravels and dissolves into gelatine. The conversion depends on time as well as temperature: at the heat of a gentle braise it takes several hours to complete. As the collagen dissolves, the muscle fibres are no longer bound tightly together and the meat can be pulled apart with a fork. The gelatine passes into the liquid and gives the finished sauce its body and its glossy, lip-coating quality.\n\nThe muscle fibres themselves respond to heat in the opposite way. Between about 60 and 75 °C their proteins contract and expel much of the water they hold, and the hotter the meat becomes, the more water it loses. Braised meat is not moist because it sits in liquid; it has lost a good deal of its own water, and its succulence comes from the softened connective tissue and from the gelatine-rich sauce that coats it. The heat is kept low for that reason. A liquid at a full boil drives the interior of the meat toward 100 °C, which tightens the fibres and squeezes them dry long before the collagen has been converted. A liquid that barely trembles, at perhaps 85 to 95 °C, converts the collagen at a reasonable pace while keeping the loss of moisture from the fibres as small as the method allows.\n\nThe initial browning contributes flavour rather than tenderness. The Maillard reaction, the browning of proteins and sugars at high surface temperatures, barely proceeds in a liquid at or below 100 °C, so its roasted, savoury flavours have to be developed in a hot pan before the liquid goes in. The browned residue left in the pot, the fond, is then dissolved into the braising liquid.\n\n## A short history\n\nThe word comes from the French *braise*, the live embers of a wood fire. Before the closed oven, a braise was cooked in a *braisière*, a heavy lidded pan set among the embers with more heaped on its lid, which was dished to hold them, so that the heat reached the pot from above and below at once. The modern oven does the same work with less attention. The method itself is far older than the word and is found wherever cooks have had tough meat and a slow fire: the Provençal *daube*, named for the *daubière*, the earthenware pot it was cooked in; the Italian *brasato* and *stracotto*; Chinese red-braising, in which pork belly is cooked slowly in soy sauce, rice wine and sugar until the liquid reduces to a glaze; and the *korma* of northern India, whose name means braised. In Australia the camp oven, a cast-iron pot with a flanged lid on which coals could be piled, served colonial and bush cooks in the same way, and is in effect the braisière taken outdoors.\n\n## Cuts for braising\n\nIn Australian butchers' terms the beef cuts are chuck, blade (including oyster blade), brisket, short ribs, cheeks, and shin, which is often sold as gravy beef or, cut across the bone, as osso buco. Lamb shoulder, neck and shanks braise well, as do pork shoulder, belly and hock, and chicken thighs and drumsticks on the bone, which need only forty-five minutes to an hour. A cut with visible seams of connective tissue and a coarse grain is generally a braising cut; one that is fine-grained and lean, such as topside, rump or loin, is not.\n\nA braising cut is best bought whole or in large pieces and cut at home. Diced meat sold for stewing is often trimmed from several muscles that cook at different rates, so that some pieces fall apart while others are still firm. Cuts on the bone, such as shin cut as osso buco, short ribs and lamb shanks, bring more connective tissue into the pot and give a sauce with more body. Allow about 250 g of boneless meat for each person, or 350 to 400 g on the bone.\n\n## The pot\n\nA braise wants a heavy pot with a close-fitting lid. Enamelled cast iron, the usual Dutch oven, is the common choice: its mass holds a steady heat and evens out the oven's fluctuations, it browns well on the stove before going into the oven, and its enamel does not react with wine or tomatoes over hours of cooking, as bare cast iron or aluminium can. Heavy stainless steel serves equally well, and an earthenware pot well in the oven, though it cannot be used for browning.\n\nThe size of the pot matters more than its material. The meat should fit in a single layer with little room around it. In a pot much larger than the meat, more liquid is needed to come partway up its sides, the sauce is thinner, and it takes longer to reduce at the end. Where the only pot to hand is too large, a cartouche, a round of baking paper laid directly on the meat and liquid under the lid, reduces the space above the liquid and limits evaporation.\n\n## Method\n\n1. Dry the meat thoroughly and season it with salt. Large cuts may be salted several hours ahead, or the day before.\n2. Heat a little fat in a heavy pot, preferably one just large enough to hold the meat, and brown the meat well on all sides, in batches if necessary so that the pot is not crowded. Lift it out and set it aside.\n3. Lower the heat and cook the aromatic vegetables, typically onion, carrot and celery, in the remaining fat until softened and lightly coloured. Tomato paste or dry spices, if used, are added at this stage and cooked briefly.\n4. Deglaze the pot with wine or stock, scraping the base to dissolve the fond, and allow the liquid to reduce somewhat.\n5. Return the meat to the pot with any juices it has released. Add liquid to come between one-half and two-thirds of the way up the meat.\n6. Bring the liquid to a bare simmer on the stove, cover the pot, and transfer it to an oven at about 140 to 160 °C. Cook until the meat is tender, commonly two to four hours depending on the cut and the size of the pieces, turning large pieces once or twice.\n7. Lift out the meat. Skim the fat from the liquid, then reduce the liquid on the stove to the consistency of a sauce, and strain it if a smooth sauce is wanted. Return the meat to the sauce to reheat.\n\nAn oven is preferred to the stove top because it heats the pot from all sides and holds a steadier temperature, so the base of the pot does not scorch and the liquid is less likely to boil. The setting of the oven matters less than the behaviour of the liquid, which should show no more than an occasional bubble at the surface. López-Alt found that leaving the lid slightly ajar keeps the liquid noticeably cooler than a tightly sealed pot, and allows the sauce to reduce as the meat cooks.\n\n## Judging when it is done\n\nA braise is done when the meat is tender, not when it reaches a particular temperature; the meat passes well beyond any conventional doneness temperature early in the cooking, and what follows is the slower work of dissolving the collagen. The usual test is to insert a fork or a thin skewer into the thickest part. When it slides in and is withdrawn with little resistance, and the meat begins to separate along its natural seams, the braise is complete. A cut that offers resistance needs more time. Cooked much past this point, the meat becomes stringy and dry as the fibres continue to lose water and fall apart.\n\nBraises improve in flavour and are easier to finish when made a day ahead. Cooled overnight in its liquid, the meat reabsorbs some moisture, and the fat sets on the surface, where it can be lifted off in one piece.\n\n## Common faults\n\nMeat that is still tough after several hours is either undercooked or has been boiled. If the liquid has been kept at a gentle simmer, the collagen simply needs more time; if it has been boiling, the fibres will have tightened and dried, and further cooking at a lower heat will soften the connective tissue but cannot restore the lost moisture.\n\nMeat that is dry and stringy despite being tender has usually been cooked at too high a temperature or for too long. The same result follows when a lean cut is braised. Cuts from the loin, the rump or the round contain little collagen, so they gain nothing from long cooking and lose moisture throughout it.\n\nA thin, pale sauce results when the meat and vegetables were not browned well, when too much liquid was used, or when the liquid was not reduced at the end. The proportion of liquid matters: a braise that is fully submerged becomes a stew, and its liquid needs more reduction to reach the same concentration.\n\nA greasy sauce has not been skimmed. Fat rises during cooking and is most easily removed from the cooled liquid.\n\n## Variations\n\nA pot roast is a large single cut braised whole, often with root vegetables added for the final hour. A stew, described in its own entry, is the same method applied to small pieces covered by the liquid. Some braises, such as a *blanquette* of veal, omit the initial browning to keep the meat and sauce pale, and are known as white braises. In a pressure cooker the liquid reaches about 115 to 120 °C, which shortens the cooking to roughly a third of the time, at some cost to the meat's moisture; the liquid does not reduce in the sealed pot and must be reduced afterward. A slow cooker works at the other extreme, holding the pot below a simmer for eight hours or more; it does not brown or reduce, so both are done in a pan before and after. Vegetables such as fennel, leeks and cabbage may also be braised, in which case the aim is to soften their cell walls and concentrate their flavour rather than to convert collagen.","sources":[{"author":"Harold McGee","title":"On Food and Cooking: The Science and Lore of the Kitchen","edition":"2nd edition, 2004","kind":"book","about":"The standard account of the chemistry and physics of food and cooking, written for cooks rather than scientists.","where":"Chapter 3, Meat"},{"author":"J. Kenji López-Alt","title":"The Food Lab: Better Home Cooking Through Science","edition":"2015","kind":"book","about":"Home cooking examined by controlled experiment: what each step contributes, and which received wisdom holds up."},{"author":"The Culinary Institute of America","title":"The Professional Chef","edition":"9th edition, 2011","kind":"book","about":"The CIA's textbook for professional training: methods, equipment, stocks, sauces and the classical foundations."},{"author":"Nathan Myhrvold, Chris Young and Maxime Bilet","title":"Modernist Cuisine: The Art and Science of Cooking","edition":"2011","kind":"book","about":"Five volumes on the science of cooking, from heat transfer and food safety to traditional and modern methods."},{"author":"Larousse","title":"Larousse Gastronomique","edition":"English edition, 2009","kind":"book","about":"The encyclopaedia of French and international gastronomy: ingredients, dishes, techniques and their history.","where":"Braising"}],"suits":[{"slug":"beef-chuck","name":"Chuck","trail":["Meat","Beef"]},{"slug":"beef-shin","name":"Shin","trail":["Meat","Beef"]},{"slug":"beef-brisket","name":"Brisket","trail":["Meat","Beef"]},{"slug":"beef-short-rib","name":"Short rib","trail":["Meat","Beef"]},{"slug":"lamb-shoulder","name":"Shoulder","trail":["Meat","Lamb"]},{"slug":"lamb-shank","name":"Shank","trail":["Meat","Lamb"]},{"slug":"pork-shoulder","name":"Shoulder","trail":["Meat","Pork"]}],"related":[{"slug":"stewing","name":"Stewing","kind":"technique","summary":"Cooking small pieces of meat or vegetables slowly while covered completely by a liquid that becomes the sauce.","recipes":2,"words":1050},{"slug":"slow-cooking-tough-cuts","name":"Slow-cooking tough cuts","kind":"technique","summary":"Cooking cuts rich in connective tissue gently and for a long time, usually in liquid, until their collagen has turned to gelatine and the meat is tender.","recipes":2,"words":1526},{"slug":"searing","name":"Searing","kind":"technique","summary":"Browning the surface of meat or other food over high heat to develop a crust and the flavours of the Maillard reaction.","recipes":2,"words":1414},{"slug":"fond","name":"Fond","kind":"term","summary":"The browned residue left on the base of a pan after searing meat or vegetables.","recipes":0,"words":184},{"slug":"dutch-oven","name":"Dutch oven","kind":"equipment","summary":"A heavy, lidded pot, now usually of enamelled cast iron, used on the stove and in the oven for braising, stewing, soups and bread.","recipes":2,"words":739},{"slug":"pressure-cooker","name":"Pressure cooker","kind":"equipment","summary":"A sealed pot that raises the boiling point of water to about 120 °C, shortening moist cooking times by roughly two-thirds.","recipes":1,"words":819}],"practice":[{"name":"Beef shin in red wine","serves":6,"shows":"The whole method on the cut that suits it best. Shin carries more connective tissue than any other braising cut, so the change from tough to tender is plain to see, and its gelatine gives a sauce that needs no flour to thicken it.","ingredients":["1.5 kg beef shin, cut into 5 cm pieces","2 tsp salt","2 tbsp olive oil","1 brown onion, diced","1 carrot, diced","1 stick celery, diced","3 cloves garlic, crushed","1 tbsp tomato paste","375 ml dry red wine","500 ml beef stock","2 bay leaves","4 sprigs thyme"],"steps":["Salt the beef at least an hour ahead, or the day before and keep it uncovered in the refrigerator.","Heat the oven to 150 °C (130 °C fan). Dry the beef well. Heat the oil in a heavy pot over a medium-high heat and brown the beef well on all sides in two or three batches, about 8 minutes a batch, then lift it out.","Lower the heat to medium. Cook the onion, carrot and celery in the fat left in the pot for 8 to 10 minutes, until soft and lightly coloured. Add the garlic and the tomato paste and stir for a minute or two, until the paste darkens.","Pour in the wine and scrape the base of the pot to dissolve the browned residue. Boil until the wine has reduced by half.","Return the beef and its juices to the pot with the stock, bay and thyme. The liquid should come about two-thirds of the way up the meat; add water if it does not.","Bring the liquid to a bare simmer, cover with the lid slightly ajar and braise in the oven for about 3 hours, turning the pieces once halfway, until a fork slides into the thickest piece with little resistance. Look at it after the first hour: the liquid should tremble, not bubble, and if it bubbles, lower the oven by 10 °C.","Lift out the beef. Skim the fat from the liquid, then boil the liquid on the stove for 10 to 15 minutes, until it coats a spoon. Taste it for salt and return the beef to the sauce to heat through."]},{"name":"Braised fennel","serves":4,"shows":"The same method applied to a vegetable, where there is no collagen to convert. The browning and the short covered cooking soften the bulb and concentrate its flavour, and the reduced liquid becomes a glaze.","ingredients":["3 bulbs fennel, each cut into quarters through the root","20 g butter","1 tbsp olive oil","250 ml chicken stock","salt, to taste","1 tbsp lemon juice","30 g parmesan, finely grated"],"steps":["Heat the butter and the oil in a wide, heavy pan with a lid over a medium-high heat. Brown the fennel on its cut faces, about 3 minutes a side, in batches if the pan is crowded.","Return all the fennel to the pan, season with salt and pour in the stock, which should come about a third of the way up the pieces. Cover and simmer gently for 20 to 25 minutes, until a knife passes easily through the root.","Uncover and boil until the liquid has reduced to a few spoonfuls of glaze, turning the fennel to coat it. Finish with the lemon juice and the parmesan."]}]},"season":["Apricot","Basil","Blue swimmer crab","Blueberry","Capsicum","Cherries","Cherry tomato","Chillies","Cucumber","Eggplant","Garlic","Green beans","Mango","Mint","Nectarine","Passionfruit","Peach","Plum","Raspberry","Strawberry","Sweet corn","Watermelon","Zucchini"],"total":690}</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const A = D.article;
+const state = { page: "article", device: "1280", type: "serif" };
+const HEIGHT = { 360: 740, 390: 844, 430: 932, 768: 1024, 1024: 720, 1280: 800, 1440: 900, 1920: 1080 };
+const fromHash = () => { const [p, d, t] = location.hash.slice(1).split("-"); if (p) state.page = p; if (d) state.device = d === "phone" ? "390" : d === "desktop" ? "1280" : d; if (t) state.type = t; };
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+const minutes = (words) => Math.max(1, Math.round(words / 230));
+const hm = (m) => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 >= 8 ? ` ${Math.round(m % 60 / 5) * 5} min` : ""}`;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+const sep = '<span class="sep">·</span>';
+const ch3 = D.chapters[2];
+const idx = ch3.items.findIndex((i) => i.slug === "braising");
+const no = (i) => `3.${i + 1}`;
+const sections = () => { const out = []; for (const line of A.body.split("\n")) if (line.startsWith("## ")) out.push(line.slice(3)); return out; };
+const sid = (h) => "s-" + h.toLowerCase().replace(/[^a-z]+/g, "-");
+
+function chromeTop() {
+  return `<div class="topbar"><span class="logo">Garnish</span>${["Home", "Plan", "Shopping", "Recipes", "Library"].map((t) => `<span class="tab ${t === "Library" ? "on" : ""}">${t}</span>`).join("")}<span class="q">Search, plan or add anything…</span><span class="tab">Settings</span></div>`;
+}
+function chromeTabs() {
+  return `<div class="tabbar">${["Home", "Plan", "Shopping", "", "Recipes", "Library"].map((t) => t ? `<span class="${t === "Library" ? "on" : ""}"><i></i>${t}</span>` : '<span class="fab"></span>').join("")}</div>`;
+}
+
+/* ---------- contents ---------- */
+function contents(phone) {
+  const lessons = D.chapters.reduce((n, c) => n + c.lessons, 0), recipes = D.chapters.reduce((n, c) => n + c.recipes, 0);
+  const meta = (c) => c.lessons ? `${plural(c.lessons, "lesson")}${sep}${plural(c.recipes, "recipe")}${sep}${hm(minutes(c.words))}` : `${plural(c.articles, "article")}${sep}for looking up`;
+  const parts = [
+    ["Foundations", [1, 2, 3]],
+    ["Ingredients and what is made from them", [4, 5, 6, 7, 8, 9, 10]],
+    ["Baking, flavour, keeping and drinks", [11, 12, 13, 16]],
+    ["For looking up", [14, 15]],
+  ];
+  const ch = (n) => D.chapters[n - 1];
+  const head = `<div class="head"><div>
+      <div class="eyebrow">The library</div>
+      <h1 class="display">A cook's education</h1>
+      <p class="tagline">Sixteen chapters, from why food changes when it is heated to what goes in the pot. Read a chapter through as lessons, or look anything up.</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="search" style="flex:1;min-width:240px">Search ${D.total} entries…</div>${phone ? "" : '<span class="seg"><span class="on">Contents</span><span>A to Z</span></span>'}</div>
+    </div>
+    ${phone ? "" : `<a class="card begin"><span class="eyebrow">Begin here</span><span class="t">1 · How cooking works</span><span class="meta">The theory the rest leans on. ${plural(ch(1).lessons, "lesson")}${sep}${hm(minutes(ch(1).words))}</span><span class="btn primary" style="align-self:flex-start;margin-top:4px">Start reading →</span></a>`}
+  </div>`;
+  const season = phone
+    ? `<div class="eyebrow" style="margin:6px 0 10px">In season in December</div><div class="chips">${D.season.slice(0, 14).map((s) => `<span class="chip">${s}</span>`).join("")}<span class="chip" style="color:var(--brand)">The year →</span></div>`
+    : `<div class="season"><span class="eyebrow" style="white-space:nowrap">In season in December</span><span class="words">${D.season.map((s) => `<a>${s}</a>`).join(", ")}</span><a class="year">The year →</a></div>`;
+  if (phone) {
+    return `<div class="contents">${head}
+      <a class="card begin" style="margin:16px 0 22px;padding:16px 18px"><span class="eyebrow">Begin here</span><span class="t">1 · How cooking works</span><span class="meta">${plural(ch(1).lessons, "lesson")}${sep}${hm(minutes(ch(1).words))}</span></a>
+      ${season}
+      ${parts.map(([title, ns]) => `<div style="margin-top:26px"><div class="eyebrow" style="margin-bottom:10px">${title}</div><ul class="list card">${ns.map((n) => { const c = ch(n); return `<li><a class="crow"><span class="n">${n}</span><span class="t">${c.title}</span><span class="i">${c.intro}</span><span class="meta">${meta(c)}</span></a></li>`; }).join("")}</ul></div>`).join("")}
+    </div>`;
+  }
+  return `<div class="contents">${head}${season}
+    <div class="parts">${parts.map(([title, ns]) => `<section class="part"><h2 class="eyebrow">${title}</h2><div class="grid">${ns.map((n) => { const c = ch(n); return `<a class="card tile ${c.lessons ? "" : "ref"}"><span class="n">${n}</span><span class="t">${c.title}</span><span class="i">${c.intro}</span><span class="meta">${meta(c)}</span></a>`; }).join("")}</div></section>`).join("")}</div>
+    <p class="meta" style="margin-top:28px;text-align:center">${D.total} entries${sep}${lessons} lessons${sep}${recipes} recipes to practise</p>
+  </div>`;
+}
+
+/* ---------- chapter ---------- */
+function chapter(phone) {
+  const groups = [
+    ["Theory", (i) => i.kind === "essay"],
+    ["Lessons and methods", (i) => i.kind === "technique"],
+    ["Tables", (i) => i.kind === "table"],
+  ];
+  const row = (i) => { const n = ch3.items.indexOf(i); return `<li><a class="lrow ${i.slug === "braising" ? "current" : ""}"><span class="no">${no(n)}</span><span class="t">${i.name}</span><span class="r">${i.recipes ? `<span class="kind lesson">Lesson · ${plural(i.recipes, "recipe")}</span>` : `<span class="kind">${i.kind === "table" ? "Table" : i.kind === "essay" ? "Essay" : "Reference"}</span>`}<span class="meta">${minutes(i.words)} min</span></span><span class="s">${i.summary}</span></a></li>`; };
+  const terms = ch3.items.filter((i) => i.kind === "term");
+  const first = ch3.items[0];
+  return `<div class="chapter">
+    <div class="opener">
+      ${phone ? "" : '<a class="back">‹ Contents</a>'}
+      <span class="n">3</span>
+      <h1 class="display">${ch3.title}</h1>
+      <p class="intro">${ch3.intro}</p>
+      <span class="meta">${plural(ch3.lessons, "lesson")}${sep}${plural(ch3.recipes, "recipe")} to practise${sep}about ${hm(minutes(ch3.words))} reading</span>
+      <span style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"><a class="btn primary">Start with ${first.name} →</a></span>
+      ${phone ? "" : `<div class="others">${D.chapters.map((c) => `<span>${c.number}</span><a class="${c.number === 3 ? "on" : ""}">${c.title}</a>`).join("")}</div>`}
+    </div>
+    <div>
+      ${groups.map(([t, f]) => { const items = ch3.items.filter(f); return items.length ? `<section class="group"><span class="eyebrow">${t}</span><ul class="list card">${items.map(row).join("")}</ul></section>` : ""; }).join("")}
+      <section class="group"><span class="eyebrow">Terms</span><div class="card terms">${terms.map((t) => `<div class="term"><b>${t.name}</b> ${t.summary}</div>`).join("")}</div></section>
+      ${phone ? `<div style="margin-top:26px;display:flex;justify-content:space-between" class="meta"><a>‹ 2 · The kitchen</a><a>4 · Stocks, sauces and soups ›</a></div>` : ""}
+    </div>
+  </div>`;
+}
+
+/* ---------- article ---------- */
+function renderBody() {
+  const lines = A.body.split("\n");
+  let html = "", para = [], list = [], secN = 0;
+  const flushP = () => { if (para.length) { html += `<p>${inline(para.join(" "))}</p>`; para = []; } };
+  const flushL = () => { if (list.length) { html += `<ol class="steps">${list.map((l) => `<li>${inline(l)}</li>`).join("")}</ol>`; list = []; } };
+  for (const line of lines) {
+    if (line.startsWith("## ")) {
+      flushP(); flushL(); secN++;
+      const h = line.slice(3);
+      html += `<h2 id="${sid(h)}"><span class="sn">${no(idx)}.${secN}</span>${esc(h)}</h2>`;
+      if (h === "Why it works") pendingFigure = true;
+      continue;
+    }
+    const m = line.match(/^\d+\.\s+(.*)/);
+    if (m) { flushP(); list.push(m[1]); continue; }
+    if (line.trim() === "") { flushP(); flushL(); if (pendingFigure && html.endsWith("</p>")) { html += figure(); pendingFigure = false; } continue; }
+    para.push(line.trim());
+  }
+  flushP(); flushL();
+  return html;
+}
+let pendingFigure = false;
+const figure = () => `<figure class="figure"><div class="plate">A plate traced from a public-domain engraving:<br>a covered pot in the oven, the liquid partway up the meat.</div><figcaption><b>Figure ${no(idx)}.</b> Where a figure would sit: under the paragraph it illustrates, captioned and numbered as a textbook's are. None is drawn yet.</figcaption></figure>`;
+
+function glance() {
+  const beef = A.suits.filter((s) => s.trail[1] === "Beef").map((s) => s.name.toLowerCase());
+  const lamb = A.suits.filter((s) => s.trail[1] === "Lamb").map((s) => s.name.toLowerCase());
+  const pork = A.suits.filter((s) => s.trail[1] === "Pork").map((s) => s.name.toLowerCase());
+  const cuts = [["Beef", beef], ["Lamb", lamb], ["Pork", pork]].filter(([, c]) => c.length).map(([k, c]) => `${k}: ${c.map((x) => `<a>${x}</a>`).join(", ")}`).join("<br>");
+  return `<div class="card glance"><span class="eyebrow">At a glance</span><dl>
+    <dt>Suits</dt><dd>${cuts}</dd>
+    <dt>Oven</dt><dd>140–160 °C, the liquid barely trembling</dd>
+    <dt>Liquid</dt><dd>One-half to two-thirds up the meat</dd>
+    <dt>Time</dt><dd>2–4 hours; chicken on the bone 45–60 min</dd>
+    <dt>Done</dt><dd>A fork slides in and out with little resistance</dd>
+    <dt>Gear</dt><dd>A heavy lidded pot, just large enough: <a>Dutch oven</a></dd>
+  </dl><span class="src">From the figures in the article below.</span></div>`;
+}
+
+const UNITS = "g|kg|ml|l|tsp|tbsp|cup|cups|cloves?|bulbs?|sprigs?|sticks?|stick";
+function ingRow(line) {
+  const m = line.match(new RegExp(`^([\\d.,/½¼¾⅓⅔–-]+\\s*(?:(?:${UNITS})\\b)?)\\s+(.*)$`));
+  const [amt, rest] = m ? [m[1], m[2]] : ["", line];
+  const [food, ...prep] = rest.split(", ");
+  return `<tr><td class="a">${esc(amt)}</td><td>${esc(food)}${prep.length ? `<span class="prep">, ${esc(prep.join(", "))}</span>` : ""}</td></tr>`;
+}
+function recipe(p, i) {
+  return `<article class="card recipe">
+    <div class="rh"><span class="eyebrow">Practice ${i + 1} of ${A.practice.length}</span><span class="t">${esc(p.name)}</span><span class="meta">Serves ${p.serves}${sep}${p.ingredients.length} ingredients${sep}${p.steps.length} steps</span><p class="shows">${esc(p.shows)}</p></div>
+    <div class="rb"><div class="ing"><h4>Ingredients</h4><table>${p.ingredients.map(ingRow).join("")}</table></div>
+    <div class="mth"><h4>Method</h4><ol>${p.steps.map((s) => `<li>${inline(s)}</li>`).join("")}</ol></div></div>
+    <div class="rf"><a class="btn">Add to my recipes</a><a class="btn">Cook it now</a><span class="meta">Saved as the household's own, to scale and plan</span></div>
+  </article>`;
+}
+
+function article(phone) {
+  const secs = sections();
+  const words = A.body.split(/\s+/).length;
+  const prev = ch3.items[idx - 1], next = ch3.items[idx + 1];
+  const crumbs = `<nav class="crumbs"><a>Library</a>›<a>3 · Heat and its methods</a>›<span>${no(idx)}</span></nav>`;
+  const header = `<header>${phone ? "" : crumbs}
+    <span class="eyebrow">Lesson ${no(idx)}${sep}Combined heat</span>
+    <h1 class="display">${A.name}</h1>
+    <p class="standfirst">${esc(A.summary)}</p>
+    <span class="meta">${minutes(words)} min read${sep}${plural(A.practice.length, "recipe")} to practise${sep}${A.sources.length} sources</span>
+  </header>`;
+  const practice = `<h2 id="s-practice" style="font-family:Fraunces,serif;font-weight:600;font-size:${phone ? 25 : 30}px;color:var(--ink-strong);margin:1.8em 0 .5em"><span class="sn" style="display:block;font:500 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:6px">${no(idx)}.${secs.length + 1}</span>Practice</h2>
+    <p class="practice-intro body">Two dishes that put the lesson to work: the method in full on the cut it suits best, then the same method where there is no collagen to convert.</p>
+    ${A.practice.map(recipe).join("")}`;
+  const sources = `<section class="sources"><span class="eyebrow">Sources</span><ol>${A.sources.map((s) => `<li>${s.author}, <i>${s.title}</i> (${s.edition})${s.where ? `, ${s.where}` : ""}.</li>`).join("")}</ol></section>`;
+  const pager = `<nav class="pager"><a class="card"><span class="d">‹ Previous lesson</span><span class="t">${no(idx - 1)} ${prev.name}</span></a><a class="card next"><span class="d">Next lesson ›</span><span class="t">${no(idx + 1)} ${next.name}</span></a></nav>
+    <div class="related"><span class="meta" style="margin-right:4px">Also</span>${A.related.filter((r) => r && r.slug !== "stewing" && r.slug !== "searing").map((r) => `<a class="chip">${r.name}</a>`).join("")}</div>`;
+  const body = `<div class="body">${renderBody()}</div>`;
+  if (phone) {
+    return `<div class="minibar"><a class="back">‹ 3</a><span class="where">Braising <small>· Why it works</small></span><a class="meta">Contents ▾</a><span class="prog"></span></div>
+      <div class="art">${header}${glance()}${body}${practice}${sources}${pager}</div>`;
+  }
+  return `<div class="art">${header}
+    <div>${body}${practice}${sources}${pager}</div>
+    <aside class="rail">${glance()}
+      <nav class="toc"><span class="eyebrow" style="margin:0 0 8px 14px">On this page</span>${secs.map((h, i) => `<a class="${i === 0 ? "on" : ""}" href="#${sid(h)}">${h}</a>`).join("")}<a href="#s-practice">Practice</a>${A.practice.map((p) => `<a class="sub">${p.name}</a>`).join("")}</nav>
+    </aside>
+  </div>`;
+}
+
+const NOTES = {
+  contents: `<h2>Contents: what changed and why</h2><ol>
+    <li><b>It says what the library is for.</b> A title and one line that invite reading ("A cook's education"), not only a search box. The search stays, first thing under it.</li>
+    <li><b>Begin here.</b> A lesson-based library needs a front door: chapter 1, with its reading time, as the page's one primary action.</li>
+    <li><b>Chapters grouped into parts</b>, as a textbook's contents are, so sixteen tiles read as four ideas. The numbers and order are untouched.</li>
+    <li><b>The progress bars are gone.</b> "20/20" was the writing tracker. In their place, what a reader wants: how many lessons, how many recipes, how long.</li>
+    <li><b>The reference chapters look different.</b> Food safety and Reference have no lessons, so their tiles sit flat on the page, marked "for looking up".</li>
+    <li><b>In season shrinks to one line</b> on a desktop and one scrolling row on a phone, instead of a wall of 30 chips above the contents.</li>
+    <li><b>Phone: a list, not two-up tiles.</b> Numbered rows with the intro and the counts fit a thumb's scroll; the tiles' captions were cut off.</li>
+  </ol><div class="aside">Not decided by the mockup: the title ("A cook's education") and the part names are placeholders for you to word.</div>`,
+  chapter: `<h2>Chapter: what changed and why</h2><ol>
+    <li><b>A chapter opener</b>, as a textbook has: the large numeral, the title, the intro in the reading face, and what reading it involves.</li>
+    <li><b>"Start with Choosing a method"</b> is the page's one action: the chapter is read in order, not only browsed.</li>
+    <li><b>Every entry numbered 3.1, 3.2…</b> in reading order, so a lesson can be pointed to ("see 3.13") and its place is clear.</li>
+    <li><b>Lessons are marked.</b> A teal "Lesson · 2 recipes" badge against a plain "Essay", "Reference" or "Table" one, with the minutes it takes.</li>
+    <li><b>One column, one row an entry</b>, instead of three narrow columns where the eye zigzags. The summary sits under the name, at full width.</li>
+    <li><b>Terms become a glossary</b>: each with its one-line meaning, two to a row, rather than names you must open.</li>
+    <li><b>The pencil marks and progress bar are gone</b>: they spoke to us, not to the reader.</li>
+  </ol><div class="aside">The braising row is tinted to show where you last read; that would come from the household's reading place, not built yet.</div>`,
+  article: `<h2>Article: what changed and why</h2><ol>
+    <li><b>The text sits on the page, not in a card.</b> Long reading belongs on the paper itself, as in a book; the card was for data and controls. On a phone it gives back the width the double padding took: about seven words a line instead of five.</li>
+    <li><b>A reading face for the body</b> (Source Serif), with Fraunces for headings and Inter for the interface. Toggle "Inter, as today" in the bar to compare.</li>
+    <li><b>It says where you are</b>: Lesson 3.13 in chapter 3, minutes to read, recipes to practise. The breadcrumb names the chapter, not the old shelf.</li>
+    <li><b>At a glance</b>: the figures you come back for, beside the text on a desktop and under the title on a phone. The only addition to the content, and it is taken from the article's own figures; it would be data on the entry, as the cut map is.</li>
+    <li><b>Numbered sections and steps</b> (3.13.1…, large numerals), so the method reads as a sequence and a section can be referred to.</li>
+    <li><b>A place for figures</b>, numbered and captioned under the paragraph they belong to. None exist yet; this shows where the traced plates would go.</li>
+    <li><b>Practice recipes look like recipes</b>: their own surface, not a card in a card; what the recipe shows set off as a margin note; amounts in a column; ingredients beside the method on a desktop; and "Add to my recipes" or "Cook it now" (not built).</li>
+    <li><b>The end leads on</b>: previous and next lesson in the chapter, then the related entries. Reading through is the point of lessons.</li>
+    <li><b>Phone: a slim bar</b> that keeps the lesson's name, the section being read and a reading-progress line, with the sections a tap away, instead of the full app header.</li>
+  </ol><div class="aside">"Suits" now names the animal ("Lamb: shoulder, shank · Pork: shoulder") so the two shoulders are told apart. Changes to the design system this would ask for: a middle ink for the standfirst, a reading serif, and a page-level surface for long text.</div>`,
+};
+
+function render() {
+  for (const b of document.querySelectorAll(".bar button")) b.classList.toggle("on", state[b.dataset.k] === b.dataset.v);
+  const w = Number(state.device) || 1280;
+  const phone = w < 1024;
+  const cls = [phone ? "phone" : "desktop", w >= 600 && phone ? "tablet" : "", !phone && w < 1280 ? "narrow" : "", w >= 1800 ? "wide" : "", state.type === "sans" ? "sans" : ""].join(" ");
+  const f = document.getElementById("frame");
+  f.className = `frame ${cls}`;
+  f.style.width = `${w}px`; f.style.height = `${HEIGHT[w] ?? 860}px`;
+  const page = state.page === "contents" ? contents(phone) : state.page === "chapter" ? chapter(phone) : article(phone);
+  f.innerHTML = `<div class="app">${phone ? "" : chromeTop()}${page}${phone ? chromeTabs() : ""}</div>`;
+  f.scrollTop = 0;
+  const notesW = window.innerWidth > w + 420 ? 400 : 40;
+  const fitW = (window.innerWidth - notesW - 40) / w, fitH = (window.innerHeight - 110) / (HEIGHT[w] ?? 860);
+  f.style.zoom = Math.min(1, fitW, w >= 1024 ? fitH : 1);
+  document.getElementById("notes").innerHTML = `<p class="size">${w} × ${HEIGHT[w]} · ${phone ? "the phone's layout (below 64rem)" : "the desktop's layout"}${f.style.zoom < 1 ? ` · shown at ${Math.round(f.style.zoom * 100)}%` : ""}</p>` + NOTES[state.page] + SIZES;
+  location.hash = `${state.page}-${state.device}-${state.type}`;
+}
+const SIZES = `<div class="aside"><b style="color:#e8ddd6">At each size.</b> garnish splits its two experiences at 64rem (1024px), so a tablet gets the phone's: the tab bar, one column, the glance under the title, with the text held to a book's measure rather than spread across 768px, and the recipe's ingredients back beside its method. From 1024 to 1279 the desktop's rail, gaps and tiles narrow first, so the text keeps its width; at 1920 the page stays centred rather than growing longer lines.</div>`;
+document.querySelector(".bar").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state[b.dataset.k] = b.dataset.v; render(); });
+window.addEventListener("resize", render);
+fromHash(); render();
+</script>
+</body>
+</html>

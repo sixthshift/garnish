@@ -7,7 +7,7 @@ import { setFoodLink } from "../../../../src/api/rpc/library";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { byLetter } from "../../../../src/domain/library/components/desktop/DesktopLibrary";
 import { MAPS } from "../../../../src/domain/library/components/diagrams/Diagram";
-import { CONTENTS, library, sectionsOf } from "../../../../src/domain/library/library";
+import { CONTENTS, library, PARTS, sectionsOf } from "../../../../src/domain/library/library";
 import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
 import { renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
@@ -30,7 +30,7 @@ const recipeWith = (name: string, food: string) =>
 
 test("the library: its shelves, and a search across every entry", async () => {
   const html = await renderRoute("/library");
-  expect(html).toContain(">Library</h1>");
+  expect(html).toContain("A cook&#x27;s education</h1>");
   for (const shelf of ["Ingredients", "Techniques", "Equipment", "Reference", "Glossary"]) expect(html).toContain(`>${shelf}</`);
   expect(html).toContain('href="/library/meat"');
   expect(html).toContain('href="/library/braising"');
@@ -87,7 +87,7 @@ test("a cut marks itself on its family's map, says what else it is called, and f
     (m) => m[1] ?? m[2]
   );
   expect(marked).toEqual(["Shin"]);
-  expect(html).toContain("Also called gravy beef");
+  expect(html.replaceAll("<!-- -->", "")).toContain("Also called</span> gravy beef");
   expect(html).toContain("Made with gravy beef");
   expect(html).toContain("Osso buco");
   expect(html).not.toContain("Ragu");
@@ -114,28 +114,34 @@ test("an entry that is not a food has no recipes to list; one no food matches sa
 
 test("a lesson ends with the recipes that put it into practice, each with what it shows, its ingredients and its steps", async () => {
   const html = await renderRoute("/library/braising");
-  expect(html).toContain(">Practice</h2>");
+  expect(html).toContain("Practice</h2>");
   expect(html).toContain("Beef shin in red wine");
-  expect(html).toContain("1.5 kg beef shin, cut into 5 cm pieces");
+  // The amount in its own column, the food beside it, the preparation after.
+  expect(html.replaceAll("<!-- -->", "")).toMatch(/>1\.5 kg<\/td><td[^>]*>beef shin<span[^>]*>, cut into 5 cm pieces<\/span>/);
   expect(html.indexOf("Beef shin in red wine")).toBeLessThan(html.indexOf('id="sources"'));
-  expect(await renderRoute("/library/fond")).not.toContain(">Practice</h2>");
+  expect(await renderRoute("/library/fond")).not.toContain("Practice</h2>");
 });
 
 test("an unknown entry is not found", async () => {
   expect(await renderRoute("/library/no-such-thing")).toContain(">Not found</h1>");
 });
 
-test("a desktop's library opens on the contents: the sixteen chapters as tiles, each opening its page", async () => {
+test("a desktop's library opens on the contents: the sixteen chapters as tiles under their parts, each opening its page", async () => {
   const html = await renderRoute("/library", "desktop");
-  expect(html).toContain(">Contents</h1>");
+  expect(html).toContain("A cook&#x27;s education</h1>");
+  expect(html).toContain("Begin here");
+  for (const part of PARTS) expect(html).toContain(`>${part.title}</h2>`);
+  expect(html).toContain("16 lessons");
+  expect(html).not.toContain('role="progressbar"');
   for (const chapter of CONTENTS) expect(html).toContain(`href="/library/chapters/${chapter.slug}"`);
   expect(html.indexOf("How cooking works")).toBeLessThan(html.indexOf("Food safety"));
 });
 
-test("the phone's library ends with the chapters", async () => {
+test("the phone's library lists the chapters under their parts, after where to begin", async () => {
   const html = await renderRoute("/library");
-  expect(html).toContain('aria-label="Chapters"');
+  expect(html.indexOf("Begin here")).toBeLessThan(html.indexOf(">Foundations</h2>"));
   expect(html).toContain('href="/library/chapters/how-cooking-works"');
+  expect(html).toContain("for looking up");
 });
 
 test("a chapter's page: its articles by what they are, each linked with its line", async () => {
@@ -206,4 +212,33 @@ test("a work's page: who wrote it, the edition, and every entry that cites it", 
   expect(html).toContain("2nd edition, 2004");
   for (const entry of library.citing("mcgee")) expect(html).toContain(`href="/library/${entry.slug}"`);
   expect(await renderRoute("/library/sources/nobody")).toContain(">Not found</h1>");
+});
+
+test("a lesson says where it stands and how long it takes, shows its figures at a glance, and leads on to its neighbours (row 237)", async () => {
+  for (const layout of ["mobile", "desktop"] as const) {
+    const html = await renderRoute("/library/braising", layout);
+    expect(html).toContain("Lesson 3.13");
+    expect(html).toContain("min read");
+    expect(html).toContain("At a glance");
+    // What it suits named with its animal, so the two shoulders are told apart.
+    expect(html).toMatch(/Lamb: <a[^>]*>shoulder<\/a>/);
+    expect(html).toMatch(/Pork: <a[^>]*>shoulder<\/a>/);
+    expect(html).toContain("140–160 °C, the liquid barely trembling");
+    // Its sections numbered after it, the article set in the reading face.
+    expect(html).toContain(">3.13.1</span>");
+    expect(html).toContain("reading-opening");
+    expect(html).toContain('href="/library/steaming"');
+    expect(html).toContain('href="/library/stewing"');
+  }
+  expect(await renderRoute("/library/braising", "desktop")).toContain('href="/library/chapters/heat-and-its-methods"');
+});
+
+test("a chapter's articles are numbered in reading order, each a lesson or what kind of reference it is, its terms a glossary", async () => {
+  const html = (await renderRoute("/library/chapters/heat-and-its-methods", "desktop")).replaceAll("<!-- -->", "");
+  expect(html).toContain("Start with Choosing a method");
+  expect(html).toContain("Lesson · 2 recipes");
+  expect(html).toContain(">Essay</span>");
+  expect(html).toMatch(/>3\.13<\/span>[\s\S]*?Braising/);
+  expect(html).toContain(library.get("fond")?.summary);
+  expect(html).not.toContain('role="progressbar"');
 });

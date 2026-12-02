@@ -35,6 +35,9 @@
 @import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+/* The library's reading face: long text is set in a book serif (decisions.md row 237). */
+@import "@fontsource-variable/source-serif-4/opsz.css";
+@import "@fontsource-variable/source-serif-4/opsz-italic.css";
 
 /* =============================================================================
    SHAPE AND TYPE
@@ -57,6 +60,12 @@
      legibility. Declared here as well as applied below so `font-display` is a
      usable utility. */
   --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  /* Long reading, the library's articles: a book face, Inter staying the
+     interface's (decisions.md row 237). */
+  --font-reading: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+  /* A middle ink between normal and subtle, for a standfirst or an aside that
+     is read rather than skimmed (decisions.md row 237). */
+  --color-fg-mid: var(--fg-mid);
 }
 
 /* Page and recipe titles, the design system's <Heading as="h1"> among them:
@@ -154,6 +163,7 @@ h1 {
   --fg-normal-hovered: black;
   --fg-normal-pressed: black;
   --fg-normal-disabled: var(--color-earth-400);
+  --fg-mid: var(--color-earth-800);
   --fg-subtle: var(--color-earth-700);
   --fg-subtle-hovered: var(--color-earth-800);
   --fg-subtle-pressed: var(--color-earth-900);
@@ -266,6 +276,7 @@ h1 {
   --fg-normal-hovered: white;
   --fg-normal-pressed: white;
   --fg-normal-disabled: var(--color-earth-600);
+  --fg-mid: var(--color-earth-300);
   --fg-subtle: var(--color-earth-400);
   --fg-subtle-hovered: var(--color-earth-300);
   --fg-subtle-pressed: var(--color-earth-200);

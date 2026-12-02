@@ -57,6 +57,10 @@ export function libraryProblems(entries: readonly Entry[]): string[] {
       if (practice.ingredients.length === 0 || practice.steps.length === 0) problems.push(`${entry.slug}: "${practice.name}" needs ingredients and steps`);
       if (!Number.isInteger(practice.serves) || practice.serves < 1) problems.push(`${entry.slug}: "${practice.name}" serves a whole number`);
     }
+    for (const row of entry.glance ?? []) {
+      filled(entry, row.label, "a glance's label");
+      filled(entry, row.value, `the glance's "${row.label}"`);
+    }
     for (const slug of entry.related ?? []) resolves(entry, slug, "related");
     if ((entry.related ?? []).includes(entry.slug)) problems.push(`${entry.slug}: relates to itself`);
 

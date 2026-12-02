@@ -13,8 +13,9 @@ A lesson is an entry with the sections below, in this order, each where the subj
 5. **The gear.** What to cook it in and why, and what is not worth buying. *Good Eats* held that a tool earns its drawer by doing several jobs; the library says so where it applies.
 6. **Method.** The general method, as numbered steps.
 7. **Judging when it is done**, **Common faults**, **Variations**, where they apply.
-8. **Practice.** One to three recipes, as data beside the prose (`Practice` in `library/entry.ts`): a name, what it serves, a sentence on what it shows of the lesson, ingredient lines as garnish parses them, and the steps. Usually one that shows the method plainly and one that shows its range (braising: beef shin in red wine, then fennel, where there is no collagen to convert).
-9. **Sources.**
+8. **At a glance** (`glance` on the entry, decisions.md row 237): the figures a reader comes back for, a label and a value each, taken only from the article's own text. Braising has them; the other lessons are to follow.
+9. **Practice.** One to three recipes, as data beside the prose (`Practice` in `library/entry.ts`): a name, what it serves, a sentence on what it shows of the lesson, ingredient lines as garnish parses them, and the steps. Usually one that shows the method plainly and one that shows its range (braising: beef shin in red wine, then fennel, where there is no collagen to convert).
+10. **Sources.**
 
 The first lesson in this shape was **Braising** (`content/techniques.ts`): history, buying and the pot added; the practice recipes beef shin in red wine and braised fennel.
 

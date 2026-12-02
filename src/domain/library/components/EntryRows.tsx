@@ -42,16 +42,16 @@ export function EntryRows({ entries, meta }: { entries: readonly Entry[]; meta?:
 }
 
 /** Entries as a row of chips that wrap: related reading, what a technique suits. */
-export function EntryChips({ entries }: { entries: readonly Entry[] }) {
+export function EntryChips({ entries, row = false }: { entries: readonly Entry[]; row?: boolean }) {
   if (entries.length === 0) return null;
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className={row ? "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" : "flex flex-wrap gap-2"}>
       {entries.map((entry) => (
         <li key={entry.slug}>
           <Link
             to="/library/$slug"
             params={{ slug: entry.slug }}
-            className="inline-flex h-9 items-center rounded-full border border-border-normal bg-bg-normal px-3 font-medium text-sm text-fg-normal transition-colors hover:bg-bg-normal-hovered focus-visible:outline-2 focus-visible:outline-border-brand focus-visible:outline-offset-2"
+            className="inline-flex h-9 items-center whitespace-nowrap rounded-full border border-border-normal bg-bg-normal px-3 font-medium text-sm text-fg-normal transition-colors hover:bg-bg-normal-hovered focus-visible:outline-2 focus-visible:outline-border-brand focus-visible:outline-offset-2"
           >
             {entry.name}
           </Link>

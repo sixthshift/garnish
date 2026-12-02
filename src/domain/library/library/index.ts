@@ -23,6 +23,20 @@ export type {
 } from "./entry";
 export { isFoodEntry, SHELF_LABEL, SHELVES, sectionsOf, shelfOf } from "./entry";
 export type { FoodLink, NamedFood } from "./foods";
+export {
+  type ChapterStats,
+  chapterStats,
+  firstToRead,
+  isLesson,
+  minutesToRead,
+  numberOf,
+  PARTS,
+  type Place,
+  partsProblems,
+  placeOf,
+  readingOrder,
+  readingTime,
+} from "./reading";
 export { MONTHS, monthName, monthOf, monthShort, monthsLabel, seasonOf } from "./seasons";
 export { isWorkKey, WORKS, type Work, type WorkKey } from "./works";
 

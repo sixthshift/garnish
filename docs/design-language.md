@@ -78,12 +78,16 @@ Set by the theme, listed here so the ramp is visible in one place:
 
 - **Fraunces** — page and recipe titles. Identity.
 - **Inter** — everything else.
+- **Source Serif 4** (`font-reading`) — long reading: the library's article bodies, standfirsts and intros (decisions.md row 237). Not for the interface, and not for a recipe's steps, which are read at the stove, not through.
 - **JetBrains Mono** — the JSON editor.
+- **A middle ink** (`text-fg-mid`, earth 800 in light, 300 in dark) between normal and subtle, for a standfirst or an aside that is read rather than skimmed.
 - `SectionTitle` is the small-caps letterspaced label. Use the primitive; the editor had hand-rolled it as `Muted` + `uppercase tracking-wide` one type step smaller, in a different grey.
 
 ## Known divergences from the design system
 
 Recorded so they are not silently "fixed":
+
+- **The library's articles sit on the page, not in a card** (decisions.md row 237). Rule 1 puts a document's data on an elevated surface, and prose was treated as data; but a long text in a box reads as a panel of the interface, and on a phone the card's padding on the page's left five words a line. A library article is set on base like a book's page, at a book's measure (42.5rem on a desktop, 40rem held on a tablet); what is data within it (a drawing, a table's rows, a practice recipe, the glance) is still a card. Step numbers are the middle ink, not brand (rule 5).
 
 - **Two-column recipe page.** The system's settled rule is single column, drill-in via routing. The recipe page keeps ingredients sticky beside the method on a desktop, and the print stylesheet depends on it. Decisions 99, 145 and 206.
 - **Two experiences, not one stretched layout.** `responsive.md` names mobile / `sm:` / `lg:` as the adaptive vocabulary. Garnish, as expecting does, splits at the same 64rem but follows it two ways: `useLayout()` where the structure differs and the `mobile:` and `desktop:` variants where only the spacing does; there is no `md:` or `lg:` (decision 206, which replaces the old break at `md:` and decision 145's exception at `lg:`).
@@ -91,6 +95,6 @@ Recorded so they are not silently "fixed":
 
 ## Related
 
-- [`decisions.md`](decisions.md) — rows 97, 98, 137, 141, 180, 206 and 207
+- [`decisions.md`](decisions.md) — rows 97, 98, 137, 141, 180, 206, 207 and 237
 - `design-system/docs/visual-hierarchy.md` — the surface system and the axes
 - `design-system/docs/density.md` — the three density modes

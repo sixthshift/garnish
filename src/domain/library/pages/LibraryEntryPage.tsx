@@ -1,24 +1,23 @@
-import { Heading } from "@sixthshift/design-system/heading";
-import { Lead } from "@sixthshift/design-system/lead";
-import { SectionTitle } from "@sixthshift/design-system/section-title";
-import { getRouteApi, Link } from "@tanstack/react-router";
-import { Fragment } from "react";
+import { getRouteApi } from "@tanstack/react-router";
 import { Page } from "../../../components/Page";
 import { useLayout } from "../../../lib/useLayout";
 import { DesktopEntry } from "../components/desktop/DesktopEntry";
-import { alsoCalled, EntryArticle, EntryAside, entriesOf } from "../components/EntryArticle";
-import { EntryChips } from "../components/EntryRows";
+import { alsoCalled, EntryArticle, EntryAside, entriesOf, sectionsToRead } from "../components/EntryArticle";
+import { ArticleHeader, Crumbs, Glance, ReadOn } from "../components/Lesson";
+import { ReadingBar } from "../components/mobile/ReadingBar";
 import { YourRecipes } from "../components/YourRecipes";
-import { library, monthOf, SHELF_LABEL, shelfOf } from "../library";
+import { library, monthOf, placeOf } from "../library";
 
 const route = getRouteApi("/library/$slug");
 
 /**
- * One entry (decisions.md row 231): where it sits (the library, its shelf,
- * the families above it), its name, its line and the other names it goes
- * by, then its kind's sections, the household's recipes made with it, and
- * what to read next. Read density (design-language rule 3), one column on a
- * phone; a desktop's is its own design, a field guide's plate
+ * One entry (decisions.md rows 231, 237), read as a lesson: a slim bar that
+ * keeps its name and the section being read, its head (what it is and where
+ * it stands in its chapter, its name and line, how long it takes), what to
+ * know at a glance, then the article set on the page in the reading face,
+ * its practice recipes and sources, the household's recipes made with it,
+ * and the previous and next in its chapter. One column on a phone, the text
+ * held to a book's measure on a tablet; a desktop's is its own design
  * (`DesktopEntry`, decisions.md row 207).
  */
 export function LibraryEntryPage() {
@@ -32,54 +31,22 @@ export function LibraryEntryPage() {
     trail.flatMap((up) => [up.name, ...("aka" in up ? (up.aka ?? []) : [])])
   );
   const related = entriesOf(entry.related);
+  const place = placeOf(slug, library);
   const now = monthOf(new Date());
-  if (useLayout() === "desktop") return <DesktopEntry entry={entry} trail={trail} also={also} now={now} recipes={recipes} foods={foods} />;
+  if (useLayout() === "desktop")
+    return <DesktopEntry entry={entry} trail={trail} also={also} now={now} recipes={recipes} foods={foods} place={place} related={related} />;
 
   return (
-    <Page width="focus" as="article">
-      <header className="flex flex-col gap-2">
-        <nav aria-label="Where this is" className="text-sm text-fg-subtle">
-          <ol className="flex flex-wrap items-center gap-x-1.5">
-            <li>
-              <Link to="/library" className="hover:text-fg-normal hover:underline">
-                Library
-              </Link>
-            </li>
-            {trail.length === 0 ? (
-              <li className="flex items-center gap-1.5">
-                <span aria-hidden="true">›</span>
-                <span>{SHELF_LABEL[shelfOf(entry)]}</span>
-              </li>
-            ) : (
-              trail.map((up) => (
-                <Fragment key={up.slug}>
-                  <li aria-hidden="true">›</li>
-                  <li>
-                    <Link to="/library/$slug" params={{ slug: up.slug }} className="hover:text-fg-normal hover:underline">
-                      {up.name}
-                    </Link>
-                  </li>
-                </Fragment>
-              ))
-            )}
-          </ol>
-        </nav>
-        <Heading as="h1">{entry.name}</Heading>
-        <Lead>{entry.summary}</Lead>
-        {also.length > 0 && <p className="text-sm text-fg-subtle">{`Also called ${also.join(", ")}`}</p>}
-      </header>
-
-      <EntryArticle entry={entry} now={now} />
-      <EntryAside entry={entry} />
-      <YourRecipes recipes={recipes} foods={foods} />
-      {related.length > 0 && (
-        <section aria-labelledby="related" className="flex flex-col gap-2.5">
-          <SectionTitle as="h2" id="related">
-            Read next
-          </SectionTitle>
-          <EntryChips entries={related} />
-        </section>
-      )}
+    <Page width="focus" className="gap-7">
+      <ReadingBar entry={entry} place={place} sections={sectionsToRead(entry.body, (entry.practice?.length ?? 0) > 0)} />
+      <div className="mx-auto flex w-full max-w-[40rem] flex-col gap-7">
+        <ArticleHeader entry={entry} place={place} also={also} crumbs={trail.length > 0 ? <Crumbs entry={entry} place={place} trail={trail} /> : undefined} />
+        <Glance entry={entry} />
+        <EntryArticle entry={entry} now={now} number={place?.number} />
+        <EntryAside entry={entry} />
+        <YourRecipes recipes={recipes} foods={foods} />
+        <ReadOn place={place} related={related} />
+      </div>
     </Page>
   );
 }

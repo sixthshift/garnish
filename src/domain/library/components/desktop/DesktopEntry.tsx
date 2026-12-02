@@ -2,15 +2,14 @@ import { Card } from "@sixthshift/design-system/card";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
-import { Fragment } from "react";
 import { Page } from "../../../../components/Page";
 import { RecipeLink } from "../../../../components/recipe/RecipeLink";
 import { recipeImageUrl } from "../../../../lib/images";
 import type { RecipeSummary } from "../../../recipes/recipe";
-import { type Entry, type Month, SHELF_LABEL, sectionsOf, shelfOf } from "../../library";
+import type { Entry, Month, Place } from "../../library";
 import { Diagram } from "../diagrams/Diagram";
-import { DiagramKey, drawingFor, EntryArticle, EntryAside, entriesOf, PRACTICE_HEADING } from "../EntryArticle";
-import { EntryRows } from "../EntryRows";
+import { DiagramKey, drawingFor, EntryArticle, EntryAside, sectionsToRead } from "../EntryArticle";
+import { ArticleHeader, Crumbs, Glance, hasGlance, ReadOn } from "../Lesson";
 import { madeWith } from "../YourRecipes";
 import { OnThisPage } from "./OnThisPage";
 
@@ -50,14 +49,15 @@ function RecipeTiles({ recipes, foods }: { recipes: readonly RecipeSummary[]; fo
 }
 
 /**
- * One entry on a desktop (decisions.md rows 207, 231, 232): a standard
- * article, its sections read top to bottom at a reading width, with a column
- * beside it that stays in view while it is read: the article's own contents,
- * what a technique suits, what to read next. The two sit together in the
- * middle of the page, the name and its line over the article, so the page is
- * balanced at any width rather than set against its left edge. A family's
- * drawing spans both, above; its members follow its text; the household's
- * recipes run under both. The seasons, a calendar, take the whole width.
+ * One entry on a desktop (decisions.md rows 207, 231, 232, 237): an article
+ * set on the page at a book's measure in the reading face, with a column
+ * beside it that stays in view while it is read, what to know at a glance
+ * over the article's own contents. The two sit together in the middle of the
+ * page, the entry's head over them, so the page is balanced at any width; on
+ * a narrower desktop the column and the gap give way first, so the text
+ * keeps its width. A family's drawing spans both, above; its members follow
+ * its text; the household's recipes run under both, and the previous and
+ * next in its chapter close it. The seasons, a calendar, take the whole width.
  */
 export function DesktopEntry({
   entry,
@@ -66,6 +66,8 @@ export function DesktopEntry({
   now,
   recipes,
   foods,
+  place,
+  related,
 }: {
   entry: Entry;
   trail: readonly Entry[];
@@ -73,58 +75,30 @@ export function DesktopEntry({
   now: Month;
   recipes: readonly RecipeSummary[] | null;
   foods: readonly string[];
+  place?: Place;
+  related: readonly Entry[];
 }) {
   const plate = drawingFor(entry);
-  const related = entriesOf(entry.related);
   const family = entry.kind === "family";
-  const headings = [
-    ...sectionsOf(entry.body).flatMap((section) => (section.heading === undefined ? [] : [section.heading])),
-    ...((entry.practice?.length ?? 0) > 0 ? [PRACTICE_HEADING] : []),
-  ];
-  const suits = entry.kind === "technique" && (entry.suits?.length ?? 0) > 0;
+  const sections = sectionsToRead(entry.body, (entry.practice?.length ?? 0) > 0);
   const wide = entry.kind === "calendar";
-  const rail = !wide && (headings.length >= 2 || suits || related.length > 0);
+  const rail = !wide && (sections.length >= 2 || hasGlance(entry));
 
   return (
-    <Page width="full" as="article" className="items-center">
+    <Page width="full" as="div" className="items-center">
       <div
         className={cn(
-          "grid w-full items-start gap-x-12 gap-y-8",
-          rail ? "max-w-[66rem] grid-cols-[minmax(0,1fr)_16rem]" : wide ? "max-w-none" : "max-w-[46rem]"
+          "grid w-full items-start gap-y-9",
+          rail
+            ? "max-w-[66rem] grid-cols-[minmax(0,42.5rem)_minmax(15rem,17rem)] justify-center gap-x-10 desktop:xl:grid-cols-[minmax(0,42.5rem)_18.75rem] desktop:xl:gap-x-[4.5rem]"
+            : wide
+              ? "max-w-none"
+              : "max-w-[42.5rem]"
         )}
       >
-        <header className="col-span-full flex flex-col gap-3">
-          <nav aria-label="Where this is" className="text-sm text-fg-subtle">
-            <ol className="flex flex-wrap items-center gap-x-1.5">
-              <li>
-                <Link to="/library" className="hover:text-fg-normal hover:underline">
-                  Library
-                </Link>
-              </li>
-              {(trail.length === 0 ? [null] : trail).map((up) => (
-                <Fragment key={up?.slug ?? "shelf"}>
-                  <li aria-hidden="true">›</li>
-                  <li>
-                    {up ? (
-                      <Link to="/library/$slug" params={{ slug: up.slug }} className="hover:text-fg-normal hover:underline">
-                        {up.name}
-                      </Link>
-                    ) : (
-                      SHELF_LABEL[shelfOf(entry)]
-                    )}
-                  </li>
-                </Fragment>
-              ))}
-            </ol>
-          </nav>
-          <h1 className="font-display text-5xl font-semibold tracking-tight text-fg-strong">{entry.name}</h1>
-          <p className="max-w-[46rem] text-xl leading-snug text-fg-subtle">{entry.summary}</p>
-          {also.length > 0 && (
-            <p className="max-w-[46rem] text-sm text-fg-subtle">
-              <span className="font-medium text-fg-normal">Also called</span> {also.join(", ")}
-            </p>
-          )}
-        </header>
+        <div className="col-span-full max-w-[56rem]">
+          <ArticleHeader entry={entry} place={place} also={also} crumbs={<Crumbs entry={entry} place={place} trail={trail} />} />
+        </div>
 
         {plate?.diagram && (
           <Card size="lg" className="col-span-full flex flex-col items-center gap-3">
@@ -145,32 +119,30 @@ export function DesktopEntry({
           </Card>
         )}
 
-        <div className="flex min-w-0 flex-col gap-6">
-          <EntryArticle entry={entry} now={now} drawn={false} />
+        <div className="flex min-w-0 flex-col gap-11">
+          <EntryArticle entry={entry} now={now} drawn={false} number={place?.number} />
           {family && <EntryAside entry={entry} />}
+          {!rail && <ReadOn place={place} related={related} />}
         </div>
 
         {rail && (
           <aside
             aria-label="Beside it"
-            className="sticky top-[calc(var(--top-bar)+1.5rem)] flex max-h-[calc(100dvh-var(--top-bar)-3rem)] flex-col gap-8 overflow-y-auto"
+            className="sticky top-[calc(var(--top-bar)+1.5rem)] flex max-h-[calc(100dvh-var(--top-bar)-3rem)] flex-col gap-7 overflow-y-auto"
           >
-            <OnThisPage headings={headings} />
-            {!family && <EntryAside entry={entry} />}
-            {related.length > 0 && (
-              <section aria-labelledby="related" className="flex flex-col gap-2.5">
-                <SectionTitle as="h2" id="related">
-                  Read next
-                </SectionTitle>
-                <EntryRows entries={related} />
-              </section>
-            )}
+            <Glance entry={entry} />
+            <OnThisPage headings={sections.map((each) => each.label)} />
           </aside>
         )}
 
         {recipes !== null && (
           <div className="col-span-full">
             <RecipeTiles recipes={recipes} foods={foods} />
+          </div>
+        )}
+        {rail && (
+          <div className="min-w-0">
+            <ReadOn place={place} related={related} />
           </div>
         )}
       </div>

@@ -65,6 +65,12 @@ type Base = {
   related?: readonly string[];
   /** The recipes that put it into practice, after the article: what makes an entry a lesson. */
   practice?: readonly Practice[];
+  /**
+   * The figures a reader comes back for, at a glance beside the article
+   * (decisions.md row 237): each a label and its value, taken from the
+   * article's own text, never a figure it does not give.
+   */
+  glance?: readonly { label: string; value: string }[];
 };
 
 /**

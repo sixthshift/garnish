@@ -44,6 +44,7 @@ The section, its pages, the tab bar's place and a first batch of content (Meat �
 - [ ] **M53.4 A map for chicken**, traced like Beeton's beef, lamb and pork (decisions.md row 234; lamb and pork are done), every member of the family numbered or keyed.
 - [ ] **M53.6 A note on an entry.** The household's line on any entry, kept and backed up.
 - [ ] **M53.8 The lessons** (decisions.md row 236). Written across the library, with chapter 16, Drinks; left: Alton Brown's books checked in as they arrive (*Good Eats* volumes 1–4, *I'm Just Here for the Food*, *…More Food*, *Gear for Your Kitchen*), and the figures in `library-unverified.md` settled.
+- [ ] **M53.9 At a glance for every lesson** (decisions.md row 237). Braising's `glance` rows are the pattern; each lesson's figures taken from its own text, none added.
 - [ ] **M53.7 From where you are.** An ingredient line opens its food's entry; In season on Home; the sprig's search finds entries.
 
 ## Blocked

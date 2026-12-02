@@ -9,7 +9,7 @@ test("the library is a place on the tab bar: search, a cut map to press, and the
 
   await open("/");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Library" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Library" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "A cook's education" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.getByRole("textbox", { name: "Search the library" }).fill("gravy");
@@ -33,18 +33,26 @@ test("the library is a place on the tab bar: search, a cut map to press, and the
   await expect(page.getByRole("link", { name: "Brisket", exact: true }).first()).toBeVisible();
 });
 
-test("the contents open a chapter, and a chapter its written articles", async ({ page, open }) => {
+test("the contents open a chapter, a chapter its articles in order, and a lesson leads on to the next (row 237)", async ({ page, open }) => {
   await open("/library");
-  await page
-    .getByRole("list", { name: "Chapters" })
-    .getByRole("link", { name: /Chapter 5: Meat/ })
-    .click();
+  await page.getByRole("link", { name: /Chapter 5: Meat/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Meat/ })).toBeVisible();
-  await expect(page.getByRole("progressbar", { name: "Articles written" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Start with / })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page.getByRole("link", { name: "Beef", exact: true }).click();
+  await page.getByRole("link", { name: /^5\.\d+\s*Beef\b/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Beef" })).toBeVisible();
   await page.goBack();
   await page.getByRole("link", { name: "Contents" }).click();
-  await expect(page.getByRole("list", { name: "Chapters" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "A cook's education" })).toBeVisible();
+
+  // A lesson says where it stands, what to know at a glance, and what comes next.
+  await open("/library/braising");
+  await expect(page.getByText("Lesson 3.13")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "At a glance" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page
+    .getByRole("navigation", { name: "Read on" })
+    .getByRole("link", { name: /Stewing/ })
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: "Stewing" })).toBeVisible();
 });

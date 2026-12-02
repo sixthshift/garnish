@@ -14,49 +14,64 @@ import {
   type Month,
   monthShort,
   monthsLabel,
-  type Practice,
   sectionsOf,
   type TableEntry,
   WORKS,
 } from "../library";
 import { Diagram, TONE_LABEL, TONE_SWATCH } from "./diagrams/Diagram";
-import { EntryChips, EntryRows } from "./EntryRows";
+import { EntryRows } from "./EntryRows";
+import { PracticeList } from "./Lesson";
 import { SeasonCalendar } from "./SeasonCalendar";
 
 /** A section heading's anchor in an article, so the contents beside it on a desktop can jump to it. */
 export const sectionId = (heading: string) => `s-${slugify(heading)}`;
 
-/** A heading in an article: its own sections and the data set among them (Season, Instead). */
-function ArticleHeading({ children }: { children: ReactNode }) {
-  return <h2 className="font-display text-2xl font-semibold tracking-tight text-fg-strong">{children}</h2>;
+/**
+ * A heading in an article: its own sections and the data set among them
+ * (Season, Instead), with its number over it in a numbered entry ("3.13.2"),
+ * so a section can be pointed to as a textbook's is.
+ */
+function ArticleHeading({ children, number }: { children: ReactNode; number?: string }) {
+  return (
+    <h2 className="flex flex-col gap-1.5 font-display font-semibold tracking-tight text-fg-strong mobile:text-[1.6rem] mobile:leading-tight desktop:text-3xl">
+      {number && <span className="font-sans text-xs font-medium tracking-wider text-fg-subtle tabular-nums">{number}</span>}
+      {children}
+    </h2>
+  );
 }
 
 /** One titled part of an article. Nothing to say, nothing drawn. */
-export function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
+export function Section({ title, id, number, children }: { title: string; id?: string; number?: string; children: ReactNode }) {
   return (
     <section id={id} className="flex scroll-mt-[calc(var(--top-bar)+1.5rem)] flex-col gap-3">
-      <ArticleHeading>{title}</ArticleHeading>
+      <ArticleHeading number={number}>{title}</ArticleHeading>
       {children}
     </section>
   );
 }
 
-const prose = "gap-4 text-[1.0625rem] leading-relaxed";
+const prose = "reading gap-[1em]";
 
-/** An article's body: its opening, then each of its sections under its heading. */
-export function ArticleBody({ body }: { body: string }) {
+/**
+ * An article's body in the reading face (decisions.md row 237): its
+ * opening, its first letter dropped, then each of its sections under its
+ * heading, numbered after the entry's own number when it has one.
+ */
+export function ArticleBody({ body, number }: { body: string; number?: string }) {
+  let n = 0;
   return (
-    <div className="flex flex-col gap-8">
-      {sectionsOf(body).map((section, index) =>
-        section.heading === undefined ? (
+    <div className="flex flex-col mobile:gap-9 desktop:gap-11">
+      {sectionsOf(body).map((section, index) => {
+        if (section.heading === undefined)
           // biome-ignore lint/suspicious/noArrayIndexKey: an article's sections are fixed text; the opening has no heading to key by.
-          <Markdown key={index} source={section.text} className={prose} />
-        ) : (
-          <Section key={section.heading} id={sectionId(section.heading)} title={section.heading}>
+          return <Markdown key={index} source={section.text} className={cn(prose, "reading-opening")} />;
+        n += 1;
+        return (
+          <Section key={section.heading} id={sectionId(section.heading)} title={section.heading} number={number && `${number}.${n}`}>
             <Markdown source={section.text} className={prose} />
           </Section>
-        )
-      )}
+        );
+      })}
     </div>
   );
 }
@@ -64,45 +79,19 @@ export function ArticleBody({ body }: { body: string }) {
 /** The heading the practice recipes sit under, and so their anchor beside the article on a desktop. */
 export const PRACTICE_HEADING = "Practice";
 
-/** One recipe that works the lesson: what it shows, then what goes in and the steps, as a recipe reads. */
-function PracticeRecipe({ practice }: { practice: Practice }) {
-  return (
-    <article className="flex flex-col gap-4 rounded-xl border border-border-subtle p-4">
-      <header className="flex flex-col gap-1">
-        <h3 className="font-display text-xl font-semibold tracking-tight text-fg-strong">{practice.name}</h3>
-        <p className="text-sm text-fg-subtle">Serves {practice.serves}</p>
-      </header>
-      <p className="leading-relaxed">{practice.shows}</p>
-      <div className="flex flex-col gap-2">
-        <h4 className="text-xs font-medium tracking-wide text-fg-subtle uppercase">Ingredients</h4>
-        <ul className="flex flex-col gap-1 leading-snug">
-          {practice.ingredients.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </div>
-      <div className="flex flex-col gap-2">
-        <h4 className="text-xs font-medium tracking-wide text-fg-subtle uppercase">Method</h4>
-        <ol className="flex list-decimal flex-col gap-2 pl-5 leading-relaxed">
-          {practice.steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-        </ol>
-      </div>
-    </article>
-  );
+/** An entry's sections as a reading bar or a page's contents lists them: its headings, then its practice. Pure. */
+export function sectionsToRead(body: string, practised: boolean): { id: string; label: string }[] {
+  const headings = sectionsOf(body).flatMap((section) => (section.heading === undefined ? [] : [section.heading]));
+  return [...headings, ...(practised ? [PRACTICE_HEADING] : [])].map((label) => ({ id: sectionId(label), label }));
 }
 
-/** The recipes that put a lesson into practice, after its article. None, nothing drawn. */
-export function PracticeRecipes({ entry }: { entry: Entry }) {
+/** The recipes that put a lesson into practice, after its article, under their own numbered heading. None, nothing drawn. */
+export function PracticeRecipes({ entry, number }: { entry: Entry; number?: string }) {
   if (!entry.practice || entry.practice.length === 0) return null;
+  const sections = sectionsOf(entry.body).filter((section) => section.heading !== undefined).length;
   return (
-    <Section title={PRACTICE_HEADING} id={sectionId(PRACTICE_HEADING)}>
-      <div className="flex flex-col gap-4">
-        {entry.practice.map((practice) => (
-          <PracticeRecipe key={practice.name} practice={practice} />
-        ))}
-      </div>
+    <Section title={PRACTICE_HEADING} id={sectionId(PRACTICE_HEADING)} number={number && `${number}.${sections + 1}`}>
+      <PracticeList entry={entry} />
     </Section>
   );
 }
@@ -113,7 +102,7 @@ export function Sources({ entry }: { entry: Entry }) {
     <section
       id="sources"
       aria-labelledby="sources-title"
-      className="flex scroll-mt-[calc(var(--top-bar)+1.5rem)] flex-col gap-2 border-t border-border-subtle pt-5"
+      className="flex scroll-mt-[calc(var(--top-bar)+1.5rem)] flex-col gap-2 border-t border-border-normal pt-5"
     >
       <SectionTitle as="h2" id="sources-title">
         Sources
@@ -208,13 +197,6 @@ function FamilyMembers({ entry }: { entry: FamilyEntry }) {
  */
 export function EntryAside({ entry }: { entry: Entry }) {
   if (entry.kind === "family") return <FamilyMembers entry={entry} />;
-  if (entry.kind === "technique" && entry.suits && entry.suits.length > 0)
-    return (
-      <section className="flex flex-col gap-2.5">
-        <SectionTitle as="h2">Suits</SectionTitle>
-        <EntryChips entries={entriesOf(entry.suits)} />
-      </section>
-    );
   return null;
 }
 
@@ -326,7 +308,9 @@ function KindData({ entry, now }: { entry: Entry; now: Month }) {
     case "table":
       return (
         <>
-          <Table entry={entry} />
+          <Card size="lg">
+            <Table entry={entry} />
+          </Card>
           {entry.notes && <Markdown source={entry.notes} className="gap-3 text-sm leading-relaxed text-fg-subtle" />}
         </>
       );
@@ -351,21 +335,27 @@ function KindData({ entry, now }: { entry: Entry; now: Month }) {
 }
 
 /**
- * An entry as an article, in one card (it is the page's data,
- * design-language rule 1): its drawing, its body under its own headings,
- * what its kind sets among the prose (a season, what will do instead, a
- * table), and its sources. What it points to is `EntryAside`. `drawn` false
- * leaves the drawing out, for a page that draws it large above.
+ * An entry as an article (decisions.md row 237): set on the page itself, as
+ * a book's text is, not in a card; what is data among it (its drawing, a
+ * table's rows, a recipe) on a surface of its own. Its drawing, its body
+ * under its numbered headings, what its kind sets among the prose (a
+ * season, what will do instead, a table), its practice recipes, and its
+ * sources. What it points to is `EntryAside`. `drawn` false leaves the
+ * drawing out, for a page that draws it large above.
  */
-export function EntryArticle({ entry, now, drawn = true }: { entry: Entry; now: Month; drawn?: boolean }) {
+export function EntryArticle({ entry, now, drawn = true, number }: { entry: Entry; now: Month; drawn?: boolean; number?: string }) {
   return (
-    <Card size="lg" className="flex flex-col gap-8">
-      {drawn && <Drawing entry={entry} />}
-      <ArticleBody body={entry.body} />
+    <article className="flex min-w-0 flex-col mobile:gap-9 desktop:gap-11">
+      {drawn && drawingFor(entry) && (
+        <Card size="lg">
+          <Drawing entry={entry} />
+        </Card>
+      )}
+      <ArticleBody body={entry.body} number={number} />
       <KindData entry={entry} now={now} />
-      <PracticeRecipes entry={entry} />
+      <PracticeRecipes entry={entry} number={number} />
       <Sources entry={entry} />
-    </Card>
+    </article>
   );
 }
 
