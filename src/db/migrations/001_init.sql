@@ -1,4 +1,4 @@
--- garnish initial schema. Tables and columns follow docs/architecture.md;
+-- garnish initial schema. Tables and columns follow docs/reference/data-model.md;
 -- types, defaults and constraints follow Mealie where the doc is silent.
 -- Ids are UUID text. Timestamps are ISO 8601 UTC text.
 -- Recipe-owned rows (component, ingredient, step, recipe_note, recipe_tag)

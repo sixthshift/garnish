@@ -67,7 +67,7 @@ When two axes could say the same thing, use the quieter one: typography and whit
 ## 6. Phone first, and measured
 
 - Every page fits 390px with no horizontal scroll. This is checkable, so check it: `document.documentElement.scrollWidth` against `window.innerWidth`.
-- A table wider than the phone marks its optional columns `secondary: true` (hidden below `md`, still sorted and searched) rather than scrolling the page sideways.
+- A table wider than the phone marks its optional columns `secondary: true` (hidden below the desktop line, `hidden desktop:table-cell`, or below `xl` for `"lg"`, still sorted and searched) rather than scrolling the page sideways.
 - `overflow-x-auto` on a flex child needs `min-w-0`, or its automatic minimum width is the content's and the container grows instead of scrolling. This caused the settings table to widen the whole page.
 - Nowrap controls in a narrow grid track need `min-w-0` on the track, or they are clipped by their own container. This caused the plan's add row to be cut off.
 - Action rows wrap. Five nowrap buttons in the steps header pushed the editor 100px past the viewport.

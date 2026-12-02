@@ -127,7 +127,7 @@ That is all: the MCP server is always on, and works out its address from each re
 
 **The pairing code.** Garnish makes it for you; there is nothing to set. It sits in Settings › MCP, hidden until you press Show, with Copy and Regenerate. It changes every time a connection is allowed, so a code that has been typed is never good twice, and Regenerate makes a new one whenever you like without disconnecting anything.
 
-Before an assistant deletes anything, Garnish saves a backup to `backups/` in your data folder, which Settings › Backup can restore.
+Before an assistant deletes anything, Garnish saves a backup to `backups/` in your data folder. To undo a delete, copy that file to your device and restore it in Settings › Backup.
 
 ## Your data
 
@@ -143,7 +143,7 @@ curl -fo garnish-backup.zip http://localhost:9988/api/backup.zip
 
 Keep backups somewhere other than that machine.
 
-Exporting a single recipe is different: the recipe's ⋯ menu saves it as JSON or Cooklang, to share or to keep.
+Exporting a single recipe is different: the recipe's ⋯ menu copies it as Cooklang, and `/api/recipes/<slug>.json` or `.cook` downloads it, to share or to keep.
 
 ## Restore
 

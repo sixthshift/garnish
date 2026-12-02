@@ -5,7 +5,7 @@
 -- path, and the file is written by POST /api/steps/:id/image and served by
 -- GET /api/images/steps/:file. Same shape as `recipe.image` and
 -- `timeline_event.image` (002_stage2.sql), and the same reason: images are on
--- disk, the database is the index (architecture.md, Persistence).
+-- disk, the database is the index (docs/reference/persistence.md).
 --
 -- Nullable with no default: most steps have no photo, and "no photo" is NULL
 -- rather than an empty string, so the read is `image IS NULL` everywhere.

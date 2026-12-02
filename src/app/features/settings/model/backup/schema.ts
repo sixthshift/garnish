@@ -3,7 +3,7 @@ import { MEALS } from "../../../../../domain/plan/planner";
 import { facetsSchema, noFacets } from "../../../../../domain/recipes/recipe";
 import { imageContentType } from "../../../../../lib/imageFile";
 
-// The backup's `garnish.json`, as architecture.md's Backup and restore draws
+// The backup's `garnish.json`, as docs/reference/backup.md draws
 // it (decisions.md row 131). Normalised: a row names a food, unit, aisle, tag or
 // recipe by id and the top-level list holds the one copy. Ids are the
 // database's own, so a restore puts every link back as it was.
