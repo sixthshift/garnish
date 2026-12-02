@@ -56,6 +56,19 @@ vi.mock("../../../src/api/rpc/plan", local);
 
 **Contracts** on text the app does not run — the Dockerfile, the compose file, the workflow, the PWA manifest, the module boundaries (`test/modules.test.ts`), the schema against its migrations (`test/db/drift.test.ts`) — are asserted as tests too, so a change to one says what it breaks.
 
+## The MCP connector
+
+The connector is tested in vitest alone, from the pure pieces up to a client connecting from nothing; how it works is [mcp.md](features/mcp.md).
+
+| File | Proves |
+|---|---|
+| `test/server/mcp/connect.test.ts` | The whole story: the SDK's own client, with its own OAuth code, starts from a bare `401` and goes through discovery, registration, the consent page (the test plays the person), the pairing code, tokens and tool calls, every request through garnish's real route table. Also that what is ticked is what is granted, and that Disconnect shuts the client out. Read this one first. |
+| `test/server/mcp/oauth/server.test.ts` | Each OAuth rule alone, over a fake clock and a fake document fetch: a code once, in two minutes, with its own verifier; refresh rotation and theft; wrong codes and their limit; Deny; unregistered redirects; resource binding; metadata clients. |
+| `test/server/mcp/oauth/pieces.test.ts` | The pure functions: origins, PKCE, reading a pairing code, matching a redirect. |
+| `test/server/mcp/endpoint.test.ts` | The tools over a real migrated database, with a key handed over directly instead of earned: scopes hide tools; create, find, change, shop for and delete; a bad write refused. |
+| `test/server/mcp/recipeDocument.test.ts` | The recipe a model writes: lines parsed, new foods, named foods, unchanged rows kept whole, facets merged by layer. |
+| `test/db/mcp.test.ts` | The repository: cascades, a refresh token spent once, the pairing-code race, sweeping. |
+
 ## E2E
 
 `e2e/playwright.config.ts` builds the app, starts `.output/server/index.mjs` on port 9989 over an empty `DATA_DIR` (`$TMPDIR/garnish-e2e`, left in place after a run so a failure's database can be opened), and drives it in Chromium as a Pixel 7. The server is started with `--no-env-file` and no `AI_PROVIDER`, so the specs see the app without a model whatever the developer's `.env` says. It never reuses a running server.

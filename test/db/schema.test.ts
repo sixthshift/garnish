@@ -90,7 +90,7 @@ function seedRecipe() {
   db.run("INSERT INTO step (id, part_id, position, text) VALUES (?, ?, ?, ?)", ["step-pasta-0", ids.pasta, 0, "Boil the pasta."]);
 }
 
-test("the migrations create every table in architecture.md", () => {
+test("the migrations create every table in reference/data-model.md", () => {
   expect(tables()).toEqual([
     "ai_setting",
     "aisle",
