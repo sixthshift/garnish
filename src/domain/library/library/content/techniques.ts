@@ -137,11 +137,25 @@ The colour and flavour of a seared surface come from the Maillard reaction, a se
 
 Water is the principal obstacle to searing. As long as the surface of the meat is wet, the heat of the pan goes into evaporating that water, and the surface temperature cannot rise above 100 °C. A wet surface therefore steams and turns grey before it can brown. The same thing happens when a pan is crowded: the pieces release more moisture than can evaporate, the pan cools under the load of cold meat, and the liquid collects around them. For a good sear the surface must be dry, the pan must be hot enough and heavy enough not to lose much heat when the food goes in, and the pieces must have room between them for steam to escape.
 
+## A short history
+
+The English word comes from the Old English *sēarian*, to dry up or wither, and the French kitchen uses *saisir*, to seize, for the same operation. Browning meat over a fierce heat is as old as cooking over a fire, and most cuisines have a dish in which the sear is nearly the whole of the cooking. In Japan, *tataki* is fish or beef seared briefly on the outside and left raw within, then sliced; the bonito of Kōchi is traditionally seared over a fire of burning straw. In New Orleans in the 1980s the chef Paul Prudhomme popularised blackened fish, in which a fillet coated in butter and spices is seared in a dry cast-iron pan heated far beyond the usual temperature, until the spices char.
+
 ## The question of sealing
 
 It has long been held that searing seals the surface of meat and keeps its juices in. The idea is usually traced to the German chemist Justus von Liebig in the mid-nineteenth century, and it was shown to be false by cooking experiments in the 1930s. A seared crust is not waterproof; meat continues to lose moisture through it, and seared meat loses as much juice as unseared meat cooked to the same internal temperature, sometimes slightly more. López-Alt reached the same result in his own trials. The case for searing rests on the flavour and texture of the crust alone.
 
 The order of searing has also been questioned. In the reverse sear, a thick steak or roast is cooked gently in a low oven until it is a few degrees short of the desired doneness and only then seared. The oven has already dried the surface, so it browns in a minute or two, and the band of overcooked meat beneath the crust is narrower than with a conventional sear. The method has its own entry.
+
+## Cuts for searing
+
+Searing alone cooks a piece through only if it is thin enough for the centre to reach its temperature in the time the surface takes to brown. For steaks this means a thickness of about 2.5 to 4 cm. A steak thinner than about 2 cm is hard to brown in a domestic pan before its centre is past medium, and is better cooked over the fierce heat of a barbecue; one much thicker than 4 cm is better finished in the oven or reverse seared. The tender cuts from the middle of the animal suit the method: rump, striploin (sold as porterhouse or sirloin), scotch fillet, eye fillet and, in lamb, the backstrap and cutlets. Steaks cut to an even thickness cook evenly, and a butcher will cut them to order. Allow about 200 to 250 g of boneless steak for each person.
+
+## The pan
+
+A sear wants a heavy pan that holds a great deal of heat, so that its surface does not cool sharply when cold meat is laid in it. Cast iron and carbon steel are the usual choices: both can be heated empty to well above the temperatures a sear requires, both hold their heat, and both develop a seasoned surface that releases browned meat readily. A heavy stainless-steel pan with an aluminium or copper core also sears well and leaves a fond suited to a pan sauce. Thin pans of plain aluminium or light steel lose their heat as soon as food goes in, and non-stick coatings are not intended to be heated empty to searing temperatures. A cast-iron pan of about 26 to 30 cm earns its place in a small kitchen, since it also shallow-fries, roasts in the oven, goes under the grill and bakes cornbread.
+
+Searing produces smoke and spatter. A good extraction fan and a mesh splatter screen, laid over the pan, make the method tolerable indoors, and an instant-read thermometer is needed to judge the inside of anything thicker than a thin steak.
 
 ## Method
 
@@ -170,6 +184,42 @@ Fish, scallops, mushrooms, tofu and firm vegetables are seared on the same princ
     sources: [{ work: "mcgee", where: "Chapter 3, Meat" }, { work: "food-lab" }, { work: "modernist" }, { work: "pro-chef" }],
     suits: ["beef-rib", "beef-striploin", "beef-tenderloin", "beef-rump", "beef-flank", "lamb-backstrap"],
     related: ["maillard-reaction", "cooking-a-steak", "reverse-searing", "resting-meat", "cast-iron-pan", "pan-sauces"],
+    practice: [
+      {
+        name: "Pan-seared rump steak",
+        serves: 4,
+        shows:
+          "Searing as the whole of the cooking, on a steak of the thickness that suits it. Dry meat, a hot heavy pan and frequent turning give an even crust and a centre judged by thermometer.",
+        ingredients: ["800 g rump steak, in two pieces about 3 cm thick", "1 tsp salt", "1 tbsp canola oil", "20 g butter", "black pepper, to taste"],
+        steps: [
+          "Salt the steaks at least 40 minutes ahead, or the day before and keep them uncovered on a rack in the refrigerator. Just before cooking, dry them thoroughly with paper towel.",
+          "Heat a heavy cast-iron or carbon-steel pan of about 28 cm over a high heat for 4 to 5 minutes, until a drop of water skitters across it and vanishes within a second or two. Add the oil and swirl it to coat the base; it should shimmer at once.",
+          "Lay the steaks in the pan, away from you, with space between them. Leave them undisturbed for 2 minutes, until the underside is deeply browned and they release without being forced.",
+          "Turn the steaks and keep turning them every minute, holding each on its fat edge for a minute to render and brown the fat, until the centre of the thickest part reads 52 °C for medium-rare, usually 7 to 9 minutes in all. Add the butter for the last minute and spoon it over.",
+          "Rest the steaks on a warm plate for 5 minutes, during which the centre will rise to about 57 °C. Slice across the grain, season with pepper and pour over the juices from the plate.",
+        ],
+      },
+      {
+        name: "Seared mushrooms with garlic and thyme",
+        serves: 4,
+        shows:
+          "The same method on a food that is mostly water. The mushrooms first release their liquid and stew in it, and they brown only once it has boiled away, which shows why a wet surface cannot sear.",
+        ingredients: [
+          "500 g Swiss brown mushrooms, halved or quartered",
+          "2 tbsp olive oil",
+          "20 g butter",
+          "2 cloves garlic, finely sliced",
+          "4 sprigs thyme",
+          "salt, to taste",
+        ],
+        steps: [
+          "Heat a wide, heavy pan over a high heat for 3 minutes. Add the oil and then the mushrooms, in a single layer; in a pan smaller than 30 cm, cook them in two batches.",
+          "Cook, tossing or stirring every minute or so. After 2 to 3 minutes the mushrooms will have shrunk and released a good deal of liquid; keep the heat high until it has boiled away, another 3 to 4 minutes.",
+          "Once the pan is dry, leave the mushrooms undisturbed for a minute at a time between stirs, until they are well browned on several sides, about 3 to 4 minutes more.",
+          "Lower the heat to medium, add the butter, garlic and thyme and toss for a minute, until the garlic is fragrant but not coloured. Season with salt and serve at once.",
+        ],
+      },
+    ],
   },
   {
     slug: "resting-meat",

@@ -16,7 +16,7 @@ A lesson is an entry with the sections below, in this order, each where the subj
 8. **Practice.** One to three recipes, as data beside the prose (`Practice` in `library/entry.ts`): a name, what it serves, a sentence on what it shows of the lesson, ingredient lines as garnish parses them, and the steps. Usually one that shows the method plainly and one that shows its range (braising: beef shin in red wine, then fennel, where there is no collagen to convert).
 9. **Sources.**
 
-The first lesson in this shape is **Braising** (`content/techniques.ts`): history, buying and the pot added; the practice recipes beef shin in red wine and braised fennel.
+The first lesson in this shape was **Braising** (`content/techniques.ts`): history, buying and the pot added; the practice recipes beef shin in red wine and braised fennel.
 
 ## What the books will settle
 
@@ -96,6 +96,6 @@ Stay as they are.
 ## The order of writing
 
 1. Braising, as the sample (done, 2026-12-02), for the owner to judge.
-2. Chapter 3, the methods, before the books arrive: the shape needs only the existing sources, and Good Eats is checked in afterwards.
+2. Chapter 3, the methods, before the books arrive: the shape needs only the existing sources, and Good Eats is checked in afterwards (done, 2026-12-02; its unchecked figures in `library-unverified.md`).
 3. The ✚ entries, then the other chapters in the library's order of use (`library-contents.md`, The order of writing).
 4. As each volume is read, its episodes are checked into the lessons they map to.

@@ -16,11 +16,23 @@ At about 70 to 80 °C the surface begins to move slightly, a condition sometimes
 
 The boiling point falls with altitude, by roughly 1 °C for every 300 metres, so at 2,000 metres, a little below the summit of Mount Kosciuszko, water boils at about 93 °C. Dissolved salt raises the boiling point, but at the concentrations used for cooking the effect is a fraction of a degree and of no practical consequence.
 
+## A short history
+
+Boiling is among the oldest ways of cooking, and it was practised before there were vessels that could stand on a fire. Many peoples heated stones in the fire and dropped them into water held in a container of hide, bark or wood, or in a lined pit, adding fresh stones as the first ones cooled. Fired pottery, which can be set over the heat directly, appeared in East Asia some twenty thousand years ago, and with it the pot of simmering food that underlies a great part of the world's cooking. Most cuisines keep a dish of meat and vegetables simmered together, whose broth is often served apart from the meat: the French *pot-au-feu*, the Italian *bollito misto* and the Spanish *cocido* are of this kind.
+
+In Australia the boiled dish with the longest history is corned beef. Salted beef was among the staple rations of the early colony, and corned silverside, simmered with vegetables and served with a white or parsley sauce, has remained a household dish.
+
 ## What each suits
 
 A full boil suits foods that need to be cooked quickly and are not harmed by agitation. Pasta and green vegetables are boiled in a large volume of well-salted water so that the temperature recovers quickly after they are added, the pasta does not stick, and the vegetables cook through before their colour dulls. Dried red kidney beans, and some other beans that contain the lectin phytohaemagglutinin, are boiled hard for at least ten minutes before they are simmered, since gentle heat alone does not destroy it; some authorities advise thirty.
 
 A simmer suits almost everything that cooks for longer. Stocks are simmered, not boiled, because a boil clouds them, for reasons set out under stock. Meat cooked in liquid, as in a stew, a corned silverside or a *pot-au-feu*, is simmered or held below a simmer, since a boiling liquid drives the interior of the meat toward 100 °C and squeezes moisture from its fibres. Potatoes and other starchy roots are started in cold water and brought to a simmer, so that the outside does not turn to mush before the centre has softened; a hard boil also knocks pieces against one another and breaks them. Rice cooked by absorption, other grains and most soups are simmered as well, since the heat is easier to hold steady and nothing catches on the base.
+
+## The pot
+
+Boiling asks less of a pot than most methods do. Water spreads heat evenly through itself and cannot rise above 100 °C, so a thin-based pot boils pasta or vegetables as well as a heavy one. A heavy base matters when the liquid is thick, as in a soup, a pot of simmering grains or a sauce, where a thin base lets the contents catch and scorch over the hottest part of the burner. A lid matters for speed, since an uncovered pot loses much of its heat as steam and takes considerably longer to come to the boil.
+
+One large pot of about eight litres serves for pasta, for blanching vegetables in quantity, for a stock and for a corned silverside, and a heavy-based saucepan of two to three litres for potatoes, grains and sauces. A pasta insert, a perforated inner pot, is convenient but has no other use. A spider, a wide skimmer of wire mesh on a long handle, lifts pasta, vegetables and dumplings from the water and skims a stock as well, and a colander drains the rest.
 
 ## Method
 
@@ -38,9 +50,66 @@ Boiled food is judged by texture rather than temperature. Pasta is tasted; veget
 ## Faults and their causes
 
 A cloudy, greasy stock has been boiled. Pasta that is gummy and stuck together was cooked in too little water, or the water returned to the boil too slowly after it went in. Vegetables that are olive-drab rather than green were cooked too long; time matters more than anything else, though a lid also keeps in some of the acids they release. They are better boiled briefly, uncovered, then drained or refreshed in cold water. Potatoes that are broken outside and hard within were put into boiling water or boiled too hard. Meat that is tough and stringy after long cooking in liquid has generally been boiled rather than simmered.`,
-    sources: [{ work: "pro-chef" }, { work: "mcgee", where: "Chapter 14, Cooking Methods and Utensil Materials" }, { work: "food-lab" }],
+    sources: [
+      { work: "pro-chef" },
+      { work: "mcgee", where: "Chapter 14, Cooking Methods and Utensil Materials" },
+      { work: "food-lab" },
+      { work: "larousse", where: "Pot-au-feu" },
+    ],
     suits: ["pasta", "green-beans", "peas", "potatoes-waxy-and-floury", "legumes", "stock"],
     related: ["water-in-cooking", "poaching", "blanch", "cooking-pasta", "legumes", "stock"],
+    practice: [
+      {
+        name: "Potatoes and green beans",
+        serves: 4,
+        shows:
+          "The two ways food goes into the water, side by side. The potatoes start in cold water and come up to a simmer, so that their centres soften before their outsides break; the beans go into water at a full boil, which cooks them quickly enough to keep their colour.",
+        ingredients: [
+          "1 kg waxy potatoes, peeled and cut into 4 cm pieces",
+          "400 g green beans, trimmed",
+          "50 g salt",
+          "30 g butter",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Put the potatoes in a saucepan with 2 litres of cold water and 20 g of the salt. Bring to the boil over a high heat, then lower the heat until small bubbles rise steadily but gently, and simmer for 12 to 15 minutes, until a skewer meets no resistance at the centre of a piece.",
+          "Meanwhile bring 3 litres of water to a full boil in a large pot with the remaining 30 g of salt. Add the beans, keep the heat high so that the water returns to the boil quickly, and cook them uncovered for 3 to 5 minutes, until tender to the bite but still bright green.",
+          "Drain the potatoes and leave them in the colander for a minute or two, so that the steam rises off them and their surfaces dry. Drain the beans.",
+          "Return the potatoes and the beans to the warm saucepan with the butter and a grinding of pepper, and turn them gently until the butter has melted.",
+        ],
+      },
+      {
+        name: "Corned silverside with parsley sauce",
+        serves: 6,
+        shows:
+          "A long simmer applied to meat. The silverside starts in cold water and is held below the boil for two hours or more, which softens it without drying it, and the vegetables go in towards the end so that they are done with the meat rather than before it.",
+        ingredients: [
+          "1.5 kg corned silverside",
+          "1 brown onion, halved",
+          "4 whole cloves",
+          "2 bay leaves",
+          "8 black peppercorns",
+          "1 tbsp brown sugar",
+          "1 tbsp malt vinegar",
+          "500 g small waxy potatoes, halved",
+          "3 carrots, cut into 5 cm lengths",
+          "1/4 cabbage, cut into 4 wedges",
+          "30 g butter",
+          "2 tbsp plain flour",
+          "375 ml milk",
+          "3 tbsp flat-leaf parsley, finely chopped",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Rinse the silverside under cold water and put it in a large pot with the onion halves stuck with the cloves, the bay leaves, the peppercorns, the sugar and the vinegar. Cover with cold water by about 5 cm.",
+          "Bring slowly to a simmer over a medium heat, which takes about 20 minutes, and skim off the grey foam as it rises. Lower the heat until the surface shows only small, slow bubbles, partly cover the pot and simmer for 2 to 2½ hours, until a skewer slides into the thickest part of the meat with little resistance. Check from time to time that the water has not come to the boil.",
+          "Add the potatoes and the carrots about 40 minutes before the end, and the cabbage for the last 15 minutes, keeping the liquid at a simmer.",
+          "Lift out the meat and rest it on a board, loosely covered, for 10 minutes. Keep the vegetables warm in a little of the liquid.",
+          "For the sauce, melt the butter in a small saucepan over a medium heat, stir in the flour and cook for a minute without letting it colour. Whisk in the milk a little at a time, then simmer, stirring, for 3 to 4 minutes, until the sauce coats the back of a spoon. Stir in the parsley, season with pepper, and thin the sauce if needed with a few spoonfuls of the cooking liquid, tasting before adding any salt, since the liquid is salty.",
+          "Slice the silverside across the grain and serve it with the vegetables and the sauce.",
+        ],
+      },
+    ],
   },
   {
     slug: "poaching",
@@ -53,6 +122,10 @@ A cloudy, greasy stock has been boiled. Pasta that is gummy and stuck together w
 
 The proteins of fish, chicken and egg begin to set between about 55 and 70 °C, and they shrink and expel moisture progressively as the temperature rises beyond that. In a boiling liquid the surface of a chicken breast reaches 100 °C long before its centre is cooked, and the outer layers become dry and fibrous. In a poaching liquid the difference between surface and centre is much smaller, and the meat comes out moist and evenly cooked. The gentle movement of the liquid also matters for fragile foods: a fillet of fish or a shelled egg holds together in a still liquid where a rolling boil would tear it apart.
 
+## A short history
+
+The word comes from the French *pocher*, to put into a pocket, after the way the white of a poached egg closes round its yolk. Gentle cooking in liquid is common to many cuisines. In Cantonese cookery, white-cut chicken, *bai qie ji*, is cooked in water held below the boil and then plunged into iced water, so that the skin is firm and the meat only just set; the poached chicken of Hainanese chicken rice, familiar in Australia from Singaporean and Malaysian cooking, is a close relative. The French kitchen poaches whole salmon in a court bouillon and pears in red wine, and in a *confit* it cooks duck legs slowly in their own fat, which is poaching in fat rather than in water.
+
 ## Deep and shallow poaching
 
 Professional texts distinguish two forms. In deep poaching, also called submersion poaching, the food is covered completely by the liquid, as for whole fish, chicken, eggs and fruit. In shallow poaching the food, usually portions of fish or chicken breast, is set in a buttered pan on a bed of chopped shallots or other aromatics, with liquid such as fish stock and white wine coming only partway up its sides. The pan is covered with a sheet of buttered paper, known as a *cartouche*, and the food cooks partly in the liquid and partly in the steam it gives off, either on the stove or in a moderate oven. The liquid, the *cuisson*, is then reduced and finished with butter or cream as a sauce, so that shallow poaching produces its own sauce in a way deep poaching does not.
@@ -60,6 +133,10 @@ Professional texts distinguish two forms. In deep poaching, also called submersi
 ## The liquid
 
 Fish is classically poached in a *court bouillon*, a short-cooked broth of water with an acid, such as white wine, wine vinegar or lemon juice, aromatic vegetables (onion, carrot, celery), herbs and peppercorns, simmered for about twenty to thirty minutes before use. The acid firms the flesh slightly and helps it stay white, and the aromatics flavour it. For a whole fish the court bouillon is usually cooled first and the fish brought up to heat in it, which cooks it more evenly than lowering it into hot liquid. Chicken is poached in a light stock, or in water with aromatics, and the liquid becomes a stock in its own right. Fruit such as pears and quinces is poached in a syrup, often with wine and spices. Milk, coconut milk and olive oil are also used: fish poached in oil at a low temperature, around 60 °C, has a soft, almost custard-like texture.
+
+## The pan
+
+A poaching pan should be wide rather than deep, so that the food lies in a single layer and needs no more liquid than will cover it. A deep frying pan or a sauté pan with a lid serves for eggs, fillets of fish and chicken breasts, and one that can go into the oven serves for shallow poaching as well. A saucepan holds pears or a whole chicken. The fish kettle, a long, narrow pan with a lifting rack, is made for poaching a whole fish and has no other use; it is worth buying only in a kitchen that poaches whole fish often, and a large fish can otherwise be cut in two, or poached in a roasting tin set over two burners. A thermometer is the more useful purchase, since the difference between a poach and a simmer is hard to see until the eye has learnt it.
 
 ## Method
 
@@ -80,9 +157,63 @@ Fish is done when its flesh has turned from translucent to opaque and begins to 
 ## Faults and their causes
 
 Fish that breaks up, or chicken that is dry and stringy, has been cooked in liquid that was allowed to boil. Food that tastes of very little was poached in water with no seasoning or aromatics. Fruit that collapses was too ripe, or was cooked in water or thin syrup rather than a syrup heavy enough to firm it.`,
-    sources: [{ work: "pro-chef" }, { work: "mcgee", where: "Chapter 4, Fish and Shellfish" }, { work: "escoffier" }, { work: "fsanz" }],
+    sources: [
+      { work: "pro-chef" },
+      { work: "mcgee", where: "Chapter 4, Fish and Shellfish" },
+      { work: "escoffier" },
+      { work: "larousse", where: "Poaching" },
+      { work: "fsanz" },
+    ],
     suits: ["fish", "chicken-breast", "poached-eggs", "apples-and-pears", "stone-fruit"],
     related: ["poached-eggs", "boiling-and-simmering", "cooking-fish-through", "fish-stock", "beurre-blanc", "low-and-slow-and-sous-vide"],
+    practice: [
+      {
+        name: "Poached chicken with ginger and spring onion",
+        serves: 4,
+        shows:
+          "Deep poaching at its plainest. The breasts are held in liquid that trembles but does not bubble until their centres reach 75 °C, so that the outer layers are not driven far past the centre and the meat stays moist, and the liquid is left as a light stock.",
+        ingredients: [
+          "4 skinless chicken breasts, about 220 g each",
+          "2 tsp salt",
+          "30 g ginger, sliced",
+          "3 spring onions, cut into lengths",
+          "4 spring onions, finely sliced",
+          "2 tbsp ginger, finely grated",
+          "1/2 tsp salt",
+          "60 ml peanut oil",
+        ],
+        steps: [
+          "Put 2 litres of water in a wide saucepan with the 2 tsp of salt, the sliced ginger and the spring onion lengths, and bring it to a simmer for 5 minutes to flavour it.",
+          "Lower the chicken into the liquid, which should cover it, and turn the heat down until the surface only trembles, with an occasional bubble, at about 80 °C. Keep it there, adjusting the heat as needed, for 20 to 30 minutes, until a thermometer in the thickest part of a breast reads 75 °C.",
+          "Lift out the chicken and rest it for 5 minutes. Strain the liquid and keep it as a stock.",
+          "For the sauce, put the sliced spring onion, the grated ginger and the 1/2 tsp of salt in a heatproof bowl. Heat the oil in a small pan until it shimmers, pour it over and stir.",
+          "Slice the chicken across the grain and spoon the sauce over it. Serve with rice.",
+        ],
+      },
+      {
+        name: "Fish poached in white wine",
+        serves: 4,
+        shows:
+          "Shallow poaching, in which the fish cooks partly in the liquid and partly in its steam under a paper lid, and the liquid, reduced and mounted with butter, becomes the sauce.",
+        ingredients: [
+          "4 white fish fillets, skinless, about 150 g each",
+          "1/2 tsp salt",
+          "80 g cold butter, diced",
+          "2 French shallots, finely chopped",
+          "125 ml dry white wine",
+          "125 ml fish stock",
+          "1 tbsp lemon juice",
+          "1 tbsp chives, finely chopped",
+        ],
+        steps: [
+          "Heat the oven to 180 °C (160 °C fan). Cut a round of baking paper to fit a wide, ovenproof frying pan and butter one side of it.",
+          "Rub the base of the pan with 20 g of the butter and scatter the shallots over it. Season the fish with the salt and lay it on the shallots in a single layer. Pour in the wine and the stock, which should come about a third of the way up the fillets, and lay the paper on top, buttered side down.",
+          "Bring the liquid to a bare simmer on the stove, then move the pan to the oven for 8 to 10 minutes, until the fish has turned opaque and just begins to flake under gentle pressure.",
+          "Lift the fish onto a warm plate and cover it. Boil the liquid in the pan over a high heat until about 3 tablespoons remain.",
+          "Take the pan off the heat and whisk in the remaining butter a few pieces at a time, returning the pan briefly to a low heat if the butter stops melting, but never letting the sauce boil. Add the lemon juice and the chives, taste for salt, and spoon the sauce over the fish.",
+        ],
+      },
+    ],
   },
   {
     slug: "steaming",
@@ -97,9 +228,15 @@ Steam at normal pressure is no hotter than boiling water, at 100 °C, yet it coo
 
 The same efficiency has its drawbacks. Steam at atmospheric pressure cannot exceed 100 °C, so steamed food never browns, and it keeps cooking food fast once it is done, so that thin pieces of fish or vegetables can pass from cooked to overcooked within a minute.
 
-## Equipment
+## A short history
+
+Steaming is oldest and most developed in China. Pottery steamers, a pot of water with a second vessel with a perforated base set over it, are found at Neolithic sites there, and the bronze *yan*, made on the same plan, was among the ritual vessels of the Shang and Zhou dynasties. The woven bamboo steamer came later and is now the commonest form. Steamed breads, dumplings and whole fish remain central to Chinese cooking, and *yum cha*, the Cantonese meal of tea with small dishes, many of them steamed, has long been established in Australian cities. Elsewhere, the cooks of North Africa steam couscous in the upper part of a *couscoussier* over the stew that will be served with it, and Mexican tamales are steamed in their husks. The English pudding steamed for hours in a covered basin, of which the Christmas pudding is one, came to Australia with British settlement.
+
+## The steamer
 
 The Chinese bamboo steamer is a round, lidded basket of woven bamboo, made to sit inside a wok above a few centimetres of boiling water; several baskets can be stacked so that different foods cook at once. The bamboo lid absorbs some of the condensation, so less water drips back onto the food than from a metal lid. Food is set on a plate inside the basket, or on a lining of baking paper or cabbage or banana leaves to stop it sticking. Metal steamers, either a perforated insert in a saucepan or a folding basket, serve the same purpose in Western kitchens. Combination ovens with a steam function hold steam at a controlled temperature, and some allow it to be set below 100 °C for fish and custards.
+
+A bamboo steamer about 25 cm across sits comfortably in a wok of 35 cm, and holds a shallow plate or a small whole fish. Since the wok also serves for stir-frying, deep frying and smoking, the pair cover a good deal of cooking for little cupboard space. Bamboo is washed in hot water without detergent, which the fibres absorb, and dried completely before it is put away, or it grows mould. A folding metal basket costs little and suits vegetables in an ordinary saucepan. An electric steamer does nothing that a basket over a pan does not, and needs a cupboard of its own.
 
 ## Method
 
@@ -119,6 +256,46 @@ Steamed vegetables are done when tender to the point of a knife but still bright
     sources: [{ work: "mcgee", where: "Chapter 14, Cooking Methods and Utensil Materials" }, { work: "pro-chef" }, { work: "young" }, { work: "tsuji" }],
     suits: ["fish", "shellfish", "green-beans", "asparagus", "brassicas", "chicken-breast"],
     related: ["en-papillote", "wok", "boiling-and-simmering", "cooking-fish-through", "water-in-cooking"],
+    practice: [
+      {
+        name: "Steamed whole fish with ginger and spring onion",
+        serves: 4,
+        shows:
+          "Steaming over a vigorous boil, where the condensing steam cooks a whole fish through in about ten minutes without moving it, and the flesh is judged at the bone because a minute too long dries it.",
+        ingredients: [
+          "1 whole snapper or barramundi, about 750 g, cleaned and scaled",
+          "1/2 tsp salt",
+          "20 g ginger, cut into fine matchsticks",
+          "4 spring onions, cut into fine strips",
+          "2 tbsp light soy sauce",
+          "1 tbsp Shaoxing wine",
+          "1 tsp sugar",
+          "2 tbsp water",
+          "3 tbsp peanut oil",
+          "coriander sprigs, to serve",
+        ],
+        steps: [
+          "Dry the fish and cut two or three slashes down to the bone on each side of its thickest part. Rub it with the salt and lay it on a heatproof plate that fits inside the steamer with a little room around it, with half the ginger underneath and in the cavity.",
+          "Bring about 5 cm of water to a vigorous boil in a wok, set the steamer over it, put in the plate and cover. Steam over a high heat for 10 to 12 minutes, until the flesh at the thickest part has turned opaque right through to the backbone and comes away from it when pushed with a chopstick.",
+          "Meanwhile warm the soy sauce, the wine, the sugar and the water in a small pan until the sugar has dissolved.",
+          "Lift out the plate, taking care with the steam, and pour off the liquid that has collected around the fish. Scatter the spring onion and the remaining ginger over the fish.",
+          "Heat the oil in a small pan until it just begins to smoke and pour it over the spring onion and ginger, which will sizzle. Pour the warm soy mixture around the fish and finish with the coriander.",
+        ],
+      },
+      {
+        name: "Steamed egg custard",
+        serves: 2,
+        shows:
+          "The other end of the method's range. Egg sets at temperatures well below that of steam, so the custard is steamed over a gentle heat with its dish covered, and it comes out smooth instead of pitted with holes.",
+        ingredients: ["3 eggs", "250 ml chicken stock, warm", "1/2 tsp salt", "1 tsp light soy sauce", "1 tsp sesame oil", "1 spring onion, thinly sliced"],
+        steps: [
+          "Beat the eggs gently with the salt, without making them foam, then stir in the stock, which should be warm, not hot. Strain the mixture through a fine sieve into a shallow heatproof bowl and lift off any bubbles from the surface with a spoon.",
+          "Cover the bowl with a plate or a sheet of foil. Bring water to the boil in the base of a steamer or wok, then lower the heat so that it simmers steadily rather than boils hard.",
+          "Steam the custard for 12 to 15 minutes, until it is set at the centre and trembles as a whole when the bowl is moved, like soft tofu. A thin skewer pushed into the centre should come out without liquid egg.",
+          "Spoon the soy sauce and the sesame oil over the surface and scatter with the spring onion.",
+        ],
+      },
+    ],
   },
   {
     slug: "stewing",
@@ -127,9 +304,17 @@ Steamed vegetables are done when tender to the point of a knife but still bright
     summary: "Cooking small pieces of meat or vegetables slowly while covered completely by a liquid that becomes the sauce.",
     body: `A stew is meat, and often vegetables, cut into pieces of a similar size and cooked slowly in a liquid that covers them, until the meat is tender and the liquid has become a sauce. Stewing is a close relative of braising and works on the same principle, the slow conversion of connective tissue to gelatine in moist heat. The two differ in scale. A braise is usually one large piece, or a few, with liquid coming partway up; a stew is small pieces submerged. The pieces cook more quickly than a whole cut, there is more liquid in proportion to the meat, and the dish is served as one mixture rather than as meat carved and sauced. Classical French cookery has many subdivisions of the stew, among them the *ragoût*, which is browned first, and the *fricassée* and *blanquette*, which are not; in Australian home cooking the word covers all of them, as well as the casserole, which is simply a stew cooked in the oven.
 
+## A short history
+
+The stew is as old as the cooking pot, and almost every cuisine has its own. The French *ragoût* takes its name from *ragoûter*, to revive the appetite. Hungarian *gulyás* was the dish of the cattle herders of the plains, cooked in a kettle over an open fire. Irish stew is made of mutton or lamb with potatoes and onions, none of them browned, and the potatoes break down to thicken the liquid. The North African tagine is named for the conical earthenware pot it is cooked in, and many of the dishes of India and South-East Asia called curries in English are stews of meat or vegetables in a spiced sauce. The casserole, too, takes its name from its pot, the French word for a cooking pan.
+
 ## Choosing and cutting the meat
 
-The cuts for stewing are those for braising, listed in that entry: beef chuck, blade and shin (gravy beef), lamb shoulder and neck, pork shoulder. Lean cuts such as topside or rump contain too little collagen to become tender and only dry out. Meat sold as "diced beef" or "stewing steak" is often a mixture of trimmings from several muscles, which cook at different rates; buying a whole piece of chuck or shin and cutting it at home gives more even results. Pieces of about 4 to 5 cm suit most stews. Smaller pieces cook faster but dry out more readily and are easily shredded, and larger pieces keep more moisture.
+The cuts for stewing are those for braising, listed in that entry: beef chuck, blade and shin (gravy beef), lamb shoulder and neck, pork shoulder. Lean cuts such as topside or rump contain too little collagen to become tender and only dry out. Meat sold as "diced beef" or "stewing steak" is often a mixture of trimmings from several muscles, which cook at different rates; buying a whole piece of chuck or shin and cutting it at home gives more even results. Pieces of about 4 to 5 cm suit most stews. Smaller pieces cook faster but dry out more readily and are easily shredded, and larger pieces keep more moisture. Allow about 200 to 250 g of boneless meat for each person, at the lower end when the stew also carries potatoes or beans.
+
+## The pot
+
+The pot for a stew is the pot for a braise, described under braising and the Dutch oven: heavy, closely lidded, and able to go from the stove into the oven. A stew wants one that is deeper in proportion, since the pieces are covered by the liquid, and a pot of five to six litres holds a stew of 1 to 1.5 kg of meat with its vegetables. A wide base shortens the browning, since more pieces fit in each batch. On the stove, the lowest setting of a domestic burner is often still too fierce to hold a bare simmer, and a stew left there may catch on the base; an oven at 140 to 160 °C holds it more evenly.
 
 ## Browning
 
@@ -152,9 +337,71 @@ Stock, wine, beer, tomatoes or water, alone or in combination, form the liquid. 
 ## Judging doneness and faults
 
 A stew is done when a piece of meat yields easily to a fork and can be cut with a spoon. Like a braise, it is better made a day ahead, when the fat can be lifted from the chilled surface. Tough meat has not cooked long enough or has been boiled; dry, stringy meat has been cooked too hot or too long, or was a lean cut. A watery sauce had too much liquid or was not reduced, and a pale, flat one was not browned well. Vegetables that have collapsed into the sauce were added too early.`,
-    sources: [{ work: "pro-chef" }, { work: "river-cottage" }, { work: "food-lab" }, { work: "escoffier" }],
+    sources: [{ work: "pro-chef" }, { work: "river-cottage" }, { work: "food-lab" }, { work: "escoffier" }, { work: "larousse", where: "Ragoût" }],
     suits: ["beef-chuck", "beef-shin", "lamb-shoulder", "lamb-neck", "pork-shoulder"],
     related: ["braising", "slow-cooking-tough-cuts", "searing", "dutch-oven", "slow-cooker", "thickening-a-sauce"],
+    practice: [
+      {
+        name: "Navarin of lamb",
+        serves: 6,
+        shows:
+          "A brown stew whose vegetables go in at stages. The lamb is browned in batches, floured and stewed until nearly tender, the potatoes and carrots are added for the last part of the cooking and the peas for the last few minutes, so that each is done as the meat is.",
+        ingredients: [
+          "1.2 kg boneless lamb shoulder, cut into 4 cm pieces",
+          "2 tsp salt",
+          "2 tbsp olive oil",
+          "1 brown onion, diced",
+          "2 cloves garlic, crushed",
+          "1 tbsp tomato paste",
+          "2 tbsp plain flour",
+          "125 ml dry white wine",
+          "750 ml chicken stock",
+          "2 bay leaves",
+          "4 sprigs thyme",
+          "500 g small waxy potatoes, halved",
+          "3 carrots, cut into 3 cm pieces",
+          "150 g frozen peas",
+          "2 tbsp flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Heat the oven to 160 °C (140 °C fan). Trim the lamb of thick fat, dry it and season it with the salt.",
+          "Heat the oil in a heavy ovenproof pot over a medium-high heat and brown the lamb in three batches, with space between the pieces, about 6 minutes a batch. Lift each batch out as it is done.",
+          "Lower the heat to medium and cook the onion in the fat left in the pot for about 8 minutes, until soft and golden. Add the garlic and the tomato paste and stir for a minute.",
+          "Return the lamb and its juices, sprinkle the flour over and stir for 2 minutes, until the flour has coated the meat and no dry patches remain.",
+          "Pour in the wine and scrape up the browned residue from the base, then add the stock, the bay and the thyme. The liquid should just cover the meat; add water if it does not.",
+          "Bring to a bare simmer, cover and cook in the oven for 1 hour.",
+          "Add the potatoes and the carrots, pushing them under the liquid, cover again and cook for 45 minutes to 1 hour more, until the lamb yields easily to a fork and the potatoes are tender.",
+          "Skim the fat from the surface. If the sauce is thin, simmer it uncovered on the stove for a few minutes until it coats a spoon. Stir in the peas and cook for 3 minutes, then taste for salt and finish with the parsley.",
+        ],
+      },
+      {
+        name: "Chicken fricassée",
+        serves: 4,
+        shows:
+          "A white stew of a meat that is tender to begin with. The chicken is not browned, so the sauce stays pale, and it needs only about half an hour in the liquid, the time to cook it through, rather than the hours a shoulder or a shin requires.",
+        ingredients: [
+          "1 kg skinless chicken thigh fillets, halved",
+          "1 tsp salt",
+          "40 g butter",
+          "1 brown onion, finely diced",
+          "250 g button mushrooms, quartered",
+          "2 tbsp plain flour",
+          "125 ml dry white wine",
+          "375 ml chicken stock",
+          "3 sprigs thyme",
+          "125 ml pouring cream",
+          "1 tbsp lemon juice",
+          "2 tbsp flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Season the chicken with the salt. Melt half the butter in a wide, heavy pan with a lid over a medium heat. Cook the chicken for 4 to 5 minutes, turning it, until the outside has turned white all over; lower the heat if it begins to colour. Lift it out.",
+          "Add the remaining butter and the onion and cook gently for 6 to 8 minutes, until soft and translucent but not coloured. Add the mushrooms and cook for 3 to 4 minutes more.",
+          "Stir in the flour and cook for a minute without letting it colour. Add the wine, stirring, then the stock and the thyme, and bring to a simmer, stirring until the liquid thickens slightly.",
+          "Return the chicken and its juices. Cover and cook at a bare simmer for 25 to 30 minutes, until the chicken is tender and a thermometer in the thickest piece reads 75 °C.",
+          "Lift out the chicken. Add the cream and simmer the sauce uncovered for about 5 minutes, until it coats a spoon. Add the lemon juice, taste for salt, return the chicken to heat through, and finish with the parsley.",
+        ],
+      },
+    ],
   },
   {
     slug: "low-and-slow-and-sous-vide",
@@ -177,6 +424,14 @@ The method separates two things that conventional cooking runs together. Tempera
 ## Time, temperature and pasteurisation
 
 Bacteria are not killed at a single temperature. They die at a rate that increases with temperature, so that a given reduction in their numbers can be reached by a short time at a high temperature or a longer time at a lower one. FSANZ advises home cooks to take poultry, mince, sausages and stuffed meats to 75 °C at the centre, where the common pathogens die almost at once. Guidance for food businesses works instead from a benchmark of 70 °C held for two minutes, and accepts lower temperatures held for longer as equivalent; the British Food Standards Agency's table, for example, gives 60 °C for 45 minutes and 65 °C for 10 minutes. Sous vide tables rest on the same principle. The holding time counts from the moment the centre reaches the bath temperature, so it depends on the thickness of the piece, and is taken from published tables rather than estimated. Below about 55 °C the time required becomes impractically long, and FSANZ's guidance to food businesses gives 55 °C as the minimum temperature for a sous vide bath. Food cooked lower, such as rare beef or fish at 45 to 50 °C, is not pasteurised and should be treated as lightly cooked.
+
+## A short history
+
+Cooking in a sealed bag in water grew out of the vacuum packing the food industry took up in the 1960s. In 1974 Georges Pralus, working for the Troisgros restaurant in Roanne, found that foie gras cooked sealed in plastic lost much less of its fat and kept its shape better than when cooked by the usual methods. Bruno Goussault, a food scientist, did much of the early work on the temperatures and times for cooking meat in this way, and later trained many chefs in the method. Until the 2000s it remained largely a technique of restaurants and food manufacturers, which could afford laboratory circulators and commercial vacuum sealers. Thomas Keller's *Under Pressure* (2008) brought it to wider notice, and inexpensive immersion circulators for home kitchens followed in the early 2010s.
+
+## The equipment
+
+An immersion circulator clips to the side of any deep pot or plastic tub, heats the water and keeps it moving, so that the temperature is the same throughout. A lid, or a sheet of cling film over the container, slows evaporation on long cooks, which otherwise lowers the water and can leave the food uncovered. A vacuum sealer gives the closest contact between bag and food and suits food that is to be stored afterwards, but it is not necessary, since a zip-lock freezer bag lowered into the water to press out the air serves for most cooking, with a clip or a weight to keep it under. For the low oven, the useful tools are a probe thermometer on a lead, which reads the centre of the food without the door being opened, and an oven thermometer, since a domestic oven at its lowest settings can be well away from its dial.
 
 ## Safety
 
@@ -201,6 +456,36 @@ Meat with a grey, overcooked band below the crust was seared too long, or was no
     ],
     suits: ["beef-striploin", "beef-tenderloin", "beef-rib", "beef-short-rib", "chicken-breast", "pork-belly"],
     related: ["reverse-searing", "thermometers", "the-temperature-danger-zone", "safe-internal-temperatures", "proteins-and-heat"],
+    practice: [
+      {
+        name: "Sous vide porterhouse steak",
+        serves: 2,
+        shows:
+          "Temperature decides doneness. Held at 55 °C, the steak is medium-rare from edge to edge whether it has been in the bath for one and a half hours or three, and the sear at the end adds the crust and nothing more.",
+        ingredients: ["2 porterhouse steaks, about 3 cm thick", "1 tsp salt", "black pepper, to taste", "1 tbsp vegetable oil", "20 g butter"],
+        steps: [
+          "Heat the water bath to 55 °C.",
+          "Season the steaks with the salt and pepper and seal each in a bag, either with a vacuum sealer or by lowering the open bag into the water so that the water presses the air out before the bag is closed.",
+          "Put the bags into the bath once it has reached temperature, making sure the steaks are fully submerged, and cook for 1½ to 3 hours.",
+          "Lift out the steaks and dry them very thoroughly with paper towel.",
+          "Heat the oil in a heavy frying pan over a high heat until it begins to smoke. Sear the steaks for about 45 seconds a side, adding the butter for the last turn, until deeply browned. Serve at once; the steaks need no resting, since the centre is no hotter than the rest of the meat.",
+        ],
+      },
+      {
+        name: "Sous vide chicken breast",
+        serves: 4,
+        shows:
+          "Time standing in for temperature. FSANZ advises home cooks to take poultry to 75 °C; this recipe relies instead on the equivalent given above, 65 °C held for 10 minutes at the centre, and the breast stays moister for it. The two hours allow the centre to come up to the temperature of the bath and then hold it.",
+        ingredients: ["4 skinless chicken breasts, about 220 g each", "1 tsp salt", "4 sprigs thyme", "1 tbsp olive oil"],
+        steps: [
+          "Heat the water bath to 65 °C.",
+          "Season the chicken with the salt and seal the breasts in a single layer, in one or two bags, with the thyme, pressing out as much air as possible.",
+          "Put the bags into the bath once it has reached 65 °C, fully submerged, and cook for 2 hours. The time allows for breasts no more than about 3 cm thick at their thickest; thicker pieces need longer, taken from a published table.",
+          "Serve the chicken at once, or dry it well and sear it in the oil in a very hot pan for about a minute a side to brown it.",
+          "Chicken that is not to be eaten at once is chilled in its bag in iced water until cold through, about 30 minutes, then refrigerated at 5 °C or below and eaten within two days.",
+        ],
+      },
+    ],
   },
   {
     slug: "smoking",
@@ -223,9 +508,19 @@ In hot smoking the food is cooked in the smoker at the same time as it takes on 
 
 In cold smoking the food is held in smoke kept below about 30 °C, so that it is flavoured and dried but not cooked. Smoked salmon, bacon, many hams and some cheeses are cold-smoked. The smoke is produced away from the food, in a separate firebox or a smoulder tray of fine sawdust, and led to it through a cool chamber. Because the food never reaches a temperature that kills bacteria, and spends a long time at temperatures at which they grow, cold smoking is safe only for food that has first been cured with salt, often with nitrite, to the strength that controls them. It is the more demanding of the two methods and is best done in cool weather. FSANZ lists chilled, ready-to-eat smoked seafood among the foods that pregnant women and others at higher risk from *Listeria* should avoid; heated until steaming hot throughout, it is safe.
 
+## A short history
+
+Smoke was used to preserve meat and fish long before written records, usually together with salting and drying. Smoked fish was a staple of the coasts and rivers of northern Europe, among it the North Sea herring, cold-smoked as kippers or hot-smoked as buckling, and the salmon of Scotland and Scandinavia. Chinese cooks smoke duck over tea leaves, and on a small scale smoke food in a covered wok over a mixture of tea, rice and sugar. Barbecue took its name, through Spanish, from the *barbacoa*, a wooden frame on which the Taíno of the Caribbean cooked and dried food over a fire, and in the southern United States it developed into the regional styles of slow-smoked pork and beef. In Australia the barbecue long meant grilling over a hot fire, and the American method of smoking low and slow has become common only in recent decades.
+
 ## Woods in Australia
 
 Only hardwoods are used, seasoned and free of bark, paint, treatment or glue; softwoods such as pine produce a resinous, sooty smoke. Native eucalypts are the traditional Australian choice. Ironbark and red gum burn hot and long and give a strong, clean smoke, and are often used as the fuel in an offset smoker or a barbecue. Fruitwoods, chiefly apple and cherry, give a milder, sweeter smoke that suits pork, poultry and fish. Hickory, pecan and mesquite, the woods of American barbecue, are sold in Australia as chips and chunks, hickory being strong and mesquite stronger still. Chips burn quickly and suit short smoking in a kettle barbecue or a stovetop smoker; chunks and split logs suit long cooking. Soaking chips in water delays their burning but mainly produces steam, and many cooks no longer do it.
+
+## The smoker
+
+A kettle barbecue with a lid is the most useful single piece of equipment for smoking at home, since it also grills and roasts. Set up for indirect heat, with the coals banked to one side and the food on the other and its vents mostly closed, it holds the temperatures of hot smoking for several hours, and a row of briquettes lit at one end and burning slowly around the edge of the grate, the arrangement known as the snake, extends that to a long cook. A bullet smoker, an upright drum with the fire at the base, a pan of water above it and the food above that, holds a low, steady heat with less attention. An offset smoker, with a firebox beside a horizontal cooking chamber, burns split wood and suits large quantities, but one made of thin steel loses heat quickly and is hard to hold at an even temperature. A pellet grill feeds compressed wood pellets to a burner under electronic control and holds its temperature with almost no attention, at the cost of a milder smoke.
+
+Whichever is used, a thermometer with two probes, one for the air of the chamber at the level of the food and one for the centre of the meat, matters more than the smoker itself. The dial set into a lid reads the air at the top of the dome, which can be well away from the temperature at the grill. For fish and small pieces, a stovetop smoker, a lidded tray with a rack over a bed of fine wood chips, or a wok lined with foil, smokes on the stove in twenty minutes or so, under an extractor fan.
 
 ## Method for hot smoking
 
@@ -242,6 +537,50 @@ Food that is bitter and acrid, or coated in black, was smoked over a dirty, smou
     sources: [{ work: "modernist" }, { work: "goldwyn" }, { work: "food-lab" }, { work: "mcgee", where: "Chapter 3, Meat" }, { work: "fsanz" }],
     suits: ["beef-brisket", "beef-short-rib", "pork-shoulder", "pork-ribs", "salmon", "duck"],
     related: ["low-and-slow-and-sous-vide", "curing", "cured-meats", "grilling-and-barbecuing", "thermometers"],
+    practice: [
+      {
+        name: "Hot-smoked salmon",
+        serves: 6,
+        shows:
+          "Hot smoking at its gentlest. The fish is cured, dried until its surface is tacky enough to take the smoke, and cooked through in about an hour at a heat far below that of barbecue.",
+        ingredients: [
+          "1 kg salmon fillet, skin on, pin-boned",
+          "60 g salt",
+          "60 g brown sugar",
+          "1 tsp coarsely ground black pepper",
+          "2 cups apple wood chips",
+        ],
+        steps: [
+          "Mix the salt, the sugar and the pepper. Lay the salmon skin side down in a dish, cover the flesh evenly with the mixture, and refrigerate it, covered, for 4 hours.",
+          "Rinse off the cure under cold water and pat the fish dry. Set it on a rack over a tray and leave it uncovered in the refrigerator for 2 to 3 hours, until the surface is dry and slightly tacky.",
+          "Set up a kettle barbecue for indirect heat with a small fire of about ten briquettes banked to one side. Wrap the wood chips in a parcel of foil pierced with a few holes and set it on the coals. Close the lid and adjust the vents to bring the chamber to about 70 to 80 °C, measured at the level of the grill.",
+          "Lay the salmon skin side down on the grill on the side away from the coals and close the lid. Smoke it for 1 to 1½ hours, holding the temperature with the vents and a few more briquettes if it falls, until the thickest part is opaque throughout and flakes under gentle pressure.",
+          "Serve it warm or cold. Covered and refrigerated, it is eaten within three days.",
+        ],
+      },
+      {
+        name: "Smoked pork shoulder",
+        serves: 10,
+        shows:
+          "The long barbecue cook. The shoulder is held in smoke at a low heat until its collagen has dissolved, as in a braise, passing through the stall on the way, and the wrapping that carries it through the stall softens the crust a little in exchange.",
+        ingredients: [
+          "3.5 kg bone-in pork shoulder",
+          "2 tbsp salt",
+          "2 tbsp brown sugar",
+          "1 tbsp sweet paprika",
+          "1 tbsp coarsely ground black pepper",
+          "4 chunks hickory or apple wood",
+        ],
+        steps: [
+          "The day before, mix the salt, the sugar, the paprika and the pepper and rub them over the whole of the pork. Leave it uncovered on a rack in the refrigerator overnight.",
+          "Bring a smoker, or a kettle barbecue set up for indirect heat, to 110 to 120 °C, measured at the level of the grill, and add two of the wood chunks to the coals.",
+          "Put the pork on the grill fat side up, away from the direct heat, with a probe thermometer in the thickest part, clear of the bone, and close the lid. Add the remaining wood over the first 2 to 3 hours, and after that only the fuel needed to hold the temperature.",
+          "After 5 to 6 hours the centre will reach about 65 to 75 °C and stall there. Once the crust is firm and dark, wrap the pork tightly in two layers of butcher's paper or foil and return it to the smoker.",
+          "Cook until the centre reads about 95 °C and a probe slides into the meat with little resistance, 8 to 12 hours in all, depending on the size of the shoulder and the steadiness of the fire.",
+          "Rest the pork in its wrapping for at least an hour, in an insulated cool box lined with towels. Unwrap it over a tray, pull the meat into pieces with two forks, discard the bone and any large pieces of fat, and toss the meat with the juices from the wrapping.",
+        ],
+      },
+    ],
   },
   {
     slug: "sweat",

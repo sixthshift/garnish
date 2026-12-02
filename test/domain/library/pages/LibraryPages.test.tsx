@@ -118,7 +118,7 @@ test("a lesson ends with the recipes that put it into practice, each with what i
   expect(html).toContain("Beef shin in red wine");
   expect(html).toContain("1.5 kg beef shin, cut into 5 cm pieces");
   expect(html.indexOf("Beef shin in red wine")).toBeLessThan(html.indexOf('id="sources"'));
-  expect(await renderRoute("/library/searing")).not.toContain(">Practice</h2>");
+  expect(await renderRoute("/library/fond")).not.toContain(">Practice</h2>");
 });
 
 test("an unknown entry is not found", async () => {
