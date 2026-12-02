@@ -388,6 +388,10 @@ The family gathers condiments from many cuisines that now sit side by side in an
 
 Most condiments are built on one or more of the elements a cook uses to balance a dish. Mustard and hot sauce bring acidity from vinegar as well as pungency. Tomato sauce, sweet chilli sauce and kecap manis bring sugar, which rounds out salt and acid and helps a glaze to brown. Vegemite, tahini and the fermented chilli pastes bring savoury depth. A dish that tastes flat can often be corrected with a condiment rather than with salt alone: mustard in a dressing, a little harissa in a braise, Vegemite in a gravy.
 
+## A short history
+
+The word comes from the Latin *condimentum*, a seasoning, from *condire*, to season or preserve, and the two senses belong together, since most condiments began as ways of keeping a food. The Romans seasoned at the table with *garum*, a sauce of fermented fish, and with mustard ground in must. The history of ketchup shows how such sauces travel and change. The word is generally traced to a fermented fish sauce of southern China and South-East Asia, whose name appears in Malay as *kecap*, now the word for soy sauce; English cooks of the eighteenth century made ketchups of mushrooms, walnuts and oysters, thin, dark and salty, and tomato ketchup, sweetened and thickened, became an American bottled sauce in the nineteenth century. Australia's own contribution, Vegemite, was developed in Melbourne in 1922 from the yeast left over from brewing, as a local answer to the British Marmite.
+
 ## Choosing and keeping
 
 Within each kind, quality and composition vary widely, and the ingredient list is the guide: a mustard of seeds, vinegar and salt, a tahini of sesame alone, a sambal of chillies, salt and vinegar. Most condiments are acidic, salty or sugary enough to keep well; the label's instruction to refrigerate after opening is followed for mayonnaise and for anything with fresh ingredients or little acid, and is advisable for the rest, which otherwise lose colour and aroma within some weeks. Tahini and other nut and seed pastes separate on standing and are stirred back together before use.`,
@@ -430,19 +434,71 @@ Within each kind, quality and composition vary widely, and the ingredient list i
 
 Dry mustard seed has almost no smell or heat. The seeds contain glucosinolates and, separately, an enzyme, myrosinase; when the seed is crushed and wetted, the enzyme converts the glucosinolates into the pungent isothiocyanates, in brown and black mustard chiefly allyl isothiocyanate, the same compound that makes horseradish and wasabi sting. The reaction takes about ten minutes and is best in cold water. Hot water and acid both slow or stop the enzyme, so mustard powder is mixed with cold water and left to stand before any vinegar goes in. The pungent compounds are volatile, and heat drives them off: mustard cooked into a sauce or added at the start of a braise loses most of its bite and contributes flavour and acidity instead.
 
+## A short history
+
+Mustard seed has been used as a spice since antiquity in India, the Mediterranean and China. The Romans ground it and mixed it with *mustum*, the unfermented juice of grapes, and the English word, through the French *moutarde*, comes from that must. The prepared mustard of medieval Europe was made in this way, with must, verjuice or vinegar, and Dijon, in a wine-growing region of Burgundy, had a guild of mustard-makers by the seventeenth century. English mustard took a different course. It was sold as a fine dry flour, to be mixed with water at the table, and Jeremiah Colman, a miller of Norwich, began making it in 1814; the firm's yellow tins became the standard form. Indian cooking kept the whole seed, fried in oil until it pops, and the pungent oil pressed from brown mustard seed, which is the cooking fat of Bengal.
+
 ## Prepared mustards
 
 *Dijon* mustard is made from brown seeds with their husks removed, mixed with white wine, verjuice or vinegar and salt, smooth, pale and hot; the name describes a method, not an origin, and most of the seed now comes from Canada. *Wholegrain* or seeded mustard, in the style of Meaux, keeps the seeds partly whole and is milder. *English* mustard, sold as a powder and as a paste, is a blend of yellow and brown seed, fiercely hot when freshly mixed. *American* yellow mustard is made from white seed with vinegar and turmeric, mild and sharp.
 
 ## In cooking
 
-Besides its place beside roast beef, ham and sausages, mustard is a stabiliser: the mucilage of its seed coat and its fine particles help hold an emulsion, and a teaspoon of Dijon is whisked into vinaigrettes and mayonnaise for that reason as well as for flavour. It seasons cheese sauces and Welsh rarebit, coats lamb racks and pork before roasting, and finishes pan sauces for steak and chicken. Mustard powder keeps for a year or more; prepared mustards keep their flavour best in the refrigerator once opened.`,
+Besides its place beside roast beef, ham and sausages, mustard is a stabiliser: the mucilage of its seed coat and its fine particles help hold an emulsion, and a teaspoon of Dijon is whisked into vinaigrettes and mayonnaise for that reason as well as for flavour. It seasons cheese sauces and Welsh rarebit, coats lamb racks and pork before roasting, and finishes pan sauces for steak and chicken. Since cooking drives off its heat, mustard that should be tasted as mustard is stirred into a sauce at the end, off the boil.
+
+## Buying and keeping
+
+Australian supermarkets stock Dijon, wholegrain, English and American mustards, mustard powder and yellow and brown seed; Indian grocers sell brown and black seed in larger, cheaper packets, and mustard oil. A good prepared mustard lists seed, vinegar or wine, and salt, with little else. Mustard powder keeps for a year or more in a sealed tin. Prepared mustards lose their pungency steadily once opened, as the volatile compounds escape, and keep their flavour best in the refrigerator, where a jar remains good for some months.
+
+## Making mustard
+
+Mustard is easily made at home, and the method follows from the chemistry. The seed is cracked or ground, wetted with cold water and left for ten to fifteen minutes while the enzyme develops the heat, and only then is vinegar added, which stops the reaction and fixes the strength. Vinegar added at the start gives a milder mustard; the longer the wet seed stands before the acid goes in, the hotter the result, up to the point at which the reaction is complete. Fresh mustard is harsh and somewhat bitter, and is left for a day or two in the refrigerator to mellow. A mortar and pestle or an electric spice grinder cracks the seed; a small food processor does not grind it finely but gives a coarse, wholegrain texture. No other equipment is needed.`,
     sources: [MCGEE_SPICES, { work: "thesaurus" }, { work: "larousse" }],
+    practice: [
+      {
+        name: "Wholegrain mustard",
+        serves: 12,
+        shows:
+          "The order of water and acid. Half the seed is ground and left wet with cold water so that the enzyme can develop the heat, and the vinegar that follows fixes it; the whole seed, soaked in the vinegar, stays mild and gives the texture.",
+        ingredients: ["50 g yellow mustard seeds", "50 g brown mustard seeds", "80 ml cold water", "125 ml white wine vinegar", "1 tsp salt", "2 tsp honey"],
+        steps: [
+          "Grind half of each kind of seed to a coarse powder in a mortar or a spice grinder. Put the whole seeds in a small bowl with the vinegar and leave them to soak.",
+          "Stir the cold water into the ground seed to make a thick paste and leave it for 15 minutes. Its smell will sharpen noticeably as the heat develops.",
+          "Stir the soaked whole seeds and their vinegar into the paste with the salt and the honey. The mixture will look loose and will thicken as the seeds absorb the liquid.",
+          "Spoon it into a clean jar, cover and refrigerate for at least 2 days before using, stirring it once a day; it will be bitter and harsh at first and mellow as it stands. Add a spoonful of water if it becomes too stiff. It keeps for 2 to 3 months in the refrigerator.",
+        ],
+      },
+      {
+        name: "Chicken thighs with a mustard cream sauce",
+        serves: 4,
+        shows:
+          "Mustard cooked and mustard tasted. The wholegrain mustard simmered in the sauce gives body and acidity but little heat, and the Dijon stirred in off the boil keeps its bite.",
+        ingredients: [
+          "8 chicken thigh fillets, trimmed",
+          "1 tsp salt",
+          "1 tbsp olive oil",
+          "2 French shallots, finely chopped",
+          "125 ml dry white wine",
+          "125 ml chicken stock",
+          "150 ml thickened cream",
+          "1 tbsp wholegrain mustard",
+          "1 tbsp Dijon mustard",
+          "1 tbsp chopped tarragon or parsley",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Season the chicken with the salt. Heat the oil in a wide, heavy frying pan over a medium-high heat and cook the thighs, smooth side down, for 5 to 6 minutes, until well browned. Turn them and cook for 4 to 5 minutes more, until the centre of the thickest piece reads 75 °C. Lift them onto a warm plate.",
+          "Pour off all but a spoonful of the fat and lower the heat to medium. Cook the shallots for 2 minutes, until soft, then pour in the wine and scrape up the browned residue. Boil until the wine has almost gone.",
+          "Add the stock and boil until it has reduced by half, then add the cream and the wholegrain mustard and simmer for 2 to 3 minutes, until the sauce lightly coats a spoon.",
+          "Take the pan off the heat and stir in the Dijon mustard and the herbs; do not let the sauce boil again. Taste it for salt and pepper, return the chicken and its juices to the pan, turn the pieces in the sauce and serve.",
+        ],
+      },
+    ],
     substitutes: [
       { name: "Horseradish", note: "With roast beef; a similar sting without the acidity" },
       { name: "Wasabi", note: "In small amounts; a similar volatile heat" },
     ],
-    related: ["vinaigrette", "mayonnaise-and-aioli", "emulsions", "spices", "toasting-and-blooming-spices"],
+    related: ["vinaigrette", "mayonnaise-and-aioli", "emulsions", "spices", "toasting-and-blooming-spices", "mortar-and-pestle", "pan-sauces"],
   },
   {
     slug: "tahini",
@@ -501,20 +557,80 @@ Tahini keeps for some months in the cupboard and longer in the refrigerator, whe
 
 *Sriracha* takes its name from Si Racha, a coastal town in Thailand, where a sauce of fermented red chillies, garlic, vinegar, sugar and salt is made as a dipping sauce for seafood and omelettes. The best-known sriracha internationally, in the bottle with the rooster, is made by Huy Fong Foods, founded in Los Angeles in 1980, and is thicker and more garlicky than the Thai sauces. *Sambal oelek* is the plain Indonesian and Malaysian chilli paste of fresh red chillies ground with salt and sometimes vinegar, its name from the *ulek*, the pestle with which it is made; it is a cooking ingredient as much as a condiment, adding clean heat to stir-fries, soups and marinades. *Sweet chilli sauce*, the Thai *nam chim kai*, was made to be eaten with grilled chicken; it is a thin syrup of sugar, vinegar, garlic and mild red chilli, and in Australia is served with spring rolls, fishcakes and almost anything fried. The *hot sauces* of Louisiana, the Caribbean and Mexico are mostly chillies and vinegar; Tabasco, made on Avery Island in Louisiana since 1868, is a mash of tabasco peppers and salt aged in oak barrels for up to three years, then mixed with vinegar.
 
+## A short history
+
+The chilli is native to the Americas, where it had been cultivated for several thousand years before Columbus, and the peoples of Mexico ground it with salt, tomatoes and other ingredients into the sauces the Spanish recorded as *salsas*. Portuguese and Spanish traders carried it to Africa, India and South-East Asia within decades of its arrival in Europe, and it was taken up so completely that the chilli pastes of Indonesia, Thailand, Korea and Sichuan now seem native to them. The bottled sauce of vinegar and chillies is a later, largely American form. Edmund McIlhenny's Tabasco, first sold after the American Civil War, set the pattern of a salted, aged mash finished with vinegar, which most commercial hot sauces still follow in some form.
+
+## Why the methods keep
+
+A chilli sauce must be kept safe as well as hot, and each traditional method does so in its own way. A fermented sauce is made by salting chillies, usually at 2 to 3 per cent of their weight, and leaving them for one to several weeks. The salt holds back spoilage organisms while the lactic acid bacteria naturally present on the chillies multiply and turn their sugars into lactic acid, which sours the mash and deepens its flavour, as in any vegetable ferment. Vinegar added at the end makes the sauce more acid still and stops the fermentation. A cooked sweet sauce relies on vinegar and a heavy load of sugar. Fresh chillies and garlic are low in acid, and a sauce of them blended raw with oil or water and no vinegar keeps only a few days in the refrigerator. Garlic or chilli kept in oil at room temperature carries a risk of botulism and is not made at home for keeping.
+
+## Choosing
+
+Supermarkets stock sriracha, sambal oelek, sweet chilli sauce and several American hot sauces; Asian grocers carry the wider range of Thai, Vietnamese, Malaysian and Chinese sauces, often at better prices. For a homemade sauce, long red chillies give colour, body and moderate heat, and a few bird's eye chillies added to them raise the heat without thinning the flavour. Red chillies ripen in late summer and autumn, when they are cheapest. Gloves are worn to cut a large quantity, since capsaicin on the skin burns for hours and is easily carried to the eyes.
+
+## The gear
+
+A blender gives the smoothest sauce and a food processor a coarser one; a fine sieve removes seeds and skins for a pouring sauce. A ferment needs a glass jar, a weight to keep the chillies under the brine, such as a small jar or a zip-lock bag of brine, and a loose lid that lets gas escape. Bottles and jars are washed in hot soapy water and rinsed well, or run through a dishwasher.
+
 ## Using them
 
 Chilli sauces are added at the end of cooking or at the table, since long cooking dulls their aroma, though sambal oelek is fried with the aromatics at the start. A teaspoon of sriracha or sambal sharpens mayonnaise, marinades and noodle dishes. Vinegar-based hot sauces add acidity as well as heat and are used a few drops at a time on eggs, oysters, soups and in a Bloody Mary.
 
 ## Keeping
 
-Their acidity, salt or sugar keeps them well. Opened bottles are best kept in the refrigerator, where they hold their colour and aroma for months; at room temperature they darken.`,
-    sources: [MCGEE_SPICES, { work: "thesaurus" }, { work: "alexander" }],
+Their acidity, salt or sugar keeps them well. Opened bottles are best kept in the refrigerator, where they hold their colour and aroma for months; at room temperature they darken. Homemade sauces are kept in the refrigerator from the start.`,
+    sources: [MCGEE_SPICES, { work: "katz" }, { work: "thesaurus" }, { work: "alexander" }],
+    practice: [
+      {
+        name: "Fermented red chilli sauce",
+        serves: 20,
+        shows:
+          "A hot sauce made in the manner of the bottled ones. Salt lets the chillies sour by lactic fermentation over a week or two, and the vinegar added at the end stops it and makes the sauce more acid still.",
+        ingredients: [
+          "500 g long red chillies, stems removed, roughly chopped",
+          "4 bird's eye chillies, stems removed",
+          "4 cloves garlic, peeled",
+          "15 g salt",
+          "125 ml white vinegar",
+          "1 tbsp caster sugar",
+        ],
+        steps: [
+          "Wearing gloves, pulse the chillies, the garlic and the salt in a food processor to a coarse mash. Weigh it: the salt should be about 2.5 per cent of the total, so add a little more if the mash weighs much more than 600 g.",
+          "Pack the mash into a clean glass jar of about 1 litre, pressing it down so that liquid rises over the top. Lay a zip-lock bag filled with water on the surface as a weight, so that no mash is exposed to the air, and cover the jar loosely.",
+          "Leave it at room temperature, out of the sun, for 7 to 14 days. After 2 or 3 days it will bubble and smell pleasantly sour. Press it down daily. A white film on the surface can be skimmed off; any fuzzy or coloured mould means the batch is discarded.",
+          "When it tastes clearly sour and the bubbling has slowed, blend the mash with the vinegar and the sugar until smooth. For a pouring sauce, press it through a fine sieve.",
+          "Pour it into clean bottles or jars and keep it in the refrigerator, where it keeps for 3 months or more. Shake it before use, since it settles.",
+        ],
+      },
+      {
+        name: "Sweet chilli sauce",
+        serves: 16,
+        shows:
+          "The cooked, sweet form, kept by sugar and vinegar rather than fermentation. The syrup thickens as it cools, so it is taken off the heat while it still looks thin.",
+        ingredients: [
+          "200 g long red chillies, stems removed, roughly chopped",
+          "4 cloves garlic, peeled",
+          "250 ml rice vinegar",
+          "125 ml water",
+          "220 g caster sugar",
+          "1 tsp salt",
+          "2 tsp fish sauce",
+        ],
+        steps: [
+          "Pulse the chillies and the garlic in a food processor until finely chopped but not puréed.",
+          "Put the vinegar, the water, the sugar and the salt in a saucepan and stir over a medium heat until the sugar has dissolved. Add the chilli and garlic and bring to the boil.",
+          "Simmer for 12 to 15 minutes, stirring occasionally, until the sauce has reduced by about a third and the bubbles have become larger and slower. A drop on a cold saucer should be syrupy but still run.",
+          "Stir in the fish sauce and let the sauce cool in the pan, where it will thicken further. Pour it into a clean jar and keep it in the refrigerator for up to a month.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "chillies", name: "Fresh chillies, pounded with salt", note: "For sambal oelek, a near equivalent" },
       { slug: "gochujang", name: "Gochujang", note: "Thicker, sweeter and fermented" },
       { slug: "chilli-flakes", name: "Chilli flakes", note: "Heat without the sauce's acidity or garlic" },
     ],
-    related: ["chillies-and-their-heat", "chillies", "harissa", "dressings-and-dipping-sauces"],
+    related: ["chillies-and-their-heat", "chillies", "harissa", "dressings-and-dipping-sauces", "lacto-fermentation", "food-processor-and-blender"],
   },
   {
     slug: "harissa",
@@ -718,14 +834,50 @@ The green pods are picked unripe and have no aroma; their vanillin is bound to s
 
 *Bourbon* vanilla, from Madagascar, Réunion and the Comoros, is rich and creamy, the classic flavour. *Tahitian* vanilla, a different species, *V. tahitensis*, has plumper pods and a floral, almost anise perfume. Mexican vanilla is spicier and woodier.
 
+## A short history
+
+The Spanish brought vanilla to Europe in the sixteenth century, at first as a flavouring for drinking chocolate in the Aztec manner, and it came into its own as a flavour for creams, ices and sweets in France in the seventeenth and eighteenth centuries. For three centuries Mexico held a near monopoly, since the plants taken to Europe's botanical gardens and colonies flowered but bore no fruit. Albius's method broke that monopoly, and within a few decades Réunion, and then Madagascar and the Comoros, became the principal growers, which is why their vanilla is still called Bourbon, after the island's former name. Vanillin was identified as the main aromatic compound in the mid-nineteenth century and first synthesised in Germany in 1874, and synthetic vanillin, far cheaper than the cured pod, now supplies nearly all the vanilla flavour eaten in the world.
+
 ## Pods, extract and essence
 
 A pod is split lengthwise and the tiny seeds scraped out with the knife; both seeds and pod are infused in warm milk or cream for custards, ice cream and panna cotta, and the used pod, rinsed and dried, flavours a jar of sugar. *Vanilla extract* is made by macerating chopped pods in alcohol and water. *Vanilla bean paste* is extract thickened with the seeds, useful where the specks are wanted. *Imitation vanilla essence* is synthetic vanillin, made from petrochemicals or wood pulp, in water and colouring; it gives the dominant note without the depth. In blind tastings of baked cakes and biscuits, where much of extract's subtler aroma is lost to the oven's heat, tasters have often found little difference; in custards and ice cream the real thing is clearly better. In Australia the word essence is used loosely for both, and the label must be read.
 
 ## Buying and keeping
 
-Pods should be supple, oily and fragrant, not dry and brittle. Prices have swung widely with Madagascar's harvests and cyclones. Pods keep for months wrapped tightly in a sealed jar in a cool cupboard, not the refrigerator, where they may grow mould. Extract keeps for years.`,
+Pods should be supple, oily and fragrant, not dry and brittle. Prices have swung widely with Madagascar's harvests and cyclones. Supermarkets sell pods singly or in pairs in glass tubes, which is the dearest way to buy them; specialist spice shops and online growers sell them by the 10 or 25, at a much lower price per pod. A bottle labelled *pure vanilla extract* is made from pods; one labelled *essence* or *flavouring* is usually synthetic, and the ingredient list settles it. Pods keep for months wrapped tightly in a sealed jar in a cool cupboard, not the refrigerator, where they may grow mould. Extract keeps for years.
+
+## Using a pod
+
+A pod gives up its flavour to fat and to warm liquid. It is split lengthwise with the point of a small knife, the seeds are scraped out with the back of the blade, and both go into the milk or cream, which is brought to a simmer and left off the heat, covered, for fifteen to thirty minutes before the pod is lifted out. The aromatic compounds dissolve readily in the milk fat, and a longer infusion gives more flavour, though a pod boiled hard for a long time loses some of its aroma. One pod flavours about 500 ml of milk or cream for a custard. A spent pod still holds some flavour, and buried in a jar of caster sugar for a week or two it makes vanilla sugar.`,
     sources: [MCGEE_SPICES, { work: "thesaurus" }, { work: "bakewise" }, { work: "food-lab" }],
+    practice: [
+      {
+        name: "Vanilla extract",
+        serves: 50,
+        shows:
+          "Why extract is made with alcohol. The aromatic compounds of the cured pod dissolve far better in a mixture of alcohol and water than in water alone, and the extract grows stronger and darker over two months.",
+        ingredients: ["6 vanilla pods", "250 ml vodka"],
+        steps: [
+          "Split each pod lengthwise with the point of a small knife, leaving the seeds in, and cut the pods in half across so that they fit a jar or bottle of about 300 ml.",
+          "Put the pods in the clean jar and pour over the vodka, which should cover them completely. Seal it.",
+          "Keep it in a dark cupboard for at least 8 weeks, shaking it once or twice a week. It will darken within days, but its flavour is thin until it has stood for two months or more.",
+          "Use it as bought extract. As it is used, it can be topped up with a little more vodka and a fresh pod now and then; the pods can stay in the bottle.",
+        ],
+      },
+      {
+        name: "Vanilla custard",
+        serves: 6,
+        shows:
+          "A pod infused in milk, where its flavour is clearest. The seeds give the custard its specks and the pod most of its aroma, and the custard is cooked only until it thickens, well short of the boil.",
+        ingredients: ["500 ml full-cream milk", "1 vanilla pod", "5 egg yolks", "90 g caster sugar"],
+        steps: [
+          "Split the vanilla pod lengthwise and scrape out the seeds. Put the seeds and the pod in a saucepan with the milk, bring it to a simmer over a medium heat, then cover it and leave it off the heat for 20 minutes.",
+          "Whisk the egg yolks and the sugar in a bowl for a minute, until pale. Lift the pod out of the milk, reheat the milk until it steams, and pour it slowly onto the yolks, whisking all the time.",
+          "Return the mixture to the pan and cook it over a low heat, stirring constantly with a spatula and scraping the base, for 5 to 8 minutes, until it thickens enough to coat the spatula and a finger drawn across it leaves a clear line, at about 80 °C. Do not let it approach a simmer, or it will curdle.",
+          "Strain it at once into a cold jug and stir for a minute to stop the cooking. Serve it warm, or cover the surface with baking paper and chill it.",
+        ],
+      },
+    ],
     substitutes: [{ name: "Vanilla bean paste or extract", note: "About 1 teaspoon of paste or 2 of extract for one pod" }],
     related: ["custards", "ice-cream-and-frozen-desserts", "spices", "pairing-flavours"],
   },

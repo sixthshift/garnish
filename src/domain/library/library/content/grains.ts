@@ -20,6 +20,12 @@ A grain of rice as harvested is enclosed in an inedible husk, or hull. Removing 
 
 Rice starch is made of two molecules. *Amylose* is a long, straight chain; *amylopectin* is a highly branched one. When rice is cooked, the starch granules absorb water and swell, a process called gelatinisation. As the rice cools, amylose molecules readily realign and bond to one another, which firms the grain; amylopectin does so much less readily and tends instead to make the surface of the grain soft and sticky. McGee sets out how the proportion of amylose governs texture: long-grain rices, with the most amylose (commonly a little over a fifth of their starch), cook to separate, firm grains; medium and short grains, with less, are softer and cling together; and glutinous rice, whose starch is almost entirely amylopectin, becomes a sticky, cohesive mass. The same proportions explain why long-grain rice hardens in the refrigerator and why cold short-grain rice stays tender enough for sushi.
 
+## A short history
+
+Rice was domesticated from a wild grass of the same genus in southern China, in the valley of the Yangtze, over several thousand years from about nine thousand years ago. Two broad groups emerged as it spread. The *japonica* rices, short and medium grain, are the rices of China's north, Korea and Japan, and of the temperate regions where rice was later grown; the *indica* rices, mostly long grain, are those of the tropics and of India. From India rice travelled west through Persia, and Arab cultivators carried it to Sicily and to Spain, where the Spanish word *arroz* still carries the Arabic *al-ruzz*. Rice was being grown in the Po valley of northern Italy by the fifteenth century, and the dishes of each region (the paella of Valencia, the risotto of Lombardy, the pilafs of Persia and Turkey) were built on the rices that grew there.
+
+In Australia rice was grown experimentally from the nineteenth century, and commercial growing began in the Murrumbidgee Irrigation Area in the 1920s, when irrigation made a crop in a dry climate possible. The industry has been built mainly on medium-grain japonica rices, including the calrose type, bred in California.
+
 ## Long, medium and short grain
 
 *Long-grain* rice has grains three to four times as long as they are wide. It includes the aromatic jasmine and basmati and plain long-grain rices, and it is the rice for pilafs, for fried rice and for any dish in which the grains should remain separate. *Medium-grain* rice is two to three times as long as it is wide; it is somewhat softer and stickier, and the Italian risotto rices arborio and carnaroli belong to it, as does the calrose type that makes up the bulk of the Australian crop. *Short-grain* rice is nearly round, soft and clinging; Japanese rice and the rices of Spanish and Portuguese cooking are short or medium-short. *Glutinous* rice, which may be long or short, is a class of its own.
@@ -292,6 +298,18 @@ Raw rice is about 12 per cent water. As it is heated in water, the starch granul
 
 The surface of the grain also releases starch into the water. In the absorption method this starch stays in the pan and binds the grains lightly together; in the boiling method most of it is poured away with the water, and the grains are more separate.
 
+## A short history
+
+The three methods belong to different traditions. Cooking by absorption is the method of China, Japan, Korea and South-East Asia, where rice was for centuries cooked in a heavy pot over a wood or charcoal fire and the heat was managed by feel, high at first and then low once the water had been taken up. In Japan the rice was cooked in a heavy iron pot, the *kama*, set into a clay stove, and the crust that formed on its base was valued in its own right, as it is in Korea and in Spain, where the crust of a paella is the *socarrat*. Boiling and draining is the method of India and of much European cooking. The pilaf method came from Persia and spread with Persian, Turkish and Mughal cooking from the Balkans to northern India; in Persia it was refined into *chelow*, in which basmati is parboiled, drained and steamed over a buttered crust.
+
+The automatic electric rice cooker was introduced in Japan in the mid-1950s, and within a few years it was in most Japanese households. Its thermostat did the work of the cook's judgement at the moment the water was gone, and it has since become the usual means of cooking rice across East and South-East Asia and in many Australian kitchens.
+
+## The gear
+
+Rice cooked on the stove wants a heavy saucepan with a tight-fitting lid, large enough that the raw rice fills no more than a quarter of it; a thin pan scorches the base before the top is cooked, and a loose lid lets out the steam the rice needs. A pan of 2 to 3 litres suits two cups of rice. A fine sieve for rinsing and a flat paddle or a fork for fluffing complete what is needed.
+
+An electric rice cooker heats a removable bowl from beneath and monitors its temperature. While free water remains in the bowl, its contents cannot rise above 100 °C. Once the water has been absorbed or evaporated, the temperature at the base rises quickly, and a thermostat responds by switching the cooker to a low warming setting. Simple models do no more than this; models with fuzzy logic or induction heating adjust the heat through soaking, cooking and resting stages, and have settings for different kinds of rice. The bowls of most cookers are marked for water according to the number of cups of rice, measured with the cup supplied, which holds about 180 ml, not the 250 ml Australian metric cup. A cooker is a single-purpose appliance, and it earns its place in a household that cooks rice several times a week, where it frees a burner and turns out the same rice every time; for occasional rice a good saucepan does the job. A cooker's warming setting is not a safe place to keep rice for hours, for the reasons given under keeping cooked rice below.
+
 ## Rinsing and soaking
 
 Milled rice carries loose starch on its surface, and in some rices a dusting of fine bran or broken grain. Rinsing it in several changes of cold water, swirling or rubbing it with the hand until the water runs nearly clear, removes this starch and gives cleaner, less sticky grains. Japanese practice, as Tsuji describes it, is to wash rice thoroughly in this way. Rice for risotto and paella is not rinsed, since the surface starch is wanted to thicken the dish. Rinsing also washes away vitamins added to enriched rice, though rice sold in Australia is not generally enriched.
@@ -329,10 +347,6 @@ Long-grain rice, basmati, brown rice and wild rice can be cooked in a large pan 
 
 In a pilaf the rinsed and well-drained rice is stirred in hot butter or oil, often after aromatics have been softened in it, until the grains are coated and turn opaque at the edges. Hot stock or water, about 1½ to 1¾ times the volume of the rice for long-grain rice, is added, and the pan is covered and cooked gently, on the stove or in the oven, until the liquid is absorbed. The fat coats each grain and the brief frying firms its surface, so that the grains remain distinct.
 
-## Rice cookers
-
-An electric rice cooker heats a removable bowl from beneath and monitors its temperature. While free water remains in the bowl, its contents cannot rise above 100 °C. Once the water has been absorbed or evaporated, the temperature at the base rises quickly, and a thermostat responds by switching the cooker to a low warming setting. Simple models do no more than this; models with fuzzy logic or induction heating adjust the heat through soaking, cooking and resting stages, and have settings for different kinds of rice. The bowls of most cookers are marked for water according to the number of cups of rice, measured with the cup supplied, which holds about 180 ml, not the 250 ml Australian metric cup.
-
 ## Faults and their causes
 
 Rice that is hard at the centre had too little water, or too little time, or lost steam through a loose lid. Rice that is mushy or split had too much water, or was stirred during cooking, which breaks the grains and releases starch. A scorched base comes from heat that was too high once the pan was covered, or from a thin pan. Gummy rice that was not meant to be sticky was usually not rinsed, or was a medium- or short-grain rice cooked in a long-grain ratio.
@@ -342,7 +356,46 @@ Rice that is hard at the centre had too little water, or too little time, or los
 Rice carries the spores of the bacterium *Bacillus cereus*, which survive cooking. If cooked rice is held warm or left at room temperature, the spores germinate and the bacteria multiply and may form a toxin that reheating does not destroy. Cooked rice should be cooled quickly, spread out in a shallow container, refrigerated as soon as it stops steaming, and eaten within three to four days, or within a day for anyone vulnerable, as FSANZ advises. Day-old refrigerated rice is preferred for fried rice because its grains have firmed and their surfaces dried.`,
     sources: [MCGEE_SEEDS, { work: "tsuji" }, { work: "food-lab" }, { work: "fsanz" }],
     suits: ["jasmine-rice", "basmati-rice", "long-grain-rice", "sushi-rice", "brown-rice", "wild-rice"],
-    related: ["rice", "rice-ratios", "pilaf", "rice-and-bacillus-cereus", "gelatinise", "risotto"],
+    related: ["rice", "rice-ratios", "pilaf", "rice-and-bacillus-cereus", "gelatinise", "risotto", "rice-cooker"],
+    practice: [
+      {
+        name: "Steamed jasmine rice",
+        serves: 4,
+        shows:
+          "The absorption method plainly, with its measured water, its undisturbed cooking and the rest that evens out the moisture between the top and the bottom of the pan.",
+        ingredients: ["2 cups jasmine rice", "650 ml water"],
+        steps: [
+          "Put the rice in a bowl, cover it with cold water and swirl it with the hand, then pour off the cloudy water. Repeat three or four times, until the water is nearly clear, and drain the rice well in a sieve.",
+          "Put the rice and the measured water in a heavy 2 to 3 litre saucepan with a tight-fitting lid. Bring to the boil uncovered over a high heat, stir once to free any grains from the base and level the surface.",
+          "Cover the pan, turn the heat to its lowest setting and cook for 13 minutes without lifting the lid.",
+          "Take the pan off the heat and leave it covered for 10 minutes. The surface should be dry and pitted with small steam holes.",
+          "Fluff the rice with a paddle or fork, cutting down and lifting from the base, and serve.",
+        ],
+      },
+      {
+        name: "Basmati pilaf with cardamom and bay",
+        serves: 4,
+        shows:
+          "The pilaf method, in which soaked grains are turned in butter before a measured quantity of hot stock goes in, so that each grain is coated and firmed and the rice cooks long and separate.",
+        ingredients: [
+          "1½ cups basmati rice",
+          "40 g butter",
+          "1 brown onion, finely sliced",
+          "4 green cardamom pods, lightly crushed",
+          "1 cinnamon stick",
+          "2 bay leaves",
+          "560 ml chicken stock, hot",
+          "½ tsp salt",
+        ],
+        steps: [
+          "Rinse the rice in several changes of cold water until it runs nearly clear, then cover it with fresh water and leave it to soak for 20 minutes. Drain it well in a sieve for 5 minutes.",
+          "Melt the butter in a heavy saucepan with a tight-fitting lid over a medium heat. Cook the onion for 8 to 10 minutes, stirring now and then, until soft and golden at the edges. Add the cardamom, cinnamon and bay and stir for 30 seconds.",
+          "Add the drained rice and stir gently for 2 minutes, until every grain is glossy with butter and the rice smells toasty.",
+          "Pour in the hot stock, add the salt if the stock is unsalted and bring to the boil. Cover, turn the heat to its lowest setting and cook for 12 minutes without lifting the lid.",
+          "Take the pan off the heat and leave it covered for 10 minutes, then lift out the whole spices and fluff the rice gently with a fork.",
+        ],
+      },
+    ],
   },
   {
     slug: "risotto",
@@ -351,6 +404,12 @@ Rice carries the spores of the bacterium *Bacillus cereus*, which survive cookin
     summary:
       "The Italian method of cooking medium-grain rice in fat and then in hot stock added a little at a time, stirred until the grains are tender and bound in a creamy sauce of their own starch.",
     body: `Risotto is the northern Italian way of cooking rice, native to Lombardy, Piedmont and the Veneto, where rice has been grown in the Po valley since the fifteenth century. It differs from all other ways of cooking rice in its aim. The rice is neither left to absorb its liquid undisturbed nor kept in separate grains; it is cooked in an open pan, with hot stock added gradually and the grains stirred, so that the starch from their surface thickens the liquid around them into a creamy sauce while each grain keeps a firm centre. Hazan describes it as a technique rather than a dish, one on which any number of risottos are built.
+
+## A short history
+
+Rice came to northern Italy late, by way of Spain and the Arab trade, and was first grown there on a large scale in the fifteenth century, in the wet lowlands of the Po valley. The flooded fields of Vercelli and Novara in Piedmont and of Pavia in Lombardy remain the largest rice-growing district in Europe, and the varieties now used for risotto were bred there in the twentieth century: arborio takes its name from a village in the province of Vercelli, and carnaroli was bred in the 1940s. The risotto itself, cooked in butter with broth added gradually, belongs to the cooking of Milan and of the Veneto, where rice was eaten in place of the pasta of the south; *risotto alla milanese*, coloured with saffron, is the best known of the old dishes.
+
+Its relatives elsewhere are rice dishes made by quite different methods from similar rices. The paella of Valencia uses a short-grain rice cooked in a wide, shallow pan without stirring, so that the grains stay distinct and a crust forms on the base. The pilafs of Turkey and Persia use long-grain rice turned in fat and cooked covered. Risotto alone sets out to draw the starch from the grain into the liquid, and its method is the reverse of theirs.
 
 ## The rice
 
@@ -365,6 +424,10 @@ The liquid is a light, well-flavoured stock, most often chicken, meat, vegetable
 The method has three stages. In the first, the *soffritto*, onion is softened in butter or oil. In the second, the *tostatura*, the dry rice is stirred in the hot fat for a minute or two until each grain is coated and translucent at the edges and the rice is too hot to touch; this heats the grains through and firms their outer layer, so that they absorb liquid evenly and do not turn to mush. Wine, if used, is added and allowed to evaporate. In the third stage, the hot stock is added a ladleful at a time, each addition stirred in and largely absorbed before the next is made, at a lively simmer. The stirring rubs starch from the surface of the grains into the liquid, where it thickens; the gradual addition keeps the liquid shallow enough for the rubbing to work and allows the cook to stop adding stock as soon as the rice is done.
 
 Whether constant stirring is required is a point on which authorities differ. Hazan calls for steady stirring. López-Alt, in *The Food Lab*, argues that constant stirring is unnecessary and gives a method in which most of the stock goes in at once and the vigorous stirring is kept for the end, when the starch is beaten into the liquid. Many Italian cooks stir frequently rather than constantly.
+
+## The gear
+
+Risotto is made in a wide, heavy pan with fairly low sides, a sauté pan or a wide saucepan of about 24 to 28 cm for four people. The width lets the liquid evaporate at a steady rate and keeps the rice in a shallow layer, where stirring reaches all of it; a deep, narrow pan cooks the bottom grains in more liquid than the top. A heavy base keeps the rice from catching during the long cooking. A second saucepan holds the stock at a simmer beside it, and a ladle and a wooden spoon, or a flat-ended wooden spatula that reaches the corners of the pan, are all the rest. Nothing made specially for risotto is needed.
 
 ## Method
 
@@ -391,7 +454,61 @@ A gluey, pasty risotto was overcooked, or made with a soft rice cooked too long,
 The basic risotto *in bianco*, with butter and parmesan alone, is the foundation of all others. *Risotto alla milanese*, with saffron and traditionally beef marrow, accompanies osso buco. Vegetables, seafood, mushrooms and meats are added according to season; seafood risottos are generally finished without cheese. Leftover risotto is shaped into balls around a piece of mozzarella, crumbed and fried as *arancini* or *supplì*, or pressed into a cake and fried as *risotto al salto*.`,
     sources: [{ work: "hazan" }, { work: "food-lab" }, MCGEE_SEEDS, { work: "larousse" }],
     suits: ["arborio-rice", "carnaroli-rice"],
-    related: ["mantecatura", "al-dente", "stock", "white-chicken-stock", "rice"],
+    related: ["mantecatura", "al-dente", "stock", "white-chicken-stock", "rice", "saffron"],
+    practice: [
+      {
+        name: "Risotto alla milanese",
+        serves: 4,
+        shows:
+          "The method in its plainest classic form: soffritto, tostatura, stock added by the ladleful and the mantecatura, with saffron as the only flavouring, so that the texture of the rice is the whole of the dish.",
+        ingredients: [
+          "1.5 l chicken stock, lightly salted",
+          "1 pinch saffron threads",
+          "60 g butter, cold and diced",
+          "1 small brown onion, finely chopped",
+          "320 g carnaroli rice",
+          "125 ml dry white wine",
+          "60 g parmesan, finely grated",
+          "salt, to taste",
+        ],
+        steps: [
+          "Bring the stock to a simmer in a saucepan and keep it barely simmering. Put the saffron in a cup with a ladleful of the hot stock and leave it to steep.",
+          "Melt 20 g of the butter in a wide, heavy pan over a medium heat and cook the onion for 6 to 8 minutes, stirring, until soft and translucent but not coloured.",
+          "Add the rice and stir for 2 minutes, until every grain is glossy and hot to the touch and translucent at the edges.",
+          "Pour in the wine and stir until it has evaporated and the pan no longer smells sharply of alcohol, about a minute.",
+          "Add a ladleful of hot stock and stir until it is nearly absorbed, then add another. Continue in this way at a lively simmer, stirring often, for about 18 minutes. Add the saffron and its liquid about halfway through.",
+          "Begin tasting after 16 minutes. When the grains are tender with only a pinpoint of firmness at the centre and the rice flows loosely when the pan is shaken, take it off the heat.",
+          "Add the remaining cold butter and the parmesan and beat them in hard with a wooden spoon for 30 seconds. Cover, leave for a minute, then taste for salt, loosen with a little more stock if it has stiffened and serve at once.",
+        ],
+      },
+      {
+        name: "Pearl barley risotto with mushrooms",
+        serves: 4,
+        shows:
+          "The method carried to another grain. Pearl barley thickens its liquid with soluble fibre rather than surface starch, takes nearly twice as long and keeps a chewier bite, but the same gradual addition of stock and the same finish give a creamy result.",
+        ingredients: [
+          "15 g dried porcini",
+          "1.5 l vegetable stock, lightly salted",
+          "2 tbsp olive oil",
+          "40 g butter",
+          "1 brown onion, finely chopped",
+          "2 cloves garlic, crushed",
+          "300 g Swiss brown mushrooms, sliced",
+          "300 g pearl barley",
+          "125 ml dry white wine",
+          "2 tsp thyme leaves",
+          "50 g parmesan, finely grated",
+          "salt, to taste",
+        ],
+        steps: [
+          "Soak the porcini in 250 ml of boiling water for 20 minutes. Lift them out, chop them and strain the soaking liquid through paper towel into the stock. Bring the stock to a simmer and keep it barely simmering.",
+          "Heat the oil and half the butter in a wide, heavy pan over a medium-high heat. Cook the fresh mushrooms for 6 to 8 minutes, until their liquid has boiled away and they have browned. Lower the heat to medium, add the onion and cook for 5 minutes, then add the garlic and the porcini and cook for a minute more.",
+          "Add the barley and stir for 2 minutes. Pour in the wine and stir until it has evaporated.",
+          "Add the stock a ladleful at a time, stirring often and letting each addition be mostly absorbed before the next, for 35 to 40 minutes, until the barley is tender with a slight chew and bound in a creamy liquid.",
+          "Take the pan off the heat, add the thyme, the remaining butter and the parmesan and beat them in. Taste for salt and serve.",
+        ],
+      },
+    ],
   },
   {
     slug: "pasta",
@@ -409,6 +526,12 @@ The family divides into two traditions, which Hazan insists are not better and w
 
 *Fresh pasta*, *pasta fresca*, is in its northern form made from soft wheat flour and egg, rolled into thin sheets and cut, as in Emilia-Romagna. It is tender and porous, absorbs butter and cream readily, and is the pasta for ragù, butter sauces and filled shapes such as tortellini and ravioli. Fresh pasta of semolina and water without egg is made in the south, shaped by hand rather than rolled, of which orecchiette is the best-known example. Fresh egg pasta sold chilled in supermarkets is made by machine and is generally thicker than pasta rolled at home.
 
+## A short history
+
+Doughs of flour and water boiled in water are old and widespread, and noodles were made in China long before anything comparable is recorded in Europe. The story that Marco Polo brought pasta to Italy from China is a legend of the twentieth century; dried pasta was already made in Italy before his return in 1295. The Arab geographer al-Idrisi, writing in Sicily in the 1150s, described a town near Palermo where dried strands of dough were made in quantity and shipped across the Mediterranean, and Sicily, with its durum wheat and dry winds, was the first centre of the trade.
+
+Dried pasta became a cheap staple of southern Italy, and of Naples above all, in the seventeenth century, when the mechanical press made it in quantity; the Neapolitans, who had been called *mangiafoglie*, leaf-eaters, became *mangiamaccheroni*. Pasta was dried in the open in the streets of Naples and of Gragnano, nearby, whose climate suited the slow drying. Tomato sauce joined it only in the nineteenth century. Fresh egg pasta has a separate history in the north, in the kitchens of Emilia-Romagna, where it was a food of feast days and of the better-off. In Australia pasta was a food of Italian migrants until the large migration after the Second World War made it an ordinary food of every household.
+
 ## Matching shapes to sauces
 
 Italian cooks match shape to sauce, and the pairings follow reasons that a cook can apply to any new shape. Long, thin strands such as spaghetti and linguine suit sauces that coat them evenly: olive oil sauces, smooth tomato sauces and those of seafood, which cling along their length. Flat egg ribbons such as tagliatelle and pappardelle, with more surface and a porous texture, suit meat ragù and butter and cream sauces. Short tubes and ridged shapes such as penne and rigatoni trap chunky sauces and pieces of meat or vegetable in their hollows and ridges, and they stand up to baking. Spirals and twists such as fusilli hold thick sauces and pesto in their turns. Small shapes such as orzo belong in soups and salads. Hazan sets out these correspondences at length, sauce by sauce.
@@ -422,7 +545,33 @@ A serving of dried pasta is usually reckoned at 80 to 100 g as a first course in
       { title: "Short", members: ["penne", "rigatoni", "fusilli", "orecchiette", "orzo"] },
       { title: "Sheets and filled", members: ["lasagne-sheets", "gnocchi"] },
     ],
-    related: ["cooking-pasta", "fresh-egg-pasta", "al-dente", "gluten", "noodles"],
+    related: ["cooking-pasta", "fresh-egg-pasta", "al-dente", "gluten", "noodles", "pasta-shapes-and-their-sauces"],
+    practice: [
+      {
+        name: "Orecchiette with broccoli and anchovy",
+        serves: 4,
+        shows:
+          "The southern tradition of fresh pasta, made of semolina and water without egg and shaped by hand rather than rolled. The firm, cupped shapes hold a sauce of oil and broken-down vegetable, as they do in Puglia.",
+        ingredients: [
+          "300 g fine semolina",
+          "150 ml warm water",
+          "500 g broccoli, cut into small florets, stalk peeled and diced",
+          "80 ml olive oil",
+          "4 anchovy fillets",
+          "3 cloves garlic, thinly sliced",
+          "½ tsp chilli flakes",
+          "salt, to taste",
+          "30 g pecorino, finely grated",
+        ],
+        steps: [
+          "Put the semolina in a bowl, add the water gradually and mix with the hand until it forms a firm dough. Knead it on a board for 8 to 10 minutes, until smooth and firm. Wrap and rest it for 30 minutes.",
+          "Cut off a piece of dough, keeping the rest covered, and roll it into a rope about 1 cm thick. Cut the rope into 1 cm pieces. Press each piece with the tip of a round-bladed knife and drag it towards you across the board so that it curls over the blade, then turn the curl inside out over the fingertip to make a small cupped ear. Lay the orecchiette on a tray dusted with semolina.",
+          "Bring a large pan of water to the boil and salt it at 10 g per litre. Add the broccoli and the orecchiette together and boil for 8 to 10 minutes, until the pasta is tender but firm and the broccoli is soft. Taste a piece of pasta from 7 minutes on.",
+          "Meanwhile, warm the oil in a wide pan over a medium-low heat. Add the anchovies and stir until they dissolve, then add the garlic and chilli and cook for 1 to 2 minutes, until the garlic is pale gold.",
+          "Lift the pasta and broccoli into the pan with a slotted spoon, bringing a little of the water with them, and toss over a medium heat for 2 minutes, crushing some of the broccoli into the oil to make a coarse sauce. Add more cooking water if it looks dry. Season with salt and serve with the pecorino.",
+        ],
+      },
+    ],
   },
   {
     slug: "spaghetti",
@@ -735,6 +884,22 @@ Dried, instant and fresh sheets are all sold in Australian supermarkets, the fre
     aka: ["potato gnocchi", "gnocchi di patate"],
     body: `Gnocchi are small dumplings, eaten in Italy as a first course in the place of pasta or risotto. The name covers many kinds: dumplings of semolina baked in the Roman manner (*gnocchi alla romana*), of ricotta and spinach, of bread, of pumpkin. In Australia and in most of northern Italy the word means potato gnocchi, *gnocchi di patate*, made from mashed potato bound with flour and sometimes egg.
 
+## Why it works
+
+A potato gnoccho is held together by two things: the gelatinised starch of the cooked potato and the gluten of the flour worked into it. The potato should contribute as little water and as little free starch as possible. A floury potato, high in starch and low in moisture, cooks to dry, separate cells that mash without turning gluey; a waxy potato holds more water and needs more flour to bind it. Free starch, released when the cooked cells are broken by heavy mashing or by working a cold mash, makes a sticky dough that again needs more flour. Every addition of flour, and every extra minute of kneading that develops its gluten, makes the gnocchi denser and more rubbery, so the method is a matter of keeping the potato dry, ricing it hot and working it as little as possible.
+
+## A short history
+
+Dumplings of flour or bread boiled in water are far older in Italy than the potato, and the word *gnocchi* was in use for them by the Renaissance. Potato gnocchi appeared only after the potato had been accepted as a food in northern Italy, in the late eighteenth and nineteenth centuries, and became the usual kind in the north-east, the Veneto and Friuli above all. In Rome, Thursday was by custom the day for gnocchi. The Roman *gnocchi alla romana* are a different preparation, of semolina cooked in milk, set, cut into rounds and baked, and the *spätzle* and *knödel* of the German-speaking Alps and the *kopytka* of Poland are their northern relatives. Gnocchi came to Australia with Italian migrants after the Second World War and have long been sold fresh in Italian delicatessens.
+
+## Choosing potatoes
+
+The floury potatoes sold in Australia, russet, King Edward and coliban among them, make the lightest gnocchi; all-rounders such as sebago will do; waxy potatoes such as kipfler, Dutch cream and pink eye are unsuitable. Older potatoes, stored for some months, are drier than new-season ones. Allow about 1 kg of potatoes for four people.
+
+## The gear
+
+A potato ricer is the one tool that matters. It forces the hot potato through small holes in fine, separate strands without crushing the cells, so that it mixes with the least flour; a masher or food processor breaks the cells and makes the dough gluey. A ricer earns its drawer, since it also makes the smoothest mash, squeezes the water from cooked spinach and purées cooked pumpkin and root vegetables. A bench scraper cuts the ropes and gathers the dough, and a slotted spoon or spider lifts the gnocchi from the water. A ridged wooden gnocchi board is pleasant to use but does nothing that the back of a fork does not.
+
 ## Making
 
 The quality of potato gnocchi depends on the potato and on how little flour is used. Floury, dry potatoes, such as russet or King Edward, are baked or boiled in their skins so that they take up as little water as possible, then peeled and passed through a ricer while hot. Flour is worked in only until the dough just holds together; too much makes gnocchi heavy and rubbery, too little lets them dissolve in the water. Hazan makes them without egg, though many cooks include it for a dough that is easier to handle, at some cost to lightness. The dough is rolled into ropes, cut into pieces about 2 cm long, and often rolled across the tines of a fork or a ridged board to give a groove on one side and ridges on the other, which hold sauce.
@@ -748,7 +913,46 @@ Gnocchi are dropped into plenty of salted water at a gentle boil, and are done s
 Shelf-stable potato gnocchi in vacuum packs are sold in every supermarket, and fresh gnocchi in the chilled section. Packaged gnocchi contain more flour and starch than homemade and are firmer and denser; pan-frying them suits them better than boiling alone.`,
     sources: [{ work: "hazan" }, { work: "larousse" }, { work: "alexander" }],
     substitutes: [{ slug: "orecchiette", name: "Orecchiette", note: "A pasta of similar size and bite" }],
-    related: ["pasta", "potatoes-waxy-and-floury", "cooking-pasta", "butter"],
+    related: ["pasta", "potatoes-waxy-and-floury", "cooking-pasta", "butter", "sage"],
+    practice: [
+      {
+        name: "Potato gnocchi with sage butter",
+        serves: 4,
+        shows:
+          "The method at its plainest: dry floury potatoes, riced hot and bound with only as much flour as they need, then boiled until they float and finished in browned butter.",
+        ingredients: [
+          "1 kg floury potatoes, such as russet, unpeeled",
+          "200 g plain flour, plus extra for dusting",
+          "1 tsp salt",
+          "100 g butter",
+          "16 sage leaves",
+          "40 g parmesan, finely grated",
+        ],
+        steps: [
+          "Heat the oven to 200 °C (180 °C fan). Prick the potatoes, set them on a tray of coarse salt or straight on the rack and bake for 50 to 60 minutes, until a skewer slides through with no resistance.",
+          "While they are still hot, halve the potatoes, scoop out the flesh and pass it through a ricer onto a floured bench. Spread it out and leave it to steam for 5 minutes so that it dries a little.",
+          "Sprinkle over the salt and three-quarters of the flour. Gather the potato and flour together with a bench scraper and the hands, folding rather than kneading, until it forms a soft dough that only just holds together and no longer sticks to the hands. Add the rest of the flour only if needed.",
+          "Test the dough by dropping a small piece into simmering salted water: it should rise within a minute or so and hold its shape. If it falls apart, work in another tablespoon of flour.",
+          "Divide the dough into six pieces. Roll each into a rope about 2 cm thick, cut it into 2 cm lengths and roll each piece down the back of a fork to mark it with ridges. Lay the gnocchi on a floured tray, not touching.",
+          "Bring a large pan of water to a gentle boil and salt it at 10 g per litre. Melt the butter in a wide frying pan over a medium heat and cook the sage for 2 to 3 minutes, until the butter is nut-brown and the leaves crisp; take it off the heat.",
+          "Cook the gnocchi in two batches. When they rise to the surface, give them 20 seconds more, then lift them into the butter with a slotted spoon. Toss gently over a low heat with a spoonful of the cooking water and serve with the parmesan.",
+        ],
+      },
+      {
+        name: "Gnocchi alla romana",
+        serves: 6,
+        shows:
+          "Gnocchi of another kind, in which semolina cooked in milk sets as it cools, like polenta, and is cut and baked rather than boiled. It shows how wide the Italian family of gnocchi runs.",
+        ingredients: ["1 l milk", "1 tsp salt", "1 pinch nutmeg, grated", "250 g fine semolina", "80 g butter", "100 g parmesan, finely grated", "2 egg yolks"],
+        steps: [
+          "Bring the milk to a simmer in a heavy saucepan with the salt and nutmeg. Pour in the semolina in a thin stream, whisking all the time, then change to a wooden spoon and cook over a low heat, stirring constantly, for 8 to 10 minutes, until very thick and coming away from the sides of the pan.",
+          "Take the pan off the heat and beat in 30 g of the butter, half the parmesan and the egg yolks.",
+          "Spread the mixture about 1 cm thick on a tray lined with wet baking paper, smoothing it with a wet spatula. Leave it to cool, then refrigerate for at least an hour, until firm.",
+          "Heat the oven to 220 °C (200 °C fan). Cut the semolina into rounds with a 5 cm cutter dipped in water. Arrange them overlapping like roof tiles in a buttered baking dish, with the offcuts underneath.",
+          "Melt the remaining butter and drizzle it over, scatter with the remaining parmesan and bake for 20 to 25 minutes, until golden and crisp at the edges. Leave for 5 minutes before serving.",
+        ],
+      },
+    ],
   },
   {
     slug: "cooking-pasta",
@@ -766,6 +970,12 @@ As dried pasta is heated in water, water penetrates from the surface inward, and
 The traditional instruction, which Hazan gives, is about 4 litres of water for 500 g of pasta, roughly a litre for each 100 g. Plenty of water returns to the boil quickly after the pasta goes in and dilutes the released starch, so that long strands do not stick. López-Alt, in *The Food Lab*, showed that dried pasta cooks perfectly well in much less water, enough just to cover it, provided it is stirred often in the first minutes. The smaller volume comes to the boil faster and gives starchier cooking water, which is more useful for finishing a sauce. Fresh egg pasta, which is delicate and sheds more starch, is better in a generous volume.
 
 The water is salted when it boils, before the pasta goes in, at about 10 g of salt per litre, or 1 per cent; some cooks use up to 1.5 per cent. This is the only means of seasoning the pasta itself, since salt sprinkled on afterwards stays on the surface. Salt does not appreciably raise the boiling point. If the cooking water will be added to a salty sauce, such as one with pecorino, anchovies or capers, the water is salted more lightly. Oil in the water does nothing to prevent sticking once the pasta is submerged and leaves a film that keeps the sauce from adhering, and it is omitted.
+
+## The gear
+
+A tall pan of 5 to 8 litres holds the traditional volume of water for 500 g of pasta and serves equally for stock, blanching vegetables and boiling corn; it is worth having for those jobs alone. Pasta cooked by López-Alt's method needs only a wide pan or a deep frying pan large enough for the strands to lie flat. Long pasta is lifted from the water with tongs, and short pasta and gnocchi with a spider, a wide wire skimmer that also lifts fried food from oil and blanched vegetables from water. Lifting the pasta straight into the sauce in this way keeps the cooking water in the pan, ready to be added, and makes a colander unnecessary for most dishes. A wide frying pan or sauté pan in which pasta and sauce can be tossed together completes the set.
+
+Pasta pots with a perforated inner basket, measuring gauges for spaghetti and forked pasta servers do nothing that the tools above do not, and are not worth the space.
 
 ## Method
 
@@ -796,6 +1006,43 @@ Pasta for hot dishes is never rinsed, since rinsing removes the surface starch t
     sources: [{ work: "hazan" }, { work: "food-lab" }, MCGEE_DOUGHS],
     suits: ["spaghetti", "linguine", "bucatini", "penne", "rigatoni", "fusilli"],
     related: ["al-dente", "pasta", "salt", "emulsions", "boiling-and-simmering", "fresh-egg-pasta"],
+    practice: [
+      {
+        name: "Spaghetti aglio, olio e peperoncino",
+        serves: 4,
+        shows:
+          "The method in a dish with nothing to hide it. The pasta is seasoned by its water, drained a minute early and finished in the pan, where starchy cooking water turns olive oil into a sauce that clings.",
+        ingredients: [
+          "400 g spaghetti",
+          "salt, to taste",
+          "100 ml olive oil",
+          "5 cloves garlic, thinly sliced",
+          "1 tsp chilli flakes",
+          "1 handful flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Bring 4 litres of water to a rolling boil in a large pan and add 40 g of salt. Add the spaghetti, push it under as it softens and stir two or three times in the first 2 minutes.",
+          "While the pasta cooks, put the oil and garlic in a wide frying pan over a medium-low heat and cook gently for 3 to 4 minutes, until the garlic is pale gold. Add the chilli, then take the pan off the heat before the garlic darkens.",
+          "Begin tasting the pasta 3 minutes before the packet time. When it is just short of al dente, with a firm thread at the centre, scoop out a cup of the cooking water and lift the spaghetti into the frying pan with tongs.",
+          "Return the frying pan to a medium-high heat, add about 80 ml of the cooking water and toss the pasta for 1 to 2 minutes, until the oil and water have come together into a cloudy sauce that coats the strands. Add more water a splash at a time if it looks oily or dry.",
+          "Toss in the parsley, taste for salt and serve at once.",
+        ],
+      },
+      {
+        name: "Cacio e pepe",
+        serves: 4,
+        shows:
+          "The starch of the cooking water working as an emulsifier. Cooked in a small volume of water, the pasta leaves a starchy liquid that binds grated pecorino into a smooth sauce, provided the cheese goes in below the heat at which it clumps.",
+        ingredients: ["400 g spaghetti", "salt, to taste", "2 tsp black peppercorns, coarsely cracked", "150 g pecorino romano, very finely grated"],
+        steps: [
+          "Put the spaghetti in a wide frying pan or sauté pan and cover it with about 1.5 litres of boiling water. Add 10 g of salt, bring back to the boil and cook, stirring often in the first minutes so that the strands do not stick.",
+          "In a small dry pan, toast the pepper over a medium heat for a minute, until fragrant. Put the cheese in a bowl.",
+          "When the pasta is a minute short of al dente, take 250 ml of the cooking water and let it cool for a minute. Stir 120 ml of it into the cheese to make a thick, smooth paste.",
+          "Drain the pasta, keeping the rest of the water, and return it to the pan off the heat. Let it stand for a minute, then add the pepper and the cheese paste and toss vigorously with tongs for a minute or two, adding cooking water a spoonful at a time, until the sauce is smooth and creamy and coats every strand.",
+          "If the cheese forms stringy clumps, the pan was too hot; add a little more cooking water and keep tossing off the heat. Serve at once on warm plates.",
+        ],
+      },
+    ],
   },
   {
     slug: "fresh-egg-pasta",
@@ -803,6 +1050,12 @@ Pasta for hot dishes is never rinsed, since rinsing removes the surface starch t
     name: "Fresh egg pasta",
     summary: "Making pasta from flour and eggs, kneaded to a smooth dough, rested, rolled thin by hand or machine and cut into ribbons or sheets.",
     body: `Fresh egg pasta, *pasta all'uovo*, is the pasta of Emilia-Romagna and of northern Italy generally: a dough of flour and whole egg, without water, rolled into thin sheets and cut into tagliatelle, pappardelle and tagliolini, or filled to make tortellini and ravioli, or layered as lasagne. It is tender, slightly porous and rich, and it absorbs butter and sauce in a way that dried pasta does not.
+
+## A short history
+
+Egg pasta grew up in the north, where soft wheat was grown and eggs were plentiful, and where durum wheat for dried pasta was not. In Bologna and the towns of Emilia it was the work of women who rolled it by hand on a wooden board with a long pin, the *sfoglina*, whose skill lay in rolling a sheet a metre or more across to an even thinness; the tradition continues in the city's shops and in its cooking classes. The filled pastas of the region, tortellini in Bologna and Modena, cappelletti in Romagna and anolini in Piacenza, were food for feast days, eaten in broth at Christmas.
+
+Bologna has taken the measurements of its pasta seriously. In 1972 the city's chamber of commerce lodged a golden tagliatella as the standard for the ribbon, about 8 mm wide when cooked. The hand-cranked pasta machine, with its smooth steel rollers and its cutters, spread through Italian households in the twentieth century and is now the usual means of rolling.
 
 ## Flour and egg
 
@@ -813,6 +1066,12 @@ The usual flour in Italy is *tipo 00*, a very finely milled soft-wheat flour, an
 ## Kneading and resting
 
 Kneading develops the gluten that lets the dough be rolled thin without tearing and gives the cooked pasta its spring. The dough begins rough and patchy and becomes, after eight to ten minutes of firm kneading, smooth, uniform in colour and elastic, springing back slowly when pressed. It is then wrapped and left to rest at room temperature for at least thirty minutes. Resting allows the flour to hydrate fully and the gluten to relax, so that the dough rolls out without shrinking back.
+
+## The gear
+
+The dough needs a large wooden board or a clean bench and a bench scraper, which gathers the dough, cleans the board and divides the dough into pieces. A hand-cranked pasta machine with a clamp is the one specialised tool worth buying; it rolls sheets of an even, repeatable thickness, and its cutters make tagliatelle and tagliolini. Machines of chromed or stainless steel last for decades if they are never washed, only brushed clean of dried flour. Motorised attachments for stand mixers do the same work with both hands free. A long, thin rolling pin, about 80 cm long and 3 to 4 cm thick, is needed for rolling by hand in the Bolognese manner and is a matter of practice rather than a substitute for the machine.
+
+Ravioli trays, stamps and drying racks are not needed. A knife or a fluted pastry wheel cuts filled pasta, and ribbons dry on a floured tray or over the back of a chair.
 
 ## Method
 
@@ -843,7 +1102,49 @@ Fresh egg pasta cooks in one to three minutes in plenty of salted boiling water,
 A dough that tears in the machine was too dry, under-kneaded or not rested. A dough that sticks to the rollers was too wet or needed a dusting of flour. Pasta that is tough or rubbery when cooked was rolled too thick or had too much flour worked in. Ribbons that clump together were cut from sheets that were too moist, or were not floured after cutting.`,
     sources: [{ work: "hazan" }, { work: "ratio" }, MCGEE_DOUGHS],
     suits: ["tagliatelle", "pappardelle", "lasagne-sheets"],
-    related: ["pasta", "gluten", "flour", "cooking-pasta", "ratios"],
+    related: ["pasta", "gluten", "flour", "cooking-pasta", "ratios", "00-flour"],
+    practice: [
+      {
+        name: "Tagliatelle with butter and parmesan",
+        serves: 4,
+        shows:
+          "The dough of flour and egg alone, kneaded, rested, rolled to about 1 mm and cut into ribbons, then dressed simply enough that its tenderness and the way it takes up butter can be judged.",
+        ingredients: ["300 g tipo 00 flour", "3 eggs", "salt, to taste", "80 g butter", "60 g parmesan, finely grated"],
+        steps: [
+          "Heap the flour on a board, make a wide well and break the eggs into it. Beat the eggs with a fork, drawing in flour from the inner wall a little at a time, until the mixture is too thick to beat. Bring it together with the hands and a scraper.",
+          "Knead for 8 to 10 minutes, until the dough is smooth, even in colour and springs back slowly when pressed. If it sticks, work in a little more flour; if it cracks, wet the hands. Wrap it and rest it for 30 minutes at room temperature.",
+          "Cut the dough into four pieces and keep three covered. Flatten one, pass it through the widest setting of a pasta machine, fold it in three and pass it through again; repeat four or five times until smooth. Then pass it once through each setting down to about 1 mm, usually the second-last or third-last.",
+          "Lay the sheet on a floured cloth for 10 to 15 minutes, until it feels leathery but still bends without cracking, while you roll the rest. Cut the sheets into tagliatelle about 7 mm wide, toss them with a little flour and lay them in loose nests.",
+          "Bring 4 litres of water to the boil and salt it at 10 g per litre. Melt the butter in a wide pan over a low heat.",
+          "Cook the tagliatelle for 1 to 2 minutes after the water returns to the boil, until tender with no raw floury taste. Lift them into the butter with tongs, add a few spoonfuls of the cooking water and half the parmesan and toss until glossy. Serve with the rest of the parmesan.",
+        ],
+      },
+      {
+        name: "Ricotta and spinach ravioli with sage butter",
+        serves: 4,
+        shows: "The same dough rolled to the thinnest setting and used moist so that its edges seal, which is what filled pasta asks of it.",
+        ingredients: [
+          "300 g tipo 00 flour",
+          "3 eggs",
+          "250 g baby spinach",
+          "250 g fresh ricotta, drained",
+          "40 g parmesan, finely grated, plus extra to serve",
+          "1 egg yolk",
+          "1 pinch nutmeg, grated",
+          "salt, to taste",
+          "80 g butter",
+          "12 sage leaves",
+        ],
+        steps: [
+          "Make, knead and rest the dough as for tagliatelle.",
+          "Wilt the spinach in a covered pan with a splash of water for 2 minutes, then cool it, squeeze it hard in a clean cloth until no more liquid comes out and chop it finely. Mix it with the ricotta, parmesan, egg yolk and nutmeg, and season with salt.",
+          "Roll one piece of dough at a time to the thinnest setting, so that the shadow of a hand shows through it. Lay the sheet on a floured board and put teaspoons of filling along one half, 4 cm apart.",
+          "Brush the dough around the filling with a little water, fold the other half over and press down around each mound with the fingertips, pushing out the air. Cut between the mounds with a knife or a fluted wheel and press the edges again. Lay the ravioli on a tray dusted with semolina or flour.",
+          "Cook the ravioli in plenty of boiling salted water at a gentle boil for 3 to 4 minutes, until the pasta at the sealed edges is tender. Meanwhile, melt the butter in a wide pan over a medium heat and cook the sage for 2 to 3 minutes, until the butter smells nutty and the leaves are crisp.",
+          "Lift the ravioli into the sage butter with a slotted spoon, swirl to coat and serve with extra parmesan.",
+        ],
+      },
+    ],
   },
   {
     slug: "noodles",
@@ -852,6 +1153,12 @@ A dough that tears in the machine was too dry, under-kneaded or not rested. A do
     summary: "The long strands of East and South-East Asian cooking, made from wheat, rice, buckwheat or pure starch and cooked by boiling, soaking or frying.",
     aka: ["noodles", "asian noodles"],
     body: `Noodles are long, thin strands of dough or starch, and in China, Japan, Korea and South-East Asia they are as fundamental as pasta is in Italy. The Chinese tradition of noodle-making is the oldest recorded, and from China noodles spread through the rest of Asia, each country developing its own kinds. Unlike Italian pasta, which is defined by durum wheat, Asian noodles are made from several quite different materials, and these determine how each is cooked and what it suits.
+
+## A short history
+
+Noodles are described in Chinese writing from the third century, by which time wheat milled into flour was being made into boiled doughs of many kinds, and by the Song dynasty, a thousand years later, noodle shops were part of city life. Their spread followed the movement of Chinese cooks and traders. Japan took wheat noodles from China in several waves: the forerunners of udon and somen centuries ago, and ramen in the early twentieth century, when Chinese noodle soups were sold in the port cities and then in Tokyo. Rice noodles developed in southern China and travelled with migrants from Guangdong and Fujian to South-East Asia, where they became the noodles of pho, pad thai and laksa. The instant noodle, fried and dried in blocks, was introduced in Japan in 1958 and is now eaten throughout the world.
+
+In Australia noodles came with the Chinese who arrived for the gold rushes of the 1850s, and later with migrants from Malaysia, Singapore, Vietnam and Thailand, whose cooking made hokkien noodles, laksa and pho familiar in Australian cities.
 
 ## Wheat noodles
 
@@ -879,6 +1186,64 @@ Recipes usually name a particular noodle, and substitutions within a group (one 
       { title: "Buckwheat and starch", members: ["soba", "glass-noodles"] },
     ],
     related: ["pasta", "stir-frying", "wok", "dashi", "gluten"],
+    practice: [
+      {
+        name: "Hokkien noodles with pork and gai lan",
+        serves: 4,
+        shows:
+          "Fresh alkaline wheat noodles in a stir-fry. Loosened in hot water rather than boiled, they keep their spring through a few minutes of tossing in a hot wok.",
+        ingredients: [
+          "450 g fresh hokkien noodles",
+          "300 g pork fillet, thinly sliced",
+          "1 tbsp light soy sauce",
+          "1 tsp cornflour",
+          "2 tbsp peanut oil",
+          "2 cloves garlic, finely chopped",
+          "1 tbsp ginger, finely chopped",
+          "1 bunch gai lan, stems cut into 4 cm lengths and leaves roughly chopped",
+          "2 tbsp oyster sauce",
+          "1 tbsp dark soy sauce",
+          "1 tbsp Shaoxing wine",
+          "60 ml water",
+        ],
+        steps: [
+          "Toss the pork with the light soy sauce and the cornflour and leave for 15 minutes. Mix the oyster sauce, dark soy sauce, Shaoxing wine and water in a cup.",
+          "Put the noodles in a large bowl, cover them with boiling water and leave for 1 minute, then separate them gently with chopsticks and drain well.",
+          "Heat a wok over a high heat until it smokes. Add 1 tbsp of the oil and stir-fry the pork for 2 minutes, until it has lost its pink colour. Tip it onto a plate.",
+          "Add the remaining oil, the garlic and ginger and stir for 15 seconds. Add the gai lan stems and stir-fry for 1 minute, then the leaves for 30 seconds.",
+          "Add the noodles and the pork, pour in the sauce and toss for 2 to 3 minutes, until the noodles are hot, coated and have absorbed most of the sauce. Serve at once.",
+        ],
+      },
+      {
+        name: "Rice vermicelli salad with prawns",
+        serves: 4,
+        shows:
+          "Rice noodles soaked rather than boiled, then rinsed cold, which keeps the fine strands separate and springy in a cold dish dressed with a Vietnamese nước chấm.",
+        ingredients: [
+          "200 g dried rice vermicelli",
+          "500 g cooked prawns, peeled",
+          "1 Lebanese cucumber, cut into matchsticks",
+          "1 carrot, cut into matchsticks",
+          "2 cups lettuce, shredded",
+          "1 handful mint leaves",
+          "1 handful coriander leaves",
+          "40 g roasted peanuts, chopped",
+          "60 ml fish sauce",
+          "60 ml lime juice",
+          "2 tbsp caster sugar",
+          "60 ml warm water",
+          "1 clove garlic, finely chopped",
+          "1 red chilli, finely chopped",
+        ],
+        steps: [
+          "Stir the fish sauce, lime juice, sugar and warm water together until the sugar dissolves, then add the garlic and chilli. Taste: the dressing should be salty, sour and sweet in balance.",
+          "Put the vermicelli in a bowl and cover with boiling water. Leave for 3 to 5 minutes, testing a strand from 3 minutes, until it is soft right through with no hard core.",
+          "Drain the noodles, rinse them well under cold running water to wash off the surface starch and stop the cooking, and drain them again thoroughly.",
+          "Divide the lettuce among four bowls and put the noodles on top. Arrange the prawns, cucumber, carrot and herbs over them and scatter over the peanuts.",
+          "Spoon the dressing over at the table and toss.",
+        ],
+      },
+    ],
   },
   {
     slug: "udon",
@@ -1089,6 +1454,12 @@ Packaged hokkien noodles are sold by supermarkets at room temperature or refrige
 
 Legume seeds are among the most nutritious of plant foods. Their roots carry bacteria that fix nitrogen from the air, and the seeds are correspondingly rich in protein, commonly 20 to 25 per cent of their dry weight, roughly twice that of cereal grains. The rest is chiefly starch and fibre. Each seed is enclosed in a tough *seed coat*, and its interior consists of two *cotyledons*, the seed leaves, packed with starch granules within cell walls made firm by pectin and other carbohydrates. Cooking softens the walls, gelatinises the starch and lets the cells separate, giving the creamy texture of a well-cooked bean.
 
+## A short history
+
+Lentils, chickpeas and peas were among the first crops farmed, domesticated in the Near East alongside wheat and barley some ten thousand years ago, and the pairing of a cereal with a legume has fed most settled peoples since: bread and lentils in the Levant, rice and dal in India, maize and beans in Mexico, rice and soya in China. The beans of the genus *Phaseolus*, among them the kidney, cannellini, borlotti and black beans, were domesticated separately in Central and South America and reached Europe only in the sixteenth century, after Columbus. They displaced the broad bean, the one bean Europe had known, in much of its cooking, and Italy, Spain and France developed their own varieties and their own bean dishes, from the Tuscan *fagioli all'uccelletto* to the cassoulet of Languedoc.
+
+The pulses Australia grows are a much more recent crop. Chickpeas and lentils were established in the southern cropping regions in the last decades of the twentieth century, largely for export to South Asia, and they are now among the country's larger exports.
+
 ## Soaking
 
 Whole dried beans and chickpeas are usually soaked before cooking. McGee explains that water enters a dry bean mainly through a small pore near the scar, the *hilum*, where it was attached to the pod, so that a bean absorbs water slowly at first and needs some hours to rehydrate fully. Soaking for eight to twelve hours in cold water, or for an hour in water that has been brought to the boil, shortens the cooking time considerably and gives more even cooking. Lentils and split peas, which are small or have no seed coat, need no soaking.
@@ -1098,6 +1469,14 @@ Whether to soak at all is disputed. Some cooks, among them many in Mexico and th
 ## Salt, acid and hard water
 
 The old belief that salt toughens beans is mistaken. Salt in the soaking or cooking water, at about 1 per cent, softens the seed coat by replacing the calcium and magnesium in its pectin with sodium, and the beans cook to a creamier texture and are seasoned throughout. Acid has the opposite effect: tomatoes, wine, vinegar or molasses added at the start keep the pectin firm, and beans cooked with them may never soften. Acid ingredients are therefore added once the beans are tender, unless the intention is to keep them firm, as with some baked beans. Hard water, rich in calcium, also slows softening, and a pinch of bicarbonate of soda in the cooking water counteracts it, at the risk of a soapy taste and a mushy texture if overdone.
+
+## Buying
+
+Dried legumes should be bought where they sell quickly, since age matters more than any other quality. Beans more than a year or two old cook unevenly and may stay hard however long they are simmered, and a packet carries no harvest date. Beans that are uniform in size and colour, with smooth, unwrinkled skins and few broken or split seeds, are generally younger; dull, cracked or dusty beans are older. Middle Eastern, Indian and Italian grocers, which turn their stock over quickly, are usually the best source in Australia. A cup of dried beans, about 200 g, gives roughly two and a half cups cooked, enough for four as a side dish.
+
+## The gear
+
+Beans want a heavy pot large enough to hold them covered by several centimetres of water, with room for them to double in size; an enamelled cast-iron pot that also braises is ideal, and a lid set ajar keeps the liquid at a steady simmer. A pressure cooker earns its place for anyone who cooks dried beans often: soaked chickpeas that take an hour and a half on the stove are tender in about 20 minutes under pressure, and unsoaked beans become practical on a weeknight. A slow cooker cooks beans well but does not reach a boil on its low setting, so red kidney beans must first be boiled hard for at least ten minutes to destroy their lectin before they go into it.
 
 ## Cooking
 
@@ -1118,7 +1497,54 @@ Australia is one of the world's largest exporters of chickpeas and lentils, grow
       { title: "Chickpeas", members: ["chickpeas"] },
       { title: "Beans", members: ["cannellini-beans", "borlotti-beans", "red-kidney-beans", "black-beans"] },
     ],
-    related: ["salt", "pressure-cooker", "boiling-and-simmering", "peas", "green-beans"],
+    related: ["salt", "pressure-cooker", "boiling-and-simmering", "peas", "green-beans", "slow-cooker"],
+    practice: [
+      {
+        name: "Cannellini beans with sage and garlic",
+        serves: 6,
+        shows:
+          "Dried beans cooked plainly, with a salted soak and a gentle simmer, so that they come out creamy within and whole without. The cooking liquid is kept and becomes part of the dish.",
+        ingredients: [
+          "400 g dried cannellini beans",
+          "4 tsp salt",
+          "80 ml olive oil, plus extra to serve",
+          "4 cloves garlic, peeled and lightly crushed",
+          "8 sage leaves",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Pick over the beans for stones. Dissolve 3 tsp of the salt in 2 litres of cold water, add the beans and soak them for 8 to 12 hours. Drain and rinse them.",
+          "Put the beans in a heavy pot with the oil, garlic and sage and enough fresh water to cover them by 5 cm. Bring slowly to a simmer over a medium heat, skimming off any foam.",
+          "Lower the heat so that the surface barely trembles, set the lid ajar and cook for 45 minutes to 1½ hours, depending on the age of the beans, adding hot water if they become exposed. Add the remaining salt after the first 30 minutes.",
+          "Taste five or six beans from different parts of the pot. They are done when every one is creamy at the centre with no chalkiness.",
+          "Leave the beans to cool for 20 minutes in their liquid. Serve them warm in a little of the liquid, with a thread of olive oil and black pepper.",
+        ],
+      },
+      {
+        name: "Hummus from dried chickpeas",
+        serves: 6,
+        shows:
+          "The alkaline effect described above, used on purpose. Bicarbonate of soda in the cooking water loosens the chickpeas' skins and softens them beyond the usual point, so that they purée to a smoothness tinned chickpeas do not reach.",
+        ingredients: [
+          "250 g dried chickpeas",
+          "1 tsp bicarbonate of soda",
+          "120 g tahini",
+          "60 ml lemon juice",
+          "1 clove garlic, crushed",
+          "1 tsp salt",
+          "80 ml iced water",
+          "olive oil, to serve",
+          "ground cumin, to serve",
+        ],
+        steps: [
+          "Soak the chickpeas in plenty of cold water for 8 to 12 hours. Drain them.",
+          "Put the chickpeas in a pot with the bicarbonate of soda and stir them over a medium heat for 2 minutes. Cover them with 2 litres of water, bring to the boil and skim off the foam and loose skins.",
+          "Simmer for 50 minutes to 1 hour, until the chickpeas crush to a paste with no resistance when pressed between the fingers, well past the point at which they would be served whole. Drain them and leave to cool for 10 minutes.",
+          "Process the tahini, lemon juice, garlic and salt in a food processor for a minute, until pale and thick. Add the chickpeas and process for 3 to 4 minutes, adding the iced water gradually, until the hummus is very smooth and light. Taste for salt and lemon.",
+          "Spread the hummus on a plate, make a hollow in it with the back of a spoon and fill it with olive oil and a pinch of cumin.",
+        ],
+      },
+    ],
   },
   {
     slug: "lentils",
@@ -1338,6 +1764,10 @@ Australia grows field peas extensively, and green and yellow split peas are sold
     aka: ["grains", "whole grains", "ancient grains"],
     body: `A cereal grain is the seed of a grass. Like a grain of rice, it consists of a starchy *endosperm*, which feeds the young plant, a small oily *germ*, the embryo, and protective layers of *bran*, all enclosed in some species in an inedible husk. The cereals that feed most of the world, wheat, rice and maize, are treated elsewhere chiefly as flour, pasta and rice; this family gathers the others, and the forms of wheat and maize that are cooked as grains rather than ground into flour. Quinoa, though not a grass, is cooked and eaten in the same way and belongs here for the cook's purposes.
 
+## A short history
+
+Barley and the early wheats, emmer and einkorn, were among the founding crops of farming in the Near East, and barley was for long the grain of bread and beer across Europe and western Asia. Farro is the Italian name for these old hulled wheats, which the Romans ate as porridge before bread became common. Freekeh, wheat harvested green and roasted in its husk, and burghul, wheat boiled and dried and then cracked, are ancient ways of preserving the grain in the eastern Mediterranean and the Middle East. Maize was domesticated in southern Mexico from a wild grass, teosinte, and quinoa in the Andes, where it was a staple of the Inca. Oats came late to farming, as a weed of other crops, and became a staple only in the cool, wet north of Europe, where wheat grew poorly. Several of these grains, quinoa and freekeh among them, have become familiar in Australian kitchens only in the last few decades.
+
 ## Whole, pearled, cracked and processed
 
 The same grain can reach the kitchen in several forms, and the form governs the cooking time more than the species does. A *whole* grain, with its bran intact, absorbs water slowly through the bran and takes forty-five minutes or more to cook, often with soaking. A *pearled* grain has had some or all of its bran polished away and cooks in half the time, with a softer texture and less fibre. A *cracked* grain, broken into pieces, cooks more quickly still. Some grains are partly cooked before sale: burghul is parboiled and dried, couscous is steamed, and rolled oats are steamed and flattened, so that they need only to be rehydrated or briefly simmered. McGee describes how the bran and germ give whole grains their nutty flavour and their nutrients, and how the oils of the germ shorten their keeping time.
@@ -1360,6 +1790,55 @@ The choice is chiefly one of texture and of the cuisine. Couscous and burghul ar
       { title: "Seeds cooked as grains", members: ["quinoa"] },
     ],
     related: ["rice", "pilaf", "gluten", "starch", "flour"],
+    practice: [
+      {
+        name: "Tabbouleh",
+        serves: 4,
+        shows:
+          "A processed grain that needs only to be rehydrated. Fine burghul, already boiled and dried, softens in the juice of the tomatoes and lemon with no cooking at all, in a Lebanese salad that is mostly parsley.",
+        ingredients: [
+          "40 g fine burghul",
+          "3 roma tomatoes, finely diced",
+          "3 bunches flat-leaf parsley, leaves finely chopped",
+          "1 small bunch mint, leaves finely chopped",
+          "4 spring onions, finely sliced",
+          "60 ml lemon juice",
+          "60 ml olive oil",
+          "1 tsp salt",
+          "¼ tsp ground allspice",
+        ],
+        steps: [
+          "Rinse the burghul in a fine sieve, drain it and put it in a bowl. Spread the tomatoes and their juice over it and leave for 20 minutes, until the burghul has softened.",
+          "Dry the parsley and mint thoroughly before chopping them, so that they cut cleanly rather than bruise. Chop them finely with a sharp knife.",
+          "Add the parsley, mint and spring onions to the bowl, then the lemon juice, oil, salt and allspice, and toss together. Taste and add more lemon or salt; the salad should be sharp.",
+          "Serve within an hour, before the herbs wilt.",
+        ],
+      },
+      {
+        name: "Farro with roasted pumpkin and feta",
+        serves: 4,
+        shows:
+          "A whole grain with its bran, cooked by boiling in plenty of salted water like pasta, since its water needs are hard to predict, and dressed while warm so that it takes up the dressing.",
+        ingredients: [
+          "250 g farro",
+          "600 g butternut pumpkin, peeled and cut into 2 cm pieces",
+          "4 tbsp olive oil",
+          "salt, to taste",
+          "1 tbsp sherry vinegar",
+          "1 tsp Dijon mustard",
+          "1 small red onion, finely sliced",
+          "100 g feta, crumbled",
+          "1 handful flat-leaf parsley, chopped",
+          "40 g pepitas, toasted",
+        ],
+        steps: [
+          "Heat the oven to 220 °C (200 °C fan). Toss the pumpkin with 1 tbsp of the oil and a little salt, spread it on a lined tray and roast for 25 to 30 minutes, turning once, until tender and browned at the edges.",
+          "Meanwhile, rinse the farro and boil it in a large pan of water salted at 10 g per litre for 25 to 35 minutes, until tender but still chewy. Drain it well.",
+          "Whisk the remaining oil with the vinegar, mustard and a pinch of salt. Toss the warm farro with the dressing and the onion and leave for 10 minutes.",
+          "Fold in the pumpkin, feta and parsley, taste for salt and scatter over the pepitas.",
+        ],
+      },
+    ],
   },
   {
     slug: "couscous",
@@ -1369,6 +1848,10 @@ The choice is chiefly one of texture and of the cuisine. Couscous and burghul ar
     summary: "Tiny granules of durum wheat semolina, steamed in North Africa and sold pre-cooked for quick soaking elsewhere.",
     aka: ["instant couscous", "wholemeal couscous", "pearl couscous", "israeli couscous", "giant couscous", "moghrabieh"],
     body: `Couscous is the staple grain dish of the Maghreb, of Morocco, Algeria, Tunisia and Libya. It is not a grain but a pasta of a kind: durum wheat semolina is sprinkled with salted water and rolled by hand, or by machine, into small granules about 1 to 2 mm across, which are coated with finer flour and dried.
+
+## A short history
+
+Couscous is the food of the Amazigh, or Berber, peoples of North Africa, and is older than the Arab conquest of the region. It appears in Arabic cookery books written in Muslim Spain and North Africa in the thirteenth century, and from there it travelled to Sicily, where *cuscus* of fish is still made around Trapani, to West Africa and, with the Ottomans, to the eastern Mediterranean. In the Maghreb it is the dish of Fridays and of family gatherings, and in 2020 Algeria, Mauritania, Morocco and Tunisia jointly had the knowledge and practices of its making inscribed by UNESCO as intangible cultural heritage.
 
 ## Traditional and instant
 
@@ -1380,6 +1863,10 @@ The couscous sold in Australian supermarkets is *instant* couscous, which has al
 
 *Pearl* or *Israeli couscous*, *ptitim* in Hebrew, and the larger Lebanese *moghrabieh* are not couscous in the North African sense. They are small balls of wheat dough, toasted or dried, and are boiled like pasta for about eight to ten minutes, with a chewy texture.
 
+## The gear
+
+The *couscoussier* is a tall pot with a close-fitting perforated steamer on top: the stew simmers below and the couscous steams above. It is worth buying only for a household that makes couscous in the North African way often. A metal colander or steamer basket that sits snugly on a saucepan does the same work, with a strip of wet cloth or a band of flour-and-water paste wrapped around the join so that the steam rises through the grain rather than escaping at the sides. A wide, shallow bowl or tray is needed for working the grains with the hands between steamings. Instant couscous needs only a bowl and a plate to cover it.
+
 ## Buying
 
 Instant couscous, wholemeal couscous and pearl couscous are sold in every supermarket and keep for a year or more.`,
@@ -1390,6 +1877,65 @@ Instant couscous, wholemeal couscous and pearl couscous are sold in every superm
       { slug: "orzo", name: "Risoni", note: "For pearl couscous" },
     ],
     related: ["other-grains", "steaming", "burghul", "stewing"],
+    practice: [
+      {
+        name: "Couscous with herbs and lemon",
+        serves: 4,
+        shows:
+          "Instant couscous at its simplest: grains rubbed with oil, rehydrated in an equal volume of boiling stock and fluffed, so that they come out separate and tender.",
+        ingredients: [
+          "1½ cups instant couscous",
+          "1 tbsp olive oil",
+          "1½ cups chicken stock, boiling",
+          "20 g butter",
+          "½ tsp salt",
+          "1 tbsp lemon juice",
+          "1 lemon, zested",
+          "1 handful flat-leaf parsley, chopped",
+          "1 handful mint, chopped",
+        ],
+        steps: [
+          "Put the couscous in a wide bowl and rub the oil through it with the fingers until every grain is coated.",
+          "Pour over the boiling stock, add the butter and the salt (less if the stock is salted), stir once and cover the bowl tightly with a plate. Leave for 5 minutes.",
+          "Uncover and fluff the couscous with a fork, breaking up any clumps, until the grains are separate. Stir through the lemon juice, zest and herbs and taste for salt.",
+        ],
+      },
+      {
+        name: "Seven-vegetable couscous",
+        serves: 6,
+        shows:
+          "The North African method, with the couscous steamed twice over the simmering stew and worked by hand between steamings. Even instant couscous treated this way becomes lighter and takes on the stew's aroma.",
+        ingredients: [
+          "2 tbsp olive oil",
+          "1 brown onion, cut into wedges",
+          "2 tomatoes, chopped",
+          "1 tsp ground ginger",
+          "1 tsp ground turmeric",
+          "1 tsp ground cinnamon",
+          "1 tsp black pepper",
+          "1 pinch saffron threads",
+          "2 tsp salt",
+          "1.5 l water",
+          "2 carrots, cut into chunks",
+          "2 small turnips, quartered",
+          "300 g butternut pumpkin, cut into large chunks",
+          "2 zucchini, cut into chunks",
+          "1 bunch coriander, tied with string",
+          "400 g tin chickpeas, drained",
+          "500 g instant couscous",
+          "250 ml water, salted",
+          "40 g butter, softened",
+        ],
+        steps: [
+          "Heat the oil in the base of a couscoussier, or a large saucepan over which a colander fits closely, and soften the onion for 5 minutes over a medium heat. Add the tomatoes, spices, saffron and salt and cook for 2 minutes, then add the water and bring to a simmer.",
+          "Add the carrots and turnips and the coriander, cover and simmer for 20 minutes.",
+          "Meanwhile, put the couscous in a wide bowl, sprinkle over half the salted water and rub it through with oiled hands until the grains are evenly damp. Leave for 10 minutes.",
+          "Add the pumpkin to the stew. Put the couscous in the steamer basket or colander over the simmering stew, seal the join with a strip of wet cloth and steam uncovered for 15 minutes from when steam first rises through the grains.",
+          "Tip the couscous back into the bowl, sprinkle over the rest of the salted water and work it with a fork and then the fingers, rubbing out every lump. Add the zucchini and chickpeas to the stew and return the couscous to the steamer for a further 15 minutes.",
+          "Turn the couscous into the bowl, work in the butter and pile it on a large platter. Lift out the coriander, check the vegetables are tender and the broth seasoned, and arrange the vegetables over the couscous with a jug of the broth beside it.",
+        ],
+      },
+    ],
   },
   {
     slug: "polenta",
@@ -1399,6 +1945,16 @@ Instant couscous, wholemeal couscous and pearl couscous are sold in every superm
     summary: "Ground dried maize, and the soft porridge or firm cake made from it, the staple of northern Italy.",
     aka: ["cornmeal", "instant polenta", "corn meal", "polenta flour"],
     body: `Polenta is the Italian name both for coarsely or finely ground dried maize and for the dish made by cooking it in water. Before maize reached Italy from the Americas in the sixteenth century, polenta was made from other grains and from chestnut flour; maize polenta became the staple food of the poor in the Veneto, Friuli and Lombardy. Maize contains no gluten.
+
+## Why it thickens
+
+Polenta is a starch gel. As the meal is heated in water its starch granules absorb water, swell and gelatinise, and the swollen granules and the starch that leaks from them thicken the whole pan into a smooth porridge. The particles of meal are hard and take time to hydrate through, which is why traditional polenta cooks for so long; a coarse meal stays gritty at the centre of each particle until the water has reached it. On cooling, the starch molecules realign and bond to one another, and the porridge sets into a firm cake that can be sliced. Lumps form when the meal goes into the water too fast. The outside of a clump gelatinises at once into a skin that keeps water from the dry meal inside, which is why the meal is poured in a thin stream into water that is being stirred.
+
+## A short history
+
+The dependence of the northern Italian poor on polenta had a cost. Maize is poor in available niacin, one of the B vitamins, and a diet of little else causes pellagra, a disease of the skin, the gut and the mind that was widespread in the Veneto and Lombardy in the eighteenth and nineteenth centuries. In Mexico and Central America, where maize had been the staple for thousands of years, it was cooked with lime or wood ash, a process called nixtamalisation, which frees the niacin; the practice did not travel with the grain, and pellagra followed maize wherever it was eaten without it. American grits are made from nixtamalised maize, as are the tortillas and tamales of Mexico.
+
+In its own region polenta was cooked in a copper pot, the *paiolo*, hung over the fire, and turned out onto a wooden board in a single golden mound to be cut with a string. It is now eaten as a matter of choice rather than necessity, soft beside a braise or set and grilled.
 
 ## Kinds
 
@@ -1410,12 +1966,43 @@ Traditional polenta is made by bringing salted water to the boil, about four to 
 
 Poured into a dish and left to cool, polenta sets firm. It is then cut into slices or fingers and grilled, fried or baked. Fine polenta is also used in cakes and as a crisp coating for frying.
 
+## The gear
+
+Polenta wants a heavy saucepan of 3 to 4 litres, large enough that the thick porridge can be stirred without slopping over and heavy enough that it does not catch on the base. It spits as it thickens, and a long-handled wooden spoon keeps the hand away from it; a whisk is useful while the meal is being poured in and for the first few minutes, until the polenta is too thick for it. The traditional copper *paiolo* is not needed. A pan with a lid allows the long cooking to be done in the oven with only occasional stirring.
+
 ## Buying
 
 Coarse, fine and instant polenta are sold in Australian supermarkets and Italian grocers. Stone-ground polenta, which keeps some of the germ, has more flavour but turns rancid sooner and is best kept in the refrigerator.`,
     sources: [{ work: "hazan" }, { work: "larousse" }, MCGEE_SEEDS],
     substitutes: [{ slug: "couscous", name: "Couscous", note: "For a quick soft base" }],
-    related: ["other-grains", "sweet-corn", "braising"],
+    related: ["other-grains", "sweet-corn", "braising", "starch", "gelatinise"],
+    practice: [
+      {
+        name: "Soft polenta with parmesan",
+        serves: 6,
+        shows:
+          "Polenta as a soft porridge: the meal poured in a stream to avoid lumps and cooked long enough for the coarse particles to hydrate through, then enriched with butter and cheese to serve under a braise.",
+        ingredients: ["1.25 l water", "2 tsp salt", "250 g coarse polenta", "50 g butter", "60 g parmesan, finely grated"],
+        steps: [
+          "Bring the water to the boil in a heavy saucepan and add the salt. Lower the heat to medium and pour in the polenta in a thin, steady stream, whisking all the time, until it is all in and the water has begun to thicken.",
+          "Turn the heat to low, so that the polenta only blips at the surface, and change to a long wooden spoon. Cook for 40 to 45 minutes, stirring well every few minutes and scraping the base and sides, until the polenta is thick and smooth, no longer gritty when tasted, and comes away from the sides of the pan. Add a splash of hot water if it becomes too stiff to stir.",
+          "Stir in the butter and the parmesan, taste for salt and serve at once, before it begins to set.",
+        ],
+      },
+      {
+        name: "Grilled polenta",
+        serves: 6,
+        shows:
+          "The same porridge made a little firmer and left to set as it cools, which shows the starch gel at its other extreme. Cut and grilled, it becomes a crisp-edged base for mushrooms, a ragù or grilled vegetables.",
+        ingredients: ["1 l water", "2 tsp salt", "250 g coarse polenta", "30 g butter", "40 g parmesan, finely grated", "2 tbsp olive oil"],
+        steps: [
+          "Cook the polenta in the water with the salt as for soft polenta, for 40 minutes, until very thick. Stir in the butter and parmesan.",
+          "Spread the polenta in an oiled tin of about 20 by 30 cm, smooth the top with a wet spatula to about 2 cm thick and leave it to cool. Refrigerate it, covered, for at least 2 hours or overnight, until firm.",
+          "Turn the polenta out and cut it into fingers or squares. Brush each piece with oil.",
+          "Heat a chargrill pan or barbecue over a high heat. Grill the polenta without moving it for 4 to 5 minutes, until it releases with dark marks, then turn and grill the other side for 3 to 4 minutes.",
+        ],
+      },
+    ],
   },
   {
     slug: "quinoa",

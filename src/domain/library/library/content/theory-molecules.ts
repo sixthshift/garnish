@@ -37,6 +37,10 @@ Caramelisation is what happens to sugars heated without proteins. As the tempera
 
 Each sugar caramelises at its own temperature. McGee gives approximate figures of 110 °C for fructose, 160 °C for glucose and sucrose, and 180 °C for maltose, and other sources give somewhat different values, placing sucrose between about 160 and 170 °C. Fructose browns at a markedly lower temperature than the others, and honey and fruit, rich in fructose, darken quickly in the oven. Research at the University of Illinois published in 2011 showed that sucrose does not have a true melting point but decomposes over a range of temperatures, and that held long enough at temperatures well below 160 °C it will begin to caramelise; the figures above are best read as the temperatures at which caramelisation becomes rapid. In a syrup the water must first boil off, and the temperature of a sugar syrup rises only as its water content falls, so a syrup begins to colour only when it is nearly all sugar. Acid and the enzyme invertase split sucrose into glucose and fructose, and a syrup containing them browns at a lower temperature and resists crystallising.
 
+## A short history
+
+Cooks relied on browning long before it was understood. Roasting before a fire, baking bread, toasting grain and roasting coffee all depend on it, and cooks of every period judged the colour of a roast or a loaf by eye. Maillard's work of 1912 was concerned with the chemistry of the body rather than of cooking, and it drew little attention for decades. Its importance to food was recognised in the 1940s, when the browning and stale flavours that developed in dried foods held in storage prompted research into the reaction, and in 1953 the American chemist John Hodge, of the United States Department of Agriculture, published the scheme of its stages that food chemists still use. Caramel belongs to the older craft of the confectioner, who worked syrups through a sequence of named stages judged by dropping a little into cold water, long before a thermometer could measure them.
+
 ## Where each occurs in cooking
 
 In most savoury cooking the Maillard reaction is the more important. Meat contains very little free sugar but enough, together with sugars released as the surface heats, to brown readily, and its crust is overwhelmingly a Maillard product. The browned residue in a pan, the fond, is the same chemistry, and it dissolves when the pan is deglazed. Bread crust, roasted nuts and seeds, coffee, cocoa, malt and fried potatoes are Maillard products, as is the colour of milk-rich sauces and doughs, in which lactose and milk proteins react together.
@@ -56,6 +60,21 @@ One Maillard product is of concern for health. Acrylamide forms when the amino a
       { work: "fsanz" },
     ],
     related: ["maillard-reaction", "caramelisation", "searing", "fond", "roasting-vegetables", "water-in-cooking"],
+    practice: [
+      {
+        name: "Deeply browned onions",
+        serves: 6,
+        shows:
+          "The Maillard reaction and caramelisation together, at the slow pace a vegetable allows. The onions must first lose their water before they can brown, and the brown residue they leave on the pan, dissolved back in with a splash of water, is the same chemistry as a meat fond.",
+        ingredients: ["1.2 kg brown onions, halved and thinly sliced", "30 g butter", "1 tbsp olive oil", "1 tsp salt", "water, as needed"],
+        steps: [
+          "Heat the butter and oil in a wide, heavy pan over a medium heat. Add the onions and the salt, which helps draw out their water, and stir to coat.",
+          "Cook for about 15 minutes, stirring occasionally, until the onions have softened and released their liquid and it has mostly evaporated. They will still be pale.",
+          "Lower the heat to medium-low and keep cooking, stirring every few minutes, for 30 to 45 minutes more. As a brown film forms on the base of the pan, add 2 tablespoons of water and scrape it up into the onions. Repeat each time the film forms.",
+          "Stop when the onions are a deep, even chestnut brown and jammy. They keep for a week in the refrigerator and serve as the base of onion soup, a tart or a sauce. A pinch of bicarbonate of soda added at the start shortens the time considerably and softens them further, at some cost to their texture.",
+        ],
+      },
+    ],
   },
   {
     slug: "proteins-and-heat",
@@ -104,7 +123,11 @@ The paradox of braising follows from this. The muscle fibres of a braised cut ar
 
 Fish muscle is built for a life supported by water, and it differs from the muscle of land animals in ways that matter to the cook. Its fibres are short and arranged in thin flakes, called myotomes, separated by sheets of thin connective tissue. Its collagen has fewer cross-links and dissolves to gelatine at temperatures well below those needed for the collagen of meat, so cooked fish falls apart into flakes rather than needing long cooking to tenderise.
 
-Fish proteins also coagulate at lower temperatures. The myosin of cold-water fish begins to denature at around 40 °C, and most fish are moist and just opaque at an internal temperature of 50 to 55 °C, and dry and crumbly by 60 °C. The range between underdone and overdone is therefore narrower than for meat. The muscle of some species also contains enzymes that break down protein and remain active until the flesh is close to 60 °C, so such fish cooked very slowly, and held long in that range, can turn soft or mushy.`,
+Fish proteins also coagulate at lower temperatures. The myosin of cold-water fish begins to denature at around 40 °C, and most fish are moist and just opaque at an internal temperature of 50 to 55 °C, and dry and crumbly by 60 °C. The range between underdone and overdone is therefore narrower than for meat. The muscle of some species also contains enzymes that break down protein and remain active until the flesh is close to 60 °C, so such fish cooked very slowly, and held long in that range, can turn soft or mushy.
+
+## A short history
+
+Cooks made use of the narrow ranges of protein long before they could measure them. In Japan, eggs left in the water of hot springs, which emerges well below boiling, set into *onsen tamago*: the yolk thick but soft and the white barely held, the reverse of a boiled egg, since in that range the yolk sets before most of the white. The French bain-marie, in which custards and terrines are cooked in a bath of water held below the boil, rests on the same principle of keeping the medium close to the temperature the food should reach. The meat thermometer came into general use in the twentieth century, and in the 1970s the French chef Georges Pralus, working for the Troisgros restaurant, developed a method of cooking foie gras sealed in plastic in a bath at a controlled low temperature, which became the technique known as sous vide. The cheap, accurate digital thermometer and the domestic water bath have since made the figures in this article practical working temperatures for the home cook.`,
     sources: [
       { work: "mcgee", where: "Chapter 15, The Four Basic Food Molecules" },
       { work: "mcgee", where: "Chapter 2, Eggs" },
@@ -113,6 +136,34 @@ Fish proteins also coagulate at lower temperatures. The myosin of cold-water fis
       { work: "food-lab" },
     ],
     related: ["denature", "doneness-temperatures", "the-egg", "what-meat-is", "slow-cooking-tough-cuts", "cooking-fish-through"],
+    practice: [
+      {
+        name: "Onsen eggs",
+        serves: 4,
+        shows:
+          "The proteins of an egg setting one after another. Held at about 65 °C, the yolk thickens while ovalbumin, most of the white's protein, never reaches the temperature at which it sets, so the white stays soft and milky.",
+        ingredients: ["4 eggs, straight from the refrigerator", "2 tsp soy sauce", "2 tsp mirin", "60 ml water", "1 spring onion, thinly sliced"],
+        steps: [
+          "Fill a saucepan with about 2 l of water and heat it to 65 °C, measured with a thermometer. Lower the eggs in gently.",
+          "Hold the water between 64 and 66 °C for 40 minutes, checking every few minutes and adjusting the heat, or moving the pan on and off the lowest flame. A larger volume of water holds its temperature more steadily.",
+          "Meanwhile warm the soy sauce, mirin and water together and divide them between four small bowls.",
+          "Crack each egg into a bowl. The white will be loose and opaque and the yolk thick and soft. Scatter over the spring onion. Eggs cooked in this way are not cooked enough for those advised to avoid lightly cooked eggs, as the entry on raw and lightly cooked eggs explains.",
+        ],
+      },
+      {
+        name: "Gently poached chicken breast",
+        serves: 4,
+        shows:
+          "Keeping the medium close to the target. Water held well below the boil brings the centre of the breast to 75 °C while the outside goes only a little past it, so the meat loses far less juice than breast boiled or roasted hard.",
+        ingredients: ["2 chicken breasts, about 250 g each", "1.5 l water", "1 tbsp salt", "3 slices ginger", "2 spring onions, cut into lengths"],
+        steps: [
+          "Put the water, salt, ginger and spring onions in a saucepan just large enough to hold the breasts in one layer, and bring it to the boil. Lower the breasts in, then turn the heat down to the lowest setting.",
+          "Hold the water at 80 to 85 °C, where it steams and shows an occasional bubble at most, for 15 to 20 minutes, until a thermometer in the thickest part of each breast reads 75 °C.",
+          "Lift the breasts out and rest them for 5 minutes before slicing. Compare the slices with chicken breast that has been boiled: the poached meat is moist and evenly opaque to the edge.",
+          "Use the chicken in salads, sandwiches and noodle soups, with the strained poaching liquid as a light broth.",
+        ],
+      },
+    ],
   },
   {
     slug: "starch",
@@ -143,6 +194,10 @@ Starch must be dispersed before it is heated, or the outer granules of each clum
 
 Acid weakens starch thickening by breaking the chains into shorter pieces, particularly with prolonged heating, and acidic fillings are often thickened at the end or with extra starch. Egg yolk contains an enzyme, amylase, that digests starch. A pastry cream or other custard thickened with both eggs and flour is therefore brought briefly to the boil to destroy the enzyme; one that is not can set and then turn thin and runny over the following hours.
 
+## A short history
+
+The starchy staples were among the first plants to be domesticated: wheat and barley in the Fertile Crescent, rice in China, maize in Mexico and the potato in the Andes. The Andes also gave one of the oldest ways of keeping starch, *chuño*, potatoes freeze-dried by being left out through alternate nights of frost and days of sun at high altitude, then trodden to press out their water. Refined starch as a kitchen thickener is more recent. Cornflour was first manufactured in quantity in the middle of the nineteenth century, in Britain and the United States, and was sold for blancmanges, custards and sauces. In Australia *wheaten cornflour*, made from wheat despite the name, has long been sold beside maize cornflour, and older Australian sponge recipes use it for a fine, tender crumb.
+
 ## Retrogradation and staling
 
 As gelatinised starch cools, its molecules gradually realign and bond to one another again, forming new crystalline regions and squeezing out some of the water they held. This process is called retrogradation. Amylose, with its long straight chains, retrogrades within hours of cooling, and its bonding sets a starch-thickened sauce to a gel and gives a cooled pudding its firmness. Amylopectin, with its many short branches, retrogrades much more slowly, over days.
@@ -168,6 +223,21 @@ Some starch escapes digestion in the small intestine and passes to the large int
       { work: "food-lab" },
     ],
     related: ["gelatinise", "gels-and-thickening", "thickening-a-sauce", "roux", "rice", "potatoes-waxy-and-floury"],
+    practice: [
+      {
+        name: "Chocolate cornflour pudding",
+        serves: 4,
+        shows:
+          "Gelatinisation and the set that follows it. The milk does not thicken until it nears the boil, when the cornflour granules swell, and the pudding firms further as it cools and its amylose bonds again.",
+        ingredients: ["500 ml milk", "35 g cornflour", "75 g caster sugar", "25 g cocoa powder", "salt, a pinch", "20 g butter", "1 tsp vanilla extract"],
+        steps: [
+          "Whisk the cornflour, sugar, cocoa and salt together in a saucepan, then whisk in about 125 ml of the cold milk to make a smooth paste with no lumps. Whisk in the rest of the milk.",
+          "Set the pan over a medium heat and stir constantly with a whisk or spatula, reaching into the corners. For several minutes nothing appears to happen; then, as the milk approaches the boil, it thickens quickly.",
+          "Once it bubbles, keep stirring gently for a minute more so that the starch is fully swollen and has lost its raw taste. Do not beat it hard, which breaks the swollen granules.",
+          "Off the heat, stir in the butter and vanilla. Pour it into four glasses or bowls, press baking paper onto the surface to stop a skin forming, and chill for at least 2 hours, during which it sets to a soft gel.",
+        ],
+      },
+    ],
   },
   {
     slug: "emulsions",
@@ -197,6 +267,10 @@ Stabilisers work by thickening the continuous phase so that droplets move slowly
 Some emulsions are made to last only minutes. A vinaigrette whisked from oil and vinegar, in the conventional proportion of about three parts oil to one of acid, holds together only briefly, because its droplets are large and it contains little or no emulsifier. Adding mustard, a little egg yolk, honey or pureed shallot slows separation considerably, and a vinaigrette made in a blender, with smaller droplets, lasts longer. A temporary emulsion is reformed by whisking or shaking again before use.
 
 Others are made to remain stable for days or longer. A well-made mayonnaise has droplets a few thousandths of a millimetre across, each fully coated with yolk emulsifiers and crowded into a small volume of water, and it does not separate at room or refrigerator temperature. Commercial mayonnaise adds stabilisers to extend this further.
+
+## A short history
+
+The emulsified sauces came late to the European repertoire. The oldest is the garlic and oil sauce of Provence and Catalonia, aïoli and *allioli*, which in its Catalan form is properly made without egg, the pounded garlic alone holding the oil. Mayonnaise appears in French cookery books at the beginning of the nineteenth century. The origin of its name is disputed, and the familiar story that it commemorates the French capture of Mahón, on Minorca, in 1756 is one of several accounts, none of them documented. Hollandaise, despite its name, is a French sauce. Escoffier made mayonnaise the basis of the family of cold sauces and hollandaise of the warm butter sauces, and the professional kitchen still teaches them so. An understanding of why they hold together came only in the twentieth century, with the chemistry of surfaces and of emulsifiers, much of it developed for manufactured foods.
 
 ## Mayonnaise
 
@@ -229,6 +303,29 @@ Many dishes contain short-lived emulsions that the cook makes without naming the
       { work: "food-lab" },
     ],
     related: ["emulsion", "mayonnaise-and-aioli", "hollandaise-and-bearnaise", "beurre-blanc", "vinaigrette", "monter-au-beurre"],
+    practice: [
+      {
+        name: "Mayonnaise by hand",
+        serves: 8,
+        shows:
+          "A stable emulsion built droplet by droplet. The oil goes in a few drops at a time until the yolk's emulsifiers have coated enough droplets to thicken the sauce, after which it can be added faster; a little water or acid gives the crowded droplets room when it becomes too stiff.",
+        ingredients: [
+          "2 egg yolks, at room temperature",
+          "1 tsp Dijon mustard",
+          "1/2 tsp salt",
+          "1 tbsp lemon juice",
+          "250 ml grapeseed oil",
+          "1 tsp water, if needed",
+        ],
+        steps: [
+          "Set a mixing bowl on a damp cloth so that it does not move. Whisk the yolks, mustard, salt and half the lemon juice together for about 30 seconds.",
+          "Whisking constantly, add the oil a few drops at a time. After about 60 ml has gone in, the mixture will have thickened and turned paler; this is the emulsion forming.",
+          "Now add the oil in a thin, steady stream, whisking all the while. When the sauce becomes very stiff and looks greasy rather than glossy, whisk in the rest of the lemon juice, or the water, before adding more oil.",
+          "When all the oil is in, taste for salt and acid. If at any point the sauce separates, start again with a fresh yolk in a clean bowl and whisk the broken sauce into it a little at a time.",
+          "Use clean eggs with uncracked shells, keep the mayonnaise covered in the refrigerator, and eat it within a day. The entry on raw and lightly cooked eggs explains who should avoid it.",
+        ],
+      },
+    ],
   },
   {
     slug: "gels-and-thickening",
@@ -275,7 +372,11 @@ Agar is strong. It gels at well under 1 per cent by weight: recipes for a firm, 
 
 The oldest method of thickening a sauce is to remove water. Boiling a stock or a braising liquid concentrates everything dissolved in it, so that the gelatine, sugars, proteins and fine particles that were too dilute to have any effect become concentrated enough to thicken it. A stock rich in gelatine from bones and connective tissue will, reduced far enough, coat a spoon and set to a firm jelly when cold; a demi-glace is a sauce thickened in large part this way. Reduction also intensifies flavour, salt included, and a sauce to be reduced is salted only at the end.
 
-Reduction has limits. A liquid with little gelatine or other thickener in it concentrates in flavour without gaining much body, and long boiling can drive off aromas and darken or dull the flavour. Many classical sauces therefore combine a moderate reduction with another thickener, such as a little starch, an emulsion of butter, or a liaison of egg yolk and cream added at the end.`,
+Reduction has limits. A liquid with little gelatine or other thickener in it concentrates in flavour without gaining much body, and long boiling can drive off aromas and darken or dull the flavour. Many classical sauces therefore combine a moderate reduction with another thickener, such as a little starch, an emulsion of butter, or a liaison of egg yolk and cream added at the end.
+
+## A short history
+
+For centuries a clear, moulded jelly was a mark of skill and of expense. Medieval and later cooks extracted gelatine by long boiling of calves' feet, of hartshorn, the shavings of deer antler, and of isinglass, a gelatine prepared from the swim bladders of sturgeon, then clarified the liquid through cloth and egg white; a great jelly took a kitchen a day or more. Manufactured gelatine, sold in sheets and then as powder from the later nineteenth century, made the jelly an everyday dessert. Agar has a parallel history in Japan, where tradition dates its discovery to the seventeenth century, when a seaweed jelly put out in the winter cold froze and dried into a light, porous mass that could be stored and dissolved again. It entered Western science in the 1880s, when Robert Koch's laboratory adopted it as a firm medium for growing bacteria, since, unlike gelatine, it does not melt at the temperature of the body. Pectin was isolated and named in the 1820s by the French chemist Henri Braconnot, from the Greek for congealed.`,
     sources: [
       { work: "mcgee", where: "Chapter 11, Sauces" },
       { work: "mcgee", where: "Chapter 15, The Four Basic Food Molecules" },
@@ -284,6 +385,42 @@ Reduction has limits. A liquid with little gelatine or other thickener in it con
       { work: "cookwise" },
     ],
     related: ["starch", "thickening-a-sauce", "jam-and-pectin", "custards", "reduce", "glace"],
+    practice: [
+      {
+        name: "Vanilla panna cotta",
+        serves: 6,
+        shows:
+          "A gelatine gel at the soft end of its range. About 1 per cent gelatine sets the cream just firmly enough to hold, and the gel melts at the temperature of the mouth.",
+        ingredients: [
+          "6 g powdered gelatine",
+          "60 ml cold water",
+          "450 ml thickened cream",
+          "150 ml milk",
+          "80 g caster sugar",
+          "1 vanilla bean, split lengthwise",
+        ],
+        steps: [
+          "Sprinkle the gelatine over the cold water in a small bowl and leave it for 5 minutes to soften. Each grain swells separately, which keeps it from forming lumps.",
+          "Put the cream, milk and sugar in a saucepan, scrape in the vanilla seeds and add the pod. Heat, stirring, until the sugar has dissolved and the cream is steaming, about 70 °C. Do not let it boil.",
+          "Off the heat, remove the pod and stir in the softened gelatine until it has completely dissolved. Set the pan in a bowl of iced water and stir gently until the mixture begins to thicken slightly, which keeps the vanilla seeds suspended rather than sinking.",
+          "Pour it into six 125 ml glasses or moulds and refrigerate for at least 6 hours, or overnight. The set continues to firm for a day.",
+          "To turn one out, dip the mould in hot water for a few seconds and invert it onto a plate. For a firmer set that unmoulds more reliably, use 8 g of gelatine.",
+        ],
+      },
+      {
+        name: "Fresh pineapple jelly set with agar",
+        serves: 6,
+        shows:
+          "Agar against the limits of gelatine. Raw pineapple juice contains an enzyme that digests gelatine and would leave it liquid; agar, a carbohydrate, is untouched by it, and it sets at room temperature in minutes.",
+        ingredients: ["1 pineapple, peeled, cored and chopped", "150 ml water", "60 g caster sugar", "4 g agar powder", "1 tbsp lime juice"],
+        steps: [
+          "Blend the pineapple until smooth and press it through a fine sieve. Measure 450 ml of juice and warm it gently to about 50 °C.",
+          "Whisk the agar and sugar into the water in a small saucepan. Bring it to the boil, whisking, and boil for 2 minutes, until the agar has completely dissolved.",
+          "Take the pan off the heat and whisk in the warm pineapple juice and the lime juice. Working quickly, before it begins to set, pour it into six small moulds or a shallow dish.",
+          "It will set within 20 to 30 minutes at room temperature, then chill it. The jelly is firmer and breaks more cleanly than a gelatine jelly, and it will not melt on a warm day.",
+        ],
+      },
+    ],
   },
   {
     slug: "taste-and-flavour",
@@ -339,6 +476,28 @@ The heat of chilli, the pungency of mustard, wasabi and horseradish and the cool
 Because the tastes interact, seasoning is not a matter of adding each in a fixed amount but of bringing them into a balance in which none dominates and the food's own flavour comes forward. The balance wanted differs between cuisines and between dishes. Thai cooking often brings sweetness, sourness, saltiness and chilli heat to high levels together, while a French consommé or a Japanese clear soup depends on restraint. Nosrat's *Salt, Fat, Acid, Heat* is organised around the idea, treating the adjustment of salt and acid in particular as the means by which a cook corrects a dish. The method of tasting and adjusting, and the order in which the elements are considered, are set out in the article on seasoning a dish.`,
     sources: [{ work: "mcgee" }, { work: "sfah" }, { work: "thesaurus" }, { work: "modernist" }, { work: "food-lab" }],
     related: ["umami", "seasoning-a-dish", "pairing-flavours", "chillies-and-their-heat", "salt", "acid"],
+    practice: [
+      {
+        name: "Vietnamese dipping sauce",
+        serves: 6,
+        shows:
+          "The basic tastes balanced against one another at high levels. Fish sauce brings salt and umami, lime juice sourness, sugar sweetness and chilli heat, and the sauce is built by tasting until none of them dominates.",
+        ingredients: [
+          "60 ml fish sauce",
+          "60 ml lime juice",
+          "50 g caster sugar",
+          "120 ml warm water",
+          "1 clove garlic, finely chopped",
+          "1 bird's eye chilli, thinly sliced",
+        ],
+        steps: [
+          "Stir the sugar into the warm water until it has dissolved.",
+          "Add the lime juice and taste it: it should taste like a sweet, sharp lemonade.",
+          "Add the fish sauce a little at a time, tasting after each addition. Stop when the sauce tastes savoury and balanced rather than salty, sour or sweet; the amount needed depends on the brand of fish sauce and the limes.",
+          "Add the garlic and chilli and leave it for 10 minutes for their flavour to come through. Taste it once more with whatever it will accompany, such as spring rolls, grilled pork or a noodle salad, and adjust the lime or sugar.",
+        ],
+      },
+    ],
   },
   {
     slug: "caramelisation",

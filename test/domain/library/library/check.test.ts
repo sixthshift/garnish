@@ -39,6 +39,9 @@ describe("libraryProblems", () => {
     expect(libraryProblems([term("fond", { practice: [{ ...practice, steps: [] }] })])).toContain('fond: "Shin" needs ingredients and steps');
     expect(libraryProblems([term("fond", { practice: [{ ...practice, serves: 0 }] })])).toContain('fond: "Shin" serves a whole number');
     expect(libraryProblems([term("fond", { practice: [{ ...practice, shows: " " }] })])).toContain('fond: what "Shin" shows is blank');
+    expect(libraryProblems([term("fond", { practice: [practice] }), term("jus", { practice: [{ ...practice, name: "shin" }] })])).toContain(
+      'jus: "shin" is already practised in fond'
+    );
   });
 
   test("a name that does not resolve", () => {

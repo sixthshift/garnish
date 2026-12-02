@@ -60,7 +60,11 @@ The consequence for the cook is that thin and thick foods call for different tre
 
 Most of the changes that cooking brings about depend on both the temperature reached and the time spent there. Some, such as the setting of egg white or the shrinking of muscle fibres, happen at fairly definite temperatures and quickly once those temperatures are reached. Others proceed gradually over a range of temperatures, faster as the temperature rises. The conversion of collagen to gelatine in a braise of beef shin takes place slowly at 70 °C and considerably faster near 100 °C; the destruction of bacteria, which is a matter of food safety, depends similarly on how long the food is held at a given temperature.
 
-Within limits, time and temperature can be traded against each other. A higher temperature does the work faster but widens the gradient between surface and centre and leaves less margin for error; a lower temperature does it more evenly but takes longer and may not brown the surface at all. A thin steak is seared hard for a minute or two a side, a thick rib roast is roasted gently for hours and browned at the start or the end, and a shin is braised below the boil until its collagen gives way. The article on choosing a method sets out how size, shape and composition lead to each.`,
+Within limits, time and temperature can be traded against each other. A higher temperature does the work faster but widens the gradient between surface and centre and leaves less margin for error; a lower temperature does it more evenly but takes longer and may not brown the surface at all. A thin steak is seared hard for a minute or two a side, a thick rib roast is roasted gently for hours and browned at the start or the end, and a shin is braised below the boil until its collagen gives way. The article on choosing a method sets out how size, shape and composition lead to each.
+
+## A short history
+
+The understanding of heat as a form of energy, rather than a substance, is recent. Through the eighteenth century most natural philosophers held that heat was *caloric*, a weightless fluid that flowed from hot bodies into cold ones. Benjamin Thompson, Count Rumford, argued against the idea in 1798 from his observation that the boring of cannon in the Munich arsenal went on producing heat for as long as the work continued, and he brought the same experimental habit to the kitchen. His essays on fireplaces and kitchen utensils, written around the turn of the nineteenth century, criticised the open fire for sending most of its heat up the chimney and proposed enclosed fireplaces and roasters in which the heat could be contained and regulated. He also recorded that a shoulder of mutton left overnight in a machine he had built for drying potatoes was found in the morning to be cooked through, tender and well flavoured, an early observation of what low temperatures and long times can do. Joseph Fourier's mathematical account of conduction, published in 1822, supplied the law by which heat moves through a solid, and from it follows the rule, given above, that the time to heat the centre of a piece of food rises with the square of its thickness.`,
     sources: [
       { work: "mcgee", where: "Chapter 14, Cooking Methods and Utensil Materials" },
       { work: "modernist" },
@@ -74,6 +78,21 @@ Within limits, time and temperature can be traded against each other. A higher t
       "choosing-a-method",
       "carryover-cooking",
       "low-and-slow-and-sous-vide",
+    ],
+    practice: [
+      {
+        name: "Beef sirloin roasted in a low oven",
+        serves: 6,
+        shows:
+          "A thick piece cooked with the medium only a little above its target. The low oven keeps the gradient between surface and centre shallow, so the meat is pink almost to the edge, and the brief sear at the end supplies the browning the low oven cannot.",
+        ingredients: ["1.2 kg beef sirloin, in one piece", "12 g salt", "1 tbsp vegetable oil", "20 g butter", "black pepper, to taste"],
+        steps: [
+          "Salt the beef on all sides the day before and keep it uncovered on a rack in the refrigerator. Take it out an hour before cooking.",
+          "Heat the oven to 120 °C (100 °C fan). Set the beef on a rack in a roasting tin and roast it until a thermometer in the centre reads 50 to 52 °C, which takes about 1¼ to 1¾ hours depending on the thickness of the piece. Begin checking after an hour.",
+          "Heat the oil in a heavy frying pan over a high heat until it smokes. Brown the beef on all sides, adding the butter for the last minute, about 4 to 5 minutes in all. The dry surface left by the oven browns quickly.",
+          "Rest the beef for 5 minutes, grind over pepper, and slice it across the grain. Note how narrow the grey band beneath the crust is compared with beef roasted in a hot oven.",
+        ],
+      },
     ],
   },
   {
@@ -122,6 +141,10 @@ The quantity of water in a food is not the only measure that matters; how freely
 
 Water activity is the principle behind several methods of preservation. Most bacteria that cause food poisoning cannot grow below a water activity of about 0.91, though *Staphylococcus aureus* tolerates conditions down to about 0.86. Most yeasts and moulds stop growing at around 0.8 to 0.88, but a few specialised species, the ones that spoil jam and dried fruit, grow down to about 0.6. Below that, as in honey, dried pasta and crisp biscuits, no microbe can grow. Salting, curing, sugaring and drying preserve food by lowering its water activity. Water activity also affects texture: biscuits and crackers go soft when they absorb moisture from the air, and dried fruit stays chewy because sugar holds its water.
 
+## A short history
+
+Two of the properties described here were established in the seventeenth and eighteenth centuries. In 1679 the French physicist Denis Papin, then working in London, demonstrated his *steam digester*, a closed iron vessel with a weighted valve in which bones were softened in water heated beyond its ordinary boiling point. It was the first pressure cooker, and its valve is the ancestor of the regulator on a modern one. Around 1760 the Scottish chemist Joseph Black, at Glasgow, showed that ice takes up heat as it melts, and water as it boils, without rising in temperature, and named the heat so absorbed *latent heat*. Water activity is a twentieth-century idea, owed in large part to the Australian microbiologist William James Scott of the CSIRO, whose work in the 1950s showed that the growth of microbes in food depends on the availability of its water rather than on its quantity.
+
 ## Water in the method
 
 Many methods are defined by how they manage water. Boiling and poaching surround food with it and cap its temperature; steaming does the same with vapour. Searing, roasting, grilling and frying drive water from the surface so that the surface can rise above 100 °C and brown, while the interior, still moist, stays at or below the boiling point. Braising combines the two, browning the food first in a dry pan and then cooking it slowly in liquid. Dehydrating removes water altogether.`,
@@ -132,6 +155,29 @@ Many methods are defined by how they manage water. Boiling and poaching surround
       { work: "modernist" },
     ],
     related: ["what-heat-does", "browning", "boiling-and-simmering", "steaming", "pressure-cooker", "why-food-spoils"],
+    practice: [
+      {
+        name: "Pan-roasted mushrooms",
+        serves: 4,
+        shows:
+          "The boiling point as a ceiling. The mushrooms release their water and simmer in it, pale, at about 100 °C; only when it has evaporated does the pan rise above that temperature and the mushrooms begin to brown.",
+        ingredients: [
+          "600 g Swiss brown mushrooms, quartered",
+          "2 tbsp olive oil",
+          "20 g butter",
+          "2 cloves garlic, finely chopped",
+          "2 sprigs thyme, leaves picked",
+          "salt, to taste",
+          "1 tbsp chopped flat-leaf parsley",
+        ],
+        steps: [
+          "Heat the oil in a wide, heavy frying pan over a medium-high heat. Add the mushrooms in a single layer; if they do not fit, cook them in two batches.",
+          "Cook, stirring occasionally, for 5 to 7 minutes. The mushrooms will shrink and give off liquid, which collects in the pan and bubbles; they do not brown while it remains.",
+          "Keep cooking until the liquid has evaporated and the pan begins to sizzle rather than bubble, then leave the mushrooms undisturbed for a minute at a time, turning them, until they are well browned on several sides, about 5 minutes more.",
+          "Add the butter, garlic and thyme and cook for a minute, until the garlic smells sweet. Season with salt only now, and finish with the parsley.",
+        ],
+      },
+    ],
   },
   {
     slug: "salt",
@@ -168,15 +214,9 @@ In meat, salt has a direct effect on texture. At moderate concentrations it diss
 
 *Dry brining* is salting the meat directly and leaving it uncovered in the refrigerator, usually for one to three days for large cuts. The salt first draws liquid from the surface by osmosis; the salt dissolves in this liquid, and over the following hours the brine is absorbed back into the meat, carrying the salt with it. A common quantity is about 1 per cent of the weight of the meat in salt, or a little more. Dry-brined meat is seasoned more deeply and holds its juices better, as with wet brining, but without the added water, and its surface dries in the refrigerator so that it browns well. Many cooks, López-Alt among them, prefer dry brining to wet brining for this reason.
 
-## When to salt meat
+## A short history
 
-The timing of salting meat matters because of the sequence just described. López-Alt's tests on steak found that meat salted immediately before cooking browns well, because the salt has not yet drawn out liquid; that meat salted between a few minutes and about forty minutes before cooking has a wet surface and browns poorly; and that meat salted forty minutes or more before cooking has reabsorbed that liquid and browns well, with the salt beginning to work its way inward. Salting a day or more ahead gives the best seasoning and texture in thick cuts. For thin cuts, fish and minced meat, which are affected more quickly, shorter times are usual; salt mixed into minced meat well in advance makes sausages and burgers springy and dense, which suits a sausage but not a burger.
-
-## Salting cooking water
-
-Pasta, rice and vegetables cooked in water absorb some of that water and with it some of the salt. Salting the water is therefore the only means of seasoning them throughout. The concentration commonly recommended for pasta is about 1 per cent, or 10 grams of salt per litre, and up to about 1.5 per cent for those who like it saltier; 10 grams per litre is a widely used rule. The familiar instruction that pasta water should be as salty as the sea is not to be taken literally, since sea water contains about 3.5 per cent salt, which would make the pasta unpleasantly salty. A cook who also intends to use the pasta water to finish a sauce should allow for the salt it contains.
-
-Salt raises the boiling point of water only negligibly at these concentrations, by well under 1 °C. Its purpose is seasoning alone. Green vegetables blanched in well-salted water are better seasoned, and some cooks report that they keep their colour better, though the effect of salt on colour at ordinary concentrations is slight.
+Salt has been produced wherever people settled, by evaporating sea water in shallow pans, by boiling the brine of salt springs, and by mining the rock salt of ancient seabeds, and the trade in it shaped roads and towns. The Via Salaria, among the oldest roads leading to Rome, took its name from the salt carried along it. Because everyone needed it, governments taxed it: the French *gabelle* was among the most resented taxes of the old regime, and the British salt tax in India was the target of Gandhi's march to the sea at Dandi in 1930. Before refrigeration, salt was the principal means of keeping meat and fish, and salt cod, ham, anchovies, soy sauce and fish sauce all began as ways of preserving food before they were valued for their flavour. In Australia salt has been made by solar evaporation since the nineteenth century, and the large saltfields of the Western Australian coast now produce far more than the country uses, most of it for export.
 
 ## Types of salt
 
@@ -188,7 +228,17 @@ Salt for the kitchen is either mined from deposits left by ancient seas or obtai
 
 Because crystals differ in size and shape, the same volume of different salts contains different weights of salt. A teaspoon of fine table salt weighs about 6 grams; a teaspoon of Morton kosher salt about 4.8 grams; a teaspoon of Diamond Crystal kosher salt, whose hollow crystals pack loosely, about 2.8 grams. Flake salts are lighter still by volume. A recipe that calls for a teaspoon of kosher salt can therefore be twice as salty if made with table salt. A pinch, which is a matter of the fingers rather than of volume, likewise varies with the crystal: a pinch of flakes holds much less salt than a pinch of fine salt.
 
-For brines, cures and baking, where the quantity of salt matters, it is more reliable to weigh salt than to measure it by volume. For everyday seasoning, a cook who uses one kind of salt consistently learns how much a pinch of it contains, and tastes the food to confirm.`,
+For brines, cures and baking, where the quantity of salt matters, it is more reliable to weigh salt than to measure it by volume. For everyday seasoning, a cook who uses one kind of salt consistently learns how much a pinch of it contains, and tastes the food to confirm.
+
+## When to salt meat
+
+The timing of salting meat matters because of the sequence described under dry brining. López-Alt's tests on steak found that meat salted immediately before cooking browns well, because the salt has not yet drawn out liquid; that meat salted between a few minutes and about forty minutes before cooking has a wet surface and browns poorly; and that meat salted forty minutes or more before cooking has reabsorbed that liquid and browns well, with the salt beginning to work its way inward. Salting a day or more ahead gives the best seasoning and texture in thick cuts. For thin cuts, fish and minced meat, which are affected more quickly, shorter times are usual; salt mixed into minced meat well in advance makes sausages and burgers springy and dense, which suits a sausage but not a burger.
+
+## Salting cooking water
+
+Pasta, rice and vegetables cooked in water absorb some of that water and with it some of the salt. Salting the water is therefore the only means of seasoning them throughout. The concentration commonly recommended for pasta is about 1 per cent, or 10 grams of salt per litre, and up to about 1.5 per cent for those who like it saltier; 10 grams per litre is a widely used rule. The familiar instruction that pasta water should be as salty as the sea is not to be taken literally, since sea water contains about 3.5 per cent salt, which would make the pasta unpleasantly salty. A cook who also intends to use the pasta water to finish a sauce should allow for the salt it contains.
+
+Salt raises the boiling point of water only negligibly at these concentrations, by well under 1 °C. Its purpose is seasoning alone. Green vegetables blanched in well-salted water are better seasoned, and some cooks report that they keep their colour better, though the effect of salt on colour at ordinary concentrations is slight.`,
     sources: [
       { work: "sfah", where: "Salt" },
       { work: "food-lab" },
@@ -197,6 +247,43 @@ For brines, cures and baking, where the quantity of salt matters, it is more rel
       { work: "fsanz" },
     ],
     related: ["salts", "brining-and-dry-brining", "osmosis", "seasoning-a-dish", "curing", "taste-and-flavour"],
+    practice: [
+      {
+        name: "Dry-brined roast chicken",
+        serves: 4,
+        shows:
+          "Salt given time to work. Over a day or two the salt draws liquid from the surface, dissolves in it and is carried back into the meat, seasoning it through and loosening its proteins so that it holds more juice, while the uncovered skin dries and roasts crisp.",
+        ingredients: ["1.8 kg whole chicken", "18 g salt", "1 lemon, halved", "4 sprigs thyme", "1 tbsp olive oil"],
+        steps: [
+          "One or two days before cooking, pat the chicken dry inside and out. Sprinkle the salt evenly over the skin and inside the cavity, using a little more on the thick parts of the breast and thighs.",
+          "Set the chicken on a rack over a tray and leave it uncovered in the refrigerator. After an hour or two the skin will look wet; by the next day the liquid will have been drawn back in and the skin will look dry and taut.",
+          "Heat the oven to 220 °C (200 °C fan). Put the lemon and thyme in the cavity, rub the skin with the oil and set the chicken breast up in a roasting tin. Do not salt it again.",
+          "Roast for 1 to 1¼ hours, until the skin is deep golden and a thermometer in the thickest part of the thigh, away from the bone, reads 75 °C. Check the thickest part of the breast as well.",
+          "Rest the chicken for 15 minutes before carving. Taste the meat from the centre of the breast, which is seasoned through rather than only at the surface.",
+        ],
+      },
+      {
+        name: "Tzatziki",
+        serves: 6,
+        shows:
+          "Osmosis put to use. Salt draws water from the grated cucumber through its cell walls, and squeezing it out keeps that water from thinning the yoghurt.",
+        ingredients: [
+          "2 Lebanese cucumbers, coarsely grated",
+          "1 tsp salt",
+          "500 g Greek-style yoghurt",
+          "1 clove garlic, finely grated",
+          "1 tbsp lemon juice",
+          "2 tbsp chopped dill",
+          "1 tbsp extra virgin olive oil",
+        ],
+        steps: [
+          "Toss the cucumber with the salt in a sieve set over a bowl and leave it for 20 to 30 minutes. A surprising quantity of liquid collects in the bowl.",
+          "Gather the cucumber in a clean tea towel and squeeze it firmly until little more liquid comes out.",
+          "Stir the cucumber into the yoghurt with the garlic, lemon juice and dill. Taste it before adding any more salt, since the cucumber carries some with it.",
+          "Spoon it into a bowl and pour over the oil. It keeps for two days in the refrigerator without turning watery.",
+        ],
+      },
+    ],
   },
   {
     slug: "fat",
@@ -241,6 +328,10 @@ Fat makes food tender and moist. In meat, fat marbled through the muscle lubrica
 
 Fat is also the basis of many sauces. Oil or melted butter can be dispersed as fine droplets through a watery liquid to form an *emulsion*, as in mayonnaise, hollandaise and vinaigrette, giving body and a smooth, coating texture. Butter whisked into a reduced pan sauce at the end, the technique called *monter au beurre*, gives the sauce gloss and body in the same way. The article on emulsions describes how they are formed and kept stable.
 
+## A short history
+
+The fat a cuisine cooks in has long followed its geography. Around the Mediterranean, where the olive grows, olive oil has been the cooking fat since antiquity. In northern and central Europe, where it does not, cooks relied on butter, lard and the fat of geese and other animals. Across much of Asia the oils of sesame, peanuts, soybeans and rapeseed were pressed for cooking, with lard important in Chinese kitchens. Industry added new fats in the nineteenth and twentieth centuries: margarine was devised in France in 1869 by Hippolyte Mège-Mouriès as a cheap substitute for butter, and hydrogenated vegetable shortening followed early in the twentieth century. In Australian kitchens of the nineteenth and early twentieth centuries the cooking fats were mostly animal, beef and mutton dripping saved from the roast, lard and butter. Vegetable oils took their place over the following decades, and canola, bred from rapeseed in Canada in the 1970s to be low in erucic acid, is now the oilseed most widely grown in Australia.
+
 ## Rendering
 
 *Rendering* is the melting of fat out of the tissue that holds it. Animal fat is stored in cells bound by connective tissue, and gentle heat melts the fat and allows it to flow out, leaving crisp remnants of tissue, called cracklings. Rendering is done slowly, at a moderate temperature, so that the fat is released before the tissue and the fat itself brown or burn. Starting with a little water in the pan, which keeps the temperature at 100 °C until it evaporates, helps the fat melt out evenly. The same principle applies in the pan: duck breasts are started skin side down in a cold or moderately hot pan, and bacon in a cold one, so that their fat renders out and the skin or rind crisps before the meat overcooks. Rendered fat, strained and refrigerated, keeps for weeks and is a valuable cooking fat.
@@ -258,6 +349,31 @@ Oils are therefore best kept tightly sealed, in a cool, dark place, and bought i
       { work: "fsanz" },
     ],
     related: ["oils-and-fats", "oils-and-their-smoke-points", "butter", "render", "deep-frying", "emulsions"],
+    practice: [
+      {
+        name: "Warm potato salad with bacon",
+        serves: 4,
+        shows:
+          "Rendering. Bacon started in a cold pan with a little water gives up its fat slowly and crisps, and the rendered fat, sharpened with vinegar, becomes the dressing.",
+        ingredients: [
+          "800 g waxy potatoes, such as kipfler, scrubbed",
+          "1 tbsp salt, for the potato water",
+          "200 g bacon, cut into 1 cm strips",
+          "2 tbsp water",
+          "1 French shallot, finely diced",
+          "2 tbsp red wine vinegar",
+          "1 tsp Dijon mustard",
+          "2 tbsp chopped chives",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Put the potatoes in a saucepan of cold water with the salt, bring them to the boil and simmer for 15 to 20 minutes, until a knife passes through them easily. Drain them and cut them into thick slices while they are still warm.",
+          "Meanwhile put the bacon and the water in a cold frying pan over a medium-low heat. Cook for 10 to 12 minutes, stirring now and then. The water evaporates first, and the fat then melts out until the bacon is crisp and sits in a pool of clear fat.",
+          "Lift out the bacon. Leave about 2 tablespoons of fat in the pan, pouring off any more, add the shallot and cook it gently for a minute, then take the pan off the heat and whisk in the vinegar and mustard.",
+          "Pour the warm dressing over the potatoes, add the bacon and chives, season with pepper and toss gently. Serve warm; the potatoes take up the dressing as they cool.",
+        ],
+      },
+    ],
   },
   {
     slug: "acid",
@@ -298,6 +414,10 @@ The Maillard reaction proceeds more slowly in acidic conditions and faster in al
 
 Acid has a different effect on the browning of cut fruit and vegetables. Apples, pears, avocados, potatoes and bananas brown when cut because an enzyme, polyphenol oxidase, reacts with compounds in the cells once they are exposed to air. Acid slows this enzyme, so lemon juice brushed on cut apples or mixed through guacamole delays browning. Heat destroys the enzyme altogether, and blanched vegetables do not brown in this way.
 
+## A short history
+
+Vinegar is among the oldest prepared foods, since wine or beer left open to the air sours as bacteria convert its alcohol to acetic acid; the English word comes from the French *vin aigre*, sour wine. Roman soldiers and labourers drank it diluted with water as *posca*, and medieval European cooks used vinegar and verjuice as freely as later cooks used lemon. Citrus reached the Mediterranean from Asia, and lemons were grown in the Arab world and in southern Europe by the later Middle Ages, after which their juice gradually took over much of the work verjuice had done. Other cuisines built on their own sources of sourness: tamarind in India and South-East Asia, soured milk and yoghurt across the Middle East and Central Asia, and the rice vinegars of China and Japan. The measure of acidity is modern. The pH scale was devised in 1909 by the Danish chemist Søren Sørensen at the Carlsberg Laboratory in Copenhagen, in the course of work on brewing.
+
 ## Sources of acid
 
 Each source of acid brings its own flavour as well as sourness. Citrus fruits contain mainly citric acid, and their zest contributes aromatic oils with no acid at all. Vinegars contain acetic acid and carry the flavour of what they were made from: wine, cider, rice, malt or sherry. Wine contains tartaric and malic acid and is usually reduced in cooking, which concentrates its acid along with its flavour. Cultured dairy products, such as yoghurt, buttermilk, crème fraîche and sour cream, contain lactic acid, as do fermented vegetables such as sauerkraut and kimchi. Tomatoes contain citric and malic acid. Tamarind, rich in tartaric acid, is the souring agent of much South-East Asian and Indian cooking; sumac, a dried berry with a high content of malic acid, is used in Middle Eastern cooking as a dry souring spice. Verjuice, the juice of unripe grapes, is milder than vinegar; Maggie Beer began making it commercially in the Barossa Valley in 1984, and it has been an Australian pantry ingredient since. Pickles, capers, mustard and many sauces contribute acid to a dish when they are added to it.
@@ -314,6 +434,31 @@ Many dishes benefit from both. A braise cooked with wine and finished with a squ
       { work: "cookwise" },
     ],
     related: ["vinegars", "citrus", "seasoning-a-dish", "ceviche", "quick-pickles", "marinades"],
+    practice: [
+      {
+        name: "Red cabbage braised with apple and vinegar",
+        serves: 6,
+        shows:
+          "Acid keeping a colour and a shape. Without the vinegar, the cabbage's pigments turn blue-grey in cooking, especially in hard water; with it they stay red, and the cabbage softens without collapsing over a long braise.",
+        ingredients: [
+          "1 small red cabbage, about 1 kg, finely shredded",
+          "30 g butter",
+          "1 brown onion, thinly sliced",
+          "2 green apples, peeled, cored and diced",
+          "80 ml red wine vinegar",
+          "2 tbsp brown sugar",
+          "125 ml water",
+          "1 bay leaf",
+          "1 tsp salt",
+        ],
+        steps: [
+          "Melt the butter in a wide, heavy pot with a lid over a medium heat and cook the onion for 5 minutes, until soft.",
+          "Add the cabbage, apples, half the vinegar, the sugar, water, bay leaf and salt, and toss well so that all the cabbage meets the acid. It turns a brighter red at once.",
+          "Cover and cook over a low heat for 45 minutes to an hour, stirring now and then, until the cabbage is tender. Add a little water if the pot becomes dry.",
+          "Uncover, stir in the rest of the vinegar and cook for a few minutes more to drive off excess liquid. Taste and balance the sweetness and acid with a little more sugar or vinegar. It suits roast pork, sausages and duck, and is better made a day ahead.",
+        ],
+      },
+    ],
   },
   {
     slug: "seasoning-a-dish",
@@ -361,5 +506,32 @@ It is often said that a raw potato added to an oversalted soup or stew will abso
 Acid, sweetness and fat cannot remove salt, but they can moderate how salty a dish tastes. A squeeze of lemon, a pinch of sugar, a spoonful of cream or yoghurt, or serving the dish with something rich and unsalted can make a slightly oversalted dish acceptable. They do not help a badly oversalted one, which can only be diluted.`,
     sources: [{ work: "sfah", where: "Salt" }, { work: "sfah", where: "Acid" }, { work: "food-lab" }, { work: "pro-chef" }, { work: "mcgee" }],
     related: ["salt", "acid", "taste-and-flavour", "savoury-depth", "umami", "pairing-flavours"],
+    practice: [
+      {
+        name: "Roast tomato soup, seasoned in stages",
+        serves: 4,
+        shows:
+          "The method of tasting and adjusting, worked through on a dish whose main ingredient varies. Salt goes in at each stage, and the acid, sugar and fat are judged only at the end, against the tomatoes actually used.",
+        ingredients: [
+          "1.2 kg ripe tomatoes, halved",
+          "1 brown onion, cut into wedges",
+          "4 cloves garlic, unpeeled",
+          "3 tbsp olive oil",
+          "salt, to taste",
+          "500 ml vegetable stock",
+          "red wine vinegar, to taste",
+          "caster sugar, to taste",
+          "extra virgin olive oil, to serve",
+          "1 handful basil leaves",
+        ],
+        steps: [
+          "Heat the oven to 200 °C (180 °C fan). Spread the tomatoes, onion and garlic on a baking tray, toss them with the oil and a good pinch of salt, and roast for 40 to 45 minutes, until the tomatoes have collapsed and browned at the edges.",
+          "Squeeze the garlic from its skins and put everything from the tray into a saucepan with the stock. Simmer for 10 minutes, then blend until smooth.",
+          "Taste the soup. If it tastes flat, add salt a pinch at a time, stirring and tasting after each, until the tomato flavour becomes distinct.",
+          "Taste again. If it is correctly salted but heavy, add vinegar a few drops at a time. If it is too sharp, as soup from early or under-ripe tomatoes often is, add sugar a pinch at a time instead. Make one adjustment at a time.",
+          "Serve with a thread of extra virgin olive oil and torn basil, and taste a spoonful with the oil: the fat softens what acid remains. If the soup is to be served cold, chill it and taste it again, since it will need more salt.",
+        ],
+      },
+    ],
   },
 ];

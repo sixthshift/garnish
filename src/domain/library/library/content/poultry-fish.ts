@@ -23,6 +23,12 @@ These differences decide how each part is cooked. Breast meat is lean and fine-g
 
 Raw chicken commonly carries *Salmonella* and *Campylobacter*. Food Standards Australia New Zealand (FSANZ) advises that all poultry, whole, in pieces or minced, be cooked until the centre reaches at least 75 °C, measured with a thermometer at the thickest part. Bacteria are killed by a combination of temperature and time, and some authorities, López-Alt and the authors of *Modernist Cuisine* among them, point out that breast meat held for a few minutes at about 65 °C is made as safe as meat taken briefly to 75 °C, with much less loss of juice. New Zealand's Ministry for Primary Industries publishes such combinations, including 65 °C held for 15 minutes. The FSANZ figure is the one given to households because it needs no timing, and this library uses it wherever a single figure is given. Raw chicken is not washed before cooking, since rinsing spreads bacteria about the sink and bench without removing them from the meat.
 
+## A short history
+
+The domestic chicken descends chiefly from the red junglefowl of South-East Asia. For most of its history it was kept for its eggs, for cockfighting and for ritual as much as for its meat, and a bird for the table was usually a hen past laying or a surplus cockerel. The fast-growing meat chicken is a creation of the twentieth century. It was bred in the United States in the years after the Second World War, when breeding programs, among them the "Chicken of Tomorrow" contests of the late 1940s, selected for birds that put on breast meat quickly on little feed, and the breeds and the large indoor shed spread from there to most of the world.
+
+In Australia chicken was for a long time a dear meat, roasted on Sundays and at Christmas. The commercial chicken meat industry grew from the late 1950s and through the 1960s, the price of chicken fell steadily against that of beef and lamb, and it has since become the most eaten meat in the country. Migration after the war brought other ways with the bird, and the Lebanese charcoal chicken shop, with its garlic sauce, and the Portuguese chicken grilled with piri piri are now as much a part of Australian eating as the English roast.
+
 ## The cuts
 
 Australian chicken is sold whole, as halves, as the leg quarter called a **maryland**, and as separate breasts, thighs, drumsticks, wings and tenderloins. A *fillet* in Australian usage is boneless and usually skinless; a *cutlet* is a piece on the bone, as in the thigh cutlet. The breast and tenderloin together make up the white meat; the thigh and drumstick are the dark. The wing is in between: its meat is pale, but there is little of it, and its skin and connective tissue make it behave more like the leg.
@@ -33,8 +39,59 @@ For quick cooking by dry heat, such as grilling, pan-frying or stir-frying, brea
 
 ## Buying and storing
 
-Fresh chicken should be pale pink to cream, with no grey patches, and should smell of very little. Skin colour depends on feed and breed rather than freshness: a yellow-skinned bird has usually been fed maize. Chicken keeps for two days, or three at most, in the coldest part of the refrigerator at or below 5 °C, on a plate on the lowest shelf so that its juices cannot drip onto other food. It freezes well for several months, and is thawed in the refrigerator, never on the bench. The labels free range, barn-raised and RSPCA Approved are explained in a separate article.`,
+Fresh chicken should be pale pink to cream, with no grey patches, and should smell of very little. Skin colour depends on feed and breed rather than freshness: a yellow-skinned bird has usually been fed maize. Chicken keeps for two days, or three at most, in the coldest part of the refrigerator at or below 5 °C, on a plate on the lowest shelf so that its juices cannot drip onto other food. It freezes well for several months, and is thawed in the refrigerator, never on the bench. The labels free range, barn-raised and RSPCA Approved are explained in a separate article.
+
+## Equipment
+
+Chicken needs little that a kitchen does not already have. A probe thermometer is the one tool that settles the question of doneness, and it serves equally for meat, oil and sugar. Strong kitchen shears cut through the small bones of the back and the wing tips more safely than a knife and spatchcock a bird in a minute, and since they also trim fat, snip herbs and open packets, they are worth buying well. A boning knife with a narrow, slightly flexible blade makes jointing easier, though a sharp chef's knife does the same work. Spring-loaded poultry shears with a curved blade do nothing that good kitchen shears do not, and a vertical roasting stand is no improvement on a rack in a tin. Raw chicken is cut on a board that goes straight into hot, soapy water afterwards, and many cooks keep one board for raw meat alone.`,
     sources: [{ work: "acmf" }, MCGEE_MEAT, { work: "food-lab" }, { work: "fsanz" }],
+    practice: [
+      {
+        name: "Pan-fried chicken breast",
+        serves: 2,
+        shows:
+          "The lean white meat handled as the article advises: salted ahead, pounded to an even thickness so that the thin end does not dry before the thick end is done, and taken from the pan as soon as it reaches 75 °C.",
+        ingredients: ["2 chicken breast fillets, about 250 g each", "1 tsp salt", "1 tbsp olive oil", "20 g butter", "2 sprigs thyme", "½ lemon"],
+        steps: [
+          "Salt the breasts at least an hour ahead, or up to a day ahead, and keep them uncovered on a plate in the refrigerator.",
+          "Lay each breast between two sheets of baking paper and pound the thick end with a rolling pin or the base of a heavy pan until the whole fillet is an even 2 cm thick. Pat them dry.",
+          "Heat the oil in a heavy frying pan over a medium-high heat. Lay the breasts in smooth side down and cook without moving them for 4 to 5 minutes, until the underside is golden brown.",
+          "Turn the breasts, lower the heat to medium and add the butter and thyme. As the butter foams, tilt the pan and spoon it over the chicken. Cook for 3 to 4 minutes more, until a thermometer in the thickest part reads 75 °C.",
+          "Rest the breasts on a warm plate for 5 minutes, squeeze the lemon over them and pour the pan butter over to serve.",
+        ],
+      },
+      {
+        name: "Chicken thigh curry with tomato and yoghurt",
+        serves: 4,
+        shows:
+          "The dark meat's tolerance of long cooking. Thigh simmered for half an hour stays moist and becomes more tender, where breast cooked the same way would turn dry and fibrous.",
+        ingredients: [
+          "1 kg chicken thigh fillets, cut into 4 cm pieces",
+          "1½ tsp salt",
+          "3 tbsp vegetable oil",
+          "2 brown onions, thinly sliced",
+          "4 cloves garlic, crushed",
+          "1 tbsp ginger, finely grated",
+          "2 tsp ground coriander",
+          "1 tsp ground cumin",
+          "1 tsp ground turmeric",
+          "½ tsp chilli powder",
+          "400 g crushed tomatoes",
+          "125 g plain yoghurt",
+          "125 ml water",
+          "2 tsp garam masala",
+          "15 g coriander, chopped",
+        ],
+        steps: [
+          "Toss the chicken with the salt and leave it while the onions cook.",
+          "Heat the oil in a heavy saucepan over a medium heat and cook the onions, stirring often, for 15 to 20 minutes, until soft and a deep golden brown.",
+          "Add the garlic and ginger and cook for a minute. Add the ground coriander, cumin, turmeric and chilli and stir for 30 seconds, until fragrant.",
+          "Add the tomatoes and cook for about 5 minutes, until they have broken down and the oil begins to separate at the edges.",
+          "Add the chicken and stir for about 5 minutes, until the pieces have lost their raw colour. Stir in the yoghurt a spoonful at a time, then the water.",
+          "Partly cover the pan and simmer gently for 30 to 35 minutes, stirring now and then, until the chicken is tender and the sauce has thickened. Stir in the garam masala, taste for salt and scatter with the coriander.",
+        ],
+      },
+    ],
     groups: [
       { title: "Breast and wing", members: ["chicken-breast", "chicken-tenderloin", "chicken-wing"] },
       { title: "Leg", members: ["chicken-maryland", "chicken-thigh", "chicken-drumstick"] },
@@ -255,6 +312,14 @@ Tenderloins are sold in trays by weight and are usually a little cheaper than br
 
 A whole chicken costs considerably less per kilogram than the same bird bought in pieces, and the carcase, neck and wing tips give the cook a stock at no further expense. Jointing at home also lets the cook choose the cut: the breast left on the bone or taken off it, the leg left whole as a maryland or divided. And because the white and dark meat cook at different rates, a jointed bird can be cooked with each piece taken out when it is done, which a whole roast does not allow.
 
+## Choosing the bird
+
+A bird of size 14 to 16, about 1.4 to 1.6 kg, is the easiest to learn on: its joints are large enough to find and it fits on an ordinary board. A bird straight from the refrigerator is firmer and cuts more cleanly than one that has warmed. Air-chilled birds are drier on the surface and less slippery to hold. A bird labelled self-basting has been injected with brine and fat and is better avoided if the pieces are to be salted at home.
+
+## The knife and the board
+
+A boning knife, with a narrow blade of 12 to 15 cm that is stiff or slightly flexible, is the tool designed for the work, since its point finds the joints and its narrow blade follows the bones. A sharp chef's knife does it nearly as well, and a cook who joints a bird only now and then need buy nothing else. Kitchen shears make the cut through the ribs that separates the back from the breast easier and safer than a knife. A cleaver is needed only for chopping through bone in the Chinese manner. The board should be large and should not slip; a damp cloth beneath it holds it still. Raw poultry is cut on a board that can be washed in hot, soapy water at once, and the knife and the hands are washed before anything else is touched.
+
 ## Method
 
 1. Pat the chicken dry and set it breast up on a board, the legs towards you. Remove any giblets from the cavity and the lumps of fat at its opening.
@@ -280,6 +345,56 @@ A whole bird may be cut into ten pieces by halving each breast crosswise on the 
     sources: [{ work: "pepin" }, { work: "pro-chef" }, { work: "food-lab" }],
     suits: ["whole-chicken", "chicken-maryland", "chicken-breast"],
     related: ["knives", "spatchcocking", "white-chicken-stock", "supreme", "carving"],
+    practice: [
+      {
+        name: "Roast chicken pieces with potatoes and lemon",
+        serves: 4,
+        shows:
+          "The reason for jointing a bird. The legs go into the oven first and the breasts follow, so that each piece is taken to its own proper point and all come out together.",
+        ingredients: [
+          "1 whole chicken, about 1.6 kg",
+          "2 tsp salt",
+          "800 g desiree potatoes, cut into 3 cm pieces",
+          "3 tbsp olive oil",
+          "1 lemon, cut into 8 wedges",
+          "6 cloves garlic, unpeeled",
+          "4 sprigs thyme",
+        ],
+        steps: [
+          "Joint the chicken into two thighs, two drumsticks, two breasts and two wings, as the method describes, and halve each breast across. Keep the back and wing tips for stock. Salt the pieces and leave them uncovered in the refrigerator for at least an hour, or overnight.",
+          "Heat the oven to 220 °C (200 °C fan). Toss the potatoes in a large roasting tin with 2 tablespoons of the oil and a pinch of salt and roast them for 15 minutes.",
+          "Pat the chicken dry. Push the potatoes to the edges, add the thighs, drumsticks and wings skin side up with the lemon, garlic and thyme, brush them with the rest of the oil and roast for 15 minutes.",
+          "Add the breast pieces skin side up and roast for 20 to 25 minutes more, turning the potatoes once, until the skin is deep golden and a thermometer reads 75 °C in the thickest breast piece and in a thigh near the bone.",
+          "Rest the tin for 5 minutes. Squeeze the roasted garlic from its skins over the potatoes and serve with the lemon wedges.",
+        ],
+      },
+      {
+        name: "Chicken cacciatore",
+        serves: 4,
+        shows: "The jointed bird in a braise. The legs simmer longer than the breast, which goes in later, and the back and trimmings are left for stock.",
+        ingredients: [
+          "1 whole chicken, about 1.6 kg",
+          "1½ tsp salt",
+          "2 tbsp olive oil",
+          "1 brown onion, thinly sliced",
+          "1 red capsicum, cut into strips",
+          "3 cloves garlic, sliced",
+          "1 sprig rosemary",
+          "125 ml dry white wine",
+          "400 g crushed tomatoes",
+          "100 g kalamata olives",
+          "2 tbsp parsley, chopped",
+        ],
+        steps: [
+          "Joint the chicken into eight pieces as the method describes and halve each breast across. Salt the pieces and pat them dry.",
+          "Heat the oil in a wide, heavy pan with a lid over a medium-high heat. Brown the pieces skin side down in batches, 6 to 8 minutes a batch, until the skin is golden, then turn them briefly and lift them out.",
+          "Pour off all but 2 tablespoons of the fat. Lower the heat to medium and cook the onion and capsicum for 8 minutes, until soft. Add the garlic and rosemary and cook for a minute.",
+          "Pour in the wine, scrape the base of the pan and boil until it has reduced by half. Add the tomatoes and 125 ml of water and bring to a simmer.",
+          "Return the thighs, drumsticks and wings to the pan, cover and simmer gently for 15 minutes. Add the breast pieces and the olives, cover again and simmer for 20 minutes more, until a thermometer reads 75 °C in the thickest breast piece and the thigh meat is tender at the bone.",
+          "If the sauce is thin, lift out the chicken and boil the sauce for a few minutes to thicken it. Taste for salt, return the chicken and scatter with the parsley.",
+        ],
+      },
+    ],
   },
   {
     slug: "roasting-a-whole-bird",
@@ -293,6 +408,18 @@ A whole bird may be cut into ten pieces by halving each breast crosswise on the 
 Every method of roasting a whole bird is a way of narrowing that gap, either by cooking the legs faster or by slowing the breast. Starting the bird in a hot oven, around 220 °C, browns the skin and cooks the outside quickly. Spreading the legs away from the body, rather than trussing them tightly against it, exposes more of their surface to the oven's heat; López-Alt found that a trussed bird cooks less evenly for this reason, though trussing gives a neater shape for presentation and carving, and many classical texts prefer it. Placing the bird on a preheated pan or skillet sends heat into the legs from below. Setting a bag of ice on the breast for a short time before roasting, while the legs warm on the bench, gives the breast a cooler start. Flattening the bird by spatchcocking does most of this at once, and is the most even method of all.
 
 Crisp skin depends on dryness. Skin is largely water and collagen, and it cannot brown until the water at its surface has evaporated. A bird left uncovered in the refrigerator overnight, ideally after being salted, has a drier skin that browns sooner and crisps better. Salting a day ahead also seasons the meat and helps it retain juice.
+
+## A short history
+
+Until the closed kitchen range became common in the nineteenth century, a roast bird was cooked on a spit before an open fire, turned by a servant, by a dog running in a wheel or by a weighted clockwork jack, and basted from a dripping pan set beneath it. What is now called roasting in an oven was, in the older sense, baking, and English cookery books long kept the two apart. The spit survives in the rotisserie, and in the chicken shop, where birds turn on rods before gas or charcoal. In Britain and Australia the roast chicken was a Sunday dish, and a mark of some prosperity, until the cheap meat chicken of the 1960s made it an ordinary dinner.
+
+## Choosing the bird
+
+A bird of size 16 to 18, weighing 1.6 to 1.8 kg, roasts most evenly in a domestic oven and serves four. Larger birds give more meat for the bone but make the gap between breast and leg wider. An air-chilled bird crisps more readily than one chilled in water. A bird labelled self-basting has been injected with a brine of salt and fat, and is not salted again at home. Free-range and organic birds are often a little older and firmer, and are roasted the same way.
+
+## The tin and the thermometer
+
+A heavy roasting tin just larger than the bird, or a large cast-iron or heavy ovenproof frying pan, is the right vessel. In a tin much larger than the bird the juices spread thinly and scorch, and a thin aluminium tin buckles and scorches them sooner still. A rack lifts the bird so that hot air reaches its underside, though a bed of thickly sliced onion does the same and flavours the juices. A probe thermometer is the one essential tool; one with a lead and an alarm can stay in the thigh while the oven door stays shut. Trussing string is needed only for a neat shape. A vertical roasting stand, a bulb baster and a dedicated roasting dish with a lid add nothing that a tin, a spoon and a rack do not.
 
 ## Method
 
@@ -317,6 +444,57 @@ A bird can be roasted at a lower temperature, around 160 to 180 °C, for longer,
     sources: [{ work: "food-lab" }, { work: "alexander" }, { work: "fsanz" }, MCGEE_MEAT],
     suits: ["whole-chicken", "duck"],
     related: ["spatchcocking", "roasting", "gravy", "carving", "resting-meat", "crown"],
+    practice: [
+      {
+        name: "Roast chicken with lemon and thyme",
+        serves: 4,
+        shows:
+          "The plain roast done as the article describes: salted and dried a day ahead, started in a hot oven on a preheated tin with the legs splayed, and taken out by the thermometer in the thigh rather than by the clock.",
+        ingredients: [
+          "1 whole chicken, about 1.6 kg",
+          "3 tsp salt",
+          "1 lemon, halved",
+          "1 head garlic, halved crosswise",
+          "6 sprigs thyme",
+          "20 g butter, softened",
+          "250 ml chicken stock",
+        ],
+        steps: [
+          "A day ahead, pat the chicken dry, salt it inside and out and leave it uncovered on a rack over a plate in the refrigerator.",
+          "Heat the oven to 220 °C (200 °C fan) with a heavy roasting tin inside it.",
+          "Pat the bird dry again. Put the lemon, garlic and half the thyme in the cavity and rub the skin with the butter.",
+          "Set the bird breast up in the hot tin, pull the legs slightly away from the body and roast it. After 30 minutes, pour 125 ml of the stock into the tin so that the juices do not scorch. If the skin is browning too fast, lower the oven to 180 °C (160 °C fan).",
+          "Roast for 60 to 75 minutes in all, until a thermometer in the thickest part of the thigh, near but not touching the bone, reads 75 °C.",
+          "Tilt the bird so that the juices in the cavity run into the tin, lift it onto a board and rest it for 15 minutes.",
+          "Skim the fat from the tin, add the rest of the stock and the remaining thyme, and boil on the stove for 3 to 4 minutes, scraping the base, until the juices have reduced a little. Strain them into a jug and serve with the carved bird.",
+        ],
+      },
+      {
+        name: "Pot-roast chicken with leeks and white wine",
+        serves: 4,
+        shows:
+          "The other end of the method's range. Covered in a heavy pot, the bird cooks in moist heat that protects the breast, and the leeks and wine become the sauce, at the cost of the crisp skin an open roast gives.",
+        ingredients: [
+          "1 whole chicken, about 1.6 kg",
+          "2 tsp salt",
+          "1 tbsp olive oil",
+          "20 g butter",
+          "3 leeks, white and pale green parts, sliced 2 cm thick",
+          "2 cloves garlic, sliced",
+          "4 sprigs thyme",
+          "125 ml dry white wine",
+          "125 ml chicken stock",
+          "60 ml thickened cream",
+        ],
+        steps: [
+          "Salt the chicken inside and out, at least an hour ahead. Heat the oven to 170 °C (150 °C fan).",
+          "Pat the bird dry. Heat the oil and butter in a heavy pot just large enough to hold the bird over a medium heat and brown it on all sides, about 10 minutes in all. Lift it out.",
+          "Cook the leeks in the fat for 8 minutes, until soft. Add the garlic and thyme for a minute, then the wine, and boil for a minute. Add the stock.",
+          "Set the bird breast up on the leeks, cover the pot and cook it in the oven for 1¼ to 1½ hours, until a thermometer in the thickest part of the thigh reads 75 °C.",
+          "Lift the bird onto a board and rest it for 10 minutes. Skim the fat from the pot, stir in the cream and boil for 3 to 4 minutes, until the sauce coats a spoon. Taste for salt and serve the carved bird on the leeks.",
+        ],
+      },
+    ],
   },
   {
     slug: "spatchcocking",
@@ -330,6 +508,14 @@ In Australia the word has a second meaning. A **spatchcock** in a butcher's wind
 ## Why it works
 
 A whole bird is a hollow, uneven shape, and its legs sit lower and further from the heat than the breast. Flattening it changes the geometry. The legs are brought out to the edges, where the heat reaches them most directly, and the breast lies in the middle at the same height. All of the skin faces up, so it browns evenly, and the bird is little more than the thickness of a thigh, so it cooks in a fraction of the time. López-Alt, who favours the method for most roast chicken, gives about 45 minutes in a hot oven for a bird of average size, against an hour or more for the same bird whole, with the breast and legs reaching their proper temperatures at much the same moment. The flattened bird also lies flat on a grill or barbecue, which a whole one does not.
+
+## A short history
+
+The split and flattened bird belongs to many kitchens that cook over a fierce, direct heat. In Tuscany, *pollo al mattone* is a flattened chicken cooked in a heavy pan under a brick, which presses the skin against the hot metal so that it browns evenly. Georgia's *tabaka* is a young chicken flattened and fried under a weight in a heavy pan, the *tapa*, from which the dish takes its name. Chicken grilled with piri piri, the small hot chilli that the Portuguese came to know in their African colonies, is a split bird cooked over charcoal, and it came to Australia with Portuguese migration and the restaurants and chicken shops that followed.
+
+## Shears and skewers
+
+Strong kitchen shears with long blades are the best tool for removing the backbone; a pair that comes apart at the pivot can be washed properly after raw poultry. A heavy chef's knife will do the work, pressed down through the bones from the inside of the bird. Two long metal skewers keep a bird flat on the barbecue and give something to lift it by. For cooking under a weight, a brick wrapped in foil or a second heavy pan serves; nothing need be bought for the purpose.
 
 ## Method
 
@@ -356,6 +542,52 @@ The backbone can be cut out with a heavy knife rather than shears, pressing down
     sources: [{ work: "food-lab" }, { work: "alexander" }, { work: "larousse" }],
     suits: ["whole-chicken"],
     related: ["roasting-a-whole-bird", "grilling-and-barbecuing", "breaking-down-a-chicken", "knives"],
+    practice: [
+      {
+        name: "Spatchcocked chicken roasted over potatoes",
+        serves: 4,
+        shows:
+          "The flattened bird in the oven. It cooks in about three-quarters of an hour, the breast and legs reach their temperatures together, and the juices fall onto the potatoes beneath.",
+        ingredients: [
+          "1 whole chicken, about 1.6 kg",
+          "3 tsp salt",
+          "1 kg desiree potatoes, cut into 1 cm slices",
+          "2 tbsp olive oil",
+          "4 cloves garlic, unpeeled and lightly crushed",
+          "3 sprigs rosemary",
+        ],
+        steps: [
+          "Spatchcock the chicken as the method describes and keep the backbone for stock. Salt it on both sides and leave it uncovered in the refrigerator for at least an hour, or overnight.",
+          "Heat the oven to 220 °C (200 °C fan). Toss the potatoes in a roasting tin with the oil, garlic, rosemary and a pinch of salt and spread them in an even layer.",
+          "Pat the chicken dry and lay it skin side up on the potatoes, the legs spread outward and the wing tips tucked under.",
+          "Roast for 45 to 50 minutes, until the skin is deep brown and a thermometer in the thickest part of the thigh reads 75 °C.",
+          "Lift the chicken onto a board to rest for 10 minutes. Meanwhile return the potatoes to the oven to crisp. Cut the bird into quarters with shears to serve.",
+        ],
+      },
+      {
+        name: "Barbecued spatchcocks with piri piri",
+        serves: 4,
+        shows:
+          "Small birds flattened for the barbecue, where a whole bird would char outside before cooking through. The lid and a moderate fire finish them evenly.",
+        ingredients: [
+          "4 spatchcocks, about 500 g each",
+          "6 red bird's eye chillies, chopped",
+          "4 cloves garlic, chopped",
+          "2 tsp sweet paprika",
+          "2 tsp salt",
+          "80 ml olive oil",
+          "2 tbsp red wine vinegar",
+          "1 lemon, juiced",
+        ],
+        steps: [
+          "Spatchcock each bird as the method describes and press it flat.",
+          "Blend the chillies, garlic, paprika, salt, oil, vinegar and lemon juice to a coarse paste. Set aside 3 tablespoons for basting, before it touches the raw chicken. Rub the rest over the birds and leave them in the refrigerator for 2 hours, or overnight.",
+          "Heat a barbecue with a lid to a moderate heat, about 180 to 200 °C under the lid.",
+          "Lay the birds skin side down and cook for 8 to 10 minutes, until the skin is browned and marked. Turn them, close the lid and cook for 12 to 15 minutes more, brushing with the reserved paste in the last few minutes, until a thermometer in the thickest part of the thigh reads 75 °C.",
+          "Rest the birds for 5 minutes before serving.",
+        ],
+      },
+    ],
   },
   {
     slug: "duck",
@@ -370,6 +602,18 @@ The backbone can be cut out with a heavy knife rather than shears, pressing down
 
 A duck flies, or its wild ancestors did, for long distances, and both its breast and its legs are made largely of slow-twitch fibres rich in myoglobin. The breast is therefore dark red and has a flavour closer to that of red meat than of chicken. Beneath the skin lies a layer of fat that can be a centimetre thick over the breast. The legs are dense, with plenty of connective tissue, and need long cooking to become tender.
 
+## A short history
+
+The domestic duck descends from the wild mallard, except the Muscovy, which was domesticated separately in South and Central America. China has kept ducks longer than anywhere and made the most of them. The roast duck of Beijing, its skin dried and glazed and roasted until it shatters, was a dish of the imperial court before it was sold in the city's restaurants, and the Cantonese roast duck hanging in the window of a barbecue shop is its southern relative. The Pekin breed, a white duck developed in China, reached the United States in 1873 and is the breed of most commercial duck in the West, Australia's included. In the south-west of France, where ducks and geese were fattened for foie gras, the legs were preserved as confit in their own fat, and the breast of the fattened duck, the *magret*, came to be cooked like a steak and served pink.
+
+## Buying and storing
+
+Duck is sold fresh and frozen in supermarkets, poultry shops and Asian butchers. Breasts weigh about 200 to 300 g each, and one serves one or two. A whole duck of about 2 kg serves three or four. It keeps for two to three days in the refrigerator.
+
+## The pan
+
+A heavy frying pan of stainless steel or cast iron, wide enough to hold the breasts without crowding, does everything a duck breast needs; a non-stick pan works but browns less well. A whole duck is roasted on a rack over a deep tin, since the bird gives up a great deal of fat, and the tin is emptied once or twice during the cooking. The fat is strained into a clean jar and kept in the refrigerator, where it lasts for months and serves for roasting potatoes and for the next confit.
+
 ## Rendering the skin
 
 Most of the cooking of duck is the management of its fat. Left as it is, the layer beneath the skin stays thick and rubbery, and the skin cannot crisp. The fat is *rendered*, melted out by slow, steady heat, until the skin is thin, brown and brittle. For a breast, the skin is scored in a close crosshatch without cutting into the meat, which lets the fat escape. The breast is set skin side down in a cold, dry pan, then heated gently over medium-low heat, so that the fat melts out before the skin colours. After 10 to 15 minutes, when much of the fat has melted out and the skin is deep golden, the breast is turned to cook briefly on the flesh side, and then rested. The fat is poured off as it collects and kept; duck fat is excellent for roasting potatoes.
@@ -382,14 +626,57 @@ The breast and the legs are best cooked differently. Restaurants serve the breas
 
 ## Roasting a whole duck
 
-A whole duck has proportionally less meat than a chicken and much more fat. The skin is pricked all over, without piercing the flesh, so the fat can run out, and the bird is roasted on a rack over a tin to catch it. A preliminary blanching in boiling water, or a scalding as used for Peking duck, tightens the skin and helps it crisp. Because the breast is done long before the legs, many cooks roast the whole bird only when they intend it well done, as Chinese roast duck is, and otherwise cook the breasts and legs separately.
-
-## Buying and storing
-
-Duck is sold fresh and frozen in supermarkets, poultry shops and Asian butchers. Breasts weigh about 200 to 300 g each, and one serves one or two. A whole duck of about 2 kg serves three or four. It keeps for two to three days in the refrigerator.`,
+A whole duck has proportionally less meat than a chicken and much more fat. The skin is pricked all over, without piercing the flesh, so the fat can run out, and the bird is roasted on a rack over a tin to catch it. A preliminary blanching in boiling water, or a scalding as used for Peking duck, tightens the skin and helps it crisp. Because the breast is done long before the legs, many cooks roast the whole bird only when they intend it well done, as Chinese roast duck is, and otherwise cook the breasts and legs separately.`,
     sources: [{ work: "larousse" }, { work: "alexander" }, MCGEE_MEAT, { work: "fsanz" }],
     substitutes: [{ slug: "chicken-maryland", name: "Chicken maryland", note: "For confit or braising; milder and much leaner" }],
-    related: ["render", "roasting-a-whole-bird", "chicken", "safe-internal-temperatures"],
+    related: ["render", "roasting-a-whole-bird", "chicken", "safe-internal-temperatures", "duck-fat"],
+    practice: [
+      {
+        name: "Duck breast with orange",
+        serves: 2,
+        shows:
+          "Rendering the fat: the scored skin set in a cold pan and heated slowly, so that the fat melts out before the skin browns and what is left is thin and crisp.",
+        ingredients: [
+          "2 duck breasts, about 250 g each",
+          "1 tsp salt",
+          "1 orange, zested and juiced",
+          "1 tsp honey",
+          "60 ml chicken stock",
+          "1 tsp red wine vinegar",
+          "10 g butter, cold",
+        ],
+        steps: [
+          "Score the skin of each breast in a close crosshatch, the lines about 1 cm apart, cutting through the fat but not into the meat. Salt both sides, ideally an hour ahead, and pat dry.",
+          "Heat the oven to 180 °C (160 °C fan). Lay the breasts skin side down in a cold, dry, heavy ovenproof frying pan and set it over a medium-low heat. Cook for 12 to 15 minutes without moving them, pouring off the fat into a heatproof jar as it gathers, until the skin is thin, deep golden and crisp.",
+          "Turn the breasts and cook the flesh side for a minute. FSANZ advises that all poultry be cooked to 75 °C; for that, put the pan in the oven for 8 to 10 minutes, until a thermometer in the thickest part reads 75 °C. Restaurants take duck breast off at about 55 °C, when it is pink, a choice the article explains and one that departs from the official advice.",
+          "Rest the breasts skin side up on a board for 5 minutes. Pour all but a teaspoon of fat from the pan, add the orange zest and juice, the honey, the stock and the vinegar and boil for 2 to 3 minutes, until syrupy. Off the heat, swirl in the butter.",
+          "Slice the breasts across and serve with the sauce spooned beside, not over, the skin.",
+        ],
+      },
+      {
+        name: "Duck leg confit",
+        serves: 4,
+        shows:
+          "The legs cooked as their connective tissue requires: salted overnight, then held submerged in fat at a low heat for hours until the meat falls from the bone, and finished by crisping the skin.",
+        ingredients: [
+          "4 duck marylands, about 300 g each",
+          "2 tbsp salt",
+          "4 cloves garlic, crushed",
+          "6 sprigs thyme",
+          "2 bay leaves, crumbled",
+          "1 tsp black peppercorns, crushed",
+          "1 l duck fat",
+        ],
+        steps: [
+          "Rub the duck legs with the salt, garlic, thyme, bay and pepper. Lay them in a dish, cover and refrigerate for 12 to 24 hours.",
+          "Heat the oven to 130 °C (110 °C fan). Rinse the salt from the legs and pat them very dry. Lay them in a single layer in an ovenproof dish into which they fit snugly.",
+          "Melt the duck fat and pour it over the legs to cover them completely.",
+          "Cook in the oven for 2½ to 3 hours, until the meat is tender enough to pull from the bone with a fork. The fat should barely shiver, never bubble.",
+          "Use at once, or cool the legs in their fat and keep them covered by it in the refrigerator for up to two weeks.",
+          "To serve, lift the legs from the fat, scraping off the excess, and crisp them skin side down in a heavy frying pan over a medium heat for 8 to 10 minutes, then turn and heat through for a few minutes, until the skin is brown and crackling.",
+        ],
+      },
+    ],
   },
   {
     slug: "free-range-barn-and-caged-in-australia",
@@ -517,11 +804,51 @@ Two practical consequences follow. Acids such as lemon juice or vinegar react wi
 
 The enzymes and bacteria of fish are adapted to the temperature of the water the fish lived in, which for many species is not far above that of a refrigerator. They remain active at temperatures that would slow those of a land animal almost to a halt, and the flesh deteriorates correspondingly sooner. Fish is therefore kept as cold as possible, ideally on ice at close to 0 °C, and eaten within a day or two of purchase. The ageing that improves beef has no counterpart in most fish; though some Japanese chefs rest certain species for a short time after the stiffness of rigor mortis has passed, fish is generally at its best as fresh as it can be had.
 
+## A short history
+
+Because fish spoils so quickly, most of the fish eaten away from the coast was for most of history preserved. The cod of the North Atlantic was dried in the wind as stockfish in Norway, or salted and dried as salt cod, which became a staple of Portugal and Spain and remains one. Herring was salted and packed in barrels in the Baltic and the North Sea. The Romans made *garum*, a sauce of fish fermented in salt, much as the cooks of South-East Asia make fish sauce today. The fast days of the Church, on which meat was forbidden, kept the demand for these preserved fish high across Catholic Europe for centuries. Fresh sea fish became ordinary food far inland only with the railways and ice in the nineteenth century, and with refrigeration in the twentieth.
+
 ## What this means for the cook
 
 These facts explain most of the rules for cooking fish. It is cooked briefly and to a low temperature, judged by the change from translucent to opaque and by the readiness of the flakes to separate, and taken from the heat a moment before it seems done. It is handled gently once cooked, because there is little connective tissue to hold it together. It is bought by smell and appearance, kept cold, and cooked soon. And because its proteins set at such low temperatures, it can be cured in acid, as in ceviche, or eaten raw, in which case its freshness and its source become a matter of safety as well as quality.`,
     sources: [MCGEE_FISH, { work: "modernist" }, { work: "food-lab" }],
     related: ["cooking-fish-through", "buying-fresh-fish", "fish", "proteins-and-heat", "ceviche"],
+    practice: [
+      {
+        name: "Snapper ceviche",
+        serves: 4,
+        shows:
+          "How readily the proteins of fish are set. Lime juice alone turns the surface of the fish opaque and firm in minutes, with no heat at all. Acid does not make fish safe, so the fish is bought for eating raw.",
+        ingredients: [
+          "400 g snapper fillet, skinless and pin-boned, sold for eating raw",
+          "1 tsp salt",
+          "½ red onion, very thinly sliced",
+          "125 ml lime juice",
+          "1 long red chilli, finely chopped",
+          "15 g coriander, chopped",
+        ],
+        steps: [
+          "Keep the fish in the coldest part of the refrigerator until the moment it is cut, and chill the serving bowl.",
+          "Soak the onion in iced water for 10 minutes to soften its bite, then drain it well.",
+          "Cut the fish into 1.5 cm dice, put it in the chilled bowl and toss it with the salt. Leave it for 2 minutes.",
+          "Add the lime juice and chilli and toss. Leave the bowl in the refrigerator for 5 to 10 minutes, until the outside of each piece has turned opaque and the centre is still translucent.",
+          "Fold in the onion and coriander and serve at once, with the juice.",
+        ],
+      },
+      {
+        name: "Grilled blue mackerel with lemon",
+        serves: 4,
+        shows:
+          "Why oily fish suit fierce heat. The fat in the flesh keeps mackerel moist under a grill hot enough to blister the skin, where a lean fillet would dry in the same time.",
+        ingredients: ["4 blue mackerel, about 300 g each, scaled and gutted", "2 tsp salt", "2 tbsp olive oil", "1 lemon, cut into wedges"],
+        steps: [
+          "Cut three slashes to the bone on each side of each fish. Salt them inside and out and leave them for 15 minutes.",
+          "Heat the oven grill on high, or a barbecue, for 10 minutes. Pat the fish dry and rub them with the oil.",
+          "Grill the fish on an oiled tray about 10 cm below the element, or directly on the barbecue, for 4 to 5 minutes on each side, until the skin is blistered and browned and the flesh at the thickest point lifts easily from the backbone.",
+          "Serve at once with the lemon.",
+        ],
+      },
+    ],
   },
   {
     slug: "buying-fresh-fish",
@@ -568,6 +895,30 @@ Fish is kept as cold as possible from the moment it is bought. It travels home i
 Fish to be frozen is wrapped closely to exclude air, which causes freezer burn and the oxidation of its fats. Lean white fish keeps for several months at −18 °C; oily fish for less, as its fat turns rancid even when frozen. Frozen fish is thawed overnight in the refrigerator, or, sealed in a bag, in cold water, and is cooked soon after it has thawed.`,
     sources: [{ work: "afns" }, MCGEE_FISH, { work: "alexander" }, { work: "fsanz" }],
     related: ["what-makes-fish-different", "fish", "shellfish", "filleting-a-round-fish", "freezing", "thawing"],
+    practice: [
+      {
+        name: "Fish of the day with brown butter and capers",
+        serves: 2,
+        shows:
+          "Buying by group rather than by name. The recipe asks for a firm white fish, and the cook buys whichever snapper, barramundi or blue-eye trevalla on the counter passes the tests of eye and nose, and cooks it the same day.",
+        ingredients: [
+          "2 firm white fish fillets, skin on, about 180 g each",
+          "½ tsp salt",
+          "1 tbsp vegetable oil",
+          "40 g butter",
+          "1 tbsp capers, rinsed",
+          "1 tbsp lemon juice",
+          "1 tbsp parsley, chopped",
+        ],
+        steps: [
+          "At the fishmonger, choose fillets that are moist, bright and slightly translucent, without gaping or pooled liquid, and smell them. Carry them home with an ice brick and keep them on ice in the refrigerator until they are cooked, the same day.",
+          "Salt the fillets on both sides 10 minutes before cooking, then pat them very dry, the skin especially.",
+          "Heat the oil in a heavy frying pan over a medium-high heat until it shimmers. Lay the fillets in skin side down and press them flat with a fish slice for 15 seconds, so that the skin does not curl.",
+          "Cook without moving them for 3 to 4 minutes, until the band of opaque flesh has risen about two-thirds of the way up the sides. Turn them and cook for 30 seconds to a minute, until the centre has just lost its translucence. Lift them onto warm plates, skin side up.",
+          "Wipe the pan, add the butter and cook it over a medium heat until it foams and smells nutty and the solids turn light brown. Add the capers, then the lemon juice and parsley, and spoon it around the fish.",
+        ],
+      },
+    ],
   },
   {
     slug: "filleting-a-round-fish",
@@ -580,9 +931,13 @@ Fish to be frozen is wrapped closely to exclude air, which causes freezer burn a
 
 A fishmonger will fillet a fish on request, but a cook who can do it can buy whole fish, whose freshness is easier to judge, and keep the head and frame, which make a fish stock in half an hour. Filleting at home also lets the cook choose how the fish is prepared, with the skin on or off and the belly trimmed or kept.
 
+## Choosing a fish to fillet
+
+A round fish of about 1 to 2 kg is the easiest to learn on: snapper, bream, barramundi and trout have a regular frame and fillets thick enough to hold together. Very small fish are fiddly and are better butterflied, and flathead, with its broad, bony head, is awkward for a beginner. The fishmonger will scale and gut the fish, which saves the messiest part of the work. A fish that has been dead for some hours, past the stiffness of rigor, gives up its pin bones more easily than one straight from the water.
+
 ## Equipment
 
-A filleting knife has a thin, flexible blade about 15 to 20 cm long, which bends to follow the bones. A sharp boning knife or a small chef's knife will do. Fish scales are removed with a scaler or the back of a knife; a pair of fish tweezers or clean needle-nose pliers removes the pin bones. The work is easiest on a board set on a damp cloth, with paper towels to hand, since the fish is slippery.
+A filleting knife has a thin, flexible blade about 15 to 20 cm long, which bends to follow the bones. A sharp boning knife or a small chef's knife will do. A filleting knife does one job, and for a household that fillets fish only now and then a flexible boning knife, which also bones meat and joints poultry, is the better buy. Fish scales are removed with a scaler or the back of a knife; a pair of fish tweezers or clean needle-nose pliers removes the pin bones. The work is easiest on a board set on a damp cloth, with paper towels to hand, since the fish is slippery.
 
 ## Method
 
@@ -612,6 +967,35 @@ Small fish such as sardines and garfish are often butterflied instead: the head 
     sources: [{ work: "pepin" }, { work: "pro-chef" }, { work: "alexander" }],
     suits: ["fish"],
     related: ["knives", "fish-stock", "pin-bones", "buying-fresh-fish", "sharpening-and-honing"],
+    practice: [
+      {
+        name: "Snapper in a broth from its own frame",
+        serves: 4,
+        shows:
+          "The whole fish used. The fillets are cut from the frame, and the frame and head, their gills removed, are simmered into the broth in which the fillets are poached.",
+        ingredients: [
+          "1 whole snapper, about 1.5 kg, scaled and gutted",
+          "1 tsp salt",
+          "2 leeks, washed and thinly sliced",
+          "1 bulb fennel, thinly sliced",
+          "1 stick celery, sliced",
+          "125 ml dry white wine",
+          "1.25 l water",
+          "3 sprigs thyme",
+          "1 tbsp olive oil",
+          "1 tbsp lemon juice",
+          "1 tbsp parsley, chopped",
+        ],
+        steps: [
+          "Fillet the snapper as the method describes, remove the pin bones and leave the skin on. Cut each fillet into two pieces and keep them on ice in the refrigerator.",
+          "Pull the gills from the head and rinse the head and frame under cold water, scraping away the blood along the backbone. Cut the frame into three or four pieces.",
+          "Put the head and frame in a saucepan with half the leeks, the trimmings from the fennel, the celery, wine, water and thyme. Bring slowly to a simmer, skim off the grey foam, and simmer gently for 20 to 25 minutes, no longer, or the broth turns bitter. Strain it through a fine sieve; there should be about 1 litre.",
+          "In a wide, shallow pan with a lid, cook the remaining leeks and the sliced fennel in the oil over a medium heat for 5 minutes, until soft. Add the broth and simmer for 5 minutes. Taste it for salt.",
+          "Salt the fish, lay it in the broth skin side up, cover and poach over a low heat, the broth barely moving, for 4 to 6 minutes, until the flesh has just turned opaque at the thickest point.",
+          "Lift the fish into shallow bowls, add the lemon juice and parsley to the broth and ladle it over.",
+        ],
+      },
+    ],
   },
   {
     slug: "cooking-fish-through",
@@ -629,6 +1013,10 @@ The proteins of fish muscle are adapted to the cold of the water and set at lowe
 Cooks and authorities differ on the temperature at which fish is best served, and the difference is one of taste as well as safety. McGee and most chefs place the best texture for most white fish at about 55 to 60 °C at the centre, where the flesh is opaque, moist and just firm. Salmon and ocean trout are often preferred at around 50 °C, when the flesh is barely set, pink and silky, and tuna is usually served rare. Australian food safety guidance for households, as given by the Food Safety Information Council and the NSW Food Authority, is that fish fillets be cooked to 63 °C, or until the flesh flakes easily. The household figure is the safe default, particularly for anyone pregnant, very young, elderly or with a weakened immune system. Fish served below it should be very fresh and from a reliable source.
 
 A thin probe thermometer inserted from the side into the thickest part of a fillet gives the most dependable reading. For most thin fillets, however, the visual and tactile signs are adequate.
+
+## Tools
+
+A thin probe thermometer is the surest guide for thick pieces and whole fish. A fish slice, a thin, flexible, slotted spatula with an angled blade, slides under a fillet without breaking it, and it turns eggs and fritters as well, so that it earns its place even in a kitchen that cooks fish seldom. A thin metal skewer or cake tester serves for the touch test described below. Skin releases cleanly from a well-heated pan of stainless steel, carbon steel or cast iron once it has browned; a non-stick pan is more forgiving but browns the skin less.
 
 ## Method of judging
 
@@ -652,6 +1040,51 @@ Steamed and poached fish are judged by the same signs, though they do not colour
     sources: [MCGEE_FISH, { work: "food-lab" }, { work: "modernist" }],
     suits: ["fish"],
     related: ["what-makes-fish-different", "carryover-cooking", "thermometers", "poaching", "en-papillote"],
+    practice: [
+      {
+        name: "Crisp-skinned barramundi",
+        serves: 2,
+        shows:
+          "Judging by eye in a pan. Cooked skin side down, the fillet shows its progress in the band of opaque flesh rising up its side, and it is turned only for the last moment.",
+        ingredients: ["2 barramundi fillets, skin on, about 180 g each", "½ tsp salt", "1 tbsp vegetable oil", "1 lemon, cut into wedges"],
+        steps: [
+          "Pat the fillets dry and scrape the back of a knife firmly along the skin to press out the moisture. Salt both sides and leave for 10 minutes, then pat dry again.",
+          "Heat the oil in a heavy frying pan over a medium-high heat until it shimmers. Lay the fillets in skin side down, laying them away from you, and press them flat with a fish slice for 15 to 20 seconds.",
+          "Cook without moving them for 4 to 5 minutes, watching the side of each fillet as the opaque band rises. When it has reached about two-thirds of the way up and the skin releases from the pan when nudged, turn the fillets.",
+          "Cook for 30 to 60 seconds, then part the thickest point with the tip of a knife. The flakes should separate easily and the centre should have just lost its glassy look, or a thermometer should read 55 to 60 °C; for the household figure of 63 °C, leave them a little longer.",
+          "Serve skin side up, with the lemon.",
+        ],
+      },
+      {
+        name: "Ling curry with coconut",
+        serves: 4,
+        shows:
+          "The same judgement in a sauce, where the fish cannot be watched. The sauce is finished first, the fish goes in last at a bare simmer, and a piece is pressed to test it.",
+        ingredients: [
+          "600 g ling fillets, skinless, cut into 4 cm pieces",
+          "1 tsp salt",
+          "½ tsp ground turmeric",
+          "2 tbsp vegetable oil",
+          "1 brown onion, thinly sliced",
+          "3 cloves garlic, crushed",
+          "1 tbsp ginger, finely grated",
+          "10 curry leaves",
+          "1 tsp ground coriander",
+          "1 tsp ground cumin",
+          "½ tsp chilli powder",
+          "2 tomatoes, chopped",
+          "400 ml coconut milk",
+          "1 tbsp lime juice",
+        ],
+        steps: [
+          "Toss the fish with half the salt and the turmeric and keep it in the refrigerator while the sauce is made.",
+          "Heat the oil in a wide pan with a lid over a medium heat and cook the onion for 8 to 10 minutes, until soft and golden. Add the garlic, ginger and curry leaves and cook for a minute, then the ground spices for 30 seconds.",
+          "Add the tomatoes and cook for 5 minutes, until soft. Add the coconut milk and the rest of the salt and simmer for 10 minutes, until slightly thickened.",
+          "Lower the heat until the sauce barely bubbles. Lay the fish in it in a single layer, spoon the sauce over, cover and cook for 5 to 7 minutes without stirring, until a piece pressed with a spoon begins to flake and is opaque at the centre.",
+          "Shake the pan gently rather than stirring, so that the pieces stay whole, and finish with the lime juice.",
+        ],
+      },
+    ],
   },
   {
     slug: "cleaning-squid",
@@ -663,6 +1096,10 @@ Steamed and poached fish are judged by the same signs, though they do not colour
 ## The parts of a squid
 
 A squid has a long tubular body, the *hood* or mantle, with a fin on either side towards the tip. Inside the hood lie the innards, and along its inner back runs the *quill* or *pen*, a clear, flexible strip of chitin that is the remnant of a shell. The head, with its two large eyes, emerges from the open end of the hood, and the eight arms and two longer tentacles grow from the head. At the centre of the ring of arms is a hard *beak*, the squid's mouth. The ink sac is a small silvery pouch attached to the innards. The body is covered by a thin, mottled skin, purple to brown, that comes away easily.
+
+## A short history
+
+Squid and cuttlefish have been eaten around the Mediterranean since antiquity, and its kitchens still fry them in rings, stuff the hoods, and stew them in their own ink, as in the Spanish *calamares en su tinta* and the Venetian cuttlefish cooked black with its ink and served with polenta. In Japan squid is eaten raw as sashimi, grilled, and dried. Fried calamari came into general eating in Australia with Greek and Italian migration after the Second World War, and salt and pepper squid, from the Cantonese kitchen, is now found on the menus of Chinese restaurants and pubs alike.
 
 ## Method
 
@@ -688,6 +1125,59 @@ Cuttlefish is cleaned the same way, except that its quill is replaced by a hard,
     sources: [{ work: "alexander" }, MCGEE_FISH, { work: "larousse" }],
     suits: ["squid", "octopus"],
     related: ["squid", "stir-frying", "deep-frying", "braising", "grilling-and-barbecuing"],
+    practice: [
+      {
+        name: "Salt and pepper squid",
+        serves: 4,
+        shows:
+          "The short way with squid. Scored, dried and fried for little more than a minute at a high heat, the pieces are tender and crisp before the muscle has time to tighten.",
+        ingredients: [
+          "800 g whole squid",
+          "1 tsp Sichuan peppercorns",
+          "1 tsp black peppercorns",
+          "2 tsp sea salt flakes",
+          "60 g cornflour",
+          "30 g rice flour",
+          "1 l vegetable oil, for deep-frying",
+          "1 long red chilli, thinly sliced",
+          "2 spring onions, thinly sliced",
+          "1 lemon, cut into wedges",
+        ],
+        steps: [
+          "Clean the squid as the method describes, keeping the tentacles. Open the hoods flat, score the inner surface in a close crosshatch and cut them into pieces about 4 cm square. Pat the squid very dry with paper towels.",
+          "Toast the Sichuan and black peppercorns in a dry frying pan over a medium heat for 1 to 2 minutes, until fragrant, then grind them with the salt.",
+          "Mix the cornflour and rice flour with half of the salt and pepper.",
+          "Heat the oil in a wok or a heavy, deep saucepan, no more than a third full, to 190 °C.",
+          "Toss a third of the squid in the flour, shake off the excess and fry it for 1 to 1½ minutes, until pale gold and curled. Lift it onto a rack and fry the rest in two more batches, letting the oil return to 190 °C between them.",
+          "Fry the chilli and spring onions in the oil for 10 seconds and lift them out. Toss the squid with them and the rest of the salt and pepper, and serve at once with the lemon.",
+        ],
+      },
+      {
+        name: "Squid braised with tomato and red wine",
+        serves: 4,
+        shows: "The long way. Simmered gently for most of an hour, squid passes through the rubbery stage and becomes tender again as its collagen softens.",
+        ingredients: [
+          "1 kg whole squid",
+          "3 tbsp olive oil",
+          "1 brown onion, finely chopped",
+          "3 cloves garlic, sliced",
+          "125 ml dry red wine",
+          "400 g crushed tomatoes",
+          "125 ml water",
+          "1 bay leaf",
+          "½ tsp chilli flakes",
+          "salt, to taste",
+          "2 tbsp parsley, chopped",
+        ],
+        steps: [
+          "Clean the squid as the method describes. Cut the hoods into rings 1.5 cm wide and halve the tentacles.",
+          "Heat the oil in a heavy saucepan over a medium heat and cook the onion for 8 minutes, until soft. Add the garlic and cook for a minute.",
+          "Add the squid and stir for 2 minutes, until it has turned opaque. Pour in the wine and boil until it has reduced by half.",
+          "Add the tomatoes, water, bay leaf and chilli flakes and bring to a simmer. Cover and cook over a low heat, the sauce barely bubbling, for 45 minutes to an hour, until a ring of squid yields easily to a fork.",
+          "Taste for salt, scatter with the parsley and serve with bread or soft polenta.",
+        ],
+      },
+    ],
   },
   {
     slug: "cleaning-mussels",
@@ -703,6 +1193,14 @@ A mussel removed from the water can live for several days if kept cool and moist
 ## Storing
 
 Live mussels are kept in the refrigerator in a bowl or open container, covered with a damp cloth or damp paper, and eaten within a day or two of purchase. Sealed vacuum packs are kept closed and used by the date on the pack.
+
+## A short history
+
+Mussels have been gathered from rocks since prehistory and farmed in Europe since the Middle Ages. On the Atlantic coast of France they are grown on *bouchots*, rows of wooden stakes driven into the tidal mud, a method that tradition credits to an Irishman shipwrecked near La Rochelle in the thirteenth century. Belgium made a national dish of mussels steamed in a pot and served with chips. Rope culture, in which young mussels are grown on lines hung in the water, keeps the shells off the sea floor, and it is the method of the Australian farms, whose mussels are accordingly cleaner than those gathered wild.
+
+## The pot
+
+A wide, heavy pot with a close-fitting lid is all that mussels need. It should be large enough that the mussels fill it no more than halfway, so that they have room to open and the steam can reach them all; a deep frying pan or a wok with a lid serves for a kilogram. A stiff brush cleans the shells. A slotted spoon lifts out the mussels as they open, and a fine sieve, lined with a damp cloth if the liquor is gritty, strains the sauce.
 
 ## Method
 
@@ -732,6 +1230,51 @@ Clams and pipis are cleaned in a similar way, but since they live buried in sand
     sources: [{ work: "alexander" }, MCGEE_FISH, { work: "larousse" }],
     suits: ["mussels", "clams"],
     related: ["mussels", "clams", "steaming", "shellfish"],
+    practice: [
+      {
+        name: "Mussels with white wine and garlic",
+        serves: 2,
+        shows: "The classical way, moules marinière. The mussels steam open in a little wine in a few minutes, and the liquor they release becomes the sauce.",
+        ingredients: [
+          "1 kg mussels",
+          "20 g butter",
+          "2 shallots, finely chopped",
+          "2 cloves garlic, finely chopped",
+          "125 ml dry white wine",
+          "2 tbsp parsley, chopped",
+        ],
+        steps: [
+          "Clean the mussels as the method describes, discarding any that are broken or stay open, and debeard them just before cooking.",
+          "Melt the butter in a wide, heavy pot with a lid over a medium heat and cook the shallots and garlic for 3 minutes, until soft. Add the wine and bring it to the boil.",
+          "Tip in the mussels, cover and cook over a high heat for 3 to 5 minutes, shaking the pot once or twice. Lift out the mussels into warm bowls as they open.",
+          "Boil the liquor for a minute, strain it through a fine sieve if it is gritty, stir in the parsley and pour it over the mussels. Serve with bread.",
+        ],
+      },
+      {
+        name: "Mussels in coconut and lemongrass broth",
+        serves: 2,
+        shows: "The same method with a South-East Asian broth. Only the liquid and the aromatics change; the mussels are judged, as always, by their opening.",
+        ingredients: [
+          "1 kg mussels",
+          "1 tbsp vegetable oil",
+          "2 shallots, sliced",
+          "2 cloves garlic, sliced",
+          "1 tbsp ginger, finely grated",
+          "1 stalk lemongrass, bruised and cut into 4 cm lengths",
+          "1 long red chilli, sliced",
+          "270 ml coconut milk",
+          "1 tbsp fish sauce",
+          "1 tbsp lime juice",
+          "15 g coriander, leaves picked",
+        ],
+        steps: [
+          "Clean the mussels as the method describes and debeard them just before cooking.",
+          "Heat the oil in a wide, heavy pot with a lid over a medium heat and cook the shallots, garlic, ginger, lemongrass and chilli for 2 to 3 minutes, until fragrant. Add the coconut milk and fish sauce and bring to the boil.",
+          "Tip in the mussels, cover and cook over a high heat for 3 to 5 minutes, shaking the pot once or twice, lifting them into bowls as they open.",
+          "Add the lime juice to the broth, taste it, pour it over the mussels and scatter with the coriander.",
+        ],
+      },
+    ],
   },
   {
     slug: "pin-bones",

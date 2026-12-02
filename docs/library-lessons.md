@@ -87,9 +87,12 @@ The chapter the show did most of. Lessons: **Searing**, **Sautéing**, **Stir-fr
 
 Stay as they are.
 
+### 16. Drinks
+
+Added at the owner's word, since the show did coffee, tea, cocoa, lemonade and eggnog: ✚ **Coffee** (beans, instant), **Brewing coffee**, **Steaming milk**, **Tea** (black, green, oolong, white, herbal infusions), **Brewing tea**, **Cocoa and hot chocolate**, **Lemonade, cordials and syrups**, **Ginger beer and fermented soft drinks**, **Milkshakes and smoothies**, **Eggnog and custard drinks**, **Mulled wine and punch**.
+
 ## Open questions
 
-- **Drinks.** The show did coffee, tea, cocoa, lemonade and eggnog. garnish has no drinks in its library; whether it should is the owner's call.
 - **From a lesson to the household's recipes.** A practice recipe is written in the form garnish imports ("1.5 kg beef shin, cut into 5 cm pieces"), so a button could save one as the household's own. Not built until asked.
 - **Pictures.** The show taught with cutaways and models. The library's pictures are traced from public-domain plates (row 234); where a lesson wants a cutaway, a plate has to be found for it.
 
@@ -97,5 +100,5 @@ Stay as they are.
 
 1. Braising, as the sample (done, 2026-12-02), for the owner to judge.
 2. Chapter 3, the methods, before the books arrive: the shape needs only the existing sources, and Good Eats is checked in afterwards (done, 2026-12-02; its unchecked figures in `library-unverified.md`).
-3. The ✚ entries, then the other chapters in the library's order of use (`library-contents.md`, The order of writing).
+3. The ✚ entries and the other chapters (done, 2026-12-02: 236 lessons with 422 practice recipes across 690 entries, 52 of the entries new, among them a sixteenth chapter, Drinks; each dish is practised in one lesson only, which `libraryProblems` holds).
 4. As each volume is read, its episodes are checked into the lessons they map to.

@@ -30,9 +30,17 @@ Knives in the German tradition are made of a relatively soft stainless steel, ha
 
 *Carbon steel* knives, made of steel with no significant chromium, take a very keen edge and are easy to sharpen, but rust if left wet and discolour on contact with acidic food, developing a grey or blue-black *patina* that is harmless. They give a metallic taste and dark marks to some foods, such as onions and apples, when new. *Stainless steel* contains at least about 10.5 per cent chromium, which forms a protective oxide film; it resists rust and staining, at some cost in the ease with which it can be sharpened. Modern high-carbon stainless steels, and powdered steels used in many premium knives, combine much of the edge-holding of carbon steel with resistance to corrosion.
 
+## A short history
+
+The Western kitchen knife is largely the product of Europe's cutlery towns, Sheffield in England, Solingen in Germany and Thiers in France, each a centre of knife-making for several centuries. The heavy forged chef's knife with a full bolster is the German and French pattern of the nineteenth and twentieth centuries. Japan has its own tradition, descended from sword-making and centred on towns such as Sakai and Seki. There the single-bevel knives of the professional kitchen are the older form. The double-bevelled *gyuto*, whose name means beef sword, was made after Western food and Western knives reached Japan in the later nineteenth century, and the *santoku* was developed in the middle of the twentieth century as a general knife for the home. Stainless steel, invented in Sheffield by Harry Brearley in 1913, was soon taken up for cutlery, and by the later twentieth century it had largely displaced carbon steel in domestic knives.
+
 ## Choosing a knife
 
 The chef's knife should be chosen in the hand. It should feel balanced at about the point where blade meets handle, the handle should fill the grip without straining it, and there should be room for the knuckles above the board when the edge is flat on it. Length is a matter of comfort and of the size of the board; a 20-centimetre blade suits most home kitchens, and a cook with a large board and large hands may prefer 24. A heavy forged Western knife suits a cook who works with bone and pumpkin and prefers to hone often; a lighter Japanese knife suits fine slicing and a cook prepared to work with a whetstone. The chef's knife and the paring knife are worth buying well; a serrated knife need not be expensive, and the others can be added as the need arises. In Australia good knives are sold by kitchenware shops that let a knife be held before it is bought, and many offer a sharpening service.
+
+## What is worth having
+
+A knife earns its place by the share of the work it does. The chef's knife does most of it, the paring knife most of what remains, and the serrated knife the few tasks a straight edge does badly. A block of eight or ten matched knives is usually a poor purchase. Most of its cost goes on knives that are seldom used, such as a set of steak knives, a carving knife and a utility knife that repeats the chef's knife at a shorter length, while the two knives that matter are often no better than the rest. A boning knife, a filleting knife or a cleaver is worth buying when the household's cooking calls for it, and not before. Money saved on a block is better spent on a means of keeping the edges sharp.
 
 ## Care
 
@@ -84,6 +92,63 @@ The sequence below applies to most work on the board.
 Food that sticks together in a chain of pieces has been pressed rather than sliced, or the knife is dull. Pieces of uneven size come from moving the claw irregularly, or from a blade held at an angle rather than vertical. Tomatoes and capsicums that crush under the knife show a dull edge. Fatigue in the forearm after a short time is a sign of gripping the handle too hard or of standing too far from the board. Cuts to the guiding hand almost always occur when the fingertips stray forward of the knuckles or when the knife is lifted above them.`,
     sources: [{ work: "pepin" }, { work: "pro-chef" }, { work: "food-lab" }],
     related: ["knives", "the-classic-cuts", "dicing-an-onion", "chiffonade", "mise-en-place"],
+    practice: [
+      {
+        name: "Shredded vegetable salad with sesame dressing",
+        serves: 4,
+        shows:
+          "Practice in the push cut and the pull cut. The carrot and cucumber are cut to a julienne from flat planks, the cabbage finely shredded and the herbs sliced without bruising; even pieces dress evenly and give the salad its texture.",
+        ingredients: [
+          "2 carrots, peeled and cut into julienne",
+          "1 Lebanese cucumber, seeded and cut into julienne",
+          "1/4 red cabbage, finely shredded",
+          "4 spring onions, thinly sliced on the diagonal",
+          "1 handful coriander leaves",
+          "1 handful mint leaves, sliced into ribbons",
+          "2 tbsp rice vinegar",
+          "1 tbsp light soy sauce",
+          "1 tsp sesame oil",
+          "1 tsp caster sugar",
+          "1 tbsp toasted sesame seeds",
+        ],
+        steps: [
+          "Cut each carrot into 6 cm lengths. Take a thin slice off one side so that it lies flat, slice it lengthwise into planks about 3 mm thick, then stack the planks and cut them into sticks 3 mm wide, keeping the claw against the blade.",
+          "Halve the cucumber lengthwise, scrape out the seeds with a teaspoon and cut it into julienne in the same way.",
+          "Lay the cabbage quarter on a cut face and slice it across as thinly as possible, using a push cut. Slice the spring onions on a sharp diagonal.",
+          "Stack the mint leaves, roll them tightly and slice across the roll with a pull cut to make fine ribbons.",
+          "Whisk the vinegar, soy sauce, sesame oil and sugar together, toss the vegetables and herbs in the dressing just before serving, and scatter over the sesame seeds.",
+        ],
+      },
+      {
+        name: "Minestrone cut to a small dice",
+        serves: 6,
+        shows:
+          "Why cuts are made to a standard size. Vegetables diced evenly cook at one rate, and the size and the order in which they go into the pot are matched to how fast each cooks, so that all are tender together and none falls apart.",
+        ingredients: [
+          "2 tbsp olive oil",
+          "1 brown onion, cut into small dice",
+          "2 carrots, cut into small dice",
+          "2 sticks celery, cut into small dice",
+          "2 cloves garlic, finely chopped",
+          "2 potatoes, peeled and cut into small dice",
+          "1 zucchini, cut into small dice",
+          "400 g tinned diced tomatoes",
+          "1.5 l vegetable stock",
+          "400 g tinned cannellini beans, drained",
+          "80 g small pasta",
+          "salt, to taste",
+          "1 handful basil leaves, sliced into ribbons",
+          "40 g parmesan, finely grated",
+        ],
+        steps: [
+          "Cut the onion, carrots and celery to a small dice of about 6 mm, and the potatoes and zucchini a little larger, about 1 cm, since they cook faster.",
+          "Heat the oil in a large saucepan over a medium heat and cook the onion, carrot and celery with a pinch of salt for 10 minutes, until soft. Add the garlic for the last minute.",
+          "Add the potatoes, tomatoes and stock, bring to a simmer and cook for 15 minutes.",
+          "Add the zucchini, beans and pasta and simmer for about 10 minutes more, until the pasta is tender. Taste for salt.",
+          "Serve with the basil and parmesan scattered over.",
+        ],
+      },
+    ],
   },
   {
     slug: "the-classic-cuts",
@@ -157,6 +222,27 @@ Cutting an onion breaks its cells and allows an enzyme, alliinase, to act on sul
 For slices rather than dice, the half onion is laid flat and cut from stem to root along the lines of its layers, which gives slices that hold their shape in cooking, or across them, which gives slices that soften more quickly. Shallots are diced by the same method on a smaller scale; for a fine brunoise of shallot the vertical cuts are made very close together. Very finely chopped onion for raw use, as in a salsa, is sometimes rinsed in cold water to wash away the pungent compounds and is then dried.`,
     sources: [{ work: "pepin" }, { work: "food-lab" }, { work: "pro-chef" }, { work: "mcgee", where: "Chapter 6, A Survey of Common Vegetables" }],
     related: ["holding-and-using-a-knife", "the-classic-cuts", "alliums", "sweat", "mirepoix"],
+    practice: [
+      {
+        name: "Fresh tomato salsa",
+        serves: 6,
+        shows:
+          "A fine dice of raw onion, where evenness shows. Cut with a sharp knife and rinsed, the onion stays crisp and mild; crushed by a dull one, it weeps juice and overwhelms the tomatoes.",
+        ingredients: [
+          "1 small white onion, finely diced",
+          "4 ripe roma tomatoes, seeded and cut into small dice",
+          "1 long green chilli, seeded and finely diced",
+          "1 handful coriander, chopped",
+          "2 tbsp lime juice",
+          "1/2 tsp salt",
+        ],
+        steps: [
+          "Dice the onion by the method above, making the vertical cuts about 3 mm apart for a fine dice. Put it in a sieve, rinse it under cold water for 30 seconds and shake it dry.",
+          "Quarter the tomatoes, scoop out the seeds and jelly, and cut the flesh into dice of about 6 mm.",
+          "Mix the onion, tomato, chilli and coriander with the lime juice and salt. Leave it for 10 minutes, then taste and adjust the salt and lime. Serve the same day.",
+        ],
+      },
+    ],
   },
   {
     slug: "sharpening-and-honing",
@@ -253,9 +339,15 @@ Since no single metal combines good conduction with durability and an unreactive
 
 An induction cooktop heats by a rapidly alternating magnetic field that induces electric currents in the base of the pan itself. Only *ferromagnetic* metals respond: cast iron, carbon steel and magnetic grades of stainless steel. Aluminium, copper, glass and the common non-magnetic 18/10 stainless do not work unless the pan has a magnetic plate or layer in its base. A magnet that clings firmly to the base is the simplest test. Because the heat is generated in the pan rather than delivered to it, induction responds very quickly, and the evenness of heating depends even more on the pan's ability to spread heat sideways beyond the coil.
 
+## A short history
+
+For most of history cooks worked in earthenware, bronze, copper and iron. Tinned copper was the metal of the French professional kitchen from the eighteenth century, valued for its even heat, and the kitchen of a great house kept a *batterie de cuisine* of copper pans in graded sizes. Cast iron became cheap with the industrial iron-making of the eighteenth century and was the metal of the ordinary household's range. Aluminium was a costly metal until 1886, when Charles Martin Hall in the United States and Paul Héroult in France independently devised the electrolytic process that made it cheap, and aluminium cookware followed within a few years. Stainless steel was invented in Sheffield in 1913, and bonding it to an aluminium core, the clad construction now usual in good pans, was developed in the United States in the 1960s and 1970s. The non-stick coating began with the discovery of PTFE at DuPont in 1938 by the chemist Roy Plunkett; the first non-stick frying pans were sold in France in the 1950s.
+
 ## Choosing pans
 
-A small set chosen by task serves better than a matched collection. A clad stainless frying pan or sauté pan suits browning followed by a pan sauce, since fond forms on it and acid does not harm it. A cast iron or carbon steel pan suits searing and high-heat frying. A non-stick pan suits eggs and delicate fish. A heavy saucepan with a thick base, a stockpot, and an enamelled cast iron casserole for braising complete the core. The size of a pan should match the quantity of food, since a pan too large for its contents scorches in the empty spaces, and one too small crowds the food so that it steams rather than browns.`,
+A small set chosen by task serves better than a matched collection. A clad stainless frying pan or sauté pan suits browning followed by a pan sauce, since fond forms on it and acid does not harm it. A cast iron or carbon steel pan suits searing and high-heat frying. A non-stick pan suits eggs and delicate fish. A heavy saucepan with a thick base, a stockpot, and an enamelled cast iron casserole for braising complete the core. The size of a pan should match the quantity of food, since a pan too large for its contents scorches in the empty spaces, and one too small crowds the food so that it steams rather than browns.
+
+Boxed sets of matching pans are seldom good value. They are made in one material, so that a set of stainless pans lacks a pan for searing and a set of non-stick pans a pan that will take high heat or build a fond, and they usually include several pieces of near-identical size. Pans bought one at a time, each chosen for its work, cost about the same and serve better.`,
     sources: [MCGEE, { work: "food-lab" }, { work: "pro-chef" }, { work: "modernist" }],
     related: ["cast-iron-pan", "carbon-steel-pan", "stainless-steel-pan", "non-stick-pan", "what-heat-does", "searing"],
   },
@@ -329,11 +421,51 @@ The pot is used to brown meat and vegetables on the stove, deglaze, add liquid a
 
 Round pots of 24 to 28 centimetres across, holding about 4 to 6.5 litres, suit most households; an oval pot accommodates a whole chicken or a long joint. The base should be thick and flat, and the lid heavy and close-fitting. A light-coloured enamel interior makes it easier to judge the colour of fond and browning; a dark matt interior is more forgiving of high heat and shows wear less. The knob on the lid of some models is of a phenolic plastic rated to a lower oven temperature than the pot itself, and should be checked against the maker's rating, or replaced with a metal knob, before the pot is used for baking bread at high temperatures. Enamelled cast iron is heavy, and a large pot full of braise can weigh 8 kilograms or more; a cook should be able to lift it from the oven safely.
 
+Few pieces of cookware do as many jobs. The same pot browns and braises, makes soup and small quantities of stock, cooks beans and rice in the oven, deep-fries in a modest depth of oil, whose temperature its mass holds steady, bakes bread, and goes to the table. A household that has one seldom needs a separate casserole, a deep fryer or a stockpot for everyday quantities. Bare cast iron pots cost much less and do the same work, but they must be seasoned and are not suited to long cooking with wine or tomatoes.
+
 ## Care
 
 The enamel is unreactive and can hold acidic food indefinitely. It is cleaned with detergent and a non-abrasive pad; residue is loosened by soaking in warm water. Enamel can crack if an empty pot is heated over high heat, if a hot pot is plunged into cold water, or if the pot is dropped, and it can be chipped by metal utensils knocked against the rim. Heating gradually, with fat or liquid in the pot, avoids the first. Bare cast iron pots are seasoned and cared for as a cast iron pan.`,
     sources: [{ work: "pro-chef" }, { work: "food-lab" }, { work: "alexander" }, MCGEE],
     related: ["braising", "stewing", "cast-iron-pan", "slow-cooking-tough-cuts", "making-bread"],
+    practice: [
+      {
+        name: "No-knead bread baked in a pot",
+        serves: 8,
+        shows:
+          "The pot as an oven within the oven. Preheated and covered, it holds the steam the loaf gives off, which keeps the crust soft while the loaf springs up; uncovered for the last part of the baking, the crust dries and browns.",
+        ingredients: ["500 g bread flour", "10 g salt", "1/2 tsp instant dried yeast", "375 ml water, at room temperature", "plain flour, for dusting"],
+        steps: [
+          "Mix the flour, salt and yeast in a large bowl, add the water and stir for a minute until no dry flour remains. The dough will be wet and shaggy. Cover the bowl and leave it at room temperature for 12 to 18 hours, until the dough has more than doubled and its surface is dotted with bubbles.",
+          "Turn the dough out onto a floured bench. Fold it over onto itself four or five times to form a rough ball, then turn it seam side down and draw it towards you a few times to tighten the surface. Set it on a sheet of baking paper, dust it with flour, cover it with a tea towel and leave it for 1 to 2 hours, until it has risen by about half.",
+          "Half an hour before baking, put a 24 to 26 cm cast iron pot with its lid in the oven and heat it to 240 °C (220 °C fan). Check that the knob on the lid is rated for that temperature.",
+          "Lift the dough on its paper into the hot pot, cover it and bake for 30 minutes. Remove the lid and bake for 15 to 20 minutes more, until the crust is a deep brown and a thermometer pushed into the centre reads about 96 °C.",
+          "Lift the loaf out onto a rack and let it cool for at least an hour before cutting, since the crumb finishes setting as it cools.",
+        ],
+      },
+      {
+        name: "Pot-roasted chicken with garlic and white wine",
+        serves: 4,
+        shows:
+          "A whole bird cooked in the pot's closed, moist heat and then browned with the lid off. The heavy lid keeps the meat moist, and the juices collected in the pot become the sauce.",
+        ingredients: [
+          "1.6 kg whole chicken",
+          "2 tsp salt",
+          "1 tbsp olive oil",
+          "1 head garlic, cloves separated and unpeeled",
+          "4 sprigs thyme",
+          "125 ml dry white wine",
+          "1 lemon, halved",
+        ],
+        steps: [
+          "Salt the chicken all over, ideally a few hours ahead. Heat the oven to 190 °C (170 °C fan).",
+          "Heat the oil in a cast iron pot large enough to hold the chicken over a medium-high heat. Brown the chicken on its back and breast for about 5 minutes a side, then set it breast up in the pot.",
+          "Scatter the garlic and thyme around it, pour in the wine and put the lemon halves in the cavity. Cover and cook in the oven for 50 minutes.",
+          "Remove the lid and cook for 20 to 30 minutes more, until the skin is golden and a thermometer in the thickest part of the thigh reads 75 °C.",
+          "Rest the chicken on a board for 10 minutes. Skim the fat from the juices in the pot, squeeze the soft garlic from its skins into them and boil for a few minutes to make a thin sauce.",
+        ],
+      },
+    ],
   },
   {
     slug: "wok",
@@ -354,6 +486,14 @@ The traditional wok has a *round base*, which sits in the ring of a Chinese wok 
 
 A new carbon steel wok is supplied coated with a protective film of oil or lacquer, which must be scrubbed or burnt off as the maker directs. The wok is then seasoned by heating it to build up a thin layer of polymerised oil, as with any carbon steel pan. The traditional Chinese method, which Young describes, is to stir-fry a quantity of sliced ginger and spring onions, or a bunch of Chinese chives, in a little oil over moderate heat, pushing them over the whole inner surface, then discard them; published instructions give from about 15 to 30 minutes. A new wok's seasoning is thin and is built up by frequent use, particularly for deep frying and for stir-frying with plenty of oil; prolonged simmering of acidic liquids or steaming in the early weeks strips it. A well-used wok turns dark brown and then black.
 
+## A short history
+
+The English word comes from Cantonese; in Mandarin the pan is a *guo*. Its form is commonly explained by the conditions of the Chinese kitchen, where fuel was scarce: a thin, round pan set into a stove over a small, fierce fire puts the heat where the food is and cooks a meal in minutes, and food cut small before cooking needs little of it. The same bowl-shaped pan, under other names, is used across South-East Asia and in the *karahi* and *kadai* of India and Pakistan. The wok came to Australia with the Chinese miners of the gold rushes of the 1850s and with the market gardeners and cooks who followed them, and the Chinese restaurant became a fixture of country towns as well as cities through the twentieth century. It has been an ordinary pan of the Australian home kitchen for several decades.
+
+## One pan for several methods
+
+The wok earns its place by doing the work of several pans. Its sloping sides hold a useful depth of oil for deep frying in less oil than a straight-sided pot needs for the same depth. With a rack or a bamboo steamer and a lid it is a steamer. Lined with foil and fitted with a rack and lid, it smokes tea, rice and sugar over a domestic burner. It braises, poaches and makes soup. A household with a good wok can do without a separate deep fryer and steamer.
+
 ## Home burners
 
 The heat of a restaurant wok burner, which may deliver several times the output of a domestic one, cannot be matched at home. The home cook compensates by heating the wok thoroughly before the oil goes in and by cooking in small batches, as the entry on stir-frying describes; a full wok cools below searing temperature and its contents stew. Many Australian gas cooktops include a larger *wok burner*, and outdoor wok burners that run from a barbecue gas cylinder are sold for those who want more heat. On an induction cooktop, a flat-bottomed wok heats only where its base touches the glass, and its sides stay relatively cool.
@@ -363,6 +503,28 @@ The heat of a restaurant wok burner, which may deliver several times the output 
 A seasoned wok is washed in hot water with a soft brush or a bamboo wok brush, with little or no detergent while the seasoning is new, then dried over heat and wiped with a very thin film of oil. It should not be soaked or put in a dishwasher. Rust is scrubbed away and the patch seasoned again.`,
     sources: [{ work: "young" }, { work: "food-lab" }, MCGEE],
     related: ["stir-frying", "carbon-steel-pan", "deep-frying", "steaming", "smoking"],
+    practice: [
+      {
+        name: "Stir-fried gai lan with garlic",
+        serves: 4,
+        shows:
+          "The wok at full heat. The stems go in before the leaves, a splash of water and the lid steam them through, and the whole is done in under four minutes.",
+        ingredients: [
+          "500 g gai lan, stems and leaves separated",
+          "2 tbsp vegetable oil",
+          "3 cloves garlic, thinly sliced",
+          "1 tbsp Shaoxing rice wine",
+          "60 ml water",
+          "1 tbsp oyster sauce",
+        ],
+        steps: [
+          "Cut the gai lan stems into 5 cm lengths, halving any thick ones lengthwise, and cut the leaves into similar lengths. Have everything beside the stove before you start.",
+          "Heat the wok over the highest heat until a drop of water evaporates on contact and the wok begins to smoke. Add the oil and swirl it round, then the garlic, and stir for 10 seconds.",
+          "Add the stems and toss for a minute, then the leaves, and toss until they begin to wilt.",
+          "Splash the rice wine round the hot side of the wok, add the water, cover and cook for 1 minute, until the stems are bright green and just tender. Uncover, add the oyster sauce, toss once and serve.",
+        ],
+      },
+    ],
   },
   {
     slug: "roasting-tin",
@@ -446,6 +608,10 @@ Sugar cooking and deep frying need a thermometer that reads to about 200 °C or 
 
 An *infrared* thermometer reads the temperature of a surface from a distance, by measuring the radiation it emits. It is useful for checking how hot a pan, a pizza stone or a barbecue plate has become, but it reads only the surface, gives misleading readings on shiny metal and on liquids with steam above them, and cannot measure the inside of food.
 
+## Choosing
+
+A fast digital instant-read thermometer with a thin probe is the one most worth buying, and it is among the few single-purpose tools that earn their place in a small kitchen, since the job it does comes up at almost every meal. It also does most of the work of the others: it reads frying oil, sugar syrup, bread, custard and the water of a poaching pan as well as meat, provided it reads to about 200 °C or above. A leave-in probe is the next most useful, for roasts and slow cooking. An oven thermometer is cheap and worth having. Slow dial thermometers and the pop-up timers sold in some poultry are not worth relying on.
+
 ## Checking accuracy
 
 A thermometer should be checked when new and from time to time thereafter, against two fixed points.
@@ -458,6 +624,21 @@ A thermometer should be checked when new and from time to time thereafter, again
 The ice-water test is the more reliable of the two, since the boiling point also varies slightly with atmospheric pressure. A thermometer that is out by more than a degree or two at both points, or by different amounts at each, should be replaced.`,
     sources: [{ work: "food-lab" }, { work: "modernist" }, { work: "pro-chef" }, { work: "fsanz" }],
     related: ["doneness-temperatures", "safe-internal-temperatures", "carryover-cooking", "deep-frying", "sugar", "ovens"],
+    practice: [
+      {
+        name: "Lamb rumps roasted to temperature",
+        serves: 4,
+        shows:
+          "Cooking to a number rather than a time. The rumps are taken out a few degrees short of medium-rare, and carryover during resting brings them to it.",
+        ingredients: ["2 lamb rumps, about 300 g each, fat on", "1 tsp salt", "1 tbsp olive oil", "2 sprigs rosemary", "black pepper, to taste"],
+        steps: [
+          "Salt the lamb at least an hour ahead and take it from the refrigerator 30 minutes before cooking. Heat the oven to 200 °C (180 °C fan).",
+          "Score the fat in a fine crosshatch. Heat the oil in an ovenproof frying pan over a medium heat and cook the rumps fat side down for 5 to 6 minutes, until the fat has rendered and browned, then brown the other sides for a minute each.",
+          "Turn them fat side up, lay the rosemary in the pan and roast them in the oven. Begin checking after 6 minutes, pushing the probe into the centre of the thickest part from the side. Take them out at 52 to 54 °C, usually after 8 to 12 minutes.",
+          "Rest them on a board for 8 minutes. Check again: the centre will have risen by a few degrees to about 57 °C, medium-rare. Slice across the grain and grind over pepper.",
+        ],
+      },
+    ],
   },
   {
     slug: "scales-and-measuring",
@@ -474,11 +655,17 @@ A cup of flour can weigh anywhere from about 120 to 160 grams, depending on whet
 
 A digital kitchen scale reading in 1-gram steps up to about 5 kilograms suits most household cooking. It should have a *tare* function, which resets the display to zero with a bowl on it so that each ingredient can be weighed as it is added. Small quantities, such as yeast, salt in bread, spices and the gelling agents of modern cooking, are better weighed on a pocket scale that reads in steps of 0.1 gram, since a 1-gram scale can be out by nearly a gram either way. Scales should be checked occasionally against a known weight; a litre of water weighs 1 kilogram, and a sealed packet of known weight serves as well.
 
+A scale does one job, but the job underlies nearly all baking and much else, and it does the work of a drawer of cups, jugs and spoons. It takes little space and is among the tools a small kitchen should have before almost any other. Scales with a flat platform wide enough to take a large bowl without hiding the display, and an auto-off delay long enough not to switch off in the middle of a recipe, are the most practical.
+
 ## Australian measures
 
 Australian cup and spoon measures are metric, and they are not the same as those used elsewhere. The Australian cup holds 250 millilitres, the tablespoon 20 millilitres, and the teaspoon 5 millilitres, so that an Australian tablespoon is four teaspoons.
 
 The Australian 20-millilitre tablespoon is unusual. In the United Kingdom, New Zealand, Canada and most other countries using metric spoons, a tablespoon is 15 millilitres, or three teaspoons, and the United States tablespoon is about 14.8 millilitres. The difference rarely matters for liquids in a sauce, but it matters for baking powder, bicarbonate of soda, salt, gelatine and yeast: a recipe written outside Australia that calls for a tablespoon of baking powder receives a third more if made with an Australian spoon. Cooks using a foreign recipe with small, potent ingredients should use three Australian teaspoons in place of each tablespoon. The United States cup is about 237 millilitres, a little smaller than the Australian, and the American pint, at about 473 millilitres, is smaller than the imperial pint of 568 millilitres that older British and Australian recipes use.
+
+## A short history
+
+The Australian measures date from the country's conversion to the metric system, which began with the Metric Conversion Act of 1970 and was largely complete by the end of that decade. Cookery was converted with the rest: the metric cup of 250 millilitres, the 20-millilitre tablespoon and the 5-millilitre teaspoon replaced the imperial cup and spoons, and recipe books and packaging were rewritten in grams and millilitres. Weighing in the home kitchen has a longer history on the European continent than in the English-speaking world. French, German and Scandinavian household recipes have long been written by weight, while American recipes kept to the cup, and British and Australian ones moved from imperial weights in ounces and pounds to metric grams. Professional bakers have long weighed their ingredients, and write their formulas as baker's percentages.
 
 ## Measuring by volume
 
@@ -489,6 +676,35 @@ Where volume is used, the measures should be those designed for it, not drinking
 Since each ingredient has a different density, no single conversion applies. Water, milk and most stocks weigh close to 1 gram per millilitre, so a cup weighs about 250 grams; a cup of plain flour weighs about 150 grams in Australian measures, a cup of caster sugar about 220 grams, and a cup of uncooked white rice about 200 grams. Such figures are averages, and they vary with how the cup is filled.`,
     sources: [{ work: "ratio" }, { work: "hamelman" }, { work: "alexander" }],
     related: ["conversions", "ratios", "baking-is-chemistry", "flour", "leaveners"],
+    practice: [
+      {
+        name: "Shortbread by weight",
+        serves: 16,
+        shows:
+          "A recipe that is a ratio. One part sugar, two parts butter and three parts flour by weight make shortbread at any quantity, which a cup measure of flour could not guarantee.",
+        ingredients: ["100 g caster sugar", "200 g unsalted butter, softened", "300 g plain flour", "salt, a pinch"],
+        steps: [
+          "Heat the oven to 160 °C (140 °C fan) and line a 20 cm square tin with baking paper.",
+          "Set a bowl on the scales and weigh in the butter and sugar, taring between them. Beat them together with a wooden spoon until smooth and creamy, but not fluffy.",
+          "Weigh in the flour and salt and mix until the dough just comes together. Press it evenly into the tin, prick it all over with a fork and chill it for 20 minutes.",
+          "Bake for 35 to 40 minutes, until pale golden and firm at the edges. Cut it into 16 pieces while it is warm and leave it to cool in the tin. To make more or less, keep the ratio: 150 g of sugar, 300 g of butter and 450 g of flour fill a larger tin.",
+        ],
+      },
+      {
+        name: "A white loaf by baker's percentage",
+        serves: 10,
+        shows:
+          "The baker's percentage. Every ingredient is stated as a proportion of the flour's weight, 65 per cent water, 2 per cent salt and 1 per cent yeast, so the dough can be scaled up or down by multiplication.",
+        ingredients: ["500 g bread flour", "325 ml water, lukewarm", "10 g salt", "5 g instant dried yeast", "vegetable oil, for the tin"],
+        steps: [
+          "Weigh the flour, then work out the rest from it: water at 65 per cent is 325 g, which is 325 ml, salt at 2 per cent is 10 g, and yeast at 1 per cent is 5 g. Weigh each into the bowl on the scales.",
+          "Mix to a rough dough, then knead it on the bench for about 10 minutes, until it is smooth and elastic and a small piece can be stretched thin enough to let light through without tearing.",
+          "Cover and leave it in a warm place for 1 to 1½ hours, until doubled in size.",
+          "Oil a loaf tin of about 22 by 11 cm. Press the dough out into a rectangle, roll it up tightly from a short side and set it seam down in the tin. Cover and leave it for 45 minutes to an hour, until it has risen about 2 cm above the rim. Heat the oven to 220 °C (200 °C fan).",
+          "Bake for 30 to 35 minutes, until the loaf is well browned and sounds hollow when tapped underneath, or reads about 96 °C in the centre. Turn it out and cool it on a rack.",
+        ],
+      },
+    ],
   },
   {
     slug: "ovens",
@@ -508,6 +724,10 @@ The usual rule in Australia, given in oven manuals and most recipe books, is to 
 ## The grill
 
 What Australians and the British call the *grill* is the element in the roof of the oven, or in a separate compartment above it, which cooks by intense radiant heat from above. Americans call it the *broiler*. It browns and crisps surfaces quickly, melts and colours cheese, and cooks thin cuts of meat and fish. Food is placed close to the element for fast browning and further away for thicker pieces that must cook through. Whether the door is closed or left ajar while grilling depends on the oven's design, and the maker's instruction should be followed. A *fan grill* setting, combining the grill element with the fan, roasts poultry and joints quickly with good browning. Grilling itself has its own entry.
+
+## A short history
+
+For most of history bread was baked in a masonry oven heated by a fire built inside it and raked out before the loaves went in, so that they baked in the heat stored in the brick as it slowly declined, while meat was roasted on a spit before an open fire. The two came together in the cast iron kitchen range of the nineteenth century, a closed firebox with an oven beside it, and from then on the roast of most households was, strictly, baked in an oven. Gas ovens spread from the later nineteenth century and electric ones through the twentieth, and with them came the thermostat, which allowed a recipe to name a temperature where it had once described the state of a fire, a quick or a slow oven. The fan-forced oven, developed for commercial kitchens, became common in Australian homes in the later twentieth century, which is why Australian recipes so often give two temperatures.
 
 ## Thermostats and hot spots
 

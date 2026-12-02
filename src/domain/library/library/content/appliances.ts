@@ -22,6 +22,10 @@ The slow cooker is in effect a self-regulating braising pot, and it suits the sa
 
 It is less suited to lean, tender cuts such as breast, loin and fillet, which have no collagen to soften and dry out long before the end of the cooking time. Because the lid traps nearly all the steam, the liquid does not reduce, and vegetables and meat give up their own water into it. Slow-cooker recipes use much less liquid than a stove-top braise, and a sauce often needs reducing in a pan, or thickening, once the cooking is done. Nothing browns at the temperatures the pot reaches, so meat and aromatics that are wanted browned are seared in a pan first; the fond left in the pan is deglazed and added to the pot. Dairy, delicate herbs, peas and leafy greens are added near the end.
 
+## A short history
+
+The idea is far older than the appliance. The Jewish *cholent* and the North African *dafina*, set to cook before the Sabbath began and eaten the next day, were left overnight in the cooling oven of the town baker or in the embers of the hearth. During both world wars British households were encouraged to save fuel with the *haybox*, an insulated box in which a pot brought to the boil went on cooking in its own retained heat. The electric slow cooker descends from a bean cooker patented in the United States by Irving Naxon in 1940, which a manufacturer bought and relaunched in 1971 as the Crock-Pot. Its success in the 1970s followed the growing number of households in which no one was at home during the day: the pot could be filled in the morning and the meal was ready in the evening.
+
 ## Dried kidney beans
 
 Raw red kidney beans contain a lectin, *phytohaemagglutinin*, which causes severe vomiting and diarrhoea within a few hours of eating as few as four or five raw or undercooked beans. Boiling destroys it. Gentle heating does not, and may make matters worse: the US Food and Drug Administration's handbook of foodborne toxins reports that heating the beans to 80 °C can raise their toxicity as much as fivefold, so that they are more toxic than raw, and the contents of a slow cooker may not pass that temperature for hours, or at all in places. Dried red kidney beans are soaked and then boiled hard in fresh water for at least ten minutes before they go into a slow cooker; some food authorities advise thirty. Other dried beans contain the lectin in smaller amounts, and the same precaution is sensible for all of them. Canned beans have already been cooked and are safe.
@@ -32,11 +36,44 @@ Bacteria multiply most rapidly between 5 and 60 °C, the range FSANZ calls the t
 
 Leftovers are not cooled in the stoneware, which holds its heat for hours. They are transferred to shallow containers and refrigerated. Cold leftovers should be reheated on the stove or in a microwave until steaming hot and only then, if wanted, held in the slow cooker on warm.
 
+## Choosing one
+
+A cooker of 5 to 6 litres suits a household of four to six; since the pot works best between half and two-thirds full, one much larger than the usual quantity is a poor choice. An oval pot takes lamb shanks, a pork shoulder or a piece of brisket better than a round one. Some cookers have an insert of metal rather than stoneware that can go on the stove for browning, which saves a pan; a timer that switches the cooker to warm at the end of cooking is useful for a household that is out all day.
+
+The slow cooker does one job, and a heavy lidded pot in an oven at about 120 to 140 °C does the same job equally well and browns and reduces in the same vessel. What the slow cooker offers is the ability to be left unattended while the household is out, at a fraction of an oven's power. It earns its place in a kitchen whose cooks are away during the day, and less clearly in one where someone is at home. An electric multi-cooker includes a slow-cooking setting and may serve instead.
+
 ## Care
 
 The stoneware insert cracks under sudden changes of temperature, so a hot insert is not put into cold water or onto a cold stone bench, and a cold one from the refrigerator is not put into a preheated base. Most inserts are dishwasher safe; the base holds the electrics and is only wiped clean.`,
     sources: [{ work: "fsanz" }, { work: "food-lab" }, MCGEE_14],
     related: ["braising", "slow-cooking-tough-cuts", "the-temperature-danger-zone", "legumes", "pressure-cooker", "stewing"],
+    practice: [
+      {
+        name: "Lamb shanks with tomato and rosemary",
+        serves: 4,
+        shows:
+          "The slow cooker used as it works best: on a cut rich in collagen, with the browning done in a pan beforehand, little liquid in the pot, and the sauce reduced afterwards.",
+        ingredients: [
+          "4 lamb shanks, about 400 g each",
+          "2 tsp salt",
+          "2 tbsp olive oil",
+          "1 brown onion, diced",
+          "2 carrots, diced",
+          "3 cloves garlic, crushed",
+          "2 tbsp tomato paste",
+          "250 ml dry red wine",
+          "400 g tinned crushed tomatoes",
+          "2 sprigs rosemary",
+        ],
+        steps: [
+          "Salt the shanks. Heat the oil in a heavy frying pan over a medium-high heat and brown the shanks well on all sides, about 10 minutes, then put them in the slow cooker.",
+          "Lower the heat to medium and cook the onion and carrots in the pan for 8 minutes, until soft. Add the garlic and tomato paste and stir for a minute.",
+          "Pour in the wine, scrape up the browned residue and boil until it has reduced by half. Tip everything into the slow cooker with the tomatoes and rosemary. The liquid will come only partway up the shanks, which is enough, since nothing evaporates in the cooker.",
+          "Cover and cook on low for 8 hours, without lifting the lid, until the meat is very tender and coming away from the bone.",
+          "Lift the shanks out and keep them warm. Skim the fat from the liquid, pour it into a wide pan and boil it for 10 to 15 minutes, until it has reduced to a sauce. Taste for salt and pour it over the shanks.",
+        ],
+      },
+    ],
   },
   {
     slug: "air-fryer",
@@ -199,6 +236,31 @@ Hard, dry ingredients go in first and are ground before softer and wetter ones a
 Stone mortars are washed with hot water and a brush and left to dry; detergent can be used on granite but is avoided on porous basalt and wood, which take up its flavour. Strong smells left by garlic or shrimp paste are removed by grinding a handful of raw rice and discarding it.`,
     sources: [{ work: "tsuji" }, MCGEE_14, { work: "pro-chef" }],
     related: ["toasting-and-blooming-spices", "spices", "food-processor-and-blender", "herbs", "mayonnaise-and-aioli"],
+    practice: [
+      {
+        name: "Pesto pounded in a mortar",
+        serves: 4,
+        shows:
+          "Pounding rather than cutting. The basil is crushed rather than sliced, so its oils are released into the paste, and the order of the ingredients, the hard and dry before the soft and wet, follows the method of the mortar.",
+        ingredients: [
+          "1 clove garlic",
+          "1/2 tsp coarse salt",
+          "30 g pine nuts",
+          "60 g basil leaves",
+          "30 g parmesan, finely grated",
+          "20 g pecorino, finely grated",
+          "80 ml extra virgin olive oil",
+          "400 g trofie or linguine",
+        ],
+        steps: [
+          "Set a granite or marble mortar on a folded damp cloth. Pound the garlic with the salt to a smooth paste; the salt acts as an abrasive.",
+          "Add the pine nuts and pound them into the garlic until they are a coarse, oily paste.",
+          "Add the basil a handful at a time, crushing it against the wall of the mortar with a circular grinding motion rather than pounding it, until it has broken down into a bright green paste before adding the next.",
+          "Stir in the two cheeses, then the oil in a thin stream, stirring with the pestle, until the pesto is loose and glossy.",
+          "Cook the pasta in well-salted water, drain it, keeping a cup of the water, and toss it with the pesto off the heat, loosening it with a little of the water. Heat darkens pesto and dulls its flavour, so it is never cooked.",
+        ],
+      },
+    ],
   },
   {
     slug: "chopping-boards",

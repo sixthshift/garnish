@@ -20,6 +20,12 @@ Australian sheep meat is classified by age, judged from the animal's teeth. Unde
 
 Lamb has a finer grain than beef and a paler red colour, which deepens with age. Its characteristic flavour lies chiefly in its fat. Research for the Australian industry attributes the "mutton" note mainly to branched-chain fatty acids in sheep fat, which increase with age, and a separate "pastoral" note to skatole and related compounds from a pasture diet. Trimming the external fat therefore moderates the flavour, and cuisines that favour mutton often pair it with assertive spices. Lamb fat has a high melting point and turns waxy as it cools on the plate, so lamb is served hot, or carved thin when cold.
 
+## A short history
+
+Sheep came to Australia with the First Fleet, and by the middle of the nineteenth century wool had made them the colonies' chief source of wealth; for a century afterwards the country was said to ride on the sheep's back. The meat that came with the wool was mutton, from wethers and ewes past their best years for fleece, and mutton was the everyday meat of colonial Australia, roasted, boiled, curried and stewed, and eaten at every meal on the stations. A boned leg of mutton, stuffed and roasted, was called *colonial goose*. Lamb became the usual meat in the second half of the twentieth century, as breeds raised for meat rather than wool and the export of frozen lamb grew, and the roast leg of lamb displaced mutton as the Sunday joint.
+
+Sheep meat belongs to many other cuisines that have since become Australian: the lamb and mutton of Greece, Lebanon, Turkey and North Africa, roasted whole on the spit or slow-cooked with spices; the mutton curries of India and Pakistan; and the lamb skewers of western China.
+
 ## The carcase and its cuts
 
 A lamb carcase is small enough to be broken down by a butcher into a handful of primal cuts. From the front, the **forequarter** contains the neck, the shoulder, the fore shank and the breast; the **rack** follows along the ribs; the **loin** runs along the back behind it and holds the backstrap and the small tenderloin; and the **hindquarter** comprises the rump, or chump, and the leg with its hind shank. As in beef, the muscles along the back are the tenderest and the shoulder, neck and shanks the hardest-worked. The difference is narrower than in beef, and a lamb shoulder can be roasted as well as braised.
@@ -30,8 +36,53 @@ The rack, the loin and its backstrap, and the rump are cooked quickly by dry hea
 
 ## Buying and storage
 
-Lamb is produced throughout the year, though new-season or spring lamb, born in winter and early spring, reaches the market from late spring. Good lamb has firm, fine-grained flesh of a light to medium red and firm white fat. Much Australian lamb is sold under Meat Standards Australia, which for lamb sets requirements for how the animals and carcases are handled rather than awarding stars, as described under buying meat in Australia. Fresh lamb keeps for three to five days at or below 5 °C, and mince for one to two days.`,
+Lamb is produced throughout the year, though new-season or spring lamb, born in winter and early spring, reaches the market from late spring. Good lamb has firm, fine-grained flesh of a light to medium red and firm white fat. Much Australian lamb is sold under Meat Standards Australia, which for lamb sets requirements for how the animals and carcases are handled rather than awarding stars, as described under buying meat in Australia. Fresh lamb keeps for three to five days at or below 5 °C, and mince for one to two days. Allow about 200 g of boneless lamb a person, 250 to 300 g of a leg on the bone, and 350 to 400 g of a bony braising cut such as neck or shank.`,
     sources: [{ work: "mla" }, MCGEE, { work: "river-cottage" }, { work: "alexander" }],
+    practice: [
+      {
+        name: "Lamb loin chops with rosemary and lemon",
+        serves: 4,
+        shows: "The tender cuts of the back cooked fast and served pink, with the fat edge rendered first so that it is crisp rather than waxy.",
+        ingredients: [
+          "8 lamb loin chops, about 2.5 cm thick",
+          "1½ tsp salt",
+          "1 tbsp olive oil",
+          "2 tsp rosemary, finely chopped",
+          "1 clove garlic, crushed",
+          "1 lemon, cut into wedges",
+        ],
+        steps: [
+          "Salt the chops at least 40 minutes ahead and leave them uncovered in the refrigerator. Mix the oil, rosemary and garlic and rub it over the chops.",
+          "Heat a large heavy pan over a medium-high heat. Stand the chops on their fat edges, several at a time, held together with tongs, for 2 to 3 minutes, until the fat is golden and rendered.",
+          "Lay them flat and cook for 3 to 4 minutes a side, until well browned and the eye reads 55 °C.",
+          "Rest the chops for 5 minutes and serve them with the lemon.",
+        ],
+      },
+      {
+        name: "Irish stew",
+        serves: 4,
+        shows:
+          "The bony, hard-worked neck cooked slowly in water, without browning, into a pale stew. Part of the potato falls apart and thickens the liquid; the rest keeps its shape.",
+        ingredients: [
+          "1.2 kg lamb neck chops",
+          "2 tsp salt",
+          "1 kg floury potatoes, peeled",
+          "2 brown onions, thickly sliced",
+          "2 carrots, cut into thick rounds",
+          "4 sprigs thyme",
+          "1 bay leaf",
+          "750 ml water",
+          "2 tbsp flat-leaf parsley, chopped",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Heat the oven to 150 °C (130 °C fan). Cut a third of the potatoes into thin slices and the rest into large chunks.",
+          "Layer the sliced potato, onions, lamb, carrots, thyme and bay in a heavy ovenproof pot, seasoning each layer with salt and pepper. Pour in the water, which should come almost to the top of the meat.",
+          "Bring to a simmer on the stove, cover and cook in the oven for 1 hour.",
+          "Lay the potato chunks on top, cover again and cook for a further 1 to 1¼ hours, until the meat comes from the bone and the chunks are tender. Skim off any fat, taste for salt and scatter with parsley.",
+        ],
+      },
+    ],
     diagram: "lamb-cuts",
     groups: [
       { title: "Fast and hot", members: ["lamb-rack", "lamb-loin", "lamb-backstrap", "lamb-rump"] },
@@ -55,22 +106,87 @@ It is cut from the forequarter, over the shoulder blade and upper foreleg, betwe
 
 ## Structure
 
-The muscles work constantly in carrying the animal's weight, and their fibres are coarser than those of the loin. The shoulder is well marbled and has a substantial layer of external fat. Its collagen makes it chewy when cooked to pink, but it is not so tough that it cannot be roasted, and cooked long it becomes very tender and moist.
+The muscles work constantly in carrying the animal's weight, and their fibres are coarser than those of the loin. The shoulder is well marbled and has a substantial layer of external fat. Its collagen makes it chewy when cooked to pink, but it is not so tough that it cannot be roasted, and cooked long it becomes very tender and moist. Its fat is what lets it be slow-roasted without liquid: as the collagen softens over hours, the fat melts and bastes the meat from within, so that it stays moist where a leaner cut would dry.
 
-## Cooking
+## A short history
 
-A whole shoulder on the bone is best slow-roasted, covered for most of the time, in an oven of about 160 to 180 °C, until the meat can be pulled from the bone with a fork. Australian Lamb's recipes brown a shoulder of about 1.5 kg in a hot oven for half an hour and then cook it covered for two to two and a half hours more; a larger shoulder or a lower oven takes longer. The browning may instead be left to the end, with the shoulder uncovered and the oven raised. Greek *kleftiko* and many Middle Eastern dishes treat it this way. Boned and rolled, it roasts more evenly and carves into neat slices, though it still benefits from slower cooking than the leg. Diced, it is the standard cut for curries, tagines, navarins and Irish stew, and is braised for one and a half to two hours.
+Wherever sheep are kept, the shoulder is cooked slowly. In Greece *kleftiko*, lamb sealed in paper or a pot and baked for hours, takes its name from the *klephts*, the bandits of the mountains, who by tradition cooked meat in sealed pits so that no smoke would give them away. The *méchoui* of North Africa roasts a whole lamb or its shoulders slowly over embers or in a clay oven, and the shoulder is the cut of the Persian and Arab stews with fruit and the North African tagines. In Australia the roast leg was long the Sunday joint and the shoulder the cheaper cut for chops and stews; the whole shoulder slow-roasted until it can be pulled apart with a spoon is a more recent household dish.
 
 ## Buying
 
-The shoulder is sold whole on the bone, as a *square-cut shoulder* with the neck and shank removed, boned and rolled, or diced. A whole shoulder on the bone of about 2 kg serves four to six. Diced lamb sold without a stated cut is usually shoulder, but may include leg, which cooks faster and drier.`,
-    sources: [{ work: "mla" }, { work: "river-cottage" }, MCGEE],
+The shoulder is sold whole on the bone, as a *square-cut shoulder* with the neck and shank removed, boned and rolled, or diced. A whole shoulder on the bone of about 2 kg serves four to six. Diced lamb sold without a stated cut is usually shoulder, but may include leg, which cooks faster and drier.
+
+## The roasting tin and the pot
+
+A whole shoulder needs a heavy roasting tin that holds it with a little room, and either a lid or a tight covering of foil, since it is cooked covered for most of its time. A layer of baking paper under the foil keeps acid ingredients such as lemon or tomato from touching the metal. A lidded oval roaster or a large enamelled cast-iron pot serves as well and also braises. Diced shoulder needs a heavy pot of 4 to 5 litres. The roasting tin does several jobs in any kitchen; a clay *tagine* is attractive at the table but cooks no better than a heavy lidded pot.
+
+## Cooking
+
+A whole shoulder on the bone is best slow-roasted, covered for most of the time, in an oven of about 160 to 180 °C, until the meat can be pulled from the bone with a fork. Australian Lamb's recipes brown a shoulder of about 1.5 kg in a hot oven for half an hour and then cook it covered for two to two and a half hours more; a larger shoulder or a lower oven takes longer. The browning may instead be left to the end, with the shoulder uncovered and the oven raised. Greek *kleftiko* and many Middle Eastern dishes treat it this way. Boned and rolled, it roasts more evenly and carves into neat slices, though it still benefits from slower cooking than the leg. Diced, it is the standard cut for curries, tagines, navarins and Irish stew, and is braised for one and a half to two hours.`,
+    sources: [{ work: "mla" }, { work: "river-cottage" }, MCGEE, { work: "larousse" }],
     substitutes: [
       { slug: "lamb-neck", name: "Neck", note: "Richer still, with more bone" },
       { slug: "lamb-forequarter-chops", name: "Forequarter chops", note: "The same muscles, cut through the bone" },
       { slug: "lamb-leg", name: "Leg", note: "Leaner, for roasting to pink rather than slow cooking" },
     ],
-    related: ["slow-cooking-tough-cuts", "braising", "roasting", "carving"],
+    related: ["slow-cooking-tough-cuts", "braising", "roasting", "carving", "roasting-tin"],
+    practice: [
+      {
+        name: "Slow-roasted lamb shoulder with garlic and potatoes",
+        serves: 6,
+        shows:
+          "A fatty, collagen-rich cut cooked covered in a moderate oven for hours, with no liquid but what the lamb and the potatoes give, until it can be pulled from the bone with a spoon.",
+        ingredients: [
+          "1 lamb shoulder on the bone, about 2 kg",
+          "2½ tsp salt",
+          "1 head garlic, cloves separated and peeled",
+          "4 sprigs rosemary",
+          "2 tbsp olive oil",
+          "1.2 kg waxy potatoes, cut into thick slices",
+          "1 brown onion, sliced",
+          "1 lemon, juiced",
+          "125 ml water",
+        ],
+        steps: [
+          "Salt the lamb the day before, or a few hours ahead. Heat the oven to 160 °C (140 °C fan).",
+          "Cut small slits all over the lamb with a knife and push a sliver of garlic and a few rosemary leaves into each. Rub it with the oil.",
+          "Toss the potatoes and onion in a roasting tin with the remaining garlic, a pinch of salt, the lemon juice and the water. Lay the lamb on top, skin side up.",
+          "Cover with baking paper and then tightly with foil and roast for 3½ to 4 hours, until the meat comes away from the bone when pressed with a spoon.",
+          "Uncover, raise the oven to 220 °C (200 °C fan) and roast for 20 to 30 minutes, until the lamb is browned and the potatoes golden at the edges. Rest for 15 minutes, then pull the meat into pieces with two spoons and spoon over the juices.",
+        ],
+      },
+      {
+        name: "Lamb shoulder with apricots and spices",
+        serves: 6,
+        shows:
+          "Diced shoulder braised in a spiced liquid in the North African manner. The fruit and spice suit the full flavour of the shoulder, and the shorter time suits meat cut small.",
+        ingredients: [
+          "1.4 kg boneless lamb shoulder, cut into 4 cm pieces",
+          "2 tsp salt",
+          "2 tbsp olive oil",
+          "2 brown onions, diced",
+          "3 cloves garlic, crushed",
+          "1 tbsp ginger, finely grated",
+          "2 tsp ground cumin",
+          "2 tsp ground coriander",
+          "1 tsp ground cinnamon",
+          "½ tsp ground turmeric",
+          "400 g tinned diced tomatoes",
+          "500 ml chicken stock",
+          "150 g dried apricots",
+          "1 tbsp honey",
+          "½ cup coriander leaves",
+          "40 g flaked almonds, toasted",
+        ],
+        steps: [
+          "Salt the lamb an hour ahead. Heat the oven to 160 °C (140 °C fan).",
+          "Dry the lamb and brown it in the oil in a heavy ovenproof pot over a medium-high heat, in batches, about 6 minutes a batch. Lift it out.",
+          "Cook the onions in the pot over a medium heat for 10 minutes. Add the garlic, ginger and spices and stir for a minute, until fragrant.",
+          "Add the tomatoes and stock, scrape the base clean and return the lamb. Bring to a simmer, cover and cook in the oven for 1 hour.",
+          "Stir in the apricots and honey and cook for a further 45 minutes to 1 hour, until the lamb is tender. Skim the fat, taste for salt, and scatter with the coriander and almonds. Serve with couscous.",
+        ],
+      },
+    ],
   },
   {
     slug: "lamb-rack",
@@ -183,19 +299,27 @@ The cut runs from the hip to the shank of the hind leg. A whole leg may include 
 
 The leg muscles are lean, with moderate connective tissue and little marbling, and are covered with a thin layer of fat. They are tougher than the loin but tender enough to roast. Because the muscles run in different directions, carving is easiest by following the bone and slicing each muscle across its own grain.
 
-## Cooking
+## A short history
 
-A whole leg on the bone, typically 2 to 2.5 kg, is roasted at about 180 °C for about 30 minutes per 500 g to reach medium, some two to two and a half hours, a little less for pink, and rested for fifteen to twenty minutes. Older Australian recipes cooked it well done; it is now more often served pink, though a leg slow-roasted for five or six hours until it falls from the bone is a well-established alternative. A *butterflied* leg, boned and opened flat, is grilled or barbecued over moderate heat in about thirty to forty minutes, and its uneven thickness gives slices from pink to well done. Diced leg suits kebabs and quick curries, and leg steaks are grilled.
+The roast leg was the joint of the English Sunday dinner, served with mint sauce, the sharp sauce of chopped mint, vinegar and sugar that English cooks had long put with lamb, and in Australia it became the national roast as lamb replaced mutton in the second half of the twentieth century. The French *gigot*, roasted pink with garlic and served with white beans, and the Greek leg roasted with lemon, oregano and potatoes, are its relatives, and the butterflied leg cooked over coals belongs to the Middle Eastern and Mediterranean grill as much as to the Australian barbecue.
 
 ## Buying
 
-The leg is sold whole on the bone, as an *easy-carve* leg with the hip bone removed and the shank bone left in, boned and rolled, butterflied, or as smaller *mini roasts* from single muscles. A whole leg serves six to eight. Allow about 250 to 300 g of bone-in weight a person.`,
-    sources: [{ work: "mla" }, { work: "alexander" }, { work: "river-cottage" }],
+The leg is sold whole on the bone, as an *easy-carve* leg with the hip bone removed and the shank bone left in, boned and rolled, butterflied, or as smaller *mini roasts* from single muscles. A whole leg serves six to eight. Allow about 250 to 300 g of bone-in weight a person.
+
+## The gear
+
+A leg needs a roasting tin with a rack, or a bed of thickly sliced onion, to lift it off its fat, and a probe thermometer, since the cooking times given by weight are only a starting point and a leg varies in thickness along its length. A long carving knife and a carving fork with a board large enough to hold the leg complete the set. A butterflied leg needs only a barbecue with a lid and a pair of long tongs.
+
+## Cooking
+
+A whole leg on the bone, typically 2 to 2.5 kg, is roasted at about 180 °C for about 30 minutes per 500 g to reach medium, some two to two and a half hours, a little less for pink, and rested for fifteen to twenty minutes. Older Australian recipes cooked it well done; it is now more often served pink, though a leg slow-roasted for five or six hours until it falls from the bone is a well-established alternative. A *butterflied* leg, boned and opened flat, is grilled or barbecued over moderate heat in about thirty to forty minutes, and its uneven thickness gives slices from pink to well done. Diced leg suits kebabs and quick curries, and leg steaks are grilled.`,
+    sources: [{ work: "mla" }, { work: "alexander" }, { work: "river-cottage" }, { work: "larousse", where: "Gigot" }],
     substitutes: [
       { slug: "lamb-shoulder", name: "Shoulder", note: "Fattier, better slow-roasted" },
       { slug: "lamb-rump", name: "Rump", note: "A small roast for two" },
     ],
-    related: ["roasting", "carving", "resting-meat", "doneness-temperatures", "carryover-cooking"],
+    related: ["roasting", "carving", "resting-meat", "doneness-temperatures", "carryover-cooking", "thermometers"],
   },
   {
     slug: "lamb-rump",
@@ -362,6 +486,12 @@ Pork is pale pink when raw and turns white or pale grey when cooked through. It 
 
 The pig's skin is cooked and eaten, which is unusual among the meats. Roasted dry at high heat, the skin of the loin, belly, shoulder or leg puffs into **crackling**; simmered, it releases a great deal of gelatine, and trotters and hocks are added to stocks and terrines for that reason.
 
+## A short history
+
+The pig was domesticated in the Near East and, separately, in China some nine to ten thousand years ago, and it became the meat animal of the household rather than of the herd: it eats scraps, needs little land and turns its feed into meat faster than any other domestic animal. Across Europe and China the household pig, fattened through the year and killed in the cold months, gave fresh pork for a feast and salted, smoked and dried pork for the rest of the year. Judaism and Islam forbid it, and so it is absent from much of the cooking of the Middle East and North Africa.
+
+Pigs came to Australia with the First Fleet. Through the nineteenth century they were kept largely on dairy farms, fed on the skim milk and whey left from butter- and cheese-making, and much of their meat was cured as bacon and ham. Fresh pork came to the Australian table as the roast with crackling and apple sauce of the British tradition, and later as the Cantonese roast pork and char siu that hang in the windows of Chinatown barbecue shops, the pork mince of Vietnamese and Thai cooking, and the sausages and cured meats of the European migrants.
+
 ## The carcase and its cuts
 
 The **shoulder**, at the front, contains the neck muscle sold as scotch fillet or collar butt, the blade, and the hand or forehock below it. Behind it, the **loin** runs the length of the back, giving the rack with its cutlets at the front, loin chops and roasts further back, and the fillet beneath. The **belly** lies beneath the loin and carries the spare ribs. The **leg**, the hind leg, is the largest joint and is the source of ham. The hocks are the lower legs.
@@ -378,6 +508,34 @@ Pork was long cooked until grey throughout for fear of the parasite *Trichinella
 
 All fresh pork sold in Australia is Australian-grown. Imported pork may be used only in processed products, and a large share of the ham and bacon sold here is made from it, as the country-of-origin label shows. Labels such as *free range* and *outdoor bred, raised indoors on straw* describe how the pigs were kept; there is no legal definition of either, and they mean most when certified, as set out under buying meat in Australia. Good pork is pale pink, firm and only slightly moist, with white fat; meat that is very pale, soft and wet gives up its water on cooking. It keeps for three to five days at or below 5 °C, mince for one to two days.`,
     sources: [{ work: "fsanz" }, MCGEE, { work: "river-cottage" }, { work: "food-lab" }, { work: "alexander" }],
+    practice: [
+      {
+        name: "San choy bow",
+        serves: 4,
+        shows:
+          "Pork mince stir-fried quickly over a high heat, broken up as it cooks and cooked through, as all mince must be, before it is seasoned and served in lettuce cups.",
+        ingredients: [
+          "500 g pork mince",
+          "1 tbsp vegetable oil",
+          "2 cloves garlic, finely chopped",
+          "1 tbsp ginger, finely chopped",
+          "6 dried shiitake mushrooms, soaked, stemmed and finely diced",
+          "225 g tinned water chestnuts, drained and finely diced",
+          "1 tbsp Shaoxing wine",
+          "2 tbsp oyster sauce",
+          "1 tbsp soy sauce",
+          "1 tsp sesame oil",
+          "3 spring onions, thinly sliced",
+          "1 iceberg lettuce, leaves separated into cups",
+        ],
+        steps: [
+          "Heat a wok over a high heat until it smokes, add the oil and the pork, and stir-fry for 4 to 5 minutes, breaking it up, until it has lost all its pink and begun to brown.",
+          "Add the garlic, ginger and mushrooms and stir-fry for a minute, then the water chestnuts.",
+          "Pour the Shaoxing wine around the edge of the wok, then add the oyster sauce, soy sauce and sesame oil and toss for a minute, until the mince is glossy and the liquid has almost gone. Stir in the spring onion.",
+          "Spoon the mince into the lettuce cups at the table.",
+        ],
+      },
+    ],
     diagram: "pork-cuts",
     groups: [
       { title: "Fast and hot", members: ["pork-fillet", "pork-cutlets"] },
@@ -415,20 +573,78 @@ The shoulder is the pig's forequarter, above the foreleg. Its upper part, along 
 
 The shoulder's many muscles are separated by seams of fat and connective tissue and are well marbled. The scotch fillet in particular has an even distribution of intramuscular fat, unlike the lean loin it adjoins. The whole shoulder carries a thick layer of fat under its skin.
 
-## Cooking
+## A short history
 
-A whole shoulder, skin on, is slow-roasted at about 150 to 160 °C for four to six hours, until the meat pulls apart, with a blast of high heat at the end to crisp the skin. For American-style pulled pork it is smoked or roasted at 110 to 120 °C until the centre reaches about 90 to 95 °C, at which point the collagen has dissolved and the meat shreds easily. Scotch fillet is the usual cut for Cantonese *char siu*, marinated and roasted at high heat, and it can be cut into steaks and grilled, its marbling keeping it moist. Diced, the shoulder is the cut for braises, curries, vindaloo and pork and fennel sausages.
+Two traditions made the pork shoulder famous. In the barbecue of the American South, and above all of the Carolinas, whole hogs and then shoulders were cooked for many hours over hardwood coals in pits, pulled into shreds and dressed with vinegar and pepper or a tomato sauce, a style carried across the country in the twentieth century and to Australia in the 2010s. In Cantonese cooking the marbled neck muscle is cut into strips, marinated in a sweet, salty paste and roasted as *char siu*, which means fork-roasted, from the long forks on which the strips were once held over the fire. Italian *porchetta*, a boned pig or shoulder rolled with herbs and roasted, and the slow-cooked *carnitas* of Mexico belong to the same family of dishes.
 
 ## Buying
 
-The shoulder is sold bone-in with its skin, boned and rolled, as whole scotch fillet, as scotch fillet steaks, or diced. A boneless scotch fillet of about 1.5 to 2 kg is the most convenient piece for slow cooking and char siu.`,
-    sources: [{ work: "river-cottage" }, MCGEE, { work: "food-lab" }],
+The shoulder is sold bone-in with its skin, boned and rolled, as whole scotch fillet, as scotch fillet steaks, or diced. A boneless scotch fillet of about 1.5 to 2 kg is the most convenient piece for slow cooking and char siu. A shoulder loses about a third of its weight in long cooking; allow about 300 g of raw boneless shoulder a person, or 400 g on the bone.
+
+## The gear
+
+A shoulder for pulling needs a roasting tin that holds it closely, foil or a lid for the covered part of the cooking, and a probe thermometer that can be left in the meat, since the point at which it pulls easily is best found by temperature and then confirmed by feel. Two forks pull it apart as well as the clawed tools sold for the purpose. Char siu needs a rack set over a tray lined with foil, so that the marinade that drips and burns does not ruin the tin.
+
+## Cooking
+
+A whole shoulder, skin on, is slow-roasted at about 150 to 160 °C for four to six hours, until the meat pulls apart, with a blast of high heat at the end to crisp the skin. For American-style pulled pork it is smoked or roasted at 110 to 120 °C until the centre reaches about 90 to 95 °C, at which point the collagen has dissolved and the meat shreds easily. Scotch fillet is the usual cut for Cantonese *char siu*, marinated and roasted at high heat, and it can be cut into steaks and grilled, its marbling keeping it moist. Diced, the shoulder is the cut for braises, curries, vindaloo and pork and fennel sausages.`,
+    sources: [{ work: "river-cottage" }, MCGEE, { work: "food-lab" }, { work: "goldwyn" }],
     substitutes: [
       { slug: "pork-belly", name: "Belly", note: "Fattier, in layers" },
       { slug: "pork-leg", name: "Leg", note: "Much leaner, drier when slow-cooked" },
       { slug: "pork-loin", name: "Loin", note: "Leaner, for steaks and roasts cooked to just done" },
     ],
-    related: ["slow-cooking-tough-cuts", "smoking", "roasting", "braising"],
+    related: ["slow-cooking-tough-cuts", "smoking", "roasting", "braising", "thermometers"],
+    practice: [
+      {
+        name: "Pulled pork in the oven",
+        serves: 8,
+        shows:
+          "A marbled shoulder cooked well past any doneness temperature, to about 93 °C, at which its collagen has dissolved and the meat falls into shreds that stay moist in their own fat and juices.",
+        ingredients: [
+          "2.5 kg boneless pork shoulder, skin removed",
+          "1 tbsp salt",
+          "2 tbsp brown sugar",
+          "1 tbsp sweet smoked paprika",
+          "2 tsp black pepper",
+          "1 tsp garlic powder",
+          "1 tsp mustard powder",
+          "125 ml apple cider vinegar",
+          "125 ml water",
+          "1 tsp chilli flakes",
+        ],
+        steps: [
+          "The day before, mix the salt, sugar, paprika, pepper, garlic and mustard powders and rub them all over the pork. Refrigerate it uncovered overnight.",
+          "Heat the oven to 150 °C (130 °C fan). Set the pork in a roasting tin it fits closely, pour the water around it, cover tightly with foil and roast for 4 hours.",
+          "Uncover, insert a probe thermometer into the thickest part and roast for a further 1½ to 2½ hours, until the centre reads 93 to 95 °C and the meat yields completely to a fork. The surface will darken to a crust.",
+          "Rest the pork for 30 minutes. Meanwhile warm the vinegar with the chilli flakes and a pinch of salt.",
+          "Pull the pork into shreds with two forks, discarding any large pieces of fat, and toss it with the juices from the tin and as much of the vinegar as suits. Serve in soft rolls with coleslaw.",
+        ],
+      },
+      {
+        name: "Char siu",
+        serves: 6,
+        shows:
+          "The same shoulder treated as a tender cut: the marbled scotch fillet cut into strips, marinated and roasted hot for less than an hour, its marbling keeping it moist while the glaze caramelises.",
+        ingredients: [
+          "1 kg pork scotch fillet, cut lengthwise into strips 5 cm thick",
+          "3 tbsp hoisin sauce",
+          "2 tbsp soy sauce",
+          "2 tbsp Shaoxing wine",
+          "2 tbsp honey",
+          "1 tbsp brown sugar",
+          "1 tsp five-spice",
+          "2 cloves garlic, crushed",
+          "2 tbsp honey, for glazing",
+        ],
+        steps: [
+          "Mix the hoisin, soy sauce, Shaoxing wine, 2 tablespoons of honey, the sugar, five-spice and garlic. Turn the pork in it, cover and refrigerate for 12 to 24 hours.",
+          "Heat the oven to 200 °C (180 °C fan). Line a tray with foil, pour in 250 ml water and set a rack over it. Lay the pork on the rack, keeping the marinade.",
+          "Roast for 20 minutes, then turn the strips and brush them with the marinade. Roast for 15 to 20 minutes more, until the centre reads 70 °C.",
+          "Warm the remaining 2 tablespoons of honey and brush it over the pork. Return it to the oven, or put it under a hot grill, for 3 to 5 minutes, until the edges are glossy and lightly charred. Rest for 5 minutes and slice across the grain.",
+        ],
+      },
+    ],
   },
   {
     slug: "pork-belly",
@@ -447,19 +663,69 @@ It is the underside of the pig, below the loin, between the shoulder and the leg
 
 The belly consists of the skin, a thick layer of fat beneath it, and then alternating layers of lean muscle and fat, often three or five in all. The proportion of fat to lean varies considerably between pigs and between pieces. The muscles have a moderate amount of connective tissue, and the fat needs long cooking to render.
 
-## Cooking
+Crackling is skin turned to a brittle foam. The skin is mostly collagen and water. Dried beforehand and then heated, its remaining water turns to steam, while its collagen softens; the steam puffs the softened skin into bubbles, and as the last of the water leaves, the skin sets hard and browns. Skin that is wet when it goes into the oven spends its heat on evaporation, and where it stays wet it turns leathery rather than crisp, which is why the drying beforehand matters more than any order of temperatures.
 
-For crackling, the skin is scored, dried thoroughly, ideally uncovered in the refrigerator overnight, rubbed with salt and roasted. Cooks disagree on the order of temperatures: some start in a very hot oven, 220 to 240 °C, for twenty to thirty minutes to blister the skin, then lower it to about 160 °C for one and a half to two hours; others cook slowly first and finish with high heat. Either works if the skin is dry and level, so that it browns evenly. Cantonese *siu yuk* pricks the skin densely and salts it to the same end. Braised, belly is cooked in soy, sugar and rice wine for the Chinese red-cooked pork, *hong shao rou*, or in caramel for Vietnamese *thit kho*; simmered and sliced, it is used in buns and noodle soups.
+## A short history
+
+Pork belly is the everyday luxury of Chinese cooking. Red-cooked pork, braised in soy, rice wine and sugar until the fat is translucent and the sauce a glaze, is made throughout China, and the Hangzhou version, *Dongpo* pork, is named for Su Dongpo, the Song dynasty poet and official to whom its invention is credited. The Cantonese *siu yuk*, roasted until the skin is a sheet of crackling, hangs beside char siu in the barbecue shop. In Korea belly is sliced and grilled at the table as *samgyeopsal*, in the Philippines it is boiled and deep-fried as *lechon kawali*, and in Europe it is salted as bacon, pancetta and *lardo*. In Australia, where belly was long sold mostly as bacon, the roasted belly with its crackling became a restaurant favourite in the 2000s and then a household one.
 
 ## Buying
 
-Belly is sold in a whole sheet, as a square for roasting, or as thick strips. For crackling, a piece with flat, dry skin and an even thickness is best. A piece with more lean than fat is less rich, but too little fat leaves the meat dry.`,
-    sources: [{ work: "river-cottage" }, MCGEE, { work: "alexander" }],
+Belly is sold in a whole sheet, as a square for roasting, or as thick strips. For crackling, a piece with flat, dry skin and an even thickness is best. A piece with more lean than fat is less rich, but too little fat leaves the meat dry. Belly is rich and loses much of its fat in cooking; allow about 200 to 250 g raw a person for a main course.
+
+## The gear
+
+A roasting tin with a wire rack holds the belly out of its rendered fat, so that the underside does not fry and the skin stays level. A sharp knife, a clean Stanley knife or a razor-edged scoring tool cuts the skin cleanly; butchers will score it on request, finely and evenly. The cork studded with needles sold for pricking pork skin works, though a metal skewer does the same job. For red-cooking, a heavy pot or wok with a lid is all that is needed.
+
+## Cooking
+
+For crackling, the skin is scored, dried thoroughly, ideally uncovered in the refrigerator overnight, rubbed with salt and roasted. Cooks disagree on the order of temperatures: some start in a very hot oven, 220 to 240 °C, for twenty to thirty minutes to blister the skin, then lower it to about 160 °C for one and a half to two hours; others cook slowly first and finish with high heat. Either works if the skin is dry and level, so that it browns evenly. Cantonese *siu yuk* pricks the skin densely and salts it to the same end. Braised, belly is cooked in soy, sugar and rice wine for the Chinese red-cooked pork, *hong shao rou*, or in caramel for Vietnamese *thit kho*; simmered and sliced, it is used in buns and noodle soups.`,
+    sources: [{ work: "river-cottage" }, MCGEE, { work: "alexander" }, { work: "food-lab" }],
     substitutes: [
       { slug: "pork-shoulder", name: "Shoulder", note: "Leaner, in one mass" },
       { slug: "pork-ribs", name: "Ribs", note: "Belly meat on the bone" },
     ],
-    related: ["roasting", "render", "braising", "slow-cooking-tough-cuts"],
+    related: ["roasting", "render", "braising", "slow-cooking-tough-cuts", "bacon"],
+    practice: [
+      {
+        name: "Roast pork belly with crackling",
+        serves: 6,
+        shows:
+          "Dry skin, salt and two stages of heat: a long, moderate roast that renders the fat and softens the meat, then a short blast that puffs the dried skin into crackling. The skin is kept level so that it crisps evenly.",
+        ingredients: ["1.5 kg pork belly, skin on, boneless", "1 tbsp cooking salt", "1 tsp fennel seeds, crushed", "1 tbsp vegetable oil"],
+        steps: [
+          "Score the skin finely, 1 cm apart, cutting through the skin but not into the meat, or have the butcher do it. Pat it very dry and leave the belly uncovered, skin up, on a rack in the refrigerator overnight.",
+          "Heat the oven to 160 °C (140 °C fan). Rub the meat side with a little salt and the fennel seeds. Set the belly skin up on a rack in a roasting tin, using balls of foil underneath to make the skin level. Rub the skin with the oil and the remaining salt.",
+          "Roast for 1½ hours, until the meat is tender when pierced and much of the fat has rendered.",
+          "Raise the oven to 240 °C (220 °C fan) and roast for 20 to 30 minutes, watching it closely, until the skin has blistered and puffed all over. Any patch that stays flat can be finished under a hot grill.",
+          "Rest the belly for 10 minutes, then turn it skin side down on the board and cut it into pieces with a heavy knife.",
+        ],
+      },
+      {
+        name: "Red-braised pork belly",
+        serves: 4,
+        shows:
+          "Belly cooked by moist heat instead, as Chinese cooks prefer. The skin and fat turn soft and translucent rather than crisp, and the braising liquid reduces to a glaze of soy, sugar and the pork's own gelatine.",
+        ingredients: [
+          "800 g pork belly, skin on, cut into 3 cm cubes",
+          "1 tbsp vegetable oil",
+          "2 tbsp caster sugar",
+          "3 tbsp Shaoxing wine",
+          "2 tbsp light soy sauce",
+          "1 tbsp dark soy sauce",
+          "4 slices ginger",
+          "2 spring onions, cut into 5 cm lengths",
+          "1 star anise",
+          "500 ml water",
+        ],
+        steps: [
+          "Put the pork in a pot of cold water, bring it to the boil and boil for 3 minutes. Drain and rinse it.",
+          "Heat the oil and sugar in a wok or heavy pot over a medium-low heat, stirring, until the sugar melts and turns a deep amber. Add the pork and turn it for 2 to 3 minutes until coated and lightly coloured.",
+          "Add the Shaoxing wine, both soy sauces, the ginger, spring onion, star anise and water. Bring to a simmer, cover and cook very gently for 1½ hours, until the skin is soft enough to cut with chopsticks.",
+          "Uncover, raise the heat and boil, turning the pork, for 10 to 15 minutes, until the liquid has reduced to a sticky glaze that coats the cubes. Serve with rice.",
+        ],
+      },
+    ],
   },
   {
     slug: "pork-loin",
@@ -499,7 +765,7 @@ The loin is sold as a rolled roast, skin on or off, as a rack, as bone-in loin c
     parent: "pork",
     name: "Cutlets",
     summary: "Chops cut from the pork rack, each with a rib bone and an eye of loin, pan-fried or grilled.",
-    aka: ["pork cutlets", "pork cutlet", "frenched pork cutlets", "pork rib chops"],
+    aka: ["pork cutlets", "pork cutlet", "frenched pork cutlets", "pork rib chops", "pork chops", "pork chop"],
     body: `In Australian butchers' usage a pork cutlet is the chop cut from the rack, the rib end of the loin, and it is the pork chop most Australian recipes mean.
 
 ## Where it comes from
@@ -510,20 +776,79 @@ Each cutlet is a slice through the rack, with a rib bone along one side and the 
 
 The eye is lean and tender, and the rib bone and the fat around it give some protection against drying. A thicker cutlet holds its moisture better than a thin one.
 
-## Cooking
+The loin of a modern pig is leaner than it was a generation ago, and the cutlet has little marbling to forgive overcooking. Its muscle fibres begin to shed their juice rapidly above about 65 °C, so the difference between a cutlet taken off at 63 °C and one left until 75 °C is the difference between moist and dry. Salting or brining ahead helps a cutlet hold its moisture, as described under brining, and a thick cutlet gives the outside time to brown before the centre passes its mark.
 
-Cutlets are pan-fried, grilled or barbecued over moderately high heat, about three to five minutes a side for a cutlet 2.5 cm thick, until browned and just cooked, with the fat edge first rendered and crisped against the pan. Cooked this way, a cutlet a little over 2.5 cm thick finishes faintly pink at the centre, which many cooks prefer for its juiciness and which Australian Pork's guidance accepts for whole cuts. Brining for an hour or two, or salting the cutlets some hours ahead, seasons them and helps them stay moist. They are rested for a few minutes before serving.
+## A short history
+
+The pork chop has been plain household food in Britain and Australia for as long as there have been butchers, and its partners are old ones: apple, whether as a sauce, fried slices or cider, and sage, which English cooks put with pork for its sharpness against the fat. The crumbed cutlet, fried in a pan, belongs to the same household tradition as the crumbed lamb cutlet, and has a famous cousin in the *tonkatsu* of Japan, a thick pork cutlet coated in panko and deep-fried, which Tokyo restaurants developed in the early twentieth century from the European cutlet.
 
 ## Buying
 
-Cutlets are sold singly or in packs, often *frenched*, with the end of the bone cleaned. Choose cutlets of even thickness, at least 2 cm and preferably more, with a good band of firm white fat.`,
+Cutlets are sold singly or in packs, often *frenched*, with the end of the bone cleaned. Choose cutlets of even thickness, at least 2 cm and preferably more, with a good band of firm white fat. One cutlet of about 250 to 300 g serves one.
+
+## The gear
+
+A heavy frying pan of cast iron, carbon steel or clad stainless steel, large enough to hold the cutlets without crowding, browns them evenly, and an instant-read thermometer tells when to take them off. Cutlets that curl as they cook are held flat by snipping through the fat and rind at intervals, which needs only a sharp knife or kitchen scissors. A zip-lock bag holds them in a brine.
+
+## Cooking
+
+Cutlets are pan-fried, grilled or barbecued over moderately high heat, about three to five minutes a side for a cutlet 2.5 cm thick, until browned and just cooked, with the fat edge first rendered and crisped against the pan. Cooked this way, a cutlet a little over 2.5 cm thick finishes faintly pink at the centre, which many cooks prefer for its juiciness and which Australian Pork's guidance accepts for whole cuts. Brining for an hour or two, or salting the cutlets some hours ahead, seasons them and helps them stay moist. They are rested for a few minutes before serving.`,
     sources: [MCGEE, { work: "food-lab" }, { work: "river-cottage" }],
     substitutes: [
       { slug: "pork-loin", name: "Loin", note: "Loin chops or boneless steaks" },
       { slug: "pork-fillet", name: "Fillet", note: "Leaner and more tender, cut into medallions" },
       { slug: "pork-shoulder", name: "Shoulder", note: "Scotch fillet steaks, fattier and more forgiving" },
     ],
-    related: ["searing", "brining-and-dry-brining", "resting-meat", "doneness-temperatures"],
+    related: ["searing", "brining-and-dry-brining", "resting-meat", "doneness-temperatures", "deep-frying"],
+    practice: [
+      {
+        name: "Brined pork cutlets with apples and sage",
+        serves: 4,
+        shows:
+          "A lean chop given a short brine, seared hard and taken off at 63 °C, then rested, so that it is faintly pink and juicy. The apples and sage are cooked in the pan's fat and juices.",
+        ingredients: [
+          "1 l water",
+          "50 g cooking salt",
+          "1 tbsp brown sugar",
+          "4 pork cutlets, about 3 cm thick",
+          "1 tbsp vegetable oil",
+          "20 g butter",
+          "2 green apples, cored and cut into 8 wedges each",
+          "8 sage leaves",
+          "125 ml apple cider",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Dissolve the salt and sugar in the water and chill it. Brine the cutlets in it in the refrigerator for 1 to 2 hours, no longer. Rinse and dry them very thoroughly.",
+          "Snip through the fat around the edge of each cutlet at 3 cm intervals. Heat the oil in a large heavy pan over a medium-high heat and stand the cutlets on their fat edges, held together with tongs, for 2 minutes to render and brown the fat.",
+          "Lay them flat and cook for 4 to 5 minutes a side, turning once or twice, until well browned and the centre reads 63 °C. Rest them on a warm plate while you make the apples.",
+          "Lower the heat, add the butter to the pan and fry the apple wedges and sage for 4 to 5 minutes, until the apples are golden and the sage crisp. Pour in the cider and boil for 1 to 2 minutes, scraping up the residue, until syrupy. Add the resting juices, season with pepper and spoon over the cutlets.",
+        ],
+      },
+      {
+        name: "Tonkatsu",
+        serves: 4,
+        shows:
+          "Boneless loin steaks crumbed and deep-fried. The coating browns and crisps at the oil's high temperature while it shelters the lean meat, which is cooked through in five or six minutes.",
+        ingredients: [
+          "4 boneless pork loin steaks, about 1.5 cm thick",
+          "1 tsp salt",
+          "50 g plain flour",
+          "2 eggs, beaten",
+          "100 g panko breadcrumbs",
+          "1.5 l vegetable oil, for deep-frying",
+          "¼ white cabbage, finely shredded",
+          "80 ml tonkatsu sauce",
+          "1 lemon, cut into wedges",
+        ],
+        steps: [
+          "Snip through the fat on each steak in two or three places so that it does not curl, and season both sides with the salt.",
+          "Coat each steak in flour, shaking off the excess, then in egg, then press it firmly into the panko on both sides.",
+          "Heat the oil in a heavy pot or wok, no more than a third full, to 170 °C. Fry two steaks at a time for 5 to 6 minutes, turning once, until deep golden and the centre reads 70 °C. Drain them on a rack.",
+          "Rest the steaks for 3 minutes, then slice them into strips 2 cm wide. Serve with the cabbage, the sauce and lemon.",
+        ],
+      },
+    ],
   },
   {
     slug: "pork-fillet",

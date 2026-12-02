@@ -25,6 +25,12 @@ What unites the wild meats, and most of the farmed ones, is how little fat they 
 
 Leanness changes the cooking in two ways. The first is that the tender cuts dry out quickly once they pass medium. Marbling in beef or lamb lubricates the meat as it cooks and masks some overcooking; in lean game nothing does, and a fillet of kangaroo or a venison backstrap cooked to well done is dry, grainy and livery in flavour. These cuts are therefore cooked fast and hot and served rare to medium-rare, rested, and sliced across the grain. The second is that the tough cuts, the shoulders, shanks and necks, must be braised in liquid, since there is no fat within them to baste them in the dry heat of an oven. Traditional recipes for game supply the missing fat from outside, by larding, by barding with bacon or pork fat, or by marinating in wine and oil, and Fearnley-Whittingstall recommends cooking a lean roast with a generous covering of fat for the same reason.
 
+## A short history
+
+Kangaroo, wallaby, possum and emu were the meat of Aboriginal people for tens of thousands of years before 1788, hunted and cooked whole in the coals or in earth ovens, and the first colonists, short of meat, ate kangaroo as well. Recipes for it appear in the colonial cookery books of the nineteenth century, among them the *kangaroo steamer*, a stew of the meat with salt pork. As sheep and cattle multiplied, kangaroo fell from the settler's table and became for a century a pest and a source of skins and pet food, until its sale for human consumption was allowed again from 1980 in South Australia and 1993 in the other states.
+
+The other meats of this family arrived with the settlers. Rabbits came with the First Fleet and were released in the wild in 1859; deer were released by acclimatisation societies in the nineteenth century to give the colonists something to hunt; goats escaped from early settlements and pastoral runs. Each became a feral animal before it became a food. In Europe, meanwhile, game remained the food of the hunting season and of the landowner's table, with its own cookery of marinades, rich sauces and sweet-sharp jellies, which Larousse records at length and from which the classical accompaniments for venison come.
+
 ## Others the butcher may have
 
 Two further wild meats appear occasionally. **Water buffalo**, introduced to the Northern Territory in the nineteenth century, is both farmed and harvested there, and its meat resembles lean beef. **Wild boar** is the meat of feral pigs; most of it is exported to Europe, and what is sold in Australia is darker and firmer than pork, cooked in the slow braises and ragùs of the Italian tradition. Hare, a feral animal in the south-east, is sometimes sold whole in the cooler months and is cooked as rabbit is, though its meat is dark and much stronger in flavour.
@@ -39,6 +45,57 @@ Specialist and game butchers, farmers' markets and online suppliers carry most o
       { title: "Farmed", members: ["veal", "quail"] },
     ],
     related: ["buying-meat-in-australia", "what-meat-is", "cooking-a-steak", "braising", "doneness-temperatures"],
+    practice: [
+      {
+        name: "Seared kangaroo fillet with pepperberry",
+        serves: 4,
+        shows:
+          "The leanest meat on the counter cooked as it must be: oiled rather than the pan, seared very hot for a few minutes, taken off rare and rested as long as it cooked, then sliced thin across the grain.",
+        ingredients: [
+          "600 g kangaroo fillet",
+          "1 tsp salt",
+          "½ tsp ground pepperberry",
+          "1 tbsp olive oil",
+          "125 ml dry red wine",
+          "125 ml beef stock",
+          "20 g butter, cold",
+        ],
+        steps: [
+          "Trim any silverskin from the fillets. Season them with the salt and pepperberry just before cooking and brush them with the oil.",
+          "Heat a heavy pan over a high heat until it is very hot. Sear the fillets for 2 to 3 minutes a side, turning them once or twice, until browned and the thickest part reads 50 °C. Rest them on a warm plate for as long as they cooked.",
+          "Lower the heat, pour the wine into the pan and scrape up the residue. Boil until reduced by half, add the stock and boil again until about 80 ml remains. Take it off the heat and swirl in the butter.",
+          "Slice the kangaroo thinly across the grain and spoon over the sauce. It should be red to deep pink in the middle.",
+        ],
+      },
+      {
+        name: "Rabbit with mustard and white wine",
+        serves: 4,
+        shows:
+          "A lean meat braised, with fat supplied from outside as bacon and cream. The legs go in first; the tender saddle, which would dry with long cooking, joins them for the last twenty minutes.",
+        ingredients: [
+          "1 farmed rabbit, about 1.5 kg, jointed into legs and saddle",
+          "1 tsp salt",
+          "2 tbsp plain flour",
+          "2 tbsp olive oil",
+          "150 g speck or bacon, cut into batons",
+          "1 brown onion, diced",
+          "2 cloves garlic, sliced",
+          "2 tbsp Dijon mustard",
+          "250 ml dry white wine",
+          "250 ml chicken stock",
+          "4 sprigs thyme",
+          "125 ml thickened cream",
+          "2 tbsp flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Season the rabbit pieces with the salt and dust them with the flour. Brown them in the oil in a heavy lidded pan over a medium-high heat, about 4 minutes a side, then lift them out, keeping the saddle pieces apart.",
+          "Cook the speck in the pan until its fat has rendered, then add the onion and cook for 8 minutes, until soft. Add the garlic for a minute.",
+          "Stir in the mustard, then the wine, scraping the base clean, and boil for 2 minutes. Add the stock, thyme and the leg pieces. Cover and simmer gently for 40 minutes.",
+          "Add the saddle pieces, cover again and simmer for 20 minutes more, until the legs are tender and the saddle just cooked through.",
+          "Lift out the rabbit, stir the cream into the sauce and boil it for 2 to 3 minutes, until it coats a spoon. Return the rabbit, scatter with parsley and serve with mashed potato or bread.",
+        ],
+      },
+    ],
   },
   {
     slug: "kangaroo",

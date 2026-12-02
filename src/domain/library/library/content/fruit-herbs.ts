@@ -62,6 +62,10 @@ For roasting, pumpkin of a dense, dry variety such as Jap or Queensland Blue giv
     ],
     body: `In Australia the word pumpkin covers every mature, hard-skinned squash, where an American cook would say winter squash and reserve pumpkin for the round orange kind carved at Halloween. Roast pumpkin, pumpkin soup and pumpkin scones have been fixtures of Australian home cooking since the nineteenth century, and the country grows a range of varieties not much seen elsewhere.
 
+## A short history
+
+The squashes are American plants, and among the first the Americas domesticated: seeds of cultivated squash found in caves in Oaxaca, in Mexico, are thought to be around ten thousand years old. With maize and beans they formed the "three sisters" grown together across much of North and Central America. They reached Europe in the sixteenth century and spread quickly through the Mediterranean, where Italian cooks fill pasta with pumpkin and make it into risotto, and to Asia, where the dense kabocha became a staple of Japanese simmered dishes and tempura. In Australia the pumpkin was a reliable crop for settlers, keeping through the winter in a dry shed, and it became a fixture of the roast dinner and of soup. Pumpkin scones were made in country kitchens long before Florence Bjelke-Petersen, wife of the Queensland premier, made her recipe famous in the 1970s and 1980s.
+
 ## Varieties
 
 **Butternut** (*Cucurbita moschata*) is long, with a bulbous base and a smooth beige skin that is easily peeled. Its flesh is fine, sweet and moderately moist, and the long neck is solid, without seeds, which makes it the most convenient pumpkin for cutting into even dice. **Jap**, also sold as **Kent** (*C. maxima*), is a squat pumpkin with a mottled green and tan skin and dense, dry, nutty yellow flesh; it is the Australian name for the Japanese type called kabocha. Its skin softens enough in roasting to be eaten. **Queensland Blue** (*C. maxima*) is a large, deeply ribbed pumpkin with a hard blue-grey skin and firm, dry, deep orange flesh. It is often sold in wedges, and it is the traditional choice for roasting. Golden nugget, a small, round, orange pumpkin, is usually halved and baked.
@@ -78,7 +82,11 @@ A pumpkin picked immature, or one from a poor season, may be pale, watery and bl
 
 ## Buying and storing
 
-A whole pumpkin should feel heavy, with a hard, unblemished skin and a dry, firmly attached stalk. Kept whole in a cool, dry, airy place, a mature pumpkin keeps for one to three months. Once cut, it should be wrapped, refrigerated and used within a week; the seeds and fibres are scraped out first, since they are where it begins to spoil.
+A whole pumpkin should feel heavy, with a hard, unblemished skin and a dry, firmly attached stalk. Kept whole in a cool, dry, airy place, a mature pumpkin keeps for one to three months. Once cut, it should be wrapped, refrigerated and used within a week; the seeds and fibres are scraped out first, since they are where it begins to spoil. Allow about 200 g of unpeeled pumpkin for each person as a roast vegetable, and a little more for soup.
+
+## The gear
+
+A heavy cook's knife of 20 cm or more is the one essential, with a damp cloth under the board to keep it still; a light or flexible knife can bend or snap in a hard pumpkin. A sturdy Y-shaped peeler copes with butternut skin, and a metal spoon with a thin edge, or an ice-cream scoop, scrapes out the seeds. For soup, a stick blender purées it in the pot and does the same for any soup, sauce or mayonnaise. A jug blender gives a smoother result but must be filled no more than halfway with hot liquid, and its lid vented, since the steam can force the lid off.
 
 ## Season
 
@@ -90,6 +98,31 @@ Pumpkins are harvested in late summer and autumn and stored through the winter, 
     months: [3, 4, 5, 6, 7, 8],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "thesaurus" }],
     related: ["squash", "roasting-vegetables", "soups", "sage", "scones", "gnocchi"],
+    practice: [
+      {
+        name: "Roast pumpkin soup",
+        serves: 6,
+        shows:
+          "Pumpkin roasted before it is simmered. The browned edges carry a depth of flavour that boiled pumpkin lacks, and the flesh's own starch and pectin give the purée its body without any flour.",
+        ingredients: [
+          "1.5 kg butternut pumpkin, peeled, seeded and cut into 4 cm pieces",
+          "2 tbsp olive oil",
+          "1 tsp salt",
+          "30 g butter",
+          "1 brown onion, chopped",
+          "2 cloves garlic, crushed",
+          "¼ tsp ground nutmeg",
+          "1 l chicken stock",
+          "80 ml thickened cream",
+        ],
+        steps: [
+          "Heat the oven to 200 °C (180 °C fan). Toss the pumpkin with the oil and the salt, spread it on a large rimmed baking tray in a single layer and roast for 35 to 40 minutes, turning once, until tender and browned at the edges.",
+          "Meanwhile melt the butter in a large saucepan over a medium heat and cook the onion for about 8 minutes, until soft. Add the garlic and the nutmeg and cook for a minute.",
+          "Add the roasted pumpkin and the stock, bring to the boil and simmer for 10 minutes.",
+          "Blend until smooth, with a stick blender or in batches in a jug blender with the lid vented. Stir in the cream, thin with a little stock or water if it is too thick, and taste for salt.",
+        ],
+      },
+    ],
   },
   {
     slug: "zucchini",
@@ -291,6 +324,10 @@ Rocket grows fast in cool weather and runs to seed in summer heat, and the leaf 
     aka: ["english spinach", "baby spinach", "baby spinach leaves", "spinach leaves"],
     body: `Persian cooks grew spinach, *Spinacia oleracea*, long before it reached Europe by way of Moorish Spain in the Middle Ages. It is a cool-season plant with soft, smooth or crinkled dark green leaves on thin stems, and is grown both to maturity, when it is sold in bunches, and as baby spinach, cut young and sold loose or in bags.
 
+## A short history
+
+Spinach spread from Persia east to China, where it arrived by the seventh century, and west with Arab agriculture to Spain, and from there through Europe, where it became valued as one of the few green vegetables available in early spring. Most cuisines that adopted it learned to cook it briefly and pair it with fat, dairy or sesame. French classical cooking calls a dish garnished with spinach *à la florentine*. The Greeks bake it with feta in filo as *spanakopita*, and in northern India it is cooked to a purée with spices and paneer as *palak paneer*. In Japan it is blanched, squeezed and dressed with soy and dashi as *ohitashi* or with ground sesame as *goma-ae*. Its old reputation as a rich source of iron is overstated: it contains a fair amount, but its oxalic acid binds much of the iron and calcium in forms the body absorbs poorly.
+
 ## The name in Australia
 
 In Australian usage the name is ambiguous. For generations, "spinach" on a greengrocer's sign or in a family recipe often meant **silverbeet**, a much larger and coarser leaf with a thick white stalk. True spinach came to be distinguished as **English spinach**, and the name persists. A recipe of Australian origin that calls for a bunch of spinach to be cooked with its stalks removed may well mean silverbeet; one from Europe or America means English spinach. Baby spinach is always the true plant.
@@ -316,7 +353,55 @@ English spinach is at its best in the cooler months, from late autumn to spring.
     ],
     months: [5, 6, 7, 8, 9, 10],
     sources: [MCGEE_VEG, { work: "alexander" }],
-    related: ["leaves", "silverbeet", "blanch", "refresh", "filo-pastry"],
+    related: ["leaves", "silverbeet", "blanch", "refresh", "filo-pastry", "cooking-green-vegetables"],
+    practice: [
+      {
+        name: "Wilted spinach with garlic",
+        serves: 4,
+        shows:
+          "How fast a thin leaf cooks and how far it shrinks. A kilogram of spinach wilts in two or three minutes to a quantity that serves four, and the lemon goes on only at the table, since acid would dull its green.",
+        ingredients: [
+          "2 bunches English spinach, trimmed and washed",
+          "2 tbsp olive oil",
+          "2 cloves garlic, thinly sliced",
+          "salt, to taste",
+          "1 lemon, cut into wedges",
+        ],
+        steps: [
+          "Leave the washed spinach with the water still clinging to it.",
+          "Heat the oil in a large, wide pan or a wok over a medium heat and cook the garlic for 30 to 60 seconds, until it is fragrant and just turning pale gold.",
+          "Raise the heat to high and add the spinach a handful at a time, turning it with tongs as each handful collapses, until it has all wilted, 2 to 3 minutes in all. Season with salt.",
+          "Lift the spinach out with the tongs, leaving its liquid behind in the pan, and serve at once with the lemon wedges.",
+        ],
+      },
+      {
+        name: "Spanakopita",
+        serves: 8,
+        shows:
+          "Why cooked spinach is squeezed. Blanched, refreshed and pressed dry, the spinach gives up water that would otherwise soak the filo from within, so the pie bakes with a crisp crust and a firm filling.",
+        ingredients: [
+          "1 kg English spinach, trimmed and washed",
+          "2 tbsp olive oil",
+          "6 spring onions, thinly sliced",
+          "200 g feta, crumbled",
+          "150 g ricotta",
+          "2 eggs, lightly beaten",
+          "3 tbsp dill, chopped",
+          "¼ tsp ground nutmeg",
+          "black pepper, to taste",
+          "12 sheets filo pastry",
+          "100 g butter, melted",
+        ],
+        steps: [
+          "Blanch the spinach in a large pot of boiling salted water in two or three batches, about 30 seconds a batch, then lift it into a bowl of iced water. Drain it, squeeze it hard a handful at a time until no more water comes out, and chop it.",
+          "Heat the oil in a small frying pan over a medium heat and cook the spring onions for about 3 minutes, until soft. Leave to cool.",
+          "Mix the spinach, the spring onions, the feta, the ricotta, the eggs, the dill and the nutmeg, and season with pepper. Taste before adding salt, since the feta is salty.",
+          "Heat the oven to 180 °C (160 °C fan) and brush a baking dish of about 20 by 30 cm with butter. Keep the filo under a damp tea towel while you work.",
+          "Lay in six sheets of filo, brushing each with butter and letting the edges hang over the sides. Spread in the filling, fold the overhanging edges over it, and cover with the remaining six sheets, brushing each with butter. Tuck in the edges and score the top into portions with a sharp knife.",
+          "Bake for 45 to 50 minutes, until the pastry is deep golden and crisp. Leave to rest for 10 minutes before cutting.",
+        ],
+      },
+    ],
   },
   {
     slug: "silverbeet",
@@ -443,6 +528,12 @@ Fresh peas are a cool-season crop, at their best in late winter and spring; snow
     aka: ["sweetcorn", "corn", "corn cob", "corn cobs", "corn on the cob", "corn kernels", "baby corn"],
     body: `Maize, *Zea mays*, was domesticated in southern Mexico some nine thousand years ago and is now the most widely grown grain in the world. Almost all of it is field corn, harvested dry for flour, animal feed and oil. Sweet corn is a group of varieties carrying a mutation that slows the conversion of the kernels' sugar into starch, and it is picked immature, when the kernels are plump with a milky juice.
 
+## A short history
+
+Maize descends from teosinte, a wild grass of southern Mexico whose small, hard-cased kernels bear little resemblance to a cob; thousands of years of selection by the farmers of Mesoamerica turned it into the plant grown today. Most of the cuisines of the Americas were built on dried maize, nixtamalised with lime into the dough for tortillas and tamales, but fresh green corn was eaten too, roasted in the husk. Sweet varieties were grown by Native American farmers and taken up by European settlers in North America, and corn on the cob became an American summer food. The *supersweet* varieties that now dominate the market derive from a mutation called *shrunken-2*, whose effect on the kernels' sugar was described by the geneticist John Laughnan at the University of Illinois in the 1950s.
+
+Fresh corn has relatives in many cuisines: the Mexican *elote*, grilled on the cob and dressed with lime, chilli, cheese and mayonnaise; the American corn chowder; the Chinese corn soup thickened with egg; and the corn fritters and tinned creamed corn of Australian home cooking.
+
 ## Standard and supersweet varieties
 
 In the older sweet corn varieties the sugar still converts to starch fairly quickly after picking, and much of the sweetness is lost within a day or two at room temperature. Most corn sold in Australia now is of the **supersweet** type, which carries a different gene and contains considerably more sugar at harvest and converts it much more slowly. It stays sweet for a week or more under refrigeration. Its kernels are crisper and less creamy than those of the older types, and its flavour is simpler. Baby corn is ordinary maize picked a few days after the silks appear, before the kernels develop, and is eaten whole.
@@ -461,7 +552,43 @@ Sweet corn is harvested in the south through summer and early autumn, from about
     substitutes: [{ name: "Frozen or tinned kernels", note: "In fritters, soups and salads" }],
     months: [12, 1, 2, 3],
     sources: [{ work: "mcgee" }, { work: "alexander" }],
-    related: ["grilling-and-barbecuing", "starch", "boiling-and-simmering", "polenta", "soups"],
+    related: ["grilling-and-barbecuing", "starch", "boiling-and-simmering", "polenta", "soups", "shallow-frying"],
+    practice: [
+      {
+        name: "Barbecued corn with lime and chilli butter",
+        serves: 4,
+        shows:
+          "How little cooking supersweet corn needs. Ten minutes over a hot grill heats the kernels through and chars them in patches, browning their sugars without drying them.",
+        ingredients: [
+          "4 cobs sweet corn, husked",
+          "1 tbsp olive oil",
+          "50 g butter, softened",
+          "1 lime, zested and cut into wedges",
+          "½ tsp chilli flakes",
+          "½ tsp salt",
+          "2 tbsp coriander, chopped",
+        ],
+        steps: [
+          "Heat a barbecue grill or a chargrill pan to high.",
+          "Mash the butter with the lime zest, the chilli flakes and the salt.",
+          "Brush the corn with the oil and grill it, turning every 2 minutes or so, for 8 to 10 minutes in all, until the kernels are bright and tender and charred in patches.",
+          "Spread the hot cobs with the flavoured butter, scatter with the coriander and serve with the lime wedges.",
+        ],
+      },
+      {
+        name: "Creamed corn",
+        serves: 4,
+        shows:
+          "The milk in the kernel used as a thickener. Scraping the cut cob presses out its starchy pulp, which thickens the milk into a sauce as it simmers; because supersweet corn holds less starch than the older kinds, part of the corn is blended to help it.",
+        ingredients: ["4 cobs sweet corn, husked", "30 g butter", "1 shallot, finely chopped", "125 ml milk", "½ tsp salt", "1 tbsp chives, finely chopped"],
+        steps: [
+          "Stand each cob on its end in a wide bowl and cut down its sides with a sharp knife to remove the kernels. Then run the back of the knife firmly down the bare cob to scrape out the milky pulp left in it.",
+          "Melt the butter in a saucepan over a medium heat and cook the shallot for about 3 minutes, until soft.",
+          "Add the kernels and their scrapings, the milk and the salt. Simmer gently, stirring often, for 6 to 8 minutes, until the kernels are tender and the milk has thickened.",
+          "Blend about a third of the corn until smooth and stir it back in. Taste for salt and scatter with the chives.",
+        ],
+      },
+    ],
   },
   {
     slug: "mushrooms",
@@ -491,6 +618,10 @@ Sweet corn is harvested in the south through summer and early autumn, from about
     ],
     body: `A mushroom is the spore-bearing body of a fungus, an organism that lives unseen as a mass of fine threads, the mycelium, in soil or wood, feeding on organic matter, and sends up mushrooms to scatter its spores. The kitchen has long treated them as vegetables, but their substance differs: their cell walls are built of chitin, the material of insect shells, rather than cellulose, and they are rich in the free amino acids and nucleotides that give a savoury, umami taste.
 
+## A short history
+
+For most of history mushrooms were gathered, not grown, and the wild species of a region shaped its cooking: the porcini of Italy, the morels and chanterelles of France, the matsutake of Japan. Shiitake were the first to be cultivated on a large scale, on cut logs in China and later Japan, a practice many centuries old. The common mushroom, *Agaricus bisporus*, was first cultivated in France in the seventeenth century, by market gardeners around Paris, and in the nineteenth century its cultivation moved into the disused limestone quarries beneath the city, whose cool, dark and constant conditions suited it. The French still call it *champignon de Paris*. Mushroom farms in Australia grow it in climate-controlled sheds on composted straw and manure, and supply the market throughout the year. Oyster, enoki and king brown mushrooms, grown on sawdust and grain, have become common in Australian shops only in recent decades.
+
 ## Cultivated kinds
 
 Most mushrooms sold in Australia are one species, *Agaricus bisporus*, sold at different stages of growth. **Buttons** are picked young with the cap closed; **cups** have begun to open; **flats** or field mushrooms are fully open, with dark exposed gills and the most flavour. The brown strain of the same species is sold as **Swiss brown**, and when fully opened as **portobello**. Among other cultivated mushrooms, **shiitake** has a dense cap and a smoky, intense flavour; **oyster mushrooms** are soft and delicate; **enoki** are thin white stems with tiny caps; and **king brown** (king oyster) has a thick, firm stem that can be sliced and seared like scallops.
@@ -507,12 +638,63 @@ Mushrooms are about 90 per cent water and give much of it up when heated. In a c
 
 Mushrooms should be firm, dry and unblemished. They keep for up to a week in the refrigerator in a paper bag, which lets moisture escape; in plastic they turn slimy.
 
+## The gear
+
+Mushrooms need a wide, heavy frying pan, large enough for them to lie in one layer, since the water they release must evaporate before they can brown; a carbon steel or cast-iron pan holds its heat best when they go in. A mushroom brush is sold for cleaning them, but a damp paper towel does the same work, and a quick rinse in a colander does it faster. A food processor, pulsed briefly, chops mushrooms finely for duxelles or a filling in a fraction of the time a knife takes.
+
 ## Season
 
 Cultivated mushrooms are grown indoors and are of the same quality throughout the year. Wild pine mushrooms and slippery jacks appear from about March to May, after the autumn rains.`,
     substitutes: [{ name: "Dried porcini or shiitake", note: "Soaked, a little goes a long way for flavour" }],
     sources: [MCGEE_VEG, { work: "alexander" }, { work: "food-lab" }],
-    related: ["umami", "sauteing", "browning", "seaweed-and-dried-mushrooms", "savoury-depth"],
+    related: ["umami", "sauteing", "browning", "seaweed-and-dried-mushrooms", "savoury-depth", "searing"],
+    practice: [
+      {
+        name: "Duxelles",
+        serves: 6,
+        shows:
+          "Water driven out of a mushroom before it browns. Finely chopped, the mushrooms first give up a surprising quantity of liquid, then, as it evaporates, begin to sizzle, brown and concentrate into a dark, savoury paste.",
+        ingredients: [
+          "500 g Swiss brown mushrooms, very finely chopped",
+          "30 g butter",
+          "2 shallots, finely chopped",
+          "2 sprigs thyme, leaves picked",
+          "60 ml dry white wine",
+          "salt, to taste",
+        ],
+        steps: [
+          "Chop the mushrooms very finely by hand, or pulse them in a food processor in two batches until they are in fine pieces but not a paste.",
+          "Melt the butter in a wide frying pan over a medium-high heat and cook the shallots for 2 minutes, until soft.",
+          "Add the mushrooms and the thyme. Cook, stirring often, for 10 to 15 minutes. The mushrooms will first release a good deal of liquid; keep cooking until it has evaporated and they begin to sizzle and brown, then until they form a dry, dark paste that holds together on the spoon.",
+          "Add the wine and cook until it has evaporated. Season with salt. Spread on toast, fold into an omelette, stir into a sauce or use as a filling under pastry. It keeps, covered and refrigerated, for three days.",
+        ],
+      },
+      {
+        name: "Mushroom soup",
+        serves: 4,
+        shows:
+          "Browning before liquid, and the use of dried mushrooms as a stock. The fresh mushrooms are cooked until their water has gone and they have browned, and the soaking liquid of a few dried porcini deepens the soup's flavour beyond what the fresh ones give.",
+        ingredients: [
+          "15 g dried porcini",
+          "250 ml boiling water",
+          "40 g butter",
+          "1 brown onion, chopped",
+          "2 cloves garlic, crushed",
+          "750 g flat mushrooms, sliced",
+          "2 sprigs thyme",
+          "750 ml chicken stock",
+          "125 ml thickened cream",
+          "salt, to taste",
+        ],
+        steps: [
+          "Soak the porcini in the boiling water for 20 minutes. Lift them out and chop them, then strain the soaking liquid through a sieve lined with paper towel to remove any grit.",
+          "Melt the butter in a large saucepan over a medium heat and cook the onion for about 8 minutes, until soft. Add the garlic and cook for a minute.",
+          "Raise the heat to medium-high, add the sliced mushrooms and cook, stirring occasionally, for 12 to 15 minutes, until the liquid they release has evaporated and they are browned. Season them with salt once they have browned.",
+          "Add the porcini, their soaking liquid, the stock and the thyme. Bring to the boil and simmer for 20 minutes.",
+          "Remove the thyme and blend the soup, smooth or leaving some texture as you prefer. Stir in the cream, reheat without boiling and taste for salt.",
+        ],
+      },
+    ],
   },
   {
     slug: "asparagus",
@@ -595,9 +777,30 @@ A citrus fruit is a specialised berry with three distinct layers. The outer rind
 
 The juice carries the taste: sugars and citric acid in proportions that range from the lemon and lime, whose juice is about 5 per cent citric acid with little sugar, to the sweet orange and mandarin, in which sugar far exceeds acid. The zest carries the aroma. The two are used separately, and a dish can take the zest of a lemon for fragrance without its sourness, or the juice for acidity without the perfume.
 
+## A short history
+
+The citron was the first citrus to reach the Mediterranean, by the time of the classical Greeks, and it is still used in Jewish ritual as the *etrog*. The lemon and the bitter orange followed with Arab traders and farmers in the early Middle Ages, who planted them through Sicily and Spain; the sweet orange came later, in the fifteenth and sixteenth centuries, carried by Portuguese and Genoese merchants. In 1747 the naval surgeon James Lind showed in a trial aboard HMS *Salisbury* that oranges and lemons cured scurvy, and from the end of the eighteenth century the Royal Navy issued lemon juice to its sailors. The bitter Seville orange became the marmalade of Britain. Elsewhere the sour citrus took the place that vinegar held in northern Europe: the lime in the cooking of Mexico, the Caribbean, Thailand and Vietnam, the lemon in that of Greece, Lebanon and North Africa, where it is also preserved in salt.
+
+## Choosing
+
+Good citrus is heavy for its size, which means it is full of juice, with a firm, glossy skin that gives slightly when pressed. A thin, smooth skin generally means more juice and less pith; a thick, puffy or loose skin, more pith. Colour is a poor guide, since a fully ripe fruit grown in a warm climate can stay partly green, and commercial fruit is sometimes degreened with ethylene. Fruit to be zested is best unwaxed, or scrubbed in warm water first. A lemon yields about 40 to 50 ml of juice, a lime 20 to 30 ml and an orange about 80 ml, though the figures vary with size and season.
+
+## The gear
+
+A **fine rasp grater** removes the zest finely without the pith, and also grates garlic, ginger, nutmeg and hard cheese, so it is worth having on many counts. A **Y-shaped peeler** takes off wide strips of zest for infusing or candying. A **wooden reamer** or a simple **lever press** extracts the juice of a few fruits quickly; an electric citrus press is worth its space only where juice is wanted by the jug. A channel zester, which cuts thin strips for garnish, does only that and can be done without. A sharp paring or small cook's knife is needed to cut segments from the membrane.
+
 ## Using citrus
 
 Zest is removed with a fine grater or a peeler, taking only the coloured layer and leaving the bitter pith. The oils are volatile and are best added late in cooking or to cold dishes, or infused into sugar, fat or cream, which dissolves and holds them. Juice is squeezed at the last moment, since its flavour dulls within hours and it oxidises; a room-temperature fruit, rolled firmly on the bench first, yields more. Citrus juice is the commonest acid for finishing a dish, balancing fat and lifting flavours, and it "cooks" fish in ceviche by denaturing its proteins. The pith and the seeds are rich in pectin, and it is their pectin that sets a marmalade.
+
+## Segmenting
+
+Segments free of pith and membrane, called *suprêmes*, are cut as follows.
+
+1. Cut a slice from the top and the base of the fruit, so that it stands flat and the flesh shows at each end.
+2. Following the curve of the fruit, cut the peel and pith away from top to bottom in strips, taking off all the white but as little flesh as possible.
+3. Holding the fruit over a bowl, cut down each side of each segment, close to the membrane, and let the segment fall into the bowl.
+4. Squeeze the empty membranes over the bowl to collect the juice left in them.
 
 ## Season and storage
 
@@ -608,6 +811,40 @@ Citrus fruits are non-climacteric: they do not ripen further once picked, and ga
     ],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "sfah" }],
     related: ["zest", "acid", "preserved-lemons", "ceviche", "jam-and-pectin"],
+    practice: [
+      {
+        name: "Lemon curd",
+        serves: 8,
+        shows:
+          "Zest and juice used for what each carries. The juice gives the curd its sourness, and the zest, warmed in the eggs and butter, gives up its oils to the fat and supplies the fragrance.",
+        ingredients: ["2 tsp lemon zest, finely grated", "125 ml lemon juice", "110 g caster sugar", "3 eggs", "80 g butter, cubed"],
+        steps: [
+          "Whisk the eggs, the sugar, the lemon zest and the lemon juice together in a heavy saucepan until smooth, then add the butter.",
+          "Set the pan over a low heat and stir constantly with a heatproof spatula, scraping the base and corners, for 8 to 10 minutes, until the butter has melted and the curd has thickened enough to coat the spatula thickly. Do not let it boil, or the eggs will curdle.",
+          "Pour it through a sieve into a clean jar or bowl, press a piece of baking paper onto the surface and leave to cool. It thickens further as it cools. Keep it refrigerated and use within a week.",
+        ],
+      },
+      {
+        name: "Orange and fennel salad",
+        serves: 4,
+        shows:
+          "Segmenting, and a sweet citrus as the acid of a dressing. The segments are cut free of pith and membrane, and the juice caught while cutting them, whisked with oil, dresses the salad.",
+        ingredients: [
+          "3 navel oranges",
+          "1 bulb fennel, trimmed and very thinly sliced",
+          "½ red onion, very thinly sliced",
+          "12 kalamata olives, pitted",
+          "2 tbsp olive oil",
+          "salt, to taste",
+          "1 tbsp fennel fronds, chopped",
+        ],
+        steps: [
+          "Cut the oranges into segments over a bowl, as described above, and squeeze the membranes to collect the juice.",
+          "Arrange the fennel and the onion on a plate and lay the orange segments and the olives over them.",
+          "Whisk 2 tablespoons of the collected juice with the oil and a pinch of salt and spoon it over the salad. Scatter with the fennel fronds and serve.",
+        ],
+      },
+    ],
   },
   {
     slug: "lemon",
@@ -1109,6 +1346,20 @@ Australian apples are harvested from February to May, Gala first and Pink Lady a
     months: [3, 4, 5, 6],
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
     related: ["apples-and-pears", "pear", "pastry", "pork", "apple-cider-vinegar"],
+    practice: [
+      {
+        name: "Apple sauce",
+        serves: 6,
+        shows:
+          "A tart cooking apple taken all the way to a purée. Cooked for longer than in the crumble, the Granny Smith breaks down completely and keeps the sharpness that suits it to roast pork.",
+        ingredients: ["4 Granny Smith apples, peeled, cored and chopped", "60 ml water", "1 tbsp caster sugar", "15 g butter"],
+        steps: [
+          "Put the apples and the water in a saucepan, cover and cook over a medium-low heat for 10 to 15 minutes, stirring occasionally, until the apples have collapsed.",
+          "Beat them with a wooden spoon to a rough purée, or pass them through a sieve or food mill for a smooth one.",
+          "Stir in the butter and the sugar, adding a little more sugar to taste if the apples are very sharp. Serve warm or cold with roast pork.",
+        ],
+      },
+    ],
   },
   {
     slug: "pear",
@@ -1199,9 +1450,13 @@ Berries have thin or no skins, a high proportion of water and sugar, and delicat
 
 Their red, purple and blue pigments are anthocyanins, which change colour with acidity, turning redder in acid conditions and bluer, greyer or even greenish in alkaline ones, as in a batter with too much bicarbonate of soda.
 
+## A short history
+
+Most berries were gathered wild until recent centuries, and the cultivated forms are young. The large garden strawberry arose in France in the eighteenth century as a chance cross between two American species, the small, intensely flavoured Virginian strawberry and the large-fruited Chilean one, and it has since displaced the tiny wild strawberry of Europe almost entirely. The cultivated highbush blueberry is younger still, domesticated from the wild bushes of New Jersey in the early twentieth century by the botanist Frederick Coville and the grower Elizabeth White. Raspberries were grown in European gardens by the Middle Ages, while the blackberry was mostly gathered wild until the nineteenth century; the European blackberry, introduced to Australia in that century, has become one of the country's worst weeds. Where berries grow well, they have a traditional dish: the summer pudding and the strawberries and cream of England, the *kissel* of Russia, and in Australia the pavlova, piled with berries and passionfruit.
+
 ## Handling
 
-Berries are refrigerated as soon as they are bought, in a single layer if possible, and are not washed until just before they are eaten, since moisture encourages mould. They are rinsed briefly in a colander and dried gently on paper towel; raspberries are better not washed at all if they are clean. Mouldy fruit is removed at once. Frozen berries, which are picked ripe and frozen quickly, are good for cooking, baking and smoothies; they collapse when thawed and are not a substitute for fresh fruit eaten raw.
+Berries are refrigerated as soon as they are bought, in a single layer if possible, and are not washed until just before they are eaten, since moisture encourages mould. They are rinsed briefly in a colander and dried gently on paper towel; raspberries are better not washed at all if they are clean. Strawberries are hulled after washing, not before, so that water does not run into the cut. Mouldy fruit is removed at once. Frozen berries, which are picked ripe and frozen quickly, are good for cooking, baking and smoothies; they collapse when thawed and are not a substitute for fresh fruit eaten raw.
 
 ## In the kitchen
 
@@ -1211,7 +1466,21 @@ Berries are eaten fresh with cream, yoghurt or ice cream, on pavlova and in tart
 
 Berries are summer fruit in the south, but Australian growers now supply strawberries and blueberries for most of the year, from Queensland and northern New South Wales in the winter and spring and from Victoria, Tasmania and Western Australia in the summer.`,
     sources: [MCGEE_FRUIT, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["fruit", "coulis", "jam-and-pectin", "freezing", "meringue", "ice-cream-and-frozen-desserts"],
+    related: ["fruit", "coulis", "jam-and-pectin", "freezing", "meringue", "ice-cream-and-frozen-desserts", "osmosis"],
+    practice: [
+      {
+        name: "Macerated strawberries",
+        serves: 4,
+        shows:
+          "Osmosis in a bowl. Sugar on the cut fruit draws out its juice, which dissolves the sugar into a bright syrup within the hour, while the berries soften only a little.",
+        ingredients: ["500 g strawberries, hulled and halved or quartered", "2 tbsp caster sugar", "1 tbsp lemon juice", "thickened cream, to serve"],
+        steps: [
+          "Toss the strawberries with the sugar and the lemon juice in a bowl.",
+          "Leave them at room temperature for 30 to 60 minutes, stirring once or twice, until the sugar has dissolved and the berries are sitting in a red syrup.",
+          "Serve with the cream, or spoon over a pavlova, ice cream or shortcake. They are best within a couple of hours, after which the berries become soft.",
+        ],
+      },
+    ],
   },
   {
     slug: "strawberry",
@@ -1384,6 +1653,10 @@ Tropical fruits are eaten mostly fresh and in desserts, smoothies and fruit sala
     ],
     body: `What looks like a banana tree is a giant herb of the genus *Musa*, its "trunk" a column of tightly furled leaf stalks. Bananas are native to South-East Asia and New Guinea, where they were domesticated perhaps seven thousand years ago. The edible kinds are sterile hybrids, seedless and propagated by suckers, so every plant of a variety is genetically identical. Most Australian bananas are grown around Tully and Innisfail in far north Queensland, with smaller crops in northern New South Wales, at Carnarvon and Kununurra in Western Australia, and in the Northern Territory. Fresh bananas are not imported, for biosecurity, so every banana sold in Australia is grown here.
 
+## A short history
+
+From New Guinea and South-East Asia the banana spread through India, where it is used green and ripe, its flowers and leaves as well as its fruit, and to Africa, probably more than two thousand years ago; in East Africa cooking bananas became a staple food. Portuguese traders took it to the Atlantic islands and Spanish ones to the Caribbean in the sixteenth century. The banana of the international trade for the first half of the twentieth century was the Gros Michel, until a soil-borne fungus, Panama disease, destroyed the plantations of Central America and the industry replaced it with the resistant Cavendish. A new strain of the same disease, Tropical Race 4, which attacks the Cavendish as well, reached the Northern Territory in the 1990s and the north Queensland growing district in 2015, and is contained there by strict quarantine. Australians learned how much they depended on a single district in 2006, when Cyclone Larry destroyed most of the crop around Innisfail and the price of bananas rose for months to several times its usual level.
+
 ## Varieties
 
 The **Cavendish** makes up the large majority of the Australian crop: a long, curved, mild, sweet banana that ripens evenly. The **Lady Finger** is smaller, thinner-skinned, sweeter and slightly tangy, with firmer flesh that browns more slowly when cut. Other kinds are occasionally sold, including the stubby, very sweet sugar banana and the starchy cooking bananas or **plantains** of Pacific and Latin American cooking, which are fried, boiled or roasted while still green.
@@ -1405,6 +1678,20 @@ Bananas are bought at whatever stage suits the days ahead: green-tipped for late
 Bananas are grown and sold throughout the year, with the fullest supply in summer and autumn.`,
     sources: [MCGEE_FRUIT, { work: "alexander" }],
     related: ["tropical-fruit", "ripening", "leaveners", "freezing", "ice-cream-and-frozen-desserts"],
+    practice: [
+      {
+        name: "Caramelised bananas",
+        serves: 4,
+        shows:
+          "Choosing the stage of ripeness for the dish. Bananas that are fully yellow but not yet freckled hold their shape in the hot pan while their surfaces caramelise; overripe fruit would collapse.",
+        ingredients: ["4 ripe bananas, peeled and halved lengthwise", "40 g butter", "50 g brown sugar", "2 tbsp lime juice", "vanilla ice cream, to serve"],
+        steps: [
+          "Melt the butter and the sugar together in a wide frying pan over a medium heat, stirring, for 1 to 2 minutes, until the sugar has dissolved and the mixture bubbles.",
+          "Lay the bananas in the pan cut side down and cook for about 2 minutes, until golden underneath. Turn them carefully and cook for 1 minute more.",
+          "Add the lime juice and swirl the pan to loosen the caramel into a sauce. Serve at once with ice cream.",
+        ],
+      },
+    ],
   },
   {
     slug: "pineapple",
@@ -1506,6 +1793,10 @@ Choose fruit without dark bruises or soft, sunken spots. Unripe fruit ripens at 
     aka: ["avocados", "avo", "avos", "hass avocado", "hass avocados", "shepard avocado", "shepard avocados"],
     body: `People in Mexico and Central America have eaten the avocado for some ten thousand years. It is the fruit of *Persea americana*, a tree of the laurel family. Its name comes, by way of Spanish, from the Nahuatl *ahuacatl*. Unlike almost all other fruits it stores fat rather than sugar, from around a tenth to a fifth or more of its weight according to the variety and how long it has hung, most of it monounsaturated, and it is eaten as a vegetable. Australian avocados are grown in Queensland, northern New South Wales, Western Australia, and the Riverland and Sunraysia districts.
 
+## A short history
+
+The Aztecs mashed avocado with chilli and tomato into *ahuacamolli*, from which the word *guacamole* comes, and the fruit was known to the Spanish from the sixteenth century, but it remained a local fruit of the tropical Americas for a long time after. Its modern history begins in California early in the twentieth century. The Hass variety grew from a seedling planted by Rudolph Hass, a postman, in his orchard at La Habra Heights; he patented it in 1935, and its thick, pebbled skin, which protects the fruit in transport and shows when it is ripe, eventually made it the avocado of world trade. Outside the Americas the avocado was long eaten in some places as a sweet, blended with milk and sugar in Indonesia and Vietnam, and in others as a salad vegetable. In Australia it was an unusual fruit until the second half of the twentieth century, and it has since become one of the commonest things on a café breakfast menu, mashed or sliced on toast.
+
 ## Varieties
 
 **Hass** dominates world and Australian production: a pear-shaped fruit with a pebbly skin that turns from green to purple-black as it ripens, and rich, nutty, creamy flesh. **Shepard**, an Australian staple, has a smooth skin that stays green when ripe and firm, buttery flesh that browns more slowly than Hass when cut. Reed, a large round avocado, and Wurtz, a dwarf variety, are sold in smaller numbers.
@@ -1522,7 +1813,50 @@ An avocado is halved lengthwise around its stone and twisted apart; the stone is
 
 With Hass from May to February and Shepard from February to May, Australian avocados are available all year.`,
     sources: [{ work: "mcgee" }, { work: "alexander" }],
-    related: ["tropical-fruit", "ripening", "lime", "fat", "sushi-rice"],
+    related: ["tropical-fruit", "ripening", "lime", "fat", "sushi-rice", "mortar-and-pestle"],
+    practice: [
+      {
+        name: "Guacamole",
+        serves: 4,
+        shows:
+          "Polyphenol oxidase held back by acid and air kept out, and the avocado's fat used to carry flavour. The onion, chilli and coriander are crushed first so that their aromas are released into the base, the avocado is mashed into it coarsely, and the lime and a closely pressed film keep the colour.",
+        ingredients: [
+          "½ small white onion, finely chopped",
+          "1 long green chilli, seeded and finely chopped",
+          "3 tbsp coriander, chopped",
+          "½ tsp salt",
+          "2 ripe Hass avocados",
+          "2 tbsp lime juice",
+          "1 tomato, seeded and diced",
+        ],
+        steps: [
+          "Pound the onion, the chilli, half the coriander and the salt in a mortar, or crush them with the side of a knife on the board, until they form a coarse, wet paste.",
+          "Halve the avocados, remove the stones and scoop the flesh into the mortar or a bowl. Mash it into the paste with a fork or the pestle, leaving it chunky.",
+          "Stir in the lime juice, the tomato and the remaining coriander, and taste for salt and lime.",
+          "Serve at once, or press plastic film directly onto the surface and refrigerate for no more than an hour or two.",
+        ],
+      },
+      {
+        name: "Avocado on toast",
+        serves: 2,
+        shows:
+          "A ripe avocado at its plainest. A fruit that gives to gentle pressure at the stem end mashes easily with a fork, and lemon both seasons it and slows its browning.",
+        ingredients: [
+          "1 ripe avocado",
+          "1 tbsp lemon juice",
+          "salt, to taste",
+          "2 thick slices sourdough bread",
+          "40 g feta, crumbled",
+          "½ tsp chilli flakes",
+          "1 tbsp extra virgin olive oil",
+        ],
+        steps: [
+          "Toast the bread until crisp and well browned.",
+          "Scoop the avocado into a bowl and crush it roughly with a fork with the lemon juice and a pinch of salt.",
+          "Spread the avocado thickly on the toast, scatter with the feta and the chilli flakes, and finish with the oil.",
+        ],
+      },
+    ],
   },
   {
     slug: "ripening",
@@ -1570,9 +1904,48 @@ In a household kitchen this comes down to a few rules. Climacteric fruits that a
 
 ## Commercial ripening and storage
 
-Much of the fruit sold in Australia has been managed after harvest. Bananas are picked green and ripened in rooms near the markets, where controlled warmth and ethylene bring a whole consignment to the same stage. Apples and pears are stored for months in *controlled atmosphere*, close to 0 °C with oxygen reduced to a few per cent and carbon dioxide raised, which slows their respiration almost to a standstill; some are also treated with 1-methylcyclopropene (1-MCP), a compound that blocks the fruit's response to ethylene and keeps it crisp. An apple picked in April can be sold in good condition the following summer, though one that has spent months in store may soften quickly once it is brought home and warmed.`,
+Much of the fruit sold in Australia has been managed after harvest. Bananas are picked green and ripened in rooms near the markets, where controlled warmth and ethylene bring a whole consignment to the same stage. Apples and pears are stored for months in *controlled atmosphere*, close to 0 °C with oxygen reduced to a few per cent and carbon dioxide raised, which slows their respiration almost to a standstill; some are also treated with 1-methylcyclopropene (1-MCP), a compound that blocks the fruit's response to ethylene and keeps it crisp. An apple picked in April can be sold in good condition the following summer, though one that has spent months in store may soften quickly once it is brought home and warmed.
+
+## A short history
+
+Growers made use of ethylene for centuries before anyone knew it existed. The figs of the ancient eastern Mediterranean were gashed on the tree to hasten their ripening, a wound that, as is now known, makes the fruit produce ethylene, and fruit was ripened in warm rooms and in closed stores alongside fruit already ripe. The gas itself was identified as active on plants in 1901, when the Russian botanist Dimitry Neljubow showed that ethylene in the coal gas used for street lighting was what distorted the growth of pea seedlings in his laboratory. In the 1920s growers in California found that the kerosene heaters used to colour their lemons worked through the ethylene in their fumes, and in 1934 the British plant physiologist Richard Gane showed that ripening fruit produces ethylene itself. The controlled-atmosphere stores and ripening rooms described above, and the household trick of the paper bag and the banana, all rest on that finding.`,
     sources: [MCGEE_PLANTS, { work: "alexander" }],
-    related: ["fruit", "produce", "tropical-fruit", "stone-fruit", "apples-and-pears", "seasons"],
+    related: ["fruit", "produce", "tropical-fruit", "stone-fruit", "apples-and-pears", "seasons", "banana", "avocado"],
+    practice: [
+      {
+        name: "Pears poached in white wine",
+        serves: 4,
+        shows:
+          "Fruit chosen at the right stage of ripening. A pear ripened off the tree until it just yields at the neck holds its shape in the syrup and turns tender and translucent; an underripe one stays hard and dry at the core, and a fully soft one falls apart.",
+        ingredients: [
+          "4 firm-ripe pears, such as Beurre Bosc, peeled with the stalk left on",
+          "500 ml water",
+          "250 ml dry white wine",
+          "150 g caster sugar",
+          "2 strips lemon zest",
+          "1 vanilla bean, split",
+          "1 tbsp lemon juice",
+        ],
+        steps: [
+          "Put the water, the wine, the sugar, the lemon zest and the vanilla bean in a saucepan just large enough to hold the pears lying down. Bring to a simmer, stirring until the sugar has dissolved.",
+          "Add the pears and the lemon juice and cover them with a round of baking paper laid on the surface, so that they stay submerged.",
+          "Simmer very gently for 20 to 40 minutes, turning the pears once or twice, until a skewer slides easily into the thickest part. A riper pear takes less time.",
+          "Leave the pears to cool in the syrup. To serve, lift them out and boil the syrup until it has reduced by about half, then spoon it over them.",
+        ],
+      },
+      {
+        name: "Roasted peaches with honey",
+        serves: 4,
+        shows:
+          "A stone fruit, which gains no sugar after picking, given what it lacks. A peach bought firm softens and becomes fragrant on the bench but does not sweeten, and roasting it with honey supplies the sweetness while concentrating its flavour.",
+        ingredients: ["4 peaches or nectarines, halved and stoned", "2 tbsp honey", "20 g butter", "2 sprigs thyme", "plain yoghurt, to serve"],
+        steps: [
+          "Ripen the peaches at room temperature for a day or two if they are hard, until they give a little at the shoulder and smell of peach.",
+          "Heat the oven to 200 °C (180 °C fan). Lay the peaches cut side up in a baking dish, drizzle them with the honey, dot with the butter and scatter over the thyme leaves.",
+          "Roast for 15 to 20 minutes, until the peaches are soft and juicy and their edges have begun to caramelise. Serve warm with the yoghurt and the juices from the dish.",
+        ],
+      },
+    ],
   },
   {
     slug: "herbs",
@@ -1586,6 +1959,10 @@ Much of the fruit sold in Australia has been managed after harvest. Bananas are 
 ## Where the flavour comes from
 
 A herb's aroma comes from essential oils, mixtures of volatile compounds held in specialised glands on the surface of the leaf or in channels within it. The plant produces them largely in defence, to deter insects and grazing animals and to resist infection. Most of the Mediterranean herbs, among them basil, mint, rosemary, thyme, oregano and sage, belong to the mint family, the Lamiaceae, and carry their oils in glandular hairs on the leaf surface, so that their scent rises as soon as the leaf is brushed. Parsley, coriander and dill belong to the carrot family, the Apiaceae, and carry their oils in internal canals. The oils are released by cutting, bruising and heat, and dissipate with time and heat, so the moment at which a herb is added largely determines its effect.
+
+## A short history
+
+Herbs were grown as medicines as much as flavourings for most of their history, and the herb gardens of medieval European monasteries supplied the infirmary and the kitchen alike. French classical cooking fixed two of the combinations still in use: the *bouquet garni* of parsley, thyme and bay, tied together and lifted out of a stock or braise, and the *fines herbes* of parsley, chives, tarragon and chervil, chopped finely and added at the last moment to omelettes and sauces. Elsewhere herbs are used in quantities that make them a vegetable in their own right. The *tabbouleh* of Lebanon is a salad of parsley with a little burghul, not the reverse; a Persian meal is served with a plate of fresh herbs, *sabzi khordan*, eaten by the handful; and in Vietnam and Thailand a basket of mint, coriander, Thai basil and other leaves accompanies noodle soups and rolls, to be torn in at the table.
 
 ## Soft and woody herbs
 
@@ -1605,6 +1982,10 @@ Most woody herbs dry well, since the compounds that carry their flavour are stab
 
 Herbs should be bright, perky and fragrant, without yellowing, black spots or slime. Soft herbs with stems, such as parsley, coriander, mint and dill, keep best stood in a glass of water in the refrigerator, loosely covered with a bag, like a bunch of flowers, or wrapped in damp paper towel in a container. Basil is the exception: it blackens in the cold, and is kept in water at room temperature. Woody herbs keep for a week or more wrapped in paper in the refrigerator. All herbs are kept away from ethylene-producing fruit. Most soft herbs freeze acceptably, chopped and covered with oil in ice-cube trays, for cooked dishes.
 
+## The gear
+
+A sharp knife matters more for herbs than for almost anything else. A blunt blade crushes the leaves instead of cutting them, so that their juices and oils are lost to the board and the cut edges blacken within minutes. The leaves should be dry when they are chopped, and a few passes of the knife are better than chopping them to a damp paste. A **salad spinner** washes and dries herbs and salad leaves and is worth its space for that reason. A **mortar and pestle** bruises herbs into pesto, salsa verde and the herb pastes of Thai cooking with a better texture than a blender gives, and grinds spices as well. The mezzaluna, a curved blade rocked over the board, and herb scissors with several blades each do one job that a knife does as well.
+
 ## Growing
 
 Many cooks grow their own, which ensures freshness and a supply of the herbs that are expensive or hard to buy. In most Australian climates parsley, chives, mint, rosemary, thyme, oregano and bay grow readily all year; basil is a summer plant that dies with the first cold; coriander and dill run quickly to seed in summer heat and grow best in the cooler months.`,
@@ -1614,7 +1995,29 @@ Many cooks grow their own, which ensures freshness and a supply of the herbs tha
       { title: "South and South-East Asian", members: ["vietnamese-mint", "curry-leaves", "lemongrass", "kaffir-lime-leaves"] },
     ],
     sources: [MCGEE_HERBS, { work: "thesaurus" }, { work: "sfah" }],
-    related: ["chiffonade", "bouquet-garni", "spices", "pairing-flavours", "pesto", "salsa-verde-and-chimichurri"],
+    related: ["chiffonade", "bouquet-garni", "spices", "pairing-flavours", "pesto", "salsa-verde-and-chimichurri", "mortar-and-pestle"],
+    practice: [
+      {
+        name: "Herb butter",
+        serves: 8,
+        shows:
+          "Soft herbs kept raw and their aroma held in fat. The butter dissolves and protects the herbs' volatile oils, and a slice melting over hot food releases them at the table. Frozen, it keeps the herbs for months.",
+        ingredients: [
+          "125 g butter, softened",
+          "2 tbsp flat-leaf parsley, finely chopped",
+          "1 tbsp chives, finely chopped",
+          "1 tbsp tarragon, finely chopped",
+          "1 clove garlic, crushed",
+          "1 tsp lemon juice",
+          "¼ tsp salt",
+        ],
+        steps: [
+          "Beat all the ingredients together with a wooden spoon until the herbs are evenly distributed.",
+          "Spoon the butter onto a sheet of baking paper, roll it into a log about 3 cm across and twist the ends to seal it.",
+          "Refrigerate for at least an hour, until firm. Slice it onto grilled steak, fish, corn or vegetables as they come off the heat. It keeps for a week in the refrigerator or two months in the freezer.",
+        ],
+      },
+    ],
   },
   {
     slug: "parsley",

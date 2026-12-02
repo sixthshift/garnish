@@ -47,7 +47,7 @@ const terms = (...names: string[]) => names.map((name) => item(name, "term"));
 const written = (name: string, kind: ContentsKind, slug: string, extra?: Extra) => item(name, kind, { ...extra, slug });
 
 /**
- * The library's table of contents: fifteen chapters, every article planned,
+ * The library's table of contents: sixteen chapters, every article planned,
  * those written linked to their entries. Mirrors `docs/library-contents.md`,
  * which carries each article's sources; `contentsProblems` keeps the two
  * sets honest with each other.
@@ -78,6 +78,7 @@ export const CONTENTS: readonly Chapter[] = [
       written("Gelatinise", "term", "gelatinise"),
       written("Umami", "term", "umami"),
       written("Osmosis", "term", "osmosis"),
+      written("Foams", "essay", "foams"),
     ],
   },
   {
@@ -114,6 +115,8 @@ export const CONTENTS: readonly Chapter[] = [
       equipment("Chopping boards"),
       equipment("Rice cooker"),
       ...terms("Brigade", "À la minute"),
+      written("Equipping a small kitchen", "equipment", "equipping-a-small-kitchen"),
+      written("Graters and mandolines", "equipment", "graters-and-mandolines"),
     ],
   },
   {
@@ -177,6 +180,9 @@ export const CONTENTS: readonly Chapter[] = [
       technique("Marinades"),
       technique("Dressings and dipping sauces"),
       ...terms("Mirepoix", "Bouquet garni", "Sachet", "Monter au beurre", "Glace", "Demi-glace", "Jus", "Coulis"),
+      written("Chicken soup", "technique", "chicken-soup"),
+      written("French onion soup", "technique", "french-onion-soup"),
+      written("Chowder", "technique", "chowder"),
     ],
   },
   {
@@ -200,6 +206,11 @@ export const CONTENTS: readonly Chapter[] = [
       technique("Slow-cooking tough cuts"),
       technique("Carving", { drawing: "still" }),
       family("Game and other meats", ["Kangaroo", "Venison", "Rabbit", "Goat", "Veal", "Quail"]),
+      written("Mince", "technique", "mince"),
+      written("Sausages", "technique", "sausages"),
+      written("Ribs", "technique", "ribs"),
+      written("Jerky", "technique", "jerky"),
+      written("Pot roasting", "technique", "pot-roasting"),
     ],
   },
   {
@@ -215,6 +226,8 @@ export const CONTENTS: readonly Chapter[] = [
       ingredient("Duck"),
       essay("Free range, barn and caged in Australia"),
       ...terms("Maryland", "Supreme", "Crown"),
+      written("Fried chicken", "technique", "fried-chicken"),
+      written("Cooking chicken wings", "technique", "cooking-chicken-wings"),
     ],
   },
   {
@@ -245,6 +258,8 @@ export const CONTENTS: readonly Chapter[] = [
       technique("Cleaning squid"),
       technique("Cleaning mussels"),
       ...terms("Pin bones", "En papillote", "Ceviche"),
+      written("Fish cakes", "technique", "fish-cakes"),
+      written("Cooking a whole fish", "technique", "cooking-a-whole-fish"),
     ],
   },
   {
@@ -266,6 +281,9 @@ export const CONTENTS: readonly Chapter[] = [
       family("Cheese", ["Fresh", "Soft-ripened", "Washed-rind", "Semi-hard", "Hard", "Blue"]),
       ingredient("Yoghurt and cultured cream"),
       ...terms("Tempering", "Ribbon stage", "Curdle", "Crème fraîche"),
+      written("Soufflés", "technique", "souffles"),
+      written("Cheesecake", "technique", "cheesecake"),
+      written("Melting cheese", "essay", "melting-cheese"),
     ],
   },
   {
@@ -311,6 +329,8 @@ export const CONTENTS: readonly Chapter[] = [
       written("The seasons", "calendar", "seasons"),
       technique("Roasting vegetables"),
       ...terms("Concasse", "Chiffonade", "Zest"),
+      written("Salads", "technique", "salads"),
+      written("Cooking green vegetables", "technique", "cooking-green-vegetables"),
     ],
   },
   {
@@ -344,6 +364,8 @@ export const CONTENTS: readonly Chapter[] = [
       family("Tofu and soy", ["Tofu", "Tempeh", "Soy milk", "Edamame"]),
       technique("Toasting nuts and seeds"),
       ...terms("Al dente", "Mantecatura", "Pilaf"),
+      written("Porridge and oats", "technique", "porridge-and-oats"),
+      written("Popcorn", "technique", "popcorn"),
     ],
   },
   {
@@ -370,6 +392,14 @@ export const CONTENTS: readonly Chapter[] = [
       essay("Ice cream and frozen desserts"),
       table("Ratios"),
       ...terms("Autolyse", "Proof", "Knock back", "Blind bake", "Crumb", "Oven spring"),
+      written("Pound cake and butter cakes", "technique", "butter-cakes"),
+      written("Doughnuts", "technique", "doughnuts"),
+      written("Cornbread and quick breads", "technique", "quick-breads"),
+      written("Brownies", "technique", "brownies"),
+      written("Flatbreads", "technique", "flatbreads"),
+      written("Bagels and pretzels", "technique", "bagels-and-pretzels"),
+      written("Fudge and toffee", "technique", "fudge-and-toffee"),
+      written("Crumbles and cobblers", "technique", "crumbles-and-cobblers"),
     ],
   },
   {
@@ -407,6 +437,10 @@ export const CONTENTS: readonly Chapter[] = [
       technique("Jam and pectin"),
       technique("Preserved lemons"),
       essay("Freezing"),
+      written("Drying", "technique", "drying"),
+      written("Bottling and canning", "technique", "bottling-and-canning"),
+      written("Chutneys and relishes", "technique", "chutneys-and-relishes"),
+      written("Flavoured vinegars and oils", "technique", "flavoured-vinegars-and-oils"),
     ],
   },
   {
@@ -440,6 +474,25 @@ export const CONTENTS: readonly Chapter[] = [
       table("Roasting times"),
       table("Vegetable cooking times"),
       table("Pasta shapes and their sauces"),
+    ],
+  },
+  {
+    slug: "drinks",
+    number: 16,
+    title: "Drinks",
+    intro: "Coffee, tea and cocoa, and the drinks made in a kitchen: cordials, ginger beer, milkshakes, eggnog and mulled wine.",
+    items: [
+      written("Coffee", "family", "coffee"),
+      written("Brewing coffee", "technique", "brewing-coffee"),
+      written("Steaming milk", "technique", "steaming-milk"),
+      written("Tea", "family", "tea"),
+      written("Brewing tea", "technique", "brewing-tea"),
+      written("Cocoa and hot chocolate", "technique", "hot-chocolate"),
+      written("Lemonade, cordials and syrups", "technique", "lemonade-and-cordials"),
+      written("Ginger beer and fermented soft drinks", "technique", "ginger-beer"),
+      written("Milkshakes and smoothies", "technique", "milkshakes-and-smoothies"),
+      written("Eggnog and custard drinks", "technique", "eggnog-and-custard-drinks"),
+      written("Mulled wine and punch", "technique", "mulled-wine-and-punch"),
     ],
   },
 ];

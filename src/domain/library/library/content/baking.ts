@@ -60,9 +60,38 @@ If the outside sets before the inside has finished rising, a cake domes and crac
 
 ## Measuring doneness
 
-A lean, crusty loaf is done when its centre has reached about 96 to 99 °C, and an enriched loaf of butter, milk and eggs at a lower 88 to 90 °C; a loaf that sounds hollow when tapped underneath is usually done. The signs for cakes are given under cake methods. Custard-set mixtures such as cheesecake are taken out while the centre still wobbles, since they continue to set as they cool.`,
+A lean, crusty loaf is done when its centre has reached about 96 to 99 °C, and an enriched loaf of butter, milk and eggs at a lower 88 to 90 °C; a loaf that sounds hollow when tapped underneath is usually done. The signs for cakes are given under cake methods. Custard-set mixtures such as cheesecake are taken out while the centre still wobbles, since they continue to set as they cool.
+
+## A short history
+
+The professional baker has long worked by weight. The household cook in the English-speaking world came to measure by volume, and the habit was fixed in the United States by Fannie Farmer's *Boston Cooking-School Cook Book* of 1896, which insisted on level cups and spoons in place of the heaped handfuls and teacups of earlier recipes. Level measures were a real improvement on what had gone before, and they spread through British, Australian and New Zealand cookery books in the decades that followed. They remain less exact than a scale, for the reasons given above.
+
+Australia adopted the metric system from the 1970s, and its cookery books moved to grams and to a metric cup of 250 millilitres and a tablespoon of 20 millilitres, where the British and American tablespoon holds about 15. The Australian tablespoon is the one difference that still catches cooks out: a recipe written abroad and measured with an Australian spoon carries a third more of whatever the spoon holds, which matters for salt and the chemical leaveners. Most continental European recipes, and nearly all professional ones, give dry ingredients by weight.
+
+## The gear
+
+A digital kitchen scale is the one tool baking cannot do without. One that reads in single grams to 5 kilograms, with a tare button that sets the reading to zero with a bowl on it, serves for nearly everything, and it does several jobs at once: it replaces the cups, removes the need to sift flour for accuracy, and allows every ingredient to be weighed into the one bowl. A second, small scale reading to a tenth of a gram is worth having for anyone who bakes bread often, since yeast and salt in a small batch weigh only a few grams.
+
+An oven thermometer, hung from a shelf, shows what the oven is actually doing, and a probe thermometer reads the centre of a loaf or a cake. Both are inexpensive. A set of measuring spoons remains useful for leaveners and spices, and the cups for liquids where a scale is not at hand. Specialised measuring devices for particular ingredients add nothing that the scale does not already do.`,
     sources: [MCGEE_DOUGHS, { work: "hamelman" }, { work: "ratio" }, { work: "bakewise" }, { work: "fsanz" }],
     related: ["flour", "gluten", "leaveners", "ratios", "scales-and-measuring", "ovens"],
+    practice: [
+      {
+        name: "Bread rolls by baker's percentages",
+        serves: 8,
+        shows:
+          "A lean dough written as percentages of its flour: bread flour 100, water 65, salt 2, instant yeast 1. For twelve rolls the flour becomes 750 g and every other weight is that figure multiplied by its percentage, so the dough is the same whatever the size of the batch.",
+        ingredients: ["500 g bread flour", "325 g water, at about 25 °C", "10 g salt", "5 g instant dried yeast", "1 tbsp olive oil, for the bowl"],
+        steps: [
+          "Weigh the flour, salt and yeast into a large bowl and stir them together. Add the water and mix by hand or with a spoon until no dry flour remains.",
+          "Turn the dough onto an unfloured bench and knead it for about 10 minutes, until it is smooth, slightly glossy and stretches into a thin, translucent sheet without tearing.",
+          "Put the dough in the oiled bowl, cover it and leave it at about 24 °C for 1 to 1½ hours, until it has roughly doubled in volume.",
+          "Turn the dough out and divide it by weight into eight pieces of about 105 g. Shape each into a tight ball by drawing the edges into the centre and rolling it, seam down, under a cupped hand.",
+          "Set the rolls on a tray lined with baking paper, about 3 cm apart, cover loosely and leave for 45 minutes to an hour, until a fingertip pressed into one leaves a dent that springs back slowly. Heat the oven to 220 °C (200 °C fan) during this time.",
+          "Bake for 18 to 20 minutes, until the rolls are well browned and sound hollow when tapped underneath, or read about 96 °C in the centre. Cool them on a rack for at least 20 minutes.",
+        ],
+      },
+    ],
   },
   {
     slug: "flour",
@@ -87,14 +116,63 @@ White flour is the endosperm alone. Wholemeal flour contains the whole kernel, b
 
 Under the Food Standards Code, wheat flour sold in Australia for making bread must contain added thiamin, required since 1991, and folic acid, required since 2009 to reduce the incidence of neural tube defects in babies. Flour represented as organic is exempt from the folic acid requirement. Neither addition affects how the flour behaves.
 
+## A short history
+
+For most of its history wheat was ground between two stones, and the meal was sifted through cloth to remove as much of the bran as the miller's customer could pay for; fine white flour was expensive and wholemeal the ordinary bread of the poor. The roller mill, developed in Hungary in the middle of the nineteenth century, broke the grain between pairs of steel or porcelain rollers in a series of stages and separated the endosperm from the bran and germ far more cleanly. By the end of the century it had displaced the millstone in commercial milling across Europe, North America and Australia, and white flour became cheap. Stone-ground flour is still made, and because the stones crush the germ into the flour it has more flavour and keeps less well.
+
+Wheat was sown in New South Wales within months of the First Fleet's arrival, but the varieties brought from England were ill suited to the climate and to rust, a fungal disease. William Farrer, working near Canberra in the 1880s and 1890s, crossed English, Indian and Canadian wheats to breed varieties that resisted rust and drought, and his Federation wheat, released in 1901, became the most widely grown variety in the country. Australia has been one of the world's large wheat exporters since. Its wheat is graded for milling by protein and hardness, from the hard, high-protein grades used for bread flour to the soft grades used for biscuits and noodles.
+
 ## Choosing a flour
 
 The choice follows what the gluten should do. Bread, pizza and other yeasted doughs that need to stretch and hold gas take bread flour, or plain flour for softer rolls and flatbreads. Shortcrust pastry, biscuits, muffins and most everyday cakes take plain flour. Fine, tender sponges and butter cakes are best with cake flour, or plain flour lightened with cornflour. Fresh pasta is made with 00 flour or with plain flour, and with durum semolina in the southern Italian manner. Self-raising flour is plain flour with the leavening already added, a convenience much used in Australian recipes for scones and cakes.
 
 ## Storage
 
-Flour keeps best in an airtight container in a cool, dry cupboard, where white flour will last for many months. Wholemeal and other whole-grain flours are better kept in the refrigerator or freezer if they will not be used within a couple of months. Pantry moths and weevils are the commonest problem, and freezing a new bag for a few days kills any eggs it contains. Self-raising flour slowly loses its leavening power and is best used within its best-before date.`,
+Flour keeps best in an airtight container in a cool, dry cupboard, where white flour will last for many months. Wholemeal and other whole-grain flours are better kept in the refrigerator or freezer if they will not be used within a couple of months. Pantry moths and weevils are the commonest problem, and freezing a new bag for a few days kills any eggs it contains. Self-raising flour slowly loses its leavening power and is best used within its best-before date.
+
+## The gear
+
+Flour needs little equipment beyond a scale and an airtight container large enough to take a whole bag, so that the flour is not left in its paper. A fine sieve does everything a flour sifter does and also strains sauces and dusts icing sugar, so the sifter, which does one job, is not worth a drawer. Sifting serves to remove lumps and to combine flour evenly with a leavener or cocoa; where flour is weighed, it is not needed for accuracy.`,
     sources: [MCGEE_DOUGHS, { work: "hamelman" }, { work: "bakewise" }, { work: "alexander" }, { work: "fsanz" }],
+    practice: [
+      {
+        name: "Wholemeal soda bread",
+        serves: 8,
+        shows:
+          "How wholemeal flour behaves. Its bran absorbs more liquid than white flour and cuts through the gluten, so the dough is wetter than a white one would be and bakes into a close, tender loaf; it needs no kneading because a strong network is neither possible nor wanted.",
+        ingredients: ["250 g wholemeal flour", "200 g plain flour", "1 tsp bicarbonate of soda", "1 tsp salt", "400 ml buttermilk", "1 tbsp honey"],
+        steps: [
+          "Heat the oven to 220 °C (200 °C fan) and dust a baking tray with flour.",
+          "Stir the two flours, the bicarbonate of soda and the salt together in a large bowl, breaking up any lumps of bicarbonate.",
+          "Whisk the buttermilk with the honey, pour it into the flour and mix with a spoon or one hand only until there is no dry flour left. The dough will be soft and sticky.",
+          "Turn it onto a floured bench and shape it in a few movements into a round about 18 cm across. Set it on the tray and cut a deep cross into the top with a floured knife, almost to the base.",
+          "Bake at once for 15 minutes, then lower the oven to 200 °C (180 °C fan) and bake for 20 to 25 minutes more, until the loaf is well browned and sounds hollow when tapped underneath.",
+          "Wrap it in a clean tea towel for a soft crust, or cool it on a rack for a crisp one, and leave it at least 30 minutes before cutting.",
+        ],
+      },
+      {
+        name: "Shortbread with cornflour",
+        serves: 16,
+        shows:
+          "The opposite end of the range from bread. Plain flour lightened with cornflour carries less gluten-forming protein, and the butter coats what there is, so the shortbread is tender and sandy rather than tough.",
+        ingredients: [
+          "250 g unsalted butter, softened",
+          "100 g caster sugar",
+          "300 g plain flour",
+          "75 g cornflour",
+          "1 pinch salt",
+          "1 tbsp caster sugar, extra, for sprinkling",
+        ],
+        steps: [
+          "Heat the oven to 160 °C (140 °C fan) and line a 20 × 30 cm slice tin with baking paper.",
+          "Beat the butter and sugar together with a wooden spoon or a mixer on low speed until smooth and pale, about 2 minutes.",
+          "Sift in the flour, cornflour and salt and mix on low speed, or by hand, only until the mixture comes together as a soft dough.",
+          "Press it evenly into the tin with floured fingers and smooth the top. Prick it all over with a fork and mark it into 16 fingers with a knife, cutting about halfway through.",
+          "Bake for 35 to 40 minutes, until pale golden all over and firm at the edges; it should colour only lightly.",
+          "Sprinkle with the extra sugar while hot, cut through along the marks, and leave the shortbread to cool completely in the tin before lifting it out. It keeps for two weeks in an airtight tin.",
+        ],
+      },
+    ],
     groups: [
       { title: "Wheat flours", members: ["plain-flour", "self-raising-flour", "bread-flour", "cake-flour", "00-flour", "wholemeal-flour"] },
       { title: "Other grains", members: ["rye-flour", "spelt-flour"] },
@@ -367,9 +445,58 @@ A bread dough can be over-kneaded, though rarely by hand. Prolonged high-speed m
 
 ## Gluten and the diet
 
-Gluten triggers an immune reaction in people with coeliac disease, for whom even small quantities are harmful. Rye and barley contain related proteins, and oats may be contaminated with wheat. Gluten-free baking replaces the network with other binders, such as eggs, xanthan gum and psyllium, and the techniques differ from those of wheat baking; a gluten-free flour cannot simply be substituted for wheat in a bread recipe.`,
+Gluten triggers an immune reaction in people with coeliac disease, for whom even small quantities are harmful. Rye and barley contain related proteins, and oats may be contaminated with wheat. Gluten-free baking replaces the network with other binders, such as eggs, xanthan gum and psyllium, and the techniques differ from those of wheat baking; a gluten-free flour cannot simply be substituted for wheat in a bread recipe.
+
+## A short history
+
+Cooks made use of gluten long before anyone described it. Wheat gluten, washed from dough, has been eaten in China for well over a thousand years, and it became a staple of the vegetarian cooking of Buddhist monasteries there and later in Japan, where it is known as *fu*. In Europe the substance was first isolated and described in the eighteenth century by the Bolognese scientist Jacopo Bartolomeo Beccari, who washed the starch from wheat dough and noted that the elastic residue behaved more like an animal substance than a vegetable one. The two families of proteins that make it up were separated and named in the nineteenth century, and the account of how they bond, given above, belongs to the cereal chemistry of the twentieth.
+
+The other half of the story is the breeding of wheat. The strong bread wheats of North America, Russia and Australia were selected over the nineteenth and twentieth centuries largely for the quantity and quality of their gluten, and the open, high-risen white loaf of the modern bakery depends on them. The flat and dense breads of earlier centuries, and of the regions that grew weaker wheats, reflect the flour available as much as the taste of the people who baked them.
+
+## Seeing it for oneself
+
+Gluten can be made visible in a few minutes. A small ball of dough made from plain flour and one made from bread flour, each kneaded under a trickle of cold water until the water runs nearly clear, leave behind elastic lumps of noticeably different size; the bread flour gives more, and a tougher, more rubbery one. The first practice recipe below does the same on a larger scale and cooks the result. The second shows the other way gluten forms: by time, in a wet dough left almost untouched.`,
     sources: [MCGEE_DOUGHS, { work: "hamelman" }, { work: "bakewise" }],
     related: ["flour", "making-bread", "autolyse", "pastry", "baking-is-chemistry"],
+    practice: [
+      {
+        name: "Seitan simmered in soy and ginger",
+        serves: 4,
+        shows:
+          "Gluten on its own. Washing a bread-flour dough removes the starch and leaves the protein network, which the kneading and resting have built and which holds together, firm and chewy, through an hour's simmering.",
+        ingredients: [
+          "1 kg bread flour",
+          "600 ml water",
+          "1.5 l water, extra, for simmering",
+          "125 ml soy sauce",
+          "40 g ginger, sliced",
+          "4 cloves garlic, bruised",
+          "2 spring onions, cut into lengths",
+        ],
+        steps: [
+          "Mix the flour and water to a firm dough and knead it for about 10 minutes, until smooth and elastic. Put it in a bowl, cover it with cold water and leave it for an hour; the rest lets the network develop further and makes washing easier.",
+          "Working in the bowl, knead and squeeze the dough under the water. The water turns milky with starch. Pour it off and refill the bowl, and repeat for 10 to 15 minutes, until the water stays nearly clear and what remains is a stringy, rubbery mass of about 300 g.",
+          "Bring the extra water, soy sauce, ginger, garlic and spring onions to a simmer in a saucepan. Pull the gluten into four or five pieces and drop them in.",
+          "Simmer very gently, partly covered, for 45 minutes to an hour, until the pieces are firm and springy. Keep the liquid below a boil, which makes the seitan spongy and full of holes.",
+          "Leave the seitan to cool in its liquid. Slice it and stir-fry or braise it as for meat, or keep it in the liquid in the refrigerator for up to five days.",
+        ],
+      },
+      {
+        name: "A no-knead loaf",
+        serves: 8,
+        shows:
+          "Gluten developed by time alone. A wet dough with very little yeast, left for most of a day, forms a strong, organised network with no kneading at all, and a covered pot supplies the steam it needs.",
+        ingredients: ["500 g bread flour", "400 g water, at room temperature", "10 g salt", "1 g instant dried yeast", "plain flour, for dusting"],
+        steps: [
+          "Stir the flour, salt and yeast together in a large bowl, add the water and mix with a spoon until no dry flour remains. The dough will be shaggy and sticky.",
+          "Cover the bowl and leave it at room temperature, about 20 to 24 °C, for 12 to 18 hours, until the dough has more than doubled, its surface is dotted with bubbles and it smells faintly of alcohol.",
+          "Turn it onto a well-floured bench. Fold it over on itself from each side, then turn it seam down and draw it into a round under cupped hands. Set it seam down on a sheet of floured baking paper, cover it with a cloth and leave it for 1 to 2 hours, until it has grown by about half.",
+          "Half an hour before baking, put a cast-iron or enamelled pot of about 5 litres with its lid in the oven and heat it to 240 °C (220 °C fan).",
+          "Lift the loaf on its paper into the hot pot, cover it and bake for 30 minutes. Uncover it and bake for a further 15 to 20 minutes, until the crust is deep brown and the centre reads about 96 °C.",
+          "Cool the loaf on a rack for at least an hour before cutting.",
+        ],
+      },
+    ],
   },
   {
     slug: "yeast-and-fermentation",
@@ -413,9 +540,77 @@ Between straight yeasted dough and sourdough lie the *pre-ferments*, portions of
 
 ## Time and temperature
 
-Fermentation time and temperature are interchangeable within limits, and the baker uses one to control the other. The amount of yeast sets the pace as well: less yeast gives a slower fermentation and allows a longer, cooler schedule. A dough left in the refrigerator, at about 4 °C, ferments very slowly, and many bakers *retard* shaped loaves overnight in this way, both for convenience and for flavour. Over-fermentation exhausts the sugars, weakens the gluten through acidity and enzyme activity, and gives a loaf that spreads, browns poorly, and tastes sour and alcoholic. Under-fermentation gives a dense loaf with a tight crumb that tears open in the oven.`,
+Fermentation time and temperature are interchangeable within limits, and the baker uses one to control the other. The amount of yeast sets the pace as well: less yeast gives a slower fermentation and allows a longer, cooler schedule. A dough left in the refrigerator, at about 4 °C, ferments very slowly, and many bakers *retard* shaped loaves overnight in this way, both for convenience and for flavour. Over-fermentation exhausts the sugars, weakens the gluten through acidity and enzyme activity, and gives a loaf that spreads, browns poorly, and tastes sour and alcoholic. Under-fermentation gives a dense loaf with a tight crumb that tears open in the oven.
+
+Sugar and fat slow fermentation too. In small quantities sugar feeds the yeast, but above about 10 per cent of the flour weight it draws water from the yeast cells by osmosis and slows them, and fat coats the gluten and hinders the dough in holding gas. Sweet, rich doughs such as brioche and hot cross buns are therefore made with more yeast than a lean dough, often twice as much, and still rise more slowly.
+
+## A short history
+
+Leavened bread is very old. Bread raised by fermentation was baked in ancient Egypt, where brewing and baking were closely connected, and for most of history the baker's leaven was either a piece of old dough or the foam skimmed from fermenting beer, called *barm*. Nobody knew what caused the rise. In the 1850s and 1860s Louis Pasteur showed that fermentation is the work of living yeast cells, and the knowledge made it possible to grow a chosen strain deliberately. Compressed fresh yeast was produced commercially from the second half of the nineteenth century, at first in Vienna and then widely, and it gave bakers a leaven that was faster and more predictable than barm or sourdough. Active dry yeast followed in the twentieth century, and instant yeast, developed in France in the 1970s, is now the yeast of most home kitchens.
+
+Fast, reliable yeast changed bread. Fermentations that had taken most of a night could be done in a couple of hours, and industrial baking eventually shortened them further with intensive mechanical mixing. The return in recent decades to long, slow fermentation, through pre-ferments, cold retarding and sourdough, has been largely a return to the flavour that the shorter methods gave up.
+
+## The gear
+
+Fermentation needs a container and a place at a known temperature. A straight-sided, clear container with a lid, marked at the dough's starting level, shows plainly when the dough has doubled, which a wide bowl does not. A probe thermometer, to measure the water and the dough, does more to make fermentation predictable than any proving cabinet; the baker controls the dough's temperature with the water, and a cool kitchen is managed by allowing more time. The refrigerator is the most useful fermentation tool a home baker has, since it allows the timetable to be set to suit the cook. An oven with only its light on is often close to 30 °C and serves as a warm place on a cold day.`,
     sources: [{ work: "hamelman" }, { work: "katz" }, MCGEE_DOUGHS],
     related: ["making-bread", "sourdough-starter", "proof", "gluten", "lacto-fermentation"],
+    practice: [
+      {
+        name: "Focaccia with an overnight rise",
+        serves: 8,
+        shows:
+          "Time and cold in place of yeast. A small quantity of yeast and a night in the refrigerator give a dough with more flavour, and a more open crumb, than the same dough risen quickly in a warm kitchen.",
+        ingredients: [
+          "500 g bread flour",
+          "400 g water, cool",
+          "10 g salt",
+          "2 g instant dried yeast",
+          "80 ml extra virgin olive oil",
+          "2 sprigs rosemary, leaves picked",
+          "1 tsp sea salt flakes",
+        ],
+        steps: [
+          "Stir the flour, salt and yeast together, add the water and mix until no dry flour remains. Cover and leave for 30 minutes.",
+          "With a wet hand, lift one side of the dough, stretch it up and fold it over the rest. Turn the bowl a quarter and repeat, four times in all. Cover and repeat this set of folds twice more at 30-minute intervals.",
+          "Cover the bowl tightly and refrigerate it for 12 to 24 hours. The dough will rise slowly by about half.",
+          "Pour half the oil into a 23 × 33 cm baking tin. Turn the cold dough into it, turn it over to coat it in oil, and leave it at room temperature for 2 to 3 hours, gently stretching it towards the corners once or twice, until it fills the tin and is puffy and bubbled.",
+          "Heat the oven to 230 °C (210 °C fan). Pour the rest of the oil over the dough, then press your fingertips straight down into it all over to make deep dimples. Scatter the rosemary and the salt flakes over the top.",
+          "Bake for 20 to 25 minutes, until deep golden on top and crisp underneath when lifted with a spatula. Cool it in the tin for 5 minutes, then on a rack.",
+        ],
+      },
+      {
+        name: "Hot cross buns",
+        serves: 12,
+        shows:
+          "A rich, sweet dough, in which sugar, butter and egg slow the yeast. The dough takes more yeast than a lean one, rises more slowly even so, and is baked lower so that its sugar does not burn before the crumb is set.",
+        ingredients: [
+          "500 g bread flour",
+          "7 g instant dried yeast",
+          "60 g caster sugar",
+          "1 tsp salt",
+          "2 tsp mixed spice",
+          "1 tsp ground cinnamon",
+          "250 ml milk, warmed to about 35 °C",
+          "1 egg, beaten",
+          "50 g unsalted butter, softened",
+          "150 g sultanas",
+          "50 g mixed peel",
+          "75 g plain flour, for the crosses",
+          "75 ml water, for the crosses",
+          "2 tbsp caster sugar, extra, for the glaze",
+          "2 tbsp water, extra, for the glaze",
+        ],
+        steps: [
+          "Stir the bread flour, yeast, sugar, salt and spices together in a large bowl. Add the milk and egg and mix to a rough dough.",
+          "Knead for about 5 minutes, then work in the butter a little at a time and knead for 8 to 10 minutes more, until the dough is smooth, elastic and no longer sticky. Knead in the sultanas and peel until evenly spread.",
+          "Cover and leave in a warm place, about 26 °C, for 1½ to 2 hours, until doubled. It will be slower than a lean dough.",
+          "Divide the dough into 12 pieces of about 95 g, shape each into a tight ball and set them in rows in a lined 23 × 33 cm tin, nearly touching. Cover and leave for 45 minutes to an hour, until they have grown by about half and press together.",
+          "Heat the oven to 200 °C (180 °C fan). Mix the plain flour and water to a smooth, thick paste, spoon it into a piping bag or a plastic bag with a corner cut off, and pipe a line along each row of buns and then across, to make the crosses.",
+          "Bake for 20 to 25 minutes, until well browned and the centre bun reads about 90 °C. Meanwhile, boil the extra sugar and water together for a minute to make the glaze, and brush it over the buns as soon as they come out of the oven.",
+        ],
+      },
+    ],
   },
   {
     slug: "making-bread",
@@ -450,6 +645,20 @@ Steam is introduced during the first part of the bake. Moisture condensing on th
 
 Bread continues to cook as it cools. Its interior is still setting, and steam is still leaving the crumb. A loaf cut while hot has a gummy, compressed crumb. It should cool on a rack, so that the base does not go soggy, for at least an hour for a standard loaf and longer for large or rye loaves.
 
+## A short history
+
+The stages described here are those of the craft baker, and they changed little for centuries: a dough mixed by hand in a wooden trough, fermented, shaped and baked in a wood-fired masonry oven, heated by burning the fuel inside it and then swept out, so that the loaves baked on the hot floor in falling heat. The modern home oven, with a stone or a covered pot, imitates that floor and that enclosed, steamy heat.
+
+Industrial baking took the stages apart in the twentieth century. The Chorleywood process, developed in Britain in 1961, replaced most of the bulk fermentation with a few minutes of very intense mechanical mixing and added fats and improvers, so that a loaf could go from flour to wrapped bread in a few hours; it and processes like it make most of the sliced bread sold in Britain and Australia. The long-fermented loaf survived in craft bakeries, and since the 1990s it has returned to many Australian towns and cities, largely in the form of sourdough.
+
+## The gear
+
+Bread needs fewer tools than its reputation suggests. A scale, a large bowl and the hands will make any loaf, and the following are worth having, roughly in order of usefulness.
+
+A *bench scraper*, a flat rectangle of plastic or steel, divides dough, lifts a sticky dough from the bench, scrapes the bench clean and transfers chopped food to a pan, and earns its place several times over. A heavy lidded pot of cast iron or enamelled cast iron, preheated in the oven, gives a home loaf a crust and rise close to a baker's, by holding heat beneath the loaf and trapping its steam; it is the same pot that braises and makes stews. A *baking stone* or *steel* does the same for free-form loaves and pizza, with a tray of water for steam. A probe thermometer settles whether a loaf is done.
+
+A *banneton*, a cane or wicker proofing basket, supports a soft dough as it proofs and marks the crust with rings of flour; a bowl lined with a heavily floured tea towel does the same. A *lame*, a razor blade on a handle, scores cleanly, though a new razor blade or a very sharp small knife will serve. A stand mixer kneads enriched doughs that are tiring by hand, but it is not needed for lean bread. A bread machine mixes, proofs and bakes in one, and does nothing else; its loaf is tall, soft and of one shape, and a cook who wants a crusty loaf will not get one from it.
+
 ## The method
 
 1. Mix the flour and water, and rest for 20 to 30 minutes if making an autolyse.
@@ -472,7 +681,47 @@ A dense, heavy loaf with a tight crumb is usually under-fermented or under-proof
 Enriched doughs, with butter, eggs, milk and sugar, ferment more slowly and are kneaded longer, since fat interferes with the gluten; in brioche the butter is worked in after the gluten has developed. No-knead breads use a wet dough, a small amount of yeast and a fermentation of twelve hours or more, and are baked in a preheated covered pot. Sourdough follows the same stages with a starter in place of commercial yeast, and with longer times throughout.`,
     sources: [{ work: "hamelman" }, MCGEE_DOUGHS, { work: "food-lab" }],
     suits: ["bread-flour", "wholemeal-flour", "rye-flour", "spelt-flour", "00-flour"],
-    related: ["yeast-and-fermentation", "sourdough-starter", "pizza-dough", "proof", "oven-spring", "autolyse"],
+    related: ["yeast-and-fermentation", "sourdough-starter", "pizza-dough", "proof", "oven-spring", "autolyse", "dutch-oven", "stand-mixer"],
+    practice: [
+      {
+        name: "A crusty white loaf",
+        serves: 8,
+        shows:
+          "Every stage of the method in a lean loaf: an autolyse, a kneaded dough, a bulk fermentation with folds, shaping with a taut skin, a proof judged by the finger, and a bake with steam trapped in a covered pot.",
+        ingredients: ["500 g bread flour", "350 g water, at about 25 °C", "10 g salt", "4 g instant dried yeast", "plain flour, for dusting"],
+        steps: [
+          "Mix the flour and 330 g of the water until no dry flour remains. Cover and leave for 30 minutes.",
+          "Sprinkle the yeast and salt over the dough, add the remaining 20 g of water, and squeeze and fold the dough in the bowl until they are worked in. Turn it out and knead for 5 to 8 minutes, until smooth and elastic.",
+          "Return the dough to the bowl, cover it and leave it at about 24 °C for about 2 hours, until doubled. After 30 and 60 minutes, give it a set of folds: lift each side in turn, stretch it up and fold it over the middle.",
+          "Turn the dough onto a lightly floured bench, shape it loosely into a round and leave it uncovered for 20 minutes. Then shape it again more tightly, drawing the surface taut around it, and place it seam up in a bowl lined with a heavily floured tea towel.",
+          "Cover and proof for 45 minutes to an hour, until a floured fingertip pressed into it leaves a dent that fills back slowly and only partly. Meanwhile heat a lidded cast-iron or enamelled pot of about 5 litres in the oven at 250 °C (230 °C fan) for at least 30 minutes.",
+          "Turn the loaf onto a sheet of baking paper, seam down, and cut a single slash about 1 cm deep across the top with a razor blade. Lift it on its paper into the hot pot, cover and bake for 20 minutes.",
+          "Remove the lid, lower the oven to 230 °C (210 °C fan) and bake for 20 to 25 minutes more, until the crust is deep brown and the centre reads about 96 °C. Cool on a rack for at least an hour.",
+        ],
+      },
+      {
+        name: "A milk sandwich loaf",
+        serves: 10,
+        shows:
+          "An enriched dough baked in a tin. Milk, butter and sugar soften the crumb and crust and brown quickly, so the dough is kneaded to full development for a fine, even crumb and baked lower than a lean loaf.",
+        ingredients: [
+          "500 g bread flour",
+          "300 ml milk, warmed to about 30 °C",
+          "30 g caster sugar",
+          "9 g salt",
+          "7 g instant dried yeast",
+          "40 g unsalted butter, softened",
+          "1 tsp butter, extra, for the tin",
+        ],
+        steps: [
+          "Mix the flour, sugar, salt and yeast in a bowl, add the milk and mix to a rough dough. Knead for 5 minutes, then work in the butter and knead for 10 minutes more, until the dough stretches into a thin, translucent sheet.",
+          "Cover and leave at about 25 °C for 1 to 1½ hours, until doubled.",
+          "Butter a loaf tin of about 22 × 11 cm. Press the dough into a rectangle as long as the tin, then roll it up tightly from a short end, pinch the seam closed and set it in the tin seam down.",
+          "Cover and leave for 45 minutes to an hour, until the dough has risen to about 2 cm above the rim of the tin. Heat the oven to 190 °C (170 °C fan) meanwhile.",
+          "Bake for 30 to 35 minutes, until the top is deep golden and the centre reads about 90 °C. Turn the loaf out at once and cool it on its side on a rack for at least an hour before slicing.",
+        ],
+      },
+    ],
   },
   {
     slug: "leaveners",
@@ -517,15 +766,58 @@ Air is incorporated mechanically in several ways. Creaming solid fat with sugar 
 
 ## Choosing and measuring
 
-Where a recipe uses both bicarbonate and baking powder, the bicarbonate neutralises the acid ingredients and the baking powder supplies most of the lift. Substitution between them is not direct: baking powder can replace bicarbonate only at about three to four times the quantity, and with some loss of browning; bicarbonate cannot replace baking powder unless an acid is added with it. Self-raising flour already contains baking powder, at about two teaspoons per 150 grams of flour. Chemical leaveners are measured with level spoons, or weighed, since small errors have large effects.`,
-    sources: [{ work: "bakewise" }, MCGEE_DOUGHS, { work: "alexander" }],
-    related: ["self-raising-flour", "cake-methods", "scones", "biscuits", "meringue", "baking-is-chemistry"],
+Where a recipe uses both bicarbonate and baking powder, the bicarbonate neutralises the acid ingredients and the baking powder supplies most of the lift. Substitution between them is not direct: baking powder can replace bicarbonate only at about three to four times the quantity, and with some loss of browning; bicarbonate cannot replace baking powder unless an acid is added with it. Self-raising flour already contains baking powder, at about two teaspoons per 150 grams of flour. Chemical leaveners are measured with level spoons, or weighed, since small errors have large effects.
+
+## A short history
+
+Before the late eighteenth century a cake was raised by yeast or by eggs beaten for a long time, often an hour or more by hand. Chemical leavening began with *pearl ash*, a refined form of potash, the potassium carbonate leached from wood ashes, which American cooks found would lighten a dough containing sour milk; Amelia Simmons's *American Cookery* of 1796, the first cookery book written in the United States, calls for it. Bicarbonate of soda, purer and less harsh, replaced it in the first half of the nineteenth century, used with sour milk, buttermilk or cream of tartar as the acid.
+
+Baking powder, in which the acid and the alkali are sold together, dry, followed. In 1843 the English chemist Alfred Bird made a powder of bicarbonate and cream of tartar for his wife, who could not eat eggs or yeast, and sold it. Phosphate acids, which react more slowly, were introduced in the United States later in the century, and the double-acting powders came from them. Self-raising flour, patented in England in the 1840s, carried the idea a step further, and it became one of the staples of the Australian kitchen; many of the country's best-known recipes, from scones to the butter cake, assume it.`,
+    sources: [{ work: "bakewise" }, MCGEE_DOUGHS, { work: "alexander" }, { work: "larousse" }],
+    related: [
+      "self-raising-flour",
+      "cake-methods",
+      "scones",
+      "biscuits",
+      "meringue",
+      "baking-is-chemistry",
+      "baking-powder-and-bicarbonate-of-soda",
+      "cream-of-tartar",
+      "golden-syrup",
+    ],
+    practice: [
+      {
+        name: "Sticky gingerbread",
+        serves: 12,
+        shows:
+          "Bicarbonate of soda doing two jobs: it reacts with the acids of the golden syrup and brown sugar to raise a dense, moist batter, and by raising the pH it darkens the crumb and deepens its flavour.",
+        ingredients: [
+          "125 g unsalted butter",
+          "175 g golden syrup",
+          "100 g brown sugar",
+          "250 ml milk",
+          "250 g plain flour",
+          "1 tbsp ground ginger",
+          "1 tsp ground cinnamon",
+          "1 tsp bicarbonate of soda",
+          "1 pinch salt",
+          "2 eggs, beaten",
+        ],
+        steps: [
+          "Heat the oven to 170 °C (150 °C fan) and line a 20 cm square tin with baking paper.",
+          "Melt the butter, golden syrup and brown sugar together in a saucepan over a low heat, stirring, until the sugar has dissolved. Take it off the heat and stir in the milk, which cools the mixture.",
+          "Sift the flour, ginger, cinnamon, bicarbonate of soda and salt into a large bowl. Pour in the syrup mixture and the eggs and whisk until smooth; the batter will be thin.",
+          "Pour it into the tin at once and bake for 40 to 45 minutes, until risen, dark and springy in the centre, and a skewer comes out clean.",
+          "Cool it in the tin. It is stickier and better the next day, wrapped, and keeps for a week.",
+        ],
+      },
+    ],
   },
   {
     slug: "cake-methods",
     kind: "technique",
     name: "Cake methods",
-    summary: "The six ways of mixing a cake, creaming, whisking, rubbing in, melting, all-in-one and chiffon, and the texture each produces.",
+    summary: "The ways of mixing a cake, creaming, whisking, rubbing in, melting, the muffin method, all-in-one and chiffon, and the texture each produces.",
     body: `Cakes are made from much the same ingredients, flour, sugar, fat, eggs and a liquid, in varying proportions, and they differ less in what goes into them than in how it is combined. The method of mixing determines how air is introduced, how the fat is distributed and how much gluten forms, and from these follow the texture of the crumb. English and Australian cookery books traditionally classify cakes by method, and recognising the method in a recipe tells the cook what to expect of it.
 
 ## Preparing to mix
@@ -547,6 +839,10 @@ In the *rubbing-in* method, cold fat is rubbed into the flour with the fingertip
 ## Melting
 
 The *melting* method is the simplest. Fat, sugar and often a syrup, such as golden syrup, treacle or honey, are melted together and stirred into the dry ingredients with eggs and liquid. No air is beaten in, and the leavening is chemical, usually bicarbonate of soda reacting with the acidic syrup. Gingerbread, brownies, many chocolate and banana cakes, and Anzac biscuits are made this way. The texture is dense, moist and often sticky, and such cakes keep well and improve over a day or two.
+
+## The muffin method
+
+The *muffin method* mixes the dry ingredients, flour, sugar, leavening and salt, in one bowl and the wet ones, melted butter or oil, eggs and milk or buttermilk, in another, and then pours the wet into the dry and stirs them together with a few strokes, only until the flour is moistened. The batter is left lumpy, with streaks of flour still visible. Because the fat is liquid and no air is creamed into it, the rise is wholly chemical, and because the mixing stops so early, little gluten forms. Muffins, many quick breads and some loaf cakes are made this way. The texture is coarser and more open than a creamed cake's, and tender if the batter has been left alone; stirred until smooth, the same batter bakes into tough muffins with peaked tops and long tunnels running up through the crumb.
 
 ## All-in-one
 
@@ -572,10 +868,76 @@ A cake is done when it has risen and set, the top springs back when pressed ligh
 
 ## Faults and their causes
 
-A cake that rises to a peak and cracks was baked in too hot an oven, or the batter was over-mixed. A cake that sinks in the middle was underbaked, contained too much leavening or sugar, or was disturbed before it had set. A coarse, open crumb with tunnels suggests too much leavening or over-mixing after the flour was added. A heavy, close layer at the base comes from under-creaming, curdled batter or flour that was not fully folded in. A dry cake was overbaked or measured with too much flour, the commonest error where flour is measured by the cup.`,
+A cake that rises to a peak and cracks was baked in too hot an oven, or the batter was over-mixed. A cake that sinks in the middle was underbaked, contained too much leavening or sugar, or was disturbed before it had set. A coarse, open crumb with tunnels suggests too much leavening or over-mixing after the flour was added. A heavy, close layer at the base comes from under-creaming, curdled batter or flour that was not fully folded in. A dry cake was overbaked or measured with too much flour, the commonest error where flour is measured by the cup.
+
+Muffins that are tough, with peaked tops and tunnels, were stirred too long. A sponge that is flat and rubbery lost its air, through under-whisked eggs, flour folded in too vigorously, or a batter left standing before it went into the oven.
+
+## A short history
+
+The cake as an English cook understood it until the eighteenth century was a sweetened, enriched yeast bread. The cake raised by eggs alone came first, in the whisked sponges and the pound cake of the eighteenth century, whose eggs were beaten for an hour or more to hold enough air. The creamed butter cake as it is now made depended on two later things: chemical leaveners, which made the long beating unnecessary, and cheap refined sugar. By the early twentieth century the methods in this article were settled, and the rotary egg-beater and then the electric mixer took most of the labour out of them.
+
+In Australia cake-making became part of public life through the agricultural shows, where sponges, butter cakes and fruit cakes are judged in competition, and through the Country Women's Association, founded in the 1920s, whose cookery books collected the recipes of country kitchens. The Australian sponge, very light and often lightened further with cornflour, and the plain butter cake made with self-raising flour, are the classic forms. The butter cake, with the pound cake from which it descends, is treated in its own article.
+
+## The gear
+
+A cake needs a mixer, a tin and an accurate oven. A hand-held electric mixer creams butter and whisks eggs for a sponge perfectly well, and is enough for most home baking; a stand mixer does the same work hands-free and with larger quantities, and earns its space where bread dough is also kneaded. A large balloon whisk serves for folding as well as whisking, and a flexible spatula scrapes the bowl clean.
+
+Tins are best of light-coloured aluminium or anodised aluminium, which conducts heat evenly; dark and non-stick tins absorb more radiant heat and brown the outside more quickly, and many makers advise lowering the oven by about 10 °C for them. Glass and ceramic dishes heat slowly and are better kept for puddings and crumbles. A pair of round tins of 20 cm, a 20 cm square tin, a loaf tin and a 12-hole muffin tin will make nearly every cake in an ordinary repertoire; a springform tin, whose side unclips, is wanted for cheesecakes and fragile cakes. Baking paper lines them all, a wire rack cools the cake, and a thin metal skewer tests it. An oven thermometer is worth more than any special tin, since an oven 20 °C out of true spoils more cakes than any fault of mixing.`,
     sources: [{ work: "bakewise" }, MCGEE_DOUGHS, { work: "alexander" }, { work: "pro-chef" }],
     suits: ["cake-flour", "self-raising-flour", "plain-flour", "cornflour"],
-    related: ["leaveners", "baking-is-chemistry", "ribbon-stage", "ratios", "butter"],
+    related: ["leaveners", "baking-is-chemistry", "ribbon-stage", "ratios", "butter", "stand-mixer", "ovens"],
+    practice: [
+      {
+        name: "Blueberry muffins",
+        serves: 12,
+        shows:
+          "The muffin method. The wet ingredients are stirred into the dry with a few strokes and the batter is left lumpy, so that little gluten forms and the muffins bake tender, domed and even-crumbed rather than tough and tunnelled.",
+        ingredients: [
+          "300 g plain flour",
+          "150 g caster sugar",
+          "3 tsp baking powder",
+          "½ tsp salt",
+          "2 eggs",
+          "250 ml milk",
+          "100 g unsalted butter, melted and cooled",
+          "1 tsp vanilla extract",
+          "200 g blueberries, fresh or frozen",
+        ],
+        steps: [
+          "Heat the oven to 200 °C (180 °C fan) and line a 12-hole muffin tin with paper cases.",
+          "Whisk the flour, sugar, baking powder and salt together in a large bowl.",
+          "In another bowl, whisk the eggs, milk, melted butter and vanilla together.",
+          "Pour the wet ingredients into the dry and fold them together with a large spoon in about ten strokes, until the flour is just moistened; streaks of flour and lumps should remain. Fold in the blueberries, still frozen if they are frozen, in two or three strokes more.",
+          "Divide the batter among the cases, filling them nearly to the top, and bake for 20 to 25 minutes, until risen and golden and a skewer in the centre of one comes out clean.",
+          "Leave them in the tin for 5 minutes, then lift them onto a rack. They are best eaten the day they are made.",
+        ],
+      },
+      {
+        name: "A sponge sandwich with jam and cream",
+        serves: 8,
+        shows:
+          "The whisking method in the Australian manner. Eggs and sugar whisked to the ribbon stage hold all the air the cake needs, the flour and cornflour are folded in without losing it, and the sponge goes straight into the oven.",
+        ingredients: [
+          "4 eggs, at room temperature",
+          "150 g caster sugar",
+          "75 g plain flour",
+          "75 g cornflour",
+          "1 tsp baking powder",
+          "1 tsp butter, for the tins",
+          "100 g raspberry jam",
+          "250 ml thickened cream, whipped to soft peaks",
+          "1 tbsp icing sugar, for dusting",
+        ],
+        steps: [
+          "Heat the oven to 180 °C (160 °C fan). Butter two 20 cm round tins, line the bases with baking paper and dust the sides with a little flour.",
+          "Sift the flour, cornflour and baking powder together three times, so that they are light and evenly mixed.",
+          "Whisk the eggs with an electric mixer on high speed for 6 to 8 minutes, until thick and pale. Add the sugar a spoonful at a time and whisk for 3 to 4 minutes more, until the mixture has tripled in volume and a trail dropped from the beaters holds on the surface for several seconds.",
+          "Sift the flour mixture over the eggs in three additions, folding each in gently with a large metal spoon or a balloon whisk, cutting down through the middle and turning the mixture over, until no flour is visible.",
+          "Divide it between the tins, level it with a light touch and bake at once for 18 to 22 minutes, until the sponges are golden, have shrunk slightly from the sides and spring back when pressed lightly in the centre.",
+          "Turn them out onto a rack lined with baking paper and leave them to cool completely. Sandwich them with the jam and the cream, and dust the top with icing sugar. Serve the same day.",
+        ],
+      },
+    ],
   },
   {
     slug: "pastry",
@@ -595,20 +957,92 @@ In *short* pastries, such as shortcrust and sweet pastry, the fat is rubbed or c
 
 For the short and laminated pastries, cold is the governing condition. Warm butter softens and blends into the flour, which spoils flakiness and makes the dough greasy and hard to roll. Fat, liquid and, in hot weather, the flour and the bench are kept cool; the dough is handled quickly and rested in the refrigerator before rolling and again before baking. The rests allow the gluten developed in rolling to relax, so the pastry does not shrink in the oven, and they firm the fat. Water is added sparingly, since more water means more gluten and tougher pastry, though too little leaves the dough crumbly and prone to cracking.
 
+## A short history
+
+The earliest pastry of European cookery was less a food than a container. Medieval cooks baked meat in thick cases of flour and water, called *coffins*, which held the filling, kept it moist through a long bake and allowed it to be stored, and which were not always eaten. Hot-water pastry and the raised pie descend from them. Richer pastries made with butter developed in the kitchens of the Renaissance, and by the seventeenth century French pastry cooks had the short and the layered pastries in recognisably modern forms; La Varenne's *Le Pâtissier françois*, of 1653, is among the first books devoted to them. The French classification, *pâte brisée*, *pâte sucrée*, *pâte feuilletée* and *pâte à choux*, was fixed in the professional kitchens of the nineteenth century.
+
+The English-speaking world kept the pie. In Australia the meat pie, a shortcrust case filled with minced or diced beef in gravy and covered with a lid of puff pastry, became the country's characteristic hand-held food, sold hot from bakeries, from pie carts and at football grounds. The bakery pie competitions held in several states, and the pie floater of Adelaide, a meat pie served in a bowl of pea soup, belong to the same tradition.
+
 ## Choosing a pastry
 
 Shortcrust is the plain, all-purpose pastry for savoury tarts, quiches and pies, and for sweet pies. Sweet pastry is richer and more delicate, for fruit and custard tarts. Puff pastry gives the highest rise and the most leaves, for vol-au-vents, millefeuille, sausage rolls and beef Wellington; rough puff gives a similar result for less effort and serves for pie tops and pasties. Choux is for profiteroles, éclairs and gougères. Filo makes thin, crackling layers for spanakopita, baklava and strudel. Hot-water pastry makes the free-standing raised pies of British tradition.
 
 ## Bought pastry
 
-Ready-rolled frozen shortcrust and puff pastry are sold in every Australian supermarket, as is chilled and frozen filo. Many are made with vegetable fats; versions made with butter, labelled *butter puff* or *all-butter*, have markedly better flavour. Frozen sheets are thawed in the refrigerator or briefly at room temperature until just pliable, and used while still cold.`,
+Ready-rolled frozen shortcrust and puff pastry are sold in every Australian supermarket, as is chilled and frozen filo. Many are made with vegetable fats; versions made with butter, labelled *butter puff* or *all-butter*, have markedly better flavour. Frozen sheets are thawed in the refrigerator or briefly at room temperature until just pliable, and used while still cold.
+
+## The gear
+
+Pastry needs a cool, smooth surface, a rolling pin and the tins. A plain wooden rolling pin without handles, about 45 to 50 centimetres long, gives the most even pressure and the best feel for the thickness of the dough; the tapered French pin turns more easily for rounds. Marble keeps the dough cool but is heavy and not necessary; a cold bench and quick hands serve as well. A food processor rubs fat into flour in seconds without warming it, and it is the one machine that earns its place for pastry, since it also makes breadcrumbs, purées and pesto. A pastry blender, a hand tool of curved wires for cutting fat into flour, does one job that fingertips or the processor already do.
+
+Tart tins with a loose base allow a tart to be lifted out whole, and metal tins, which conduct heat quickly, crisp the base better than ceramic or glass. A pie dish of metal or enamelled steel bakes a better bottom crust than a ceramic one. Baking beads of ceramic or metal weigh down pastry for blind baking, though dried beans or rice, kept in a jar for the purpose, do the work as well. A bench scraper, a pastry brush and a sharp knife complete the kit.`,
     sources: [MCGEE_DOUGHS, { work: "pro-chef" }, { work: "larousse" }, { work: "alexander" }],
     groups: [
       { title: "Short", members: ["shortcrust-pastry", "sweet-pastry", "hot-water-pastry"] },
       { title: "Laminated", members: ["rough-puff-pastry", "puff-pastry", "filo-pastry"] },
       { title: "Cooked paste", members: ["choux-pastry"] },
     ],
-    related: ["blind-bake", "gluten", "butter", "ratios"],
+    related: ["blind-bake", "gluten", "butter", "ratios", "food-processor-and-blender"],
+    practice: [
+      {
+        name: "Apple pie",
+        serves: 8,
+        shows:
+          "Shortcrust as a double crust, baked with its filling. The cold, lightly worked pastry stays tender and slightly flaky, and baking on a preheated tray in a hot oven cooks the bottom crust through before the fruit juices soak it.",
+        ingredients: [
+          "375 g plain flour",
+          "1 pinch salt",
+          "1 tbsp caster sugar",
+          "225 g cold unsalted butter, diced",
+          "100 ml iced water",
+          "1.2 kg granny smith apples, peeled, cored and cut into 1 cm slices",
+          "100 g caster sugar, extra",
+          "2 tbsp cornflour",
+          "1 tsp ground cinnamon",
+          "1 tbsp lemon juice",
+          "1 egg, beaten with 1 tbsp milk",
+          "1 tbsp raw sugar",
+        ],
+        steps: [
+          "Pulse the flour, salt, sugar and butter in a food processor until the butter is in pieces the size of small peas, or rub it in with the fingertips. Sprinkle over most of the iced water and pulse, or mix with a knife, until the dough clumps together when pressed, adding the rest of the water only if it is still dry.",
+          "Divide the dough into two pieces, one a little larger, press each into a flat disc, wrap and chill for at least an hour.",
+          "Toss the apples with the extra sugar, the cornflour, cinnamon and lemon juice.",
+          "Heat the oven to 210 °C (190 °C fan) with a heavy baking tray on the lowest shelf. Roll the larger disc on a floured bench to about 3 mm and line a 23 cm metal pie dish, leaving the excess hanging over the rim. Pile in the apples, mounding them in the middle.",
+          "Roll the second disc to the same thickness and lay it over the apples. Trim both layers to 1 cm beyond the rim, fold the edge under and crimp it. Chill the pie for 15 minutes.",
+          "Brush the top with the egg wash, sprinkle it with the raw sugar and cut four slits in it for steam. Set the pie on the hot tray and bake for 25 minutes, then lower the oven to 180 °C (160 °C fan) and bake for 35 to 45 minutes more, until the crust is deep golden and the juices bubble thickly through the slits. Cover the edge with foil if it browns too fast.",
+          "Leave the pie to cool for at least 2 hours before cutting, so that the juices thicken.",
+        ],
+      },
+      {
+        name: "Quiche Lorraine",
+        serves: 8,
+        shows:
+          "Shortcrust blind baked. The case is baked weighted and then bare before the liquid custard goes in, so that the base is cooked and sealed and stays crisp under the filling.",
+        ingredients: [
+          "200 g plain flour",
+          "1 pinch salt",
+          "100 g cold unsalted butter, diced",
+          "1 egg yolk",
+          "2 tbsp iced water",
+          "200 g bacon, cut into strips",
+          "3 eggs",
+          "300 ml thickened cream",
+          "150 ml milk",
+          "1 pinch nutmeg, freshly grated",
+          "½ tsp salt",
+          "pepper, to taste",
+          "60 g gruyère, grated",
+        ],
+        steps: [
+          "Rub the butter into the flour and salt until it looks like fine breadcrumbs. Mix the yolk with the water, add it and mix with a knife until the dough just holds together. Press into a disc, wrap and chill for 30 minutes.",
+          "Roll the pastry to about 3 mm and ease it into a 23 cm loose-based tart tin about 3 cm deep, pressing it into the corners without stretching it. Leave the excess over the rim. Chill for 30 minutes and heat the oven to 200 °C (180 °C fan).",
+          "Line the case with crumpled baking paper and fill it to the top with baking beads or dried beans. Bake for 15 minutes, then lift out the paper and weights and bake for 8 to 10 minutes more, until the base is dry and lightly golden. Trim the overhang level with the rim using a sharp knife. Lower the oven to 160 °C (140 °C fan).",
+          "Cook the bacon in a frying pan over a medium heat until lightly browned, about 5 minutes, and drain it on paper towel.",
+          "Whisk the eggs, cream, milk, nutmeg, salt and pepper together. Scatter the bacon and cheese over the base, set the tin on a tray in the oven and pour in the custard to fill the case.",
+          "Bake for 30 to 35 minutes, until the filling is set at the edges and the centre still trembles slightly when the tin is nudged. Leave it for 15 minutes before cutting; it is best warm rather than hot.",
+        ],
+      },
+    ],
   },
   {
     slug: "shortcrust-pastry",
@@ -733,9 +1167,76 @@ Choux contains a great deal of water, held in a paste stiffened by gelatinised s
 
 ## Uses
 
-Choux is piped into profiteroles, éclairs, cream puffs and the towers of croquembouche; with cheese stirred in it makes gougères; and deep-fried it makes churros and beignets. Baked shells are filled close to serving, since filling softens them.`,
-    sources: [{ work: "ratio" }, MCGEE_DOUGHS, { work: "pro-chef" }],
-    related: ["leaveners", "pastry", "custards"],
+Choux is piped into profiteroles, éclairs, cream puffs and the towers of croquembouche; with cheese stirred in it makes gougères; and deep-fried it makes churros and beignets. Baked shells are filled close to serving, since filling softens them.
+
+## A short history
+
+Choux belongs to the French pastry kitchen, and it was in use there by the eighteenth century. Its grand forms, the éclair and the croquembouche, a cone of filled profiteroles held together with caramel, came out of the elaborate display pastry of nineteenth-century Paris, and the croquembouche remains the traditional French wedding cake. The gougère, a choux paste with cheese, is the classic accompaniment to wine in Burgundy. Fried choux paste is the dough of the French *beignet soufflé* and, in a simpler form of flour and water without egg, of the Spanish churro.
+
+## The gear
+
+Choux needs a heavy saucepan, in which the paste can be dried over the heat without catching, a wooden spoon, and a piping bag with a plain nozzle of about 1 to 1.5 centimetres. A disposable or washable bag serves equally; a strong freezer bag with a corner cut off will do for a first attempt. The eggs can be beaten in by hand, which is hard work, or with a stand mixer or hand-held mixer, which also cools the paste faster. Heavy, light-coloured baking trays bake the shells evenly; dark trays brown the bases before the shells have dried.
+
+## Faults and their causes
+
+Shells that do not rise were made from a paste that was too wet, because too much egg was added or the panade was not dried enough, or were baked in an oven not hot enough. Shells that rise and then collapse were underbaked, or the oven was opened during the rise. Shells that crack open on top and spread were piped from a paste that was too stiff, with too little egg. Hollow but soft and soggy shells were not dried after baking.`,
+    sources: [{ work: "ratio" }, MCGEE_DOUGHS, { work: "pro-chef" }, { work: "larousse", where: "Choux pastry" }],
+    related: ["leaveners", "pastry", "custards", "chocolate"],
+    practice: [
+      {
+        name: "Profiteroles with chocolate sauce",
+        serves: 6,
+        shows:
+          "The whole method. The panade is dried until it films the pan, the egg is added until the paste falls in a V, and the shells are baked hot to puff with steam and then dried in a cooling oven so that they stay crisp.",
+        ingredients: [
+          "125 ml water",
+          "125 ml milk",
+          "100 g unsalted butter, diced",
+          "1 pinch salt",
+          "1 tsp caster sugar",
+          "150 g plain flour, sifted",
+          "4 eggs, beaten",
+          "300 ml thickened cream",
+          "1 tbsp icing sugar",
+          "150 g dark chocolate, chopped",
+          "150 ml thickened cream, extra",
+        ],
+        steps: [
+          "Heat the oven to 210 °C (190 °C fan) and line two baking trays with baking paper.",
+          "Bring the water, milk, butter, salt and sugar to the boil in a heavy saucepan, so that the butter has melted by the time the liquid boils. Take it off the heat, tip in the flour all at once and beat with a wooden spoon until smooth.",
+          "Return the pan to a medium heat and beat for 2 to 3 minutes, until the paste comes away from the sides in a ball and a thin film forms on the base of the pan.",
+          "Turn the paste into a bowl and beat it for a minute to cool it slightly. Beat in the egg a little at a time, beating well after each addition, until the paste is smooth and glossy and drops from the spoon to leave a V-shaped tail. You may not need all the egg.",
+          "Pipe the paste into rounds about 3 cm across, spaced 3 cm apart, and smooth any peaks with a wet finger. Bake for 15 minutes without opening the oven, then lower it to 180 °C (160 °C fan) and bake for 15 to 20 minutes more, until the shells are deep golden, firm and light.",
+          "Pierce the base of each shell with a skewer, turn off the oven and return the shells to it with the door ajar for 10 minutes to dry. Cool them on a rack.",
+          "For the sauce, bring the extra cream to a simmer, pour it over the chocolate, leave for a minute and stir until smooth.",
+          "Whip the cream with the icing sugar to soft peaks. Shortly before serving, split the shells or pipe the cream into them through the hole in the base, and pour the warm sauce over them.",
+        ],
+      },
+      {
+        name: "Gougères",
+        serves: 8,
+        shows:
+          "The same paste made savoury. Grated cheese stirred into the finished choux melts into the walls as they set, and the shells puff as fully as plain ones if the paste is made to the same consistency.",
+        ingredients: [
+          "125 ml water",
+          "125 ml milk",
+          "100 g unsalted butter, diced",
+          "½ tsp salt",
+          "150 g plain flour, sifted",
+          "4 eggs, beaten",
+          "120 g gruyère, finely grated",
+          "1 pinch cayenne pepper",
+          "1 pinch nutmeg, freshly grated",
+        ],
+        steps: [
+          "Heat the oven to 210 °C (190 °C fan) and line two baking trays with baking paper.",
+          "Make the choux paste as for profiteroles: boil the water, milk, butter and salt, beat in the flour, dry the paste over the heat until it films the pan, and beat in the egg until it falls in a V.",
+          "Beat in 100 g of the cheese with the cayenne and nutmeg.",
+          "Pipe or spoon the paste into rounds about 3 cm across and scatter the remaining cheese over them.",
+          "Bake for 15 minutes, then lower the oven to 180 °C (160 °C fan) and bake for 10 to 15 minutes more, until deep golden and crisp. Serve warm.",
+        ],
+      },
+    ],
   },
   {
     slug: "filo-pastry",
@@ -831,9 +1332,50 @@ Acid and heat, or the enzyme invertase, split sucrose into its two components, g
 
 ## Glucose syrup
 
-Glucose syrup, made by breaking down starch, usually from wheat or maize, contains glucose, maltose and longer chains of glucose. It is less sweet than sucrose, very viscous, and strongly inhibits crystallisation. Confectioners add it to caramels, fondants and sorbets for smoothness. It is the Australian and British counterpart of American corn syrup, which is a glucose syrup made from maize.`,
+Glucose syrup, made by breaking down starch, usually from wheat or maize, contains glucose, maltose and longer chains of glucose. It is less sweet than sucrose, very viscous, and strongly inhibits crystallisation. Confectioners add it to caramels, fondants and sorbets for smoothness. It is the Australian and British counterpart of American corn syrup, which is a glucose syrup made from maize.
+
+## A short history
+
+Sugar cane was first domesticated in New Guinea, and it was in India, some centuries before the common era, that its juice was first boiled down and crystallised into solid sugar. The knowledge passed to Persia and the Arab world, which carried cane and the craft of refining around the Mediterranean, and Arab confectioners worked out much of the sugar boiling described here. Sugar remained a costly spice in Europe until the plantations of the Atlantic islands, Brazil and the Caribbean, worked by enslaved Africans, made it plentiful from the seventeenth century. Beet sugar was developed in Europe from the early nineteenth century.
+
+Cane was planted in Queensland from the 1860s. For the first decades much of the field labour was done by Pacific Islanders brought to the colony, many of them recruited by deception or force, a trade known as blackbirding; most were deported after Federation under the laws that established the White Australia policy, and the industry turned to European labour. The Australian Pacific Islander community descends from those who stayed. Australia remains a large exporter of raw sugar.
+
+## The gear
+
+Boiling sugar needs a heavy saucepan, preferably stainless steel with a thick base, so that the syrup heats evenly without scorching at one point, and light-coloured inside, so that the colour of a caramel can be seen. It should be deep enough that the syrup fills no more than a third of it, since syrups bubble up as they boil and caramel foams violently when cream is added. A thermometer is essential for anything but caramel, which is judged by colour. A digital probe thermometer with an alarm reads more quickly and accurately than the old glass sugar thermometer that clips to the pan, and it also serves for meat, bread and frying, which a sugar thermometer does not; it is checked in boiling water, where it should read 100 °C at sea level. A pastry brush for washing down the sides, a heatproof silicone spatula and a tray lined with baking paper complete the equipment.
+
+Hot syrup burns badly. Children and pets are kept away while it boils, a bowl of iced water stands ready to plunge a burned hand into, and nothing is ever tasted from the pan.`,
     sources: [MCGEE_SUGARS, { work: "bakewise" }, { work: "pro-chef" }, { work: "larousse" }],
-    related: ["caramelisation", "sugars-and-sweeteners", "meringue", "chocolate", "jam-and-pectin"],
+    related: ["caramelisation", "sugars-and-sweeteners", "meringue", "chocolate", "jam-and-pectin", "thermometers", "white-sugar"],
+    practice: [
+      {
+        name: "Caramel sauce",
+        serves: 8,
+        shows:
+          "A wet caramel judged by its colour. The sugar is dissolved before it boils and then left unstirred so that it does not crystallise, and the cream stops the cooking and turns the caramel into a sauce.",
+        ingredients: ["200 g white sugar", "60 ml water", "200 ml thickened cream, warmed", "40 g unsalted butter, diced", "½ tsp sea salt flakes"],
+        steps: [
+          "Put the sugar and water in a heavy, light-coloured saucepan and stir over a medium heat until the sugar has dissolved completely and the syrup is clear. Brush down any crystals on the sides of the pan with a wet pastry brush.",
+          "Stop stirring, raise the heat and boil the syrup until it begins to colour at the edges, about 8 to 10 minutes. From here, swirl the pan gently rather than stirring, so that it colours evenly.",
+          "When the caramel is a deep amber, the colour of strong tea, take it off the heat. Stand back and pour in the warm cream; it will bubble up fiercely. Stir with a long spoon until smooth, returning the pan to a low heat for a minute if any hard lumps remain.",
+          "Stir in the butter and the salt. The sauce thickens as it cools. It keeps for two weeks in a jar in the refrigerator and is warmed gently to serve.",
+        ],
+      },
+      {
+        name: "Honeycomb",
+        serves: 8,
+        shows:
+          "A syrup taken to the hard-crack stage and then aerated. Bicarbonate of soda stirred into the hot syrup releases carbon dioxide, and the syrup sets glassy around the bubbles before they can escape.",
+        ingredients: ["200 g caster sugar", "100 g golden syrup", "2 tbsp water", "2 tsp bicarbonate of soda, sifted"],
+        steps: [
+          "Line a 20 cm square tin with baking paper, and have the bicarbonate of soda measured and a whisk ready beside the stove.",
+          "Put the sugar, golden syrup and water in a heavy saucepan of at least 3 litres and stir over a low heat until the sugar has dissolved.",
+          "Raise the heat and boil without stirring until the syrup reaches 150 °C on a thermometer and is a light amber, about 8 to 10 minutes.",
+          "Take the pan off the heat, add the bicarbonate of soda and whisk for no more than 5 seconds; the mixture will foam up the pan. Pour it at once into the tin and do not spread it, which knocks out the bubbles.",
+          "Leave it undisturbed for at least an hour, until hard and cold, then break it into pieces. Keep it in an airtight container, since it softens and turns sticky in humid air.",
+        ],
+      },
+    ],
   },
   {
     slug: "chocolate",
@@ -876,9 +1418,62 @@ Melted chocolate is a suspension of fine, dry particles of cocoa and sugar in li
 
 ## Ganache
 
-*Ganache* is an emulsion of chocolate and cream, usually made by pouring hot cream over chopped chocolate, leaving it a minute, and stirring from the centre outward until smooth and glossy. Its consistency is determined by the proportion of chocolate to cream. For dark chocolate of 55 to 70 per cent, equal weights of chocolate and cream give a ganache firm enough to ice or fill a cake, which the Culinary Institute of America gives as its standard; about two parts chocolate to one of cream gives the heavy ganache rolled into truffles; and more cream than chocolate gives a thinner ganache that pours as a sauce and, chilled, whips more easily. Milk and white chocolate contain less cocoa solids and set less firmly, and need more chocolate for the same consistency: Ewald Notter gives about two and a half parts milk or white chocolate to one of cream for a heavy ganache. A ganache that splits, turning oily and grainy, can usually be brought back by stirring in a little warm cream or blending it with a stick blender.`,
+*Ganache* is an emulsion of chocolate and cream, usually made by pouring hot cream over chopped chocolate, leaving it a minute, and stirring from the centre outward until smooth and glossy. Its consistency is determined by the proportion of chocolate to cream. For dark chocolate of 55 to 70 per cent, equal weights of chocolate and cream give a ganache firm enough to ice or fill a cake, which the Culinary Institute of America gives as its standard; about two parts chocolate to one of cream gives the heavy ganache rolled into truffles; and more cream than chocolate gives a thinner ganache that pours as a sauce and, chilled, whips more easily. Milk and white chocolate contain less cocoa solids and set less firmly, and need more chocolate for the same consistency: Ewald Notter gives about two and a half parts milk or white chocolate to one of cream for a heavy ganache. A ganache that splits, turning oily and grainy, can usually be brought back by stirring in a little warm cream or blending it with a stick blender.
+
+## A short history
+
+Cacao was cultivated and drunk in Mesoamerica for thousands of years before Europeans encountered it. The Maya and the Aztecs prepared it as a frothy, bitter drink, often spiced with chilli, and the beans served the Aztecs as currency. The Spanish brought cacao to Europe in the sixteenth century, where it was sweetened and drunk hot, and for nearly three centuries chocolate was a beverage.
+
+Solid eating chocolate is a nineteenth-century invention, the work of a series of manufacturers. In 1828 Coenraad van Houten in Amsterdam patented a press that removed much of the cocoa butter from the ground beans, leaving cocoa powder, and he also introduced the alkali treatment now called Dutch processing. The surplus cocoa butter made it possible to enrich ground cacao and sugar until they could be moulded, and the English firm of Fry sold a chocolate bar in the 1840s. In Switzerland Daniel Peter combined chocolate with condensed milk to make milk chocolate, and Rodolphe Lindt invented the conche in 1879, which gave chocolate the smooth melt it now has. Cadbury opened a factory at Claremont, near Hobart, in the early 1920s, and it has made chocolate there since.
+
+## The gear
+
+A digital probe thermometer is the one essential tool for tempering, and it reads to the degree where a dial thermometer does not. A heatproof glass or stainless steel bowl that sits over a saucepan without touching the water, and a silicone spatula, do for melting. A marble slab is needed only for the tabling method; the seed method needs none. A serrated knife chops a block of chocolate more easily than a straight blade, and chopped chocolate melts more evenly than chips, which often contain less cocoa butter and stabilisers that keep their shape.
+
+## Buying
+
+For cooking, the label matters more than the brand. A dark chocolate of 50 to 70 per cent cacao suits most recipes; above that, sugar and liquid in a recipe may need adjusting. The ingredient list should name cocoa butter and no other vegetable fat. Couverture, sold in drops or callets by specialist suppliers and some supermarkets, is the easiest to temper and melts most fluidly. Chocolate is stored airtight in a cool, dark cupboard at about 15 to 18 °C, not in the refrigerator, where it picks up moisture and odours and develops sugar bloom.`,
     sources: [MCGEE_SUGARS, { work: "bakewise" }, { work: "pro-chef" }, { work: "larousse" }],
-    related: ["sugar", "emulsions", "emulsion", "custards", "milk-and-cream"],
+    related: ["sugar", "emulsions", "emulsion", "custards", "milk-and-cream", "cocoa", "thermometers"],
+    practice: [
+      {
+        name: "Chocolate truffles",
+        serves: 8,
+        shows:
+          "Ganache and its proportions. Two parts of dark chocolate to one of cream give an emulsion firm enough, once cool, to roll by hand; more cream would make a softer ganache that only pipes or pours.",
+        ingredients: [
+          "250 g dark chocolate, 60 to 70 per cent, finely chopped",
+          "125 ml thickened cream",
+          "20 g unsalted butter, softened",
+          "30 g cocoa, for rolling",
+        ],
+        steps: [
+          "Put the chocolate in a heatproof bowl. Bring the cream just to a simmer and pour it over the chocolate. Leave it for 1 minute, then stir slowly from the centre outwards until the ganache is smooth and glossy. Stir in the butter.",
+          "Cover the surface with plastic wrap and leave the ganache at room temperature for 2 to 3 hours, or in the refrigerator for about an hour, until firm enough to scoop and hold its shape.",
+          "Scoop it into heaped teaspoons, roll each quickly between cool palms into a ball, and drop it into the cocoa. Roll to coat.",
+          "Keep the truffles in an airtight container in the refrigerator for up to a week, and serve them at room temperature.",
+        ],
+      },
+      {
+        name: "Tempered chocolate bark with roasted nuts",
+        serves: 8,
+        shows:
+          "Tempering by the seed method. The chocolate is melted to erase its crystals, cooled with chopped tempered chocolate that seeds the stable form, and kept at its working temperature, so that it sets glossy and snaps cleanly at room temperature.",
+        ingredients: [
+          "300 g dark chocolate, 60 to 70 per cent",
+          "80 g almonds, roasted and roughly chopped",
+          "40 g dried cranberries",
+          "½ tsp sea salt flakes",
+        ],
+        steps: [
+          "Line a tray with baking paper. Chop 200 g of the chocolate roughly and the remaining 100 g finely; the finely chopped chocolate is the seed.",
+          "Melt the roughly chopped chocolate in a bowl over barely simmering water, stirring, until it reaches 45 to 50 °C. Lift the bowl off the pan and wipe its base dry.",
+          "Add the seed chocolate a handful at a time, stirring constantly, until the chocolate cools to 31 to 32 °C. Lift out any seed that has not melted.",
+          "Test it by dipping the tip of a knife into it and leaving it on the bench. At a cool room temperature it should set within 5 minutes, glossy and without streaks. If it does not, stir for a few minutes more and test again.",
+          "Pour the chocolate onto the tray and spread it about 5 mm thick. Scatter the almonds, cranberries and salt over it at once and press them in lightly. Leave it at a cool room temperature, below about 20 °C, for an hour or until set, then break it into pieces.",
+        ],
+      },
+    ],
   },
   {
     slug: "ratios",

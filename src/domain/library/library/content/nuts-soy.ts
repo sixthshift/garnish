@@ -16,6 +16,10 @@ export const nutsSoy: readonly Entry[] = [
 
 All of them are the stored food of a plant embryo, and the store is mainly oil and protein rather than the starch of cereals and most legumes. Most nuts are between about half and three-quarters fat by weight: macadamias and pecans lie at the top of the range, walnuts, hazelnuts and pine nuts a little lower, and almonds, cashews and peanuts about half. The chestnut is the great exception, a starchy nut with very little oil, and is cooked more like a vegetable. Protein makes up much of the rest, from roughly a fifth in almonds and a quarter or more in peanuts and pepitas to less in macadamias and pecans. The oil gives nuts their richness and lets them turn crisp and fragrant when toasted; it is also what spoils first.
 
+## A short history
+
+Nuts were gathered long before any crop was sown, and shells of acorns, hazelnuts, almonds and pistachios are common finds at the sites of early human settlements. The almond, the walnut and the pistachio were brought into cultivation in western and central Asia, and the cooking of the Persian and Arab world, ground almonds thickening sauces and filling pastries, carried them into medieval Europe, where almond milk stood in for cow's milk on the Church's fast days. Pecans and peanuts are American, the peanut domesticated in South America and carried by Portuguese and Spanish traders to Africa and Asia, where it became central to the cooking of West Africa, Indonesia and Thailand. The macadamia is Australian, native to the subtropical rainforests of south-east Queensland and northern New South Wales, and is the one Australian native food that became an international commercial crop. It was first planted in orchards on a large scale in Hawaii in the twentieth century, and Australian growers in the Northern Rivers and around Bundaberg now produce a large share of the world's crop.
+
 ## Rancidity and storage
 
 McGee distinguishes the two ways in which nut oils spoil. In *oxidative rancidity* oxygen attacks the unsaturated fatty acids, a reaction hastened by light, warmth and traces of metal, and breaks them into small, strong-smelling fragments that taste stale, painty or like old cardboard. In *hydrolytic rancidity* enzymes or moisture split fatty acids from their glycerol, giving soapy and bitter flavours. Nuts whose oil is highly polyunsaturated, walnuts, pine nuts, pecans and linseed above all, oxidise fastest; those dominated by monounsaturated oil, macadamias, hazelnuts and almonds, keep longer. Intact kernels in the shell are protected by it and by their own skins, and keep for months. Shelled nuts keep less well, chopped and ground nuts less well again, and roasted nuts worst of all, because heat has damaged the cells and the natural antioxidants that protected the oil.
@@ -26,6 +30,20 @@ Nuts are therefore bought in amounts that will be used within weeks, from a shop
 
 Nuts and seeds are used whole for crunch, chopped or flaked as a garnish, ground into meals and flours that replace some or all of the wheat flour in cakes and biscuits, pounded into sauces and pastes such as pesto, satay and the Middle Eastern *tarator*, and pressed or ground into butters and oils. Toasting improves almost all of them, and is described in its own entry. The thin brown skins of almonds and hazelnuts are slightly bitter and astringent, and are removed for pale or delicate dishes by blanching or by toasting and rubbing.
 
+## Nut butters
+
+A nut butter is a nut ground until its oil has been freed from the cells and the solid particles are suspended in it. Ground briefly, nuts become a dry meal. Ground further, the cell walls break and release their oil, the meal clumps into a stiff paste and then a ball, and with a few more minutes of grinding the paste loosens and turns glossy and spreadable as the oil coats the fine particles. Nuts that are at least half oil, peanuts, almonds, cashews, macadamias, hazelnuts and pecans, all make butters, and so do sunflower seeds and sesame, whose paste is tahini. Roasting the nuts first gives a deeper flavour and a smoother butter, since warm oil flows more readily, and salt at about 1 per cent of the weight of the nuts seasons it. A homemade butter without the stabilisers of commercial brands separates on standing, the oil rising to the top, and is stirred back together before use.
+
+Peanut butter was developed in North America in the late nineteenth century, at first as a protein food for invalids and those who could not chew meat, and became a common spread in the early twentieth, once mills could make it cheaply. Commercial peanut butters are often stabilised with a little hydrogenated or palm fat, which keeps the oil from separating, and sweetened with sugar; the best are peanuts and salt alone.
+
+## Buying in Australia
+
+Almonds, macadamias, walnuts, pecans, pistachios, hazelnuts and peanuts are all grown in Australia. Almonds come chiefly from the Murray and Riverland districts, peanuts from Queensland, and macadamias from northern New South Wales and south-east Queensland; much of the rest of the market, including most cashews and pine nuts, is imported. Australian nuts of the current season are generally fresher than imported ones, and the country of origin is on the label. Bulk bins in health-food shops and Middle Eastern and Indian grocers, where turnover is high, are often the cheapest and freshest source. A nut that tastes sweet and clean is fresh; one that tastes bitter, painty or of old cardboard is rancid.
+
+## The gear
+
+A heavy, rimmed baking tray serves for toasting, and a heavy frying pan for small quantities. A food processor is the tool for nut butters, meals and pastes. A blender, whose blades sit low in a narrow jar, needs liquid to keep the contents moving and is better suited to sauces such as satay and to nut milks than to dry butters, though a high-powered blender with a tamper can make a butter. A mortar and pestle crushes small quantities of nuts and seeds for dukkah and pesto without turning them to paste. A nutcracker is needed only by a household that buys nuts in the shell.
+
 ## Allergy
 
 Peanuts, tree nuts and sesame are among the foods most often responsible for severe allergic reactions, which can be triggered by very small amounts and can be fatal. Under the Food Standards Code, packaged food sold in Australia must declare them, and since February 2024 each tree nut must be named individually: almond, Brazil nut, cashew, hazelnut, macadamia, pecan, pine nut, pistachio and walnut. A cook feeding others asks about allergies before serving any dish that contains nuts or seeds, and keeps in mind that the oils, butters and meals made from them carry the same risk. The entry on food allergens treats the subject in full.`,
@@ -35,7 +53,45 @@ Peanuts, tree nuts and sesame are among the foods most often responsible for sev
       { title: "A legume used as a nut", members: ["peanuts"] },
       { title: "Seeds", members: ["sesame-seeds", "pepitas", "sunflower-seeds", "chia-seeds", "linseed"] },
     ],
-    related: ["toasting-nuts-and-seeds", "food-allergens", "oils-and-fats", "legumes", "pesto"],
+    related: ["toasting-nuts-and-seeds", "food-allergens", "oils-and-fats", "legumes", "pesto", "food-processor-and-blender"],
+    practice: [
+      {
+        name: "Peanut butter",
+        serves: 20,
+        shows:
+          "A nut ground until its oil is freed. The peanuts pass from a dry meal through a stiff ball to a glossy butter, and each stage is plain to see in the processor.",
+        ingredients: ["500 g raw peanuts, skins removed", "5 g salt", "2 tsp honey, optional"],
+        steps: [
+          "Heat the oven to 180 °C (160 °C fan). Spread the peanuts on a rimmed baking tray and roast them for 10 to 12 minutes, shaking the tray halfway, until they are golden right through when one is broken open. Let them cool for 10 minutes; they should still be warm when ground.",
+          "Put the peanuts in a food processor and process them. Within a minute they become a coarse meal, after 2 to 3 minutes a fine, damp crumb, and after 4 to 5 minutes the crumb gathers into a stiff ball that knocks against the bowl.",
+          "Keep processing, stopping every minute or two to scrape down the sides and to let the motor rest, until the ball loosens into a smooth, glossy butter, usually 8 to 12 minutes in all. For crunchy peanut butter, set aside a handful of the roasted peanuts at the start and pulse them in at the end.",
+          "Add the salt and the honey, if using, and process for 30 seconds more. Spoon the butter into a clean jar; it thickens as it cools. Keep it in the refrigerator for up to 2 months, and stir it if the oil separates.",
+        ],
+      },
+      {
+        name: "Satay sauce",
+        serves: 6,
+        shows:
+          "A nut butter loosened into a sauce. Coconut milk and water disperse the ground peanut, and gentle heat thickens the sauce as the peanut solids swell.",
+        ingredients: [
+          "1 tbsp vegetable oil",
+          "2 French shallots, finely chopped",
+          "2 cloves garlic, crushed",
+          "1 tsp sambal oelek",
+          "125 g smooth peanut butter",
+          "270 ml coconut milk",
+          "2 tbsp kecap manis",
+          "1 tbsp lime juice",
+          "125 ml water",
+        ],
+        steps: [
+          "Heat the oil in a small saucepan over a medium heat and cook the shallots for 3 minutes, until soft and lightly golden. Add the garlic and the sambal oelek and stir for 30 seconds.",
+          "Add the peanut butter, the coconut milk and the kecap manis and stir over a low heat until smooth. The sauce will look thin at first and then thicken as it heats.",
+          "Simmer it very gently for 3 to 5 minutes, stirring often so that it does not catch, until it coats a spoon thickly. Stir in the lime juice and enough of the water to loosen it to a pouring consistency, and taste it for salt and heat.",
+          "Serve it warm with grilled chicken or beef skewers, or with steamed vegetables and rice. It thickens as it cools and is loosened with a little hot water when reheated.",
+        ],
+      },
+    ],
   },
   {
     slug: "almonds",
@@ -451,20 +507,83 @@ For these reasons the cooks of China, Japan, Korea and South-East Asia seldom at
 
 The members of the family can be arranged by how far they are from the bean. Edamame is the bean itself, eaten young as a vegetable. Soy milk is the bean's proteins and oil dispersed in water. Tofu and yuba are that milk concentrated, the first by coagulating its proteins with salts or acid, the second by letting them form a skin on the surface. Tempeh is the whole bean, cooked and knitted together by a mould, and so has more texture, more fibre and a stronger flavour than tofu.
 
+## How tofu sets
+
+Soy milk is a dispersion of protein, oil and a little sugar in water. Boiling it unfolds its proteins and inactivates the trypsin inhibitors; the unfolded proteins remain dispersed because each carries a like electric charge and repels the others. A coagulant removes that repulsion. The traditional Japanese coagulant, *nigari*, is the magnesium chloride left after salt is evaporated from seawater, and the usual Chinese one is gypsum, calcium sulphate; the magnesium or calcium ions bridge between the protein molecules and draw them into a network that traps the oil and much of the water. Acid does the same by neutralising the charge, and glucono-delta-lactone, which turns slowly to acid in warm soy milk, sets silken tofu in its packet. Nigari acts quickly and gives a firmer, slightly sweet tofu with a fine flavour, gypsum acts more slowly and gives a softer, smoother one, and the thicker the soy milk and the harder the curds are pressed, the firmer the result. Silken tofu is set without being broken up or pressed, and so keeps all its whey; firm tofu is curdled, ladled into a cloth-lined mould and pressed.
+
+## A short history
+
+Chinese tradition credits the invention of tofu to Liu An, a prince of the Han dynasty in the second century BC, but the earliest secure written record of it dates from about a thousand years later, and its origin is not known. It was being made in Japan by the eighth century, carried there, as many Chinese foods were, by Buddhist monks, whose vegetarian diet made it a staple of temple cooking. Tempeh is younger and Javanese; it is recorded in Java by the early nineteenth century. In the West tofu remained the food of Chinese and Japanese communities until the twentieth century, when it was taken up by vegetarian cooks.
+
 ## In Australian kitchens
 
 Tofu in its several forms, soy milk and frozen edamame are sold in every supermarket, and fresh tofu, fried tofu, yuba and tempeh in Asian grocers, where the choice and quality are often better. Soybeans are grown in Australia, mainly in northern New South Wales and Queensland, and some Australian tofu and soy milk is made from them. Soy is one of the allergens that packaged food in Australia must declare.
 
 ## Choosing among them
 
-Firm tofu and tempeh are the members that stand in most readily for meat in a stir-fry, braise or curry, tempeh having the more assertive flavour and the chewier texture. Silken tofu serves for soups, dressings and desserts, and soy milk for drinking and cooking where dairy is not wanted. Yuba and fried tofu are textures in their own right, used in the dishes they belong to rather than as substitutes.`,
+Firm tofu and tempeh are the members that stand in most readily for meat in a stir-fry, braise or curry, tempeh having the more assertive flavour and the chewier texture. Silken tofu serves for soups, dressings and desserts, and soy milk for drinking and cooking where dairy is not wanted. Yuba and fried tofu are textures in their own right, used in the dishes they belong to rather than as substitutes.
+
+Tofu is bought by its texture, which is named on the packet: silken, soft, firm and extra-firm, in rising order of firmness. Fresh tofu from an Asian grocer, often sold the day it is made, has a sweeter, cleaner flavour than the long-life packets, and is used within two or three days. Once opened, tofu is kept covered with fresh water in the refrigerator, the water changed daily, and used within three days.
+
+## The gear
+
+Tofu needs no special equipment to cook. For pressing water from firm tofu, a board and a weight serve as well as a purpose-made tofu press. Making tofu at home needs a blender, a large heavy saucepan, a fine cloth such as muslin or a nut-milk bag for straining the milk, and a mould, which can be a colander or a plastic container with holes punched in its base, lined with cloth. A thermometer helps in judging when to add the coagulant. Nigari and gypsum are sold in Japanese and Chinese grocers and online.`,
     sources: [MCGEE_SEEDS, { work: "tsuji" }, { work: "young" }, { work: "katz" }, { work: "fsanz" }],
+    practice: [
+      {
+        name: "Fresh tofu",
+        serves: 4,
+        shows:
+          "The whole transformation from bean to curd. The soaked beans give a milk that must be boiled to make it digestible, and the nigari draws its proteins into curds that are pressed to the firmness wanted.",
+        ingredients: ["250 g dried soybeans", "2 l water", "1.5 tsp nigari flakes", "125 ml warm water"],
+        steps: [
+          "Soak the soybeans in plenty of cold water for 12 hours, or overnight, until they have doubled in size and split cleanly into two halves. Drain them.",
+          "Blend the beans with 1 litre of the water for 2 minutes, until very smooth, then add the remaining litre and blend for a few seconds more.",
+          "Pour the purée into a large, heavy saucepan and bring it to the boil over a medium heat, stirring constantly and scraping the base, since it catches easily. It foams up suddenly as it nears the boil; lower the heat and simmer for 10 minutes, still stirring.",
+          "Strain it through a cloth set in a sieve over a bowl, and when it is cool enough to handle, twist and squeeze the cloth to extract as much milk as possible. The pulp left in the cloth is okara, which can be added to bread dough or fritters.",
+          "Return the milk to a clean pan and heat it to 75 to 80 °C. Dissolve the nigari in the warm water. Take the pan off the heat and stir the milk briskly; pour in half the nigari solution, stop the milk swirling with the spoon, then drizzle the rest over the surface. Cover and leave it for 10 to 15 minutes.",
+          "The milk should have separated into white curds and a clear, yellowish whey. If milky patches remain, stir them very gently and leave it 5 minutes more.",
+          "Line a mould or a colander with damp muslin and ladle in the curds. Fold the cloth over the top, set a plate and a weight of about 1 kg on it and press for 15 to 30 minutes, the longer for firmer tofu.",
+          "Turn the tofu into a bowl of cold water, unwrap it under the water and leave it for 10 minutes to firm. Keep it covered with water in the refrigerator and use it within 3 days.",
+        ],
+      },
+      {
+        name: "Mapo tofu",
+        serves: 4,
+        shows:
+          "Soft tofu used for its texture in a Sichuan braise. A brief simmer in salted water firms the surface of the cubes so that they hold together, and the tofu takes its flavour from the sauce around it.",
+        ingredients: [
+          "600 g soft tofu, cut into 2 cm cubes",
+          "1 tsp salt",
+          "1 tsp Sichuan peppercorns",
+          "2 tbsp vegetable oil",
+          "200 g pork mince",
+          "2 tbsp doubanjiang",
+          "1 tsp chilli flakes",
+          "2 cloves garlic, finely chopped",
+          "2 tsp ginger, finely chopped",
+          "250 ml chicken stock",
+          "1 tbsp soy sauce",
+          "2 tsp cornflour",
+          "2 tbsp cold water",
+          "2 spring onions, thinly sliced",
+        ],
+        steps: [
+          "Bring a saucepan of water to a simmer with the salt, slide in the tofu and keep it at a gentle simmer for 3 minutes. Lift it out with a slotted spoon into a bowl, with a little of the water to keep it warm.",
+          "Toast the Sichuan peppercorns in a dry wok or frying pan over a medium heat for 1 to 2 minutes, until fragrant, then grind them in a mortar and set them aside.",
+          "Heat the oil in the wok over a high heat and stir-fry the pork mince, breaking it up, for 4 to 5 minutes, until it is cooked through and beginning to crisp. Lower the heat to medium, add the doubanjiang and the chilli flakes and fry for a minute, until the oil turns red. Add the garlic and the ginger and fry for 30 seconds more.",
+          "Pour in the stock and the soy sauce and bring to a simmer. Drain the tofu and slide it in, then push it gently around with the back of a ladle rather than stirring, so that it does not break. Simmer for 4 to 5 minutes.",
+          "Mix the cornflour with the cold water, pour half into the wok and push the tofu gently until the sauce thickens, then add the rest if the sauce is still thin. It should cling to the tofu.",
+          "Scatter over the ground Sichuan pepper and the spring onions and serve with steamed rice.",
+        ],
+      },
+    ],
     groups: [
       { title: "The bean", members: ["edamame"] },
       { title: "From soy milk", members: ["soy-milk", "tofu", "yuba"] },
       { title: "Fermented", members: ["tempeh"] },
     ],
-    related: ["legumes", "soy-sauce", "miso", "sauces-of-the-pantry", "food-allergens"],
+    related: ["legumes", "soy-sauce", "miso", "sauces-of-the-pantry", "food-allergens", "doubanjiang", "stir-frying"],
   },
   {
     slug: "tofu",
@@ -650,5 +769,40 @@ Toasted nuts can be tossed while warm with a little oil or melted butter and sal
     sources: [MCGEE_SEEDS, { work: "alexander" }, { work: "larousse" }],
     suits: ["almonds", "hazelnuts", "walnuts", "pecans", "macadamias", "pine-nuts", "sesame-seeds", "pepitas", "sunflower-seeds", "cashews"],
     related: ["nuts-and-seeds", "toasting-and-blooming-spices", "maillard-reaction", "browning", "carryover-cooking"],
+    practice: [
+      {
+        name: "Dukkah",
+        serves: 12,
+        shows:
+          "Toasting by size and kind. The hazelnuts go in the oven and the small seeds in a pan, each taken off when it is done, since toasted together the seeds would burn before the nuts were ready.",
+        ingredients: [
+          "75 g hazelnuts",
+          "40 g sesame seeds",
+          "2 tbsp coriander seeds",
+          "1 tbsp cumin seeds",
+          "1 tsp black peppercorns",
+          "1 tsp sea salt flakes",
+        ],
+        steps: [
+          "Heat the oven to 180 °C (160 °C fan). Toast the hazelnuts on a baking tray for 10 to 12 minutes, until the skins have darkened and cracked and the nuts are golden inside. Tip them onto a clean tea towel, rub off as much skin as will come away and let them cool.",
+          "Toast the sesame seeds in a dry frying pan over a medium-low heat, stirring constantly, for 2 to 3 minutes, until golden and beginning to pop. Tip them onto a plate.",
+          "In the same pan, toast the coriander, cumin and peppercorns for 1 to 2 minutes, until fragrant and a shade darker, and tip them onto another plate to cool.",
+          "Pound the spices coarsely in a mortar, or pulse them in a spice grinder. Add the hazelnuts and pound or pulse until they are in small pieces, stopping well before they turn to paste. Stir in the sesame seeds and the salt.",
+          "Serve with bread and olive oil, or scatter over roast vegetables, eggs or yoghurt. Keep it in a sealed jar for up to 2 weeks.",
+        ],
+      },
+      {
+        name: "Spiced roast almonds",
+        serves: 6,
+        shows:
+          "Nuts toasted and then seasoned while warm, when oil and salt cling. The almonds are judged by the colour of a broken kernel, since their skins hide the browning.",
+        ingredients: ["300 g natural almonds", "1 tbsp olive oil", "1 tsp sea salt flakes", "1 tsp smoked paprika", "2 sprigs rosemary, leaves finely chopped"],
+        steps: [
+          "Heat the oven to 170 °C (150 °C fan). Spread the almonds in a single layer on a baking tray and roast them for 12 to 15 minutes, shaking the tray once, until a broken almond is pale gold through to the centre and they smell toasted.",
+          "Tip them at once into a bowl and toss them with the oil, then with the salt, paprika and rosemary, until evenly coated.",
+          "Spread them on a cold tray to cool completely, during which they will crisp. Keep them in a sealed jar for up to a week.",
+        ],
+      },
+    ],
   },
 ];

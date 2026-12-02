@@ -16,6 +16,10 @@ Three things leave the solids and enter the water. The first is flavour: the sol
 
 Gelatine comes from collagen, the protein of connective tissue, tendon, skin and the matrix of young bone. Collagen is insoluble and tough, but when it is held in hot water above about 70 °C its triple-stranded molecules gradually unwind and come apart, and the fragments dissolve as gelatine. As the stock cools, the gelatine molecules partly re-form their linked structure and trap the water among them, so that a rich stock sets to a jelly in the refrigerator. In the warm liquid the dissolved gelatine thickens the stock slightly and, once the stock is reduced, gives a sauce the glossy, lip-coating quality that flour or starch cannot imitate. A gelatine concentration of around 1 per cent is enough to set a stock lightly when chilled; a rich stock holds more.
 
+## A short history
+
+Stock is as old as the cooking pot. Wherever meat and bones have been boiled, the liquid left behind has been kept for the next dish, and in European kitchens until the twentieth century a stockpot stood at the back of the range, fed with trimmings and drawn on through the day. The French *pot-au-feu*, beef and vegetables simmered together and served first as a broth and then as a dish of meat, is the household form of the same idea. The professional kitchen made stock a component in its own right. Carême, in the early nineteenth century, and Escoffier at its end arranged the sauces of French cooking as a hierarchy resting on a few fundamental stocks, which is why *Le Guide Culinaire* begins with them. Other cuisines built their own foundations: the Cantonese superior stock, *shang tang*, of chicken, pork and cured ham; the Japanese dashi, made in minutes from kelp and dried bonito rather than in hours from bones; and the long-boiled bone broths of Korea and Japan described below.
+
 ## Bones and what they give
 
 Not all bones are equal sources of gelatine. Young animals have more collagen in their bones and connective tissue, and it is less cross-linked and dissolves more readily. Veal bones are the classical choice for brown and white stocks on that account: they give a great deal of gelatine and a fairly neutral flavour that does not dominate the sauce built on them. Beef bones give more flavour and less gelatine. Joints, knuckles, necks, feet and wings, which are rich in cartilage, tendon and skin, give more gelatine than long marrow bones, and chicken feet and pigs' trotters are added to stocks for that reason alone. Bones are usually cut or cracked into pieces of 5 to 8 cm so that more surface is exposed to the water.
@@ -25,6 +29,10 @@ Meat gives flavour rather than body. A stock made only from raw, meatless bones 
 ## The ratio of water to solids
 
 A stock is concentrated by the ratio of solids to water as much as by its time on the stove. Professional texts commonly give something near 4 kg of bones to 5 or 6 litres of water, yielding about 4 litres of finished stock. Ruhlman's proportion, 3 parts water to 2 parts bones by weight, comes to much the same. The vegetables, usually a mirepoix of onion, carrot and celery, weigh in the order of an eighth to a tenth as much as the bones, and the herbs are tied in a bouquet garni or a sachet. The water should cover the bones by a few centimetres at the start. Too much water gives a thin stock that can be concentrated only by long reduction, which costs freshness; too little leaves bones exposed as the water evaporates.
+
+## The pot
+
+A stockpot is tall and narrow, a shape that keeps the solids under a deep column of water and limits the surface from which it evaporates. For a home kitchen a pot of 8 to 10 litres holds 2 to 3 kg of bones with their water. A heavy base matters less than for other pots, since nothing is browned in it and the liquid barely simmers. The pot earns its cupboard space by its other work: it boils pasta and corn, blanches greens and holds a batch of soup. A fine sieve, a ladle and a flat skimmer complete the equipment, and a piece of muslin, or a clean, damp tea towel, laid in the sieve catches the finest particles. A pressure cooker of 6 litres or more does the work of the stockpot in a fraction of the time, as described below.
 
 ## Why a stock is not boiled
 
@@ -61,6 +69,56 @@ Stock is a moist, protein-rich food at a neutral pH, and it supports the growth 
 Stock sold in cartons, cubes, powders and pastes is usually salted, often contains flavour enhancers, yeast extract and sugar, and contains little or no gelatine, so it neither sets nor gives body when reduced; reduction mainly concentrates its salt. It serves well as the liquid of a soup or a braise. For a sauce that depends on reduction, a home-made stock or an unsalted commercial one, enriched with a little powdered gelatine, gives a far better result.`,
     sources: [{ work: "escoffier" }, { work: "pro-chef" }, { work: "peterson" }, MCGEE, { work: "food-lab" }, { work: "ratio" }, { work: "fsanz" }],
     related: ["brown-stock", "white-chicken-stock", "the-mother-sauces", "glace", "mirepoix", "gels-and-thickening"],
+    practice: [
+      {
+        name: "Stock from roast chicken carcasses",
+        serves: 8,
+        shows:
+          "The principles of the essay at household scale. The carcasses of a roast give flavour, the wings add the gelatine the carcasses lack, and a slow start in cold water and a bare simmer give a stock that is clear and sets lightly when chilled. It makes about 2 litres.",
+        ingredients: [
+          "2 roast chicken carcasses, broken into pieces",
+          "500 g chicken wings",
+          "3 l cold water",
+          "1 brown onion, halved",
+          "1 carrot, cut into large pieces",
+          "1 stick celery, cut into large pieces",
+          "4 stalks parsley",
+          "1 bay leaf",
+          "6 black peppercorns",
+        ],
+        steps: [
+          "Put the carcasses and wings in a tall pot and pour in the cold water, which should cover them by a few centimetres.",
+          "Bring the pot slowly to the boil over a medium heat, which takes about 30 minutes, skimming off the grey foam as it rises. As soon as it boils, lower the heat until only an occasional bubble breaks the surface, and skim again.",
+          "Simmer uncovered for 2 hours, skimming now and then and never stirring. Add the onion, carrot, celery, parsley, bay leaf and peppercorns and simmer for 1 hour more, topping up with a little cold water if the bones become exposed.",
+          "Ladle the stock through a fine sieve without pressing on the solids. Divide it among shallow containers to cool, refrigerate it within the hour, and lift off the fat once it has set. It keeps for 3 to 4 days in the refrigerator, or for several months frozen.",
+        ],
+      },
+      {
+        name: "Beef shin broth",
+        serves: 6,
+        shows:
+          "The difference between a stock and a broth. Meat gives flavour where bones give body, so a broth made largely of meaty shin tastes full enough to serve on its own, and because it is a dish rather than a component it is salted at the end.",
+        ingredients: [
+          "1.5 kg beef shin on the bone, cut across into thick slices",
+          "3 l cold water",
+          "1 brown onion, unpeeled, halved",
+          "2 carrots, cut into large pieces",
+          "2 sticks celery, cut into large pieces",
+          "1 leek, white part, washed and halved",
+          "1 bay leaf",
+          "4 sprigs thyme",
+          "8 black peppercorns",
+          "salt, to taste",
+          "2 tbsp chopped parsley",
+        ],
+        steps: [
+          "Put the shin in a large pot with the cold water. Bring it slowly to the boil, skimming the foam as it rises, then lower the heat to a bare simmer.",
+          "Simmer uncovered for 1½ hours, skimming from time to time. Add the onion, carrots, celery, leek, bay leaf, thyme and peppercorns, and simmer for 1½ hours more, until the meat is tender enough to fall from the bone.",
+          "Lift out the meat. Strain the broth through a fine sieve, let it settle for a few minutes and skim the fat from its surface.",
+          "Pull the meat from the bones into bite-sized pieces, discarding the gristle. Season the broth with salt until it tastes full, return the meat to it and heat it through. Serve in bowls scattered with parsley.",
+        ],
+      },
+    ],
   },
   {
     slug: "brown-stock",
@@ -76,9 +134,17 @@ The Maillard reaction proceeds quickly only well above the boiling point of wate
 
 The browning stops short of burning, since charred bones or vegetables give the stock a bitter, acrid taste that later reduction only concentrates.
 
+## A short history
+
+Brown stock belongs to the classical French kitchen, where it was the base of the most prized sauces. In Escoffier's scheme it was thickened with a brown roux and simmered for hours with vegetables and tomato to make espagnole, and espagnole and brown stock were then reduced together to make demi-glace, from which the brown sauces of the restaurant were finished. Restaurant kitchens largely gave up the roux from the 1970s and now reduce the stock alone, so that the modern demi-glace is brown stock concentrated by evaporation and thickened by its own gelatine. Browning for the sake of a stock's flavour is not only a French practice; the beef broth of Vietnamese *phở* takes much of its depth from onion and ginger charred over a flame before they go into the pot.
+
 ## Bones and proportions
 
 Knuckles, necks, shin and other joint bones give the most gelatine; veal bones are sold by Australian butchers, sometimes to order, and beef bones are widely available. A calf's or pig's foot, split, or a quantity of chicken feet may be added to increase the body. For about 4 kg of bones, a usual quantity is 5 to 6 litres of cold water, about 450 g of mirepoix, 2 to 3 tablespoons of tomato paste and a bouquet garni or sachet. Water at the lower end of that range gives a richer stock.
+
+## The roasting tin
+
+The bones are roasted in a heavy roasting tin that can also go on the stove, since the browned residue is dissolved over a burner once the bones are out. A thin tin buckles in a hot oven and burns the residue in its hottest spots; a tin of heavy stainless or enamelled steel does neither, and serves for every roast besides. The tin should be large enough to hold the bones in one layer with a little space around them, or they steam rather than brown. The stockpot, sieve and skimmer are those described under stock.
 
 ## Method
 
@@ -103,7 +169,60 @@ Cloudiness comes from boiling, stirring or too little skimming, as described und
 
 *Fond de veau brun* is brown veal stock, the classical standard. A brown chicken stock, made from roasted carcasses, wings and necks in about four hours, is lighter but serves for many of the same purposes, and is the version most home cooks make. Brown game stock uses the roasted bones of venison or game birds, and a brown lamb stock serves sauces for lamb. Reduced by about half, brown stock becomes the modern kitchen's demi-glace; reduced to a syrup, it becomes *glace de viande*.`,
     sources: [{ work: "pro-chef" }, { work: "escoffier" }, { work: "peterson" }],
-    related: ["stock", "demi-glace", "glace", "the-mother-sauces", "maillard-reaction", "fond"],
+    related: ["stock", "demi-glace", "glace", "the-mother-sauces", "maillard-reaction", "fond", "roasting-tin"],
+    practice: [
+      {
+        name: "Brown beef stock",
+        serves: 10,
+        shows:
+          "The full method on a home scale. The bones and vegetables are browned in the oven, the tomato paste is cooked until it darkens, the residue in the tin goes into the pot, and a long, bare simmer draws out the gelatine. It makes about 2.5 litres.",
+        ingredients: [
+          "2.5 kg beef bones, knuckle and shin, cut into 5 to 8 cm pieces",
+          "1 tbsp vegetable oil",
+          "1 brown onion, quartered",
+          "1 carrot, cut into large pieces",
+          "1 stick celery, cut into large pieces",
+          "2 tbsp tomato paste",
+          "125 ml dry red wine",
+          "3.5 l cold water",
+          "1 bay leaf",
+          "4 sprigs thyme",
+          "6 black peppercorns",
+        ],
+        steps: [
+          "Heat the oven to 220 °C (200 °C fan). Toss the bones with the oil and spread them in one layer in a heavy roasting tin. Roast them for 45 minutes to an hour, turning them once or twice, until they are a deep, even brown.",
+          "Add the onion, carrot and celery to the tin and spread the tomato paste over the bones. Roast for another 20 to 25 minutes, until the vegetables are browned and the paste has turned a rusty brown. Nothing should blacken.",
+          "Lift the bones and vegetables into a stockpot. Pour the fat from the tin, set the tin over a medium heat, add the wine and scrape the base until the residue has dissolved, then pour this into the pot.",
+          "Add the cold water, which should cover the bones by a few centimetres. Bring it slowly to the boil, skimming the foam as it rises, then lower the heat until only an occasional bubble breaks the surface.",
+          "Simmer uncovered for 6 hours, skimming from time to time, and top up with cold water if the bones become exposed. Add the bay leaf, thyme and peppercorns for the last hour.",
+          "Ladle the stock through a fine sieve without pressing on the solids. Cool it quickly in shallow containers and refrigerate it overnight, then lift off the set fat. It should set to a soft jelly.",
+        ],
+      },
+      {
+        name: "Brown chicken stock",
+        serves: 8,
+        shows:
+          "The version most home cooks make, and the one to use for sauces for chicken, pork and veal. Wings and backs are rich in skin and cartilage, so the stock has body after four hours rather than the six or eight that beef bones need. It makes about 2 litres.",
+        ingredients: [
+          "2 kg chicken wings and backs",
+          "1 tbsp vegetable oil",
+          "1 brown onion, quartered",
+          "1 carrot, cut into large pieces",
+          "1 stick celery, cut into large pieces",
+          "1 tbsp tomato paste",
+          "3 l cold water",
+          "4 stalks parsley",
+          "2 sprigs thyme",
+          "1 bay leaf",
+        ],
+        steps: [
+          "Heat the oven to 200 °C (180 °C fan). Toss the wings and backs with the oil and roast them in one layer for 40 minutes, turning once, until golden brown. Add the onion, carrot and celery, stir the tomato paste among them and roast for 20 minutes more.",
+          "Move everything to a stockpot. Deglaze the tin with a cupful of the water over a medium heat, scraping the base, and add it to the pot with the rest of the water.",
+          "Bring slowly to the boil, skimming, then simmer very gently for 4 hours, adding the herbs for the last hour.",
+          "Strain the stock without pressing on the solids, cool it quickly and refrigerate it, then lift off the fat.",
+        ],
+      },
+    ],
   },
   {
     slug: "white-chicken-stock",
@@ -146,6 +265,52 @@ A cloudy stock has been boiled, stirred or insufficiently skimmed. A stock that 
 A white veal stock, made from blanched veal bones over six to eight hours, is the classical white stock of Escoffier and gives more gelatine and a more neutral flavour. A *chicken broth* is cooked with a whole bird or a large quantity of meat and is seasoned to be served; its meat is often taken off once cooked. An Asian-style chicken stock omits carrot and celery and is flavoured with ginger, spring onion and sometimes Shaoxing wine. A *remouillage*, French for "rewetting", is a second, weaker stock made by simmering the bones again in fresh water after the first stock has been drawn off, and it is used in place of water in soups and for the next batch of stock.`,
     sources: [{ work: "pro-chef" }, { work: "escoffier" }, { work: "peterson" }, { work: "food-lab" }],
     related: ["stock", "the-mother-sauces", "soups", "bouquet-garni", "mirepoix", "pressure-cooker"],
+    practice: [
+      {
+        name: "White chicken stock",
+        serves: 10,
+        shows:
+          "The classical white stock made with chicken. The frames are rinsed, the pot is brought up slowly and skimmed, the vegetables are kept pale with leek in place of carrot and go in only for the last hour, and the stock is never boiled. It makes about 2.5 litres.",
+        ingredients: [
+          "1.5 kg chicken frames and necks",
+          "500 g chicken wings",
+          "3.5 l cold water",
+          "1 brown onion, quartered",
+          "1 leek, white part, washed and cut into large pieces",
+          "1 stick celery, cut into large pieces",
+          "4 stalks parsley",
+          "2 sprigs thyme",
+          "1 bay leaf",
+          "6 white peppercorns",
+        ],
+        steps: [
+          "Rinse the frames, necks and wings in cold water and pull away any loose fat. For a very clear stock, cover them with cold water, bring it to the boil, drain them and rinse them again.",
+          "Put the chicken in a tall pot with the cold water and bring it slowly to the boil over a moderate heat, skimming off the foam as it gathers. Lower the heat as soon as it boils, until the surface barely moves.",
+          "Simmer for 3 hours, skimming occasionally. Add the onion, leek, celery, herbs and peppercorns for the last hour.",
+          "Ladle the stock through a fine sieve lined with muslin, without pressing on the solids. Cool it quickly, refrigerate it and lift off the set fat. It should be pale gold and set to a soft jelly.",
+        ],
+      },
+      {
+        name: "Chinese chicken stock with ginger and spring onion",
+        serves: 8,
+        shows:
+          "The same method with other aromatics. Carrot and celery give way to ginger, spring onion and rice wine, and the chicken is blanched first, as Chinese cooks commonly do, for a clean stock to carry soups, noodles and braised dishes. It makes about 2 litres.",
+        ingredients: [
+          "1.5 kg chicken frames",
+          "500 g chicken wings",
+          "3 l cold water",
+          "40 g ginger, sliced",
+          "4 spring onions, cut into lengths",
+          "2 tbsp Shaoxing wine",
+        ],
+        steps: [
+          "Put the frames and wings in a pot, cover them with cold water and bring it to the boil. Boil for 2 minutes, drain, and rinse the chicken and the pot.",
+          "Return the chicken to the pot with the 3 litres of cold water, the ginger and the spring onions. Bring it to the boil, skim, and lower the heat to a bare simmer.",
+          "Simmer uncovered for 3 hours. Add the Shaoxing wine for the last 10 minutes.",
+          "Strain the stock, cool it quickly and lift off the fat once it has set.",
+        ],
+      },
+    ],
   },
   {
     slug: "fish-stock",
@@ -186,6 +351,34 @@ A bitter taste comes from cooking too long, from leaving the gills in or from bo
 A *court-bouillon*, a short-cooked liquid of water, wine or vinegar, aromatics and salt, is not a stock but a poaching liquid; the fish cooked in it gives it some flavour, and it can be reduced to start a sauce. A shellfish stock is made from crustacean shells sautéed until red, with tomato and brandy, and simmered for about forty-five minutes; it is the base of bisque. Japanese dashi, made in minutes from kelp and dried bonito, is in its own way a fish stock, made to an entirely different principle.`,
     sources: [{ work: "pro-chef" }, { work: "peterson" }, { work: "escoffier" }, MCGEE],
     related: ["stock", "soups", "dashi", "fish", "shellfish", "poaching"],
+    practice: [
+      {
+        name: "Fish fumet",
+        serves: 6,
+        shows:
+          "The short cooking that fish bones need. The frames are cleaned of gills and blood, sweated in butter with pale vegetables, and simmered with wine for no more than half an hour, then left to settle before straining. It makes about 1.5 litres.",
+        ingredients: [
+          "1.5 kg white fish frames and heads, such as snapper or flathead, gills removed",
+          "20 g butter",
+          "1 brown onion, thinly sliced",
+          "1 stick celery, thinly sliced",
+          "½ bulb fennel, thinly sliced",
+          "150 ml dry white wine",
+          "1.5 l cold water",
+          "4 stalks parsley",
+          "1 sprig thyme",
+          "1 bay leaf",
+          "4 white peppercorns",
+        ],
+        steps: [
+          "Scrape away any blood along the backbones and chop the frames into pieces of about 5 cm. Rinse them in cold water until it runs clear, then drain them.",
+          "Melt the butter in a wide, heavy pan over a low heat. Add the onion, celery, fennel and fish, cover, and sweat for about 5 minutes, until the bones have turned opaque. Nothing should brown.",
+          "Add the wine and let it bubble for a minute, then add the cold water, which should just cover the bones, with the parsley, thyme, bay leaf and peppercorns.",
+          "Bring slowly to a simmer and skim. Simmer very gently for 25 to 30 minutes.",
+          "Take the pan off the heat and leave it for 10 minutes so that the particles settle, then ladle the stock through a sieve lined with muslin, without pressing on the bones. Cool it quickly and use it within 2 days, or freeze it.",
+        ],
+      },
+    ],
   },
   {
     slug: "vegetable-stock",
@@ -226,6 +419,35 @@ A flat, stewed or bitter stock has been cooked too long or made with too many br
 A *brown vegetable stock* is made by roasting or browning the vegetables first, with tomato paste and sometimes mushrooms, for a deeper, more savoury stock that serves as a vegetarian equivalent of a brown stock. Dried mushrooms, kombu, miso or a small amount of soy sauce add savoury depth through glutamate. A stock made from corn cobs, or from peas and their pods, may be made for a soup of the same vegetable to deepen its flavour.`,
     sources: [{ work: "pro-chef" }, { work: "peterson" }],
     related: ["stock", "soups", "mirepoix", "umami", "brassicas"],
+    practice: [
+      {
+        name: "Vegetable stock",
+        serves: 8,
+        shows:
+          "A stock whose value is flavour alone. The vegetables are sliced thinly so that they give up their flavour within the time, sweated for a fuller taste, and cooked for under an hour, after which the stock would only grow duller. It makes about 2 litres.",
+        ingredients: [
+          "1 tbsp olive oil",
+          "2 brown onions, thinly sliced",
+          "1 leek, washed and thinly sliced",
+          "2 carrots, thinly sliced",
+          "2 sticks celery, thinly sliced",
+          "½ bulb fennel, thinly sliced",
+          "150 g mushrooms, sliced",
+          "2 tomatoes, chopped",
+          "2 cloves garlic, lightly crushed",
+          "2.25 l cold water",
+          "6 stalks parsley",
+          "2 sprigs thyme",
+          "1 bay leaf",
+          "6 black peppercorns",
+        ],
+        steps: [
+          "Heat the oil in a large pot over a moderate heat. Add the onions, leek, carrots, celery, fennel and mushrooms, cover, and sweat them for about 10 minutes, stirring once or twice, until they soften. They should not brown.",
+          "Add the tomatoes, garlic, water, herbs and peppercorns. Bring to a simmer and cook gently, uncovered, for 45 minutes.",
+          "Strain the stock through a fine sieve, pressing lightly on the vegetables. Cool it quickly and refrigerate it for up to 4 days, or freeze it.",
+        ],
+      },
+    ],
   },
   {
     slug: "dashi",
@@ -270,6 +492,31 @@ A slimy texture or a strong, seaweedy odour comes from boiling the kombu. A bitt
 *Kombu dashi*, made with kelp alone, is the vegetarian dashi of Buddhist temple cooking, and is often strengthened with dried shiitake. *Mizudashi*, cold-brewed dashi, is made by soaking kombu, and sometimes katsuobushi, in cold water in the refrigerator overnight, and gives a delicate, very clear stock. *Niboshi dashi* uses small dried sardines and anchovies, heads and guts removed, and is stronger and more fishy; it is common for miso soup in home cooking. Instant dashi granules, *dashi-no-moto*, are widely used in Japanese homes; they contain salt and flavour enhancers and taste noticeably less clean than dashi made from the ingredients. Kombu, katsuobushi and niboshi are sold in Australia by Japanese and Asian grocers.`,
     sources: [{ work: "tsuji" }, { work: "mcgee" }],
     related: ["umami", "stock", "fish-stock", "savoury-depth", "taste-and-flavour"],
+    practice: [
+      {
+        name: "Miso soup with tofu and wakame",
+        serves: 4,
+        shows:
+          "Dashi made and used at once. The kombu comes out before the water boils and the bonito flakes steep only briefly, and the miso, which loses its aroma when boiled, is dissolved into the hot dashi at the end.",
+        ingredients: [
+          "1.2 l cold water",
+          "15 g kombu",
+          "25 g katsuobushi",
+          "1 tbsp dried wakame",
+          "60 g white or red miso",
+          "200 g silken tofu, cut into 1.5 cm cubes",
+          "2 spring onions, thinly sliced",
+        ],
+        steps: [
+          "Wipe the kombu with a damp cloth and soak it in the water in a saucepan for 30 minutes.",
+          "Heat the pan over a moderate heat. When small bubbles begin to rise, just short of the boil, lift out the kombu.",
+          "Bring the water to the boil, add a splash of cold water, and add the katsuobushi all at once. Bring it back just to the boil, take the pan off the heat and leave it for 2 minutes, until the flakes sink. Strain it through a sieve lined with a paper towel without pressing the flakes. This is about 1 litre of dashi.",
+          "Soak the wakame in cold water for 5 minutes and drain it.",
+          "Return the dashi to the pan and heat it until steaming. Put the miso in a ladle or small sieve, lower it into the dashi and stir it with chopsticks until it has dissolved.",
+          "Add the tofu and wakame and heat for a minute without letting the soup boil. Serve at once, scattered with spring onion.",
+        ],
+      },
+    ],
   },
   {
     slug: "the-mother-sauces",
@@ -335,6 +582,10 @@ For a home cook the scheme is most useful as an analysis. Each sauce in it is a 
 
 Flour is mostly starch, held in small granules. When the roux is whisked into a liquid and heated, the granules absorb water and swell, and from about 60 to 70 °C they begin to *gelatinise*: their ordered structure breaks down, they swell to many times their size, and some of their long starch molecules leak into the liquid. The swollen granules and the tangle of dissolved starch obstruct the flow of the liquid, and it thickens. A roux-thickened sauce reaches its full thickness only near the boil, and it is simmered for some time after that to finish cooking the flour.
 
+## A short history
+
+Medieval European sauces were thickened with bread, ground almonds or egg yolks. Flour cooked in fat came into French cooking in the seventeenth century, and by the time of Carême and Escoffier the roux was the thickener on which the whole classical sauce kitchen ran. Its name is the French for russet, the colour of the browned roux. From the 1970s the cooks of *nouvelle cuisine* turned against flour-thickened sauces as heavy and dull, and restaurant kitchens moved to reductions and butter-finished sauces, but the roux has remained the usual thickener of gravy, béchamel and many soups in home kitchens. In Louisiana it took a course of its own. The Cajun and Creole roux, cooked slowly in oil or lard to a deep brown, is made as much for its flavour as for its thickening, and many gumbo recipes begin with the instruction to make one.
+
 ## White, blond and brown
 
 A roux is cooked to a colour that suits the sauce. A *white roux* is cooked just long enough to remove the raw taste of the flour, a few minutes, without colouring, and is used for béchamel and other white sauces. A *blond roux* is cooked a little longer, until it is pale straw-coloured and smells faintly of biscuits, and is used for velouté. A *brown roux* is cooked slowly until it is light to deep brown and smells strongly nutty, and is used for espagnole and brown gravies. In Cajun and Creole cooking a roux is taken further still, to the colour of milk chocolate or darker, for gumbo and étouffée.
@@ -346,6 +597,10 @@ The thickening power of a roux falls as it browns. Heat breaks some of the starc
 The common proportion is equal weights of flour and butter. Some cooks use 3 parts flour to 2 parts fat by weight, a slightly firmer roux with less fat to separate from the finished sauce. Since butter is about four-fifths fat, a roux made with clarified butter or oil needs a little less fat.
 
 The quantity of flour to liquid sets the thickness of the sauce, and recipes vary widely. As a rough guide, about 30 to 50 g of flour per litre, cooked in as much butter, gives a thin sauce for soups; about 50 to 80 g a medium sauce of coating consistency, the usual béchamel or velouté; and 100 g or more a thick sauce for binding. Brown roux needs more.
+
+## The pan
+
+A roux wants a heavy saucepan whose base spreads the heat evenly, since flour scorches where a thin base runs hot, and a flat-ended wooden spoon or spatula that reaches into the corners where the roux catches. A stainless steel pan shows the colour of the roux plainly; a heavy enamelled pot suits the long cooking of a dark roux and the gumbo that follows it. For whisking in the liquid, a sauce whisk with a few stiff wires breaks up lumps better than a balloon whisk, which is made for beating air into cream and egg whites, though a cook with only one whisk can manage with either.
 
 ## Method
 
@@ -369,7 +624,54 @@ Lumps come from adding liquid too fast, from liquid and roux at the same high te
 
 A roux may be made in quantity, cooled and kept in the refrigerator for several weeks, and added in pieces to a simmering liquid as needed. A flour toasted dry in the oven can be used to make a brown roux quickly, a technique some Louisiana cooks use to save time.`,
     sources: [{ work: "pro-chef" }, { work: "peterson" }, MCGEE],
-    related: ["the-mother-sauces", "thickening-a-sauce", "gelatinise", "starch", "nappe", "beurre-blanc"],
+    related: ["the-mother-sauces", "thickening-a-sauce", "gelatinise", "starch", "nappe", "beurre-blanc", "saucepan"],
+    practice: [
+      {
+        name: "Béchamel",
+        serves: 6,
+        shows:
+          "A white roux at the usual proportion for a coating sauce, about 65 g of flour to the litre. The flavoured milk is whisked into the roux a little at a time, and the sauce is simmered long enough after it thickens to lose the taste of flour. It makes about 750 ml, enough for a lasagne or a gratin.",
+        ingredients: ["750 ml milk", "1 bay leaf", "¼ brown onion", "50 g butter", "50 g plain flour", "salt, to taste", "nutmeg, to taste"],
+        steps: [
+          "Heat the milk with the bay leaf and onion in a saucepan until it steams, then take it off the heat and leave it to infuse for 10 minutes. Lift out the bay leaf and onion.",
+          "Melt the butter in a heavy saucepan over a moderate heat until it stops foaming. Add the flour and stir for 2 to 3 minutes, until it smells cooked rather than raw. It should not colour.",
+          "Take the pan off the heat. Whisk in about a third of the warm milk until the mixture is a smooth, thick paste, then whisk in the rest gradually.",
+          "Return the pan to the heat and bring the sauce to the boil, whisking constantly. Lower the heat and simmer very gently for 20 minutes, stirring often and reaching into the corners, until it is glossy and coats the back of a spoon.",
+          "Season with salt and a little grated nutmeg. If it is not used at once, press a sheet of baking paper onto its surface to stop a skin forming.",
+        ],
+      },
+      {
+        name: "Chicken and smoked sausage gumbo",
+        serves: 6,
+        shows:
+          "A roux cooked for flavour. Taken slowly to the colour of milk chocolate, it smells deeply nutty and has lost much of its thickening power, so that 75 g of flour gives a litre of stock only the body of a light soup.",
+        ingredients: [
+          "125 ml vegetable oil",
+          "250 g smoked sausage, such as kransky, sliced",
+          "800 g chicken thigh fillets, cut into 4 cm pieces",
+          "75 g plain flour",
+          "1 brown onion, diced",
+          "1 green capsicum, diced",
+          "2 sticks celery, diced",
+          "3 cloves garlic, crushed",
+          "1 l chicken stock",
+          "2 bay leaves",
+          "1 tsp dried thyme",
+          "½ tsp cayenne pepper",
+          "salt, to taste",
+          "3 spring onions, thinly sliced",
+          "steamed rice, to serve",
+        ],
+        steps: [
+          "Heat a tablespoon of the oil in a heavy pot over a medium-high heat. Brown the sausage, then the chicken in two batches, and lift them out onto a plate.",
+          "Lower the heat to medium-low. Add the rest of the oil and the flour to the pot and stir to a smooth paste. Cook it, stirring constantly and scraping the base, for 25 to 35 minutes, until it is the colour of milk chocolate and smells strongly of toasted nuts. If black specks appear or it smells acrid, it has burnt and must be started again.",
+          "Add the onion, capsicum and celery, which stop the roux from cooking further, and stir for 5 minutes until they soften. Add the garlic and stir for a minute.",
+          "Whisk in the stock gradually, so that the roux dissolves without lumps. Return the chicken and sausage with their juices, and add the bay leaves, thyme and cayenne.",
+          "Simmer gently, partly covered, for 45 minutes, skimming the fat that rises, until the chicken is tender and the gumbo has the body of a light soup. The chicken will be well past 75 °C by then.",
+          "Season with salt and serve over rice, scattered with spring onion.",
+        ],
+      },
+    ],
   },
   {
     slug: "thickening-a-sauce",
@@ -457,9 +759,15 @@ The fond carries a concentrated share of the flavour that searing develops: juic
 
 López-Alt notes that commercial stock lacks the gelatine of a home-made one and recommends blooming a teaspoon or so of powdered gelatine in the stock before it goes into the pan, so that the reduced sauce has body.
 
+## A short history
+
+The pan sauce is the household form of the restaurant's sauce *à la minute*, made to order in the pan in which the meat was cooked. The classical kitchen deglazed its pans chiefly to recover the fond into a sauce prepared in advance, adding the pan's juices to a demi-glace or a velouté. When the cooks of *nouvelle cuisine* gave up the long-cooked, flour-thickened sauces in the 1970s, the reduced pan sauce finished with butter or cream took their place on the plate, and it has since become the usual way to sauce a steak or a chop at home. The *jus* of a roast and the gravy of the British and Australian roast dinner rest on the same principle, applied to a roasting tin instead of a frying pan.
+
 ## The pan
 
 A pan of stainless steel, cast iron or carbon steel develops fond well; a non-stick pan develops very little, and makes a poor pan sauce. The pan should be large enough for the meat without crowding, but not so large that the fond burns in the empty spaces.
+
+A heavy, stainless-lined frying pan or sauté pan of about 28 cm is the most useful single pan for the method and for the searing and sautéing that come before it, and it does most of a kitchen's frying besides. Its light-coloured surface shows the colour of the fond, so that browned can be told from burnt. A flat-ended wooden spoon or spatula lifts the fond better than a rounded one.
 
 ## Method
 
@@ -484,7 +792,58 @@ A bitter sauce comes from burnt fond. A thin, watery sauce has not been reduced 
 A cream sauce replaces some or all of the butter with cream, reduced in the pan until it coats a spoon; it holds better than a butter-finished sauce. Peppercorn sauce, *steak au poivre*, is a cream sauce with brandy and crushed green or black peppercorns. A mustard sauce for pork stirs Dijon mustard into the cream at the end. A pan sauce may be thickened with a little cornflour slurry or beurre manié where body is wanted without reduction, or finished with a spoonful of glace, which gives body and gloss in seconds. In a pan sauce for fish, white wine and fish stock or water are usual, and the butter is often finished with lemon and herbs.`,
     sources: [{ work: "food-lab" }, { work: "peterson" }, { work: "pro-chef" }],
     suits: ["beef-striploin", "beef-rump", "beef-tenderloin", "beef-rib", "sauteing", "searing"],
-    related: ["fond", "deglaze", "monter-au-beurre", "searing", "reduce", "glace"],
+    related: ["fond", "deglaze", "monter-au-beurre", "searing", "reduce", "glace", "stainless-steel-pan"],
+    practice: [
+      {
+        name: "Rump steak with a red wine and shallot sauce",
+        serves: 2,
+        shows:
+          "The method in its usual order. The steak leaves its fond, the wine dissolves it and is reduced almost to a glaze before the stock goes in, and cold butter swirled in off the heat turns a few spoonfuls of reduced liquid into a glossy sauce.",
+        ingredients: [
+          "500 g rump steak, about 3 cm thick",
+          "1 tsp salt",
+          "1 tbsp vegetable oil",
+          "1 French shallot, finely chopped",
+          "150 ml dry red wine",
+          "200 ml beef stock",
+          "1 tsp powdered gelatine",
+          "30 g cold butter, cubed",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Salt the steak at least 40 minutes ahead, or just before cooking. Sprinkle the gelatine over the stock in a jug and leave it to soften.",
+          "Dry the steak well. Heat the oil in a heavy stainless steel frying pan over a high heat until it shimmers. Cook the steak, turning it every minute or so, for 8 to 10 minutes, until a thermometer in the centre reads 50 to 52 °C for medium-rare. Lift it onto a plate to rest.",
+          "Pour off all but about a tablespoon of the fat and lower the heat to medium. Add the shallot and stir for a minute, scraping at the fond.",
+          "Pour in the wine and scrape the base of the pan until the fond has dissolved. Boil until only about 2 tablespoons of syrupy liquid remain.",
+          "Add the stock and gelatine and boil for 4 to 5 minutes, until reduced by half and lightly syrupy. Pour in any juices from the resting steak.",
+          "Take the pan off the heat and swirl in the butter a few pieces at a time until the sauce is glossy. Season with salt and pepper. Slice the steak across the grain and spoon the sauce over it.",
+        ],
+      },
+      {
+        name: "Pork cutlets with a cider and mustard cream sauce",
+        serves: 4,
+        shows:
+          "A pan sauce finished with cream rather than butter. Cream of 35 per cent fat can be boiled and reduced in the pan without splitting, so the sauce thickens by reduction and holds on the plate far longer than a butter emulsion.",
+        ingredients: [
+          "4 pork cutlets, about 2 cm thick",
+          "1 tsp salt",
+          "1 tbsp vegetable oil",
+          "1 French shallot, finely chopped",
+          "250 ml dry apple cider",
+          "125 ml chicken stock",
+          "125 ml pure cream",
+          "1 tbsp Dijon mustard",
+          "2 tsp thyme leaves",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Salt the cutlets and pat them dry. Heat the oil in a large stainless steel frying pan over a medium-high heat and cook the cutlets for 4 to 5 minutes a side, until well browned and a thermometer in the centre reads 70 °C. Rest them on a warm plate.",
+          "Pour off all but a tablespoon of fat. Over a medium heat, add the shallot and stir for a minute.",
+          "Pour in the cider, scrape up the fond and boil until reduced by about two-thirds. Add the stock and boil until reduced by half.",
+          "Add the cream and the thyme and boil for 2 to 3 minutes, until the sauce coats a spoon. Take the pan off the heat and stir in the mustard and any juices from the pork. Season and spoon the sauce over the cutlets.",
+        ],
+      },
+    ],
   },
   {
     slug: "mayonnaise-and-aioli",
@@ -501,9 +860,17 @@ Two conditions govern success. The oil must be added slowly at first, so that ea
 
 Mustard is an emulsifier in its own right, from the mucilage of its seed coat, and steadies the emulsion as well as flavouring it.
 
+## A short history
+
+The name *mayonnaise* appears in French cookery at the beginning of the nineteenth century, and where it came from is disputed. The story most often told links it with Mahón, on Minorca, which the French took in 1756; Carême held that the word should be *magnonnaise*, from *manier*, to work by hand; others derive it from Bayonne, or from the old French *moyeu*, a yolk. None of these has been shown to be right. The garlic sauces of the Mediterranean are generally held to be much older, and the family is wide: the Greek *skordalia* thickens garlic and oil with bread or potato rather than egg. In the twentieth century mayonnaise became a factory product, sold in jars, and the commercial sauce, made with pasteurised egg and stabilisers, is what most Australians know by the name.
+
 ## The oil
 
 A neutral oil such as canola, grapeseed or sunflower gives a mild mayonnaise. Extra virgin olive oil gives a stronger, peppery flavour and, beaten vigorously, especially with a stick blender, can turn bitter, since the bitter phenolic compounds of the oil are dispersed more widely by the beating. Many cooks use a mixture, or add olive oil by hand at the end. All the ingredients should be at room temperature, since cold oil breaks into droplets less easily.
+
+## The bowl, the whisk and the blender
+
+By hand, mayonnaise needs a bowl with a rounded base, steadied on a damp cloth so that it does not turn while one hand whisks and the other pours, and a balloon whisk. A jug with a fine lip makes the slow first additions of oil easier to control. A stick blender with the narrow beaker sold with it makes the sauce in under a minute, and it is the tool of most use here, since it also makes hollandaise, purées soups and emulsifies dressings. A food processor works for larger batches but is poor for one yolk, which barely reaches the blade. Aïoli in the old manner needs a mortar and pestle.
 
 ## Method
 
@@ -531,7 +898,42 @@ Raw egg can carry *Salmonella* bacteria, and FSANZ identifies foods made with ra
 
 *Rémoulade* adds capers, gherkins, herbs and anchovy; *tartare* is close to it, with hard-boiled egg yolk in the classical version and chopped gherkin and capers in most modern ones. *Sauce verte* is coloured and flavoured with puréed green herbs. *Rouille*, served with bouillabaisse, adds saffron and chilli and is sometimes thickened with bread or potato. Japanese mayonnaise is commonly made with yolks only and rice vinegar, and is sweeter and richer.`,
     sources: [MCGEE, { work: "food-lab" }, { work: "escoffier" }, { work: "fsanz" }],
-    related: ["emulsions", "emulsion", "raw-and-lightly-cooked-eggs", "hollandaise-and-bearnaise", "vinaigrette", "the-egg"],
+    related: ["emulsions", "emulsion", "raw-and-lightly-cooked-eggs", "hollandaise-and-bearnaise", "vinaigrette", "the-egg", "mortar-and-pestle"],
+    practice: [
+      {
+        name: "Whole-egg mayonnaise with a stick blender",
+        serves: 8,
+        shows:
+          "The emulsion made by machine. The blade breaks the oil into fine droplets at the base of the beaker, where the egg and mustard coat them, and the sauce forms from the bottom up as the blender is raised. The whole egg gives a lighter sauce than a yolk alone. It makes about 300 ml.",
+        ingredients: ["1 egg, at room temperature", "1 tsp Dijon mustard", "1 tbsp lemon juice", "½ tsp salt", "250 ml canola oil"],
+        steps: [
+          "Put the egg, mustard, lemon juice and salt in the beaker of a stick blender, or a narrow jar just wide enough for the blender's head. Pour the oil on top and leave it for 15 seconds to settle.",
+          "Press the blender's head flat against the base and switch it on at high speed. Hold it still until a thick white mayonnaise forms at the bottom and begins to climb, about 10 to 15 seconds.",
+          "Tilt the blender and raise it slowly, drawing the oil down into the emulsion, until all the oil has been taken in.",
+          "Taste, and adjust with salt and lemon juice. Refrigerate it at once in a covered jar and use it within 2 days.",
+        ],
+      },
+      {
+        name: "Aïoli",
+        serves: 6,
+        shows:
+          "The emulsion made by hand in a mortar. The garlic, pounded to a smooth paste, helps the yolk to hold the oil, and stirring by hand rather than blending keeps the olive oil from turning bitter. Serve it with poached fish, boiled potatoes and eggs, and raw or blanched vegetables.",
+        ingredients: [
+          "3 cloves garlic, peeled",
+          "½ tsp sea salt flakes",
+          "1 egg yolk, at room temperature",
+          "1 tsp lemon juice",
+          "100 ml extra virgin olive oil",
+          "100 ml canola oil",
+        ],
+        steps: [
+          "Pound the garlic with the salt in a mortar until it is a smooth, wet paste with no pieces left.",
+          "Add the yolk and lemon juice and work them into the garlic with the pestle.",
+          "Mix the two oils in a jug. Add the oil a few drops at a time, stirring steadily with the pestle in one direction, until the sauce thickens and turns glossy. This takes the first 30 to 40 ml of oil.",
+          "Add the rest of the oil in a thin stream, still stirring, and loosen the aïoli with a teaspoon of water if it becomes too stiff to stir. Taste for salt and lemon. Refrigerate it covered and use it within a day, since the garlic grows harsher as it stands.",
+        ],
+      },
+    ],
   },
   {
     slug: "hollandaise-and-bearnaise",
@@ -545,9 +947,17 @@ Raw egg can carry *Salmonella* bacteria, and FSANZ identifies foods made with ra
 
 The sauce is an emulsion of butterfat in the water of the yolks, the acid and the butter itself, stabilised by the emulsifiers of the yolk. It differs from mayonnaise in that the yolks are also cooked. As they are whisked over gentle heat their proteins begin to unfold and bond, and the yolks thicken to a foam that holds the butter in finer droplets and gives the finished sauce its body. Yolk sets to a gel between about 61 and 70 °C, and yolks taken much beyond that curdle into granules. The sauce must therefore be cooked and kept within a narrow range of temperature: warm enough to thicken the yolks and keep the butter fluid, cool enough not to scramble them. Butter solidifies below about 30 °C, so a sauce allowed to cool too far becomes stiff and grainy and may separate when rewarmed.
 
+## A short history
+
+Butter thickened with egg yolk is an old sauce of the French kitchen, and why one form of it came to be called Dutch has never been settled. Béarnaise is younger and has a more particular story: it is usually said to have been first served in the 1830s at the Pavillon Henri IV, a restaurant at Saint-Germain-en-Laye near Paris, and named for Béarn, the province where Henri IV was born. Both were standard in the restaurant repertoire by Escoffier's time. The dish that made hollandaise familiar outside restaurants, eggs Benedict, is American, from New York in the late nineteenth century, and more than one of the city's kitchens has claimed it. In Australia hollandaise is above all a café sauce, served over poached eggs at breakfast.
+
 ## Butter and yolks
 
 Classical recipes use clarified butter, which gives a thicker sauce because it adds no water. Many cooks prefer whole melted butter, whose water and milk solids give a lighter sauce with a better buttery flavour. The proportion is in the order of 75 to 100 g of butter for each yolk, though one yolk can hold considerably more.
+
+## The equipment
+
+Over heat, the sauce is made in a heatproof bowl of stainless steel or glass set over a saucepan of barely simmering water, its base clear of the water, or in a small, heavy saucepan over the lowest heat by a cook prepared to move it on and off the flame. A balloon whisk beats the yolks to a foam faster than a stiff one. An instant-read thermometer takes the guesswork out of both the yolks and the butter. The stick blender is the more reliable tool at home and the one that earns its place, for the reasons given under mayonnaise. A vacuum flask, warmed first with hot water, holds the finished sauce.
 
 ## Method for hollandaise
 
@@ -580,7 +990,52 @@ A curdled, granular sauce has been overheated and the yolks have scrambled; a sp
 *Maltaise* is hollandaise flavoured with blood-orange juice and zest, for asparagus. *Mousseline*, or *Chantilly*, is hollandaise with whipped cream folded in. *Choron* is béarnaise coloured with tomato purée; *Foyot* is béarnaise with a little melted meat glaze; *paloise* is béarnaise made with mint in place of tarragon, for lamb.`,
     sources: [{ work: "escoffier" }, { work: "peterson" }, MCGEE, { work: "food-lab" }],
     suits: ["asparagus", "poached-eggs", "beef-striploin", "beef-rib", "beef-tenderloin"],
-    related: ["emulsions", "mayonnaise-and-aioli", "beurre-blanc", "the-mother-sauces", "ribbon-stage", "raw-and-lightly-cooked-eggs"],
+    related: ["emulsions", "mayonnaise-and-aioli", "beurre-blanc", "the-mother-sauces", "ribbon-stage", "raw-and-lightly-cooked-eggs", "poached-eggs"],
+    practice: [
+      {
+        name: "Asparagus with blender hollandaise",
+        serves: 4,
+        shows:
+          "The quickest reliable hollandaise. Butter heated until it bubbles, at about 80 °C, cooks the yolks as it is blended into them, and the sauce is thick within half a minute.",
+        ingredients: [
+          "200 g unsalted butter",
+          "3 egg yolks",
+          "1 tbsp lemon juice",
+          "1 tbsp water",
+          "½ tsp salt",
+          "1 pinch cayenne pepper",
+          "2 bunches asparagus, woody ends snapped off",
+        ],
+        steps: [
+          "Bring a wide pan of salted water to the boil for the asparagus.",
+          "Melt the butter in a small saucepan and heat it until it bubbles steadily, about 80 °C.",
+          "Put the yolks, lemon juice, water and salt in the beaker of a stick blender or in a blender. With the motor running, pour in the hot butter in a thin stream over about 30 seconds. The sauce should be thick and pale. Taste it for salt and lemon, add the cayenne, and keep it warm in a vacuum flask warmed with hot water, or in a bowl over warm water.",
+          "Cook the asparagus in the boiling water for 2 to 4 minutes, depending on its thickness, until the tip of a knife passes easily into the base of a spear. Drain it well and serve it with the sauce spooned over.",
+        ],
+      },
+      {
+        name: "Béarnaise for steak",
+        serves: 4,
+        shows:
+          "The classical method over heat. The yolks are whisked with the tarragon reduction until they thicken to a foam, short of the temperature at which they scramble, and warm butter is beaten in off the heat a little at a time.",
+        ingredients: [
+          "60 ml white wine vinegar",
+          "60 ml dry white wine",
+          "1 French shallot, finely chopped",
+          "2 tbsp chopped tarragon",
+          "½ tsp black peppercorns, crushed",
+          "3 egg yolks",
+          "200 g unsalted butter, melted and kept warm",
+          "salt, to taste",
+        ],
+        steps: [
+          "Boil the vinegar, wine, shallot, half the tarragon and the peppercorns in a small saucepan until about 2 tablespoons of liquid remain. Strain it into a heatproof bowl and leave it to cool for a few minutes.",
+          "Add the yolks to the reduction. Set the bowl over a pan of barely simmering water and whisk constantly for 3 to 5 minutes, until the yolks are thick, pale and foamy and the whisk leaves a trail. Lift the bowl off the heat for a few seconds whenever they thicken too fast at the edges; they should not go above about 70 °C.",
+          "Take the bowl off the heat and set it on a damp cloth. Whisk in the warm butter, at about 50 to 60 °C, a few drops at a time at first and then in a thin stream, until the sauce is thick and glossy. Loosen it with a few drops of warm water if it grows too stiff.",
+          "Stir in the rest of the tarragon and season with salt. Serve it with grilled or pan-fried steak, and keep it warm for no more than an hour and a half.",
+        ],
+      },
+    ],
   },
   {
     slug: "beurre-blanc",
@@ -619,6 +1074,30 @@ A sauce that separates into oil and liquid has been overheated or had its butter
     sources: [{ work: "peterson" }, MCGEE, { work: "larousse" }],
     suits: ["fish", "shellfish", "asparagus", "poaching"],
     related: ["monter-au-beurre", "emulsions", "butter", "hollandaise-and-bearnaise", "pan-sauces"],
+    practice: [
+      {
+        name: "Steamed fish with beurre blanc",
+        serves: 4,
+        shows:
+          "The emulsion held at the right warmth. Cold butter goes into the reduction a few pieces at a time over the lowest heat, so that it softens into a cream instead of melting to oil, and the sauce is made in the minutes the fish takes to steam.",
+        ingredients: [
+          "60 ml dry white wine",
+          "60 ml white wine vinegar",
+          "2 French shallots, finely chopped",
+          "2 tbsp pure cream",
+          "200 g cold unsalted butter, cut into 2 cm cubes",
+          "salt, to taste",
+          "white pepper, to taste",
+          "4 white fish fillets, such as snapper or blue-eye, about 160 g each",
+        ],
+        steps: [
+          "Boil the wine, vinegar and shallots in a small, heavy saucepan until about 2 tablespoons of syrupy liquid remain. Add the cream and boil until reduced by half.",
+          "Set a steamer over simmering water. Season the fish with salt and steam it for 6 to 8 minutes, depending on thickness, until the flesh has just turned opaque and flakes when pressed.",
+          "Meanwhile, lower the heat under the reduction to its minimum. Whisk in the butter a few cubes at a time, adding more only when the last have softened into the sauce. If the butter begins to melt to clear oil, lift the pan off the heat and keep whisking.",
+          "Season the sauce with salt and white pepper, strain out the shallots if a smooth sauce is wanted, and spoon it over the fish at once.",
+        ],
+      },
+    ],
   },
   {
     slug: "vinaigrette",
@@ -635,9 +1114,17 @@ The classical proportion is 3 parts oil to 1 part vinegar by volume. Ruhlman giv
 
 A vinaigrette is an emulsion of oil and the watery acid, but a weak and temporary one. Shaken or whisked, the oil breaks into droplets and the dressing turns cloudy and slightly thick; left to stand, it separates again within minutes. Mustard slows the separation considerably. Its finely ground seed coats contain mucilage, a gummy carbohydrate that thickens the water and coats the droplets, and the fine particles of seed collect at the surface of the droplets and help to keep them apart. Honey, a little egg yolk, a spoonful of mayonnaise, puréed garlic or shallot have a similar effect. A dressing made in a blender breaks the oil into finer droplets and holds longer.
 
+## A short history
+
+Raw leaves dressed with salt, oil and vinegar are an old Mediterranean dish, and the word salad itself comes, through French and Italian, from the Latin for salted. In English, John Evelyn's *Acetaria* of 1699, a whole book on salads, treats the oil, the vinegar and the salt with as much care as the leaves. *Vinaigrette*, from the French *vinaigre*, became the name of the cold sauce in the French kitchen, where it served cold meats, fish and vegetables as well as salads. The emulsified dressing sharpened with Dijon mustard, which English speakers often call French dressing, is one form of it among many.
+
 ## Choosing oil and acid
 
 Extra virgin olive oil is the usual oil in Mediterranean dressings; a neutral oil such as canola or grapeseed lets the vinegar and other flavourings speak, and nut oils such as walnut and hazelnut are often mixed with a neutral oil, since they are strong. Red and white wine vinegars, sherry vinegar, cider vinegar, balsamic and rice vinegar each give a different character. Lemon and lime juice, verjuice and the juices of other citrus serve in place of vinegar.
+
+## The equipment
+
+A clean jar with a tight lid makes a vinaigrette as well as a whisk does, and keeps what is left over. A salad spinner is a tool with one job, but it does that job better than anything else, since no other means dries washed leaves as quickly or as completely; leaves rolled loosely in a clean tea towel and swung are the alternative. The bowl for tossing should be wide enough for the leaves to be turned without crushing them, and clean hands coat them more evenly than any utensil.
 
 ## Method
 
@@ -661,6 +1148,52 @@ A warm vinaigrette, made with bacon fat or with warm oil, is used to wilt robust
     sources: [{ work: "ratio" }, { work: "sfah" }, MCGEE, { work: "pro-chef" }],
     suits: ["leaves", "potatoes-waxy-and-floury", "legumes", "green-beans"],
     related: ["emulsions", "acid", "vinegars", "mayonnaise-and-aioli", "dressings-and-dipping-sauces", "leaves"],
+    practice: [
+      {
+        name: "Green salad with a Dijon vinaigrette",
+        serves: 4,
+        shows:
+          "The proportion of three to one, the salt dissolved in the vinegar before the oil goes in, and mustard to hold the emulsion long enough to dress dry leaves at the last moment.",
+        ingredients: [
+          "1 tbsp red wine vinegar",
+          "¼ tsp salt",
+          "1 French shallot, very finely chopped",
+          "1 tsp Dijon mustard",
+          "3 tbsp extra virgin olive oil",
+          "black pepper, to taste",
+          "200 g mixed salad leaves, washed and dried",
+        ],
+        steps: [
+          "Stir the vinegar and salt together in the base of a wide salad bowl until the salt dissolves. Add the shallot and leave it for 10 minutes to soften.",
+          "Whisk in the mustard and a little pepper, then the oil in a thin stream, until the dressing is cloudy and slightly thick.",
+          "Taste the dressing on a leaf and adjust it with salt, vinegar or oil.",
+          "Just before serving, put the leaves on top of the dressing and toss them gently with your hands until each is lightly coated and no dressing pools in the bowl. Serve at once.",
+        ],
+      },
+      {
+        name: "Warm potato salad with a shallot vinaigrette",
+        serves: 4,
+        shows:
+          "Dressing while warm. Potatoes sliced hot take the vinaigrette into their surface as they cool, so the salad is seasoned through rather than coated, as leaves are.",
+        ingredients: [
+          "1 kg waxy potatoes, such as kipfler or Nicola",
+          "1 tbsp salt",
+          "2 tbsp white wine vinegar",
+          "1 French shallot, finely chopped",
+          "1 tsp Dijon mustard",
+          "6 tbsp extra virgin olive oil",
+          "1 tbsp capers, rinsed",
+          "2 tbsp chopped parsley",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Put the potatoes in a saucepan, cover them with cold water by a few centimetres and add the tablespoon of salt. Bring to the boil and simmer for 15 to 20 minutes, until a knife slides into the largest without resistance.",
+          "Meanwhile, whisk the vinegar with a pinch of salt and the shallot, leave it for 5 minutes, then whisk in the mustard and the oil.",
+          "Drain the potatoes and, as soon as they can be handled, cut them into thick slices. Put them in a bowl, pour over the vinaigrette and turn them gently. Leave them for 15 minutes, turning once or twice, while they absorb it.",
+          "Add the capers and parsley, season with pepper and taste for salt and vinegar. Serve warm or at room temperature.",
+        ],
+      },
+    ],
   },
   {
     slug: "gravy",
@@ -673,11 +1206,19 @@ A warm vinaigrette, made with bacon fat or with warm oil, is used to wilt robust
 
 During roasting, juices escape from the meat and collect in the tin, where their water evaporates and their proteins and sugars brown against the hot metal. The browned residue, or fond, carries much of the roasted flavour. Fat renders from the meat and pools above it. A gravy uses each of these. The fat, combined with flour, makes a roux that thickens the gravy. The fond, dissolved in a liquid, gives it its colour and flavour. A gelatinous stock gives body.
 
+## A short history
+
+In older English cookery the word *gravy* meant the juices that ran from meat as it cooked, rather than a sauce made from them, and eighteenth-century cookery books use it in that sense, of the gravy of a joint saved for a soup or a sauce. The thickened sauce of the Sunday roast became its usual meaning later, and the dish came to Australia with the roast dinner itself. Gravy powders and bottled browning followed in the twentieth century. The French counterpart is the *jus*, the same juices deglazed and reduced but left unthickened, and the American gravies of Thanksgiving and of the South, the latter often made with milk on a base of pan drippings and flour, are relatives on the same pattern.
+
 ## Preparing ahead
 
 The quality of a gravy depends heavily on the quality of the stock. A stock made a day or two in advance from the giblets and neck of a bird, or from chicken wings or beef bones roasted until brown, gives a far better result than water or a commercial stock. López-Alt recommends roasting the bird on a bed of chopped onion, carrot and celery, with the neck and giblets, so that they brown in the drippings and add to the fond.
 
 Vegetables should not char in the tin. If the drippings begin to burn during a long roast, a little water or stock added to the tin prevents it.
+
+## The tin and the jug
+
+A gravy made in the tin needs a roasting tin that can go on the stove, heavy enough not to buckle over a burner, and of a size that the meat fills without leaving large bare areas in which the drippings burn. Heavy stainless or enamelled steel serves for both the roast and the gravy; a thin aluminium tin or a glass or ceramic dish does not. A flat whisk, whose wires lie against the base, reaches the corners of the tin better than a balloon whisk. A gravy separator, a jug that pours from the bottom, parts the juices from the fat quickly, but it does nothing else; a heatproof jug left to settle and a spoon do the job well enough.
 
 ## Method
 
@@ -704,7 +1245,54 @@ A lumpy gravy has had its liquid added too fast or without enough whisking; a si
 An onion gravy is made with sliced onions cooked slowly in the fat until brown before the flour is added, and suits sausages. A red wine gravy for beef or lamb includes a generous glass of red wine reduced before the stock. Mint, redcurrant jelly or a little mustard may be stirred into gravy for lamb. Giblet gravy for poultry adds the chopped, cooked heart, gizzard and liver.`,
     sources: [{ work: "alexander" }, { work: "food-lab" }, { work: "pro-chef" }],
     suits: ["roasting", "roasting-a-whole-bird", "beef-rib", "beef-topside"],
-    related: ["jus", "fond", "deglaze", "roux", "roasting", "thickening-a-sauce"],
+    related: ["jus", "fond", "deglaze", "roux", "roasting", "thickening-a-sauce", "roasting-tin"],
+    practice: [
+      {
+        name: "Gravy for a roast chicken",
+        serves: 6,
+        shows:
+          "The gravy made in the tin. A quick stock from the bird's own neck and giblets simmers while it roasts, the fat from the tin and an equal weight of flour make the roux, and the fond dissolves into the stock as it is whisked in.",
+        ingredients: [
+          "1 chicken neck and giblets, liver removed",
+          "650 ml chicken stock",
+          "½ brown onion",
+          "2 tbsp fat from the roasting tin",
+          "2 tbsp plain flour",
+          "60 ml dry white wine",
+          "salt, to taste",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "While the chicken roasts, simmer the neck, giblets and onion in the stock for 45 minutes. Strain it; there should be about 500 ml, and water can make up the difference.",
+          "When the chicken is cooked, lift it out to rest. Pour the juices and fat from the tin into a heatproof jug and leave them to settle for a few minutes. Spoon 2 tablespoons of the fat back into the tin and skim off the rest, keeping the juices.",
+          "Set the tin over a medium heat. Sprinkle in the flour and stir it into the fat, scraping the base, for 2 to 3 minutes, until it is lightly browned and smells toasted.",
+          "Add the wine and let it bubble, scraping up the fond. Whisk in the hot stock gradually, then the skimmed juices, whisking constantly.",
+          "Bring to the boil and simmer for 5 to 10 minutes, stirring, until the gravy has thickened and no longer tastes of flour. Add the juices that have run from the resting chicken, season with salt and pepper, and strain into a warmed jug.",
+        ],
+      },
+      {
+        name: "Onion gravy for sausages",
+        serves: 4,
+        shows:
+          "A gravy made without a roast. The browned onions stand in for the fond, giving the colour and the sweetness of a long, slow browning, and a roux of butter and flour thickens a good beef stock.",
+        ingredients: [
+          "30 g butter",
+          "1 tbsp vegetable oil",
+          "2 brown onions, thinly sliced",
+          "1 pinch salt",
+          "2 tbsp plain flour",
+          "500 ml beef stock",
+          "1 tsp Worcestershire sauce",
+          "1 tsp thyme leaves",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Melt the butter with the oil in a heavy saucepan over a medium-low heat. Add the onions and salt and cook for 25 to 30 minutes, stirring now and then, until they are soft and a deep golden brown. Lower the heat if they begin to catch.",
+          "Sprinkle in the flour and stir for 2 minutes.",
+          "Whisk in the stock gradually, then add the Worcestershire sauce and thyme. Simmer for 10 minutes, stirring, until the gravy coats a spoon. Season with pepper, and with salt if the stock needs it.",
+        ],
+      },
+    ],
   },
   {
     slug: "soups",
@@ -712,6 +1300,14 @@ An onion gravy is made with sliced onions cooked slowly in the fat until brown b
     name: "Soups",
     summary: "The classes of soup the professional kitchen recognises, clear, thick, purée, cream, velouté and bisque, and how each is made and judged.",
     body: `A soup is a liquid food served, usually hot, in a bowl, as a first course or a meal in itself. Almost every cuisine has its soups, and most are home dishes made from whatever was to hand. The classical French kitchen and the professional textbooks that follow it sort them by their structure: *clear soups*, which are stocks or broths served with or without a garnish, and *thick soups*, given body by a thickener, by a purée of their own ingredients, by cream or by egg yolks. The classes are a convenience rather than a rigid scheme, and many soups, minestrone or laksa among them, fall between them or outside them altogether, but each class has its own method.
+
+## A short history
+
+The word *soup* comes from the French *soupe*, which first meant the slice of bread onto which broth was poured and only later the broth itself; the English *sop* is the same word. For most of history a pot of broth thickened with bread, grain or pulses and whatever vegetables or meat were to hand was the daily food of most of Europe, as rice congee, dal and noodle soups have been across much of Asia. The word *restaurant* first named a restoring broth, and the first Parisian restaurants, in the decades before the Revolution, were places that served such broths before they served anything else. The division into clear and thick soups set out below is that of Escoffier and the professional textbooks that followed him. Australian home cooking took its soups from Britain and later from the countries of its migrants: pumpkin soup and pea and ham soup made with a smoked hock stand beside minestrone, laksa and phở.
+
+## The pot and the blender
+
+Most soups need nothing more than a heavy saucepan or a Dutch oven with room to stir, a ladle and a sharp knife. For a puréed soup the tool decides the texture. A jug blender gives the smoothest result, because its vortex passes the soup through the blades again and again, but hot liquid expands as it is blended and can force off the lid, so the jug is filled no more than half full and the lid held down under a folded tea towel. A stick blender works in the pot, which is safer and saves washing up, and leaves a slightly coarser soup; of the three it is the one to own, since it also makes mayonnaise and hollandaise. A food mill gives the coarsest purée and holds back skins, seeds and fibres, which is why it is still used for tomato and pea soups.
 
 ## Clear soups
 
@@ -729,7 +1325,7 @@ Modern kitchens also clarify stocks by gelatine filtration, in which the stock i
 
 ## Thick soups and purées
 
-A *purée soup* is thickened by its own principal ingredient, cooked until soft and then puréed. Dried legumes, such as split peas and lentils, and starchy vegetables, such as potato, pumpkin and parsnip, provide their own starch and give a thick, slightly coarse soup that needs no other thickening. Australian pumpkin soup, pea and ham soup, and lentil soups are of this kind. Vegetables low in starch, such as zucchini, broccoli or cauliflower, give a thinner purée and are often cooked with a potato or a handful of rice to give body. A blender gives a smoother purée than a stick blender, and a food mill a coarser one that leaves skins and fibres behind.
+A *purée soup* is thickened by its own principal ingredient, cooked until soft and then puréed. Dried legumes, such as split peas and lentils, and starchy vegetables, such as potato, pumpkin and parsnip, provide their own starch and give a thick, slightly coarse soup that needs no other thickening. Australian pumpkin soup, pea and ham soup, and lentil soups are of this kind. Vegetables low in starch, such as zucchini, broccoli or cauliflower, give a thinner purée and are often cooked with a potato or a handful of rice to give body. The tools for puréeing are compared above.
 
 ## Cream soups
 
@@ -759,7 +1355,61 @@ A soup is seasoned at the end, after any reduction, and tasted again just before
 
 A soup made in quantity is cooled quickly and stored as stock is, and used within three or four days or frozen. Soups thickened with cream or egg yolks do not freeze well, and are best frozen before the cream or liaison is added.`,
     sources: [{ work: "pro-chef" }, { work: "escoffier" }, { work: "larousse" }, { work: "fsanz" }],
-    related: ["stock", "white-chicken-stock", "vegetable-stock", "the-mother-sauces", "thickening-a-sauce", "cooling-and-storing-leftovers"],
+    related: [
+      "stock",
+      "white-chicken-stock",
+      "vegetable-stock",
+      "the-mother-sauces",
+      "thickening-a-sauce",
+      "cooling-and-storing-leftovers",
+      "food-processor-and-blender",
+    ],
+    practice: [
+      {
+        name: "Pumpkin soup",
+        serves: 6,
+        shows:
+          "A purée soup thickened by its own starch. The pumpkin is simmered in stock until it falls apart and blended smooth, needing no flour or cream to give it body; the cream at the end is for richness only.",
+        ingredients: [
+          "30 g butter",
+          "1 brown onion, chopped",
+          "2 cloves garlic, sliced",
+          "1.5 kg butternut pumpkin, peeled, seeded and cut into 3 cm pieces",
+          "1 l chicken stock",
+          "salt, to taste",
+          "60 ml pure cream",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Melt the butter in a heavy saucepan over a medium-low heat and cook the onion for 8 to 10 minutes, until soft but not coloured. Add the garlic and stir for a minute.",
+          "Add the pumpkin and the stock, which should just cover it; add water if it does not. Bring to the boil, then simmer, partly covered, for 20 to 25 minutes, until the pumpkin breaks apart when pressed with a spoon.",
+          "Purée the soup with a stick blender until it is completely smooth. Thin it with stock or water if it is too thick to pour from a ladle.",
+          "Season with salt and pepper. Serve it with a swirl of cream in each bowl.",
+        ],
+      },
+      {
+        name: "Leek and potato soup, hot or cold",
+        serves: 6,
+        shows:
+          "The same purée served at two temperatures. Floury potato gives the body, the leeks are sweated without colour to keep the soup pale, and the cold version, Diat's vichyssoise, is seasoned again once chilled because cold dulls the taste of salt.",
+        ingredients: [
+          "40 g butter",
+          "3 leeks, white and pale green parts, washed and sliced",
+          "1 brown onion, sliced",
+          "500 g floury potatoes, such as Sebago, peeled and sliced",
+          "1.25 l chicken stock",
+          "salt, to taste",
+          "125 ml pure cream",
+          "1 tbsp chopped chives",
+        ],
+        steps: [
+          "Melt the butter in a heavy saucepan over a low heat. Add the leeks and onion with a pinch of salt, cover, and sweat them for 10 to 15 minutes, stirring now and then, until very soft. They should not brown.",
+          "Add the potatoes and stock, bring to the boil and simmer for 20 minutes, until the potatoes break up when pressed.",
+          "Purée the soup in a blender, in batches no more than half filling the jug, until smooth. For a very fine soup, pass it through a sieve.",
+          "To serve it hot, return it to the pan, stir in the cream, heat it without boiling and season with salt. To serve it cold, stir in the cream, cool it quickly and chill it for at least 4 hours, then taste it and season it again, more strongly than seemed right when hot. Scatter with chives.",
+        ],
+      },
+    ],
   },
   {
     slug: "mirepoix",

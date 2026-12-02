@@ -91,9 +91,51 @@ Some of the strongest flavours in the vegetable kitchen are not present in the i
 
 ## Nutrients and cooking
 
-Cooking both destroys and releases nutrients. Water-soluble vitamins, vitamin C and folate above all, leach into cooking water and are damaged by heat and by air, so vegetables boiled at length in much water lose more of them than vegetables steamed, microwaved or stir-fried briefly. Cooking also softens cell walls, makes carotenoids and some minerals easier to absorb, and inactivates some substances that interfere with digestion. Steaming and microwaving generally keep more of the water-soluble vitamins than boiling. When vegetables are boiled, a short time limits the loss, and a cooking liquid used in a soup or sauce keeps what has leached into it.`,
+Cooking both destroys and releases nutrients. Water-soluble vitamins, vitamin C and folate above all, leach into cooking water and are damaged by heat and by air, so vegetables boiled at length in much water lose more of them than vegetables steamed, microwaved or stir-fried briefly. Cooking also softens cell walls, makes carotenoids and some minerals easier to absorb, and inactivates some substances that interfere with digestion. Steaming and microwaving generally keep more of the water-soluble vitamins than boiling. When vegetables are boiled, a short time limits the loss, and a cooking liquid used in a soup or sauce keeps what has leached into it.
+
+## A short history
+
+The rules for cooking vegetables are much older than the chemistry that explains them. Cooks of the eighteenth and nineteenth centuries knew that green vegetables kept their colour best in plenty of fast-boiling water, and that a pinch of soda or a pan of unlined copper made the green brighter still. Copper was also put to the same use on a commercial scale: pickles and bottled peas were greened with copper salts, a practice that the chemist Frederick Accum denounced as poisonous in his treatise on the adulteration of food in 1820, and that later food laws prohibited. The opposite habit, of boiling vegetables for a long time until they were soft throughout, persisted in British and Australian home cooking well into the twentieth century.
+
+The account of pectin, chlorophyll and the plant pigments given here was worked out by food scientists during the twentieth century, largely for the canning and freezing industries, and reached cooks with McGee's *On Food and Cooking*, first published in 1984. What it changed was less the methods themselves than the reasons for them, so that a cook can now say why acid keeps a bean firm or why a green vegetable dulls, and adjust accordingly.`,
     sources: [MCGEE5, MCGEE6, { work: "food-lab" }, { work: "cookwise" }],
-    related: ["produce", "acid", "osmosis", "starch", "blanch", "refresh"],
+    related: ["produce", "acid", "osmosis", "starch", "blanch", "refresh", "cooking-green-vegetables"],
+    practice: [
+      {
+        name: "Green beans braised with tomato",
+        serves: 4,
+        shows:
+          "Acid holding a vegetable firm, and the colour of chlorophyll given up on purpose. In the tomato the beans take three-quarters of an hour to soften, where in plain boiling water they would take five minutes, and they turn olive, which this dish, the Greek *fasolakia*, accepts for the sake of a soft, deeply flavoured bean.",
+        ingredients: [
+          "500 g green beans, trimmed",
+          "80 ml olive oil",
+          "1 brown onion, thinly sliced",
+          "2 cloves garlic, thinly sliced",
+          "400 g tinned crushed tomatoes",
+          "125 ml water",
+          "1 tsp salt",
+          "2 tbsp flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Heat the oil in a wide saucepan with a lid over a medium heat and cook the onion for 8 to 10 minutes, until soft and translucent. Add the garlic and cook for a minute more.",
+          "Add the tomatoes, the water and the salt and bring to a simmer. Add the beans and turn them in the sauce until they are coated.",
+          "Cover and simmer gently for 40 to 50 minutes, stirring now and then, until the beans are soft throughout and have turned olive green. If the sauce dries out before they are soft, add a little more water.",
+          "Uncover and simmer for a few minutes more if the sauce is thin, until it clings to the beans. Stir in the parsley and taste for salt. Serve warm or at room temperature.",
+        ],
+      },
+      {
+        name: "Beetroot roasted in its skin, with vinegar",
+        serves: 4,
+        shows:
+          "Betalain pigments kept in the vegetable by cooking it whole and unpeeled, and kept bright by acid. The skin holds the colour in until the beetroot is cooked, and the vinegar, added while it is warm, keeps the cut surfaces a clear red-purple.",
+        ingredients: ["6 beetroot, scrubbed, leaves trimmed to 2 cm", "2 tbsp water", "2 tbsp red wine vinegar", "2 tbsp olive oil", "salt, to taste"],
+        steps: [
+          "Heat the oven to 200 °C (180 °C fan). Put the beetroot in a small baking dish with the water, cover the dish tightly with foil and roast for 50 to 70 minutes, until a knife slides into the largest beetroot without resistance.",
+          "Leave the beetroot until cool enough to handle, about 10 minutes, then rub off the skins with paper towel, wearing gloves if the stain is unwanted. Trim the tops and roots.",
+          "Cut the beetroot into wedges, and while they are still warm dress them with the vinegar, the oil and salt. Leave for 15 minutes before serving so that they take up the dressing.",
+        ],
+      },
+    ],
   },
   {
     slug: "potatoes-waxy-and-floury",
@@ -114,6 +156,10 @@ Waxy potatoes also differ in other ways that are less important to the cook. The
 
 A potato cannot reliably be classed by its appearance. Floury potatoes are often, but not always, long and rough-skinned; waxy ones are often small with smooth, thin skins. Since starch is denser than the rest of the tuber, floury potatoes are denser than waxy ones, and the two can be sorted by density: in a strong salt brine, floury potatoes sink and waxy ones float, and the dividing line shifts with the strength of the brine. Cooks more often learn the varieties by name, or cut a raw potato and look at it. A floury potato tends to be drier and more matte on its cut surface, and leaves a white starchy residue on the knife; a waxy one looks glassy and moist.
 
+## A short history
+
+The potatoes of the Andes, where the plant was domesticated, range from waxy, yellow-fleshed kinds to dry, floury ones, and Andean cooks have long chosen between them by use. Europe received only a small part of that range in the sixteenth century, and most of the varieties now grown were bred in Europe and North America from the nineteenth century onwards. Different cuisines settled on different ends of the scale. French cooking has generally preferred firm, waxy potatoes for sautéed potatoes, gratins and the warm potato salad dressed with oil and vinegar, *pommes à l'huile*. British and Irish cooking preferred the floury potato for mash, roast potatoes and chips. In North America the floury Russet Burbank, which descends from a seedling selected by the plant breeder Luther Burbank in the 1870s, became the standard baking potato and the potato of the frozen chip industry. Australian cooking took its habits from Britain, and the floury and all-round potatoes, Sebago above all, were for many decades the common potatoes of the Australian market.
+
 ## Australian varieties
 
 Australian greengrocers and supermarkets sell a fairly small number of varieties by name. Guides do not always agree where each one falls, and the account below says so where they differ.
@@ -132,6 +178,12 @@ Supermarket potatoes sold by use rather than variety are usually one of these: a
 
 **All-rounders** such as Desiree, Sebago, Coliban and Pontiac do most things adequately and serve the household that keeps one kind of potato for every purpose.
 
+## The gear
+
+A large saucepan and a sharp peeler are all most potato cooking requires. For mash, a **potato ricer**, which forces the cooked potato through a perforated plate, gives the smoothest result with the least damage to the cells; it is also useful for squeezing the water out of cooked spinach and for preparing potato for gnocchi. A **food mill**, a sieve with a turning blade, does the same work as a ricer and also purées tomatoes and soups while holding back skins and seeds, so it earns its place in more kitchens than the ricer does. A hand masher is adequate where a perfectly smooth mash is not required. A food processor or blender is unsuitable for potato in any form, because its blades rupture the cells.
+
+For roast potatoes, a heavy roasting tin or rimmed baking tray that does not buckle in a hot oven holds the fat at a steady temperature and browns the potatoes evenly. For chips, the requirements are those of deep frying generally: a heavy, deep pot and a thermometer.
+
 ## Mash and gluey potatoes
 
 When a cooked potato is mashed, its cells are separated from one another. If they are also broken open, the gelatinised starch inside escapes and forms a sticky paste, and the mash becomes gluey. Floury potatoes, whose cells separate readily, are more forgiving than waxy ones, but either can be ruined by a food processor or blender, whose blades rupture the cells. A ricer or a food mill, which presses the cells apart without breaking them, gives the smoothest mash, and a hand masher the next best. The potatoes are mashed while hot, when the cells separate most easily, and the butter is generally worked in before the milk, so that the fat coats the starch and limits its gluiness.
@@ -142,7 +194,73 @@ Potatoes keep best in a cool, dark, well-ventilated place, ideally between about
 
 Exposed to light, potatoes turn green under the skin. The green is chlorophyll and is harmless in itself, but it marks the conditions in which the tuber also produces *glycoalkaloids*, chiefly solanine, bitter compounds that are toxic in quantity. Green patches and any sprouts should be cut away generously, and a potato that is green throughout or tastes bitter should be discarded.`,
     sources: [MCGEE6, { work: "alexander" }, { work: "food-lab" }, { work: "fsanz" }],
-    related: ["potatoes", "starch", "roasting-vegetables", "plants-in-the-kitchen", "boiling-and-simmering", "gnocchi"],
+    related: ["potatoes", "starch", "roasting-vegetables", "plants-in-the-kitchen", "boiling-and-simmering", "gnocchi", "deep-frying"],
+    practice: [
+      {
+        name: "Mashed potatoes",
+        serves: 6,
+        shows:
+          "A floury potato's cells separating cleanly. The potatoes are dried before they are riced, the butter goes in before the milk to coat the starch, and the mash is stirred only until smooth, so that it stays light rather than gluey.",
+        ingredients: [
+          "1.2 kg floury potatoes, such as King Edward or Sebago, peeled and cut into 5 cm pieces",
+          "1 tbsp salt",
+          "100 g butter, cubed",
+          "200 ml milk",
+          "salt, to taste",
+        ],
+        steps: [
+          "Put the potatoes in a large saucepan, cover them with cold water by about 3 cm and add the salt. Bring to the boil, then lower the heat and simmer gently for 15 to 20 minutes, until a knife slides into a piece without resistance and the edges are beginning to crumble.",
+          "Warm the milk in a small saucepan. Drain the potatoes well and return them to the empty pan over a low heat for a minute or two, shaking the pan, until the surface water has steamed away.",
+          "Pass the potatoes through a ricer or a food mill back into the pan, or mash them with a hand masher until no lumps remain.",
+          "Stir in the butter with a wooden spoon until it has been absorbed, then add the warm milk a little at a time until the mash is as soft as you want it. Stir no more than is needed. Taste for salt and serve hot.",
+        ],
+      },
+      {
+        name: "Roast potatoes",
+        serves: 6,
+        shows:
+          "A floury potato's surface turned into a crust. Parboiling in slightly alkaline water and shaking the drained potatoes breaks their surface into a starchy paste, which fries in the hot fat into a thick, crisp shell around a soft interior.",
+        ingredients: [
+          "1.5 kg floury potatoes, peeled and cut into 5 cm pieces",
+          "2 l water",
+          "1 tbsp salt",
+          "½ tsp bicarbonate of soda",
+          "100 g duck fat",
+          "4 sprigs rosemary",
+          "salt, to taste",
+        ],
+        steps: [
+          "Heat the oven to 220 °C (200 °C fan). Put the duck fat in a heavy roasting tin and put the tin in the oven to heat.",
+          "Bring the water, the salt and the bicarbonate of soda to the boil in a large saucepan. Add the potatoes and simmer for about 10 minutes, until a knife meets little resistance at the edge of a piece but the centre is still firm.",
+          "Drain the potatoes and leave them in the colander for 2 or 3 minutes for the steam to escape. Shake the colander firmly a few times, until the edges of the potatoes are roughened and coated in a starchy paste.",
+          "Take the hot tin from the oven, add the potatoes carefully, since the fat will spit, and turn them to coat them. Spread them out so that they do not touch.",
+          "Roast for 20 minutes, then turn each piece and roast for a further 20 to 30 minutes, turning once more, until they are deep golden and crisp all over. Add the rosemary for the last 10 minutes. Season with salt and serve at once.",
+        ],
+      },
+      {
+        name: "Kipfler potato salad",
+        serves: 4,
+        shows:
+          "A waxy potato holding its shape. Sliced while warm, the kipflers stay whole and take up the dressing, where a floury potato would crumble into it.",
+        ingredients: [
+          "1 kg kipfler potatoes, scrubbed",
+          "1 tbsp salt",
+          "2 tbsp white wine vinegar",
+          "1 tsp Dijon mustard",
+          "60 ml olive oil",
+          "1 shallot, finely chopped",
+          "2 tbsp chives, finely chopped",
+          "2 tbsp flat-leaf parsley, chopped",
+          "salt, to taste",
+        ],
+        steps: [
+          "Put the potatoes in a saucepan, cover them with cold water and add the salt. Bring to the boil and simmer gently for 12 to 18 minutes, until a knife slides into the largest potato without resistance.",
+          "While they cook, whisk the vinegar, the mustard, the oil and the shallot together with a pinch of salt.",
+          "Drain the potatoes. While they are still warm, cut them into thick slices, peeling them first if you prefer, and toss them gently with the dressing. Leave for 15 minutes for the potatoes to absorb it.",
+          "Fold in the chives and parsley and taste for salt. Serve warm or at room temperature.",
+        ],
+      },
+    ],
   },
   {
     slug: "chillies-and-their-heat",
@@ -224,9 +342,21 @@ The oven's heat therefore has two tasks: to drive off surface moisture quickly a
 
 Besides flavouring the vegetables, the fat conducts heat from the hot tray to the surfaces in contact with it far more efficiently than air does, so the sides of the vegetables that lie against the metal brown deepest. It also coats the surface and keeps it from drying into a leathery skin before it has browned.
 
+## A short history
+
+In British and Australian cooking, vegetables were long roasted not on their own but in the tin with the meat, potatoes, pumpkin, parsnips and onions set around the joint to cook in its dripping. This is the roast dinner, or baked dinner, of Australian Sunday tradition, and roast pumpkin, a vegetable little roasted in Britain, is its most distinctively Australian member. The vegetables took on the flavour of the dripping, but they also shared the meat's moderate oven and the moisture it gave off, and browned more slowly than vegetables roasted on their own.
+
+The other tradition is Mediterranean: vegetables roasted by themselves with olive oil, or charred whole in the embers, as in the Catalan *escalivada* of eggplant, capsicum and onion and the smoky eggplant of baba ghanoush. Roasting a tray of vegetables alone, in a hot oven with oil, owes more to this second tradition, and it is the method by which brassicas, capsicum and eggplant are now most often roasted.
+
 ## Crowding
 
 The most common cause of pale, soft roast vegetables is a crowded tray. Pieces packed closely together release their water into the small spaces between them, the air around them becomes saturated with steam, and they cook in their own vapour rather than in dry heat. Each piece should sit in a single layer with a little space around it, and a large quantity of vegetables needs two trays, or one tray roasted in two batches. Low-sided roasting trays or baking trays let the moist air escape more freely than deep-sided dishes do.
+
+## The tray
+
+The best vessel for roasting vegetables is a heavy, rimmed baking tray of aluminium or steel, large enough to hold the vegetables in one layer with room between them. A low rim keeps the pieces and the fat on the tray without trapping steam, and a heavy gauge resists buckling at high temperatures, which would pool the oil at one end. Dark trays absorb more of the oven's radiant heat and brown the undersides faster than shiny ones. The same tray serves for biscuits, oven chips, toasting nuts and roasting a spatchcocked chicken, and two of them are more useful than any specialised roasting dish. A deep roasting tin suits a joint of meat, whose juices it must catch, but it holds steam around vegetables.
+
+Baking paper prevents sticking and makes cleaning easy, at the cost of slightly less browning where the vegetables touch it. Silicone mats insulate the vegetables from the hot metal and brown them poorly.
 
 ## The method
 
@@ -280,6 +410,54 @@ Vegetables that cook at different rates can share a tray if they are cut to suit
       "pumpkin",
     ],
     related: ["roasting", "maillard-reaction", "roasting-tin", "potatoes-waxy-and-floury", "oils-and-their-smoke-points", "vegetable-cooking-times"],
+    practice: [
+      {
+        name: "A tray of roast root vegetables",
+        serves: 4,
+        shows:
+          "A mixed tray managed by size and timing. The dense roots go in first and the onions after them, every piece is cut to suit its density, and the tray is left alone until the undersides have browned.",
+        ingredients: [
+          "4 carrots, peeled and cut into 6 cm batons",
+          "3 parsnips, peeled, quartered lengthwise and cored if woody",
+          "500 g Jap pumpkin, seeded and cut into 4 cm wedges, skin on",
+          "2 red onions, cut into wedges through the root",
+          "3 tbsp olive oil",
+          "1 tsp salt",
+          "4 sprigs thyme",
+          "1 tbsp red wine vinegar",
+        ],
+        steps: [
+          "Heat the oven to 220 °C (200 °C fan) with a large rimmed baking tray inside.",
+          "Toss the carrots and parsnips with 2 tablespoons of the oil and half the salt. Spread them on the hot tray, cut faces down, and roast for 15 minutes.",
+          "Meanwhile toss the pumpkin and onions with the remaining oil and salt. Add them to the tray, keeping the pieces apart, and use a second tray if they will not fit in a single layer.",
+          "Roast for 15 minutes more, then turn the vegetables, scatter over the thyme and roast for a further 10 to 15 minutes, until a knife slides easily into the thickest pieces of carrot and pumpkin and the edges are well browned.",
+          "Sprinkle the vinegar over the hot vegetables, taste for salt and serve.",
+        ],
+      },
+      {
+        name: "Roast cauliflower with tahini and lemon",
+        serves: 4,
+        shows:
+          "High-heat roasting of a brassica. At 230 °C the florets brown deeply and turn sweet and nutty in twenty-five minutes, before the sulfurous flavours of long cooking have time to develop.",
+        ingredients: [
+          "1 cauliflower, cut into florets, the stalk peeled and sliced",
+          "3 tbsp olive oil",
+          "1 tsp ground cumin",
+          "1 tsp salt",
+          "2 tbsp tahini",
+          "2 tbsp lemon juice",
+          "2 tbsp water",
+          "1 clove garlic, crushed",
+          "2 tbsp flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Heat the oven to 230 °C (210 °C fan). Toss the cauliflower with the oil, the cumin and the salt, and spread it on a large rimmed baking tray with a cut face of each floret against the metal.",
+          "Roast for 15 minutes without turning, until the undersides are deep brown. Turn the florets and roast for 8 to 10 minutes more, until a knife slides into the stalks and the tips are charred in places.",
+          "Whisk the tahini, the lemon juice, the water and the garlic with a pinch of salt until smooth and pourable, adding a little more water if it is thick.",
+          "Pile the cauliflower on a plate, spoon over the tahini sauce and scatter with the parsley.",
+        ],
+      },
+    ],
   },
   {
     slug: "alliums",
@@ -298,6 +476,10 @@ All the alliums share a particular chemistry. Their cells hold odourless sulfur-
 
 Heat destroys the enzyme and transforms the pungent compounds into milder ones, some with a meaty, savoury character. Alliums also contain substantial amounts of sugar and of fructans, chains of fructose that break down into sweeter sugars with long, gentle cooking. An onion sweated slowly in butter becomes soft, translucent and sweet, and one cooked longer still, until its sugars brown, becomes the deep, jammy base of French onion soup.
 
+## A short history
+
+The onion is among the oldest cultivated vegetables. It was grown in Mesopotamia and Egypt by the third millennium BC, and Herodotus, writing in the fifth century BC, reported an inscription on the Great Pyramid recording the sums spent on radishes, onions and garlic for its builders. Because the dry bulb keeps for months and travels well, the onion went wherever farming did, and nearly every cuisine has a dish in which it is the principal ingredient rather than a seasoning: the French onion soup of the Paris markets, the Alsatian onion tart, the onion *bhaji* of India, and the crisp fried shallots scattered over the noodle and rice dishes of South-East Asia. The cooking of India and much of the Middle East begins a great many dishes by browning onions slowly in fat until they are dark and sweet, and the Mexican kitchen uses white onion raw and charred in its salsas.
+
 ## Cooking
 
 How an allium is cooked depends on the effect wanted. Sweated, that is cooked gently in fat with little or no colour, it softens and turns sweet, the usual start to a soup, a risotto or a braise. Over higher heat it browns, developing the flavours of the Maillard reaction and caramelisation that gravies, curries and much Asian frying rely on. Cooked slowly for forty-five minutes or more, onions collapse into the soft brown mass of caramelised onions. Raw and finely cut, alliums give sharpness to salads, salsas and dressings; their bite is tempered by soaking the cut onion briefly in cold water, by salting it, or by steeping it in lime juice or vinegar.
@@ -305,6 +487,12 @@ How an allium is cooked depends on the effect wanted. Sweated, that is cooked ge
 Cutting onions brings tears because the irritant compound rises from the broken cells to the eyes. A sharp knife, which crushes fewer cells than a blunt one, helps, and so does chilling the onion for half an hour beforehand, which slows the reaction and the escape of the vapour.
 
 Garlic browns much faster than onion, because its pieces are small and dense in sugar, and burnt garlic is acrid. Where both go into the pan, the onion is generally softened first and the garlic added for the last minute or two.
+
+## The gear
+
+A sharp cook's knife and a board are all an onion needs, and the technique of cutting it is given under dicing an onion. A **mandoline** slices onions into even, very thin rings quickly, and serves equally for potatoes, cabbage, fennel and cucumber; its blade is dangerous, and the hand guard that comes with it should be used. A food processor chops onions fast but unevenly, and bruises them, so that they give up more juice and taste sharper than onions cut by hand; it suits a large quantity destined for long cooking. Onion goggles and the various holders and choppers sold for onions do one job each, and a sharp knife does it as well.
+
+For caramelising onions in quantity, a wide, heavy pan or pot spreads them in a shallow layer, so that their water evaporates and they brown evenly rather than stewing.
 
 ## Choosing among them
 
@@ -323,7 +511,21 @@ Dry bulb onions, shallots and garlic keep best in a cool, dark, dry and airy pla
       { title: "Garlic", members: ["garlic"] },
     ],
     sources: [MCGEE6, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["dicing-an-onion", "sweat", "caramelisation", "mirepoix", "plants-in-the-kitchen", "chives"],
+    related: ["dicing-an-onion", "sweat", "caramelisation", "mirepoix", "plants-in-the-kitchen", "chives", "quick-pickles"],
+    practice: [
+      {
+        name: "Quick-pickled red onions",
+        serves: 8,
+        shows:
+          "The bite of a raw allium tempered by acid. Within half an hour the vinegar softens the onion's sharpness and turns its anthocyanin pigments from purple to a bright pink.",
+        ingredients: ["2 red onions, thinly sliced into rings", "125 ml red wine vinegar", "125 ml water", "1 tbsp caster sugar", "1 tsp salt"],
+        steps: [
+          "Pack the onion rings into a clean 500 ml jar.",
+          "Warm the vinegar, the water, the sugar and the salt in a small saucepan, stirring, until the sugar and salt have dissolved. Pour the liquid over the onions and press them down so that they are covered.",
+          "Leave for at least 30 minutes at room temperature, until the onions have softened and turned pink. Serve with tacos, grilled meat, salads or sandwiches. Keep in the refrigerator and use within two weeks.",
+        ],
+      },
+    ],
   },
   {
     slug: "brown-onion",
@@ -512,6 +714,10 @@ An intact clove has little smell. When it is cut or crushed, the enzyme alliinas
 
 Cooking changes garlic markedly. Gently fried, it becomes nutty and sweet. Fried too hot or too long, it browns in seconds and turns bitter, and garlic is generally added to the pan after onions, for the last minute of their cooking. Roasted or simmered whole, in the skin, the cloves become soft, sweet and spreadable, with little pungency, since the enzyme is destroyed by heat before the cells are broken. Chopped garlic in pickles and acidic mixtures sometimes turns blue-green, a harmless reaction of its sulfur compounds with amino acids.
 
+## A short history
+
+Garlic was grown in Egypt and Mesopotamia in antiquity, and the Greeks and Romans regarded it as a food of labourers, soldiers and sailors, strong in flavour and thought to give strength. It became a defining flavour of the cooking of the Mediterranean, in the *aïoli* of Provence, the *ajo blanco* and *sopa de ajo* of Spain and the *skordalia* of Greece, of Korea, where it is eaten raw and pickled as well as cooked, and of much of China, India and South-East Asia. In Australia it was used sparingly in the Anglo-Celtic home cooking of the first half of the twentieth century, and came into everyday use with the cooking of the Italian, Greek and Asian communities after the Second World War.
+
 ## Types
 
 Garlic varieties are broadly divided into *hardneck* types, which send up a stiff flowering stem and have a single ring of large cloves around it, and *softneck* types, which do not flower and have several layers of cloves, including small inner ones. Softnecks generally keep longer and are the usual commercial garlic. Purple-skinned and so-called Russian garlics are hardnecks favoured for their flavour. *Black garlic* is whole garlic held at a moderate heat and high humidity for several weeks, until it turns black, soft and sweet, with flavours of balsamic vinegar and dried fruit.
@@ -522,11 +728,29 @@ Much of the garlic sold in Australia is imported, a large part of it from China 
 
 ## Buying and storage
 
-A good bulb is hard and heavy for its size, with tight, dry skins and no soft or shrivelled cloves. Green shoots in the centre of older cloves taste bitter and may be removed. Garlic keeps for weeks to months in a cool, dry, dark and airy place; in the refrigerator it tends to sprout. Peeled garlic stored in oil at room temperature can allow the growth of the bacteria that cause botulism, and garlic in oil made at home should be refrigerated and used within a few days.`,
+A good bulb is hard and heavy for its size, with tight, dry skins and no soft or shrivelled cloves. Green shoots in the centre of older cloves taste bitter and may be removed. Garlic keeps for weeks to months in a cool, dry, dark and airy place; in the refrigerator it tends to sprout. Peeled garlic stored in oil at room temperature can allow the growth of the bacteria that cause botulism, and garlic in oil made at home should be refrigerated and used within a few days.
+
+## The gear
+
+A clove of garlic can be prepared with a knife alone: crushed under the flat of the blade to loosen its skin, then sliced, chopped, or chopped and worked with a pinch of salt against the board into a smooth paste. A **garlic press** produces a similar paste quickly, but it does only that one job and is awkward to clean. A **fine rasp grater**, of the kind sold under the Microplane name, grates garlic to a pulp as well as a press does, and also zests citrus and grates ginger, nutmeg and hard cheese, so it earns its drawer where the press does not. A **mortar and pestle** is the traditional tool for aïoli, pesto and the spice pastes of Thai and Indian cooking, in which garlic is pounded with other ingredients.`,
     substitutes: [{ slug: "shallot", name: "Shallot", note: "Much milder; for a dressing" }],
     months: [11, 12, 1, 2],
     sources: [MCGEE6, { work: "alexander" }, { work: "thesaurus" }],
-    related: ["alliums", "mayonnaise-and-aioli", "pesto", "plants-in-the-kitchen"],
+    related: ["alliums", "mayonnaise-and-aioli", "pesto", "plants-in-the-kitchen", "mortar-and-pestle"],
+    practice: [
+      {
+        name: "Roast garlic",
+        serves: 8,
+        shows:
+          "Garlic cooked before its cells are broken. Roasted whole, the enzyme is destroyed by heat before it can make allicin, and the cloves become soft, sweet and mild enough to spread on bread.",
+        ingredients: ["4 heads garlic", "2 tbsp olive oil", "salt, to taste"],
+        steps: [
+          "Heat the oven to 180 °C (160 °C fan). Cut about 1 cm off the top of each head of garlic to expose the tips of the cloves.",
+          "Set the heads on a sheet of foil, drizzle the cut surfaces with the oil and sprinkle with salt. Wrap them loosely and roast for 45 to 60 minutes, until the cloves are soft when pressed and golden brown at their tips.",
+          "Squeeze the cloves from their skins to spread on bread, stir into mash or a sauce, or whisk into a dressing. Keep any left over in a covered container in the refrigerator and use within three days.",
+        ],
+      },
+    ],
   },
   {
     slug: "brassicas",
@@ -652,6 +876,10 @@ A good cauliflower is heavy for its size, with a firm, tightly packed white or c
     aka: ["cabbages", "green cabbage", "savoy cabbage", "red cabbage", "drumhead cabbage", "sugarloaf cabbage"],
     body: `A cabbage is a terminal bud swollen into a tight head of overlapping leaves, and it is among the oldest cultivated forms of *Brassica oleracea*. It has been a staple of northern and eastern European cooking for centuries, since it grows in cool climates, stands in the field through winter and keeps for months after harvest.
 
+## A short history
+
+Cabbage was eaten by the Greeks and Romans, and Cato the Elder praised it above all other vegetables, but the dense, round-headed cabbage familiar today was developed in northern Europe during the Middle Ages. Its capacity to keep, raw or fermented, made it the winter vegetable of the cold north and east. Salted and fermented, it became the *sauerkraut* of Germany and central Europe and the sour cabbage of Russia and Poland; its leaves wrap the stuffed cabbage rolls found from Poland to Lebanon; and Irish and English cooking paired it with bacon and corned beef. The word *coleslaw* comes from the Dutch *koolsla*, cabbage salad, which Dutch settlers brought to New York. In East Asia the wombok, a different species, took the same place, salted and fermented with chilli and garlic as Korean *kimchi*.
+
 ## Kinds
 
 Several forms are sold in Australia. **Drumhead** cabbage is the familiar large, round, smooth-leaved green cabbage, dense and crisp. **Sugarloaf** cabbage has a pointed, conical head of looser, more tender leaves and a sweeter flavour. **Savoy** cabbage has deep green, deeply crinkled leaves and a loose head; it is the most tender and mildest of the European cabbages and holds its shape well in cooking. **Red** cabbage has dense purple-red leaves and a slightly peppery flavour. The **wombok**, or Chinese cabbage, sold in Australia also as napa cabbage, is a different species, *Brassica rapa*, with long, pale, crinkled leaves and a mild, sweet, juicy flesh; it is the cabbage of kimchi and of many Chinese dishes.
@@ -664,7 +892,11 @@ Red cabbage changes colour with acidity. Its anthocyanin pigments turn blue or g
 
 ## Buying and storage
 
-A good cabbage is heavy for its size, with crisp, unblemished outer leaves, and in the case of drumhead and red cabbage, a tight, solid head. Whole cabbages keep for two weeks or more in the refrigerator, much longer than leafy greens. Cut halves and quarters should be wrapped closely and used within a few days. Cabbage is sold throughout the year in Australia and is at its best and cheapest in the cooler months, from late autumn into early spring.`,
+A good cabbage is heavy for its size, with crisp, unblemished outer leaves, and in the case of drumhead and red cabbage, a tight, solid head. Whole cabbages keep for two weeks or more in the refrigerator, much longer than leafy greens. Cut halves and quarters should be wrapped closely and used within a few days. Cabbage is sold throughout the year in Australia and is at its best and cheapest in the cooler months, from late autumn into early spring. A quarter of a large drumhead, about 800 g, makes coleslaw for six.
+
+## The gear
+
+A long, sharp cook's knife shreds cabbage finely enough for any purpose: the head is quartered through the core, the core cut out, and each quarter laid flat and sliced as thinly as possible. A mandoline gives finer and more even shreds for coleslaw more quickly. A wide, heavy pot with a lid suits a braise of cabbage, which goes in bulky and cooks down to half its volume or less.`,
     substitutes: [
       { slug: "brussels-sprouts", name: "Brussels sprouts", note: "Shredded, for a slaw" },
       { slug: "kale", name: "Kale", note: "Stronger and chewier" },
@@ -672,6 +904,30 @@ A good cabbage is heavy for its size, with crisp, unblemished outer leaves, and 
     months: winter,
     sources: [MCGEE6, { work: "alexander" }, { work: "katz" }],
     related: ["brassicas", "lacto-fermentation", "braising", "plants-in-the-kitchen", "osmosis"],
+    practice: [
+      {
+        name: "Coleslaw",
+        serves: 6,
+        shows:
+          "Raw cabbage softened by salt. An hour with salt and sugar draws water from the shreds by osmosis, so that they become pliable but stay crisp, and the dressing is not diluted by the water they would otherwise release in the bowl.",
+        ingredients: [
+          "800 g green cabbage, finely shredded",
+          "2 tsp salt",
+          "1 tsp caster sugar",
+          "1 carrot, coarsely grated",
+          "3 spring onions, thinly sliced",
+          "80 g mayonnaise",
+          "1 tbsp apple cider vinegar",
+          "1 tsp Dijon mustard",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Toss the cabbage with the salt and the sugar in a colander set over a bowl. Leave it for an hour, tossing once or twice, until it has wilted and a good deal of liquid has collected in the bowl.",
+          "Gather the cabbage in a clean tea towel and squeeze it firmly to press out as much liquid as you can.",
+          "Whisk the mayonnaise, the vinegar and the mustard together in a large bowl. Add the cabbage, the carrot and the spring onions and toss well. Season with pepper and taste before adding any more salt, since the cabbage will already carry some. It keeps, covered and refrigerated, for a day.",
+        ],
+      },
+    ],
   },
   {
     slug: "brussels-sprouts",
@@ -700,6 +956,47 @@ Good sprouts are firm, compact and bright green, with tightly wrapped leaves and
     months: [5, 6, 7, 8],
     sources: [MCGEE6, { work: "alexander" }, { work: "food-lab" }],
     related: ["brassicas", "roasting-vegetables", "sauteing", "pancetta"],
+    practice: [
+      {
+        name: "Pan-roasted Brussels sprouts with pancetta",
+        serves: 4,
+        shows:
+          "A brassica cooked briefly and browned rather than boiled. The cut faces caramelise in the pan, a few minutes under a lid cooks the cores through before the sulfur compounds develop, and the bitterness is balanced by the fat and salt of the pancetta and a little acid.",
+        ingredients: [
+          "500 g Brussels sprouts, trimmed and halved",
+          "1 tbsp olive oil",
+          "100 g pancetta, diced",
+          "3 tbsp water",
+          "salt, to taste",
+          "1 tbsp apple cider vinegar",
+        ],
+        steps: [
+          "Heat the oil in a large, heavy frying pan over a medium heat and cook the pancetta for about 5 minutes, until its fat has rendered and it is crisp. Lift it out with a slotted spoon, leaving the fat in the pan.",
+          "Raise the heat to medium-high. Lay the sprouts in the pan cut side down in a single layer, in two batches if necessary, and cook without moving them for 4 to 5 minutes, until the cut faces are deep brown.",
+          "Season with salt, add the water and cover the pan. Cook for 3 to 4 minutes, until a knife passes easily through the core of a sprout.",
+          "Uncover, let any remaining water evaporate, then return the pancetta to the pan, add the vinegar and toss. Serve at once.",
+        ],
+      },
+      {
+        name: "Shaved Brussels sprout salad",
+        serves: 4,
+        shows:
+          "The same vegetable raw, where slicing it releases its mustard oils and gives a pleasant sharpness. Lemon, olive oil, cheese and nuts supply the acid, fat and salt that balance it.",
+        ingredients: [
+          "400 g Brussels sprouts, trimmed",
+          "2 tbsp lemon juice",
+          "3 tbsp olive oil",
+          "½ tsp salt",
+          "40 g parmesan, shaved",
+          "40 g walnuts, toasted and roughly chopped",
+        ],
+        steps: [
+          "Slice the sprouts as thinly as possible, 1 to 2 mm, with a sharp knife or on a mandoline, and separate the slices into a large bowl.",
+          "Whisk the lemon juice, the oil and the salt together, pour over the sprouts and toss well. Leave for 10 minutes, so that the dressing softens them slightly.",
+          "Toss again, taste for salt and lemon, and scatter with the parmesan and the walnuts.",
+        ],
+      },
+    ],
   },
   {
     slug: "kale",
@@ -872,6 +1169,10 @@ Potatoes are stored in a cool, dark, airy place, in a paper or hessian bag rathe
     aka: ["sweet potatoes", "sweetpotato", "sweetpotatoes", "kumara", "kumaras", "gold sweet potato", "purple sweet potato"],
     body: `Despite its name, the sweet potato, *Ipomoea batatas*, is no relation of the potato: it is the tuberous root of a trailing vine of the morning glory family, native to tropical Central and South America. It is called *kumara* in New Zealand, a name also used in Australia, and in the United States the orange-fleshed kinds are often, and incorrectly, called *yams*. True yams are the tubers of an unrelated tropical plant and are seldom sold in Australia.
 
+## A short history
+
+The sweet potato was domesticated in tropical America several thousand years ago, and it is one of the few crops that crossed the Pacific before Europeans did: its remains have been found in Polynesia from centuries before Columbus, and Māori voyagers brought the kumara to New Zealand, where it became their principal cultivated food. Spanish and Portuguese traders carried it from the Americas to Europe, Africa and Asia in the sixteenth century. It became a staple of southern China and of Japan, where *yaki-imo*, sweet potatoes baked slowly over hot stones, are sold from street carts in winter, and in the American South it is baked, mashed and candied for Thanksgiving. Across Africa and Papua New Guinea it remains a staple food rather than a side dish.
+
 ## Kinds
 
 Three kinds are commonly sold in Australia. The **gold** sweet potato, with copper skin and deep orange flesh, is by far the most common and is moist and sweet when cooked. **Red** sweet potatoes, with red-purple skin and white or cream flesh, are drier, starchier and less sweet, closer in texture to a floury potato. **Purple** sweet potatoes have purple flesh as well as skin, coloured by anthocyanins, and are dense and mildly sweet. Most Australian sweet potatoes are grown in Queensland, around Bundaberg, and in northern New South Wales, and they are available throughout the year.
@@ -889,6 +1190,45 @@ Choose firm, heavy sweet potatoes with smooth, unbroken skins and no soft or sun
     ],
     sources: [MCGEE6, { work: "alexander" }],
     related: ["roasting-vegetables", "plants-in-the-kitchen", "pumpkin", "potatoes"],
+    practice: [
+      {
+        name: "Baked sweet potatoes",
+        serves: 4,
+        shows:
+          "The starch-converting enzyme given time to work. Baked whole, the flesh passes slowly through the range in which the enzyme is active, and comes out soft and syrupy, markedly sweeter than a sweet potato boiled or microwaved.",
+        ingredients: [
+          "4 gold sweet potatoes, each about 300 g, scrubbed",
+          "40 g butter",
+          "salt, to taste",
+          "80 g sour cream",
+          "2 spring onions, thinly sliced",
+        ],
+        steps: [
+          "Heat the oven to 180 °C (160 °C fan). Prick each sweet potato three or four times with a fork and set them on a tray lined with baking paper, since they leak a sticky syrup as they cook.",
+          "Bake for 60 to 75 minutes, until they are completely soft when squeezed and the syrup is bubbling from the holes.",
+          "Split each one lengthwise, press the ends to open it, and fill with butter, a pinch of salt, the sour cream and the spring onions.",
+        ],
+      },
+      {
+        name: "Roast sweet potato wedges with lime",
+        serves: 4,
+        shows:
+          "Sugar in the flesh, which browns faster than a potato's starch. The wedges are cut thick and turned once, and they brown and soften within half an hour, but they will not crisp as potato does.",
+        ingredients: [
+          "1 kg gold sweet potatoes, scrubbed and cut into wedges about 3 cm thick at the skin",
+          "2 tbsp olive oil",
+          "1 tsp smoked paprika",
+          "1 tsp salt",
+          "1 lime, cut into wedges",
+        ],
+        steps: [
+          "Heat the oven to 220 °C (200 °C fan) and line a large rimmed baking tray with baking paper, to which the sugary juices will not stick.",
+          "Toss the wedges with the oil, the paprika and the salt. Spread them on the tray on a cut face, with space between them.",
+          "Roast for 15 minutes, turn them onto the other cut face and roast for 10 to 15 minutes more, until a knife slides in easily and the edges are browned. Watch the thin tips, which can burn.",
+          "Squeeze over some of the lime and serve with the rest.",
+        ],
+      },
+    ],
   },
   {
     slug: "carrot",
@@ -916,6 +1256,47 @@ Good carrots are firm, smooth and brightly coloured, without cracks, soft patche
     ],
     sources: [MCGEE6, { work: "alexander" }],
     related: ["mirepoix", "roasting-vegetables", "vegetable-stock", "parsnip", "plants-in-the-kitchen"],
+    practice: [
+      {
+        name: "Glazed carrots",
+        serves: 4,
+        shows:
+          "A root cooked in just enough liquid. The water softens the carrots in the time it takes to evaporate, and what is left of the butter and sugar becomes a glaze, coloured orange by the carotene it has dissolved.",
+        ingredients: [
+          "600 g carrots, peeled and cut into 1 cm diagonal slices",
+          "250 ml water",
+          "30 g butter",
+          "2 tsp caster sugar",
+          "½ tsp salt",
+          "1 tbsp flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Put the carrots in a wide frying pan in a single layer with the water, the butter, the sugar and the salt. The water should come about level with the carrots.",
+          "Bring to the boil and cook uncovered over a medium-high heat for 12 to 15 minutes, shaking the pan now and then, until the carrots are tender and the liquid has reduced to a syrupy glaze. If the liquid runs out before the carrots are tender, add a little more water; if they are tender first, raise the heat to boil it off.",
+          "Toss the carrots to coat them in the glaze, scatter with the parsley and serve.",
+        ],
+      },
+      {
+        name: "Carrot and ginger soup",
+        serves: 4,
+        shows:
+          "The fat-soluble pigment and a dense root softened by simmering. Half an hour in stock lets the carrots be puréed smooth, and the butter and cream dissolve their carotene and deepen the soup's colour.",
+        ingredients: [
+          "30 g butter",
+          "1 brown onion, chopped",
+          "1 tbsp ginger, finely grated",
+          "800 g carrots, peeled and sliced",
+          "1 l vegetable stock",
+          "salt, to taste",
+          "60 ml thickened cream",
+        ],
+        steps: [
+          "Melt the butter in a large saucepan over a medium heat and cook the onion for about 8 minutes, until soft. Add the ginger and cook for a minute.",
+          "Add the carrots, the stock and a good pinch of salt. Bring to the boil, then cover and simmer for 25 to 30 minutes, until the carrots crush easily against the side of the pan.",
+          "Blend until smooth, with a stick blender in the pan or in batches in a jug blender with the lid vented. Stir in the cream, thin with a little water if the soup is too thick, and taste for salt.",
+        ],
+      },
+    ],
   },
   {
     slug: "beetroot",

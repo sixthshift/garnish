@@ -727,28 +727,6 @@ Food that burns outside while still raw inside was too close to the element, or 
           "Rest the cutlets for 3 minutes and serve with the lemon wedges.",
         ],
       },
-      {
-        name: "Cauliflower cheese",
-        serves: 6,
-        shows:
-          "The grill used to brown a dish that is already cooked and hot. The grill heats only the surface, so the cauliflower and sauce go under it hot, and the dish stays only until the top has blistered.",
-        ingredients: [
-          "1 kg cauliflower, cut into florets",
-          "40 g butter",
-          "40 g plain flour",
-          "500 ml milk",
-          "1 tsp Dijon mustard",
-          "130 g cheddar, grated",
-          "salt, to taste",
-          "1 pinch nutmeg, grated",
-        ],
-        steps: [
-          "Cook the cauliflower in a large pot of boiling salted water for 5 to 6 minutes, until a knife passes through the stems with a little resistance. Drain it well and spread it in a shallow metal or ceramic baking dish of about 2 litres.",
-          "Melt the butter in a saucepan over a medium heat, stir in the flour and cook for 1 to 2 minutes without letting it colour. Whisk in the milk a little at a time, then bring to a simmer, stirring, and cook for 3 to 4 minutes until thickened and smooth.",
-          "Take the sauce off the heat and stir in the mustard and 100 g of the cheese until melted. Season with salt and the nutmeg, pour it over the hot cauliflower and scatter over the remaining cheese.",
-          "Set the rack so that the top of the dish is about 10 cm from the element, preheat the grill on high for 5 minutes, and grill the dish for 3 to 5 minutes, watching it throughout, until the top is blistered and golden in patches. Rest for 5 minutes before serving.",
-        ],
-      },
     ],
   },
   {

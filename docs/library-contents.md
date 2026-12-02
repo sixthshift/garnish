@@ -261,6 +261,10 @@ The tables and lists a cook looks something up in.
 - Doneness temperatures **(in)** · oven temperatures (fan and conventional, °C and gas marks) · smoke points · the classic cuts · boiled eggs · rice ratios · baking ratios · conversions (cups, spoons, Australian 20 ml tablespoon) · substitutions (buttermilk, self-raising, eggs) · table
 - **The seasons (in)** · calendar
 
+### 16. Drinks
+
+Coffee and tea as families with their kinds, brewing each, steaming milk, cocoa, cordials, ginger beer, milkshakes, eggnog and mulled wine (2026-12-02; `library-lessons.md`).
+
 ## Added in the second round
 
 - **The kitchen:** slow cooker, air fryer, microwave oven, food processor and blender, stand mixer, mortar and pestle, chopping boards, rice cooker.
@@ -282,3 +286,7 @@ The tables and lists a cook looks something up in.
 4. Then chapter by chapter, most used first: heat and its methods, meat, vegetables, stocks and sauces, eggs, grains, pantry, food safety, fish, poultry, baking, preserving, the kitchen, reference.
 
 Written: 511 entries, about 250,000 words, across the fifteen chapters.
+
+## Added with the lessons
+
+The ✚ entries of `library-lessons.md` (2026-12-02): foams; equipping a small kitchen, graters and mandolines; chicken soup, French onion soup, chowder; mince, sausages, ribs, jerky, pot roasting; turkey, fried chicken, chicken wings; fish cakes, cooking a whole fish; soufflés, cheesecake, melting cheese; salads, cooking green vegetables, okra; porridge and oats, popcorn; pound cake and butter cakes, doughnuts, cornbread and quick breads, brownies, flatbreads, bagels and pretzels, fudge and toffee, crumbles and cobblers; drying, bottling and canning, chutneys and relishes, flavoured vinegars and oils; and chapter 16.

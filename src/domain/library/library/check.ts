@@ -27,6 +27,7 @@ export function libraryProblems(entries: readonly Entry[]): string[] {
     if (value !== undefined && value.trim() === "") problems.push(`${from.slug}: ${what} is blank`);
   };
 
+  const practised = new Map<string, string>();
   for (const entry of entries) {
     filled(entry, entry.name, "the name");
     filled(entry, entry.summary, "the summary");
@@ -43,6 +44,14 @@ export function libraryProblems(entries: readonly Entry[]): string[] {
       filled(entry, source.where, "where in a source");
     }
     for (const practice of entry.practice ?? []) {
+      // A dish is worked once, in the lesson it shows best; another lesson points to it.
+      const dish = practice.name
+        .toLowerCase()
+        .replace(/[^a-z]+/g, " ")
+        .trim();
+      const first = practised.get(dish);
+      if (first) problems.push(`${entry.slug}: "${practice.name}" is already practised in ${first}`);
+      else practised.set(dish, entry.slug);
       filled(entry, practice.name, "a practice recipe's name");
       filled(entry, practice.shows, `what "${practice.name}" shows`);
       if (practice.ingredients.length === 0 || practice.steps.length === 0) problems.push(`${entry.slug}: "${practice.name}" needs ingredients and steps`);

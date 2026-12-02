@@ -81,6 +81,16 @@ Pesto was made in a marble mortar with a wooden pestle long before blenders exis
 
 Hazan accepts the food processor for convenience and makes it work by beating the grated cheese, and some softened butter, into the sauce by hand after the blending rather than processing them, which gives a creamier sauce. A cook without the patience for the whole process in a mortar can pound the garlic and basil there and finish the rest by hand, which keeps most of the advantage.
 
+## A short history
+
+Sauces of garlic pounded with cheese, herbs and oil are old in Liguria and its neighbours; the Genoese *agliata*, of garlic pounded with bread and vinegar, is one, and the Provençal *pistou* a near cousin of the basil sauce. The basil sauce in its present form is usually dated to the nineteenth century, and the recipe most often cited as the first in print is in Giovanni Battista Ratto's *La Cuciniera Genovese* of 1863. It remained a regional sauce until the second half of the twentieth century, when it spread first through Italy and then abroad, and in Australia it became, with the jar sold in every supermarket, one of the most familiar Italian sauces of all.
+
+## Choosing basil and the mortar
+
+Basil is at its best in Australia from late spring to early autumn, and a pesto is a summer sauce. The leaves wanted are small to medium, tender and bright green, from plants not yet flowering; large, leathery leaves and those from plants gone to seed taste of mint and clove and turn the sauce bitter. Genoese basil can be grown from seed or bought as seedlings from nurseries. About 60 g of leaves, the picked leaves of about two large bunches, makes pesto for four.
+
+A mortar for pesto should be heavy and wide enough to work a handful of leaves, about 18 cm across or more, and made of stone; marble is traditional, and granite, the usual Thai mortar, serves as well. A small or light mortar slides about and spills. The same mortar pounds curry pastes, spice mixtures and aïoli, which is the argument for giving it room.
+
 ## Method
 
 For about 4 servings of pasta.
@@ -106,6 +116,54 @@ Sicily's *pesto alla trapanese* pounds almonds, garlic, basil and raw tomato wit
     sources: [{ work: "hazan" }, { work: "peterson" }, { work: "mcgee", where: "Chapter 11, Sauces" }, { work: "thesaurus" }],
     suits: ["pasta", "linguine", "gnocchi", "green-beans", "potatoes"],
     related: ["basil", "mortar-and-pestle", "salsa-verde-and-chimichurri", "parmesan", "sauces-beyond-the-classics", "cooking-pasta"],
+    practice: [
+      {
+        name: "Trofie with pesto, potatoes and green beans",
+        serves: 4,
+        shows:
+          "Pesto made in the mortar and served as it is in Liguria. The potatoes and beans are cooked in the pasta's own pot, the pesto is loosened with the starchy cooking water, and nothing is heated after the sauce goes on.",
+        ingredients: [
+          "1 clove garlic, peeled",
+          "½ tsp coarse salt",
+          "30 g pine nuts",
+          "60 g basil leaves",
+          "40 g parmesan, finely grated",
+          "15 g pecorino, finely grated",
+          "90 ml extra virgin olive oil",
+          "200 g waxy potatoes, peeled and cut into 1.5 cm cubes",
+          "400 g dried trofie or trenette",
+          "150 g green beans, trimmed and cut into 4 cm lengths",
+          "salt, to taste",
+        ],
+        steps: [
+          "Pound the garlic with the coarse salt in a mortar to a paste. Add the pine nuts and pound them to a coarse paste.",
+          "Add the basil a handful at a time and grind it against the sides of the mortar with a circular motion of the pestle until the leaves are reduced to a green paste. Stir in the cheeses, then work in the oil a little at a time until the pesto is loose and glossy.",
+          "Bring a large pot of well-salted water to the boil. Add the potatoes and boil for 5 minutes, then add the pasta. Add the beans for the last 5 minutes of the pasta's cooking time.",
+          "Scoop out a cupful of the cooking water, then drain the pasta, potatoes and beans. Turn them into a warm bowl with the pesto and 2 to 3 tablespoons of the water, and toss until the sauce coats everything. Serve at once.",
+        ],
+      },
+      {
+        name: "Pesto alla trapanese",
+        serves: 4,
+        shows:
+          "The range of the method. The Sicilian pesto pounds almonds and raw tomato with the basil and garlic, so the same technique gives a lighter, sweeter sauce for a summer pasta.",
+        ingredients: [
+          "50 g blanched almonds, lightly toasted",
+          "2 cloves garlic, peeled",
+          "½ tsp coarse salt",
+          "30 g basil leaves",
+          "400 g ripe tomatoes, peeled, seeded and chopped",
+          "30 g pecorino, finely grated",
+          "80 ml extra virgin olive oil",
+          "400 g dried pasta, such as busiate or casarecce",
+        ],
+        steps: [
+          "Pound the almonds in a mortar to a coarse meal and set them aside. Pound the garlic with the salt to a paste, add the basil and grind it to a paste.",
+          "Add the tomatoes and pound them lightly into the basil, then stir in the almonds, the pecorino and the oil. Taste for salt.",
+          "Cook the pasta in well-salted boiling water until al dente, drain it, keeping a little of the water, and toss it with the pesto, loosening it with a spoonful or two of the water.",
+        ],
+      },
+    ],
   },
   {
     slug: "salsa-verde-and-chimichurri",
@@ -118,6 +176,8 @@ Sicily's *pesto alla trapanese* pounds almonds, garlic, basil and raw tomato wit
 ## Salsa verde
 
 Salsa verde, "green sauce", is the traditional accompaniment to *bollito misto*, the northern Italian platter of boiled meats, and is equally good with grilled or poached fish, roast lamb, boiled potatoes and eggs. Its essentials are parsley, capers, anchovy fillets and garlic, chopped together and bound with olive oil and red or white wine vinegar or lemon juice. The Piedmontese version adds bread soaked in vinegar and squeezed dry, which thickens the sauce and softens its sharpness, and sometimes hard-boiled egg yolk; others add a little mustard, chopped cornichons or gherkins, or other soft herbs such as mint and basil. The French *sauce verte* and the German *Grüne Soße* are relatives rather than versions of it.
+
+Green sauces are among the oldest sauces of European cooking. Herbs pounded with bread and vinegar were served with meat and fish across medieval Europe, and the French *Viandier*, the cookery book of the fourteenth century attributed to Taillevent, gives a green sauce on that pattern. The Italian sauce keeps the bread of those older sauces, adds the salt of capers and anchovy, and is usually chopped rather than pounded.
 
 ## Chimichurri
 
@@ -151,6 +211,54 @@ Mint, basil, tarragon, chives, chervil or coriander may join or replace some of 
     sources: [{ work: "hazan" }, { work: "peterson" }, { work: "sfah" }, { work: "alexander" }],
     suits: ["grilling-and-barbecuing", "beef", "lamb", "fish", "potatoes", "cooking-a-steak"],
     related: ["parsley", "vinaigrette", "pesto", "sauces-beyond-the-classics", "oregano", "acid"],
+    practice: [
+      {
+        name: "Salsa verde with bread, for boiled or grilled meats",
+        serves: 6,
+        shows:
+          "The Piedmontese form, chopped by hand. The vinegar-soaked bread thickens the sauce and softens its sharpness, and the capers and anchovy season it, so that it seasons the meat it is served with as well as sharpening it.",
+        ingredients: [
+          "1 slice white bread, crusts removed",
+          "2 tbsp red wine vinegar",
+          "40 g flat-leaf parsley leaves",
+          "1 tbsp capers, rinsed",
+          "4 anchovy fillets",
+          "1 small clove garlic, peeled",
+          "1 tsp Dijon mustard",
+          "100 ml extra virgin olive oil",
+          "salt, to taste",
+        ],
+        steps: [
+          "Soak the bread in the vinegar for 5 minutes, then squeeze it, keeping the vinegar.",
+          "Chop the parsley finely with a sharp knife, but stop before it becomes a paste. Chop the capers, anchovies and garlic together on the board to a coarse paste.",
+          "Crumble the bread into a bowl and mash it with the caper paste and the mustard. Stir in the parsley, then the oil and the squeezed-out vinegar. The sauce should be loose enough to spoon.",
+          "Taste and adjust with salt, vinegar and oil. Serve within a few hours with boiled beef, grilled lamb, poached chicken or fish.",
+        ],
+      },
+      {
+        name: "Flank steak with chimichurri",
+        serves: 4,
+        shows:
+          "The Argentine form, made ahead so that the dried oregano and chilli soften in the vinegar, and served with grilled beef whose fat its acidity cuts.",
+        ingredients: [
+          "2 tbsp dried oregano",
+          "60 ml hot water",
+          "1 tsp salt",
+          "40 g flat-leaf parsley leaves, finely chopped",
+          "3 cloves garlic, finely chopped",
+          "1 tsp chilli flakes",
+          "60 ml red wine vinegar",
+          "120 ml sunflower oil",
+          "800 g flank steak",
+          "1 tbsp vegetable oil",
+        ],
+        steps: [
+          "Put the oregano in a bowl and pour over the hot water with half the salt. Leave it for 10 minutes, then stir in the parsley, garlic, chilli flakes, vinegar and sunflower oil. Leave the chimichurri for at least 30 minutes, or up to a few hours.",
+          "Season the steak with the rest of the salt. Heat a barbecue or a ridged grill pan to high, brush the steak with oil and grill it for 4 to 5 minutes a side, until a thermometer in the thickest part reads 52 °C for medium-rare.",
+          "Rest the steak for 5 minutes, then slice it thinly across the grain. Spoon the chimichurri over it, stirring the sauce first.",
+        ],
+      },
+    ],
   },
   {
     slug: "tomato-sauce",
@@ -159,6 +267,10 @@ Mint, basil, tarragon, chives, chervil or coriander may join or replace some of 
     summary:
       "A sauce of tomatoes cooked with fat and aromatics, from a quick sauce of a quarter of an hour to a long-simmered sugo, and from tinned tomatoes as often as fresh.",
     body: `Tomato sauce, in the Italian sense, is tomatoes cooked in olive oil or butter with a few aromatics until they lose their raw taste and thicken. It is the most used sauce of the Italian home kitchen, the basis of countless pasta dishes, and a component of pizza, braises and baked dishes. Escoffier counted a tomato sauce among his basic sauces, but the French version, made with stock, roux and salt pork, has little in common with the Italian sauce described here. In Italian the word *sugo* means a sauce in general, and particularly one for pasta; *salsa di pomodoro* and *sugo di pomodoro* are both used for tomato sauce, and *ragù* is a sauce of meat, in which tomato plays a supporting part.
+
+## A short history
+
+The tomato came to Europe from the Americas in the sixteenth century and was grown for a long time as a curiosity before it was widely eaten. The earliest printed Italian recipe for a tomato sauce is usually taken to be Antonio Latini's, in *Lo scalco alla moderna*, published in Naples in the 1690s, which he called a sauce in the Spanish style. By the first half of the nineteenth century Neapolitan cooks were dressing pasta with tomato, and canning, which became an industry in Italy in the second half of that century, made the sauce possible in every season. Italian emigrants carried it to the Americas and to Australia, where the post-war arrival of Italian families made pasta with tomato sauce an everyday dish, and the late-summer day on which a family bottles its year's passata is still kept in many Italian-Australian households.
 
 ## Tinned and fresh tomatoes
 
@@ -173,6 +285,10 @@ Tomato is unusually rich in glutamic acid, the source of the savoury taste calle
 A tomato sauce is cooked for three reasons. Evaporation concentrates it and thickens it, since tomato is more than 90 per cent water; heat drives off some of the green, raw-smelling volatile compounds; and cooking in fat carries the fat-soluble aromas and the red pigment, lycopene, into the oil. Long cooking builds sweeter, deeper, more cooked flavours at the cost of the fresh fruitiness of a quick sauce, and the cook chooses between them according to the dish.
 
 Hazan's rule for judging a tomato sauce is that it is done when the fat floats free of the tomato, separating into small pools at the surface and around the edge. By then most of the free water has gone and the sauce has a coherent, glossy body.
+
+## The pan and the food mill
+
+A wide, shallow pan, a sauté pan or a large frying pan, evaporates water faster than a deep saucepan and so cooks a fresher sauce in less time; for a long-cooked sauce a heavy pot that does not scorch matters more than width. The pan should be stainless steel or enamelled, for the reason given under faults below. A food mill, the Italian *passaverdure*, is worth owning for a cook who uses fresh tomatoes: it passes the cooked flesh and juice and holds back the skins and seeds, so the tomatoes need not be peeled beforehand, and it serves as well for mashed potato and puréed soups.
 
 ## A quick sauce
 
@@ -207,6 +323,52 @@ A watery sauce was not cooked long enough, or was cooked covered or in a narrow 
     ],
     suits: ["pasta", "spaghetti", "rigatoni", "gnocchi", "braising"],
     related: ["tomatoes", "san-marzano-tomato", "roma-tomato", "cooking-pasta", "the-mother-sauces", "reduce"],
+    practice: [
+      {
+        name: "Late-summer sauce of fresh tomatoes",
+        serves: 4,
+        shows:
+          "A sauce of fresh tomatoes at their best. The tomatoes are cooked whole with their seeds and jelly, which hold much of their savour, and passed through a food mill afterwards, so that nothing needs peeling. Enough for 400 g of pasta.",
+        ingredients: [
+          "60 ml extra virgin olive oil",
+          "2 cloves garlic, thinly sliced",
+          "1.5 kg ripe Roma tomatoes, quartered",
+          "1 tsp salt",
+          "8 basil leaves, torn",
+        ],
+        steps: [
+          "Warm the oil and garlic together in a wide pan over a medium-low heat until the garlic is pale gold. It must not brown.",
+          "Add the tomatoes and salt, cover the pan and cook for about 10 minutes, until the tomatoes have collapsed and released their juice.",
+          "Uncover and simmer briskly for 20 to 30 minutes, stirring now and then, until the sauce has thickened and the oil begins to separate at the edges.",
+          "Pass the sauce through a food mill to remove the skins and seeds. Taste it for salt and stir in the basil off the heat.",
+        ],
+      },
+      {
+        name: "Long-cooked tomato sauce",
+        serves: 6,
+        shows:
+          "The other end of the range. A soffritto cooked slowly until sweet, tomato paste fried in the fat and two hours of gentle simmering give a deep, rounded sauce for lasagne, baked pasta or braised meat, at the cost of the fresh fruitiness of a quick one.",
+        ingredients: [
+          "2 tbsp olive oil",
+          "30 g butter",
+          "1 brown onion, finely chopped",
+          "1 carrot, finely chopped",
+          "1 stick celery, finely chopped",
+          "2 cloves garlic, crushed",
+          "2 tbsp tomato paste",
+          "125 ml dry red wine",
+          "1.6 kg tinned whole peeled tomatoes",
+          "1 bay leaf",
+          "salt, to taste",
+        ],
+        steps: [
+          "Heat the oil and butter in a heavy pot over a medium-low heat. Add the onion, carrot and celery with a pinch of salt and cook gently for 15 minutes, stirring now and then, until very soft and sweet but barely coloured. Add the garlic and stir for a minute.",
+          "Add the tomato paste and fry it, stirring, for 2 minutes, until it darkens. Pour in the wine and let it bubble until almost gone.",
+          "Add the tomatoes with their juice, crushing them against the side of the pot, and the bay leaf. Bring to a simmer.",
+          "Simmer very gently, partly covered, for 1½ to 2 hours, stirring more often as it thickens, until the sauce is thick, deep red and the oil floats free at the surface. Season with salt and remove the bay leaf.",
+        ],
+      },
+    ],
   },
   {
     slug: "curry-pastes-and-spice-pastes",
@@ -251,6 +413,43 @@ Fresh pastes keep for about a week, covered and refrigerated, and freeze well in
     sources: [{ work: "peterson" }, { work: "alexander" }, { work: "sfah" }, { work: "thesaurus" }],
     suits: ["stewing", "braising", "chicken", "beef-chuck", "stir-frying"],
     related: ["toasting-and-blooming-spices", "mortar-and-pestle", "lemongrass", "kaffir-lime-leaves", "chillies-and-their-heat", "spices"],
+    practice: [
+      {
+        name: "Thai red curry paste, and a red curry of beef",
+        serves: 4,
+        shows:
+          "The paste pounded in order, hard and dry ingredients first, and then fried in cracked coconut cream until it darkens and the red oil separates, which is the step that decides whether the curry tastes cooked or raw.",
+        ingredients: [
+          "8 dried long red chillies, seeded",
+          "1 tsp coriander seeds",
+          "½ tsp cumin seeds",
+          "½ tsp white peppercorns",
+          "½ tsp salt",
+          "2 stalks lemongrass, tender part only, thinly sliced",
+          "1 tbsp chopped galangal",
+          "1 tsp finely grated makrut lime zest",
+          "2 coriander roots, scraped and chopped",
+          "4 red shallots, chopped",
+          "4 cloves garlic, chopped",
+          "1 tsp shrimp paste, wrapped in foil and toasted",
+          "400 ml coconut milk",
+          "500 g beef rump, thinly sliced",
+          "2 tbsp fish sauce",
+          "1 tbsp grated palm sugar",
+          "4 makrut lime leaves, torn",
+          "1 handful Thai basil leaves",
+          "steamed jasmine rice, to serve",
+        ],
+        steps: [
+          "Soak the chillies in hot water for 15 minutes, until soft, then drain them and chop them.",
+          "Toast the coriander and cumin seeds in a dry pan until fragrant, then grind them with the peppercorns in a mortar to a powder.",
+          "Add the chillies and salt to the mortar and pound to a paste. Add the lemongrass, galangal, lime zest and coriander roots and pound each in turn until smooth, then the shallots and garlic, and finally the shrimp paste. Pounding takes 15 to 20 minutes; the paste should be smooth and thick.",
+          "Spoon the thick cream from the top of the coconut milk into a wok or heavy pan and simmer it over a moderate heat, stirring, until it thickens and its oil begins to separate, about 5 minutes. Add 3 tablespoons of the paste and fry it, stirring constantly, for 5 to 8 minutes, until it darkens, smells sweet and toasted, and the red oil pools around it.",
+          "Add the beef and stir to coat it, then add the rest of the coconut milk, the fish sauce and the palm sugar. Simmer for 5 minutes, until the beef is just cooked.",
+          "Taste and balance with fish sauce and sugar. Stir in the lime leaves and basil and serve with rice. The remaining paste keeps for a week refrigerated, or frozen for longer.",
+        ],
+      },
+    ],
   },
   {
     slug: "marinades",
@@ -347,5 +546,39 @@ A harsh, thin dressing has too little sugar to balance its acid and salt. A cloy
     sources: [{ work: "sfah" }, { work: "tsuji" }, { work: "peterson" }, { work: "thesaurus" }, { work: "alexander" }],
     suits: ["rice-noodles", "leaves", "noodles", "grilling-and-barbecuing", "steaming"],
     related: ["vinaigrette", "fish-sauce", "soy-sauce", "lime", "taste-and-flavour", "seasoning-a-dish"],
+    practice: [
+      {
+        name: "Rice noodle salad with lemongrass pork and nước chấm",
+        serves: 4,
+        shows:
+          "A dipping sauce used as a dressing. The nước chấm is balanced by taste and made a little stronger than for dipping, because the noodles absorb it and the vegetables give up water, and the herbs go in at the last moment.",
+        ingredients: [
+          "3 tbsp caster sugar",
+          "125 ml warm water",
+          "3 tbsp fish sauce",
+          "3 tbsp lime juice",
+          "2 cloves garlic, finely chopped",
+          "2 bird's eye chillies, finely sliced",
+          "500 g pork mince",
+          "1 stalk lemongrass, tender part only, very finely chopped",
+          "1 tbsp fish sauce",
+          "1 tsp caster sugar",
+          "1 tbsp vegetable oil",
+          "250 g dried rice vermicelli",
+          "1 Lebanese cucumber, cut into matchsticks",
+          "1 carrot, cut into matchsticks",
+          "100 g bean sprouts",
+          "1 handful mint leaves",
+          "1 handful coriander leaves",
+          "40 g roasted peanuts, chopped",
+        ],
+        steps: [
+          "For the nước chấm, dissolve the 3 tablespoons of sugar in the warm water, then stir in the 3 tablespoons of fish sauce, the lime juice, garlic and chillies. Taste it and adjust: lime for sourness, sugar to soften, fish sauce for salt, water if it is too strong. Leave it for 10 minutes.",
+          "Mix the pork with the lemongrass, the tablespoon of fish sauce and the teaspoon of sugar. Heat the oil in a frying pan over a high heat and fry the pork, breaking it up, for 6 to 8 minutes, until browned in places and cooked through to 75 °C.",
+          "Pour boiling water over the vermicelli and leave it for 3 to 5 minutes, until tender, then drain it, rinse it under cold water and drain it well.",
+          "Divide the noodles among bowls and arrange the cucumber, carrot, bean sprouts and pork over them. Scatter with the herbs and peanuts, and pour the nước chấm over at the table.",
+        ],
+      },
+    ],
   },
 ];

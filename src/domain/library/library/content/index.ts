@@ -5,6 +5,7 @@ import type { Entry } from "../entry";
 import { appliances } from "./appliances";
 import { baking } from "./baking";
 import { bakingMore } from "./baking-more";
+import { drinks } from "./drinks";
 import { eggsDairy } from "./eggs-dairy";
 import { equipment } from "./equipment";
 import { fruitHerbs } from "./fruit-herbs";
@@ -13,6 +14,14 @@ import { glossary } from "./glossary";
 import { grains } from "./grains";
 import { kitchen } from "./kitchen";
 import { lambPork } from "./lamb-pork";
+import { lessonsBaking } from "./lessons-baking";
+import { lessonsGrainsPantry } from "./lessons-grains-pantry";
+import { lessonsKitchen } from "./lessons-kitchen";
+import { lessonsMeat } from "./lessons-meat";
+import { lessonsPoultryFish } from "./lessons-poultry-fish";
+import { lessonsPreserving } from "./lessons-preserving";
+import { lessonsProduce } from "./lessons-produce";
+import { lessonsSaucesDairy } from "./lessons-sauces-dairy";
 import { meat } from "./meat";
 import { meatMore } from "./meat-more";
 import { methodsDry } from "./methods-dry";
@@ -41,29 +50,38 @@ export const CONTENT: readonly Entry[] = [
   ...kitchen,
   ...equipment,
   ...appliances,
+  ...lessonsKitchen,
   ...techniques,
   ...methodsDry,
   ...methodsMoist,
   ...stocksSauces,
   ...saucesMore,
+  ...lessonsSaucesDairy,
   ...meat,
   ...meatMore,
   ...lambPork,
   ...game,
+  ...lessonsMeat,
   ...poultryFish,
   ...seafood,
+  ...lessonsPoultryFish,
   ...eggsDairy,
   ...produce,
   ...vegetables,
   ...fruitHerbs,
   ...produceNative,
+  ...lessonsProduce,
   ...grains,
   ...nutsSoy,
+  ...lessonsGrainsPantry,
   ...baking,
   ...bakingMore,
+  ...lessonsBaking,
   ...pantry,
   ...pantryMore,
+  ...lessonsPreserving,
   ...preservingSafety,
   ...safetyReferenceMore,
   ...reference,
+  ...drinks,
 ];

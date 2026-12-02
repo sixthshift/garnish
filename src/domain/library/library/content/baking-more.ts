@@ -55,10 +55,69 @@ Fuzzy mould of any colour, or pink, orange or red streaks or discoloration, indi
 
 ## Float testing and other judgements
 
-A common test is to drop a spoonful of starter into water. If it floats it holds enough gas to leaven a dough. The test is a reasonable guide for a starter of ordinary hydration, but it misleads with a very liquid starter, which may not trap gas well enough to float even when vigorous, and with a stiff one. The rise in the jar, the structure of the bubbles and the smell are more reliable guides, read against the timetable the starter has kept over previous feedings.`,
+A common test is to drop a spoonful of starter into water. If it floats it holds enough gas to leaven a dough. The test is a reasonable guide for a starter of ordinary hydration, but it misleads with a very liquid starter, which may not trap gas well enough to float even when vigorous, and with a stiff one. The rise in the jar, the structure of the bubbles and the smell are more reliable guides, read against the timetable the starter has kept over previous feedings.
+
+## A short history
+
+Every leavened bread was a sourdough until brewers' barm and then commercial yeast replaced it, and the continuous culture kept from one baking to the next is as old as leavened bread itself. In northern and eastern Europe, where rye was the bread grain, it never fell out of use, since rye dough needs the acidity of a sour culture to bake properly. Elsewhere it survived in country households and in a few traditions: the *pain au levain* of France, and in North America the starters kept by prospectors in the Yukon and Alaska gold rushes, who were called sourdoughs after them, and the sourdough bread of San Francisco, whose characteristic bacterium was identified in the 1970s and named *Lactobacillus sanfranciscensis*, since reclassified as *Fructilactobacillus sanfranciscensis*.
+
+The craft revival of slow bread in Europe, North America and Australia from the late twentieth century made the sourdough loaf a common sight again in bakeries. The microbiology of starters has been studied closely since, and work comparing starters from many countries has found that each settles into its own community of a few species, shaped more by its flour, its feeding and its temperature than by the place it was made.
+
+## The gear
+
+A starter needs a glass or clear plastic jar of about 750 millilitres to a litre, wide enough to stir in and clear enough to show the rise, with a loose lid; a rubber band around the outside marks the level after feeding. A scale reading in single grams makes feeding exact, and a small silicone spatula scrapes the jar. A probe thermometer shows the temperature of the water and of the kitchen, which govern the timetable more than anything else. Purpose-made starter jars, proofing boxes and warming mats are conveniences; a jar on a shelf near, not on, the warmest appliance in the kitchen does the same work.`,
     sources: [{ work: "hamelman" }, { work: "katz" }, MCGEE_DOUGHS],
     suits: ["making-bread", "rye-flour", "wholemeal-flour", "bread-flour"],
     related: ["yeast-and-fermentation", "making-bread", "lacto-fermentation", "pizza-dough", "scales-and-measuring"],
+    practice: [
+      {
+        name: "A country sourdough loaf",
+        serves: 8,
+        shows:
+          "The starter at work in bread. A levain built from the starter is used at its peak, and the long bulk fermentation and cold overnight proof that wild yeast needs give an open crumb and a mild, rounded sourness.",
+        ingredients: [
+          "20 g sourdough starter, active",
+          "100 g bread flour, for the levain",
+          "100 g water, for the levain",
+          "430 g bread flour",
+          "50 g wholemeal flour",
+          "330 g water, at about 27 °C",
+          "11 g salt",
+          "rice flour, for dusting",
+        ],
+        steps: [
+          "The evening before, or 6 to 10 hours ahead, make the levain: mix the starter with the 100 g of flour and 100 g of water in a jar, cover and leave at room temperature until it has more than doubled, is domed and full of bubbles, and smells pleasantly sour.",
+          "Mix the 430 g of bread flour, the wholemeal flour and 300 g of the water until no dry flour remains. Cover and leave for 45 minutes.",
+          "Add 180 g of the levain and the salt with the remaining 30 g of water, and squeeze and fold the dough in the bowl for about 5 minutes until they are fully worked in and the dough begins to feel smooth.",
+          "Cover and leave the dough at about 24 to 26 °C for 4 to 5 hours. In the first 2 hours give it four sets of folds, 30 minutes apart, lifting each side and folding it over the middle. It is ready when it has grown by about half, is domed and jiggles when the bowl is shaken, with bubbles at the sides.",
+          "Turn it out, shape it loosely into a round and leave it uncovered for 20 minutes. Shape it again tightly and place it seam up in a bowl or basket lined with a cloth well dusted with rice flour. Cover and refrigerate for 12 to 16 hours.",
+          "Heat a lidded cast-iron or enamelled pot of about 5 litres in the oven at 250 °C (230 °C fan) for 45 minutes. Turn the cold loaf onto baking paper, score it with a razor and lower it on the paper into the pot.",
+          "Cover and bake for 20 minutes, then uncover, lower the oven to 230 °C (210 °C fan) and bake for 20 to 25 minutes more, until the crust is a deep, dark brown. Cool on a rack for at least 2 hours before cutting.",
+        ],
+      },
+      {
+        name: "Starter pancakes",
+        serves: 4,
+        shows:
+          "What the discard is for. The acid of unfed starter reacts with bicarbonate of soda to raise a batter quickly, and gives the pancakes a faint tang and a tender, open texture.",
+        ingredients: [
+          "250 g sourdough starter, unfed",
+          "150 g plain flour",
+          "1 tbsp caster sugar",
+          "½ tsp bicarbonate of soda",
+          "½ tsp salt",
+          "1 egg",
+          "200 ml milk",
+          "30 g unsalted butter, melted, plus extra for the pan",
+        ],
+        steps: [
+          "Whisk the flour, sugar, bicarbonate of soda and salt together in a bowl.",
+          "In another bowl, whisk the starter, egg, milk and melted butter together. Pour this into the flour and stir only until combined; a few lumps should remain. The batter will begin to bubble within a few minutes.",
+          "Heat a heavy frying pan over a medium-low heat and brush it with butter. Pour in about 60 ml of batter for each pancake.",
+          "Cook for 2 to 3 minutes, until bubbles have risen and burst over the surface and the edges look set, then turn and cook for 1 to 2 minutes more, until golden. Serve at once.",
+        ],
+      },
+    ],
   },
   {
     slug: "pizza-dough",
@@ -110,17 +169,81 @@ Dough that springs back and will not stretch is too cold or has not rested long 
 
 ## Other styles
 
-The Roman *pizza al taglio* is made with a very wet dough, often 75 per cent hydration or more, baked in rectangular trays and sold by the slice. *Pizza in teglia* and the Sicilian *sfincione* are thick pan pizzas, and the American pan pizza is baked in an oiled pan so that the base shallow-fries. The thin Roman *pizza tonda* is rolled with a pin and baked crisp. These have little in common with Naples beyond the tomato and cheese, and each is properly judged by its own standards.`,
-    sources: [{ work: "larousse" }, MCGEE_DOUGHS, { work: "hamelman" }],
+The Roman *pizza al taglio* is made with a very wet dough, often 75 per cent hydration or more, baked in rectangular trays and sold by the slice. *Pizza in teglia* and the Sicilian *sfincione* are thick pan pizzas, and the American pan pizza is baked in an oiled pan so that the base shallow-fries. The thin Roman *pizza tonda* is rolled with a pin and baked crisp. These have little in common with Naples beyond the tomato and cheese, and each is properly judged by its own standards.
+
+## A short history
+
+Flatbreads baked with something on top are found all around the Mediterranean, but pizza in the modern sense is Neapolitan. By the eighteenth century it was sold in the streets of Naples to the city's poor, cheap and eaten by hand, and it took up the tomato, which had come from the Americas, as that fruit became common in southern Italian cooking. The pizzerias of Naples, with their wood-fired ovens, date from the same period. The margherita, of tomato, mozzarella and basil, is the most famous of the Neapolitan pizzas and has been made since at least the late nineteenth century.
+
+Pizza travelled with Italian emigrants, first to the cities of the north-eastern United States around the beginning of the twentieth century, where the New York style developed, and later to Australia, with the large Italian migration after the Second World War. The pizzerias of Melbourne and Sydney date from the 1950s and 1960s, and pizza had become an ordinary Australian meal by the 1970s, generally in a thicker, more heavily topped form than the Neapolitan. The return of the Neapolitan style, with imported ovens and certified pizzaioli, is a development of the present century.
+
+## The gear
+
+A steel or stone, described above, is the one thing that makes the most difference, and the steel is the better buy for a domestic oven. A *peel*, a thin paddle of wood or aluminium, slides the pizza onto the hot surface and lifts it off; a wooden peel holds the raw dough with less sticking, and a rimless baking tray will serve at first. Individual lidded containers, oiled, hold the balls through a cold fermentation. A bench scraper divides the dough and lifts the balls. Countertop pizza ovens fired by gas or pellets are single-purpose machines, but they are the only way to bake a true Neapolitan pizza at home, and they suit a household that makes pizza often.`,
+    sources: [{ work: "larousse" }, MCGEE_DOUGHS, { work: "hamelman" }, { work: "food-lab" }],
     suits: ["00-flour", "bread-flour", "fresh-mozzarella"],
     related: ["making-bread", "yeast-and-fermentation", "00-flour", "ovens", "tomato-sauce", "sourdough-starter"],
+    practice: [
+      {
+        name: "Pizza margherita in a home oven",
+        serves: 4,
+        shows:
+          "A cold-fermented dough baked on a preheated steel or stone. The long, cool rise gives flavour and an extensible dough, and the stored heat of the slab browns the base in minutes where a tray would leave it pale.",
+        ingredients: [
+          "500 g 00 flour or bread flour",
+          "330 g water, cool",
+          "12 g salt",
+          "2 g instant dried yeast",
+          "400 g tinned whole peeled tomatoes",
+          "1 pinch salt, for the sauce",
+          "250 g fresh mozzarella, torn and drained on paper towel",
+          "1 bunch basil, leaves picked",
+          "2 tbsp extra virgin olive oil",
+          "semolina, for the peel",
+        ],
+        steps: [
+          "Mix the flour, salt and yeast, add the water and mix to a rough dough. Knead for 8 to 10 minutes, until smooth. Cover and leave at room temperature for an hour.",
+          "Divide the dough into four balls of about 210 g. Draw each into a tight ball, set it in an oiled lidded container and refrigerate for 24 to 72 hours.",
+          "Three hours before baking, take the balls out of the refrigerator. An hour before, put a steel or stone on a shelf in the top third of the oven and heat it to the highest setting, usually 250 to 275 °C.",
+          "Crush the tomatoes by hand or pass them through a food mill, and season them with the pinch of salt. Do not cook the sauce.",
+          "On a floured bench, press a ball out from the centre with the fingertips, leaving a 2 cm rim untouched, then stretch it over the backs of the hands to about 28 cm. Lay it on a peel dusted with semolina.",
+          "Spread about 3 tablespoons of sauce thinly over it, leaving the rim bare, and scatter a quarter of the mozzarella over it. Shake the peel to check the pizza slides, then slide it onto the steel.",
+          "Bake for 6 to 9 minutes, until the rim is puffed and browned in spots and the base is speckled dark underneath; turn on the grill for the last minute if the top lags. Finish with basil and a thread of oil, and make the next pizza while the slab reheats for 5 minutes.",
+        ],
+      },
+      {
+        name: "Tray pizza with potato and rosemary",
+        serves: 6,
+        shows:
+          "The other end of the range: a very wet dough of 80 per cent hydration, folded rather than kneaded and baked in an oiled tray, as in the Roman pizza al taglio. The water gives a light, open, crisp-based crumb that a firm dough cannot.",
+        ingredients: [
+          "500 g bread flour",
+          "400 g water, cool",
+          "12 g salt",
+          "3 g instant dried yeast",
+          "60 ml extra virgin olive oil",
+          "400 g waxy potatoes, sliced paper-thin",
+          "1 tsp salt, for the potatoes",
+          "2 sprigs rosemary, leaves picked",
+          "pepper, to taste",
+        ],
+        steps: [
+          "Mix the flour, salt, yeast and water until no dry flour remains. Cover and rest for 30 minutes, then give the dough three sets of folds in the bowl, 30 minutes apart, lifting each side with a wet hand and folding it over.",
+          "Cover tightly and refrigerate for 24 hours.",
+          "Toss the potato slices with the salt and leave them for 30 minutes, then squeeze out the water they release and toss them with 1 tablespoon of the oil and the rosemary.",
+          "Pour 2 tablespoons of the oil into a 30 × 40 cm baking tray. Turn the dough into it and leave it for 1 to 2 hours, stretching it gently towards the corners twice, until it fills the tray and is puffy. Heat the oven to 250 °C (230 °C fan), with a steel or stone on the lowest shelf if there is one.",
+          "Lay the potatoes over the dough in overlapping rows, drizzle the rest of the oil over and grind on pepper.",
+          "Set the tray on the steel or the lowest shelf and bake for 20 to 25 minutes, until the potatoes are browned at the edges and the base is golden and crisp when lifted. Cut into squares and serve warm or at room temperature.",
+        ],
+      },
+    ],
   },
   {
     slug: "batters",
     kind: "technique",
-    name: "Batters: pancakes, crêpes and Yorkshire puddings",
+    name: "Batters: pancakes, crêpes, waffles and Yorkshire puddings",
     summary:
-      "Pourable mixtures of flour, egg and milk, cooked thin in a pan as crêpes, thicker with a leavener as pancakes, or in hot fat in the oven as Yorkshire puddings.",
+      "Pourable mixtures of flour, egg and milk, cooked thin in a pan as crêpes, thicker with a leavener as pancakes, richer between hot irons as waffles, or in hot fat in the oven as Yorkshire puddings.",
     body: `A batter is a mixture of flour and liquid thin enough to pour, as distinct from a dough, which is stiff enough to knead. The batters of the breakfast table and the Sunday roast are made from the same three ingredients, flour, eggs and milk, and differ chiefly in their proportions and in how they are cooked. A thin batter spread across a hot pan sets into a crêpe; a thicker one with a chemical leavener rises into a pancake; the same thin batter poured into very hot fat in the oven puffs into a Yorkshire pudding.
 
 ## Proportion
@@ -143,6 +266,22 @@ A pancake needs a lower, steadier heat, so that its thicker body cooks through b
 
 A Yorkshire pudding needs as much heat as possible. Fat, traditionally the dripping from the roast beef, is heated in the tin in an oven at 220 to 230 °C until it is smoking hot, and the batter is poured in so that it sizzles on contact. The bottom sets at once against the hot fat, the water in the batter turns to steam, and the egg-rich mixture stretches into a hollow, crisp-edged shell around it. If the oven door is opened before the structure has set, the steam escapes and the pudding collapses.
 
+## Waffles
+
+A waffle is a leavened batter cooked between two hinged, patterned iron plates, which press it into a grid of deep pockets and cook both sides at once. Its batter is close to a pancake batter but richer in fat and often in sugar, and both matter to the result. The fat, usually melted butter or oil and commonly two or three times as much as a pancake batter carries, fries the surface against the hot plates so that it crisps, and the sugar browns it. A batter as lean as a pancake's sticks to the iron and comes out soft.
+
+The crispness is also a matter of water. The iron must be fully heated before the batter goes in, so that the surface sets and begins to brown at once, and the waffle is left closed until the steam escaping from the sides has nearly stopped, which shows that the surface has dried out enough to crisp. Opening the iron early tears the waffle. Many recipes separate the eggs and fold the whites in whisked, which lightens the inside; others use a yeasted batter, left overnight, which gives the lightest and most flavoursome waffle of all. Waffles soften as they stand, since steam from the inside moistens the crust; set in a single layer on a rack in a low oven, they stay crisp for twenty minutes or so.
+
+## A short history
+
+Batters cooked on a griddle or in a pan are among the oldest of prepared foods, and nearly every wheat-growing cuisine has one: the French crêpe, the Russian blini, the Indian dosa, made from a fermented batter of rice and lentils, and the Ethiopian injera of teff. In England the pancake belonged to Shrove Tuesday, the day before Lent, when the eggs, milk and fat that the fast forbade were used up. Waffles descend from the wafers of medieval Europe, thin batters pressed between engraved irons held in the fire, and the deep-pocketed waffle is the version developed in the Low Countries; the Belgian waffle, lighter and larger and often yeasted, became widely known in North America after the 1960s. The Yorkshire pudding was cooked in a tray beneath meat roasting on a spit, so that it caught the dripping, and it appears under that name in Hannah Glasse's *The Art of Cookery* of 1747.
+
+## The gear
+
+A heavy frying pan of cast iron or carbon steel, or a good non-stick pan, cooks pancakes and crêpes evenly; a large flat griddle cooks several pancakes at a time. A dedicated crêpe pan, shallow with low sides, makes turning easier but is not needed, since a 20 to 24 centimetre frying pan does the same. A thin, flexible spatula turns them. Batter is ladled or poured from a jug, and a blender mixes a crêpe batter smooth in seconds.
+
+A waffle iron does only one thing. Electric irons with non-stick plates and a thermostat are the easiest to use, and the deep-pocketed Belgian plates give the crispest waffles; stovetop irons of cast iron make excellent waffles with practice. It is worth buying only where waffles will be made often. Yorkshire puddings are best in a heavy, dark metal tin, either a four-hole Yorkshire pudding tin or a muffin tin, which heats the fat quickly; a light or flexible silicone tin does not get hot enough.
+
 ## The method for Yorkshire puddings
 
 1. Whisk equal volumes of plain flour, eggs and milk, say one cup of each, with a pinch of salt, adding the milk gradually to keep the batter smooth.
@@ -161,7 +300,56 @@ Flat, dense Yorkshire puddings come from fat not hot enough, an oven too cool, a
 The Australian *pikelet* is a small, thick pancake made from self-raising flour, egg, milk and a little sugar, dropped by the spoonful onto a griddle and served cool with butter and jam. The American pancake is similar in character but larger, and often made with buttermilk and bicarbonate of soda. A *popover*, the American relative of the Yorkshire pudding, is the same batter baked in deep, narrow tins, usually with butter. A *toad in the hole* bakes the batter around sausages in one large dish. The Dutch baby is a sweet, enlarged Yorkshire pudding baked in a frying pan. Savoury crêpes made with buckwheat flour are the *galettes* of Brittany. Frying batters for fish and vegetables, such as a beer batter or Japanese tempura, belong to the same family but are made thick and cold, and are discussed with deep-frying.`,
     sources: [{ work: "ratio" }, MCGEE_DOUGHS, { work: "larousse" }, { work: "alexander" }],
     suits: ["plain-flour", "self-raising-flour", "milk-and-cream", "dripping"],
-    related: ["ratios", "leaveners", "the-egg", "deep-frying", "roasting", "gluten"],
+    related: ["ratios", "leaveners", "the-egg", "deep-frying", "roasting", "gluten", "cast-iron-pan"],
+    practice: [
+      {
+        name: "Buttermilk pancakes",
+        serves: 4,
+        shows:
+          "A pancake batter mixed only until the flour is moistened, leavened by bicarbonate of soda reacting with buttermilk and by baking powder, and cooked over a moderate heat so that the thick pancakes cook through before they brown too far.",
+        ingredients: [
+          "250 g plain flour",
+          "2 tbsp caster sugar",
+          "1 tsp baking powder",
+          "½ tsp bicarbonate of soda",
+          "½ tsp salt",
+          "2 eggs",
+          "375 ml buttermilk",
+          "60 ml milk",
+          "40 g unsalted butter, melted, plus extra for the pan",
+        ],
+        steps: [
+          "Whisk the flour, sugar, baking powder, bicarbonate of soda and salt together in a large bowl.",
+          "Whisk the eggs, buttermilk, milk and melted butter together in another bowl. Pour them into the flour and stir with a whisk or a fork only until no dry flour remains; small lumps should be left. Leave the batter for 5 minutes, while the pan heats.",
+          "Heat a heavy frying pan or griddle over a medium-low heat for several minutes, until a drop of water sizzles on it. Brush it lightly with butter.",
+          "Pour about 60 ml of batter for each pancake and cook for 2 to 3 minutes, until bubbles have risen and burst across the top and the edges look dry. Turn and cook for 1 to 2 minutes more, until golden underneath and springy in the centre. Do not press them.",
+          "Keep the cooked pancakes warm in a low oven while the rest are made, and serve them with butter and maple syrup.",
+        ],
+      },
+      {
+        name: "Crisp waffles",
+        serves: 4,
+        shows:
+          "How a batter richer in fat and sugar than a pancake's, cooked in a fully heated iron until the steam stops, crisps outside and stays light within, helped by whisked egg whites folded in at the end.",
+        ingredients: [
+          "250 g plain flour",
+          "2 tbsp caster sugar",
+          "2 tsp baking powder",
+          "½ tsp salt",
+          "2 eggs, separated",
+          "400 ml milk",
+          "100 g unsalted butter, melted",
+          "1 tsp vanilla extract",
+        ],
+        steps: [
+          "Heat the waffle iron fully, and heat the oven to 100 °C with a rack set over a tray.",
+          "Whisk the flour, sugar, baking powder and salt together in a large bowl. Whisk the yolks, milk, melted butter and vanilla together in another, pour them into the flour and whisk only until smooth enough that no dry flour remains.",
+          "Whisk the egg whites to soft peaks in a clean bowl and fold them into the batter in two additions, leaving a few streaks of white.",
+          "Brush the iron lightly with butter if it is not non-stick. Ladle in enough batter to cover about two-thirds of the bottom plate, close the lid and cook for 4 to 6 minutes, until the steam escaping from the sides has nearly stopped and the waffle is deep golden.",
+          "Lift it onto the rack in the oven, in a single layer, while the rest are cooked. Serve with fruit and cream, or butter and syrup.",
+        ],
+      },
+    ],
   },
   {
     slug: "scones",
@@ -214,10 +402,69 @@ The lemonade is often said to make them rise with its bubbles, but most of the c
 
 ## Other variations
 
-*Pumpkin scones*, made with cold mashed pumpkin and a little sugar, are associated above all with Queensland, where Florence Bjelke-Petersen, wife of the long-serving premier, made them her trademark and published her recipe. Date, sultana and cheese scones add their flavouring after the butter is rubbed in. *Buttermilk scones* use buttermilk in place of milk, often with bicarbonate of soda, and are especially tender. *Drop scones*, in Scotland and England, are not scones in this sense but small thick pancakes close to the Australian pikelet.`,
+*Pumpkin scones*, made with cold mashed pumpkin and a little sugar, are associated above all with Queensland, where Florence Bjelke-Petersen, wife of the long-serving premier, made them her trademark and published her recipe. Date, sultana and cheese scones add their flavouring after the butter is rubbed in. *Buttermilk scones* use buttermilk in place of milk, often with bicarbonate of soda, and are especially tender. *Drop scones*, in Scotland and England, are not scones in this sense but small thick pancakes close to the Australian pikelet.
+
+## A short history
+
+The scone is Scottish. The earliest were flat rounds of oatmeal or barley meal baked on a griddle and cut into wedges, and the word, which may come from Dutch or Middle Low German words for a fine white bread, is recorded in Scots from the early sixteenth century. The soft, risen scone made with wheat flour and baked in the oven came with cheap white flour and chemical leaveners in the nineteenth century, and with them the English afternoon tea, at which scones are served with jam and clotted cream.
+
+The scone arrived in Australia with British and especially Scottish settlers, and self-raising flour made it one of the easiest things in the colonial and country kitchen to bake. It became the test of a good cook at the agricultural shows, where scones are judged on their rise, their straight sides and the evenness of their colour, and the Country Women's Association made the scone and the scone stall part of its public life. The pumpkin scone and the lemonade scone are the two variations Australia can call its own.
+
+## The gear
+
+Scones need a large bowl, a round-bladed knife for mixing, a floured bench and a cutter. A plain round metal cutter of about 5 to 6 centimetres with a sharp edge cuts cleanly; a fluted cutter or a glass, whose blunt rim presses the edge together, gives a poorer rise. A heavy, light-coloured baking tray, or a cake tin in which the scones bake close together, browns them evenly. A food processor rubs in the butter quickly in hot weather. Nothing else is needed, and a rolling pin is better left in the drawer, since the dough is patted out by hand.`,
     sources: [{ work: "alexander" }, { work: "bakewise" }, MCGEE_DOUGHS, { work: "ratio" }],
     suits: ["self-raising-flour", "plain-flour", "butter", "milk-and-cream"],
     related: ["leaveners", "cake-methods", "self-raising-flour", "biscuits", "pastry", "ratios"],
+    practice: [
+      {
+        name: "Plain scones",
+        serves: 12,
+        shows:
+          "The whole method: butter rubbed finely into self-raising flour, a soft, wet dough mixed with a knife and handled as little as possible, and a very hot oven, with the scones set close together so that they rise straight.",
+        ingredients: [
+          "450 g self-raising flour",
+          "1 pinch salt",
+          "1 tbsp caster sugar",
+          "50 g cold unsalted butter, diced",
+          "330 ml milk, plus extra for brushing",
+          "jam, to serve",
+          "whipped cream, to serve",
+        ],
+        steps: [
+          "Heat the oven to 230 °C (210 °C fan) and line a baking tray with baking paper.",
+          "Sift the flour, salt and sugar into a large bowl. Rub in the butter with the fingertips until the mixture looks like fine breadcrumbs, with no lumps larger than a lentil.",
+          "Make a well in the centre and pour in the milk all at once. Mix with a round-bladed knife, cutting through the mixture, until it just comes together as a soft, sticky dough.",
+          "Turn it onto a floured bench and knead it lightly three or four times, only until it holds together with a smooth surface. Pat it out by hand to about 2.5 cm thick.",
+          "Cut out rounds with a floured 5.5 cm cutter, pressing straight down and lifting without twisting. Set them on the tray, sides just touching. Press the trimmings together and cut again.",
+          "Brush the tops with milk and bake for 12 to 15 minutes, until well risen and golden, and the scones sound hollow when tapped underneath.",
+          "Wrap them in a clean tea towel as they come out of the oven and serve warm, with jam and cream.",
+        ],
+      },
+      {
+        name: "Pumpkin scones",
+        serves: 12,
+        shows:
+          "The method with mashed pumpkin taking the place of part of the liquid. The pumpkin's moisture varies, so the milk is added a little at a time and the dough judged by its softness rather than measured.",
+        ingredients: [
+          "400 g butternut or Kent pumpkin, peeled and diced",
+          "30 g unsalted butter, softened",
+          "60 g caster sugar",
+          "1 egg",
+          "450 g self-raising flour",
+          "1 pinch salt",
+          "60 ml milk, plus extra for brushing",
+        ],
+        steps: [
+          "Steam the pumpkin for 12 to 15 minutes, until tender, then mash it smooth and leave it to cool completely. Measure 250 g of mash.",
+          "Heat the oven to 230 °C (210 °C fan) and line a baking tray with baking paper.",
+          "Beat the butter and sugar together until creamy, then beat in the egg and the cold pumpkin.",
+          "Sift the flour and salt over the pumpkin mixture and mix with a round-bladed knife, adding the milk a little at a time, until the dough just comes together. It should be soft but not wet.",
+          "Turn it onto a floured bench, knead lightly a few times and pat out to 2.5 cm thick. Cut out rounds with a floured cutter, set them touching on the tray and brush the tops with milk.",
+          "Bake for 15 to 20 minutes, until risen, golden and hollow-sounding when tapped underneath. Serve warm with butter.",
+        ],
+      },
+    ],
   },
   {
     slug: "biscuits",
@@ -273,10 +520,101 @@ Biscuits that spread too thin and run together have too much sugar or butter, bu
 
 ## Storing
 
-Crisp biscuits are cooled completely before they are stored, in an airtight tin, since they absorb moisture from the air and soften. Soft biscuits keep their texture better stored with a slice of bread or apple. Most biscuits keep a week or more; most doughs freeze well, as balls or logs, and can be baked from frozen with a minute or two added.`,
-    sources: [{ work: "bakewise" }, { work: "alexander" }, { work: "ratio" }, MCGEE_DOUGHS],
+Crisp biscuits are cooled completely before they are stored, in an airtight tin, since they absorb moisture from the air and soften. Soft biscuits keep their texture better stored with a slice of bread or apple. Most biscuits keep a week or more; most doughs freeze well, as balls or logs, and can be baked from frozen with a minute or two added.
+
+## A short history
+
+The word comes, through French, from the Latin *bis coctus*, twice cooked. The first biscuits were breads baked and then dried in a slow oven until hard enough to keep for months, like the ship's biscuit of the navies and the hardtack of the soldiers at Gallipoli. Sweet biscuits as they are now known, small, rich and crisp, developed in the households and then the factories of eighteenth- and nineteenth-century Britain, and the factory biscuit, sold in tins, became one of the first mass-produced foods. In Australia William Arnott opened a bakery in Newcastle in 1865, and the firm grew into the country's largest biscuit maker; many of the biscuits Australians think of as their own, the Iced VoVo and the Tim Tam among them, are its. The home biscuit tin of the twentieth-century Australian kitchen, kept filled with Anzacs, melting moments and shortbread, drew on the same British tradition and on the recipes of the Country Women's Association.
+
+The American *cookie*, from the Dutch *koekje*, little cake, grew from the Dutch settlers' small cakes, and the chocolate chip cookie, its most famous form, was devised at the Toll House Inn in Massachusetts in the 1930s.
+
+## The gear
+
+Biscuits bake best on heavy, light-coloured aluminium trays, preferably rimless or with a rim on one side only, so that hot air reaches the biscuits evenly and they slide off easily. Dark trays absorb more heat and burn the bases. Two or three trays allow one batch to be shaped while another bakes and a third cools, since dough put onto a hot tray begins to melt and spreads too far. Baking paper or a silicone mat lines them; a mat can be reused for years and is also useful for rolling sticky dough and for toffee. A spring-loaded scoop portions dough into even balls, so that a trayful bakes evenly, and it also portions muffins and meatballs. A wire rack and an airtight tin complete the equipment.
+
+## One dough changed three ways
+
+The three practice recipes below begin from the same chocolate-chip biscuit and change it, by the variables set out above, into a chewy biscuit, a crisp one and a cakey one. Baked on the same day and set side by side, the three show the effect of each change directly.`,
+    sources: [{ work: "bakewise" }, { work: "alexander" }, { work: "ratio" }, MCGEE_DOUGHS, { work: "food-lab" }],
     suits: ["plain-flour", "butter", "golden-syrup", "oats", "brown-sugar", "white-sugar"],
-    related: ["cake-methods", "leaveners", "sugar", "scones", "ratios", "golden-syrup"],
+    related: ["cake-methods", "leaveners", "sugar", "scones", "ratios", "golden-syrup", "chocolate"],
+    practice: [
+      {
+        name: "Chewy chocolate-chip biscuits",
+        serves: 20,
+        shows:
+          "Chewiness built from the formula: melted butter, mostly brown sugar for its moisture, an extra yolk, and a short bake that takes the biscuits out while the centres are still soft.",
+        ingredients: [
+          "125 g unsalted butter, melted and cooled",
+          "150 g brown sugar",
+          "50 g white sugar",
+          "1 egg",
+          "1 egg yolk",
+          "1 tsp vanilla extract",
+          "225 g plain flour",
+          "½ tsp bicarbonate of soda",
+          "½ tsp salt",
+          "150 g dark chocolate, chopped",
+        ],
+        steps: [
+          "Whisk the melted butter with both sugars until smooth, then whisk in the egg, the yolk and the vanilla until the mixture is glossy and slightly thickened.",
+          "Stir in the flour, bicarbonate of soda and salt until just combined, then the chocolate. Cover and refrigerate the dough for at least an hour, or up to two days; the rest firms it and deepens the flavour.",
+          "Heat the oven to 180 °C (160 °C fan) and line two trays with baking paper. Roll level tablespoons of dough into balls and set them 6 cm apart.",
+          "Bake one tray at a time for 10 to 11 minutes, until the edges are golden and set and the centres look puffed and underdone.",
+          "Leave them on the tray for 10 minutes, where they settle and finish setting, then move them to a rack.",
+        ],
+      },
+      {
+        name: "Crisp chocolate-chip biscuits",
+        serves: 24,
+        shows:
+          "The same biscuit made thin and crisp: mostly white sugar, which recrystallises as it cools, butter creamed soft so that the dough spreads, no extra yolk, a little less flour, and a longer, lower bake that dries the biscuit through.",
+        ingredients: [
+          "125 g unsalted butter, softened",
+          "50 g brown sugar",
+          "150 g white sugar",
+          "1 egg",
+          "1 tsp vanilla extract",
+          "200 g plain flour",
+          "½ tsp bicarbonate of soda",
+          "½ tsp salt",
+          "150 g dark chocolate, finely chopped",
+        ],
+        steps: [
+          "Heat the oven to 170 °C (150 °C fan) and line two trays with baking paper.",
+          "Beat the butter and sugars with a mixer until pale and fluffy, about 3 minutes. Beat in the egg and vanilla.",
+          "Mix in the flour, bicarbonate of soda and salt on low speed until combined, then the chocolate.",
+          "Roll level tablespoons of dough into balls and set them 8 cm apart, since they spread widely. Flatten each a little with the palm. Do not chill the dough.",
+          "Bake one tray at a time for 14 to 16 minutes, until the biscuits are thin and golden brown right to the centre.",
+          "Cool them on the tray for 5 minutes, then on a rack. They crisp as they cool; store them in an airtight tin.",
+        ],
+      },
+      {
+        name: "Cakey chocolate-chip biscuits",
+        serves: 20,
+        shows:
+          "The biscuit made thick and soft: less sugar, more flour, baking powder in place of bicarbonate, a little milk, and a chilled dough baked hot, so that it sets before it can spread and rises like a small cake.",
+        ingredients: [
+          "125 g unsalted butter, softened",
+          "75 g brown sugar",
+          "75 g white sugar",
+          "1 egg",
+          "2 tbsp milk",
+          "1 tsp vanilla extract",
+          "260 g plain flour",
+          "1½ tsp baking powder",
+          "½ tsp salt",
+          "150 g dark chocolate, chopped",
+        ],
+        steps: [
+          "Beat the butter and sugars until pale and creamy, then beat in the egg, milk and vanilla.",
+          "Mix in the flour, baking powder and salt until just combined, then the chocolate. Cover and refrigerate the dough for at least an hour.",
+          "Heat the oven to 190 °C (170 °C fan) and line two trays with baking paper. Scoop heaped tablespoons of the cold dough into tall mounds, 5 cm apart, and do not flatten them.",
+          "Bake one tray at a time for 10 to 12 minutes, until risen, pale golden on top and just firm when touched in the centre.",
+          "Cool them on the tray for 5 minutes, then on a rack. They are soft and cake-like, and keep best in a container with a slice of bread.",
+        ],
+      },
+    ],
   },
   {
     slug: "ice-cream-and-frozen-desserts",
@@ -333,8 +671,48 @@ A churnable mix can also be frozen in a shallow container and beaten vigorously 
 
 Ice cream deteriorates in the freezer by *recrystallisation*. Every time its temperature rises and falls, the smallest crystals melt and their water refreezes onto the larger ones, so that over weeks a smooth ice cream becomes coarse. The process is worst in a freezer that is opened often or that cycles through defrosting. Ice cream keeps best at a steady −18 °C or below, in a container just large enough, with plastic film or baking paper pressed onto its surface to prevent ice forming there. Homemade ice cream is at its best within a week or two.
 
-Most ice cream is too hard to scoop and too cold to taste fully straight from the freezer. Moving it to the refrigerator for 10 to 20 minutes before serving softens it evenly and brings out its flavour, since cold dulls the perception of sweetness and aroma.`,
+Most ice cream is too hard to scoop and too cold to taste fully straight from the freezer. Moving it to the refrigerator for 10 to 20 minutes before serving softens it evenly and brings out its flavour, since cold dulls the perception of sweetness and aroma.
+
+## A short history
+
+Snow and ice cooled drinks and sweetened fruit in China, Persia and the Arab world long before ice cream. The essential discovery, that ice mixed with salt becomes cold enough to freeze a sweetened liquid stirred in a vessel set into it, reached Europe through Arab sources and was in use in Italy by the sixteenth and seventeenth centuries. Water ices and then frozen creams were served at the courts and in the cafés of Italy and France in the seventeenth century, and Neapolitan and Parisian confectioners published recipes for them in the decades around 1700.
+
+Ice cream remained a luxury, made laboriously in a pot turned by hand in salt and ice, until the hand-cranked freezer, with an inner can and a dasher turned from outside, was patented in the United States by Nancy Johnson in 1843. Commercial manufacture followed, and mechanical refrigeration made ice cream an everyday food in the twentieth century. In Australia, Fred Peters began making ice cream in Sydney in the early 1900s, and the company that bore his name became one of the country's largest makers. The Italian gelaterie of Melbourne, Sydney and Adelaide, opened by postwar migrants, brought gelato to Australia.
+
+## The gear
+
+A machine with its own compressor is the more convenient, since it can make one batch after another and needs no planning, but it is heavy, costly and does only one job; a machine with a bowl frozen beforehand makes equally good ice cream, a batch at a time, at a fraction of the price. For a custard base, a heavy saucepan, a probe thermometer and a fine sieve are needed, the sieve to catch any egg that has set. A shallow metal container chills the base quickly; a deeper, lidded container of plastic or metal stores the finished ice cream, sized so that it is nearly full.`,
     sources: [MCGEE_DAIRY, { work: "modernist" }, { work: "larousse" }, { work: "fsanz" }],
-    related: ["custards", "milk-and-cream", "sugar", "freezing", "tempering", "raw-and-lightly-cooked-eggs"],
+    related: ["custards", "milk-and-cream", "sugar", "freezing", "tempering", "raw-and-lightly-cooked-eggs", "thermometers"],
+    practice: [
+      {
+        name: "Vanilla custard ice cream",
+        serves: 8,
+        shows:
+          "A custard base. Yolks cooked to about 82 °C thicken the mix and emulsify its fat, the base is chilled overnight before churning, and the result is dense, smooth and slow to grow icy in the freezer.",
+        ingredients: ["500 ml thickened cream", "250 ml milk", "1 vanilla bean, split lengthways", "6 egg yolks", "150 g caster sugar", "1 pinch salt"],
+        steps: [
+          "Put the cream and milk in a heavy saucepan. Scrape the seeds from the vanilla bean into it and add the pod. Heat until steaming and small bubbles form at the edge, then take it off the heat, cover and leave to infuse for 20 minutes.",
+          "Whisk the yolks, sugar and salt together in a bowl until pale. Reheat the cream until steaming, then pour about a third of it onto the yolks, whisking all the time, and pour the yolk mixture back into the pan.",
+          "Cook over a low heat, stirring constantly with a spatula and scraping the base, until the custard thickens enough to coat the spatula and reads 80 to 82 °C, about 6 to 8 minutes. Do not let it boil.",
+          "Strain it at once through a fine sieve into a bowl set in iced water, return the vanilla pod to it, and stir until cool. Cover and refrigerate for at least 6 hours, or overnight.",
+          "Remove the vanilla pod and churn the custard in an ice-cream machine according to its instructions, usually 20 to 30 minutes, until it has the consistency of soft-serve.",
+          "Pack it into a chilled container, press baking paper onto the surface, cover and freeze for at least 4 hours, until firm enough to scoop.",
+        ],
+      },
+      {
+        name: "Lemon sorbet",
+        serves: 6,
+        shows:
+          "A frozen dessert with no fat, in which sugar alone sets the texture. The syrup is strong enough to keep the sorbet scoopable at freezer temperature, and a little glucose syrup adds body and slows the growth of ice crystals.",
+        ingredients: ["250 g caster sugar", "500 ml water", "50 g glucose syrup", "3 lemons, zest finely grated", "250 ml lemon juice, strained"],
+        steps: [
+          "Put the sugar, water, glucose syrup and lemon zest in a saucepan and stir over a medium heat until the sugar has dissolved. Bring it to the boil, take it off the heat and leave it to infuse for 15 minutes.",
+          "Strain the syrup, stir in the lemon juice and refrigerate it for at least 4 hours, until very cold.",
+          "Churn in an ice-cream machine until it holds its shape, about 20 to 25 minutes, then pack it into a chilled container and freeze for at least 3 hours.",
+          "Take the sorbet out of the freezer 5 to 10 minutes before serving. It keeps its texture best for about a week.",
+        ],
+      },
+    ],
   },
 ];

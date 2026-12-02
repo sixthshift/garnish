@@ -314,14 +314,57 @@ Flounder is usually sold whole and plate-sized, at a few hundred grams. The uppe
 
 The flesh is orange-pink, rich and oily, moist and medium-firm, with large flakes. Its colour comes from carotenoid pigments, chiefly astaxanthin, which wild salmon obtain from crustaceans and farmed salmon from their feed. The fat makes it tolerant of high heat and of a little overcooking, and gives it a pronounced flavour.
 
-## Cooking
+## A short history
 
-Salmon is pan-fried skin side down until the skin is crisp and then briefly turned, roasted, poached, steamed or barbecued. Many cooks serve it with the centre still slightly translucent, when it is moist and silky; cooked through, it becomes drier and white albumin seeps out and sets on the surface. It is cured as gravlax, cold- and hot-smoked, and eaten raw as sashimi when bought for the purpose.
+Salmon has been a staple wherever it runs up rivers to spawn. The peoples of the north-west coast of North America caught it on its runs and smoked and dried it for the winter. The Scandinavian *gravlax* takes its name from the old practice of salting the fish and burying it in the ground to ferment, *grav* meaning grave and *lax* salmon; the modern cure of salt, sugar and dill is a refinement of it. Salmon farming in sea cages was developed in Norway in the 1960s and 1970s, and Norwegian exporters, promoting their farmed fish in Japan in the 1980s, made raw salmon a common sushi fish, which it had not been before. Tasmanian farming began in the mid-1980s, and fresh salmon has been sold all year in Australia since.
 
 ## Buying
 
-It is sold whole, as sides, as skin-on or skinless portions and as cutlets, and is available all year. Good fillets are bright, firm and moist, without brown marks or pooling water. Fish to be eaten raw should be bought from a seller who sells it for that purpose. The effects of salmon farming on the Tasmanian environment, in particular on the endangered Maugean skate of Macquarie Harbour, are a matter of continuing public dispute.`,
+It is sold whole, as sides, as skin-on or skinless portions and as cutlets, and is available all year. Good fillets are bright, firm and moist, without brown marks or pooling water. Fish to be eaten raw should be bought from a seller who sells it for that purpose. Allow about 150 to 180 g of fillet for each person. The effects of salmon farming on the Tasmanian environment, in particular on the endangered Maugean skate of Macquarie Harbour, are a matter of continuing public dispute.
+
+## Cooking
+
+Salmon is pan-fried skin side down until the skin is crisp and then briefly turned, roasted, poached, steamed or barbecued. Many cooks serve it with the centre still slightly translucent, when it is moist and silky; cooked through, it becomes drier and white albumin seeps out and sets on the surface. A low oven, at about 120 °C, cooks it so gently that little albumin appears and the flesh is evenly set from edge to centre. It is cured as gravlax, cold- and hot-smoked, and eaten raw as sashimi when bought for the purpose. The pin bones are pulled before cooking with fish tweezers.`,
     sources: [{ work: "afns" }, MCGEE, { work: "alexander" }],
+    practice: [
+      {
+        name: "Slow-roasted side of salmon with dill",
+        serves: 6,
+        shows: "Gentle heat on an oily fish. In a low oven the whole side sets evenly, without a dry outer band or the white curd that high heat squeezes out.",
+        ingredients: [
+          "1 kg side of salmon, skin on and pin-boned",
+          "1½ tsp salt",
+          "1 tbsp olive oil",
+          "1 lemon, zested and cut into wedges",
+          "15 g dill, chopped",
+        ],
+        steps: [
+          "Salt the salmon on the flesh side and leave it for 15 minutes. Heat the oven to 120 °C (100 °C fan).",
+          "Line a tray with baking paper, lay the salmon on it skin side down and brush the flesh with the oil.",
+          "Roast for 25 to 35 minutes, until the thickest part reads 50 °C for flesh that is just set and silky, or 63 °C, the household figure, for flesh that flakes. The fish will look almost raw, a deeper orange than usual; it is judged by the thermometer, or by a knife parting the flakes at the thickest part.",
+          "Scatter with the lemon zest and dill and serve warm or at room temperature, with the lemon wedges.",
+        ],
+      },
+      {
+        name: "Salmon with teriyaki glaze",
+        serves: 4,
+        shows: "Salmon's fat put to use under a sugary glaze. The fish stays moist through the high heat that the glaze needs to reduce and shine.",
+        ingredients: [
+          "4 salmon fillets, skin on, about 170 g each",
+          "60 ml soy sauce",
+          "60 ml mirin",
+          "2 tbsp sake",
+          "1 tbsp caster sugar",
+          "1 tbsp vegetable oil",
+        ],
+        steps: [
+          "Stir the soy sauce, mirin, sake and sugar together until the sugar dissolves.",
+          "Pat the salmon dry. Heat the oil in a heavy frying pan over a medium-high heat and cook the fillets skin side down for 4 minutes, until the skin is crisp and the flesh is opaque a third of the way up.",
+          "Turn the fillets and cook for 1 minute. Pour off any fat, lower the heat to medium and add the sauce.",
+          "Let it bubble for 1 to 2 minutes, spooning it over the fish as it thickens to a glossy glaze, until the centre of the thickest fillet has just lost its translucence. Serve with rice, the glaze from the pan poured over.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "ocean-trout", name: "Ocean trout", note: "Very similar, a little deeper in colour" },
       { slug: "kingfish", name: "Kingfish", note: "Leaner, for raw dishes" },
@@ -430,14 +473,65 @@ Mackerel, like tuna, can develop histamine if it is not kept cold from the momen
 
 Sardines have soft, dark, oily flesh with a strong, rich flavour, and are high in omega-3 fatty acids. Their bones are small and soft, and in small fish can be eaten. Like other oily fish they spoil quickly and are best cooked the day they are bought.
 
+## A short history
+
+The name comes, through Latin, from the island of Sardinia, around which the fish were once abundant. Grilled sardines are the food of the June festivals of Lisbon, when the smoke of charcoal grills fills the old quarters of the city, and on the beaches of Málaga they are threaded on canes and cooked beside a fire of driftwood in a beached boat filled with sand. In Venice, *sarde in saor* are fried sardines laid under onions softened in vinegar, which keep them for several days. Canning, begun in France in the early nineteenth century, made the sardine one of the first fish sold in tins.
+
 ## Cooking
 
 Sardines are grilled or barbecued whole over high heat, which crisps the skin, in the Mediterranean manner. They are also butterflied, the head and backbone pulled out and the fish opened flat, then crumbed and fried or stuffed and baked. They take well to acid, and are marinated in vinegar or citrus, or pickled. The scales are so loose that they rub off under running water.
 
+## Butterflying a sardine
+
+1. Rub off the scales under cold running water.
+2. Cut off the head just behind the gills.
+3. Slit the belly from the head end to the tail and pull out the innards with a finger. Rinse the cavity.
+4. Lay the fish open, skin side up, on a board and press firmly along the backbone with the thumb, from head to tail, to loosen it.
+5. Turn the fish over, lift the backbone at the head end and peel it away towards the tail, snipping it off at the tail with scissors. The tail may be left on to hold the two fillets together.
+6. Trim any fine bones left along the belly edges.
+
 ## Buying
 
 Fresh sardines are sold whole or butterflied. They should be stiff, bright and silvery, with clear eyes and no smell beyond the sea; limp fish with dull or bloodied eyes are old. Tinned sardines, often of other species and imported, are a different product with soft, cooked bones.`,
-    sources: [{ work: "afns" }, { work: "alexander" }],
+    sources: [{ work: "afns" }, { work: "alexander" }, { work: "larousse", where: "Sardine" }],
+    practice: [
+      {
+        name: "Grilled sardines with lemon and oregano",
+        serves: 4,
+        shows:
+          "The oily fish at its plainest. Small sardines go whole over a fierce heat, which blisters the skin and cooks them through in a few minutes while the fat keeps them moist.",
+        ingredients: ["12 fresh sardines, about 60 g each, gutted", "1 tsp salt", "3 tbsp olive oil", "1 tsp dried oregano", "1 lemon, cut into wedges"],
+        steps: [
+          "Rub the scales off the sardines under cold running water and pat them very dry. Salt them inside and out and leave them for 15 minutes.",
+          "Heat a barbecue or a ridged grill pan over a high heat until very hot. Brush the sardines with a tablespoon of the oil.",
+          "Grill them for 2 to 3 minutes on each side, turning once with tongs, until the skin is blistered and charred in places and the flesh at the thickest point lifts from the backbone.",
+          "Lay them on a platter, drizzle with the rest of the oil, scatter with the oregano and serve with the lemon.",
+        ],
+      },
+      {
+        name: "Sardines in saor",
+        serves: 4,
+        shows: "Acid with an oily fish. The fried sardines rest under onions softened in vinegar, which sharpens their richness and keeps them for two days.",
+        ingredients: [
+          "500 g fresh sardines",
+          "2 tbsp plain flour",
+          "1 tsp salt",
+          "125 ml olive oil",
+          "2 white onions, thinly sliced",
+          "125 ml white wine vinegar",
+          "1 tsp caster sugar",
+          "2 bay leaves",
+          "30 g sultanas",
+          "30 g pine nuts, toasted",
+        ],
+        steps: [
+          "Butterfly the sardines as described above and pat them dry. Mix the flour with half the salt and dust the fish with it.",
+          "Heat 80 ml of the oil in a frying pan over a medium-high heat and fry the sardines for about a minute on each side, until golden. Drain them on paper towels.",
+          "Wipe the pan, add the rest of the oil and cook the onions with the rest of the salt over a low heat for 15 minutes, until very soft but not coloured. Add the vinegar, sugar, bay leaves and sultanas and simmer for 2 minutes.",
+          "Layer the sardines and the onions in a dish, pouring over all the liquid, and scatter with the pine nuts. Cover and refrigerate for at least 12 hours, and up to 2 days. Serve at room temperature.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "mackerel", name: "Blue mackerel", note: "Larger, as strong" },
       { name: "Garfish", note: "Milder, also cooked whole" },
@@ -457,18 +551,68 @@ Fresh sardines are sold whole or butterflied. They should be stiff, bright and s
 
 Tuna are fast-swimming fish that keep their muscles warmer than the surrounding water, and their muscle is dense, dark red and rich in myoglobin. The flesh is firm and meaty, with little connective tissue and no flakes to speak of. Bluefin carries much more fat than yellowfin, especially in the belly, the *toro* of Japanese cookery. The flesh is moist raw but dries quickly as it cooks, and a tuna steak cooked through is dry and grey.
 
-## Cooking
+## A short history
 
-Tuna is eaten raw as sashimi, poke or tartare, or seared quickly in a very hot pan or over coals, with the centre left raw or rare. Steaks are best cut at least 2.5 cm thick so that the outside can be browned without cooking the middle. Tuna also takes well to marinades and to the Mediterranean practice of confit, cooking gently submerged in olive oil. The darker strip of muscle along the side is strong-flavoured and is usually trimmed.
+Bluefin tuna have been caught in the Mediterranean since antiquity in great fixed nets set across their migration routes, the *almadraba* of southern Spain and the *tonnara* of Sicily and Sardinia, where the season ended in the *mattanza*, the killing of the trapped fish. Most of that catch was salted or preserved in oil, and tuna in oil remains a staple of Italian and Spanish cooking. In Japan the fatty belly, now the dearest part of the fish, was little valued until the twentieth century, when refrigeration and a postwar taste for richer food made *toro* prized. In Australia the southern bluefin was long caught for canning, at Eden and Port Lincoln among other places; after the quota cuts of the 1980s the Port Lincoln industry turned to fattening wild-caught young fish in pens for the Japanese sashimi market.
 
 ## Buying
 
-Tuna is sold as loins, steaks and sashimi blocks. Fish to be eaten raw or rare is bought from a seller who sells it for that purpose, kept very cold and eaten within a day. The flesh should be bright and glossy; it browns on exposure to air. Tinned tuna is mostly imported skipjack and is a different ingredient.
+Tuna is sold as loins, steaks and sashimi blocks. Fish to be eaten raw or rare is bought from a seller who sells it for that purpose, kept very cold and eaten within a day. The flesh should be bright and glossy; it browns on exposure to air. Allow about 150 g for each person. Tinned tuna is mostly imported skipjack and is a different ingredient.
+
+## Cooking
+
+Tuna is eaten raw as sashimi, poke or tartare, or seared quickly in a very hot pan or over coals, with the centre left raw or rare. Steaks are best cut at least 2.5 cm thick so that the outside can be browned without cooking the middle. A heavy pan of cast iron or carbon steel, which holds its heat when the cold fish goes in, sears tuna best. Tuna also takes well to marinades and to the Mediterranean practice of confit, cooking gently submerged in olive oil, which keeps it moist even when it is cooked through. The darker strip of muscle along the side is strong-flavoured and is usually trimmed.
 
 ## Safety
 
 Tuna that has not been kept cold from the moment of catch can develop histamine, which causes scombroid poisoning, described under mackerel; cooking does not destroy it.`,
     sources: [{ work: "afns" }, MCGEE, { work: "tsuji" }],
+    practice: [
+      {
+        name: "Seared tuna with sesame and soy",
+        serves: 4,
+        shows:
+          "The sear and nothing more. A thick block browns in a very hot pan in under a minute a side, leaving a thin cooked band around a centre that is still raw.",
+        ingredients: [
+          "500 g tuna loin, sold for eating raw, cut into 2 blocks about 5 cm thick",
+          "½ tsp salt",
+          "2 tbsp sesame seeds",
+          "1 tbsp vegetable oil",
+          "2 tbsp soy sauce",
+          "1 tbsp rice vinegar",
+          "1 tsp sesame oil",
+          "1 tsp ginger, finely grated",
+          "1 spring onion, thinly sliced",
+        ],
+        steps: [
+          "Mix the soy sauce, vinegar, sesame oil and ginger for the dressing.",
+          "Pat the tuna dry, salt it on all sides and roll it in the sesame seeds, pressing them on.",
+          "Heat a heavy cast-iron or carbon-steel pan over a high heat until it is very hot, add the oil and sear the tuna for 30 to 45 seconds on each side, until the seeds are golden and an opaque band 3 to 4 mm deep shows at the edges.",
+          "Rest the tuna on a board for 2 minutes, then slice it 1 cm thick with a sharp knife. Spoon over the dressing and scatter with the spring onion.",
+        ],
+      },
+      {
+        name: "Tuna poached in olive oil",
+        serves: 4,
+        shows:
+          "Tuna cooked through and still moist. Held in oil at a low, steady heat, the fish sets gently instead of drying, and it keeps in its oil for a day or two.",
+        ingredients: [
+          "600 g tuna steaks, 2.5 cm thick",
+          "2 tsp salt",
+          "500 ml olive oil",
+          "3 cloves garlic, lightly crushed",
+          "1 lemon, zest peeled in strips",
+          "2 bay leaves",
+          "1 tsp black peppercorns",
+        ],
+        steps: [
+          "Salt the tuna and leave it in the refrigerator for 30 minutes. Pat it dry.",
+          "In a saucepan just large enough to hold the tuna in one layer, warm the oil with the garlic, lemon zest, bay and peppercorns over a low heat to 70 °C.",
+          "Slip in the tuna, which should be covered by the oil, and hold the oil at 65 to 70 °C, adjusting the heat, for 10 to 12 minutes, until the fish is opaque almost to the centre with a trace of pink.",
+          "Lift the tuna out and serve it warm, or cool it in the oil and keep it covered by the oil in the refrigerator for up to 2 days. It is good flaked over white beans, potatoes or a salad, with some of the oil as the dressing.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "kingfish", name: "Kingfish", note: "Paler and milder, for raw dishes" },
       { slug: "mackerel", name: "Spanish mackerel", note: "For cooked steaks" },
@@ -523,14 +667,74 @@ Within each group, one member stands in reasonably for another: one prawn for an
 
 Prawn meat is lean, sweet and firm, from the free amino acids that give all crustaceans their flavour. Larger prawns are meatier; small school prawns are often sweeter. The head holds the digestive gland, which carries much of the flavour and also the enzymes that soften the flesh and blacken the shell when a raw prawn is kept too long.
 
-## Cooking
+## A short history
 
-Raw prawns are called *green*. They are cooked briefly, by grilling, barbecuing, stir-frying, poaching or steaming, until the flesh has just turned from translucent to opaque and the body curls into a loose C; a tightly curled prawn is overcooked and tough. Cooked prawns are eaten cold and are not cooked again, so a hot dish starts from green prawns. The dark intestinal tract along the back is pulled out for appearance and to remove grit. The heads and shells make a rich stock or a flavoured oil.
+Prawns are eaten wherever they are caught, and nearly every coastal cuisine has a way with them: the Spanish *gambas al ajillo*, sizzled in oil with garlic and chilli and brought to the table still bubbling; the Cantonese prawn dumpling, *har gow*; the prawn curries of Kerala and Goa; the dried prawns and fermented prawn pastes of South-East Asia. In Britain and Australia the prawn cocktail, cold prawns in a mayonnaise coloured with tomato sauce and served in a glass on shredded lettuce, was the smart first course of the 1960s and 1970s. In Australia a platter of cold cooked prawns, peeled at the table, is now as much a part of Christmas as the ham, and Sydney Fish Market stays open through the night before Christmas Eve to meet the demand.
 
 ## Buying
 
-Most prawns are frozen at sea or on landing, and many sold on ice have been thawed, which the label often shows. Cooked prawns should be firm, with shells tight to the flesh and heads firmly attached. Green prawns should be translucent, without black heads or a smell of ammonia. Prawns are graded by the number to the kilogram, or to the pound on some imported packs, and an imported prawn's label shows its country of origin.`,
+Most prawns are frozen at sea or on landing, and many sold on ice have been thawed, which the label often shows. Cooked prawns should be firm, with shells tight to the flesh and heads firmly attached. Green prawns should be translucent, without black heads or a smell of ammonia. Prawns are graded by the number to the kilogram, or to the pound on some imported packs, and an imported prawn's label shows its country of origin. About half the weight of a whole prawn is head and shell, so 1 kg of whole prawns gives about 500 g of meat. Prawns bought frozen in a block are thawed overnight in the refrigerator.
+
+## Peeling and deveining
+
+1. Twist off the head, keeping it for stock if it is wanted.
+2. Peel the shell away from the underside, where the legs are, unwrapping it from around the body. Leave the last segment and the tail on if the prawn is to be held by it.
+3. Run a small knife along the back to a depth of a few millimetres to expose the dark intestinal tract, and lift it out with the tip of the knife. Alternatively, pierce the back between two segments with a toothpick, hook the tract and draw it out whole.
+4. Rinse the prawns briefly if there is grit, and pat them dry.
+
+## Cooking
+
+Raw prawns are called *green*. They are cooked briefly, by grilling, barbecuing, stir-frying, poaching or steaming, until the flesh has just turned from translucent to opaque and the body curls into a loose C; a tightly curled prawn is overcooked and tough. Cooked prawns are eaten cold and are not cooked again, so a hot dish starts from green prawns. The dark intestinal tract along the back is pulled out for appearance and to remove grit. The heads and shells make a rich stock or a flavoured oil. Prawns cooked in the shell keep more of their moisture and flavour than those peeled first.`,
     sources: [{ work: "afns" }, MCGEE, { work: "alexander" }],
+    practice: [
+      {
+        name: "Garlic prawns",
+        serves: 4,
+        shows:
+          "Green prawns cooked hot and fast. They go into oil already flavoured with garlic and are taken off the moment they turn opaque and curl loosely.",
+        ingredients: [
+          "500 g green king prawns, peeled and deveined, tails on",
+          "½ tsp salt",
+          "125 ml olive oil",
+          "6 cloves garlic, thinly sliced",
+          "½ tsp chilli flakes",
+          "1 tbsp parsley, chopped",
+          "bread, to serve",
+        ],
+        steps: [
+          "Pat the prawns very dry and toss them with the salt.",
+          "Warm the oil and garlic in a small heavy frying pan or a terracotta dish over a medium-low heat for 3 to 4 minutes, until the garlic sizzles and just begins to turn pale gold. Add the chilli flakes.",
+          "Raise the heat to medium-high and add the prawns in one layer. Cook for 1 to 1½ minutes on each side, until they have just turned opaque and curled into a loose C.",
+          "Scatter with the parsley and serve at once, in the pan, with bread for the oil.",
+        ],
+      },
+      {
+        name: "Poached prawns with Marie Rose sauce",
+        serves: 4,
+        shows:
+          "Prawns for eating cold, cooked at home in place of those bought cooked. Poached gently in the shell and cooled at once, they are sweeter and more tender, and the loose curl shows when they are done.",
+        ingredients: [
+          "750 g green king prawns, in the shell",
+          "3 l water",
+          "2 tbsp salt",
+          "1 lemon, halved",
+          "1 bay leaf",
+          "125 g mayonnaise",
+          "2 tbsp tomato sauce",
+          "1 tsp Worcestershire sauce",
+          "1 tsp lemon juice",
+          "Tabasco sauce, to taste",
+          "1 baby cos lettuce, shredded",
+        ],
+        steps: [
+          "Bring the water to the boil in a large saucepan with the salt, the lemon squeezed into it and the bay leaf. Have ready a bowl of iced water.",
+          "Add the prawns, and when the water returns to a bare simmer, cook them for 2 to 3 minutes, until the shells are pink, the flesh is opaque and the bodies have curled into a loose C.",
+          "Lift them straight into the iced water and leave them for 5 minutes. Drain, then peel and devein them as described above.",
+          "Mix the mayonnaise, tomato sauce, Worcestershire sauce and lemon juice, and season with a few drops of Tabasco.",
+          "Divide the lettuce among four glasses or bowls, set the prawns on top and spoon the sauce over.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "moreton-bay-bug", name: "Moreton Bay bug", note: "Richer, dearer" },
       { slug: "scallops", name: "Scallops", note: "Softer, for searing" },
@@ -605,14 +809,61 @@ Clams are sold live, and should be closed or close when tapped. Most are sold pu
 
 Sydney rock oysters are smaller, with a dense, creamy texture and an intense, mineral flavour that lingers. Pacific oysters grow faster and larger, with a deeper cup, a milder and creamier flavour and a frilled, black-edged mantle. The flavour of any oyster reflects the water it grew in, chiefly its salinity, and oysters from different estuaries taste distinctly different. An oyster that is spawning becomes soft, milky and less pleasant. Pacific oysters are in their best condition from autumn to early spring and at their poorest in January and February; Sydney rock oysters are most plentiful from September to March, though some prefer their leaner, flintier flavour in winter.
 
-## Serving and cooking
+## A short history
 
-Oysters are best eaten raw and freshly opened, *natural*, with nothing or a little lemon or a mignonette of vinegar and shallot. If cooked, they need only a minute's heat: grilled on the half shell with a topping, as in oysters Kilpatrick with bacon and Worcestershire sauce, poached in their liquor, or crumbed and fried.
+Oysters were eaten in great numbers by the Aboriginal peoples of the New South Wales coast, and the shell middens they left, some of them very large, lined the estuaries in which the Sydney rock oyster grows. Colonial Sydney burnt those middens to make lime for mortar, and through the nineteenth century the wild beds were dredged until they were exhausted; oyster farming began on the rivers of New South Wales as the beds failed. In Europe, the Romans farmed oysters in coastal lakes, and in nineteenth-century London and New York oysters were cheap enough to be sold from street stalls before pollution and overfishing ruined the beds. Oysters Rockefeller, baked under a green sauce, were first served at Antoine's in New Orleans in 1889, and are the best known of the dishes of cooked oysters.
 
 ## Buying
 
-Live oysters in the shell keep for several days in the refrigerator, cup side down and covered with a damp cloth; Sydney rock oysters survive out of water longer than Pacifics. Opened oysters are best eaten the day they are shucked, and those opened and rinsed in advance have lost their liquor and much of their flavour. Disease has affected both species, Pacific Oyster Mortality Syndrome and the parasitic QX disease among them, and supply varies with it. Raw oysters carry the risks described under shellfish.`,
+Oysters are sold live in the shell, by the dozen, or opened on the half shell. A live oyster is heavy for its size, its shell closed tight, and smells of the sea. Live oysters in the shell keep for several days in the refrigerator, cup side down and covered with a damp cloth; Sydney rock oysters survive out of water longer than Pacifics. Opened oysters are best eaten the day they are shucked, and those opened and rinsed in advance have lost their liquor and much of their flavour. Half a dozen makes a first course for one person. Disease has affected both species, Pacific Oyster Mortality Syndrome and the parasitic QX disease among them, and supply varies with it. Raw oysters carry the risks described under shellfish.
+
+## The oyster knife
+
+An oyster knife has a short, stiff, blunt-edged blade, often with a guard between blade and handle, made to be twisted into the hinge of the shell without bending or snapping. It does one job, but no other tool does that job safely: a kitchen knife breaks or slips, and a screwdriver crushes the shell into the meat. A household that opens oysters more than once a year should have one. The oyster is held in a folded tea towel, or in a cut-resistant glove, since the knife slipping from the hinge is the usual cause of injury.
+
+## Shucking an oyster
+
+1. Scrub the shells under cold water if they are muddy.
+2. Hold the oyster in a folded tea towel, cup side down, so that the flatter shell is uppermost and the hinge, the pointed end, faces the hand holding the knife.
+3. Work the tip of the knife into the gap at the hinge and twist it firmly, as a key is turned, until the hinge pops.
+4. Slide the blade along the inside of the top shell to cut through the muscle that holds it, keeping the blade against the shell so as not to cut the oyster. Lift the top shell away.
+5. Slide the knife under the oyster to cut it free of the bottom shell, keeping the shell level so that the liquor stays in it. Pick out any fragments of shell with the tip of the knife.
+
+## Serving and cooking
+
+Oysters are best eaten raw and freshly opened, *natural*, with nothing or a little lemon or a mignonette of vinegar and shallot. If cooked, they need only a minute's heat: grilled on the half shell with a topping, as in oysters Kilpatrick with bacon and Worcestershire sauce, poached in their liquor, or crumbed and fried. A cooked oyster is done when its edges begin to curl.`,
     sources: [{ work: "afns" }, MCGEE, { work: "alexander" }, { work: "fsanz" }],
+    practice: [
+      {
+        name: "Oysters with mignonette",
+        serves: 4,
+        shows: "The oyster raw, opened at the last moment so that it keeps its liquor, with a sharp dressing that sets off its salt without masking it.",
+        ingredients: [
+          "24 oysters in the shell",
+          "60 ml red wine vinegar",
+          "1 shallot, very finely chopped",
+          "½ tsp black pepper, coarsely ground",
+          "crushed ice, to serve",
+        ],
+        steps: [
+          "Mix the vinegar, shallot and pepper at least 30 minutes ahead, so that the shallot softens.",
+          "Shuck the oysters as described above, keeping them level so that none of the liquor is lost.",
+          "Set them on a platter of crushed ice and spoon about half a teaspoon of the mignonette onto each. Serve at once.",
+        ],
+      },
+      {
+        name: "Oysters Kilpatrick",
+        serves: 4,
+        shows: "How little heat an oyster needs. Under the grill the bacon crisps in the time it takes the oyster to warm through and its edges to curl.",
+        ingredients: ["24 oysters in the shell", "3 rashers bacon, finely diced", "2 tbsp Worcestershire sauce", "500 g rock salt"],
+        steps: [
+          "Fry the bacon in a dry frying pan over a medium heat for 5 to 6 minutes, until just crisp, and drain it on paper towels.",
+          "Heat the oven grill on high. Spread the rock salt on a tray to hold the shells steady.",
+          "Shuck the oysters and set them on the salt. Put a few drops of Worcestershire sauce on each and top with the bacon.",
+          "Grill about 10 cm below the element for 2 to 3 minutes, until the bacon sizzles and the edges of the oysters just begin to curl. Serve at once.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "clams", name: "Clams", note: "For cooked dishes, smaller" },
       { slug: "scallops", name: "Scallops", note: "For cooked dishes" },
@@ -632,14 +883,62 @@ Live oysters in the shell keep for several days in the refrigerator, cup side do
 
 Scallop meat is white to cream, sweet and tender, owing to its high content of glycogen and free amino acids, and becomes firm and stringy if overcooked. Saucer scallops are a little firmer and whiter. The roe is softer, with a stronger, richer flavour, and is eaten in Europe and Australia but usually removed in North America.
 
+## A short history
+
+The scallop shell is the emblem of St James, whose shrine at Santiago de Compostela in Galicia drew pilgrims from across medieval Europe, and pilgrims wore the shell as their badge; the French name of the scallop, *coquille Saint-Jacques*, comes from it, and the classical French dish of that name is scallops baked in their shells under a sauce. In Tasmania the scallop pie, scallops in a curried cream sauce under pastry, is a dish of the island's bakeries.
+
 ## Cooking
 
-Scallops are cooked very briefly, most often seared in a hot pan for about a minute on each side, until a brown crust has formed and the centre is still translucent. They must be thoroughly dry, and the pan not crowded, for them to brown rather than stew. On the half shell they are grilled or steamed with butter, ginger or a sauce. Very fresh scallops are eaten raw, sliced thin. The small tough side muscle that attached the meat to the shell is pulled off before cooking.
+Scallops are cooked very briefly, most often seared in a hot pan for about a minute on each side, until a brown crust has formed and the centre is still translucent. They must be thoroughly dry, and the pan not crowded, for them to brown rather than stew. On the half shell they are grilled or steamed with butter, ginger or a sauce. Very fresh scallops are eaten raw, sliced thin. The small tough side muscle that attached the meat to the shell is pulled off before cooking. A heavy pan of cast iron, carbon steel or thick stainless steel, which holds its heat when a dozen cold scallops go in, gives the best crust; a thin pan cools and the scallops stew.
 
 ## Buying
 
 Scallops are sold as loose meat, on the half shell and frozen. Fresh scallop meat is translucent, slightly sticky and sweet-smelling. Scallops sitting in milky liquid have usually been soaked, which adds weight and prevents browning. Wild commercial scallops come chiefly from September to December, under seasons each fishery sets year by year, and saucer scallops from January to October; at other times much of the supply is frozen.`,
     sources: [{ work: "afns" }, MCGEE, { work: "alexander" }],
+    practice: [
+      {
+        name: "Seared scallops with brown butter and lemon",
+        serves: 2,
+        shows:
+          "The sear in its shortest form. Dry scallops in a very hot pan form a deep brown crust in about a minute, while the centre stays translucent and sweet.",
+        ingredients: [
+          "12 scallops, roe on, side muscle removed",
+          "¼ tsp salt",
+          "1 tbsp vegetable oil",
+          "30 g butter",
+          "1 tbsp lemon juice",
+          "1 tbsp parsley, chopped",
+        ],
+        steps: [
+          "Lay the scallops on paper towels, cover with more and leave them in the refrigerator for 15 minutes to dry.",
+          "Heat a heavy frying pan over a high heat until very hot, then add the oil. Salt the scallops and lay them in the pan one at a time, in a clockwise ring, so that the order is remembered.",
+          "Leave them untouched for about a minute, until a deep brown crust has formed underneath. Turn them in the same order and cook for 30 to 60 seconds more; the sides should be opaque and the centre still translucent. Lift them onto warm plates.",
+          "Lower the heat to medium, add the butter and let it foam until it smells nutty and the solids turn light brown. Add the lemon juice and parsley and spoon it over the scallops.",
+        ],
+      },
+      {
+        name: "Scallops steamed on the shell with black beans",
+        serves: 4,
+        shows:
+          "Gentle, moist heat for the same muscle. Steamed on the half shell, the scallops cook in 3 or 4 minutes and are judged by the change to opaque, with no crust to read.",
+        ingredients: [
+          "12 scallops on the half shell",
+          "1 tbsp fermented black beans, rinsed and chopped",
+          "1 clove garlic, finely chopped",
+          "1 tsp ginger, finely grated",
+          "1 tsp Shaoxing wine",
+          "1 tbsp light soy sauce",
+          "2 spring onions, finely sliced",
+          "2 tbsp vegetable oil",
+        ],
+        steps: [
+          "Loosen each scallop on its shell and pull off the side muscle. Mix the black beans, garlic, ginger and wine, and spoon a little onto each scallop.",
+          "Set the shells in a bamboo steamer or on a plate in a steamer over a wok of boiling water, cover and steam over a high heat for 3 to 4 minutes, until the scallops have just turned opaque.",
+          "Lift out the shells, spoon a little soy sauce over each and scatter with the spring onions.",
+          "Heat the oil in a small pan until it just smokes and spoon it over the spring onions, which will sizzle. Serve at once.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "prawns", name: "Prawns", note: "Firmer, for searing" },
       { slug: "moreton-bay-bug", name: "Moreton Bay bug", note: "Sweet, firmer" },
@@ -714,14 +1013,65 @@ Octopus is sold whole, fresh or frozen, and as cleaned and pre-cooked arms; much
 
 The meat is white, sweet, delicate and slightly nutty, with a soft, moist texture; the claw meat is firmer than that of the body. A crab averages about 300 grams, and the yield of meat is about a third of its weight.
 
-## Cooking
+## A short history
 
-A live crab is first chilled and killed, as described under shellfish. Whole crabs are steamed or boiled in well-salted water until the shell is bright orange. Sydney Fish Market gives eight minutes for each 500 g of crab up to a kilogram, counted from when the water returns to the boil, so a blue swimmer of 250 to 300 g needs about four to five minutes. Halved or quartered raw crabs are stir-fried with chilli, ginger and garlic or added to pasta and curries. Cooked crabs are picked for their meat, which goes into salads, omelettes, pasta and sandwiches and is only gently warmed, never cooked again. The shells make a good stock or bisque.
+The blue swimmer has been eaten on Australian coasts for as long as people have lived beside the bays, and catching it with a drop net from a jetty or a scoop net in the shallows at night is a long-standing summer pastime; Mandurah, south of Perth, holds a festival for it each year. Its nearest counterpart elsewhere is the blue crab of the Chesapeake Bay, a related swimming crab, which is boiled or steamed with spices and picked at the table in Maryland or made into crab cakes. In South-East Asia the swimming crabs of the region go into curries, soups and the crab omelettes of Thai street cooking.
 
 ## Buying
 
-Blue swimmers are sold cooked or raw, and seldom live, since they die quickly out of water. A good crab is heavy for its size, and cooked crabs should smell sweet. Picked crab meat is sold fresh or frozen. Females carrying eggs are protected, and in Queensland the taking of any female is prohibited. Supply is greatest from November to April.`,
+Blue swimmers are sold cooked or raw, and seldom live, since they die quickly out of water. A good crab is heavy for its size, and cooked crabs should smell sweet. Picked crab meat is sold fresh or frozen. Allow one or two crabs for each person if they are to be picked at the table, or about 75 g of picked meat for a pasta or salad. Females carrying eggs are protected, and in Queensland the taking of any female is prohibited. Supply is greatest from November to April.
+
+## Picking a crab
+
+The tools are those of any kitchen: a heavy knife, a skewer or a small fork, and the back of a heavy knife, a rolling pin or a nutcracker for the claws. Crab crackers and mallets sold for the purpose do nothing these do not.
+
+1. Turn the cooked crab on its back and lift off the *apron*, the flap on the underside, with a thumb.
+2. Hold the body and pull off the top shell. Keep any yellow-brown *mustard* in it, which is rich and well flavoured, if it is wanted.
+3. Pull away the grey, feathery gills on each side of the body and the small stomach sac behind the mouth, and discard them. Rinse the body briefly.
+4. Cut the body in half down the middle, then cut each half between the legs into two or three pieces, which opens the chambers of meat.
+5. Pick out the meat from each chamber with a skewer. Crack the claws with the back of a heavy knife and draw out the meat in one piece if possible.
+6. Run the picked meat between the fingers to find any fragments of shell.
+
+## Cooking
+
+A live crab is first chilled and killed, as described under shellfish. Whole crabs are steamed or boiled in well-salted water until the shell is bright orange. Sydney Fish Market gives eight minutes for each 500 g of crab up to a kilogram, counted from when the water returns to the boil, so a blue swimmer of 250 to 300 g needs about four to five minutes. Halved or quartered raw crabs are stir-fried with chilli, ginger and garlic or added to pasta and curries. Cooked crabs are picked for their meat, which goes into salads, omelettes, pasta and sandwiches and is only gently warmed, never cooked again. The shells make a good stock or bisque.`,
     sources: [{ work: "afns" }, { work: "alexander" }],
+    practice: [
+      {
+        name: "Boiled blue swimmer crabs",
+        serves: 4,
+        shows:
+          "Cooking a crab by its weight. Each crab goes into well-salted boiling water for a time set by its size, comes out as the shell turns bright orange, and is picked when cool.",
+        ingredients: ["8 raw blue swimmer crabs, about 300 g each", "5 l water", "150 g salt", "2 lemons, cut into wedges", "125 g mayonnaise"],
+        steps: [
+          "If the crabs are alive, chill and kill them as described under shellfish. Scrub the shells under cold water.",
+          "Bring the water and salt to a rolling boil in a large pot. Have ready a bowl of iced water.",
+          "Add four crabs, and when the water returns to the boil, cook them for 5 minutes, until the shells are bright orange. Lift them into the iced water for a few minutes to stop the cooking. Bring the water back to the boil and cook the rest.",
+          "Drain the crabs and pick them as described above, or serve them whole for each person to pick, with the lemon, the mayonnaise and a bowl for the shells.",
+        ],
+      },
+      {
+        name: "Crab linguine with chilli and lemon",
+        serves: 4,
+        shows: "Cooked crab meat is warmed, never cooked again. It goes into the pasta off the heat, where the hot linguine warms it without toughening it.",
+        ingredients: [
+          "400 g linguine",
+          "1 tbsp salt",
+          "250 g picked crab meat",
+          "60 ml olive oil",
+          "2 cloves garlic, thinly sliced",
+          "1 long red chilli, finely chopped",
+          "1 lemon, zested and juiced",
+          "15 g parsley, chopped",
+        ],
+        steps: [
+          "Boil the linguine in a large pot of water with the salt until al dente, following the time on the packet. Keep a cup of the cooking water.",
+          "Meanwhile warm the oil, garlic and chilli in a wide frying pan over a low heat for 2 to 3 minutes, until the garlic is soft but not coloured. Add the lemon zest.",
+          "Drain the pasta and toss it in the pan with 60 ml of the cooking water over the heat for 30 seconds.",
+          "Take the pan off the heat, add the crab, the lemon juice and the parsley and toss until the crab is warmed through, adding a little more of the water if the pasta is dry. Taste for salt and serve at once.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "mud-crab", name: "Mud crab", note: "Richer, with much larger claws" },
       { slug: "balmain-bug", name: "Balmain bug", note: "Firmer, tail meat only" },
@@ -751,6 +1101,37 @@ A mud crab is chilled and killed, as described under shellfish, and then steamed
 
 Mud crabs are sold live, with their claws tied, and survive several days out of water if kept cool and damp. A dead uncooked mud crab is not bought. A good crab is heavy for its size; one that has recently moulted, with a thin, flexible shell, is light and watery. Queensland prohibits the taking of females, and every state sets a minimum size. Supply in Queensland and New South Wales is greatest from January to April, and in the Northern Territory from May to August.`,
     sources: [{ work: "afns" }, { work: "alexander" }],
+    practice: [
+      {
+        name: "Chilli mud crab",
+        serves: 2,
+        shows:
+          "A crab cut up raw for the wok. The cracked pieces cook in their sauce, which reaches the meat through the cracks, and the shells turning red throughout show when the crab is done.",
+        ingredients: [
+          "1 live mud crab, about 1.2 kg",
+          "2 tbsp vegetable oil",
+          "4 cloves garlic, finely chopped",
+          "1 tbsp ginger, finely grated",
+          "3 long red chillies, finely chopped",
+          "125 ml tomato sauce",
+          "2 tbsp sweet chilli sauce",
+          "1 tbsp light soy sauce",
+          "1 tbsp caster sugar",
+          "1 tbsp rice vinegar",
+          "250 ml water",
+          "1 tsp cornflour",
+          "1 egg, beaten",
+          "2 spring onions, sliced",
+        ],
+        steps: [
+          "Chill and kill the crab as described under shellfish.",
+          "Scrub the crab. Lift off the apron and the top shell, pull away the gills and the stomach sac, and rinse. Cut the body into quarters, twist off the claws and crack each one firmly with the back of a heavy knife, without shattering it.",
+          "Heat the oil in a wok over a medium-high heat and fry the garlic, ginger and chillies for a minute, until fragrant.",
+          "Add the crab and toss it for 2 minutes. Add the tomato sauce, sweet chilli sauce, soy sauce, sugar, vinegar and all but a tablespoon of the water. Bring to the boil, cover and simmer for 10 to 12 minutes, turning the pieces once or twice, until the shells are red throughout and the meat in the thickest claw is opaque.",
+          "Mix the cornflour with the remaining water, stir it into the sauce and simmer until it thickens. Take the wok off the heat, pour in the egg in a thin stream and stir gently so that it sets in ribbons. Scatter with the spring onions.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "blue-swimmer-crab", name: "Blue swimmer crab", note: "Lighter, less meat in the claws" },
       { slug: "rock-lobster", name: "Rock lobster", note: "Sweeter, no claws" },
@@ -829,14 +1210,59 @@ Balmain bugs are sold whole, raw or cooked and occasionally live, and frozen as 
 
 The meat of the tail is white, sweet, rich and moist, and the legs and body of the southern rock lobster hold sweet meat as well. The yield is about a third of the whole weight. The flesh toughens and becomes leathery when overcooked, and since it goes on cooking in its shell after it leaves the heat, it is better taken off a little early.
 
-## Cooking
+## A short history
 
-A live rock lobster is chilled and killed, as described under shellfish, then boiled or steamed: in boiling, well-salted water a lobster of about a kilogram takes about thirteen minutes from when the water returns to the boil, as Sydney Fish Market gives it, until the shell is red and the tail meat just opaque. It may instead be split raw and grilled or barbecued, flesh side up with butter, until just opaque. Cold, cooked lobster is served with mayonnaise; hot, with butter sauces or as thermidor. The shells and head make an excellent stock or bisque.
+The lobsters of French and English cookery are the clawed lobsters of the North Atlantic, and the classical dishes were made for them: lobster *thermidor*, the meat returned to the shell in a mustard-flavoured cream sauce and browned, is named for *Thermidor*, a play by Victorien Sardou staged in Paris in 1891, and lobster *à l'américaine* is cooked in pieces in the shell with tomato, brandy and wine. Australian cooks adapted these to the rock lobster, which has the sweeter tail but no claws. In Australia rock lobster was long a local food, sold cooked from fish shops on the southern coast; as the export trade grew, first in frozen tails to the United States and then in live lobsters to China and elsewhere in Asia, the price at home rose until it became a dish for celebrations.
 
 ## Buying
 
-Rock lobster is sold live, cooked whole, and as frozen raw tails, commonly at 500 grams to a little over a kilogram. A cooked lobster should have its tail curled tightly under, a sign that it was alive when it went into the pot. Prices rise sharply before Christmas and the Lunar New Year. Each state's fishery has its own seasons and closures.`,
+Rock lobster is sold live, cooked whole, and as frozen raw tails, commonly at 500 grams to a little over a kilogram. A cooked lobster should have its tail curled tightly under, a sign that it was alive when it went into the pot. A lobster of about 1 kg serves two. Prices rise sharply before Christmas and the Lunar New Year. Each state's fishery has its own seasons and closures.
+
+## Equipment
+
+A pot large enough to hold the lobster submerged in plenty of water, a heavy chef's knife for splitting it, and strong kitchen shears for cutting along the underside of the tail are all that is needed. A lobster is split lengthwise by setting it belly down, placing the point of the knife at the centre of the head and bringing the blade down firmly through the head and then the tail; the dark intestinal tract along the tail and the stomach sac behind the eyes are removed. Lobster picks and crackers are of more use for clawed lobsters than for rock lobster, whose legs yield to the fingers and the handle of a teaspoon.
+
+## Cooking
+
+A live rock lobster is chilled and killed, as described under shellfish, then boiled or steamed: in boiling, well-salted water a lobster of about a kilogram takes about thirteen minutes from when the water returns to the boil, as Sydney Fish Market gives it, until the shell is red and the tail meat just opaque. It may instead be split raw and grilled or barbecued, flesh side up with butter, until just opaque. Cold, cooked lobster is served with mayonnaise; hot, with butter sauces or as thermidor. The shells and head make an excellent stock or bisque.`,
     sources: [{ work: "afns" }, { work: "larousse" }, { work: "alexander" }],
+    practice: [
+      {
+        name: "Grilled rock lobster with herb butter",
+        serves: 2,
+        shows:
+          "The lobster split raw and cooked by direct heat. The flesh is basted with butter and taken off as it turns opaque, a little before it seems done, since it goes on cooking in the shell.",
+        ingredients: [
+          "1 live southern rock lobster, about 1 kg",
+          "60 g butter, softened",
+          "1 clove garlic, crushed",
+          "1 tbsp parsley, finely chopped",
+          "1 tsp tarragon, finely chopped",
+          "½ lemon, zested and juiced",
+          "¼ tsp salt",
+        ],
+        steps: [
+          "Chill and kill the lobster as described under shellfish.",
+          "Mix the butter with the garlic, parsley, tarragon, lemon zest and juice and the salt.",
+          "Split the lobster lengthwise as described above and remove the intestinal tract and the stomach sac. Heat the oven grill on high.",
+          "Lay the halves flesh side up on a tray and spread them with half the butter. Grill about 10 cm below the element for 8 to 10 minutes, spooning the melted butter over the flesh halfway, until the tail meat has just turned opaque throughout.",
+          "Serve with the rest of the butter melted over the top.",
+        ],
+      },
+      {
+        name: "Cold rock lobster with mayonnaise",
+        serves: 2,
+        shows:
+          "Boiling a whole lobster by its weight and serving it cold, the oldest and plainest way, in which nothing hides whether the tail meat was taken off at the right moment.",
+        ingredients: ["1 live southern rock lobster, about 1 kg", "5 l water", "150 g salt", "125 g mayonnaise", "1 lemon, cut into wedges"],
+        steps: [
+          "Chill and kill the lobster as described under shellfish.",
+          "Bring the water and salt to a rolling boil in a large pot. Lower in the lobster, and when the water returns to the boil, cook it for 13 minutes, until the shell is bright red.",
+          "Lift it out and let it cool on a tray, then refrigerate it for at least 2 hours.",
+          "Split it lengthwise, remove the intestinal tract and the stomach sac, and crack the legs. Serve with the mayonnaise and lemon.",
+        ],
+      },
+    ],
     substitutes: [
       { slug: "moreton-bay-bug", name: "Moreton Bay bug", note: "Smaller, a fraction of the price" },
       { slug: "marron", name: "Marron", note: "Freshwater, very sweet" },

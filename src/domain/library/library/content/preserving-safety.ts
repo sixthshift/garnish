@@ -58,7 +58,13 @@ Fermentation preserves food by encouraging harmless microbes to take it over. La
 
 Few preserved foods rely on a single method. A sauerkraut is salted, acidified by fermentation and kept cool; a ham is salted, cured with nitrite, sometimes smoked and partly dried; a jam is high in sugar, acidic, heated and sealed. Food scientists call this the *hurdle* approach: several moderate barriers together stop microbes that any one of them alone would let through, and they allow each barrier to be gentler than it would otherwise need to be, so that the food is less salty, sweet or sour.
 
-The corollary is that changing one element of a traditional recipe can remove a barrier on which the others depend. Reducing the sugar in a jam, the salt in a cure or the vinegar in a pickle, or storing at room temperature a preserve meant for the refrigerator, may make a recipe that was safe unsafe. Tested recipes are written with the balance of barriers in mind, and their quantities and methods should be followed as given.`,
+The corollary is that changing one element of a traditional recipe can remove a barrier on which the others depend. Reducing the sugar in a jam, the salt in a cure or the vinegar in a pickle, or storing at room temperature a preserve meant for the refrigerator, may make a recipe that was safe unsafe. Tested recipes are written with the balance of barriers in mind, and their quantities and methods should be followed as given.
+
+## A short history
+
+Salting, drying, smoking and fermenting were practised for thousands of years before anyone knew why they worked. The cause of spoilage was understood only in the nineteenth century. In 1810 Nicolas Appert, a Paris confectioner, published his method of preserving food by heating it in sealed bottles, without being able to say why the method succeeded. In the 1860s Louis Pasteur showed that fermentation and putrefaction are the work of living microbes, and that heat kills them, which explained Appert's bottles and gave its name to pasteurisation.
+
+Botulism was traced in the same century. In the 1820s the German physician Justinus Kerner described a fatal illness that followed the eating of badly prepared sausages, and the disease was named from the Latin *botulus*, sausage. In 1895, after an outbreak caused by a home-cured ham in Belgium, Émile van Ermengem isolated the bacterium responsible. The twentieth century added mechanical refrigeration and freezing to the household's methods, described in the entry on freezing, and the measurement of water activity and pH that lets the old methods be explained in the terms used above.`,
     sources: [{ work: "mcgee" }, { work: "modernist", where: "Volume 1, Microbiology for Cooks" }, { work: "katz" }, { work: "fsanz" }],
     related: ["quick-pickles", "lacto-fermentation", "curing", "freezing", "the-temperature-danger-zone", "osmosis"],
   },
@@ -75,6 +81,18 @@ The corollary is that changing one element of a traditional recipe can remove a 
 Vinegar is a solution of acetic acid in water. Under the Australia New Zealand Food Standards Code, a product sold as vinegar must contain at least 40 grams of acetic acid per kilogram, about 4 per cent. Many Australian white and cider vinegars are sold at about that strength, while wine and malt vinegars and some imported vinegars are 5 to 6 per cent or more; the acidity is usually stated on the label. American pickling recipes generally assume vinegar of 5 per cent, so the vinegar in a recipe from the United States may be stronger than the one on an Australian shelf.
 
 The acid of the brine penetrates the vegetables over hours and days and lowers their pH. At or below pH 4.6, *Clostridium botulinum* cannot grow; a few other pathogens, *Salmonella* and *Listeria* among them, tolerate somewhat more acid, and a finished pickle is usually well below that line, at around pH 3.5 to 4. Salt seasons the pickle and draws some water from the vegetables, firming them; sugar balances the sourness. A hot brine penetrates faster and softens the vegetables somewhat, while a cold brine keeps them crisper but takes longer to flavour them.
+
+## A short history
+
+Preserving vegetables in vinegar and brine is described by the Roman agricultural writer Columella, whose twelfth book gives directions for keeping vegetables and fruit in both. The vinegar pickle was a staple of the British kitchen from the sixteenth century, when pickled onions, walnuts, cucumbers and red cabbage were made in every household that could afford the vinegar, and the habit travelled with British settlers to Australia, where pickled onions and pickled beetroot became fixtures of the table. Sliced beetroot in sweetened vinegar remains part of an Australian hamburger. Other cuisines have their own quick pickles: the Vietnamese pickled carrot and daikon served with *bánh mì*, the Lebanese turnips coloured pink by a piece of beetroot in the jar, and the Japanese vinegar pickles among the *tsukemono*.
+
+## Choosing vegetables
+
+Vegetables for pickling should be as fresh and firm as possible, since pickling preserves their texture but cannot restore it, and a vegetable that has begun to soften goes on softening in the brine. Cucumbers are best pickled within a day of picking. Lebanese cucumbers, the common small thin-skinned cucumber in Australian shops, pickle well; the short, warty pickling cucumbers sold at some markets and greengrocers in summer are better still, and the long telegraph cucumber is too watery for anything but a quick salad pickle. Waxed cucumbers do not take the brine well. Vegetables of a similar size are chosen, or cut to one, so that they pickle evenly. Cooking salt or pickling salt, without iodine or anti-caking agents, keeps the brine clear.
+
+## The gear
+
+Pickling needs little equipment. Glass jars are the vessel, with lids lined with plastic or lacquer, since vinegar corrodes bare metal and the rust discolours the pickle. The brine is heated in a stainless steel or enamelled saucepan; aluminium and copper react with the acid, giving off a metallic taste and discolouring the vegetables. A set of scales measures the salt accurately. A mandoline slices onions, cucumbers and radishes thinly and evenly, so that they pickle in an hour, and is worth owning if it is used also for gratins, slaws and fried potatoes, though a sharp knife and some patience do the same work.
 
 ## Refrigerator pickles and shelf-stable pickles
 
@@ -103,7 +121,51 @@ Soft or mushy pickles result from over-ripe vegetables, from cucumbers whose blo
 
 Japanese *tsukemono* include quick pickles in rice vinegar, which is milder, at about 4 per cent. Red onions sliced thin and covered with hot seasoned vinegar are ready within half an hour and keep for a couple of weeks in the refrigerator. Sweet spiced pickles of fruit, such as pickled pears or cherries, use a higher proportion of sugar and are served with cold meats and cheese.`,
     sources: [{ work: "mcgee" }, { work: "katz" }, { work: "fsanz" }],
-    related: ["why-food-spoils", "lacto-fermentation", "vinegars", "acid", "preserved-lemons"],
+    related: ["why-food-spoils", "lacto-fermentation", "vinegars", "acid", "preserved-lemons", "chutneys-and-relishes", "bottling-and-canning"],
+    practice: [
+      {
+        name: "Bread-and-butter cucumber pickles",
+        serves: 12,
+        shows: "A sweet refrigerator pickle in which salting first draws water from the cucumbers, so that they stay crisp in the brine and do not dilute it.",
+        ingredients: [
+          "750 g Lebanese cucumbers, sliced 5 mm thick",
+          "1 brown onion, thinly sliced",
+          "1 tbsp cooking salt",
+          "300 ml apple cider vinegar",
+          "165 g caster sugar",
+          "1 tsp yellow mustard seeds",
+          "½ tsp celery seeds",
+          "½ tsp ground turmeric",
+        ],
+        steps: [
+          "Toss the cucumber and onion with the salt in a bowl, cover them with a handful of ice cubes, and leave them for 2 hours. Drain them, rinse them well under cold water and drain again.",
+          "Heat the vinegar, sugar, mustard seeds, celery seeds and turmeric in a stainless steel saucepan until the sugar dissolves and the liquid comes to the boil.",
+          "Add the cucumber and onion and stir for about 1 minute, just until they are heated through and the cucumber turns olive green. Do not let them boil.",
+          "Ladle the vegetables and brine into clean jars, cool them, cover and refrigerate. They are ready the next day and keep for a month in the refrigerator.",
+        ],
+      },
+      {
+        name: "Pickled carrot and daikon",
+        serves: 8,
+        shows:
+          "A cold, sweet brine on vegetables cut into fine batons: the pickle stays crunchy, and its range shows how much of a pickle's character comes from the sugar as well as the acid.",
+        ingredients: [
+          "300 g carrots, cut into thin batons",
+          "300 g daikon, cut into thin batons",
+          "1 tsp salt",
+          "2 tsp caster sugar",
+          "250 ml white vinegar",
+          "250 ml warm water",
+          "100 g caster sugar, extra",
+        ],
+        steps: [
+          "Toss the carrot and daikon with the salt and the 2 tsp sugar and knead them gently for 3 to 5 minutes, until they bend without snapping. Rinse them and squeeze them dry.",
+          "Stir the vinegar, warm water and extra sugar together until the sugar dissolves, and leave the brine to cool.",
+          "Pack the vegetables into a clean 1 l jar and pour over the brine to cover them.",
+          "Refrigerate for at least an hour before eating. They keep for 3 weeks in the refrigerator, growing more sour; daikon gives off a strong smell in the jar, which is normal.",
+        ],
+      },
+    ],
   },
   {
     slug: "lacto-fermentation",
@@ -125,6 +187,20 @@ Salt is measured as a percentage of the weight of the vegetables, or for vegetab
 ## Temperature
 
 Fermentation is slower in the cold and faster in the warmth. Between about 18 and 22 °C sauerkraut develops good flavour and is sour in two to four weeks. Above about 24 °C fermentation is rapid, and the vegetables are more likely to soften and the flavour to be coarse; below about 15 °C it is very slow but often fine-flavoured. In an Australian summer a cool cupboard, cellar or laundry is a better place than the kitchen bench.
+
+## A short history
+
+Fermenting vegetables in salt is practised across Europe and Asia and is far older than any record of it. Sauerkraut, from the German for sour cabbage, became the characteristic preserve of central and eastern Europe, where cabbage grew well and the winters were long. Its value against scurvy was known to eighteenth-century navigators: James Cook carried barrels of it on the *Endeavour* and made his crew eat it. Korean kimchi began as vegetables salted and fermented for the winter; chillies, brought to East Asia from the Americas in the late sixteenth century, were adopted into it later, and the red, chilli-seasoned kimchi familiar today is the newer form. The communal making of kimchi for the winter, *kimjang*, was recognised by UNESCO in 2013. The fermented cucumbers of Poland and Russia, the *suan cai* of northern China and the fermented mustard greens of the Sichuan kitchen are close relatives.
+
+## Choosing vegetables
+
+Cabbage for sauerkraut should be firm and heavy for its size, with tightly packed leaves; a cabbage that has been cut and wrapped in film has lost moisture and freshness and may not release enough brine. Cabbages are at their best in the cooler months, from late autumn to early spring in most of Australia, which is also when a ferment is easiest to keep cool. Wombok for kimchi should have crisp, pale leaves without brown spots. Cucumbers for fermenting must be very fresh and firm, small and unwaxed, and are fermented within a day of picking; the blossom end is trimmed. Root vegetables, cauliflower and beans should be crisp. Weighing the vegetables after trimming lets the salt be measured as a percentage of their weight.
+
+## The gear
+
+The vessel can be a wide glass jar, a food-grade plastic bucket, a stainless steel container or a stoneware crock. The traditional German-style crock has a water-filled channel around its rim into which the lid sits, letting gas escape while keeping air out; it is a good vessel for large batches but unnecessary for a jar or two. Glazed pottery of unknown origin is avoided, since some glazes contain lead, which acid leaches out. Aluminium and other reactive metals are avoided for the same reason.
+
+The vegetables must be held below the brine, by a glass fermenting weight, a smaller jar filled with water, a clean plate weighted with a stone, or a zip-lock bag filled with brine of the same strength, which shapes itself to the vessel and does no harm if it leaks. Airlock lids, which screw onto ordinary jars, let gas out without letting air in and reduce surface yeasts, but a loosely fitted lid serves. A digital scale reading to the gram is the one essential, since the salt is measured by weight.
 
 ## Method for sauerkraut
 
@@ -153,6 +229,64 @@ Almost any firm vegetable can be fermented: carrots, cauliflower, beans, beetroo
     sources: [{ work: "katz" }, { work: "mcgee" }],
     suits: ["brassicas", "leaves", "roots-and-tubers", "chillies-and-their-heat"],
     related: ["why-food-spoils", "quick-pickles", "osmosis", "salt", "brassicas"],
+    practice: [
+      {
+        name: "Sauerkraut with caraway",
+        serves: 16,
+        shows:
+          "The dry-salted ferment in its plainest form: cabbage and 2 per cent salt, its own brine drawn out by osmosis, and a few weeks at a cool room temperature.",
+        ingredients: ["1.5 kg green cabbage", "30 g cooking salt", "1 tsp caraway seeds"],
+        steps: [
+          "Remove the outer leaves of the cabbage and keep one clean leaf aside. Quarter and core the cabbage and slice it finely. Weigh it, and weigh out salt at 2 per cent of its weight, about 30 g for 1.5 kg.",
+          "Toss the cabbage with the salt in a large bowl and massage it firmly with your hands for 5 to 10 minutes, until it has softened and a pool of liquid has formed. Mix in the caraway.",
+          "Pack the cabbage into a clean 2 l jar a handful at a time, pressing each layer down hard with your fist until liquid rises over it. Pour in the liquid left in the bowl.",
+          "Lay the reserved leaf over the surface and weigh it down with a zip-lock bag filled with brine made at 20 g salt to 1 l water, so that the cabbage stays below the liquid. If the cabbage is not covered after a day, add more of the brine.",
+          "Cover the jar loosely and leave it in a cool place, ideally 18 to 22 °C, on a plate to catch any overflow. Check it every few days that the cabbage is submerged, skimming off any white film.",
+          "Taste it from the end of the first week. When it is as sour as you like, usually after 2 to 4 weeks, remove the weight, seal the jar and refrigerate it. It keeps for several months.",
+        ],
+      },
+      {
+        name: "Fermented carrot sticks",
+        serves: 8,
+        shows:
+          "The brine ferment, used for vegetables in pieces that give up too little liquid of their own: the salt is measured against the water instead of the vegetables.",
+        ingredients: ["500 g carrots, cut into 1 cm batons", "3 cloves garlic, sliced", "1 tsp dill seeds", "1 l water", "30 g cooking salt"],
+        steps: [
+          "Dissolve the salt in the water to make a 3 per cent brine.",
+          "Pack the carrot batons upright and tightly into a clean 1 l jar, tucking the garlic and dill seeds among them. Leave 3 cm of space at the top.",
+          "Pour in brine to cover the carrots by at least 1 cm, and hold them down with a fermenting weight or a small zip-lock bag of the leftover brine.",
+          "Cover the jar loosely and leave it in a cool place for 5 to 10 days. The brine will cloud and bubbles will rise when the jar is tapped, both signs that the fermentation is under way.",
+          "Taste a baton from day 5. When it is pleasantly sour but still crunchy, seal the jar and refrigerate it. It keeps for 2 to 3 months.",
+        ],
+      },
+      {
+        name: "Cut cabbage kimchi",
+        serves: 12,
+        shows:
+          "The Korean method, in which the cabbage is salted heavily and rinsed rather than salted by weight, then fermented briefly with a seasoning paste and finished in the refrigerator.",
+        ingredients: [
+          "1 wombok, about 1.5 kg, cut into 5 cm pieces",
+          "75 g cooking salt",
+          "1 tbsp glutinous rice flour",
+          "125 ml water",
+          "30 g gochugaru",
+          "4 cloves garlic, crushed",
+          "20 g ginger, finely grated",
+          "2 tbsp fish sauce",
+          "1 tbsp caster sugar",
+          "4 spring onions, cut into 3 cm lengths",
+          "1 carrot, cut into thin matchsticks",
+        ],
+        steps: [
+          "Toss the wombok with the salt in a large bowl and leave it for 2 hours, turning it every 30 minutes, until the thick white stems bend without snapping.",
+          "Rinse the wombok three times in cold water to remove the surface salt, then drain it in a colander for 20 minutes. Taste a piece: it should be pleasantly salty, like a well-seasoned salad.",
+          "While it drains, whisk the rice flour and water in a small saucepan over a medium heat for 2 to 3 minutes, until it thickens to a paste. Let it cool.",
+          "Mix the cooled paste with the gochugaru, garlic, ginger, fish sauce and sugar. Wearing gloves, toss the wombok, spring onions and carrot thoroughly in the paste.",
+          "Pack the kimchi tightly into a clean 2 l jar, pressing it down to remove air pockets and leaving 3 cm of space at the top. Cover it loosely.",
+          "Leave it at room temperature for 1 to 2 days, pressing it down once a day, until it tastes tangy and bubbles appear. Then seal it and refrigerate it, where it goes on souring slowly for weeks.",
+        ],
+      },
+    ],
   },
   {
     slug: "curing",
@@ -172,6 +306,22 @@ Nitrite is toxic in more than small amounts, and it is always used as a prepared
 ## Dry cures, brine cures and equilibrium cures
 
 In a *dry cure* the salt mixture is rubbed onto the meat, which then sits in the refrigerator while the salt penetrates; bacon and prosciutto are made this way. In a *brine cure* or *wet cure*, the meat is submerged in a salt solution, as for corned beef and most hams. Traditional dry cures use more salt than the meat finally absorbs, and the meat is rinsed when it is judged ready. A modern home practice, the *equilibrium cure*, weighs out exactly the salt the finished meat should contain, commonly 2.5 to 3 per cent of its weight for bacon, so that the meat can be left in its cure for longer without becoming too salty.
+
+## A short history
+
+Salting meat is older than writing, and the Roman statesman Cato the Elder, in his treatise on farming in the second century BC, gave directions for salting hams that would serve today. Saltpetre, potassium nitrate, was being added to cures by the late Middle Ages for the red colour it gave, though no one knew how it worked until German chemists showed, around 1900, that bacteria in the meat convert the nitrate to nitrite and that nitrite does the work. Cures based on nitrite directly followed. Gravlax takes its name from the Swedish *grav*, grave, and *lax*, salmon: medieval Scandinavian fishermen salted their catch and buried it in the sand to ferment lightly. The modern gravlax, cured with salt, sugar and dill in a cool place for a few days, keeps the name and not the burial.
+
+In Australia, the baked Christmas ham is the cured meat of the year, and the usual bacon is the *middle rasher*, cut from the loin and the belly in one piece, so that each rasher has a round of lean eye and a tail of streaky. Short-cut bacon is the eye alone.
+
+## Buying
+
+Pork belly for bacon is bought from a butcher as a single piece of even thickness, 3 to 4 cm, without the ribs. A piece with the skin on gives a rind that crisps when the bacon is fried; with the skin off, the belly takes the cure faster and slices more easily. A thick, square piece from the centre of the belly cures more evenly than a tapering end.
+
+Salmon for gravlax in Australia is usually farmed Atlantic salmon from Tasmania; ocean trout serves equally well. A thick piece from the middle of the side, skin on and pin-boned, cures evenly. Because gravlax is eaten raw, the fish should be bought from a fishmonger who sells it for raw eating, and should have been frozen as described below. Curing salt is sold by butchers' suppliers and specialist food shops, labelled with its nitrite content.
+
+## The gear
+
+The one essential is accurate weighing. A kitchen scale reading in whole grams is adequate for salt and sugar, but curing salt is used in quantities of a few grams, where a gram either way is a large error; a small digital scale reading to 0.1 g, of the kind sold for jewellery or coffee, weighs it properly and is useful for spices, yeast and gelatine as well. Zip-lock bags or a close-fitting glass or plastic container hold the meat in its cure, since the cure is corrosive to aluminium and bare iron. A wire rack over a tray lets the cured meat dry in the refrigerator. A long, thin, flexible slicing knife cuts gravlax into thin slices. A smoker is optional, since bacon can be finished in a low oven.
 
 ## Method for bacon
 
@@ -195,7 +345,58 @@ Cured meat is ready when it is firm throughout, with no soft, raw-feeling patch 
 Meat that turns slimy or smells sour or putrid during curing has spoiled, usually because the cure was uneven or the refrigerator too warm, and should be thrown away. Curing at home should always be done in the refrigerator, at 5 °C or below, until the salt has penetrated the meat. Long dry-cured products such as prosciutto and salami, which are eaten raw after months of drying at controlled temperature and humidity, carry real risks when made without experience and proper equipment, and lie beyond the scope of this entry.`,
     sources: [{ work: "river-cottage" }, { work: "mcgee", where: "Chapter 3, Meat" }, { work: "modernist" }, { work: "fsanz" }],
     suits: ["pork", "fish"],
-    related: ["cured-meats", "brining-and-dry-brining", "smoking", "why-food-spoils", "salt", "osmosis"],
+    related: ["cured-meats", "brining-and-dry-brining", "smoking", "why-food-spoils", "salt", "osmosis", "drying"],
+    practice: [
+      {
+        name: "Gravlax with mustard and dill sauce",
+        serves: 8,
+        shows:
+          "A short cure with salt and sugar in roughly equal weights, which firms and seasons raw fish in two days without cooking it, and the freezing that makes it safe to eat raw.",
+        ingredients: [
+          "600 g salmon fillet, skin on and pin-boned",
+          "40 g cooking salt",
+          "40 g caster sugar",
+          "1 tsp white peppercorns, crushed",
+          "1 bunch dill, chopped",
+          "2 tbsp Dijon mustard",
+          "1 tbsp caster sugar, extra",
+          "1 tbsp white wine vinegar",
+          "80 ml vegetable oil",
+          "2 tbsp chopped dill, extra",
+        ],
+        steps: [
+          "Use salmon bought for eating raw that has been frozen, or freeze it yourself at −18 °C or colder for at least a week, then thaw it overnight in the refrigerator.",
+          "Mix the salt, sugar and peppercorns. Lay the salmon skin side down in a glass or ceramic dish just large enough to hold it, rub the cure evenly over the flesh, and cover it with the dill.",
+          "Cover the dish closely with plastic wrap, set a plate on top and weigh it down with a few tins. Refrigerate for 48 hours, turning the fillet and basting it with the liquid that forms every 12 hours.",
+          "When the flesh is firm and darker throughout, scrape off the cure and dill and pat the fillet dry.",
+          "For the sauce, whisk the mustard, extra sugar and vinegar, then whisk in the oil in a thin stream until it thickens. Stir in the extra dill.",
+          "Slice the gravlax thinly on the diagonal, leaving the skin behind, and serve it with the sauce. Keep it wrapped in the refrigerator and eat it within 4 days. It is not suitable for pregnant women, older people or anyone with a weakened immune system.",
+        ],
+      },
+      {
+        name: "Home-cured bacon",
+        serves: 16,
+        shows:
+          "An equilibrium dry cure with nitrite, weighed against the meat so that it can stay in the cure a week without growing too salty, then dried and cooked gently to set it.",
+        ingredients: [
+          "2 kg pork belly, skin off",
+          "50 g cooking salt",
+          "5 g curing salt No. 1",
+          "30 g brown sugar",
+          "1 tbsp black pepper, coarsely ground",
+          "2 bay leaves, crumbled",
+        ],
+        steps: [
+          "Weigh the belly and adjust the cure to it: 25 g cooking salt, 2.5 g curing salt No. 1 and 15 g brown sugar for each kilogram. Weigh the curing salt on a scale that reads to 0.1 g.",
+          "Mix the salts, sugar, pepper and bay thoroughly, so that the curing salt is evenly distributed. Rub the mixture over every surface of the belly.",
+          "Seal the belly in a large zip-lock bag with as much air pressed out as possible and lay it flat in the refrigerator at 5 °C or below.",
+          "Cure it for 7 to 10 days, turning the bag and rubbing the liquid back over the meat every day or two, until the belly is firm throughout, including the thickest part.",
+          "Rinse the belly under cold water, pat it dry and leave it uncovered on a rack over a tray in the refrigerator overnight, until the surface feels tacky.",
+          "Heat the oven to 100 °C (80 °C fan). Roast the belly on the rack for 2 to 3 hours, until a thermometer in the thickest part reads 65 °C.",
+          "Cool it, wrap it and chill it overnight, which makes it easier to slice. Slice it thinly and fry it as bacon. It keeps for 2 weeks in the refrigerator, or 3 months frozen.",
+        ],
+      },
+    ],
   },
   {
     slug: "jam-and-pectin",
@@ -213,6 +414,22 @@ The classical proportions follow from this chemistry. A jam set with natural pec
 ## Fruit and its pectin
 
 Fruit differs widely in both pectin and acid, and under-ripe fruit has more pectin than ripe fruit. Quinces, cooking apples, crabapples, citrus peel, redcurrants, blackcurrants, gooseberries and sour plums such as damsons are high in pectin and set readily. Apricots, raspberries, blackberries and sweeter plums are moderate. Strawberries, cherries, pears, peaches, figs and rhubarb are low, and need added pectin, a high-pectin fruit cooked with them, or a long boil and a soft set. Commercial pectin, made from apple or citrus, is sold as a powder; *jam setting sugar* is sugar with pectin and citric acid already added. Following the directions on either product is necessary, since they are formulated for particular boiling times.
+
+## A short history
+
+Fruit was preserved in honey in the ancient world, and boiled with sugar wherever sugar could be had, but sugar was a luxury in Europe until the plantations of the Caribbean made it cheap, and jam as an everyday food belongs largely to the nineteenth century. The word marmalade comes from the Portuguese *marmelada*, a stiff paste of quinces, *marmelos*, which was imported into England in the fifteenth and sixteenth centuries; the name passed later to the bitter orange preserve that now has it in English. The French *confiture* and the Italian *marmellata* name the same family.
+
+Jam became an Australian industry in Tasmania, where cool-climate berries, apricots and other fruit grew well. Henry Jones built the IXL jam company in Hobart in the late nineteenth century, and Tasmanian jam was sold across the country and abroad. At home, jam-making was kept up through the twentieth century by the Country Women's Association, whose branches still make jam for sale and whose members judge it at agricultural shows, where a jar is marked for its set, its clarity, its colour and its flavour.
+
+## Buying fruit
+
+Fruit for jam is bought or picked in season, when it is plentiful and cheapest: apricots from December to January, berries through summer, plums from January to March, figs from late summer, and quinces from March to May. Seville oranges, the bitter oranges for marmalade, have a short season in winter and are sold by a few growers and greengrocers. The best jam fruit is just ripe, with flavour fully developed; a quarter or so of slightly under-ripe fruit adds pectin and acid. Over-ripe fruit has lost pectin and sets poorly, and bruised or mouldy fruit carries spoilage organisms into the jar and is discarded. A kilogram of fruit with its weight of sugar makes about four 300 ml jars of jam.
+
+## The pan and the jars
+
+A preserving pan, also called a maslin pan, is wide, heavy and flared, wider at the top than the base, so that the jam has a large surface from which to evaporate and room to rise as it boils. A wide pan shortens the boil, which keeps the jam's flavour and colour fresh. Stainless steel with a thick base is the usual material; aluminium reacts with acid fruit. A preserving pan is also a good pan for chutney and for stock, which is the case for buying one; without one, the widest heavy-based saucepan or stockpot in the kitchen serves, filled no more than a third full, since jam rises sharply when it boils.
+
+A probe thermometer shows when the jam approaches setting point, and is used as well for oil, sugar work and meat. A jam funnel, which sits in the mouth of a jar, keeps the rims clean, and a heatproof jug or ladle fills the jars. Jars of any size can be used if they are sound and their lids seal; lids with a plastic or lacquered lining resist corrosion from the fruit acid.
 
 ## Method
 
@@ -240,7 +457,40 @@ Jam that will not set has too little pectin or acid, or was not boiled long enou
 Jam made with the full proportion of sugar and sealed hot in sterilised jars keeps for a year or more in a cool, dark cupboard. Once opened it is kept in the refrigerator. Reduced-sugar jams and those set with special low-sugar pectins rely less on sugar to preserve them and should be refrigerated, or processed in a boiling-water bath according to a tested recipe.`,
     sources: [{ work: "mcgee" }, { work: "alexander" }],
     suits: ["stone-fruit", "berries", "citrus", "apples-and-pears"],
-    related: ["gels-and-thickening", "sugar", "fruit", "why-food-spoils", "thermometers"],
+    related: ["gels-and-thickening", "sugar", "fruit", "why-food-spoils", "thermometers", "bottling-and-canning", "chutneys-and-relishes"],
+    practice: [
+      {
+        name: "Apricot jam",
+        serves: 40,
+        shows:
+          "A jam of moderate pectin set by the classical proportions: equal weights of fruit and sugar, lemon juice for acid, and a hard boil to setting point judged by the wrinkle test.",
+        ingredients: ["1 kg apricots, halved and stoned", "125 ml water", "1 kg white sugar", "60 ml lemon juice"],
+        steps: [
+          "Put three saucers in the freezer. Wash four 300 ml jars and their lids, and sterilise them in a 120 °C (100 °C fan) oven for 15 to 20 minutes. Keep them hot.",
+          "Cut the apricot halves in two. Simmer them with the water in a wide, heavy pan for 10 to 15 minutes, stirring now and then, until they are soft.",
+          "Add the sugar and lemon juice and stir over a low heat until every crystal of sugar has dissolved.",
+          "Raise the heat and boil the jam hard, stirring often, for 15 to 20 minutes. Start testing when it reaches about 104 °C or when the bubbles become slower and glossier: take the pan off the heat, put a teaspoon of jam on a cold saucer, wait a minute and push it with a finger. It is set when the surface wrinkles.",
+          "Skim off any scum and let the jam stand for 5 minutes, so that the fruit is held evenly through it.",
+          "Ladle the jam into the hot jars, leaving 1 cm of headspace, and seal them at once. It makes about 1.6 kg and keeps for a year in a cool, dark cupboard; refrigerate a jar once it is open.",
+        ],
+      },
+      {
+        name: "Quince jelly",
+        serves: 30,
+        shows:
+          "The other end of the range: a fruit so high in pectin that its strained juice alone sets firm and clear, and the slow, undisturbed straining that keeps a jelly bright.",
+        ingredients: ["1.5 kg quinces, washed", "2 l water", "1 kg white sugar", "60 ml lemon juice"],
+        steps: [
+          "Rub the down off the quinces and chop them into small pieces, skin, core and seeds included, since these hold much of the pectin.",
+          "Simmer them with the water in a covered pan for 1 to 1½ hours, until they are soft and pink.",
+          "Tip them into a jelly bag or a colander lined with a double layer of damp muslin, set over a bowl, and leave them to drip overnight. Do not squeeze the bag, which clouds the jelly.",
+          "Put three saucers in the freezer, and sterilise five 200 ml jars and their lids in a 120 °C (100 °C fan) oven for 15 to 20 minutes.",
+          "Measure the juice. Weigh out 800 g sugar for each litre; keep any left over for another use. Heat the juice, sugar and lemon juice in a wide pan, stirring until the sugar has dissolved.",
+          "Boil hard without stirring for 10 to 20 minutes, until the jelly reaches setting point by the wrinkle test, skimming as it boils. It deepens from pink to a clear amber-red.",
+          "Pour it at once into the hot jars and seal them. It keeps for a year in a cool, dark cupboard, and is eaten with cheese and roast meats.",
+        ],
+      },
+    ],
   },
   {
     slug: "preserved-lemons",
@@ -253,9 +503,17 @@ Jam made with the full proportion of sugar and sealed hot in sterilised jars kee
 
 The lemons are cut open and packed with a large quantity of salt, which draws out their juice by osmosis. With added lemon juice, this forms a brine that is both very salty and very acidic, and few microbes can grow in it. Over the following weeks the salt penetrates the peel and the pith, and the peel softens as its pectin is broken down and its cells collapse. Some fermentation by salt-tolerant bacteria and yeasts usually occurs as well, contributing to the change in flavour, and the brine often becomes cloudy and slightly thick.
 
+## A short history
+
+Salting citrus is practised around the Mediterranean and across South Asia, but the preserved lemon is above all a Moroccan food, where it is made in every household and sold loose from barrels in the markets, and where its flavour defines dishes such as chicken with preserved lemon and olives. Tunisian and Algerian cooks use it in the same way. The Indian lime pickle is a relative made by a different route, the salted fruit later dressed with oil, chilli and spices. Preserved lemons came into English-language cookery in the second half of the twentieth century through writers on the food of North Africa and the Middle East, and by the 1990s they were made widely in Australia, where a backyard lemon tree gives more fruit in winter than a household can use fresh.
+
 ## Choosing lemons
 
 Thin-skinned lemons with plenty of juice make the best preserved lemons. Meyer lemons, a cross between a lemon and a mandarin or orange, give a softer, more fragrant result; Eureka and Lisbon lemons, the common Australian varieties, give a sharper one. Since the peel is the part eaten, unwaxed and preferably organically grown or home-grown fruit is chosen, and it is scrubbed well. Lemons are plentiful and cheapest in Australia through winter and early spring.
+
+## The jar
+
+Nothing is needed beyond a wide-mouthed glass jar of about 1 litre, which holds six to eight lemons, with a lid that will not corrode, and a wooden spoon or the end of a rolling pin to press the lemons down. A jar with a mouth wide enough to take a whole lemon makes packing easier and lets the lemons be lifted out without breaking them. Clip-top jars with a rubber seal suit them well.
 
 ## Method
 
@@ -281,7 +539,53 @@ Preserved lemons are ready when the peel can be cut easily and its pith is trans
 A quick version, made in a few days, uses lemons sliced thinly and layered with salt, or cut lemons simmered in salted water until soft; neither has quite the depth of the slow method. Limes can be preserved in the same way, and in South Asian cooking lemons and limes are also preserved with chilli, oil and spices in pickles of quite different character.`,
     sources: [{ work: "alexander" }],
     suits: ["citrus"],
-    related: ["citrus", "lacto-fermentation", "salt", "why-food-spoils", "zest"],
+    related: ["citrus", "lemon", "lacto-fermentation", "salt", "why-food-spoils", "zest"],
+    practice: [
+      {
+        name: "Preserved lemons",
+        serves: 16,
+        shows:
+          "The slow method as the entry describes it: salt and juice drawing the lemons into their own brine, and a month in which the peel softens and loses its bitterness.",
+        ingredients: ["8 lemons, scrubbed", "250 g cooking salt", "250 ml lemon juice", "2 bay leaves", "1 tsp coriander seeds", "1 cinnamon stick"],
+        steps: [
+          "Sterilise a 1 l wide-mouthed jar and its lid in a 120 °C (100 °C fan) oven for 15 to 20 minutes, and let it cool.",
+          "Trim the stem end of each lemon. Cut each lemon lengthwise into quarters, stopping 1 cm from the base so that the quarters stay joined.",
+          "Sprinkle 2 tbsp salt into the base of the jar. Open each lemon, pack about 1 tbsp salt into it, close it and press it into the jar, squashing it so that it releases its juice. Tuck the bay, coriander and cinnamon between the lemons and scatter the remaining salt over them.",
+          "Pour in lemon juice to cover the lemons completely. If they float, weigh them down with a small zip-lock bag of water.",
+          "Seal the jar and leave it at a cool room temperature for 3 to 4 weeks, turning it upside down every day or two. Top up with juice if any lemon is exposed.",
+          "When the peel is soft and its pith translucent, move the jar to the refrigerator, where it keeps for a year.",
+        ],
+      },
+      {
+        name: "Chicken with preserved lemon and green olives",
+        serves: 4,
+        shows:
+          "Preserved lemon at work in the dish that made it known, stirred in late so that its perfume survives, and the seasoning held back to allow for its salt.",
+        ingredients: [
+          "8 chicken thigh cutlets, bone in and skin on",
+          "1 brown onion, grated",
+          "3 cloves garlic, crushed",
+          "1 tsp ground ginger",
+          "1 tsp ground cumin",
+          "½ tsp ground turmeric",
+          "1 pinch saffron threads",
+          "2 tbsp olive oil",
+          "250 ml chicken stock",
+          "1 preserved lemon",
+          "100 g green olives",
+          "2 tbsp chopped coriander",
+          "2 tbsp chopped flat-leaf parsley",
+        ],
+        steps: [
+          "Mix the onion, garlic, ginger, cumin, turmeric and saffron with half the oil, and rub it over the chicken. Leave it for 1 hour in the refrigerator, or overnight.",
+          "Heat the remaining oil in a wide, heavy pan with a lid over a medium heat. Brown the chicken skin side down for 5 minutes, then turn it and add the onion mixture left in the bowl and the stock.",
+          "Cover the pan and simmer gently for 35 to 40 minutes, turning the chicken once, until a thermometer at the bone reads 75 °C and the meat is tender.",
+          "Meanwhile rinse the preserved lemon, scrape out and discard the pulp, and cut the peel into thin strips.",
+          "Add the lemon peel and the olives and simmer, uncovered, for 10 minutes, until the sauce has reduced and thickened slightly.",
+          "Taste the sauce before adding any salt, since the lemon and olives bring plenty. Scatter the coriander and parsley over it and serve it with couscous or bread.",
+        ],
+      },
+    ],
   },
   {
     slug: "freezing",
@@ -304,6 +608,12 @@ The size of the crystals depends on the rate of freezing. When food freezes slow
 
 The size of crystals can also increase in storage. Each time a freezer's temperature rises and falls, as it does when the door is opened or during an automatic defrost cycle, small crystals melt a little and larger ones grow at their expense. Food stored for a long time, or in a freezer whose temperature fluctuates, therefore deteriorates in texture even if it was frozen fast.
 
+## A short history
+
+For most of history, cold could be had only where nature supplied it. Ice and snow were cut in winter and stored in insulated ice houses, and in the nineteenth century natural ice from New England was shipped across the world, as far as India. Mechanical refrigeration followed. In the 1850s James Harrison, a newspaper proprietor in Geelong, built one of the first practical ice-making machines, using the evaporation of ether under compression, and Australia's distance from its markets made it a leader in the use of cold for food: in 1879 and 1880 the *Strathleven* carried a cargo of frozen beef and mutton from Sydney and Melbourne to London, the first successful shipment of its kind from Australia.
+
+Frozen food for the household came from the work of Clarence Birdseye, an American who had seen in Labrador that fish frozen almost instantly in the bitter wind tasted fresh months later, while fish frozen slowly did not. In the 1920s he developed machines that froze packaged food quickly between refrigerated plates, and quick-frozen vegetables, fish and fruit followed, sold to households as home freezers became common after the Second World War.
+
 ## What freezes well
 
 Foods whose texture depends on intact, crisp cells freeze poorly, since freezing destroys exactly what gives them their character. Lettuce and other salad leaves, cucumbers, celery, radishes and raw tomatoes become limp and watery, although tomatoes and celery frozen for later cooking are perfectly usable. Raw potatoes darken and become mealy. Hard-boiled egg whites turn rubbery. Emulsions such as mayonnaise, and sauces thickened with egg yolk, separate. Custards, yoghurt and soft cheeses become grainy. Cream with a high fat content freezes reasonably well, but single cream and milk may separate slightly on thawing. Sauces thickened with flour freeze adequately but may weep; those thickened with cornflour often turn spongy.
@@ -318,6 +628,12 @@ Most vegetables are blanched before freezing: dropped into boiling water for one
 
 The remedy is packing that excludes air and does not let moisture pass. Heavy freezer bags with the air pressed out, vacuum-sealed bags and rigid containers filled close to the top all work well. Water expands by about a tenth as it freezes, so containers of soup or stock need a little headspace or they may crack. Food wrapped only in the butcher's paper or the supermarket's tray and film suffers freezer burn quickly. Each package should be labelled with its contents and the date, since frozen food is hard to identify and easy to forget.
 
+## The freezer and its gear
+
+A freezer should hold −18 °C or below, and a cheap freezer thermometer, left on a shelf, shows whether it does; the freezer's control dial is a setting, not a measurement. A chest freezer holds its cold better than an upright one when opened, since cold air sinks and stays in the chest, and its temperature fluctuates less, which keeps ice crystals small. A freezer that is reasonably full holds its temperature better than an empty one, but one crammed with warm food freezes it slowly, so large batches are frozen a few packages at a time.
+
+Heavy freezer bags, which can be frozen flat and stacked like files, and rigid containers in a few sizes are all most kitchens need, with a marker for labelling. A metal oven tray freezes food spread on it quickly, since metal conducts heat away far faster than air. A vacuum sealer excludes air better than any bag pressed by hand and prevents freezer burn for longest; it earns its place in a household that freezes a great deal or cooks sous vide, where the same bags serve, but not otherwise.
+
 ## Storage times
 
 Food held continuously at −18 °C or below stays safe indefinitely, since no microbes can grow in it. The times usually given for frozen storage therefore concern quality, not safety. They are approximate, and they depend on how well the food was packed and how steady the freezer is. As a general guide, fatty fish such as salmon and mackerel, and cured or smoked meats such as bacon and ham, are at their best for one to three months, since their fats oxidise readily; minced meat, sausages, cooked dishes, soups and stocks for two to four months; lean fish and chops and steaks for three to six months; whole poultry and large joints of beef and lamb for six to twelve months; and blanched vegetables and fruit for eight to twelve months. Pork, which has more unsaturated fat than beef or lamb, keeps its quality for rather less time than they do.
@@ -327,6 +643,50 @@ Food held continuously at −18 °C or below stays safe indefinitely, since no m
 Food that has thawed in the refrigerator, and has stayed at 5 °C or below, has not been in conditions that allow significant microbial growth, and the United States Department of Agriculture regards it as safe to refreeze, though each freezing and thawing further damages its texture. Food that has thawed at room temperature, or has been above 5 °C for some time, should be cooked promptly and not refrozen raw. Raw food that has been thawed and then cooked can be frozen again as a cooked dish. FSANZ's consumer guidance takes the stricter line: its advice for power failures is that frozen food which has thawed should not be refrozen, and a household that wants a single rule can follow it. Thawing itself is described in the entry on thawing.`,
     sources: [{ work: "mcgee" }, { work: "modernist" }, { work: "fsanz" }],
     related: ["thawing", "why-food-spoils", "blanch", "cooling-and-storing-leftovers", "water-in-cooking"],
+    practice: [
+      {
+        name: "Blanched and frozen green beans",
+        serves: 8,
+        shows:
+          "Blanching to stop the enzymes that would spoil a vegetable in the freezer, then freezing fast in a single layer so that the crystals stay small and the beans stay separate.",
+        ingredients: ["1 kg green beans, trimmed", "4 l water", "1 tbsp salt", "ice, for the cold bath"],
+        steps: [
+          "Bring the water and salt to a rolling boil in a large pot. Fill a large bowl with cold water and plenty of ice, and line two oven trays with baking paper.",
+          "Blanch the beans in two batches of 500 g, so that the water returns to the boil within a minute. Boil each batch for 2 to 3 minutes from the time the water returns to the boil, until the beans are bright green and only slightly tender.",
+          "Lift the beans straight into the iced water and leave them for as long as they were boiled, until cold through. Drain them and dry them well on clean tea towels.",
+          "Spread the beans in a single layer on the trays, not touching, and freeze them for about 2 hours, until hard.",
+          "Pack them into freezer bags, press out the air, label and date them, and return them to the freezer. They keep their quality for 8 to 12 months, and are cooked from frozen.",
+        ],
+      },
+      {
+        name: "Beef ragù for the freezer",
+        serves: 8,
+        shows:
+          "A cooked dish made to be frozen: cooled quickly through the danger zone, packed flat and airtight, and labelled, so that it keeps its quality for months and thaws evenly.",
+        ingredients: [
+          "2 tbsp olive oil",
+          "1 brown onion, finely diced",
+          "1 carrot, finely diced",
+          "1 stick celery, finely diced",
+          "3 cloves garlic, crushed",
+          "1 kg beef mince",
+          "2 tbsp tomato paste",
+          "250 ml red wine",
+          "800 g tinned crushed tomatoes",
+          "250 ml beef stock",
+          "2 bay leaves",
+          "salt, to taste",
+        ],
+        steps: [
+          "Heat the oil in a large heavy pot over a medium heat and cook the onion, carrot and celery for 10 minutes, until soft. Add the garlic for a minute.",
+          "Raise the heat, add the mince and cook it, breaking it up, for 10 minutes, until it has lost its pink colour and begun to brown. Stir in the tomato paste for a minute, then add the wine and boil until it has nearly gone.",
+          "Add the tomatoes, stock and bay leaves, bring to a simmer and cook gently, partly covered, for 1½ to 2 hours, until thick. Season it with salt and remove the bay.",
+          "To cool it quickly, divide the ragù among four freezer bags or shallow containers of about 600 g each. Lay the bags flat on a tray, or leave the containers uncovered, and refrigerate them as soon as the steam has stopped rising, so that the ragù cools below 21 °C within 2 hours and below 5 °C within a further 4.",
+          "When cold, press the air out of the bags, seal and label them with the date, and freeze them flat on the tray. Once frozen they can be stood upright. They keep their quality for 3 months.",
+          "Thaw a bag overnight in the refrigerator and reheat the ragù until it is boiling throughout.",
+        ],
+      },
+    ],
   },
   {
     slug: "the-temperature-danger-zone",

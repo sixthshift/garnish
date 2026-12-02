@@ -125,7 +125,7 @@ test("an unknown entry is not found", async () => {
   expect(await renderRoute("/library/no-such-thing")).toContain(">Not found</h1>");
 });
 
-test("a desktop's library opens on the contents: the fifteen chapters as tiles, each opening its page", async () => {
+test("a desktop's library opens on the contents: the sixteen chapters as tiles, each opening its page", async () => {
   const html = await renderRoute("/library", "desktop");
   expect(html).toContain(">Contents</h1>");
   for (const chapter of CONTENTS) expect(html).toContain(`href="/library/chapters/${chapter.slug}"`);

@@ -62,9 +62,65 @@ The pH of the meat affects how much water it holds. Muscle proteins hold water l
 
 The flavour of raw meat is mild: a little salty, faintly sour from the lactic acid, with some savouriness from free amino acids and from the breakdown products of the energy molecule ATP, which include inosinate, one of the substances that taste of umami. Cooking transforms it. Fats and the fatty membranes of the cells oxidise into aromatic fragments that give each species its character; sugars and amino acids react in the Maillard reaction to produce the roasted, browned notes of a seared surface; and the long, moist cooking of a stew breaks down proteins into a broth rich in savoury compounds.
 
-The more a muscle has worked and the older the animal, the more of these flavour precursors the meat holds, and as a general rule flavour and tenderness pull in opposite directions. Veal is tender and mild, mutton tougher and much more pronounced; the eye fillet is the tenderest and blandest beef, the shin and the cheek among the toughest and most flavourful.`,
+The more a muscle has worked and the older the animal, the more of these flavour precursors the meat holds, and as a general rule flavour and tenderness pull in opposite directions. Veal is tender and mild, mutton tougher and much more pronounced; the eye fillet is the tenderest and blandest beef, the shin and the cheek among the toughest and most flavourful.
+
+## A short history
+
+For most of history the qualities of meat were known by experience alone. Cooks knew that the ox that had pulled a plough was tough and the stall-fed calf tender, that meat improved with hanging, and that the fat carried the flavour, and the division of the carcase into cuts for roasting and cuts for the pot rests on that knowledge. The explanations came in the twentieth century. The mechanism of contraction, the sliding of actin past myosin, was described in 1954 by two pairs of physiologists working independently. The toughening of meat chilled too soon after slaughter, cold shortening, was identified in New Zealand in the 1960s by researchers working for the frozen lamb trade, which depended on chilling carcases quickly for the voyage to Britain.
+
+Much of the later research on eating quality was done in Australia and New Zealand for the same reason: both countries sold meat across the world and needed to know what made it eat well at the end of a long chain of handling. The control of chilling, the electrical stimulation of carcases and the consumer taste panels behind Meat Standards Australia, described under buying meat in Australia, all came out of that work.`,
     sources: [MCGEE, { work: "modernist" }, { work: "river-cottage" }, { work: "mla" }],
     related: ["meat", "proteins-and-heat", "dry-and-wet-ageing", "buying-meat-in-australia", "brining-and-dry-brining", "denature"],
+    practice: [
+      {
+        name: "Seared lamb backstrap",
+        serves: 2,
+        shows:
+          "A muscle that did little work, with fine fibres and almost no collagen, needs only to be heated to the point where its proteins have set but not yet wrung out their juice. A few minutes over high heat is the whole of the cooking.",
+        ingredients: [
+          "2 lamb backstraps, about 400 g in all",
+          "1 tsp salt",
+          "1 tbsp olive oil",
+          "1 clove garlic, crushed",
+          "1 tsp rosemary, finely chopped",
+          "1 tbsp lemon juice",
+        ],
+        steps: [
+          "Salt the backstraps at least 40 minutes before cooking and leave them uncovered in the refrigerator, or salt them immediately before they go into the pan.",
+          "Dry the backstraps with paper towel and rub them with the oil, garlic and rosemary.",
+          "Heat a heavy frying pan over a high heat until it is very hot. Sear the backstraps for 3 to 4 minutes a side, turning them every minute, until well browned and the thickest part reads 52 °C on a thermometer.",
+          "Rest them on a warm plate for 5 minutes, during which the centre rises to about 57 °C, medium-rare. Slice across the grain and pour over the lemon juice and any juices from the plate.",
+        ],
+      },
+      {
+        name: "Lamb neck with white beans",
+        serves: 4,
+        shows:
+          "The neck of the same animal worked constantly and is full of collagen. Cooked as the backstrap is, it would be tough; held below the simmer for two hours, its connective tissue becomes gelatine and thickens the liquid without flour.",
+        ingredients: [
+          "1.2 kg lamb neck chops",
+          "2 tsp salt",
+          "2 tbsp olive oil",
+          "1 brown onion, diced",
+          "1 carrot, diced",
+          "3 cloves garlic, sliced",
+          "2 sprigs rosemary",
+          "250 ml dry white wine",
+          "400 g tinned crushed tomatoes",
+          "250 ml chicken stock",
+          "800 g tinned cannellini beans, drained and rinsed",
+          "2 tbsp flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Salt the neck chops an hour ahead. Heat the oven to 160 °C (140 °C fan).",
+          "Dry the chops and brown them well in the oil in a heavy ovenproof pot over a medium-high heat, in batches, about 5 minutes a side. Lift them out.",
+          "Lower the heat to medium and cook the onion and carrot in the fat left in the pot for 8 minutes, until soft. Add the garlic and rosemary and cook for a minute more.",
+          "Pour in the wine and scrape up the browned residue from the base. Boil for 2 minutes, then add the tomatoes and stock and return the chops with their juices.",
+          "Bring to a bare simmer, cover and cook in the oven for 1½ to 2 hours, until the meat comes away from the bone when pressed with a fork.",
+          "Skim the fat from the surface, stir in the beans and return the pot to the oven uncovered for 20 minutes, until the sauce has thickened. Taste for salt and scatter with the parsley.",
+        ],
+      },
+    ],
   },
   {
     slug: "buying-meat-in-australia",
@@ -72,6 +128,10 @@ The more a muscle has worked and the older the animal, the more of these flavour
     name: "Buying meat in Australia",
     summary: "How Australian meat is described and graded, from the AUS-MEAT language and MSA stars to marble scores, feeding claims and the age of a sheep.",
     body: `Australian meat is described under one of the most fully specified systems in the world. It was built for the export trade rather than the household shopper, but enough of it reaches the label, the butcher's ticket and the supermarket tray that a cook who understands it can buy with far more precision than the price alone allows. What follows sets out what the common terms mean and which of them carry a guarantee.
+
+## A short history
+
+The system grew out of the export trade. In 1981 it was found that kangaroo and horse meat had been shipped to the United States as Australian beef, and the Royal Commission into the meat industry that followed led to a national body to set and audit the descriptions of meat and the accreditation of the plants that pack it. That body is AUS-MEAT, and its handbook gave the trade one language for every cut. Grading for eating quality came later. Through the 1990s the industry's own surveys found that Australian shoppers were dissatisfied with the inconsistency of the beef they bought, and Meat & Livestock Australia began the consumer taste testing on which Meat Standards Australia was built; graded beef reached the shops at the end of the decade. Few other countries grade meat in this way, and the American and Japanese systems, which grade the carcase on its marbling and appearance, are older.
 
 ## The AUS-MEAT language
 
@@ -122,6 +182,27 @@ Labels aside, the meat can be judged by eye. Fresh beef and lamb exposed to air 
 A good butcher can say where the animal came from, how long the meat has been aged, and which of the less familiar cuts will serve a particular purpose. Packaged meat carries a use-by date, after which it should not be eaten, and keeps best in the coldest part of the refrigerator, at or below 5 °C.`,
     sources: [{ work: "mla" }, MCGEE, { work: "river-cottage" }, { work: "alexander" }],
     related: ["beef", "lamb", "pork", "dry-and-wet-ageing", "what-meat-is"],
+    practice: [
+      {
+        name: "Grass-fed and grain-fed rump, side by side",
+        serves: 4,
+        shows:
+          "Two steaks of the same cut and thickness, one from each kind of finishing, cooked identically and tasted together. The difference the labels describe, in fat colour, marbling, flavour and chew, is easier to judge on the plate than at the counter.",
+        ingredients: [
+          "400 g grass-fed rump steak, cut 2.5 cm thick",
+          "400 g grain-fed rump steak, cut 2.5 cm thick",
+          "2 tsp salt",
+          "1 tbsp vegetable oil",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Before cooking, compare the raw steaks: the colour of the fat, the amount and fineness of the marbling in the lean, and the colour of the meat once it has been out of its pack for 15 minutes.",
+          "Salt both steaks equally at least 40 minutes ahead and leave them uncovered in the refrigerator. Dry them with paper towel just before cooking.",
+          "Heat a large heavy pan over a high heat until very hot and add the oil. Cook both steaks at once, turning them every minute, until each reads 52 °C at the centre, about 6 to 8 minutes. Grass-fed beef, being leaner, may reach the temperature a little sooner.",
+          "Rest both for 5 minutes, then slice each across the grain, keeping the two apart. Season with pepper and taste them in turn, noting which is the more tender, which the more beefy, and how the fat of each tastes.",
+        ],
+      },
+    ],
   },
   {
     slug: "dry-and-wet-ageing",
@@ -138,6 +219,10 @@ The tenderising of meat after rigor is the work of enzymes already present in th
 The rate of change falls off with time. In beef, much of the gain in tenderness is achieved in the first week or two after slaughter, and further ageing brings smaller improvements. Lamb, with its smaller muscles and more active enzymes, ages faster, and a week is commonly enough; pork and poultry age faster still and are seldom aged deliberately. Game birds and venison have traditionally been hung for flavour as much as for tenderness.
 
 At the same time the enzymes break proteins into amino acids and smaller fragments, and the fats and the remnants of the energy molecule ATP break down into further compounds. Several of these products, including glutamate and inosinate, have a savoury taste, and others contribute aroma once the meat is cooked. In sealed meat these flavours develop only modestly. In meat aged in air they are joined by the effects of drying and of the surface, and the flavour changes substantially.
+
+## A short history
+
+Meat has been hung for as long as it has been kept. In Britain and France game was hung, sometimes for weeks, until it was tender and strongly flavoured, and the degree of hanging was a matter of household taste. Beef carcases were hung in the butcher's cool room for some days as a matter of course, and until the middle of the twentieth century all ageing was, in effect, dry ageing. The change came with vacuum packaging. Once carcases were broken into primals at the abattoir and sealed in plastic, the meat aged in its bag on the way to the shop, the butcher's hanging room went out of use, and wet ageing became the norm. Dry-aged beef survived as the speciality of steakhouses, notably in New York, and in the last two decades it has returned to Australian butchers, often hanging in glass-fronted ageing cabinets where the shopper can see it.
 
 ## Wet ageing
 
@@ -168,6 +253,29 @@ Leaving a steak uncovered on a rack in the refrigerator for a day or two before 
 Dry-aged beef is sold by specialist butchers and should be labelled with its age. The meat beneath the trimmed crust should be a deep red, darker than fresh beef, with firm, creamy fat and a smell that is savoury rather than sour. Because the surface of the meat is the most flavourful part, dry-aged beef is best cooked by methods that brown it well, and need not be cooked further than medium-rare to show its flavour; its lower water content means it also cooks somewhat faster than fresh beef of the same thickness. Wet-aged beef bought in its vacuum pack can be kept unopened in the refrigerator until its use-by date, during which it continues to age a little.`,
     sources: [MCGEE, { work: "food-lab" }, { work: "mla" }, { work: "modernist" }, { work: "river-cottage" }],
     related: ["what-meat-is", "buying-meat-in-australia", "beef-rib", "beef-striploin", "cooking-a-steak"],
+    practice: [
+      {
+        name: "Dry-aged rib steak for two",
+        serves: 2,
+        shows:
+          "A dry-aged steak has a drier surface and less water within, so it browns faster and reaches its temperature sooner than fresh beef of the same thickness. Its flavour is in the crust, and it is taken off at medium-rare.",
+        ingredients: [
+          "1 dry-aged beef rib steak on the bone, about 4 cm thick and 800 g",
+          "1½ tsp salt",
+          "1 tbsp vegetable oil",
+          "20 g butter",
+          "2 sprigs thyme",
+          "sea salt flakes, to serve",
+        ],
+        steps: [
+          "Salt the steak the day before, or at least an hour ahead, and leave it uncovered on a rack in the refrigerator.",
+          "Heat a heavy cast-iron or carbon-steel pan over a high heat until it is very hot. Add the oil, then stand the steak on its fat edge for 2 minutes to render and brown the fat.",
+          "Lay the steak flat and cook it, turning it every 30 seconds to a minute, until both faces are deeply browned and the centre, read from the side away from the bone, is 50 °C. Expect it to take a few minutes less than a fresh steak of the same size.",
+          "Lower the heat, add the butter and thyme, and spoon the foaming butter over the steak for a minute.",
+          "Rest the steak for 8 minutes. Cut the meat from the bone, slice it across the grain and season the slices with salt flakes.",
+        ],
+      },
+    ],
   },
   {
     slug: "brining-and-dry-brining",
@@ -183,6 +291,12 @@ Salt dissolved in the fluid of the meat moves inward by diffusion, which is slow
 
 In dry-brining, the salt first draws liquid out of the surface by osmosis, and for a time the meat sits in a film of concentrated brine. Over the following hour or so the salt dissolves into this liquid and the brine is drawn back into the meat, carrying the salt with it. The meat ends up seasoned and with the same loosened proteins, though without the added water of a wet brine. Its surface, left uncovered in the refrigerator, dries, which helps it brown and allows poultry skin to crisp.
 
+## A short history
+
+Salting meat in brine or in dry salt is far older than refrigeration, and for most of its history its purpose was to keep meat rather than to improve it. Cato the Elder, writing on farming in the second century BC, gave directions for packing hams in salt, and the salt beef and salt pork of navies, armies and colonial stores were brined in casks and kept for months. A cure of that kind uses enough salt to stop bacteria, and the meat has to be soaked before it is eaten.
+
+The light brine, used for hours rather than weeks and meant only to season and moisten a roast, is recent. It spread from American restaurant kitchens in the 1990s, where turkeys and pork chops were brined before roasting and grilling, and food writers carried it into home cooking. Dry-salting a day or two ahead has a longer history in professional kitchens, and it was made widely known by Judy Rodgers of Zuni Café in San Francisco, who salted her roast chickens days ahead; López-Alt's tests later showed why it works as well as it does, and it has largely displaced the wet brine for meat that is to be browned.
+
 ## Choosing between them
 
 The two methods have their advocates. A wet brine gives the juiciest result in the strict sense of retained water, and it is the traditional treatment for the Christmas turkey and for pork chops. Its disadvantages are that it needs a container large enough to submerge the meat and room in the refrigerator for it, that the added water dilutes the meat's flavour slightly, and that the wet surface browns and crisps less readily. López-Alt prefers dry-brining for most purposes for these reasons. Dry-brining is simpler, needs no extra space, intensifies rather than dilutes flavour, and gives better browning and crisper skin. For steaks, chops and roasts of red meat, which are not usually brined in liquid, dry-salting in advance is the standard practice.
@@ -192,6 +306,10 @@ The two methods have their advocates. A wet brine gives the juiciest result in t
 A brine for meat is usually made at 3 to 6 % salt by weight, that is, 30 to 60 g of salt dissolved in each litre of water; about 5 % is a common choice. Stronger brines work faster but are easily overdone, leaving the meat ham-like and too salty. Sugar is often added, in roughly equal or lesser weight, to balance the salt and help browning, and aromatics such as bay, peppercorns, garlic and citrus peel may be included, though their flavour penetrates little beyond the surface.
 
 For dry-brining, salt at about 1 % of the weight of the meat seasons it fully; 0.75 to 1.5 % covers most tastes. Salt should be weighed. Table salt, cooking salt and flaked sea salts differ greatly in how much of their volume is air, so a spoonful of one may weigh twice as much as a spoonful of another.
+
+## The gear
+
+Digital scales are the one piece of equipment that matters, since both methods depend on the weight of salt relative to the weight of water or meat; scales that read to the gram also serve every other use in the kitchen. A wet brine needs a non-reactive container that holds the meat submerged and fits in the refrigerator: a lidded food-grade plastic tub, a large stainless-steel pot, or, for chops and pieces, a heavy zip-lock bag, which uses less brine because it can be pressed close around the meat. A dry brine needs only a wire rack set over a tray, so that air reaches every side of the meat. Brining bags sold for turkeys are a convenience but not a necessity. Injecting syringes, used to drive brine into hams and turkeys, are worth having only for those who cure their own hams.
 
 ## Method
 
@@ -229,7 +347,46 @@ Brining must be done in the refrigerator, at or below 5 °C, and if a container 
 An **equilibrium brine**, favoured in *Modernist Cuisine*, is made at the concentration of salt the finished meat should have, usually about 1 to 2 %, and the meat is left in it until salt inside and out are equal, often a day or more. It cannot oversalt, whatever the time. Brines may also be injected with a syringe into large pieces such as hams and turkeys to speed penetration, which is how commercial hams are made. A brine made with buttermilk or yoghurt, as for fried chicken, combines salting with a mild acid marinade.`,
     sources: [MCGEE, { work: "food-lab" }, { work: "modernist" }, { work: "fsanz" }],
     suits: ["chicken", "pork", "beef-rib", "beef-striploin", "beef-rump"],
-    related: ["salt", "osmosis", "searing", "cooking-a-steak", "curing"],
+    related: ["salt", "osmosis", "searing", "cooking-a-steak", "curing", "scales-and-measuring"],
+    practice: [
+      {
+        name: "Brined pork loin roast",
+        serves: 6,
+        shows:
+          "A wet brine on the leanest roasting cut of the pig. The loin takes up water and salt overnight and loses less juice in the oven, so it stays moist at the temperature that would leave an unbrined loin dry.",
+        ingredients: [
+          "2 l water",
+          "100 g cooking salt",
+          "50 g brown sugar",
+          "2 bay leaves",
+          "1 tsp black peppercorns",
+          "1.5 kg boneless pork loin, rind removed and tied",
+          "1 tbsp olive oil",
+          "1 tsp fennel seeds, crushed",
+        ],
+        steps: [
+          "Warm 500 ml of the water with the salt, sugar, bay and peppercorns, stirring until the salt has dissolved. Add the remaining water cold and let the brine cool completely in the refrigerator.",
+          "Put the pork in a container just large enough to hold it, pour over the brine to cover it, weighting it with a plate if it floats, and refrigerate it for 8 to 12 hours.",
+          "Lift out the pork, rinse it briefly and dry it very thoroughly with paper towel. Leave it uncovered on a rack in the refrigerator for an hour if there is time. Discard the brine.",
+          "Heat the oven to 180 °C (160 °C fan). Rub the pork with the oil and fennel seeds; do not salt it. Brown it on all sides in a heavy pan over a medium-high heat, about 8 minutes, then transfer it to a rack in a roasting tin.",
+          "Roast for 50 to 70 minutes, until the centre reads 68 °C. Rest it for 15 minutes, during which it rises to about 70 °C, then carve it into slices 1 cm thick. Taste the pan juices before adding any salt to a gravy, since they will be salty.",
+        ],
+      },
+      {
+        name: "Dry-brined rump cap",
+        serves: 4,
+        shows:
+          "The dry brine: salt at 1 % of the meat's weight, left for two days uncovered. The salt seasons the meat through and the dry surface browns quickly, without any water added.",
+        ingredients: ["1.2 kg beef rump cap, fat on", "12 g cooking salt", "1 tbsp vegetable oil", "black pepper, to taste"],
+        steps: [
+          "Weigh the rump cap and weigh out salt at 1 % of its weight, 12 g for 1.2 kg. Score the fat in a crosshatch 1 cm apart without cutting into the meat, then sprinkle the salt evenly over every surface.",
+          "Set the meat on a rack over a tray and refrigerate it uncovered for 1 to 2 days.",
+          "Heat the oven to 160 °C (140 °C fan). Dry any moisture from the surface. Heat the oil in a heavy ovenproof pan over a medium heat and brown the fat side for 6 to 8 minutes, until much of the fat has rendered and it is deep golden, then brown the other faces briefly.",
+          "Turn the cap fat side up and roast it for 30 to 45 minutes, until the thickest part reads 50 °C.",
+          "Rest it for 15 minutes, then slice it across the grain about 1 cm thick and season with pepper. Taste before adding any salt.",
+        ],
+      },
+    ],
   },
   {
     slug: "cooking-a-steak",
@@ -238,6 +395,12 @@ An **equilibrium brine**, favoured in *Modernist Cuisine*, is made at the concen
     summary:
       "Cooking a tender cut of beef by high, dry heat in a pan or over a barbecue so that it is deeply browned outside and evenly cooked to the chosen doneness within.",
     body: `A steak is a slice of a tender muscle cooked quickly by direct heat, and the aim in cooking one is always the same: a dark, well-flavoured crust over an interior cooked evenly to the chosen point, with as narrow a band of grey, overcooked meat between them as possible. The two goals pull against each other, since the heat that browns the surface also travels inward, and most of the technique of cooking a steak concerns balancing them.
+
+## A short history
+
+Meat has been cut into slices and cooked over coals since there have been knives and fires, but the steak as a dish with its own name and rules is British. The word comes from the Old Norse *steik*, a piece of meat roasted on a stick. In eighteenth-century London the beefsteak clubs, of which the Sublime Society of Beef Steaks, founded in 1735, was the best known, met to eat steaks grilled over coals as a declaration of English taste, and the French took the dish and the word together as *bifteck*, which became the *steak frites* of the Paris bistro. Other cuisines have their own: the *bistecca alla fiorentina* of Florence, a thick T-bone grilled over wood and served rare; the *asado* of Argentina and Uruguay, with its many cuts cooked slowly over embers; and the American steakhouse, which made the thick, well-marbled, dry-aged steak its emblem.
+
+In Australia beef was plentiful and cheap through most of the twentieth century, and steak was an everyday meal rather than an occasion, eaten at breakfast with eggs, in the counter meals of country pubs and from the barbecue on any weekend. The usual Australian steak was thinner and cooked further than the restaurant steak of today; the thicker cut and the pink centre came with the steakhouses and with better beef.
 
 ## The cuts
 
@@ -252,6 +415,12 @@ Thickness affects the result more than the cut does. A steak of 2.5 to 4 cm is t
 Salt the steak either at least forty minutes before cooking, and up to a day or two ahead uncovered in the refrigerator, or immediately before it goes into the pan; salt applied in between leaves a wet surface that will not brown, as explained under dry-brining. Pepper may go on before cooking or after; it scorches somewhat over very high heat. Dry the surface well with paper towel just before cooking.
 
 Taking the steak out of the refrigerator half an hour before cooking is traditional advice. Its effect on the internal temperature is small, since a thick steak warms only a few degrees in that time, and López-Alt and others have shown that it makes little difference to the result. The dryness of the surface has a much larger effect on the crust.
+
+## The gear
+
+A steak needs a pan that holds a great deal of heat, so that it does not cool when the meat goes in: cast iron or carbon steel of about 26 to 30 cm, large enough for two steaks without crowding. The same pan shallow-fries, roasts and bakes, and it earns its place many times over. Heavy stainless steel with a bonded core sears nearly as well and is better for the pan sauce that follows. Non-stick pans are not meant to be heated empty to searing temperatures.
+
+Long tongs turn a steak without piercing it. An instant-read probe thermometer is the one tool that makes steaks reliable, and it costs less than a good steak. A wire rack on a tray, for drying the surface in the refrigerator and for resting the meat, completes the set. A ridged grill pan gives marks but browns only the ridges, so less of the surface is seared than in a flat pan; a grill press or steak weight is unnecessary for a steak of even thickness; and a mallet sold for tenderising steaks only flattens them, which suits a schnitzel but not a steak meant to be pink.
 
 ## Method in a pan
 
@@ -286,9 +455,58 @@ A steak that is grey rather than brown was wet, or went into a pan that was not 
 ## Variations
 
 The **reverse sear**, cooking a thick steak in a low oven of about 110 to 120 °C until its centre is some 8 to 10 °C below the target and then searing it hard, gives the most even interior and is well suited to steaks thicker than 4 cm. A steak may also be cooked to temperature in a water bath and seared at the end, which gives the same evenness. Very thin steaks, such as minute steaks of topside, are cooked in seconds in a smoking-hot pan.`,
-    sources: [MCGEE, { work: "food-lab" }, { work: "mla" }, { work: "modernist" }],
+    sources: [MCGEE, { work: "food-lab" }, { work: "mla" }, { work: "modernist" }, { work: "larousse", where: "Bifteck" }],
     suits: ["beef-rib", "beef-striploin", "beef-tenderloin", "beef-rump", "beef-flank"],
-    related: ["searing", "resting-meat", "doneness-temperatures", "reverse-searing", "grilling-and-barbecuing", "cast-iron-pan"],
+    related: ["searing", "resting-meat", "doneness-temperatures", "reverse-searing", "grilling-and-barbecuing", "cast-iron-pan", "thermometers"],
+    practice: [
+      {
+        name: "Pan-seared scotch fillet with thyme butter",
+        serves: 2,
+        shows:
+          "The pan method on the most forgiving steak: a dry surface, a very hot heavy pan, frequent turning for an even interior, and a butter baste in the last minute. The thermometer, not the clock, decides when it comes off.",
+        ingredients: [
+          "2 scotch fillet steaks, about 3 cm thick and 300 g each",
+          "1½ tsp salt",
+          "1 tbsp vegetable oil",
+          "30 g butter",
+          "2 cloves garlic, lightly crushed",
+          "3 sprigs thyme",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Salt the steaks at least 40 minutes ahead, or the day before, and leave them uncovered on a rack in the refrigerator. Dry them with paper towel just before cooking.",
+          "Heat a heavy cast-iron or carbon-steel pan over a high heat for about 4 minutes, until a drop of water skitters and vanishes. Add the oil and lay in the steaks, away from you.",
+          "Cook, turning the steaks every 30 seconds to a minute, for 5 to 7 minutes, until both faces are deep brown and the centre reads 48 °C.",
+          "Lower the heat to medium, add the butter, garlic and thyme, and when the butter foams, tilt the pan and spoon the butter over the steaks continuously for about a minute, until the centre reads 52 °C.",
+          "Rest the steaks on a rack for 5 minutes; they will reach about 57 °C, medium-rare. Season with pepper and serve with the butter from the pan spooned over.",
+        ],
+      },
+      {
+        name: "Barbecued rump with chimichurri",
+        serves: 4,
+        shows:
+          "A firmer cut cooked over a two-zone fire, then sliced across the grain, which is what makes rump tender to eat. The sharp herb sauce suits a lean, beefy steak.",
+        ingredients: [
+          "800 g rump steak, cut 3 cm thick",
+          "2 tsp salt",
+          "1 tbsp vegetable oil",
+          "1 cup flat-leaf parsley, finely chopped",
+          "1 tbsp oregano leaves, finely chopped",
+          "2 cloves garlic, finely chopped",
+          "½ tsp chilli flakes",
+          "2 tbsp red wine vinegar",
+          "125 ml extra virgin olive oil",
+          "salt, to taste",
+        ],
+        steps: [
+          "Salt the steak at least 40 minutes ahead and leave it uncovered in the refrigerator.",
+          "Make the chimichurri: stir the parsley, oregano, garlic, chilli flakes and vinegar together with a pinch of salt, then stir in the olive oil. Leave it to stand while the steak cooks.",
+          "Set the barbecue up with a very hot zone and a cooler one: on a gas barbecue, burners on high on one side and low on the other; on charcoal, the coals banked to one side. Heat it with the lid down for 10 minutes and brush the grill clean.",
+          "Dry the steak and rub it with the vegetable oil. Sear it over the hot zone, turning it every minute, for 6 to 8 minutes, until well browned. If the surface is done before the centre, move it to the cooler zone and close the lid. Take it off when the centre reads 52 °C.",
+          "Rest the steak for 5 minutes, then slice it thinly across the grain and spoon over the chimichurri.",
+        ],
+      },
+    ],
   },
   {
     slug: "slow-cooking-tough-cuts",
@@ -304,9 +522,19 @@ Collagen, the protein of connective tissue, is made of three long chains wound i
 
 The difficulty is that the muscle fibres, by the time the collagen is dissolving, are well past the temperature at which they have lost most of their juice. Long-cooked meat is therefore, in the strict sense, overcooked; it is made pleasant by the gelatine, which coats the fibres and holds water, and by the fat that tough cuts usually carry. The higher the cooking temperature, the faster the collagen breaks down, but the harder the fibres contract and the drier and more stringy they become. Meat that is boiled hard becomes tender in less time but is dry and fibrous; meat kept below the boil, with the liquid barely trembling, is moister. McGee recommends keeping the meat itself well below 100 °C, and both he and *Modernist Cuisine* note that a gentle oven is easier to hold at a steady temperature than a burner.
 
+## A short history
+
+Slow cooking is the natural use of a fire that is kept in all day. Before the gas stove, the pot hung over the hearth or stood in the embers from morning to evening, and the cheap cuts of the working household went into it with whatever vegetables and grain there were. In English towns, households without an oven of their own took the Sunday joint to the baker's oven, which cooled slowly after the morning's bread. Each cuisine built its dishes on the method: the pot-au-feu of France, the bollito misto of northern Italy, the cholent of Jewish households, set on a low fire before the Sabbath and left until the next day, and the curries and stews of mutton that were the everyday food of colonial Australia.
+
+Two machines changed the method in the household. Denis Papin demonstrated his *digester*, a sealed iron pot that softened bones under pressure, to the Royal Society in London in 1679, and the pressure cooker that descends from it became a household appliance in the twentieth century. The electric slow cooker, sold in the United States from 1971 as the Crock-Pot, did the opposite, holding a pot below the simmer all day so that a stew could be left while the household was out.
+
 ## Choosing the cut
 
-Cuts with plenty of collagen and some marbling suit slow cooking best: beef chuck, blade, shin, brisket, short rib and cheek; oxtail; lamb shoulder, neck and shank; pork shoulder, belly and hock; veal shank, as osso buco. Lean cuts of the hind leg, such as silverside and topside, have relatively little collagen and little fat, and although they can be slow-cooked, they tend to become dry and stringy; silverside is better simmered whole as corned beef. Meat on the bone gives more gelatine and flavour to the liquid. Pieces should be large rather than small, since large pieces lose less moisture; diced meat for a stew is cut in pieces of about 4 cm.
+Cuts with plenty of collagen and some marbling suit slow cooking best: beef chuck, blade, shin, brisket, short rib and cheek; oxtail; lamb shoulder, neck and shank; pork shoulder, belly and hock; veal shank, as osso buco. Lean cuts of the hind leg, such as silverside and topside, have relatively little collagen and little fat, and although they can be slow-cooked, they tend to become dry and stringy; silverside is better simmered whole as corned beef. Meat on the bone gives more gelatine and flavour to the liquid. Pieces should be large rather than small, since large pieces lose less moisture; diced meat for a stew is cut in pieces of about 4 cm. Tough cuts shrink by a third or more in long cooking, and about 250 g of boneless meat, or 350 to 500 g on the bone, is allowed for each person.
+
+## The gear
+
+Three vessels do this work, and a cook who owns one heavy lidded pot that goes from the stove into the oven can do all of it. A cast-iron or enamelled cast-iron pot of about 5 to 6 litres browns the meat, holds a steady low heat in the oven and goes to the table; it is the vessel the rest are measured against. A slow cooker holds a steady temperature without supervision, but most models cannot brown, and the sealed pot barely reduces, so the browning and the reduction are done in a pan. It earns its place for a household that wants a braise ready when it comes home. A pressure cooker does the same conversion in about a third of the time and is the useful machine for a cook who wants shin or cheek on a weeknight; electric multi-cookers combine it with a slow cooker and a browning setting. Whatever the pot, it should be just large enough for the meat.
 
 ## Method
 
@@ -335,7 +563,61 @@ Meat that is tough after the expected time needs longer; cooking times vary with
 A pressure cooker raises the boiling point of water to about 120 °C and does the work in roughly a third of the time, at some cost in moistness. A slow cooker holds the contents just below the boil for many hours and gives a result much like an oven braise, though it reduces liquids little, so less liquid is used. Cooking in a water bath at 60 to 70 °C for one to three days, a method described in *Modernist Cuisine*, converts the collagen while keeping the fibres far below the temperature at which they dry out, so that a short rib or a cheek can be tender yet pink. The low, dry heat of a smoker or a covered barbecue at about 110 to 130 °C, applied to brisket, pork shoulder and ribs, relies on the same conversion without liquid, and the meat is often wrapped partway through to keep it moist.`,
     sources: [MCGEE, { work: "modernist" }, { work: "river-cottage" }, { work: "food-lab" }, { work: "larousse" }],
     suits: ["beef-chuck", "beef-shin", "beef-brisket", "beef-short-rib", "beef-cheek", "oxtail"],
-    related: ["braising", "stewing", "low-and-slow-and-sous-vide", "pressure-cooker", "gels-and-thickening", "dutch-oven"],
+    related: ["braising", "stewing", "low-and-slow-and-sous-vide", "pressure-cooker", "slow-cooker", "gels-and-thickening", "dutch-oven"],
+    practice: [
+      {
+        name: "Oxtail braised with tomato and celery",
+        serves: 4,
+        shows:
+          "The most gelatinous of the cuts, cooked a day ahead in a low oven. The oxtail gives its liquid so much gelatine that it sets firm when cold, and the fat, lifted from the chilled pot, comes away in one piece.",
+        ingredients: [
+          "2 kg oxtail, cut through the joints",
+          "2 tsp salt",
+          "2 tbsp olive oil",
+          "1 brown onion, diced",
+          "1 carrot, diced",
+          "6 sticks celery",
+          "3 cloves garlic, sliced",
+          "250 ml dry white wine",
+          "800 g tinned crushed tomatoes",
+          "2 whole cloves",
+          "1 bay leaf",
+          "250 ml water",
+        ],
+        steps: [
+          "Salt the oxtail an hour ahead, or the day before. Heat the oven to 150 °C (130 °C fan). Dice two sticks of the celery and cut the rest into 5 cm lengths.",
+          "Dry the oxtail and brown it well in the oil in a heavy ovenproof pot over a medium-high heat, in batches, about 8 minutes a batch. Lift it out and pour off all but 2 tablespoons of the fat.",
+          "Cook the onion, carrot and diced celery over a medium heat for 8 minutes, until soft. Add the garlic for a minute, then the wine, scraping up the residue, and boil for 2 minutes.",
+          "Add the tomatoes, cloves, bay and water and return the oxtail. Bring to a bare simmer, cover and cook in the oven for 3½ to 4 hours, until the meat comes away from the bone easily.",
+          "Cool the pot, then refrigerate it overnight. The next day lift off the set fat.",
+          "Reheat the oxtail gently on the stove. Add the celery lengths and simmer uncovered for 20 to 30 minutes, until the celery is tender and the sauce has thickened. Taste for salt.",
+        ],
+      },
+      {
+        name: "Beef cheeks in the pressure cooker",
+        serves: 4,
+        shows:
+          "The same conversion of collagen done at about 120 °C instead of below the simmer. It takes an hour rather than three or four, and because nothing evaporates in the sealed pot, the sauce is reduced afterwards.",
+        ingredients: [
+          "1.2 kg beef cheeks, trimmed of membrane",
+          "2 tsp salt",
+          "2 tbsp olive oil",
+          "1 brown onion, diced",
+          "2 cloves garlic, crushed",
+          "1 tbsp tomato paste",
+          "250 ml dry red wine",
+          "250 ml beef stock",
+          "3 sprigs thyme",
+        ],
+        steps: [
+          "Salt the cheeks an hour ahead. Dry them and brown them well in the oil in the pressure cooker, using its browning setting or over a medium-high heat, about 5 minutes a side, in two batches. Lift them out.",
+          "Cook the onion in the fat for 5 minutes, add the garlic and tomato paste and stir for a minute, then pour in the wine and scrape the base clean, since browned residue left on the base can scorch under pressure.",
+          "Add the stock and thyme, return the cheeks, lock the lid and cook at high pressure for 55 minutes. Let the pressure fall naturally for 15 minutes before releasing the rest.",
+          "Check that a skewer slides into the thickest cheek with no resistance; if not, cook them under pressure for 10 minutes more.",
+          "Lift out the cheeks. Skim the fat from the liquid and boil it uncovered for 10 to 15 minutes, until it coats a spoon. Return the cheeks to the sauce to heat through.",
+        ],
+      },
+    ],
   },
   {
     slug: "carving",
@@ -350,9 +632,15 @@ The fibres of a muscle run in bundles in one direction, visible on the surface o
 
 A large joint often contains several muscles with their grains running in different directions. A brisket has two, the flat and the point, lying at an angle to each other; a leg of lamb has several. The carver looks at each muscle as it is exposed, and if necessary separates the muscles along their natural seams and carves each one across its own grain.
 
-## Equipment
+## A short history
+
+In the great households of medieval and Renaissance Europe carving was an office of rank. The carver, a gentleman of the household, cut the meat before the lord at table, and the manuals of the period gave a separate verb for the carving of each bird and beast. The skill passed to the head of the middle-class household in the eighteenth and nineteenth centuries, and the household books of the period, Mrs Beeton's among them, devoted a chapter to it, with an engraving of each joint and the lines along which it was to be cut. In Australian homes the carving of the Sunday roast at the table remained a recognised duty well into the twentieth century. In restaurants the joint is now mostly carved in the kitchen, though the carvery and the trolley of roast beef carved at the table survive.
+
+## The gear
 
 Carving calls for a long, thin, sharp knife, a carving knife or a slicing knife of 20 to 30 cm, so that each slice can be cut in a few long, smooth strokes rather than sawn; a short or blunt knife tears the meat and presses out its juices. A carving fork, with two long tines, holds the joint steady without piercing it more than necessary. The board should be large and have a groove around its edge to collect juice, which is added to the gravy. A damp cloth beneath the board stops it sliding.
+
+A slicing knife with a row of shallow hollows ground along its blade, a *granton* edge, releases thin slices a little more readily, but a plain blade kept sharp does the same work. The knife matters less than its edge, and a honing steel used before each roast keeps it. A chef's knife of 20 cm or more carves a chicken or a small joint well enough, so a carving knife is worth buying only for a household that roasts large joints often. An electric carving knife cuts evenly but tears the surface of a crusted roast and is not needed by a cook with a sharp blade.
 
 ## Resting first
 
@@ -381,9 +669,34 @@ A roast chicken or turkey is carved by taking it apart at the joints before slic
 ## Faults
 
 Stringy, chewy slices were cut along the grain rather than across it. Ragged slices and a board flooded with juice come from a blunt knife, from sawing, or from carving the meat straight from the oven without a rest. Slices that are cold by the time they are served were carved too early or onto a cold platter; carving at the table, or in batches as needed, keeps the meat hot.`,
-    sources: [{ work: "pro-chef" }, { work: "pepin" }, MCGEE, { work: "river-cottage" }],
+    sources: [{ work: "pro-chef" }, { work: "pepin" }, MCGEE, { work: "river-cottage" }, { work: "larousse", where: "Carving" }],
     suits: ["beef-rib", "beef-brisket", "beef-topside", "beef-silverside", "beef-flank", "chicken"],
     related: ["resting-meat", "carryover-cooking", "knives", "roasting", "roasting-a-whole-bird", "gravy"],
+    practice: [
+      {
+        name: "Roast topside, carved thin",
+        serves: 6,
+        shows:
+          "A lean, close-grained joint that is pleasant to eat only when it is pink and sliced thin across the grain. The rest before carving firms the meat so that it slices cleanly and keeps its juice on the plate rather than the board.",
+        ingredients: [
+          "1.5 kg beef topside roast, tied",
+          "2 tsp salt",
+          "1 tbsp vegetable oil",
+          "black pepper, to taste",
+          "1 brown onion, thickly sliced",
+          "1 tbsp plain flour",
+          "375 ml beef stock",
+        ],
+        steps: [
+          "Salt the topside the day before and leave it uncovered in the refrigerator.",
+          "Heat the oven to 160 °C (140 °C fan). Dry the beef, rub it with the oil and pepper, and brown it on all sides in a heavy pan over a medium-high heat, about 8 minutes.",
+          "Lay the onion in a roasting tin, set the beef on it and roast for 50 to 70 minutes, until the centre reads 50 °C.",
+          "Lift the beef onto a carving board and cover it loosely with foil. Rest it for 20 minutes, during which it rises to about 55 °C.",
+          "Meanwhile make the gravy: set the tin over a medium heat, stir the flour into the fat and onion and cook for 2 minutes, then whisk in the stock and simmer for 5 minutes. Strain it, and add the juices from the board just before serving.",
+          "Find the grain on the surface of the beef, remove the string, and turn the joint so the knife will cut across it. Holding it steady with the fork away from the line of the cut, carve slices about 3 to 5 mm thick with long, even strokes.",
+        ],
+      },
+    ],
   },
   {
     slug: "offal",
@@ -403,6 +716,12 @@ The second group is muscle and bone from the extremities: the cheek, the tongue 
 ## Species and flavour
 
 The flavour of an organ intensifies with the age of the animal, much as the flavour of muscle does, and differs between species. Calf's liver and lamb's liver are mild and delicate; ox liver, from mature cattle, is darker, coarser and much stronger, and pig's liver stronger again. The same holds for kidneys. Where a recipe allows a choice, the youngest animal gives the mildest result. Beef provides the cheeks, tongue, tail and marrow bones most commonly sold in Australia, though lamb's tongues and pork cheeks are also available.
+
+## A short history
+
+Before refrigeration the organs had to be eaten within a day or two of slaughter, and they were the first meat of a killing, cooked while the rest of the carcase hung. They were at once the food of the poor and a delicacy of the rich. In Rome the *quinto quarto*, the fifth quarter, was the offal left to the workers of the slaughterhouse at Testaccio, and from it came the oxtail, tripe and sweetbread dishes of Roman cooking; in France sweetbreads, kidneys and calf's liver were the luxuries of the classical repertoire. The English breakfast of kidneys and bacon, the steak and kidney pudding and the Scottish haggis belong to the same economy.
+
+In Australia lamb's fry, brains, tripe and kidneys were ordinary family food until the 1970s, when rising incomes, cheaper muscle meat and the export of most offal to Asian markets took them off the household table. Their return began in restaurants. Fergus Henderson's *Nose to Tail Eating*, published in London in 1999, gave the movement its name, and cheeks, tongue and marrow bones are now as likely to be found on a menu as on a butcher's tray.
 
 ## Buying and storing
 
@@ -424,6 +743,58 @@ For a quick meal the choice is liver or kidney, sliced and seared. For a braise 
       { title: "From the bone", members: ["bone-marrow"] },
     ],
     related: ["meat", "slow-cooking-tough-cuts", "braising", "safe-internal-temperatures", "what-meat-is"],
+    practice: [
+      {
+        name: "Lamb's fry and bacon with onion gravy",
+        serves: 4,
+        shows:
+          "An organ cooked quickly: the liver is sliced thin, browned in moments and finished in the gravy only until it is cooked through. A minute or two longer and it turns grainy and bitter.",
+        ingredients: [
+          "500 g lamb's fry, membrane removed",
+          "4 rashers middle bacon, cut into strips",
+          "1 tbsp vegetable oil",
+          "2 brown onions, thinly sliced",
+          "2 tbsp plain flour",
+          "375 ml beef stock",
+          "1 tsp Worcestershire sauce",
+          "salt, to taste",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Cut away any tubes from the liver and slice it 1 cm thick.",
+          "Cook the bacon in the oil in a large frying pan over a medium heat until crisp, then lift it out. Cook the onions in the fat for 15 minutes, stirring often, until soft and golden. Lift them out too.",
+          "Season the flour with salt and pepper and dust the liver slices with it, shaking off the excess; keep the leftover flour. Raise the heat to high and sear the liver for about a minute a side, until browned but still soft. Lift it out.",
+          "Lower the heat, stir the leftover flour into the pan for a minute, then whisk in the stock and Worcestershire sauce and simmer for 3 minutes, until thickened.",
+          "Return the onions, bacon and liver to the gravy and simmer gently for 2 to 3 minutes, until the liver is no longer pink in the middle, which FSANZ advises for offal. Serve at once, on toast or with mashed potato.",
+        ],
+      },
+      {
+        name: "Chicken liver parfait",
+        serves: 8,
+        shows:
+          "A smooth pâté made the way FSANZ suggests for poultry livers: the raw livers are blended with butter and eggs and baked gently in a water bath until the whole mixture has reached temperature, rather than seared pink and then blended.",
+        ingredients: [
+          "400 g chicken livers, trimmed",
+          "2 eschalots, finely chopped",
+          "1 clove garlic, crushed",
+          "2 sprigs thyme",
+          "80 ml port",
+          "2 tbsp brandy",
+          "2 eggs",
+          "200 g butter, melted and cooled to warm",
+          "1¼ tsp salt",
+          "¼ tsp ground allspice",
+          "50 g butter, for sealing",
+        ],
+        steps: [
+          "Heat the oven to 150 °C (130 °C fan). Simmer the eschalots, garlic, thyme, port and brandy in a small pan until only about 2 tablespoons of syrupy liquid remain. Discard the thyme and let it cool.",
+          "Blend the livers, the reduction, the eggs, salt and allspice in a blender until smooth. With the motor running, pour in the warm melted butter. Push the mixture through a fine sieve into a jug.",
+          "Pour it into a 750 ml terrine or ovenproof dish, cover with foil and set it in a deep roasting tin. Pour in hot water to come halfway up the dish.",
+          "Bake for 40 to 60 minutes, until the edges are set and the centre has a slight wobble and reads 70 °C. Leave it in the oven for a further 2 minutes at that temperature.",
+          "Lift it out of the water, cool it, then melt the remaining butter and pour it over the surface to seal. Refrigerate it overnight before serving, and eat it within three days.",
+        ],
+      },
+    ],
   },
   {
     slug: "liver",
@@ -650,6 +1021,12 @@ The members fall into whole-muscle cures and sausages. Whole-muscle cures are pi
 
 A distinction of more practical importance is whether a cured meat is ready to eat. Prosciutto, ham, salami and cured chorizo are eaten as they are. Bacon, pancetta and guanciale are cured but raw, and are cooked before eating, as is fresh cooking chorizo. Packaging should say which.
 
+## A short history
+
+Salted pork is among the oldest preserved foods. The Romans salted hams and bought them from Gaul, and the hams of Parma and the salami of the Italian regions descend from a long local practice in which the pig was killed in the cold months and its meat salted, dried and hung for the year. Across northern Europe the cottager's pig, fattened through the summer and killed in late autumn, became bacon, ham and sausage to see the household through winter. The pink of cured meat was known long before its cause; saltpetre was added to curing salt for its colour for centuries, and only around 1900 did chemists show that the active agent is the nitrite that bacteria make from it.
+
+In Australia the smallgoods trade was carried by migrants. The German Lutherans who settled the Barossa Valley from the 1840s brought their smoked hams, bacon and mettwurst, and the Italian, Greek, Hungarian, Polish and other European migrants after the Second World War brought salami, prosciutto, pancetta and the delicatessen that sells them. Bacon and ham, by then, had long been part of the British-Australian table.
+
 ## Using them in cooking
 
 Many of these meats are used in small quantities as seasoning as much as for themselves. Rendered slowly, the fat of pancetta, guanciale or bacon becomes the cooking fat for a sauce or soup, and the browned meat adds salt and savoury depth; this is how they begin a ragù, a carbonara or a pot of beans. Their saltiness must be allowed for when seasoning the rest of the dish. Thin-sliced cured hams and salami are served raw on a board, and they are cut as close to serving as possible, since they dry and lose aroma quickly once sliced.
@@ -664,6 +1041,54 @@ Cured meats are sold sliced in packs, sliced to order at a delicatessen, or whol
       { title: "Sausages", members: ["salami", "chorizo"] },
     ],
     related: ["curing", "pork", "smoking", "salt", "render"],
+    practice: [
+      {
+        name: "Spaghetti carbonara",
+        serves: 4,
+        shows:
+          "A cured meat used as seasoning and as the cooking fat. The guanciale is rendered gently, and its fat, with egg, cheese and starchy pasta water, becomes the sauce; the dish needs no salt beyond what the meat and the cheese bring.",
+        ingredients: [
+          "150 g guanciale, rind removed, cut into 1 cm batons",
+          "400 g spaghetti",
+          "4 egg yolks",
+          "1 egg",
+          "60 g pecorino, finely grated",
+          "1 tsp black pepper, coarsely ground",
+        ],
+        steps: [
+          "Bring a large pot of water to the boil and salt it lightly, since the guanciale and pecorino are salty.",
+          "Put the guanciale in a cold, wide frying pan and cook it over a medium-low heat for 8 to 10 minutes, until much of its fat has rendered and the pieces are golden at the edges but still tender. Take the pan off the heat.",
+          "Whisk the yolks, the egg, most of the pecorino and the pepper together in a bowl.",
+          "Cook the spaghetti until just al dente. Keep a cup of the cooking water, then drain the pasta and toss it in the pan with the guanciale and its fat, off the heat.",
+          "Let the pan cool for a minute, then add the egg mixture and 60 ml of the pasta water and toss constantly until the sauce is creamy and coats the pasta, adding more water a spoonful at a time if it is thick. If it is too thin, set the pan over a very low heat for a few seconds while tossing, without letting the egg scramble. Serve with the remaining pecorino.",
+        ],
+      },
+      {
+        name: "Chorizo with chickpeas and spinach",
+        serves: 4,
+        shows:
+          "A cooking chorizo browned until its paprika-coloured fat runs, then used as the base of a quick stew, so that the flavour of the sausage carries through the whole pot.",
+        ingredients: [
+          "250 g cooking chorizo, sliced 1 cm thick",
+          "1 tbsp olive oil",
+          "1 brown onion, thinly sliced",
+          "2 cloves garlic, sliced",
+          "1 tsp sweet smoked paprika",
+          "400 g tinned diced tomatoes",
+          "800 g tinned chickpeas, drained and rinsed",
+          "125 ml chicken stock",
+          "100 g baby spinach",
+          "1 tbsp sherry vinegar",
+          "salt, to taste",
+        ],
+        steps: [
+          "Fry the chorizo in the oil in a wide pan over a medium heat for 5 minutes, until browned and its red fat has run. Lift it out.",
+          "Cook the onion in the fat for 8 minutes, until soft. Add the garlic and paprika and stir for 30 seconds.",
+          "Add the tomatoes, chickpeas and stock, return the chorizo and simmer for 15 minutes, until thickened.",
+          "Stir in the spinach until it wilts, then the vinegar. Taste before adding any salt, and serve with bread.",
+        ],
+      },
+    ],
   },
   {
     slug: "bacon",
@@ -760,9 +1185,29 @@ Prosciutto sliced to order at a delicatessen is far better than pre-sliced packs
 
 Australian ham is usually **wet-cured**: brine containing salt, sugar and nitrite is injected into the leg, which is then tumbled or rested until the cure is distributed, smoked, and cooked through. It is therefore sold ready to eat. **Leg ham** is made from the whole leg muscles; cheaper hams are formed from pieces of meat pressed together, and the label distinguishes them. Shoulder hams, sometimes called *picnic hams*, are made from the foreleg. A traditional dry-cured ham, rubbed with salt and hung for weeks, is drier and firmer, with a more concentrated flavour.
 
+## A short history
+
+Hams have been made wherever pigs are kept, since the hind leg is the largest and most even piece of the animal and keeps well in salt. In Britain the regional hams, York, Bradenham, Suffolk, each with its own cure, were boiled and baked for feasts, and a whole ham, glazed and studded with cloves, took its place at Christmas beside the goose or the turkey. The custom came to Australia with the colonists, where it suited the climate better than the hot roast did. A ham is cooked before it is bought and glazed in an hour, it is served warm or cold, and on the bone it feeds a household through the hot days between Christmas and the new year. Leg ham, glazed at home or bought glazed, is now the centrepiece of most Australian Christmas tables, and the ham bag in the refrigerator and the pea and ham soup made from the bone are as much a part of the season as the ham itself.
+
+## Choosing a ham
+
+A whole leg ham on the bone weighs about 7 to 10 kg and a half leg about 4 to 5 kg. The *shank end* half is easier to carve and has the familiar shape; the *butt* or *rump end* has more meat in proportion to bone but is more awkward to slice. Allow about 250 g of bone-in ham a person for a meal, more if leftovers are wanted: a half leg of 4.5 kg feeds about fifteen at one sitting, a whole leg twenty-five or more.
+
+The label says what the ham is. *Leg ham* is made from whole leg muscles, the only kind worth glazing; hams formed from pieces are cheaper and suit sandwiches. A ham from Australian pork says so, and those from free-range or certified farms name the scheme. Hams made by butchers and smallgoods makers who smoke over wood and cure more slowly are firmer, less wet and better flavoured than the cheapest supermarket hams, and should be ordered some weeks before Christmas. A good ham has its rind intact, an even layer of fat beneath it, and a smell of smoke rather than of brine.
+
+## The gear
+
+A ham needs a roasting tin large enough to hold it with a rack or a bed of foil beneath, since the glaze burns where it pools on the bare tin; lining the tin with baking paper or foil saves much scrubbing. A small sharp knife scores the fat, a pastry brush applies the glaze, and a long, thin carving knife slices it. A cotton ham bag, or a clean pillowcase, keeps the cooked ham afterwards, as described below. The stands sold for clamping a whole leg upright are made for the dry-cured hams of Spain and Italy, sliced over weeks, and are not needed for a cooked ham.
+
 ## Glazing a whole ham
 
 A whole cooked leg is reheated and glazed rather than cooked. The thick rind is loosened at the shank end and peeled off in one piece, leaving the fat beneath intact; the fat is scored in a diamond pattern, studded with cloves if wished, and brushed with a glaze of sugar or honey with mustard, marmalade or fruit juice. The ham is baked at about 180 °C, basted with the glaze several times, until the surface is glossy and caramelised and the ham is hot through, usually an hour or more for a whole leg. Since the ham is already cooked, the aim is only to heat it and colour the glaze.
+
+The glaze browns by caramelisation and the Maillard reaction, which proceed only where the surface is hot and dry. It is brushed on in several thin layers rather than one thick one, so that each layer sets before the next, and the ham is watched in the last half hour, since sugar passes from amber to burnt in a few minutes. Scoring the fat opens more surface to the heat and lets the glaze run into the cuts.
+
+## Carving a ham
+
+A leg ham is carved from the shank end. With the ham on its side, meatier face up, the carver cuts a small wedge out near the shank to open a face, then cuts thin slices down to the bone, working back along the leg, and frees them by running the knife along the bone beneath. When the top is carved down to the bone, the ham is turned and the other side carved in the same way. Only as much as will be eaten is carved, since slices dry quickly and the uncut ham keeps far better.
 
 ## Using and storing
 
@@ -774,7 +1219,56 @@ Much of the ham sold in Australia is made from imported pork, as its country-of-
       { slug: "prosciutto", name: "Prosciutto", note: "Drier and saltier, for thin slicing" },
       { slug: "bacon", name: "Bacon", note: "Raw, for cooking into a dish" },
     ],
-    related: ["cured-meats", "pork", "carving", "stock"],
+    related: ["cured-meats", "pork", "carving", "stock", "pork-hock", "split-peas"],
+    practice: [
+      {
+        name: "Glazed Christmas ham",
+        serves: 16,
+        shows:
+          "A cooked ham is heated and glazed, not cooked. The rind is lifted, the fat scored, and the glaze built up in thin layers so that it caramelises without burning while the ham warms through.",
+        ingredients: [
+          "1 half leg ham on the bone, shank end, about 4.5 kg",
+          "40 whole cloves",
+          "125 ml orange juice",
+          "150 g brown sugar",
+          "2 tbsp honey",
+          "2 tbsp Dijon mustard",
+          "¼ tsp ground cinnamon",
+        ],
+        steps: [
+          "Take the ham out of the refrigerator an hour before glazing. Heat the oven to 180 °C (160 °C fan) and line a large roasting tin with foil and a rack.",
+          "Run a small knife around the rind about 10 cm from the shank end. Slide your fingers between the rind and the fat and ease the rind away in one piece, leaving the shank end covered. Keep the rind.",
+          "Score the fat in a diamond pattern, cutting about 5 mm deep and 3 cm apart, without cutting into the meat. Press a clove into the centre of each diamond.",
+          "Simmer the orange juice, sugar, honey, mustard and cinnamon in a small pan for 5 minutes, until syrupy.",
+          "Set the ham on the rack, brush it with a third of the glaze and bake it for 20 minutes. Brush again and bake for 20 minutes more, then brush with the rest and bake for a final 20 to 30 minutes, until the surface is deep amber and glossy. Cover the shank with foil if it darkens too fast, and add a little water to the tin if the drippings begin to burn.",
+          "Rest the ham for 20 minutes before carving it warm, or let it cool and serve it cold. Lay the rind back over the cut face before storing it in a ham bag in the refrigerator.",
+        ],
+      },
+      {
+        name: "Pea and ham soup",
+        serves: 6,
+        shows:
+          "What the ham bone, or a smoked hock, gives to a pot: smoke, salt and the gelatine of its skin and sinew, which with the split peas makes a thick soup without cream or flour.",
+        ingredients: [
+          "1 ham bone with some meat on it, or 1 smoked ham hock, about 800 g",
+          "500 g green split peas, rinsed",
+          "1 tbsp olive oil",
+          "1 brown onion, diced",
+          "2 carrots, diced",
+          "2 sticks celery, diced",
+          "2 bay leaves",
+          "2.5 l water",
+          "black pepper, to taste",
+          "salt, to taste",
+        ],
+        steps: [
+          "Cook the onion, carrot and celery in the oil in a large pot over a medium heat for 10 minutes, until soft.",
+          "Add the ham bone or hock, the split peas, bay and water. Bring to the boil, skim off any foam, then lower the heat and simmer, partly covered, for 2 to 2½ hours, stirring now and then so the peas do not catch, until the peas have collapsed and the meat comes away from the bone.",
+          "Lift out the bone. When it is cool enough to handle, pull the meat from it, discarding the skin, fat and gristle, and shred the meat.",
+          "Remove the bay leaves. Mash or blend part of the soup if a smoother texture is wanted, return the meat, and thin it with a little water if it is very thick. Season with pepper and taste before adding any salt.",
+        ],
+      },
+    ],
   },
   {
     slug: "guanciale",

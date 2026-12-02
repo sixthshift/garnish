@@ -51,6 +51,10 @@ A tomato consists of an outer wall of firm flesh, the *pericarp*, divided into c
 
 The taste of a tomato comes from the balance of its sugars, chiefly glucose and fructose, against its acids, chiefly citric and malic, together with a high level of glutamate, which gives it a savoury, *umami* quality unusual in a fruit. The jelly around the seeds is the most acidic part and contains much of the glutamate, so removing the seeds and jelly for the sake of texture also removes some of the flavour. Its aroma depends on several hundred volatile compounds, many of which form late in ripening and are lost in cold storage. Cooking drives off some of these fresh aromas and develops others, and long cooking concentrates the sugars and acids.
 
+## A short history
+
+The name comes from the Nahuatl *tomatl*, by way of Spanish. The Spanish brought the plant from Mexico to Europe in the sixteenth century, and the Italian herbalist Pietro Andrea Mattioli described it in the middle of the century as *pomi d'oro*, golden apples, the source of the Italian *pomodoro*. As a nightshade it was long treated with suspicion in northern Europe and grown as an ornament. In southern Italy and Spain it entered the kitchen sooner: the earliest printed Italian recipe for a tomato sauce, in Antonio Latini's *Lo scalco alla moderna* of the 1690s, calls it a sauce in the Spanish style, and by the nineteenth century tomato sauce and pasta had become the food of Naples. The tomato reached the rest of the world's kitchens late but thoroughly, in the curries of India, the stews of North Africa, the salsas of Mexico and the stir-fry of tomato and egg eaten across China. In Australia it has been the vegetable most commonly grown in home gardens for generations, and the large, round Grosse Lisse is the backyard variety most Australians know.
+
 ## Ripening and storage
 
 The tomato is a climacteric fruit and continues to ripen after picking. Commercial tomatoes are usually picked at the *breaker* stage, when colour first shows at the blossom end, so that they survive handling, and they ripen in transit or on the shelf. A tomato ripened on the vine generally has more sugar and aroma, because it continues to draw on the plant until it is picked.
@@ -67,13 +71,58 @@ The skin of a tomato does not soften in cooking and separates into tough curls i
 
 ## Choosing among them
 
-For a cooked sauce the plum tomatoes, the roma and the San Marzano, give the thickest result in the least time, and out of season a tin of whole peeled plum tomatoes does better than any fresh fruit. For eating raw, flavour matters more than shape: oxhearts and other heirlooms in summer, and cherry tomatoes, which are the most dependable fresh tomato through the winter. Round slicing tomatoes from the supermarket are the general-purpose fruit, at their best in late summer from local fields.`,
+For a cooked sauce the plum tomatoes, the roma and the San Marzano, give the thickest result in the least time, and out of season a tin of whole peeled plum tomatoes does better than any fresh fruit. For eating raw, flavour matters more than shape: oxhearts and other heirlooms in summer, and cherry tomatoes, which are the most dependable fresh tomato through the winter. Round slicing tomatoes from the supermarket are the general-purpose fruit, at their best in late summer from local fields.
+
+## The gear
+
+A ripe tomato's skin is tough and its flesh soft, and a blunt knife crushes the fruit before it pierces the skin. A sharp cook's knife cuts it cleanly, and a small serrated knife, whose teeth catch the skin, does so even when it is not freshly sharpened, and serves equally for bread rolls and citrus. A food mill, already mentioned for sauces, removes skin and seeds in one pass and does the same work for apple sauce, mashed potato and soups. Tomato corers and dedicated tomato slicers do one job each and are not needed.`,
     groups: [
       { title: "For sauce", members: ["roma-tomato", "san-marzano-tomato"] },
       { title: "For eating raw", members: ["cherry-tomato", "oxheart-tomato", "heirloom-tomatoes"] },
     ],
     sources: [{ work: "mcgee", where: "Chapter 6, A Survey of Common Vegetables" }, { work: "alexander", where: "Tomatoes" }, { work: "thesaurus" }],
     related: ["concasse", "tomato-sauce", "nightshades", "ripening", "umami", "seasons"],
+    practice: [
+      {
+        name: "Tomato salad",
+        serves: 4,
+        shows:
+          "What a ripe tomato kept out of the refrigerator tastes like, and the use of its juice. Salt draws the juice and the jelly from the cut fruit, and with oil and vinegar that liquid becomes the dressing, so none of the flavour in the jelly is lost.",
+        ingredients: [
+          "800 g ripe tomatoes, of mixed sizes and colours",
+          "1 tsp sea salt flakes",
+          "1 shallot, thinly sliced",
+          "1 tbsp red wine vinegar",
+          "3 tbsp extra virgin olive oil",
+          "10 basil leaves, torn",
+        ],
+        steps: [
+          "Use tomatoes that have been kept at room temperature. Cut the large ones into wedges or thick slices and halve any small ones, and lay them in a wide dish.",
+          "Sprinkle them with the salt and the shallot and leave them for 15 minutes, until a pool of juice has formed under them.",
+          "Spoon over the vinegar and the oil, scatter with the basil and serve, with bread for the juices.",
+        ],
+      },
+      {
+        name: "Slow-roasted tomatoes",
+        serves: 6,
+        shows:
+          "The plum tomato's thick walls and small amount of jelly. In a low oven the halves lose about half their weight in water without collapsing, and their sugars and acids concentrate.",
+        ingredients: [
+          "1 kg roma tomatoes, halved lengthwise",
+          "3 tbsp olive oil",
+          "1 tsp salt",
+          "1 tsp caster sugar",
+          "4 sprigs thyme",
+          "2 cloves garlic, thinly sliced",
+        ],
+        steps: [
+          "Heat the oven to 150 °C (130 °C fan). Lay the tomatoes cut side up on a rimmed baking tray lined with baking paper.",
+          "Drizzle them with the oil and sprinkle with the salt and sugar. Scatter over the thyme leaves and the garlic.",
+          "Roast for 2½ to 3 hours, until the tomatoes have shrunk to about half their size and are wrinkled at the edges but still soft and moist in the middle.",
+          "Serve warm or at room temperature with grilled meat or fish, on toast, or tossed through pasta. Keep any left over in a covered container in the refrigerator and use within four days.",
+        ],
+      },
+    ],
   },
   {
     slug: "roma-tomato",

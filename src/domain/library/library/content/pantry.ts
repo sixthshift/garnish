@@ -15,6 +15,12 @@ export const pantry: readonly Entry[] = [
       "The salts sold for the kitchen, which are nearly all sodium chloride and differ chiefly in the size and shape of their crystals and in what is added to them.",
     body: `Every salt on the kitchen shelf, whether mined from an inland deposit or evaporated from the sea, is at least 97 per cent sodium chloride, and most are purer than that. The differences between them that a cook notices come from the way the crystals were formed and finished, and from what has been added. The science of salt, how it seasons and how it moves into food, is the subject of the essay on salt; this entry concerns the shelf, and how to choose among what is on it.
 
+## A short history
+
+Salt was among the first commodities to be traded over long distances, because it was needed to preserve meat and fish and could not be grown. It was won in three ways that are still used: by evaporating sea water in shallow pans or ponds, by boiling the brine of salt springs, and by mining the rock salt of ancient dried seas. Roads, towns and taxes grew around it. The Via Salaria, one of the oldest roads of Rome, carried salt from the mouth of the Tiber into the interior, and in France the salt tax, the *gabelle*, was among the most resented of the old regime's taxes; it was abolished in 1790, restored under Napoleon and not finally removed until 1945. In 1930 Gandhi's march to the sea at Dandi to make salt in defiance of the British monopoly became a turning point of the Indian independence movement. Only with industrial refining and cheap transport in the nineteenth century did salt become the inexpensive staple it is now.
+
+Australia produces salt on a large scale by solar evaporation of sea water in the dry north-west of Western Australia, at Dampier, Port Hedland and Shark Bay, chiefly for export to industry. Smaller producers evaporate the saline groundwater of the Murray basin in north-western Victoria, the source of the pale pink Murray River flakes, and harvest sea salt in South Australia and Tasmania for the table.
+
 ## Crystal size and shape
 
 Salt crystallises as cubes when brine is boiled or evaporated quickly in closed vessels, and fine table salt is made in this way. When brine evaporates slowly in an open pan, crystals form on the surface and grow outward and downward into hollow pyramids or thin plates, which are the flake salts. Mined salt, or salt from evaporating ponds, is crushed and screened to a chosen size.
@@ -31,7 +37,11 @@ The trace minerals of unrefined sea salts and of coloured rock salts, chiefly ma
 
 A household needs two salts for most cooking. The first is an inexpensive, free-flowing salt for salting pasta water, brines and doughs and for seasoning during cooking, where the salt dissolves and its form is lost: Australian cooking salt, fine sea salt or table salt all serve. The second is a flake salt for finishing, scattered over food at the table where its texture is felt. A cook who follows American recipes may want kosher salt as well, or may convert those recipes by weight. Curing salt is needed only for curing meat, and is kept apart from the others.
 
-Whichever salt is used for everyday seasoning, the useful habit is to use the same one consistently, so that the hand learns how much a pinch contains. For brines, cures and baking, salt is weighed. Salt does not deteriorate, though it absorbs moisture and cakes in a humid kitchen; a closed container, or a few grains of rice in a shaker, keeps it dry.`,
+Whichever salt is used for everyday seasoning, the useful habit is to use the same one consistently, so that the hand learns how much a pinch contains. For brines, cures and baking, salt is weighed. Salt does not deteriorate, though it absorbs moisture and cakes in a humid kitchen; a closed container, or a few grains of rice in a shaker, keeps it dry.
+
+## Containers and measures
+
+Salt for cooking is best kept where the hand can reach into it: a wide, open dish or a salt pig, a glazed pot with a hooded opening that keeps out steam and splashes, placed beside the stove. A pinch taken from an open dish can be judged by eye and touch in a way that salt shaken from a shaker cannot. Flake salt is kept in its own small dish for the table. A set of digital scales that reads to the gram, and ideally a second that reads to a tenth of a gram, is needed for brines, cures and bread, where salt is measured as a percentage of weight; spoon measures are too uncertain between one salt and another to be relied on.`,
     sources: [{ work: "sfah", where: "Salt" }, MCGEE_MOLECULES, { work: "fsanz" }, { work: "food-lab" }],
     groups: [
       { title: "For cooking", members: ["cooking-salt", "kosher-salt", "rock-salt"] },
@@ -39,6 +49,49 @@ Whichever salt is used for everyday seasoning, the useful habit is to use the sa
       { title: "For curing", members: ["curing-salt"] },
     ],
     related: ["salt", "seasoning-a-dish", "brining-and-dry-brining", "curing"],
+    practice: [
+      {
+        name: "Snapper baked in a salt crust",
+        serves: 4,
+        shows:
+          "Salt used as an oven rather than a seasoning. The crust sets hard around the fish and holds its moisture in, and because the skin is left on, the flesh is seasoned lightly and evenly rather than made salty.",
+        ingredients: [
+          "1 whole snapper, about 1.5 kg, gutted but not scaled",
+          "2 kg cooking salt",
+          "3 egg whites",
+          "125 ml water",
+          "1 lemon, sliced",
+          "4 sprigs thyme",
+          "olive oil, to serve",
+        ],
+        steps: [
+          "Heat the oven to 220 °C (200 °C fan). Rinse the cavity of the fish and pat the fish dry, then fill the cavity with the lemon and thyme.",
+          "Mix the salt, egg whites and water in a large bowl until the salt has the feel of wet sand and holds together when squeezed.",
+          "Spread about a third of the salt in a layer 1 cm thick on a baking tray lined with baking paper, a little longer and wider than the fish. Lay the fish on it and pack the remaining salt over and around it, pressing it firmly so that there are no gaps; the tail may be left showing.",
+          "Bake for 30 to 35 minutes, until a thermometer pushed through the crust into the thickest part of the fish, beside the backbone, reads 55 °C.",
+          "Rest the fish for 5 minutes, then crack the crust with the back of a heavy spoon and lift it away in pieces. Peel back the skin, which comes away with the scales, and lift the fillets from the bone. Brush away any loose salt and serve with olive oil.",
+        ],
+      },
+      {
+        name: "Salted cucumber salad",
+        serves: 4,
+        shows:
+          "Salt drawing water out of a vegetable by osmosis. Salted and left to stand, the cucumber gives up a good deal of liquid, becomes crisp and pliant, and takes its dressing without diluting it.",
+        ingredients: [
+          "2 Lebanese cucumbers, thinly sliced",
+          "1 tsp cooking salt",
+          "1 tbsp rice vinegar",
+          "1 tsp caster sugar",
+          "1 tsp sesame oil",
+          "2 tsp sesame seeds, toasted",
+        ],
+        steps: [
+          "Toss the cucumber with the salt in a bowl and leave it to stand for 20 minutes, during which it will release several tablespoons of liquid.",
+          "Tip the cucumber into a sieve, then squeeze it gently in handfuls to press out as much liquid as you can. Taste a slice; if it is too salty, rinse it briefly in cold water and squeeze it again.",
+          "Stir the vinegar and sugar together until the sugar dissolves, add the sesame oil and toss the cucumber in the dressing. Scatter with the sesame seeds and serve within an hour.",
+        ],
+      },
+    ],
   },
   {
     slug: "cooking-salt",
@@ -183,6 +236,10 @@ Nitrite in cured meat is regulated by the Food Standards Code, and commercial cu
     summary: "The plant oils and animal fats used for cooking, which differ in flavour, in the heat they will stand and in how long they keep.",
     body: `Oils and fats are chemically one class of substance, mixtures of triglycerides, and the names separate them only by whether they are liquid or solid at room temperature. Plant oils are mostly liquid because their fatty acids are mostly unsaturated; animal fats are mostly solid because theirs are more saturated, with the tropical oils, coconut and palm, as the solid exceptions among plants and poultry fats as the soft exceptions among animals. The essay on fat describes their chemistry and the three things they do in cooking. This entry concerns what a cook keeps, and why one fat is chosen over another for a given task.
 
+## A short history
+
+For most of history the fat a cook used was decided by where they lived. The lands around the Mediterranean cooked in olive oil, pressed since at least the Bronze Age; northern Europe cooked in butter and lard; China and India in pressed seed oils and, in India, in ghee. Oil was costly to extract from small seeds with presses worked by hand or by animals, and the bland, cheap vegetable oils that fill supermarket shelves are a product of industrial pressing, solvent extraction and refining, which spread from the late nineteenth century. Hydrogenation, which hardens a liquid oil into a solid fat, made vegetable shortening and margarine possible early in the twentieth century; the trans fats it created have since been largely removed from the Australian food supply. Canola is a recent invention, bred in Canada in the 1970s from rapeseed to remove most of its erucic acid and bitter glucosinolates, and its name was coined from Canada and oil. Australia is now one of the largest exporters of canola seed, and its olive industry, small before the 1990s, has grown to supply most of the extra virgin olive oil sold in its shops.
+
 ## Refined and unrefined
 
 Most oils are either pressed or extracted. Pressing, with or without gentle warmth, gives an oil that keeps much of the flavour, colour and aroma of the seed or fruit, along with small amounts of proteins, free fatty acids and other compounds. Industrial refining removes these by degumming, neutralising, bleaching and deodorising, and leaves a pale oil of little flavour. Refining raises the smoke point, the temperature at which the oil gives off visible smoke as it begins to break down, often from below 200 °C to above 230 °C, and lengthens its shelf life. Unrefined oils are chosen for flavour, refined oils for heat and neutrality. The table of oils and their smoke points gives figures, which vary considerably between samples and should be read as approximate.
@@ -190,6 +247,10 @@ Most oils are either pressed or extracted. Pressing, with or without gentle warm
 ## Choosing a fat
 
 The choice turns on three questions. The first is temperature. Deep frying, stir-frying and searing need a fat that stands high heat for some time, usually a refined vegetable or peanut oil, or clarified animal fat. Gentle sautéing, sweating and dressing allow anything. The second is flavour. Olive oil, butter, sesame oil and duck fat all taste of themselves and identify a dish with a cuisine; a neutral oil lets other flavours lead. The third is texture. Fats that are solid at room temperature, such as butter, lard and dripping, make flaky pastry and crisp roast potatoes, and set in a cold dish, which matters in anything served at room temperature.
+
+## Buying
+
+Olive oil is sold in grades. *Extra virgin* is the unrefined oil of the first pressing, judged free of defects by taste; it is the oil for dressings, for finishing and for general cooking. Oil labelled simply *olive oil*, or *light* olive oil, which is light in flavour and not in fat, is mostly refined olive oil with a little virgin oil added for flavour, and stands higher heat at a lower price. Australian extra virgin oil is usually sold within a year or so of pressing and often carries a harvest date, which is the best guide to freshness; an oil is at its best within about eighteen months of harvest. For a neutral oil, canola, sunflower, rice bran and peanut oils are all sold widely, and canola is the usual blended vegetable oil in Australia. Dark bottles or tins protect oil from light, and an oil bought in a two- or four-litre tin is decanted into a small bottle for daily use so that the rest stays closed. Lard, dripping and duck fat are sold in tubs or blocks, and good butchers sell their own rendered dripping.
 
 ## Keeping
 
@@ -200,6 +261,52 @@ Fats spoil by oxidation, in which oxygen attacks the double bonds of unsaturated
       { title: "Animal fats", members: ["ghee", "lard", "duck-fat", "dripping"] },
     ],
     related: ["fat", "oils-and-their-smoke-points", "deep-frying", "shallow-frying", "butter"],
+    practice: [
+      {
+        name: "Roast potatoes in dripping",
+        serves: 4,
+        shows:
+          "A solid animal fat chosen for heat and flavour. Dripping stands the high oven for an hour without smoking, and its saturated fat crisps the roughened surfaces of the potatoes into a glassy crust.",
+        ingredients: [
+          "1.2 kg floury potatoes, such as Coliban or King Edward, peeled and cut into 5 cm pieces",
+          "2 tsp salt",
+          "80 g beef dripping",
+          "flaked salt, to serve",
+        ],
+        steps: [
+          "Heat the oven to 220 °C (200 °C fan) and put the dripping in a heavy roasting tin on the middle shelf to melt and heat for at least 10 minutes.",
+          "Put the potatoes in a pan of cold water with the salt, bring to the boil and simmer for 8 to 10 minutes, until the outsides are soft and a knife meets resistance at the centre.",
+          "Drain the potatoes, leave them in the colander for 2 minutes to steam dry, then shake the colander firmly to rough up their surfaces.",
+          "Take the tin from the oven and tip the potatoes into the hot fat, which should sizzle at once. Turn them to coat them and spread them out with space between them.",
+          "Roast for 45 to 60 minutes, turning them once after 30 minutes, until they are deep golden and crisp all over. Season with flaked salt and serve at once.",
+        ],
+      },
+      {
+        name: "Olive oil and orange cake",
+        serves: 10,
+        shows:
+          "A liquid fat in place of a solid one. Oil cannot be creamed to hold air, so the rise comes from whisked eggs and baking powder, and the oil, which coats the flour and stays liquid when cool, gives a cake that is tender and moist for days.",
+        ingredients: [
+          "3 eggs",
+          "200 g caster sugar",
+          "2 tsp finely grated orange zest",
+          "200 ml extra virgin olive oil",
+          "150 ml milk",
+          "60 ml orange juice",
+          "250 g plain flour",
+          "2 tsp baking powder",
+          "0.5 tsp salt",
+        ],
+        steps: [
+          "Heat the oven to 180 °C (160 °C fan). Grease a 22 cm round cake tin and line the base with baking paper.",
+          "Whisk the eggs, sugar and orange zest with an electric mixer for 4 to 5 minutes, until the mixture is pale, thick and has roughly doubled in volume.",
+          "With the mixer on low, pour in the oil in a thin stream, then the milk and orange juice.",
+          "Sift the flour, baking powder and salt over the mixture and fold them in with a large spoon until no dry flour remains.",
+          "Pour the batter into the tin and bake for 40 to 45 minutes, until the top is golden and a skewer pushed into the centre comes out clean.",
+          "Cool in the tin for 10 minutes, then turn out onto a rack. The cake keeps, covered, for three or four days at room temperature.",
+        ],
+      },
+    ],
   },
   {
     slug: "olive-oil",
@@ -463,6 +570,10 @@ Fat from a roast is poured off into a heatproof bowl and left to set; the jellie
     aka: ["vinegar", "white vinegar", "distilled vinegar", "spirit vinegar"],
     body: `Vinegar is made in two fermentations. Yeasts first turn the sugars of fruit juice or a grain mash into alcohol, giving wine, cider, beer or rice wine; then bacteria of the genus *Acetobacter*, given air, oxidise the alcohol to acetic acid. Any liquid that can be made into an alcoholic drink can be made into vinegar, and each vinegar keeps something of the flavour of what it was made from, along with aromas formed in the second fermentation and, for some, in long ageing in wood.
 
+## A short history
+
+Vinegar is as old as wine, since wine left open to the air turns to it of its own accord, and its name is the French *vin aigre*, sour wine. It was used in the ancient Near East, Egypt and China for preserving, for medicine and as a drink: Roman soldiers were issued *posca*, vinegar diluted with water. Its nature was not understood until 1864, when Louis Pasteur showed that the souring was the work of a living organism, the film on the surface of the wine, rather than a purely chemical change. By then the vinegar makers of Orléans, on the Loire, where wine spoilt on its way up-river to Paris was turned to profit, had been organised in a guild for some three centuries, and their slow method still bears the town's name. Each region made vinegar from its own drink: wine vinegar in France and Italy, malt vinegar from ale in England, cider vinegar in Normandy and New England, rice vinegars in China and Japan, and the cooked-must vinegar of Modena that became balsamic.
+
 ## Strength
 
 The Food Standards Code requires anything sold as vinegar to contain at least 40 grams of acetic acid per kilogram, about 4 per cent. Most table vinegars contain between 4 and 7 per cent, with Japanese rice vinegar near the bottom of the range and sherry and some wine vinegars near the top. The difference is enough to matter in a dressing or a pickle, and a cook changing from one vinegar to another tastes and adjusts. Pickling recipes that depend on acidity for safety specify a vinegar of known strength, usually at least 4 per cent, and should not be made with a weaker one or one diluted further than the recipe says. *Imitation vinegar*, acetic acid diluted with water, is sold under that name and must meet the same minimum strength.
@@ -484,6 +595,34 @@ Vinegar is too acid for spoilage organisms and keeps indefinitely. An unpasteuri
       { title: "From grain and fruit", members: ["rice-vinegar", "chinkiang-vinegar", "malt-vinegar", "apple-cider-vinegar"] },
     ],
     related: ["acid", "vinaigrette", "quick-pickles", "seasoning-a-dish"],
+    practice: [
+      {
+        name: "Chicken braised with vinegar",
+        serves: 4,
+        shows:
+          "Vinegar cooked rather than raw. Reduced with the pan juices, its harshness boils away and its acidity balances the richness of the chicken and the cream, which shows why a sauce finished with a splash of vinegar tastes brighter rather than sour.",
+        ingredients: [
+          "8 chicken thigh cutlets, skin on",
+          "1 tsp salt",
+          "1 tbsp olive oil",
+          "20 g butter",
+          "4 French shallots, finely sliced",
+          "2 cloves garlic, crushed",
+          "125 ml red wine vinegar",
+          "250 ml chicken stock",
+          "1 tbsp tomato paste",
+          "60 ml thickened cream",
+          "2 tbsp flat-leaf parsley, chopped",
+        ],
+        steps: [
+          "Season the chicken with the salt. Heat the oil and butter in a wide, heavy pan with a lid over a medium-high heat and brown the chicken, skin side down first, for about 6 minutes, until the skin is deep golden, then 2 minutes on the other side. Lift it out and pour off all but 2 tablespoons of the fat.",
+          "Lower the heat to medium and cook the shallots for 3 to 4 minutes, until soft, then add the garlic for a minute.",
+          "Pour in the vinegar, which will hiss and smell sharp, and scrape up the browned residue. Boil until it has reduced by half, about 3 minutes; the smell will soften as it does.",
+          "Stir in the stock and the tomato paste, return the chicken skin side up, cover and simmer gently for 25 to 30 minutes, until the thickest piece reads 75 °C beside the bone.",
+          "Lift the chicken onto a warm dish. Boil the sauce for a few minutes until it coats a spoon, stir in the cream, taste for salt and pour it around the chicken. Scatter with parsley.",
+        ],
+      },
+    ],
   },
   {
     slug: "wine-vinegar",
@@ -950,6 +1089,10 @@ Hon mirin keeps for months in a cool cupboard; mirin-style seasonings are better
       "How cooks use foods rich in glutamate and in the nucleotides inosinate and guanylate, alone and in combination, to give a dish a full, savoury taste.",
     body: `Some dishes taste complete and others, though correctly salted, taste thin. Much of the difference lies in the savoury taste called umami, and in the related sense of fullness and persistence that cooks describe as depth. It can be built deliberately. Cooks in every tradition have done so for centuries without the vocabulary, with anchovies in a Roman sauce, kombu in a Japanese broth, parmesan grated over pasta and a spoon of Vegemite stirred into an Australian stew. This essay describes the substances responsible, the foods that supply them, and how they are combined.
 
+## A short history
+
+Cooks were building savoury depth deliberately long before its chemistry was known, and very often with fermented fish. The Romans made *garum*, also called *liquamen*, by salting small fish and leaving them in the sun for months until they dissolved into an amber liquid, and they used it as a seasoning much as fish sauce is used now; it was produced on an industrial scale around the Mediterranean, and the recipes collected under the name of Apicius call for it constantly. South-East Asian fish sauces are made in the same way today. The English *ketchup* is generally traced to a Hokkien word for a fermented fish sauce, and the British ketchups of the eighteenth century were made from mushrooms, walnuts and anchovies before tomato came to dominate. Worcestershire sauce, first sold by the chemists Lea and Perrins in Worcester in 1837, is in the same line: anchovies fermented with tamarind, vinegar and spices. In Japan, dashi of kombu and dried bonito was the base of the cuisine for centuries before Ikeda asked why it tasted as it did.
+
 ## The substances
 
 Umami is produced chiefly by three substances. The first is glutamate, the salt of the amino acid glutamic acid. Glutamic acid is one of the commonest amino acids in proteins, but bound into a protein it has no taste; it becomes tasteable only when it is free, released by the breakdown of protein. Kikunae Ikeda isolated it from kombu in 1908, named the taste, and patented monosodium glutamate as a seasoning. The second is inosinate, a nucleotide identified as the savoury compound of dried bonito in 1913 by Shintaro Kodama, a student of Ikeda. It forms in muscle after death from the breakdown of the molecule that supplies energy to the cells, and is abundant in meat and fish. The third is guanylate, found in 1957 by Akira Kuninaka and most plentiful in dried shiitake mushrooms.
@@ -995,6 +1138,53 @@ A dish rich in savoury flavour is balanced by acid, such as a squeeze of lemon, 
 Cooking without meat or fish loses the main sources of inosinate, and vegetarian traditions have developed their own ways of building depth. Japanese Buddhist temple cooking makes its dashi from kombu and dried shiitake, joining glutamate to guanylate. Western vegetarian cooks combine mushrooms, tomato paste, soy or miso, aged cheese, nutritional yeast and slowly caramelised onions. Each step that browns, concentrates or ferments adds something, and together they can give a vegetable dish the fullness that meat would otherwise supply.`,
     sources: [MCGEE_MOLECULES, { work: "food-lab" }, { work: "sfah", where: "Salt" }, { work: "tsuji" }, { work: "hazan" }, { work: "fsanz" }],
     related: ["umami", "taste-and-flavour", "sauces-of-the-pantry", "seaweed-and-dried-mushrooms", "dashi", "seasoning-a-dish"],
+    practice: [
+      {
+        name: "Kombu and shiitake dashi",
+        serves: 4,
+        shows:
+          "Synergy without meat or fish. Kombu supplies glutamate and dried shiitake guanylate, and the two together give a stock far more savoury than either would alone.",
+        ingredients: ["1.2 l cold water", "15 g kombu, about a 10 by 15 cm piece", "6 dried shiitake mushrooms"],
+        steps: [
+          "Wipe the kombu with a damp cloth, leaving the white bloom on its surface, which carries flavour. Put the kombu and the shiitake in a saucepan with the cold water and leave to soak for at least 4 hours, or overnight in the refrigerator.",
+          "Set the pan over a low heat and bring it slowly towards a simmer over about 15 minutes. Lift out the kombu just before the water boils, when small bubbles form on its surface; boiled, it turns slimy and bitter.",
+          "Simmer the shiitake gently for 10 minutes, then strain the stock. Keep the mushrooms, sliced, for a soup or a stir-fry.",
+          "Use the dashi at once for miso soup, noodle broths and braised vegetables, or refrigerate it for up to three days.",
+        ],
+      },
+      {
+        name: "Mushroom and lentil ragù",
+        serves: 6,
+        shows:
+          "Depth built from several sources in a sauce with no meat. Browned mushrooms and caramelised tomato paste supply savoury flavours of their own, soy sauce and a parmesan rind add glutamate, and porcini soaking liquid adds guanylate.",
+        ingredients: [
+          "15 g dried porcini",
+          "250 ml boiling water",
+          "3 tbsp olive oil",
+          "500 g Swiss brown mushrooms, finely chopped",
+          "1 brown onion, finely diced",
+          "1 carrot, finely diced",
+          "1 stick celery, finely diced",
+          "3 cloves garlic, crushed",
+          "2 tbsp tomato paste",
+          "125 ml dry red wine",
+          "400 g tinned crushed tomatoes",
+          "100 g brown lentils, rinsed",
+          "500 ml vegetable stock",
+          "1 tbsp soy sauce",
+          "1 piece parmesan rind",
+          "salt, to taste",
+        ],
+        steps: [
+          "Soak the porcini in the boiling water for 20 minutes. Lift them out, chop them finely and strain the soaking liquid through a sieve lined with paper towel to remove the grit.",
+          "Heat 2 tablespoons of the oil in a wide, heavy pot over a high heat. Cook the chopped mushrooms, stirring now and then, for 12 to 15 minutes, until their liquid has boiled away and they are well browned. Tip them out.",
+          "Lower the heat to medium, add the remaining oil and cook the onion, carrot and celery for 10 minutes, until soft and lightly coloured. Add the garlic and the tomato paste and stir for 2 to 3 minutes, until the paste has darkened from bright red to brick red.",
+          "Pour in the wine and scrape the base of the pot, then boil until it has nearly evaporated.",
+          "Add the browned mushrooms, porcini and their liquid, the tomatoes, lentils, stock, soy sauce and parmesan rind. Simmer gently, partly covered, for 40 to 45 minutes, stirring now and then, until the lentils are tender and the sauce is thick.",
+          "Remove the rind and taste before adding any salt, since the soy and cheese have brought their own. Serve with pappardelle or rigatoni and grated parmesan.",
+        ],
+      },
+    ],
   },
   {
     slug: "spices",
@@ -1002,6 +1192,10 @@ Cooking without meat or fish loses the main sources of inosinate, and vegetarian
     name: "Spices",
     summary: "The dried seeds, fruits, bark, roots, buds and stigmas of aromatic plants, bought whole where possible and ground as they are needed.",
     body: `A spice is the dried part of an aromatic plant other than its leaves, which are herbs: a seed, as cumin and coriander; a fruit, as pepper, star anise and sumac; bark, as cinnamon; a rhizome, as turmeric; a flower bud, as cloves; a seed and its covering, as nutmeg and mace; or a stigma, as saffron. Most come from tropical and subtropical plants, and their trade shaped the history of the world for centuries. Their flavours come largely from volatile aromatic compounds, many of them produced by the plant to deter insects and grazing animals, held in oil glands or cells within the dried tissue.
+
+## A short history
+
+Spices were the first luxury goods of long-distance trade. Pepper, cinnamon, cloves and nutmeg grew only in South and South-East Asia, and for centuries they reached Europe by sea to the Red Sea and the Persian Gulf and overland to the Mediterranean, passing through Arab and then Venetian hands and gaining in price at every stage. The wish to reach their sources directly drove the European voyages of the fifteenth and sixteenth centuries: Vasco da Gama reached Calicut, on the pepper coast of south-western India, in 1498, and the Portuguese, then the Dutch and the English, fought for control of the trade. The Dutch East India Company held the Banda Islands, then the world's only source of nutmeg and mace, by force for most of the seventeenth and eighteenth centuries, until the plants were smuggled out and grown elsewhere. As cultivation spread and prices fell, heavy spicing went out of fashion in the kitchens of the European elite, and by the eighteenth century French cooking had turned towards herbs and the flavours of the main ingredient. Spices kept their place in the cooking of India, the Middle East, North Africa and South-East Asia, from which Australian cooks learnt most of their present use of them.
 
 ## Whole and ground
 
@@ -1012,6 +1206,10 @@ Some spices are sold almost only ground, among them turmeric, paprika and sumac,
 ## Buying and storing
 
 Spices are best bought in small quantities from a shop with a quick turnover. In Australia the Indian, Middle Eastern and Asian grocers usually sell whole spices more cheaply, and fresher, than supermarkets do, though in larger bags. A ground spice that has lost its colour, or smells faintly or of dust, is past use. All spices are kept in closed containers, away from light and from the heat and steam of the stove; a rack above the cooktop, though convenient, shortens their life. Labelling jars with the date of purchase helps.
+
+## Grinding
+
+A mortar and pestle of granite or heavy stone grinds small quantities of toasted seeds and crushes them with garlic, ginger or chilli into a paste, and it is the better tool for a coarse grind or a wet one. An electric blade grinder, of the kind sold for coffee, grinds hard spices such as cinnamon, cloves and cardamom to a fine powder in seconds; one kept for spices alone, and wiped out with a piece of bread or a spoonful of raw rice ground to a powder, does not taint coffee or carry one spice into the next. A pepper mill is worth having for pepper only, and a fine rasp grater does for whole nutmeg. Spice sets of matched jars and racks for the bench add nothing to the spices and expose them to light; plain jars in a dark drawer or cupboard keep them better.
 
 ## Using spices
 
@@ -1027,6 +1225,54 @@ Many cuisines combine spices into standard mixtures: garam masala and panch phor
       { title: "Blends", members: ["garam-masala", "five-spice"] },
     ],
     related: ["toasting-and-blooming-spices", "herbs", "pairing-flavours", "chillies-and-their-heat", "mortar-and-pestle", "curry-pastes-and-spice-pastes"],
+    practice: [
+      {
+        name: "Mixed spice",
+        serves: 12,
+        shows:
+          "The difference between spices bought ground and spices ground in the kitchen. Ground just before use, the whole spices give a blend far more aromatic than the bought mixture, and it can be made in a quantity small enough to use while it is fresh.",
+        ingredients: [
+          "2 cinnamon sticks, about 10 cm each, broken into pieces",
+          "1 tbsp coriander seeds",
+          "1 tsp allspice berries",
+          "1 tsp whole cloves",
+          "1 whole nutmeg",
+          "2 tsp ground ginger",
+        ],
+        steps: [
+          "Put the cinnamon, coriander, allspice and cloves in a dry frying pan over a medium-low heat and shake the pan for 2 to 3 minutes, until the coriander is a shade darker and the spices smell warm. Tip them onto a cold plate and leave them to cool.",
+          "Grind the cooled spices to a fine powder in a spice grinder, in two or three bursts of 10 seconds, shaking the grinder between them.",
+          "Grate the nutmeg finely and add half of it, about 2 teaspoons, with the ginger. Sift the mixture through a fine sieve and grind any coarse pieces again.",
+          "Keep it in a small, airtight jar away from light and use it within three months, in fruit cakes, hot cross buns, puddings and spiced biscuits.",
+        ],
+      },
+      {
+        name: "Spiced lamb kofta",
+        serves: 4,
+        shows:
+          "Ground spices carried in fat. The spices are mixed through the lamb, whose fat takes up their aroma as it renders on the grill, so that the kofta are spiced throughout rather than on the surface.",
+        ingredients: [
+          "600 g lamb mince",
+          "1 small brown onion, grated",
+          "2 cloves garlic, crushed",
+          "2 tsp ground cumin",
+          "2 tsp ground coriander",
+          "1 tsp sweet paprika",
+          "0.5 tsp ground cinnamon",
+          "0.5 tsp ground black pepper",
+          "1 tsp salt",
+          "3 tbsp flat-leaf parsley, finely chopped",
+          "1 tbsp olive oil",
+        ],
+        steps: [
+          "Squeeze the grated onion in a clean cloth to remove most of its juice.",
+          "Put all the ingredients except the oil in a bowl and knead with one hand for 2 to 3 minutes, until the mixture is evenly mixed and slightly sticky. Cover and refrigerate for 30 minutes.",
+          "Divide the mixture into 12 pieces and shape each into a sausage about 10 cm long around a flat metal skewer, or simply as a log, pressing it firmly.",
+          "Heat a barbecue grill or a ridged grill pan to a medium-high heat and brush the kofta with the oil. Grill them for 8 to 10 minutes, turning every 2 minutes, until well browned and the centre of the thickest reads 75 °C.",
+          "Rest for 2 minutes and serve with flatbread, yoghurt and a chopped salad.",
+        ],
+      },
+    ],
   },
   {
     slug: "black-pepper",
@@ -1138,11 +1384,19 @@ Paprika loses both colour and flavour quickly, turning brownish and dull; it is 
     aka: ["cinnamon sticks", "cinnamon stick", "ground cinnamon", "cassia", "cassia bark", "ceylon cinnamon", "cinnamon quills"],
     body: `Cinnamon is the inner bark of several species of evergreen tree of the laurel family. The bark is stripped from young shoots, scraped and dried, and curls as it dries into quills, the cinnamon sticks of the shop.
 
+## A short history
+
+Cinnamon and cassia are among the oldest spices in trade, and both appear in the Hebrew Bible among the ingredients of the holy anointing oil. Their sources were kept obscure by the merchants who sold them: Herodotus, in the fifth century BC, reported that cinnamon sticks were gathered from the nests of great birds in Arabia, a story that served to explain the price. True cinnamon grew in the forests of Sri Lanka, and control of the island was largely control of the spice. The Portuguese took the trade in the sixteenth century, the Dutch from the middle of the seventeenth, who began to cultivate the trees in plantations rather than strip them from the wild, and the British from the end of the eighteenth. Cassia, grown in southern China and later in Indonesia and Vietnam, was always the cheaper of the two, and in the English-speaking world it has largely displaced true cinnamon under its name.
+
 ## True cinnamon and cassia
 
 *Ceylon* or true cinnamon, *Cinnamomum verum*, comes chiefly from Sri Lanka. Its quills are made of many thin, papery layers rolled one inside another, pale tan and brittle, and its flavour is delicate, sweet and complex. *Cassia*, from *Cinnamomum cassia* of southern China and related species from Indonesia and Vietnam, is a thicker, harder, single layer of darker bark, with a stronger, sweeter and more pungent flavour. Both owe their character mainly to cinnamaldehyde. Most ground cinnamon and many sticks sold in Australia, as in North America, are cassia, though the label rarely says so; true cinnamon is the usual kind in Mexico and Sri Lanka and is easier to find in parts of Europe.
 
 Cassia contains much more coumarin than true cinnamon, a compound that in large regular doses can harm the liver. The quantities in ordinary cooking are of no concern; people who take cinnamon daily in large amounts as a supplement are advised to use the Ceylon kind.
+
+## Buying
+
+In Australian shops, sticks and ground cinnamon labelled simply as cinnamon are nearly always cassia, which is thick, dark and hard, and Indonesian cassia, sometimes sold as Korintje, is the commonest. Ceylon cinnamon is sold by spice merchants and some Indian and Sri Lankan grocers, labelled as such; its quills are pale, thin-layered and crumble when pressed. Vietnamese cassia, sometimes sold as Saigon cinnamon, is the strongest and most pungent. For baking, either serves, though cassia gives the familiar flavour of the Australian apple pie; for Mexican, Sri Lankan and many Middle Eastern dishes, and for custards and poached fruit where a delicate flavour is wanted, Ceylon is better. Ground cinnamon is bought in small packets and replaced within the year.
 
 ## Using it
 
@@ -1153,6 +1407,61 @@ In Australian and British kitchens cinnamon is chiefly a sweet spice, for apple 
 Sticks keep their aroma for a year or more and can be ground as needed in a spice grinder, cassia being much easier to grind than true cinnamon's soft layers. Ground cinnamon fades within months.`,
     sources: [MCGEE_SPICES, { work: "thesaurus" }, { work: "larousse" }],
     related: ["spices", "five-spice", "garam-masala", "pairing-flavours"],
+    practice: [
+      {
+        name: "Apple and cinnamon crumble",
+        serves: 6,
+        shows:
+          "Cinnamon as the sweet spice of Australian and British baking. Ground cassia in the fruit and in the topping carries the flavour through, and its aroma is strongest when the dish is eaten warm.",
+        ingredients: [
+          "1 kg Granny Smith apples, peeled, cored and cut into 2 cm pieces",
+          "50 g caster sugar",
+          "1 tbsp lemon juice",
+          "1.5 tsp ground cinnamon",
+          "120 g plain flour",
+          "50 g rolled oats",
+          "80 g brown sugar",
+          "100 g butter, chilled and diced",
+          "1 pinch salt",
+        ],
+        steps: [
+          "Heat the oven to 190 °C (170 °C fan).",
+          "Toss the apples with the caster sugar, lemon juice and 1 teaspoon of the cinnamon and spread them in a 2 litre baking dish.",
+          "Mix the flour, oats, brown sugar, salt and the remaining cinnamon in a bowl. Rub in the butter with the fingertips until the mixture forms rough clumps the size of peas.",
+          "Scatter the topping evenly over the apples without pressing it down.",
+          "Bake for 35 to 40 minutes, until the topping is golden and the fruit juices are bubbling at the edges. Rest for 10 minutes and serve warm with custard or cream.",
+        ],
+      },
+      {
+        name: "Lamb with cinnamon, onions and apricots",
+        serves: 6,
+        shows:
+          "Cinnamon as a savoury spice, as it is used in North Africa and the Middle East. A whole stick infused through a long braise gives warmth without sweetness, and the dried apricots make the bridge between the spice and the lamb.",
+        ingredients: [
+          "1.2 kg boneless lamb shoulder, cut into 4 cm pieces",
+          "2 tsp salt",
+          "2 tbsp olive oil",
+          "2 brown onions, sliced",
+          "3 cloves garlic, crushed",
+          "1 tsp ground cumin",
+          "1 tsp ground ginger",
+          "1 cinnamon stick",
+          "400 g tinned diced tomatoes",
+          "500 ml chicken stock",
+          "150 g dried apricots",
+          "1 tbsp honey",
+          "2 tbsp coriander, chopped",
+          "2 tbsp flaked almonds, toasted",
+        ],
+        steps: [
+          "Season the lamb with the salt. Heat the oil in a heavy pot over a medium-high heat and brown the lamb in batches, about 6 minutes a batch, then lift it out.",
+          "Lower the heat to medium and cook the onions for 10 minutes, until soft and golden. Add the garlic, cumin and ginger and stir for a minute, until fragrant.",
+          "Return the lamb with the cinnamon stick, tomatoes and stock. Bring to a bare simmer, cover and cook over a low heat, or in an oven at 160 °C (140 °C fan), for 1 hour 15 minutes.",
+          "Add the apricots and honey and cook, uncovered, for 30 to 45 minutes more, until the lamb is tender when pierced with a fork and the sauce has thickened.",
+          "Remove the cinnamon stick, taste for salt and scatter with the coriander and almonds. Serve with couscous.",
+        ],
+      },
+    ],
   },
   {
     slug: "turmeric",
@@ -1450,6 +1759,10 @@ Heat changes spices in three ways. It drives volatile aromatic compounds out of 
 
 Fat adds a further effect. Most of the aromatic compounds of spices dissolve much more readily in fat than in water, as do the colouring pigments of paprika, turmeric and chilli and the heat of capsaicin. When spices are fried in oil or ghee, these compounds pass into the fat, which then coats the other ingredients and carries the flavour evenly through the dish and across the palate. Fat also holds aromas that would otherwise evaporate, and releases them slowly as the food is eaten. A spice simmered only in water leaves much of its flavour locked in the solid particles, and so many cuisines begin by frying their aromatics and spices in fat: the onions and cumin of an Indian curry, the doubanjiang of a Sichuan braise fried until the oil turns red, the paprika stirred into the lard of a goulash.
 
+## The gear
+
+A small, heavy frying pan of cast iron, carbon steel or thick stainless steel, about 16 to 20 cm across, toasts spices evenly, since its mass keeps the heat steady and a thin pan has hot spots that scorch some seeds before others colour. Indian kitchens use a small, deep tempering pan with a long handle, sold in Indian grocers as a *tadka* pan, which holds a few spoonfuls of ghee at a depth in which the spices fry evenly and can be poured cleanly over a dish; a small saucepan does the same. Toasted spices are ground in a mortar or a blade grinder. Non-stick pans are best avoided for dry-toasting, since the coating is not intended to be heated empty.
+
 ## Dry-toasting whole spices
 
 1. Heat a heavy, dry frying pan over medium heat for a minute or two. Use no oil.
@@ -1482,6 +1795,34 @@ The South Indian tempering adds split urad dal and chana dal, which fry to a gol
     sources: [MCGEE_SPICES, { work: "sfah", where: "Fat" }, { work: "young" }, { work: "food-lab" }],
     suits: ["cumin", "coriander-seed", "fennel-seed", "black-pepper", "cardamom", "chilli-flakes", "paprika", "legumes"],
     related: ["spices", "fat", "ghee", "doubanjiang", "garam-masala"],
+    practice: [
+      {
+        name: "Red lentil dal with a cumin tadka",
+        serves: 4,
+        shows:
+          "Blooming in fat as a finish. The lentils are simmered with ground turmeric only, and the whole of their aroma comes from the spices fried in ghee for well under a minute and poured over at the end.",
+        ingredients: [
+          "250 g red lentils, rinsed",
+          "1 l water",
+          "0.5 tsp ground turmeric",
+          "1 tsp salt",
+          "2 tbsp ghee",
+          "1 tsp cumin seeds",
+          "0.5 tsp brown mustard seeds",
+          "2 dried red chillies",
+          "1 small brown onion, finely sliced",
+          "2 cloves garlic, finely sliced",
+          "1 tbsp lemon juice",
+          "2 tbsp coriander, chopped",
+        ],
+        steps: [
+          "Put the lentils, water and turmeric in a saucepan, bring to the boil and skim off the foam. Simmer, partly covered and stirring now and then, for 20 to 25 minutes, until the lentils have collapsed into a thick purée. Stir in the salt and keep the dal warm; add a little hot water if it has thickened beyond a pouring consistency.",
+          "For the tadka, heat the ghee in a small pan over a medium-high heat until a cumin seed dropped in sizzles at once. Add the mustard seeds and, as soon as they begin to pop, the cumin and the chillies. Stir for 10 to 15 seconds, until the cumin darkens a shade and the chillies puff.",
+          "Add the onion and cook, stirring, for 3 to 4 minutes, until golden at the edges, then the garlic for 30 seconds, until pale gold.",
+          "Pour the hot ghee and spices over the dal, which will sizzle. Stir in the lemon juice, taste for salt and scatter with coriander.",
+        ],
+      },
+    ],
   },
   {
     slug: "sugars-and-sweeteners",
@@ -1497,6 +1838,12 @@ Table sugar is sucrose, a molecule made of one unit each of glucose and fructose
 
 Syrups and honey are made largely of glucose and fructose as separate molecules, called *invert sugar* when they come from sucrose split in two. Invert sugar is sweeter than sucrose by weight, holds water more strongly, resists crystallisation, and browns at lower temperatures. These properties explain why golden syrup and honey make chewier, moister biscuits than white sugar, and why baked goods made with honey colour so quickly.
 
+## A short history
+
+Sugarcane was domesticated in New Guinea and carried through South-East Asia to India, where by the middle of the first millennium AD cooks had learnt to boil its juice down and crystallise it; the English word *sugar* descends, through Arabic and Persian, from the Sanskrit *śarkarā*, gravel or grit. Arab growers spread the cane around the Mediterranean, and for medieval Europe sugar was a costly spice, kept with the pepper. It became a staple through the plantations of the Atlantic islands, Brazil and the Caribbean from the sixteenth century, worked by enslaved Africans, and by the nineteenth century the British drank it in tea and ate it in jam by the kilogram. Beet sugar arose in Prussia, where Andreas Marggraf identified sugar in beet in 1747 and his pupil Franz Achard opened the first beet sugar factory around 1801, and it grew when Napoleonic France was cut off from Caribbean cane.
+
+The Australian industry began in Queensland in the 1860s, and for its first forty years it was built largely on the labour of some sixty thousand South Sea Islanders, many recruited by deception or force, a trade known as blackbirding; most were deported after Federation under the Pacific Island Labourers Act of 1901. The industry was then rebuilt on white labour, small farms and central mills, and it remains concentrated on the Queensland coast from Mossman to the Tweed. The Colonial Sugar Refining Company, founded in Sydney in 1855, gave Australian kitchens CSR sugar and golden syrup.
+
 ## Choosing among them
 
 White sugar is the neutral standard, for sweetness without flavour. Brown sugars, palm sugar, molasses and the syrups add flavours of caramel, toffee and their sources. Liquid sweeteners also add water, roughly a fifth of their weight in honey and golden syrup, and replacing sugar with one in baking changes the texture as well as the taste. Molasses and the brown sugars are slightly acidic, which matters in baking because acid reacts with bicarbonate of soda; many biscuit and gingerbread recipes depend on that reaction for their rise and spread, the Anzac biscuit among them.
@@ -1510,6 +1857,56 @@ Sugars keep indefinitely if kept dry and closed; white sugar cakes in humidity, 
       { title: "Syrups and honey", members: ["honey", "golden-syrup", "maple-syrup", "molasses"] },
     ],
     related: ["sugar", "caramelisation", "baking-is-chemistry", "jam-and-pectin"],
+    practice: [
+      {
+        name: "Anzac biscuits",
+        serves: 24,
+        shows:
+          "What a syrup does that a crystal sugar cannot. Golden syrup, an invert sugar, keeps the biscuits chewy and browns them deeply, and its slight acidity, with the boiling water, sets the bicarbonate of soda foaming so that the biscuits spread and turn open-textured.",
+        ingredients: [
+          "90 g rolled oats",
+          "150 g plain flour",
+          "150 g brown sugar",
+          "70 g desiccated coconut",
+          "125 g butter",
+          "2 tbsp golden syrup",
+          "1 tsp bicarbonate of soda",
+          "2 tbsp boiling water",
+        ],
+        steps: [
+          "Heat the oven to 170 °C (150 °C fan) and line two baking trays with baking paper.",
+          "Mix the oats, flour, sugar and coconut in a large bowl.",
+          "Melt the butter and golden syrup together in a saucepan over a low heat. Dissolve the bicarbonate of soda in the boiling water and stir it into the butter; it will foam up at once.",
+          "Pour the foaming mixture into the dry ingredients and stir until evenly moistened.",
+          "Roll level tablespoons of the mixture into balls, set them 5 cm apart on the trays and flatten each slightly with the palm of the hand.",
+          "Bake for 12 to 15 minutes, swapping the trays halfway, until deep golden. They will be soft when they come out; leave them on the trays for 5 minutes to firm, then cool on a rack. For crisper biscuits, bake 2 to 3 minutes longer.",
+        ],
+      },
+      {
+        name: "Golden syrup dumplings",
+        serves: 4,
+        shows:
+          "Sugar as a cooking medium. The dumplings simmer in a buttery golden syrup sauce, which thickens and darkens as it reduces around them while they steam under the lid.",
+        ingredients: [
+          "150 g self-raising flour",
+          "30 g butter, chilled and diced",
+          "1 egg",
+          "60 ml milk",
+          "375 ml water",
+          "100 g brown sugar",
+          "3 tbsp golden syrup",
+          "30 g butter",
+          "1 tsp lemon juice",
+        ],
+        steps: [
+          "For the sauce, put the water, sugar, golden syrup and 30 g butter in a wide saucepan with a lid, about 24 cm across, and bring to the boil, stirring until the sugar dissolves.",
+          "For the dumplings, rub the chilled butter into the flour with the fingertips until it resembles breadcrumbs. Beat the egg with the milk and stir it in with a knife to make a soft, sticky dough; do not overwork it.",
+          "Lower the heat so the sauce simmers. Drop in heaped tablespoons of the dough, about 12 in all, leaving room between them, as they will double in size.",
+          "Cover and simmer gently for 20 minutes without lifting the lid, until the dumplings are risen and a skewer pushed into one comes out clean.",
+          "Stir the lemon juice into the sauce, which should be thick and glossy, and serve the dumplings with the sauce spooned over and cream or ice cream.",
+        ],
+      },
+    ],
   },
   {
     slug: "white-sugar",
@@ -1627,9 +2024,19 @@ Palm sugar keeps for a year or more in a closed container, though it hardens wit
     aka: ["honeys", "raw honey", "creamed honey", "leatherwood honey", "manuka honey"],
     body: `Honey is made by bees from the nectar of flowers. They collect it, add enzymes that split its sucrose into glucose and fructose, and evaporate it in the hive until it is thick enough not to ferment. The result is about four-fifths sugars, mainly fructose and glucose, with most of the remainder water and small amounts of acids, minerals, proteins and aromatic compounds from the flowers. Under the Food Standards Code, honey must contain at least 60 per cent reducing sugars and no more than 21 per cent moisture; honey from Australia's native stingless bees, which is thinner, more acidic and higher in moisture, has had a standard of its own, Standard 2.8.3, since 2024.
 
+## A short history
+
+People took honey from wild bees long before they kept them. A rock painting in the Cuevas de la Araña near Valencia in Spain, several thousand years old, shows a figure on ropes or vines gathering honey from a nest in a cliff, and bees were kept in hives of clay and straw in ancient Egypt. Until sugar became cheap, honey was the chief sweetener of Europe and the Middle East, and it was fermented into mead. Aboriginal Australians harvested the honey of the native stingless bees, *sugarbag* in Australian English, by cutting into the hollow trees and logs where they nest, and some communities still do.
+
+The European honey bee, *Apis mellifera*, was brought to New South Wales in 1822, and beekeeping spread with settlement. The bees found an unusually rich source in the eucalypts, whose flowering, though irregular, is heavy, and Australian beekeepers move their hives across country to follow it, which is why so many Australian honeys are named for a single eucalypt.
+
 ## Floral honeys
 
 Because bees work particular plants in particular seasons, honey takes its colour and flavour from its source, and Australia, with its eucalypts and other native flora, produces many distinctive honeys. Leatherwood, from the rainforests of western Tasmania, is pale and strongly floral. Yellow box is light, mild and slow to crystallise. Stringybark and ironbark are darker and stronger. Jarrah, from Western Australia, is dark and caramel-flavoured. Blended supermarket honeys are milder and more uniform.
+
+## Buying
+
+Honey sold in Australia must declare its country of origin, and blends that include imported honey say so on the label. A single-source honey named for a tree is more distinctive and more expensive than a blend, and is best bought from a beekeeper or a market stall, where it can be tasted. *Raw* honey has been strained but not heated; most supermarket honey has been warmed and finely filtered so that it stays liquid on the shelf longer, which does little to its taste in cooking. Creamed honey is honey crystallised under control to a fine, spreadable texture. For baking and glazes, an inexpensive mild honey does well, since heat drives off much of the aroma that distinguishes the costly ones; leatherwood, yellow box and the other fine honeys are kept for the table, for drizzling on cheese, yoghurt and toast.
 
 ## Crystallisation
 
@@ -1648,6 +2055,45 @@ Honey can contain spores of *Clostridium botulinum*, harmless to adults and olde
       { slug: "maple-syrup", name: "Maple syrup", note: "Thinner and less sweet" },
     ],
     related: ["sugars-and-sweeteners", "sugar", "pairing-flavours"],
+    practice: [
+      {
+        name: "Honey joys",
+        serves: 24,
+        shows:
+          "How quickly honey browns. Fructose colours at a lower temperature than sucrose, so a brief bake in a cool oven is enough to set the honey and butter into a crisp, golden coating.",
+        ingredients: ["90 g butter", "75 g caster sugar", "1 tbsp honey", "120 g cornflakes"],
+        steps: [
+          "Heat the oven to 150 °C (130 °C fan) and line two 12-hole patty pans with paper cases.",
+          "Melt the butter, sugar and honey together in a large saucepan over a low heat, stirring, until the mixture is frothy and the sugar has dissolved, about 3 minutes.",
+          "Take the pan off the heat, add the cornflakes and fold them through gently until evenly coated, taking care not to crush them.",
+          "Spoon the mixture into the paper cases and bake for 10 minutes, until golden; watch them in the last few minutes, as the honey colours quickly.",
+          "Leave them to cool in the tins, during which the coating sets crisp. Keep them in an airtight container for up to a week.",
+        ],
+      },
+      {
+        name: "Honey and lemon roast chicken thighs",
+        serves: 4,
+        shows:
+          "A honey glaze applied late. Brushed on in the last stage of roasting, the honey colours to a deep lacquer without burning, and its sweetness is balanced by the acid of lemon and the salt of soy.",
+        ingredients: [
+          "8 chicken thigh cutlets, skin on",
+          "1 tsp salt",
+          "1 tbsp olive oil",
+          "3 tbsp honey",
+          "2 tbsp lemon juice",
+          "1 tbsp soy sauce",
+          "1 clove garlic, crushed",
+          "1 tsp thyme leaves",
+        ],
+        steps: [
+          "Heat the oven to 200 °C (180 °C fan). Season the chicken with the salt, rub it with the oil and arrange it skin side up in a roasting tin.",
+          "Roast for 25 minutes, until the skin is golden and much of the fat has rendered.",
+          "Meanwhile, warm the honey, lemon juice, soy sauce, garlic and thyme in a small saucepan, stirring, until combined.",
+          "Brush half the glaze over the chicken and roast for 8 minutes. Brush with the rest and roast for 5 to 8 minutes more, until the skin is a deep glossy brown and the thickest piece reads 75 °C beside the bone.",
+          "Rest for 5 minutes and spoon the juices from the tin over the chicken.",
+        ],
+      },
+    ],
   },
   {
     slug: "golden-syrup",
@@ -1750,6 +2196,10 @@ Molasses keeps indefinitely at room temperature in a closed container, though it
     summary: "Why certain flavours combine well, by contrast, by shared aroma or by long regional habit, and how a cook uses those principles to build a dish.",
     body: `Lamb and rosemary, tomato and basil, pork and apple, strawberries and cream, chocolate and orange: some combinations of flavours are so familiar that they seem inevitable, and a cook who departs from them is aware of doing so. Others are regional, unremarkable in one cuisine and startling in another. There is no complete theory of why flavours go together, but cooks, writers and food scientists have identified several principles that account for most good pairings, and a cook who understands them can judge a new combination before tasting it.
 
+## A short history
+
+The earliest European cookery books paired flavours by a theory now abandoned. Medieval physicians held, after Galen, that each food had a temperament, hot or cold, moist or dry, and that a dish was wholesome when its sauce corrected its ingredient, so that cold, moist fish was served with hot, dry spices and mustard. Many pairings that survive began in that way, though the reasons given for them have gone. Later writers treated pairing as a matter of taste and habit. The term *flavour principle* comes from Elisabeth Rozin's cookbook of 1973, and the systematic study of shared aroma compounds from the food-pairing work of the early 2000s and the network analysis of recipes that followed it. Segnit's *Flavour Thesaurus*, published in 2010, gathered the practical knowledge of cooks into a reference organised by ingredient.
+
 ## Taste and flavour
 
 The tongue detects a handful of basic tastes, sweet, sour, salty, bitter and savoury; most of what is called flavour is aroma, detected in the nose, including by air drawn up from the mouth during chewing. The essay on taste and flavour describes the distinction. A pairing works on both levels. At the level of taste, contrasting tastes balance one another. At the level of aroma, flavours combine by affinity or by contrast, and the effect is more varied and harder to predict.
@@ -1790,6 +2240,51 @@ Combinations go wrong in a few recognisable ways. Two strong flavours of the sam
       { work: "food-lab" },
     ],
     related: ["taste-and-flavour", "seasoning-a-dish", "savoury-depth", "spices", "herbs"],
+    practice: [
+      {
+        name: "Pork cutlets with apple and cider",
+        serves: 4,
+        shows:
+          "Pairing by contrast. The acid of the apple and the cider cuts the fat of the pork, and the sage, which shares its resinous, savoury notes with both, ties them together.",
+        ingredients: [
+          "4 pork cutlets, about 2.5 cm thick",
+          "1 tsp salt",
+          "1 tbsp olive oil",
+          "20 g butter",
+          "2 Pink Lady apples, cored and each cut into 8 wedges",
+          "1 French shallot, finely diced",
+          "6 sage leaves",
+          "250 ml dry apple cider",
+          "1 tsp Dijon mustard",
+          "black pepper, to taste",
+        ],
+        steps: [
+          "Season the pork with the salt at least 30 minutes ahead and pat it dry before cooking.",
+          "Heat the oil in a heavy frying pan over a medium-high heat and cook the cutlets for 4 to 5 minutes a side, until well browned and the centre reads 70 °C. Lift them onto a warm plate to rest.",
+          "Lower the heat to medium, add the butter and the apple wedges and cook for 3 to 4 minutes, turning once, until golden and just tender. Add the shallot and sage for the last minute.",
+          "Pour in the cider and scrape up the browned residue. Boil for 4 to 5 minutes, until reduced by about two-thirds and syrupy, then stir in the mustard and any juices from the rested pork.",
+          "Taste for salt, season with pepper and spoon the apples and sauce over the pork.",
+        ],
+      },
+      {
+        name: "Strawberries with balsamic and black pepper",
+        serves: 4,
+        shows:
+          "Pairing by affinity and by a bridge. Aged balsamic shares the fruity, caramel notes of ripe strawberries, and black pepper, unexpected with fruit, adds a warmth that makes the sweetness seem fuller.",
+        ingredients: [
+          "500 g strawberries, hulled and halved",
+          "1 tbsp caster sugar",
+          "1 tbsp balsamic vinegar",
+          "0.25 tsp freshly ground black pepper",
+          "4 leaves basil, torn",
+        ],
+        steps: [
+          "Toss the strawberries with the sugar and vinegar in a bowl and leave them at room temperature for 20 to 30 minutes, until they have released a little syrup.",
+          "Grind the pepper over them, scatter with the basil and toss once more.",
+          "Taste and add a few drops more vinegar if the strawberries were very sweet. Serve with thick cream or vanilla ice cream.",
+        ],
+      },
+    ],
   },
   {
     slug: "stocking-a-pantry",
@@ -1797,6 +2292,10 @@ Combinations go wrong in a few recognisable ways. Two strong flavours of the sam
     name: "Stocking a pantry",
     summary: "What a sensible Australian household pantry holds, how long its contents keep and how to store and rotate them so that little is wasted.",
     body: `A well-stocked pantry makes it possible to cook a reasonable meal without a trip to the shop, to follow most recipes with only the fresh ingredients bought for them, and to make use of what is in the refrigerator before it spoils. It is not a large collection. The aim is a set of staples, chosen for the way a household actually cooks, that keep well and are replaced before they run out.
+
+## A short history
+
+The words record what was stored. *Pantry* comes through French from the Latin *panis*, bread, and was once the room where bread was kept, and *larder* was the store for lard and salted meat. Before refrigeration a household's keeping depended on salt, sugar, vinegar, smoke, drying and a cool room, and the larder of a large house faced away from the sun. In colonial and rural Australia, where summer heat made this hard, the Coolgardie safe, a wooden or metal frame hung with wet hessian that cooled its contents by evaporation, was devised on the Western Australian goldfields in the 1890s and was common in houses into the middle of the twentieth century, giving way to the ice chest and then the electric refrigerator. The modern pantry of tinned, dried and bottled goods, kept on shelves at room temperature, depends on industrial canning and packaging and is largely a twentieth-century arrangement.
 
 ## What a pantry holds
 
@@ -1831,5 +2330,55 @@ Rotation is the shop's rule of first in, first out, applied at home: new packets
 Buying in bulk saves money only on what will be used before it deteriorates: rice, sugar, tinned tomatoes and pasta, yes; ground spices, nuts and wholemeal flour, rarely. A household that cooks mainly Italian food needs a different set of spices and sauces from one that cooks mainly Indian or Chinese, and the pantry is best built gradually from the recipes the household actually makes, each new ingredient bought for a particular dish and kept if it is used again.`,
     sources: [{ work: "fsanz" }, { work: "alexander" }, MCGEE_SPICES],
     related: ["tins-and-jars", "baking-pantry", "spices", "why-food-spoils", "freezing", "cooling-and-storing-leftovers"],
+    practice: [
+      {
+        name: "Spaghetti with garlic, chilli and anchovies",
+        serves: 4,
+        shows:
+          "A meal made entirely from the pantry. Dried pasta, olive oil, garlic, a few anchovies and chilli flakes, bound with the starchy cooking water, give a complete dish with nothing bought for the day.",
+        ingredients: [
+          "400 g spaghetti",
+          "80 ml extra virgin olive oil",
+          "4 cloves garlic, thinly sliced",
+          "6 anchovy fillets",
+          "0.5 tsp chilli flakes",
+          "40 g dried breadcrumbs",
+          "2 tbsp flat-leaf parsley, chopped",
+          "salt, to taste",
+        ],
+        steps: [
+          "Bring a large pan of water to the boil and salt it at about 10 g a litre. Cook the spaghetti, stirring in the first two minutes, until a minute short of al dente.",
+          "Meanwhile, toast the breadcrumbs in 1 tablespoon of the oil in a large frying pan over a medium heat, stirring, for 3 to 4 minutes until golden. Tip them out and wipe the pan.",
+          "Warm the remaining oil in the pan over a medium-low heat with the garlic, anchovies and chilli flakes. Cook gently, pressing the anchovies with a spoon, for 3 to 4 minutes, until they have melted into the oil and the garlic is pale gold.",
+          "Scoop out a cup of the pasta water, then drain the spaghetti and add it to the pan with about 80 ml of the water. Toss over a medium heat for 1 to 2 minutes, adding more water if needed, until the oil and water have come together into a light sauce that coats the strands.",
+          "Toss through the parsley, taste for salt and serve scattered with the breadcrumbs.",
+        ],
+      },
+      {
+        name: "Chickpea, tomato and spinach soup",
+        serves: 4,
+        shows:
+          "Tinned and frozen staples working together. Tinned chickpeas and tomatoes, frozen spinach and a few spices from the cupboard make a substantial soup in half an hour, and blending part of the chickpeas thickens it without cream or flour.",
+        ingredients: [
+          "2 tbsp olive oil",
+          "1 brown onion, diced",
+          "3 cloves garlic, crushed",
+          "1 tsp ground cumin",
+          "1 tsp sweet paprika",
+          "400 g tinned crushed tomatoes",
+          "800 g tinned chickpeas, drained and rinsed",
+          "1 l chicken stock",
+          "250 g frozen chopped spinach",
+          "1 tbsp lemon juice",
+          "salt, to taste",
+        ],
+        steps: [
+          "Heat the oil in a large saucepan over a medium heat and cook the onion for 8 minutes, until soft and lightly golden. Add the garlic, cumin and paprika and stir for a minute, until fragrant.",
+          "Add the tomatoes, chickpeas and stock, bring to the boil and simmer for 15 minutes.",
+          "Ladle about a third of the soup into a jug and blend it until smooth with a stick blender, then return it to the pan.",
+          "Add the spinach and simmer for 5 minutes, until it has thawed and the soup is hot through. Stir in the lemon juice and taste for salt before serving.",
+        ],
+      },
+    ],
   },
 ];
