@@ -15,6 +15,7 @@ export type {
   FamilyEntry,
   IngredientEntry,
   Month,
+  Practice,
   Shelf,
   TableEntry,
   TechniqueEntry,

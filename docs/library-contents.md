@@ -10,6 +10,7 @@ The library read as a cookery textbook: its chapters, the articles each will hol
 - **The voice of a professional text.** Measured, precise and declarative, as McGee or *The Professional Chef* read. Plain descriptive headings ("How it works", "Care and safety"), continuous prose, lists only for a true sequence of steps, figures given with their conditions, a term defined where it first appears. None of the tics of machine writing: no punchy fragments or set-ups ("It sounds small. But…"), no aphorisms to close a paragraph, no clever headings, no bold lead-ins on list items, no colon reveals, no reflexive groups of three, no drama aimed at the reader.
 - **As long as it needs to be.** A term is a paragraph; an essay on heat may run to a few thousand words with its own headings. No length is set for its own sake.
 - **Australian.** Metric, en-AU names first (capsicum, coriander, eggplant, rump), the other names under "also called"; southern-hemisphere seasons.
+- **A lesson where the subject is studied.** A method, a food worth an episode or an essay is reshaped as a lesson ending in its practice recipes, as `library-lessons.md` sets out (decisions.md row 236).
 - **Drawings where a picture teaches** (✎). A picture is traced from a public-domain engraving, the cut maps from Mrs Beeton (decisions.md row 234); a chart that should look exact may be drawn in code; both take one set of tones. A few move (▶), where the change is the point. Most articles have neither.
 
 ## The model

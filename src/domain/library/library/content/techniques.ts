@@ -16,9 +16,21 @@ The muscle fibres themselves respond to heat in the opposite way. Between about 
 
 The initial browning contributes flavour rather than tenderness. The Maillard reaction, the browning of proteins and sugars at high surface temperatures, barely proceeds in a liquid at or below 100 °C, so its roasted, savoury flavours have to be developed in a hot pan before the liquid goes in. The browned residue left in the pot, the fond, is then dissolved into the braising liquid.
 
+## A short history
+
+The word comes from the French *braise*, the live embers of a wood fire. Before the closed oven, a braise was cooked in a *braisière*, a heavy lidded pan set among the embers with more heaped on its lid, which was dished to hold them, so that the heat reached the pot from above and below at once. The modern oven does the same work with less attention. The method itself is far older than the word and is found wherever cooks have had tough meat and a slow fire: the Provençal *daube*, named for the *daubière*, the earthenware pot it was cooked in; the Italian *brasato* and *stracotto*; Chinese red-braising, in which pork belly is cooked slowly in soy sauce, rice wine and sugar until the liquid reduces to a glaze; and the *korma* of northern India, whose name means braised. In Australia the camp oven, a cast-iron pot with a flanged lid on which coals could be piled, served colonial and bush cooks in the same way, and is in effect the braisière taken outdoors.
+
 ## Cuts for braising
 
 In Australian butchers' terms the beef cuts are chuck, blade (including oyster blade), brisket, short ribs, cheeks, and shin, which is often sold as gravy beef or, cut across the bone, as osso buco. Lamb shoulder, neck and shanks braise well, as do pork shoulder, belly and hock, and chicken thighs and drumsticks on the bone, which need only forty-five minutes to an hour. A cut with visible seams of connective tissue and a coarse grain is generally a braising cut; one that is fine-grained and lean, such as topside, rump or loin, is not.
+
+A braising cut is best bought whole or in large pieces and cut at home. Diced meat sold for stewing is often trimmed from several muscles that cook at different rates, so that some pieces fall apart while others are still firm. Cuts on the bone, such as shin cut as osso buco, short ribs and lamb shanks, bring more connective tissue into the pot and give a sauce with more body. Allow about 250 g of boneless meat for each person, or 350 to 400 g on the bone.
+
+## The pot
+
+A braise wants a heavy pot with a close-fitting lid. Enamelled cast iron, the usual Dutch oven, is the common choice: its mass holds a steady heat and evens out the oven's fluctuations, it browns well on the stove before going into the oven, and its enamel does not react with wine or tomatoes over hours of cooking, as bare cast iron or aluminium can. Heavy stainless steel serves equally well, and an earthenware pot well in the oven, though it cannot be used for browning.
+
+The size of the pot matters more than its material. The meat should fit in a single layer with little room around it. In a pot much larger than the meat, more liquid is needed to come partway up its sides, the sauce is thinner, and it takes longer to reduce at the end. Where the only pot to hand is too large, a cartouche, a round of baking paper laid directly on the meat and liquid under the lid, reduces the space above the liquid and limits evaporation.
 
 ## Method
 
@@ -51,9 +63,66 @@ A greasy sauce has not been skimmed. Fat rises during cooking and is most easily
 ## Variations
 
 A pot roast is a large single cut braised whole, often with root vegetables added for the final hour. A stew, described in its own entry, is the same method applied to small pieces covered by the liquid. Some braises, such as a *blanquette* of veal, omit the initial browning to keep the meat and sauce pale, and are known as white braises. In a pressure cooker the liquid reaches about 115 to 120 °C, which shortens the cooking to roughly a third of the time, at some cost to the meat's moisture; the liquid does not reduce in the sealed pot and must be reduced afterward. A slow cooker works at the other extreme, holding the pot below a simmer for eight hours or more; it does not brown or reduce, so both are done in a pan before and after. Vegetables such as fennel, leeks and cabbage may also be braised, in which case the aim is to soften their cell walls and concentrate their flavour rather than to convert collagen.`,
-    sources: [{ work: "mcgee", where: "Chapter 3, Meat" }, { work: "food-lab" }, { work: "pro-chef" }, { work: "modernist" }],
+    sources: [
+      { work: "mcgee", where: "Chapter 3, Meat" },
+      { work: "food-lab" },
+      { work: "pro-chef" },
+      { work: "modernist" },
+      { work: "larousse", where: "Braising" },
+    ],
     suits: ["beef-chuck", "beef-shin", "beef-brisket", "beef-short-rib", "lamb-shoulder", "lamb-shank", "pork-shoulder"],
     related: ["stewing", "slow-cooking-tough-cuts", "searing", "fond", "dutch-oven", "pressure-cooker"],
+    practice: [
+      {
+        name: "Beef shin in red wine",
+        serves: 6,
+        shows:
+          "The whole method on the cut that suits it best. Shin carries more connective tissue than any other braising cut, so the change from tough to tender is plain to see, and its gelatine gives a sauce that needs no flour to thicken it.",
+        ingredients: [
+          "1.5 kg beef shin, cut into 5 cm pieces",
+          "2 tsp salt",
+          "2 tbsp olive oil",
+          "1 brown onion, diced",
+          "1 carrot, diced",
+          "1 stick celery, diced",
+          "3 cloves garlic, crushed",
+          "1 tbsp tomato paste",
+          "375 ml dry red wine",
+          "500 ml beef stock",
+          "2 bay leaves",
+          "4 sprigs thyme",
+        ],
+        steps: [
+          "Salt the beef at least an hour ahead, or the day before and keep it uncovered in the refrigerator.",
+          "Heat the oven to 150 °C (130 °C fan). Dry the beef well. Heat the oil in a heavy pot over a medium-high heat and brown the beef well on all sides in two or three batches, about 8 minutes a batch, then lift it out.",
+          "Lower the heat to medium. Cook the onion, carrot and celery in the fat left in the pot for 8 to 10 minutes, until soft and lightly coloured. Add the garlic and the tomato paste and stir for a minute or two, until the paste darkens.",
+          "Pour in the wine and scrape the base of the pot to dissolve the browned residue. Boil until the wine has reduced by half.",
+          "Return the beef and its juices to the pot with the stock, bay and thyme. The liquid should come about two-thirds of the way up the meat; add water if it does not.",
+          "Bring the liquid to a bare simmer, cover with the lid slightly ajar and braise in the oven for about 3 hours, turning the pieces once halfway, until a fork slides into the thickest piece with little resistance. Look at it after the first hour: the liquid should tremble, not bubble, and if it bubbles, lower the oven by 10 °C.",
+          "Lift out the beef. Skim the fat from the liquid, then boil the liquid on the stove for 10 to 15 minutes, until it coats a spoon. Taste it for salt and return the beef to the sauce to heat through.",
+        ],
+      },
+      {
+        name: "Braised fennel",
+        serves: 4,
+        shows:
+          "The same method applied to a vegetable, where there is no collagen to convert. The browning and the short covered cooking soften the bulb and concentrate its flavour, and the reduced liquid becomes a glaze.",
+        ingredients: [
+          "3 bulbs fennel, each cut into quarters through the root",
+          "20 g butter",
+          "1 tbsp olive oil",
+          "250 ml chicken stock",
+          "salt, to taste",
+          "1 tbsp lemon juice",
+          "30 g parmesan, finely grated",
+        ],
+        steps: [
+          "Heat the butter and the oil in a wide, heavy pan with a lid over a medium-high heat. Brown the fennel on its cut faces, about 3 minutes a side, in batches if the pan is crowded.",
+          "Return all the fennel to the pan, season with salt and pour in the stock, which should come about a third of the way up the pieces. Cover and simmer gently for 20 to 25 minutes, until a knife passes easily through the root.",
+          "Uncover and boil until the liquid has reduced to a few spoonfuls of glaze, turning the fennel to coat it. Finish with the lemon juice and the parmesan.",
+        ],
+      },
+    ],
   },
   {
     slug: "searing",

@@ -14,6 +14,7 @@ import {
   type Month,
   monthShort,
   monthsLabel,
+  type Practice,
   sectionsOf,
   type TableEntry,
   WORKS,
@@ -57,6 +58,52 @@ export function ArticleBody({ body }: { body: string }) {
         )
       )}
     </div>
+  );
+}
+
+/** The heading the practice recipes sit under, and so their anchor beside the article on a desktop. */
+export const PRACTICE_HEADING = "Practice";
+
+/** One recipe that works the lesson: what it shows, then what goes in and the steps, as a recipe reads. */
+function PracticeRecipe({ practice }: { practice: Practice }) {
+  return (
+    <article className="flex flex-col gap-4 rounded-xl border border-border-subtle p-4">
+      <header className="flex flex-col gap-1">
+        <h3 className="font-display text-xl font-semibold tracking-tight text-fg-strong">{practice.name}</h3>
+        <p className="text-sm text-fg-subtle">Serves {practice.serves}</p>
+      </header>
+      <p className="leading-relaxed">{practice.shows}</p>
+      <div className="flex flex-col gap-2">
+        <h4 className="text-xs font-medium tracking-wide text-fg-subtle uppercase">Ingredients</h4>
+        <ul className="flex flex-col gap-1 leading-snug">
+          {practice.ingredients.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex flex-col gap-2">
+        <h4 className="text-xs font-medium tracking-wide text-fg-subtle uppercase">Method</h4>
+        <ol className="flex list-decimal flex-col gap-2 pl-5 leading-relaxed">
+          {practice.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </div>
+    </article>
+  );
+}
+
+/** The recipes that put a lesson into practice, after its article. None, nothing drawn. */
+export function PracticeRecipes({ entry }: { entry: Entry }) {
+  if (!entry.practice || entry.practice.length === 0) return null;
+  return (
+    <Section title={PRACTICE_HEADING} id={sectionId(PRACTICE_HEADING)}>
+      <div className="flex flex-col gap-4">
+        {entry.practice.map((practice) => (
+          <PracticeRecipe key={practice.name} practice={practice} />
+        ))}
+      </div>
+    </Section>
   );
 }
 
@@ -316,6 +363,7 @@ export function EntryArticle({ entry, now, drawn = true }: { entry: Entry; now: 
       {drawn && <Drawing entry={entry} />}
       <ArticleBody body={entry.body} />
       <KindData entry={entry} now={now} />
+      <PracticeRecipes entry={entry} />
       <Sources entry={entry} />
     </Card>
   );

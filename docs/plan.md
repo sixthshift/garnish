@@ -43,6 +43,7 @@ The section, its pages, the tab bar's place and a first batch of content (Meat â
 - [ ] **M53.2 Chapter 1's drawings.** Heat moving (conduction, convection, radiation), the browning temperature ladder, proteins setting by temperature, an emulsion forming; charts in code, any picture traced from a public-domain plate (decisions.md row 234), placed among the paragraphs.
 - [ ] **M53.4 A map for chicken**, traced like Beeton's beef, lamb and pork (decisions.md row 234; lamb and pork are done), every member of the family numbered or keyed.
 - [ ] **M53.6 A note on an entry.** The household's line on any entry, kept and backed up.
+- [ ] **M53.8 The lessons** (decisions.md row 236). The articles reshaped as `docs/library-lessons.md` maps them, braising done as the sample; chapter 3 next, then the new entries, then each chapter; Alton Brown's books checked in as they arrive.
 - [ ] **M53.7 From where you are.** An ingredient line opens its food's entry; In season on Home; the sprig's search finds entries.
 
 ## Blocked

@@ -42,6 +42,12 @@ export function libraryProblems(entries: readonly Entry[]): string[] {
       cited.add(at);
       filled(entry, source.where, "where in a source");
     }
+    for (const practice of entry.practice ?? []) {
+      filled(entry, practice.name, "a practice recipe's name");
+      filled(entry, practice.shows, `what "${practice.name}" shows`);
+      if (practice.ingredients.length === 0 || practice.steps.length === 0) problems.push(`${entry.slug}: "${practice.name}" needs ingredients and steps`);
+      if (!Number.isInteger(practice.serves) || practice.serves < 1) problems.push(`${entry.slug}: "${practice.name}" serves a whole number`);
+    }
     for (const slug of entry.related ?? []) resolves(entry, slug, "related");
     if ((entry.related ?? []).includes(entry.slug)) problems.push(`${entry.slug}: relates to itself`);
 

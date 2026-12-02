@@ -30,6 +30,22 @@ export type DiagramId = "beef-cuts" | "lamb-cuts" | "pork-cuts";
 /** Where an entry's knowledge comes from: the work, and the chapter or section in it. Never a page number. */
 export type Citation = { work: WorkKey; where?: string };
 
+/**
+ * A recipe that puts a lesson into practice: the principle the article
+ * teaches, worked once in a real dish. Its ingredients are lines as a person
+ * types them ("1.5 kg beef shin, cut into 5 cm pieces"), the way garnish
+ * parses a recipe, so one can become the household's own.
+ */
+export type Practice = {
+  name: string;
+  /** How many it serves. */
+  serves: number;
+  /** What it shows of the lesson, in a sentence or two. */
+  shows: string;
+  ingredients: readonly string[];
+  steps: readonly string[];
+};
+
 type Base = {
   /** The address, `/library/<slug>`, and how other entries name this one. Unique across the library. */
   slug: string;
@@ -47,6 +63,8 @@ type Base = {
   sources: readonly Citation[];
   /** Other entries worth reading next, by slug. */
   related?: readonly string[];
+  /** The recipes that put it into practice, after the article: what makes an entry a lesson. */
+  practice?: readonly Practice[];
 };
 
 /**

@@ -14,6 +14,7 @@ A personal recipe manager. Single household, runs on the LAN; the one public doo
 - [`docs/design-language.md`](docs/design-language.md) — the six rules for how it looks, and the divergences from the design system
 - [`docs/testing.md`](docs/testing.md) — unit, integration and e2e: which layer a test belongs in, and the helpers for each
 - [`docs/library-contents.md`](docs/library-contents.md) — the library as a textbook: its chapters, articles, sources and how each is written
+- [`docs/library-lessons.md`](docs/library-lessons.md) — the articles reshaped as lessons on the model of Good Eats, ending in practice recipes: the shape and the map
 
 Keep the argument in `docs/`; keep operating constraints here.
 

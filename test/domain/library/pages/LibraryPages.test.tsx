@@ -112,6 +112,15 @@ test("an entry that is not a food has no recipes to list; one no food matches sa
   expect(await renderRoute("/library/roma-tomato")).toContain("None of your foods match this yet.");
 });
 
+test("a lesson ends with the recipes that put it into practice, each with what it shows, its ingredients and its steps", async () => {
+  const html = await renderRoute("/library/braising");
+  expect(html).toContain(">Practice</h2>");
+  expect(html).toContain("Beef shin in red wine");
+  expect(html).toContain("1.5 kg beef shin, cut into 5 cm pieces");
+  expect(html.indexOf("Beef shin in red wine")).toBeLessThan(html.indexOf('id="sources"'));
+  expect(await renderRoute("/library/searing")).not.toContain(">Practice</h2>");
+});
+
 test("an unknown entry is not found", async () => {
   expect(await renderRoute("/library/no-such-thing")).toContain(">Not found</h1>");
 });

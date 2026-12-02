@@ -33,6 +33,14 @@ describe("libraryProblems", () => {
     expect(libraryProblems([term("Fond Two")])).toContain("Fond Two: a slug is lower case words joined by hyphens");
   });
 
+  test("a practice recipe with nothing to cook, or no whole number served", () => {
+    const practice = { name: "Shin", serves: 4, shows: "s", ingredients: ["1 kg beef shin"], steps: ["Braise it."] };
+    expect(libraryProblems([term("fond", { practice: [practice] })])).toEqual([]);
+    expect(libraryProblems([term("fond", { practice: [{ ...practice, steps: [] }] })])).toContain('fond: "Shin" needs ingredients and steps');
+    expect(libraryProblems([term("fond", { practice: [{ ...practice, serves: 0 }] })])).toContain('fond: "Shin" serves a whole number');
+    expect(libraryProblems([term("fond", { practice: [{ ...practice, shows: " " }] })])).toContain('fond: what "Shin" shows is blank');
+  });
+
   test("a name that does not resolve", () => {
     expect(libraryProblems([term("fond", { related: ["nowhere"] })])).toContain('fond: related "nowhere" is not an entry');
     expect(libraryProblems([term("fond", { see: "nowhere" } as Partial<Entry>)])).toContain('fond: see "nowhere" is not an entry');

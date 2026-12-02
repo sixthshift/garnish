@@ -9,7 +9,7 @@ import { recipeImageUrl } from "../../../../lib/images";
 import type { RecipeSummary } from "../../../recipes/recipe";
 import { type Entry, type Month, SHELF_LABEL, sectionsOf, shelfOf } from "../../library";
 import { Diagram } from "../diagrams/Diagram";
-import { DiagramKey, drawingFor, EntryArticle, EntryAside, entriesOf } from "../EntryArticle";
+import { DiagramKey, drawingFor, EntryArticle, EntryAside, entriesOf, PRACTICE_HEADING } from "../EntryArticle";
 import { EntryRows } from "../EntryRows";
 import { madeWith } from "../YourRecipes";
 import { OnThisPage } from "./OnThisPage";
@@ -77,7 +77,10 @@ export function DesktopEntry({
   const plate = drawingFor(entry);
   const related = entriesOf(entry.related);
   const family = entry.kind === "family";
-  const headings = sectionsOf(entry.body).flatMap((section) => (section.heading === undefined ? [] : [section.heading]));
+  const headings = [
+    ...sectionsOf(entry.body).flatMap((section) => (section.heading === undefined ? [] : [section.heading])),
+    ...((entry.practice?.length ?? 0) > 0 ? [PRACTICE_HEADING] : []),
+  ];
   const suits = entry.kind === "technique" && (entry.suits?.length ?? 0) > 0;
   const wide = entry.kind === "calendar";
   const rail = !wide && (headings.length >= 2 || suits || related.length > 0);
