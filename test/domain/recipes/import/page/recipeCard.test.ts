@@ -3,7 +3,7 @@
 // a main body's steps placed in the parts whose ingredients they name. The
 // pages are trimmed to the shapes four sites drew on 2026-11-06.
 import { describe, expect, test } from "vitest";
-import { shouldReadWithModel } from "../../../../../src/domain/recipes/components/new/importSummary";
+import { shouldReadWithModel } from "../../../../../src/domain/recipes/import";
 import { extractRecipe } from "../../../../../src/domain/recipes/import/extract";
 import { ingredientGroups } from "../../../../../src/domain/recipes/import/page/recipeCard";
 import { placeSteps } from "../../../../../src/domain/recipes/import/placeSteps";

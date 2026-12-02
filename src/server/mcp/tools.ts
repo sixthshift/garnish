@@ -10,9 +10,13 @@ import styleRules from "../../db/models/style/repo";
 import tags from "../../db/models/tag/repo";
 import units from "../../db/models/unit/repo";
 import { isoDate, MEALS, planEntryInputSchema, weekMonday } from "../../domain/plan/plan";
+import type { Importer } from "../../domain/recipes/import";
 import { type RecipeSummary, scaledForServings } from "../../domain/recipes/recipe";
 import { recipeAdditions, shoppingItemInputSchema, shoppingItemLabel } from "../../domain/shopping/shopping";
 import { VERSION } from "../../lib/version";
+import ai from "../ai/provider";
+import { importFromUrl } from "../import/fromUrl";
+import { importer } from "../import/importer";
 import { withRotatedChoices } from "../plan/choices";
 import { INSTRUCTIONS } from "./instructions";
 import type { Caller } from "./oauth/server";
@@ -26,6 +30,9 @@ const ok = (value: unknown): CallToolResult => ({ content: [{ type: "text", text
 const fail = (message: string): CallToolResult => ({ isError: true, content: [{ type: "text", text: message }] });
 
 const vocabulary = (): Vocabulary => ({ units: units.list(), foods: foods.list(), tags: tags.list() });
+
+/** The server's importer, and whether its model is set up: what import_recipe reads a page with. Injected by tests. */
+const serverImport = { importer, modelAvailable: () => ai.configured() };
 
 /** A recipe by id or slug, whichever the model has. */
 const findRecipe = (key: string) => recipes.getById(key) ?? recipes.get(key);
@@ -49,6 +56,8 @@ const facetFilters = Object.fromEntries(
 
 const READ = { readOnlyHint: true, openWorldHint: false } as const;
 const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
+/** A write that reaches outside garnish: it fetches the page it is given. */
+const IMPORT = { ...WRITE, openWorldHint: true } as const;
 const DESTROY = { readOnlyHint: false, destructiveHint: true, openWorldHint: false } as const;
 
 /** Errors a write can raise, as a sentence: zod's, the repository's, anything. */
@@ -59,7 +68,7 @@ const reason = (error: unknown): string => (error instanceof Error ? error.messa
  * caller's scopes allow. Built per request: the endpoint is stateless, so
  * nothing outlives the request but the database.
  */
-export function buildMcpServer(caller: Pick<Caller, "scopes">): McpServer {
+export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer: Importer; modelAvailable: () => boolean } = serverImport): McpServer {
   const server = new McpServer({ name: "garnish", version: VERSION }, { instructions: INSTRUCTIONS });
   const can = (scope: Scope) => caller.scopes.includes(scope);
 
@@ -200,6 +209,40 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">): McpServer {
           return ok({ recipe: recipeForMcp(stored), ...report });
         } catch (error) {
           return fail(`The recipe was not saved: ${reason(error)}`);
+        }
+      }
+    );
+
+    server.registerTool(
+      "import_recipe",
+      {
+        title: "Import a recipe from a web page",
+        description:
+          "Read the recipe on a web page and save it, as garnish's own import does: the page's own recipe data, sorted into parts by garnish's model when one is set up, ingredients matched to the household's foods. Use it rather than create_recipe for any recipe that is on a page. A recipe already imported from the same address is not saved twice; its id is answered instead. Answers the stored recipe and any foods it had to create.",
+        inputSchema: { url: z.string().trim().min(1).describe("The recipe page's address, http or https") },
+        annotations: IMPORT,
+      },
+      async ({ url }) => {
+        try {
+          const result = await importFromUrl(url, { importer: deps.importer, modelAvailable: deps.modelAvailable() });
+          if (result.status === "duplicate")
+            return ok({ alreadyHere: { id: result.existing.id, slug: result.existing.slug, name: result.existing.name }, note: "Not saved again." });
+          if (result.status === "no-recipe")
+            return fail(
+              `The page "${result.name}" has no recipe data garnish can read. If you can read the recipe on it, write it with create_recipe, with sourceUrl set to the page.`
+            );
+          return ok({
+            recipe: recipeForMcp(result.recipe),
+            createdFoods: result.foodsCreated,
+            ...(result.unitsCreated.length > 0 && { createdUnits: result.unitsCreated }),
+            readBy: result.readBy === "ai" ? "the page, sorted into parts by garnish's model" : "the page's own recipe data",
+            ...(result.note !== null && { note: result.note }),
+            ...(!result.imageKept && { image: "The page's picture could not be kept." }),
+          });
+        } catch (error) {
+          return fail(
+            `The recipe was not imported: ${reason(error)} If you can read the recipe on the page, write it with create_recipe, with sourceUrl set to the page.`
+          );
         }
       }
     );

@@ -5,11 +5,21 @@ import { listFoods } from "../../../../api/rpc/foods";
 import { importFromPage, importFromText, importFromUrl } from "../../../../api/rpc/import";
 import { messageFrom } from "../../../../lib/errors";
 import { emptyDraft, type IngredientReview } from "../../draft";
-import { type FileRecipe, type ImportedRecipe, looksLikeHtml, postImportFile, review } from "../../import";
+import {
+  type FileRecipe,
+  type ImportedRecipe,
+  looksLikeHtml,
+  type ModelReader,
+  withPlacedSteps as placedSteps,
+  postImportFile,
+  review,
+  shouldReadWithModel,
+  sortedRead,
+} from "../../import";
 import { reviewRows } from "../../ingredient";
 import type { FoodRow } from "../../reference";
 import type { SentPage } from "./bookmarklet";
-import { type DuplicateBy, type ModelReader, PASTE_NOTE, STUB_NOTE, shouldReadWithModel, sortedRead } from "./importSummary";
+import { type DuplicateBy, PASTE_NOTE, STUB_NOTE } from "./importSummary";
 import type { RecipeSourceProps } from "./RecipeSource";
 import { checkFromRead, reviewOfUpload } from "./reviewFlows";
 import { useSentPage } from "./useSentPage";
@@ -116,16 +126,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
     });
   };
 
-  /**
-   * A page whose recipe card grouped its ingredients and not its steps, with
-   * the steps placed in the parts whose ingredients they name; settled, the
-   * model has nothing left to sort (decisions.md row 204).
-   */
-  const withPlacedSteps = (found: ImportedRecipe, foods: readonly FoodRow[]): ImportedRecipe => {
-    if (found.partsFromPage !== "ingredients") return found;
-    const placed = review.placeSteps(found.recipe, { units, foods });
-    return { ...found, recipe: placed.recipe, partsFromPage: placed.settled ? "complete" : "ingredients" };
-  };
+  const withPlacedSteps = (found: ImportedRecipe, foods: readonly FoodRow[]): ImportedRecipe => placedSteps(found, { units, foods });
 
   /** Read a page: the stage's own address, or one handed in by the chooser's field. */
   const read = (address: string = url) => readPageAt(address, () => (load ? load(address) : importFromUrl({ data: { url: address } })));

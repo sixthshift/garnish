@@ -1,11 +1,11 @@
-import type { FileRecipe, ImportedRecipe } from "../../import";
+import type { FileRecipe, ImportedRecipe, ModelReader } from "../../import";
 import type { FoodRow, Tag, Unit } from "../../reference";
 import { DISCARD_PASTE, useImportGuard } from "../editor/DiscardImport";
 import { BrowserSource } from "./BrowserSource";
 import type { SentPage } from "./bookmarklet";
 import { FileSource } from "./FileSource";
 import { ImportWait } from "./ImportWait";
-import type { ModelReader, SourceKind } from "./importSummary";
+import type { SourceKind } from "./importSummary";
 import { PageSource } from "./PageSource";
 import { PasteSource } from "./PasteSource";
 import type { ImportedCheck } from "./reviewFlows";

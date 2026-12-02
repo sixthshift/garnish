@@ -2,8 +2,16 @@
 // `modelPass` and `sortedRead` are ordinary async functions of a reader, so a
 // test can give one that resolves, throws or is rejected.
 import { describe, expect, test } from "vitest";
-import { type ModelReader, modelPass, SORT_NOTE, shouldReadWithModel, sortedRead } from "../../../../../src/domain/recipes/components/new/importSummary";
-import type { ImportCheck, ImportedRecipe, ScrapedRecipe } from "../../../../../src/domain/recipes/import";
+import {
+  type ImportCheck,
+  type ImportedRecipe,
+  type ModelReader,
+  modelPass,
+  type ScrapedRecipe,
+  SORT_NOTE,
+  shouldReadWithModel,
+  sortedRead,
+} from "../../../../../src/domain/recipes/import";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 
 const SOURCE = "https://example.test/lemon-tart";
