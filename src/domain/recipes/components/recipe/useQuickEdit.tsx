@@ -113,7 +113,7 @@ export function useQuickEditIngredient(partId: string | undefined, ingredientId:
     setError(null);
     try {
       // The stored document with one row swapped; ids are kept, so session ticks keyed by row id survive the save.
-      await saveQuickEdit(withIngredientReplaced(context.recipe, partId, ingredientId, next), context.run);
+      await saveQuickEdit(withIngredientReplaced(context.recipe, partId, ingredientId, next), context.run, context.recipe.updatedAt);
       toast({ intent: "success", title: "Ingredient saved" });
       setOpen(false);
     } catch (cause) {
@@ -161,7 +161,7 @@ export function useQuickEditStep(partId: string | undefined, stepId: string): Re
     setBusy(true);
     setError(null);
     try {
-      await saveQuickEdit(withStepReplaced(context.recipe, partId, stepId, patch), context.run);
+      await saveQuickEdit(withStepReplaced(context.recipe, partId, stepId, patch), context.run, context.recipe.updatedAt);
       toast({ intent: "success", title: "Step saved" });
       setOpen(false);
     } catch (cause) {

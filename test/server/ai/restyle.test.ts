@@ -513,7 +513,7 @@ describe("runRestyle", () => {
     test("a revision that is no better, or that fails, leaves the first rewrite standing", async () => {
       const recipe = await saved();
       const same = await runRestyle(recipe, [], { ai: fakeAi(JSON.stringify(dropped())) });
-      expect(same.check.missingFacts).toEqual(["180c", "15min"]);
+      expect(same.check.missingFacts).toEqual(["180°C", "15 minutes"]);
       expect(same.revisions).toEqual([{ problems: expect.any(Array), taken: false }]);
 
       const failing = fakeAi(async (request) => {
@@ -593,7 +593,7 @@ describe("runRestyle", () => {
     const { parts, check } = await runRestyle(recipe, [], { ai: fakeAi(JSON.stringify(answer(dropped.parts))) });
     expect(parts).toHaveLength(2);
     expect(check.ok).toBe(false);
-    expect(check.missingFacts).toEqual(["180c", "15min"]);
+    expect(check.missingFacts).toEqual(["180°C", "15 minutes"]);
     expect(check.parts[1]!.ok).toBe(true);
   });
 
@@ -606,7 +606,7 @@ describe("runRestyle", () => {
       ["Golden syrup mixture", [2]],
     ]);
     expect(check.ok).toBe(false);
-    expect(check.missingFacts).toContain("2min");
+    expect(check.missingFacts).toContain("2 minutes");
   });
 
   test("a renamed part lays the recipe out afresh and is checked whole; a recased one keeps the layout", async () => {
@@ -688,6 +688,35 @@ describe("restyleSteps", () => {
     expect(prompt).toContain(`1. ${rules[0]!.text}`);
     expect(prompt).toContain(`2. ${rules[1]!.text}`);
     expect(prompt).not.toContain(rules[2]!.text);
+  });
+
+  test("a recipe restyled before is checked against the author's words, not the last rewrite", async () => {
+    const recipe = await saved();
+    // A first restyle that lost the baking time: what the recipe now says.
+    const lossy = [
+      { ...restyledPart("", ["Heat the oven to 180°C and melt the butter.", "Bake until golden."], [0, 1]), notes: ["", "a pinch of salt"] },
+      restyledPart("Golden syrup mixture", ["Warm the golden syrup for 2 minutes."], [2]),
+    ];
+    await callServerFn(applyRestyle, { id: recipe.id, parts: plain(lossy) });
+
+    // A second run that answers the recipe as it stands has not lost anything from it, but has from the author's.
+    process.env.AI_PROVIDER = "api";
+    process.env.AI_API_KEY = "secret";
+    vi.stubGlobal("fetch", fakeFetch(200, completion(JSON.stringify(answer(lossy)))));
+    const result = await callServerFn(restyleSteps, { id: recipe.id, ruleIds: [] });
+    expect(result.check.ok).toBe(false);
+    expect(result.check.missingFacts).toContain("15 minutes");
+    // The answer still numbers the rows as the recipe stands, which is what a save places.
+    expect(result.parts.map((part) => part.rows)).toEqual([[0, 1], [2]]);
+  });
+
+  test("restoring the author's steps needs no model", async () => {
+    expect(process.env.AI_PROVIDER).toBeUndefined();
+    const recipe = await saved();
+    await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD.parts) });
+    const restored = await callServerFn(restoreSteps, { id: recipe.id });
+    expect(restored.restyledAt).toBeNull();
+    expect(restored.parts[0]!.steps.map((step) => step.text)).toEqual(recipe.parts[0]!.steps.map((step) => step.text));
   });
 
   test("an unknown recipe is not found", async () => {

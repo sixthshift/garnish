@@ -1,7 +1,7 @@
 // A restyle may change words but not what they tell you: every number token, food mention and condition in an original part must survive into the restyled one, and no condition may be invented; added numbers and dropped words are listed, never failed.
 
 import { addedConditions, conditionsOf, contentWordsOf, droppedWords, missingConditions } from "./conservation";
-import { factsOf, foodsMentioned, pairedImperial } from "./facts";
+import { factSpans, factsOf, foodsMentioned, pairedImperial } from "./facts";
 import { type ReadingIssue, readingIssues } from "./readability";
 
 /** A part as this check reads it: enough of the saved `Part` and the editor's `DraftPart` to serve both. */
@@ -121,7 +121,7 @@ function movedToOptional(phrase: string, restyled: RestyledPart): boolean {
 export type PartRestyleCheck = {
   name: string;
   ok: boolean;
-  /** Original number facts the rewrite did not carry at all, each once. */
+  /** Original number facts the rewrite did not carry at all, each once, as the author wrote them ("160°C", not the check's "160c"). */
   missingFacts: string[];
   /** Foods the original steps named that the rewrite no longer names, by the food's own name. */
   missingFoods: string[];
@@ -175,16 +175,28 @@ export type RestyleCheck = {
 
 /**
  * The original facts the rewrite does not carry at all, and the numbers it has
- * that the original never did. Both as sets, each fact once. An imperial figure
- * written beside its metric twin is not counted as missing: it is the same
- * quantity said twice, and the metric statement drops it on purpose.
+ * that the original never did. Both as sets, each fact once, in the words
+ * each side wrote it (`factSpans`): two tokens read from one range ("5–7
+ * minutes") are one finding. An imperial figure written beside its metric
+ * twin is not counted as missing: it is the same quantity said twice, and the
+ * metric statement drops it on purpose.
  */
 function factDiff(original: readonly string[], restyled: readonly string[]): { missing: string[]; added: string[] } {
   const had = new Set(factsOf(original));
   const has = new Set(factsOf(restyled));
   const paired = pairedImperial(original);
-  const missing = [...had].filter((fact) => !has.has(fact) && !paired.has(fact));
-  const added = [...has].filter((fact) => !had.has(fact));
+  const spoken = (tokens: string[], prose: readonly string[]) => {
+    const spans = factSpans(prose);
+    return [...new Set(tokens.map((token) => spans.get(token) ?? token))];
+  };
+  const missing = spoken(
+    [...had].filter((fact) => !has.has(fact) && !paired.has(fact)),
+    original
+  );
+  const added = spoken(
+    [...has].filter((fact) => !had.has(fact)),
+    restyled
+  );
   return { missing, added };
 }
 

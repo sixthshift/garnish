@@ -1,3 +1,4 @@
+import { randomUuid } from "../../../lib/id";
 import type { Recipe, RecipeInput } from "./recipe";
 
 /** The suffix a duplicate's name gains, as in Mealie. */
@@ -8,8 +9,16 @@ export function copyName(name: string): string {
   return `${name.trim()}${COPY_SUFFIX}`;
 }
 
-/** A write document that recreates `recipe` as a new one. Pure; the input is not mutated. */
-export function duplicateInput(recipe: Recipe): RecipeInput {
+/**
+ * A write document that recreates `recipe` as a new one: every step whole
+ * (title, summary, photo) and every link a step makes to a row, the rows and
+ * steps under fresh ids from `newId` so the links can name the copy's rows.
+ * The photos are named as the original names them; the server copies the
+ * files and renames them before the copy is stored. Pure apart from `newId`;
+ * the input is not mutated.
+ */
+export function duplicateInput(recipe: Recipe, newId: () => string = randomUuid): RecipeInput {
+  const rowIds = new Map(recipe.parts.flatMap((part) => part.ingredients.map((row) => [row.id, newId()] as const)));
   return {
     name: copyName(recipe.name),
     description: recipe.description,
@@ -29,7 +38,8 @@ export function duplicateInput(recipe: Recipe): RecipeInput {
     notes: recipe.notes.map(({ title, text }) => ({ title, text })),
     parts: recipe.parts.map((part) => ({
       name: part.name,
-      ingredients: part.ingredients.map(({ quantity, quantityMax, unit, food, note, originalText, fixed, alternatives }) => ({
+      ingredients: part.ingredients.map(({ id, quantity, quantityMax, unit, food, note, originalText, fixed, alternatives }) => ({
+        id: rowIds.get(id),
         quantity,
         quantityMax,
         unit,
@@ -39,7 +49,17 @@ export function duplicateInput(recipe: Recipe): RecipeInput {
         fixed,
         alternatives,
       })),
-      steps: part.steps.map(({ text }) => ({ text })),
+      steps: part.steps.map(({ title, text, summary, image, ingredientIds }) => ({
+        id: newId(),
+        title,
+        text,
+        summary,
+        image,
+        ingredientIds: ingredientIds.flatMap((rowId) => {
+          const copied = rowIds.get(rowId);
+          return copied === undefined ? [] : [copied];
+        }),
+      })),
     })),
   };
 }

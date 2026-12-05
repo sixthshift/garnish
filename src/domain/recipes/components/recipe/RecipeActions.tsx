@@ -94,7 +94,11 @@ export function RecipeActions({ recipe, aiAvailable = false, className }: Recipe
           {quickEdit !== null && (
             <Menu.Item onSelect={() => quickEdit.setFixing(!quickEdit.fixing)}>{quickEdit.fixing ? "Done fixing" : "Fix a line"}</Menu.Item>
           )}
-          {aiAvailable && <Menu.Item onSelect={() => void navigate({ to: "/recipes/$slug/style", params: { slug: recipe.slug } })}>Restyle steps</Menu.Item>}
+          {(aiAvailable || recipe.restyledAt !== null) && (
+            <Menu.Item onSelect={() => void navigate({ to: "/recipes/$slug/style", params: { slug: recipe.slug } })}>
+              {aiAvailable ? "Restyle steps" : "Restore original steps"}
+            </Menu.Item>
+          )}
           <Menu.Item onSelect={copyLink}>Copy link</Menu.Item>
           <Menu.Item onSelect={() => void copy(ingredientsText(recipe), "Ingredients")}>Copy ingredients</Menu.Item>
           <Menu.Item onSelect={() => void copy(toCooklang(recipe), "Cooklang")}>Copy as Cooklang</Menu.Item>

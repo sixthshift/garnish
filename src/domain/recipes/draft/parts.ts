@@ -23,15 +23,25 @@ export function renamePart(draft: RecipeDraft, index: number, name: string): Rec
 }
 
 /**
- * The draft without part `index`. Refuses to remove the last part (a recipe
- * needs at least one) and ignores an out-of-range index; both return a copy
- * unchanged. Pure.
+ * The draft without part `index`, and without any other part's step links to
+ * its rows. Refuses to remove the last part (a recipe needs at least one) and
+ * ignores an out-of-range index; both return a copy unchanged. Pure.
  */
 export function removePart(draft: RecipeDraft, index: number): RecipeDraft {
   if (draft.parts.length <= 1 || index < 0 || index >= draft.parts.length) {
     return { ...draft, parts: draft.parts.slice() };
   }
-  return { ...draft, parts: draft.parts.filter((_, i) => i !== index) };
+  // A step of another part may link a row of this one (decisions.md row 228):
+  // those links go with the rows, rather than dangle until the server drops them.
+  const gone = new Set(draft.parts[index]!.ingredients.flatMap((row) => (row.id === undefined ? [] : [row.id])));
+  const parts = draft.parts
+    .filter((_, i) => i !== index)
+    .map((part) =>
+      part.steps.some((step) => step.ingredientIds?.some((id) => gone.has(id)))
+        ? { ...part, steps: part.steps.map((step) => ({ ...step, ingredientIds: (step.ingredientIds ?? []).filter((id) => !gone.has(id)) })) }
+        : part
+    );
+  return { ...draft, parts };
 }
 
 /** The draft with part `from` moved to `to`. Same rules as `moveItem`. Pure. */

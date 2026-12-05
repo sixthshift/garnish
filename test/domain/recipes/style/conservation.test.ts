@@ -204,13 +204,13 @@ describe("a metric and imperial pair is one quantity written twice", () => {
 
   test("dropping the metric half still fails: it is the one the household keeps", () => {
     const check = checkPart(original, restyledPart("", ["Heat the oven to 350°F and bake for 20 minutes."], 1));
-    expect(check.missingFacts).toEqual(["180c"]);
+    expect(check.missingFacts).toEqual(["180°C"]);
     expect(check.ok).toBe(false);
   });
 
   test("an imperial figure with no metric twin in its step is a quantity of its own", () => {
     const lone: OriginalPart = { name: "", ingredients: [], steps: [{ text: "Preheat to 425F." }] };
-    expect(checkPart(lone, restyledPart("", ["Preheat the oven."])).missingFacts).toEqual(["425f"]);
+    expect(checkPart(lone, restyledPart("", ["Preheat the oven."])).missingFacts).toEqual(["425F"]);
   });
 
   test("grams beside ounces pair the same way", () => {

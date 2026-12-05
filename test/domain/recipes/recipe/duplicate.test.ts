@@ -7,6 +7,8 @@ import { type Recipe, recipeInputSchema } from "../../../../src/domain/recipes/r
 
 const id = () => crypto.randomUUID();
 
+const FLOUR = id();
+
 const tart: Recipe = {
   id: id(),
   slug: "lemon-tart",
@@ -32,7 +34,7 @@ const tart: Recipe = {
       name: "Pastry",
       ingredients: [
         {
-          id: id(),
+          id: FLOUR,
           quantity: 200,
           quantityMax: null,
           unit: null,
@@ -43,7 +45,16 @@ const tart: Recipe = {
           alternatives: [],
         },
       ],
-      steps: [{ id: id(), text: "Rub in the butter.", title: "", summary: "", ingredientIds: [], image: null }],
+      steps: [
+        {
+          id: id(),
+          text: "Rub in the butter.",
+          title: "Make the pastry",
+          summary: "Cold hands help.",
+          ingredientIds: [FLOUR],
+          image: "33333333-3333-4333-8333-333333333333.jpg",
+        },
+      ],
     },
     { id: id(), name: "", ingredients: [], steps: [{ id: id(), text: "Serve cold.", title: "", summary: "", ingredientIds: [], image: null }] },
   ],
@@ -78,11 +89,24 @@ describe("duplicateInput", () => {
     expect(copy.id).toBeUndefined();
   });
 
-  test("drops every child id so the insert cannot collide", () => {
+  test("gives every child a new id, or none, so the insert cannot collide", () => {
     expect(copy.notes?.every((note) => note.id === undefined)).toBe(true);
     expect(copy.parts.every((component) => component.id === undefined)).toBe(true);
-    expect(copy.parts.flatMap((component) => component.ingredients ?? []).every((row) => row.id === undefined)).toBe(true);
-    expect(copy.parts.flatMap((part) => part.steps ?? []).every((step) => step.id === undefined)).toBe(true);
+    const old = new Set(tart.parts.flatMap((part) => [...part.ingredients.map((row) => row.id), ...part.steps.map((step) => step.id)]));
+    const fresh = copy.parts.flatMap((part) => [...(part.ingredients ?? []).map((row) => row.id), ...(part.steps ?? []).map((step) => step.id)]);
+    expect(fresh.every((childId) => childId !== undefined && !old.has(childId))).toBe(true);
+    expect(new Set(fresh).size).toBe(fresh.length);
+  });
+
+  test("keeps each step whole: its title, summary and photo, and its links, pointed at the copy's rows", () => {
+    const step = copy.parts[0]!.steps![0]!;
+    expect(step).toMatchObject({
+      title: "Make the pastry",
+      text: "Rub in the butter.",
+      summary: "Cold hands help.",
+      image: "33333333-3333-4333-8333-333333333333.jpg",
+    });
+    expect(step.ingredientIds).toEqual([copy.parts[0]!.ingredients![0]!.id]);
   });
 
   test("resets what records what happened to the original", () => {
@@ -105,8 +129,8 @@ describe("duplicateInput", () => {
     expect(copy.notes).toEqual([{ title: "Tip", text: "Chill the pastry." }]);
     expect(copy.parts[0]?.name).toBe("Pastry");
     expect(copy.parts[0]?.ingredients?.[0]).toMatchObject({ quantity: 200, note: "sifted", originalText: "200 g flour", fixed: true });
-    expect(copy.parts[0]?.steps).toEqual([{ text: "Rub in the butter." }]);
-    expect(copy.parts[1]?.steps).toEqual([{ text: "Serve cold." }]);
+    expect(copy.parts[0]?.steps?.map((step) => step.text)).toEqual(["Rub in the butter."]);
+    expect(copy.parts[1]?.steps).toEqual([{ id: expect.any(String), title: "", text: "Serve cold.", summary: "", image: null, ingredientIds: [] }]);
   });
 
   test("does not mutate the recipe it copies", () => {

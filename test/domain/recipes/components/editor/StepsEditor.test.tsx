@@ -28,6 +28,7 @@ import {
   moveStep,
   newStep,
   type RecipeDraft,
+  removePart,
   removeStep,
   renamePart,
   setStepImage,
@@ -792,6 +793,29 @@ describe("StepsEditor ingredient picker (M28.3)", () => {
     const html = renderToString(<StepsEditor draft={focaccia()} pi={0} onChange={() => {}} />);
     expect(html).not.toContain("ingredients");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Suggest links</);
+  });
+
+  test("a part with no ingredients of its own may still suggest links to the recipe's other rows (decisions.md row 228)", () => {
+    let draft = addPart(pastry(), "To serve");
+    draft = addStep(draft, 1, "Dust with the flour.");
+    const html = renderToString(<StepsEditor draft={draft} pi={1} onChange={() => {}} />);
+    expect(html).toContain(">Suggest links<");
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Suggest links</);
+    // And what it suggests is the other part's row.
+    expect(links(suggestPartLinks(draft, 1).draft, 1)).toEqual([[rowIds(draft)[0]]]);
+  });
+
+  test("removing a part takes the other parts' links to its rows with it", () => {
+    let draft = addPart(pastry(), "Glaze");
+    draft = addIngredient(draft, 1);
+    draft = updateIngredient(draft, 1, 0, { quantity: 1, food: foodReference({ name: "egg" }) });
+    const egg = draft.parts[1]!.ingredients[0]!.id!;
+    const [flour] = rowIds(draft);
+    draft = linkIngredient(linkIngredient(draft, 0, 2, egg), 0, 2, flour!);
+    expect(links(draft)[2]).toEqual([egg, flour]);
+    const removed = removePart(draft, 1);
+    expect(removed.parts).toHaveLength(1);
+    expect(links(removed)[2]).toEqual([flour]);
   });
 
   test("Suggest links sits in the header beside Split all", () => {

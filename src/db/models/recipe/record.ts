@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { type Facets, type ParsedRecipeInput, type Recipe, type SubRecipe, suggestLinks } from "../../../domain/recipes/recipe";
 import { placesEveryRow } from "../../../domain/recipes/style";
+import { Conflict } from "../../../server/core/errors";
 import type { Db, Executor } from "../../connection/client";
 import { nowUtc } from "../columns";
 import type { FoodRepository } from "../food/repo";
@@ -86,13 +87,35 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
    * rows cascade away, and `suggestLinks` runs over each part's new steps with
    * the whole recipe's rows — the same matcher the editor and the importer use, which is the
    * best available answer for a sentence nobody has linked by hand. A step
-   * photo belongs to the step row it was attached to, and a rewrite may merge
-   * two steps or split one, so there is no honest way to carry a photo across:
-   * photos on replaced steps are lost. That is accepted — the restyle is shown
-   * on the Style page and saved by a press.
+   * the layout keeps word for word keeps its row instead: its id, its photo
+   * and the links it had. A step rewritten in the same place — the part
+   * kept, its step count unchanged — keeps its id and photo with fresh links.
+   * Any other step is new, and a photo on a step that went is no longer named
+   * (the caller deletes the file once nothing names it).
    */
   function layOut(tx: Executor, layout: readonly SourcePart[]): void {
     const old = partRows();
+    const oldSteps = dz
+      .select({ id: step.id, partId: step.partId, text: step.text, image: step.image })
+      .from(step)
+      .innerJoin(part, eq(part.id, step.partId))
+      .where(eq(part.recipeId, id))
+      .orderBy(asc(part.position), asc(step.position))
+      .all();
+    const oldLinks = new Map<string, string[]>();
+    for (const link of dz
+      .select({ stepId: stepIngredient.stepId, ingredientId: stepIngredient.ingredientId })
+      .from(stepIngredient)
+      .where(
+        inArray(
+          stepIngredient.stepId,
+          oldSteps.map((s) => s.id)
+        )
+      )
+      .orderBy(asc(stepIngredient.position))
+      .all()) {
+      oldLinks.set(link.stepId, [...(oldLinks.get(link.stepId) ?? []), link.ingredientId]);
+    }
     const fold = (name: string) => name.trim().toLowerCase();
     const free = new Set(old.map((row) => row.id));
     const byName = layout.map((entry) => {
@@ -141,9 +164,29 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         return { id: rowId, food: foodId === null ? null : (foods.get(foodId) ?? null) };
       })
     );
+    // Every old step goes first, so a kept id is free to be inserted again in
+    // whichever part it now sits; links cascade from the step.
+    for (const partId of partIds) tx.delete(step).where(eq(step.partId, partId)).run();
+    const words = (text: string) => text.trim().replace(/\s+/g, " ");
+    const unused = new Set(oldSteps.map((s) => s.id));
+    /** The old step a new one keeps: the same words anywhere, else the same place in a kept part of as many steps. */
+    const keptStep = (partId: string, stepPosition: number, count: number, text: string) => {
+      const same = oldSteps.find((s) => unused.has(s.id) && words(s.text) === words(text) && words(text) !== "");
+      if (same) {
+        unused.delete(same.id);
+        return { ...same, links: oldLinks.get(same.id) ?? null };
+      }
+      const before = oldSteps.filter((s) => s.partId === partId);
+      const placed = before.length === count ? before[stepPosition] : undefined;
+      if (placed && unused.has(placed.id)) {
+        unused.delete(placed.id);
+        return { ...placed, links: null };
+      }
+      return null;
+    };
+
     layout.forEach((entry, position) => {
       const partId = partIds[position]!;
-      tx.delete(step).where(eq(step.partId, partId)).run(); // links cascade from the step
       // The linker reads the label and the supporting line with the text: a row
       // named only in a step's label is still a row that step uses. Its own
       // part's rows first, then the rest of the recipe's (decisions.md row 228).
@@ -158,13 +201,25 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         },
         laidOut.flatMap((own, i) => (i === position ? [] : own))
       );
+      const present = new Set(rows.keys());
       linked.forEach((s, stepPosition) => {
         const written = entry.steps[stepPosition]!;
+        const kept = keptStep(partId, stepPosition, entry.steps.length, written.text);
+        const stepId = kept?.id ?? s.id;
         tx.insert(step)
-          .values({ id: s.id, partId, position: stepPosition, title: written.title, text: written.text, summary: written.summary, image: null })
+          .values({
+            id: stepId,
+            partId,
+            position: stepPosition,
+            title: written.title,
+            text: written.text,
+            summary: written.summary,
+            image: kept?.image ?? null,
+          })
           .run();
-        s.ingredientIds.forEach((ingredientId, i) => {
-          tx.insert(stepIngredient).values({ stepId: s.id, ingredientId, position: i }).run();
+        const links = kept?.links?.filter((ingredientId) => present.has(ingredientId)) ?? s.ingredientIds;
+        links.forEach((ingredientId, i) => {
+          tx.insert(stepIngredient).values({ stepId, ingredientId, position: i }).run();
         });
       });
     });
@@ -178,17 +233,24 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
     id,
 
     /**
-     * Replace the recipe with `doc`, keeping its id, slug and created_at.
+     * Replace the recipe with `doc`, keeping its id, slug, created_at and
+     * last-made date (only a logged cook moves that, `timelineRepository`).
      * Children are deleted and re-inserted in the same transaction. Null when the id is unknown.
+     *
+     * With `expectedUpdatedAt` — the stamp of the copy the caller edited — a
+     * recipe saved since then is not overwritten: a `Conflict` is thrown and
+     * nothing changes.
      */
-    replace(doc: ParsedRecipeInput): Recipe | null {
+    replace(doc: ParsedRecipeInput, expectedUpdatedAt?: string): Recipe | null {
       const current = rowById(id);
       if (!current) return null;
+      if (expectedUpdatedAt !== undefined && current.updatedAt !== expectedUpdatedAt) throw new Conflict();
+      const { lastMade: _lastMade, ...values } = recipeValues(doc);
       dz.transaction((tx) => {
         // Mealie: the slug follows the name only when the name changes.
         const slug = current.name === doc.name ? current.slug : slugFor(doc.name, id);
         tx.update(recipe)
-          .set({ slug, ...recipeValues(doc), updatedAt: nowUtc })
+          .set({ slug, ...values, updatedAt: nowUtc })
           .where(eq(recipe.id, id))
           .run();
         writeChildren(tx, id, doc);
@@ -313,6 +375,14 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         .from(step)
         .where(and(eq(step.id, stepId), inArray(step.partId, ownParts())))
         .all().length > 0,
+
+    /** One step's image file name, or null when it has none or is not this recipe's. */
+    stepImage: (stepId: string): string | null =>
+      dz
+        .select({ image: step.image })
+        .from(step)
+        .where(and(eq(step.id, stepId), inArray(step.partId, ownParts())))
+        .get()?.image ?? null,
 
     /**
      * Set one step's image file name (null clears it), leaving the recipe's

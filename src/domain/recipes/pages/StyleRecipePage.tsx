@@ -59,48 +59,49 @@ export function StyleRecipePage() {
           </Link>
         }
       />
+      {/* Restoring asks no model: it puts back the copy the restyle kept, so it is offered with or without one. */}
+      {recipe.restyledAt !== null && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="style-restore">
+          <Muted as="span" className="grow text-sm">
+            {confirmingRestore
+              ? "The author’s steps come back and this recipe’s restyle is dropped."
+              : aiAvailable
+                ? "These steps are already restyled; a new run starts from them."
+                : "These steps are restyled."}
+          </Muted>
+          {confirmingRestore ? (
+            <>
+              <Button type="button" size="sm" variant="solid" intent="danger" disabled={restoring} onClick={() => void restore()}>
+                {restoring ? "Restoring…" : "Restore"}
+              </Button>
+              <Button type="button" size="sm" variant="ghost" intent="neutral" disabled={restoring} onClick={() => setConfirmingRestore(false)}>
+                Keep the restyle
+              </Button>
+            </>
+          ) : (
+            <Button type="button" size="sm" variant="outline" intent="neutral" onClick={() => setConfirmingRestore(true)}>
+              Restore original steps
+            </Button>
+          )}
+        </div>
+      )}
       {!aiAvailable ? (
         <Message intent="neutral" title="No model is configured" data-testid="style-unavailable">
           Restyling needs a model. Set AI_PROVIDER and its key on the server (Settings › AI says which), then come back.
         </Message>
       ) : (
-        <>
-          {recipe.restyledAt !== null && (
-            <div className="flex flex-wrap items-center gap-2" data-testid="style-restore">
-              <Muted as="span" className="grow text-sm">
-                {confirmingRestore
-                  ? "The author’s steps come back and this recipe’s restyle is dropped."
-                  : "These steps are already restyled; a new run starts from them."}
-              </Muted>
-              {confirmingRestore ? (
-                <>
-                  <Button type="button" size="sm" variant="solid" intent="danger" disabled={restoring} onClick={() => void restore()}>
-                    {restoring ? "Restoring…" : "Restore"}
-                  </Button>
-                  <Button type="button" size="sm" variant="ghost" intent="neutral" disabled={restoring} onClick={() => setConfirmingRestore(false)}>
-                    Keep the restyle
-                  </Button>
-                </>
-              ) : (
-                <Button type="button" size="sm" variant="outline" intent="neutral" onClick={() => setConfirmingRestore(true)}>
-                  Restore original steps
-                </Button>
-              )}
-            </div>
-          )}
-          <StyleSpace
-            key={recipe.id}
-            parts={recipe.parts}
-            run={(ruleIds) => restyleSteps({ data: { id: recipe.id, ruleIds } })}
-            onSave={save}
-            saveLabels={{ rewrite: "Save in house style", original: "Keep as written" }}
-            secondary={
-              <Button type="button" variant="ghost" intent="neutral" onClick={() => void back()}>
-                Cancel
-              </Button>
-            }
-          />
-        </>
+        <StyleSpace
+          key={recipe.id}
+          parts={recipe.parts}
+          run={(ruleIds) => restyleSteps({ data: { id: recipe.id, ruleIds } })}
+          onSave={save}
+          saveLabels={{ rewrite: "Save in house style", original: "Keep as written" }}
+          secondary={
+            <Button type="button" variant="ghost" intent="neutral" onClick={() => void back()}>
+              Cancel
+            </Button>
+          }
+        />
       )}
     </Page>
   );

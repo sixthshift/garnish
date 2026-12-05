@@ -191,13 +191,42 @@ export function factsOf(steps: readonly string[]): string[] {
 }
 
 /**
+ * Each fact of `prose` as the author wrote it, the first time it is written:
+ * "160c" is "160°C", "0.5tsp" is "0.5 tsp", "7min" (of a range) is "5–7
+ * minutes". What a finding shows, since the normalised token is the check's
+ * own spelling and nobody wrote it. Pure.
+ */
+export function factSpans(prose: readonly string[]): Map<string, string> {
+  const spans = new Map<string, string>();
+  for (const step of prose) {
+    const withoutReferences = withoutAsides(step.replace(ENUMERATOR, "")).replace(REFERENCE, " ");
+    for (const match of withoutReferences.matchAll(FACT)) {
+      const unit = normaliseUnit(match[3]);
+      // A word that is not a unit is prose that happened to follow the number: it is not part of the fact.
+      const span = (unit === null && match[3] !== undefined ? match[0].slice(0, match[0].length - match[3].length) : match[0]).trim().replace(/\.$/u, "");
+      for (const raw of match[2] === undefined ? [match[1]!] : [match[1]!, match[2]]) {
+        const token = normaliseNumber(raw) + (unit ?? "");
+        if (!spans.has(token)) spans.set(token, span);
+      }
+    }
+  }
+  return spans;
+}
+
+/**
  * The author's sentence a fact was read from — the first sentence of `prose`
  * whose facts include it — so a lost "0.5tsp" can be shown as the words it
- * was in. Null when none has it. Pure.
+ * was in. The fact may be given as its token or as the author's words for it
+ * (`factSpans`). Null when none has it. Pure.
  */
 export function sentenceWithFact(prose: readonly string[], fact: string): string | null {
+  const tokens = factsOf([fact]);
+  const wanted = tokens.length > 0 ? tokens : [fact];
   for (const text of prose) {
-    for (const sentence of text.split(/(?<=[.!?])\s+/)) if (factsOf([sentence]).includes(fact)) return sentence.trim();
+    for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+      const facts = factsOf([sentence]);
+      if (facts.includes(fact) || wanted.every((token) => facts.includes(token))) return sentence.trim();
+    }
   }
   return null;
 }

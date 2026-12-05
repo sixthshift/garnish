@@ -37,7 +37,8 @@ export type RecipeFormProps = {
    * the edit link carried one, is only used to send Cancel back to the same
    * scale on the view page.
    */
-  existing?: { id: string; slug: string; servings?: number };
+  /** The recipe being edited; `updatedAt` is the stamp it was loaded with, so a save never overwrites a newer one. */
+  existing?: { id: string; slug: string; servings?: number; updatedAt?: string };
   /** Override the detected online state (tests). Writes are refused offline; nothing is queued. */
   online?: boolean;
   /**

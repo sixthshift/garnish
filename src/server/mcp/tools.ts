@@ -15,6 +15,7 @@ import { type RecipeSummary, scaledForServings } from "../../domain/recipes/reci
 import { recipeAdditions, shoppingItemInputSchema, shoppingItemLabel } from "../../domain/shopping/shopping";
 import { VERSION } from "../../lib/version";
 import ai from "../ai/provider";
+import { loggedImageRefs, recipeImageRefs, releaseImages } from "../core/imageRefs";
 import { importFromUrl } from "../import/fromUrl";
 import { importer } from "../import/importer";
 import { withRotatedChoices } from "../plan/choices";
@@ -263,6 +264,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer:
           const { doc, report } = documentFromMcp(input, vocabulary(), current);
           const stored = recipes.ref(current.id).replace(parseDocument(doc));
           if (!stored) return fail("The recipe was deleted while it was being changed.");
+          releaseImages(recipeImageRefs(current));
           return ok({ recipe: recipeForMcp(stored), ...report });
         } catch (error) {
           return fail(`The recipe was not changed: ${reason(error)}`);
@@ -360,7 +362,9 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer:
         const doc = findRecipe(id);
         if (!doc) return fail(`No recipe has the id or slug "${id}".`);
         const backup = await backupBeforeDelete();
+        const photos = [...recipeImageRefs(doc), ...loggedImageRefs(doc.id)];
         recipes.remove(doc.id);
+        releaseImages(photos);
         return ok({ deleted: doc.name, backup: backup ?? "covered by the backup taken in the last ten minutes" });
       }
     );

@@ -959,6 +959,58 @@ test("a part the editor adds after a restyle is kept by a restore, after the aut
   expect(restored.parts[3]!.steps.map((step) => step.text)).toEqual(["Grate over parmesan."]);
 });
 
+test("a restyle keeps a step's row and photo where it kept the step: word for word anywhere, or in its place in a part of as many steps", () => {
+  const created = repo.create(recipeInputSchema.parse(fullDoc));
+  const photo = (stepId: string) => `${stepId}.jpg`;
+  for (const part of created.parts) for (const step of part.steps) repo.ref(created.id).setStepImage(step.id, photo(step.id));
+  const [pasta, sauce, finish] = created.parts.map((part) => part.steps[0]!);
+
+  const after = repo
+    .ref(created.id)
+    .restyle([
+      restyledPart("Pasta", ["Bring a pot to the boil.", "Boil the pasta."], [0, 1]),
+      restyledPart("Sauce", ["Melt the cold butter over a low heat."], [2]),
+      restyledPart("", ["Bring the two together."], []),
+    ])!;
+
+  const [newPasta, newSauce, newFinish] = after.parts;
+  // Pasta's step is kept word for word, though it moved down a place: its row, photo and links stay.
+  expect(newPasta!.steps[1]).toMatchObject({ id: pasta!.id, image: photo(pasta!.id), ingredientIds: pasta!.ingredientIds });
+  expect(newPasta!.steps[0]!.image).toBeNull();
+  // Sauce's and the main body's are rewritten in place, one step for one: the photo stays on the rewrite.
+  expect(newSauce!.steps[0]).toMatchObject({ id: sauce!.id, image: photo(sauce!.id), text: "Melt the cold butter over a low heat." });
+  expect(newFinish!.steps[0]).toMatchObject({ id: finish!.id, image: photo(finish!.id) });
+
+  // And back: the restore keeps them too.
+  const restored = repo.ref(created.id).restore()!;
+  expect(restored.parts.map((part) => part.steps.map((step) => step.image))).toEqual([[photo(pasta!.id)], [photo(sauce!.id)], [photo(finish!.id)]]);
+});
+
+// Optimistic concurrency (a save names the copy it edited) and last-made (a logged cook's alone).
+
+test("replace with the stamp it was read at writes; with an older stamp it throws and changes nothing", () => {
+  const created = repo.create(recipeInputSchema.parse(minimal("Toast")));
+  const first = repo.ref(created.id).replace(recipeInputSchema.parse(minimal("Cheese toast")), created.updatedAt)!;
+  expect(first.name).toBe("Cheese toast");
+
+  db.run("UPDATE recipe SET updated_at = '2099-01-01T00:00:00.000Z' WHERE id = ?", [created.id]);
+  expect(() => repo.ref(created.id).replace(recipeInputSchema.parse(minimal("Stale toast")), first.updatedAt)).toThrow(
+    "This recipe changed elsewhere — reload"
+  );
+  expect(repo.getById(created.id)!.name).toBe("Cheese toast");
+  // Without a stamp (the MCP connector, the cook's review) the save is not checked.
+  expect(repo.ref(created.id).replace(recipeInputSchema.parse(minimal("Toast again")))!.name).toBe("Toast again");
+});
+
+test("replace never writes last_made: a stale document cannot undo a logged cook", () => {
+  const created = repo.create(recipeInputSchema.parse(minimal("Toast")));
+  db.run("UPDATE recipe SET last_made = '2026-12-01T00:00:00.000Z' WHERE id = ?", [created.id]);
+  const saved = repo.ref(created.id).replace(recipeInputSchema.parse(minimal("Toast", { lastMade: null })))!;
+  expect(saved.lastMade).toBe("2026-12-01T00:00:00.000Z");
+  const later = repo.ref(created.id).replace(recipeInputSchema.parse(minimal("Toast", { lastMade: "2027-01-01T00:00:00.000Z" })))!;
+  expect(later.lastMade).toBe("2026-12-01T00:00:00.000Z");
+});
+
 // Facets (decisions.md row 209): seven layers of fixed values, each a set.
 
 test("facets round-trip through create, update and the list summary, in each list's own order, and default to none said", () => {

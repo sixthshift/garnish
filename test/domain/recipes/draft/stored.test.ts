@@ -3,7 +3,16 @@
 // the draft in state and calls these three functions, so a save clearing the
 // key is a `clearDraft` call and is asserted here.
 import { describe, expect, test } from "vitest";
-import { clearDraft, draftKey, draftNoticeText, formatSavedAt, getDraft, putDraft } from "../../../../src/domain/recipes/draft/stored";
+import {
+  clearDraft,
+  draftKey,
+  draftNoticeText,
+  findNewDraft,
+  formatSavedAt,
+  getDraft,
+  newDraftId,
+  putDraft,
+} from "../../../../src/domain/recipes/draft/stored";
 import type { RemovableStorage } from "../../../../src/lib/storage";
 import { memoryStorage } from "../../../helpers/storage";
 
@@ -35,6 +44,39 @@ describe("draftKey", () => {
     expect(draftKey()).toBe("garnish.draft.new");
     expect(draftKey(null)).toBe("garnish.draft.new");
     expect(draftKey("")).toBe("garnish.draft.new");
+  });
+});
+
+describe("a new recipe's draft, one a tab", () => {
+  test("each tab gets its own id, kept in its session storage so a reload finds it", () => {
+    const tabA = memoryStorage();
+    const tabB = memoryStorage();
+    const a = newDraftId(tabA, () => "aaaa");
+    expect(a).toBe("new.aaaa");
+    expect(newDraftId(tabA, () => "other")).toBe("new.aaaa");
+    expect(newDraftId(tabB, () => "bbbb")).toBe("new.bbbb");
+    expect(draftKey(a)).toBe("garnish.draft.new.aaaa");
+    // No session storage (the server, a locked-down frame): the shared key.
+    expect(newDraftId(undefined)).toBe("new");
+    expect(newDraftId(throwingStorage())).toBe("new");
+  });
+
+  test("two tabs writing new recipes keep a draft each", () => {
+    const storage = memoryStorage();
+    putDraft(storage, "new.aaaa", draft({ name: "Lemon tart" }), false, "2026-09-11T05:04:00.000Z");
+    putDraft(storage, "new.bbbb", draft({ name: "Focaccia" }), false, "2026-09-11T05:05:00.000Z");
+    expect(findNewDraft(storage, "new.aaaa")?.stored.draft.name).toBe("Lemon tart");
+    expect(findNewDraft(storage, "new.bbbb")?.stored.draft.name).toBe("Focaccia");
+  });
+
+  test("a tab with none of its own is offered the newest another tab left, or the shared key's, so a closed tab's draft is recoverable", () => {
+    const storage = memoryStorage();
+    expect(findNewDraft(storage, "new.cccc")).toBeNull();
+    putDraft(storage, undefined, draft({ name: "From before" }), false, "2026-09-10T05:04:00.000Z");
+    expect(findNewDraft(storage, "new.cccc")).toMatchObject({ id: "new", stored: { draft: { name: "From before" } } });
+    putDraft(storage, "new.aaaa", draft({ name: "Lemon tart" }), false, "2026-09-11T05:04:00.000Z");
+    putDraft(storage, recipeId, draft({ name: "An edit" }), false, "2026-09-12T05:04:00.000Z");
+    expect(findNewDraft(storage, "new.cccc")).toMatchObject({ id: "new.aaaa", stored: { draft: { name: "Lemon tart" } } });
   });
 });
 

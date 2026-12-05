@@ -6,6 +6,8 @@ import {
   type Backup,
   type BackupCounts,
   countsOf,
+  type ImageKind,
+  imageFileOf,
   MISSING_IMAGES_FILE,
 } from "../../app/features/settings/model/backup";
 import type { BackupBody, BackupRepository } from "../../db/models/backup/repo";
@@ -18,13 +20,20 @@ export type TakenBackup = { bytes: Uint8Array; createdAt: Date; counts: BackupCo
 /**
  * Every image the body names, read from under `root` (the data directory: a
  * backup's image paths are its layout). A path whose file is gone is set to
- * null in the body, so the backup never names a file it does not carry.
+ * null in the body, so the backup never names a file it does not carry. A
+ * path that is not a stored file of its kind's folder (`images/…/<uuid>.<ext>`)
+ * is never opened — a row naming `../../garnish.db` cannot put the database,
+ * or anything else outside `images/`, into the zip — and counts as missing.
  */
 async function collectImages(body: BackupBody, root: string): Promise<{ files: ZipInput[]; missing: string[] }> {
   const files: ZipInput[] = [];
   const missing: string[] = [];
-  const read = async (path: string | null): Promise<string | null> => {
+  const read = async (path: string | null, kind: ImageKind): Promise<string | null> => {
     if (path === null) return null;
+    if (imageFileOf(kind, path) === null) {
+      missing.push(path);
+      return null;
+    }
     const file = Bun.file(join(root, path));
     if (!(await file.exists())) {
       missing.push(path);
@@ -34,10 +43,10 @@ async function collectImages(body: BackupBody, root: string): Promise<{ files: Z
     return path;
   };
   for (const recipe of body.recipes) {
-    recipe.image = await read(recipe.image);
-    for (const part of recipe.parts) for (const step of part.steps) step.image = await read(step.image);
+    recipe.image = await read(recipe.image, "recipe");
+    for (const part of recipe.parts) for (const step of part.steps) step.image = await read(step.image, "step");
   }
-  for (const event of body.timeline) event.image = await read(event.image);
+  for (const event of body.timeline) event.image = await read(event.image, "timeline");
   return { files, missing };
 }
 

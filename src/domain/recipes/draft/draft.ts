@@ -84,21 +84,3 @@ export function draftFromInput(input: ParsedRecipeInput): RecipeDraft {
     })),
   };
 }
-
-/**
- * Does the draft have anything in the Details section — yield, times, tags or
- * a source? A new recipe has none of it, which is why the section opens
- * folded; an existing one usually has some, and a field you cannot see is a
- * field you will forget to change. Pure.
- */
-export function hasDetails(draft: RecipeDraft): boolean {
-  return (
-    draft.recipeYieldQuantity > 0 ||
-    draft.yieldUnit !== null ||
-    draft.recipeYield.trim() !== "" ||
-    draft.prepTime !== null ||
-    draft.performTime !== null ||
-    draft.tags.length > 0 ||
-    (draft.sourceUrl ?? "").trim() !== ""
-  );
-}

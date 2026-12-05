@@ -19,6 +19,22 @@ export function isNotFoundError(error: unknown): error is NotFound {
   return error instanceof NotFound || (error instanceof Error && error.name === "NotFound");
 }
 
+/** What a stale page is told when the recipe it loaded has been saved since. */
+export const RECIPE_CHANGED = "This recipe changed elsewhere — reload";
+
+/**
+ * A write refused because the row changed since the caller read it: the
+ * optimistic check a whole-document save makes, so a stale page cannot
+ * overwrite a newer save. The message is what the screen shows.
+ */
+export class Conflict extends Error {
+  override readonly name = "Conflict";
+
+  constructor(message: string = RECIPE_CHANGED) {
+    super(message);
+  }
+}
+
 /** Unwrap a repository's `T | null`, throwing NotFound on null. */
 export function required<T>(value: T | null | undefined, entity: string, id: string): T {
   if (value === null || value === undefined) throw new NotFound(entity, id);

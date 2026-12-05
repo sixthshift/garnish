@@ -12,7 +12,8 @@ import { partsWithSteps, promptParts, restylePrompt } from "./restylePrompt";
 
 if (import.meta.main) {
   const flags = parseLabFlags(process.argv.slice(2), modelFor("restyle"));
-  const db = await openLabDb(LAB_USAGE);
+  // The lab writes nothing: read-only, so it cannot touch the live database it reads.
+  const db = await openLabDb(LAB_USAGE, { readonly: true });
   try {
     const recipes = recipeRepository(db);
     const byName = recipes.query({ by: "name", name: flags.recipe })[0];

@@ -9,7 +9,7 @@ import { describe, expect, test, vi } from "vitest";
 import { createRecipe, getRecipe } from "../../../../../src/api/rpc/recipes";
 import { RecipeForm, type RecipeFormProps } from "../../../../../src/domain/recipes/components/editor/RecipeForm";
 import { parseAmount, parseMinutes, saveNotice } from "../../../../../src/domain/recipes/components/editor/recipeFormText";
-import { clearDraft, draftFromRecipe, emptyDraft, hasDetails, isDirty, putDraft, tagsFromNames, validateDraft } from "../../../../../src/domain/recipes/draft";
+import { clearDraft, draftFromRecipe, emptyDraft, isDirty, putDraft, tagsFromNames, validateDraft } from "../../../../../src/domain/recipes/draft";
 import { noFacets, type Recipe, recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
 import { renderRoute } from "../../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../../helpers/server";
@@ -296,32 +296,6 @@ describe("isDirty", () => {
     expect(isDirty(initial, { ...initial, rating: null })).toBe(true);
     expect(isDirty({ ...initial, id: undefined }, initial)).toBe(true);
     expect(isDirty({ ...emptyDraft(), parts: [] }, { ...emptyDraft(), parts: [] })).toBe(false);
-  });
-});
-
-describe("hasDetails", () => {
-  test("a blank recipe has nothing in Details, so it opens folded", () => {
-    expect(hasDetails(emptyDraft())).toBe(false);
-  });
-
-  test.each([
-    ["recipeYieldQuantity", { recipeYieldQuantity: 12 }],
-    ["yieldUnit", { yieldUnit: gram }],
-    ["recipeYield", { recipeYield: "muffins" }],
-    ["prepTime", { prepTime: 20 }],
-    ["performTime", { performTime: 40 }],
-    ["tags", { tags: [weeknight] }],
-    ["sourceUrl", { sourceUrl: "https://example.test/x" }],
-  ])("any of %s opens it", (_field, patch) => {
-    expect(hasDetails({ ...emptyDraft(), ...patch })).toBe(true);
-  });
-
-  test("what is not in Details does not open it", () => {
-    expect(hasDetails({ ...emptyDraft(), name: "Toast", description: "Hot bread", recipeServings: 4, rating: 5 })).toBe(false);
-  });
-
-  test("a zero yield and a blank source are not values", () => {
-    expect(hasDetails({ ...emptyDraft(), recipeYieldQuantity: 0, recipeYield: "  ", sourceUrl: "  " })).toBe(false);
   });
 });
 

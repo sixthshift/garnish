@@ -1,4 +1,4 @@
-export { draftFromInput, draftFromRecipe, emptyDraft, hasDetails, isDirty } from "./draft";
+export { draftFromInput, draftFromRecipe, emptyDraft, isDirty } from "./draft";
 export {
   addedAsNew,
   type CheckFlag,
@@ -73,7 +73,7 @@ export {
   withStepReplaced,
   withSteps,
 } from "./steps";
-export { clearDraft, draftNoticeText, getDraft, putDraft } from "./stored";
+export { clearDraft, draftNoticeText, findNewDraft, getDraft, newDraftId, putDraft } from "./stored";
 export { tagSuggestions, tickedTags } from "./tagSuggestions";
 export type { DraftIngredient, DraftNote, DraftPart, RecipeDraft } from "./types";
 export type { FieldErrors } from "./validate";

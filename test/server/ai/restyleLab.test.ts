@@ -1,7 +1,12 @@
 // The restyle lab's pure half: flags, the recipe rebuilt from the author's parts, and the report. The CLI itself is one wiring block and is not run here.
+
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
+import { databasePath, openDatabase } from "../../../src/db/connection/open";
 import type { Recipe } from "../../../src/domain/recipes/recipe";
-import { failureLine, rulesFromText } from "../../../src/server/ai/lab";
+import { failureLine, openLabDb, rulesFromText } from "../../../src/server/ai/lab";
 import type { RestyleResult } from "../../../src/server/ai/restyle";
 import { authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, reportLines } from "../../../src/server/ai/restyleLab";
 import { restyledPart } from "../../helpers/restyle";
@@ -127,5 +132,28 @@ describe("the report", () => {
   test("a failure is one line with the message", () => {
     expect(failureLine("lite", 60, new Error("The model took too long to answer."))).toBe("## lite  60.0s  FAILED: The model took too long to answer.");
     expect(failureLine("lite", 0.5, "boom")).toBe("## lite  0.5s  FAILED: boom");
+  });
+});
+
+describe("openLabDb", () => {
+  test("read-only, the lab can read the household's database and cannot write to it", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "garnish-lab-"));
+    const before = process.env.DATA_DIR;
+    process.env.DATA_DIR = dir;
+    try {
+      const live = openDatabase(databasePath(dir));
+      live.exec("CREATE TABLE note (text TEXT)");
+      live.exec("INSERT INTO note VALUES ('kept')");
+      live.close();
+
+      const db = await openLabDb(LAB_USAGE, { readonly: true });
+      expect(db.query<{ text: string }, []>("SELECT text FROM note").all()).toEqual([{ text: "kept" }]);
+      expect(() => db.exec("INSERT INTO note VALUES ('written')")).toThrow(/readonly/i);
+      db.close();
+    } finally {
+      if (before === undefined) delete process.env.DATA_DIR;
+      else process.env.DATA_DIR = before;
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

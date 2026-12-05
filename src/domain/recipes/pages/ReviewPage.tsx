@@ -23,8 +23,9 @@ import { uploadTimelineImage } from "../../../lib/images";
 import { toastError } from "../../../lib/toast";
 import { todayIso } from "../../plan/plan";
 import { SuggestionCard } from "../components/cooking/SuggestionCard";
-import { clearCook, saveCookAndClear } from "../components/recipe/saveCook";
+import { CookPhotoError, clearCook, saveCookAndClear } from "../components/recipe/saveCook";
 import { type Decision, onceNote, type Suggestion, viewSuggestion } from "../cooking";
+import type { TimelineEvent } from "../recipe";
 
 const route = getRouteApi("/recipes/$slug/review");
 
@@ -78,6 +79,8 @@ export function ReviewPage() {
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [logged, setLogged] = useState(false);
+  // The cook a first attempt logged before its photo failed; a retry uploads the photo onto it.
+  const [loggedEvent, setLoggedEvent] = useState<TimelineEvent | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const keeping = chosen.filter((choice) => choice.decision !== "once").length;
@@ -90,12 +93,18 @@ export function ReviewPage() {
     }
     setBusy(true);
     try {
-      // Logged once: a retry after a failed keep does not log the cook again.
+      // Logged once: a retry after a failed keep does not log the cook again,
+      // and a retry after a failed photo uploads the photo onto the cook already logged.
       if (!logged) {
-        await saveCookAndClear(
-          { recipeId: recipe.id, event: { occurredOn, message: (comment ?? autoComment).trim(), image: null, servings }, photo },
-          { createEvent: (recipeId, event) => createTimelineEvent({ data: { recipeId, event } }), uploadPhoto: uploadTimelineImage }
-        );
+        try {
+          await saveCookAndClear(
+            { recipeId: recipe.id, event: { occurredOn, message: (comment ?? autoComment).trim(), image: null, servings }, photo, logged: loggedEvent },
+            { createEvent: (recipeId, event) => createTimelineEvent({ data: { recipeId, event } }), uploadPhoto: uploadTimelineImage }
+          );
+        } catch (cause) {
+          if (cause instanceof CookPhotoError) setLoggedEvent(cause.event);
+          throw cause;
+        }
         setLogged(true);
       }
       if (rating !== recipe.rating && rating !== null) await setRating({ data: { id: recipe.id, rating } });
@@ -108,7 +117,14 @@ export function ReviewPage() {
       });
       await navigate({ to: "/recipes/$slug", params: { slug: recipe.slug } });
     } catch (cause) {
-      toastError(logged ? "The cook is logged, but the changes could not be saved" : "Could not log this cook", cause);
+      toastError(
+        logged
+          ? "The cook is logged, but the changes could not be saved"
+          : cause instanceof CookPhotoError
+            ? "The cook is logged, but the photo did not upload"
+            : "Could not log this cook",
+        cause
+      );
     } finally {
       setBusy(false);
     }

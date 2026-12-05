@@ -110,7 +110,7 @@ export function StepsEditor({
         draft={draft}
         pi={pi}
         steps={steps}
-        ingredientCount={part.ingredients.length}
+        ingredientCount={draft.parts.reduce((count, each) => count + each.ingredients.length, 0)}
         disabled={disabled}
         onChange={onChange}
         onBulkAdd={() => setBulkOpen(true)}

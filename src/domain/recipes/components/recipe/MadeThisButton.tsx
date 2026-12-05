@@ -6,9 +6,9 @@ import { formatDateStamp } from "../../../../lib/dates";
 import { uploadTimelineImage } from "../../../../lib/images";
 import { useMutate } from "../../../../lib/mutate";
 import { toastError } from "../../../../lib/toast";
-import type { Recipe, TimelineEventInput } from "../../recipe";
+import type { Recipe, TimelineEvent, TimelineEventInput } from "../../recipe";
 import { MadeThisSheet } from "./MadeThisSheet";
-import { saveCookAndClear } from "./saveCook";
+import { CookPhotoError, saveCookAndClear } from "./saveCook";
 
 export type MadeThisButtonProps = {
   recipe: Pick<Recipe, "id" | "name" | "recipeServings">;
@@ -21,13 +21,20 @@ export function MadeThisButton({ recipe, defaultMessage }: MadeThisButtonProps) 
   const mutate = useMutate();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  // The cook an attempt logged before its photo failed: Save again uploads the photo onto it, not a second cook.
+  const [logged, setLogged] = useState<TimelineEvent | null>(null);
+
+  const close = () => {
+    setOpen(false);
+    setLogged(null);
+  };
 
   const save = async (input: TimelineEventInput, photo: File | null) => {
     setSaving(true);
     try {
       const event = await mutate(() =>
         saveCookAndClear(
-          { recipeId: recipe.id, event: input, photo },
+          { recipeId: recipe.id, event: input, photo, logged },
           {
             createEvent: (recipeId, created) => createTimelineEvent({ data: { recipeId, event: created } }),
             uploadPhoto: uploadTimelineImage,
@@ -35,9 +42,12 @@ export function MadeThisButton({ recipe, defaultMessage }: MadeThisButtonProps) 
         )
       );
       toast({ intent: "success", title: "Cook logged", children: formatDateStamp(event.occurredOn) });
-      setOpen(false);
+      close();
     } catch (error) {
-      toastError("Could not log this cook", error);
+      if (error instanceof CookPhotoError) {
+        setLogged(error.event);
+        toastError("The cook is logged, but the photo did not upload", error);
+      } else toastError("Could not log this cook", error);
     } finally {
       setSaving(false);
     }
@@ -51,7 +61,7 @@ export function MadeThisButton({ recipe, defaultMessage }: MadeThisButtonProps) 
       <MadeThisSheet
         open={open}
         busy={saving}
-        onCancel={() => setOpen(false)}
+        onCancel={close}
         onSave={(input, photo) => void save(input, photo)}
         defaultServings={recipe.recipeServings > 0 ? Number(recipe.recipeServings.toFixed(2)) : 1}
         defaultMessage={defaultMessage}

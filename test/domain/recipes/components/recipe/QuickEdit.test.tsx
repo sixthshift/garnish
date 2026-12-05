@@ -17,9 +17,9 @@ import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
 
 // `updateRecipe` is the only server call a save makes; the test keeps what it
 // was sent so it can be compared with the stored document.
-const sent = vi.hoisted(() => [] as Array<{ data: { id: string; doc: unknown } }>);
+const sent = vi.hoisted(() => [] as Array<{ data: { id: string; doc: unknown; expectedUpdatedAt?: string } }>);
 vi.mock("../../../../../src/api/rpc/recipes", () => ({
-  updateRecipe: (args: { data: { id: string; doc: unknown } }) => {
+  updateRecipe: (args: { data: { id: string; doc: unknown; expectedUpdatedAt?: string } }) => {
     sent.push(args);
     return Promise.resolve({});
   },
@@ -193,10 +193,12 @@ describe("saveQuickEdit", () => {
     };
 
     const next: DraftIngredient = { ...stored.parts[0]!.ingredients[0]!, quantity: 250 };
-    await saveQuickEdit(withIngredientReplaced(stored, PASTRY, PASTRY_FLOUR, next), run);
+    await saveQuickEdit(withIngredientReplaced(stored, PASTRY, PASTRY_FLOUR, next), run, stored.updatedAt);
 
     expect(sent).toHaveLength(1);
     expect(sent[0]!.data.id).toBe(stored.id);
+    // The stamp of the recipe the edit was made on, so a newer save is not overwritten.
+    expect(sent[0]!.data.expectedUpdatedAt).toBe(stored.updatedAt);
     // The document as stored, but for the one amount: parts, steps, ids and
     // the recipe's own fields all come back through untouched.
     const doc = sent[0]!.data.doc as Recipe;
@@ -219,7 +221,7 @@ describe("saveQuickEdit", () => {
     setStepTicked(storage, stored.id, FILLING_STEP, true);
     const before = getTicks(storage, stored.id);
 
-    await saveQuickEdit(withStepReplaced(stored, FILLING, FILLING_STEP, patch("Whisk until pale")), (write) => write());
+    await saveQuickEdit(withStepReplaced(stored, FILLING, FILLING_STEP, patch("Whisk until pale")), (write) => write(), stored.updatedAt);
 
     expect(getTicks(storage, stored.id)).toEqual(before);
     // And the ticked ids are still in the document that was sent.
@@ -230,7 +232,7 @@ describe("saveQuickEdit", () => {
 
   test("a document that does not validate is refused before anything is written", async () => {
     const blank: DraftIngredient = { ...stored.parts[0]!.ingredients[0]!, quantity: -1 };
-    await expect(saveQuickEdit(withIngredientReplaced(stored, PASTRY, PASTRY_FLOUR, blank), (write) => write())).rejects.toThrow();
+    await expect(saveQuickEdit(withIngredientReplaced(stored, PASTRY, PASTRY_FLOUR, blank), (write) => write(), stored.updatedAt)).rejects.toThrow();
     expect(sent).toHaveLength(0);
   });
 });

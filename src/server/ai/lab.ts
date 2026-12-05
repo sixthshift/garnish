@@ -1,14 +1,18 @@
 // What the two labs (`bun run restyle`, `bun run propose`) share: the live database, a rules file, and a timed run per model.
 
 import type { Database } from "bun:sqlite";
-import { databasePath, openDatabase } from "../../db/connection/open";
+import { databasePath, openDatabase, openDatabaseReadOnly } from "../../db/connection/open";
 import { ensureDataDir } from "../core/boot";
 
-/** The household's database, which must already exist: an empty one would answer "no such table". The app or `bun run seed` builds it. */
-export async function openLabDb(usage: string): Promise<Database> {
+/**
+ * The household's database, which must already exist: an empty one would
+ * answer "no such table". The app or `bun run seed` builds it. `readonly`
+ * opens it so that nothing the lab does can write to it.
+ */
+export async function openLabDb(usage: string, { readonly = false }: { readonly?: boolean } = {}): Promise<Database> {
   const path = databasePath(ensureDataDir());
   if (!(await Bun.file(path).exists())) throw new Error(`No database at ${path}. Start the app or run \`bun run seed\` first. ${usage}`);
-  return openDatabase(path);
+  return readonly ? openDatabaseReadOnly(path) : openDatabase(path);
 }
 
 /** The statements from a `--rules` file: one per line, blank lines and `#` comments dropped. Pure. */

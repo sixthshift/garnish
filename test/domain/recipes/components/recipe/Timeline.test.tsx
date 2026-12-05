@@ -5,7 +5,7 @@
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { clearCook, saveCook, saveCookAndClear } from "../../../../../src/domain/recipes/components/recipe/saveCook";
+import { CookPhotoError, clearCook, saveCook, saveCookAndClear } from "../../../../../src/domain/recipes/components/recipe/saveCook";
 import { saveQuickEdit } from "../../../../../src/domain/recipes/components/recipe/saveQuickEdit";
 import { TimelineList } from "../../../../../src/domain/recipes/components/recipe/Timeline";
 import { offersSaveAsNote, withNoteFromCook } from "../../../../../src/domain/recipes/components/recipe/timelineNotes";
@@ -169,6 +169,22 @@ describe("saveCook", () => {
     await saveCook({ recipeId, event: input, photo }, w);
     expect(w.uploadPhoto).toHaveBeenCalledWith(event().id, photo);
   });
+
+  test("a photo that fails after the cook is logged says so with the event, and the retry uploads onto it, logging nothing twice", async () => {
+    const w = writes();
+    w.uploadPhoto.mockRejectedValueOnce(new Error("network down"));
+    const photo = new File(["x"], "cook.png", { type: "image/png" });
+    const caught = await saveCook({ recipeId, event: input, photo }, w).catch((error: unknown) => error);
+    expect(caught).toBeInstanceOf(CookPhotoError);
+    expect((caught as CookPhotoError).event.id).toBe(event().id);
+    expect((caught as CookPhotoError).message).toContain("network down");
+
+    const retried = await saveCook({ recipeId, event: input, photo, logged: (caught as CookPhotoError).event }, w);
+    expect(retried.id).toBe(event().id);
+    expect(w.createEvent).toHaveBeenCalledTimes(1);
+    expect(w.uploadPhoto).toHaveBeenCalledTimes(2);
+    expect(w.uploadPhoto).toHaveBeenLastCalledWith(event().id, photo);
+  });
 });
 
 describe("saveCookAndClear (M25.6)", () => {
@@ -271,7 +287,7 @@ describe("saving a comment as a note", () => {
   });
 
   test("sends the stored document plus one note through updateRecipe", async () => {
-    await saveQuickEdit(withNoteFromCook(stored, event()), (write) => write());
+    await saveQuickEdit(withNoteFromCook(stored, event()), (write) => write(), stored.updatedAt);
 
     expect(sent).toHaveLength(1);
     expect(sent[0]!.data.id).toBe(stored.id);

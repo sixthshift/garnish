@@ -4,6 +4,8 @@ import recipes, { type RecipeQuery } from "../../db/models/recipe/repo";
 import { duplicateInput, facetsSchema, type RecipeSummary, recipeInputSchema, scaleRecipe } from "../../domain/recipes/recipe";
 import { NotFound, required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
+import { checkRecipeImages, loggedImageRefs, recipeImageRefs, releaseImages } from "../../server/core/imageRefs";
+import { copyImage, deleteImage, imageDir } from "../../server/core/images";
 
 const recipeId = z.uuid();
 
@@ -58,6 +60,12 @@ export const CreateRecipeInput = recipeInputSchema;
 export const UpdateRecipeInput = z.object({
   id: recipeId,
   doc: recipeInputSchema,
+  /**
+   * The `updatedAt` of the recipe the caller loaded and edited. When given, a
+   * recipe saved since is not overwritten: the save is refused with
+   * "This recipe changed elsewhere — reload".
+   */
+  expectedUpdatedAt: z.string().optional(),
 });
 
 export const DeleteRecipeInput = z.object({ id: recipeId });
@@ -130,17 +138,31 @@ export const getRecipe = createServerFn({ method: "GET" })
     return scaleRecipe(doc, data.servings);
   });
 
-/** Insert a recipe; the slug is derived from the name. Returns the stored document. */
+/** Insert a recipe; the slug is derived from the name. A photo it names must be a stored one. Returns the stored document. */
 export const createRecipe = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(CreateRecipeInput)
-  .handler(async ({ data }) => recipes.create(data));
+  .handler(async ({ data }) => {
+    checkRecipeImages(data, null);
+    return recipes.create(data);
+  });
 
-/** Replace the recipe `id` with `doc`, keeping id and created_at. Returns the stored document. */
+/**
+ * Replace the recipe `id` with `doc`, keeping id, created_at and the last-made
+ * date. Refused when `expectedUpdatedAt` is given and the recipe was saved
+ * since, and when a photo it names is not a stored one. A photo the save let
+ * go of goes from the disk once nothing names it. Returns the stored document.
+ */
 export const updateRecipe = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(UpdateRecipeInput)
-  .handler(async ({ data }) => required(recipes.ref(data.id).replace(data.doc), "recipe", data.id));
+  .handler(async ({ data }) => {
+    const before = required(recipes.getById(data.id), "recipe", data.id);
+    checkRecipeImages(data.doc, before);
+    const stored = required(recipes.ref(data.id).replace(data.doc, data.expectedUpdatedAt), "recipe", data.id);
+    releaseImages(recipeImageRefs(before));
+    return stored;
+  });
 
 /** Flip the favourite flag alone. Returns the flag as stored. Not-found for an unknown id. */
 export const setFavourite = createServerFn({ method: "POST" })
@@ -178,22 +200,40 @@ export const setRating = createServerFn({ method: "POST" })
 /**
  * Copy the recipe `id` into a new one: the same document under a new name
  * ("... (copy)") with a fresh slug and fresh child ids, no last-made date and
- * not favourited (see src/domain/recipes/recipe/duplicate.ts). Returns the stored copy.
+ * not favourited (see src/domain/recipes/recipe/duplicate.ts). Its photos are
+ * copies of the original's files under the copy's own names, so replacing or
+ * deleting one recipe's photo never takes the other's. Returns the stored copy.
  */
 export const duplicateRecipe = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(DuplicateRecipeInput)
   .handler(async ({ data }) => {
     const source = required(recipes.getById(data.id), "recipe", data.id);
-    return recipes.create(recipeInputSchema.parse(duplicateInput(source)));
+    const doc = recipeInputSchema.parse({ ...duplicateInput(source), id: crypto.randomUUID() });
+    const copied: { dir: string; file: string }[] = [];
+    const copy = (dir: string, file: string | null, id: string) => {
+      const name = copyImage(dir, file, id);
+      if (name !== null) copied.push({ dir, file: name });
+      return name;
+    };
+    doc.image = copy(imageDir("recipe"), doc.image, doc.id!);
+    for (const part of doc.parts) for (const step of part.steps) step.image = copy(imageDir("step"), step.image, step.id!);
+    try {
+      return recipes.create(doc);
+    } catch (cause) {
+      for (const { dir, file } of copied) deleteImage(dir, file);
+      throw cause;
+    }
   });
 
-/** Delete the recipe `id`. Returns the document as it was, the way Mealie does. */
+/** Delete the recipe `id`, and its photos and its cook log's once nothing else names them. Returns the document as it was, the way Mealie does. */
 export const deleteRecipe = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(DeleteRecipeInput)
   .handler(async ({ data }) => {
     const doc = required(recipes.getById(data.id), "recipe", data.id);
+    const logged = loggedImageRefs(data.id);
     if (!recipes.remove(data.id)) throw new NotFound("recipe", data.id);
+    releaseImages([...recipeImageRefs(doc), ...logged]);
     return doc;
   });

@@ -16,8 +16,10 @@ import {
   subRecipesOf,
   updateRecipe,
 } from "../../../src/api/rpc/recipes";
+import { createTimelineEvent } from "../../../src/api/rpc/timeline";
 import unitRepo from "../../../src/db/models/unit/repo";
 import { noFacets, type RecipeInput, recipeSchema, recipeSummarySchema } from "../../../src/domain/recipes/recipe";
+import { getDb } from "../../../src/server/core/db";
 import type { NotFoundData } from "../../../src/server/core/fn";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
@@ -327,4 +329,24 @@ test("subRecipesOf is empty for a recipe with no sub-recipes, and for an unknown
   const plain = await callServerFn(createRecipe, { name: "Shortcrust", parts: [{ name: "" }] } as unknown as RecipeInput);
   expect(await callServerFn(subRecipesOf, { id: plain.id })).toEqual([]);
   expect(await callServerFn(subRecipesOf, { id: MISSING_ID })).toEqual([]);
+});
+
+test("a save from a page loaded before another save is refused, and a logged cook's date survives the editor's save", async () => {
+  const shell = (name: string, extra: Partial<RecipeInput> = {}) => ({ name, parts: [{ name: "" }], ...extra }) as unknown as RecipeInput;
+  const created = await callServerFn(createRecipe, shell("Shortcrust"));
+  // An old stamp, so the next save's is certainly newer.
+  getDb().run("UPDATE recipe SET updated_at = '2026-01-01T00:00:00.000Z' WHERE id = ?", [created.id]);
+  const loaded = await callServerFn(getRecipe, { slug: created.slug });
+
+  // Another tab saves first, from the same load.
+  const newer = await callServerFn(updateRecipe, { id: created.id, doc: shell("Shortcrust, rich"), expectedUpdatedAt: loaded.updatedAt });
+  await expect(callServerFn(updateRecipe, { id: created.id, doc: shell("Shortcrust, stale"), expectedUpdatedAt: loaded.updatedAt })).rejects.toThrow(
+    "This recipe changed elsewhere — reload"
+  );
+  expect((await callServerFn(getRecipe, { slug: newer.slug })).name).toBe("Shortcrust, rich");
+
+  // A cook logged since the editor opened: its save does not take last made back.
+  await callServerFn(createTimelineEvent, { recipeId: created.id, event: { occurredOn: "2026-12-01" } });
+  const saved = await callServerFn(updateRecipe, { id: created.id, doc: shell("Shortcrust", { lastMade: null }), expectedUpdatedAt: newer.updatedAt });
+  expect(saved.lastMade).toBe("2026-12-01T00:00:00.000Z");
 });

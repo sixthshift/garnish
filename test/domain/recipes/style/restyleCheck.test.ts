@@ -79,14 +79,14 @@ describe("checkRestyle", () => {
     ["a merged step passes, and 180C matches 180°C", MERGED, { ok: true, missingFacts: [], missingFoods: [] }],
     ["a split step passes", SPLIT, { ok: true, missingFacts: [], missingFoods: [] }],
     [
-      "a dropped temperature fails, naming the fact",
+      "a dropped temperature fails, naming the fact as the author wrote it",
       restyledPart("", ["Heat the oven.", "Melt 125 g butter with 2 tbsp golden syrup.", "Add the onions and bake 20 min."], 4),
-      { ok: false, missingFacts: ["180c"] },
+      { ok: false, missingFacts: ["180°C"] },
     ],
     [
       "a changed time fails",
       restyledPart("", ["Heat to 180°C.", "Melt 125 g butter with 2 tbsp golden syrup.", "Add the onions and bake 25 minutes."], 4),
-      { ok: false, missingFacts: ["20min"], addedNumbers: ["25min"] },
+      { ok: false, missingFacts: ["20 minutes"], addedNumbers: ["25 minutes"] },
     ],
     [
       "a renamed food fails, naming the food",
@@ -122,7 +122,7 @@ describe("checkRestyle", () => {
     const other: OriginalPart = { name: "Sauce", ingredients: [], steps: [{ text: "Simmer 10 minutes." }] };
     const result = checkRestyle([ORIGINAL, other], [MERGED, restyledPart("Sauce", ["Simmer gently."], 0)]);
     expect(result.ok).toBe(false);
-    expect(result.missingFacts).toEqual(["10min"]);
+    expect(result.missingFacts).toEqual(["10 minutes"]);
     expect(result.parts.map((part) => part.ok)).toEqual([true, false]);
   });
 

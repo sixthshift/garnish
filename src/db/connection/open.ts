@@ -9,6 +9,15 @@ export function databasePath(dir: string = dataDir()): string {
   return join(dir, DB_FILE);
 }
 
+/**
+ * Open an existing database for reading only: any write throws, and the file
+ * is never created or migrated. For a tool that reads the household's live
+ * database beside the running app and must not change it.
+ */
+export function openDatabaseReadOnly(path: string): Database {
+  return new Database(path, { readonly: true, strict: true });
+}
+
 /** Open (creating if needed) a database with WAL journaling and foreign keys on. */
 export function openDatabase(path: string): Database {
   const db = new Database(path, { create: true, strict: true });

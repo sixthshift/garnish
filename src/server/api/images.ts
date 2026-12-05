@@ -1,8 +1,10 @@
 import { join } from "node:path";
 import type { ImageKind } from "../../app/features/settings/model/backup";
+import images from "../../db/models/image/repo";
 import recipes from "../../db/models/recipe/repo";
 import timeline from "../../db/models/timeline/repo";
 import { IMAGE_FIELD, type ImageExtension, imageContentType, MAX_IMAGE_BYTES, sniffImage } from "../../lib/imageFile";
+import { releaseImages } from "../core/imageRefs";
 import { imageDir, storeImage } from "../core/images";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -10,18 +12,60 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const badRequest = (error: string): Response => Response.json({ error }, { status: 400 });
 const notFound = (error: string): Response => Response.json({ error }, { status: 404 });
 
-/** The image in a multipart body's `image` field, or the 400 saying why there is none. */
+const tooLarge = (): Response => Response.json({ error: `file larger than ${MAX_IMAGE_BYTES} bytes` }, { status: 413 });
+
+/** The most a whole upload body may be: the image and room for the multipart boundary and part headers around it. */
+export const MAX_UPLOAD_BYTES = MAX_IMAGE_BYTES + 64 * 1024;
+
+/**
+ * The request body, read no further than `limit` bytes: null as soon as it
+ * goes past, so an oversized upload is refused without being held in memory
+ * whole, whatever its Content-Length said (or whether it said anything).
+ */
+export async function readCapped(request: Request, limit: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (request.body === null) return new Uint8Array();
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const body = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, at);
+    at += chunk.byteLength;
+  }
+  return body;
+}
+
+/**
+ * The image in a multipart body's `image` field, or the error saying why there
+ * is none: 413 for a body too large (by its Content-Length before anything is
+ * read, else as soon as the stream passes the cap), 400 for the rest.
+ */
 async function readImageUpload(request: Request): Promise<{ bytes: Uint8Array; ext: ImageExtension } | Response> {
+  const declared = Number(request.headers.get("content-length") ?? Number.NaN);
+  if (Number.isFinite(declared) && declared > MAX_UPLOAD_BYTES) return tooLarge();
+  const body = await readCapped(request, MAX_UPLOAD_BYTES);
+  if (body === null) return tooLarge();
   let form: FormData;
   try {
-    form = await request.formData();
+    form = await new Response(body, { headers: { "content-type": request.headers.get("content-type") ?? "" } }).formData();
   } catch {
     return badRequest("expected a multipart/form-data body");
   }
   const file = form.get(IMAGE_FIELD);
   if (!(file instanceof Blob)) return badRequest(`missing file field "${IMAGE_FIELD}"`);
   if (file.size === 0) return badRequest("empty file");
-  if (file.size > MAX_IMAGE_BYTES) return badRequest(`file larger than ${MAX_IMAGE_BYTES} bytes`);
+  if (file.size > MAX_IMAGE_BYTES) return tooLarge();
   const bytes = new Uint8Array(await file.arrayBuffer());
   const ext = sniffImage(bytes);
   return ext ? { bytes, ext } : badRequest("not a png, jpeg, webp or gif image");
@@ -32,21 +76,28 @@ type Owner = {
   what: string;
   /** Whether the owner exists, checked before the body is read. */
   exists: () => boolean;
+  /** The file the owner names now, if any: let go of once the new one is in place. */
+  current: () => string | null;
   /** Point the owner at the stored file; false when it has gone meanwhile. */
   setImage: (file: string) => boolean;
 };
 
 /**
  * One upload: store the file as `id`'s `kind` image, point its owner at it and
- * answer `{ image: "<id>.<ext>" }`, Mealie's shape. 404 for an unknown owner,
- * 400 for a missing, oversized or non-image file.
+ * answer `{ image: "<id>.<ext>" }`, Mealie's shape. The file the owner named
+ * before goes from the disk once no row names it (a copy may still share it).
+ * 404 for an unknown owner, 413 for an oversized body, 400 for a missing or
+ * non-image file.
  */
 async function upload(request: Request, kind: ImageKind, id: string, owner: Owner): Promise<Response> {
   if (!UUID.test(id) || !owner.exists()) return notFound(`${owner.what} not found`);
   const file = await readImageUpload(request);
   if (file instanceof Response) return file;
-  const image = await storeImage(imageDir(kind), id.toLowerCase(), file.ext, file.bytes);
-  return owner.setImage(image) ? Response.json({ image }) : notFound(`${owner.what} not found`);
+  const previous = owner.current();
+  const image = await storeImage(imageDir(kind), id.toLowerCase(), file.ext, file.bytes, (name) => images.inUse(kind, name));
+  if (!owner.setImage(image)) return notFound(`${owner.what} not found`);
+  if (previous !== null && previous !== image) releaseImages([{ kind, file: previous }]);
+  return Response.json({ image });
 }
 
 /** POST /api/recipes/:id/image — the recipe's photo. */
@@ -54,6 +105,7 @@ export function handleUploadImage(request: Request, recipeId: string): Promise<R
   return upload(request, "recipe", recipeId, {
     what: `recipe ${recipeId}`,
     exists: () => Boolean(recipes.getById(recipeId)),
+    current: () => recipes.getById(recipeId)?.image ?? null,
     setImage: (image) => recipes.ref(recipeId).setImage(image),
   });
 }
@@ -63,6 +115,7 @@ export function handleUploadStepImage(request: Request, recipeId: string, stepId
   return upload(request, "step", stepId, {
     what: `step ${stepId}`,
     exists: () => UUID.test(recipeId) && recipes.ref(recipeId).hasStep(stepId),
+    current: () => recipes.ref(recipeId).stepImage(stepId),
     setImage: (image) => recipes.ref(recipeId).setStepImage(stepId, image),
   });
 }
@@ -72,6 +125,7 @@ export function handleUploadTimelineImage(request: Request, eventId: string): Pr
   return upload(request, "timeline", eventId, {
     what: `timeline event ${eventId}`,
     exists: () => Boolean(timeline.get(eventId)),
+    current: () => timeline.get(eventId)?.image ?? null,
     setImage: (image) => timeline.setImage(eventId, image),
   });
 }

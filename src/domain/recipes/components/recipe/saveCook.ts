@@ -1,9 +1,14 @@
+import { messageFrom } from "../../../../lib/errors";
 import { clearTicksNow } from "../../../../lib/useTicks";
 import { clearTimersNow } from "../../../../lib/useTimers";
 import type { TimelineEvent, TimelineEventInput } from "../../recipe";
 
-/** What one logged cook writes: the event and an optional photo. */
-export type CookSave = { recipeId: string; event: TimelineEventInput; photo: File | null };
+/**
+ * What one logged cook writes: the event and an optional photo. `logged` is
+ * the event an earlier attempt already created, when only its photo failed:
+ * a retry uploads the photo onto it rather than logging the cook twice.
+ */
+export type CookSave = { recipeId: string; event: TimelineEventInput; photo: File | null; logged?: TimelineEvent | null };
 
 /** The writes a logged cook makes, injected so the order is testable without a server. */
 export type CookWrites = {
@@ -12,14 +17,36 @@ export type CookWrites = {
 };
 
 /**
- * Log a cook: create the event, then upload the photo under its id if there
- * is one. Returns the event. Rating is not this path's job any more:
- * it lives in the header, written straight through `setRating` from the
- * recipe route. Pure apart from the injected writes.
+ * The cook was logged but its photo did not upload. Carries the event, so the
+ * caller hands it back as `logged` and the retry only uploads the photo.
  */
-export async function saveCook({ recipeId, event, photo }: CookSave, writes: CookWrites): Promise<TimelineEvent> {
-  const created = await writes.createEvent(recipeId, event);
-  if (photo) await writes.uploadPhoto(created.id, photo);
+export class CookPhotoError extends Error {
+  override readonly name = "CookPhotoError";
+
+  constructor(
+    readonly event: TimelineEvent,
+    cause: unknown
+  ) {
+    super(`The cook is logged, but its photo did not upload: ${messageFrom(cause)} Save again to retry the photo.`);
+  }
+}
+
+/**
+ * Log a cook: create the event (unless `logged` says an earlier attempt did),
+ * then upload the photo under its id if there is one. Returns the event. A
+ * photo that fails throws `CookPhotoError` with the event in it. Rating is not
+ * this path's job any more: it lives in the header, written straight through
+ * `setRating` from the recipe route. Pure apart from the injected writes.
+ */
+export async function saveCook({ recipeId, event, photo, logged = null }: CookSave, writes: CookWrites): Promise<TimelineEvent> {
+  const created = logged ?? (await writes.createEvent(recipeId, event));
+  if (photo) {
+    try {
+      await writes.uploadPhoto(created.id, photo);
+    } catch (cause) {
+      throw new CookPhotoError(created, cause);
+    }
+  }
   return created;
 }
 

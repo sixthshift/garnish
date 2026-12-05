@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import recipes from "../../db/models/recipe/repo";
+import type { SourcePart } from "../../db/models/recipe/schema";
 import styleRules from "../../db/models/style/repo";
 import { formatIngredient } from "../../domain/recipes/ingredient";
 import { type Recipe, recipeInputSchema } from "../../domain/recipes/recipe";
@@ -8,6 +9,7 @@ import { checkRestyle, type OriginalPart, type RestyleCheck, type RestyledPart, 
 import diagnostics, { type DiagnosticReport } from "../core/diagnostics";
 import { required } from "../core/errors";
 import { notFoundMiddleware } from "../core/fn";
+import { checkRecipeImages, recipeImageRefs, releaseImages } from "../core/imageRefs";
 import { AI_TIMEOUT_MS, type AiClient, AiError } from "./client";
 // This and the diagnostics import above are referenced only inside handlers,
 // so Start drops both from the client build: the provider brings Node-only SDKs (claude-agent-sdk) that throw in a
@@ -36,6 +38,46 @@ function checkedParts(parts: readonly StylablePart[]): OriginalPart[] {
     ...part,
     ingredients: part.ingredients.map((row) => ({ ...row, line: formatIngredient(row).trim() || row.originalText })),
   }));
+}
+
+/**
+ * What a rewrite is checked against when the recipe was restyled before: the
+ * author's parts, as `source_parts` kept them, holding every row the recipe
+ * has now — a kept row by id with the author's note, a row added since at the
+ * end of the author's last part with its own — and `renumber`, which takes a
+ * row's place in the recipe as it stands (what an answer names) to its place
+ * in that layout. So a second restyle is held to the author's words, not to
+ * the last rewrite's. Null when there is nothing kept. Pure.
+ */
+export function authorOriginal(
+  recipe: { parts: readonly StylablePart[] },
+  kept: readonly SourcePart[] | null
+): { parts: StylablePart[]; renumber: (row: number) => number } | null {
+  if (kept === null || kept.length === 0) return null;
+  const current = recipe.parts.flatMap((part) => part.ingredients);
+  const byId = new Map(current.flatMap((row) => (row.id === undefined ? [] : [[row.id, row] as const])));
+  const placed = new Set<string>();
+  const parts: StylablePart[] = kept.map((entry) => ({
+    name: entry.name,
+    ingredients: entry.rows.flatMap((rowId, i) => {
+      const row = byId.get(rowId);
+      if (row === undefined || placed.has(rowId)) return [];
+      placed.add(rowId);
+      return [{ ...row, note: entry.notes[i] ?? row.note }];
+    }),
+    steps: entry.steps.map((step) => ({ ...step, ingredientIds: [], image: null })),
+  }));
+  const added = current.filter((row) => row.id === undefined || !placed.has(row.id));
+  parts[parts.length - 1]!.ingredients.push(...added);
+  // A saved recipe's rows all have ids, which is what a restyle is run on.
+  const at = new Map(parts.flatMap((part) => part.ingredients).map((row, i) => [row.id, i] as const));
+  const places = current.map((row) => at.get(row.id) ?? -1);
+  return { parts, renumber: (row) => places[row] ?? row };
+}
+
+/** An answer's parts with each row renumbered by `renumber`: what the check reads when it is held to another layout. Pure. */
+function renumbered(parts: readonly RestyledPart[], renumber: (row: number) => number): RestyledPart[] {
+  return parts.map((part) => ({ ...part, rows: part.rows.map(renumber) }));
 }
 
 /** How many times a rewrite the checks still find something in is sent back. */
@@ -93,15 +135,23 @@ export function checkWeight(check: RestyleCheck): number {
 export async function runRestyle(
   recipe: { parts: readonly StylablePart[] },
   rules: readonly string[],
-  options: { ai: AiClient; model?: string; now?: () => number }
+  options: {
+    ai: AiClient;
+    model?: string;
+    now?: () => number;
+    /** The author's recipe to check the rewrite against, when it is not `recipe` itself (`authorOriginal`). */
+    author?: { parts: readonly StylablePart[]; renumber: (row: number) => number } | null;
+  }
 ): Promise<RestyleResult> {
-  const { ai, model = ai.model("restyle"), now = Date.now } = options;
+  const { ai, model = ai.model("restyle"), now = Date.now, author = null } = options;
   const started = now();
+  const original = checkedParts(author?.parts ?? recipe.parts);
+  const checked = (parts: RestyledPart[]) => checkRestyle(original, author ? renumbered(parts, author.renumber) : parts);
   if (partsWithSteps(recipe.parts).length === 0) {
     // A recipe with no steps at all has nothing to rewrite: the answer is the recipe, and the model is not called.
     const inPlace = rowsInPlace(recipe.parts);
     const parts = recipe.parts.map((part, p) => ({ name: part.name, rows: inPlace[p]!, notes: part.ingredients.map((row) => row.note), steps: [] }));
-    return { parts, check: checkRestyle(checkedParts(recipe.parts), parts) };
+    return { parts, check: checked(parts) };
   }
   const shown = promptParts(recipe.parts);
   const ask = async (prompt: string, schemaName: string, timeoutMs = AI_TIMEOUT_MS) => {
@@ -112,10 +162,9 @@ export async function runRestyle(
       throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
     }
   };
-  const original = checkedParts(recipe.parts);
   const read = (answered: AnsweredPart[]) => {
     const parts = placeLines(recipe.parts, answered);
-    return { parts, check: checkRestyle(original, parts) };
+    return { parts, check: checked(parts) };
   };
 
   let answered = parseRestyleAnswer(await ask(restylePrompt({ rules, parts: shown }), "restyle"));
@@ -182,14 +231,17 @@ export const RestyleStepsInput = z.object({
 
 /**
  * Rewrite a recipe's steps with the ticked statements. Nothing is written: the
- * caller gets the parts and the check and decides what to keep.
+ * caller gets the parts and the check and decides what to keep. A recipe
+ * restyled before is checked against the author's recipe (`source_parts`),
+ * not the last rewrite.
  */
 export const restyleSteps = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(RestyleStepsInput)
   .handler(async ({ data }): Promise<RestyleResult> => {
     const recipe = required(recipes.getById(data.id), "recipe", data.id);
-    const result = await runRestyle(recipe, ruleTexts(data.ruleIds), { ai: serverAi });
+    const author = authorOriginal(recipe, recipes.ref(data.id).authorParts());
+    const result = await runRestyle(recipe, ruleTexts(data.ruleIds), { ai: serverAi, author });
     // Inside the handler, as every use of serverAi and diagnostics here is, so the client build drops both.
     const flagged = refusedCheckReport(recipe.name, serverAi.model("restyle"), result);
     if (flagged) diagnostics.record(flagged);
@@ -262,7 +314,10 @@ export const applyRestyle = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(ApplyRestyleInput)
   .handler(async ({ data }): Promise<Recipe> => {
-    return required(recipes.ref(data.id).restyle(data.parts), "recipe", data.id);
+    const before = recipes.getById(data.id);
+    const stored = required(recipes.ref(data.id).restyle(data.parts), "recipe", data.id);
+    releaseImages(recipeImageRefs(before));
+    return stored;
   });
 
 export const CreateRestyledRecipeInput = z.object({
@@ -281,6 +336,7 @@ export const CreateRestyledRecipeInput = z.object({
 export const createRestyledRecipe = createServerFn({ method: "POST" })
   .validator(CreateRestyledRecipeInput)
   .handler(async ({ data }): Promise<Recipe> => {
+    checkRecipeImages(data.doc, null);
     const created = recipes.create(data.doc);
     try {
       return required(recipes.ref(created.id).restyle(data.parts), "recipe", created.id);
@@ -295,11 +351,15 @@ export const RestoreStepsInput = z.object({ id: z.string().min(1) });
 /**
  * Undo a restyle: the recipe gets the author's parts back, their rows, notes
  * and steps, the kept copy is dropped, and the stamp is cleared. A recipe that
- * was never restyled comes back unchanged.
+ * was never restyled comes back unchanged. No model is asked: it is a copy of
+ * what was kept, so it works with no AI set up.
  */
 export const restoreSteps = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(RestoreStepsInput)
   .handler(async ({ data }): Promise<Recipe> => {
-    return required(recipes.ref(data.id).restore(), "recipe", data.id);
+    const before = recipes.getById(data.id);
+    const stored = required(recipes.ref(data.id).restore(), "recipe", data.id);
+    releaseImages(recipeImageRefs(before));
+    return stored;
   });

@@ -64,7 +64,7 @@ export function TimelineRow({ event }: { event: TimelineEvent }) {
     if (context === null) return;
     setSavingNote(true);
     try {
-      await saveQuickEdit(withNoteFromCook(context.recipe, event), context.run);
+      await saveQuickEdit(withNoteFromCook(context.recipe, event), context.run, context.recipe.updatedAt);
       toast({ intent: "success", title: "Saved as a note" });
     } catch (error) {
       toastError("Could not save this as a note", error);

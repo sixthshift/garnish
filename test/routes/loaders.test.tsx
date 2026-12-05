@@ -12,6 +12,7 @@ import type { listTags } from "../../src/api/rpc/tags";
 import { listUnits } from "../../src/api/rpc/units";
 import { type SettingsData, type settingsRoute as SettingsRoute, SettingsSearch } from "../../src/app/features/settings/routes/settings";
 import type { DiagnosticEvent } from "../../src/db/models/diagnostic/repo";
+import recipes from "../../src/db/models/recipe/repo";
 import type { FoodLink } from "../../src/domain/library/library";
 import type { PlannerRule } from "../../src/domain/plan/planner";
 import type { FacetCount } from "../../src/domain/recipes/components/facets/facetSearch";
@@ -57,18 +58,20 @@ useTempDataDir();
 
 const weeknight = { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "Weeknight", slug: "weeknight" };
 
-function seed(
+async function seed(
   name: string,
   opts: { servings?: number; tags?: Array<typeof weeknight>; image?: string; favourite?: boolean; food?: { id: string; name: string } } = {}
 ) {
-  return callServerFn(createRecipe, {
+  const created = await callServerFn(createRecipe, {
     name,
-    image: opts.image ?? null,
     recipeServings: opts.servings ?? 2,
     tags: opts.tags ?? [],
     favourite: opts.favourite ?? false,
     parts: [{ name: "", ingredients: [opts.food ? { quantity: 200, food: opts.food } : { quantity: 200, note: "flour" }], steps: [{ text: "Mix." }] }],
   });
+  // A photo name straight onto the row: createRecipe takes only a stored file, and these are names the page renders, not files.
+  if (opts.image !== undefined) recipes.ref(created.id).setImage(opts.image);
+  return created;
 }
 
 describe("/recipes (list)", () => {
@@ -502,6 +505,17 @@ describe("/recipes/$slug/style", () => {
     expect(html).toContain("Lemon tart");
     expect(html).toContain('data-testid="style-unavailable"');
     expect(html).not.toContain('data-testid="style-space"');
+    expect(html).not.toContain('data-testid="style-restore"');
+  });
+
+  test("without a model a restyled recipe still offers to restore the author's steps", async () => {
+    delete process.env.AI_API_KEY;
+    const created = await callServerFn(createRecipe, tart);
+    recipes.ref(created.id).restyle([{ name: "", rows: [], notes: [], steps: [{ title: "", text: "Bake the case blind until golden.", summary: "" }] }]);
+    const html = await renderRoute("/recipes/lemon-tart/style");
+    expect(html).toContain('data-testid="style-unavailable"');
+    expect(html).toContain('data-testid="style-restore"');
+    expect(html).toContain("Restore original steps");
   });
 
   test("with a model it opens the Style space on its loading screen over the recipe's steps, and Restore only once restyled", async () => {

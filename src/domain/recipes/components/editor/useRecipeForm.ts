@@ -15,9 +15,10 @@ import {
   draftNoticeText,
   draftToJson,
   type FieldErrors,
+  findNewDraft,
   getDraft,
-  hasDetails,
   isDirty,
+  newDraftId,
   putDraft,
   type RecipeDraft,
   validateDraft,
@@ -52,18 +53,21 @@ export function useRecipeForm({
   const [saving, setSaving] = useState(false);
   const [json, setJson] = useState<string | null>(null);
   const [jsonError, setJsonError] = useState<string | null>(null);
-  // Decided from the draft the form opened on, not the live one, so typing a
-  // tag does not fold the section you typed it into.
-  const [detailsOpen] = useState(() => hasDetails(initial) || (importCheck?.suggestedTags.length ?? 0) > 0);
   const storage = storageProp ?? browserStorage();
+  // Where this form's draft is stored: the recipe's id, or for a new recipe
+  // this tab's own id, so two tabs writing new recipes keep a draft each.
+  const [draftId] = useState(() => existing?.id ?? newDraftId(storageProp === undefined ? browserStorage("session") : undefined));
   // A draft left behind by an earlier visit, read once on mount and only kept
   // if it actually differs from what the form opened on. While it is here the
-  // fields are live but nothing is written back: the choice comes first.
-  const [pending, setPending] = useState<{ draft: RecipeDraft; text: string } | null>(() => {
-    const stored = storage ? getDraft(storage, existing?.id) : null;
-    if (stored === null) return null;
-    const candidate = draftFromInput(stored.draft);
-    return isDirty(initial, candidate) ? { draft: candidate, text: draftNoticeText(stored) } : null;
+  // fields are live but nothing is written back: the choice comes first. A
+  // new recipe also offers the newest draft another tab left (`findNewDraft`),
+  // which this tab takes over if it is resumed.
+  const [pending, setPending] = useState<{ draft: RecipeDraft; text: string; from: string } | null>(() => {
+    if (!storage) return null;
+    const found = existing ? { id: existing.id, stored: getDraft(storage, existing.id) } : findNewDraft(storage, draftId);
+    if (found === null || found.stored === null) return null;
+    const candidate = draftFromInput(found.stored.draft);
+    return isDirty(initial, candidate) ? { draft: candidate, text: draftNoticeText(found.stored), from: found.id } : null;
   });
 
   // The import's own picture, fetched into `file` on arrival, is not a change anyone made.
@@ -87,8 +91,8 @@ export function useRecipeForm({
   // one so the notice can say to pick it again.
   useEffect(() => {
     if (storage === undefined || pending !== null || saving) return;
-    if (isDirty(initial, draft) || file !== null) putDraft(storage, existing?.id, draft, file !== null);
-  }, [storage, pending, saving, initial, draft, file, existing?.id]);
+    if (isDirty(initial, draft) || file !== null) putDraft(storage, draftId, draft, file !== null);
+  }, [storage, pending, saving, initial, draft, file, draftId]);
 
   // An imported image is a URL on someone else's server. Fetch it once, into
   // the same `file` a picked one lands in, so Save stores it here.
@@ -111,16 +115,22 @@ export function useRecipeForm({
 
   /** Forget the stored draft: after a save, a discard, or leaving anyway. */
   const clearStoredDraft = () => {
-    if (storage) clearDraft(storage, existing?.id);
+    if (storage) clearDraft(storage, draftId);
   };
 
   const resumePending = () => {
     if (pending === null) return;
+    // Another tab's draft becomes this tab's: it is written again under this tab's id on the next change.
+    if (storage && pending.from !== draftId) {
+      putDraft(storage, draftId, pending.draft, false);
+      clearDraft(storage, pending.from);
+    }
     setDraft(pending.draft);
     setPending(null);
   };
 
   const discardPending = () => {
+    if (storage && pending !== null) clearDraft(storage, pending.from);
     clearStoredDraft();
     setPending(null);
   };
@@ -167,7 +177,10 @@ export function useRecipeForm({
     const image: { error: string | null } = { error: null };
     try {
       const saved = await mutate(async () => {
-        const recipe = existing ? await updateRecipe({ data: { id: existing.id, doc: result.data } }) : await createRecipe({ data: result.data });
+        // The stamp the page loaded: a recipe saved elsewhere since is refused ("This recipe changed elsewhere — reload"), and the draft stays stored.
+        const recipe = existing
+          ? await updateRecipe({ data: { id: existing.id, doc: result.data, expectedUpdatedAt: existing.updatedAt } })
+          : await createRecipe({ data: result.data });
         if (file) {
           try {
             await uploadRecipeImage(recipe.id, file);
@@ -202,7 +215,6 @@ export function useRecipeForm({
     json,
     setJson,
     jsonError,
-    detailsOpen,
     pending,
     dirty,
     blocker,
