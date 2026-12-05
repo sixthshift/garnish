@@ -15,7 +15,7 @@ import { recipeRepository } from "../../src/db/models/recipe/repo";
 import { type ShoppingRepository, shoppingRepository } from "../../src/db/models/shopping/repo";
 import { unitRepository } from "../../src/db/models/unit/repo";
 import { type RecipeInput, recipeInputSchema } from "../../src/domain/recipes/recipe";
-import { type ShoppingItemInput, shoppingItemInputSchema, shoppingItemSchema } from "../../src/domain/shopping/shopping";
+import { type ShoppingItemInput, shoppingItemInputSchema, shoppingItemLabel, shoppingItemSchema } from "../../src/domain/shopping/shopping";
 import { migratedDb } from "../helpers/db";
 
 let db: Database;
@@ -157,17 +157,41 @@ test("a source survives its recipe being deleted, keeping the copied names", () 
   expect(shoppingItemSchema.parse(after)).toEqual(after);
 });
 
-test("a line survives its food and unit being deleted, keeping its quantity", () => {
+test("a line survives its food being deleted, reading as it did, as free text", () => {
   const { food, unit } = seedFlour();
   const [item] = repo.addMany([parse({ quantity: 250, foodId: food.id, unitId: unit.id })]);
 
   expect(foodRepository(db).remove(food.id)).toBe(true);
-  expect(unitRepository(db).remove(unit.id)).toBe(true);
 
   const after = repo.get(item!.id)!;
   expect(after.food).toBeNull();
+  expect(after.text).toBe("250 gram Plain flour");
+  expect(shoppingItemLabel(after)).toBe("250 gram Plain flour");
+  expect(after.quantity).toBeNull();
   expect(after.unit).toBeNull();
+});
+
+test("a line of a food merged away points at the food it was merged into", () => {
+  const { food, unit } = seedFlour();
+  const other = foodRepository(db).create({ name: "flour" });
+  const [item] = repo.addMany([parse({ quantity: 250, foodId: other.id, unitId: unit.id })]);
+
+  foodRepository(db).merge(other.id, food.id);
+
+  const after = repo.get(item!.id)!;
+  expect(after.food?.id).toBe(food.id);
   expect(after.quantity).toBe(250);
+  expect(shoppingItemLabel(after)).toBe("250 gram Plain flour");
+});
+
+test("a line of a unit merged away keeps its amount in the unit it was merged into", () => {
+  const { food, unit } = seedFlour();
+  const grams = unitRepository(db).create({ name: "grams" });
+  const [item] = repo.addMany([parse({ quantity: 250, foodId: food.id, unitId: grams.id })]);
+
+  unitRepository(db).merge(grams.id, unit.id);
+
+  expect(repo.get(item!.id)!.unit?.id).toBe(unit.id);
 });
 
 test("a source keeps the unit its amount is in and the plan day that asked for it, through a merge too", () => {

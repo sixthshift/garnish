@@ -5,6 +5,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { expect, test } from "vitest";
 import foods from "../../../src/db/models/food/repo";
 import recipes from "../../../src/db/models/recipe/repo";
+import units from "../../../src/db/models/unit/repo";
 import { ImportError, Importer, type PageResponse } from "../../../src/domain/recipes/import";
 import { importFromUrl } from "../../../src/server/import/fromUrl";
 import { buildMcpServer } from "../../../src/server/mcp/tools";
@@ -52,6 +53,32 @@ test("a page's recipe is saved, its foods made and its address kept", async () =
   expect(result.foodsCreated.length).toBeGreaterThan(0);
   const names = foods.list().map((food) => food.name);
   for (const name of result.foodsCreated) expect(names).toContain(name);
+});
+
+test("with nobody to review it, no unit is made and a line not read plainly stays as its text", async () => {
+  foods.create({ name: "egg", pluralName: "eggs" });
+  foods.create({ name: "capsicum", pluralName: "capsicums" });
+  const unitsBefore = units.list().length;
+  const html = `<html><head><script type="application/ld+json">${JSON.stringify({
+    "@type": "Recipe",
+    name: "Pepper steak",
+    recipeIngredient: ["2 large eggs", "1 green capsicum, sliced", "1 tbsp green peppercorns", "2 tbsp brandy or cognac, warmed"],
+    recipeInstructions: [{ "@type": "HowToStep", text: "Fry the steak and make the sauce." }],
+  })}</script></head><body></body></html>`;
+  const importer = new Importer({ fetchPage: page(html), model: noModel });
+  const result = await importFromUrl(URL_, { importer, modelAvailable: false });
+
+  expect(result.status).toBe("imported");
+  if (result.status !== "imported") return;
+  expect(result.unitsCreated).toEqual([]);
+  expect(units.list()).toHaveLength(unitsBefore);
+  // A confident line makes its food, singular, with the line's plural beside it; a phrase does not.
+  expect(result.foodsCreated).toEqual(["green peppercorn"]);
+  expect(foods.getByName("green peppercorn")?.pluralName).toBe("green peppercorns");
+  const rows = recipes.getById(result.recipe.id)!.parts.flatMap((part) => part.ingredients);
+  expect(rows.find((row) => row.food?.name === "egg")?.note).toBe("large");
+  const brandy = rows.find((row) => row.originalText.startsWith("2 tbsp brandy"));
+  expect(brandy?.food).toBeNull();
 });
 
 test("the same address twice is saved once, and the second answer names the first", async () => {

@@ -5,3 +5,4 @@ export { formatAmount, formatDuration, formatIngredient, formatRange, inflectIng
 export type { FoodCandidate } from "./parseFood";
 export { parseIngredient } from "./parseIngredient";
 export type { UnitCandidate } from "./parseUnit";
+export { singularFood } from "./singular";

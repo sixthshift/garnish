@@ -160,6 +160,28 @@ test("the other sentences a statement absorbed are removed, whether or not the s
   expect(seed(db).retiredStyleRules).toEqual([]);
 });
 
+test("a unit the household removes stays removed: the default units are seeded once", () => {
+  seed(db);
+  const units = unitRepository(db);
+  const pinch = units.getByName("pinch")!;
+  expect(units.remove(pinch.id)).toBe(true);
+  expect(seed(db).units).toEqual([]);
+  expect(units.getByName("pinch")).toBeNull();
+});
+
+test("the seeded metric units carry their standard links, so they convert", () => {
+  seed(db);
+  const units = unitRepository(db);
+  const id = (name: string) => units.getByName(name)!.id;
+  expect(units.getByName("kilogram")).toMatchObject({ standardQuantity: 1000, standardUnitId: id("gram") });
+  expect(units.getByName("litre")).toMatchObject({ standardQuantity: 1000, standardUnitId: id("millilitre") });
+  expect(units.getByName("teaspoon")).toMatchObject({ standardQuantity: 5, standardUnitId: id("millilitre") });
+  expect(units.getByName("tablespoon")).toMatchObject({ standardQuantity: 20, standardUnitId: id("millilitre") });
+  expect(units.getByName("cup")).toMatchObject({ standardQuantity: 250, standardUnitId: id("millilitre") });
+  expect(units.getByName("gram")).toMatchObject({ standardQuantity: null, standardUnitId: null });
+  expect(units.getByName("clove")).toMatchObject({ standardUnitId: null });
+});
+
 test("matches existing rows case-insensitively and keeps them", () => {
   const mine = unitRepository(db).create({ name: "Cup", pluralName: "cups", abbreviation: "c" });
   seed(db);

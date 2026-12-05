@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import foods from "../../db/models/food/repo";
 import recipes from "../../db/models/recipe/repo";
 import { FoodCreate, FoodMerge, FoodPacks, FoodUpdate, IdInput, ListQuery, RecipeFoodInput } from "../../domain/recipes/reference";
+import { foodNameOf } from "../../lib/names";
 import { required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
 
@@ -63,7 +64,7 @@ export const foodForRecipe = createServerFn({ method: "POST" })
   .validator(RecipeFoodInput)
   .handler(async ({ data }) => {
     const recipe = required(recipes.getById(data.recipeId), "recipe", data.recipeId);
-    const food = foods.findOrCreate(recipe.name);
+    const food = foods.findOrCreate(foodNameOf(recipe.name));
     if (food.recipeId === recipe.id) return food;
     return required(foods.update(food.id, { recipeId: recipe.id }), "food", food.id);
   });

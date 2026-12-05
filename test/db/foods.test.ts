@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";
 import { aisleRepository } from "../../src/db/models/aisle/repo";
-import { type FoodRepository, foodRepository } from "../../src/db/models/food/repo";
+import { type FoodRepository, foodRepository, noteAfterRename } from "../../src/db/models/food/repo";
 import { unitRepository } from "../../src/db/models/unit/repo";
 import { migratedDb } from "../helpers/db";
 
@@ -39,10 +39,59 @@ test("create applies defaults and list returns by name", () => {
 
 test("names collide case-insensitively on create", () => {
   repo.create({ name: "Butter" });
-  expect(() => repo.create({ name: "butter" })).toThrow(/UNIQUE/);
-  expect(() => repo.create({ name: "  BUTTER " })).toThrow(/UNIQUE/);
+  expect(() => repo.create({ name: "butter" })).toThrow("A food called Butter already exists — merge them instead?");
+  expect(() => repo.create({ name: "  BUTTER " })).toThrow(/already exists/);
   expect(() => repo.create({ name: "  " })).toThrow(/required/);
   expect(repo.list()).toHaveLength(1);
+});
+
+test("findOrCreate matches a plural or an alias too, and creates with the plural it is given", () => {
+  const onion = repo.create({ name: "spring onion", pluralName: "spring onions", aliases: ["scallion"] });
+  expect(repo.findOrCreate("spring onions").id).toBe(onion.id);
+  expect(repo.findOrCreate("Spring Onions").id).toBe(onion.id);
+  expect(repo.findOrCreate("scallion").id).toBe(onion.id);
+  expect(repo.findOrCreate("shallot", "spring onions").id).toBe(onion.id);
+  const pepper = repo.findOrCreate("green peppercorn", "green peppercorns");
+  expect(pepper).toMatchObject({ name: "green peppercorn", pluralName: "green peppercorns" });
+  expect(repo.findOrCreate("green peppercorns").id).toBe(pepper.id);
+  expect(repo.list()).toHaveLength(2);
+});
+
+test("merge keeps the merged-away food's name, plural and aliases as the target's aliases, once each", () => {
+  const onion = repo.create({ name: "spring onion", pluralName: "spring onions", aliases: ["shallot"] });
+  const scallion = repo.create({ name: "scallion", pluralName: "scallions", aliases: ["Shallot", "green onion"] });
+  const merged = repo.merge(scallion.id, onion.id)!;
+  expect(merged.aliases).toEqual(["shallot", "scallion", "scallions", "green onion"]);
+  // The next import reads the merged-away name as the survivor rather than making it again.
+  expect(repo.findOrCreate("scallions").id).toBe(onion.id);
+  expect(repo.list()).toHaveLength(1);
+});
+
+test("a rename drops an alias equal to the new name and the note words the new name now says", () => {
+  const mayo = repo.create({ name: "mayonnaise", aliases: ["whole-egg mayonnaise", "mayo"] });
+  db.run("INSERT INTO recipe (id, slug, name) VALUES ('r', 'r', 'R')");
+  db.run("INSERT INTO part (id, recipe_id, position) VALUES ('c', 'r', 0)");
+  const line = db.prepare("INSERT INTO ingredient (id, part_id, position, food_id, note, original_text) VALUES (?, 'c', ?, ?, ?, ?)");
+  line.run("i1", 0, mayo.id, "whole-egg", "whole-egg mayonnaise");
+  line.run("i2", 1, mayo.id, "whole-egg, to serve", "whole-egg mayonnaise, to serve");
+  line.run("i3", 2, mayo.id, "to serve", "mayonnaise, to serve");
+
+  const renamed = repo.update(mayo.id, { name: "whole-egg mayonnaise" })!;
+  expect(renamed.aliases).toEqual(["mayo"]);
+  expect(
+    db
+      .query<{ note: string }, []>("SELECT note FROM ingredient ORDER BY id")
+      .all()
+      .map((row) => row.note)
+  ).toEqual(["", "to serve", "to serve"]);
+});
+
+test("noteAfterRename keeps a note whose lead the old name already said, or the new one does not", () => {
+  const before = { name: "onion", pluralName: "onions" };
+  expect(noteAfterRename("brown, finely diced", before, { name: "brown onion", pluralName: "brown onions" })).toBe("finely diced");
+  expect(noteAfterRename("red, finely diced", before, { name: "brown onion", pluralName: null })).toBe("red, finely diced");
+  expect(noteAfterRename("finely diced", { name: "red onion", pluralName: null }, { name: "brown onion", pluralName: null })).toBe("finely diced");
+  expect(noteAfterRename("", before, { name: "brown onion", pluralName: null })).toBe("");
 });
 
 test("findOrCreate returns the case-insensitive match instead of a new row", () => {
@@ -61,7 +110,7 @@ test("update merges a patch, keeps the id, and enforces uniqueness", () => {
   const updated = repo.update(butter.id, { pluralName: "butters", aliases: ["unsalted butter"] });
   expect(updated).toEqual({ ...butter, pluralName: "butters", aliases: ["unsalted butter"] });
   expect(repo.update(butter.id, { name: "Butter" })?.name).toBe("Butter");
-  expect(() => repo.update(butter.id, { name: "SALT" })).toThrow(/UNIQUE/);
+  expect(() => repo.update(butter.id, { name: "SALT" })).toThrow("A food called salt already exists — merge them instead?");
   expect(repo.update("missing", { name: "x" })).toBeNull();
 });
 
@@ -91,7 +140,7 @@ test("merge repoints ingredient rows to the target and deletes the source", () =
   db.run("INSERT INTO ingredient (id, part_id, position, quantity, food_id, original_text) VALUES ('i2', 'c', 1, 10, ?, '10 g butter')", [butter.id]);
 
   const merged = repo.merge(unsalted.id, butter.id);
-  expect(merged).toEqual(butter);
+  expect(merged).toEqual({ ...butter, aliases: ["unsalted butter"] });
   expect(repo.get(unsalted.id)).toBeNull();
   expect(repo.list().map((f) => f.name)).toEqual(["butter"]);
 

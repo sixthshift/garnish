@@ -1,5 +1,6 @@
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";
+import { foodRepository } from "../../src/db/models/food/repo";
 import { type UnitRepository, unitRepository } from "../../src/db/models/unit/repo";
 import { formatAmount } from "../../src/domain/recipes/ingredient";
 import { migratedDb } from "../helpers/db";
@@ -101,6 +102,47 @@ test("merge repoints ingredient rows and recipe yield to the target and deletes 
     { id: "i2", unit_id: gram.id },
   ]);
   expect(db.query<{ yield_unit_id: string | null }, []>("SELECT yield_unit_id FROM recipe WHERE id = 'r'").get()?.yield_unit_id).toBe(gram.id);
+});
+
+test("merge moves conversions and pack sizes to the target, dropping only true duplicates", () => {
+  const gram = repo.create({ name: "gram" });
+  const grams = repo.create({ name: "grams", standardQuantity: 1, standardUnitId: gram.id });
+  const cup = repo.create({ name: "cup" });
+  const kg = repo.create({ name: "kilogram", standardQuantity: 1000, standardUnitId: grams.id });
+  const foods = foodRepository(db);
+  const flour = foods.create({
+    name: "flour",
+    conversions: [
+      { unitId: cup.id, quantity: 1, toUnitId: grams.id, toQuantity: 125 },
+      { unitId: grams.id, quantity: 1, toUnitId: gram.id, toQuantity: 1 },
+    ],
+  });
+  const sugar = foods.create({
+    name: "sugar",
+    conversions: [
+      { unitId: cup.id, quantity: 1, toUnitId: grams.id, toQuantity: 220 },
+      { unitId: cup.id, quantity: 1, toUnitId: gram.id, toQuantity: 200 },
+    ],
+  });
+  foods.setPacks(flour.id, [
+    { quantity: 1000, unitId: grams.id },
+    { quantity: 500, unitId: gram.id },
+    { quantity: 500, unitId: grams.id },
+  ]);
+
+  repo.merge(grams.id, gram.id);
+
+  // Flour's cup conversion moves; its grams-to-gram one would be gram-to-gram, so goes.
+  expect(foods.get(flour.id)!.conversions).toMatchObject([{ unitId: cup.id, toUnitId: gram.id, toQuantity: 125 }]);
+  // Sugar already had a cup-to-gram conversion: its own is kept, the duplicate dropped.
+  expect(foods.get(sugar.id)!.conversions).toMatchObject([{ unitId: cup.id, toUnitId: gram.id, toQuantity: 200 }]);
+  expect(foods.packsOf(flour.id).map((pack) => [pack.quantity, pack.unitId])).toEqual([
+    [500, gram.id],
+    [1000, gram.id],
+  ]);
+  // A unit measured in the merged-away one is measured in the target; the target loses a link to itself.
+  expect(repo.get(kg.id)).toMatchObject({ standardQuantity: 1000, standardUnitId: gram.id });
+  expect(repo.get(gram.id)).toMatchObject({ standardUnitId: null });
 });
 
 test("merge is transactional and unknown ids return null without changing anything", () => {

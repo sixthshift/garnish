@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { cleanName, likePattern, slugify, uniqueSlug } from "../../src/lib/names";
+import { cleanName, foodNameOf, likePattern, slugify, uniqueSlug } from "../../src/lib/names";
+
+test("foodNameOf names a recipe's food in lower case, as foods are, keeping an acronym", () => {
+  expect(foodNameOf("Ragù")).toBe("ragù");
+  expect(foodNameOf(" Chicken stock ")).toBe("chicken stock");
+  expect(foodNameOf("Nan's Christmas pudding")).toBe("nan's Christmas pudding");
+  expect(foodNameOf("XO sauce")).toBe("XO sauce");
+  expect(foodNameOf("A")).toBe("a");
+});
 
 test("cleanName trims and rejects blank", () => {
   expect(cleanName("  Butter ")).toBe("Butter");

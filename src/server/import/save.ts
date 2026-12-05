@@ -8,7 +8,7 @@ import tags from "../../db/models/tag/repo";
 import units from "../../db/models/unit/repo";
 import { draftFromScraped, tagSuggestions, tickedTags, validateDraft } from "../../domain/recipes/draft";
 import { review, type ScrapedRecipe } from "../../domain/recipes/import";
-import { pendingCreations, type ReviewRow, rowCommit } from "../../domain/recipes/ingredient";
+import { pendingCreations, type ReviewRow, rowCommit, singularFood } from "../../domain/recipes/ingredient";
 import type { Recipe } from "../../domain/recipes/recipe";
 import type { FoodRow, Unit } from "../../domain/recipes/reference";
 import { sniffImage } from "../../lib/imageFile";
@@ -52,6 +52,8 @@ export type ReadToSave = {
   rows: ReviewRow<Unit, FoodRow>[];
   /** Whether the tags came from another app's export, where every one is the household's own and is kept. */
   ownTags: boolean;
+  /** Whether the source named each row's food itself (another app's export), so a food not here is made whatever the line looks like. */
+  namedFoods?: boolean;
   /** From Tandoor alone: the step each row was written under. */
   rowSteps?: number[] | null;
   /** From Tandoor alone: the names of the recipes some rows stand for. */
@@ -66,13 +68,17 @@ export type ReadToSave = {
 export type SaveReport = { recipe: Recipe; foodsCreated: string[]; unitsCreated: string[] };
 
 /**
- * Store one read: a row's food or unit that nothing here matched is made, as
- * a review left untouched would decline and a save nobody reviews accepts
- * (`review.acceptProposals`). Throws with the validation's first complaint
- * when the draft is not a recipe; the foods and units already made stay.
+ * Store one read, with nobody to review it (`review.acceptUnattended`): no
+ * unit is made — a word the household has no unit for stays in the line's
+ * note — and a food nothing here matched is made only where the parser read
+ * the line confidently, or the source named it itself (`namedFoods`), under
+ * its singular with the line's plural beside it ("green peppercorns" makes
+ * "green peppercorn"); any other line is kept as its own text. Throws with
+ * the validation's first complaint when the draft is not a recipe; the foods
+ * already made stay.
  */
 export function saveRead(read: ReadToSave, vocabulary: SaveVocabulary): SaveReport {
-  const rows = read.rows.map(review.acceptProposals);
+  const rows = read.rows.map((row) => review.acceptUnattended(row, read.namedFoods ?? false));
   const pending = pendingCreations(rows);
   const nested = new Set((read.subRecipeNames ?? []).map((sub) => sub.toLowerCase()));
   const knownFoods = new Set(vocabulary.foods.map((food) => food.id));
@@ -82,7 +88,8 @@ export function saveRead(read: ReadToSave, vocabulary: SaveVocabulary): SaveRepo
   const createdFoods = new Map<string, FoodRow>();
   for (const foodName of pending.foods) {
     const linked = nested.has(foodName.toLowerCase()) ? read.foodForRecipeNamed?.(foodName) : undefined;
-    const food = linked ?? foods.findOrCreate(foodName);
+    const named = singularFood(foodName);
+    const food = linked ?? foods.findOrCreate(named.name, named.pluralName);
     createdFoods.set(foodName.toLowerCase(), food);
     if (!knownFoods.has(food.id)) {
       knownFoods.add(food.id);

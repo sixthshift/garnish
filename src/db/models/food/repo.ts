@@ -1,11 +1,14 @@
 import type { Database } from "bun:sqlite";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { formatIngredient } from "../../../domain/recipes/ingredient";
 import type { FoodConversion, FoodPack, FoodPackInput, FoodRow, FoodSummary } from "../../../domain/recipes/reference";
 import { lazy } from "../../../lib/lazy";
 import { cleanName, likePattern } from "../../../lib/names";
 import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
 import { alternative, alternativeItem, ingredient, part } from "../recipe/schema";
+import { shoppingItem } from "../shopping/schema";
+import { unit } from "../unit/schema";
 import { food, foodConversion, foodPack } from "./schema";
 
 export type Food = FoodRow;
@@ -14,6 +17,45 @@ export type FoodInput = Partial<Omit<Food, "id" | "conversions">> & { name: stri
 
 /** A conversion as it is written: the id is the repository's, the food's is the parent's. */
 export type FoodConversionInput = Omit<FoodConversion, "id">;
+
+/** Lower-cased and trimmed, for comparing the words a food answers to. */
+const fold = (text: string) => text.trim().toLowerCase();
+
+/** The words of these names, lower-cased. */
+const wordsIn = (...names: (string | null | undefined)[]): Set<string> =>
+  new Set(
+    names
+      .join(" ")
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((word) => word !== "")
+  );
+
+/**
+ * The message a rename or a create onto a name another food already has
+ * gets, in place of the database's UNIQUE constraint: the household can merge
+ * the two instead.
+ */
+export function foodNameTaken(name: string): string {
+  return `A food called ${name} already exists — merge them instead?`;
+}
+
+/**
+ * A note as it should read once its food is called `next` rather than
+ * `previous`: a leading clause made only of words the new name now says and
+ * the old one did not ("whole-egg" once "mayonnaise" is "whole-egg
+ * mayonnaise") is dropped, since the line is shown by the food's name and
+ * would say the words twice. Anything else is kept as it is. Pure.
+ */
+export function noteAfterRename(note: string, previous: Pick<Food, "name" | "pluralName">, next: Pick<Food, "name" | "pluralName">): string {
+  const commaAt = note.indexOf(",");
+  const lead = (commaAt === -1 ? note : note.slice(0, commaAt)).trim();
+  if (lead === "") return note;
+  const added = wordsIn(next.name, next.pluralName);
+  const had = wordsIn(previous.name, previous.pluralName);
+  if (![...wordsIn(lead)].every((word) => added.has(word) && !had.has(word))) return note;
+  return commaAt === -1 ? "" : note.slice(commaAt + 1).trim();
+}
 
 export function foodRepository(db: Database) {
   const dz = orm(db);
@@ -72,6 +114,8 @@ export function foodRepository(db: Database) {
 
   function create(input: FoodInput): Food {
     const id = crypto.randomUUID();
+    const taken = getByName(cleanName(input.name));
+    if (taken) throw new Error(foodNameTaken(taken.name));
     dz.transaction((tx) => {
       tx.insert(food)
         .values({
@@ -92,6 +136,21 @@ export function foodRepository(db: Database) {
   /** The food with exactly this name, matched case-insensitively by the column's collation. */
   function getByName(name: string): Food | null {
     const row = dz.select().from(food).where(eq(food.name, name.trim())).get();
+    return row ? assemble([row])[0]! : null;
+  }
+
+  /**
+   * The food that answers to this word: by name first, then by plural, then
+   * by alias, each case-insensitively. Null when none does.
+   */
+  function answeringTo(word: string): Food | null {
+    const key = fold(word);
+    if (key === "") return null;
+    const named = getByName(key);
+    if (named) return named;
+    const row =
+      dz.select().from(food).where(sql`lower(${food.pluralName}) = ${key}`).get() ??
+      dz.select().from(food).where(sql`EXISTS (SELECT 1 FROM json_each(${food.aliases}) WHERE lower(json_each.value) = ${key})`).orderBy(asc(food.name)).get();
     return row ? assemble([row])[0]! : null;
   }
 
@@ -126,15 +185,31 @@ export function foodRepository(db: Database) {
     getByName,
     create,
 
-    /** Merge `patch` into the existing food. Null when `id` is unknown. */
+    /**
+     * Merge `patch` into the existing food. Null when `id` is unknown. A name
+     * another food already has is refused with `foodNameTaken`'s message. A
+     * rename drops any alias that now equals the name or plural, and the
+     * leading clause of a line's note the new name now says (`noteAfterRename`).
+     */
     update(id: string, patch: Partial<Omit<Food, "id" | "conversions">> & { conversions?: readonly FoodConversionInput[] }): Food | null {
       const current = get(id);
       if (!current) return null;
       const { conversions, ...fields } = patch;
-      const { id: _id, conversions: _conversions, ...next } = { ...current, ...fields, name: cleanName(fields.name ?? current.name) };
+      const { id: _id, conversions: _conversions, ...merged } = { ...current, ...fields, name: cleanName(fields.name ?? current.name) };
+      const taken = getByName(merged.name);
+      if (taken && taken.id !== id) throw new Error(foodNameTaken(taken.name));
+      const own = new Set([fold(merged.name), fold(merged.pluralName ?? "")]);
+      const next = { ...merged, aliases: merged.aliases.filter((alias) => !own.has(fold(alias))) };
+      const renamed = fold(next.name) !== fold(current.name) || fold(next.pluralName ?? "") !== fold(current.pluralName ?? "");
       dz.transaction((tx) => {
         tx.update(food).set(next).where(eq(food.id, id)).run();
         if (conversions) writeConversions(id, conversions);
+        if (!renamed) return;
+        const lines = tx.select({ id: ingredient.id, note: ingredient.note }).from(ingredient).where(eq(ingredient.foodId, id)).all();
+        for (const line of lines) {
+          const note = noteAfterRename(line.note, current, next);
+          if (note !== line.note) tx.update(ingredient).set({ note }).where(eq(ingredient.id, line.id)).run();
+        }
       });
       return get(id);
     },
@@ -164,26 +239,65 @@ export function foodRepository(db: Database) {
       return packsOf(id);
     },
 
-    /** True when a row was deleted. Ingredients pointing at it are set null by the schema. */
-    remove: (id: string): boolean => dz.delete(food).where(eq(food.id, id)).returning({ id: food.id }).all().length > 0,
-
-    /** Existing food whose name matches case-insensitively, else a new one. */
-    findOrCreate(name: string): Food {
-      const clean = cleanName(name);
-      return getByName(clean) ?? create({ name: clean });
+    /**
+     * True when a row was deleted. Ingredients pointing at it are set null by
+     * the schema. A shopping line of it keeps reading as it did: its words
+     * ("400 g flour") become the line's text before the food goes, so the
+     * line is left as free text rather than blank.
+     */
+    remove(id: string): boolean {
+      const current = get(id);
+      if (!current) return false;
+      dz.transaction((tx) => {
+        const lines = tx
+          .select({ id: shoppingItem.id, quantity: shoppingItem.quantity, unit })
+          .from(shoppingItem)
+          .leftJoin(unit, eq(unit.id, shoppingItem.unitId))
+          .where(eq(shoppingItem.foodId, id))
+          .all();
+        for (const line of lines) {
+          const text = formatIngredient({ quantity: line.quantity, unit: line.unit, food: current, note: "", originalText: "" });
+          tx.update(shoppingItem).set({ text, foodId: null, unitId: null, quantity: null }).where(eq(shoppingItem.id, line.id)).run();
+        }
+        tx.delete(food).where(eq(food.id, id)).run();
+      });
+      return true;
     },
 
     /**
-     * Repoint every ingredient using `sourceId` to `targetId`, then delete the
-     * source, in one transaction. Returns the target, or null when either id
+     * The food that answers to `name` — by name, plural or alias,
+     * case-insensitively — else a new one, given `pluralName` when one is
+     * known, which is looked up the same way first. So "spring onions" finds
+     * "spring onion".
+     */
+    findOrCreate(name: string, pluralName: string | null = null): Food {
+      const clean = cleanName(name);
+      return answeringTo(clean) ?? (pluralName ? answeringTo(pluralName) : null) ?? create({ name: clean, pluralName });
+    },
+
+    /**
+     * Repoint every ingredient and shopping line using `sourceId` to
+     * `targetId`, keep the source's name, plural and aliases as aliases of the
+     * target, then delete the source, in one transaction. Returns the target, or null when either id
      * is unknown. Merging a food into itself is a no-op that returns it.
      */
     merge(sourceId: string, targetId: string): Food | null {
       if (sourceId === targetId) return get(targetId);
       const target = get(targetId);
-      if (!target || !get(sourceId)) return null;
+      const source = get(sourceId);
+      if (!target || !source) return null;
+      // The words the source answered to become the target's aliases, so the
+      // next import reads them as the target rather than making the source again.
+      const known = new Set([target.name, target.pluralName ?? "", ...target.aliases].map(fold));
+      const aliases = [...target.aliases];
+      for (const word of [source.name, source.pluralName ?? "", ...source.aliases]) {
+        if (word.trim() === "" || known.has(fold(word))) continue;
+        known.add(fold(word));
+        aliases.push(word.trim());
+      }
       dz.transaction((tx) => {
         tx.update(ingredient).set({ foodId: targetId }).where(eq(ingredient.foodId, sourceId)).run();
+        tx.update(shoppingItem).set({ foodId: targetId }).where(eq(shoppingItem.foodId, sourceId)).run();
         // An alternative of the source becomes one of the target (decisions.md
         // row 199). A line now on the target that would offer the target as its
         // own alternative loses that item, and the trigger takes an alternative
@@ -206,6 +320,7 @@ export function foodRepository(db: Database) {
             )
             .run();
         tx.delete(food).where(eq(food.id, sourceId)).run();
+        tx.update(food).set({ aliases }).where(eq(food.id, targetId)).run();
       });
       return get(targetId);
     },

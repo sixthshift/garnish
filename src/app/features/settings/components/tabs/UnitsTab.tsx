@@ -81,7 +81,9 @@ export function UnitsTab({ units }: { units: readonly Unit[] }) {
         ]}
         onDelete={(selected) => void askDelete(selected)}
       />
-      {editing && <UnitEditSheet open unit={editing} busy={busy} onCancel={() => !busy && setEditing(null)} onSave={(patch) => void saveEdit(patch)} />}
+      {editing && (
+        <UnitEditSheet open unit={editing} units={units} busy={busy} onCancel={() => !busy && setEditing(null)} onSave={(patch) => void saveEdit(patch)} />
+      )}
       {deleting && (
         <UsageConfirmDialog
           name={unitsLabel(deleting)}

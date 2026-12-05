@@ -40,3 +40,16 @@ export function likePattern(q: string): string {
 export function clip(text: string, max: number): string {
   return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 }
+
+/**
+ * A recipe's name as the food it makes is called. Recipes are named in
+ * sentence case ("Ragù", "Chicken stock") and foods in lower case ("ragù",
+ * "chicken stock"), so the first letter is lowered, unless the first word is
+ * all capitals ("XO sauce"), which is a name of its own. Pure.
+ */
+export function foodNameOf(recipeName: string): string {
+  const name = recipeName.trim();
+  const first = name.split(/\s+/)[0] ?? "";
+  if (first.length > 1 && first === first.toLocaleUpperCase("en-AU") && first !== first.toLocaleLowerCase("en-AU")) return name;
+  return name.charAt(0).toLocaleLowerCase("en-AU") + name.slice(1);
+}

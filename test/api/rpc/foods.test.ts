@@ -65,7 +65,7 @@ test("mergeFood repoints ingredients to the target, deletes the source, and drop
   await callServerFn(createRecipe, recipeInputSchema.parse({ name: "Shortbread", parts: [{ name: "", ingredients: [{ food: unsalted }], steps: [] }] }));
 
   const merged = await callServerFn(mergeFood, { sourceId: unsalted.id, targetId: butter.id });
-  expect(merged).toEqual(butter);
+  expect(merged).toEqual({ ...butter, aliases: ["unsalted butter"] });
   expect((await callServerFn(listFoods, {})).map((f) => f.name)).toEqual(["butter"]);
   expect((await callServerFn(usingFood, { id: butter.id })).map((r) => r.name)).toEqual(["Shortbread"]);
 });
@@ -119,7 +119,8 @@ test("conversions validation: positive amounts, two different units, and a known
 test("foodForRecipe creates a food of the recipe's name linked back to it, and is idempotent", async () => {
   const recipe = await callServerFn(createRecipe, recipeInputSchema.parse({ name: "Sweet pastry", parts: [{ name: "" }] }));
   const food = await callServerFn(foodForRecipe, { recipeId: recipe.id });
-  expect(food).toMatchObject({ name: "Sweet pastry", recipeId: recipe.id });
+  // Named as foods are, in lower case, not as the recipe's title is.
+  expect(food).toMatchObject({ name: "sweet pastry", recipeId: recipe.id });
 
   // Again: the same food, not a second one.
   expect(await callServerFn(foodForRecipe, { recipeId: recipe.id })).toEqual(food);

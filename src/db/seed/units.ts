@@ -1,19 +1,28 @@
 import type { UnitInput } from "../models/unit/repo";
 
+/**
+ * A seeded unit. `standard` is its standard link by the base unit's name —
+ * a kilogram is 1000 grams — which the seed turns into `standardQuantity` and
+ * `standardUnitId`, so the shopping list joins and converts the seeded units
+ * from the first week (039_unit_standard_links.sql fills the same links into
+ * an older database). Australian metric measures: a 20 ml tablespoon, a 250 ml cup.
+ */
+export type SeedUnit = Omit<UnitInput, "standardQuantity" | "standardUnitId"> & { standard?: readonly [quantity: number, unit: string] };
+
 /** Default units, en-AU spelling. Fraction off for weights and volumes measured on a scale or jug; portion on for the two that cut one item. */
-export const DEFAULT_UNITS: readonly UnitInput[] = [
+export const DEFAULT_UNITS: readonly SeedUnit[] = [
   // metric
   { name: "gram", pluralName: "grams", abbreviation: "g", useAbbreviation: true, fraction: false },
-  { name: "kilogram", pluralName: "kilograms", abbreviation: "kg", useAbbreviation: true, fraction: false },
+  { name: "kilogram", pluralName: "kilograms", abbreviation: "kg", useAbbreviation: true, fraction: false, standard: [1000, "gram"] },
   { name: "millilitre", pluralName: "millilitres", abbreviation: "ml", useAbbreviation: true, fraction: false },
-  { name: "litre", pluralName: "litres", abbreviation: "l", useAbbreviation: true, fraction: false },
+  { name: "litre", pluralName: "litres", abbreviation: "l", useAbbreviation: true, fraction: false, standard: [1000, "millilitre"] },
   // kitchen measures
-  { name: "teaspoon", pluralName: "teaspoons", abbreviation: "tsp", useAbbreviation: true, fraction: true },
-  { name: "tablespoon", pluralName: "tablespoons", abbreviation: "tbsp", useAbbreviation: true, fraction: true },
-  { name: "cup", pluralName: "cups", abbreviation: "cup", useAbbreviation: false, fraction: true },
+  { name: "teaspoon", pluralName: "teaspoons", abbreviation: "tsp", useAbbreviation: true, fraction: true, standard: [5, "millilitre"] },
+  { name: "tablespoon", pluralName: "tablespoons", abbreviation: "tbsp", useAbbreviation: true, fraction: true, standard: [20, "millilitre"] },
+  { name: "cup", pluralName: "cups", abbreviation: "cup", useAbbreviation: false, fraction: true, standard: [250, "millilitre"] },
   // imperial
-  { name: "ounce", pluralName: "ounces", abbreviation: "oz", useAbbreviation: true, fraction: false },
-  { name: "pound", pluralName: "pounds", abbreviation: "lb", useAbbreviation: true, fraction: false },
+  { name: "ounce", pluralName: "ounces", abbreviation: "oz", useAbbreviation: true, fraction: false, standard: [28.35, "gram"] },
+  { name: "pound", pluralName: "pounds", abbreviation: "lb", useAbbreviation: true, fraction: false, standard: [453.6, "gram"] },
   // counts
   { name: "pinch", pluralName: "pinches", abbreviation: "pinch", useAbbreviation: false, fraction: true },
   { name: "piece", pluralName: "pieces", abbreviation: "pc", useAbbreviation: false, fraction: true, portion: true },

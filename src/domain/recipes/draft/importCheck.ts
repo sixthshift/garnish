@@ -5,7 +5,7 @@
 
 import { randomUuid } from "../../../lib/id";
 import { review, type ScrapedRecipe } from "../import";
-import { pendingCreations, type RowCommit, rowCommit, rowStatus } from "../ingredient";
+import { pendingCreations, type RowCommit, rowCommit, rowStatus, singularFood } from "../ingredient";
 import type { FoodRow, Tag, Unit } from "../reference";
 import { isTextOnly } from "./ingredients";
 import { type IngredientReview, parsedRowPatch } from "./review";
@@ -19,11 +19,13 @@ export type PendingLines = Readonly<Record<string, IngredientReview>>;
 /**
  * A food that exists only by name. The recipe repository finds or creates a
  * food by name when the recipe is saved (`resolveFood`), so a placeholder
- * costs nothing until then and a cancelled import leaves nothing behind. Pure
+ * costs nothing until then and a cancelled import leaves nothing behind. A
+ * plainly plural name is made singular, the line's word kept as its plural
+ * (`singularFood`): "green peppercorns" is the food "green peppercorn". Pure
  * apart from its id.
  */
 export function placeholderFood(name: string): FoodRow {
-  return { id: randomUuid(), name: name.trim(), pluralName: null, aliases: [], aisleId: null, recipeId: null, skipShopping: false, conversions: [] };
+  return { id: randomUuid(), ...singularFood(name), aliases: [], aisleId: null, recipeId: null, skipShopping: false, conversions: [] };
 }
 
 /**

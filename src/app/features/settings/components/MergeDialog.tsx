@@ -5,7 +5,7 @@ import { ConfirmDialogContent } from "../../../../components/ui/ConfirmDialog";
 
 /** What happens to the things that pointed at the row being merged away. */
 const CONSEQUENCE = {
-  food: "Every ingredient using it will point at the food you pick below instead.",
+  food: "Every ingredient and shopping line using it will point at the food you pick below instead, and its name will read as that food from now on.",
   tag: "Every recipe carrying it will carry the tag you pick below instead.",
   unit: "Every ingredient and recipe yield using it will point at the unit you pick below instead.",
 } as const;

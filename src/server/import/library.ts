@@ -5,6 +5,7 @@ import foods from "../../db/models/food/repo";
 import recipes from "../../db/models/recipe/repo";
 import { type FileRecipe, type MealieRecipe, review } from "../../domain/recipes/import";
 import type { FoodRow } from "../../domain/recipes/reference";
+import { foodNameOf } from "../../lib/names";
 import { alreadyHere, currentVocabulary, keepImage, saveRead } from "./save";
 
 /** A recipe the import wrote, or the one already here that it left alone. */
@@ -59,7 +60,7 @@ function foodForRecipeNamed(name: string): FoodRow | null {
   const found = recipes.query({ by: "name", name })[0];
   const recipe = found ? recipes.getById(found.id) : null;
   if (!recipe) return null;
-  const food = foods.findOrCreate(recipe.name);
+  const food = foods.findOrCreate(foodNameOf(recipe.name));
   return food.recipeId === recipe.id ? food : (foods.update(food.id, { recipeId: recipe.id }) ?? food);
 }
 
@@ -94,6 +95,8 @@ export async function importLibrary(found: readonly FileRecipe[]): Promise<Libra
           rows: reviewed.rows,
           // The export's own tags are the household's own, so every one is kept, as the review ticks them.
           ownTags: true,
+          // The export named each row's food itself, so a food not here yet is made.
+          namedFoods: true,
           rowSteps: reviewed.rowSteps,
           subRecipeNames: reviewed.subRecipeNames,
           foodForRecipeNamed,

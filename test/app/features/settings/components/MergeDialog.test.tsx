@@ -40,7 +40,9 @@ describe("MergeDialogContent render", () => {
   test("no other food to merge into says so instead of offering a picker", () => {
     const html = renderToString(<MergeDialogContent noun="food" source={butter} targets={[]} onCancel={() => {}} onConfirm={() => {}} />);
     expect(html).toContain("There is no other food to merge into.");
-    expect(html).toContain("Every ingredient using it will point at the food you pick below instead.");
+    expect(html).toContain(
+      "Every ingredient and shopping line using it will point at the food you pick below instead, and its name will read as that food from now on."
+    );
     expect(html.match(/<button[^>]*disabled/g)?.length).toBeGreaterThanOrEqual(1);
   });
 

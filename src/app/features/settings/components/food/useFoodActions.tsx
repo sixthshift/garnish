@@ -44,6 +44,8 @@ export function useFoodActions({ foods, packs = [], aisles, units, recipes, link
   const [deleting, setDeleting] = useState<FoodRow[] | null>(null);
   const [deleteUsage, setDeleteUsage] = useState<RecipeSummary[]>([]);
   const [merging, setMerging] = useState<FoodRow | null>(null);
+  /** The food a merge offers first: the one a rename collided with. */
+  const [mergeFirst, setMergeFirst] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const askDelete = async (items: FoodRow[]) => {
@@ -76,6 +78,13 @@ export function useFoodActions({ foods, packs = [], aisles, units, recipes, link
       setEditing(null);
     } catch (error) {
       toastError("Could not save food", error);
+      // Renamed onto another food's name: offer to merge into that food instead.
+      const clash = editing && editing.id !== "" ? sameName(foods, patch.name, editing.id) : undefined;
+      if (editing && clash) {
+        setMergeFirst(clash.id);
+        setMerging(editing);
+        setEditing(null);
+      }
     } finally {
       setBusy(false);
     }
@@ -91,6 +100,7 @@ export function useFoodActions({ foods, packs = [], aisles, units, recipes, link
       toast({ intent: "success", title: `${merging.name} merged` });
       onDeleted?.([merging.id]);
       setMerging(null);
+      setMergeFirst(null);
     } catch (error) {
       toastError("Could not merge food", error);
     } finally {
@@ -131,9 +141,13 @@ export function useFoodActions({ foods, packs = [], aisles, units, recipes, link
         <MergeDialog
           noun="food"
           source={merging}
-          targets={foods.filter((food) => food.id !== merging.id)}
+          targets={mergeTargets(foods, merging.id, mergeFirst)}
           busy={busy}
-          onCancel={() => !busy && setMerging(null)}
+          onCancel={() => {
+            if (busy) return;
+            setMerging(null);
+            setMergeFirst(null);
+          }}
           onConfirm={(targetId) => void confirmMerge(targetId)}
         />
       )}
@@ -141,4 +155,17 @@ export function useFoodActions({ foods, packs = [], aisles, units, recipes, link
   );
 
   return { edit: setEditing, askDelete: (items: FoodRow[]) => void askDelete(items), merge: setMerging, dialogs };
+}
+
+/** Another food already called `name`, compared as the database does (case-insensitively). Pure. */
+export function sameName(foods: readonly FoodRow[], name: string, exceptId: string): FoodRow | undefined {
+  const key = name.trim().toLowerCase();
+  return foods.find((food) => food.id !== exceptId && food.name.trim().toLowerCase() === key);
+}
+
+/** The foods `sourceId` can merge into, `firstId` leading so the dialog offers it. Pure. */
+export function mergeTargets(foods: readonly FoodRow[], sourceId: string, firstId: string | null): FoodRow[] {
+  const others = foods.filter((food) => food.id !== sourceId);
+  const first = others.find((food) => food.id === firstId);
+  return first ? [first, ...others.filter((food) => food !== first)] : others;
 }

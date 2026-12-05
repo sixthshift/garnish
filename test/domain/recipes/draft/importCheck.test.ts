@@ -122,6 +122,11 @@ describe("placeholders", () => {
     expect(made.units.get("knob")?.name).toBe("knob");
   });
 
+  test("a create chip's plural line makes the singular food, the line's word kept as its plural", () => {
+    const rows = reviewRows(["1 tbsp green peppercorns"], vocabulary).map((row) => ({ ...row, food: { kind: "create" as const, name: "green peppercorns" } }));
+    expect(placeholders(rows).foods.get("green peppercorns")).toMatchObject({ name: "green peppercorn", pluralName: "green peppercorns" });
+  });
+
   test("a food standing for a recipe already here is used instead of a placeholder", () => {
     const rows = reviewRows(["1 cup pastry"], vocabulary).map((row) => ({ ...row, food: { kind: "create" as const, name: "Pastry" } }));
     const linked = new Map([["pastry", { ...flour, id: "22222222-2222-4222-8222-222222222222", name: "Pastry" }]]);

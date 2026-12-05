@@ -31,6 +31,16 @@ describe("UnitEditSheetContent render", () => {
     expect(html).toContain(">Cancel<");
   });
 
+  test("shows the standard link: its amount and the other units to pick, not the unit itself", () => {
+    const kg: Unit = { ...gram, id: "u2", name: "kilogram", pluralName: "kilograms", abbreviation: "kg", standardQuantity: 1000, standardUnitId: "u1" };
+    const html = renderToString(<UnitEditSheetContent unit={kg} units={[gram, kg]} onSave={() => {}} onCancel={() => {}} />);
+    expect(html).toContain("Standard");
+    expect(html).toContain('aria-label="Standard amount"');
+    expect(html).toContain('value="1000"');
+    expect(html).toContain(">gram<");
+    expect(html).not.toContain(">kilogram<");
+  });
+
   test("a null plural and an empty abbreviation show blank", () => {
     const html = render({ ...gram, pluralName: null, abbreviation: "" });
     expect(html).not.toContain('value="grams"');
