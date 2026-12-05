@@ -5,7 +5,7 @@ import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { Link } from "@tanstack/react-router";
 import { Fragment } from "react";
 import { Page } from "../../../../components/Page";
-import { type Entry, library, monthName, monthOf } from "../../library";
+import { type AnyEntry, library, monthName, monthOf } from "../../library";
 import { BeginHere, ChapterTiles, LIBRARY_LINE, LIBRARY_TITLE } from "../Contents";
 
 const link = "underline-offset-[3px] decoration-border-strong hover:underline focus-visible:underline";
@@ -14,8 +14,8 @@ const link = "underline-offset-[3px] decoration-border-strong hover:underline fo
  * Every entry under the letter it starts with, the letters in order. A name
  * that starts with a digit ("00 flour") is filed under "#", first. Pure.
  */
-export function byLetter(entries: readonly Entry[]): [string, Entry[]][] {
-  const letters = new Map<string, Entry[]>();
+export function byLetter(entries: readonly AnyEntry[]): [string, AnyEntry[]][] {
+  const letters = new Map<string, AnyEntry[]>();
   const sorted = [...entries].sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true, sensitivity: "base" }));
   for (const entry of sorted) {
     const first = entry.name.normalize("NFKD").charAt(0).toUpperCase();

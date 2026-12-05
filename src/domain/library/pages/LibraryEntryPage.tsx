@@ -22,9 +22,8 @@ const route = getRouteApi("/library/$slug");
  */
 export function LibraryEntryPage() {
   const { slug } = route.useParams();
-  const { foods, recipes } = route.useLoaderData();
-  // The loader has already turned an unknown slug away.
-  const entry = library.get(slug)!;
+  // The entry written out in full, loaded with its content file; the loader has already turned an unknown slug away.
+  const { entry, foods, recipes } = route.useLoaderData();
   const trail = library.trail(slug);
   const also = alsoCalled(
     entry,

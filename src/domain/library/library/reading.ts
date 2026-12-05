@@ -5,21 +5,31 @@
 
 import type { Catalogue } from "./catalogue";
 import { type Chapter, CONTENTS, type ContentsItem } from "./contents";
-import type { Entry } from "./entry";
+import type { AnyEntry, Entry, EntryInfo } from "./entry";
 
 /** Words read in a minute, for an article's reading time. */
 const WORDS_A_MINUTE = 230;
 
 const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
-/** How long an entry takes to read, in whole minutes, at least one: its article and its practice recipes. */
-export function minutesToRead(entry: Entry): number {
+/** How long an entry takes to read, in whole minutes, at least one: its article and its practice recipes. The index has it counted already. */
+export function minutesToRead(entry: AnyEntry): number {
+  if ("minutes" in entry) return entry.minutes;
   const practice = (entry.practice ?? []).map((each) => [each.shows, ...each.ingredients, ...each.steps].join(" ")).join(" ");
   return Math.max(1, Math.round(wordCount(`${entry.body} ${practice}`) / WORDS_A_MINUTE));
 }
 
+/** How many practice recipes an entry ends in, from the index's count or the entry written out. */
+export const practicesOf = (entry: AnyEntry): number => ("practices" in entry ? entry.practices : (entry.practice?.length ?? 0));
+
 /** Whether an entry is a lesson: one whose article ends in recipes to practise it. */
-export const isLesson = (entry: Entry) => (entry.practice?.length ?? 0) > 0;
+export const isLesson = (entry: AnyEntry) => practicesOf(entry) > 0;
+
+/** An entry as the index holds it (`EntryInfo`): its article and practice left for its file to load, what they count kept. Pure. */
+export function infoOf(entry: Entry, file: string): EntryInfo {
+  const { body: _body, practice: _practice, ...fields } = entry;
+  return { ...fields, minutes: minutesToRead(entry), practices: practicesOf(entry), file } as EntryInfo;
+}
 
 /** A chapter's items that are numbered and read in order: everything but its terms, which it keeps as a glossary. */
 export const readingOrder = (chapter: Chapter): ContentsItem[] => chapter.items.filter((each) => each.kind !== "term");
@@ -35,8 +45,8 @@ export type Place = {
   /** "3.13"; undefined for a term, which the chapter keeps unnumbered. */
   number?: string;
   /** The written entries either side of it in the chapter's reading order. */
-  previous?: Entry;
-  next?: Entry;
+  previous?: EntryInfo;
+  next?: EntryInfo;
 };
 
 /**
@@ -77,18 +87,18 @@ export type ChapterStats = {
 };
 
 /** What a chapter holds, for its tile and its opener. Pure. */
-export function chapterStats(chapter: Chapter, catalogue: Catalogue): ChapterStats {
-  const entries = chapter.items.map((each) => catalogue.get(each.slug)).filter((each): each is Entry => each !== undefined);
+export function chapterStats<E extends AnyEntry>(chapter: Chapter, catalogue: Catalogue<E>): ChapterStats {
+  const entries = chapter.items.map((each) => catalogue.get(each.slug)).filter((each): each is E => each !== undefined);
   return {
     articles: entries.length,
     lessons: entries.filter(isLesson).length,
-    recipes: entries.reduce((n, each) => n + (each.practice?.length ?? 0), 0),
+    recipes: entries.reduce((n, each) => n + practicesOf(each), 0),
     minutes: entries.reduce((n, each) => n + minutesToRead(each), 0),
   };
 }
 
 /** The first entry of a chapter to read, for its "Start with". */
-export function firstToRead(chapter: Chapter, catalogue: Catalogue): Entry | undefined {
+export function firstToRead<E extends AnyEntry>(chapter: Chapter, catalogue: Catalogue<E>): E | undefined {
   for (const each of readingOrder(chapter)) {
     const entry = catalogue.get(each.slug);
     if (entry) return entry;

@@ -7,7 +7,7 @@ import { setFoodLink } from "../../../../src/api/rpc/library";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { byLetter } from "../../../../src/domain/library/components/desktop/DesktopLibrary";
 import { MAPS } from "../../../../src/domain/library/components/diagrams/Diagram";
-import { CONTENTS, library, PARTS, sectionsOf } from "../../../../src/domain/library/library";
+import { CONTENTS, library, loadEntry, PARTS, sectionsOf } from "../../../../src/domain/library/library";
 import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
 import { renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
@@ -192,7 +192,7 @@ test("a desktop's entry: the drawing large with the cut lit, then a standard art
   expect(html).toContain(">Chuck</h1>");
   expect(html).toContain("Also called");
   // The article's own sections in reading order, one after another, not set side by side, then its sources.
-  const headings = sectionsOf(library.get("beef-chuck")?.body ?? "").flatMap((section) => (section.heading ? [section.heading] : []));
+  const headings = sectionsOf((await loadEntry("beef-chuck"))?.body ?? "").flatMap((section) => (section.heading ? [section.heading] : []));
   expect(headings.length).toBeGreaterThan(1);
   const at = [...headings, "Sources"].map((title) => html.indexOf(`>${title}</h2>`));
   expect(at.every((i) => i > 0)).toBe(true);

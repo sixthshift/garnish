@@ -3,10 +3,11 @@
 // caught.
 import { describe, expect, test } from "vitest";
 import { CONTENTS, contentsProblems, type Entry, library, libraryProblems } from "../../../../src/domain/library/library";
+import { CONTENT } from "../../../../src/domain/library/library/content/all";
 
 describe("the shipped library", () => {
   test("has no problems", () => {
-    expect(libraryProblems(library.all)).toEqual([]);
+    expect(libraryProblems(CONTENT)).toEqual([]);
   });
 
   test("every food entry's names belong to it alone, so a food matches one entry, not two siblings", () => {

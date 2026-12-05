@@ -1,87 +1,51 @@
 // Everything the library holds, a file a chapter or part of one, in the
-// contents' order (`library/contents.ts`, `docs/library-contents.md`). A new
-// batch is a new file added here.
+// contents' order (`library/contents.ts`, `docs/library-contents.md`). Each
+// file loads on its own, when an entry in it is opened (`loadEntry`): the
+// contents, the shelves and the search read the index (`index.gen.ts`)
+// instead, so the prose never ships with them. A new batch is a new file
+// added here and in `all.ts`, then `bun run library:index`.
 import type { Entry } from "../entry";
-import { appliances } from "./appliances";
-import { baking } from "./baking";
-import { bakingMore } from "./baking-more";
-import { drinks } from "./drinks";
-import { eggsDairy } from "./eggs-dairy";
-import { equipment } from "./equipment";
-import { fruitHerbs } from "./fruit-herbs";
-import { game } from "./game";
-import { glossary } from "./glossary";
-import { grains } from "./grains";
-import { kitchen } from "./kitchen";
-import { lambPork } from "./lamb-pork";
-import { lessonsBaking } from "./lessons-baking";
-import { lessonsGrainsPantry } from "./lessons-grains-pantry";
-import { lessonsKitchen } from "./lessons-kitchen";
-import { lessonsMeat } from "./lessons-meat";
-import { lessonsPoultryFish } from "./lessons-poultry-fish";
-import { lessonsPreserving } from "./lessons-preserving";
-import { lessonsProduce } from "./lessons-produce";
-import { lessonsSaucesDairy } from "./lessons-sauces-dairy";
-import { meat } from "./meat";
-import { meatMore } from "./meat-more";
-import { methodsDry } from "./methods-dry";
-import { methodsMoist } from "./methods-moist";
-import { nutsSoy } from "./nuts-soy";
-import { pantry } from "./pantry";
-import { pantryMore } from "./pantry-more";
-import { poultryFish } from "./poultry-fish";
-import { preservingSafety } from "./preserving-safety";
-import { produce } from "./produce";
-import { produceNative } from "./produce-native";
-import { reference } from "./reference";
-import { safetyReferenceMore } from "./safety-reference-more";
-import { saucesMore } from "./sauces-more";
-import { seafood } from "./seafood";
-import { stocksSauces } from "./stocks-sauces";
-import { techniques } from "./techniques";
-import { theoryHeat } from "./theory-heat";
-import { theoryMolecules } from "./theory-molecules";
-import { vegetables } from "./vegetables";
 
-export const CONTENT: readonly Entry[] = [
-  ...theoryHeat,
-  ...theoryMolecules,
-  ...glossary,
-  ...kitchen,
-  ...equipment,
-  ...appliances,
-  ...lessonsKitchen,
-  ...techniques,
-  ...methodsDry,
-  ...methodsMoist,
-  ...stocksSauces,
-  ...saucesMore,
-  ...lessonsSaucesDairy,
-  ...meat,
-  ...meatMore,
-  ...lambPork,
-  ...game,
-  ...lessonsMeat,
-  ...poultryFish,
-  ...seafood,
-  ...lessonsPoultryFish,
-  ...eggsDairy,
-  ...produce,
-  ...vegetables,
-  ...fruitHerbs,
-  ...produceNative,
-  ...lessonsProduce,
-  ...grains,
-  ...nutsSoy,
-  ...lessonsGrainsPantry,
-  ...baking,
-  ...bakingMore,
-  ...lessonsBaking,
-  ...pantry,
-  ...pantryMore,
-  ...lessonsPreserving,
-  ...preservingSafety,
-  ...safetyReferenceMore,
-  ...reference,
-  ...drinks,
-];
+/** Each content file, by name, as a load of its entries. */
+export const CONTENT_FILES: Record<string, () => Promise<readonly Entry[]>> = {
+  "theory-heat": () => import("./theory-heat").then((file) => file.theoryHeat),
+  "theory-molecules": () => import("./theory-molecules").then((file) => file.theoryMolecules),
+  glossary: () => import("./glossary").then((file) => file.glossary),
+  kitchen: () => import("./kitchen").then((file) => file.kitchen),
+  equipment: () => import("./equipment").then((file) => file.equipment),
+  appliances: () => import("./appliances").then((file) => file.appliances),
+  "lessons-kitchen": () => import("./lessons-kitchen").then((file) => file.lessonsKitchen),
+  techniques: () => import("./techniques").then((file) => file.techniques),
+  "methods-dry": () => import("./methods-dry").then((file) => file.methodsDry),
+  "methods-moist": () => import("./methods-moist").then((file) => file.methodsMoist),
+  "stocks-sauces": () => import("./stocks-sauces").then((file) => file.stocksSauces),
+  "sauces-more": () => import("./sauces-more").then((file) => file.saucesMore),
+  "lessons-sauces-dairy": () => import("./lessons-sauces-dairy").then((file) => file.lessonsSaucesDairy),
+  meat: () => import("./meat").then((file) => file.meat),
+  "meat-more": () => import("./meat-more").then((file) => file.meatMore),
+  "lamb-pork": () => import("./lamb-pork").then((file) => file.lambPork),
+  game: () => import("./game").then((file) => file.game),
+  "lessons-meat": () => import("./lessons-meat").then((file) => file.lessonsMeat),
+  "poultry-fish": () => import("./poultry-fish").then((file) => file.poultryFish),
+  seafood: () => import("./seafood").then((file) => file.seafood),
+  "lessons-poultry-fish": () => import("./lessons-poultry-fish").then((file) => file.lessonsPoultryFish),
+  "eggs-dairy": () => import("./eggs-dairy").then((file) => file.eggsDairy),
+  produce: () => import("./produce").then((file) => file.produce),
+  vegetables: () => import("./vegetables").then((file) => file.vegetables),
+  "fruit-herbs": () => import("./fruit-herbs").then((file) => file.fruitHerbs),
+  "produce-native": () => import("./produce-native").then((file) => file.produceNative),
+  "lessons-produce": () => import("./lessons-produce").then((file) => file.lessonsProduce),
+  grains: () => import("./grains").then((file) => file.grains),
+  "nuts-soy": () => import("./nuts-soy").then((file) => file.nutsSoy),
+  "lessons-grains-pantry": () => import("./lessons-grains-pantry").then((file) => file.lessonsGrainsPantry),
+  baking: () => import("./baking").then((file) => file.baking),
+  "baking-more": () => import("./baking-more").then((file) => file.bakingMore),
+  "lessons-baking": () => import("./lessons-baking").then((file) => file.lessonsBaking),
+  pantry: () => import("./pantry").then((file) => file.pantry),
+  "pantry-more": () => import("./pantry-more").then((file) => file.pantryMore),
+  "lessons-preserving": () => import("./lessons-preserving").then((file) => file.lessonsPreserving),
+  "preserving-safety": () => import("./preserving-safety").then((file) => file.preservingSafety),
+  "safety-reference-more": () => import("./safety-reference-more").then((file) => file.safetyReferenceMore),
+  reference: () => import("./reference").then((file) => file.reference),
+  drinks: () => import("./drinks").then((file) => file.drinks),
+};

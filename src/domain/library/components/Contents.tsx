@@ -4,18 +4,19 @@ import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
 import { Fragment } from "react";
 import {
+  type AnyEntry,
   type Chapter,
   CONTENTS,
   type ContentsItem,
   chapterGroups,
   chapterStats,
-  type Entry,
   firstToRead,
   isLesson,
   library,
   minutesToRead,
   numberOf,
   PARTS,
+  practicesOf,
   readingTime,
 } from "../library";
 import { Dot } from "./Lesson";
@@ -165,14 +166,14 @@ export function ChapterList() {
 }
 
 /** What an entry is, for its row in a chapter: a lesson with its recipes, or what kind of reference it is. */
-function KindBadge({ entry }: { entry: Entry }) {
+function KindBadge({ entry }: { entry: AnyEntry }) {
   if (isLesson(entry))
     return (
       <span className="rounded-full bg-bg-subtle-pressed px-2 py-0.5 text-xs font-medium whitespace-nowrap text-fg-strong">
-        Lesson · {plural(entry.practice?.length ?? 0, "recipe")}
+        Lesson · {plural(practicesOf(entry), "recipe")}
       </span>
     );
-  const label: Partial<Record<Entry["kind"], string>> = { essay: "Essay", table: "Table", calendar: "Calendar", equipment: "Equipment", family: "Family" };
+  const label: Partial<Record<AnyEntry["kind"], string>> = { essay: "Essay", table: "Table", calendar: "Calendar", equipment: "Equipment", family: "Family" };
   return (
     <span className="rounded-full border border-border-subtle px-2 py-0.5 text-xs whitespace-nowrap text-fg-subtle">{label[entry.kind] ?? "Reference"}</span>
   );

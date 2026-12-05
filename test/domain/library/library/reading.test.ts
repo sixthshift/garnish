@@ -12,6 +12,7 @@ import {
   placeOf,
   readingTime,
 } from "../../../../src/domain/library/library";
+import { CONTENT } from "../../../../src/domain/library/library/content/all";
 
 const heat = CONTENTS.find((chapter) => chapter.number === 3)!;
 
@@ -41,7 +42,7 @@ describe("where an entry is read", () => {
 
 describe("how long, and how much", () => {
   test("reading time counts the article and its recipes, and is never nothing", () => {
-    const braising = library.get("braising")!;
+    const braising = CONTENT.find((entry) => entry.slug === "braising")!;
     expect(minutesToRead(braising)).toBeGreaterThan(minutesToRead({ ...braising, practice: [] }));
     expect(minutesToRead({ ...braising, body: "One.", practice: [] })).toBe(1);
   });
@@ -97,7 +98,7 @@ describe("a practice recipe's lines", () => {
   });
 
   test("every line in the library names its food", () => {
-    for (const entry of library.all)
+    for (const entry of CONTENT)
       for (const practice of entry.practice ?? []) for (const line of practice.ingredients) expect(splitIngredient(line).food, line).not.toBe("");
   });
 });

@@ -1,5 +1,5 @@
 import { foldText, matchesSearch, searchTerms } from "../../../lib/search";
-import { type Entry, type IngredientEntry, isFoodEntry, type Month, parentOf, type Shelf, shelfOf } from "./entry";
+import { type AnyEntry, type EntryInfo, type FoodEntryOf, isFoodEntry, type Month, parentOf, type Shelf, shelfOf } from "./entry";
 import type { FoodLink, NamedFood } from "./foods";
 
 /** Lower case, accents dropped, runs of space as one: how two names are compared. Pure. */
@@ -12,7 +12,7 @@ export function foldName(value: string): string {
  * search and the seasons. Pure, so a test hands it a few entries of its own;
  * the app's is `library`, over everything in `content/`.
  */
-export function catalogue(entries: readonly Entry[]) {
+export function catalogue<Entry extends AnyEntry>(entries: readonly Entry[]) {
   const bySlug = new Map(entries.map((entry) => [entry.slug, entry]));
   const children = (slug: string) => entries.filter((entry) => parentOf(entry) === slug);
   const descendants = (slug: string): Entry[] => children(slug).flatMap((child) => [child, ...descendants(child.slug)]);
@@ -70,7 +70,7 @@ export function catalogue(entries: readonly Entry[]) {
    * of the food's names (its name, plural, then aliases) an entry answers to,
    * folded and whole: "beef stock" is not beef.
    */
-  const entryOf = (food: NamedFood, link?: FoodLink): Entry | null => {
+  const entryOf = (food: NamedFood, link?: FoodLink): FoodEntryOf<Entry> | null => {
     if (link) {
       if (link.entry === null) return null;
       const linked = bySlug.get(link.entry);
@@ -78,7 +78,8 @@ export function catalogue(entries: readonly Entry[]) {
     }
     for (const name of [food.name, food.pluralName, ...food.aliases]) {
       const slug = name == null ? undefined : byFoodName.get(foldName(name));
-      if (slug) return bySlug.get(slug) ?? null;
+      const found = slug === undefined ? undefined : bySlug.get(slug);
+      if (found) return isFoodEntry(found) ? found : null;
     }
     return null;
   };
@@ -124,9 +125,9 @@ export function catalogue(entries: readonly Entry[]) {
     },
 
     /** The ingredients at their best in a month, by name. */
-    inSeason: (month: Month): IngredientEntry[] =>
+    inSeason: (month: Month): Extract<Entry, { kind: "ingredient" }>[] =>
       entries
-        .filter((entry): entry is IngredientEntry => entry.kind === "ingredient" && (entry.months ?? []).includes(month))
+        .filter((entry): entry is Extract<Entry, { kind: "ingredient" }> => entry.kind === "ingredient" && (entry.months ?? []).includes(month))
         .sort((a, b) => a.name.localeCompare(b.name)),
 
     /**
@@ -161,4 +162,5 @@ export function catalogue(entries: readonly Entry[]) {
   };
 }
 
-export type Catalogue = ReturnType<typeof catalogue>;
+/** The app's catalogue, over the index (`library`); a test's may be over entries written out in full. */
+export type Catalogue<Entry extends AnyEntry = EntryInfo> = ReturnType<typeof catalogue<Entry>>;

@@ -5,10 +5,22 @@ import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode } from "react";
 import { parseIngredient, type UnitCandidate } from "../../recipes/ingredient";
 import { DEFAULT_UNITS } from "../../recipes/reference";
-import { type Entry, isLesson, library, minutesToRead, numberOf, type Place, type Practice, SHELF_LABEL, shelfOf } from "../library";
+import {
+  type AnyEntry,
+  type Entry,
+  isLesson,
+  library,
+  minutesToRead,
+  numberOf,
+  type Place,
+  type Practice,
+  practicesOf,
+  SHELF_LABEL,
+  shelfOf,
+} from "../library";
 
 /** What an entry is, for the line over its name: a lesson, an essay, a table. */
-export function kindLabel(entry: Entry): string {
+export function kindLabel(entry: AnyEntry): string {
   if (isLesson(entry)) return "Lesson";
   switch (entry.kind) {
     case "essay":
@@ -38,16 +50,16 @@ export const Dot = () => (
 );
 
 /** The line under an entry's lead: how long it takes to read, its recipes to practise, its sources. */
-export function readingLine(entry: Entry): string[] {
+export function readingLine(entry: AnyEntry): string[] {
   return [
     `${minutesToRead(entry)} min read`,
-    ...(isLesson(entry) ? [`${plural(entry.practice?.length ?? 0, "recipe")} to practise`] : []),
+    ...(isLesson(entry) ? [`${plural(practicesOf(entry), "recipe")} to practise`] : []),
     plural(entry.sources.length, "source"),
   ];
 }
 
 /** Library › 3 · Heat and its methods › Beef: the chapter an entry is read in, then the families above it. */
-export function Crumbs({ entry, place, trail }: { entry: Entry; place?: Place; trail: readonly Entry[] }) {
+export function Crumbs({ entry, place, trail }: { entry: AnyEntry; place?: Place; trail: readonly AnyEntry[] }) {
   const link = "hover:text-fg-normal hover:underline";
   return (
     <nav aria-label="Where this is" className="text-sm text-fg-subtle">
@@ -93,7 +105,7 @@ export function Crumbs({ entry, place, trail }: { entry: Entry; place?: Place; t
  * then how long it takes and what it holds, and the other names it goes by.
  * `crumbs` over it on a desktop; a phone's reading bar says where instead.
  */
-export function ArticleHeader({ entry, place, also, crumbs }: { entry: Entry; place?: Place; also: readonly string[]; crumbs?: ReactNode }) {
+export function ArticleHeader({ entry, place, also, crumbs }: { entry: AnyEntry; place?: Place; also: readonly string[]; crumbs?: ReactNode }) {
   const label = place?.number ? `${kindLabel(entry)} ${place.number}` : kindLabel(entry);
   return (
     <header className="flex flex-col gap-3">
@@ -129,8 +141,8 @@ export function ArticleHeader({ entry, place, also, crumbs }: { entry: Entry; pl
 }
 
 /** What a technique suits, by the animal or family each sits under: "Beef: chuck, shin · Lamb: shoulder". Pure over the catalogue. */
-export function suitsByFamily(slugs: readonly string[]): { family: string; entries: Entry[] }[] {
-  const groups: { family: string; entries: Entry[] }[] = [];
+export function suitsByFamily(slugs: readonly string[]): { family: string; entries: AnyEntry[] }[] {
+  const groups: { family: string; entries: AnyEntry[] }[] = [];
   for (const slug of slugs) {
     const entry = library.get(slug);
     if (!entry) continue;
@@ -143,14 +155,14 @@ export function suitsByFamily(slugs: readonly string[]): { family: string; entri
 }
 
 /** Whether an entry has anything to show at a glance: what it suits, or figures of its own. */
-export const hasGlance = (entry: Entry) => (entry.kind === "technique" && (entry.suits?.length ?? 0) > 0) || (entry.glance?.length ?? 0) > 0;
+export const hasGlance = (entry: AnyEntry) => (entry.kind === "technique" && (entry.suits?.length ?? 0) > 0) || (entry.glance?.length ?? 0) > 0;
 
 /**
  * The figures a reader comes back for (decisions.md row 237): what a
  * technique suits, named with its animal so two shoulders are told apart,
  * then the entry's own glance rows. Nothing to show, nothing drawn.
  */
-export function Glance({ entry, className }: { entry: Entry; className?: string }) {
+export function Glance({ entry, className }: { entry: AnyEntry; className?: string }) {
   if (!hasGlance(entry)) return null;
   const suits = entry.kind === "technique" ? suitsByFamily(entry.suits ?? []) : [];
   const rows = entry.glance ?? [];
@@ -304,7 +316,7 @@ export function PracticeList({ entry }: { entry: Entry }) {
   );
 }
 
-function PagerLink({ entry, place, direction }: { entry: Entry; place: Place; direction: "previous" | "next" }) {
+function PagerLink({ entry, place, direction }: { entry: AnyEntry; place: Place; direction: "previous" | "next" }) {
   const number = numberOf(place.chapter, entry.slug);
   return (
     <Link
@@ -325,7 +337,7 @@ function PagerLink({ entry, place, direction }: { entry: Entry; place: Place; di
 }
 
 /** The end of an entry: the previous and next in its chapter, then what else to read. Reading through is the point of a lesson. */
-export function ReadOn({ place, related }: { place?: Place; related: readonly Entry[] }) {
+export function ReadOn({ place, related }: { place?: Place; related: readonly AnyEntry[] }) {
   const either = new Set([place?.previous?.slug, place?.next?.slug]);
   const also = related.filter((each) => !either.has(each.slug));
   if (!place?.previous && !place?.next && also.length === 0) return null;

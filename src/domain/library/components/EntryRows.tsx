@@ -1,6 +1,6 @@
 import { Card } from "@sixthshift/design-system/card";
 import { Link } from "@tanstack/react-router";
-import type { Entry } from "../library";
+import type { AnyEntry } from "../library";
 
 const chevron = (
   <svg viewBox="0 0 16 16" className="size-4 shrink-0 text-fg-subtle" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -12,7 +12,7 @@ const chevron = (
  * Entries as rows in one card, each its name and its one line, opening the
  * entry. `meta` adds a note at the row's end (how many a family holds).
  */
-export function EntryRows({ entries, meta }: { entries: readonly Entry[]; meta?: (entry: Entry) => string | undefined }) {
+export function EntryRows({ entries, meta }: { entries: readonly AnyEntry[]; meta?: (entry: AnyEntry) => string | undefined }) {
   if (entries.length === 0) return null;
   return (
     <Card size="xs" className="px-0 py-0">
@@ -42,7 +42,7 @@ export function EntryRows({ entries, meta }: { entries: readonly Entry[]; meta?:
 }
 
 /** Entries as a row of chips that wrap: related reading, what a technique suits. */
-export function EntryChips({ entries, row = false }: { entries: readonly Entry[]; row?: boolean }) {
+export function EntryChips({ entries, row = false }: { entries: readonly AnyEntry[]; row?: boolean }) {
   if (entries.length === 0) return null;
   return (
     <ul className={row ? "-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" : "flex flex-wrap gap-2"}>

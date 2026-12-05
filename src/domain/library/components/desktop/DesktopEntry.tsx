@@ -6,7 +6,7 @@ import { Page } from "../../../../components/Page";
 import { RecipeLink } from "../../../../components/recipe/RecipeLink";
 import { recipeImageUrl } from "../../../../lib/images";
 import type { RecipeSummary } from "../../../recipes/recipe";
-import type { Entry, Month, Place } from "../../library";
+import type { AnyEntry, Entry, Month, Place } from "../../library";
 import { Diagram } from "../diagrams/Diagram";
 import { DiagramKey, drawingFor, EntryArticle, EntryAside, sectionsToRead } from "../EntryArticle";
 import { ArticleHeader, Crumbs, Glance, hasGlance, ReadOn } from "../Lesson";
@@ -70,13 +70,13 @@ export function DesktopEntry({
   related,
 }: {
   entry: Entry;
-  trail: readonly Entry[];
+  trail: readonly AnyEntry[];
   also: readonly string[];
   now: Month;
   recipes: readonly RecipeSummary[] | null;
   foods: readonly string[];
   place?: Place;
-  related: readonly Entry[];
+  related: readonly AnyEntry[];
 }) {
   const plate = drawingFor(entry);
   const family = entry.kind === "family";

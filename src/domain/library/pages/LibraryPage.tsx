@@ -6,12 +6,12 @@ import { useLayout } from "../../../lib/useLayout";
 import { BeginHere, ChapterList, LIBRARY_LINE, LIBRARY_TITLE } from "../components/Contents";
 import { DesktopLibrary, type LibraryView } from "../components/desktop/DesktopLibrary";
 import { EntryChips, EntryRows } from "../components/EntryRows";
-import { type Entry, library, monthName, monthOf, SHELF_LABEL, SHELVES } from "../library";
+import { type AnyEntry, library, monthName, monthOf, SHELF_LABEL, SHELVES } from "../library";
 
 const route = getRouteApi("/library/");
 
 /** How many entries sit under a family, for its row. */
-const memberCount = (entry: Entry) => {
+const memberCount = (entry: AnyEntry) => {
   const n = library.descendants(entry.slug).length;
   return n > 0 ? `${n}` : undefined;
 };

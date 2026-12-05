@@ -137,8 +137,32 @@ export type TermEntry = Base & {
 export type Entry = EssayEntry | FamilyEntry | IngredientEntry | TechniqueEntry | EquipmentEntry | TableEntry | CalendarEntry | TermEntry;
 export type EntryKind = Entry["kind"];
 
+/** What the index says of an entry beside its fields: counted from the article and the practice it leaves out, and the file that holds them. */
+export type EntryFacts = {
+  /** How long it takes to read, in whole minutes (`minutesToRead`). */
+  minutes: number;
+  /** How many practice recipes it ends in: a lesson has one or more. */
+  practices: number;
+  /** The content file it is written in, which loads its article (`loadEntry`). */
+  file: string;
+};
+
+/**
+ * An entry as the library's index holds it: every field but the article and
+ * its practice recipes, which load with the entry's own content file, so the
+ * contents, the shelves and the search have it all up front without the
+ * whole library's prose.
+ */
+export type EntryInfo = Entry extends infer E ? (E extends Entry ? Omit<E, "body" | "practice"> & EntryFacts : never) : never;
+
+/** An entry written out in full or as the index has it: what the catalogue, the shelves and the contents read alike. */
+export type AnyEntry = Entry | EntryInfo;
+
+/** The food kinds of an entry of either shape. */
+export type FoodEntryOf<E extends AnyEntry> = Extract<E, { kind: "family" | "ingredient" }>;
+
 /** Which shelf an entry sits on: decided by its kind. */
-export function shelfOf(entry: Entry): Shelf {
+export function shelfOf(entry: AnyEntry): Shelf {
   switch (entry.kind) {
     case "essay":
       return "theory";
@@ -158,12 +182,12 @@ export function shelfOf(entry: Entry): Shelf {
 }
 
 /** An entry that is a food, and so can be matched to the household's foods. */
-export function isFoodEntry(entry: Entry): entry is FamilyEntry | IngredientEntry {
+export function isFoodEntry<E extends AnyEntry>(entry: E): entry is FoodEntryOf<E> {
   return entry.kind === "family" || entry.kind === "ingredient";
 }
 
 /** The entry's parent slug, for the kinds that nest. */
-export function parentOf(entry: Entry): string | undefined {
+export function parentOf(entry: AnyEntry): string | undefined {
   return isFoodEntry(entry) ? entry.parent : undefined;
 }
 

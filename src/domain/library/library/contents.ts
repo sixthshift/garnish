@@ -1,4 +1,4 @@
-import type { Entry, EntryKind } from "./entry";
+import type { AnyEntry, EntryKind } from "./entry";
 
 /** What an article in the contents is: the kind of entry it is or will be. */
 export type ContentsKind = EntryKind;
@@ -506,7 +506,7 @@ export const CONTENTS: readonly Chapter[] = [
  */
 const article = (kind: string) => `${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind}`;
 
-export function contentsProblems(chapters: readonly Chapter[], entries: readonly Entry[]): string[] {
+export function contentsProblems(chapters: readonly Chapter[], entries: readonly AnyEntry[]): string[] {
   const problems: string[] = [];
   const bySlug = new Map(entries.map((entry) => [entry.slug, entry]));
   const named = new Set<string>();
@@ -519,7 +519,7 @@ export function contentsProblems(chapters: readonly Chapter[], entries: readonly
         problems.push(`${chapter.slug}: "${each.slug}" is planned as ${article(each.kind)} but written as ${article(entry.kind)}`);
     }
   for (const entry of entries) {
-    let at: Entry | undefined = entry;
+    let at: AnyEntry | undefined = entry;
     while (at && !named.has(at.slug)) at = "parent" in at && at.parent ? bySlug.get(at.parent) : undefined;
     if (!at) problems.push(`${entry.slug}: not in the contents`);
   }

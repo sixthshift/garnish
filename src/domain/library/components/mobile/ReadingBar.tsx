@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import type { Entry, Place } from "../../library";
+import type { AnyEntry, Place } from "../../library";
 import { useCurrentSection } from "../useCurrentSection";
 
 /** How far down the page the reader is, 0 to 1. */
@@ -28,7 +28,7 @@ function useReadThrough(): number {
  * along its foot for how far through it is. Slim, so the text keeps the
  * screen; it stays at the top as the page scrolls.
  */
-export function ReadingBar({ entry, place, sections }: { entry: Entry; place?: Place; sections: readonly { id: string; label: string }[] }) {
+export function ReadingBar({ entry, place, sections }: { entry: AnyEntry; place?: Place; sections: readonly { id: string; label: string }[] }) {
   const current = useCurrentSection(sections.map((each) => each.id));
   const through = useReadThrough();
   const label = sections.find((each) => each.id === current)?.label;

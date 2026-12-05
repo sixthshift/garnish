@@ -25,7 +25,8 @@
     "propose": "bun run src/server/ai/plannerLabCli.ts",
     "icons": "bun run scripts/icons.tsx",
     "version:next": "bun run scripts/version.ts",
-    "docs": "bun run scripts/docs.ts"
+    "docs": "bun run scripts/docs.ts",
+    "library:index": "bun run scripts/libraryIndex.ts"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.283",

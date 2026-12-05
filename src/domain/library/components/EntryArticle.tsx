@@ -5,23 +5,14 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Markdown } from "../../../components/ui/Markdown";
 import { slugify } from "../../../lib/names";
-import {
-  type Entry,
-  type FamilyEntry,
-  type IngredientEntry,
-  isFoodEntry,
-  library,
-  type Month,
-  monthShort,
-  monthsLabel,
-  sectionsOf,
-  type TableEntry,
-  WORKS,
-} from "../library";
+import { type AnyEntry, type Entry, isFoodEntry, library, type Month, monthShort, monthsLabel, sectionsOf, WORKS } from "../library";
 import { Diagram, TONE_LABEL, TONE_SWATCH } from "./diagrams/Diagram";
 import { EntryRows } from "./EntryRows";
 import { PracticeList } from "./Lesson";
 import { SeasonCalendar } from "./SeasonCalendar";
+
+/** One kind of entry, written out or as the index has it. */
+type Kind<K extends AnyEntry["kind"]> = Extract<AnyEntry, { kind: K }>;
 
 /** A section heading's anchor in an article, so the contents beside it on a desktop can jump to it. */
 export const sectionId = (heading: string) => `s-${slugify(heading)}`;
@@ -97,7 +88,7 @@ export function PracticeRecipes({ entry, number }: { entry: Entry; number?: stri
 }
 
 /** Where an entry's knowledge comes from: each work cited, and where in it, opening the work's page. */
-export function Sources({ entry }: { entry: Entry }) {
+export function Sources({ entry }: { entry: AnyEntry }) {
   return (
     <section
       id="sources"
@@ -163,11 +154,11 @@ export function MonthStrip({ months, now }: { months: readonly Month[]; now: Mon
 }
 
 /** A family's members, in its groups and then the rest. */
-function FamilyMembers({ entry }: { entry: FamilyEntry }) {
+function FamilyMembers({ entry }: { entry: Kind<"family"> }) {
   const members = library.children(entry.slug);
   const grouped = new Set((entry.groups ?? []).flatMap((group) => group.members));
   const rest = members.filter((member) => !grouped.has(member.slug));
-  const count = (each: Entry) => {
+  const count = (each: AnyEntry) => {
     const n = library.children(each.slug).length;
     return n > 0 ? `${n}` : undefined;
   };
@@ -195,13 +186,13 @@ function FamilyMembers({ entry }: { entry: FamilyEntry }) {
  * members are under it too, and what a technique suits beside it. Nothing to
  * point to, nothing drawn.
  */
-export function EntryAside({ entry }: { entry: Entry }) {
+export function EntryAside({ entry }: { entry: AnyEntry }) {
   if (entry.kind === "family") return <FamilyMembers entry={entry} />;
   return null;
 }
 
 /** The drawing an entry sits on, its family's, with the entry lit; a family's own unlit with its key. */
-function Drawing({ entry }: { entry: Entry }) {
+function Drawing({ entry }: { entry: AnyEntry }) {
   const plate = drawingFor(entry);
   if (!plate?.diagram) return null;
   if (plate.slug === entry.slug)
@@ -225,7 +216,7 @@ function Drawing({ entry }: { entry: Entry }) {
 }
 
 /** What will do instead, each linked where the library has it. Nothing listed, nothing drawn. */
-export function Substitutes({ entry }: { entry: IngredientEntry }) {
+export function Substitutes({ entry }: { entry: Kind<"ingredient"> }) {
   if (!entry.substitutes || entry.substitutes.length === 0) return null;
   return (
     <Section title="Instead">
@@ -248,13 +239,13 @@ export function Substitutes({ entry }: { entry: IngredientEntry }) {
 }
 
 /** The family whose drawing an entry sits on: its own for a family, the nearest above it with one for an ingredient. */
-export function drawingFor(entry: Entry): FamilyEntry | undefined {
+export function drawingFor(entry: AnyEntry): Kind<"family"> | undefined {
   if (entry.kind === "family" && entry.diagram) return entry;
   if (entry.kind !== "ingredient") return undefined;
-  return library.trail(entry.slug).findLast((up): up is FamilyEntry => up.kind === "family" && up.diagram !== undefined);
+  return library.trail(entry.slug).findLast((up) => up.kind === "family" && up.diagram !== undefined) as Kind<"family"> | undefined;
 }
 
-export function Table({ entry }: { entry: TableEntry }) {
+export function Table({ entry }: { entry: Kind<"table"> }) {
   return (
     <div className="min-w-0 overflow-x-auto">
       <table className="w-full border-collapse text-sm">
@@ -289,10 +280,10 @@ export function Table({ entry }: { entry: TableEntry }) {
   );
 }
 
-const entriesOf = (slugs: readonly string[] | undefined) => (slugs ?? []).map((slug) => library.get(slug)).filter((each): each is Entry => each !== undefined);
+const entriesOf = (slugs: readonly string[] | undefined) => (slugs ?? []).map((slug) => library.get(slug)).filter((each) => each !== undefined);
 
 /** What a kind sets among its prose: a cut's season and what will do instead, a table's rows, a term's longer entry. */
-function KindData({ entry, now }: { entry: Entry; now: Month }) {
+function KindData({ entry, now }: { entry: AnyEntry; now: Month }) {
   switch (entry.kind) {
     case "ingredient":
       return (
@@ -365,7 +356,7 @@ export function EntryArticle({ entry, now, drawn = true, number }: { entry: Entr
  * not another name, nor is one with its family's name added ("beef shin",
  * "roma tomato"); `families` are the names of the families above it.
  */
-export function alsoCalled(entry: Entry, families: readonly string[] = []): string[] {
+export function alsoCalled(entry: AnyEntry, families: readonly string[] = []): string[] {
   if (!isFoodEntry(entry)) return [];
   const singular = (name: string) => name.replace(/(oes|es|s)$/, (end) => (end === "oes" ? "o" : ""));
   const words = (name: string) => name.toLowerCase().split(/\s+/).map(singular);
