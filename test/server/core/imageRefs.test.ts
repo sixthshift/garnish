@@ -98,7 +98,7 @@ test("a backup never opens a path outside images/, whatever a row names", async 
 
   const taken = await takeBackup(backupRepository(getDb()), tmp.dir);
   const names = (await readZip(taken.bytes)).map((entry) => entry.name);
-  expect(names).toEqual(["garnish.json"]);
+  expect(names).toEqual(["garnish.json", "missing-images.txt"]);
   expect(taken.missingImages.sort()).toEqual(["images/../garnish.db", "images/timeline/../../garnish.db"]);
 });
 
