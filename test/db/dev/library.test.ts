@@ -89,3 +89,12 @@ test("the plan names only library recipes", () => {
     if (entry.recipe) expect(DEV_LIBRARY).toContain(entry.recipe);
   }
 });
+
+test("the Weeknight tag and the week facet say the same of every recipe", () => {
+  for (const { doc } of parsed) {
+    expect(
+      doc.tags.some((t) => t.name === "Weeknight"),
+      doc.name
+    ).toBe(doc.facets.week.includes("weeknight"));
+  }
+});

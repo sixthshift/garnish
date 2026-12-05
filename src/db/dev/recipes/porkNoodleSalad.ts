@@ -59,7 +59,7 @@ const input: DevRecipe["input"] = {
     method: ["bbq"],
     season: ["summer"],
   },
-  tags: [tag("Entertaining")],
+  tags: [tag("Weeknight"), tag("Entertaining")],
   notes: [
     {
       title: "Make ahead",

@@ -42,6 +42,7 @@ const input: DevRecipe["input"] = {
   sourceUrl: "https://www.taste.com.au/recipes/example-recipe",
   favourite: false,
   facets: {
+    week: ["weeknight"],
     course: ["main"],
     meal: ["dinner"],
     cuisine: ["latin-american"],

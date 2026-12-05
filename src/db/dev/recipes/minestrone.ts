@@ -49,7 +49,7 @@ const input: DevRecipe["input"] = {
     method: ["stovetop"],
     season: ["winter"],
   },
-  tags: [tag("Freezer"), tag("Make ahead")],
+  tags: [tag("Weeknight"), tag("Freezer"), tag("Make ahead")],
   notes: [
     {
       title: "Whatever is in the fridge",

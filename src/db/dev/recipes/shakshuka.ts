@@ -45,7 +45,7 @@ const input: DevRecipe["input"] = {
     mainIngredient: ["eggs"],
     method: ["stovetop"],
   },
-  tags: [tag("Quick"), tag("Brunch")],
+  tags: [tag("Weeknight"), tag("Quick"), tag("Brunch")],
   notes: [{ title: "Heat", text: "Harissa varies a lot between brands. Start with 1 tablespoon and add more at the tasting step." }],
   parts: [
     {
