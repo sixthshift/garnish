@@ -11,7 +11,7 @@ import tags from "../../db/models/tag/repo";
 import units from "../../db/models/unit/repo";
 import { isoDate, MEALS, planEntryInputSchema, weekMonday } from "../../domain/plan/plan";
 import type { Importer } from "../../domain/recipes/import";
-import { type RecipeSummary, scaledForServings } from "../../domain/recipes/recipe";
+import { choiceRows, type Recipe, type RecipeSummary, rowChoices, scaledForServings, withChoices } from "../../domain/recipes/recipe";
 import { recipeAdditions, shoppingItemInputSchema, shoppingItemLabel } from "../../domain/shopping/shopping";
 import { VERSION } from "../../lib/version";
 import ai from "../ai/provider";
@@ -19,6 +19,8 @@ import { loggedImageRefs, recipeImageRefs, releaseImages } from "../core/imageRe
 import { importFromUrl } from "../import/fromUrl";
 import { importer } from "../import/importer";
 import { withRotatedChoices } from "../plan/choices";
+import { withDefaultServings } from "../plan/servings";
+import { addWeekToShopping } from "../plan/shopping";
 import { INSTRUCTIONS } from "./instructions";
 import type { Caller } from "./oauth/server";
 import type { Scope } from "./oauth/tokens";
@@ -34,6 +36,29 @@ const vocabulary = (): Vocabulary => ({ units: units.list(), foods: foods.list()
 
 /** The server's importer, and whether its model is set up: what import_recipe reads a page with. Injected by tests. */
 const serverImport = { importer, modelAvailable: () => ai.configured() };
+
+/**
+ * The choices `names` make: each name matched, ignoring case, to an option of
+ * one of the recipe's lines (the foods get_recipe lists as its options, or the
+ * line's own food), and the names that match no line. The model writes names,
+ * never the ids behind them.
+ */
+function choicesByName(doc: Recipe, names: readonly string[]): { choices: Record<string, string>; unmatched: string[] } {
+  const choices: Record<string, string> = {};
+  const unmatched: string[] = [];
+  const same = (a: string, b: string | null) => b !== null && a.toLocaleLowerCase("en-AU") === b.toLocaleLowerCase("en-AU");
+  for (const name of names) {
+    let found = false;
+    for (const row of choiceRows(doc)) {
+      const option = rowChoices(row).find((item) => same(name, item.food.name) || same(name, item.food.pluralName));
+      if (option === undefined) continue;
+      choices[row.id] = option.food.id;
+      found = true;
+    }
+    if (!found) unmatched.push(name);
+  }
+  return { choices, unmatched };
+}
 
 /** A recipe by id or slug, whichever the model has. */
 const findRecipe = (key: string) => recipes.getById(key) ?? recipes.get(key);
@@ -163,7 +188,10 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer:
     server.registerTool(
       "get_shopping_list",
       { title: "Read the shopping list", description: "Every line on the shopping list, ticked or not.", inputSchema: {}, annotations: READ },
-      async () => ok({ items: shopping.list().map((item) => ({ id: item.id, text: shoppingItemLabel(item), ticked: item.ticked })) })
+      async () => {
+        const known = units.list();
+        return ok({ items: shopping.list().map((item) => ({ id: item.id, text: shoppingItemLabel(item, known), ticked: item.ticked })) });
+      }
     );
 
     server.registerTool(
@@ -277,29 +305,63 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer:
       {
         title: "Add to the shopping list",
         description:
-          "Add a recipe's ingredients at a number of servings (merged with lines already on the list, as the app's own button does), plain lines, or both.",
+          "Add a recipe's ingredients at a number of servings (merged with lines already on the list, as the app's own button does), plain lines, or both. A line with options (get_recipe lists them) is bought as its own food unless `choose` names one of its options.",
         inputSchema: {
           recipe: z.string().optional().describe("A recipe's id or slug"),
           servings: z.number().positive().optional().describe("Servings to shop for; the recipe's own when left out"),
+          choose: z
+            .array(z.string().trim().min(1))
+            .optional()
+            .describe('Options to make the recipe with, by food name, from its lines\' options in get_recipe: ["ricotta"]'),
           lines: z.array(z.string().trim().min(1)).optional().describe('Plain lines: "dishwasher tablets"'),
         },
         annotations: WRITE,
       },
-      async ({ recipe, servings, lines }) => {
+      async ({ recipe, servings, choose, lines }) => {
+        if (recipe === undefined && !lines?.length) return fail("Send a recipe, some lines, or both.");
         let added = 0;
+        const notes: string[] = [];
         if (recipe !== undefined) {
           const doc = findRecipe(recipe);
           if (!doc) return fail(`No recipe has the id or slug "${recipe}".`);
-          const shopFor = servings ?? (doc.recipeServings > 0 ? doc.recipeServings : null);
-          const scaled = scaledForServings(doc, servings);
-          added += shopping.addMerged(recipeAdditions(scaled, (partName) => ({ recipeId: doc.id, recipeName: doc.name, partName, servings: shopFor })));
+          const { choices, unmatched } = choicesByName(doc, choose ?? []);
+          if (unmatched.length > 0) return fail(`"${unmatched.join('", "')}" is not an option of any line of ${doc.name}. Read its options with get_recipe.`);
+          const chosen = withChoices(doc, choices);
+          // A recipe with no servings recorded cannot be scaled: it goes on as written, and the answer says so rather than labelling it with servings it is not at.
+          const scalable = doc.recipeServings > 0;
+          if (!scalable && servings !== undefined)
+            notes.push(`${doc.name} has no servings recorded, so its ingredients were added as written, not scaled to ${servings}.`);
+          const shopFor = scalable ? (servings ?? doc.recipeServings) : null;
+          const made = scalable ? scaledForServings(chosen, servings) : chosen;
+          added += shopping.addMerged(recipeAdditions(made, (partName) => ({ recipeId: doc.id, recipeName: doc.name, partName, servings: shopFor })));
         }
         if (lines && lines.length > 0) {
           shopping.addMany(lines.map((text) => shoppingItemInputSchema.parse({ text })));
           added += lines.length;
         }
-        if (recipe === undefined && !lines?.length) return fail("Send a recipe, some lines, or both.");
-        return ok({ added });
+        return ok({ added, ...(notes.length > 0 && { note: notes.join(" ") }) });
+      }
+    );
+
+    server.registerTool(
+      "add_plan_to_shopping_list",
+      {
+        title: "Add a planned week to the shopping list",
+        description:
+          "Put a week of the meal plan on the shopping list, as the app's own button does: every recipe entry's ingredients at its servings, with the options the plan chose and any sub-recipe's own ingredients, merged with lines already there. Text entries add nothing. A meal already added is skipped unless `again` is true.",
+        inputSchema: {
+          week: isoDate.optional().describe("Any date in the week, YYYY-MM-DD; this week when left out"),
+          again: z.boolean().default(false).describe("Add every meal, including ones already added to the list"),
+        },
+        annotations: WRITE,
+      },
+      async ({ week, again }) => {
+        const result = addWeekToShopping(weekMonday(week), { again });
+        const note =
+          result.skipped > 0
+            ? `${result.skipped} ${result.skipped === 1 ? "meal was" : "meals were"} added to the list before and left out; send again: true to add ${result.skipped === 1 ? "it" : "them"} once more.`
+            : null;
+        return ok({ ...result, ...(note !== null && { note }) });
       }
     );
 
@@ -342,8 +404,8 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer:
           servings: servings ?? null,
         });
         if (!parsed.success) return fail("Send a recipe or some text for the entry.");
-        const entry = plan.add(withRotatedChoices([parsed.data])[0]!);
-        return ok({ id: entry.id, date: entry.date, recipe: entry.recipe?.name ?? null, text: entry.text, meal: entry.meal });
+        const entry = plan.add(withDefaultServings(withRotatedChoices([parsed.data]))[0]!);
+        return ok({ id: entry.id, date: entry.date, recipe: entry.recipe?.name ?? null, text: entry.text, meal: entry.meal, servings: entry.servings });
       }
     );
   }

@@ -6,7 +6,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { addPlanWeekToShopping } from "../../api/rpc/plan";
 import { weekMonday } from "../../domain/plan/plan";
-import { addedMessage } from "../../lib/shopping";
+import { weekAddedMessage } from "../../lib/shopping";
 import { toastError } from "../../lib/toast";
 
 /** An empty basket with a sprig in it: what the list looks like with nothing on it. Still, as an empty state is. */
@@ -37,11 +37,16 @@ export function ShoppingEmpty({ primary = false, compact = false, className }: {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
 
-  const addWeek = async () => {
+  const addWeek = async (again = false) => {
     setBusy(true);
     try {
-      const { added } = await addPlanWeekToShopping({ data: { monday: weekMonday(undefined) } });
-      toast(added === 0 ? { intent: "info", title: "Nothing planned this week needs buying" } : { intent: "success", title: addedMessage(added) });
+      const result = await addPlanWeekToShopping({ data: { monday: weekMonday(undefined), again } });
+      // The list is empty but the week was added before (bought and cleared, most likely): say so, and offer it again.
+      toast(
+        result.added === 0 && result.skipped > 0
+          ? { ...weekAddedMessage(result), action: "Add again", onAction: () => void addWeek(true) }
+          : weekAddedMessage(result)
+      );
       await router.invalidate();
     } catch (error) {
       toastError("Couldn't add this week's plan", error);

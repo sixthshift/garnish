@@ -14,9 +14,14 @@ import { addDays, type Meal, type PlanDay, slotPool, swapVaried, varyNights, wee
 /** Why a weeknight got the recipe it did, as the row says it. */
 export type NightReason = { kind: "carried" } | { kind: "never" } | { kind: "weeks"; weeks: number };
 
-/** The open weeknights and weekend days of the week beginning `monday`: no entries yet, and not already gone by. */
+/**
+ * The open weeknights and weekend days of the week beginning `monday`: no
+ * dinner yet, and not already gone by. An entry that names no meal ("Dinner
+ * at Mum's", a recipe added by hand) is the day's dinner; a breakfast or a
+ * lunch is not, so a day with only lunch on it still has its dinner to plan.
+ */
 export function openDays(monday: string, days: readonly PlanDay[], today: string): { weeknights: string[]; weekend: string[] } {
-  const taken = new Set(days.filter((day) => day.entries.length > 0).map((day) => day.date));
+  const taken = new Set(days.filter((day) => day.entries.some((entry) => entry.meal === null || entry.meal === "dinner")).map((day) => day.date));
   const open = weekDates(monday).filter((date) => date >= today && !taken.has(date));
   const weekendDates = new Set([addDays(monday, 5), addDays(monday, 6)]);
   return { weeknights: open.filter((date) => !weekendDates.has(date)), weekend: open.filter((date) => weekendDates.has(date)) };

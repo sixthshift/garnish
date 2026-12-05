@@ -33,6 +33,8 @@ export const mealPlanEntry = sqliteTable(
     meal: text("meal", { enum: MEALS }),
     /** Which option each row of the recipe takes: ingredient id to food id (decisions.md row 198). */
     choices: text("choices", { mode: "json" }).$type<Record<string, string>>().notNull().default({}),
+    /** When its ingredients went on the shopping list; NULL until they have (041_plan_entry_added_to_list.sql). */
+    addedToListAt: text("added_to_list_at"),
   },
   (t) => [
     index("meal_plan_entry_date").on(t.date, t.position),

@@ -194,12 +194,34 @@ export function shoppingMeals(items: readonly ShoppingItem[]): ShoppingListMeal[
   return [...meals.values()].sort((a, b) => rank(a) - rank(b) || (a.date !== null && b.date !== null ? a.date.localeCompare(b.date) : 0));
 }
 
+/** A thousand of one unit is one of another: g to kg, ml to l. The only step the list takes, so 750 ml never becomes 3 cups. */
+const STEP = 1000;
+
+/**
+ * A line's amount as the list says it (decisions.md row 184 keeps the amount
+ * the recipes need; this only words it). A count of the thing itself is
+ * bought whole, so it rounds up: "0.75 onion" is 1 onion, "1.5 lemons" 2.
+ * An amount that reaches a thousand of its unit is said in the unit a
+ * thousand of it make, when the household has one linked to it: 1500 g is
+ * 1.5 kg. Pure.
+ */
+export function shoppingAmount(quantity: number | null, unit: Unit | null, units: readonly Unit[] = []): { quantity: number | null; unit: Unit | null } {
+  if (quantity === null || !(quantity > 0)) return { quantity, unit };
+  if (unit === null) return { quantity: Math.ceil(quantity - 1e-9), unit };
+  const larger = units.find((candidate) => candidate.standardUnitId === unit.id && candidate.standardQuantity === STEP);
+  if (larger !== undefined && quantity >= STEP) return { quantity: quantity / STEP, unit: larger };
+  return { quantity, unit };
+}
+
 /**
  * A line as one string: "400 g flour" for a food line, the text verbatim for a
  * free-text one. Same rules as `formatIngredient`, minus the note, which a
- * list line does not carry. Pure.
+ * list line does not carry, with the amount worded for buying
+ * (`shoppingAmount`): `units` are the household's, for the step to kg or l.
+ * Pure.
  */
-export function shoppingItemLabel(item: Pick<ShoppingItem, "quantity" | "unit" | "food" | "text">): string {
+export function shoppingItemLabel(item: Pick<ShoppingItem, "quantity" | "unit" | "food" | "text">, units: readonly Unit[] = []): string {
   if (item.food === null) return item.text.trim();
-  return formatIngredient({ quantity: item.quantity, unit: item.unit, food: item.food, note: "", originalText: "" });
+  const { quantity, unit } = shoppingAmount(item.quantity, item.unit, units);
+  return formatIngredient({ quantity, unit, food: item.food, note: "", originalText: "" });
 }

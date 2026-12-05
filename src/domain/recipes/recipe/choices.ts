@@ -52,8 +52,22 @@ export function chooseOption(row: Ingredient, foodId: string): Ingredient {
     quantityMax: made.quantity === row.quantity && made.unit === row.unit ? row.quantityMax : null,
     unit: made.unit,
     originalText: "",
-    alternatives: [own, ...row.alternatives.filter((alt) => alt !== chosen)],
+    // The others are worked out at the line's own amount before the line
+    // changes food: an option with no amount of its own follows the line, and
+    // the line is now the chosen food at its amount, which would shift what
+    // the others imply (300 g ricotta must not make the cheddar 300 g too).
+    alternatives: [own, ...row.alternatives.filter((alt) => alt !== chosen).map((alt) => atOwnAmount(row, alt))],
   };
+}
+
+/**
+ * `alt` with its amounts fixed at `row`'s, as a straight swap: what it implies
+ * for the line as written. One whose basis cannot be related to the line is
+ * read per its basis anyway, so it stays as it is. Pure.
+ */
+function atOwnAmount(row: Ingredient, alt: Alternative): Alternative {
+  const { items, per } = alternativeAt(row, alt);
+  return per === null ? { ...alt, basisQuantity: null, basisUnit: null, items } : alt;
 }
 
 /** The recipe with every chosen line made with its choice. A choice naming no line, or nothing the plan picks for it, is ignored. Pure. */

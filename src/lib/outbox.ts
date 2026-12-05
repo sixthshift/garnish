@@ -132,29 +132,55 @@ export type FlushResult = {
   queue: OutboxEntry[];
   /** Entries the server accepted, in the order they were sent. */
   sent: OutboxEntry[];
+  /** Entries the server refused for good (the line is gone, the write is invalid): dropped so the rest can go. */
+  dropped: OutboxEntry[];
   /** Why the flush stopped, when it did. */
   error?: unknown;
 };
 
 /**
- * Send `queue` through `send`, oldest first, stopping at the first failure.
- * Order matters — an untick behind a tick has to land behind it — so a failed
- * entry is kept along with everything after it rather than skipped over, and
- * the next flush starts again from the same place. Never throws: a failure is
- * a result, because the caller is an effect nobody is watching.
+ * Whether a failed write would fail the same way every time it was sent, so
+ * there is no point keeping it: the server's not-found (the router's
+ * `notFound()`, which a server function throws for a line that is no longer
+ * there — another device removed or cleared it), or any answer carrying a 4xx
+ * status. A network failure, a 5xx or anything unrecognised is not: those are
+ * kept and sent again. Pure.
+ */
+export function isPermanentRefusal(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const value = error as { isNotFound?: unknown; status?: unknown; statusCode?: unknown };
+  if (value.isNotFound === true) return true;
+  const status = typeof value.status === "number" ? value.status : typeof value.statusCode === "number" ? value.statusCode : null;
+  return status !== null && status >= 400 && status < 500 && status !== 408 && status !== 429;
+}
+
+/**
+ * Send `queue` through `send`, oldest first. Order matters — an untick behind
+ * a tick has to land behind it — so an entry that fails for a reason that may
+ * pass (no network, the server down) is kept along with everything after it
+ * rather than skipped over, and the next flush starts again from the same
+ * place. An entry the server refuses for good (`isPermanentRefusal`: a tick on
+ * a line another device has removed) is dropped and the flush carries on, so
+ * one dead line cannot hold the rest of the queue up forever. Never throws: a
+ * failure is a result, because the caller is an effect nobody is watching.
  */
 export async function flushOutbox(queue: readonly OutboxEntry[], send: (entry: OutboxEntry) => Promise<unknown>): Promise<FlushResult> {
   const sent: OutboxEntry[] = [];
+  const dropped: OutboxEntry[] = [];
   for (let index = 0; index < queue.length; index += 1) {
     const entry = queue[index]!;
     try {
       await send(entry);
       sent.push(entry);
     } catch (error) {
-      return { queue: queue.slice(index), sent, error };
+      if (isPermanentRefusal(error)) {
+        dropped.push(entry);
+        continue;
+      }
+      return { queue: queue.slice(index), sent, dropped, error };
     }
   }
-  return { queue: [], sent };
+  return { queue: [], sent, dropped };
 }
 
 /** "1 change waiting" / "3 changes waiting"; empty for nothing pending. Pure. */

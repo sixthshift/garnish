@@ -65,6 +65,13 @@ test("open days are the empty ones from today on, split into weeknights and the 
   expect(openDays(MONDAY, days, "2026-09-17")).toEqual({ weeknights: ["2026-09-17", "2026-09-18"], weekend: ["2026-09-19"] });
 });
 
+test("a day with only a breakfast or a lunch on it still has its dinner open", () => {
+  const lunch = planEntrySchema.parse({ id: "99999999-9999-4999-8999-aaaaaaaaaaa1", date: "2026-09-15", position: 0, text: "Soup", meal: "lunch" });
+  const dinner = planEntrySchema.parse({ id: "99999999-9999-4999-8999-aaaaaaaaaaa2", date: "2026-09-16", position: 0, text: "Tacos", meal: "dinner" });
+  const days = [day("2026-09-14", [], ["Out"]), { date: "2026-09-15", entries: [lunch] }, { date: "2026-09-16", entries: [dinner] }];
+  expect(openDays(MONDAY, days, "2026-09-10").weeknights).toEqual(["2026-09-15", "2026-09-17", "2026-09-18"]);
+});
+
 test("a recipe planned on a day gone by and not made since is missed; one made that day or after is not", () => {
   const made = recipe("Tacos", { lastMade: "2026-09-08T19:00:00.000Z" });
   const notMade = recipe("Fried rice", { lastMade: "2026-08-01T19:00:00.000Z" });

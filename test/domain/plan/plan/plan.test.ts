@@ -357,7 +357,7 @@ describe("planWeekAdditions", () => {
     { date: WEDNESDAY, entries: [textEntry] },
   ];
 
-  test("a week with two recipes and a text line becomes their ingredients and one free-text line, each stamped with its day", () => {
+  test("a week with two recipes and a text line becomes the recipes' ingredients, each stamped with its day, and nothing for the text", () => {
     // The tart at its own 4 servings (the entry left servings unset); the soup
     // at the 8 the entry asked for.
     const recipesByEntry = new Map<string, Recipe>([
@@ -367,7 +367,7 @@ describe("planWeekAdditions", () => {
 
     const additions = planWeekAdditions(days, recipesByEntry);
 
-    expect(additions).toHaveLength(4); // flour, garlic (on hand: mergeIntoList ticks it), butter and the text line
+    expect(additions).toHaveLength(3); // flour, garlic (on hand: mergeIntoList ticks it) and butter: "Leftovers" is nothing to buy
 
     expect(additions[0]).toMatchObject({
       quantity: 200,
@@ -386,20 +386,12 @@ describe("planWeekAdditions", () => {
       fixed: false,
       source: { recipeId: soupRef.id, recipeName: "Soup", partName: dayLabel(TUESDAY), servings: 8, planDate: TUESDAY },
     });
-
-    expect(additions[3]).toEqual({
-      quantity: null,
-      unit: null,
-      food: null,
-      originalText: "Leftovers",
-      fixed: false,
-      source: { recipeId: null, recipeName: "", partName: dayLabel(WEDNESDAY), servings: null, planDate: WEDNESDAY },
-    });
+    expect(additions.some((addition) => addition.food === null)).toBe(false);
   });
 
-  test("a blank text entry contributes nothing", () => {
+  test("a text entry contributes nothing, blank or not", () => {
     const blank = entry(MONDAY, 1, { id: "99999999-9999-4999-8999-000000000004", recipe: null, text: "   " });
-    expect(planWeekAdditions([{ date: MONDAY, entries: [blank] }], new Map())).toEqual([]);
+    expect(planWeekAdditions([{ date: MONDAY, entries: [blank, textEntry] }], new Map())).toEqual([]);
   });
 
   test("a recipe entry with no fetched document contributes nothing", () => {

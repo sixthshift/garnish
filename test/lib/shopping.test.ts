@@ -3,7 +3,7 @@
 import { describe, expect, test } from "vitest";
 import { noFacets, type Part, type Recipe, scaledForServings } from "../../src/domain/recipes/recipe";
 import type { Food, Unit } from "../../src/domain/recipes/reference";
-import { additionsFor, type ShoppingItem, type ShoppingItemInput, type ShoppingListMerge } from "../../src/domain/shopping/shopping";
+import { additionsFor, type ShoppingAdditionInput } from "../../src/domain/shopping/shopping";
 import { addedCount, addedMessage, addToShoppingList, type ShoppingWriter } from "../../src/lib/shopping";
 
 const food = (name: string): Food => ({
@@ -80,33 +80,16 @@ const tart: Recipe = {
   updatedAt: "2026-01-01T00:00:00.000Z",
 };
 
-function fakeWriter(items: ShoppingItem[] = []) {
-  const sent = { added: [] as ShoppingItemInput[], merged: [] as ShoppingListMerge[], lists: 0 };
+function fakeWriter(added = 0) {
+  const sent = { calls: 0, additions: [] as ShoppingAdditionInput[] };
   const writer: ShoppingWriter = {
-    list: async () => {
-      sent.lists += 1;
-      return items;
+    addMerged: async (additions) => {
+      sent.calls += 1;
+      sent.additions.push(...additions);
+      return { added };
     },
-    add: async (additions) => void sent.added.push(...additions),
-    merge: async (merges) => void sent.merged.push(...merges),
   };
   return { writer, sent };
-}
-
-/** An unticked line already on the list, for the merge case. */
-function existingFlour(quantity: number): ShoppingItem {
-  return {
-    id: "item-flour",
-    position: 0,
-    quantity,
-    unit: gram,
-    food: food("flour"),
-    text: "",
-    ticked: false,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-    sources: [],
-  };
 }
 
 describe("addedMessage", () => {
@@ -126,44 +109,36 @@ describe("addedCount", () => {
 });
 
 describe("addToShoppingList", () => {
-  test("sends only the included rows, at the scaled quantities, with the recipe as source", async () => {
+  test("sends only the included rows, at the scaled quantities, by ids, with the recipe as source, in one call", async () => {
     // The page is showing 8 servings of a 4-serving recipe, and the lemons
     // have been tapped off in the sheet.
     const shown = scaledForServings(tart, 8);
     const additions = additionsFor(shown, new Set([LEMON.id]));
-    const { writer, sent } = fakeWriter();
+    const { writer, sent } = fakeWriter(1);
 
     expect(await addToShoppingList(additions, writer)).toBe(1);
-    expect(sent.lists).toBe(1);
-    expect(sent.merged).toEqual([]);
-    expect(sent.added).toHaveLength(1);
-
-    const line = sent.added[0]!;
-    expect(line.foodId).toBe("food-flour");
-    expect(line.unitId).toBe("unit-g");
-    expect(line.quantity).toBe(400); // 200 g at 4 servings, doubled
-    expect(line.sources).toEqual([
-      { recipeId: "recipe-tart", recipeName: "Lemon tart", partName: "Pastry", servings: 8, quantity: 400, unitId: "unit-g", planDate: null },
+    // One request: the server reads the list and merges, so nothing can land between a read and a write.
+    expect(sent.calls).toBe(1);
+    expect(sent.additions).toEqual([
+      {
+        quantity: 400, // 200 g at 4 servings, doubled
+        unitId: "unit-g",
+        foodId: "food-flour",
+        originalText: "400 g flour",
+        fixed: false,
+        source: { recipeId: "recipe-tart", recipeName: "Lemon tart", partName: "Pastry", servings: 8, planDate: null },
+      },
     ]);
   });
 
-  test("an addition matching an unticked line tops that line up instead of adding one", async () => {
-    const { writer, sent } = fakeWriter([existingFlour(100)]);
-
+  test("answers the server's count of lines touched", async () => {
+    const { writer } = fakeWriter(2);
     expect(await addToShoppingList(additionsFor(tart), writer)).toBe(2);
-    expect(sent.merged).toEqual([
-      {
-        id: "item-flour",
-        quantity: 300,
-        sources: [{ recipeId: "recipe-tart", recipeName: "Lemon tart", partName: "Pastry", servings: 4, quantity: 200, unitId: "unit-g", planDate: null }],
-      },
-    ]);
-    expect(sent.added.map((line) => line.foodId)).toEqual(["food-lemon"]);
   });
 
   test("an empty batch writes nothing at all", async () => {
     const { writer, sent } = fakeWriter();
     expect(await addToShoppingList([], writer)).toBe(0);
-    expect(sent).toEqual({ added: [], merged: [], lists: 0 });
+    expect(sent.calls).toBe(0);
   });
 });

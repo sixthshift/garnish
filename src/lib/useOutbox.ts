@@ -21,7 +21,7 @@ export type UseOutboxOptions = {
   send: (entry: OutboxEntry) => Promise<unknown>;
   /** Whether the browser believes it has a network; a false→true flip flushes. */
   online: boolean;
-  /** Called after a flush that sent at least one entry, so the page can re-read the list. */
+  /** Called after a flush that sent or dropped at least one entry, so the page can re-read the list. */
   onFlushed?: () => void;
   /** Injected in tests; defaults to `window.localStorage`. */
   storage?: RemovableStorage;
@@ -93,7 +93,7 @@ export function useOutbox({ send, online, onFlushed, storage, generation, curren
       }
       const result = await outbox.flush((entry) => sendRef.current(entry));
       setQueue(result.queue);
-      if (result.sent.length > 0) flushedRef.current?.();
+      if (result.sent.length > 0 || result.dropped.length > 0) flushedRef.current?.();
     } finally {
       running.current = false;
     }

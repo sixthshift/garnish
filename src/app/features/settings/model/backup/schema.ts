@@ -206,6 +206,8 @@ export const backupPlanEntrySchema = z.object({
   servings: z.number().positive().nullable().default(null),
   // Which option each row takes (decisions.md row 198); absent from older backups.
   choices: z.record(id, id).default({}),
+  // When its ingredients went on the shopping list; absent from older backups.
+  addedToListAt: z.string().nullable().default(null),
 });
 
 export const backupShoppingSourceSchema = z.object({

@@ -1,9 +1,10 @@
 import type { Database } from "bun:sqlite";
-import { and, asc, eq, gte, inArray, lte, max, ne } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, lte, max, ne } from "drizzle-orm";
 import { addDays, groupByDay, type ParsedPlanEntryInput, type PlanDay, type PlanEntry, type PlanEntryPatch, type PlanRecipe } from "../../../domain/plan/plan";
 import { lazy } from "../../../lib/lazy";
 import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
+import { nowUtc } from "../columns";
 import { food } from "../food/schema";
 import { alternative, alternativeItem, ingredient, part, recipe } from "../recipe/schema";
 import { mealPlanEntry } from "./schema";
@@ -253,6 +254,28 @@ export function planRepository(db: Database) {
           .run();
       });
       return get(newId);
+    },
+
+    /** Which of `ids` have had their ingredients put on the shopping list (`markAddedToList`). */
+    addedToList(ids: readonly string[]): Set<string> {
+      if (ids.length === 0) return new Set();
+      return new Set(
+        dz
+          .select({ id: mealPlanEntry.id })
+          .from(mealPlanEntry)
+          .where(and(inArray(mealPlanEntry.id, [...ids]), isNotNull(mealPlanEntry.addedToListAt)))
+          .all()
+          .map((row) => row.id)
+      );
+    },
+
+    /** Stamp entries as put on the shopping list, so adding their week again skips them. */
+    markAddedToList(ids: readonly string[]): void {
+      if (ids.length === 0) return;
+      dz.update(mealPlanEntry)
+        .set({ addedToListAt: nowUtc })
+        .where(inArray(mealPlanEntry.id, [...ids]))
+        .run();
     },
 
     /** True when a row was deleted. */

@@ -10,6 +10,7 @@ import { proposeWeek } from "../../server/ai/planner";
 import { required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { withRotatedChoices } from "../../server/plan/choices";
+import { withDefaultServings } from "../../server/plan/servings";
 
 /** The whole planner guide in reading order. No query: a handful of statements are always read together. */
 export const listPlannerRules = createServerFn({ method: "GET" })
@@ -47,11 +48,11 @@ export const reorderPlannerRules = createServerFn({ method: "POST" })
 // --- The proposal (M39.4) --------------------------------------------------
 
 /**
- * The week to propose for: the Monday, the days of that week that were ticked,
+ * The week to propose for: the Monday, the days of that week that are open,
  * and the meals. At least one day, every one a day of that week — a proposal
  * for a day the caller is not showing is a proposal nobody asked for — and at
- * least one meal, since both are the sheet's per-run choice (decisions.md row
- * 102) rather than a setting with a default to fall back on.
+ * least one meal, since both are Plan the week's per-run choice (decisions.md
+ * row 194) rather than a setting with a default to fall back on.
  */
 export const ProposePlanWeekInput = z
   .object({
@@ -86,7 +87,7 @@ export const proposePlanWeek = createServerFn({ method: "POST" })
 /**
  * The entries the household ticked, as the sheet sends them: a slot and the
  * recipe that fills it, and how many are eating across the run. `servings`
- * null leaves each entry at its recipe's own, as a hand-added entry is.
+ * null puts each entry at its recipe's own, as a hand-added entry is.
  */
 export const ApplyPlanProposalInput = z.object({
   entries: z
@@ -117,6 +118,6 @@ export const applyPlanProposal = createServerFn({ method: "POST" })
       const recipe = required(recipes.getById(entry.recipeId), "recipe", entry.recipeId);
       return planEntryInputSchema.parse({ date: entry.date, recipeId: recipe.id, text: recipe.name, meal: entry.meal, servings: data.servings });
     });
-    plan.addMany(withRotatedChoices(inputs));
+    plan.addMany(withDefaultServings(withRotatedChoices(inputs)));
     return plan.week(weekMonday(data.entries[0]?.date));
   });

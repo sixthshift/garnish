@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { addPlanWeekToShopping } from "../../../api/rpc/plan";
 import { applyPlanProposal, proposePlanWeek } from "../../../api/rpc/planner";
 import { Page, PageHeader } from "../../../components/Page";
-import { addedMessage } from "../../../lib/shopping";
+import { weekAddedMessage } from "../../../lib/shopping";
 import { browserStorage } from "../../../lib/storage";
 import { toastError } from "../../../lib/toast";
 import {
@@ -46,8 +46,8 @@ const STEPS = [{ label: "Weeknights" }, { label: "Weekend" }, { label: "Ready" }
 /**
  * Planning a week, the one way to fill one (decisions.md rows 192 and 194):
  * the open weeknights first, then the weekend, then the lot written to the
- * plan and the week added to the shopping list. Days that already hold
- * something are left as they are.
+ * plan and the week added to the shopping list. Days that already have
+ * their dinner are left as they are.
  *
  * The first pass is the model's when one is configured: it reads the planner
  * guide, the library with each recipe's kind, and what was eaten lately, and
@@ -129,8 +129,8 @@ export function PlanFillPage() {
     try {
       if (entries.length > 0) await applyPlanProposal({ data: { entries, servings } });
       if (addToList) {
-        const { added } = await addPlanWeekToShopping({ data: { monday } });
-        toast({ intent: "success", title: addedMessage(added), action: "View list", onAction: () => void router.navigate({ to: "/shopping" }) });
+        const result = await addPlanWeekToShopping({ data: { monday } });
+        toast({ ...weekAddedMessage(result), action: "View list", onAction: () => void router.navigate({ to: "/shopping" }) });
       }
       await router.invalidate();
       await router.navigate({ to: "/plan", search: { week: monday } });
@@ -173,6 +173,8 @@ export function PlanFillPage() {
                 const next = toggleMeal(otherMeals, meal);
                 setOtherMeals(next);
                 writeOtherMeals(browserStorage(), next);
+                // The tick is a question for the planner: ask it again with the meals it now covers, as Vegetarian nights does.
+                void ask(next);
               }}
               onAsk={() => void ask(otherMeals)}
             />

@@ -8,6 +8,7 @@ import { addPlanEntry, listPlanWeek } from "../../../src/api/rpc/plan";
 import { applyPlanProposal, proposePlanWeek } from "../../../src/api/rpc/planner";
 import { createRecipe, deleteRecipe } from "../../../src/api/rpc/recipes";
 import { createTimelineEvent } from "../../../src/api/rpc/timeline";
+import { proposalPrompt } from "../../../src/domain/plan/planner";
 import type { RecipeInput } from "../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../src/domain/recipes/recipe";
 import { AiError } from "../../../src/server/ai/client";
@@ -211,7 +212,7 @@ describe("proposalInput", () => {
     await callServerFn(addPlanEntry, { date: "2026-09-14", recipeId: ragu.id, text: ragu.name, meal: "dinner" });
     await callServerFn(createTimelineEvent, { recipeId: tart.id, event: { occurredOn: "2026-09-08", message: "" } });
 
-    const input = proposalInput({ monday: MONDAY, dates: [MONDAY, TUESDAY, WEDNESDAY], meals: ["dinner"] });
+    const input = proposalInput({ monday: MONDAY, dates: [MONDAY, TUESDAY, WEDNESDAY], meals: ["dinner"], today: MONDAY });
 
     expect(input.meals).toEqual(["dinner"]);
     expect(input.week).toEqual({ monday: MONDAY, dates: [MONDAY, TUESDAY, WEDNESDAY] });
@@ -226,7 +227,34 @@ describe("proposalInput", () => {
       { date: "2026-09-14", name: "Beef ragu" },
       { date: "2026-09-08", name: "Lemon tart" },
     ]);
-    expect(input.today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(input.today).toBe(MONDAY);
+  });
+
+  test("only days gone by count as eaten; this week's dinners still to come, and the week's own entries, are read as planned", async () => {
+    const ragu = await newRecipe("Beef ragu");
+    const tart = await newRecipe("Lemon tart");
+    const soup = await newRecipe("Pea soup");
+    const NEXT_MONDAY = "2026-09-28";
+    // Planning next week on Wednesday: Tuesday's ragu was eaten, Friday's tart has not been yet.
+    await callServerFn(addPlanEntry, { date: TUESDAY, recipeId: ragu.id, text: ragu.name, meal: "dinner" });
+    await callServerFn(addPlanEntry, { date: "2026-09-25", recipeId: tart.id, text: tart.name, meal: "dinner" });
+    // The week being planned already has a lunch on its Monday, and a line of text on its Tuesday.
+    await callServerFn(addPlanEntry, { date: NEXT_MONDAY, recipeId: soup.id, text: soup.name, meal: "lunch" });
+    await callServerFn(addPlanEntry, { date: "2026-09-29", text: "Dinner at Mum's" });
+
+    const input = proposalInput({ monday: NEXT_MONDAY, dates: [NEXT_MONDAY], meals: ["dinner"], today: WEDNESDAY });
+
+    expect(input.recent).toEqual([{ date: TUESDAY, name: "Beef ragu" }]);
+    expect(input.planned).toEqual([
+      { date: "2026-09-25", meal: "dinner", name: "Lemon tart" },
+      { date: NEXT_MONDAY, meal: "lunch", name: "Pea soup" },
+      { date: "2026-09-29", meal: null, name: "Dinner at Mum's" },
+    ]);
+    // A day with only lunch still has its dinner open.
+    expect(input.slots).toEqual([{ date: NEXT_MONDAY, meal: "dinner", taken: null }]);
+    const prompt = proposalPrompt(input);
+    expect(prompt).toContain(`${NEXT_MONDAY} lunch  Pea soup`);
+    expect(prompt).toContain("2026-09-29 any meal  Dinner at Mum's");
   });
 
   test("only the meals the run was asked for open a slot (M39.7)", async () => {

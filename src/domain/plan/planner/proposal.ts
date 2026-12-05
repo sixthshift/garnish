@@ -31,12 +31,15 @@ export type LibraryRecipe = {
   favourite: boolean;
   /** What the household said it is, layer by layer (decisions.md row 209); an empty layer is not said. */
   facets: Facets;
-  /** The last time it was planned or cooked, `YYYY-MM-DD`, or null for never. */
+  /** The last time it was cooked (its timeline's latest entry), `YYYY-MM-DD`, or null for never. */
   lastMade: string | null;
 };
 
 /** Something eaten lately: the last four weeks of the plan and of logged cooks, merged and sorted by the caller. */
 export type RecentMeal = { date: string; name: string };
+
+/** Something already on the plan from today on, not yet eaten: the week's own entries and any still to come before it. `meal` null when the entry names none. */
+export type PlannedMeal = { date: string; meal: Meal | null; name: string };
 
 /** One meal of one day of the week being planned. `taken` is the name of what is already there, or null when the slot is open. */
 export type ProposalSlot = { date: string; meal: Meal; taken: string | null };
@@ -52,6 +55,8 @@ export type ProposalInput = {
   rules: string[];
   library: LibraryRecipe[];
   recent: RecentMeal[];
+  /** What is already planned from today to the end of the week, so the week reads as a whole; none when left out. */
+  planned?: PlannedMeal[];
   /** How many dinners the household wants vegetarian (decisions.md row 212); none when left out. */
   vegetarianNights?: number;
 };
@@ -213,8 +218,8 @@ const ANSWER_RULES = [
  * switch them off — then the week's slots, then the rules for the answer, then
  * the household's statements as a plain list in the guide's order — not
  * numbered, because a numbered list is what the model cites back ("statement
- * 5"), which means nothing on the sheet — then what was eaten lately, then the
- * library. Pure.
+ * 5"), which means nothing on the sheet — then what is already planned and
+ * not yet eaten, then what was eaten lately, then the library. Pure.
  */
 export function proposalPrompt(input: ProposalInput): string {
   const { recipes, cut } = libraryForPrompt(input.library);
@@ -236,6 +241,11 @@ export function proposalPrompt(input: ProposalInput): string {
   lines.push("", "Rules for the answer:", ...ANSWER_RULES, "", "HOUSE STATEMENTS:");
   if (input.rules.length === 0) lines.push("(no statements are on: choose sensibly and vary the week)");
   else for (const rule of input.rules) lines.push(`- ${rule}`);
+
+  lines.push("", "ALREADY PLANNED (from today to the end of the week, not yet eaten; keep the week varied around these):");
+  const planned = input.planned ?? [];
+  if (planned.length === 0) lines.push("(nothing planned yet)");
+  else for (const meal of planned) lines.push(`${meal.date} ${meal.meal ?? "any meal"}  ${meal.name}`);
 
   lines.push("", "RECENT (what was eaten lately, most of a month back):");
   if (input.recent.length === 0) lines.push("(nothing recorded)");

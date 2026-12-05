@@ -4,7 +4,7 @@ import { useState } from "react";
 import { addShoppingItems, clearTickedShoppingItems, removeShoppingItem, shoppingGeneration, tickShoppingItem } from "../../../api/rpc/shopping";
 import { randomUuid } from "../../../lib/id";
 import { useMutate } from "../../../lib/mutate";
-import { applyOutbox } from "../../../lib/outbox";
+import { applyOutbox, isPermanentRefusal } from "../../../lib/outbox";
 import { toastError } from "../../../lib/toast";
 import { useOnline } from "../../../lib/useOnline";
 import { useOutbox } from "../../../lib/useOutbox";
@@ -20,7 +20,8 @@ const currentRestoreGeneration = async (): Promise<number> => (await shoppingGen
  * cache answers them offline); writes are server-first as everywhere else,
  * with one exception: a tick, an untick, a remove or a typed line made with
  * no network — or one whose write fails anyway, `navigator.onLine` being
- * optimistic — goes into the outbox instead and is applied to the rendered
+ * optimistic — goes into the outbox instead, unless the server refused it for
+ * good (the line is gone), which re-reads the list instead, and is applied to the rendered
  * list at once. The header says how many are waiting until they land.
  */
 export function ShoppingPage() {
@@ -59,7 +60,13 @@ export function ShoppingPage() {
       setBusy(true);
       try {
         await mutate(run);
-      } catch {
+      } catch (error) {
+        // A line another device has already removed: nothing to retry, so re-read the list rather than queue it.
+        if (isPermanentRefusal(error)) {
+          toast({ intent: "warning", title: "That line is no longer on the list" });
+          void router.invalidate();
+          return;
+        }
         enqueue();
         toast({ intent: "warning", title: "Saved for when you're back online" });
       } finally {

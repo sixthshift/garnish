@@ -133,6 +133,16 @@ describe("withChoices", () => {
     expect(row(withChoices(recipe, { [ROW]: prawns.id }))).toMatchObject({ food: { id: prawns.id }, quantity: 400 });
   });
 
+  test("choosing one option leaves what the others imply at the line's own amount", () => {
+    // Prawns come in at their own 400 g; beef and tofu, which take the line's amount, still mean the chicken's 500 g.
+    const made = row(withChoices(recipe, { [ROW]: prawns.id }));
+    expect(made.alternatives.map((alt) => alternativeText(made, alt))).toEqual(["500 g chicken thigh", "500 g beef strips", "500 g firm tofu"]);
+    // And they still scale with the servings from there, as the line does.
+    const doubled = row(scaleRecipe(withChoices(recipe, { [ROW]: prawns.id }), 8));
+    expect(doubled.quantity).toBe(800);
+    expect(doubled.alternatives.map((alt) => alternativeText(doubled, alt))).toEqual(["1000 g chicken thigh", "1000 g beef strips", "1000 g firm tofu"]);
+  });
+
   test("a choice naming nothing the plan picks for the line is ignored", () => {
     expect(row(withChoices(recipe, { [ROW]: tofu.id }))).toBe(row(recipe));
     expect(chooseOption(row(recipe), rice.id)).toBe(row(recipe));

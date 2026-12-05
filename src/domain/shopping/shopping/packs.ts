@@ -125,12 +125,6 @@ export function packsRepeatNeed(plan: PackPlan, need: Pick<PackNeed, "unit">): b
   return (pack.unit?.id ?? null) === (need.unit?.id ?? null) && (pack.count === 1 || counted(pack));
 }
 
-/** What the packs leave over, in the line's own unit: "100 g over". Empty when they fit exactly. Pure. */
-export function overLabel(plan: PackPlan, unit: Unit | null): string {
-  const over = Math.round(plan.over * 100) / 100;
-  return over > 0 ? `${formatAmount(over, unit)} over` : "";
-}
-
 /** Every food's sizes with their units resolved, by food id: what the list reads per line. A size in an unknown unit is dropped. Pure. */
 export function sizesByFood(packs: readonly FoodPack[], units: readonly Unit[]): Map<string, PackSize[]> {
   const unitsById = new Map(units.map((u) => [u.id, u]));

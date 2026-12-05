@@ -21,6 +21,7 @@ import {
   type Recipe,
   type RecipeInput,
   recipeInputSchema,
+  rowChoices,
   rowsElsewhere,
   SEASONS,
   suggestLinks,
@@ -142,7 +143,8 @@ export type McpRecipe = {
   parts: {
     id: string;
     name: string;
-    ingredients: { id: string; text: string; food: string | null }[];
+    /** `options`: the foods the line can be made with instead, by name, when it has any the plan picks between; add_to_shopping_list's `choose` takes them. */
+    ingredients: { id: string; text: string; food: string | null; options?: string[] }[];
     steps: { id: string; title: string; text: string; summary: string; uses: string[]; hasPhoto: boolean }[];
   }[];
   notes: { id: string; title: string; text: string }[];
@@ -168,7 +170,15 @@ export function recipeForMcp(doc: Recipe): McpRecipe {
     parts: doc.parts.map((part) => ({
       id: part.id,
       name: part.name,
-      ingredients: part.ingredients.map((ingredient) => ({ id: ingredient.id, text: formatIngredient(ingredient), food: ingredient.food?.name ?? null })),
+      ingredients: part.ingredients.map((ingredient) => {
+        const options =
+          ingredient.food === null
+            ? []
+            : rowChoices(ingredient)
+                .slice(1)
+                .map((item) => item.food.name);
+        return { id: ingredient.id, text: formatIngredient(ingredient), food: ingredient.food?.name ?? null, ...(options.length > 0 && { options }) };
+      }),
       steps: part.steps.map((step) => ({
         id: step.id,
         title: step.title,

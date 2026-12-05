@@ -1,7 +1,7 @@
-// The list's merge rule: by food and unit (or a convertible unit) into an unticked line; an on-hand food arrives ticked; food-less additions never combine.
+// The list's merge rule: by food and unit (or a convertible unit) into an unticked line, fixed amounts too; an on-hand food arrives ticked; food-less additions never combine.
 
 import { convert, type Food, type Unit } from "../../recipes/reference";
-import type { ShoppingItem, ShoppingItemInput, ShoppingItemSourceInput } from "./schema";
+import type { ShoppingAdditionInput, ShoppingItem, ShoppingItemInput, ShoppingItemSourceInput } from "./schema";
 
 /**
  * Where an addition came from, minus the amount and its unit — `mergeIntoList`
@@ -23,6 +23,19 @@ export interface ShoppingAddition {
   originalText: string;
   fixed: boolean;
   source: ShoppingAdditionSource;
+}
+
+/** An addition as the browser sends it to the server's merge: its food and unit by id. Pure. */
+export function additionInput(addition: ShoppingAddition): ShoppingAdditionInput {
+  const { recipeId, recipeName, partName, servings, planDate } = addition.source;
+  return {
+    quantity: addition.quantity,
+    unitId: addition.unit?.id ?? null,
+    foodId: addition.food?.id ?? null,
+    originalText: addition.originalText,
+    fixed: addition.fixed,
+    source: { recipeId, recipeName, partName, servings, planDate: planDate ?? null },
+  };
 }
 
 /** An existing line absorbing one or more additions: its new total and the sources to append. */
@@ -83,8 +96,11 @@ interface DraftLine {
 }
 
 /**
- * Fold a batch of additions into an existing list. A `fixed` or null-quantity
- * addition never merges; a ticked line is never merged into, except by an
+ * Fold a batch of additions into an existing list. A null-quantity addition
+ * never merges ("salt, to taste" has nothing to add up). A `fixed` one does:
+ * fixed (Cooklang's `=`) only means the amount does not scale with the
+ * servings, and three lasagnes that each want "1 tbsp butter, for the dish"
+ * still want 3 tbsp of butter, as Cooklang's own shopping list sums them; a ticked line is never merged into, except by an
  * on-hand food (`skipShopping`), which prefers an unticked line, then joins
  * its ticked one, and otherwise starts a new line already ticked: on the list
  * to see, not to buy. A convertible unit lands in the stored line's own unit,
@@ -101,7 +117,7 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
   }
 
   for (const addition of additions) {
-    const { quantity, unit, food, originalText, fixed, source } = addition;
+    const { quantity, unit, food, originalText, source } = addition;
 
     const ticked = food?.skipShopping ?? false; // on hand already: listed, but ticked off
 
@@ -119,7 +135,7 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
       continue;
     }
 
-    const mergeable = !fixed && quantity !== null;
+    const mergeable = quantity !== null;
 
     if (mergeable) {
       const existing = existingTarget(food, unit);
@@ -173,7 +189,7 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
       continue;
     }
 
-    // `fixed` or a null quantity: its own line, same as mergeIngredients.
+    // No amount: its own line, since there is nothing to add to another.
     plannedAdditions.push({
       quantity,
       unitId: unit?.id ?? null,

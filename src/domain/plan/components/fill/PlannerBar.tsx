@@ -19,8 +19,8 @@ export type PlannerStatus =
 
 /**
  * The model's part in the session, above the weeknights: what it is doing,
- * whether breakfast and lunch are planned too (remembered on the device), and
- * Ask again. A failure says so and leaves the weeknight recipes' week in its place.
+ * whether breakfast and lunch are planned too (remembered on the device; a
+ * tick asks the planner again with them), and Ask again. A failure says so and leaves the weeknight recipes' week in its place.
  */
 export function PlannerBar({
   status,

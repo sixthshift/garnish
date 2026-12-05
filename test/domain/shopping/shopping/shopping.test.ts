@@ -262,14 +262,28 @@ describe("mergeIntoList", () => {
     ]);
   });
 
-  test("a fixed or null-quantity food addition never merges, even with a matching food and unit", () => {
-    const existing = existingItem({ quantity: 1, unit: cup, food: bayLeaf });
-    const plan = mergeIntoList([existing], [addition({ quantity: 1, unit: cup, food: bayLeaf, fixed: true }), addition({ quantity: null, food: flour })]);
+  test("a null-quantity food addition never merges, even with a matching food and unit", () => {
+    const existing = existingItem({ quantity: null, unit: null, food: flour });
+    const plan = mergeIntoList([existing], [addition({ quantity: null, food: flour })]);
 
     expect(plan.merges).toEqual([]);
-    expect(plan.additions).toHaveLength(2);
-    expect(plan.additions[0]).toMatchObject({ foodId: bayLeaf.id, quantity: 1 });
-    expect(plan.additions[1]).toMatchObject({ foodId: flour.id, quantity: null });
+    expect(plan.additions).toHaveLength(1);
+    expect(plan.additions[0]).toMatchObject({ foodId: flour.id, quantity: null });
+  });
+
+  test("fixed amounts for the same food and unit add up like any other: three lasagnes' butter for the dish is one line", () => {
+    const tbsp = { ...cup, id: "77777777-7777-4777-8777-777777777777", name: "tablespoon", abbreviation: "tbsp" };
+    const fixedButter = (recipeName: string) =>
+      addition({ quantity: 1, unit: tbsp, food: butter, fixed: true, source: { recipeId: null, recipeName, partName: "", servings: 4 } });
+    const plan = mergeIntoList([], [fixedButter("Lasagne"), fixedButter("Lasagne"), fixedButter("Lasagne")]);
+
+    expect(plan.additions).toHaveLength(1);
+    expect(plan.additions[0]).toMatchObject({ foodId: butter.id, unitId: tbsp.id, quantity: 3 });
+    expect(plan.additions[0]!.sources).toHaveLength(3);
+
+    const existing = existingItem({ quantity: 1, unit: cup, food: bayLeaf });
+    const merged = mergeIntoList([existing], [addition({ quantity: 1, unit: cup, food: bayLeaf, fixed: true })]);
+    expect(merged.merges).toMatchObject([{ id: existing.id, quantity: 2 }]);
   });
 
   test("two additions with the same food and unit and no existing line merge into one new line", () => {
@@ -649,6 +663,40 @@ describe("shoppingItemLabel", () => {
   test("no quantity drops the amount, and a free-text line is its own text", () => {
     expect(shoppingItemLabel(existingItem({ quantity: null, unit: gram, food: flour }))).toBe("flour");
     expect(shoppingItemLabel(existingItem({ text: "  Batteries  " }))).toBe("Batteries");
+  });
+
+  test("a count of the thing itself is bought whole: 0.75 onion is 1, 1.5 bay leaves is 2", () => {
+    expect(shoppingItemLabel(existingItem({ quantity: 0.75, food: flour }))).toBe("1 flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 1.5, food: bayLeaf }))).toBe("2 bay leaves");
+    expect(shoppingItemLabel(existingItem({ quantity: 3, food: bayLeaf }))).toBe("3 bay leaves");
+    // A measured amount is left as it is.
+    expect(shoppingItemLabel(existingItem({ quantity: 0.75, unit: cup, food: flour }))).toBe("¾ cup flour");
+  });
+
+  test("a thousand of a unit steps up to the unit a thousand of it make, when the household has one", () => {
+    const kilogram = {
+      ...gram,
+      id: "eeeeeeee-0000-4000-8000-000000000001",
+      name: "kilogram",
+      pluralName: "kilograms",
+      abbreviation: "kg",
+      standardQuantity: 1000,
+      standardUnitId: gram.id,
+    };
+    const tablespoonOfGrams = {
+      ...gram,
+      id: "eeeeeeee-0000-4000-8000-000000000002",
+      name: "tablespoon",
+      abbreviation: "tbsp",
+      standardQuantity: 15,
+      standardUnitId: gram.id,
+    };
+    const units = [gram, tablespoonOfGrams, kilogram];
+    expect(shoppingItemLabel(existingItem({ quantity: 1000, unit: gram, food: flour }), units)).toBe("1 kg flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 1500, unit: gram, food: flour }), units)).toBe("1.5 kg flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 750, unit: gram, food: flour }), units)).toBe("750 g flour");
+    // Without the household's kilogram there is nothing to step to.
+    expect(shoppingItemLabel(existingItem({ quantity: 1500, unit: gram, food: flour }))).toBe("1500 g flour");
   });
 });
 

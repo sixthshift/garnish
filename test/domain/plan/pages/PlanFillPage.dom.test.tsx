@@ -37,7 +37,7 @@ const lamb = summary("00000000-0000-4000-8000-000000000003", "Lamb", "weekend");
 const fns = vi.hoisted(() => ({
   proposePlanWeek: vi.fn(),
   applyPlanProposal: vi.fn(async () => []),
-  addPlanWeekToShopping: vi.fn(async () => ({ added: 3 })),
+  addPlanWeekToShopping: vi.fn(async () => ({ added: 3, meals: 3, skipped: 0 })),
   aiAvailable: vi.fn(async () => ({ available: true })),
 }));
 
@@ -178,4 +178,14 @@ test("Vegetarian nights is remembered and asks the planner again with it (decisi
   await waitFor(() => expect(fns.proposePlanWeek).toHaveBeenCalledTimes(2));
   expect(fns.proposePlanWeek.mock.calls[1]![0]).toMatchObject({ data: { vegetarianNights: 1 } });
   expect(window.localStorage.getItem("garnish.planner.vegetarianNights")).toBe("1");
+});
+
+test("ticking Also plan Lunch asks the planner again for lunch as well", async () => {
+  fns.proposePlanWeek.mockResolvedValue({ entries: [entry("2026-11-02", kofta, "a regular")], dropped: [], unfilled: [], taken: [] });
+  await open();
+  await screen.findByText("Chosen by the planner from your guide. Change anything below.");
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("checkbox", { name: "Lunch" }));
+  await waitFor(() => expect(fns.proposePlanWeek).toHaveBeenCalledTimes(2));
+  expect(fns.proposePlanWeek.mock.calls[1]![0]).toMatchObject({ data: { meals: ["dinner", "lunch"] } });
 });

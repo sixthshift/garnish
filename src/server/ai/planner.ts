@@ -16,6 +16,7 @@ import {
   enabledRules,
   type LibraryRecipe,
   type Meal,
+  type PlannedMeal,
   PROPOSAL_JSON_SCHEMA,
   type ProposalCheck,
   type ProposalEntry,
@@ -113,14 +114,6 @@ export function mergeRecent(planned: readonly RecentMeal[], cooked: readonly Rec
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
-/**
- * Everything a proposal is built from: the days and the meals the run was
- * asked for (both chosen on the sheet, decisions.md row 194), and off the
- * database the library, the week's open and taken slots, what was eaten in the four weeks before this
- * one, the statements that are on, and today from the clock. The four weeks
- * come from four `week` reads rather than a range query, because the week is
- * the plan's unit and four of them is the whole of "recently".
- */
 /** The repositories a proposal is gathered from: the app's by default, a CLI's own over its own handle. */
 type ProposalRepos = {
   plan: Pick<PlanRepository, "week">;
@@ -129,6 +122,18 @@ type ProposalRepos = {
   timeline: Pick<TimelineRepository, "recent">;
 };
 
+/**
+ * Everything a proposal is built from: the days and the meals the run was
+ * asked for (both chosen on the sheet, decisions.md row 194), and off the
+ * database the library, the week's open and taken slots, what is already
+ * planned from today to the end of the week (the week's own entries, of any
+ * meal, and the days still to come before it), what was eaten in the four
+ * weeks before, the statements that are on, and today. "Eaten" is only a day
+ * gone by: a dinner planned for later this week has not been eaten, and is
+ * read as planned instead. The four weeks come from four `week` reads rather
+ * than a range query, because the week is the plan's unit and four of them is
+ * the whole of "recently".
+ */
 export function proposalInput(
   {
     monday,
@@ -136,6 +141,7 @@ export function proposalInput(
     meals,
     vegetarianNights = 0,
     rules,
+    today = todayIso(),
   }: {
     monday: string;
     dates: string[];
@@ -143,31 +149,46 @@ export function proposalInput(
     vegetarianNights?: number;
     /** The statements to plan by; the guide's that are on unless given (the lab's `--rules`). */
     rules?: string[];
+    /** Today, `YYYY-MM-DD`; the clock's unless given (tests). */
+    today?: string;
   },
   repos: ProposalRepos = { plan, planner, recipes, timeline }
 ): ProposalInput {
   const statements = rules ?? enabledRules(repos.planner.rules.list()).map((rule) => rule.text);
   const library = repos.recipes.query().map(libraryRecipe);
-  const slots = weekSlots(repos.plan.week(monday), dates, meals);
+  const week = repos.plan.week(monday);
+  const slots = weekSlots(week, dates, meals);
 
   const since = addDays(monday, -RECENT_DAYS);
-  const planned: RecentMeal[] = [];
-  for (let back = RECENT_DAYS; back > 0; back -= 7) {
-    for (const day of repos.plan.week(addDays(monday, -back))) {
+  const eaten: RecentMeal[] = [];
+  const planned: PlannedMeal[] = [];
+  const read = (days: readonly PlanDay[]) => {
+    for (const day of days) {
       for (const entry of day.entries) {
-        if (entry.recipe !== null) planned.push({ date: day.date, name: entry.recipe.name });
+        if (day.date < today) {
+          if (entry.recipe !== null) eaten.push({ date: day.date, name: entry.recipe.name });
+        } else {
+          const name = entryLabel(entry);
+          if (name !== "") planned.push({ date: day.date, meal: entry.meal, name });
+        }
       }
     }
-  }
+  };
+  for (let back = RECENT_DAYS; back > 0; back -= 7) read(repos.plan.week(addDays(monday, -back)));
+  read(week);
 
   return {
-    today: todayIso(),
+    today,
     week: { monday, dates },
     meals,
     slots,
     rules: statements,
     library,
-    recent: mergeRecent(planned, repos.timeline.recent(since)),
+    recent: mergeRecent(
+      eaten,
+      repos.timeline.recent(since).filter((meal) => meal.date < today)
+    ),
+    planned,
     vegetarianNights,
   };
 }

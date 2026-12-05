@@ -21,12 +21,23 @@ const TUESDAY = "2026-09-22";
 
 describe("parseLabFlags", () => {
   test("no flags runs the default model over the coming week, all seven days", () => {
-    expect(parseLabFlags([], "lite")).toEqual({ week: null, days: null, meals: ["dinner"], models: ["lite"], rulesFile: null, showPrompt: false });
+    expect(parseLabFlags([], "lite")).toEqual({
+      week: null,
+      days: null,
+      meals: ["dinner"],
+      models: ["lite"],
+      rulesFile: null,
+      showPrompt: false,
+      vegetarianNights: 0,
+    });
   });
 
   test("reads every flag, and splits the model and day lists", () => {
     expect(
-      parseLabFlags(["--week", MONDAY, "--days", "Mon, tue,", "--meals", "dinner, Breakfast,", "--model", "a, b,", "--rules", "r.txt", "--prompt"], "lite")
+      parseLabFlags(
+        ["--week", MONDAY, "--days", "Mon, tue,", "--meals", "dinner, Breakfast,", "--veg", "2", "--model", "a, b,", "--rules", "r.txt", "--prompt"],
+        "lite"
+      )
     ).toEqual({
       week: MONDAY,
       days: ["mon", "tue"],
@@ -35,6 +46,7 @@ describe("parseLabFlags", () => {
       models: ["a", "b"],
       rulesFile: "r.txt",
       showPrompt: true,
+      vegetarianNights: 2,
     });
   });
 
@@ -45,6 +57,8 @@ describe("parseLabFlags", () => {
     expect(() => parseLabFlags(["--model", " , "], "lite")).toThrow(/--model needs at least one model/);
     expect(() => parseLabFlags(["--meals", "brunch"], "lite")).toThrow(/Unknown meal "brunch"/);
     expect(() => parseLabFlags(["--meals", " , "], "lite")).toThrow(/--meals needs at least one meal/);
+    expect(() => parseLabFlags(["--veg", "lots"], "lite")).toThrow(/--veg is a whole number/);
+    expect(() => parseLabFlags(["--veg", "9"], "lite")).toThrow(/--veg is a whole number/);
   });
 
   test("DAY_TOKENS is Monday first, the order weekDates gives a week's dates", () => {
@@ -58,6 +72,7 @@ describe("parseLabFlags", () => {
     expect(LAB_USAGE).toContain("--model");
     expect(LAB_USAGE).toContain("--rules");
     expect(LAB_USAGE).toContain("--prompt");
+    expect(LAB_USAGE).toContain("--veg");
   });
 });
 
@@ -73,12 +88,16 @@ describe("weekMondayFlag", () => {
 });
 
 describe("daysFlag", () => {
-  test("unset is every day of the week, Monday first", () => {
-    expect(daysFlag(null, MONDAY)).toEqual(["2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27"]);
+  test("unset is every day of a week still to come, Monday first", () => {
+    expect(daysFlag(null, MONDAY, "2026-09-16")).toEqual(["2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-26", "2026-09-27"]);
   });
 
-  test("a subset comes back in week order regardless of the order given", () => {
-    expect(daysFlag(["sat", "mon"], MONDAY)).toEqual([MONDAY, "2026-09-26"]);
+  test("unset leaves out the days gone by, as the session does", () => {
+    expect(daysFlag(null, MONDAY, "2026-09-25")).toEqual(["2026-09-25", "2026-09-26", "2026-09-27"]);
+  });
+
+  test("a subset comes back in week order regardless of the order given, past days too when named", () => {
+    expect(daysFlag(["sat", "mon"], MONDAY, "2026-09-25")).toEqual([MONDAY, "2026-09-26"]);
   });
 });
 

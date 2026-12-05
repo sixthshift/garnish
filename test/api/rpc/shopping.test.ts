@@ -7,6 +7,7 @@ import { createAisle } from "../../../src/api/rpc/aisles";
 import { createFood } from "../../../src/api/rpc/foods";
 import { createRecipe, deleteRecipe } from "../../../src/api/rpc/recipes";
 import {
+  addMergedShoppingItems,
   addShoppingItems,
   clearTickedShoppingItems,
   listShoppingItems,
@@ -146,9 +147,40 @@ test("mergeShoppingItems tops a line up and appends the sources behind it", asyn
   expect((await callServerFn(listShoppingItems)).length).toBe(1);
 });
 
-test("mergeShoppingItems misses on an unknown id", async () => {
-  expect(await notFoundData(callServerFn(mergeShoppingItems, { merges: [{ id: MISSING, quantity: 1, sources: [] }] }))).toMatchObject({
-    entity: "shopping item",
-    id: MISSING,
+test("mergeShoppingItems skips a line that has gone and still merges the rest", async () => {
+  const food = await callServerFn(createFood, { name: "Plain flour" });
+  const [flour] = await callServerFn(addShoppingItems, { items: [{ quantity: 100, foodId: food.id }] });
+
+  const merged = await callServerFn(mergeShoppingItems, {
+    merges: [
+      { id: MISSING, quantity: 1, sources: [] },
+      { id: flour!.id, quantity: 300, sources: [] },
+    ],
   });
+
+  expect(merged.map((line) => [line.id, line.quantity])).toEqual([[flour!.id, 300]]);
+  expect((await callServerFn(listShoppingItems)).map((line) => line.quantity)).toEqual([300]);
+});
+
+test("addMergedShoppingItems merges on the server, against the list as it stands", async () => {
+  const food = await callServerFn(createFood, { name: "Plain flour" });
+  const unit = unitRepo.findOrCreate("gram");
+  // Another device's line, written after this device last read the list.
+  const [flour] = await callServerFn(addShoppingItems, { items: [{ quantity: 100, foodId: food.id, unitId: unit.id }] });
+
+  const result = await callServerFn(addMergedShoppingItems, {
+    additions: [
+      { quantity: 200, unitId: unit.id, foodId: food.id, originalText: "200 g flour", source: { recipeName: "Lemon tart", partName: "Pastry", servings: 4 } },
+      { originalText: "a lemon, for luck", source: { recipeName: "Lemon tart" } },
+    ],
+  });
+
+  expect(result).toEqual({ added: 2 });
+  const list = await callServerFn(listShoppingItems);
+  expect(list.map((line) => [line.text, line.quantity])).toEqual([
+    ["", 300],
+    ["a lemon, for luck", null],
+  ]);
+  expect(list[0]!.id).toBe(flour!.id);
+  expect(list[0]!.sources.map((source) => [source.recipeName, source.quantity, source.unit?.id])).toEqual([["Lemon tart", 200, unit.id]]);
 });

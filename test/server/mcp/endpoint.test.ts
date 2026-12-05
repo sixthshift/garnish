@@ -4,8 +4,15 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { beforeEach, expect, test } from "vitest";
+import foods from "../../../src/db/models/food/repo";
 import mcp from "../../../src/db/models/mcp/repo";
+import plan from "../../../src/db/models/plan/repo";
+import recipes from "../../../src/db/models/recipe/repo";
+import shopping from "../../../src/db/models/shopping/repo";
 import styleRules from "../../../src/db/models/style/repo";
+import units from "../../../src/db/models/unit/repo";
+import { planEntryInputSchema } from "../../../src/domain/plan/plan";
+import { recipeInputSchema } from "../../../src/domain/recipes/recipe";
 import { handleMcp } from "../../../src/server/api/mcp";
 import { hashSecret } from "../../../src/server/mcp/oauth/tokens";
 import { resetSafetyBackups } from "../../../src/server/mcp/safety";
@@ -142,5 +149,77 @@ test("facets are written through the connector, filtered by in search_recipes, a
   expect(summary.facets).toMatchObject({ course: ["sauce"], cuisine: ["italian"], diet: [] });
   const refused = (await client.callTool({ name: "search_recipes", arguments: { course: ["chutney"] } })) as { isError?: boolean };
   expect(refused.isError).toBe(true);
+  await client.close();
+});
+
+test("add_to_shopping_list makes the recipe with the options it is told to choose, by name", async () => {
+  const gram = units.findOrCreate("gram");
+  const mozzarella = foods.findOrCreate("mozzarella");
+  const ricotta = foods.findOrCreate("ricotta");
+  const lasagne = recipes.create(
+    recipeInputSchema.parse({
+      name: "Lasagne",
+      recipeServings: 4,
+      parts: [
+        {
+          name: "",
+          ingredients: [
+            { quantity: 250, unit: gram, food: mozzarella, alternatives: [{ planPicks: true, items: [{ quantity: 300, unit: gram, food: ricotta }] }] },
+          ],
+        },
+      ],
+    })
+  );
+  const client = await connect(grantToken("read write"));
+
+  const read = await call(client, "get_recipe", { recipe: lasagne.slug });
+  expect(read.parts[0].ingredients[0]).toMatchObject({ food: "mozzarella", options: ["ricotta"] });
+
+  expect(await call(client, "add_to_shopping_list", { recipe: lasagne.slug, servings: 8, choose: ["Ricotta"] })).toEqual({ added: 1 });
+  expect((await call(client, "get_shopping_list")).items.map((item: { text: string }) => item.text)).toEqual(["600 g ricotta"]);
+
+  expect((await call(client, "add_to_shopping_list", { recipe: lasagne.slug, choose: ["burrata"] })).error).toContain('"burrata" is not an option');
+  await client.close();
+});
+
+test("add_to_shopping_list adds a recipe with no servings as written, and says so rather than claiming the servings", async () => {
+  const gram = units.findOrCreate("gram");
+  const loaf = recipes.create(
+    recipeInputSchema.parse({
+      name: "Loaf",
+      recipeServings: 0,
+      parts: [{ name: "", ingredients: [{ quantity: 500, unit: gram, food: foods.findOrCreate("bread flour") }] }],
+    })
+  );
+  const client = await connect(grantToken("read write"));
+
+  const answer = await call(client, "add_to_shopping_list", { recipe: loaf.slug, servings: 8 });
+  expect(answer).toMatchObject({ added: 1, note: "Loaf has no servings recorded, so its ingredients were added as written, not scaled to 8." });
+  const [line] = shopping.list();
+  expect(line).toMatchObject({ quantity: 500 });
+  expect(line!.sources[0]!.servings).toBeNull();
+  await client.close();
+});
+
+test("add_plan_to_shopping_list puts a planned week on the list once, as the app's button does", async () => {
+  const gram = units.findOrCreate("gram");
+  const tart = recipes.create(
+    recipeInputSchema.parse({
+      name: "Tart",
+      recipeServings: 4,
+      parts: [{ name: "", ingredients: [{ quantity: 200, unit: gram, food: foods.findOrCreate("plain flour") }] }],
+    })
+  );
+  plan.add(planEntryInputSchema.parse({ date: "2026-10-27", recipeId: tart.id, text: tart.name, servings: 8 }));
+  plan.add(planEntryInputSchema.parse({ date: "2026-10-28", text: "Dinner at Mum's" }));
+  const client = await connect(grantToken("read write"));
+
+  expect(await call(client, "add_plan_to_shopping_list", { week: "2026-10-29" })).toEqual({ added: 1, meals: 1, skipped: 0 });
+  expect((await call(client, "get_shopping_list")).items.map((item: { text: string }) => item.text)).toEqual(["400 g plain flour"]);
+
+  const twice = await call(client, "add_plan_to_shopping_list", { week: "2026-10-29" });
+  expect(twice).toMatchObject({ added: 0, meals: 0, skipped: 1, note: expect.stringContaining("again: true") });
+  expect(await call(client, "add_plan_to_shopping_list", { week: "2026-10-29", again: true })).toEqual({ added: 1, meals: 1, skipped: 0 });
+  expect((await call(client, "get_shopping_list")).items.map((item: { text: string }) => item.text)).toEqual(["800 g plain flour"]);
   await client.close();
 });

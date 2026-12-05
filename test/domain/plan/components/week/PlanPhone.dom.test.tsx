@@ -137,6 +137,7 @@ test("the menu does what the swipes do, and moves to next week's days too", asyn
   const { onMove, onRemove } = await plan();
   await user.click(screen.getByRole("button", { name: "Actions for Pea soup" }));
   expect(screen.getByRole("menuitem", { name: "Move to Mon 21 Sep" })).toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: "Servings…" })).toBeInTheDocument();
   await user.click(screen.getByRole("menuitem", { name: "Push to Thu 17 Sep" }));
   expect(onMove).toHaveBeenCalledWith(soup, "2026-09-17", 0);
   await user.click(screen.getByRole("button", { name: "Actions for Pea soup" }));

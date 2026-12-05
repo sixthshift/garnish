@@ -17,12 +17,11 @@ function displayText(ingredient: Ingredient): string {
 
 /**
  * One recipe's own ingredients as additions: every part in order, a
- * food-less row with nothing to say dropped, same as the sheet's own rows
- * follow (`buyable` in
- * src/components/shopping/AddToShoppingSheet.tsx). `sourceForPart` builds each row's
- * source from its part's trimmed name — `childIngredientAdditions`
- * uses the child's own part names, and `planWeekAdditions` (src/domain/plan/plan/week.ts) uses one name shared by every row: the plan day rather
- * than the recipe's own part. Pure.
+ * food-less row with nothing to say dropped, as the sheet's own rows are
+ * (`buyable`, src/domain/shopping/shopping/additions.ts). `sourceForPart`
+ * builds each row's source from its part's trimmed name:
+ * `childIngredientAdditions` uses the child's own part names, and the MCP
+ * connector's add_to_shopping_list the recipe's. Pure.
  */
 export function recipeAdditions(recipe: Recipe, sourceForPart: (partName: string) => ShoppingAdditionSource): ShoppingAddition[] {
   const additions: ShoppingAddition[] = [];

@@ -7,6 +7,7 @@ import { recipeImageUrl } from "../../../../../lib/images";
 import { formatDuration } from "../../../../recipes/ingredient";
 import { addDays, dayLabel, entryLabel, mealLabel, type PlanDay, type PlanEntry, servingsLabel } from "../../../plan";
 import { ChooseOptionsSheet } from "../ChooseOptionsSheet";
+import { ServingsSheet } from "../ServingsSheet";
 
 /** A position past any day's end: the plan's move lands it last (`plan.move` clamps). For a day the page does not hold. */
 const AT_THE_END = Number.MAX_SAFE_INTEGER;
@@ -52,6 +53,7 @@ export function PhoneEntry({
   const meal = mealLabel(entry.meal);
   const serves = servingsLabel(entry.servings);
   const [choosing, setChoosing] = useState(false);
+  const [sizing, setSizing] = useState(false);
   const choices = Object.keys(entry.choices).length > 0 ? entry.choices : undefined;
   const image = entry.recipe === null ? null : recipeImageUrl(entry.recipe.image);
   const details = [meal ?? (minutes !== null ? formatDuration(minutes) : null), serves !== "" ? serves : null].filter(Boolean).join(" · ");
@@ -133,12 +135,17 @@ export function PhoneEntry({
             </Menu.Item>
           </>
         )}
-        {entry.choosable && (
+        {entry.recipe !== null && (
           <>
             <Menu.Separator />
-            <Menu.Item disabled={busy} onSelect={() => setChoosing(true)}>
-              Choose…
+            <Menu.Item disabled={busy} onSelect={() => setSizing(true)}>
+              Servings…
             </Menu.Item>
+            {entry.choosable && (
+              <Menu.Item disabled={busy} onSelect={() => setChoosing(true)}>
+                Choose…
+              </Menu.Item>
+            )}
           </>
         )}
         <Menu.Separator />
@@ -148,6 +155,7 @@ export function PhoneEntry({
         </Menu.Item>
       </Menu>
       {entry.choosable && <ChooseOptionsSheet entry={entry} open={choosing} onOpenChange={setChoosing} />}
+      {entry.recipe !== null && <ServingsSheet entry={entry} open={sizing} onOpenChange={setSizing} />}
     </div>
   );
 }

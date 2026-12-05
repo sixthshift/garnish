@@ -1,6 +1,6 @@
 // The planner lab's pure half: the flags, the week they resolve to, and the report.
 
-import { addDays, dayLabel, weekDates, weekMonday } from "../../domain/plan/plan";
+import { addDays, dayLabel, MAX_VEGETARIAN_NIGHTS, weekDates, weekMonday } from "../../domain/plan/plan";
 import { type LibraryRecipe, MEALS, type Meal, type ProposalCheck, type ProposalInput } from "../../domain/plan/planner";
 import type { AiClient } from "./client";
 import { eachModel } from "./lab";
@@ -19,9 +19,12 @@ export type LabFlags = {
   rulesFile: string | null;
   /** Print the prompt before the answers. */
   showPrompt: boolean;
+  /** How many dinners to make vegetarian (`--veg`), as the session's Vegetarian nights; none when absent. */
+  vegetarianNights: number;
 };
 
-export const LAB_USAGE = "Usage: bun run propose [--week <monday>] [--days mon,tue] [--meals breakfast,dinner] [--model <a,b>] [--rules <file>] [--prompt]";
+export const LAB_USAGE =
+  "Usage: bun run propose [--week <monday>] [--days mon,tue] [--meals breakfast,dinner] [--veg <nights>] [--model <a,b>] [--rules <file>] [--prompt]";
 
 /** What `--meals` falls back to: dinner, the same default the proposal sheet starts from (decisions.md row 194). */
 export const DEFAULT_LAB_MEALS: readonly Meal[] = ["dinner"];
@@ -38,16 +41,23 @@ export function parseLabFlags(argv: readonly string[], selected: string | null):
     models: selected === null ? [] : [selected],
     rulesFile: null,
     showPrompt: false,
+    vegetarianNights: 0,
   };
   const rest = [...argv];
   while (rest.length > 0) {
     const arg = rest.shift()!;
     if (arg === "--prompt") flags.showPrompt = true;
-    else if (arg === "--week" || arg === "--days" || arg === "--meals" || arg === "--model" || arg === "--rules") {
+    else if (arg === "--week" || arg === "--days" || arg === "--meals" || arg === "--model" || arg === "--rules" || arg === "--veg") {
       const value = rest.shift();
       if (value === undefined) throw new Error(`${arg} needs a value. ${LAB_USAGE}`);
       if (arg === "--week") flags.week = value;
-      else if (arg === "--rules") flags.rulesFile = value;
+      else if (arg === "--veg") {
+        const nights = Number(value);
+        if (!Number.isInteger(nights) || nights < 0 || nights > MAX_VEGETARIAN_NIGHTS) {
+          throw new Error(`--veg is a whole number of nights from 0 to ${MAX_VEGETARIAN_NIGHTS}. ${LAB_USAGE}`);
+        }
+        flags.vegetarianNights = nights;
+      } else if (arg === "--rules") flags.rulesFile = value;
       else if (arg === "--days") {
         const days = value
           .split(",")
@@ -92,10 +102,14 @@ export function weekMondayFlag(week: string | null, today: string): string {
   return week === null ? addDays(weekMonday(undefined, today), 7) : weekMonday(week, today);
 }
 
-/** The week's dates named by `--days`, in Monday-to-Sunday order, or all seven when `--days` is unset. Pure. */
-export function daysFlag(days: string[] | null, monday: string): string[] {
+/**
+ * The week's dates named by `--days`, in Monday-to-Sunday order, or when
+ * `--days` is unset the days from `today` on, as the session opens only the
+ * days not gone by (all seven for a week still to come). Pure.
+ */
+export function daysFlag(days: string[] | null, monday: string, today: string): string[] {
   const dates = weekDates(monday);
-  if (days === null) return dates;
+  if (days === null) return dates.filter((date) => date >= today);
   const chosen = new Set(days);
   return DAY_TOKENS.flatMap((token, index) => (chosen.has(token) ? [dates[index]!] : []));
 }

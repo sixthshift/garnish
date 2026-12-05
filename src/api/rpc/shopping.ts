@@ -3,7 +3,7 @@ import { z } from "zod";
 import backups from "../../db/models/backup/repo";
 import shopping from "../../db/models/shopping/repo";
 import { Id, IdInput } from "../../domain/recipes/reference";
-import { shoppingItemInputSchema, shoppingItemSourceInputSchema } from "../../domain/shopping/shopping";
+import { shoppingAdditionInputSchema, shoppingItemInputSchema, shoppingItemSourceInputSchema } from "../../domain/shopping/shopping";
 import { required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
 
@@ -20,6 +20,8 @@ export const MergeShoppingItemsInput = z.object({
   ),
 });
 
+export const AddMergedShoppingItemsInput = z.object({ additions: z.array(shoppingAdditionInputSchema) });
+
 export const TickShoppingItemInput = z.object({ id: Id, ticked: z.boolean() });
 
 /** The whole list in position order; the page groups it by aisle. */
@@ -35,16 +37,25 @@ export const addShoppingItems = createServerFn({ method: "POST" })
 
 /**
  * Apply `mergeIntoList`'s `merges` half: each named line takes its new
- * total and keeps the sources appended to it. The `additions` half goes through
- * `addShoppingItems`; the two together are one "Add to shopping list" tap.
- * Not-found when any id is unknown.
+ * total and keeps the sources appended to it, all in one transaction. A line
+ * that has gone since (removed on another device) is skipped, not an error.
+ * Returns the lines merged into.
  */
 export const mergeShoppingItems = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(MergeShoppingItemsInput)
-  .handler(async ({ data }) => {
-    return data.merges.map((merge) => required(shopping.mergeInto(merge.id, merge.quantity, merge.sources), "shopping item", merge.id));
-  });
+  .handler(async ({ data }) => shopping.mergeMany(data.merges));
+
+/**
+ * One "Add to shopping list" tap: the additions merged into the list as it
+ * stands on the server (`mergeIntoList`), read, worked out and written in one
+ * transaction, so a change from another device cannot be lost between a read
+ * and a write. Returns how many lines it touched, for the toast.
+ */
+export const addMergedShoppingItems = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(AddMergedShoppingItemsInput)
+  .handler(async ({ data }) => ({ added: shopping.addMergedInputs(data.additions) }));
 
 /** Tick or untick a line: the write the supermarket queues. */
 export const tickShoppingItem = createServerFn({ method: "POST" })

@@ -2,6 +2,7 @@ import type { Database } from "bun:sqlite";
 import { asc, eq, inArray, max, sql } from "drizzle-orm";
 import {
   mergeIntoList,
+  type ParsedShoppingAdditionInput,
   type ParsedShoppingItemInput,
   type ShoppingAddition,
   type ShoppingItem,
@@ -10,7 +11,7 @@ import {
 } from "../../../domain/shopping/shopping";
 import { lazy } from "../../../lib/lazy";
 import { getDb } from "../../../server/core/db";
-import { orm } from "../../connection/client";
+import { type Executor, orm } from "../../connection/client";
 import { aisleRepository } from "../aisle/repo";
 import { nowUtc } from "../columns";
 import { foodRepository } from "../food/repo";
@@ -109,12 +110,75 @@ export function shoppingRepository(db: Database) {
     );
 
   /** The next free position: the end of the list, or 0 when it is empty. */
-  function nextPosition(): number {
-    const row = dz
+  function nextPosition(tx: Executor = dz): number {
+    const row = tx
       .select({ n: max(shoppingItem.position) })
       .from(shoppingItem)
       .get();
     return row?.n === null || row?.n === undefined ? 0 : row.n + 1;
+  }
+
+  /** Insert `items` at the end of the list with their sources, on `tx`. Returns their new ids in order. */
+  function insertLines(tx: Executor, items: readonly ParsedShoppingItemInput[]): string[] {
+    const ids = items.map(() => crypto.randomUUID());
+    const start = nextPosition(tx);
+    items.forEach((item, index) => {
+      tx.insert(shoppingItem)
+        .values({
+          id: ids[index]!,
+          position: start + index,
+          foodId: item.foodId,
+          unitId: item.unitId,
+          quantity: item.quantity,
+          text: item.text,
+          ticked: item.ticked,
+        })
+        .run();
+      insertSources(tx, ids[index]!, item.sources);
+    });
+    return ids;
+  }
+
+  function insertSources(tx: Executor, itemId: string, sources: readonly ShoppingItemSourceInput[]): void {
+    for (const source of sources) {
+      tx.insert(shoppingItemSource)
+        .values({
+          id: crypto.randomUUID(),
+          itemId,
+          recipeId: source.recipeId,
+          recipeName: source.recipeName,
+          partName: source.partName,
+          servings: source.servings,
+          quantity: source.quantity,
+          unitId: source.unitId,
+          planDate: source.planDate,
+        })
+        .run();
+    }
+  }
+
+  /** Set a line's new total and append its sources, on `tx`. False, and nothing written, when the line is gone. */
+  function mergeLine(tx: Executor, id: string, quantity: number | null, sources: readonly ShoppingItemSourceInput[]): boolean {
+    const changed = tx.update(shoppingItem).set({ quantity, updatedAt: nowUtc }).where(eq(shoppingItem.id, id)).returning({ id: shoppingItem.id }).all();
+    if (changed.length === 0) return false;
+    insertSources(tx, id, sources);
+    return true;
+  }
+
+  /** Additions by ids with their food and unit read as they stand now. A food that has gone since leaves the line its words. */
+  function resolveAdditions(inputs: readonly ParsedShoppingAdditionInput[]): ShoppingAddition[] {
+    const refs = referenceReader({ units, foods, aisles });
+    return inputs.map((input) => {
+      const food = refs.food(input.foodId);
+      return {
+        quantity: input.quantity,
+        unit: food === null ? null : refs.unit(input.unitId),
+        food,
+        originalText: input.originalText,
+        fixed: input.fixed,
+        source: input.source,
+      };
+    });
   }
 
   const repo = {
@@ -127,38 +191,7 @@ export function shoppingRepository(db: Database) {
      */
     addMany(items: readonly ParsedShoppingItemInput[]): ShoppingItem[] {
       if (items.length === 0) return [];
-      const ids = items.map(() => crypto.randomUUID());
-      const start = nextPosition();
-      dz.transaction((tx) => {
-        items.forEach((item, index) => {
-          tx.insert(shoppingItem)
-            .values({
-              id: ids[index]!,
-              position: start + index,
-              foodId: item.foodId,
-              unitId: item.unitId,
-              quantity: item.quantity,
-              text: item.text,
-              ticked: item.ticked,
-            })
-            .run();
-          for (const source of item.sources) {
-            tx.insert(shoppingItemSource)
-              .values({
-                id: crypto.randomUUID(),
-                itemId: ids[index]!,
-                recipeId: source.recipeId,
-                recipeName: source.recipeName,
-                partName: source.partName,
-                servings: source.servings,
-                quantity: source.quantity,
-                unitId: source.unitId,
-                planDate: source.planDate,
-              })
-              .run();
-          }
-        });
-      });
+      const ids = dz.transaction((tx) => insertLines(tx, items));
       return ids.map((id) => get(id)!);
     },
 
@@ -168,39 +201,46 @@ export function shoppingRepository(db: Database) {
      * when `id` is unknown. Every other write to a line leaves its provenance alone.
      */
     mergeInto(id: string, quantity: number | null, sources: readonly ShoppingItemSourceInput[]): ShoppingItem | null {
-      if (!get(id)) return null;
-      dz.transaction((tx) => {
-        tx.update(shoppingItem).set({ quantity, updatedAt: nowUtc }).where(eq(shoppingItem.id, id)).run();
-        for (const source of sources) {
-          tx.insert(shoppingItemSource)
-            .values({
-              id: crypto.randomUUID(),
-              itemId: id,
-              recipeId: source.recipeId,
-              recipeName: source.recipeName,
-              partName: source.partName,
-              servings: source.servings,
-              quantity: source.quantity,
-              unitId: source.unitId,
-              planDate: source.planDate,
-            })
-            .run();
-        }
-      });
-      return get(id);
+      const merged = dz.transaction((tx) => mergeLine(tx, id, quantity, sources));
+      return merged ? get(id) : null;
+    },
+
+    /**
+     * Several `mergeInto`s in one transaction: all of them or none. A line
+     * that has gone since the merge was planned (removed on another device) is
+     * skipped rather than failing the rest. Returns the lines it merged into.
+     */
+    mergeMany(merges: readonly { id: string; quantity: number | null; sources: readonly ShoppingItemSourceInput[] }[]): ShoppingItem[] {
+      const merged = dz.transaction((tx) => merges.filter((merge) => mergeLine(tx, merge.id, merge.quantity, merge.sources)).map((merge) => merge.id));
+      return merged.map((id) => get(id)!);
     },
 
     /**
      * Add `additions` to the list as one "Add to shopping list" does: merged
-     * into the lines already there (`mergeIntoList`), the rest appended.
-     * Returns how many lines it touched, not how many rows came in.
+     * into the lines already there (`mergeIntoList`), the rest appended. The
+     * list is read, the merge worked out and every line written in one
+     * transaction, so a tick or an add from another device cannot land
+     * between the read and the write and be overwritten. Returns how many
+     * lines it touched, not how many rows came in.
      */
     addMerged(additions: readonly ShoppingAddition[]): number {
-      const plan = mergeIntoList(list(), additions);
-      // The plan is the write shape before defaults, as a POST body would arrive.
-      if (plan.additions.length > 0) repo.addMany(plan.additions.map((item) => shoppingItemInputSchema.parse(item)));
-      for (const line of plan.merges) repo.mergeInto(line.id, line.quantity, line.sources);
-      return plan.additions.length + plan.merges.length;
+      if (additions.length === 0) return 0;
+      return dz.transaction((tx) => {
+        const plan = mergeIntoList(list(), additions);
+        // The plan is the write shape before defaults, as a POST body would arrive.
+        if (plan.additions.length > 0)
+          insertLines(
+            tx,
+            plan.additions.map((item) => shoppingItemInputSchema.parse(item))
+          );
+        for (const line of plan.merges) mergeLine(tx, line.id, line.quantity, line.sources);
+        return plan.additions.length + plan.merges.length;
+      });
+    },
+
+    /** `addMerged` for additions sent by ids (`shoppingAdditionInputSchema`): each food and unit read as it is now, then merged. */
+    addMergedInputs(inputs: readonly ParsedShoppingAdditionInput[]): number {
+      return repo.addMerged(resolveAdditions(inputs));
     },
 
     /** Tick or untick a line — the supermarket's only write. Null when `id` is unknown. */

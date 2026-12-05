@@ -12,7 +12,7 @@ import { recipeImageUrl } from "../../../../lib/images";
 import { followMedia, mediaMatches, prefersReducedMotion } from "../../../../lib/layout";
 import { pendingLabel } from "../../../../lib/outbox";
 import { dayParts } from "../../../plan/plan";
-import { groupByAisle, mealKeysOf, mealsOf, type ShoppingItem, type ShoppingListMeal, shoppingMeals, sizesByFood } from "../../shopping";
+import { groupByAisle, mealKeysOf, mealsOf, type ShoppingItem, type ShoppingListMeal, shoppingItemLabel, shoppingMeals, sizesByFood } from "../../shopping";
 import { AddItemForm } from "../AddItemForm";
 import { ClearTickedDialog } from "../ClearTickedDialog";
 import type { ShoppingListViewProps } from "../ShoppingListView";
@@ -84,6 +84,7 @@ export function ShoppingStoreWalk({
       <ShoppingRow
         key={item.id}
         item={item}
+        label={shoppingItemLabel(item, units)}
         meals={mealsOf(item)}
         sizes={item.food === null ? undefined : (sizes.get(item.food.id) ?? [])}
         onTick={tick}

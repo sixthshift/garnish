@@ -1,5 +1,5 @@
-import type { Recipe } from "../../recipes/recipe";
-import { recipeAdditions, type ShoppingAddition } from "../../shopping/shopping";
+import type { Recipe, SubRecipe } from "../../recipes/recipe";
+import { additionsForWithSubRecipes, type ShoppingAddition } from "../../shopping/shopping";
 import { weekDates } from "./dates";
 import { dayLabel } from "./labels";
 import type { PlanDay, PlanEntry } from "./schema";
@@ -18,49 +18,56 @@ export function groupByDay(monday: string, entries: readonly PlanEntry[]): PlanD
 // --- Adding the week to the shopping list ---------------------------
 // "Add this week to the shopping list" in the plan's header: every recipe
 // entry's own ingredients, at the entry's servings (the recipe's own when
-// unset), plus every plain-text entry as its own free-text line — the same
-// additions the recipe page's own "Add to shopping list" sheet builds
-// (`recipeAdditions`, src/domain/shopping/subRecipe.ts), except every source's
-// `partName` is the entry's day (`dayLabel`) rather than the recipe's own
-// part: a shopping line remembers which day of the week asked for it, not
-// which section of the recipe it came from. `planDate` is the same day as a
-// date, which the list's meal view groups and orders by.
+// unset), with the options it chose — the same additions the recipe page's
+// own "Add to shopping list" sheet builds (`additionsForWithSubRecipes`,
+// src/domain/shopping/shopping/additions.ts), except that every source names
+// the entry's recipe and its day (`dayLabel`) as `partName` rather than the
+// recipe's own part: a shopping line remembers which day of the week asked
+// for it, not which section of the recipe it came from. `planDate` is the same
+// day as a date, which the list's meals group and order by. A text entry
+// ("Dinner at Mum's", "Leftovers") is not something to buy, and adds nothing.
 //
-// Pure: `recipesByEntry` carries the already-scaled recipe document for every
-// recipe entry, keyed by the entry's own id rather than the recipe's, so the
-// same recipe planned twice at different servings does not collide. The
-// caller (`addPlanWeekToShopping`, src/api/rpc/plan.ts) fetches and scales
-// them through the same path `getRecipe` takes; an entry missing from the map
-// — its recipe not fetched, or already null because the recipe was deleted —
+// A row whose food is made by another recipe (a sub-recipe) adds that
+// recipe's ingredients instead, at the servings its amount asks for, as the
+// sheet's "Add ragù's ingredients instead" does: a week is shopped to cook
+// it, and "750 g ragù" is not on a shelf. Where the amount cannot be related
+// to the child's yield, or the child was not fetched, the row stays one line.
+//
+// Pure: `recipesByEntry` carries the already-chosen and scaled recipe
+// document for every recipe entry, keyed by the entry's own id rather than
+// the recipe's, so the same recipe planned twice at different servings does
+// not collide; `subRecipesByEntry` the sub-recipes it links and their
+// fetched, scaled documents by row. The caller (`addWeekToShopping`,
+// src/server/plan/shopping.ts) reads them; an entry missing from the map
 // contributes nothing.
+
+/** One recipe entry's sub-recipes: the children its rows link, by recipe id, and each row's child document at the servings it asks for, by ingredient id. */
+export type EntrySubRecipes = { subRecipes: ReadonlyMap<string, SubRecipe>; childRecipes: Readonly<Record<string, Recipe>> };
 
 /**
  * What a week contributes to the shopping list, in day order: every recipe
- * entry's buyable ingredients through `recipesByEntry`, and every text entry
- * as a free-text line, both stamped with the entry's day as `partName`. Pure.
+ * entry's buyable ingredients through `recipesByEntry`, sub-recipes expanded
+ * through `subRecipesByEntry`, each stamped with the entry's recipe and day.
+ * Text entries add nothing. Pure.
  */
-export function planWeekAdditions(days: readonly PlanDay[], recipesByEntry: ReadonlyMap<string, Recipe>): ShoppingAddition[] {
+export function planWeekAdditions(
+  days: readonly PlanDay[],
+  recipesByEntry: ReadonlyMap<string, Recipe>,
+  subRecipesByEntry: ReadonlyMap<string, EntrySubRecipes> = new Map()
+): ShoppingAddition[] {
   const additions: ShoppingAddition[] = [];
   for (const day of days) {
     const partName = dayLabel(day.date);
     for (const entry of day.entries) {
-      if (entry.recipe === null) {
-        const line = entry.text.trim();
-        if (line === "") continue;
-        additions.push({
-          quantity: null,
-          unit: null,
-          food: null,
-          originalText: entry.text,
-          fixed: false,
-          source: { recipeId: null, recipeName: "", partName, servings: null, planDate: day.date },
-        });
-        continue;
-      }
+      if (entry.recipe === null) continue;
       const recipe = recipesByEntry.get(entry.id);
       if (recipe === undefined) continue;
       const servings = recipe.recipeServings > 0 ? recipe.recipeServings : null;
-      additions.push(...recipeAdditions(recipe, () => ({ recipeId: recipe.id, recipeName: recipe.name, partName, servings, planDate: day.date })));
+      const source = { recipeId: recipe.id, recipeName: recipe.name, partName, servings, planDate: day.date };
+      const children = subRecipesByEntry.get(entry.id);
+      const expanded = new Set(children === undefined ? [] : Object.keys(children.childRecipes));
+      const rows = additionsForWithSubRecipes(recipe, new Set(), expanded, children?.subRecipes ?? new Map(), children?.childRecipes ?? {});
+      additions.push(...rows.map((row) => ({ ...row, source })));
     }
   }
   return additions;

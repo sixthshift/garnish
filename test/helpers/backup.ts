@@ -171,6 +171,7 @@ export function sampleBackup(): Backup {
         text: "",
         servings: 4,
         choices: { [IDS.ingredient]: IDS.hollandaise },
+        addedToListAt: null,
       },
     ],
     shopping: [

@@ -29,5 +29,5 @@ export const INSTRUCTIONS = `You are connected to garnish, one household's recip
 - An import is saved as its author wrote it. Set its facets when its nature is plain, mention the foods it created, and tell the person they can put it in the house style from the recipe's Style page in garnish, which keeps the author's words to go back to.
 
 ## The shopping list and the meal plan
-- add_to_shopping_list adds a recipe's ingredients at a number of servings, merging with lines already there, or adds plain lines.
+- add_to_shopping_list adds a recipe's ingredients at a number of servings, merging with lines already there, or adds plain lines. add_plan_to_shopping_list adds a planned week's meals the same way, each meal once.
 - The meal plan is days, each with entries: a recipe or a line of text, optionally breakfast, lunch or dinner. Weeks start on Monday; dates are YYYY-MM-DD.`;

@@ -1,7 +1,7 @@
 // Rounding a line up to the sizes its food is sold in (decisions.md row 184).
 import { describe, expect, test } from "vitest";
 import { foodSchema, type Unit, unitSchema } from "../../../../src/domain/recipes/reference";
-import { overLabel, type PackSize, packsFor, packsLabel, packsRepeatNeed } from "../../../../src/domain/shopping/shopping/packs";
+import { type PackSize, packsFor, packsLabel, packsRepeatNeed } from "../../../../src/domain/shopping/shopping/packs";
 
 const unit = (id: string, name: string, abbreviation: string, more: Partial<Unit> = {}): Unit =>
   unitSchema.parse({ id, name, pluralName: `${name}s`, abbreviation, useAbbreviation: abbreviation !== "", ...more });
@@ -73,13 +73,5 @@ describe("packsRepeatNeed", () => {
     expect(packsRepeatNeed(plan(500, gram, butter, [size(250, gram)])!, { unit: gram })).toBe(false); // says which pack
     expect(packsRepeatNeed(plan(150, gram, butter, [size(250, gram)])!, { unit: gram })).toBe(false); // something over
     expect(packsRepeatNeed(plan(1000, ml, stock, [size(1, litre)])!, { unit: ml })).toBe(false); // another unit
-  });
-});
-
-describe("overLabel", () => {
-  test("what is left over in the line's unit, and nothing when the packs fit", () => {
-    expect(overLabel(plan(150, gram, butter, [size(250, gram)])!, gram)).toBe("100 g over");
-    expect(overLabel(plan(500, gram, butter, [size(250, gram)])!, gram)).toBe("");
-    expect(overLabel(plan(0.5, null, lemon, [size(1, null)])!, null)).toBe("0.5 over");
   });
 });

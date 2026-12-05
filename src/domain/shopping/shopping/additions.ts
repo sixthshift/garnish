@@ -57,7 +57,7 @@ export function additionsFor(recipe: Recipe, excluded: ReadonlySet<string> = new
 /**
  * `additionsFor`, plus the sub-recipe swap: a row whose id is in `expanded` and whose
  * food is made by a recipe in `subRecipes` contributes the child's own rows
- * instead of its own (`subRecipeAdditions`, src/domain/shopping/subRecipe.ts), using
+ * instead of its own (`subRecipeAdditions`, src/domain/shopping/shopping/subRecipe.ts), using
  * `childRecipes[ingredient.id]` as the already-scaled child document when the
  * caller has fetched one. A row not in `expanded`, or whose food is not a
  * sub-recipe, is unaffected. Pure.

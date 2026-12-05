@@ -70,6 +70,21 @@ export const shoppingItemInputSchema = z
     message: "a line needs a food or some text",
   });
 
+/**
+ * One addition as the browser sends it for the server to merge
+ * (`addToShoppingList`, src/api/rpc/shopping.ts): `ShoppingAddition` with its
+ * food and unit as ids, which the server reads afresh, so the merge is worked
+ * out from the list and the foods as they stand when it is written.
+ */
+export const shoppingAdditionInputSchema = z.object({
+  quantity,
+  unitId: id.nullable().default(null),
+  foodId: id.nullable().default(null),
+  originalText: text,
+  fixed: z.boolean().default(false),
+  source: shoppingItemSourceInputSchema.omit({ quantity: true, unitId: true }),
+});
+
 // --- Types ------------------------------------------------------------------
 
 export type ShoppingItemSource = z.infer<typeof shoppingItemSourceSchema>;
@@ -79,3 +94,7 @@ export type ShoppingItemSourceInput = z.infer<typeof shoppingItemSourceInputSche
 export type ShoppingItemInput = z.input<typeof shoppingItemInputSchema>;
 /** A parsed ShoppingItemInput: defaults applied, ready for the repository. */
 export type ParsedShoppingItemInput = z.infer<typeof shoppingItemInputSchema>;
+/** One addition by ids, as a caller sends it. */
+export type ShoppingAdditionInput = z.input<typeof shoppingAdditionInputSchema>;
+/** A parsed ShoppingAdditionInput. */
+export type ParsedShoppingAdditionInput = z.infer<typeof shoppingAdditionInputSchema>;

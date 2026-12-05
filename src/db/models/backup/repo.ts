@@ -259,6 +259,7 @@ export function backupRepository(db: Database) {
             text: row.text,
             servings: row.servings,
             choices: row.choices,
+            addedToListAt: row.addedToListAt,
           })),
         shopping: dz
           .select()

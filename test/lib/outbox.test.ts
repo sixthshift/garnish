@@ -8,6 +8,7 @@ import {
   createOutbox,
   enqueue,
   flushOutbox,
+  isPermanentRefusal,
   OUTBOX_GENERATION_KEY,
   OUTBOX_KEY,
   type OutboxEntry,
@@ -202,9 +203,50 @@ describe("flushOutbox", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  test("an entry the server no longer has is dropped and the rest still go", async () => {
+    const seen: string[] = [];
+    const queue = [entry("gone", "tick"), entry("b", "remove"), entry("c", "untick")];
+    const result = await flushOutbox(queue, async (e) => {
+      seen.push(e.itemId);
+      // What a server function's notFound() reaches the browser as.
+      if (e.itemId === "gone") throw { isNotFound: true, data: { entity: "shopping item", id: "gone" } };
+      return undefined;
+    });
+    expect(seen).toEqual(["gone", "b", "c"]);
+    expect(result.queue).toEqual([]);
+    expect(result.dropped.map((e) => e.itemId)).toEqual(["gone"]);
+    expect(result.sent.map((e) => e.itemId)).toEqual(["b", "c"]);
+  });
+
+  test("a 4xx refusal is dropped; a 5xx or a network failure is kept for the next flush", async () => {
+    const refused = await flushOutbox([entry("a", "tick"), entry("b", "tick")], async (e) => {
+      if (e.itemId === "a") throw Object.assign(new Error("bad request"), { status: 400 });
+      return undefined;
+    });
+    expect(refused.queue).toEqual([]);
+    expect(refused.dropped.map((e) => e.itemId)).toEqual(["a"]);
+
+    const down = await flushOutbox([entry("a", "tick"), entry("b", "tick")], async () => {
+      throw Object.assign(new Error("bad gateway"), { status: 502 });
+    });
+    expect(down.queue.map((e) => e.itemId)).toEqual(["a", "b"]);
+    expect(down.dropped).toEqual([]);
+  });
+
+  test("isPermanentRefusal: not-found and 4xx are; network, rate limits, 5xx and plain errors are not", () => {
+    expect(isPermanentRefusal({ isNotFound: true })).toBe(true);
+    expect(isPermanentRefusal({ status: 404 })).toBe(true);
+    expect(isPermanentRefusal({ status: 422 })).toBe(true);
+    expect(isPermanentRefusal({ status: 429 })).toBe(false);
+    expect(isPermanentRefusal({ status: 503 })).toBe(false);
+    expect(isPermanentRefusal(new TypeError("Failed to fetch"))).toBe(false);
+    expect(isPermanentRefusal(new Error("boom"))).toBe(false);
+    expect(isPermanentRefusal(null)).toBe(false);
+  });
+
   test("an empty queue sends nothing", async () => {
     const send = vi.fn(async () => undefined);
-    expect(await flushOutbox([], send)).toEqual({ queue: [], sent: [] });
+    expect(await flushOutbox([], send)).toEqual({ queue: [], sent: [], dropped: [] });
     expect(send).not.toHaveBeenCalled();
   });
 });

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Page } from "../../../../components/Page";
 import { ShoppingEmpty } from "../../../../components/shopping/ShoppingEmpty";
 import { pendingLabel } from "../../../../lib/outbox";
-import { groupByAisle, mealKeysOf, mealsOf, shoppingMeals, sizesByFood } from "../../shopping";
+import { groupByAisle, mealKeysOf, mealsOf, shoppingItemLabel, shoppingMeals, sizesByFood } from "../../shopping";
 import { AddItemForm } from "../AddItemForm";
 import { ClearTickedDialog } from "../ClearTickedDialog";
 import type { ShoppingListViewProps } from "../ShoppingListView";
@@ -99,6 +99,7 @@ export function ShoppingList({
                       <ShoppingRow
                         key={item.id}
                         item={item}
+                        label={shoppingItemLabel(item, units)}
                         meals={mealsOf(item)}
                         sizes={item.food === null ? undefined : (sizes.get(item.food.id) ?? [])}
                         onTick={onTick}
