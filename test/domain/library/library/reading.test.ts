@@ -83,6 +83,23 @@ describe("a practice recipe's lines", () => {
     expect(splitIngredient("salt, to taste")).toEqual({ amount: "", food: "salt", preparation: "to taste" });
     expect(splitIngredient("2 bay leaves")).toEqual({ amount: "2", food: "bay leaves", preparation: undefined });
   });
+
+  test("know the units the parser knows, as the parser reads them", () => {
+    // The parser's units the old list lacked, and the amounts it reads that the old pattern did not.
+    expect(splitIngredient("12 slices baguette, about 1.5 cm thick")).toEqual({ amount: "12 slices", food: "baguette", preparation: "about 1.5 cm thick" });
+    expect(splitIngredient("1 piece parmesan rind")).toEqual({ amount: "1 piece", food: "parmesan rind", preparation: undefined });
+    expect(splitIngredient("400 g can chopped tomatoes")).toMatchObject({ amount: "400 g", food: "can chopped tomatoes" });
+    expect(splitIngredient("⅛ tsp dried yeast")).toEqual({ amount: "⅛ tsp", food: "dried yeast", preparation: undefined });
+    expect(splitIngredient("2 cloves of garlic")).toEqual({ amount: "2 cloves", food: "garlic", preparation: undefined });
+    // The counts the lessons write, and the spice that shares a unit's name.
+    expect(splitIngredient("3 sprigs thyme")).toEqual({ amount: "3 sprigs", food: "thyme", preparation: undefined });
+    expect(splitIngredient("6 cloves")).toEqual({ amount: "6", food: "cloves", preparation: undefined });
+  });
+
+  test("every line in the library names its food", () => {
+    for (const entry of library.all)
+      for (const practice of entry.practice ?? []) for (const line of practice.ingredients) expect(splitIngredient(line).food, line).not.toBe("");
+  });
 });
 
 test("what a technique suits is grouped by the animal each sits under", () => {

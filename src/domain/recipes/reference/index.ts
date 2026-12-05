@@ -26,3 +26,4 @@ export {
   unitSchema,
 } from "./reference";
 export { tagKey, tagName, tagNamesFrom } from "./tagName";
+export { DEFAULT_UNITS, type DefaultUnit } from "./units";

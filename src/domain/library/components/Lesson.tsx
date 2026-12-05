@@ -3,6 +3,8 @@ import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode } from "react";
+import { parseIngredient, type UnitCandidate } from "../../recipes/ingredient";
+import { DEFAULT_UNITS } from "../../recipes/reference";
 import { type Entry, isLesson, library, minutesToRead, numberOf, type Place, type Practice, SHELF_LABEL, shelfOf } from "../library";
 
 /** What an entry is, for the line over its name: a lesson, an essay, a table. */
@@ -193,23 +195,41 @@ export function Glance({ entry, className }: { entry: Entry; className?: string 
   );
 }
 
-const UNIT = /^(?:g|kg|ml|l|tsp|tbsp|cups?|cloves?|bulbs?|sprigs?|sticks?|bunch(?:es)?|pinch)$/;
+/**
+ * The units a lesson's lines are read against: the ones garnish seeds, and
+ * the counts the lessons write that a household adds for itself (a sprig, a
+ * stick, a bulb), which the parser takes as units once the food after them is
+ * known.
+ */
+const LESSON_UNITS: readonly UnitCandidate[] = [
+  ...DEFAULT_UNITS,
+  ...["sprig", "stick", "bulb"].map((name) => ({ name, pluralName: `${name}s`, abbreviation: name })),
+].map((unit) => ({ name: unit.name, pluralName: unit.pluralName ?? null, abbreviation: unit.abbreviation ?? "" }));
 
 /**
- * An ingredient line as its amount and the rest, for the column of amounts:
- * "1.5 kg beef shin, cut…" is ["1.5 kg", "beef shin", "cut…"]; a line with
- * no amount ("salt, to taste") has none. Pure.
+ * An ingredient line as its amount and the rest, for the column of amounts,
+ * read by the same parser a saved recipe's lines are: "1.5 kg beef shin,
+ * cut…" is ["1.5 kg", "beef shin", "cut…"]; a line with no amount ("salt, to
+ * taste") has none. Pure.
  */
 export function splitIngredient(line: string): { amount: string; food: string; preparation?: string } {
-  const words = line.split(" ");
-  let taken = 0;
-  if (/^[\d½¼¾⅓⅔.,/–-]+$/.test(words[0] ?? "")) {
-    taken = 1;
-    if (UNIT.test(words[1] ?? "")) taken = 2;
+  const parsed = parseIngredient(line, { units: LESSON_UNITS, foods: [] });
+  const text = parsed.originalText;
+  const preparation = parsed.note === "" ? undefined : parsed.note;
+  // All amount and unit ("2 cloves", the spice): the word in the unit's place is the food.
+  if (parsed.foodText === "" && parsed.unitText !== "") {
+    return { amount: text.slice(0, text.lastIndexOf(parsed.unitText)).trim(), food: parsed.unitText, preparation };
   }
-  const amount = words.slice(0, taken).join(" ");
-  const [food = "", ...rest] = words.slice(taken).join(" ").split(", ");
-  return { amount, food, preparation: rest.length > 0 ? rest.join(", ") : undefined };
+  const at = parsed.foodText === "" ? -1 : text.indexOf(parsed.foodText);
+  // "2 cloves of garlic": the "of" joins the unit to the food and is neither.
+  const amount =
+    at > 0
+      ? text
+          .slice(0, at)
+          .trim()
+          .replace(/\s+of$/i, "")
+      : "";
+  return { amount, food: parsed.foodText, preparation };
 }
 
 /** One recipe that works the lesson: what it shows, then its ingredients beside its method on a wide screen, under it on a narrow one. */
