@@ -7,9 +7,12 @@
 # Bun the image runs.
 # A push to main also bumps package.json's version before the build, by what
 # the commits since the last tag ask for (scripts/version.ts, Conventional
-# Commits). The image carries that version, and the bumped package.json is
-# committed back to main with a matching v tag once the image is published —
-# `[skip ci]` so the bot's own commit does not start this again — and the tag
+# Commits). The image carries that version. The bumped package.json is
+# committed back to main with a matching v tag before the image is built —
+# `[skip ci]` so the bot's own commit does not start this again — in one atomic
+# push, so a push to main during the run rejects it and nothing is published
+# under a number that main never recorded (that newer push's own run, queued
+# behind this one, ships both). Once the image is published the tag
 # is published as a GitHub release, its notes written by scripts/version.ts
 # from the commits since the last one (GitHub's generator lists pull requests,
 # and this repo pushes straight to main), with GitHub's compare link after them.
@@ -90,6 +93,24 @@ jobs:
       - id: bump
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: bun run version:next
+      # Before the image, so the number is main's before anything is published
+      # under it. One atomic push of both refs: if someone pushed to main
+      # during the run it is rejected whole, the job stops here with nothing
+      # published, and that push's own run ships these commits too. A failed
+      # build after this spends a number on no image, which is harmless; two
+      # images under one number is not.
+      - name: commit the version and tag it
+        if: steps.bump.outputs.version != ''
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(release): v$VERSION [skip ci]"
+          # Annotated, and both refs named on the push: --follow-tags alone
+          # silently leaves a lightweight tag behind on the runner.
+          git tag -a "v$VERSION" -m "garnish v$VERSION"
+          git push --atomic origin HEAD:main "refs/tags/v$VERSION"
       # arm64 is built under emulation so one image runs on an x86 box and an
       # Apple-silicon Mac alike. If the build proves too slow, a matrix on
       # native ubuntu-24.04-arm runners is the next step.
@@ -124,19 +145,6 @@ jobs:
           build-args: GARNISH_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      # Last, so a version is only spent on an image that published.
-      - name: commit the version and tag it
-        if: steps.bump.outputs.version != ''
-        env:
-          VERSION: ${{ steps.bump.outputs.version }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore(release): v$VERSION [skip ci]"
-          # Annotated, and both refs named on the push: --follow-tags alone
-          # silently leaves a lightweight tag behind on the runner.
-          git tag -a "v$VERSION" -m "garnish v$VERSION"
-          git push origin HEAD:main "refs/tags/v$VERSION"
       - name: publish the release
         if: steps.bump.outputs.version != ''
         env:

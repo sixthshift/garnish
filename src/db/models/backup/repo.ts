@@ -1,15 +1,16 @@
 import type { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
-import { join } from "node:path";
-import { asc, count, eq, isNotNull, max } from "drizzle-orm";
+import { asc, count, eq, isNotNull, max, sql } from "drizzle-orm";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { Backup, BackupCounts, BackupRecipe } from "../../../app/features/settings/model/backup";
 import { backupFileName, imageFileOf, imagePath } from "../../../app/features/settings/model/backup";
 import { lazy } from "../../../lib/lazy";
+import { uniqueBackupPath } from "../../../server/core/backups";
 import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
 import { aiSetting } from "../ai/schema";
 import { aisle } from "../aisle/schema";
+import { cookSession } from "../cooking/schema";
 import { food, foodConversion, foodPack } from "../food/schema";
 import { foodLibrary } from "../library/schema";
 import { mealPlanEntry } from "../plan/schema";
@@ -23,6 +24,7 @@ import { tag } from "../tag/schema";
 import { lastMadeFrom } from "../timeline/repo";
 import { timelineEvent } from "../timeline/schema";
 import { unit } from "../unit/schema";
+import { restoreGeneration } from "./schema";
 
 /** Rows by a key, each group in the rows' order. */
 function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[]> {
@@ -120,9 +122,15 @@ export function backupRepository(db: Database) {
   /** The stored file name a backup path names; the schema has already held it to its folder. */
   const fileOf = (kind: "recipe" | "step" | "timeline", path: string | null): string | null => (path === null ? null : imageFileOf(kind, path));
 
-  /** Empty every household table. Children first, so no cascade is relied on. */
+  /**
+   * Empty every household table. Children first, so no cascade is relied on.
+   * A cooking session is not in a backup, but it names a recipe being
+   * replaced, so a restore ends it rather than leave it pointing at a recipe
+   * that may not be the same one.
+   */
   function clear(tx: ReturnType<typeof orm>): void {
     for (const table of [
+      cookSession,
       shoppingItemSource,
       shoppingItem,
       mealPlanEntry,
@@ -288,12 +296,12 @@ export function backupRepository(db: Database) {
      * The database as it stood before a restore replaced it (decisions.md row
      * 131): a safety net to put back by hand, not a backup the household
      * chooses. A `VACUUM INTO` copy in `dir` (created if missing), consistent
-     * even in WAL mode with other connections open; returns its path. Throws
-     * when the file exists, which is what two snapshots within a second do.
+     * even in WAL mode with other connections open; returns its path. A
+     * second snapshot within the same second gets `-1`, `-2`… on its name.
      */
     snapshot(dir: string, now: Date = new Date()): string {
       mkdirSync(dir, { recursive: true });
-      const path = join(dir, backupFileName(now, "pre-restore", "db"));
+      const path = uniqueBackupPath(dir, backupFileName(now, "pre-restore", "db"));
       db.prepare("VACUUM INTO ?").run(path);
       return path;
     },
@@ -428,7 +436,16 @@ export function backupRepository(db: Database) {
         for (const row of body.styleRules) tx.insert(styleRule).values(row).run();
         for (const row of body.plannerRules) tx.insert(plannerRule).values(row).run();
         for (const row of body.aiModels) tx.insert(aiSetting).values(row).run();
+        tx.insert(restoreGeneration)
+          .values({ id: 1, generation: 1 })
+          .onConflictDoUpdate({ target: restoreGeneration.id, set: { generation: sql`${restoreGeneration.generation} + 1` } })
+          .run();
       });
+    },
+
+    /** How many restores this database has had: what a device's queued shopping changes were made under. */
+    generation(): number {
+      return dz.select({ generation: restoreGeneration.generation }).from(restoreGeneration).where(eq(restoreGeneration.id, 1)).get()?.generation ?? 0;
     },
   };
 }

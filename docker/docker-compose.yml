@@ -28,4 +28,12 @@ services:
       # Timer alerts (decisions.md row 111) need nothing set; this is the
       # optional contact the push services see, a mailto: or https: URL.
       PUSH_CONTACT: ${PUSH_CONTACT:-}
+      # The MCP connector's public address (README.md "MCP"), optional: your
+      # tunnel's https origin, e.g. GARNISH_PUBLIC_URL=https://garnish.example.com
+      # in the host's environment or a .env beside this file. Empty, garnish
+      # works it out from the request that reached it.
+      GARNISH_PUBLIC_URL: ${GARNISH_PUBLIC_URL:-}
+    # A start that keeps failing (the database will not open or migrate) exits
+    # after five tries, and this starts it again; Docker does not restart a
+    # container that is only unhealthy.
     restart: unless-stopped

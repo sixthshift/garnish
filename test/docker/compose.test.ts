@@ -81,6 +81,10 @@ describe("compose file", () => {
       expect(envValue(garnish.environment, name)).toBeUndefined();
   });
 
+  test("passes the MCP connector's public address through, defaulting to empty", () => {
+    expect(envValue(garnish.environment, "GARNISH_PUBLIC_URL")).toBe("${GARNISH_PUBLIC_URL:-}");
+  });
+
   test("restarts unless stopped", () => {
     expect(garnish.restart).toBe("unless-stopped");
   });

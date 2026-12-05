@@ -18,7 +18,7 @@ if (import.meta.main) {
   const dir = ensureDataDir();
   const db = openDatabase(databasePath(dir));
   try {
-    await migrate(db);
+    await migrate(db, { copyTo: backupsDir(dir) });
     const taken = await takeBackup(backupRepository(db), dir);
     const out = backupsDir(dir);
     mkdirSync(out, { recursive: true });

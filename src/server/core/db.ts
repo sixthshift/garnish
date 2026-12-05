@@ -5,7 +5,7 @@ import { basename } from "node:path";
 import { databasePath, openDatabase } from "../../db/connection/open";
 import { type MigrationSources, migrate } from "../../db/migrations/migrate";
 import { seed } from "../../db/seed/seed";
-import { dataDir, ensureDataDir } from "./boot";
+import { backupsDir, dataDir, ensureDataDir } from "./boot";
 
 /**
  * Migration SQL by file name, as bundled into this module. Exported for tests.
@@ -26,9 +26,10 @@ export function bundledMigrations(): MigrationSources {
 let handle: Database | undefined;
 
 function open(): Database {
-  const db = openDatabase(databasePath(ensureDataDir(dataDir())));
+  const root = ensureDataDir(dataDir());
+  const db = openDatabase(databasePath(root));
   try {
-    migrate(db, { sources: bundledMigrations() });
+    migrate(db, { sources: bundledMigrations(), copyTo: backupsDir(root) });
     seed(db);
   } catch (error) {
     db.close();

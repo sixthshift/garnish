@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
-import { BACKUP_JSON, type Backup } from "../../../src/app/features/settings/model/backup";
+import { BACKUP_JSON, type Backup, MISSING_IMAGES_FILE } from "../../../src/app/features/settings/model/backup";
 import { databasePath, openDatabase } from "../../../src/db/connection/open";
 import { seedSample } from "../../../src/db/dev/sample";
 import { migrate } from "../../../src/db/migrations/migrate";
@@ -240,5 +240,91 @@ describe("what is refused, leaving everything as it was", () => {
       "This is not a garnish backup: it has no garnish.json",
     ]);
     expect(await refused(await writeZip([{ name: BACKUP_JSON, bytes: new TextEncoder().encode("{") }]))).toEqual(["garnish.json is not valid JSON"]);
+  });
+});
+
+describe("what a restore leaves behind", () => {
+  test("a missing photo is listed in the zip, so the gap is seen", async () => {
+    const { dir, db } = await sampleHousehold();
+    rmSync(join(dir, `images/steps/${IDS.step}.png`));
+    const { files } = await unpack((await takeBackup(backupRepository(db), dir, FIRST)).bytes);
+    expect(new TextDecoder().decode(files.get(MISSING_IMAGES_FILE)!)).toBe(`images/steps/${IDS.step}.png\n`);
+  });
+
+  test("no list when nothing is missing", async () => {
+    const { dir, db } = await sampleHousehold();
+    const { files } = await unpack((await takeBackup(backupRepository(db), dir, FIRST)).bytes);
+    expect(files.has(MISSING_IMAGES_FILE)).toBe(false);
+  });
+
+  test("with no images folder, an empty one is still kept beside the snapshot, so undoing by hand works", async () => {
+    const a = await sampleHousehold();
+    const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
+    const b = dataDir();
+    expect(existsSync(join(b.dir, "images"))).toBe(false);
+    const restored = await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, LATER);
+    expect(restored.ok).toBe(true);
+    const kept = join(b.dir, "backups", "garnish-pre-restore-20261007-103000-images");
+    expect(existsSync(kept)).toBe(true);
+    expect(readdirSync(kept)).toEqual([]);
+  });
+
+  test("two restores in the same second each keep their own snapshot", async () => {
+    const a = await sampleHousehold();
+    const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
+    const b = dataDir();
+    const first = await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, LATER);
+    const second = await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, LATER);
+    expect(first.ok && first.snapshot).toBe(join(b.dir, "backups", "garnish-pre-restore-20261007-103000.db"));
+    expect(second.ok && second.snapshot).toBe(join(b.dir, "backups", "garnish-pre-restore-20261007-103000-1.db"));
+    expect(existsSync(join(b.dir, "backups", "garnish-pre-restore-20261007-103000-1-images"))).toBe(true);
+  });
+
+  test("a failure as the tables are replaced puts the photos back, so they still match the database", async () => {
+    const a = await sampleHousehold();
+    const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
+    const b = dataDir();
+    await put(b.dir, "images/stray.png", PNG_BYTES);
+    const repo = backupRepository(b.db);
+    const failing = {
+      ...repo,
+      replace: () => {
+        throw new Error("disk full");
+      },
+    };
+    await expect(restoreBackup(failing, b.dir, backup.bytes, LATER)).rejects.toThrow("disk full");
+    expect(existsSync(join(b.dir, "images", "stray.png"))).toBe(true);
+    expect(readdirSync(b.dir).filter((name) => name.startsWith("images."))).toEqual([]);
+  });
+
+  test("a cooking session in progress ends, and the restore generation counts on", async () => {
+    const a = await sampleHousehold();
+    const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
+    const b = dataDir();
+    seedSample(b.db);
+    const recipe = recipeRepository(b.db).get("lemon-tart")!;
+    b.db.run("INSERT INTO cook_session (id, recipe_id) VALUES (?, ?)", ["99999999-1111-4111-8111-111111111111", recipe.id]);
+    const repo = backupRepository(b.db);
+    expect(repo.generation()).toBe(0);
+    await restoreBackup(repo, b.dir, backup.bytes, LATER);
+    expect(b.db.query<{ n: number }, []>("SELECT count(*) AS n FROM cook_session").get()!.n).toBe(0);
+    expect(repo.generation()).toBe(1);
+    await restoreBackup(repo, b.dir, backup.bytes, LATER);
+    expect(repo.generation()).toBe(2);
+  });
+
+  test("only the newest restore snapshots are kept, and nothing put there by hand is touched", async () => {
+    const a = await sampleHousehold();
+    const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
+    const b = dataDir();
+    await put(b.dir, "backups/my-own.db", PNG_BYTES);
+    await put(b.dir, "backups/garnish-backup-20200101-000000.zip", PNG_BYTES);
+    for (let i = 0; i < 12; i++) await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, new Date(LATER.getTime() + i * 1000));
+    const names = readdirSync(join(b.dir, "backups"));
+    expect(names.filter((name) => name.endsWith(".db") && name.startsWith("garnish-pre-restore-"))).toHaveLength(10);
+    expect(names.filter((name) => name.endsWith("-images"))).toHaveLength(10);
+    expect(names).not.toContain("garnish-pre-restore-20261007-103000.db");
+    expect(names).toContain("my-own.db");
+    expect(names).toContain("garnish-backup-20200101-000000.zip");
   });
 });

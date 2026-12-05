@@ -8,6 +8,7 @@ import {
   createOutbox,
   enqueue,
   flushOutbox,
+  OUTBOX_GENERATION_KEY,
   OUTBOX_KEY,
   type OutboxEntry,
   type OutboxKind,
@@ -303,6 +304,33 @@ describe("createOutbox", () => {
     await outbox.flush(async () => undefined);
     expect(outbox.list()).toEqual([]);
     expect(storage.map.has(OUTBOX_KEY)).toBe(false);
+  });
+
+  test("a queue made before a restore on another device is dropped, not replayed onto the restored list", () => {
+    const storage = memoryStorage();
+    const outbox = createOutbox(storage, ids(), () => at);
+    expect(outbox.adopt(0)).toBe(false); // the generation the list was read under
+    outbox.push("a", "tick");
+    expect(outbox.adopt(0)).toBe(false);
+    expect(outbox.list()).toHaveLength(1);
+
+    expect(outbox.adopt(1)).toBe(true); // someone restored a backup since
+    expect(outbox.list()).toEqual([]);
+    expect(readOutbox(storage)).toEqual([]);
+
+    // A new queue under the new generation is kept, on this page and after a reload.
+    outbox.push("b", "remove");
+    expect(createOutbox(storage, ids(), () => at).adopt(1)).toBe(false);
+    expect(readOutbox(storage)).toHaveLength(1);
+  });
+
+  test("with no generation seen yet, the queue is kept: a first visit is not a restore", () => {
+    const storage = memoryStorage();
+    writeOutbox(storage, [entry("a", "tick")]);
+    const outbox = createOutbox(storage, ids(), () => at);
+    expect(outbox.adopt(3)).toBe(false);
+    expect(outbox.list()).toHaveLength(1);
+    expect(storage.map.get(OUTBOX_GENERATION_KEY)).toBe("3");
   });
 
   test("with no storage the queue still works, it just does not survive a reload", () => {

@@ -1,8 +1,8 @@
 import type { Database } from "bun:sqlite";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { DB_FILE, databasePath, openDatabase } from "../../../src/db/connection/open";
 import { appliedMigrations, listMigrations, listMigrationsFrom, MIGRATIONS_DIR, migrate, parseMigrationFile } from "../../../src/db/migrations/migrate";
 
@@ -110,7 +110,7 @@ test("migrate refuses a database recorded ahead of, or differently from, the fil
   migrate(db, { migrationsDir: dir });
 
   rmSync(join(dir, "002_tag.sql"));
-  expect(() => migrate(db, { migrationsDir: dir })).toThrow(/recorded but missing/);
+  expect(() => migrate(db, { migrationsDir: dir })).toThrow(/migrations this version of garnish does not know \(002_tag\)/);
 
   writeFileSync(join(dir, "002_label.sql"), TWO["002_tag.sql"]);
   expect(() => migrate(db, { migrationsDir: dir })).toThrow(/recorded as "tag"/);
@@ -158,5 +158,61 @@ test("migrate accepts bundled sources instead of a directory", async () => {
   expect(migrate(db, { sources: TWO })).toEqual([]);
 
   const { "002_tag.sql": _dropped, ...onlyOne } = TWO;
-  expect(() => migrate(db, { sources: onlyOne })).toThrow(/missing from the bundled migrations/);
+  expect(() => migrate(db, { sources: onlyOne })).toThrow(/does not know \(002_tag\)/);
+});
+
+describe("the copy taken before migrating", () => {
+  const AT = new Date("2026-12-05T01:02:03Z");
+  const { "002_tag.sql": _second, ...ONE } = TWO;
+
+  test("an existing database is copied to backups/ before a pending migration, named for the step", () => {
+    const backups = join(tmp(), "backups");
+    const path = join(tmp(), DB_FILE);
+    const db = openDatabase(path);
+    migrate(db, { sources: ONE, copyTo: backups, now: AT });
+    expect(existsSync(backups)).toBe(false); // a new database has nothing to keep
+    db.run("INSERT INTO recipe (id, name) VALUES ('r1', 'Soup')");
+
+    migrate(db, { sources: TWO, copyTo: backups, now: AT });
+    const copy = join(backups, "garnish-pre-migrate-001-to-002-20261205-010203.db");
+    expect(readdirSync(backups)).toEqual(["garnish-pre-migrate-001-to-002-20261205-010203.db"]);
+    const old = openDatabase(copy);
+    try {
+      expect(tables(old)).toEqual(["migration", "recipe"]);
+      expect(old.query<{ name: string }, []>("SELECT name FROM recipe").all()).toEqual([{ name: "Soup" }]);
+    } finally {
+      old.close();
+    }
+
+    migrate(db, { sources: TWO, copyTo: backups, now: AT });
+    expect(readdirSync(backups)).toHaveLength(1); // nothing pending, no copy
+    db.close();
+  });
+
+  test("an older build on a newer database fails naming the copy to put back", () => {
+    const backups = join(tmp(), "backups");
+    const db = openDatabase(join(tmp(), DB_FILE));
+    migrate(db, { sources: ONE, copyTo: backups, now: AT });
+    migrate(db, { sources: TWO, copyTo: backups, now: AT });
+    expect(() => migrate(db, { sources: ONE, copyTo: backups })).toThrow(
+      `replace garnish.db with the copy taken before those migrations: ${join(backups, "garnish-pre-migrate-001-to-002-20261205-010203.db")}`
+    );
+    db.close();
+  });
+
+  test("only the newest five copies are kept", () => {
+    const backups = join(tmp(), "backups");
+    mkdirSync(backups);
+    for (let i = 0; i < 7; i++) writeFileSync(join(backups, `garnish-pre-migrate-000-to-001-2026120${i}-000000.db`), "");
+    writeFileSync(join(backups, "notes.txt"), "mine");
+    const db = openDatabase(join(tmp(), DB_FILE));
+    migrate(db, { sources: ONE });
+    migrate(db, { sources: TWO, copyTo: backups, now: AT });
+    const names = readdirSync(backups).sort();
+    expect(names.filter((name) => name.startsWith("garnish-pre-migrate-"))).toHaveLength(5);
+    expect(names).toContain("garnish-pre-migrate-001-to-002-20261205-010203.db");
+    expect(names).not.toContain("garnish-pre-migrate-000-to-001-20261200-000000.db");
+    expect(names).toContain("notes.txt");
+    db.close();
+  });
 });

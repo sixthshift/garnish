@@ -25,6 +25,15 @@ export type UseOutboxOptions = {
   onFlushed?: () => void;
   /** Injected in tests; defaults to `window.localStorage`. */
   storage?: RemovableStorage;
+  /**
+   * The restore generation the shown list was read under, null when unknown.
+   * A change from the one the queue was made under drops the queue.
+   */
+  generation?: number | null;
+  /** The server's restore generation now, read before a flush sends anything; a change drops the queue rather than replay it. */
+  currentGeneration?: () => Promise<number>;
+  /** Called when a restore since the queue was made dropped it, so the page can say so. */
+  onDropped?: () => void;
 };
 
 /**
@@ -32,9 +41,11 @@ export type UseOutboxOptions = {
  * the page regains focus (coming back to the app in the car park is a focus,
  * not always an `online` event). One flush at a time: a second call while one
  * is in flight is dropped rather than queued, since the next trigger will pick
- * up whatever is left.
+ * up whatever is left. A restore on any device bumps the server's restore
+ * generation; a queue made under another one names replaced lines, so it is
+ * dropped, never replayed onto the restored list.
  */
-export function useOutbox({ send, online, onFlushed, storage }: UseOutboxOptions): UseOutbox {
+export function useOutbox({ send, online, onFlushed, storage, generation, currentGeneration, onDropped }: UseOutboxOptions): UseOutbox {
   const [outbox] = useState(() => createOutbox(storage ?? browserStorage()));
   const [queue, setQueue] = useState<OutboxEntry[]>(() => outbox.list());
   const running = useRef(false);
@@ -43,18 +54,50 @@ export function useOutbox({ send, online, onFlushed, storage }: UseOutboxOptions
   sendRef.current = send;
   const flushedRef = useRef(onFlushed);
   flushedRef.current = onFlushed;
+  const currentRef = useRef(currentGeneration);
+  currentRef.current = currentGeneration;
+  const droppedRef = useRef(onDropped);
+  droppedRef.current = onDropped;
+
+  const adopt = useCallback(
+    (seen: number): boolean => {
+      if (!outbox.adopt(seen)) return false;
+      setQueue([]);
+      droppedRef.current?.();
+      return true;
+    },
+    [outbox]
+  );
+
+  // Before the mount's flush below: the list just read says which generation this is.
+  useEffect(() => {
+    if (generation != null) adopt(generation);
+  }, [generation, adopt]);
 
   const flush = useCallback(async () => {
     if (running.current) return;
     running.current = true;
     try {
+      const current = currentRef.current;
+      if (current && outbox.list().length > 0) {
+        let seen: number;
+        try {
+          seen = await current();
+        } catch {
+          return; // No answer, no network: the sends would fail too.
+        }
+        if (adopt(seen)) {
+          flushedRef.current?.();
+          return;
+        }
+      }
       const result = await outbox.flush((entry) => sendRef.current(entry));
       setQueue(result.queue);
       if (result.sent.length > 0) flushedRef.current?.();
     } finally {
       running.current = false;
     }
-  }, [outbox]);
+  }, [outbox, adopt]);
 
   const push = useCallback(
     (itemId: string, kind: Exclude<OutboxKind, "add">) => {

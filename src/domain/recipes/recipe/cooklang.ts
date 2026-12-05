@@ -67,8 +67,7 @@ function amountBody(ingredient: Pick<Ingredient, "quantity" | "quantityMax" | "u
 }
 
 /** `@food{quantity%unit}` for a linked ingredient row. Braces are added even when empty for a multi-word name. */
-function foodReference(ingredient: Ingredient): string {
-  const name = ingredient.food!.name.trim();
+function foodReference(ingredient: Ingredient, name: string = ingredient.food!.name.trim()): string {
   const body = amountBody(ingredient);
   const multiWord = /\s/.test(name);
   if (body === "") return multiWord ? `@${name}{}` : `@${name}`;
@@ -106,6 +105,8 @@ export function cooklangStepText(step: Pick<Step, "text" | "ingredientIds">, ing
   }
 
   for (const duration of durationsIn(text)) {
+    // A range ("12 to 15 minutes") stays as its words: a timer holds one time, and either bound alone would lose the other.
+    if (duration.upperSeconds !== undefined) continue;
     if (anyConsumed(consumed, duration.start, duration.end)) continue;
     spans.push({ start: duration.start, end: duration.end, replacement: timerToken(duration.seconds) });
     markConsumed(consumed, duration.start, duration.end);
@@ -123,38 +124,105 @@ export function cooklangStepText(step: Pick<Step, "text" | "ingredientIds">, ing
   return [result, ...appended].join(" ").trim();
 }
 
+/** `text` as Cooklang note lines: each line behind `> `. Pure. */
+function noteLines(text: string): string {
+  return text
+    .trim()
+    .split("\n")
+    .map((line) => `> ${line.trim()}`.trimEnd())
+    .join("\n");
+}
+
+/** A name Cooklang can hold after `@`: none of its own marks, one line. "" when nothing is left. */
+function cooklangName(text: string): string {
+  return text
+    .replace(/[@#~{}\n]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * One step: its title before its text (`Soften the onions: Heat the oil…`),
+ * since Cooklang has no step title, and its summary after it as a note.
+ */
+function cooklangStep(step: Step, ingredients: ReadonlyMap<string, Ingredient>): string {
+  const text = cooklangStepText(step, ingredients);
+  const title = step.title.trim();
+  const line = title === "" ? text : text === "" ? title : `${title}: ${text}`;
+  const summary = step.summary.trim();
+  if (summary === "") return line;
+  return line === "" ? noteLines(summary) : `${line}\n\n${noteLines(summary)}`;
+}
+
+/**
+ * The rows of `part` no step brings in as an `@` reference (linked by none,
+ * or with no food to name), as references on a line of their own, so the
+ * file's ingredient list still has every row. "" when there are none.
+ */
+function unreferencedLine(part: Part, linked: ReadonlySet<string>): string {
+  return part.ingredients
+    .filter((ingredient) => !linked.has(ingredient.id) || ingredient.food === null)
+    .map((ingredient) => {
+      const name = cooklangName(ingredient.food?.name ?? (ingredient.originalText || ingredient.note));
+      return name === "" ? "" : foodReference(ingredient, name);
+    })
+    .filter((reference) => reference !== "")
+    .join(" ");
+}
+
 /**
  * A named part as `== Name ==` followed by its steps; the unnamed part is just
- * its steps. Empty when the part has no steps. `ingredients` is the whole
+ * its steps. Empty when the part has no steps and no rows to list. `ingredients` is the whole
  * recipe's rows, since a step may link another part's (decisions.md row 228).
  */
-function cooklangPart(part: Part, ingredients: ReadonlyMap<string, Ingredient>): string {
-  const stepLines = part.steps.map((step) => cooklangStepText(step, ingredients)).filter((line) => line !== "");
-  if (stepLines.length === 0) return "";
-  const body = stepLines.join("\n\n");
+function cooklangPart(part: Part, ingredients: ReadonlyMap<string, Ingredient>, linked: ReadonlySet<string>): string {
+  const stepLines = part.steps.map((step) => cooklangStep(step, ingredients)).filter((line) => line !== "");
+  const lines = [unreferencedLine(part, linked), ...stepLines].filter((line) => line !== "");
+  if (lines.length === 0) return "";
+  const body = lines.join("\n\n");
   const name = part.name.trim();
   return name === "" ? body : `== ${name} ==\n\n${body}`;
 }
 
-/** Metadata lines: servings, source, tags. Only the ones the recipe has. */
-function cooklangMetadata(recipe: Pick<Recipe, "recipeServings" | "sourceUrl" | "tags">): string[] {
+/** Metadata lines: title, description, servings, times, source, tags. Only the ones the recipe has. */
+function cooklangMetadata(recipe: Pick<Recipe, "name" | "description" | "recipeServings" | "prepTime" | "performTime" | "sourceUrl" | "tags">): string[] {
   const lines: string[] = [];
+  const name = recipe.name.trim();
+  if (name !== "") lines.push(`>> title: ${name}`);
+  const description = recipe.description.replace(/\s+/g, " ").trim();
+  if (description !== "") lines.push(`>> description: ${description}`);
   if (recipe.recipeServings > 0) lines.push(`>> servings: ${cooklangQuantity(recipe.recipeServings)}`);
+  if (recipe.prepTime) lines.push(`>> prep time: ${recipe.prepTime} minutes`);
+  if (recipe.performTime) lines.push(`>> cook time: ${recipe.performTime} minutes`);
   if (recipe.sourceUrl !== null && recipe.sourceUrl.trim() !== "") lines.push(`>> source: ${recipe.sourceUrl.trim()}`);
   if (recipe.tags.length > 0) lines.push(`>> tags: ${recipe.tags.map((tag) => tag.name).join(", ")}`);
   return lines;
 }
 
+/** The recipe's notes as Cooklang notes at the foot: `> Title: text`. "" when it has none. */
+function cooklangNotes(recipe: Pick<Recipe, "notes">): string {
+  return recipe.notes
+    .map((note) => {
+      const title = note.title.trim();
+      const text = note.text.trim();
+      return noteLines(title === "" ? text : text === "" ? title : `${title}: ${text}`);
+    })
+    .filter((note) => note !== "> " && note !== ">")
+    .join("\n\n");
+}
+
 /**
- * A recipe as a `.cook` file: the metadata block, then each part in order.
- * Pure. Ends with a trailing newline, as a text file does.
+ * A recipe as a `.cook` file: the metadata block, then each part in order,
+ * then the notes. Export only: garnish never reads the format back. Pure.
+ * Ends with a trailing newline, as a text file does.
  */
 export function toCooklang(recipe: Recipe): string {
   const metadata = cooklangMetadata(recipe).join("\n");
   const ingredients = new Map(recipe.parts.flatMap((part) => part.ingredients.map((ingredient) => [ingredient.id, ingredient] as const)));
+  const linked = new Set(recipe.parts.flatMap((part) => part.steps.flatMap((step) => step.ingredientIds)));
   const body = recipe.parts
-    .map((part) => cooklangPart(part, ingredients))
+    .map((part) => cooklangPart(part, ingredients, linked))
     .filter((section) => section !== "")
     .join("\n\n");
-  return `${[metadata, body].filter((section) => section !== "").join("\n\n")}\n`;
+  return `${[metadata, body, cooklangNotes(recipe)].filter((section) => section !== "").join("\n\n")}\n`;
 }

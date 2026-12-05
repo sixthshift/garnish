@@ -1,6 +1,6 @@
 import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
 import { listFoodPacks } from "../../../api/rpc/foods";
-import { listShoppingItems } from "../../../api/rpc/shopping";
+import { listShoppingItems, shoppingGeneration } from "../../../api/rpc/shopping";
 import { listUnits } from "../../../api/rpc/units";
 import { Route as rootRoute } from "../../../routes/root";
 import type { FoodPack, Unit } from "../../recipes/reference";
@@ -12,14 +12,24 @@ export type ShoppingListData = {
   packs: FoodPack[];
   /** Every unit: the sizes' units. */
   units: Unit[];
+  /** The restore generation the list was read under, or null when it could not be read (offline, never cached). */
+  generation: number | null;
 };
 
 export const shoppingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "shopping",
   loader: async (): Promise<ShoppingListData> => {
-    const [items, packs, units] = await Promise.all([listShoppingItems(), listFoodPacks(), listUnits({ data: {} })]);
-    return { items, packs, units };
+    const [items, packs, units, generation] = await Promise.all([
+      listShoppingItems(),
+      listFoodPacks(),
+      listUnits({ data: {} }),
+      shoppingGeneration().then(
+        (read) => read.generation,
+        () => null
+      ),
+    ]);
+    return { items, packs, units, generation };
   },
   component: lazyRouteComponent(() => import("../pages/ShoppingPage"), "ShoppingPage"),
 });

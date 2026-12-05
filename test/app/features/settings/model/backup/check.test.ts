@@ -2,6 +2,7 @@
 // cannot be restored is named before a restore touches anything.
 import { describe, expect, test } from "vitest";
 import {
+  automaticBackupOf,
   type Backup,
   backupFileName,
   checkBackup,
@@ -9,6 +10,7 @@ import {
   imageFileOf,
   imagePath,
   imagePathsOf,
+  preMigrationFileName,
 } from "../../../../../../src/app/features/settings/model/backup";
 import { IDS, sampleBackup } from "../../../../../helpers/backup";
 
@@ -151,4 +153,23 @@ test("backupFileName is the UTC moment", () => {
   expect(backupFileName(new Date("2026-10-07T09:15:03Z"))).toBe("garnish-backup-20261007-091503.zip");
   expect(backupFileName(new Date("0999-01-02T00:00:00Z"), "pre-restore", "db")).toBe("garnish-pre-restore-09990102-000000.db");
   expect(backupFileName(new Date("2026-12-31T23:59:59.678Z"), "before-mcp")).toBe("garnish-before-mcp-20261231-235959.zip");
+});
+
+test("a pre-migration copy is named for the step it was taken before", () => {
+  expect(preMigrationFileName(38, 39, new Date("2026-12-05T01:02:03Z"))).toBe("garnish-pre-migrate-038-to-039-20261205-010203.db");
+});
+
+test("automaticBackupOf knows garnish's own automatic files, and nothing else", () => {
+  expect(automaticBackupOf("garnish-pre-restore-20261007-103000.db")).toEqual({ kind: "pre-restore", order: "20261007-103000-0000" });
+  expect(automaticBackupOf("garnish-pre-restore-20261007-103000-2-images")).toEqual({ kind: "pre-restore", order: "20261007-103000-0002" });
+  expect(automaticBackupOf("garnish-before-mcp-20261007-103000.zip")).toEqual({ kind: "before-mcp", order: "20261007-103000-0000" });
+  expect(automaticBackupOf("garnish-pre-migrate-038-to-039-20261205-010203.db")).toEqual({ kind: "pre-migrate", order: "20261205-010203-0000", from: 38 });
+  // The household's own backups, and anything else put there, are never garnish's to prune.
+  for (const name of [
+    "garnish-backup-20261007-103000.zip",
+    "garnish-pre-restore-20261007-103000.db.bak",
+    "my-garnish-pre-restore-20261007-103000.db",
+    "notes.txt",
+  ])
+    expect(automaticBackupOf(name)).toBeNull();
 });

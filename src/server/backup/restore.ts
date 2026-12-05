@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { BACKUP_JSON, type Backup, type BackupCounts, checkBackup, countsOf, imagePathsOf } from "../../app/features/settings/model/backup";
 import type { BackupRepository } from "../../db/models/backup/repo";
 import { isZip, readZip } from "../../lib/zip";
+import { pruneBackups } from "../core/backups";
 import { backupsDir } from "../core/boot";
 
 /** A backup read and checked, with its image files by path; or every reason it cannot be restored. */
@@ -58,18 +59,26 @@ export function snapshotImagesDir(snapshotPath: string): string {
  * Replace the household's data with a backup (decisions.md row 131). In
  * order: read and check the whole file, writing nothing on a failure; take a
  * snapshot of the database as it stands; write the backup's images to a
- * staging folder; replace every household table in one transaction; then
- * move `images/` beside the snapshot and the staged images in for it. Never merges: afterwards the app is
- * exactly as the backup was taken. `root` is the data directory.
+ * staging folder of this restore's own; move `images/` beside the snapshot
+ * (an empty folder there when there was none, so undoing by hand always has
+ * one to put back); replace every household table in one transaction, which
+ * also ends any cooking session and bumps the restore generation; then move
+ * the staged images in. A failure before the commit moves the old images back,
+ * so the database and its photos never disagree. Never merges: afterwards the
+ * app is exactly as the backup was taken. Old snapshots beyond the newest few
+ * are pruned. `root` is the data directory.
  */
 export async function restoreBackup(repo: BackupRepository, root: string, bytes: Uint8Array, now: Date = new Date()): Promise<Restored> {
   const read = await readBackup(bytes);
   if (!read.ok) return read;
   const { garnish, ...body } = read.backup;
 
-  const snapshotPath = repo.snapshot(backupsDir(root), now);
+  const dir = backupsDir(root);
+  const snapshotPath = repo.snapshot(dir, now);
+  const kept = snapshotImagesDir(snapshotPath);
 
-  const staging = join(root, STAGING);
+  // Named for the snapshot, so two restores at once never share one.
+  const staging = join(root, `${STAGING}-${basename(kept)}`);
   rmSync(staging, { recursive: true, force: true });
   try {
     for (const [path, image] of read.images) {
@@ -79,7 +88,6 @@ export async function restoreBackup(repo: BackupRepository, root: string, bytes:
       await Bun.write(target, image);
     }
     mkdirSync(staging, { recursive: true });
-    repo.replace(body);
   } catch (error) {
     rmSync(staging, { recursive: true, force: true });
     throw error;
@@ -88,8 +96,18 @@ export async function restoreBackup(repo: BackupRepository, root: string, bytes:
   // The images being replaced go beside the snapshot, so undoing a restore by
   // hand puts back the photos with the database.
   const images = join(root, "images");
-  if (existsSync(images)) renameSync(images, snapshotImagesDir(snapshotPath));
+  const hadImages = existsSync(images);
+  if (hadImages) renameSync(images, kept);
+  else mkdirSync(kept, { recursive: true });
+  try {
+    repo.replace(body);
+  } catch (error) {
+    if (hadImages) renameSync(kept, images);
+    rmSync(staging, { recursive: true, force: true });
+    throw error;
+  }
   renameSync(staging, images);
 
+  pruneBackups(dir, "pre-restore");
   return { ok: true, counts: countsOf(read.backup), createdAt: garnish.createdAt, snapshot: snapshotPath };
 }

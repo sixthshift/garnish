@@ -334,7 +334,34 @@ const pad = (n: number, width = 2) => String(n).padStart(width, "0");
  * MCP delete `before-mcp`, the database a restore replaced `pre-restore` (.db). Pure.
  */
 export function backupFileName(now: Date, kind: "backup" | "before-mcp" | "pre-restore" = "backup", ext: "zip" | "db" = "zip"): string {
-  const day = `${pad(now.getUTCFullYear(), 4)}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}`;
-  const time = `${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}`;
-  return `garnish-${kind}-${day}-${time}.${ext}`;
+  return `garnish-${kind}-${stampOf(now)}.${ext}`;
+}
+
+const stampOf = (now: Date): string =>
+  `${pad(now.getUTCFullYear(), 4)}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}-${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}${pad(now.getUTCSeconds())}`;
+
+/** The copy of the database taken before migrating it from `from` to `to`: `garnish-pre-migrate-037-to-038-YYYYMMDD-HHmmss.db`. Pure. */
+export function preMigrationFileName(from: number, to: number, now: Date): string {
+  return `garnish-pre-migrate-${pad(from, 3)}-to-${pad(to, 3)}-${stampOf(now)}.db`;
+}
+
+/** The kinds of file garnish writes into `backups/` by itself, and how many of each it keeps. */
+export const AUTOMATIC_BACKUPS = { "pre-restore": 10, "before-mcp": 10, "pre-migrate": 5 } as const;
+export type AutomaticBackupKind = keyof typeof AUTOMATIC_BACKUPS;
+
+/**
+ * One of garnish's own automatic files, by name: its kind, a key that sorts
+ * it by when it was taken (the stamp, then the counter a same-second twin
+ * was given), and for a pre-migration copy the migration it was taken at.
+ * Null for anything else: the household's own backups, and whatever was put
+ * there by hand. A restore's snapshot is a `.db` and its `-images` folder. Pure.
+ */
+export function automaticBackupOf(name: string): { kind: AutomaticBackupKind; order: string; from?: number } | null {
+  const m = /^garnish-(pre-restore|before-mcp|pre-migrate-(\d{3,})-to-\d{3,})-(\d{8}-\d{6})(?:-(\d{1,4}))?(\.db|\.zip|-images)$/.exec(name);
+  if (!m) return null;
+  const ending = m[5];
+  const order = `${m[3]}-${(m[4] ?? "0").padStart(4, "0")}`;
+  if (m[2] !== undefined) return ending === ".db" ? { kind: "pre-migrate", order, from: Number(m[2]) } : null;
+  if (m[1] === "pre-restore") return ending === ".zip" ? null : { kind: "pre-restore", order };
+  return ending === ".zip" ? { kind: "before-mcp", order } : null;
 }

@@ -198,7 +198,16 @@ export type Outbox = {
   flush: (send: (entry: OutboxEntry) => Promise<unknown>) => Promise<FlushResult>;
   /** Forget everything pending. */
   clear: () => void;
+  /**
+   * Note the server's restore generation. When this device last saw a
+   * different one, the household's data was restored since, so everything
+   * pending names lines that were replaced: it is dropped, and true returned.
+   */
+  adopt: (generation: number) => boolean;
 };
+
+/** The key the restore generation the queue was made under lives beside it. */
+export const OUTBOX_GENERATION_KEY = "garnish.outbox.generation";
 
 /**
  * An `Outbox` over `storage`, or over memory alone when there is none (the
@@ -226,5 +235,19 @@ export function createOutbox(
       return result;
     },
     clear: () => void save([]),
+    adopt(generation) {
+      let seen: string | null = null;
+      try {
+        seen = storage?.getItem(OUTBOX_GENERATION_KEY) ?? null;
+        storage?.setItem(OUTBOX_GENERATION_KEY, String(generation));
+      } catch {
+        // No storage: the queue does not outlive the page either.
+      }
+      // Nothing seen yet is a first visit, or a queue from before generations were kept: kept.
+      if (seen === null || seen === String(generation)) return false;
+      const dropped = memory.length > 0;
+      save([]);
+      return dropped;
+    },
   };
 }

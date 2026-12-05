@@ -1,7 +1,7 @@
 import { toast } from "@sixthshift/design-system/overlay";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { addShoppingItems, clearTickedShoppingItems, removeShoppingItem, tickShoppingItem } from "../../../api/rpc/shopping";
+import { addShoppingItems, clearTickedShoppingItems, removeShoppingItem, shoppingGeneration, tickShoppingItem } from "../../../api/rpc/shopping";
 import { randomUuid } from "../../../lib/id";
 import { useMutate } from "../../../lib/mutate";
 import { applyOutbox } from "../../../lib/outbox";
@@ -13,6 +13,8 @@ import { sendOutboxEntry } from "../components/shoppingListActions";
 
 const route = getRouteApi("/shopping");
 
+const currentRestoreGeneration = async (): Promise<number> => (await shoppingGeneration()).generation;
+
 /**
  * The route's own wiring. Reads are the loader's (the service worker's data
  * cache answers them offline); writes are server-first as everywhere else,
@@ -22,12 +24,19 @@ const route = getRouteApi("/shopping");
  * list at once. The header says how many are waiting until they land.
  */
 export function ShoppingPage() {
-  const { items, packs, units } = route.useLoaderData();
+  const { items, packs, units, generation } = route.useLoaderData();
   const mutate = useMutate();
   const router = useRouter();
   const online = useOnline();
   const [busy, setBusy] = useState(false);
-  const { queue, push, add } = useOutbox({ send: sendOutboxEntry, online, onFlushed: () => void router.invalidate() });
+  const { queue, push, add } = useOutbox({
+    send: sendOutboxEntry,
+    online,
+    onFlushed: () => void router.invalidate(),
+    generation,
+    currentGeneration: currentRestoreGeneration,
+    onDropped: () => toast({ intent: "warning", title: "The list was restored from a backup, so the changes waiting on this device were dropped" }),
+  });
 
   const write = async (what: string, run: () => Promise<unknown>) => {
     setBusy(true);

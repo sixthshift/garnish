@@ -5,7 +5,7 @@ import { databasePath, openDatabase } from "../../db/connection/open";
 import { migrate } from "../../db/migrations/migrate";
 import { backupRepository } from "../../db/models/backup/repo";
 import { seed } from "../../db/seed/seed";
-import { ensureDataDir } from "../core/boot";
+import { backupsDir, ensureDataDir } from "../core/boot";
 import { describeCounts } from "./counts";
 import { restoreBackup } from "./restore";
 
@@ -34,7 +34,7 @@ if (import.meta.main) {
   try {
     // Migrated and seeded as the server would be, so the seed's batches are
     // recorded and a later start does not lay its starter rows over the restore.
-    await migrate(db);
+    await migrate(db, { copyTo: backupsDir(dir) });
     seed(db);
     const result = await restoreBackup(backupRepository(db), dir, new Uint8Array(await source.arrayBuffer()));
     if (!result.ok) {

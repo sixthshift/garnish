@@ -1,8 +1,10 @@
 import type { Database } from "bun:sqlite";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ensureDataDir } from "../../server/core/boot";
+import { automaticBackupOf, preMigrationFileName } from "../../app/features/settings/model/backup";
+import { pruneBackups, uniqueBackupPath } from "../../server/core/backups";
+import { backupsDir, ensureDataDir } from "../../server/core/boot";
 import { databasePath, openDatabase } from "../connection/open";
 
 // This file's own directory: the runner lives beside the SQL it runs.
@@ -61,7 +63,41 @@ export type MigrateOptions = {
   migrationsDir?: string;
   /** Already-loaded SQL by file name; the bundled server passes this because it has no directory to read. */
   sources?: MigrationSources;
+  /**
+   * Where to write a copy of an existing database before migrating it
+   * (`backups/`), so an older image can be run again on the copy. Without it
+   * no copy is taken (tests, the in-memory databases).
+   */
+  copyTo?: string;
+  /** The copy's time stamp; injectable for tests. */
+  now?: Date;
 };
+
+/** The newest pre-migration copy in `dir` an image that knows migrations up to `known` can open, or null. */
+function copyFor(dir: string | undefined, known: number): string | null {
+  if (!dir || !existsSync(dir)) return null;
+  const copies = readdirSync(dir)
+    .map((name) => ({ name, auto: automaticBackupOf(name) }))
+    .filter(({ auto }) => auto?.kind === "pre-migrate" && auto.from !== undefined && auto.from <= known)
+    .sort((a, b) => (a.auto!.order < b.auto!.order ? 1 : -1));
+  return copies[0] ? join(dir, copies[0].name) : null;
+}
+
+/**
+ * The database was migrated by a newer build than this one: it records
+ * migrations this build does not have. Rolling back an image after its
+ * migrations ran lands here; the way back is the copy taken before them.
+ */
+function newerThanBuild(unknown: [number, string][], known: number, copyDir: string | undefined): Error {
+  const names = unknown.map(([id, name]) => `${String(id).padStart(3, "0")}_${name}`).join(", ");
+  const copy = copyFor(copyDir, known);
+  const restore = copy
+    ? `To go back to this version, stop garnish and replace garnish.db with the copy taken before those migrations: ${copy} (remove garnish.db-wal and garnish.db-shm too).`
+    : "No copy taken before those migrations was found in backups/; restore a backup made with this version instead.";
+  return new Error(
+    `The database has migrations this version of garnish does not know (${names}); it was opened by a newer version. Run the newer version again, or: ${restore}`
+  );
+}
 
 /**
  * Apply every pending migration in id order. Each file runs in its own
@@ -74,6 +110,10 @@ export function migrate(db: Database, opts: MigrateOptions = {}): Migration[] {
   const where = opts.sources ? "the bundled migrations" : dir;
   const all = opts.sources ? listMigrationsFrom(Object.keys(opts.sources)) : listMigrations(dir);
   const applied = appliedMigrations(db);
+
+  const known = all.reduce((top, m) => Math.max(top, m.id), 0);
+  const unknown = [...applied].filter(([id]) => id > known);
+  if (unknown.length > 0) throw newerThanBuild(unknown, known, opts.copyTo);
 
   for (const [id, name] of applied) {
     const onDisk = all.find((m) => m.id === id);
@@ -93,6 +133,16 @@ export function migrate(db: Database, opts: MigrateOptions = {}): Migration[] {
     insert.run(m.id, m.name);
   });
 
+  // An existing database is copied before anything changes it, so an older
+  // image can still be run on the copy. A new, empty one has nothing to keep.
+  if (opts.copyTo && pending.length > 0 && applied.size > 0) {
+    const from = Math.max(...applied.keys());
+    mkdirSync(opts.copyTo, { recursive: true });
+    const path = uniqueBackupPath(opts.copyTo, preMigrationFileName(from, known, opts.now ?? new Date()));
+    db.prepare("VACUUM INTO ?").run(path);
+    pruneBackups(opts.copyTo, "pre-migrate");
+  }
+
   for (const [i, m] of pending.entries()) apply(m, sources[i]!);
   return pending;
 }
@@ -102,7 +152,7 @@ if (import.meta.main) {
   const path = databasePath(dir);
   const db = openDatabase(path);
   try {
-    const done = migrate(db);
+    const done = migrate(db, { copyTo: backupsDir(dir) });
     console.log(done.length === 0 ? `${path}: up to date` : `${path}: applied ${done.map((m) => m.file).join(", ")}`);
   } finally {
     db.close();

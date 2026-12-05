@@ -142,9 +142,11 @@ describe("toCooklang", () => {
   };
 
   test("the metadata block carries servings, source and tags, only when present", () => {
-    expect(toCooklang(base)).toBe(">> servings: 4\n\nMix it.\n");
-    expect(toCooklang({ ...base, recipeServings: 0 })).toBe("Mix it.\n");
-    expect(toCooklang({ ...base, sourceUrl: "https://example.com/x" })).toBe(">> servings: 4\n>> source: https://example.com/x\n\nMix it.\n");
+    expect(toCooklang(base)).toBe(">> title: Test recipe\n>> servings: 4\n\nMix it.\n");
+    expect(toCooklang({ ...base, recipeServings: 0 })).toBe(">> title: Test recipe\n\nMix it.\n");
+    expect(toCooklang({ ...base, sourceUrl: "https://example.com/x" })).toBe(
+      ">> title: Test recipe\n>> servings: 4\n>> source: https://example.com/x\n\nMix it.\n"
+    );
     expect(
       toCooklang({
         ...base,
@@ -153,7 +155,7 @@ describe("toCooklang", () => {
           { id: "t2", name: "Dessert", slug: "dessert" },
         ],
       })
-    ).toBe(">> servings: 4\n>> tags: Baking, Dessert\n\nMix it.\n");
+    ).toBe(">> title: Test recipe\n>> servings: 4\n>> tags: Baking, Dessert\n\nMix it.\n");
   });
 
   test("a named part gets an == heading ==, the unnamed part does not", () => {
@@ -164,12 +166,63 @@ describe("toCooklang", () => {
         { id: "p2", name: "", ingredients: [], steps: [{ id: "s2", text: "Serve.", title: "", summary: "", ingredientIds: [], image: null }] },
       ],
     };
-    expect(toCooklang(doc)).toBe(">> servings: 4\n\n== Pastry ==\n\nRub it together.\n\nServe.\n");
+    expect(toCooklang(doc)).toBe(">> title: Test recipe\n>> servings: 4\n\n== Pastry ==\n\nRub it together.\n\nServe.\n");
   });
 
   test("a part with no steps contributes nothing", () => {
     const doc: Recipe = { ...base, parts: [...base.parts, { id: "p2", name: "Empty", ingredients: [], steps: [] }] };
     expect(toCooklang(doc)).toBe(toCooklang(base));
+  });
+
+  test("the metadata carries the description and the times, the description on one line", () => {
+    expect(toCooklang({ ...base, description: "Quick.\nGood cold.", prepTime: 10, performTime: 25 })).toBe(
+      ">> title: Test recipe\n>> description: Quick. Good cold.\n>> servings: 4\n>> prep time: 10 minutes\n>> cook time: 25 minutes\n\nMix it.\n"
+    );
+  });
+
+  test("a time range stays as its words, upper bound and all", () => {
+    expect(cooklangStepText({ text: "Bake 12 to 15 minutes.", ingredientIds: [] }, new Map())).toBe("Bake 12 to 15 minutes.");
+  });
+
+  test("a step's title goes before its text and its summary after it as a note", () => {
+    const doc: Recipe = {
+      ...base,
+      recipeServings: 0,
+      parts: [
+        {
+          id: "p1",
+          name: "",
+          ingredients: [],
+          steps: [{ id: "s1", text: "Mix it.", title: "Make the dough", summary: "It will be sticky.", ingredientIds: [], image: null }],
+        },
+      ],
+    };
+    expect(toCooklang(doc)).toBe(">> title: Test recipe\n\nMake the dough: Mix it.\n\n> It will be sticky.\n");
+  });
+
+  test("the recipe's notes come last, as notes", () => {
+    const doc: Recipe = {
+      ...base,
+      recipeServings: 0,
+      notes: [
+        { id: "n1", title: "Storage", text: "A week in a tin." },
+        { id: "n2", title: "", text: "Doubles well." },
+      ],
+    };
+    expect(toCooklang(doc)).toBe(">> title: Test recipe\n\nMix it.\n\n> Storage: A week in a tin.\n\n> Doubles well.\n");
+  });
+
+  test("rows no step references are listed at the head of their part, so none is lost", () => {
+    const salt = ingredient("i1", { food: food("salt") });
+    const zest = ingredient("i2", { originalText: "Zest of a lemon" });
+    const doc: Recipe = {
+      ...base,
+      recipeServings: 0,
+      parts: [
+        { id: "p1", name: "", ingredients: [salt, zest], steps: [{ id: "s1", text: "Mix it.", title: "", summary: "", ingredientIds: ["i2"], image: null }] },
+      ],
+    };
+    expect(toCooklang(doc)).toBe(">> title: Test recipe\n\n@salt @Zest of a lemon{}\n\nMix it.\n");
   });
 });
 

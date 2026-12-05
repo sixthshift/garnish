@@ -29,6 +29,10 @@ describe("RestoreSheetContent", () => {
     expect(html).toContain("backups/");
   });
 
+  test("says a cooking session in progress ends, since a restore ends it", () => {
+    expect(html).toContain("Any cooking in progress ends");
+  });
+
   test("Restore is disabled until the box is ticked", () => {
     expect(html).toContain("I understand this replaces everything");
     expect(html).toMatch(/<button[^>]*data-testid="restore-confirm"[^>]*disabled=""|<button[^>]*disabled=""[^>]*data-testid="restore-confirm"/);

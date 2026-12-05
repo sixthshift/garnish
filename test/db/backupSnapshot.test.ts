@@ -97,11 +97,18 @@ test("snapshot leaves the source untouched", async () => {
   }
 });
 
-test("snapshot refuses to overwrite an existing file", async () => {
+test("two snapshots in the same second never overwrite each other: the second is numbered", async () => {
   const { db } = await sourceDb();
   const dir = join(tmp(), "backups");
   const at = new Date("2026-09-10T03:04:05Z");
-  snapshot(db, dir, at);
-  expect(() => snapshot(db, dir, at)).toThrow();
+  const first = snapshot(db, dir, at);
+  const second = snapshot(db, dir, at);
+  const third = snapshot(db, dir, at);
+  expect([first, second, third].map((path) => basename(path))).toEqual([
+    "garnish-pre-restore-20260910-030405.db",
+    "garnish-pre-restore-20260910-030405-1.db",
+    "garnish-pre-restore-20260910-030405-2.db",
+  ]);
+  for (const path of [first, second, third]) expect(existsSync(path)).toBe(true);
   db.close();
 });

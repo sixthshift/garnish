@@ -4,9 +4,10 @@ import { toast } from "@sixthshift/design-system/overlay";
 import { useRouter } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { formatDateStamp } from "../../../../../lib/dates";
+import { saveFile } from "../../../../../lib/download";
 import { writeOutbox } from "../../../../../lib/outbox";
 import { toastError } from "../../../../../lib/toast";
-import { BACKUP_URL, checkRestore, type RestoreCheck, RestoreRefused, restore } from "../../model/backup";
+import { BACKUP_URL, checkRestore, downloadBackup, MISSING_IMAGES_FILE, type RestoreCheck, RestoreRefused, restore } from "../../model/backup";
 import { LibraryImport } from "../LibraryImport";
 import { RestoreSheet } from "../RestoreSheet";
 import { SettingRow, SettingsColumn, SettingsPanel } from "../SettingsPanel";
@@ -18,6 +19,16 @@ function clearOutbox(): void {
   } catch {
     // No storage, nothing queued.
   }
+}
+
+/** What the page says when a backup left photos out: their files were gone from the server. Pure. */
+export function missingImagesToast(count: number): { intent: "warning"; title: string; children: string } {
+  const photos = count === 1 ? "1 photo was" : `${count} photos were`;
+  return {
+    intent: "warning",
+    title: `Backed up, but ${photos} missing`,
+    children: `The database names ${count === 1 ? "a photo whose file is" : "photos whose files are"} not on the server, so the backup leaves ${count === 1 ? "it" : "them"} out. ${MISSING_IMAGES_FILE} in the zip lists which.`,
+  };
 }
 
 /**
@@ -58,6 +69,16 @@ export function BackupTab() {
     }
   };
 
+  const download = async () => {
+    try {
+      const backup = await downloadBackup();
+      saveFile(backup.blob, backup.fileName);
+      if (backup.missingImages > 0) toast(missingImagesToast(backup.missingImages));
+    } catch (error) {
+      toastError("Couldn't make the backup", error);
+    }
+  };
+
   const run = async () => {
     if (!file || !check) return;
     setBusy(true);
@@ -83,13 +104,22 @@ export function BackupTab() {
 
   return (
     <SettingsColumn>
-      <SettingsPanel title="Backup" foot="Export is per recipe: its JSON or Cooklang file is on the recipe page's menu.">
+      <SettingsPanel title="Backup" foot="Export is per recipe: Download JSON and Download Cooklang are on the recipe page's menu.">
         <SettingRow
           label="Back up"
           description="Every recipe and its photos, the cook history, the meal plan, the shopping list and both guides, as one .zip saved to this device."
         >
           <Button asChild variant="outline" intent="neutral" size="sm">
-            <a href={BACKUP_URL} download data-testid="backup-download">
+            <a
+              href={BACKUP_URL}
+              download
+              data-testid="backup-download"
+              onClick={(event) => {
+                // Fetched rather than followed, so the page can say when photos were missing; the link still works without a script.
+                event.preventDefault();
+                void download();
+              }}
+            >
               Download backup
             </a>
           </Button>

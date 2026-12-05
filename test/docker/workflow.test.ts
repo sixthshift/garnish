@@ -95,18 +95,20 @@ describe("image job", () => {
 });
 
 // The version is bumped before the build so the image carries it, and the
-// commit and tag are written after it so a version is only spent on an image
-// that published. scripts/version.ts owns the size of the bump.
+// commit and tag are pushed before it, atomically, so a push to main during the
+// run stops the job before anything is published under a number main never
+// recorded. scripts/version.ts owns the size of the bump.
 describe("version bump", () => {
   test("runs the bumper, on a push to main only", () => {
     expect(bump.run).toBe("bun run version:next");
     expect(bump.if).toBe("github.event_name == 'push' && github.ref == 'refs/heads/main'");
   });
 
-  test("bumps before the build and commits after it", () => {
+  test("bumps and commits before the build, so no image is published under an unrecorded number", () => {
     const order = image!.steps.indexOf.bind(image!.steps);
     expect(order(bump)).toBeLessThan(order(build));
-    expect(order(record)).toBeGreaterThan(order(build));
+    expect(order(record)).toBeGreaterThan(order(bump));
+    expect(order(record)).toBeLessThan(order(build));
   });
 
   test("checks out the whole history, since the bumper reads the commits since the last tag", () => {
@@ -129,7 +131,7 @@ describe("version bump", () => {
     // Annotated and named on the push: a lightweight tag is not pushed by
     // --follow-tags, which is how v1.0.1 shipped an image but no tag.
     expect(record.run).toContain('git tag -a "v$VERSION"');
-    expect(record.run).toContain('git push origin HEAD:main "refs/tags/v$VERSION"');
+    expect(record.run).toContain('git push --atomic origin HEAD:main "refs/tags/v$VERSION"');
   });
 
   test("publishes the tag as a release, with notes written from the commits", () => {

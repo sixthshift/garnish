@@ -2,7 +2,7 @@
 // Settings › Backup. The CLIs (`bun run backup`, `bun run restore`) do the same
 // through `src/server/backup/` without a server.
 import { basename } from "node:path";
-import { BACKUP_FIELD, backupFileName, countsOf, type RestoreCheck, type RestoreDone } from "../../app/features/settings/model/backup";
+import { BACKUP_FIELD, backupFileName, countsOf, MISSING_IMAGES_HEADER, type RestoreCheck, type RestoreDone } from "../../app/features/settings/model/backup";
 import backups from "../../db/models/backup/repo";
 import { readBackup, restoreBackup } from "../backup/restore";
 import { takeBackup } from "../backup/take";
@@ -14,7 +14,11 @@ export const MAX_BACKUP_BYTES = 500 * 1024 * 1024;
 /** Either post, refused: every reason, for the sheet to list. Nothing was written. */
 const refused = (problems: string[]): Response => Response.json({ problems }, { status: 400 });
 
-/** GET /api/backup.zip — a fresh backup of the whole household, as a download. */
+/**
+ * GET /api/backup.zip — a fresh backup of the whole household, as a download.
+ * Photos whose files are missing are left out and listed in the zip; the
+ * count is in a header so the page can say so.
+ */
 export async function handleBackupZip(now: Date = new Date()): Promise<Response> {
   const taken = await takeBackup(backups, dataDir(), now);
   return new Response(taken.bytes as BodyInit, {
@@ -23,6 +27,7 @@ export async function handleBackupZip(now: Date = new Date()): Promise<Response>
       "content-length": String(taken.bytes.length),
       "content-disposition": `attachment; filename="${backupFileName(now)}"`,
       "cache-control": "no-store",
+      [MISSING_IMAGES_HEADER]: String(taken.missingImages.length),
     },
   });
 }

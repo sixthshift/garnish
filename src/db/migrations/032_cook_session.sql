@@ -8,7 +8,8 @@
 -- The lists are JSON, read and written whole through the domain's zod
 -- schemas (src/domain/recipes/cooking/session.ts): nothing queries inside them.
 --
--- Not the household's data: a backup leaves it out and a restore leaves it.
+-- Not the household's data: a backup leaves it out, and a restore ends it
+-- (it names a recipe the restore replaces; the restore sheet says so).
 
 CREATE TABLE cook_session (
   id          TEXT PRIMARY KEY,

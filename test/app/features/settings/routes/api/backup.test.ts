@@ -1,8 +1,9 @@
 // The backup routes (M40.3, M40.5) against a temp DATA_DIR: the download, the
 // check that writes nothing, a refused file, and a restore that replaces.
 import { expect, test } from "vitest";
+import { shoppingGeneration } from "../../../../../../src/api/rpc/shopping";
 import type { RestoreCheck, RestoreDone } from "../../../../../../src/app/features/settings/model/backup";
-import { BACKUP_JSON } from "../../../../../../src/app/features/settings/model/backup";
+import { BACKUP_JSON, MISSING_IMAGES_FILE, MISSING_IMAGES_HEADER } from "../../../../../../src/app/features/settings/model/backup";
 import { backupZipRoute, restoreRoute } from "../../../../../../src/app/features/settings/routes/api/backup";
 import backups from "../../../../../../src/db/models/backup/repo";
 import recipes from "../../../../../../src/db/models/recipe/repo";
@@ -10,7 +11,7 @@ import { readZip, writeZip } from "../../../../../../src/lib/zip";
 import { handleBackupZip, handleRestore } from "../../../../../../src/server/api/backup";
 import { IDS, sampleBackup } from "../../../../../helpers/backup";
 import { handlersOf, testRouter } from "../../../../../helpers/routes";
-import { useTempDataDir } from "../../../../../helpers/server";
+import { callServerFn, useTempDataDir } from "../../../../../helpers/server";
 import { PNG_BYTES } from "../../../../../helpers/zip";
 
 useTempDataDir();
@@ -39,6 +40,28 @@ test("GET /api/backup.zip downloads a backup named for the moment", async () => 
   const json = JSON.parse(new TextDecoder().decode(entries.find((e) => e.name === BACKUP_JSON)!.bytes));
   expect(json.garnish).toMatchObject({ format: "garnish-backup", version: 1 });
   expect(json.units.length).toBeGreaterThan(0); // seeded at boot
+});
+
+test("photos whose files are gone are counted in a header the page reads, and listed in the zip", async () => {
+  const { garnish: _, ...body } = sampleBackup();
+  backups.replace(body); // names three photos, none of them on disk
+  const res = await handleBackupZip(new Date("2026-10-07T09:15:00Z"));
+  expect(res.headers.get(MISSING_IMAGES_HEADER)).toBe("3");
+  const entries = await readZip(new Uint8Array(await res.arrayBuffer()));
+  expect(
+    new TextDecoder()
+      .decode(entries.find((e) => e.name === MISSING_IMAGES_FILE)!.bytes)
+      .trim()
+      .split("\n")
+      .sort()
+  ).toEqual([...IMAGES].sort());
+});
+
+test("a restore bumps the restore generation every device reads before replaying its queued shopping changes", async () => {
+  const before = (await callServerFn(shoppingGeneration)).generation;
+  const res = await handleRestore(upload(await sampleZip()));
+  expect(res.status).toBe(200);
+  expect((await callServerFn(shoppingGeneration)).generation).toBe(before + 1);
 });
 
 test("?check=1 answers what the backup holds beside what is here, and writes nothing", async () => {

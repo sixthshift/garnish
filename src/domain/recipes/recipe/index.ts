@@ -2,7 +2,7 @@ export { alternativeText } from "./alternatives";
 export type { Choices } from "./choices";
 export { choiceNames, choiceRows, chooseOption, rotateChoices, rowChoices, withChoices } from "./choices";
 export { toCooklang } from "./cooklang";
-export { ingredientsText, recipeUrl } from "./copy";
+export { ingredientsText, recipeExport, recipeUrl } from "./copy";
 export { duplicateInput } from "./duplicate";
 export { durationsIn } from "./durations";
 export { exportedRecipe } from "./export";

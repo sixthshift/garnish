@@ -32,3 +32,8 @@ export function ingredientLines(ingredients: ReadonlyArray<Ingredient>): string[
 export function recipeUrl(origin: string, slug: string): string {
   return `${origin.trim().replace(/\/+$/, "")}/recipes/${slug}`;
 }
+
+/** Where one recipe's export downloads from (`/api/recipes/<slug>.json` or `.cook`), and the file name it saves as. Pure. */
+export function recipeExport(slug: string, format: "json" | "cook"): { url: string; fileName: string } {
+  return { url: `/api/recipes/${encodeURIComponent(slug)}.${format}`, fileName: `${slug}.${format}` };
+}

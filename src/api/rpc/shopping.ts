@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import backups from "../../db/models/backup/repo";
 import shopping from "../../db/models/shopping/repo";
 import { Id, IdInput } from "../../domain/recipes/reference";
 import { shoppingItemInputSchema, shoppingItemSourceInputSchema } from "../../domain/shopping/shopping";
@@ -65,3 +66,12 @@ export const removeShoppingItem = createServerFn({ method: "POST" })
 export const clearTickedShoppingItems = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .handler(async () => ({ removed: shopping.clearTicked() }));
+
+/**
+ * How many restores the database has had. A device reads it before replaying
+ * its queued shopping changes, and drops the queue when it has changed: the
+ * lines the queue names were replaced.
+ */
+export const shoppingGeneration = createServerFn({ method: "GET" })
+  .middleware([notFoundMiddleware])
+  .handler(async () => ({ generation: backups.generation() }));

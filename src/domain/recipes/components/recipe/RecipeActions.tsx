@@ -7,9 +7,10 @@ import { deleteRecipe, duplicateRecipe } from "../../../../api/rpc/recipes";
 import { ConfirmDialog } from "../../../../components/ui/ConfirmDialog";
 import { Menu } from "../../../../components/ui/Menu";
 import { writeClipboard } from "../../../../lib/clipboard";
+import { saveFile } from "../../../../lib/download";
 import { useMutate } from "../../../../lib/mutate";
 import { toastError } from "../../../../lib/toast";
-import { ingredientsText, type Recipe, recipeUrl, toCooklang } from "../../recipe";
+import { ingredientsText, type Recipe, recipeExport, recipeUrl, toCooklang } from "../../recipe";
 import { PlanPopover, usePlanTo } from "./PlanPopover";
 import { useQuickEditContext } from "./QuickEditContext";
 
@@ -42,6 +43,12 @@ export function RecipeActions({ recipe, aiAvailable = false, className }: Recipe
   const copyLink = () => {
     const origin = (globalThis as { location?: { origin?: string } }).location?.origin ?? "";
     void copy(recipeUrl(origin, recipe.slug), "Link");
+  };
+
+  /** The recipe's export from the server (`/api/recipes/<slug>.json` or `.cook`), saved as a file. */
+  const download = (format: "json" | "cook") => {
+    const { url, fileName } = recipeExport(recipe.slug, format);
+    saveFile(url, fileName);
   };
 
   const duplicate = async () => {
@@ -91,6 +98,8 @@ export function RecipeActions({ recipe, aiAvailable = false, className }: Recipe
           <Menu.Item onSelect={copyLink}>Copy link</Menu.Item>
           <Menu.Item onSelect={() => void copy(ingredientsText(recipe), "Ingredients")}>Copy ingredients</Menu.Item>
           <Menu.Item onSelect={() => void copy(toCooklang(recipe), "Cooklang")}>Copy as Cooklang</Menu.Item>
+          <Menu.Item onSelect={() => download("json")}>Download JSON</Menu.Item>
+          <Menu.Item onSelect={() => download("cook")}>Download Cooklang</Menu.Item>
           <Menu.Item onSelect={() => (globalThis as { print?: () => void }).print?.()}>Print</Menu.Item>
           <Menu.Separator />
           <Menu.Item intent="danger" onSelect={() => setConfirming(true)}>

@@ -57,7 +57,7 @@ export function RestoreSheetContent({ check, busy = false, onRestore, onCancel }
         <div className="flex flex-col gap-4">
           <p className="text-sm">
             The backup of <strong>{formatDateStamp(check.createdAt)}</strong> replaces everything here. Nothing is merged: what is not in the backup is gone
-            afterwards.
+            afterwards. Any cooking in progress ends, and its notes and adjustments are not kept.
           </p>
           <ul className="flex flex-col gap-1 text-sm" data-testid="restore-counts">
             {replacementLines(check.current, check.backup).map((line) => (

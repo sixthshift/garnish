@@ -1,5 +1,13 @@
 import { join } from "node:path";
-import { BACKUP_FORMAT, BACKUP_JSON, BACKUP_VERSION, type Backup, type BackupCounts, countsOf } from "../../app/features/settings/model/backup";
+import {
+  BACKUP_FORMAT,
+  BACKUP_JSON,
+  BACKUP_VERSION,
+  type Backup,
+  type BackupCounts,
+  countsOf,
+  MISSING_IMAGES_FILE,
+} from "../../app/features/settings/model/backup";
 import type { BackupBody, BackupRepository } from "../../db/models/backup/repo";
 import { VERSION } from "../../lib/version";
 import { writeZip, type ZipInput } from "../../lib/zip";
@@ -45,7 +53,11 @@ export async function takeBackup(repo: BackupRepository, root: string, now: Date
     garnish: { format: BACKUP_FORMAT, version: BACKUP_VERSION, createdAt: now.toISOString(), appVersion: VERSION },
     ...body,
   };
-  const json = new TextEncoder().encode(`${JSON.stringify(backup, null, 2)}\n`);
-  const bytes = await writeZip([{ name: BACKUP_JSON, bytes: json, compress: true }, ...files], now);
+  const encoder = new TextEncoder();
+  const json = encoder.encode(`${JSON.stringify(backup, null, 2)}\n`);
+  // A photo the database named but the disk did not have is left out, not
+  // fatal; the list says which, so the gap is seen rather than found later.
+  const list: ZipInput[] = missing.length > 0 ? [{ name: MISSING_IMAGES_FILE, bytes: encoder.encode(`${missing.join("\n")}\n`), compress: true }] : [];
+  const bytes = await writeZip([{ name: BACKUP_JSON, bytes: json, compress: true }, ...list, ...files], now);
   return { bytes, createdAt: now, counts: countsOf(backup), missingImages: missing };
 }

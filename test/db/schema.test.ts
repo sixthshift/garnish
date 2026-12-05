@@ -117,6 +117,7 @@ test("the migrations create every table in reference/data-model.md", () => {
     "recipe_facet",
     "recipe_note",
     "recipe_tag",
+    "restore_generation",
     "seed_batch",
     "shopping_item",
     "shopping_item_source",
