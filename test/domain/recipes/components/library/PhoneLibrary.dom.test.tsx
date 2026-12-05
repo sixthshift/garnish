@@ -137,6 +137,18 @@ describe("the search at the foot", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  test("tapping the chosen Random again reshuffles, each tap asking for the order anew", async () => {
+    const user = userEvent.setup();
+    const p = props({ sort: "random", dir: "desc" });
+    await renderInRouter(<PhoneLibrary {...p} />);
+    await user.click(screen.getByRole("button", { name: /^Filters/ }));
+    const order = within(await screen.findByRole("dialog", { name: "Filters" })).getByRole("radiogroup", { name: "Order" });
+    await user.click(within(order).getByRole("radio", { name: "Random" }));
+    await user.click(within(order).getByRole("radio", { name: "Random" }));
+    expect(p.onSortChange).toHaveBeenCalledTimes(2);
+    expect(p.onSortChange).toHaveBeenCalledWith("random", "desc");
+  });
+
   test("with nothing set the button carries no count, and an empty list offers no random recipe", async () => {
     const user = userEvent.setup();
     await renderInRouter(<PhoneLibrary {...props({ recipes: [], filtered: true })} />);

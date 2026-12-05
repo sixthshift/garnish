@@ -17,7 +17,25 @@ export function layerColumn(layer: FacetLayer): (typeof FACET_LAYER_COLUMN)[numb
  * checked in the app, not the table (031_recipe_facet.sql).
  */
 export function selectFacets(dz: Db, recipeId: string): Facets {
-  const rows = dz.select({ layer: recipeFacet.layer, value: recipeFacet.value }).from(recipeFacet).where(eq(recipeFacet.recipeId, recipeId)).all();
+  return selectFacetsOf(dz, [recipeId]).get(recipeId)!;
+}
+
+/** `selectFacets` for many recipes in one read: every id given has an entry, its layers empty when it has none. */
+export function selectFacetsOf(dz: Db, recipeIds: readonly string[]): Map<string, Facets> {
+  const rows =
+    recipeIds.length === 0
+      ? []
+      : dz
+          .select({ recipeId: recipeFacet.recipeId, layer: recipeFacet.layer, value: recipeFacet.value })
+          .from(recipeFacet)
+          .where(inArray(recipeFacet.recipeId, [...recipeIds]))
+          .all();
+  const byRecipe = new Map<string, { layer: string; value: string }[]>(recipeIds.map((id) => [id, []]));
+  for (const row of rows) byRecipe.get(row.recipeId)?.push(row);
+  return new Map([...byRecipe].map(([id, own]) => [id, facetsOfRows(own)]));
+}
+
+function facetsOfRows(rows: readonly { layer: string; value: string }[]): Facets {
   const known = Object.fromEntries(
     FACET_LAYERS.map((layer) => [
       layer,

@@ -2,7 +2,33 @@
 // the arrow keys move the highlight and how a selected index maps onto a
 // result list.
 import { describe, expect, test } from "vitest";
-import { clampSelection, nextSearchIndex, selectedResult } from "../../src/lib/search";
+import { clampSelection, foldText, matchesSearch, nextSearchIndex, searchStem, searchTerms, selectedResult } from "../../src/lib/search";
+
+describe("the words of a search", () => {
+  test("fold case and accents in any script", () => {
+    expect(foldText("CRÈME Brûlée")).toBe("creme brulee");
+    expect(foldText("ÄPFEL")).toBe("apfel");
+  });
+
+  test("drop one common ending and a final e, never below three letters", () => {
+    expect(["braise", "braised", "braising", "braises"].map(searchStem)).toEqual(["brais", "brais", "brais", "brais"]);
+    expect(searchStem("tomatoes")).toBe("tomato");
+    expect(searchStem("berries")).toBe("berr");
+    expect(searchStem("red")).toBe("red");
+    expect(searchStem("pies")).toBe("pie");
+    expect(searchStem("seed")).toBe("seed");
+  });
+
+  test("every word must be found, each anywhere in the text, in any order", () => {
+    expect(searchTerms("  Braised, RIBS ")).toEqual(["brais", "rib"]);
+    expect(searchTerms("   ")).toEqual([]);
+    expect(matchesSearch("Braising", searchTerms("braise"))).toBe(true);
+    expect(matchesSearch("Crème fraîche", searchTerms("CRÈME"))).toBe(true);
+    expect(matchesSearch("Short ribs, braised", searchTerms("braised ribs"))).toBe(true);
+    expect(matchesSearch("Short ribs", searchTerms("braised ribs"))).toBe(false);
+    expect(matchesSearch("anything", [])).toBe(true);
+  });
+});
 
 describe("nextSearchIndex", () => {
   test("moves down and up within range", () => {

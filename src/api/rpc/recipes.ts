@@ -16,7 +16,7 @@ const recipeId = z.uuid();
  */
 export const ListRecipesInput = z
   .object({
-    /** Case-insensitive substring of the recipe name. */
+    /** Words of the recipe name, folded for case and accents and lightly stemmed (src/lib/search.ts). */
     q: z.string().optional(),
     /** Tag slug; only recipes carrying that tag. Folded into `tags`. */
     tag: z.string().optional(),
@@ -82,7 +82,7 @@ export const SetFacetsInput = z.object({ id: recipeId, facets: facetsSchema });
 /** `rating` is 0 to 5; 0 means "no rating" and clears the column to null, as pressing the current star does. */
 export const SetRatingInput = z.object({ id: recipeId, rating: z.number().min(0).max(5) });
 
-/** Card summaries, newest first by default, optionally filtered by name substring and tag slug, and sorted or shuffled per `sort`/`dir`/`seed`. */
+/** Card summaries, newest first by default, optionally filtered by words of the name and tag slug, and sorted or shuffled per `sort`/`dir`/`seed`. */
 export const listRecipes = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
   .validator(ListRecipesInput)

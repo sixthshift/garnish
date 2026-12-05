@@ -412,6 +412,44 @@ test("list returns summaries filtered by name substring and by tag slug", () => 
   expect(soup.tags).toEqual([]);
 });
 
+test("the name search folds case and accents in any script, and stems its words", () => {
+  repo.create(recipeInputSchema.parse(minimal("Crème brûlée")));
+  repo.create(recipeInputSchema.parse(minimal("Braised short ribs")));
+  repo.create(recipeInputSchema.parse(minimal("Flatbread")));
+  const found = (q: string) => repo.query({ by: "filter", q, sort: "name" }).map((r) => r.slug);
+  expect(found("CRÈME")).toEqual(["creme-brulee"]);
+  expect(found("creme brulee")).toEqual(["creme-brulee"]);
+  expect(found("braise")).toEqual(["braised-short-ribs"]);
+  expect(found("braising rib")).toEqual(["braised-short-ribs"]);
+  expect(found("bread")).toEqual(["flatbread"]);
+  expect(found("braise flatbread")).toEqual([]);
+});
+
+test("a list's summaries cost the same few reads however many recipes it holds", () => {
+  const reads = () => {
+    let n = 0;
+    const prepare = db.prepare.bind(db);
+    const query = db.query.bind(db);
+    db.prepare = ((sql: string) => {
+      n++;
+      return prepare(sql);
+    }) as typeof db.prepare;
+    db.query = ((sql: string) => {
+      n++;
+      return query(sql);
+    }) as typeof db.query;
+    repo.query({ by: "filter" });
+    db.prepare = prepare;
+    db.query = query;
+    return n;
+  };
+  repo.create(recipeInputSchema.parse(minimal("One", { tags: [weeknight] })));
+  const one = reads();
+  for (const name of ["Two", "Three", "Four", "Five", "Six"]) repo.create(recipeInputSchema.parse(minimal(name, { tags: [weeknight] })));
+  expect(reads()).toBe(one);
+  expect(repo.query({ by: "filter", sort: "name" }).map((r) => r.tags.map((t) => t.slug))).toEqual(Array(6).fill(["weeknight"]));
+});
+
 test("a summary's ingredientPreview is the first six lines, part order then row order, capped at six (M35.3)", () => {
   const doc: RecipeInput = {
     name: "Many Lines",

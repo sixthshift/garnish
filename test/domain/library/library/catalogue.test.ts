@@ -48,6 +48,13 @@ describe("catalogue", () => {
     expect(lib.search("nothing like it")).toEqual([]);
   });
 
+  test("search stems its words and folds accents: braise finds Braising, ROMAS finds Roma", () => {
+    expect(lib.search("braise").map((e) => e.slug)).toEqual(["braising"]);
+    expect(lib.search("braised").map((e) => e.slug)).toEqual(["braising"]);
+    expect(lib.search("ROMAS").map((e) => e.slug)).toEqual(["roma"]);
+    expect(lib.search("plum tomatoes").map((e) => e.slug)).toEqual(["roma"]);
+  });
+
   test("the seasons: the ingredients at their best in a month", () => {
     expect(lib.inSeason(1).map((e) => e.slug)).toEqual(["roma"]);
     expect(lib.inSeason(7)).toEqual([]);

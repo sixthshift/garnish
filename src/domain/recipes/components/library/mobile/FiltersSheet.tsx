@@ -53,6 +53,11 @@ export function FiltersSheet({ count, sort, dir, onSortChange, onRandom, onClear
               const option = SORT_OPTIONS.find((each) => sortValue(each.key, each.dir) === value);
               if (option) onSortChange(option.key, option.dir);
             }}
+            // The group ignores a tap on the chosen option; Random's is a fresh shuffle each tap, as a desktop's menu is.
+            onClick={(event) => {
+              const radio = (event.target as HTMLElement).closest('[role="radio"]');
+              if (sort === "random" && radio?.getAttribute("aria-checked") === "true") onSortChange(sort, dir);
+            }}
           />
         </section>
         {(onRandom || onClear) && (

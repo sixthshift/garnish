@@ -1,3 +1,4 @@
+import { foldText, matchesSearch, searchTerms } from "../../../lib/search";
 import { type Entry, type IngredientEntry, isFoodEntry, type Month, parentOf, type Shelf, shelfOf } from "./entry";
 import type { FoodLink, NamedFood } from "./foods";
 
@@ -106,14 +107,13 @@ export function catalogue(entries: readonly Entry[]) {
      * its summary. Empty for an empty search.
      */
     search(query: string): Entry[] {
-      const q = foldName(query);
-      if (!q) return [];
+      // Each word folded and stemmed, as the recipes' search is (src/lib/search.ts): "braise" finds Braising.
+      const terms = searchTerms(query);
+      if (terms.length === 0) return [];
       const rank = (entry: Entry): number => {
-        const name = foldName(entry.name);
-        if (name.startsWith(q)) return 0;
-        if (name.includes(q)) return 1;
-        if (isFoodEntry(entry) && (entry.aka ?? []).some((aka) => foldName(aka).includes(q))) return 2;
-        if (foldName(entry.summary).includes(q)) return 3;
+        if (matchesSearch(entry.name, terms)) return foldText(entry.name).startsWith(terms[0]!) ? 0 : 1;
+        if (isFoodEntry(entry) && (entry.aka ?? []).some((aka) => matchesSearch(aka, terms))) return 2;
+        if (matchesSearch(entry.summary, terms)) return 3;
         return -1;
       };
       return entries

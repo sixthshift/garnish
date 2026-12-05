@@ -19,6 +19,7 @@ import type { Food, Tag, Unit } from "../../../domain/recipes/reference";
 import { lazy } from "../../../lib/lazy";
 import { seededOrder } from "../../../lib/lists";
 import { slugify, uniqueSlug } from "../../../lib/names";
+import { matchesSearch, searchTerms } from "../../../lib/search";
 import { getDb } from "../../../server/core/db";
 import { type Executor, orm } from "../../connection/client";
 import { aisleRepository } from "../aisle/repo";
@@ -31,16 +32,16 @@ import { insertAlternatives, readAlternatives, type StoredAlternative } from "./
 import { facetClauses, facetCounts, selectFacets, writeFacets } from "./facets";
 import { type RecipeRecord, type RecipeStorage, recipeRecord } from "./record";
 import { ingredient, part, recipe, recipeNote, recipeTag, step, stepIngredient } from "./schema";
-import { type SummaryRow, selectTags, summarise, summaryColumns } from "./summary";
+import { type SummaryRow, selectTags, summariseAll, summaryColumns } from "./summary";
 
 // =============================================================================
 // Which recipes: the query grammar. One discriminated union for every way of
 // asking the collection, each answered as card summaries.
 // =============================================================================
 
-/** The faceted question: any combination of name substring, tags, foods and favourite, ordered by `sort`. */
+/** The faceted question: any combination of name words, tags, foods and favourite, ordered by `sort`. */
 export type RecipeFilter = {
-  /** Case-insensitive substring of the recipe name. Empty is no constraint. */
+  /** Words of the recipe name, each folded for case and accents and stemmed (`matchesSearch`). Empty is no constraint. */
   q?: string;
   /** Tag slugs; only recipes carrying them. */
   tags?: string[];
@@ -461,7 +462,10 @@ export function recipeRepository(db: Database) {
 
     const clauses: (SQL | undefined)[] = [];
 
-    if (filter.q) clauses.push(sql`instr(lower(${recipe.name}), lower(${filter.q})) > 0`);
+    // The name is matched after the query, not in it: SQLite's lower() folds ASCII alone, and the
+    // words are stemmed and folded for accents (src/lib/search.ts), the same on both sides.
+    const terms = searchTerms(filter.q ?? "");
+    const named = (rows: SummaryRow[]) => (terms.length === 0 ? rows : rows.filter((row) => matchesSearch(row.name, terms)));
 
     if (tagSlugs.length > 0) {
       if (filter.match === "all") for (const slug of tagSlugs) clauses.push(hasTag(eq(tag.slug, slug)));
@@ -488,8 +492,8 @@ export function recipeRepository(db: Database) {
     const { key: sort, dir } = resolveSort(filter.sort, filter.dir);
     const query = dz.select(summaryColumns).from(recipe).where(where);
 
-    if (sort === "random") return seededOrder(query.all(), filter.seed ?? "");
-    return query.orderBy(...orderClause(sort, dir)).all();
+    if (sort === "random") return seededOrder(named(query.all()), filter.seed ?? "");
+    return named(query.orderBy(...orderClause(sort, dir)).all());
   }
 
   // The reference questions answer "which recipes would notice if this row
@@ -571,7 +575,7 @@ export function recipeRepository(db: Database) {
      * `RecipeQuery`. With no argument, every recipe, newest first.
      */
     query(q: RecipeQuery = { by: "filter" }): RecipeSummary[] {
-      return queryRows(q).map((row) => summarise(dz, row));
+      return summariseAll(dz, queryRows(q));
     },
 
     /**

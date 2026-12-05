@@ -30,3 +30,45 @@ export function searchParam(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
 }
+
+/** Lower case and without accents, in any script ("CRÈME" is "creme"): how a search compares text. Pure. */
+export function foldText(value: string): string {
+  return value.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/** The common English endings a search word drops, longest first: "braising" and "braised" ask for "brais". */
+const ENDINGS = ["ing", "ies", "ed", "es", "s"];
+
+/**
+ * A search word cut to its stem: one common ending off, then a final "e", so
+ * "braise", "braised" and "braising" all ask for "brais". A stem is never cut
+ * shorter than three letters ("red" stays "red"). Light on purpose: the stem
+ * is looked for as the start of what it finds, so one cut a little short
+ * still finds the word. Pure.
+ */
+export function searchStem(word: string): string {
+  let stem = word;
+  const ending = ENDINGS.find((each) => stem.endsWith(each) && stem.length - each.length >= 3);
+  if (ending) stem = stem.slice(0, -ending.length);
+  if (stem.endsWith("e") && stem.length > 3) stem = stem.slice(0, -1);
+  return stem;
+}
+
+/** What a search asks for: its words folded and stemmed, blanks dropped. Empty for an empty search. Pure. */
+export function searchTerms(query: string): string[] {
+  return foldText(query)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+    .map(searchStem);
+}
+
+/**
+ * Whether `text` holds every one of `terms` (from `searchTerms`), each
+ * anywhere in it: the stem of a word inside the word ("brais" in "Braising"),
+ * and a word inside a longer one ("bread" in "Flatbread"), as the plain
+ * substring search before it did. True for no terms. Pure.
+ */
+export function matchesSearch(text: string, terms: readonly string[]): boolean {
+  const folded = foldText(text);
+  return terms.every((term) => folded.includes(term));
+}
