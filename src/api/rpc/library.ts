@@ -4,6 +4,7 @@ import library from "../../db/models/library/repo";
 import { Id } from "../../domain/recipes/reference";
 import { NotFound } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
+import { savePractice } from "../../server/import/practice";
 
 /** Every food the household has linked to the library by hand, or to none (decisions.md row 233). */
 export const listFoodLinks = createServerFn({ method: "GET" })
@@ -35,3 +36,11 @@ export const setFoodLink = createServerFn({ method: "POST" })
     if (!library.setLink(foodId, entry)) throw new NotFound("food", foodId);
     return library.links();
   });
+
+export const SavePracticeInput = z.object({ slug: Slug, index: z.number().int().nonnegative() });
+
+/** A lesson's practice recipe saved as one of the household's (row 236), as an import nobody reviews saves; the one already here when it was saved before. */
+export const savePracticeRecipe = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(SavePracticeInput)
+  .handler(async ({ data }) => savePractice(data.slug, data.index));

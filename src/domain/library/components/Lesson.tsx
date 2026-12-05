@@ -18,6 +18,7 @@ import {
   SHELF_LABEL,
   shelfOf,
 } from "../library";
+import { SavePractice } from "./SavePractice";
 
 /** What an entry is, for the line over its name: a lesson, an essay, a table. */
 export function kindLabel(entry: AnyEntry): string {
@@ -245,7 +246,7 @@ export function splitIngredient(line: string): { amount: string; food: string; p
 }
 
 /** One recipe that works the lesson: what it shows, then its ingredients beside its method on a wide screen, under it on a narrow one. */
-function PracticeRecipe({ practice, index, of }: { practice: Practice; index: number; of: number }) {
+function PracticeRecipe({ slug, practice, index, of }: { slug: string; practice: Practice; index: number; of: number }) {
   const label = "text-xs font-medium tracking-wide text-fg-subtle uppercase";
   return (
     <Card size="lg" className="flex flex-col gap-0 overflow-hidden p-0" aria-label={practice.name}>
@@ -262,6 +263,9 @@ function PracticeRecipe({ practice, index, of }: { practice: Practice; index: nu
           {plural(practice.steps.length, "step")}
         </span>
         <p className="mt-1.5 border-l-2 border-border-strong pl-3.5 font-reading text-[1.0625rem] leading-relaxed text-fg-mid italic">{practice.shows}</p>
+        <div className="mt-2.5">
+          <SavePractice slug={slug} index={index} name={practice.name} />
+        </div>
       </div>
       <div className="grid mobile:grid-cols-1 mobile:sm:grid-cols-[14rem_minmax(0,1fr)] desktop:grid-cols-[16.5rem_minmax(0,1fr)]">
         <div className="flex flex-col gap-2 bg-bg-subtle px-6 pt-4 pb-5 mobile:border-b mobile:border-border-subtle mobile:px-5 mobile:sm:border-r mobile:sm:border-b-0 desktop:border-r desktop:border-border-subtle">
@@ -310,7 +314,7 @@ export function PracticeList({ entry }: { entry: Entry }) {
   return (
     <div className="flex flex-col gap-5">
       {practice.map((each, index) => (
-        <PracticeRecipe key={each.name} practice={each} index={index} of={practice.length} />
+        <PracticeRecipe key={each.name} slug={entry.slug} practice={each} index={index} of={practice.length} />
       ))}
     </div>
   );
