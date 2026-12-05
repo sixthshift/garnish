@@ -4,10 +4,11 @@ import { Outlet, useMatches, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useHydrated } from "../../../lib/useHydrated";
 import { useLayout } from "../../../lib/useLayout";
-import { DesktopLayout } from "../../desktop/components/DesktopLayout";
+import { desktopFrame } from "../../desktop/components/DesktopLayout";
 import { TopBar } from "../../desktop/components/TopBar";
-import { MobileLayout } from "../../mobile/components/MobileLayout";
+import { mobileFrame } from "../../mobile/components/MobileLayout";
 import { APP_BAR_HEIGHT, TabBar } from "../../mobile/components/TabBar";
+import { Frame } from "./Frame";
 
 // The app's frame: a phone's layout or a desktop's (decisions.md row 206),
 // chosen by the screen. Routes opt out of the frame with `fullscreen`, true or
@@ -42,8 +43,22 @@ function NavigationProgress() {
   );
 }
 
+/**
+ * The design system's `bootstrapTheme`, guarded: it reads `localStorage`
+ * outside a try, so storage the browser blocks would throw and take the
+ * shell down. That is in the external package and cannot be fixed here; with
+ * storage blocked the theme stays as the boot script painted it.
+ */
+export function bootstrapThemeSafely(bootstrap: () => () => void = bootstrapTheme): () => void {
+  try {
+    return bootstrap();
+  } catch {
+    return () => {};
+  }
+}
+
 export function AppShell() {
-  useEffect(() => bootstrapTheme(), []);
+  useEffect(() => bootstrapThemeSafely(), []);
   // The address and the screen decide these only once the page is the
   // browser's: the shell is the same for every address (row 169).
   const hydrated = useHydrated();
@@ -71,7 +86,8 @@ export function AppShell() {
   return (
     <>
       <NavigationProgress />
-      {layout === "desktop" ? <DesktopLayout /> : <MobileLayout hideNav={hideNavRoute} />}
+      {/* One frame for both, its slots filled per layout: crossing the line swaps the bars and keeps the page mounted. */}
+      <Frame {...(layout === "desktop" ? desktopFrame() : mobileFrame(hideNavRoute))} />
     </>
   );
 }

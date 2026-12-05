@@ -35,3 +35,8 @@ export function uniqueSlug(base: string, taken: (slug: string) => boolean): stri
 export function likePattern(q: string): string {
   return `%${q.trim().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
+
+/** `text` cut to at most `max` characters, ending in "…" when it was cut. Pure. */
+export function clip(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+}

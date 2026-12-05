@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getPushPublicKey, subscribePush, unsubscribePush } from "../api/rpc/push";
+import { getPushPublicKey, hasPushSubscription, subscribePush, unsubscribePush } from "../api/rpc/push";
 import { messageFrom } from "./errors";
 import { disablePush, enablePush, type PushPorts, type PushState, pushSupported, readPushState } from "./push";
 
@@ -11,6 +11,7 @@ function browserPorts(): PushPorts {
     publicKey: async () => (await getPushPublicKey()).publicKey,
     subscribe: (subscription) => subscribePush({ data: subscription }),
     unsubscribe: (endpoint) => unsubscribePush({ data: { endpoint } }),
+    known: async (endpoint) => (await hasPushSubscription({ data: { endpoint } })).known,
   };
 }
 
@@ -25,9 +26,9 @@ export type PushAlerts = {
 };
 
 /**
- * Timer alerts on this device. Reads the browser's current answer on mount
- * (unsupported until then, and on the server), and turns them on or off
- * through the ports above.
+ * Timer alerts on this device. Reads the browser's current answer on mount,
+ * checked against the server's (unsupported until then, and on the server),
+ * and turns them on or off through the ports above.
  */
 export function usePushAlerts(): PushAlerts {
   const [state, setState] = useState<PushState>("unsupported");

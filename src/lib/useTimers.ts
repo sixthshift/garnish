@@ -3,7 +3,20 @@ import { useCallback, useEffect, useState } from "react";
 import { clearTimerAlarm, setTimerAlarm } from "../api/rpc/push";
 import { currentEndpoint } from "./push";
 import { type StorageLike, browserStorage as storageOf } from "./storage";
-import { dismissTimer, getTimers, pauseTimer, resumeTimer, startTimer, subscribeTimers, type Timer, type TimerInput, tickTimers, timerDisplay } from "./timers";
+import {
+  clearTimers,
+  dismissTimer,
+  getTimers,
+  pauseTimer,
+  resumeTimer,
+  startTimer,
+  subscribeTimers,
+  type Timer,
+  type TimerInput,
+  tickTimers,
+  timerDisplay,
+} from "./timers";
+import { toastError } from "./toast";
 
 const EMPTY: Timer[] = [];
 
@@ -38,12 +51,28 @@ export function tickTimersNow(recipeId: string, now: number = Date.now()): void 
   for (const timer of expired) announce(timer);
 }
 
+/** Whether a failed alarm has been told this page load: one toast, not one a tap. */
+let alarmFailureShown = false;
+
+/** Say once that alarms are not reaching the server; the page's own clock still rings. */
+function alarmFailed(error: unknown): void {
+  if (alarmFailureShown) return;
+  alarmFailureShown = true;
+  toastError("Timer alert not set", error);
+}
+
+/** For tests: forget that a failure was told. */
+export function resetAlarmFailure(): void {
+  alarmFailureShown = false;
+}
+
 /**
  * Tell the server about a timer, when this device has alerts on: a running
  * one is an alarm to fire at its end, a paused or dismissed one is an alarm
  * to drop. Fire and forget — the page's own tick still rings the toast, and
  * a device without a subscription (alerts off, dev, no push) sends nothing.
- * Never rejects.
+ * A failure, or a server that no longer knows the device, is told once a
+ * page load as a toast, so alarms do not stop in silence. Never rejects.
  */
 export async function syncAlarm(recipeId: string, id: string, navigatorLike: Parameters<typeof currentEndpoint>[0], url: string): Promise<void> {
   try {
@@ -52,13 +81,32 @@ export async function syncAlarm(recipeId: string, id: string, navigatorLike: Par
     const storage = browserStorage();
     const timer = storage ? getTimers(storage, recipeId).find((candidate) => candidate.id === id) : undefined;
     if (timer && !timer.done && timer.endsAt !== null) {
-      await setTimerAlarm({ data: { endpoint, timerId: id, label: timer.label, url, endsAt: timer.endsAt } });
+      const { set } = await setTimerAlarm({ data: { endpoint, timerId: id, label: timer.label, url, endsAt: timer.endsAt } });
+      if (!set) alarmFailed(new Error("This device's alerts have lapsed. Open Settings to turn them back on."));
     } else {
       await clearTimerAlarm({ data: { endpoint, timerId: id } });
     }
-  } catch {
-    // The page's own clock is the one that must not fail; the push is a courtesy.
+  } catch (error) {
+    // The page's own clock is the one that must not fail; the push is a courtesy, but a broken one is said.
+    alarmFailed(error);
   }
+}
+
+/**
+ * Drop every timer for `recipeId` in the browser's own storage, notifying
+ * every reader, and each one's alarm on the server: what finishing or
+ * discarding a cook does, so nothing rings for a dinner already eaten.
+ * No-op on the server. The alarms are fire and forget, as `syncAlarm`.
+ */
+export function clearTimersNow(
+  recipeId: string,
+  navigatorLike: Parameters<typeof currentEndpoint>[0] = typeof navigator === "undefined" ? undefined : navigator
+): void {
+  const storage = browserStorage();
+  if (!storage) return;
+  const cleared = getTimers(storage, recipeId);
+  clearTimers(storage, recipeId);
+  for (const timer of cleared) void syncAlarm(recipeId, timer.id, navigatorLike, "/");
 }
 
 /** The page to open from a notification: this one. Server-safe. */

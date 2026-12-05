@@ -1,4 +1,5 @@
 import { clearTicksNow } from "../../../../lib/useTicks";
+import { clearTimersNow } from "../../../../lib/useTimers";
 import type { TimelineEvent, TimelineEventInput } from "../../recipe";
 
 /** What one logged cook writes: the event and an optional photo. */
@@ -23,13 +24,23 @@ export async function saveCook({ recipeId, event, photo }: CookSave, writes: Coo
 }
 
 /**
- * `saveCook`, then clear the recipe's ticks: a logged cook is a fresh
- * start next time, so the ingredient and step ticks from this session are
- * wiped once the event is safely saved — not before, so a failed save leaves
- * them for another attempt.
+ * Clear what this tab kept for a cook of `recipeId`: the ingredient and step
+ * ticks, and the timers with their server alarms. What finishing or
+ * discarding a cook leaves behind: a fresh start next time.
  */
-export async function saveCookAndClearTicks(save: CookSave, writes: CookWrites): Promise<TimelineEvent> {
+export function clearCook(recipeId: string): void {
+  clearTicksNow(recipeId);
+  clearTimersNow(recipeId);
+}
+
+/**
+ * `saveCook`, then clear the recipe's ticks and timers (`clearCook`): a
+ * logged cook is a fresh start next time, so they are wiped once the event
+ * is safely saved — not before, so a failed save leaves them for another
+ * attempt.
+ */
+export async function saveCookAndClear(save: CookSave, writes: CookWrites): Promise<TimelineEvent> {
   const created = await saveCook(save, writes);
-  clearTicksNow(save.recipeId);
+  clearCook(save.recipeId);
   return created;
 }

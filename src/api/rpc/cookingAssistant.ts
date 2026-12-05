@@ -4,6 +4,7 @@ import cooking from "../../db/models/cooking/repo";
 import recipes from "../../db/models/recipe/repo";
 import { adjustmentSchema, type CookMessage, type Suggestion, sessionSuggestions, withAdjustments } from "../../domain/recipes/cooking";
 import { scaledForServings, withChoices } from "../../domain/recipes/recipe";
+import { clip } from "../../lib/names";
 import { runAssistant, runSuggestions } from "../../server/ai/cooking";
 import ai from "../../server/ai/provider";
 import { NotFound } from "../../server/core/errors";
@@ -19,7 +20,8 @@ export const AskCookingInput = z.object({
     doneStepIds: z.array(z.string()).max(500).default([]),
     nowStepId: z.string().nullable().default(null),
     timers: z
-      .array(z.object({ label: z.string().max(200), remaining: z.string().max(20) }))
+      // A label is a step's text, which can be long: cut, not refused, so a long step's timer never fails the question.
+      .array(z.object({ label: z.string().transform((label) => clip(label, 200)), remaining: z.string().max(20) }))
       .max(20)
       .default([]),
   }),

@@ -5,13 +5,14 @@
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { saveCook, saveCookAndClearTicks } from "../../../../../src/domain/recipes/components/recipe/saveCook";
+import { clearCook, saveCook, saveCookAndClear } from "../../../../../src/domain/recipes/components/recipe/saveCook";
 import { saveQuickEdit } from "../../../../../src/domain/recipes/components/recipe/saveQuickEdit";
 import { TimelineList } from "../../../../../src/domain/recipes/components/recipe/Timeline";
 import { offersSaveAsNote, withNoteFromCook } from "../../../../../src/domain/recipes/components/recipe/timelineNotes";
 import type { Recipe, TimelineEvent } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { getTicks, setIngredientTicked } from "../../../../../src/lib/ticks";
+import { getTimers, startTimer } from "../../../../../src/lib/timers";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
 
 // `updateRecipe` is the only server call `saveQuickEdit` makes; kept here so
@@ -170,7 +171,7 @@ describe("saveCook", () => {
   });
 });
 
-describe("saveCookAndClearTicks (M25.6)", () => {
+describe("saveCookAndClear (M25.6)", () => {
   const input = { occurredOn: "2026-09-11", message: "Crispier at 220.", image: null, servings: null };
   const writes = () => ({
     createEvent: vi.fn().mockResolvedValue(event()),
@@ -183,7 +184,7 @@ describe("saveCookAndClearTicks (M25.6)", () => {
     setIngredientTicked(storage, recipeId, ING_A, true);
     (globalThis as { window?: unknown }).window = { sessionStorage: storage };
 
-    const created = await saveCookAndClearTicks({ recipeId, event: input, photo: null }, writes());
+    const created = await saveCookAndClear({ recipeId, event: input, photo: null }, writes());
 
     expect(created.id).toBe(event().id);
     expect(getTicks(storage, recipeId)).toEqual({ ingredients: [], steps: [] });
@@ -195,9 +196,36 @@ describe("saveCookAndClearTicks (M25.6)", () => {
     setIngredientTicked(storage, otherRecipeId, ING_A, true);
     (globalThis as { window?: unknown }).window = { sessionStorage: storage };
 
-    await saveCookAndClearTicks({ recipeId, event: input, photo: null }, writes());
+    await saveCookAndClear({ recipeId, event: input, photo: null }, writes());
 
     expect(getTicks(storage, otherRecipeId).ingredients).toEqual([ING_A]);
+  });
+
+  test("a successful save clears the recipe's timers too", async () => {
+    const storage = fakeStorage();
+    startTimer(storage, recipeId, { id: "t", label: "Boil", seconds: 60 }, Date.now());
+    (globalThis as { window?: unknown }).window = { sessionStorage: storage };
+
+    await saveCookAndClear({ recipeId, event: input, photo: null }, writes());
+
+    expect(getTimers(storage, recipeId)).toEqual([]);
+  });
+});
+
+describe("clearCook", () => {
+  test("clears the recipe's ticks and timers, and only that recipe's", () => {
+    const otherRecipeId = "33333333-3333-4333-8333-333333333333";
+    const storage = fakeStorage();
+    setIngredientTicked(storage, recipeId, "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", true);
+    startTimer(storage, recipeId, { id: "t", label: "Boil", seconds: 60 }, Date.now());
+    startTimer(storage, otherRecipeId, { id: "t", label: "Boil", seconds: 60 }, Date.now());
+    (globalThis as { window?: unknown }).window = { sessionStorage: storage };
+
+    clearCook(recipeId);
+
+    expect(getTicks(storage, recipeId)).toEqual({ ingredients: [], steps: [] });
+    expect(getTimers(storage, recipeId)).toEqual([]);
+    expect(getTimers(storage, otherRecipeId)).toHaveLength(1);
   });
 });
 

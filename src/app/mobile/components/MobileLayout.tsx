@@ -1,5 +1,5 @@
 import { cn } from "@sixthshift/design-system/utils";
-import { Outlet } from "@tanstack/react-router";
+import { Frame, type FrameParts } from "../../components/layout/Frame";
 import { APP_BAR_HEIGHT, TabBar } from "./TabBar";
 
 /**
@@ -11,16 +11,16 @@ import { APP_BAR_HEIGHT, TabBar } from "./TabBar";
  * page pads that much more and what floats above the bar (the trolley, Start
  * cooking, the search, the fill pill) clears the sprig too.
  */
+export function mobileFrame(hideNav: boolean): FrameParts {
+  return {
+    className: hideNav ? "[--app-bar:0px]" : cn(APP_BAR_HEIGHT, "[--app-bar-rise:1.25rem]"),
+    // The sprig rises 1.25rem above the bar (`-mt-5`), so the page's foot clears it too.
+    mainClassName: hideNav ? "pb-(--app-bar)" : "pb-[calc(var(--app-bar)+var(--app-bar-rise))]",
+    foot: hideNav ? null : <TabBar />,
+  };
+}
+
+/** A phone's layout on its own, for a test that draws no shell. */
 export function MobileLayout({ hideNav }: { hideNav: boolean }) {
-  return (
-    <div className={cn("flex min-h-dvh flex-col bg-bg-subtle text-fg-normal", hideNav ? "[--app-bar:0px]" : cn(APP_BAR_HEIGHT, "[--app-bar-rise:1.25rem]"))}>
-      {/* `min-w-0`: as a flex child its minimum width is otherwise its content's, so one wide child (a
-          scrolling tab strip, a table) widens the page instead of scrolling or wrapping (design-language rule 6). */}
-      {/* The sprig rises 1.25rem above the bar (`-mt-5`), so the page's foot clears it too. */}
-      <main className={cn("min-w-0 flex-1", hideNav ? "pb-(--app-bar)" : "pb-[calc(var(--app-bar)+var(--app-bar-rise))]")}>
-        <Outlet />
-      </main>
-      {!hideNav && <TabBar />}
-    </div>
-  );
+  return <Frame {...mobileFrame(hideNav)} />;
 }

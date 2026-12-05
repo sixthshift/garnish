@@ -15,7 +15,18 @@ export type RegistrationLike = {
   /** The worker currently downloading, during `updatefound`. */
   installing?: ServiceWorkerLike | null;
   addEventListener: (type: "updatefound", listener: () => void) => void;
+  /** Ask the server for a newer `/sw.js`. Absent in the older fakes tests pass. */
+  update?: () => Promise<unknown>;
 };
+
+/** The slice of `document` the foreground check reads. */
+export type VisibilityLike = {
+  visibilityState: string;
+  addEventListener: (type: "visibilitychange", listener: () => void) => void;
+};
+
+/** How long the foreground check waits between asks: a phone left open on a recipe is not polled. */
+export const UPDATE_CHECK_MS = 30 * 60 * 1000;
 
 /** The slice of `navigator.serviceWorker`. Everything but `register` is absent in the older fakes tests pass. */
 export type ServiceWorkerContainerLike = {
@@ -38,6 +49,10 @@ export type RegisterOptions = {
   onUpdateReady?: (waiting: ServiceWorkerLike) => void;
   /** How the page reloads once the new worker takes over. Defaults to `location.reload()`. */
   reload?: () => void;
+  /** Whose return to the foreground asks for a new version. Defaults to `document`. */
+  visibility?: VisibilityLike;
+  /** The clock the foreground check throttles by. Defaults to `Date.now`. */
+  now?: () => number;
 };
 
 /** A registration object, or nothing when `register` resolved to something else. Pure. */
@@ -69,6 +84,28 @@ export function watchForUpdate(registration: RegistrationLike, hasController: ()
     installing.addEventListener("statechange", () => {
       if (installing.state === "installed" && hasController()) ready(installing);
     });
+  });
+}
+
+/**
+ * Ask for a new version each time the page comes back to the foreground, at
+ * most once every `intervalMs`. The browser checks `/sw.js` only on a
+ * navigation, and a phone that keeps garnish open never navigates, so
+ * without this a deploy would never reach it. The registration itself has
+ * just checked, so the first ask waits a full interval. Never throws.
+ */
+export function checkOnForeground(registration: RegistrationLike, visibility: VisibilityLike, now: () => number, intervalMs: number = UPDATE_CHECK_MS): void {
+  const update = registration.update;
+  if (!update) return;
+  let last = now();
+  visibility.addEventListener("visibilitychange", () => {
+    if (visibility.visibilityState !== "visible" || now() - last < intervalMs) return;
+    last = now();
+    try {
+      void Promise.resolve(update.call(registration)).catch(() => {});
+    } catch {
+      // Offline or unsupported: the next return tries again.
+    }
   });
 }
 
@@ -111,7 +148,8 @@ function reloadPage(): void {
 
 /**
  * Register `/sw.js` at scope `/` when `production` and the API exists, and
- * watch that registration for a new version (`options.onUpdateReady`).
+ * watch that registration for a new version (`options.onUpdateReady`),
+ * asking for one whenever the page returns to the foreground.
  * Returns whether a registration was attempted. Never throws or rejects.
  */
 export function registerServiceWorker(navigatorLike: ServiceWorkerNavigatorLike | undefined, production: boolean, options: RegisterOptions = {}): boolean {
@@ -125,6 +163,8 @@ export function registerServiceWorker(navigatorLike: ServiceWorkerNavigatorLike 
         if (!registration || options.onUpdateReady === undefined) return;
         watchForUpdate(registration, () => api.controller != null, options.onUpdateReady);
         reloadOnControllerChange(api, options.reload ?? reloadPage);
+        const visibility = options.visibility ?? (typeof document === "undefined" ? undefined : document);
+        if (visibility) checkOnForeground(registration, visibility, options.now ?? Date.now);
       })
       .catch(() => {});
   } catch {

@@ -29,6 +29,8 @@ export type PushPorts = {
   publicKey: () => Promise<string>;
   subscribe: (subscription: SubscriptionJson) => Promise<unknown>;
   unsubscribe: (endpoint: string) => Promise<unknown>;
+  /** Whether the server still keeps `endpoint`: it forgets one the push service says is gone. */
+  known: (endpoint: string) => Promise<boolean>;
 };
 
 /** Where the toggle stands. `denied` is the browser's answer and is undone only in its settings. */
@@ -65,11 +67,32 @@ export function pushSupported(windowLike: { Notification?: unknown; PushManager?
   );
 }
 
-/** The state to show: what the browser already holds, and whether it has said no. */
-export async function readPushState(ports: Pick<PushPorts, "pushManager">, permission: string): Promise<PushState> {
+/**
+ * The state to show: what the browser already holds, whether it has said no,
+ * and whether the server still knows the subscription. The server forgets a
+ * device the push service reported gone (404 or 410), and a browser can keep
+ * the dead subscription; showing "on" over it would let alarms stop in
+ * silence. So a subscription the server does not know is dropped and, where
+ * permission stands, replaced by a fresh one (a new endpoint) the server is
+ * told about; if that fails the state is "off", the truth.
+ */
+export async function readPushState(ports: PushPorts, permission: string): Promise<PushState> {
   if (permission === "denied") return "denied";
-  const subscription = await ports.pushManager().then((manager) => manager.getSubscription());
-  return subscription ? "on" : "off";
+  const manager = await ports.pushManager();
+  const subscription = await manager.getSubscription();
+  if (!subscription) return "off";
+  if (await ports.known(subscription.endpoint)) return "on";
+  try {
+    await subscription.unsubscribe();
+    if (permission !== "granted") return "off";
+    const fresh = await manager.subscribe({ userVisibleOnly: true, applicationServerKey: applicationServerKey(await ports.publicKey()) });
+    const json = subscriptionJson(fresh);
+    if (!json) return "off";
+    await ports.subscribe(json);
+    return "on";
+  } catch {
+    return "off";
+  }
 }
 
 /**

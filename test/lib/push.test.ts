@@ -44,7 +44,7 @@ function fakeManager(existing: PushSubscriptionLike | null = null) {
   return manager;
 }
 
-function ports(manager: PushManagerLike, permission = "granted"): PushPorts & { server: string[] } {
+function ports(manager: PushManagerLike, permission = "granted", known = true): PushPorts & { server: string[] } {
   const server: string[] = [];
   return {
     server,
@@ -53,6 +53,7 @@ function ports(manager: PushManagerLike, permission = "granted"): PushPorts & { 
     publicKey: async () => "BAAA",
     subscribe: async (subscription) => void server.push(`subscribe ${subscription.endpoint} ${subscription.keys.p256dh}/${subscription.keys.auth}`),
     unsubscribe: async (endpoint) => void server.push(`unsubscribe ${endpoint}`),
+    known: async () => known,
   };
 }
 
@@ -81,6 +82,32 @@ describe("readPushState", () => {
     expect(await readPushState(ports(fakeManager()), "denied")).toBe("denied");
     expect(await readPushState(ports(fakeManager()), "default")).toBe("off");
     expect(await readPushState(ports(fakeManager(fakeSubscription())), "granted")).toBe("on");
+  });
+
+  test("a subscription the server forgot is replaced by a fresh one the server is told about", async () => {
+    const dead = fakeSubscription("https://push.example/dead");
+    const manager = fakeManager(dead);
+    const p = ports(manager, "granted", false);
+    expect(await readPushState(p, "granted")).toBe("on");
+    expect(dead.gone).toBe(true);
+    expect(manager.subscribed).toBe(1);
+    expect(p.server).toEqual(["subscribe https://push.example/a p/a"]);
+  });
+
+  test("a forgotten subscription without permission to replace it reads off, not on", async () => {
+    const dead = fakeSubscription("https://push.example/dead");
+    const manager = fakeManager(dead);
+    expect(await readPushState(ports(manager, "default", false), "default")).toBe("off");
+    expect(dead.gone).toBe(true);
+    expect(manager.subscribed).toBe(0);
+  });
+
+  test("a failed replacement reads off", async () => {
+    const manager = fakeManager(fakeSubscription("https://push.example/dead"));
+    manager.subscribe = async () => {
+      throw new Error("push service down");
+    };
+    expect(await readPushState(ports(manager, "granted", false), "granted")).toBe("off");
   });
 });
 

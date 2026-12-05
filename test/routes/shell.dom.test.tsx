@@ -11,7 +11,7 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { AppShell } from "../../src/app/components/layout/AppShell";
+import { AppShell, bootstrapThemeSafely } from "../../src/app/components/layout/AppShell";
 import { atDesktop, resizeTo } from "../helpers/layout";
 
 function shellAt(path: string) {
@@ -85,6 +85,25 @@ test("crossing the line swaps the layout and keeps the page", async () => {
   await waitFor(() => expect(screen.getByRole("navigation", { name: "Main" }).closest("header")).not.toBeNull());
   expect(screen.getByRole("heading", { name: "/" })).toBeInTheDocument();
   resizeTo(390);
+});
+
+test("crossing the line keeps the page mounted: the same element, not a fresh one", async () => {
+  shellAt("/");
+  const before = await screen.findByRole("heading", { name: "/" });
+  resizeTo(1440);
+  await waitFor(() => expect(screen.getByRole("navigation", { name: "Main" }).closest("header")).not.toBeNull());
+  expect(screen.getByRole("heading", { name: "/" })).toBe(before);
+  resizeTo(390);
+  await waitFor(() => expect(screen.getByRole("navigation", { name: "Main" }).closest("header")).toBeNull());
+  expect(screen.getByRole("heading", { name: "/" })).toBe(before);
+});
+
+test("blocked storage in the design system's theme bootstrap does not take the shell down", () => {
+  const cleanup = bootstrapThemeSafely(() => {
+    throw new DOMException("blocked", "SecurityError");
+  });
+  expect(cleanup).toBeTypeOf("function");
+  expect(() => cleanup()).not.toThrow();
 });
 
 describe("on a desktop", () => {

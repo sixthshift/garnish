@@ -1,6 +1,6 @@
 // Service worker registration guard: production only, only where the API exists.
 import { expect, test, vi } from "vitest";
-import { registerServiceWorker, reloadOnControllerChange, SW_URL, updateNotice, watchForUpdate } from "../../src/lib/sw";
+import { checkOnForeground, registerServiceWorker, reloadOnControllerChange, SW_URL, UPDATE_CHECK_MS, updateNotice, watchForUpdate } from "../../src/lib/sw";
 import { SKIP_WAITING } from "../../src/sw/message";
 
 test("registers /sw.js at scope / in production when navigator.serviceWorker exists", () => {
@@ -156,4 +156,80 @@ test("a register that resolves to something other than a registration is no upda
   expect(registerServiceWorker({ serviceWorker: { register: async () => undefined } }, true, { onUpdateReady })).toBe(true);
   await Promise.resolve();
   expect(onUpdateReady).not.toHaveBeenCalled();
+});
+
+// The foreground check: a phone that keeps garnish open never navigates, so
+// the browser never looks for a new /sw.js unless the page asks.
+function fakeVisibility() {
+  const listeners: (() => void)[] = [];
+  const visibility = {
+    visibilityState: "visible",
+    addEventListener: (_type: "visibilitychange", listener: () => void) => void listeners.push(listener),
+    set: (state: string) => {
+      visibility.visibilityState = state;
+      for (const listener of listeners) listener();
+    },
+  };
+  return visibility;
+}
+
+test("returning to the foreground asks for a new version, at most once an interval", () => {
+  let clock = 0;
+  const update = vi.fn(async () => undefined);
+  const visibility = fakeVisibility();
+  checkOnForeground({ ...fakeRegistration(), update }, visibility, () => clock);
+
+  visibility.set("hidden");
+  visibility.set("visible");
+  expect(update).not.toHaveBeenCalled(); // registering has just checked
+
+  clock = UPDATE_CHECK_MS;
+  visibility.set("hidden");
+  expect(update).not.toHaveBeenCalled(); // going away is not coming back
+  visibility.set("visible");
+  expect(update).toHaveBeenCalledTimes(1);
+
+  clock += UPDATE_CHECK_MS - 1;
+  visibility.set("visible");
+  expect(update).toHaveBeenCalledTimes(1);
+  clock += 1;
+  visibility.set("visible");
+  expect(update).toHaveBeenCalledTimes(2);
+});
+
+test("a failing or missing update never surfaces", async () => {
+  let clock = 0;
+  const visibility = fakeVisibility();
+  checkOnForeground({ ...fakeRegistration(), update: async () => Promise.reject(new Error("offline")) }, visibility, () => clock);
+  checkOnForeground(
+    {
+      ...fakeRegistration(),
+      update: () => {
+        throw new Error("sync");
+      },
+    },
+    visibility,
+    () => clock
+  );
+  checkOnForeground(fakeRegistration(), visibility, () => clock);
+  clock = UPDATE_CHECK_MS;
+  expect(() => visibility.set("visible")).not.toThrow();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+});
+
+test("registering wires the foreground check to the registration", async () => {
+  let clock = 0;
+  const update = vi.fn(async () => undefined);
+  const visibility = fakeVisibility();
+  const registration = { ...fakeRegistration(), update };
+  registerServiceWorker({ serviceWorker: { register: async () => registration, controller: fakeWorker("activated") } }, true, {
+    onUpdateReady: vi.fn(),
+    visibility,
+    now: () => clock,
+  });
+  await Promise.resolve();
+  await Promise.resolve();
+  clock = UPDATE_CHECK_MS;
+  visibility.set("visible");
+  expect(update).toHaveBeenCalledTimes(1);
 });

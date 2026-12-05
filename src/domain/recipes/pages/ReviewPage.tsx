@@ -23,7 +23,7 @@ import { uploadTimelineImage } from "../../../lib/images";
 import { toastError } from "../../../lib/toast";
 import { todayIso } from "../../plan/plan";
 import { SuggestionCard } from "../components/cooking/SuggestionCard";
-import { saveCookAndClearTicks } from "../components/recipe/saveCook";
+import { clearCook, saveCookAndClear } from "../components/recipe/saveCook";
 import { type Decision, onceNote, type Suggestion, viewSuggestion } from "../cooking";
 
 const route = getRouteApi("/recipes/$slug/review");
@@ -92,7 +92,7 @@ export function ReviewPage() {
     try {
       // Logged once: a retry after a failed keep does not log the cook again.
       if (!logged) {
-        await saveCookAndClearTicks(
+        await saveCookAndClear(
           { recipeId: recipe.id, event: { occurredOn, message: (comment ?? autoComment).trim(), image: null, servings }, photo },
           { createEvent: (recipeId, event) => createTimelineEvent({ data: { recipeId, event } }), uploadPhoto: uploadTimelineImage }
         );
@@ -118,6 +118,7 @@ export function ReviewPage() {
     setBusy(true);
     try {
       await discardCooking({ data: { recipeId: recipe.id } });
+      clearCook(recipe.id);
       await router.invalidate();
       await navigate({ to: "/recipes/$slug", params: { slug: recipe.slug } });
     } catch (cause) {

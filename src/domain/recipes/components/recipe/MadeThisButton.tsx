@@ -8,7 +8,7 @@ import { useMutate } from "../../../../lib/mutate";
 import { toastError } from "../../../../lib/toast";
 import type { Recipe, TimelineEventInput } from "../../recipe";
 import { MadeThisSheet } from "./MadeThisSheet";
-import { saveCookAndClearTicks } from "./saveCook";
+import { saveCookAndClear } from "./saveCook";
 
 export type MadeThisButtonProps = {
   recipe: Pick<Recipe, "id" | "name" | "recipeServings">;
@@ -26,7 +26,7 @@ export function MadeThisButton({ recipe, defaultMessage }: MadeThisButtonProps) 
     setSaving(true);
     try {
       const event = await mutate(() =>
-        saveCookAndClearTicks(
+        saveCookAndClear(
           { recipeId: recipe.id, event: input, photo },
           {
             createEvent: (recipeId, created) => createTimelineEvent({ data: { recipeId, event: created } }),
