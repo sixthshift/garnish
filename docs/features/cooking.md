@@ -134,7 +134,7 @@ The important field is `endsAt`, the moment it finishes. Nothing counts down. On
 
 ### ④ The timer's end goes to the server
 
-Every start, pause, resume and dismiss also calls `syncAlarm` (`src/lib/useTimers.ts`). If this device has timer alerts turned on (Settings › Alerts, below), it asks the browser for its push address and tells the server: a running timer becomes an alarm at its end (`setTimerAlarm`), a paused or dismissed one drops its alarm (`clearTimerAlarm`). If alerts are off, nothing is sent. Either way the call never holds up the page: a failure is swallowed, because the page's own clock is the one that must not fail.
+Every start, pause, resume and dismiss also calls `syncAlarm` (`src/lib/useTimers.ts`). If this device has timer alerts turned on (Settings › Alerts, below), it asks the browser for its push address and tells the server: a running timer becomes an alarm at its end (`setTimerAlarm`), a paused or dismissed one drops its alarm (`clearTimerAlarm`). If alerts are off, nothing is sent. Either way the call never holds up the page, because the page's own clock is the one that must not fail. A failure is not silent, though: the first one in a page load shows one toast, "Timer alert not set", and later ones say nothing more (`alarmFailed`). The same toast appears when the server answers that it no longer knows this device (`setTimerAlarm` returns `set: false`), with a line saying to turn alerts back on in Settings.
 
 The server keeps one row per device and timer:
 
@@ -271,7 +271,7 @@ Noted: Kids happy with one chilli.
 
 **Save** then does, in order:
 
-1. Logs the cook (date, comment, servings, then the photo under the new log entry), and on success clears this tab's ticks, so the next cook starts fresh (`saveCookAndClearTicks`).
+1. Logs the cook (date, comment, servings, then the photo under the new log entry), and on success clears this tab's ticks and timers, and each timer's alarm on the server, so the next cook starts fresh and nothing rings for a dinner already eaten (`saveCookAndClear`, which calls `clearCook`). If the cook is logged but its photo fails to upload, the page keeps the logged entry (`CookPhotoError` carries it) and says so; pressing Save again uploads the photo onto that entry instead of logging the cook a second time.
 2. Saves the rating if it changed.
 3. Calls `finishCooking` with each change and its decision. The server writes the Keep and Alternative ones into the recipe in one update, through the same validation as the editor's Save, and deletes the session. A swap's food is found by name or made; its unit is only found, and a unit it cannot find is put at the front of the line's note so the words are not lost.
 
@@ -283,13 +283,13 @@ After Save in this run, step 3 reads "…simmer for **30** minutes…", the chil
 
 **No model.** The page offers **Note** instead of Ask: a box whose words are saved for the review, and the list of what has been noted and changed so far, each change with Put back (`CookingNotes`). Without the assistant, nothing on the page creates adjustments, so the review shows only the notes in its comment. Which screens offer a model is explained in [ai.md](ai.md).
 
-**Timer alerts off.** Timers work the same on the page; only the push is missing, so a timer that ends while the screen is off is noticed when the page comes back. Alerts are turned on per device in Settings › Alerts (`TimerAlerts`, `usePushAlerts`, `src/lib/push.ts`): the switch asks the browser for permission to notify, subscribes with the server's public key (`getPushPublicKey`), and sends the subscription to the server (`subscribePush`). Off unsubscribes the browser and makes the server forget the device and its alarms.
+**Timer alerts off.** Timers work the same on the page; only the push is missing, so a timer that ends while the screen is off is noticed when the page comes back. Alerts are turned on per device in Settings › Alerts (`TimerAlerts`, `usePushAlerts`, `src/lib/push.ts`): the switch asks the browser for permission to notify, subscribes with the server's public key (`getPushPublicKey`), and sends the subscription to the server (`subscribePush`). Off unsubscribes the browser and makes the server forget the device and its alarms. Each time Settings › Alerts opens, the switch checks with the server that it still knows this device (`hasPushSubscription`); see "A device that has gone away" below.
 
 **Leaving and coming back.** ✕ in the header goes back to the plain recipe page and keeps the session. The page's Start cooking then reads **Resume cooking**, and resuming takes the servings and choices the session began at if the address does not give them.
 
-**A session left too long.** A session untouched for two days is not resumed quietly (`isStale`, `STALE_SESSION_MS`). The cooking page says when it was started and offers **Review it** or **Start again**; Start again begins a fresh session.
+**A session left too long.** A session untouched for two days is not resumed quietly (`isStale`, `STALE_SESSION_MS`). The cooking page says when it was started and offers **Review it** or **Start again**; Start again begins a fresh session and clears the old one's ticks, timers and alarms (`clearCook`).
 
-**Discard.** The review's **Discard** deletes the session and everything in it, without logging a cook. It leaves the tab's ticks and timers as they are.
+**Discard.** The review's **Discard** deletes the session and everything in it, without logging a cook. Like Save, it then clears the tab's ticks and timers and the timers' alarms on the server (`clearCook`).
 
 **Another device.** A second phone or a laptop opening the same recipe with `?cooking` sees the same session: the changes, notes and conversation. It does not see the first phone's ticks or timers, which never left that tab. There is one session per recipe, so two people cooking the same recipe on two devices share it.
 
@@ -334,7 +334,7 @@ Ticks and timers stay in the tab because they describe this pan on this stove. T
 - **iPhone.** iOS offers push only to a site added to the home screen, so in a plain Safari tab Settings › Alerts says "Not available here" and suggests adding it first. Once added, the push is delivered to the service worker, not the page, so it arrives whether or not the app is still running.
 - **The server is down when a timer ends.** The alarm stays in the table. At boot the server re-arms the clock (`alarms.arm()` in `src/server.ts`), and anything already due is sent at once, late. An alarm more than an hour past its end is dropped unsent: a "Timer done" for last night's pasta is noise (`STALE_MS`). The push service applies the same hour to a phone it cannot reach (`TTL`).
 - **The server cannot reach the internet.** The push is a POST from garnish to Google's or Apple's push service, so the server needs outbound HTTPS. A failed send is not retried.
-- **A device that has gone away.** If the push service answers 404 or 410, the subscription no longer exists, and the server forgets the device and its alarms. The phone's switch may still read on, because it shows what the browser holds; turning it off and on again subscribes afresh.
+- **A device that has gone away.** If the push service answers 404 or 410, the subscription no longer exists, and the server forgets the device and its alarms. The browser may still hold the dead subscription, so the switch does not trust it: it asks the server (`hasPushSubscription`), and when the server does not know the device it drops the browser's copy and, if notification permission still stands, subscribes afresh without asking and tells the server; otherwise the switch reads off (`readPushState` in `src/lib/push.ts`). A timer started before that check meets the server's refusal and shows the "Timer alert not set" toast.
 - **A new database.** A fresh `DATA_DIR` makes a new key pair, and every phone's subscription was made with the old public key. Turning alerts off and on, on each device, makes a subscription with the new key.
 - **The model fails or is slow.** The chat shows the error and puts the question back in the box. At the review, the suggestions fall back to tonight's changes with a warning. Finishing never depends on the model.
 - **Voice fails.** The browser's speech service may be unreachable (Chrome sends speech to Google; Brave, Arc and Chromium cannot), and the message names the browser's own reason: *"Voice couldn't reach the browser's speech service (the browser said: network)…"*. Typing still works.
@@ -348,7 +348,7 @@ Ticks and timers stay in the tab because they describe this pan on this stove. T
 - A timer is only what the step's text says. "3 m" is not read as minutes, and a step with no time written in it has no chip.
 - The assistant sees the last twelve turns of the conversation, offers at most three changes per answer, and the review at most six suggestions from the model (plus any taken change the model left out).
 - An amount change needs an amount: a line with no quantity ("salt, to taste") can be swapped or left out but not given a new amount.
-- A timer's label is its step's whole text, and the server caps it twice: an alarm label over 500 characters is refused, so that timer gets no push (silently), and a question to the assistant is refused outright while a running timer's label is over 200 characters (*"Too big: expected string to have <=200 characters"*, captured), so a long step's timer stops the assistant answering until it is dismissed.
+- A timer's label is its step's whole text, and the server cuts it rather than refusing it: to 500 characters for an alarm and to 200 for each running timer the assistant is told about, ending in "…" (`clip` in `src/lib/names.ts`). A notification shows far less than 500 anyway.
 - Push needs the service worker, so it does not work under the development server.
 
 ---
@@ -362,7 +362,7 @@ src/domain/recipes/routes/recipeIndex.ts       ?cooking in the search, fullscree
 src/domain/recipes/routes/review.ts            the review's loader: the session and tonight's changes as suggestions
 
 src/domain/recipes/components/cooking/
-  CookingHeader.tsx                            the one header line, ✕ and Finish
+  CookingHeader.tsx                            the one header line: ✕, the name, Cooking, the servings; Finish on a desktop
   mobile/PhoneCooking.tsx, desktop/CookingSpread.tsx   the two cooking layouts
   CookingContext.tsx                           the Now step, tonight's marks, the timer-again note
   useCookingSession.ts                         begins a session when cooking has none
@@ -372,7 +372,7 @@ src/domain/recipes/components/cooking/
 src/domain/recipes/components/recipe/
   StepCard.tsx, TimerChip.tsx, TimerStrip.tsx  chips under a step, the strip of running timers
   IngredientRow.tsx                            the tick box and the tonight mark
-  saveCook.ts                                  log a cook, then clear the ticks
+  saveCook.ts                                  log a cook (CookPhotoError), then clearCook: ticks, timers, alarms
 
 src/domain/recipes/cooking/                    the session's rules, no React and no database
   session.ts                                   the session and the five kinds of adjustment (zod)
@@ -383,14 +383,14 @@ src/domain/recipes/cooking/                    the session's rules, no React and
 src/domain/recipes/recipe/durations.ts         durations found in step text
 
 src/lib/ticks.ts, useTicks.ts                  ticks in sessionStorage
-src/lib/timers.ts, useTimers.ts                timers in sessionStorage, the one-second tick, syncAlarm
+src/lib/timers.ts, useTimers.ts                timers in sessionStorage, the one-second tick, syncAlarm, clearTimersNow
 src/lib/push.ts, usePushAlerts.ts              turning alerts on and off in the browser
 src/lib/useWakeLock.ts                         the wake lock
 src/lib/voice.ts, useVoice.ts                  the hands-free loop
 
 src/api/rpc/cooking.ts                         get, start, adjust, unadjust, note, discard, finish
 src/api/rpc/cookingAssistant.ts                askCooking, suggestCooking
-src/api/rpc/push.ts                            the public key, subscribe, unsubscribe, set and clear an alarm
+src/api/rpc/push.ts                            the public key, subscribe, hasPushSubscription, unsubscribe, set and clear an alarm
 src/server/ai/cooking.ts                       runAssistant, runSuggestions (see ai.md)
 src/server/push/alarms.ts                      the alarm clock
 src/server/push/send.ts, vapid.ts              one push; the key pair and its contact

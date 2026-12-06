@@ -192,9 +192,9 @@ Inside, the repository queries through **Drizzle**, a typed query builder, over 
 dz.update(shoppingItem).set({ ticked, updatedAt: nowUtc }).where(eq(shoppingItem.id, id)).returning({ id: shoppingItem.id }).all();
 ```
 
-`getDb()` (`src/server/core/db.ts`) is the one database handle in the process. The first call opens `DATA_DIR/garnish.db` with WAL journaling and foreign keys on (`src/db/connection/open.ts`), applies any migrations the file has not had yet, and seeds the reference data (units, the starter foods and aisles). Later calls return the same handle. A failed open is not remembered, so the next call tries again. Everything here is synchronous: `bun:sqlite` is, and the migrations are compiled into the server bundle (next paragraph), so there is no file to wait for.
+`getDb()` (`src/server/core/db.ts`) is the one database handle in the process. The first call opens `DATA_DIR/garnish.db` with WAL journaling and foreign keys on (`src/db/connection/open.ts`), applies any migrations the file has not had yet, and seeds the reference data (units, the starter foods and aisles). Before migrating a database that already has data, it copies it to `backups/garnish-pre-migrate-<from>-to-<to>-<time>.db`, and it refuses a database that records migrations this build does not have ([shipping.md › Rolling back](shipping.md#rolling-back)). Later calls return the same handle. A failed open is not remembered, so the next call tries again. Everything here is synchronous: `bun:sqlite` is, and the migrations are compiled into the server bundle (next paragraph), so there is no file to wait for.
 
-**Migrations** are the numbered SQL files in `src/db/migrations/` (`001_…sql` onward, 38 at the time of writing). Each is applied once, in its own transaction, and recorded in the `migration` table. The built server has no source folder, so `bundledMigrations()` inlines the SQL into the bundle at build time with Vite's `import.meta.glob`, while `bun run migrate` reads the folder directly (decisions.md row 38). The `schema.ts` files beside each repository describe the same tables in TypeScript for Drizzle; the SQL files remain what builds the database, and `test/db/drift.test.ts` fails if the two disagree. [development.md › Adding a migration](../development.md#adding-a-migration) has the steps.
+**Migrations** are the numbered SQL files in `src/db/migrations/` (`001_…sql` onward, 41 at the time of writing). Each is applied once, in its own transaction, and recorded in the `migration` table. The built server has no source folder, so `bundledMigrations()` inlines the SQL into the bundle at build time with Vite's `import.meta.glob`, while `bun run migrate` reads the folder directly (decisions.md row 38). The `schema.ts` files beside each repository describe the same tables in TypeScript for Drizzle; the SQL files remain what builds the database, and `test/db/drift.test.ts` fails if the two disagree. [development.md › Adding a migration](../development.md#adding-a-migration) has the steps.
 
 ---
 
@@ -240,7 +240,7 @@ The list has to be on screen before it can be ticked. With no connection, the se
 When you tick, the page decides between sending and queueing:
 
 - If the browser says it is offline (`useOnline()`, over `navigator.onLine` and the `online`/`offline` events), the tick goes straight into the queue.
-- If the browser believes it is online, as it does in the supermarket on mobile data, the page tries to send it. The request fails, and the page puts the tick in the queue instead and shows the notice "Saved for when you're back online".
+- If the browser believes it is online, as it does in the supermarket on mobile data, the page tries to send it. The request fails, and the page puts the tick in the queue instead and shows the notice "Saved for when you're back online". If instead the server answers that it refuses the write for good (the line is gone, removed on another phone), nothing is queued: the page says "That line is no longer on the list" and reads the list again.
 
 The queue is the **outbox** (`src/lib/outbox.ts`, driven by `useOutbox` in `src/lib/useOutbox.ts`). It is a JSON array in `localStorage` under the key `garnish.outbox.shopping`, so it survives the app being closed or the phone restarting. After one tick it holds:
 
@@ -256,7 +256,7 @@ The page never shows the server's list as it is. It shows `applyOutbox(items, qu
 
 The queue is sent (**flushed**) at three moments: when the page opens, when the browser's `online` event fires, and when the app regains focus while the browser believes it is online. The focus case is the one that usually happens: you get home, the phone joins the Wi-Fi without telling the page, and you open the app.
 
-A flush sends the entries oldest first, each through the same server function an online tick uses (`sendOutboxEntry` in `src/domain/shopping/components/shoppingListActions.ts`: `tickShoppingItem`, `removeShoppingItem` or `addShoppingItems`). It stops at the first failure and keeps that entry and everything after it, so an untick can never land before the tick it follows. A captured run, first against a server that cannot be reached and then against one that answers:
+A flush sends the entries oldest first, each through the same server function an online tick uses (`sendOutboxEntry` in `src/domain/shopping/components/shoppingListActions.ts`: `tickShoppingItem`, `removeShoppingItem` or `addShoppingItems`). It stops at the first failure that may pass (no network, the server down or answering 5xx, a 408 or 429) and keeps that entry and everything after it, so an untick can never land before the tick it follows. An entry the server refuses for good, a not-found or any other 4xx (`isPermanentRefusal`), is dropped and the flush carries on, so one dead line cannot hold the rest of the queue up forever (decisions.md row 244). A captured run, first against a server that cannot be reached and then against one that answers:
 
 ```
 flush 1: send throws TypeError("Failed to fetch") → 1 entry still queued, key still in localStorage
@@ -264,6 +264,8 @@ flush 2: send succeeds                           → 1 sent, 0 queued, key remov
 ```
 
 When a flush has sent anything, the page calls `router.invalidate()`, the loader reads the list again, and the header's count disappears. The tick has reached `garnish.db`.
+
+**After a restore.** A queue made before the household's data was restored from a backup names lines that no longer exist. The server counts its restores (the restore generation), the shopping loader reads the count with the list (`shoppingGeneration`), and the flush reads it again before sending. The phone keeps the count it last saw beside its queue (`garnish.outbox.generation`); when the two differ, the queue is dropped rather than replayed, with a toast saying so ([backup.md](backup.md#what-the-app-looks-like-after)).
 
 **Why replaying is safe.** A tick, an untick and a removal each set one field of a row that already exists, named by its id. Sending one late gives the same result as sending it on time, and if someone at home ticked the same line meanwhile, both say "ticked". This is why the queue is limited to these writes. A recipe save replaces a whole document and could overwrite edits made since, so it is never queued. "Clear ticked" deletes many rows at once and is refused offline.
 
@@ -292,7 +294,9 @@ There are two caches. `garnish-precache-<version>` holds the shell and the build
 
 ### Updates after a deploy
 
-A new build has new asset names, so its `sw.js` differs, and the browser notices on its next check. The new worker downloads its files into a new precache and then **waits**. It does not take over at once, because taking over deletes the old precache, and the running page may still need chunks from it (decisions.md row 94). The page notices the waiting worker (`watchForUpdate`) and shows a notice that stays until answered: "A new version is ready", with **Reload**. Pressing it tells the worker to take over (the `SKIP_WAITING` message, `src/sw/message.ts`), and every open tab reloads once onto the new build. A first install has nothing to wait behind and takes over immediately.
+[pwa.md](pwa.md) follows the whole of this, from install to a timer's push.
+
+A new build has new asset names, so its `sw.js` differs, and the browser notices on its next check. The new worker downloads its files into a new precache and then **waits**. It does not take over at once, because taking over deletes the old precache, and the running page may still need chunks from it (decisions.md row 94). The browser checks for a new `sw.js` when a page is loaded, but a phone that keeps garnish open on a recipe for days may never load one. So the page also asks (`registration.update()`) whenever it comes back to the foreground, at most once every 30 minutes (`checkOnForeground`, `UPDATE_CHECK_MS` in `src/lib/sw.ts`; decisions.md row 253). The page notices the waiting worker (`watchForUpdate`) and shows a notice that stays until answered: "A new version is ready", with **Reload**. Pressing it tells the worker to take over (the `SKIP_WAITING` message, `src/sw/message.ts`), and every open tab reloads once onto the new build. A first install has nothing to wait behind and takes over immediately.
 
 The worker also shows the notification when a cooking timer's push arrives and opens the timer's page when it is tapped ([reference › PWA](../reference/pwa.md) covers the push path).
 
@@ -303,7 +307,7 @@ The worker also shows the notification when a cooking timer's push arrives and o
 Below 64rem (every phone, an iPad held upright) garnish draws a phone's layout, with the tab bar at the bottom; from 64rem it draws a desktop's, with a top bar and a side panel (decisions.md row 206). The layout affects the runtime in three places:
 
 - **Before React runs**, the head script sets `<html data-layout>`, and CSS shows one bar and hides the other. The shell contains both bars because it is the same for every screen.
-- **After React runs**, `useLayout()` (`src/lib/useLayout.ts`) reads the same media query and follows it as the window is resized. Where the structure differs, the code draws one version only: `AppShell` draws `MobileLayout` or `DesktopLayout`, and the shopping list draws `ShoppingList` (`components/mobile/`) or `ShoppingStoreWalk` (`components/desktop/`).
+- **After React runs**, `useLayout()` (`src/lib/useLayout.ts`) reads the same media query and follows it as the window is resized. Where the structure differs, the code draws one version only. `AppShell` draws one `Frame` (`src/app/components/layout/Frame.tsx`) whose slots, the top bar, side panel and tab bar, each layout fills (`desktopFrame`, `mobileFrame`), so a resize across the line swaps the bars and keeps the page mounted, with its open sheets and typed text (decisions.md row 252). The shopping list draws `ShoppingList` (`components/mobile/`) or `ShoppingStoreWalk` (`components/desktop/`).
 - **Data does not depend on it.** Both layouts use the same route, the same loader and the same server functions. Only what is drawn differs.
 
 ---
@@ -328,12 +332,14 @@ Below 64rem (every phone, an iPad held upright) garnish draws a phone's layout, 
 ```
 garnish.db (+ garnish.db-wal, garnish.db-shm)   the database, in WAL mode
 images/  images/steps/  images/timeline/       recipe, step and cook-log photos, served by /api/images/*
-backups/                                       backup zips and the copies a restore keeps
+backups/                                       backup zips, the copies a restore keeps, the copies taken before migrating
 ```
 
 ### The boot
 
-`src/server.ts` is the server's entry. In order, it: sets shell mode (the import of `shellMode`), creates `DATA_DIR` if it is missing (`boot()` in `src/server/core/boot.ts`), opens, migrates and seeds the database (`getDb()`), arms the timer alarms saved before a restart (`alarms.arm()`), and hands every request to Start's handler.
+`src/server.ts` is the server's entry. It sets shell mode (the import of `shellMode`), then tries the start: create `DATA_DIR` if it is missing (`boot()` in `src/server/core/boot.ts`), open, migrate and seed the database (`getDb()`), and arm the timer alarms saved before a restart (`alarms.arm()`). The start is `startup` in `src/server/core/startup.ts`, made by `createBooter`. Then it hands every request to Start's handler.
+
+A start that fails does not fail the module. The failure is remembered, and every request asks the booter again first: within 10 seconds of the last try it gets the remembered failure, after that it tries again, so a volume mounted late or a lock released recovers on its own. While the start is failing, `/api/health` answers `503` with `{ok: false, error, failures, at}` beside the version, and every other request `503` with "garnish could not start: …" and `retry-after: 10`. After five failures in a row the process exits with 1, because Docker restarts a process that exits but not one that is only unhealthy (decisions.md row 241). [shipping.md](shipping.md#a-migration-fails-on-the-server) follows one through.
 
 In the built server, Nitro loads this entry **when the first request that is not a static file arrives**, not when the process starts. Started with an empty `DATA_DIR`, the server printed `Listening on: http://localhost:9995/`, and the directory stayed empty until the first request (`GET /api/health`), after which `garnish.db` was there. In the container, Docker's health check (`/api/health`, every 30 seconds) is usually that first request.
 
@@ -360,11 +366,11 @@ Server routes are added to the route tree only in the server's build (`tree.ts` 
 | The database handle, repositories | Server memory | rebuilt on the first request | rebuilt | — |
 | The shell, JS, CSS, fonts, icons | `garnish-precache-<version>` | yes | replaced by the new version's | no |
 | Last-read data and images | `garnish-data-v1` | yes | **yes** | no |
-| Queued shopping-list changes | `localStorage`, `garnish.outbox.shopping` | yes | yes | **no: unsent changes are lost** |
+| Queued shopping-list changes | `localStorage`, `garnish.outbox.shopping` (and `garnish.outbox.generation`) | yes | yes | **no: unsent changes are lost** |
 | Theme, shopping view (aisles or meals), plan-fill choices | `localStorage` | yes | yes | no |
 | Cooking ticks and running timers on a recipe | `sessionStorage`, this tab only | yes | yes | no; also gone when the tab closes |
 
-A restore from backup replaces the database, so Settings › Backup also empties the outbox (`BackupTab.tsx`), since its entries name rows of the database being replaced. [reference › Backup and restore](../reference/backup.md) has the rest.
+A restore from backup replaces the database, so Settings › Backup also empties the outbox on the device that restored (`BackupTab.tsx`), since its entries name rows of the database being replaced; other devices drop theirs when they see the new restore generation (section 5). [reference › Backup and restore](../reference/backup.md) has the rest.
 
 ---
 
@@ -375,9 +381,9 @@ A restore from backup replaces the database, so Settings › Backup also empties
 | The phone has no connection, and the page was opened on this phone before | The page, with its data as last read. On the shopping list, changes are queued with "N changes waiting". | The worker answers from its caches; the outbox holds the writes. |
 | The phone has no connection, and the page was never opened on this phone | An error view whose message is "offline" | The worker has no saved copy and answers `503 offline` (see the note at the end of this table). |
 | The phone has a connection but the server is down or unreachable (mobile data, the computer off) | Pages already visited show their last-read data with no warning. Writes fail with a notice, except on the shopping list, where they queue. An uncached page shows the error view. | The browser believes it is online; the worker silently falls back to its copies. |
-| A write is refused (bad input, a row that no longer exists) | A notice with the reason (`toastError`). On the shopping list, a refused tick, removal or typed line is queued instead, as if the connection had failed. | The server function's validator or `notFoundMiddleware` answers with an error, which the page catches. The shopping page queues on any failure, not only a network one. |
-| A new version has been deployed while the app is open | "A new version is ready" with Reload; the old version keeps running until then | The new worker waits rather than replacing the running page's files. |
-| The data directory cannot be written | The first request fails, and so does every one after it until the process restarts, even once the folder is fixed | Nitro caches the entry's failed load; see [shipping.md](shipping.md). |
+| A write is refused (bad input, a row that no longer exists) | A notice with the reason (`toastError`). On the shopping list, a tick or removal on a line that is gone says "That line is no longer on the list" and reads the list again; one that fails for any other reason is queued. | The server function's validator or `notFoundMiddleware` answers with an error, which the page catches. `isPermanentRefusal` tells a refusal for good (not-found, a 4xx other than 408 and 429) from one that may pass. |
+| A new version has been deployed while the app is open | "A new version is ready" with Reload, at the latest when the app next comes to the foreground after 30 minutes; the old version keeps running until then | The new worker waits rather than replacing the running page's files; `checkOnForeground` asks for it. |
+| The data directory cannot be written, or the database will not open or migrate | Every request answers 503 with the reason, `/api/health` too; once the folder is fixed the next try (at most every 10 seconds) starts it. After five failures in a row the process exits and Docker restarts it | `createBooter` remembers the failure and tries again; see [shipping.md](shipping.md#a-migration-fails-on-the-server). |
 | Anything unexpected throws on the server | The error view or a notice; the failure is listed in Settings › Diagnostics | `recordFunctionFailures` and `recordApiFailures` write it down (decisions.md row 166). |
 
 The error view (`ErrorView` in `src/app/pages/RouteStates.tsx`) has a Retry button that re-runs the page's loaders, and it names the build under its message so a screenshot says what was running. It says "You are offline" or "Can't reach the server" only for a failed `fetch` itself. Once the service worker is installed, a data read never fails that way, because the worker answers with a copy or with its own `503 offline`, so the view shows the text "offline" under a general heading instead.
@@ -387,12 +393,14 @@ The error view (`ErrorView` in `src/app/pages/RouteStates.tsx`) has a Retry butt
 ## 11. Map of the code
 
 ```
-src/server.ts                        the server entry: shell mode, boot, getDb, alarms, Start's handler
+src/server.ts                        the server entry: shell mode, the start, 503 while it fails, Start's handler
 src/server/shellMode.ts              TSS_SHELL: every page request gets the shell
 src/start.ts                         the app-wide middleware (failures to Diagnostics)
 src/server/core/
-  boot.ts                            DATA_DIR, created if missing
-  db.ts                              getDb: open, migrate (bundled SQL), seed, keep one handle
+  boot.ts                            DATA_DIR, created if missing; createBooter: retry, give up after five
+  startup.ts                         the one start: boot, getDb, alarms.arm
+  db.ts                              getDb: open, migrate (bundled SQL, pre-migration copy), seed, keep one handle
+  backups.ts                         uniqueBackupPath, pruneBackups
   fn.ts                              notFoundMiddleware
   middleware.ts                      recordFunctionFailures, recordApiFailures
 src/db/connection/open.ts, client.ts the SQLite file (WAL, foreign keys) and its Drizzle wrapper
@@ -409,7 +417,8 @@ src/api/rest/, */routes/api/         server routes (/api/*), handlers in src/ser
 
 src/app/pages/Document.tsx           the HTML document; registers the service worker
 src/app/pages/RouteStates.tsx        the loading sprig, the error view
-src/app/components/layout/AppShell.tsx   the frame: the shell before hydration, then a phone's or a desktop's
+src/app/components/layout/AppShell.tsx   the shell before hydration, then one Frame filled with a phone's or a desktop's bars
+src/app/components/layout/Frame.tsx      the frame both layouts share: top, side and foot slots around the page
 src/lib/useHydrated.ts               false until React owns the page
 src/lib/useLayout.ts, layout.ts      mobile or desktop, and the head script that sets it early
 src/lib/mutate.ts                    a write, then router.invalidate()
@@ -417,7 +426,7 @@ src/lib/useOnline.ts                 what the browser believes about its connect
 src/lib/outbox.ts, useOutbox.ts      the shopping list's queue: enqueue, apply, flush
 src/lib/storage.ts                   safe localStorage / sessionStorage access
 src/lib/ticks.ts, useTicks.ts        cooking ticks (sessionStorage, never sent)
-src/lib/sw.ts                        registering the worker, the update notice
+src/lib/sw.ts                        registering the worker, the foreground update check, the update notice
 
 src/sw/worker.ts                     the service worker: caches and policies, push
 src/sw/plugin.ts                     builds sw.js into the client build with the file list and version

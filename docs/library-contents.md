@@ -1,6 +1,6 @@
 # The library's contents
 
-The library read as a cookery textbook: its chapters, the articles each will hold, and the books each draws on. Every article listed here is written, with the additions of the second round below (636 entries with the members of each family, about 370,000 words, 2026-11-30), and every chapter has been edited and its figures checked against the authorities; `library/contents.ts` holds the contents the app shows, and a test fails while any article in them is unwritten. The **(in)** marks are the first 33, since rewritten to this bar.
+The library read as a cookery textbook: its chapters, the articles each will hold, and the books each draws on. Every article listed here is written, with the additions of the second round and of the lessons below (690 entries with the members of each family, about 435,000 words of articles and 95,000 of practice recipes, as of 2026-12-05), and every chapter has been edited and its figures checked against the authorities; `library/contents.ts` holds the contents the app shows, and a test fails while any article in them is unwritten. The **(in)** marks are the first 33, since rewritten to this bar.
 
 ## How an article is written
 

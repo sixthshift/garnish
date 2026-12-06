@@ -25,6 +25,8 @@ beforeEach(() => {
 
 A store over web storage (ticks, timers, preferences, the outbox, the editor's draft) takes `memoryStorage()` (`test/helpers/storage.ts`), whose `map` the test can look into.
 
+A generated file is held to its source by a test: `test/domain/library/library/index.test.ts` fails when the library's index (`src/domain/library/library/content/index.gen.ts`) no longer matches the content, and `bun run library:index` writes it again.
+
 A component whose test only reads what it renders stays in the `node` project and renders with `renderToString`. No DOM is the point: a component that touches `window` while rendering fails here, as it would on the server.
 
 A model is never called. `fakeAi` (`test/helpers/ai.ts`) answers from a fixture and records what it was asked; the import's pipeline takes its page fetch and its model as ports, so the whole `Importer` runs with two fakes. `vitest.env.ts` clears every AI variable before each file, so a developer's `.env` cannot make a test ask a real model.

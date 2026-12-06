@@ -28,6 +28,16 @@
         auto2top: true,
         relativePath: true,
         search: { depth: 3, placeholder: "Search the docs", noData: "Nothing found" },
+        plugins: [
+          // Links are written GitHub's way (`runtime.md#5-ticking…`), but Docsify gives a heading that starts
+          // with a digit an id starting with `_`: point those links at Docsify's id.
+          (hook) =>
+            hook.doneEach(() => {
+              for (const a of document.querySelectorAll('.markdown-section a[href*="?id="]')) {
+                a.setAttribute("href", a.getAttribute("href").replace(/([?&]id=)(\d)/, "$1_$2"));
+              }
+            }),
+        ],
       };
     </script>
     <script src="https://cdn.jsdelivr.net/npm/docsify@5.1.0/dist/docsify.min.js"></script>

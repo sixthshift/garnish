@@ -1,6 +1,6 @@
 # How the MCP connector works
 
-A walkthrough of garnish's MCP connector for someone who has to read, run or change it: what happens when Claude on a phone asks garnish for a recipe, step by step and request by request. [reference › MCP](../reference/mcp.md) is the reference and [decisions.md](../decisions.md) row 181 (with rows 222 and 235) records why it was built this way. This page explains how it works. To try it by hand or add a tool, see [development.md › The MCP connector](../development.md#the-mcp-connector); its tests are listed in [testing.md](../testing.md#the-mcp-connector).
+A walkthrough of garnish's MCP connector for someone who has to read, run or change it: what happens when Claude on a phone asks garnish for a recipe, step by step and request by request. [reference › MCP](../reference/mcp.md) is the reference and [decisions.md](../decisions.md) row 181 (with rows 222, 235, 238, 249 and 251) records why it was built this way. This page explains how it works. To try it by hand or add a tool, see [development.md › The MCP connector](../development.md#the-mcp-connector); its tests are listed in [testing.md](../testing.md#the-mcp-connector).
 
 Each section describes the idea in plain words first and then points to the code. The HTTP traffic shown below was captured from a real run of the connect test (`test/server/mcp/connect.test.ts`), with long bodies cut short.
 
@@ -305,7 +305,7 @@ You say to Claude: *"Add this recipe: https://example.com/char-siu"*. Here's wha
 2. `POST /api/mcp` → `handleMcp` → `authenticate` → caller with scopes `read write`.
 3. `buildMcpServer(caller)` registers the read tools and the write tools. Delete isn't granted, so those three tools don't exist on this server.
 4. The SDK parses the JSON-RPC, finds `import_recipe`, and validates `{url}` against its zod schema. Bad arguments are rejected before garnish's code runs.
-5. The handler calls `importFromUrl` (`src/server/import/fromUrl.ts`), **the same importer the import screen uses**: it fetches the page, reads its recipe data, sorts it into parts with garnish's own AI model if one is configured, matches ingredients to the household's foods, saves it, and keeps the page's photo. How that works is [import.md](import.md).
+5. The handler calls `importFromUrl` (`src/server/import/fromUrl.ts`), **the same importer the import screen uses**: it fetches the page, reads its recipe data, sorts it into parts with garnish's own AI model if one is configured, matches ingredients to the household's foods, saves it, and keeps the page's photo. With nobody to answer Check's questions, the save never makes a unit and makes a food only for a line it read plainly; any other line is kept as its own text (decisions.md row 238). How that works is [import.md](import.md).
 6. The answer goes back as JSON text, and Claude tells you, mentioning any foods it had to create, as the instructions ask.
 
 The import can end three ways. These are real answers, from a test page carrying a char siu recipe in its schema.org data and a second page carrying none, with no AI model configured (long ids and the empty fields trimmed):
@@ -332,7 +332,7 @@ The import can end three ways. These are real answers, from a test page carrying
 }
 ```
 
-The starter foods had no maltose, so the import made it and says so. Each step already `uses` the ingredients it names, because the import links them as the editor would. `readBy` tells the model whether the page's own data or garnish's model did the reading.
+The starter foods had no maltose, and "maltose" is a plain one-word read, so the import made it and says so. A unit is never made this way, so the answer has no `createdUnits`. Each step already `uses` the ingredients it names, because the import links them as the editor would. `readBy` tells the model whether the page's own data or garnish's model did the reading.
 
 **Already here.** The same address a second time saves nothing and names the recipe that is there:
 
@@ -388,13 +388,14 @@ The **instructions** (`src/server/mcp/instructions.ts`, about 30 lines) carry wh
 | `update_recipe` with `parts` replaces every part; send them all back with their ids | Sending only the changed part would delete the others. |
 | Facets: set them when the nature is plain, leave a layer empty rather than guess, never set *week* unless asked | Only the household knows which recipes are weeknight ones (rows 209, 219). |
 | Confirm before deleting | The delete scope allows it; the person should still say yes. |
+| `add_plan_to_shopping_list` adds a planned week, each meal once | Adding the week's recipes one by one with `add_to_shopping_list` would miss the plan's chosen options and add a meal twice. |
 | To find a new recipe: check the household's first, compare candidates, recommend one, then `import_recipe`, not retyping | garnish does not search the web; the assistant does, and the import keeps the author's own words (row 235). |
 
 When a model misbehaves through the connector, these two texts are the first place to look. A change to either reaches every client the next time it connects.
 
 ### The tools
 
-The tools fall into three groups, one per scope: **read** (search and read recipes, foods, units, tags, the house style, the shopping list and the meal plan), **write** (create, import and change recipes, add to the list and the plan, tick a line) and **delete** (delete a recipe, remove a list line or a plan entry). The full list, tool by tool, is in [reference › MCP](../reference/mcp.md), and the code that defines them is `src/server/mcp/tools.ts`, one `registerTool` per tool. Only `import_recipe` reaches outside garnish, and only `delete_recipe` takes a backup first.
+The tools fall into three groups, one per scope: **read** (search and read recipes, foods, units, tags, the house style, the shopping list and the meal plan), **write** (create, import and change recipes, add a recipe or a planned week to the list, add to the plan, tick a line) and **delete** (delete a recipe, remove a list line or a plan entry). Eighteen in all; the full list, tool by tool, is in [reference › MCP](../reference/mcp.md), and the code that defines them is `src/server/mcp/tools.ts`, one `registerTool` per tool. Only `import_recipe` reaches outside garnish, and only `delete_recipe` takes a backup first.
 
 Each tool also carries MCP **annotations**: `readOnlyHint`, `destructiveHint`, `openWorldHint` (it touches the outside world), `idempotentHint`. Clients use these to decide when to ask you before running a tool, for example before a destructive one.
 
@@ -422,13 +423,32 @@ The rules:
 
 - A **short** unknown food name (four words or fewer) becomes a new food, and the answer lists it under `createdFoods`. A longer one stays a text-only line (`textOnly`), because a long name is probably a description, not a food.
 - When the parser would guess wrong, the model can name the food: `{ "text": "½ tbsp white peppercorns", "food": "white peppercorns" }`. A name the household doesn't have is refused, so the model can't create foods this way.
-- **Editing** sends ids back. `update_recipe` changes only the fields sent, but `parts`, if sent, replaces every part, so the model reads with `get_recipe` and sends the whole list back. An ingredient or step whose id and text haven't changed is kept *whole*, with its food match, its step links and its photo. Anything new or changed is parsed afresh.
+- **Editing** sends ids back. `update_recipe` changes only the fields sent, but `parts`, if sent, replaces every part, so the model reads with `get_recipe` and sends the whole list back. An ingredient or step whose id and text haven't changed is kept *whole*, with its food match, its step links and its photo. Anything new or changed is parsed afresh. A step photo the new parts leave out is deleted once no row names it. Unlike the editor's save, `update_recipe` sends no `expectedUpdatedAt`, so it is not refused when the recipe was saved in the app in between; it reads the recipe again just before writing, and its write wins (decisions.md row 246).
 - Steps get linked to the ingredients they mention automatically (`suggestLinks`), as an import's are.
 - Whatever the model sends finally goes through **the same zod schema the editor's saves go through** (`parseDocument`). A model can't save anything the editor couldn't.
 
+### The shopping list and the plan
+
+`get_recipe` lists, for a line with alternatives the plan picks between, the other foods by name under `options` (the shape, with made-up foods):
+
+```json
+{ "id": "…", "text": "250 g cheddar", "food": "cheddar", "options": ["gruyère"] }
+```
+
+`add_to_shopping_list` takes `choose: ["gruyère"]` to shop for that option instead; each name is matched, ignoring case, to a line's option or its own food, and a name that matches no line is refused so the model can read the options again. A recipe with no servings recorded cannot be scaled, so it goes on as written, and when the model asked for a number of servings the answer's `note` says it was not scaled.
+
+`add_plan_to_shopping_list` puts a week of the plan on the list as the app's **Add this week to the shopping list** does (`addWeekToShopping` in `src/server/plan/shopping.ts`, row 249): every recipe entry at its servings, with the options the plan chose and any sub-recipe's own ingredients; text entries add nothing. Each entry is added once: an entry already added is skipped, and the answer counts it and says to send `again: true` to add it once more (the note is the code's own words; the counts are an example):
+
+```json
+{ "added": 9, "meals": 3, "skipped": 1,
+  "note": "1 meal was added to the list before and left out; send again: true to add it once more." }
+```
+
+`add_to_meal_plan` puts a recipe entry with no servings at the recipe's own (`withDefaultServings` in `src/server/plan/servings.ts`, row 251), as an entry added in the app is, and answers with the entry's `servings`.
+
 ### The safety net before a delete
 
-`delete_recipe` first writes a full backup zip to `backups/garnish-before-mcp-<time>.zip` in the data folder (`src/server/mcp/safety.ts`), at most one per ten minutes, so a burst of deletes is covered by the first one's backup. You undo a bad delete by copying that file off the server and restoring it in Settings › Backup, which restores only a file uploaded from the device. Only `delete_recipe` does this. Removing a shopping line or a plan entry doesn't, because those are cheap to put back.
+`delete_recipe` first writes a full backup zip to `backups/garnish-before-mcp-<time>.zip` in the data folder (`src/server/mcp/safety.ts`), at most one per ten minutes, so a burst of deletes is covered by the first one's backup. You undo a bad delete by copying that file off the server and restoring it in Settings › Backup, which restores only a file uploaded from the device. Only `delete_recipe` does this. Removing a shopping line or a plan entry doesn't, because those are cheap to put back. The newest ten of these zips are kept and older ones pruned (decisions.md row 243). After the delete, the recipe's photo files, its steps' and its cook log's, are deleted once no other row names them (row 247); the backup zip holds them.
 
 ---
 
@@ -494,6 +514,7 @@ src/server/mcp/
   instructions.ts                   what a model is told on initialize
   recipeDocument.ts                 the model's recipe shape ⇄ garnish's document
   safety.ts                         the backup before a delete
+src/server/plan/shopping.ts, servings.ts   addWeekToShopping and withDefaultServings, shared with the app
   oauth/
     server.ts                       the authorization server: every endpoint as Request → Response
     clients.ts                      registration rules, redirect matching, CIMD fetch and checks

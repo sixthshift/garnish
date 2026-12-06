@@ -1,6 +1,6 @@
 # How the meal plan and the planner work
 
-A walkthrough of how a week gets planned in garnish, for someone who has to read, run or change it: what the plan holds, how Plan the week fills a week with and without a model, what the household's own planner guide does, and how a planned week becomes a shopping list. [reference › Meal plan and Planner](../reference/plan-and-shop.md#meal-plan) is the reference, and [decisions.md](../decisions.md) rows 71, 100, 101, 192, 194, 198, 209, 212 and 219 record why it was built this way. The model's side of the planner (how the prompt is built, how an answer is checked, how failures are reported) is in [ai.md › Planner](ai.md#planner-proposing-a-week); this page links to it rather than repeating it. What happens on the list once a week reaches it is in [shopping.md](shopping.md).
+A walkthrough of how a week gets planned in garnish, for someone who has to read, run or change it: what the plan holds, how Plan the week fills a week with and without a model, what the household's own planner guide does, and how a planned week becomes a shopping list. [reference › Meal plan and Planner](../reference/plan-and-shop.md#meal-plan) is the reference, and [decisions.md](../decisions.md) rows 71, 100, 101, 192, 194, 198, 209, 212, 219, 249 and 251 record why it was built this way. The model's side of the planner (how the prompt is built, how an answer is checked, how failures are reported) is in [ai.md › Planner](ai.md#planner-proposing-a-week); this page links to it rather than repeating it. What happens on the list once a week reaches it is in [shopping.md](shopping.md).
 
 Each section describes the idea in plain words first and then points to the code. The examples below were captured from a real run of the server functions and the page's own pure functions against a temporary database, with a fake model (`fakeAi`) standing in for a real one. Long ids and long outputs are cut short, and the cuts are marked.
 
@@ -8,7 +8,7 @@ Each section describes the idea in plain words first and then points to the code
 
 ## 1. The idea in one paragraph
 
-The household plans its dinners a week at a time, usually at the weekend for the week ahead. The **plan** is a calendar of days. Each day holds a few **entries**, and an entry is either a recipe ("Beef ragu") or a line of text ("Dinner at Mum's"). Filling a week by hand is seven searches, so garnish has **Plan the week**: one screen that offers a whole week of dinners, which the household changes and then adds in one press. The offer comes from what the household has said about its recipes: which ones are **weeknight** dinners, which are worth a **weekend**, and which have not been cooked for longest. If an AI model is set up, the model makes the first offer instead, reading a short list of the household's own preferences (the **planner guide**) alongside the library. Either way the household sees the week before anything is written, and the model never changes the plan itself. Once the week is in the plan, one more press puts every planned recipe's ingredients on the shopping list, each line remembering which day asked for it.
+The household plans its dinners a week at a time, usually at the weekend for the week ahead. The **plan** is a calendar of days. Each day holds a few **entries**, and an entry is either a recipe ("Beef ragu") or a line of text ("Dinner at Mum's"). Filling a week by hand is seven searches, so garnish has **Plan the week**: one screen that offers a whole week of dinners, which the household changes and then adds in one press. The offer comes from what the household has said about its recipes: which ones are **weeknight** dinners, which are worth a **weekend**, and which have not been cooked for longest. If an AI model is set up, the model makes the first offer instead, reading a short list of the household's own preferences (the **planner guide**) alongside the library. Either way the household sees the week before anything is written, and the model never changes the plan itself. Once the week is in the plan, one more press puts every planned recipe's ingredients on the shopping list, each line remembering which day asked for it, and each meal going on only once.
 
 Everything below is detail on that paragraph.
 
@@ -61,7 +61,8 @@ An entry is one row in `meal_plan_entry`. The fields that matter, in plain words
 - **The day**, a calendar date written `YYYY-MM-DD`. Weeks start on Monday, as an Australian calendar and Mealie do. Dates are worked out as text in UTC (`addDays`, `mondayOf` in `src/domain/plan/plan/dates.ts`), so the server and the kitchen agree on which day a date names. Only "today" is read from the local clock (`todayIso`), because in Melbourne the UTC date is still yesterday until 10 or 11 in the morning.
 - **The recipe or the text.** A recipe entry also copies the recipe's name into its text. If the recipe is later deleted, the entry stays on its day and reads as that name (`recipe_id` is set to null rather than the row being deleted). An entry with neither is refused.
 - **The meal**, optional: breakfast, lunch or dinner. Most entries name none. The meal is a label, not a slot: the page never draws an empty lunch, and the order within a day is `position` alone (row 100). Plan the week always writes `dinner` (or the breakfast or lunch it was asked for), because a proposal needs a slot to be a fact it can name.
-- **Servings**, optional. Empty means "cook the recipe at its own servings". Plan the week fills it in with "How many are eating"; hand-added entries leave it empty.
+- **Servings.** Plan the week fills it in with "How many are eating"; an entry added any other way gets the recipe's own servings unless it says otherwise (`withDefaultServings` in `src/server/plan/servings.ts`, row 251), so it can be stepped up or down from there with the entry menu's **Servings…** (`ServingsSheet`). It stays empty only for a recipe with no servings recorded, or an older entry, which then cooks at the recipe's own.
+- **On the list**: when the entry's ingredients went on the shopping list (`added_to_list_at`), empty until they have (step ⑧).
 - **Choices**: which food each interchangeable line uses (section 4, step ⑨).
 
 The exact columns, checks and indexes are in [reference › Meal plan](../reference/plan-and-shop.md#meal-plan).
@@ -121,14 +122,14 @@ This week's plan had tacos on Monday 30 November (cooked), the dal on Tuesday 1 
 
 The route (`src/domain/plan/routes/fill.ts`) loads four things at once: the week being filled, the week before it, every recipe, and whether a model is set up (`aiAvailable`). With no `?week=` it fills next week, since the weekend is when a week is planned.
 
-A day is **open** if it has no entries at all and has not already gone by (`openDays`). Wednesday holds "Dinner at Mum's", so it is left alone, whatever kind of entry that is:
+A day is **open** if it has no dinner yet and has not already gone by (`openDays`). An entry that names dinner, or names no meal at all (a text line, a recipe added by hand), counts as the day's dinner; a breakfast or a lunch does not, so a day with only a lunch on it still has its dinner to plan. Wednesday holds "Dinner at Mum's", which names no meal, so it is left alone:
 
 ```json
 { "weeknights": ["2026-12-07", "2026-12-08", "2026-12-10", "2026-12-11"],
   "weekend":    ["2026-12-12", "2026-12-13"] }
 ```
 
-Plan the week never touches a day that holds something (row 192).
+Plan the week never touches a day that already has its dinner (row 192).
 
 ### ③ What garnish would offer on its own
 
@@ -158,7 +159,7 @@ The weekend is not filled by the rules: it waits for the household to choose (st
 
 A model is set up here, so the page shows "Planning your week…" with a seconds counter and a **Use my weeknight recipes instead** button, and asks `proposePlanWeek` for a dinner on each of the six open days.
 
-The server gathers what the model needs (`proposalInput`): the six open slots, the guide's five statements that are on, what was planned or cooked in the four weeks before the week being planned, and the library as one line per recipe. The parts of the prompt that come from this household's data looked like this (the fixed instructions are left out; they are shown in [ai.md](ai.md#planner-proposing-a-week)):
+The server gathers what the model needs (`proposalInput`): the six open slots, the guide's five statements that are on, what is already on the plan from today to the end of the week being planned, what was planned or cooked in the four weeks before up to yesterday, and the library as one line per recipe. The parts of the prompt that come from this household's data looked like this (the fixed instructions are left out; they are shown in [ai.md](ai.md#planner-proposing-a-week)):
 
 ```
 The week begins Monday 2026-12-07. The days being planned are 2026-12-07, 2026-12-08, 2026-12-10, 2026-12-11, 2026-12-12, 2026-12-13.
@@ -170,8 +171,11 @@ WEEK:
 2026-12-10 dinner — OPEN
 … (Friday to Sunday, all OPEN)
 
+ALREADY PLANNED (from today to the end of the week, not yet eaten; keep the week varied around these):
+2026-12-03 dinner  Lemon fish with greens
+2026-12-09 any meal  Dinner at Mum's
+
 RECENT (what was eaten lately, most of a month back):
-2026-12-03  Lemon fish with greens
 2026-12-01  Red lentil dal
 2026-11-30  Beef tacos
 
@@ -182,7 +186,7 @@ LIBRARY (id | name | tags | time | rating | fav | facets | last made):
 … (seven more)
 ```
 
-Two things to notice. Wednesday is not in the prompt at all: only open days are sent, so the model does not know about "Dinner at Mum's". And "recent" is everything *planned* in those four weeks as well as everything cooked, so the fish, planned for tomorrow, already counts as eaten lately.
+Two things to notice. Wednesday is not one of the slots, since only open days are asked for, but the model still sees "Dinner at Mum's" under ALREADY PLANNED, so it can plan the week around it. And only a day gone by counts as eaten: "recent" is what was planned or cooked before today, so the fish, planned for tomorrow, is listed as planned rather than as eaten lately.
 
 The fake model answered with six dinners, two of them wrong on purpose: one for Wednesday, which was not asked for, and one with an invented recipe id for Thursday. The check (`checkProposal`) keeps the good lines and drops the bad ones with a reason, rather than throwing the week away:
 
@@ -216,7 +220,7 @@ Sun 13  —
 
 Each reason is stored against its day and recipe together (`reasonKey`, `"2026-12-08:08927666-…"`), so if the household swaps Tuesday, the model's reason for the stir-fry goes with it instead of sitting under the new recipe.
 
-The bar above the weeknights now says "Chosen by the planner from your guide. Change anything below." and offers **Ask again** and **Also plan** Breakfast and Lunch.
+The bar above the weeknights now says "Chosen by the planner from your guide. Change anything below." and offers **Ask again** and **Also plan** Breakfast and Lunch; ticking either asks the planner again straight away.
 
 ### ⑥ The household changes it
 
@@ -262,23 +266,22 @@ Sun 13  Mushroom risotto          dinner  serves 4
 
 ### ⑧ Shopping for the week
 
-Because the box was ticked, the page then calls `addPlanWeekToShopping` for the week. It reads the week back, scales each recipe entry's recipe to the entry's servings (with its choices applied), and adds every ingredient to the list, merged with lines already there by food and unit. Each source is stamped with the **day** that asked for it rather than the recipe's part. Every text entry goes on the list as a plain line too. The list afterwards (as `listShoppingItems` returned it, shortened to text and sources):
+Because the box was ticked, the page then calls `addPlanWeekToShopping` for the week (`addWeekToShopping` in `src/server/plan/shopping.ts`). It reads the week back, makes each recipe entry's recipe with its choices, scales it to the entry's servings, swaps any sub-recipe row for the child's own ingredients, and adds every ingredient to the list, merged with lines already there by food and unit. Each source is stamped with the **day** that asked for it rather than the recipe's part. A text entry adds nothing: "Dinner at Mum's" is not something to buy. Each entry added is stamped as on the list (`added_to_list_at`, row 249). The list afterwards (as the list reads it, shortened to text and sources):
 
 ```
 250 g red lentils        Red lentil dal · Mon 7 Dec · serves 4
 300 g rice               Red lentil dal · Mon 7 Dec · serves 4
 500 g pork mince         Pork san choy bow · Tue 8 Dec · serves 4
 200 g iceberg lettuce    Pork san choy bow · Tue 8 Dec · serves 4
-Dinner at Mum's          (no recipe) · Wed 9 Dec
 800 g beef chuck         Beef ragu · Thu 10 Dec · serves 4
-2000 g lamb shoulder     Slow-roast lamb shoulder · Sat 12 Dec · serves 4
+2 kg lamb shoulder       Slow-roast lamb shoulder · Sat 12 Dec · serves 4
 300 g arborio rice       Mushroom risotto · Sun 13 Dec · serves 4
 400 g mushrooms          Mushroom risotto · Sun 13 Dec · serves 4
 ```
 
-The toast said "9 items added", with a link to the list, and the page went to `/plan` for that week. "Dinner at Mum's" on the shopping list is how the code works today: every text entry becomes a line (see section 7). How the list groups these lines by aisle or by meal is in [shopping.md](shopping.md).
+The lamb is stored as 2000 g and reads "2 kg", since the list steps a thousand grams up to the kilogram. The toast said "8 items added", with a link to the list, and the page went to `/plan` for that week. How the list groups these lines by aisle or by meal is in [shopping.md](shopping.md).
 
-The week page has the same action on its own, **Add this week to the shopping list**, for a week planned by hand, and so does the empty shopping list.
+The week page has the same action on its own, **Add this week to the shopping list**, for a week planned by hand, and so does the empty shopping list. Pressed again for this week it adds nothing, since every meal is stamped, and says "Nothing added: this week's meals were added before" with an **Add again** button; a meal added to the week since is added alone, and the toast names the meals it skipped ("2 items added; 5 meals were already on the list").
 
 ### ⑨ The stir-fry, a week later
 
@@ -314,15 +317,15 @@ The same week also appears when a model is set up but does not help: when the ho
 
 ### Breakfast and lunch too
 
-Ticking **Also plan** Breakfast or Lunch and pressing **Ask again** asks the model for those meals as well; the ticks are also used for the first pass the next time the page opens. Its breakfasts and lunches appear under the weeknights as a separate list, each with a Skip toggle; they are added as entries named breakfast or lunch. A breakfast or lunch slot is filled from recipes said to suit that meal, or from any recipe that is not a building block if none are (`slotPool`). The rules' week has no breakfasts or lunches: these only come from a model. The ticks are remembered on the device.
+Ticking **Also plan** Breakfast or Lunch asks the model again at once with those meals as well, as changing Vegetarian nights does; the ticks are also used for the first pass the next time the page opens. Its breakfasts and lunches appear under the weeknights as a separate list, each with a Skip toggle; they are added as entries named breakfast or lunch. A breakfast or lunch slot is filled from recipes said to suit that meal, or from any recipe that is not a building block if none are (`slotPool`). The rules' week has no breakfasts or lunches: these only come from a model. The ticks are remembered on the device.
 
 ### Text entries
 
 A text entry is any line the household types on a day: "Dinner at Mum's", "out", "Leftovers". garnish treats it as an ordinary entry:
 
-- It **fills the day** for Plan the week, which only fills days with nothing on them.
-- It is **not sent to the model** (the day is not open), and it is not in "recent" either, which lists recipes only.
-- It **goes on the shopping list** as a plain line when the week is added.
+- It **fills the day's dinner** for Plan the week, since it names no meal (one typed with a breakfast or lunch chip does not).
+- Its day is **not a slot for the model**, but the model sees it under ALREADY PLANNED when it falls between today and the end of the week. It is not in "recent", which lists recipes only.
+- It **adds nothing to the shopping list** when the week is added.
 - On Home it can be tonight's entry, as anything else can.
 
 ### Leftovers
@@ -331,7 +334,7 @@ There is no leftovers feature. "Leftovers" is a text entry like any other. The r
 
 ### Planning by hand
 
-The week page (`/plan`) is where most single changes happen. A day's **+** (or "+ Add" on a phone) opens an add sheet: search for a recipe, browse the shelf's tabs (Weeknight, Weekend, To try, All), or type a line; optional meal chips name the meal. On a desktop the shelf sits beside a board of this week and next, and recipes drag onto days. On a phone an entry swipes right to move it to the next day and left to remove it, and its menu does both. The phone's **+** command bar also plans: typing "ragu tue" puts the ragu on the next Tuesday. Every one of these goes through `addPlanEntry`, which also rotates choices.
+The week page (`/plan`) is where most single changes happen. A day's **+** (or "+ Add" on a phone) opens an add sheet: search for a recipe, browse the shelf's tabs (Weeknight, Weekend, To try, All), or type a line; optional meal chips name the meal. On a desktop the shelf sits beside a board of this week and next, and recipes drag onto days. On a phone an entry swipes right to move it to the next day and left to remove it, and its menu does both. The phone's **+** command bar also plans: typing "ragu tue" puts the ragu on the next Tuesday. Every one of these goes through `addPlanEntry`, which also rotates choices and gives a recipe entry the recipe's own servings. An entry's menu has **Servings…** to change them and **Choose…** for its options.
 
 The page offers **Plan the week** while the week is not yet over, and a phone shows a floating "Fill next week's 3 empty nights" when the following week has empty days.
 
@@ -341,17 +344,18 @@ Home reads this week and next (`src/domain/home/`). **Tonight** is today's dinne
 
 ### An assistant over MCP
 
-The MCP connector has three plan tools (see [mcp.md](mcp.md) and [reference › MCP](../reference/mcp.md)):
+The MCP connector has four plan tools (see [mcp.md](mcp.md) and [reference › MCP](../reference/mcp.md)):
 
 - `get_meal_plan` (read): the seven days of the week containing any given date.
-- `add_to_meal_plan` (write): a recipe by id or slug, or a line of text, on a date, with an optional meal and servings. It copies the recipe's name and rotates choices exactly as the app's own add does.
+- `add_to_meal_plan` (write): a recipe by id or slug, or a line of text, on a date, with an optional meal and servings. It copies the recipe's name, rotates choices and fills in the recipe's own servings exactly as the app's own add does, and answers with the servings it set.
+- `add_plan_to_shopping_list` (write): the app's **Add this week to the shopping list** for the week containing a date (this week when left out): each meal once, `again: true` to add them once more, answering `{ added, meals, skipped }` with a note when meals were skipped.
 - `remove_from_meal_plan` (delete): one entry by id.
 
-None of them runs the planner. An assistant plans a week by calling `add_to_meal_plan` once per day, following its instructions: weeknight dinners from week "weeknight", weekend dinners from week "weekend". There is no tool to add a week to the shopping list; `add_to_shopping_list` takes one recipe at a time, so its lines are not stamped with a plan day.
+None of them runs the planner. An assistant plans a week by calling `add_to_meal_plan` once per day, following its instructions: weeknight dinners from week "weeknight", weekend dinners from week "weekend".
 
 ### Trying the guide on real models: `bun run propose`
 
-`bun run propose` builds the same proposal input from the live database and asks one or more models, printing each one's week as a table with what the check dropped and left unfilled, and the time taken. It writes nothing. Flags choose the week, the days, the meals, the models and a file of statements to try in place of the guide; `--prompt` prints the prompt and stops. Its commands are in [development.md › Trying the AI on real recipes](../development.md#trying-the-ai-on-real-recipes). Two differences from the screen: it opens every day asked for, including days that already have an entry (those show as TAKEN in the prompt when their entry names the meal), and it has no vegetarian-nights flag.
+`bun run propose` builds the same proposal input from the live database and asks one or more models, printing each one's week as a table with what the check dropped and left unfilled, and the time taken. It writes nothing. Flags choose the week, the days, the meals, the vegetarian nights (`--veg 0` to `5`), the models and a file of statements to try in place of the guide; `--prompt` prints the prompt and stops. Without `--days` it opens the days from today on, as the screen does. Its commands are in [development.md › Trying the AI on real recipes](../development.md#trying-the-ai-on-real-recipes). One difference from the screen: it opens every day asked for, including days that already have their dinner (those show as TAKEN in the prompt when their entry names the meal).
 
 ---
 
@@ -359,7 +363,7 @@ None of them runs the planner. An assistant plans a week by calling `add_to_meal
 
 | Thing | Where | In a backup? |
 |---|---|---|
-| Plan entries, with meal, servings and choices | `meal_plan_entry` | Yes |
+| Plan entries, with meal, servings, choices and when they went on the shopping list | `meal_plan_entry` | Yes |
 | The planner guide | `planner_rule` | Yes |
 | Each recipe's facets, including week | `recipe_facet` | Yes |
 | When a recipe was last made | `recipe.last_made`, kept in step with the recipe's cook log (`timeline_event`) | Yes |
@@ -382,7 +386,7 @@ The per-run choices are on the device rather than in Settings because they chang
 | The model answers in prose | "The model answered in prose rather than the proposal format, so no week was proposed." | Only an answer that is not a week at all fails (`AiError("malformed")`). |
 | The model names a recipe that does not exist, or a day that was not open, or the same slot twice | Nothing: those lines are dropped and the gaps filled from the rules' list | `checkProposal` keeps the rest of the week. |
 | A recipe is deleted while the screen is open | "Couldn't plan the week", and nothing is written | `applyPlanProposal` checks every recipe before writing. |
-| The week is added to the shopping list twice | Every amount doubles, and each text entry appears twice | The list merges additions into unticked lines; it has no record that this week was already added. |
+| The week is added to the shopping list twice | "Nothing added: this week's meals were added before", with **Add again** | Each entry is stamped when it goes on the list (`added_to_list_at`) and skipped after. Add again adds them all once more; Home's Swap makes a new entry, which is added on the next press. |
 | A dinner was cooked but Made this was never pressed | It comes back next week as "Didn't happen last week" | The cook log is the only evidence of cooking. Night off or Swap clears it. |
 | Nothing is marked weeknight | Without a model, no weeknights are offered except carried-over ones; a note says Swap offers any recipe | The rules' week is built only from weeknight recipes. The weekend shelf still offers recipes never made. |
 
@@ -391,9 +395,9 @@ The per-run choices are on the device rather than in Settings because they chang
 ## 8. Limits
 
 - **The week is the unit.** Every read is seven days from a Monday. The server functions take that Monday as given: the pages and the MCP tool turn any date into its Monday first, but `listPlanWeek` and `addPlanWeekToShopping` called with a Wednesday read Wednesday to Tuesday.
-- **Plan the week fills empty days only.** A day with a lunch on it gets no dinner from Plan the week, because a day counts as taken if it has any entry at all. Days already past are never offered.
-- **The model never sees what is already planned in the week being filled**, because only open days go into the prompt. It does see the previous four weeks.
-- **An entry's servings cannot be changed in the app** once it is on the plan. Plan the week sets them for its whole run, and the MCP tool can set them when adding; the week page has no control for it.
+- **Plan the week fills days without a dinner only.** An entry that names no meal is taken as the day's dinner, so a recipe added by hand for lunch without the Lunch chip keeps Plan the week off that day. Days already past are never offered.
+- **The model sees what is planned only from today on.** Earlier days of the week count as eaten, and only their recipes are listed.
+- **Plan the week sets one head count for its whole run.** A single entry is changed afterwards with its **Servings…**.
 - **The weekend is never filled automatically without a model**, by design (row 192): the household chooses it.
 - **The rules' variety covers weeknights only.** The weekend is chosen by hand and not checked against the weeknights.
 - **One plan for the household**, with no owner (rows 6 and 71).
@@ -406,7 +410,9 @@ The per-run choices are on the device rather than in Settings because they chang
 src/db/migrations/007_plan.sql          meal_plan_entry
 src/db/migrations/012_planner.sql       its meal column
 src/db/migrations/013_planner_guide.sql planner_rule
-src/db/models/plan/                     schema.ts, repo.ts: week, add, addMany, update, move, replace, remove, choicesOf
+src/db/migrations/041_plan_entry_added_to_list.sql   added_to_list_at
+src/db/models/plan/                     schema.ts, repo.ts: week, add, addMany, update, move, replace, remove, choicesOf,
+                                        addedToList, markAddedToList
 src/db/models/planner/                  schema.ts, repo.ts: the guide's rows
 src/db/seed/planner.ts                  the seven starting statements
 
@@ -427,17 +433,20 @@ src/api/rpc/plan.ts                     listPlanWeek, addPlanEntry, updatePlanEn
                                         replacePlanEntry, removePlanEntry, addPlanWeekToShopping
 src/api/rpc/planner.ts                  the guide's CRUD, proposePlanWeek, applyPlanProposal
 src/server/plan/choices.ts              withRotatedChoices
+src/server/plan/servings.ts             withDefaultServings: a recipe entry's servings, the recipe's own unless given
+src/server/plan/shopping.ts             addWeekToShopping: the week onto the list, each entry once (app and MCP)
 src/server/ai/planner.ts                proposalInput (the gathering), runProposal, proposeWeek
 src/server/ai/plannerLab.ts, plannerLabCli.ts   bun run propose
 
 src/domain/plan/routes/                 plan.ts (/plan), planIndex.ts (the week), fill.ts (Plan the week)
 src/domain/plan/pages/                  PlanPage.tsx, PlanFillPage.tsx
-src/domain/plan/components/week/        the week page: mobile/, desktop/, the add form, the shelf, Choose…
+src/domain/plan/components/week/        the week page: mobile/, desktop/, the add form, the shelf, Choose…, ServingsSheet,
+                                        AddWeekToShoppingButton
 src/domain/plan/components/fill/        Plan the week's steps; fill.ts (the rules' week, fromProposal,
                                         sessionEntries); plannerPrefs.ts (what the device remembers)
 src/app/features/settings/components/tabs/PlannerTab.tsx   Settings › Planner
 src/domain/home/home/today.ts           Home's tonight and next-week logic
-src/server/mcp/tools.ts                 get_meal_plan, add_to_meal_plan, remove_from_meal_plan
+src/server/mcp/tools.ts                 get_meal_plan, add_to_meal_plan, add_plan_to_shopping_list, remove_from_meal_plan
 ```
 
 The tests are `test/api/rpc/plan.test.ts` and `planner.test.ts` (the server functions), `test/server/ai/planner.test.ts` (the gathering and the proposal, with `fakeAi`), `test/domain/plan/` (the pure parts, including `fill.test.ts` for the rules' week) and `test/domain/plan/pages/PlanFillPage.dom.test.tsx` (the screen, pressed through).
@@ -449,7 +458,7 @@ The tests are `test/api/rpc/plan.test.ts` and `planner.test.ts` (the server func
 | Term | Meaning |
 |---|---|
 | **Entry** | One thing on one day of the plan: a recipe or a line of text. |
-| **Open day** | A day of the week being filled that has no entries and has not gone by. |
+| **Open day** | A day of the week being filled that has no dinner (nor an entry naming no meal) and has not gone by. |
 | **Slot** | A day and a meal together, "2026-12-08 dinner". What the model is asked to fill. |
 | **The rules' week** | Plan the week's offer without a model: carried-over dinners, then weeknight recipes, varied. |
 | **Carried over** | A recipe planned on a past day and not cooked since, offered again first. |

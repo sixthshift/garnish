@@ -1,14 +1,14 @@
 # How garnish is shipped and kept running
 
-A walkthrough of how a change on a laptop becomes the garnish running on the household's server, and how that server is watched once it is up: the build, the Docker image, the GitHub workflow that tests and publishes it, the version number and its release notes, the update on the server, the health check and Settings › Diagnostics. [reference › Persistence and deploy](../reference/persistence.md#deploy) is the reference, [development.md › Building the image](../development.md#building-the-image) and [› Versions and releases](../development.md#versions-and-releases) have the commands, and the README's [Quick start](../../README.md#quick-start) and [Updating](../../README.md#updating) are what the household runs. [decisions.md](../decisions.md) records why, chiefly rows 12 (one container), 38 (migrations in the bundle), 82 (the image is built by GitHub and pulled), 115, 116 and 189 (versions, tags and notes), 165 (the commit beside the version), 166 (diagnostics) and 168 (the browser tests in the gate). What a running server does with a request is in [runtime.md](runtime.md); this page stops where that one starts.
+A walkthrough of how a change on a laptop becomes the garnish running on the household's server, and how that server is watched once it is up: the build, the Docker image, the GitHub workflow that tests and publishes it, the version number and its release notes, the update on the server, the health check and Settings › Diagnostics. [reference › Persistence and deploy](../reference/persistence.md#deploy) is the reference, [development.md › Building the image](../development.md#building-the-image) and [› Versions and releases](../development.md#versions-and-releases) have the commands, and the README's [Quick start](../../README.md#quick-start) and [Updating](../../README.md#updating) are what the household runs. [decisions.md](../decisions.md) records why, chiefly rows 12 (one container), 38 (migrations in the bundle), 82 (the image is built by GitHub and pulled), 115, 116 and 189 (versions, tags and notes), 165 (the commit beside the version), 166 (diagnostics), 168 (the browser tests in the gate), 241 (a failed start retries, then exits), 242 (the copy before migrating) and 245 (the version reserved before publishing). What a running server does with a request is in [runtime.md](runtime.md); this page stops where that one starts.
 
-Each section describes the idea in plain words first and then names the code. The commit messages, tags and dates are this repository's real history (`git log`). The version, the notes, the diagnostic row and the migration errors were captured by running garnish's own functions under vitest over that history and a fresh database; the health answers and the stuck boot were captured from a real production build (`bun run build`, then `.output/server/index.mjs` over a scratch `DATA_DIR`). Nothing was pushed, tagged or built in Docker for this page. Long output is cut short and marked.
+Each section describes the idea in plain words first and then names the code. The commit messages, tags and dates are this repository's real history (`git log`). The version, the notes, the diagnostic row and the first migration error were captured by running garnish's own functions under vitest over that history and a fresh database; the healthy answer and the empty folder before the first request were captured from a real production build (`bun run build`, then `.output/server/index.mjs` over a scratch `DATA_DIR`). The failing start, its 503 and the pre-migration copy were captured by running `createBooter`, `handleHealth` and `migrate()` themselves under Bun over a scratch folder, with the scratch paths shortened. Nothing was pushed, tagged or built in Docker for this page. Long output is cut short and marked.
 
 ---
 
 ## 1. The idea in one paragraph
 
-garnish runs as one Docker container on a computer at home, with all of its data in one folder on that computer. Nobody builds anything on that computer. When a change is pushed to GitHub's `main` branch, GitHub runs every test, and only if they all pass does it build the image (the packaged program, ready to run) for both kinds of processor, give it a version number worked out from the commit messages, and publish it to GitHub's container registry. On the home server, `docker compose pull` fetches the new image and `docker compose up -d` swaps the running container for one made from it. The data folder is not part of the image, so it carries straight over; the first request to the new container brings the database up to date. Phones that have garnish installed notice the new build and offer a Reload. While it runs, the container answers a health check every 30 seconds, and anything that goes wrong is written to the server's log and to a list in Settings › Diagnostics.
+garnish runs as one Docker container on a computer at home, with all of its data in one folder on that computer. Nobody builds anything on that computer. When a change is pushed to GitHub's `main` branch, GitHub runs every test, and only if they all pass does it build the image (the packaged program, ready to run) for both kinds of processor, give it a version number worked out from the commit messages, and publish it to GitHub's container registry. On the home server, `docker compose pull` fetches the new image and `docker compose up -d` swaps the running container for one made from it. The data folder is not part of the image, so it carries straight over; the first request to the new container copies the database aside and brings it up to date. Phones that have garnish installed notice the new build and offer a Reload. While it runs, the container answers a health check every 30 seconds, and anything that goes wrong is written to the server's log and to a list in Settings › Diagnostics.
 
 Everything below is detail on that paragraph.
 
@@ -24,7 +24,8 @@ Everything below is detail on that paragraph.
  │ container│◀──────────│                                           version:next         │
  └──────────┘  the bot's│                                           build amd64+arm64 ───┼──▶ ghcr.io/sixthshift/garnish
                release  │                                           commit, tag, release │      :latest  :1.11.0  :sha-…
-               commit   └──────────────────────────────────────────────────────────────┘                │
+               commit   │                                           (commit, tag, push before the build) │                │
+                        └──────────────────────────────────────────────────────────────┘                │
                                                                                                          │ docker compose pull
  ┌────────────────────────────── the household's server ───────────────────────────────────────────────▼──┐
  │  docker/docker-compose.yml ──▶ container "garnish" (bun .output/server/index.mjs, port 9988)            │
@@ -129,7 +130,7 @@ Line by line, in plain words:
 - **A headless browser.** When a recipe page refuses a plain download, or draws its recipe with JavaScript, the import opens it in Chromium (decisions.md row 202). `chromium-headless-shell` is the older, smaller headless build; the Dockerfile notes it is about 200 MB installed. `src/server/import/render.ts` finds it through `CHROMIUM_PATH`.
 - **The environment** is the image's defaults: where the data lives, where the two programs are, production mode, port 9988 (garnish's port everywhere, row 118), listening on every interface rather than only inside the container (`HOST=0.0.0.0`), and Bun's JIT compiler off. With the JIT off, JavaScriptCore interprets rather than compiles, and on the household's data the server held about 111 MB instead of about 200 (row 188). An idle home server gains nothing from the speed and pays for the memory all day.
 - **`VOLUME /data`** marks the one folder that must not live inside the container. **It runs as root**, as Mealie does by default, so a folder bind-mounted from the host is writable without setting owners.
-- **The health check** uses Bun's own `fetch`, because the slim image has no `curl`. It is explained in section 6.
+- **The health check** uses Bun's own `fetch`, because the slim image has no `curl`. It is explained in section 5, step ⑨.
 
 ### What goes into the build
 
@@ -154,10 +155,11 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_BASE_URL: ${AI_BASE_URL:-}
       PUSH_CONTACT: ${PUSH_CONTACT:-}
+      GARNISH_PUBLIC_URL: ${GARNISH_PUBLIC_URL:-}
     restart: unless-stopped
 ```
 
-There is no `build:` line: the server only ever pulls. Two variables belong to Compose rather than to garnish. `GARNISH_IMAGE` swaps the image, for example for one built locally with `docker build -f docker/Dockerfile -t garnish:local .`. `GARNISH_DATA_DIR` moves the data folder on the host (for example into Unraid's appdata). The `${NAME:-}` form passes a variable through from the host's environment or a `.env` file beside the compose file, and leaves it empty when the host has not set it.
+There is no `build:` line: the server only ever pulls. `restart: unless-stopped` also matters for a start that keeps failing: garnish exits after five failed tries so that Docker starts it again (section 8). Two variables belong to Compose rather than to garnish. `GARNISH_IMAGE` swaps the image, for example for one built locally with `docker build -f docker/Dockerfile -t garnish:local .`. `GARNISH_DATA_DIR` moves the data folder on the host (for example into Unraid's appdata). The `${NAME:-}` form passes a variable through from the host's environment or a `.env` file beside the compose file, and leaves it empty when the host has not set it.
 
 ### The environment variables, sorted
 
@@ -166,7 +168,7 @@ The variables fall into four groups. The README's [Configuration](../../README.m
 | Group | Variables | Set by |
 |---|---|---|
 | Fixed by the image, not for changing | `DATA_DIR=/data`, `PORT=9988`, `HOST=0.0.0.0`, `NODE_ENV=production`, `BUN_JSC_useJIT=0`, `CLAUDE_CODE_EXECUTABLE`, `CHROMIUM_PATH` | `docker/Dockerfile` (`DATA_DIR` is repeated in compose) |
-| The household's choices | `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `CLAUDE_CODE_OAUTH_TOKEN`, `GARNISH_PUBLIC_URL`, `PUSH_CONTACT` | The compose file's `environment:` or a `.env` beside it. `GARNISH_PUBLIC_URL` is in the README's table but not in the shipped compose file, so it has to be added by hand |
+| The household's choices | `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `CLAUDE_CODE_OAUTH_TOKEN`, `GARNISH_PUBLIC_URL`, `PUSH_CONTACT` | The compose file's `environment:` passes each through from the host's shell or a `.env` beside it, empty when unset |
 | Compose's own | `GARNISH_IMAGE`, `GARNISH_DATA_DIR` | The shell or `.env` where `docker compose` runs |
 | Build time only | `GARNISH_COMMIT` | The workflow's build argument; inlined, never read at run time |
 
@@ -176,16 +178,17 @@ Outside Docker, `DATA_DIR` defaults to `./data` and `PORT` to 9988 ([development
 
 ## 5. One release, end to end: v1.11.0
 
-The case followed here is a real one. On 9 November 2026 (Sydney time) a batch of 38 commits was pushed to `main`. Among them were `feat(ingredient): a quantity may be a range (decisions.md row 220)` and `fix(editor): a refused prep or cook time says why`; the rest were plain sentences, as most of this repository's commits are. The tip of the push was `7cd02ae`. Eleven minutes later the workflow had published the image, committed `chore(release): v1.11.0 [skip ci]` as `b70070e`, and tagged it `v1.11.0`.
+The case followed here is a real one. On 9 November 2026 (Sydney time) a batch of 38 commits was pushed to `main`. Among them were `feat(ingredient): a quantity may be a range (decisions.md row 220)` and `fix(editor): a refused prep or cook time says why`; the rest were plain sentences, as most of this repository's commits are. The tip of the push was `7cd02ae`. Eleven minutes later the workflow had published the image, committed `chore(release): v1.11.0 [skip ci]` as `b70070e`, and tagged it `v1.11.0`. At the time the version was committed after the image; the workflow now commits and pushes it first (step ④), and the outline below is today's order.
 
 ```
  push 7cd02ae ─▶ test ─┐
                 e2e  ─┴▶ image: version:next → 1.11.0, notes written
+                                commit package.json "chore(release): v1.11.0 [skip ci]" (b70070e)
+                                tag v1.11.0, push both atomically
                                 build amd64 + arm64, GARNISH_COMMIT=7cd02ae…
                                 push :latest :1.11.0 :sha-7cd02ae
-                                commit package.json "chore(release): v1.11.0 [skip ci]" (b70070e)
-                                tag v1.11.0, push both, publish the GitHub release
- home server:  docker compose pull → docker compose up -d → first request → migrate → healthy
+                                publish the GitHub release
+ home server:  docker compose pull → docker compose up -d → first request → copy, migrate → healthy
  phones:       new sw.js noticed → "A new version is ready" → Reload
 ```
 
@@ -259,11 +262,27 @@ How single messages are sorted, from the same functions:
 | `feat!: …` | major | Breaking changes |
 | `fix: …` with a `BREAKING CHANGE: …` footer | major | Breaking changes |
 
-The notes are written to `$RUNNER_TEMP/release-notes.md`, outside the checkout, so the later `git commit -am` cannot pick them up. Their path is the step's second output.
+The notes are written to `$RUNNER_TEMP/release-notes.md`, outside the checkout, so the `git commit -am` that follows cannot pick them up. Their path is the step's second output.
 
 Most of this repository's commits are plain sentences, so most releases are patches. v1.11.4 (30 November), from 28 such commits, came out as a patch with every line under Other changes.
 
-### ④ The image is built and tagged
+### ④ The version is committed, tagged and pushed
+
+Straight after the bump, before anything is built:
+
+```bash
+git commit -am "chore(release): v$VERSION [skip ci]"
+git tag -a "v$VERSION" -m "garnish v$VERSION"
+git push --atomic origin HEAD:main "refs/tags/v$VERSION"
+```
+
+- **Before the image, on purpose.** The number becomes `main`'s before anything is published under it. Earlier the push came last, and a push that lost a race left an image labelled with a number no commit recorded, which the next run then worked out again and published a second time (decisions.md row 245).
+- **Atomic.** Both refs go in one push, or neither does. If someone pushed to `main` while the run was going, the branch update is not a fast-forward, the whole push is refused, and the job stops there with nothing published. That newer push started its own run, queued behind this one by the `concurrency` group, and it ships both pushes' commits.
+- **The price.** A build that fails after the push has spent a version number on no image. That is harmless: the next run takes the next number. Two images under one number would not be.
+- **`[skip ci]`** keeps the bot's commit from starting the workflow again. (Pushes made with the workflow's own token do not start workflows either, which covers the tag.)
+- **The tag is annotated and named on the push.** `git push --follow-tags` pushes only annotated tags, and an earlier lightweight tag was silently left behind on the runner (row 116).
+
+### ⑤ The image is built and tagged
 
 Next come QEMU (an emulator, so the arm64 build can run on GitHub's x86 machines), Buildx and a login to `ghcr.io` with the workflow's own token. `docker/metadata-action` then works out the tags:
 
@@ -277,28 +296,22 @@ tags: |
 
 For this push that is `latest`, `1.11.0` and `sha-7cd02ae`. (`type=semver` only applies when a `v*` tag is pushed by hand.) The high `priority` makes the image's own version label read `1.11.0` rather than `latest`. `docker/build-push-action` then builds `docker/Dockerfile` for `linux/amd64` and `linux/arm64`, so one image runs on an x86 box and on an Apple-silicon Mac, passes `GARNISH_COMMIT=${{ github.sha }}`, reuses layers from GitHub's cache (`type=gha`), and pushes. On a pull request the same build runs but nothing is pushed.
 
-Because the version was bumped in the checkout before the build, the image's inlined version is `1.11.0`. Its inlined commit is the pushed tip, `7cd02ae`, trimmed to seven characters by `vite.config.ts`. The commit that records the new version (`b70070e`) does not exist yet, and that is the one the tag will point at. So a running 1.11.0 says `1.11.0 (7cd02ae)`, while the tag `v1.11.0` is the bot's commit one step after it, with the same code.
+The image's inlined version is `1.11.0`, from the bumped checkout. Its inlined commit is the pushed tip, `7cd02ae` (`GARNISH_COMMIT=${{ github.sha }}`), trimmed to seven characters by `vite.config.ts`, not the bot's commit `b70070e` that the tag points at. So a running 1.11.0 says `1.11.0 (7cd02ae)`, while the tag `v1.11.0` is the bot's commit one step after it, with the same code.
 
-### ⑤ The version is committed back, tagged and released
+### ⑥ The release is published
 
-Only after the image has published:
+Once the image has published:
 
 ```bash
-git commit -am "chore(release): v$VERSION [skip ci]"
-git tag -a "v$VERSION" -m "garnish v$VERSION"
-git push origin HEAD:main "refs/tags/v$VERSION"
 gh release create "v$VERSION" --title "v$VERSION" --notes-file "$NOTES" --generate-notes --verify-tag
 ```
 
-- **The order matters.** A build that fails never spends a version number, because nothing has been committed yet.
-- **`[skip ci]`** keeps the bot's commit from starting the workflow again. (Pushes made with the workflow's own token do not start workflows either, which covers the tag.)
-- **The tag is annotated and named on the push.** `git push --follow-tags` pushes only annotated tags, and an earlier lightweight tag was silently left behind on the runner (row 116).
 - **`gh release create`** publishes the notes from step ③, and `--generate-notes` adds GitHub's compare link after them.
 - **`concurrency: docker-${{ github.ref }}`**, with `cancel-in-progress: false`, makes a second push to `main` wait for the first run to finish, so two runs cannot both claim the same number.
 
 After this, `package.json` on `main`, the tag, the release page and the registry all say 1.11.0. Pulling `main` on a laptop brings the bot's commit down.
 
-### ⑥ On the home server: pull and restart
+### ⑦ On the home server: pull and restart
 
 The household runs the README's two commands from the compose file's folder:
 
@@ -309,17 +322,24 @@ docker compose up -d     # recreate the container from it; the data folder is mo
 
 `up -d` stops the old container and starts a new one from the new image. The data folder is a bind mount from the host, so the new container sees exactly the files the old one left. `restart: unless-stopped` brings the container back after a reboot or a crash, unless someone stopped it by hand.
 
-### ⑦ The first request: boot and migrations
+### ⑧ The first request: boot and migrations
 
-Nitro starts listening at once, but it loads garnish's server entry (`src/server.ts`) only when the first request that is not a static file arrives ([runtime.md › The boot](runtime.md#the-boot)). Loading it runs, in order: shell mode, `boot()` (create `DATA_DIR` if it is missing), `getDb()` and `alarms.arm()`.
+Nitro starts listening at once, but it loads garnish's server entry (`src/server.ts`) only when the first request that is not a static file arrives ([runtime.md › The boot](runtime.md#the-boot)). Loading it sets shell mode and then runs the start (`startup.ensure()`, `src/server/core/startup.ts`): `boot()` (create `DATA_DIR` if it is missing), `getDb()` and `alarms.arm()`. A start that fails is tried again on a later request rather than given up on (section 8).
 
-`getDb()` opens `garnish.db` and calls `migrate()` with the bundled SQL. In plain words, the database keeps a `migration` table listing every update file already applied, by number and name. The runner first checks that every recorded migration still exists in this build with the same name. It then applies each one not yet recorded, in number order, each file in its own transaction together with its `migration` row, so a file that fails leaves nothing of itself behind. Then `seed()` adds any reference rows (units, the starter foods) a database is missing. Only then are requests served.
+`getDb()` opens `garnish.db` and calls `migrate()` with the bundled SQL. In plain words, the database keeps a `migration` table listing every update file already applied, by number and name. The runner first refuses a database that records a migration newer than any in this build (section 8, Rolling back), and checks that every recorded migration still exists in this build with the same name. If any are pending and the database already had migrations applied, it copies the whole database to `backups/garnish-pre-migrate-<from>-to-<to>-<time>.db` with `VACUUM INTO`, the way back should the update need undoing; a brand-new database has nothing to keep. Only the newest five such copies are kept. It then applies each one not yet recorded, in number order, each file in its own transaction together with its `migration` row, so a file that fails leaves nothing of itself behind. Then `seed()` adds any reference rows (units, the starter foods) a database is missing. Only then are requests served.
 
-Started over an empty folder, the built server printed only `➜ Listening on: http://localhost:9997/ (all interfaces)`, and the folder did not exist until the first request. After one `GET /api/health`, the folder held `garnish.db`, `garnish.db-shm` and `garnish.db-wal`, and the database recorded 38 migrations, the newest being `038_food_library`. `images/` and `backups/` are made later, when the first photo or backup is written.
+Started over an empty folder, the built server printed only `➜ Listening on: http://localhost:9997/ (all interfaces)`, and the folder did not exist until the first request. After one `GET /api/health`, the folder held `garnish.db`, `garnish.db-shm` and `garnish.db-wal`, and the database recorded 38 migrations, the newest being `038_food_library` (41 today). `images/` and `backups/` are made later, when the first photo, backup or pre-migration copy is written.
+
+A database being updated gets its copy first. Captured with a database migrated up to `040_restore_generation` and then given the build's 41 files:
+
+```
+applied [ "041_plan_entry_added_to_list.sql" ]
+backups/ [ "garnish-pre-migrate-040-to-041-20261202-080000.db" ]
+```
 
 In the container, the first request is usually Docker's own health check.
 
-### ⑧ The health check
+### ⑨ The health check
 
 `GET /api/health` is the liveness probe. It is also how anyone can ask a running garnish what it is. From the local build used for this page:
 
@@ -331,19 +351,19 @@ Content-Length: 49
 {"ok":true,"version":"1.11.3","commit":"259bd18"}
 ```
 
-The handler (`handleHealth`, in `src/api/rest/health.ts`) does nothing but answer with the inlined `VERSION` and `COMMIT`. It does not touch the database itself, but it cannot answer until the entry has loaded, and the entry does not finish loading unless the database opened and migrated. So a `200` means the program is up and its database was ready.
+The handler (`handleHealth`, in `src/api/rest/health.ts`) answers with the inlined `VERSION` and `COMMIT` and the start's outcome. It does not touch the database itself, but it answers `200` only once the start has succeeded, so a `200` means the program is up and its database opened and migrated. While the start is failing it answers `503` with the reason (section 8).
 
 Docker runs the `HEALTHCHECK` command every 30 seconds, gives it 5 seconds, and ignores failures during the first 10 seconds. After three failures in a row it marks the container `unhealthy`, which `docker ps` shows. Docker does not restart an unhealthy container by itself; `restart: unless-stopped` acts only when the process exits.
 
 The same version and commit appear at the foot of Settings (`Version.tsx`), at the top of Settings › Diagnostics, and under the message of every error view (`RouteStates.tsx`), so a screenshot says which build it came from (row 165).
 
-### ⑨ The phones pick it up
+### ⑩ The phones pick it up
 
-A new build has new asset names, so its `sw.js` differs, and a phone that opens garnish afresh notices. The new service worker downloads the new files and waits. The page shows a notice that stays until it is answered, "A new version is ready", with **Reload**. The old version keeps running until the household presses it, so nobody loses a recipe page mid-cook (decisions.md row 94). [runtime.md › Updates after a deploy](runtime.md#updates-after-a-deploy) has the mechanism. The service worker compares its own content hash, not the release number, so a rebuild with no changed asset offers no update.
+A new build has new asset names, so its `sw.js` differs, and a phone notices when it opens garnish afresh, or when garnish comes back to the foreground after half an hour or more (`checkOnForeground`, decisions.md row 253). The new service worker downloads the new files and waits. The page shows a notice that stays until it is answered, "A new version is ready", with **Reload**. The old version keeps running until the household presses it, so nobody loses a recipe page mid-cook (decisions.md row 94). [runtime.md › Updates after a deploy](runtime.md#updates-after-a-deploy) has the mechanism. The service worker compares its own content hash, not the release number, so a rebuild with no changed asset offers no update.
 
 ### Timer alerts during the restart
 
-Timer alerts are pushed by the server (decisions.md row 111). The page tells the server when each timer will end, and an in-memory alarm clock (`src/server/push/alarms.ts`) sends the push at that moment. The alarms are stored in the database, but the clock itself is a timer inside the running process. While the container is down, nothing rings. When it comes back, `alarms.arm()` (run as the entry loads) sends any alarm that came due in the meantime, unless it ended more than an hour ago (`STALE_MS`), because "Timer done" for last night's pasta is noise. Because the entry loads on the first request, the clock is not running again until something asks; in the container the health check makes that happen within about half a minute.
+Timer alerts are pushed by the server (decisions.md row 111). The page tells the server when each timer will end, and an in-memory alarm clock (`src/server/push/alarms.ts`) sends the push at that moment. The alarms are stored in the database, but the clock itself is a timer inside the running process. While the container is down, nothing rings. When it comes back, `alarms.arm()` (the last step of the start) sends any alarm that came due in the meantime, unless it ended more than an hour ago (`STALE_MS`), because "Timer done" for last night's pasta is noise. Because the entry loads on the first request, the clock is not running again until something asks; in the container the health check makes that happen within about half a minute.
 
 ---
 
@@ -416,7 +436,7 @@ Settings › Diagnostics (`DiagnosticsTab.tsx`, loaded by `listDiagnostics`) sho
 | The program (`.output/`), Bun, Chromium, `claude` | The image | yes, that is the update | no, the image stays until pruned |
 | The database: recipes, plan, list, settings, foods, OAuth grants, push alarms, diagnostics | `/data/garnish.db` (+ `-wal`, `-shm`) on the host folder | no; migrated forward on first request | no |
 | Photos | `/data/images/` (`steps/`, `timeline/`) | no | no |
-| Backup zips and the copies a restore keeps | `/data/backups/` | no | no |
+| Backup zips, the copies a restore keeps, the copies taken before migrating | `/data/backups/` (garnish's own automatic files pruned to the newest 10, 10 and 5) | no | no |
 | The version and commit | Inlined in the bundle | yes | — |
 | The migrations | Inlined in the bundle; applied ones listed in the `migration` table | the new ones arrive with the image | — |
 | Credentials and choices (`AI_*`, `PUSH_CONTACT`, …) | The compose file or `.env` beside it | no | no |
@@ -437,29 +457,48 @@ Nothing is published and no version is spent. The `image` job never starts, `mai
 
 Each migration file runs in its own transaction with its `migration` row. Run against a fresh database with the first two real files and then a broken third (one good statement, then `ALTER TABLE nope …`), `migrate()` threw `no such table: nope`. Afterwards the database recorded only `init` and `stage2`, and the good statement's table did not exist: the failed file left nothing behind. Files applied before it in the same run stay applied.
 
-On the server, the throw happens inside `getDb()` while the entry is loading, and this is the part to know. **The failure is not retried until the container restarts.** `getDb()` itself does not keep a failed open, but the entry module's loading has failed, and Nitro keeps the failed load (`defineLazyEventHandler` caches its promise). To check this, the built server was started with `DATA_DIR` pointing beneath a plain file, so creating the folder failed. The first `/api/health` answered `500`, with `ENOTDIR: not a directory, mkdir …` in the log. The blocking file was then removed and the folder created, and the next `/api/health` still answered `500` and `/` did too. The folder stayed empty. Only a restart (`docker compose restart garnish`) loads the entry again. In the container, the health check turns `unhealthy` and stays so, and Docker does not restart it.
+On the server, the throw happens inside `getDb()` during the start. The start is wrapped (`createBooter` in `src/server/core/boot.ts`), so the failure does not fail the entry module; it is remembered with a count. Every request asks the booter first. Within 10 seconds of the last try the remembered failure answers; after that the request tries the start again, so a volume mounted late, a lock released or a folder fixed recovers without a restart. While it fails, `/api/health` answers `503` with the reason, and every other request answers `503` with `garnish could not start: <reason>` and `retry-after: 10`.
 
-No diagnostic row is written for this, because the database is what failed to open. The log (`docker compose logs garnish`) has the stack.
+Captured with the start pointed beneath a plain file, so creating the folder failed. The log line, and the health answer:
+
+```
+garnish could not start (attempt 1 of 5): ENOTDIR: not a directory, mkdir '…/afile/data'
+```
+```http
+503
+{"ok":false,"version":"0.0.0-dev","commit":"","error":"ENOTDIR: not a directory, mkdir '…/afile/data'","failures":1,"at":"2026-12-02T08:00:00.000Z"}
+```
+
+Three seconds later the same failure answered without a new try; ten seconds after the first, the second attempt ran and failed, and so on. After the fifth failure in a row:
+
+```
+garnish could not start (attempt 5 of 5): ENOTDIR: not a directory, mkdir '…/afile/data'
+garnish gave up after 5 failed starts; exiting so it can be restarted
+```
+
+and the process exits with 1, a quarter of a second later, so the answer it was giving still goes out. Docker does not restart a container that is only unhealthy, but `restart: unless-stopped` does restart one whose process exits, so the container comes back with a fresh count. A fault that does not fix itself shows as a container restarting every minute or so, with the reason in each `503` and in the log (decisions.md row 241).
+
+No diagnostic row is written for this, because the database is what failed to open. The log (`docker compose logs garnish`) has the message.
 
 ### A bad volume
 
 - **The host folder is missing or the path is wrong.** Docker creates an empty folder for a bind mount whose source does not exist, so garnish starts with an empty library, as on first install. The data has not gone anywhere, but it is not where the compose file points. Check `GARNISH_DATA_DIR` and the folder the commands are run from, since `./data` is relative to the compose file.
-- **The folder cannot be written** (a read-only mount, a full disk, a network share that dropped). Opening or migrating the database fails, with the stuck behaviour described above.
+- **The folder cannot be written** (a read-only mount, a full disk, a network share that dropped). Opening or migrating the database fails, with the retries described above.
 - **No volume at all** (a compose file without the `volumes:` line). `VOLUME /data` makes Docker create an anonymous volume, so it works, but the data is in a Docker-managed volume nobody is backing up, and `docker compose down` followed by `up` starts a fresh one.
 
 ### Rolling back
 
-To go back a version, name it in place of `latest` (`image: ghcr.io/sixthshift/garnish:1.11.3`) and run `docker compose up -d`. If the newer version added no migration, that is all. If it did, the older image will not start on the migrated database, because the runner first checks that every recorded migration exists in its own bundle. Run with every real migration recorded and the newest file missing, as the previous image would have it, `migrate()` threw:
+To go back a version, name it in place of `latest` (`image: ghcr.io/sixthshift/garnish:1.11.3`) and run `docker compose up -d`. If the newer version added no migration, that is all. If it did, the older image will not start on the migrated database: the runner first looks for recorded migrations numbered past the newest in its own bundle (decisions.md row 242). Run on the database above, migrated to 041, by a runner that knows only up to 040, `migrate()` threw (the path as it reads in the container):
 
 ```
-Migration 38 (food_library) is recorded but missing from the bundled migrations
+The database has migrations this version of garnish does not know (041_plan_entry_added_to_list); it was opened by a newer version. Run the newer version again, or: To go back to this version, stop garnish and replace garnish.db with the copy taken before those migrations: /data/backups/garnish-pre-migrate-040-to-041-20261202-080000.db (remove garnish.db-wal and garnish.db-shm too).
 ```
 
-and every request then answers 500, as above. Migrations only go forward; none has a down step, and garnish takes no copy of the database before migrating. Going back across a migration means putting back a copy of the data folder made before the update (stop the container, copy the folder back, start it), the same steps the README gives for undoing a restore. A backup zip is not a way back here, because restoring one needs the older server to start first.
+The start fails with that message, the health check answers `503` with it, and after five tries the container restarts and tries again. Migrations only go forward; none has a down step. The way back is the copy the message names, the newest one this build can open: stop the container, copy it over `garnish.db`, delete `garnish.db-wal` and `garnish.db-shm`, start the older image ([README › Rolling back](../../README.md#rolling-back) has the commands). Anything changed after the update is lost with it. When no copy is there (pruned, or the update came before copies were taken), the message says so, and the way back is a copy of the data folder made before the update. A backup zip is not a way back here, because restoring one needs the older server to start first.
 
 ### The release push loses a race
 
-The bot's `git push origin HEAD:main …` runs after the image is already published. If someone pushed to `main` while the build ran, that push is not a fast-forward, so it is refused and the step fails. The registry then holds an image labelled with the new version, but there is no commit, tag or release for it. The next run starts again from the same last tag and works out the same number. The `concurrency` group stops two workflow runs overlapping, but not a person's push during one.
+The bot's `git push --atomic origin HEAD:main …` runs before the build. If someone pushed to `main` while the tests ran, the branch update is not a fast-forward, so the whole push, tag included, is refused and the job stops with nothing built or published. That person's push started a run of its own, which the `concurrency` group holds until this one ends; it works out the number from the same last tag and ships both sets of commits. The `concurrency` group stops two workflow runs overlapping, and the atomic push covers a person's push during one.
 
 ---
 
@@ -475,11 +514,12 @@ Nothing in the dev container ships. The image is built from the repository by `d
 
 - **The update is manual.** Nothing on the server watches the registry. `docker compose pull && docker compose up -d` is the update, run when the household chooses. The releases page says what changed.
 - **There is a brief outage on every update.** One container is stopped and another started, and nothing serves in between. Pages already on a phone keep working from its cache ([runtime.md › When things go wrong](runtime.md#10-when-things-go-wrong)); shopping ticks queue.
-- **No automatic copy before migrating**, and no down migrations. See Rolling back.
-- **A failed boot stays failed until a restart**, and an unhealthy container is not restarted by Docker.
+- **No down migrations.** The way back across a migration is the copy taken before it, and only the newest five are kept. See Rolling back.
+- **A start that keeps failing restarts the container** every five tries; a fault that does not clear itself loops until someone looks at the log.
+- **A failed build after the version push spends a number.** The releases page then skips it.
 - **arm64 is built under emulation**, which is slow. The workflow notes that native arm64 runners are the next step if it becomes too slow.
 - **Release size follows the commit messages.** A feature committed with a prose subject is released as a patch.
-- **The health check proves the process and the database opened, nothing more.** It does not exercise a query, the image folder, the AI or push.
+- **The health check proves the process and the database opened (or says why not), nothing more.** It does not exercise a query, the image folder, the AI or push.
 - **Diagnostics keep 500 rows and the log keeps what Docker keeps.** Neither leaves the machine.
 
 ---
@@ -497,15 +537,17 @@ docker/Dockerfile.dockerignore      what the build context leaves out
 docker/docker-compose.yml           the household's service: image, port, volume, environment, restart
 test/docker/dockerfile.test.ts, compose.test.ts, workflow.test.ts   the three files' contracts, asserted as text
 
-.github/workflows/docker.yml        test + e2e → image: version:next, build amd64/arm64, push, commit, tag, release
+.github/workflows/docker.yml        test + e2e → image: version:next, commit, tag, atomic push, build amd64/arm64, push, release
 scripts/version.ts                  bumpFor, bumpAcross, nextVersion, withVersion, noteFor, releaseNotes; the CLI
 e2e/playwright.config.ts            builds, serves .output/ over an empty DATA_DIR, waits on /api/health
 
-src/server.ts                       the entry: shell mode, boot, getDb, alarms.arm, Start's handler
-src/server/core/boot.ts             dataDir(), ensureDataDir(), backupsDir()
-src/server/core/db.ts               getDb: open, migrate (bundledMigrations), seed
-src/db/migrations/migrate.ts        the runner: check recorded, apply pending, one transaction each; the migrate CLI
-src/api/rest/health.ts              GET /api/health → {ok, version, commit}
+src/server.ts                       the entry: shell mode, startup.ensure(), 503 while the start fails, Start's handler
+src/server/core/boot.ts             dataDir(), ensureDataDir(), backupsDir(); createBooter (retry every 10 s, exit after 5)
+src/server/core/startup.ts          the one start: boot, getDb, alarms.arm
+src/server/core/db.ts               getDb: open, migrate (bundledMigrations, copy to backups/), seed
+src/server/core/backups.ts          uniqueBackupPath, pruneBackups (the pre-migration copies among them)
+src/db/migrations/migrate.ts        the runner: refuse a newer database, check recorded, copy, apply pending, one transaction each; the migrate CLI
+src/api/rest/health.ts              GET /api/health → {ok, version, commit}, or 503 with the start's error
 src/server/push/alarms.ts           the alarm clock re-armed at boot
 
 src/server/core/diagnostics.ts      record, failure, note; fitDetail, describeThrown, isExpected

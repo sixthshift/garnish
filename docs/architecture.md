@@ -4,7 +4,7 @@ How garnish is built. Decisions and their alternatives are in [decisions.md](dec
 
 ## Shape
 
-- One Bun process. TanStack Start on Nitro's Bun preset serves the app, server functions and `/api/*` routes. The server entry (`src/server.ts`) creates `DATA_DIR`, opens, migrates and seeds the database and arms the timer alarms when it loads, which Nitro does lazily, on the first request that is not a static file: in Docker that is usually the health check. A failed boot is not retried: every request answers 500 until the process restarts. How a request runs is walked through in [runtime.md](features/runtime.md).
+- One Bun process. TanStack Start on Nitro's Bun preset serves the app, server functions and `/api/*` routes. The server entry (`src/server.ts`) creates `DATA_DIR`, opens, migrates and seeds the database and arms the timer alarms when it loads, which Nitro does lazily, on the first request that is not a static file: in Docker that is usually the health check. Before migrating an existing database it copies it to `backups/`, and it refuses a database a newer build migrated (decisions.md row 242). A failed start is tried again on a later request, at most every 10 seconds, with every request answering 503 and the reason meanwhile; after five failures in a row the process exits for Docker to restart it (row 241). How a request runs is walked through in [runtime.md](features/runtime.md).
 - One SQLite file. `bun:sqlite`, WAL mode, foreign keys on.
 - One Docker container. The SQLite file lives on a mounted volume.
 - LAN only, with one door out: the MCP connector, behind OAuth ([MCP](reference/mcp.md)). No auth in the app, no users, no accounts.
@@ -22,7 +22,7 @@ src/
   routes/          root.tsx (the root route) and tree.ts (every section's subtree, in the nav's order) — nothing else
   api/rpc/         server functions (createServerFn), one file per resource; what the app's own screens call
   api/rest/        the app's own server routes: health, the MCP connector and its OAuth door; index.ts is restRoutes
-  server/core/     boot (DATA_DIR, backupsDir), db (the handle), images (imageDir, storeImage), errors, fn and middleware, diagnostics
+  server/core/     boot (DATA_DIR, backupsDir, createBooter), startup (the one start), db (the handle), backups (naming and pruning backups/), images (imageDir, storeImage), imageRefs (which photos rows name), errors, fn and middleware, diagnostics
   server/api/      the Request → Response handlers the server routes wire up: images, export, importFile, backup, mcp
   server/ai/       the AI client and its two providers (provider/), and each use: import (in server/import), restyle, planner, cooking; the restyle and planner labs
   server/import/   the importer's ports: the page fetch, its second profile, the headless browser (render.ts), image fetch, the library import
@@ -36,7 +36,7 @@ src/
   db/dev/          dev-only: the twenty-recipe library and its week (`bun run dev:seed`), never shipped
   db/diagram/      draws the schema as an HTML page (`bun run db:diagram`)
   domain/          the five sections — home/, recipes/, plan/, shopping/, library/ — each with its modules, pages/, components/ and routes/
-  app/             the app itself: pages/ (Document, Root, RouteStates), components/layout/ (AppShell, Nav), mobile/ and desktop/ shells, model/, and features/settings/
+  app/             the app itself: pages/ (Document, Root, RouteStates), components/layout/ (AppShell, Frame, Nav), mobile/ and desktop/ fillings for the frame's slots, model/, and features/settings/
   components/      what unrelated sections or the shell share: Page, recipe/, shopping/, ui/ (local primitives and icons)
   lib/             generic utilities and shared browser plumbing; lib/ui/ the logic behind components/ui
   sw/              the service worker, what the page and server share with it, and its Vite plugin
@@ -48,7 +48,7 @@ e2e/               Playwright over the production build (docs/testing.md)
 data/              runtime volume: garnish.db, images/, backups/ (gitignored)
 ```
 
-Scripts in `package.json`: `dev`, `build`, `start`, `check`, `lint`, `format`, `test`, `e2e`, `migrate`, `seed`, `dev:seed`, `dev:sample`, `db:generate`, `db:diagram`, `bench:ingredients`, `backup`, `icons`, `restyle`, `propose`, `version:next`. README.md says how to use them. `lint` and `format` are Biome (`biome.json`, the design system's configuration: two spaces, double quotes, semicolons, a 160-column line, imports organised); the devcontainer sets it as the editor's formatter on save.
+Scripts in `package.json`: `dev`, `build`, `start`, `check`, `lint`, `format`, `test`, `e2e`, `migrate`, `seed`, `dev:seed`, `dev:sample`, `db:generate`, `db:diagram`, `bench:ingredients`, `backup`, `restore`, `icons`, `restyle`, `propose`, `version:next`, `docs`, `library:index`. README.md and [development.md](development.md) say how to use them. `lint` and `format` are Biome (`biome.json`, the design system's configuration: two spaces, double quotes, semicolons, a 160-column line, imports organised); the devcontainer sets it as the editor's formatter on save.
 
 ## Stack
 
@@ -82,6 +82,7 @@ What is true of each part, stated tersely: the facts, names, limits and decision
 | [API](reference/api.md) | API |
 | [MCP](reference/mcp.md) | MCP |
 | [Frontend](reference/frontend.md) | Frontend |
+| [Adaptive](reference/adaptive.md) | The phone and desktop layouts, page by page |
 | [PWA](reference/pwa.md) | PWA |
 | [Persistence and deploy](reference/persistence.md) | Persistence rules, Deploy |
 
@@ -93,7 +94,7 @@ One walkthrough a feature in [features/](features/README.md), explained in plain
 - **Getting recipes in and out:** [recipe import](features/import.md), [backup, restore and export](features/backup.md), [finding recipes](features/search.md).
 - **The week:** [meal plan and planner](features/planning.md), [the shopping list](features/shopping.md), [cooking](features/cooking.md), [cook log and photos](features/timeline.md).
 - **The library:** [the library](features/library.md).
-- **The machinery:** [how the app runs](features/runtime.md), [phone and desktop layouts](features/layouts.md), [the AI layer](features/ai.md), [the MCP connector](features/mcp.md), [shipping and running it](features/shipping.md).
+- **The machinery:** [how the app runs](features/runtime.md), [adaptive design](features/adaptive.md), [how it looks](features/look.md), [the phone app](features/pwa.md), [the AI layer](features/ai.md), [the MCP connector](features/mcp.md), [shipping and running it](features/shipping.md).
 
 ## Non-goals
 

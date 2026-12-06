@@ -46,7 +46,7 @@ Everything below is detail on that paragraph.
 
 ### Where the vocabulary comes from
 
-A new database starts with some 750 foods in twelve aisles (`src/db/seed/foods.ts`, decisions.md row 121) and fifteen units (`src/db/seed/units.ts`). The foods were drawn from the ingredient lines of about 2,000 recipes on Australian and British sites. Three choices in that list matter to the reader:
+A new database starts with some 750 foods in twelve aisles (`src/db/seed/foods.ts`, decisions.md row 121) and fifteen units (`DEFAULT_UNITS` in `src/domain/recipes/reference/units.ts`, which the seed writes once per database, decisions.md row 239). The foods were drawn from the ingredient lines of about 2,000 recipes on Australian and British sites. Three choices in that list matter to the reader:
 
 - **Names are lower case and Australian**: "spring onion", "capsicum", "caster sugar". The US and UK words are aliases: "spring onion" also answers to "scallion", "scallions", "green onion" and three more.
 - **An alias is matched exactly**, so a countable alias lists its plural too ("persian cucumber", "persian cucumbers").
@@ -189,7 +189,7 @@ The reader proposes `large` as a possible new unit. What happens next depends on
 
 - On a review screen the row shows as **Review** until a person decides. If they decline the unit, the word moves to the front of the note so it is not lost (`keptWord`, row 221): the row is saved as `2 onions, large, diced`.
 - Through the MCP connector the same thing happens without asking: food onion, note "large, diced".
-- On an unattended import save, the proposal is accepted and a unit called `large` is created (see section 5).
+- On an unattended import save the same happens: no unit is made, and the row is saved as `2 onions, large, diced` (see section 5).
 
 The backtrack drops one word only, and only keeps the result when what is left is a known food.
 
@@ -260,15 +260,15 @@ The reader only reports. It never creates a food or a unit, and it never throws 
   Parse all            (from a page or file)    MCP import_recipe,        (recipeDocument.ts)
   (a person decides)   (a person decides)       whole-library import
                                                 (save.ts)
-  unmatched → declined  unmatched → asked:       every proposal           short name (≤ 4 words)
-  until approved;       Add, Pick, Keep as text  accepted: new food,      → new food; longer
-  no food → text line                            new unit                 → text line; unit word
-                                                                          → note
+  unmatched → declined  unmatched → asked:       never a unit; a food     short name (≤ 4 words)
+  until approved;       Add, Pick, Keep as text  only for a plain read;   → new food; longer
+  no food → text line                            the rest → text line;    → text line; unit word
+                                                 unit word → note         → note
 ```
 
 - **The editor** (`ingredientReview.tsx`, `ParseAllSheet.tsx`). **Bulk add** reads a pasted block line by line; **Parse all** reads the text-only rows of a part already in the recipe. Each line becomes a review row (`reviewRow`). A matched food or unit is used; an unmatched one starts **declined**, so confirming a paste without touching it creates nothing. A row whose food is declined is saved as a **text-only** line: the original text and nothing else, since an amount with nothing to measure cannot be scaled or shopped for (`rowCommit`). A food or unit the person does approve is a placeholder by name until the recipe is saved, so removing the row before saving leaves nothing behind.
 - **Import's Check screen** reads every ingredient line of the page through the same review rows (`reviewRows`), and the editor's Check lists the lines it could not place with Add, Pick and Keep as text. See [import.md](import.md).
-- **An unattended save** (`saveRead` in `src/server/import/save.ts`), used by the connector's `import_recipe` and the whole-library import, has no one to ask. It accepts every proposal (`acceptProposals`): every unmatched food text becomes a new food and every unmatched unit word on a row with a food becomes a new unit. Read with the starter vocabulary, the four lines `2 large onions, diced`, `2 x 400g tins of plum tomatoes`, `3 sprigs of thyme` and `Zest of 1 lemon` would create the foods "x 400g tins of plum tomatoes", "sprigs of thyme" and "Zest of 1 lemon" and the unit "large".
+- **An unattended save** (`saveRead` in `src/server/import/save.ts`), used by the connector's `import_recipe` and the whole-library import, has no one to ask. It takes the rows as `review.acceptUnattended` leaves them (decisions.md row 238). It never makes a unit: a word read as a unit the household lacks stays on the line, at the front of the note. It makes a food only where the reader read the line plainly (`readConfidently`): nothing unknown in the unit's place, a food of one to three words with no joining word ("and", "or", "of", "with"…), not led by a size or state ("large", "fresh", "ripe"…). The new food is named in the singular, with the line's word as its plural (`singularFood`: "green peppercorns" makes "green peppercorn", plural "green peppercorns"), and anything else is kept as a text-only line. The whole-library import is the one exception: another app's export named each food itself, so a food it names is made whatever it looks like (`namedFoods`). Read with the starter vocabulary, the five lines `2 large onions, diced`, `2 x 400g tins of plum tomatoes`, `3 sprigs of thyme`, `Zest of 1 lemon` and `1 tbsp green peppercorns` were saved as `2 onions, large, diced`, three text-only lines, and `1 tbsp green peppercorns` on a new food "green peppercorn". No unit was made.
 - **The connector's own writes** (`documentFromMcp` in `src/server/mcp/recipeDocument.ts`, used by `create_recipe` and `update_recipe`) apply a fixed rule. An unmatched food name of four words or fewer becomes a new food, and the answer lists it under `createdFoods` so the model can tell the person; a longer one is kept as a text-only line and listed under `textOnly`. A word read as a missing unit goes into the note, never into a new unit. A model can also name the food outright, `{ "text": "Zest of 1 lemon", "food": "lemon" }`, and then the amount and unit are read from the line as usual and the words the reader would have given another food go into the note (row 222).
 
 Whichever way it goes, `originalText` keeps the line as written, so a wrong reading can be redone later from what the recipe said.
@@ -363,7 +363,7 @@ Without the rule, every imported recipe would suggest another small fix, and the
 Known, and written down so nobody is surprised:
 
 - **The food must come first in the head.** Words before it, such as "finely chopped" or "freshly ground", stop the match unless an alias already carries them ("freshly ground black pepper" is an alias; "freshly ground white pepper" is not).
-- **No fuzzy matching.** A misspelling or a word the vocabulary lacks is not a match. This was a deliberate choice (row 47): fuzzy matching and learning from corrections were deferred until the plain matcher had been used. The fix for a missing word is an alias in Settings › Foods.
+- **No fuzzy matching.** A misspelling or a word the vocabulary lacks is not a match. This was a deliberate choice (row 47): fuzzy matching and learning from corrections were deferred until the plain matcher had been used. The fix for a missing word is an alias in Settings › Foods, or a merge of the food a missing word made into the right one, which keeps the word as an alias.
 - **The amount must be at the front.** "Juice of 1 lime" is not read.
 - **Pack sizes are not read.** "2 x 400g tins" and "400g can" leave the food unfound.
 - **The backtrack drops one word.** "3 sprigs of thyme" needs two.
@@ -387,13 +387,15 @@ src/domain/recipes/ingredient/          the reader and the writer; index.ts is i
 
 src/domain/recipes/reference/           Unit and Food types and schemas
 src/db/models/unit/, src/db/models/food/  the tables and their repositories
-src/db/seed/units.ts, foods.ts, foodPlurals.ts  the vocabulary a new database starts with
+src/domain/recipes/reference/units.ts   DEFAULT_UNITS, the seeded units
+src/db/seed/foods.ts, foodPlurals.ts    the foods a new database starts with
 
 Callers
 src/domain/recipes/components/editor/ingredientReview.tsx, ParseAllSheet.tsx   Bulk add, Parse all
 src/domain/recipes/draft/lineRead.ts    how a typed line reads, shown as you type on a phone
 src/domain/recipes/draft/review.ts      a saved row's text read again into a review row (Parse on one row)
-src/server/import/fromUrl.ts, save.ts   an import's rows and the unattended save (acceptProposals)
+src/server/import/fromUrl.ts, save.ts   an import's rows and the unattended save (acceptUnattended, singularFood)
+src/domain/library/components/Lesson.tsx  a lesson's ingredient lines, read against the seeded units plus sprig, stick and bulb, with no foods
 src/domain/recipes/import/sources/mealie/review.ts  a Mealie row Mealie never structured is read here
 src/server/mcp/recipeDocument.ts        the connector: lines in, formatIngredient out
 src/domain/recipes/recipe/scale.ts      scaling: quantity and quantityMax, fixed rows left alone

@@ -1,6 +1,6 @@
 # How the shopping list works
 
-A walkthrough of garnish's shopping list for someone who has to read, run or change it: how a recipe's ingredients become lines, how two recipes that both want onions end up on one line, how the list is laid out in the order you walk the shop, and how lines are ticked and cleared. [reference › Shopping list](../reference/plan-and-shop.md#shopping-list) is the reference, and [decisions.md](../decisions.md) rows 13, 67, 175, 183, 184, 187 and 208 record why it was built this way. This page explains how it works.
+A walkthrough of garnish's shopping list for someone who has to read, run or change it: how a recipe's ingredients become lines, how two recipes that both want onions end up on one line, how the list is laid out in the order you walk the shop, and how lines are ticked and cleared. [reference › Shopping list](../reference/plan-and-shop.md#shopping-list) is the reference, and [decisions.md](../decisions.md) rows 13, 67, 175, 183, 184, 187, 208, 244, 249 and 250 record why it was built this way. This page explains how it works.
 
 Two neighbours cover what this page leaves out. How a tick is sent to the server, and how it waits in a queue when the shop has no signal, is followed end to end in [runtime.md](runtime.md) (sections 4 and 5). How amounts are scaled, and how a sub-recipe line can be swapped for the sub-recipe's own ingredients on the way to the list, is in [scaling.md](scaling.md) (steps 6 and 7).
 
@@ -10,7 +10,7 @@ Each section describes the idea in plain words first and then points to the code
 
 ## 1. The idea in one paragraph
 
-The household has one shopping list, with no owner. Lines get onto it in three ways: from a recipe's page ("Add to shopping list", at the servings the page shows), from the meal plan ("Add this week to the shopping list"), or typed into the box at the top. When a recipe asks for something already on the list, in the same unit or one garnish knows how to convert, the amount is **added to the existing line** instead of making a second one, and the line remembers every recipe that asked for it. The list is drawn grouped by **aisle**, in the order the household walks its supermarket, and a line whose food is sold in fixed sizes says how many packs to take ("50 g butter → 1 × 250 g"). Staples the household always has, such as olive oil and salt, arrive already ticked so they are visible without being bought. Ticking a line puts it "in the trolley"; **Clear the trolley** deletes every ticked line.
+The household has one shopping list, with no owner. Lines get onto it in three ways: from a recipe's page ("Add to shopping list", at the servings the page shows), from the meal plan ("Add this week to the shopping list"), or typed into the box at the top. When a recipe asks for something already on the list, in the same unit or one garnish knows how to convert (grams and kilograms, millilitres and litres), the amount is **added to the existing line** instead of making a second one, and the line remembers every recipe that asked for it. The list is drawn grouped by **aisle**, in the order the household walks its supermarket, and a line whose food is sold in fixed sizes says how many packs to take ("50 g butter → 1 × 250 g"). Staples the household always has, such as olive oil and salt, arrive already ticked so they are visible without being bought. Ticking a line puts it "in the trolley"; **Clear the trolley** deletes every ticked line.
 
 Everything below is detail on that paragraph.
 
@@ -31,8 +31,8 @@ Everything below is detail on that paragraph.
         │                                │                                  │
         ▼                                ▼                                  ▼
   mergeIntoList(current list, additions)  ──▶  "top up these lines" + "append these lines"
-        │   in the browser for the sheet,          │                       │
-        │   on the server for the plan and MCP     ▼                       ▼
+        │   always on the server, read and         │                       │
+        │   written in one transaction             ▼                       ▼
         └──────────────────────────────────▶  shopping_item  +  shopping_item_source (SQLite)
                                                    │
                                                    ▼
@@ -93,7 +93,7 @@ Pressing **Add** turns the ticked rows into additions (`additionsFor`, or `addit
 
 ### Step 2: the merge, the first time
 
-The browser reads the current list, runs the merge, and writes the result (`addToShoppingList` in `src/lib/shopping.ts`). The list is empty, so nothing can be topped up and all seven become new lines. Olive oil and salt and pepper are on hand, so they are written already ticked. The toast says **"7 items added"**.
+The browser sends the additions to the server in one request, naming each food and unit by id (`addToShoppingList` in `src/lib/shopping.ts`, calling `addMergedShoppingItems`). The server reads the list, runs the merge and writes the result in one transaction (`addMerged` in the repository), so a tick or an add from another device cannot land between the read and the write. The list is empty, so nothing can be topped up and all seven become new lines. Olive oil and salt and pepper are on hand, so they are written already ticked. The toast says **"7 items added"**.
 
 The list, as the aisle view groups it (ticked lines are shown here under Ticked; on screen they are in the trolley):
 
@@ -117,31 +117,35 @@ The soup is added at its own 4 servings. This time the list has lines in it, and
 
 ```
 merges (top up an existing line):
-  garlic line     → 6.5   source: French onion soup, 2 cloves, serves 4
-  olive oil line  → 4     source: French onion soup, 1 tbsp, serves 4
+  garlic line      → 6.5    source: French onion soup, 2 cloves, serves 4
+  beef stock line  → 1450   source: French onion soup, 1 l, serves 4
+  olive oil line   → 4      source: French onion soup, 1 tbsp, serves 4
 additions (new lines):
-  50 g butter, 1 kg onion, 1 l beef stock, 0.5 baguette
+  50 g butter, 1 kg onion, 0.5 baguette
 ```
 
-The toast says **"6 items added"**: it counts lines touched (four new, two topped up), not rows sent.
+The toast says **"6 items added"**: it counts lines touched (three new, three topped up), not rows sent.
 
 The rule the merge applies to each addition (`mergeIntoList`):
 
 1. **No food** (a typed line, or a recipe row the reader found no food in): always a new line of its own text. Text is never compared.
-2. **No amount, or a fixed amount** (Cooklang's `=`, an amount that does not scale with the servings): always a new line.
+2. **No amount** ("salt, to taste"): always a new line, since there is nothing to add up. A **fixed amount** (Cooklang's `=`, one that does not scale with the servings) merges like any other: three lasagnes that each want "1 tbsp butter, for the dish" want 3 tbsp, as Cooklang's own list sums them (row 250).
 3. Otherwise, look for an **unticked line of the same food in a compatible unit**. Compatible means the same unit, or two units that one of the food's own conversions or a unit's standard link connects ("1 l is 1000 ml"). If found, add the amount to it, converted into **that line's** unit, and append the source.
 4. If not, and the same batch already made a new line for this food in a compatible unit, add to that.
 5. Otherwise start a new line.
 
 Ticked lines are skipped in step 3: something already in the trolley is not topped up, so a second recipe's garlic after the first lot was bought becomes a fresh line to buy. The exception is an **on-hand food**, which looks for an unticked line first, then joins its ticked line, and only then starts a new ticked one (row 175). That is why the soup's tablespoon of olive oil joined the ragù's ticked line.
 
-Three things in this case did **not** merge, and each is the rule doing what it says:
+**Beef stock** merged across units: the seeded litre carries a standard link to 1000 ml (row 239; so do the kilogram, teaspoon, tablespoon, cup, ounce and pound), so "1 l" was added to the 450 ml line as 1000 ml. The two sources keep their own units (450 ml and 1 l).
+
+Two things did **not** merge, and each is the rule doing what it says:
 
 - **Onions.** "3 onions" is a count with no unit; "1 kg onions" is a weight. No conversion relates them, so they are two lines.
-- **Beef stock.** "450 ml" and "1 l" look convertible, but the starter units carry no standard links and Settings has no field to set one, so on a fresh database a litre and a millilitre are unrelated (see [reference › Data model](../reference/data-model.md)). The same run with the litre linked to 1000 ml gives one line, "1450 ml beef stock → 1 × 1 l + 1 × 500 ml", with the two sources kept in their own units (450 ml and 1 l).
 - **Salt and pepper** had nothing to merge with.
 
-Where two units are convertible, the merged amount lands in the unit of the line already on the list, because a merge only changes a line's quantity, never its unit. Between two brand-new lines in one batch, the metric one wins: one recipe asking for "1 l" then "250 ml" of stock (litre linked) gives "1250 ml".
+Where two units are convertible, the merged amount lands in the unit of the line already on the list, because a merge only changes a line's quantity, never its unit: the stock line holds 1450 ml. Between two brand-new lines in one batch, the metric one wins: one recipe asking for "1 l" then "250 ml" of stock gives a line of 1250 ml.
+
+How a line *reads* is worked out as it is drawn (`shoppingAmount` in `groups.ts`), and two rules change the words without changing what is stored (row 250). A count with no unit is bought whole, so it rounds up: the half baguette reads "1 baguette". An amount that reaches a thousand of its unit is said in the unit a thousand of it make, when that unit's standard link is exactly 1000: 1450 ml reads "1.45 l". That is the only step it takes, so 750 ml never becomes cups.
 
 The list after the soup:
 
@@ -151,15 +155,14 @@ The list after the soup:
   [ ] 6½ cloves garlic                      Beef ragù 4½ cloves · French onion soup 2 cloves
   [ ] 1 kg onions                           French onion soup
 [Bakery]
-  [ ] 0.5 baguette                          French onion soup
+  [ ] 1 baguette                            French onion soup
 [Butcher]
   [ ] 750 g beef mince                      Beef ragù
 [Dairy & eggs]
   [ ] 50 g butter → 1 × 250 g               French onion soup
 [Pantry]
   [ ] 3 cans canned tomatoes                Beef ragù
-  [ ] 450 ml beef stock → 1 × 500 ml        Beef ragù
-  [ ] 1 l beef stock                        French onion soup
+  [ ] 1.45 l beef stock → 1 × 1 l + 1 × 500 ml   Beef ragù 450 ml · French onion soup 1 l
 [Ticked]
   [x] 4 tbsp olive oil                      Beef ragù 3 tbsp · French onion soup 1 tbsp
   [x] salt and pepper                       Beef ragù
@@ -187,10 +190,10 @@ The order and the aisles are the household's to change: Settings › Aisles reor
 Three lines in this case show the edges:
 
 - **"3 cans canned tomatoes"** has no arrow. Tinned tomatoes are sold as "1 can" or "400 g"; the 400 g size cannot be converted to cans, so the only size is one can, and "3 cans → 3 cans" would only repeat the line, so the arrow is left off (`packsRepeatNeed`).
-- **"450 ml beef stock → 1 × 500 ml"**. Stock is sold in 500 ml and 1 l, but with no litre-to-millilitre link the 1 l size cannot be reached from a line in millilitres, so it is not offered. Later in the run, the week's plan topped this line up to 600 ml and it became "→ 2 × 500 ml" for the same reason.
+- **"1.45 l beef stock → 1 × 1 l + 1 × 500 ml"**. Stock is sold in 500 ml and 1 l; the litre reaches the line's millilitres through its standard link, and three 500 ml cartons would leave the same 50 ml over in more packs. Later in the run, the week's plan topped this line up to 1600 ml and it became "1.6 l beef stock → 2 × 1 l".
 - **The olive oil** has no arrow because an on-hand food is not being bought.
 
-A food with no sizes is never rounded: "½ baguette" stays half a baguette unless the household gives baguettes a size (in the food's "Sold in" field in Settings › Foods).
+A food with no sizes gets no arrow: the half baguette is stored as 0.5 and only reads "1 baguette" because a count is rounded up as it is drawn. Giving baguettes a size (the food's "Sold in" field in Settings › Foods) would add an arrow.
 
 ### Step 6: ticking
 
@@ -200,13 +203,12 @@ In the shop the cook ticks the onions (3), the garlic and the butter. On a phone
 [Fruit & veg]
   [ ] 1 kg onions                           French onion soup
 [Bakery]
-  [ ] 0.5 baguette                          French onion soup
+  [ ] 1 baguette                            French onion soup
 [Butcher]
   [ ] 750 g beef mince                      Beef ragù
 [Pantry]
   [ ] 3 cans canned tomatoes                Beef ragù
-  [ ] 450 ml beef stock → 1 × 500 ml        Beef ragù
-  [ ] 1 l beef stock                        French onion soup
+  [ ] 1.45 l beef stock → 1 × 1 l + 1 × 500 ml   Beef ragù 450 ml · French onion soup 1 l
 [Other]
   [ ] dishwasher tablets
 [Ticked]
@@ -217,13 +219,13 @@ In the shop the cook ticks the onions (3), the garlic and the butter. On a phone
   [x] 50 g butter → 1 × 250 g               French onion soup
 ```
 
-The phone's progress line reads "5 of 12" and the trolley bar "5 in the trolley". Unticking (tapping a line in the trolley) moves it back to its aisle.
+The phone's progress line reads "5 of 11" and the trolley bar "5 in the trolley". Unticking (tapping a line in the trolley) moves it back to its aisle.
 
 ### Step 7: clear the trolley
 
 **Clear the trolley** asks first ("Clear 5 ticked items?", "They come off the list for good."), then deletes every ticked line and its sources in one statement (`clearTickedShoppingItems`, which answered `{ removed: 5 }`). The toast says "5 items cleared". The on-hand lines go too: they were ticked, so they count as in the trolley, and the next recipe that uses olive oil puts a fresh ticked line back.
 
-Clearing is refused offline, unlike ticking, because it deletes rows the offline queue cannot name one by one (row 68).
+Clearing is refused offline, unlike ticking, because it deletes rows the offline queue cannot name one by one (row 104).
 
 ---
 
@@ -231,18 +233,20 @@ Clearing is refused offline, unlike ticking, because it deletes rows the offline
 
 ### Adding a week from the plan
 
-**Add this week to the shopping list** (on the plan page, and on the empty list) asks the server to do the whole job (`addPlanWeekToShopping` in `src/api/rpc/plan.ts`). For every recipe entry in the week it loads the recipe, applies the alternatives the plan chose for it, scales it to the entry's servings (the recipe's own when the entry has none), and builds its additions; a plain-text entry ("Fish and chips out") becomes a free-text line. It then runs the same merge on the server (`addMerged` in the repository). Sub-recipes are not expanded; a sub-recipe is bought as its food.
+**Add this week to the shopping list** (on the plan page, and on the empty list) asks the server to do the whole job (`addPlanWeekToShopping` in `src/api/rpc/plan.ts`, which calls `addWeekToShopping` in `src/server/plan/shopping.ts`). For every recipe entry in the week it loads the recipe, applies the alternatives the plan chose for it, scales it to the entry's servings, swaps any sub-recipe row for the child's own ingredients at the servings the row's amount asks for, and builds its additions. It then runs the same merge (`addMerged`). A text entry ("Fish and chips out") adds nothing: it is not something to buy.
 
-Each source is stamped differently from the recipe page's: the part name is the day ("Mon 7 Dec") and `plan_date` is that day's date. Continuing the case, the ragù planned for Monday 7 December at 2 servings, plus "Fish and chips out" on Wednesday, gave `{ added: 8 }` and lines such as:
+Each meal goes on the list **once** (row 249). An entry added is stamped (`meal_plan_entry.added_to_list_at`), and pressing the button again skips it, so a week added twice does not buy everything twice; the stamp is on the entry rather than the list because the list forgets, once its ticked lines are cleared. When every meal was added before, the toast says "Nothing added: this week's meals were added before" and offers **Add again**, which sends `again: true` and adds them all once more.
+
+Each source is stamped differently from the recipe page's: the part name is the day ("Mon 7 Dec") and `plan_date` is that day's date. Continuing the case, the ragù planned for Monday 7 December at 2 servings, plus "Fish and chips out" on Wednesday, gave `{ added: 7, meals: 1, skipped: 0 }` and lines such as:
 
 ```
-  [ ] 1000 g beef mince                     Beef ragù 750 g · Beef ragù Mon 250 g
+  [ ] 1 kg beef mince                       Beef ragù 750 g · Beef ragù Mon 250 g
   [ ] 4 cans canned tomatoes                Beef ragù 3 cans · Beef ragù Mon 1 can
+  [ ] 1.6 l beef stock → 2 × 1 l            Beef ragù 450 ml · French onion soup 1 l · Beef ragù Mon 150 ml
   [ ] 1½ cloves garlic                      Beef ragù Mon
-  [ ] Fish and chips out                    (under Other)
 ```
 
-The same recipe added from its page and from Monday's plan counts as **two dishes**, so the row names both, each with its share. The garlic is a new line because the earlier garlic line had been cleared. How the week is planned is [planning.md](planning.md).
+The same recipe added from its page and from Monday's plan counts as **two dishes**, so the row names both, each with its share. The garlic is a new line because the earlier garlic line had been cleared. The mince line holds 1000 g and reads "1 kg". Nothing was added for the fish and chips. Pressing the button a second time answered `{ added: 0, meals: 0, skipped: 1 }`. How the week is planned is [planning.md](planning.md).
 
 ### A typed line
 
@@ -254,7 +258,7 @@ The starter foods mark water, salt, black and white pepper, "salt and pepper", w
 
 ### A sub-recipe row
 
-On the recipe page's sheet, a row whose food is made by another recipe ("1 cup ragù") offers "Add Ragù's ingredients instead", which fetches the child at the right servings and sends its rows in place of the one row. That is [scaling.md](scaling.md), step 6.
+On the recipe page's sheet, a row whose food is made by another recipe ("1 cup ragù") offers "Add Ragù's ingredients instead", which fetches the child at the right servings and sends its rows in place of the one row. That is [scaling.md](scaling.md), step 6. A planned week always makes that swap ([scaling.md](scaling.md), step 7).
 
 ### The two layouts
 
@@ -269,9 +273,17 @@ Both draw each line with `ShoppingRow.tsx`: the box, the text (which also ticks)
 
 The trash icon (mouse) deletes the line and its sources at once, with no confirmation; on a touch screen the swipe left uncovers Delete and a second press removes it. A remove queues offline like a tick.
 
+### Another device got there first
+
+Two phones in the same shop, or a laptop at home, can both change the list. Three cases are handled:
+
+- **A tick on a line already removed.** Online, the server answers not-found; the page says "That line is no longer on the list" and re-reads the list rather than queuing the tick. From the offline queue, the same refusal drops that one entry and the rest are still sent (`isPermanentRefusal` in `src/lib/outbox.ts`: not-found, or any 4xx but 408 and 429). A network failure or a 5xx is kept and tried again.
+- **A restore.** A restore replaces every line, so a queue made before it names lines that no longer exist. The restore bumps a counter in the database (`restore_generation`); the list's loader and each flush read it (`shoppingGeneration`), and the device keeps the number its queue was made under in `localStorage` (`garnish.outbox.generation`). When they differ the queue is dropped, not replayed, and the page says "The list was restored from a backup, so the changes waiting on this device were dropped" (row 244).
+- **Settings changes to foods and units.** Merging two foods moves the merged food's lines to the one kept; merging two units moves the lines and their sources; deleting a food turns its lines into plain text in the words they read as ("250 g plain flour"), so a line is never left blank.
+
 ### The MCP connector
 
-An assistant connected over MCP can read the list (`get_shopping_list`, which answers each line as id, text and ticked), add to it (`add_to_shopping_list`), tick a line (`tick_shopping_item`) and remove one (`remove_shopping_item`). Adding a recipe goes through the same server-side merge the plan uses, at the servings asked for; it takes no alternatives and does not expand sub-recipes. Plain lines are appended as typed text. How the connector works is [mcp.md](mcp.md).
+An assistant connected over MCP can read the list (`get_shopping_list`, which answers each line as id, text and ticked, the text worded as the list draws it), add to it (`add_to_shopping_list`), add a planned week (`add_plan_to_shopping_list`, the app's own button: each meal once, `again` to repeat), tick a line (`tick_shopping_item`) and remove one (`remove_shopping_item`). Adding a recipe goes through the same server-side merge, at the servings asked for; `choose` names the options to make it with, by food name, and a sub-recipe is not expanded. A recipe with no servings recorded is added as written, with a note saying so. Plain lines are appended as typed text. How the connector works is [mcp.md](mcp.md).
 
 ---
 
@@ -279,13 +291,15 @@ An assistant connected over MCP can read the list (`get_shopping_list`, which an
 
 | Thing | Where | Notes |
 |---|---|---|
-| Lines | `shopping_item` (`005_shopping.sql`) | `position` (append order), `food_id`, `unit_id`, `quantity`, `text`, `ticked`, timestamps. A food or unit deleted later leaves the line with that reference null. |
+| Lines | `shopping_item` (`005_shopping.sql`) | `position` (append order), `food_id`, `unit_id`, `quantity`, `text`, `ticked`, timestamps. A deleted food turns its lines into text; a deleted unit leaves the reference null; a merge moves them. |
 | Who asked for each line | `shopping_item_source` (`005`, plus `025_shopping_source_unit_date.sql` for `unit_id` and `plan_date`) | Copied recipe and part names, servings, the amount and unit contributed, the plan day. Deleted with their line. |
 | Aisles and their order | `aisle (id, name, position)`, `food.aisle_id` | Read through the food every time the list is drawn. |
 | Pack sizes | `food_pack` (`026_food_pack.sql`) | Read beside the list (`listFoodPacks`), not part of the food document. |
 | On hand | `food.skip_shopping` | Seeded, and set in Settings › Foods (`022_on_hand_staples.sql` flagged the staples on older databases). |
 | The pack arrow, the dishes under a line, each dish's share, the grouping | Nowhere | Worked out on every draw from the lines, their sources and the foods. |
-| Ticks, removes and typed lines made offline | The browser's `localStorage` | Until they are sent; see [runtime.md](runtime.md). |
+| Ticks, removes and typed lines made offline | The browser's `localStorage` | Until they are sent; see [runtime.md](runtime.md). Beside them, `garnish.outbox.generation`, the restore generation they were made under. |
+| Which planned meals are on the list | `meal_plan_entry.added_to_list_at` | Stamped when the week is added; in a backup. |
+| How many restores there have been | `restore_generation` (`040_restore_generation.sql`) | One row; not in a backup. |
 | The chosen meal chip or pinned dish | React state only | Forgotten when the page is left; the list opens on All. |
 
 The lines, their sources, the aisles, the pack sizes and the on-hand flags are all in a backup ([reference › Backup](../reference/backup.md)).
@@ -296,11 +310,15 @@ The lines, their sources, the aisles, the pack sizes and the on-hand flags are a
 
 | You see | Why |
 |---|---|
-| The same food on two lines | The two amounts are in units nothing relates (a count and a weight; ml and l on a fresh database), one of them is a fixed amount or has no amount, or the first line was already ticked when the second arrived. |
+| The same food on two lines | The two amounts are in units nothing relates (a count and a weight; cups and grams without a food conversion), one of them has no amount, or the first line was already ticked when the second arrived. |
 | A food under **Other** | The food has no aisle (set one in Settings › Foods), or the line was typed, or the recipe row matched no food. |
 | No pack arrow | The food has no sizes, none of its sizes converts to the line's unit, the arrow would only repeat the line, or the food is on hand. |
-| An amount like "0.5 baguette" or "1000 g beef mince" | A line with no unit is written as a decimal, and amounts are not converted to a larger unit for reading. |
-| Everything doubled | The same recipe or the same week was added twice. Nothing checks for that; each add tops the lines up again. |
+| "1 baguette" when the recipe wanted half | A count with no unit is rounded up as it is drawn; the line still holds 0.5, and the dish's share under it says so. |
+| "1450 ml" in the recipe, "1.45 l" on the list | An amount of 1000 or more steps up to the unit a thousand of it make, when that unit's standard link is exactly 1000. |
+| Everything doubled | The same recipe was added twice from its page. Nothing checks for that; each add tops the lines up again. A week is different: each meal goes on once. |
+| "Nothing added: this week's meals were added before" | The week was added already, and probably shopped and cleared. **Add again** adds it once more. |
+| "That line is no longer on the list" | Another device removed or cleared it before the tick or remove arrived. The list is re-read. |
+| "The changes waiting on this device were dropped" | The list was restored from a backup while this device had ticks queued; they named lines the restore replaced. |
 | Olive oil disappeared | Clear the trolley deletes on-hand lines too, since they are ticked. |
 | Clear the trolley greyed out | There is no connection; clearing is never queued. |
 | A dish under a line is not a link | Its recipe has been deleted; the copied name is kept. |
@@ -312,10 +330,10 @@ The lines, their sources, the aisles, the pack sizes and the on-hand flags are a
 - **One list.** There is no second list for another shop and no per-person list (row 67).
 - **No reordering of lines.** A line's `position` is set when it is appended and nothing changes it; the order you see is aisle order, then the order lines were added.
 - **No reading of typed lines.** A typed line is never matched to a food.
-- **No unit conversion out of the box.** Merging across units needs a food conversion (Settings › Foods) or a unit standard link, and the starter data has none of the latter.
-- **The merge from a recipe page is worked out in the browser.** The sheet reads the list, computes new totals, and writes them back as two requests. If another device changes the same line between the read and the write, the later write sets the total it computed and the other change to that total is lost. The plan and MCP paths run the merge on the server in one step and do not have this gap.
+- **Only metric steps between units.** The seeded units link kilograms to grams, litres to millilitres, and teaspoons, tablespoons and cups to millilitres (Settings › Units, Standard), so those merge. Cups of flour and grams of flour need a food conversion (Settings › Foods).
+- **Display rounding is light.** Counts round up and a thousand steps to the next unit; nothing else is rounded to a kitchen quantity.
 - **The pack arrow does not know what is left over.** It says what to take, not what you will have spare; nothing tracks the pantry ([intent.md](../intent.md), row 184).
-- **Sub-recipes** are expanded one level, and only from the recipe page's sheet.
+- **Sub-recipes** are expanded one level: from the recipe page's sheet when asked, always from a planned week, never from MCP `add_to_shopping_list`.
 
 ---
 
@@ -327,21 +345,26 @@ src/domain/shopping/shopping/        the list's logic, no React
   additions.ts                       a recipe's rows as additions; which rows can be bought
   subRecipe.ts                       recipeAdditions, the range's upper bound, the sub-recipe swap
   merge.ts                           mergeIntoList: the merge rule, unit compatibility, on hand
-  groups.ts                          groupByAisle, mealsOf (the dishes under a line), shoppingMeals (chips, key)
+  groups.ts                          groupByAisle, mealsOf (the dishes under a line), shoppingMeals (chips, key),
+                                     shoppingAmount and shoppingItemLabel (how a line reads)
   packs.ts                           packsFor, packsLabel, packsRepeatNeed, sizesByFood
 
-src/db/models/shopping/schema.ts, repo.ts   the two tables; list, addMany, mergeInto, addMerged, tick, remove, clearTicked
+src/db/models/shopping/schema.ts, repo.ts   the two tables; list, addMany, mergeInto, mergeMany, addMerged, addMergedInputs, tick, remove, clearTicked
+src/db/models/backup/schema.ts, repo.ts     restore_generation and generation()
 src/db/models/aisle/                        aisles and their order
-src/db/migrations/005_shopping.sql, 022_on_hand_staples.sql, 025_shopping_source_unit_date.sql, 026_food_pack.sql
+src/db/migrations/005_shopping.sql, 022_on_hand_staples.sql, 025_shopping_source_unit_date.sql, 026_food_pack.sql,
+  040_restore_generation.sql, 041_plan_entry_added_to_list.sql
 src/db/seed/foods.ts, packs.ts              starter aisles, foods (with on hand) and pack sizes
 
-src/api/rpc/shopping.ts              list, add, merge, tick, remove, clear ticked (server functions)
+src/api/rpc/shopping.ts              list, add, addMergedShoppingItems, merge, tick, remove, clear ticked, shoppingGeneration
 src/api/rpc/plan.ts                  addPlanWeekToShopping
-src/lib/shopping.ts                  addToShoppingList: one press of the sheet's Add, and the toast's count
-src/server/mcp/tools.ts              the four shopping tools
+src/server/plan/shopping.ts          addWeekToShopping: the week, once per entry, sub-recipes expanded
+src/lib/shopping.ts                  addToShoppingList: one press of the sheet's Add; addedMessage, weekAddedMessage
+src/lib/outbox.ts, useOutbox.ts      the offline queue, isPermanentRefusal, the restore generation
+src/server/mcp/tools.ts              the five shopping tools
 
 src/components/shopping/             the add sheet and its button (used by the recipe page), the empty list
-src/domain/shopping/routes/shopping.ts    /shopping: loads the lines, the pack sizes and the units
+src/domain/shopping/routes/shopping.ts    /shopping: loads the lines, the pack sizes, the units and the restore generation
 src/domain/shopping/pages/ShoppingPage.tsx   the writes, and which of them queue offline
 src/domain/shopping/components/
   ShoppingListView.tsx               chooses the phone's or the desktop's list

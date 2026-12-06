@@ -41,6 +41,14 @@ The app icons are generated, not drawn by hand. `src/app/components/Logo.tsx` is
 bun run icons
 ```
 
+The library's content (`src/domain/library/library/content/`) ships as a generated index, `content/index.gen.ts`, plus one lazily loaded file a chapter (decisions.md row 254). After adding or changing an entry, regenerate the index:
+
+```bash
+bun run library:index
+```
+
+`scripts/libraryIndex.ts` writes it from `content/all.ts` and prints the entry count. Forgetting is caught: `test/domain/library/library/index.test.ts` fails while the index is behind the content.
+
 ## Reading the docs
 
 ```sh
@@ -75,7 +83,7 @@ Which layer a new test belongs in, and the helpers each one has: [`testing.md`](
 
 ## Seed
 
-The server seeds the default units itself on every start, so this is optional. `bun run seed` migrates and seeds the database in `DATA_DIR` without starting the server; `bun run dev:sample` also adds three demo recipes, one with three parts:
+The server seeds itself on every start (the default units, foods and aisles once per database), so this is optional. `bun run seed` migrates and seeds the database in `DATA_DIR` without starting the server; `bun run dev:sample` also adds three demo recipes, one with three parts:
 
 ```bash
 bun run seed
@@ -106,7 +114,9 @@ Both apply to every `bun run` command here (`start`, `seed`, `migrate`, `backup`
 DATA_DIR=/srv/garnish PORT=8080 bun run start
 ```
 
-`GET /api/health` answers `{"ok":true,"version":"1.11.3","commit":"259bd18"}` while the server is up — the version and commit are the build's, and Settings prints it at the foot of the page too.
+`GET /api/health` answers `{"ok":true,"version":"1.11.3","commit":"259bd18"}` while the server is up — the version and commit are the build's, and Settings prints it at the foot of the page too. When the database will not open or migrate it answers `503` with `ok: false` and the error instead, the server tries again at most every 10 seconds, and after five failures in a row it exits ([shipping.md](features/shipping.md#a-migration-fails-on-the-server)).
+
+The server and `bun run migrate`, `backup` and `restore`, when a migration is pending for an existing database, first copy it to `backups/garnish-pre-migrate-<from>-to-<to>-<time>.db`, keeping the newest five (`bun run seed` and the dev scripts take no copy). An older checkout refuses a database a newer one migrated, and names that copy.
 
 ## Backup and restore from the command line
 
@@ -132,7 +142,7 @@ bun run restore garnish-backup-20261007-091500.zip
 
 The labs ask whichever provider `AI_PROVIDER` names; `--model` names models of that provider.
 
-To try the house style on a real recipe without writing anything, from the author's steps even if the recipe was restyled already:
+To try the house style on a real recipe without writing anything, from the author's steps even if the recipe was restyled already (the lab opens the database read-only, `openDatabaseReadOnly`, so it cannot change it even beside the running app):
 
 ```bash
 bun run restyle "Slow Cooked Shredded Beef Ragu Pasta"              # the guide's enabled statements, on the Restyle model chosen in Settings › AI
@@ -147,10 +157,11 @@ To try the planner guide on a real week without writing anything:
 ```bash
 bun run propose                                                      # the coming week, all seven days, dinner, on the Planner model chosen in Settings › AI
 bun run propose --week 2026-09-21 --days mon,tue,wed --meals breakfast,dinner --model gemini-flash-lite-latest,gemini-3.6-flash
+bun run propose --veg 2                                              # two vegetarian nights, as the session's Vegetarian nights
 bun run propose --rules my-statements.txt --prompt                   # one statement per line; print the prompt and stop
 ```
 
-`--week` takes any date in the week wanted, normalised to its Monday, and defaults to the coming week (the household is usually filling next week, not the one under way); `--days` picks which of its seven days to open, `mon` to `sun`, and defaults to all of them; `--meals` picks which meals open a slot on each of those days and defaults to dinner, as Plan the week does. Each model's proposal is printed as a table (day, meal, recipe, reason), with the check's dropped and unfilled counts and the time taken. Nothing is written either way.
+`--week` takes any date in the week wanted, normalised to its Monday, and defaults to the coming week (the household is usually filling next week, not the one under way); `--days` picks which of its seven days to open, `mon` to `sun`, and defaults to the days not yet gone by, as Plan the week does (all seven for a week still to come; a week wholly past needs `--days`); `--veg` asks for that many vegetarian dinners, 0 to 5, and defaults to none; `--meals` picks which meals open a slot on each of those days and defaults to dinner, as Plan the week does. Each model's proposal is printed as a table (day, meal, recipe, reason), with the check's dropped and unfilled counts and the time taken. Nothing is written either way.
 
 ## Common changes
 
@@ -158,7 +169,7 @@ Step by step for the changes that touch several places at once. Why things are l
 
 ### Adding a migration
 
-1. **Write the SQL.** A new file in `src/db/migrations/`, numbered one past the last: `039_what_it_does.sql`. Write it by hand, or change the domain's `schema.ts` first and run `bun run db:generate`, which writes drizzle-kit's SQL into `.drizzle/` for you to read and copy. Generated SQL is never applied as it is: Drizzle cannot write the `COLLATE NOCASE` the name columns rely on.
+1. **Write the SQL.** A new file in `src/db/migrations/`, numbered one past the last: `042_what_it_does.sql`. Write it by hand, or change the domain's `schema.ts` first and run `bun run db:generate`, which writes drizzle-kit's SQL into `.drizzle/` for you to read and copy. Generated SQL is never applied as it is: Drizzle cannot write the `COLLATE NOCASE` the name columns rely on.
 2. **Mirror it in TypeScript.** The table goes in its domain's `src/db/models/<domain>/schema.ts` (a new domain gets a new folder, with a `repo.ts` exporting `<domain>Repository(db)` by name and `lazy(getDb, …)` as its default). `test/db/drift.test.ts` migrates a real database and fails until the SQL and `schema.ts` agree, column by column.
 3. **Name it in the table list.** `test/db/schema.test.ts` lists every table, and so does the data model in [architecture.md](reference/data-model.md#data-model).
 4. **Decide whether it is the household's.** Rows the household made (recipes, plans, lists, settings) travel in a backup and are replaced by a restore: add them to the backup's format (`src/app/features/settings/model/backup/schema.ts`), to what a backup reads and a restore writes (`src/db/models/backup/repo.ts`), and to the list of tables its `clear()` empties, children first. Rows the server keeps for itself (the migration record, the MCP connector's clients and tokens) do not, and [Backup and restore](reference/backup.md) says which is which.
@@ -262,6 +273,6 @@ Nobody edits the version by hand. Every push to `main` bumps `package.json` befo
 | `feat!: …`, `fix(db)!: …`, or a `BREAKING CHANGE: …` footer | major — `1.2.3` → `2.0.0` |
 | anything else, prose subjects included | patch — `1.2.3` → `1.2.4` |
 
-Once the image publishes, the workflow commits the bumped `package.json` back to `main` as `chore(release): vX.Y.Z [skip ci]`, pushes a matching `vX.Y.Z` tag and publishes it on the [releases page](https://github.com/sixthshift/garnish/releases) with notes generated from the commits since the last one, so the repository, the git tags, the releases and the registry all say the same number. A failed build spends no version.
+Before the image is built, the workflow commits the bumped `package.json` back to `main` as `chore(release): vX.Y.Z [skip ci]` with a matching `vX.Y.Z` tag, both in one atomic push (`git push --atomic`). If someone pushed to `main` while the run was going, that push is rejected whole and the run stops with nothing published; the newer push's own run, queued behind it, ships both. Once the image publishes, the tag goes on the [releases page](https://github.com/sixthshift/garnish/releases) with notes generated from the commits since the last one, so the repository, the git tags, the releases and the registry all say the same number. A build that fails after the push spends a version number on no image (decisions.md row 245).
 
 The build inlines the number, so a running container can be asked what it is: `curl http://localhost:9988/api/health`, or read it at the foot of Settings. `bun run version:next` is the same bump run locally; it writes `package.json` and prints the new version.

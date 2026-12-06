@@ -35,7 +35,7 @@ When you cook a recipe, you press **Made this**, pick the day, say how many it s
 |---|---|
 | **A logged cook**, one entry in a recipe's history | A `timeline_event` row (`src/db/models/timeline/schema.ts`), the `TimelineEvent` type in `src/domain/recipes/recipe/recipe.ts` |
 | **The Made this sheet**: date, servings, comment, photo | `MadeThisButton.tsx` and `MadeThisSheet.tsx` in `src/domain/recipes/components/recipe/` |
-| **Saving a cook**: the entry first, then the photo | `saveCook` and `saveCookAndClearTicks` in `src/domain/recipes/components/recipe/saveCook.ts` |
+| **Saving a cook**: the entry first, then the photo | `saveCook` and `saveCookAndClear` in `src/domain/recipes/components/recipe/saveCook.ts` |
 | **The three calls the page makes** about the log | `listTimeline`, `createTimelineEvent`, `deleteTimelineEvent` in `src/api/rpc/timeline.ts` |
 | **The keeper of the log**, which also works out "last made" | `timelineRepository` in `src/db/models/timeline/repo.ts` (`create`, `remove`, `recompute`) |
 | **Last made**: the date of the newest cook | `recipe.last_made` (`lastMade` in code), a timestamp at midnight UTC of that date |
@@ -46,6 +46,7 @@ When you cook a recipe, you press **Made this**, pick the day, say how many it s
 | **What counts as an image**, and the size cap | `sniffImage`, `MAX_IMAGE_BYTES`, `imageContentType` in `src/lib/imageFile.ts` |
 | **Receiving and serving a photo** | `src/server/api/images.ts` (`upload`, `handleUpload…Image`, `handleGetImage`) |
 | **Writing the file** | `storeImage` and `imageDir` in `src/server/core/images.ts` |
+| **Which rows name a file**, and deleting one nothing names | `images.inUse` in `src/db/models/image/repo.ts`; `releaseImages` and `checkImage` in `src/server/core/imageRefs.ts` |
 | **The addresses** | `src/domain/recipes/routes/api/images.ts`, `stepImages.ts`, `timelineImages.ts` |
 | **Rating** (stars) and **favourite** (the heart) | `recipe.rating` and `recipe.favourite`, set by `setRating` and `setFavourite` in `src/api/rpc/recipes.ts` |
 
@@ -81,7 +82,7 @@ On **Save**, the sheet checks only that the date is a real date ("Pick a date." 
   "event": { "occurredOn": "2026-11-28", "message": "Less chilli next time.", "image": null, "servings": 4 } }
 ```
 
-On the server, the input is checked against the same zod schema the type is made from (`timelineEventInputSchema`: a `YYYY-MM-DD` date, a comment, servings above zero or null). The function then checks that the recipe still exists, so a page left open after the recipe was deleted gets a not-found instead of writing an entry for nothing. Then the timeline repository's `create` does two things **in one transaction**, so they happen together or not at all:
+On the server, the input is checked against the same zod schema the type is made from (`timelineEventInputSchema`: a `YYYY-MM-DD` date, a comment, servings above zero or null). An `image`, if one is sent at all, must be the bare name of a cook photo already in `images/timeline/` (`checkImage`); anything else, a path or a `..`, is refused, so no row can point a backup or a delete outside the image folder. The function then checks that the recipe still exists, so a page left open after the recipe was deleted gets a not-found instead of writing an entry for nothing. Then the timeline repository's `create` does two things **in one transaction**, so they happen together or not at all:
 
 1. inserts the `timeline_event` row with a new random id;
 2. **recomputes last made**: it asks the database for the latest `occurred_on` among this recipe's entries and writes it to `recipe.last_made`, as midnight UTC of that day.
@@ -126,18 +127,19 @@ The photo goes up exactly as the phone hands it over. garnish does not shrink or
 The route file (`timelineImages.ts`) only connects the address to `handleUploadTimelineImage` in `src/server/api/images.ts`. That handler and the recipe and step ones share one function, `upload`, which runs these checks in order and stops at the first that fails:
 
 1. **Is the id shaped like an id, and does the entry exist?** If not, 404, before the body is even read.
-2. **Is the body a form upload?** If not, 400.
-3. **Is there a file in the `image` field, and is it not empty?**
-4. **Is it 20 MB or less?** (`MAX_IMAGE_BYTES`.)
-5. **Is it really an image?** garnish does not trust the file's name or the type the browser claims. It **sniffs** the first few bytes, which every image format starts with a fixed signature for: PNG files start with `89 50 4E 47…`, JPEG with `FF D8 FF`, GIF with `GIF87a` or `GIF89a`, WebP with `RIFF…WEBP` (`sniffImage`). Anything else is refused. The sniffed format, not the file name, decides the extension the file is stored under.
+2. **Is the body small enough?** The whole body may be 20 MB plus 64 KB for the form's own wrapping (`MAX_UPLOAD_BYTES`). A body whose `Content-Length` says more is refused with 413 before any of it is read; one that says nothing, or lies, is read only up to that limit and refused with 413 the moment it passes (`readCapped`), so a huge upload is never held in memory whole.
+3. **Is the body a form upload?** If not, 400.
+4. **Is there a file in the `image` field, and is it not empty?**
+5. **Is the file 20 MB or less?** (`MAX_IMAGE_BYTES`.) If not, 413.
+6. **Is it really an image?** garnish does not trust the file's name or the type the browser claims. It **sniffs** the first few bytes, which every image format starts with a fixed signature for: PNG files start with `89 50 4E 47…`, JPEG with `FF D8 FF`, GIF with `GIF87a` or `GIF89a`, WebP with `RIFF…WEBP` (`sniffImage`). Anything else is refused. The sniffed format, not the file name, decides the extension the file is stored under.
 
 The phone's photo passes, and `storeImage` (`src/server/core/images.ts`) writes it:
 
 - into the folder for its kind, `images/timeline/` under the data folder, creating the folder if it is the first photo ever;
 - under the name **`<the entry's id>.<sniffed extension>`**;
-- and then deletes any other file in that folder for the same id under a different extension. So replacing a JPEG with a PNG leaves only the PNG.
+- and then deletes any other file in that folder for the same id under a different extension, unless a row still names it. So replacing a JPEG with a PNG leaves only the PNG.
 
-Finally the entry is pointed at the file (`timeline.setImage`), and the answer is the stored file name, Mealie's shape:
+Finally the entry is pointed at the file (`timeline.setImage`). If the entry named a different file before, that file is deleted once no row names it (`releaseImages`). The answer is the stored file name, Mealie's shape:
 
 ```http
 200
@@ -154,9 +156,9 @@ images/
 
 Only the file name is in the database, never the bytes. A database with photos inside it would grow with every cook and make every backup of the database a backup of every photo.
 
-After both writes, `saveCookAndClearTicks` clears the ticks you made on the recipe's ingredients and steps while cooking, so next time starts fresh. It clears them only now, after the save has worked, so a failed save leaves them for another try. The page shows "Cook logged" with the date, closes the sheet, and refreshes its data (`useMutate` re-runs the page's loader).
+After both writes, `saveCookAndClear` clears what this tab kept for the cook (`clearCook`): the ticks on the recipe's ingredients and steps, and its timers, with each timer's alarm on the server, so next time starts fresh and nothing rings later. It clears them only now, after the save has worked, so a failed save leaves them for another try. The page shows "Cook logged" with the date, closes the sheet, and refreshes its data (`useMutate` re-runs the page's loader).
 
-The review at the end of cooking (`ReviewPage.tsx`, see [cooking.md](cooking.md)) logs a cook through the same `saveCookAndClearTicks`, with the same date, servings, comment and photo.
+The review at the end of cooking (`ReviewPage.tsx`, see [cooking.md](cooking.md)) logs a cook through the same `saveCookAndClear`, with the same date, servings, comment and photo.
 
 ### ③ The photo is shown
 
@@ -227,16 +229,15 @@ lastMade: "2026-10-03T00:00:00.000Z"
 
 Delete the October cook as well and last made goes back to `null`: the recipe is "To try" again.
 
-**The photo file is not deleted.** The entry no longer names it, so the app never shows it again, and the next backup leaves it out, but the file stays on disk and its address still answers:
+**The photo file goes with it** (row 247). Once the row is gone, `deleteTimelineEvent` asks whether any row still names the file (`images.inUse`) and, since none does, deletes it (`releaseImages`). The check comes after the delete has committed, so a delete that fails never costs a photo:
 
 ```
 images/
-└── timeline/
-    └── 1cfcbffa-aefd-420e-9e95-fc1c3274de4e.png      ← still here after the entry is gone
-GET /api/images/timeline/1cfcbffa-…png  →  200
+└── timeline/                                         ← empty
+GET /api/images/timeline/1cfcbffa-…png  →  404
 ```
 
-The same is true when a whole recipe is deleted: its entries go with it (a database cascade), but its photo, its step photos and its cooks' photos stay in the folders. Nothing in garnish sweeps these leftover files. They disappear only when a restore replaces the whole `images/` folder (section 5).
+The same rule runs wherever a write lets go of a photo: deleting a whole recipe (its photo, its step photos and its cooks' photos, from the app or the MCP connector), a save, restyle or restore that drops a step with a photo, and a photo replaced by a new upload. A file is kept while any row still names it, which is how a duplicated recipe's photos stay safe (section 4).
 
 ---
 
@@ -272,9 +273,11 @@ images/
 
 Each kind is served only from its own address: a cook photo's file name asked for at `/api/images/` (the recipe photo address) is a 404. Because every file is named after the thing it belongs to, a recipe has at most one photo, a step one, a cook one, and a new upload replaces the old.
 
+**A recipe document may name only stored photos.** `createRecipe` and `updateRecipe` check every photo name the document carries, the recipe's and each step's: it must be a bare `<uuid>.<ext>` that exists in its own folder (`checkRecipeImages`). The one allowance is a name the recipe already has, which a save may keep even if its file has gone missing, so a lost file never blocks a save. **Duplicate** copies the photo files under the copy's own ids (`copyImage`), so replacing or deleting one recipe's photo never takes the other's; the copy also keeps every step's title, summary and links.
+
 **The recipe photo is sent after the recipe is saved.** In the editor you pick a photo, and it is held on the phone (and shown as a preview) until you press Save. The editor saves the recipe first, `createRecipe` or `updateRecipe`, and then uploads the photo under the recipe's id (`useRecipeForm.ts`). A new recipe has no id until that save, which is why the order is fixed. If the photo fails, the recipe is still saved and the notice after saving says the photo did not go. Removing the photo in the editor clears `recipe.image` on save. The field takes a file only; there is no "paste an image address" field (row 79). An import from a web page keeps the page's picture by fetching it on the server (`fetchImage`, `src/server/import/imageFetch.ts`), with the same 20 MB cap and the same sniffing, and then sends it up this same road. How a recipe is saved is [recipe.md](recipe.md).
 
-**A step photo is sent the moment you pick it.** The step must already exist in the database, because the address names the step and the server checks that this recipe has a step with that id (`hasStep`, row 91). A step you have just typed has never been saved, so the upload is a 404, and the editor tells you to save the recipe first (row 130 decided against holding the file until the save). When the upload works, the server has already pointed the step at the file, and the editor also writes the name into the step it is editing, so that the next save, which writes every step again, keeps it: the photo's name rides in the recipe document beside the step's text. The run confirms it: saving the whole recipe through `updateRecipe` afterwards left the step's `image` as it was. A restyle that rewrites the steps drops their photos, because a rewritten step is no longer the step the photo showed (see [restyle.md](restyle.md)).
+**A step photo is sent the moment you pick it.** The step must already exist in the database, because the address names the step and the server checks that this recipe has a step with that id (`hasStep`, row 91). A step you have just typed has never been saved, so the upload is a 404, and the editor tells you to save the recipe first (row 130 decided against holding the file until the save). When the upload works, the server has already pointed the step at the file, and the editor also writes the name into the step it is editing, so that the next save, which writes every step again, keeps it: the photo's name rides in the recipe document beside the step's text. The run confirms it: saving the whole recipe through `updateRecipe` afterwards left the step's `image` as it was. A restyle keeps the photo of a step it kept word for word, or rewrote in place in a part whose step count did not change; a step it merged, split or moved is a new step, and a photo on a step that went is deleted once nothing names it (see [restyle.md](restyle.md)).
 
 **A cook photo is sent right after its entry is created**, as in section 3.
 
@@ -298,7 +301,7 @@ Setting a rating marks the recipe as updated; setting the favourite flag does no
 | Rating, favourite | columns on `recipe` | yes | the backup's |
 | A photo's name | `recipe.image`, `step.image`, `timeline_event.image` | yes, as a path inside the zip (`images/timeline/1cfcbffa-….png`) | the backup's |
 | A photo's bytes | a file under `DATA_DIR/images/`, `images/steps/`, `images/timeline/` | yes, every file the database names | the backup's files |
-| A photo no row names any more | still in those folders | no | moved aside with the old `images/` |
+| A photo no row names any more | deleted when the write that let go of it commits; one left by an older version, or by a failure after the commit, stays | no | moved aside with the old `images/` |
 | A photo seen on the phone | the service worker's data cache, on that phone | no | refreshed the next time it is fetched online |
 
 The backup taken in the run held exactly the three named files beside the JSON:
@@ -318,12 +321,12 @@ and its timeline entry names its photo by that path:
   "servings": 4, "createdAt": "2026-12-02T08:21:21.119Z" }
 ```
 
-After the entry was deleted, the next backup held only the recipe and step photos: the leftover cook photo, still on disk, was not carried.
+After the entry was deleted, the next backup held only the recipe and step photos.
 
 Three rules follow from row 131, and [backup.md](backup.md) explains them in full:
 
-- **A backup carries only what the database names.** It walks every recipe, step and cook, reads the file each names, and adds it to the zip. A name whose file is missing becomes null in the backup rather than a broken reference.
-- **A restore replaces, it never merges.** The backup's photos are written to a staging folder first; once the database has been replaced, the current `images/` folder is moved beside the safety snapshot of the old database, and the staged folder takes its place. So a restore also clears out any leftover photos, and undoing a restore puts the old database and its photos back together.
+- **A backup carries only what the database names.** It walks every recipe, step and cook, reads the file each names, and adds it to the zip. A name whose file is missing, or that is not a stored file of its own folder (`images/<kind>/<uuid>.<ext>`, so a row naming `../../garnish.db` is never opened), becomes null in the backup rather than a broken reference, and the zip lists it in `missing-images.txt`; the download says how many with a toast.
+- **A restore replaces, it never merges.** The backup's photos are written to a staging folder first; the current `images/` folder is moved beside the safety snapshot of the old database (an empty folder is put there if there was none), the database is replaced, and the staged folder takes the old one's place. If replacing the database fails, the old `images/` is moved back. So a restore also clears out any leftover photos, and undoing a restore puts the old database and its photos back together.
 - **Last made is not stored in the backup.** The restore works it out from the cooks it has just written, so the two can never disagree.
 
 The volume the container mounts holds the database and the images together, so the photos survive a restart or a new version of the app like the database does.
@@ -338,7 +341,7 @@ These are the real answers from the run, all `400` unless marked:
 |---|---|
 | The file is not an image (a text file named `fake.jpg`) | `{"error":"not a png, jpeg, webp or gif image"}` |
 | The file is empty | `{"error":"empty file"}` |
-| The file is over 20 MB | `{"error":"file larger than 20971520 bytes"}` |
+| The file, or the whole body, is over 20 MB | `413 {"error":"file larger than 20971520 bytes"}` |
 | No file in the `image` field | `{"error":"missing file field \"image\""}` |
 | The body is not a form upload | `{"error":"expected a multipart/form-data body"}` |
 | The entry, recipe or step does not exist (or is not this recipe's step) | `404 {"error":"timeline event 99999999-… not found"}` |
@@ -348,11 +351,11 @@ These are the real answers from the run, all `400` unless marked:
 In plain words:
 
 - **A wrong kind of file.** A photo straight from an iPhone camera may be HEIC, which is not one of the four formats. If the phone sends it as HEIC rather than converting it, it is refused as "not a png, jpeg, webp or gif image". A screenshot (PNG) or a photo saved as JPEG goes through.
-- **Too large.** The cap is 20 MB per photo, far above an ordinary phone photo. The browser sends the whole file before the server can refuse it, so a refused large file costs its upload time.
-- **The entry is saved but the photo is not.** Because the entry is written first, a photo that fails leaves the cook logged without a photo. The page then shows "Could not log this cook" with the server's reason, and the sheet stays open. Pressing Save again logs a **second** entry for the same cook. Delete the extra one from History.
+- **Too large.** The cap is 20 MB per photo, far above an ordinary phone photo. When the browser says the size up front, the server refuses before reading any of it; otherwise it stops reading at the limit. Either way the answer is 413.
+- **The entry is saved but the photo is not.** Because the entry is written first, a photo that fails leaves the cook logged without a photo. `saveCook` throws a `CookPhotoError` that carries the logged entry; the page shows "The cook is logged, but the photo did not upload" with the server's reason and keeps the sheet open. Pressing Save again uploads the photo onto that same entry instead of logging the cook twice. The review after cooking does the same.
 - **Disk full or not writable.** `storeImage` writes with no special handling, so the upload fails with a server error and the database is not pointed at a file that was not written. The entry, if it was a cook, is already saved, as above.
-- **A missing file.** If a photo's file is removed by hand, the page's thumbnail breaks (404), the backup records that photo as null, and nothing else is affected.
-- **An editor save from a stale page.** The editor sends the recipe's last made back with the rest of the recipe. If the editor was opened before a cook was logged elsewhere, saving it writes the old value over the new one; the run showed a recipe with a cook on 30 November go back to `lastMade: null` after saving a copy of the recipe read before the cook. The history itself is untouched, and the next cook logged or deleted puts last made right again.
+- **A missing file.** If a photo's file is removed by hand, the page's thumbnail breaks (404), the backup records that photo as null and lists it in `missing-images.txt`, and a save may still keep the name.
+- **An editor save from a stale page.** A whole-recipe save never writes last made: only the cook log sets it, so a page opened before a cook was logged elsewhere cannot put the old date back. The editor and the quick edits also send the `updatedAt` of the recipe they loaded (`expectedUpdatedAt`), and a recipe saved since is refused with "This recipe changed elsewhere — reload" (row 246). Logging a cook does not touch `updated_at`, so a cook alone does not trip it.
 
 ---
 
@@ -363,7 +366,6 @@ In plain words:
 - Photos are stored as sent: no resizing, no thumbnails. The 48-pixel square in History is the full photo drawn small.
 - A step photo needs the step to have been saved once.
 - A cook is a day, not a time. Two cooks on the same day are both kept, in the order they were saved.
-- A photo whose owner is deleted stays on disk until the next restore.
 - A photo is available offline only if that phone has already fetched it while online.
 
 ---
@@ -375,7 +377,7 @@ The cook log
 src/domain/recipes/components/recipe/
   MadeThisButton.tsx         the button, the save, the "Cook logged" notice
   MadeThisSheet.tsx          the sheet: date, servings, comment, photo
-  saveCook.ts                entry first, then the photo; then clear the ticks
+  saveCook.ts                entry first, then the photo (CookPhotoError); then clearCook: ticks, timers, alarms
   Timeline.tsx               History: the folded list and its count
   TimelineRow.tsx            one entry: date, servings, comment, thumbnail, Save as note, Delete
 src/domain/recipes/pages/ReviewPage.tsx   the other way to log a cook, after cooking
@@ -402,10 +404,12 @@ src/domain/recipes/routes/api/
   stepImages.ts                           GET /api/images/steps/:file, POST …/steps/:stepId/image
   timelineImages.ts                       GET /api/images/timeline/:file, POST /api/timeline/:id/image
 src/server/api/images.ts                  the upload checks and serving, with the ETag
-src/server/core/images.ts                 storeImage, imageDir
+src/server/core/images.ts                 storeImage, imageDir, isStoredImage, copyImage, deleteImage
+src/server/core/imageRefs.ts              which photos a recipe names, checkImage, releaseImages
+src/db/models/image/repo.ts               inUse: whether any row still names a file (no tables)
 src/app/features/settings/model/backup/schema.ts   IMAGE_FOLDERS: the three folders, shared with the backup
 src/server/backup/take.ts, restore.ts     the photos in a backup and a restore
 src/sw/worker.ts                          the service worker's network-first cache for /api/images/
 ```
 
-The tests are `test/api/rpc/timeline.test.ts`, `test/db/timeline.test.ts`, `test/domain/recipes/routes/api/timelineImages.test.ts` (with its neighbours for the recipe and step photos) and `test/lib/images.test.ts`.
+The tests are `test/api/rpc/timeline.test.ts`, `test/db/timeline.test.ts`, `test/domain/recipes/routes/api/timelineImages.test.ts` (with its neighbours for the recipe and step photos) `test/server/core/imageRefs.test.ts` (photo files deleted once nothing names them) and `test/lib/images.test.ts`.

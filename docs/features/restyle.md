@@ -1,6 +1,6 @@
 # How the house style and the restyle work
 
-A walkthrough of garnish's house style for someone who has to read, run or change it: what the household's style is, how a recipe is rewritten into it, what stops the rewrite from changing the recipe, how the household chooses what to keep, and how the author's version is always kept so it can come back. [reference › House style](../reference/recipes.md#house-style) is the reference, and [decisions.md](../decisions.md) rows 78, 112, 113, 124, 226, 227 and 229 record why it was built this way. This page explains how it fits together.
+A walkthrough of garnish's house style for someone who has to read, run or change it: what the household's style is, how a recipe is rewritten into it, what stops the rewrite from changing the recipe, how the household chooses what to keep, and how the author's version is always kept so it can come back. [reference › House style](../reference/recipes.md#house-style) is the reference, and [decisions.md](../decisions.md) rows 78, 112, 113, 124, 226, 227, 229 and 248 record why it was built this way. This page explains how it fits together.
 
 This page follows the restyle **from the household's side and the style's side**. How the question is put to a model, how the answer is read and how a flagged rewrite is sent back for revision are in [ai.md › One use end to end](ai.md#4-one-use-end-to-end-restyling-a-recipe); they are linked here rather than repeated. How a recipe arrives in the first place is [import.md](import.md).
 
@@ -26,7 +26,7 @@ Everything below is detail on that paragraph.
  (style_rule)                                                                     │
         │                             ④ two cards: "As written" │ "In your house style" + what the check found
         │                             ⑤ the household picks one card, may retype a step
-        │                             ⑥ Save ──▶ applyRestyle ──▶ the recipe's rows laid out, steps replaced
+        │                             ⑥ Save ──▶ applyRestyle ──▶ the recipe's rows laid out, steps rewritten
         │                                                         the author's version copied to source_parts (first time only)
         │                             ⑦ Restore original steps ──▶ source_parts laid back out, copy dropped
         │
@@ -41,7 +41,7 @@ Everything below is detail on that paragraph.
 | **The Style space** | The screen where the two versions sit side by side and one is chosen. Used by a saved recipe's Style page and by an import's Style stage. | `src/domain/recipes/components/style/` (`StyleSpace`, `StyleCompare`, `useStyleSpace`, `styleSession`) |
 | **The facts check** | The comparison that says what the rewrite lost or invented. It decides nothing; it reports. | `checkRestyle` and its helpers in `src/domain/recipes/style/` (`restyleCheck.ts`, `facts.ts`, `conservation.ts`, `readability.ts`) |
 | **The author's version** | A copy of the recipe's parts, rows and steps as they stood before the first restyle. | `recipe.source_parts` (`037_source_parts.sql`) |
-| **The save** | Writing the chosen version: the existing ingredient rows rearranged, the steps replaced. | `applyRestyle` (`src/server/ai/restyle.ts`) → `recipes.ref(id).restyle()` (`src/db/models/recipe/record.ts`) |
+| **The save** | Writing the chosen version: the existing ingredient rows rearranged, the steps rewritten, a step kept or rewritten in its place keeping its row and photo. | `applyRestyle` (`src/server/ai/restyle.ts`) → `recipes.ref(id).restyle()` (`src/db/models/recipe/record.ts`) |
 | **The lab** | A command that tries the house style on a real recipe and prints the result, writing nothing. | `bun run restyle`, `src/server/ai/restyleLab*.ts` |
 
 ---
@@ -139,7 +139,7 @@ Most of it is what the house style asks for: a label on every step, the chatter 
 {
   "rebuilt": false,
   "ok": false,
-  "missingFacts": ["160c"],
+  "missingFacts": ["160°C"],
   "missingFoods": [],
   "missingConditions": [],
   "addedConditions": [],
@@ -152,7 +152,7 @@ Most of it is what the house style asks for: a label on every step, the chatter 
 
 Read in plain words:
 
-- **`missingFacts: ["160c"]`**: a number with its unit, written in the check's own normal form ("160°C", "160 C" and "160c" are all one fact), is in the original and nowhere in the rewrite. This fails the check.
+- **`missingFacts: ["160°C"]`**: a number with its unit is in the original and nowhere in the rewrite. This fails the check. The check compares facts in its own normal form ("160°C", "160 C" and "160c" are all the fact `160c`), but a finding is shown as the author wrote it, the first time they wrote it (`factSpans` in `facts.ts`), so the household reads "160°C" rather than a token nobody wrote. Two figures read from one range ("5–7 minutes") are one finding.
 - **Nothing else failed.** Every food the original method named is still named. The original's "or until the meat pulls away" became "until the meat pulls away …, 4 hours", the house style's order of cue then time, and the check accepts an "until" as carrying an "or until" because the time is still there for the facts check to hold. No condition was invented.
 - **`droppedWords`** lists the author's words the rewrite no longer uses ("you'll", "little", "enjoy"). This is reported and never fails, because a house style rewords by design.
 - **`rebuilt: false`**: the rewrite kept the recipe's one part and its lines in their order, so it was checked part by part.
@@ -172,13 +172,13 @@ The page now shows the recipe twice, as two cards (`StyleCompare.tsx`, row 229):
 The heading of each card is a radio button that chooses which version to save, **the whole recipe at once**. The page always starts on the house style, even when the check found something: a finding is shown, but it never chooses for the household (row 229). Here the house style card's heading reads *"4 steps · 1 to check"* and *"Saving this"*, and above its steps is the finding:
 
 ```
-The original's "160c" is not in the rewrite.
+The original's "160°C" is not in the rewrite.
 ```
 
 The sticky footer under both cards runs the same check again over exactly what Save would write, and warns:
 
 ```
-Saving this drops "160c".
+Saving this drops "160°C".
 ```
 
 with *"Quantities are never changed. The author's recipe is kept, so Restore can bring it back."* beside the **Save in house style** button.
@@ -204,10 +204,10 @@ The warning is gone. The household could equally have chosen **As written**, in 
    This is the last guard of the rule in row 226: a restyle may lay the parts out afresh and move rows between them, but never change, lose or duplicate a row.
 2. **On the first restyle only**, copies the recipe as it stands into `recipe.source_parts`.
 3. **Lays the existing rows out** in the chosen parts with their notes. The rows keep their ids, so their quantities, units, foods, alternatives and shopping history are untouched.
-4. **Replaces the steps** with new ones, and links each to the ingredients it names using the same matcher the editor and the import use (`suggestLinks`). Here "Season the lamb" linked the lamb shoulder and the olive oil, and "Stud with garlic and rosemary" linked the garlic, rosemary and wine.
+4. **Writes the steps**, keeping each old step's row where it can. A new step whose text is word for word an old step's, anywhere in the recipe, keeps that row whole: its id, its photo and the links it had. A step rewritten in its own place, in a part that kept its name and its number of steps, keeps its id and its photo, and is linked afresh. Any other step is new (row 248), and is linked to the ingredients it names by the same matcher the editor and the import use (`suggestLinks`). Here the part kept its four steps, so all four were rewritten in place: each kept its row and any photo, and "Season the lamb" was linked to the lamb shoulder and the olive oil, "Stud with garlic and rosemary" to the garlic, rosemary and wine.
 5. **Stamps** `recipe.restyled_at`, which the recipe page shows as a quiet "Restyled" with the date beside the source link.
 
-All of it is one transaction. This is the author's version as it was kept (row ids shortened):
+All of it is one transaction. A photo the save let go of, on a step that went, is deleted from the disk once the save has committed and no other row names the file (`releaseImages`, `src/server/core/imageRefs.ts`). This is the author's version as it was kept (row ids shortened):
 
 ```json
 [{ "name": "",
@@ -224,7 +224,7 @@ Saving a second restyle over this recipe left that copy exactly as it was, so "t
 
 ### ⑦ Going back to the original
 
-Once a recipe is restyled, its Style page shows a line above the space: *"These steps are already restyled; a new run starts from them."* with **Restore original steps**. Pressing it asks once (*"The author's steps come back and this recipe's restyle is dropped."*, **Restore** or **Keep the restyle**), then calls `restoreSteps`. The repository's `restore()` lays the recipe out from `source_parts` again, with the author's part names, rows, notes and steps, then clears the copy and the stamp. After it, the lamb's first step is the author's again, `restyledAt` is null, and `source_parts` is null, so a later restyle starts afresh from the original.
+Once a recipe is restyled, its Style page shows a line above the space: *"These steps are already restyled; a new run starts from them."* with **Restore original steps**. Restoring asks no model, since it only puts back the copy the restyle kept, so the line is there with or without one: with no model it reads *"These steps are restyled."*, and the recipe page's menu offers **Restore original steps** in place of **Restyle steps**, leading to the same page. Pressing it asks once (*"The author's steps come back and this recipe's restyle is dropped."*, **Restore** or **Keep the restyle**), then calls `restoreSteps`. The repository's `restore()` lays the recipe out from `source_parts` again, with the author's part names, rows, notes and steps, then clears the copy and the stamp. Steps are written back by the same rule as a save (step 4 above), so a step whose words come back unchanged, or a part whose step count is the same, keeps its row and photo. After it, the lamb's first step is the author's again, `restyledAt` is null, and `source_parts` is null, so a later restyle starts afresh from the original.
 
 If the recipe was edited between the restyle and the restore, `restore()` keeps the household's additions: a row deleted since is skipped, a part added since under a new name and holding only new rows stays at the end, and any other new row goes to the author's part of the same name (or the last part).
 
@@ -260,13 +260,13 @@ The check is the reason a model can be trusted with the method at all. It reads 
 
 **A rewrite that lays the recipe out afresh.** The seeded statement about parts asks for a part for each thing made on its own ("Marinade", "Sauce"), sorting headings like "choose ONE" folded in, and a last "To serve" part. Such an answer moves lines between parts by their numbers. The house style card says *"Laid out in new parts."*, the check runs over the whole recipe, and the choice is still the whole recipe, one card or the other. With the parts statement switched off, the answer keeps the recipe's own parts.
 
-**Restyling a recipe already restyled.** A new run starts from the recipe's current steps, the last rewrite, not from the author's. The author's copy in `source_parts` is not touched by a second save.
+**Restyling a recipe already restyled.** A new run is shown the recipe's current steps, the last rewrite, but its check is held to the author's version in `source_parts` (`authorOriginal` in `src/server/ai/restyle.ts`), with a row added since counted at the end of the author's last part. So a second rewrite that drops something the author said is caught even when the first rewrite had kept it. The author's copy is not touched by a second save.
 
 **Switching statements for one run.** **House style · N of 15 on** opens the statements as tick boxes; untick one and press **Run again** to rewrite without it. The ticks are for that run only; the defaults stay in Settings › Style.
 
 **A rewrite that changes nothing, or a run that fails.** The page shows the recipe once, as written, with *"The house style changes nothing here."* or the error under *"Couldn't rewrite this in your house style"* and **Try again**. Save then keeps it as written and writes nothing.
 
-**No model.** The recipe page's menu has no **Restyle steps**; going to the Style page directly shows *"No model is configured"*; an import goes Source, Check, Save.
+**No model.** The recipe page's menu has no **Restyle steps**, though a restyled recipe's menu has **Restore original steps**; the Style page shows *"No model is configured"*, under the restore line when the recipe is restyled; an import goes Source, Check, Save.
 
 **An assistant writing through the MCP connector.** A model writing a recipe through the connector never sees the Style page, so before row 222 its recipes came out unstyled. Now the connector's instructions tell it to read the house style with `get_house_style` (which answers the statements that are on, in order) and follow it before writing or rewriting a recipe, and that nothing the recipe says may be lost. The connector cannot change the style itself; that stays in the app. Two differences from the Style page matter: **no facts check runs** over what an assistant writes, and **no author's copy is kept**, so a recipe an assistant rewrote with `update_recipe` has no Restore. A recipe the assistant imports with `import_recipe` is saved as written, and the instructions tell it to point the person to the Style page. See [mcp.md](mcp.md).
 
@@ -297,16 +297,15 @@ The check is the reason a model can be trusted with the method at all. It reads 
 | No Restyle model is chosen in Settings › AI | *"No Restyle model is selected. Choose one in Settings › AI."* | Nothing |
 | The rewrite loses or invents something | The finding on the house style card and the warning above Save | Nothing until Save; the household may save it anyway |
 | A save names a row twice, misses one or names one the recipe lacks | The repository's refusal under the Save button | Nothing (and on an import, the half-made recipe is removed) |
-| A step had a photo | — | The photo is lost on save: every step is replaced, and a merged or split step has no honest place to carry it |
-| A step had links chosen by hand | — | Replaced by the matcher's links, which follow the food names in the new text |
+| A step had a photo | — | Kept when the step is kept word for word or rewritten in its own place; lost when the rewrite merged, split or moved steps, since a new step has no honest claim to it. A file no row names any more is deleted after the save |
+| A step had links chosen by hand | — | Kept when the step is kept word for word; otherwise replaced by the matcher's links, which follow the food names in the new text |
 
 ---
 
 ## 9. Limits
 
 - **The check reads words and numbers, not meaning.** It cannot see a cue built from words the recipe already uses elsewhere ("until softened" in a recipe that says "soften" elsewhere), a step reordered into a wrong sequence, or an instruction reworded into a different one that keeps the same numbers, foods and conditions. Those are what the side-by-side cards are for.
-- **A second restyle is checked against the first.** The check compares a run with the recipe as it stands, which after a restyle is the previous rewrite, not the author's.
-- **Restore lives on the Style page**, which shows it only when a model is configured. A recipe restyled while a model was set up cannot be restored from the app after the model is removed.
+- **Restore lives on the Style page.** It is offered there with or without a model, and the recipe menu leads to it, but not from the editor.
 - **Ingredient notes are not checked on their own.** A changed note is read as part of the part's prose, so a note that loses words is caught only if those words were a number, a food or a condition (row 125).
 - **The restyle never fixes a line.** Imperial amounts and joined lines are the import's job (`houseLines`), done once on arrival; a recipe typed in the editor with "3 pounds" keeps it, and the restyle can only report it as still imperial.
 
@@ -322,7 +321,7 @@ bun run restyle beef-ragu --part "Full recipe" --model gemini-flash-lite-latest,
 bun run restyle beef-ragu --rules my-statements.txt --prompt
 ```
 
-It reads the live database, rebuilds the recipe **from the author's version** when it has been restyled (`authorRecipe`, so a rewrite is always tried against the original), runs the same `runRestyle` the Style page does, and prints each model's rewrite with the check's verdict and the part and step counts. It writes nothing. `--rules` takes a file of statements, one per line, in place of the household's enabled ones. The commands are also in [development.md › Trying the AI on real recipes](../development.md#trying-the-ai-on-real-recipes).
+It opens the live database read-only (`openLabDb(…, { readonly: true })` over `openDatabaseReadOnly`), so nothing it does can write to it, rebuilds the recipe **from the author's version** when it has been restyled (`authorRecipe`, so a rewrite is always tried against the original), runs the same `runRestyle` the Style page does, and prints each model's rewrite with the check's verdict and the part and step counts. It writes nothing. `--rules` takes a file of statements, one per line, in place of the household's enabled ones. The commands are also in [development.md › Trying the AI on real recipes](../development.md#trying-the-ai-on-real-recipes).
 
 ---
 
@@ -332,7 +331,7 @@ It reads the live database, rebuilds the recipe **from the author's version** wh
 src/domain/recipes/style/             the house style's document and the check (pure, no model, no database)
   style.ts                            the statement's schema, StyleRuleCreate/Update/Reorder, enabledRules
   restyleCheck.ts                     checkRestyle, checkPart, keepsLayout, placesEveryRow, rowsInPlace
-  facts.ts                            numbers and units, pairedImperial, foodsMentioned, sentenceWithFact
+  facts.ts                            numbers and units, factSpans, pairedImperial, foodsMentioned, sentenceWithFact
   conservation.ts                     conditions (lost and invented) and dropped words
   readability.ts                      readingIssues: what reads wrong without losing anything
 src/db/seed/style.ts                  DEFAULT_STYLE_RULES, the fifteen seeded statements
@@ -341,9 +340,10 @@ src/db/models/style/                  style_rule's schema and repository
 src/api/rpc/style.ts                  Settings › Style's server functions
 src/app/features/settings/components/tabs/StyleTab.tsx   Settings › Style
 
-src/server/ai/restyle.ts              runRestyle, restyleSteps, restyleDraft, applyRestyle, createRestyledRecipe, restoreSteps
+src/server/ai/restyle.ts              runRestyle, authorOriginal, restyleSteps, restyleDraft, applyRestyle, createRestyledRecipe, restoreSteps
 src/server/ai/restylePrompt.ts        FIXED_RESTYLE_LINE, the prompt, placeLines (see ai.md)
-src/db/models/recipe/record.ts        restyle(), restore(), authorParts(): the layout write and the author's copy
+src/db/models/recipe/record.ts        restyle(), restore(), authorParts(): the layout write (layOut, which keeps a matched step's row) and the author's copy
+src/server/core/imageRefs.ts          releaseImages: a dropped step photo deleted once no row names it
 src/db/migrations/010_style.sql       style_rule
 src/db/migrations/037_source_parts.sql  recipe.source_parts
 

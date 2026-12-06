@@ -23,7 +23,9 @@
   - [Cook log and photos](/features/timeline.md)
   - [The library](/features/library.md)
   - [How the app runs](/features/runtime.md)
-  - [Phone and desktop layouts](/features/layouts.md)
+  - [Adaptive design: phone and desktop](/features/adaptive.md)
+  - [How it looks: design system and theme](/features/look.md)
+  - [The phone app: offline, updates, alerts](/features/pwa.md)
   - [The AI layer](/features/ai.md)
   - [The MCP connector](/features/mcp.md)
   - [Shipping and running it](/features/shipping.md)
@@ -38,6 +40,7 @@
   - [API](/reference/api.md)
   - [MCP](/reference/mcp.md)
   - [Frontend](/reference/frontend.md)
+  - [Adaptive](/reference/adaptive.md)
   - [PWA](/reference/pwa.md)
   - [Persistence and deploy](/reference/persistence.md)
 - How it looks

@@ -274,7 +274,7 @@ The import reaches the model through a port (`createModelPort`, `src/server/impo
 
 ### Planner: proposing a week
 
-`proposeWeek` (`src/server/ai/planner.ts`) gathers the week from the database: the open and taken slots, the planner guide's statements that are on, what was eaten in the last four weeks, and the library, one line per recipe with its id, time, rating, facets and when it was last made. A library over 500 recipes is cut to 500, favourites and best rated first, and the prompt says so. The prompt, trimmed:
+`proposeWeek` (`src/server/ai/planner.ts`) gathers the week from the database: the open and taken slots, the planner guide's statements that are on, what is already planned from today to the end of the week, what was eaten in the four weeks before it, and the library, one line per recipe with its id, time, rating, facets and when it was last made. A library over 500 recipes is cut to 500, favourites and best rated first, and the prompt says so. The prompt, trimmed:
 
 ```
 Propose meals for the week below, and answer with JSON matching the schema.
@@ -293,12 +293,17 @@ Rules for the answer:
 HOUSE STATEMENTS:
 - Quick weeknights.
 
+ALREADY PLANNED (from today to the end of the week, not yet eaten; keep the week varied around these):
+2026-12-08 dinner  Leftover lasagne
+
 RECENT (what was eaten lately, most of a month back):
 2026-11-30  Lasagne
 
 LIBRARY (id | name | tags | time | rating | fav | facets | last made):
 2ab1045e-… | Garlic butter mushrooms |  | 15 min | ★4 | fav | never made
 ```
+
+"Eaten" means a day gone by. An entry planned for today or later, in this week or in the days before it, has not been eaten yet, so it is listed under ALREADY PLANNED, whatever its meal, rather than under RECENT, and a cook logged for today does not count as recent either.
 
 Unlike the import's check, the planner's (`checkProposal`, `src/domain/plan/planner/proposalCheck.ts`) **keeps the week and drops the bad lines**, because a week with one bad suggestion is still a useful week. Given an answer with one good line, one for a taken slot and one with an invented id:
 
@@ -310,7 +315,7 @@ Unlike the import's check, the planner's (`checkProposal`, `src/domain/plan/plan
   "unfilled": [] }
 ```
 
-Only an answer that is not a week at all fails. Plan the week shows the proposal for the household to Swap, Skip or accept, and fills whatever the model left open from the weeknight recipes. Nothing reaches the plan until **Ready** calls `applyPlanProposal`, which writes each entry through the plan's own schema, as adding it by hand does.
+Only an answer that is not a week at all fails. Plan the week shows the proposal for the household to Swap, Skip or accept, and fills whatever the model left open from the weeknight recipes. Nothing reaches the plan until **Ready** calls `applyPlanProposal`, which writes each entry through the plan's own schema, as adding it by hand does: at the head count Plan the week was given, or else at the recipe's own servings (`withDefaultServings`, decisions.md row 251).
 
 ### Cooking assistant: questions at the stove
 
@@ -401,7 +406,7 @@ No failure leaves anything half-written, because nothing is written until the ho
 - The import's `Importer` takes its page fetch and its model as ports, so the whole pipeline runs with two fakes.
 - The e2e server starts with `--no-env-file` and no `AI_PROVIDER`, so the browser tests see the app as it is without a model.
 
-Whether a prompt actually works on real models is a different question. The **labs** answer it, by hand and against the live database, writing nothing: `bun run restyle <recipe>` and `bun run propose` try the house style or the planner guide on one or more models and print each answer with its check (`restyleLab*.ts`, `plannerLab*.ts`, sharing `lab.ts`). Their commands are in [development.md › Trying the AI on real recipes](../development.md#trying-the-ai-on-real-recipes). A change to a prompt or a statement should read well on two models before it is kept.
+Whether a prompt actually works on real models is a different question. The **labs** answer it, by hand and against the live database, writing nothing: `bun run restyle <recipe>` and `bun run propose` try the house style or the planner guide on one or more models and print each answer with its check (`restyleLab*.ts`, `plannerLab*.ts`, sharing `lab.ts`). The restyle lab opens the database read-only (`openDatabaseReadOnly`), so it cannot write even by mistake. The propose lab plans the days from today on unless `--days` names others (all seven for a week still to come), and `--veg <0..5>` asks for that many vegetarian dinners, as Plan the week's Vegetarian nights does. Their commands are in [development.md › Trying the AI on real recipes](../development.md#trying-the-ai-on-real-recipes). A change to a prompt or a statement should read well on two models before it is kept.
 
 ---
 

@@ -44,7 +44,7 @@ Open the same address in your phone's browser and add it to the home screen. Ins
 ## Using Garnish
 
 - **Recipes** — search, filter by tag, food or favourites, sort, or roll the dice for something to cook.
-- **A recipe** — scale it by servings, tick off ingredients and steps as you go, and switch between each part's ingredients and one merged list. The ⋯ menu edits, duplicates, prints, copies the ingredients, or exports it.
+- **A recipe** — scale it by servings, tick off ingredients and steps as you go, and switch between each part's ingredients and one merged list. The ⋯ menu edits, duplicates, prints, copies the ingredients, or downloads it as JSON or Cooklang.
 - **Cook** — one card per step, full screen. Start a timer from a step, and swipe or use the arrow keys between cards.
 - **Made this** — log that you cooked it, with a date, a note and a photo. The history sits under the recipe.
 - **Add a recipe** — from a web page's address, from a Mealie or Tandoor backup, or typed in yourself. On a phone where Garnish is installed, share a page to Garnish to import it. When a site blocks a plain download of the page, or draws its recipe with JavaScript, Garnish opens it in a headless browser it carries in the image (about 200 MB of it); a site that blocks that too can still be pasted or sent from your own browser.
@@ -61,7 +61,7 @@ Garnish is configured with environment variables in the `environment:` section o
 | `AI_PROVIDER` | Turns the AI on: `api` or `claude-code`. Unset, there is no AI and everything else works. See [AI](#ai) |
 | `AI_API_KEY`, `AI_BASE_URL` | Used by `AI_PROVIDER=api` |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Used by `AI_PROVIDER=claude-code` |
-| `GARNISH_PUBLIC_URL` | Optional. Your tunnel's public address, for Settings › MCP to show and for a tunnel that does not tell Garnish it is https. See [MCP](#mcp) |
+| `GARNISH_PUBLIC_URL` | Optional. Your tunnel's public address, for Settings › MCP to show and for a tunnel that does not tell Garnish it is https. See [MCP](#mcp). The repository's `docker/docker-compose.yml` already passes it through from your shell or `.env`; in the Quick start file above, add it under `environment:` |
 | `CHROMIUM_PATH` | Optional. The headless browser the import falls back to; the image sets it. Pointing it at nothing turns the fallback off |
 | `PUSH_CONTACT` | Optional. A `mailto:` or `https:` address the phone push services see for timer alerts |
 
@@ -143,11 +143,15 @@ curl -fo garnish-backup.zip http://localhost:9988/api/backup.zip
 
 Keep backups somewhere other than that machine.
 
-Exporting a single recipe is different: the recipe's ⋯ menu copies it as Cooklang, and `/api/recipes/<slug>.json` or `.cook` downloads it, to share or to keep.
+If a photo's file has gone missing from the data folder, the backup leaves it out rather than failing: Settings says how many, and `missing-images.txt` inside the zip lists them.
+
+Exporting a single recipe is different: the recipe's ⋯ menu has **Download JSON** and **Download Cooklang**, and **Copy as Cooklang** for the clipboard. The same files are at `/api/recipes/<slug>.json` and `.cook`, to share or to keep.
+
+Garnish also writes a few files into `backups/` in your data folder by itself: the database before each restore, a backup before an assistant deletes a recipe, and the database before an update changes it. It keeps the newest 10, 10 and 5 of these and deletes older ones. Backups you made yourself (`garnish-backup-…zip`) and anything else you put there are never deleted.
 
 ## Restore
 
-A restore **replaces** everything with the backup; it never merges. The whole file is checked first, and a file that fails the check changes nothing. Before anything is replaced, what was there is kept inside the data folder as `backups/garnish-pre-restore-<time>.db` and `backups/garnish-pre-restore-<time>-images/`.
+A restore **replaces** everything with the backup; it never merges. The whole file is checked first, and a file that fails the check changes nothing. Before anything is replaced, what was there is kept inside the data folder as `backups/garnish-pre-restore-<time>.db` and `backups/garnish-pre-restore-<time>-images/` (with `-1` added to both when two restores fall in the same second). Any cooking in progress ends. Phones with shopping-list changes waiting to be sent drop them, and say so, since they were made against the list the restore replaced.
 
 From **Settings › Backup › Choose backup…**, Garnish shows what the backup holds beside what you have now, and Restore stays off until you tick "I understand this replaces everything". Or from the machine running Garnish:
 
@@ -156,7 +160,7 @@ curl -fF file=@garnish-backup.zip 'http://localhost:9988/api/restore?check=1'   
 curl -fF file=@garnish-backup.zip http://localhost:9988/api/restore
 ```
 
-To undo a restore, put the kept copy back, using its time in place of `20261007-103000`:
+To undo a restore, put the kept copy back, using its name in place of `20261007-103000`:
 
 ```bash
 docker compose stop garnish
@@ -184,9 +188,25 @@ docker compose pull
 docker compose up -d
 ```
 
-Your data is untouched, and the database is brought up to date on start. The version and commit you are running are at the foot of Settings; what changed is on the [releases page](https://github.com/sixthshift/garnish/releases).
+Your data is untouched, and the database is brought up to date on start. When an update changes the database, Garnish first copies it to `backups/garnish-pre-migrate-<from>-to-<to>-<time>.db`. The version and commit you are running are at the foot of Settings; what changed is on the [releases page](https://github.com/sixthshift/garnish/releases).
 
 To stay on one version, name it in place of `latest`, for example `image: ghcr.io/sixthshift/garnish:1.2.3`.
+
+If Garnish cannot open its database on start (a folder it cannot write, a full disk), it tries again as requests arrive, at most every 10 seconds, `/api/health` answers 503 with the reason, and after five failures in a row it exits so `restart: unless-stopped` starts it afresh. `docker compose logs garnish` shows why.
+
+### Rolling back
+
+To go back to an older version, name it in place of `latest`. If the newer version did not change the database, `docker compose up -d` is all. If it did, the older version refuses to start on the changed database, and its message names the copy taken before the change. Put that copy back, using its name:
+
+```bash
+docker compose stop garnish
+docker compose run --rm --no-deps garnish sh -c '
+  cd /data &&
+  cp backups/garnish-pre-migrate-040-to-041-20261202-080000.db garnish.db && rm -f garnish.db-wal garnish.db-shm'
+docker compose up -d
+```
+
+Anything changed since the update is lost with it.
 
 ## More
 

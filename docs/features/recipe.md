@@ -1,6 +1,6 @@
 # How a recipe is kept and edited
 
-A walkthrough of what a recipe is inside garnish and what happens between typing one in and finding it stored: the shape of the recipe, the editor that changes it, the save that writes it, and the tables it ends up in. It is written for someone who has to read, run or change the code. The exact tables and columns are in [reference › Data model](../reference/data-model.md), the server functions in [reference › API](../reference/api.md), and the editor's screens in [reference › Frontend](../reference/frontend.md). [decisions.md](../decisions.md) records why, chiefly rows 49 (every step belongs to a part), 53 and 54 (the editor's parts and menus), 89 (the repository and the record), 211 (the editor is the recipe page's shape) and 228 (a step may use any part's ingredients).
+A walkthrough of what a recipe is inside garnish and what happens between typing one in and finding it stored: the shape of the recipe, the editor that changes it, the save that writes it, and the tables it ends up in. It is written for someone who has to read, run or change the code. The exact tables and columns are in [reference › Data model](../reference/data-model.md), the server functions in [reference › API](../reference/api.md), and the editor's screens in [reference › Frontend](../reference/frontend.md). [decisions.md](../decisions.md) records why, chiefly rows 49 (every step belongs to a part), 53 and 54 (the editor's parts and menus), 89 (the repository and the record), 211 (the editor is the recipe page's shape), 228 (a step may use any part's ingredients), 246 (a save never overwrites a newer one) and 247 (photo files go once nothing names them).
 
 Three neighbouring stories are told elsewhere: how an ingredient line such as "2 cloves garlic, crushed" is understood is [ingredients.md](ingredients.md); how servings, sub-recipes and alternatives work is [scaling.md](scaling.md); how a recipe is read in from a web page is [import.md](import.md). This page mentions them only where they touch the recipe.
 
@@ -10,7 +10,7 @@ Each section describes the idea in plain words first and then names the code. Th
 
 ## 1. The idea in one paragraph
 
-A recipe in garnish is one document: a name, a few facts (servings, times, a source), and an ordered list of **parts**. Each part owns its own ingredients and its own steps. Most recipes have a single part with no name, which is simply "the recipe"; a recipe with a sauce has the unnamed main body and a part called "Sauce". A step can point at the ingredients it uses, from any part. The editor works on a copy of that document held in the browser, called the **draft**, and changes it with small pure functions (add a part, move a row, merge two steps). Nothing reaches the server until Save. Save checks the draft against the same rules the server uses, sends the whole document, and the server replaces everything the recipe owns in one transaction: it deletes the old parts, ingredients, steps and links and writes the new ones, keeping every id the document carries. So the document is the unit: there is no "save this one step" on the server, only "here is the whole recipe now".
+A recipe in garnish is one document: a name, a few facts (servings, times, a source), and an ordered list of **parts**. Each part owns its own ingredients and its own steps. Most recipes have a single part with no name, which is simply "the recipe"; a recipe with a sauce has the unnamed main body and a part called "Sauce". A step can point at the ingredients it uses, from any part. The editor works on a copy of that document held in the browser, called the **draft**, and changes it with small pure functions (add a part, move a row, merge two steps). Nothing reaches the server until Save. Save checks the draft against the same rules the server uses, sends the whole document with the time of the copy it was edited from, and the server, unless someone else saved the recipe in between, replaces everything the recipe owns in one transaction: it deletes the old parts, ingredients, steps and links and writes the new ones, keeping every id the document carries. So the document is the unit: there is no "save this one step" on the server, only "here is the whole recipe now".
 
 Everything below is detail on that paragraph.
 
@@ -162,7 +162,7 @@ Two things show here. The first step sits in the main body but links two rows of
 
 ### ⑤ What is kept while typing
 
-From the first change, the editor writes the draft to the browser's `localStorage` on every edit, under `garnish.draft.new` for a new recipe or `garnish.draft.<recipe id>` for an existing one (`putDraft` in `draft/stored.ts`), with the time it was written. If the tab is closed or the phone kills the page, opening the editor again shows "You have unsaved changes from …" with Resume and Discard (`DraftNotice`). A picked photo is not kept this way, because a file handle is not text; the notice says to pick it again.
+From the first change, the editor writes the draft to the browser's `localStorage` on every edit (`putDraft` in `draft/stored.ts`), with the time it was written: under `garnish.draft.<recipe id>` for an existing recipe, and for a new one under `garnish.draft.new.<tab>`, where the tab's own id is kept in that tab's session storage (`newDraftId`), so two tabs typing two new recipes keep a draft each and a reload finds its own. If the tab is closed or the phone kills the page, opening the editor again shows "You have unsaved changes from …" with Resume and Discard (`DraftNotice`). A new-recipe form with no draft of its own offers the newest one another tab left behind, or one under the plain `garnish.draft.new` key older versions wrote for every tab (`findNewDraft`); resuming it moves it under this tab's id, and Discard removes it. A picked photo is not kept this way, because a file handle is not text; the notice says to pick it again.
 
 Leaving the page with unsaved changes asks first: inside the app with a "Discard changes?" dialog, and on closing the tab with the browser's own prompt.
 
@@ -178,7 +178,7 @@ The keys are field paths ("name", "parts.1.ingredients.3.quantity"), which is ho
 
 ### ⑦ Save: the server function
 
-A new recipe goes to `createRecipe`; an existing one to `updateRecipe({ id, doc })`. Both are `POST` server functions whose input is validated again by the same `recipeInputSchema` on the server, so a client that skips the browser check gets the same answer. `createRecipe` hands the parsed document to `recipes.create(doc)`.
+A new recipe goes to `createRecipe`; an existing one to `updateRecipe({ id, doc, expectedUpdatedAt })`, where `expectedUpdatedAt` is the `updatedAt` of the recipe the editor was opened on. Both are `POST` server functions whose input is validated again by the same `recipeInputSchema` on the server, so a client that skips the browser check gets the same answer. Both also check every photo the document names (`checkRecipeImages` in `src/server/core/imageRefs.ts`): it must be a bare stored name, `<uuid>.<ext>`, whose file is in its folder, or a name the recipe already has (kept even if its file has gone missing); anything else, a path or `..` among it, is refused. `createRecipe` hands the parsed document to `recipes.create(doc)`.
 
 ### ⑧ Into the tables
 
@@ -249,7 +249,7 @@ Saving the sheet does not send one step. It takes the stored recipe the page alr
 }
 ```
 
-On the server, `ref(id).replace(doc)` updates the recipe row, deletes every part (which takes the ingredients, steps and links with it, by the database's cascade) and writes them all again from the document, in the same transaction. Because the document carried every id, the step came back with the same id `ee86a9d3-…`, its two links intact, and the other three steps untouched. The slug stayed `chicken-schnitzel-with-mushroom-sauce` because the name did not change; `updatedAt` moved on.
+`saveQuickEdit` sends the `updatedAt` of the recipe the page holds, as the editor does. On the server, `ref(id).replace(doc, expectedUpdatedAt)` first compares it with the stored row: if the recipe was saved since (on another device, or in another tab), nothing is written and the save is refused with *"This recipe changed elsewhere — reload"*. Otherwise it updates the recipe row, deletes every part (which takes the ingredients, steps and links with it, by the database's cascade) and writes them all again from the document, in the same transaction. Because the document carried every id, the step came back with the same id `ee86a9d3-…`, its two links intact, and the other three steps untouched. The slug stayed `chicken-schnitzel-with-mushroom-sauce` because the name did not change; `updatedAt` moved on. The last-made date is never written by a replace, whatever the document says: only a logged cook moves it (`timelineRepository`), so an editor open while someone pressed Made this does not put the old date back. A photo the save let go of, such as a deleted step's, is deleted from the disk once the save has committed and no row names the file any more (`releaseImages`).
 
 The ingredient rows on the page have the same kind of quick edit (a pencil per row, `withIngredientReplaced`). The full editor is at `/recipes/$slug/edit`: its loader fetches the stored recipe, `draftFromRecipe` turns it into a draft (dropping the slug and the three times, which only the server writes), and from there it is the same form as above, with "Save changes" calling `updateRecipe`.
 
@@ -265,13 +265,17 @@ The slug follows the name **only when the name changes**, as in Mealie. Editing 
 
 ### Duplicate
 
-"Duplicate" in the recipe's menu calls `duplicateRecipe({ id })`. The server reads the recipe, builds a write document from it (`duplicateInput`), and creates it as a new recipe: the name gains " (copy)", every row gets a new id, and the copy is not a favourite and has no last-made date. In the run the copy was `Chicken schnitzel (copy)` at `chicken-schnitzel-copy`.
+"Duplicate" in the recipe's menu calls `duplicateRecipe({ id })`. The server reads the recipe, builds a write document from it (`duplicateInput`), and creates it as a new recipe: the name gains " (copy)", every row and step gets a new id, and the copy is not a favourite and has no last-made date. In the run the copy was `Chicken schnitzel (copy)` at `chicken-schnitzel-copy`.
 
-The copy is not complete. `duplicateInput` copies each step's text only, so the copy's steps lose their labels, supporting lines, photos and ingredient links. The sauce step edited in ⑩ came out of the copy as `{"title": "", "text": "Fry the mushrooms …", "summary": "", "ingredientIds": [], "image": null}`. Suggest links in the copy's editor puts most links back; the labels and supporting lines have to be typed again. The copy's photo is the original's file name, so both recipes point at the same file.
+The copy is whole. Each step keeps its label, supporting line and photo, and its links are carried over to the copy's own rows, mapped from each old row id to its new one, so the sauce step edited in ⑩ comes out of the copy as "Make the sauce" with its supporting line and its two links, to the copy's mushroom and garlic rows. The photos are copied too: the server copies each file under the copy's own name (`copyImage` in `src/server/core/images.ts`) before the copy is stored, so replacing or deleting one recipe's photo never takes the other's. A photo whose file is missing is left off the copy, and if the copy cannot be stored the copied files are deleted again.
 
 ### Copy to the clipboard
 
 The same menu has three copies that write nothing: **Copy link** (the recipe's page on this host, without any servings it is scaled to; `recipeUrl`), **Copy ingredients** (the name, then each part's ingredient lines with the part's name above them; `ingredientsText`), and **Copy as Cooklang** (`toCooklang`). They live in `src/domain/recipes/recipe/copy.ts` and `cooklang.ts`.
+
+The Cooklang text carries as much of the recipe as the format can hold: `>> title`, `>> description`, servings, `>> prep time` and `>> cook time`, the source and the tags at the head; each part as a section, a step's label before its text ("Make the sauce: Fry the mushrooms…") and its supporting line after it as a `>` note; a row no step links, or a row with no food, as an `@` reference on a line of its own at the head of its part, so the file's ingredient list still has every row; a time range left as its words, since a Cooklang timer holds one time; and the recipe's notes as `>` notes at the end. garnish never reads the format back.
+
+Two more items save a file rather than copy text: **Download JSON** and **Download Cooklang** fetch the recipe's export from the server (`/api/recipes/<slug>.json` and `.cook`, `recipeExport`) and save it as `<slug>.json` or `<slug>.cook` (`saveFile` in `src/lib/download.ts`). The JSON is the one-recipe export another garnish imports; see [backup.md](backup.md).
 
 ### Parse all
 
@@ -289,7 +293,7 @@ Each step's menu holds Insert above, Insert below, Move up and Move down (on a n
 - **Split** turns one step into one per paragraph; the first keeps the step's id and links, the rest start with none, since there is no way to know which half uses what.
 - **Deleting an ingredient row** removes it from every step's links in every part, in the draft, before anything is saved.
 - **Moving a row** to another part (drag, or "Move to") keeps its links.
-- **Removing a part** removes its rows and steps; a link from another part's step to one of its rows is left in the draft and dropped by the server on save.
+- **Removing a part** removes its rows and steps, and any other part's step links to its rows, in the draft (`removePart`).
 
 ### Parts
 
@@ -314,16 +318,16 @@ Three other paths write a recipe, all through the same repository and the same `
 | Thing | Where | Survives a reload? | Survives a save? | In a backup? |
 |---|---|---|---|---|
 | The draft being edited | React state | no | — | no |
-| The unsaved draft copy | `localStorage`, `garnish.draft.new` or `garnish.draft.<id>` | yes, offered back with Resume and Discard | cleared by a successful save or a Discard | no |
+| The unsaved draft copy | `localStorage`, `garnish.draft.new.<tab>` or `garnish.draft.<id>` | yes, offered back with Resume and Discard | cleared by a successful save or a Discard | no |
 | A photo picked but not saved | React state | no; the notice says to pick it again | uploaded just after the save | — |
 | The recipe and everything it owns | `recipe`, `part`, `ingredient`, `step`, `step_ingredient`, `recipe_note`, `recipe_tag`, `recipe_facet`, `alternative` | yes | rows replaced; ids kept where the document had them | yes |
 | Ids of parts, rows and steps | in those rows | yes | kept, so what refers to a row by id (cooking's ticks, a plan entry's chosen alternatives) survives an edit | yes |
 | Foods, units and tags a save created | `food`, `unit`, `tag` | yes | not touched by later saves | yes |
-| Recipe photo, step photos | `DATA_DIR/images/`, `images/steps/` | yes | the file name rides in the document, so a save keeps it | yes |
+| Recipe photo, step photos | `DATA_DIR/images/`, `images/steps/` | yes | the file name rides in the document, so a save keeps it; a file no row names after the save is deleted | yes |
 | Slug, created, updated | `recipe` row, written by the server | yes | slug changes only with the name; created never | yes |
 | The author's original before a restyle | `recipe.source_parts` | yes | yes | no ([reference › Backup](../reference/backup.md)) |
 
-A step photo is uploaded on its own (`POST /api/recipes/:id/steps/:stepId/image`) as soon as it is picked, and the draft is then pointed at the stored file name; the next save writes that name back into `step.image`. So a step photo needs both the recipe and the step to exist on the server already: on a new recipe the editor says "Save the recipe first, then add photos to its steps", and on a step added since the last save the upload is refused the same way (row 130).
+A step photo is uploaded on its own (`POST /api/recipes/:id/steps/:stepId/image`) as soon as it is picked; setting it does not move the recipe's `updatedAt`, so it never makes the next save look stale. An upload is checked for size before it is read (its Content-Length) and while it is read, and one over the limit is refused with a 413. A photo replaced by an upload under another extension is deleted only if no row still names it. After the upload the draft is pointed at the stored file name; the next save writes that name back into `step.image`. So a step photo needs both the recipe and the step to exist on the server already: on a new recipe the editor says "Save the recipe first, then add photos to its steps", and on a step added since the last save the upload is refused the same way (row 130).
 
 ---
 
@@ -338,8 +342,10 @@ A step photo is uploaded on its own (`POST /api/recipes/:id/steps/:stepId/image`
 | The photo upload fails after the save | The recipe is saved; the toast turns to a warning, "The image did not upload: …" | the image is a second request |
 | A link names a row that is no longer in the recipe | Nothing; the link is dropped on save | the repository skips it rather than failing (row 228) |
 | The tab closes mid-edit | On return, "You have unsaved changes from …" with Resume and Discard | `putDraft` on every change |
-| Two people edit the same recipe | The later save wins entirely | a save replaces the whole document and nothing compares versions |
-| A quick edit made from a page loaded before someone else's save | That other save is overwritten | the quick edit sends the whole document the page holds |
+| Two people edit the same recipe | The later save is refused: "This recipe changed elsewhere — reload"; the editor keeps the draft stored | the save carries the `updatedAt` it was opened on, and the repository compares it (`Conflict`) |
+| A quick edit made from a page loaded before someone else's save | The same refusal in the sheet | the quick edit sends the page's `updatedAt` too |
+| A document names a photo that is not a stored file | The save is refused with `"…" is not a stored recipe photo` | `checkRecipeImages` |
+| A photo over the size limit | The upload is refused (413) | checked before and while the body is read |
 | A food in a step's text is not linked | No ingredient beside the step | the matcher needs the food's whole name, plural or other name; link it by hand, or add the other name to the food in Settings › Foods |
 
 In the run, a link to an id from outside the recipe was sent and dropped:
@@ -356,10 +362,9 @@ In the run, a link to an id from outside the recipe was sent and dropped:
 - A recipe has one level of parts. A part cannot hold parts, and a sub-recipe is a separate recipe linked through a food ([scaling.md](scaling.md), row 130).
 - One photo per recipe and one per step.
 - The full editor has no box for a step's label or supporting line; they are typed in the recipe page's Edit step sheet.
-- Suggest links fills only steps that link nothing yet, and its button is disabled in a part with no ingredients of its own, even though such a part's steps may link other parts' rows.
-- There is one stored draft for "a new recipe", shared by every new-recipe form in the browser, so two tabs typing two new recipes overwrite each other's saved copy.
-- A save replaces the whole document. There is no merge of two people's edits and no history of earlier versions beyond backups.
-- Deleting a recipe or a step leaves its photo file on disk.
+- Suggest links fills only steps that link nothing yet. It looks through every part's rows, so it works in a part with no ingredients of its own; it is disabled only when the recipe has no ingredients at all.
+- A save replaces the whole document. Two people's edits are not merged: the second is refused and has to reload, and there is no history of earlier versions beyond backups.
+- The check against a newer save is the editor's and the quick edits'. The MCP connector's `update_recipe` and the cooking review's save do not send it, so they still replace whatever is there.
 
 ---
 
@@ -387,7 +392,7 @@ src/domain/recipes/draft/      the editor's model, all pure
   importCheck.ts               placeholders for foods and units to create; an import's Check
   validate.ts                  validateDraft: zod errors as one message per field
   json.ts                      Edit as JSON, both ways
-  stored.ts                    the unsaved copy in localStorage: putDraft, getDraft, clearDraft
+  stored.ts                    the unsaved copy in localStorage: putDraft, getDraft, clearDraft, newDraftId, findNewDraft
   preview.ts                   previewRecipe: the phone's Preview
 
 src/domain/recipes/components/editor/
@@ -407,7 +412,7 @@ src/domain/recipes/components/editor/
 src/domain/recipes/components/recipe/
   useQuickEdit.tsx             Edit step and the ingredient pencil on the recipe page
   saveQuickEdit.ts             validate and send the whole document
-  RecipeActions.tsx            Duplicate, Copy link, Copy ingredients, Copy as Cooklang, Delete
+  RecipeActions.tsx            Duplicate, Copy link, Copy ingredients, Copy as Cooklang, Download JSON and Cooklang, Delete
 
 src/domain/recipes/pages/      NewRecipePage.tsx, EditRecipePage.tsx
 src/domain/recipes/routes/     new.ts (/recipes/new), edit.ts (/recipes/$slug/edit)
@@ -420,6 +425,10 @@ src/db/models/recipe/
   repo.ts                      the collection: get, getById, query, create, remove; writeChildren
   record.ts                    one recipe, ref(id): replace, rate, setImage, facets, restyle, restore,
                                setStepImage, subRecipes
+src/server/core/imageRefs.ts   checkRecipeImages, releaseImages: what a save may name, and what goes from the disk
+src/server/core/images.ts      storeImage, copyImage, isStoredImage
+src/db/models/image/repo.ts    inUse: whether any row names a file (no tables of its own)
+src/lib/download.ts            saveFile: the recipe menu's downloads
 src/lib/names.ts               slugify, uniqueSlug
 ```
 

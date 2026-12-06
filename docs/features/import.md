@@ -1,6 +1,6 @@
 # How recipe import works
 
-A walkthrough of garnish's recipe import for someone who has to read, run or change it: what happens between "here is a web page, some pasted text or a file" and "a recipe is saved", step by step. Its decisions are rows 58, 76, 171, 179, 200 to 205, 227 and 235 of [decisions.md](../decisions.md); the exact limits and file lists are in [architecture.md](../architecture.md). This page explains how the parts fit together. How an ingredient line is read into an amount, a unit and a food is a separate story, told in [ingredients.md](ingredients.md); how garnish talks to a model at all is in [ai.md](ai.md).
+A walkthrough of garnish's recipe import for someone who has to read, run or change it: what happens between "here is a web page, some pasted text or a file" and "a recipe is saved", step by step. Its decisions are rows 58, 76, 171, 179, 200 to 205, 227, 235, 238 and 240 of [decisions.md](../decisions.md); the exact limits and file lists are in [architecture.md](../architecture.md). This page explains how the parts fit together. How an ingredient line is read into an amount, a unit and a food is a separate story, told in [ingredients.md](ingredients.md); how garnish talks to a model at all is in [ai.md](ai.md).
 
 Each section describes the idea in plain words first and then points to the code. The examples below were captured from a real run of the importer with a fake page fetch and a fake model (the same way the tests under `test/domain/recipes/import/` and `test/server/import/` drive it), against a throwaway database. Long output is cut short where marked.
 
@@ -35,7 +35,7 @@ Everything below is detail on that paragraph.
         │ the page's readable text, and the check's verdict if a model read it
         ▼
   Check (the recipe editor)  ──▶  Style (only with a model)  ──▶  Save
-        or, with nobody to review it: save.ts takes every proposal and saves
+        or, with nobody to review it: save.ts makes what it read plainly and saves
 ```
 
 | What | In plain words | In the code |
@@ -224,7 +224,7 @@ The screen now turns each ingredient line into a row: amount, unit, food and not
 
 - offers the page's tags without creating them (row 171): a tag the household already has comes ticked, a new one comes unticked, and junk ("easy recipe", a phrase repeating the recipe's name) is left out and named;
 - warns, without blocking, when a recipe from the same address is already here (`recipeBySource`);
-- fetches the page's picture through the server (`fetchImage` in `src/server/import/imageFetch.ts`: http(s) only, 20 MB, PNG, JPEG, WebP or GIF), so it joins the same upload path as a photo picked from the phone;
+- fetches the page's picture through the server (`fetchImage` in `src/server/import/imageFetch.ts`), so it joins the same upload path as a photo picked from the phone. Since the server does the fetching on an address a web page chose, the fetch is fenced (decisions.md row 240): http(s) only; the host's every address is looked up first and one on this machine or a private network (loopback, private, link-local, carrier NAT, unique-local, multicast, and IPv4 wrapped in IPv6 or NAT64) is refused; redirects are followed by hand, at most five, each checked the same way; 15 seconds in all; 20 MB, checked against the declared length and again while reading; and only PNG, JPEG, WebP or GIF. A picture on the household's own network is refused too, which is deliberate. The check does not pin the address it looked up, so a hostile DNS server answering differently the second time (DNS rebinding) is not covered;
 - keeps the readable text, which a desktop's Check shows beside the editor.
 
 **Check** is the recipe editor itself (`RecipeForm` with `isImport`), so every line, step and part can be changed there. With a model configured, **Continue** goes to **Style**, which rewrites the steps in the household's voice and is where Save is. Without one, Check saves. The stages marker on screen shows only the stages the path will reach: Source, Check, Style, Save, or Source, Check, Save.
@@ -276,7 +276,7 @@ That whole-export import is `POST /api/import/library` (row 201, `src/server/imp
 
 ### An assistant, through the MCP connector
 
-`import_recipe(url)` (row 235, see [mcp.md](mcp.md)) runs `importFromUrl` in `src/server/import/fromUrl.ts`. That is the screen's sequence up to Check: the same importer, `withPlacedSteps`, `shouldReadWithModel` and `sortedRead`. Then, since nobody is there to answer Check's questions, it saves the way the whole-library import does (`saveRead` in `save.ts`): every unmatched food or unit is created (`review.acceptProposals`), and then the picture is fetched and stored (`keepImage`). The char siu page, imported this way with the sorting model:
+`import_recipe(url)` (row 235, see [mcp.md](mcp.md)) runs `importFromUrl` in `src/server/import/fromUrl.ts`. That is the screen's sequence up to Check: the same importer, `withPlacedSteps`, `shouldReadWithModel` and `sortedRead`. Then, since nobody is there to answer Check's questions, it saves the way the whole-library import does (`saveRead` in `save.ts`, decisions.md row 238), taking each row as `review.acceptUnattended` leaves it: no unit is ever made (a word in the unit's place the household has no unit for stays in the note), and a food is made only for a line read plainly, one to three words with nothing unknown before them, no "and" or "or", and not led by a size or state such as "large". The food is named in the singular with the line's word as its plural. Anything else is kept as its own text, for the household to fix in the editor. Then the picture is fetched and stored (`keepImage`), through the same fenced fetch as Check's. The char siu page, imported this way with the sorting model:
 
 ```json
 { "status": "imported", "readBy": "ai", "note": null, "imageKept": false,
@@ -287,7 +287,7 @@ That whole-export import is `POST /api/import/library` (row 201, `src/server/imp
              { "name": "To serve", "ingredients": [{ "food": "steamed rice", "note": "to serve" }] } ] }
 ```
 
-(Trimmed. This throwaway database had no starter foods, so every food was new. A real household's 750 starter foods would have matched most of them.) The stored first row keeps the line as it arrived, `"originalText": "910 g pork shoulder, cut into strips"`, beside its parsed `quantity: 910`, unit `g` and food. The same address a second time is not saved again:
+(Trimmed. This throwaway database had no starter foods, so every food was new; each line was a plain read, so each made its food. A real household's 750 starter foods would have matched most of them.) The stored first row keeps the line as it arrived, `"originalText": "910 g pork shoulder, cut into strips"`, beside its parsed `quantity: 910`, unit `g` and food. The same address a second time is not saved again:
 
 ```json
 { "status": "duplicate", "existing": { "id": "ff2b1568-…", "name": "Char siu", "slug": "char-siu" } }
@@ -331,6 +331,7 @@ Every failure is an `ImportError` with one of five kinds (`errors.ts`): `failed`
 | Pasted prose, and the model fails | The error is shown on the paste stage; nothing else is there to fall back on |
 | A paste over 40,000 characters for the model | *That is too much text to read in one go. Paste one recipe at a time.* |
 | The picture cannot be fetched | The recipe saves without it, and the notice says so |
+| The picture's address is on a private network | Refused like any picture that cannot be fetched, with the reason *example.lan is on a private network; garnish only fetches images from the public internet*; the recipe saves without it |
 
 One rule holds throughout: **every model step can fail, and each failure ends on what the rules read.** The app works the same without a model, just with fewer parts and no Style stage.
 
@@ -365,7 +366,7 @@ src/domain/recipes/import/          the module; index.ts is its whole surface
   check.ts                          checkAgainstAnchor: the faithful check (row 76)
   sort.ts                           shouldReadWithModel, modelPass, sortedRead, withPlacedSteps: shared by screen and connector
   placeSteps.ts                     steps to the parts whose foods they name (row 205)
-  review.ts                         rows from an export, acceptProposals
+  review.ts                         rows from an export; acceptProposals (Check's Add), acceptUnattended (a save nobody reviews)
   sources/                          files: fileRecipe.ts tells Mealie from Tandoor; mealie/, tandoor/
   client.ts                         the browser's side of the file uploads
   result.ts, errors.ts              ImportedRecipe, ImportError
@@ -374,7 +375,7 @@ src/server/import/
   importer.ts                       createImporter: the real ports; the server's one importer
   fetch.ts, fetchProfiles.ts        the page fetch and its two header sets
   render.ts                         the headless Chromium port (row 202)
-  imageFetch.ts                     fetchImage: a picture by address, for Check and for keepImage
+  imageFetch.ts                     fetchImage: a picture by address, for Check and for keepImage; isInternalAddress, the redirect and size fences
   save.ts                           saving with nobody to review: saveRead, keepImage, duplicate lookups
   fromUrl.ts                        the connector's import_recipe (row 235)
   library.ts                        a whole Mealie or Tandoor export (row 201)
