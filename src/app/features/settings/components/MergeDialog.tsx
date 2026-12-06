@@ -7,7 +7,7 @@ import { ConfirmDialogContent } from "../../../../components/ui/ConfirmDialog";
 const CONSEQUENCE = {
   food: "Every ingredient and shopping line using it will point at the food you pick below instead, and its name will read as that food from now on.",
   tag: "Every recipe carrying it will carry the tag you pick below instead.",
-  unit: "Every ingredient and recipe yield using it will point at the unit you pick below instead.",
+  unit: "Every ingredient, recipe yield and shopping line using it will point at the unit you pick below instead, and its conversions and pack sizes move with it.",
 } as const;
 
 type Named = { id: string; name: string };

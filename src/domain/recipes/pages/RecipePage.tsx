@@ -35,6 +35,7 @@ import { RecipeActions } from "../components/recipe/RecipeActions";
 import { RecipeHeader } from "../components/recipe/RecipeHeader";
 import { RecipeMetaFooter } from "../components/recipe/RecipeMetaFooter";
 import { ScaleControl } from "../components/recipe/ScaleControl";
+import { clearCook } from "../components/recipe/saveCook";
 import { TimelineList } from "../components/recipe/Timeline";
 import { TimerStrip } from "../components/recipe/TimerStrip";
 import { adjustmentMarks, isStale, withAdjustments } from "../cooking";
@@ -225,9 +226,9 @@ export function RecipePage() {
           intent="neutral"
           size="sm"
           onClick={() =>
-            void mutate(() => startCooking({ data: { recipeId: stored.id, servings: search.servings ?? null, choices: search.choices ?? null } })).catch(
-              (error) => toastError("Could not start again", error)
-            )
+            void mutate(() => startCooking({ data: { recipeId: stored.id, servings: search.servings ?? null, choices: search.choices ?? null } }))
+              .then(() => clearCook(stored.id))
+              .catch((error) => toastError("Could not start again", error))
           }
         >
           Start again

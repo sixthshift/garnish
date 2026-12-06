@@ -375,7 +375,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer:
       },
       async ({ id, ticked }) => {
         const item = shopping.tick(id, ticked);
-        return item ? ok({ id: item.id, text: shoppingItemLabel(item), ticked: item.ticked }) : fail(`No shopping line has the id "${id}".`);
+        return item ? ok({ id: item.id, text: shoppingItemLabel(item, units.list()), ticked: item.ticked }) : fail(`No shopping line has the id "${id}".`);
       }
     );
 

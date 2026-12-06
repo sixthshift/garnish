@@ -1,6 +1,6 @@
 // A library lesson's practice recipe made the household's own (decisions.md row 236): its lines read
 // and saved as any read with nobody to review it is (`saveRead`, as the MCP connector's import_recipe
-// and the whole-library import save), foods and units matched by name and made where nothing matches.
+// and the whole-library import save), foods and units matched by name; it makes no units, and a food only for a line read plainly (row 238).
 
 import { loadEntry } from "../../domain/library/library";
 import { review, type ScrapedRecipe } from "../../domain/recipes/import";

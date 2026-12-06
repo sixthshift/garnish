@@ -58,5 +58,7 @@ test("each kind says what happens to what pointed at it", () => {
   expect(tag).toContain("Every recipe carrying it will carry the tag you pick below instead.");
   expect(tag).toContain("There is no other tag to merge into.");
   const unit = renderToString(<MergeDialogContent noun="unit" source={butter} targets={[]} onCancel={() => {}} onConfirm={() => {}} />);
-  expect(unit).toContain("Every ingredient and recipe yield using it will point at the unit you pick below instead.");
+  expect(unit).toContain(
+    "Every ingredient, recipe yield and shopping line using it will point at the unit you pick below instead, and its conversions and pack sizes move with it."
+  );
 });
