@@ -121,15 +121,17 @@ export function AddToShoppingSheetContent({ recipe, onAdd, onCancel, busy = fals
                           {ingredient.food?.skipShopping && <span className="mt-0.5 text-xs text-fg-subtle">on hand</span>}
                         </div>
                         {child !== null && (
-                          <button
+                          <Button
                             type="button"
+                            inline
+                            intent="brand"
                             disabled={busyAdding || !on}
                             data-testid="shopping-sheet-subrecipe-toggle"
-                            className="ml-7 self-start text-xs font-medium text-fg-brand underline decoration-dotted underline-offset-2 disabled:opacity-50"
+                            className="ml-7 self-start text-xs"
                             onClick={() => void toggleExpand(ingredient, child)}
                           >
                             {rowLoading ? "Loading…" : useChild ? `Add ${label} instead` : `Add ${child.name}'s ingredients instead`}
-                          </button>
+                          </Button>
                         )}
                       </li>
                     );
