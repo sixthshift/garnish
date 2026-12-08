@@ -9,9 +9,9 @@ import { expect, test } from "vitest";
 const src = (path: string) => readFileSync(join(import.meta.dirname, "..", "..", "src", path), "utf8");
 const theme = src("styles/theme.css");
 
-test("the brand scale is declared as teal, with the values that ship", () => {
-  expect(theme).toContain("--color-teal-600: #2c666c;");
-  expect(theme).toContain("--color-teal-400: #4ba5a9;");
+test("the brand ramp is teal, with the values that ship", () => {
+  expect(theme).toContain("--color-brand-600: #2c666c;");
+  expect(theme).toContain("--color-brand-400: #4ba5a9;");
   expect(theme).not.toMatch(/--color-emerald-\d+:/);
   expect(theme).not.toMatch(/var\(--color-emerald-/);
 });
@@ -62,7 +62,7 @@ test("red is the confirm's: a danger Button or menu item is a confirm, or a ⋯ 
 });
 
 test("a neutral soft Badge is filled one step past the page, once, in the theme", () => {
-  expect(theme).toMatch(/\.badge\[data-variant="soft"\]:not\([^)]*\) \{\s*--badge-bg: var\(--bg-subtle-pressed\);/);
+  expect(theme).toMatch(/\.badge\[data-variant="soft"\]\[data-intent="neutral"\] \{\s*--badge-bg: var\(--bg-subtle-pressed\);/);
   expect(src("app/features/settings/pages/SettingsPage.tsx")).not.toContain("--badge-bg");
 });
 

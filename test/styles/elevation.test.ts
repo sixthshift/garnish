@@ -40,3 +40,13 @@ test.each([
   const body = block(css, selector);
   expect(luminance(resolve(body, "--bg-normal"))).toBeGreaterThan(luminance(resolve(body, "--bg-subtle")));
 });
+
+// Since design system 0.13 a card, a dialog, a menu and a table fill with
+// `--bg-surface`, not `--bg-normal`; left to the library's mapping it was
+// Linen's sand-900 in dark, darker than garnish's page.
+test.each([
+  ["light", ':root[data-theme="light"]'],
+  ["dark", ':root[data-theme="dark"]'],
+])("in %s a card's surface is the card's colour", (_mode, selector) => {
+  expect(block(css, selector)).toMatch(/--bg-surface: var\(--bg-normal\);/);
+});

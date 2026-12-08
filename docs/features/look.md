@@ -68,13 +68,11 @@ A local primitive is made of design-system parts: `ConfirmDialog` is the design 
 
 ### Colours: three tiers, one file
 
-The design system's colours come in three tiers: a **palette** (scales of named colours), **semantic tokens** that say what a colour is for (`--bg-subtle` is the page, `--bg-normal` a card, `--bg-brand` the primary action), and **component tokens** (`--button-bg`). Components use only the semantic and component tiers. garnish's `src/styles/theme.css` re-skins the app by changing what the semantic tokens point at:
+The design system's colours come in three tiers: a **palette** (scales of named colours), **semantic tokens** that say what a colour is for (`--bg-subtle` is the page, `--bg-normal` a card, `--bg-brand` the primary action), and **component tokens** (`--button-bg`). Components use only the semantic and component tiers. Since design system 0.13 the palette is five ramps named by role (`--color-neutral-*`, `--color-brand-*`, `--color-success-*`, `--color-warning-*`, `--color-danger-*`), and the library's mapping works out every semantic token from them. garnish's `src/styles/theme.css` re-skins the app in three parts (row 258):
 
-- it declares two palette scales of its own, **teal** for the brand (`#2c666c` in light, `#4ba5a9` in dark; row 140) and **earth**, a warm paper, for the neutrals, because the design system's current Linen theme no longer ships them;
-- it points every semantic token at those scales, once for light and once for dark;
-- it overrides five component tokens where the design system's choice looked wrong in garnish (section 5).
-
-The file is deliberately left outside any CSS layer. The design system's rules are in layers, and in CSS any rule outside a layer beats any rule inside one, so garnish's theme wins without `!important`.
+- it sets two of the ramps: **brand** is teal (`#2c666c` in light, `#4ba5a9` in dark; row 140) and **neutral** is earth, a warm paper, with an extra half step, 925, for a dark card. Success, warning and danger are Linen's own;
+- for each mode it re-declares only the semantic tokens garnish puts on a different step from the mapping: in light the neutrals sit a step darker, in dark a card is half a step off the page and the brand fill is lighter with dark text on it. Everything else comes from the mapping, over garnish's ramps. These blocks are unlayered and come after the mapping, so they win by source order;
+- it overrides five component tokens where the design system's choice looked wrong in garnish (section 5), inside the library's `overrides` layer, which it declares after `utilities`, so they beat the library's components without `!important` or a list of exclusions.
 
 ### Light, dark, or the system's
 
@@ -120,7 +118,7 @@ Where each is used, and why, is in [design-language.md › Typography](../design
 The owner wants to know where `@sixthshift/design-system` is itself the cause of a weaker look. Two are about colour; the one about the layout machinery is in [adaptive.md › Limits](adaptive.md#10-limits-and-where-the-design-system-makes-it-weaker).
 
 1. **Five component colours are overridden** (the end of `theme.css`), each because a token pointed at a surface that is the page itself or at the brand, or kept a look the library had dropped elsewhere: the off `Switch`'s track and the neutral soft `Badge`'s fill were `--bg-subtle`, the page colour, so they vanished on the page; the selected `Tab` was brand, against the one-selected-look rule; a pressed `Toggle` kept the pale wash 0.13 took off `ToggleGroup`; and the `ProgressBar`'s track, `--bg-strong` until 0.13 and now `--border-subtle`, about 1.1:1 against the page in light, so the track barely shows. A disabled brand `Button` was a sixth until 0.13 greyed it at full opacity itself. *In the design system:* point the switch, the badge and the track at a step one past the page (`--bg-subtle-pressed`) by default, and give a single `Toggle` the solid fill `ToggleGroup` has.
-2. **The palette garnish's tokens name is no longer shipped.** Linen 0.6.0 dropped the teal (shipped as `emerald`) and the earth scales, so `theme.css` redeclares both. That is fine for a re-skin, but it means the theme carries its own palette and must be kept by hand.
+2. **A token the mapping adds lands on garnish's ramps, not garnish's steps.** 0.13 added `--bg-surface` for cards, dialogs, menus and tables; left to the mapping it put a dark card at neutral 900, below garnish's page, until the theme set it to `--bg-normal` (`test/styles/elevation.test.ts` holds it). After an upgrade, compare the mapping's new tokens with garnish's departures.
 
 ---
 
@@ -128,7 +126,7 @@ The owner wants to know where `@sixthshift/design-system` is itself the cause of
 
 ```
 src/styles.css                           the design system's theme import and @source; then theme.css
-src/styles/theme.css                     garnish's palette, semantic tokens (light, dark), fonts, the five overrides
+src/styles/theme.css                     garnish's two ramps, its departures from the mapping (light, dark), fonts, the five overrides
 src/routes/root.tsx                      the theme script in the head
 src/app/pages/Document.tsx               <html suppressHydrationWarning>, theme-color metas, the body's colours
 src/app/components/layout/AppShell.tsx   runs bootstrapTheme once

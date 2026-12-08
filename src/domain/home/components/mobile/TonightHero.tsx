@@ -94,7 +94,7 @@ export function TonightHero({
                 to="/recipes/$slug"
                 params={{ slug: recipe.slug }}
                 search={{ ...cookSearch(entry), cooking: true }}
-                className={cn(ON_PHOTO, "border-white bg-white text-[var(--color-teal-700)] hover:bg-white/90")}
+                className={cn(ON_PHOTO, "border-white bg-white text-[var(--color-brand-700)] hover:bg-white/90")}
               >
                 <PlayIcon />
                 Cook

@@ -69,7 +69,7 @@ export function TonightTile({ entry, totalTime, primary }: { entry: PlanEntry | 
                   to="/recipes/$slug"
                   params={{ slug: recipe.slug }}
                   search={{ ...cookSearch(entry), cooking: true }}
-                  className={cn(glass, "border-white bg-white text-[var(--color-teal-700)] hover:bg-white/90")}
+                  className={cn(glass, "border-white bg-white text-[var(--color-brand-700)] hover:bg-white/90")}
                 >
                   Cook
                 </Link>
