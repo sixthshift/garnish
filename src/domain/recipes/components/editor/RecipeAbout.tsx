@@ -1,7 +1,7 @@
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Input } from "@sixthshift/design-system/input";
 import { Label } from "@sixthshift/design-system/label";
 import { Select } from "@sixthshift/design-system/select";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { cn } from "@sixthshift/design-system/utils";
 import { useId } from "react";
@@ -116,7 +116,7 @@ function MinutesField({
       <span className="text-fg-subtle" aria-hidden="true">
         {label}
       </span>
-      <Input
+      <TextInput
         name={name}
         type="number"
         inputMode="numeric"
@@ -177,7 +177,7 @@ export function YieldFields({ draft, errors, saving, units, onPatch }: RecipeAbo
       <Disclosure title="Makes" hint={hasYield ? undefined : "a loaf, 12 muffins, 500 ml"} defaultOpen={hasYield} aria-label="Yield">
         <div className="grid gap-3 sm:grid-cols-[6rem_minmax(0,1fr)]">
           <FormField label="Quantity" feedback={feedback(errors, "recipeYieldQuantity")}>
-            <Input
+            <TextInput
               name="recipeYieldQuantity"
               type="number"
               inputMode="decimal"
@@ -203,7 +203,7 @@ export function YieldFields({ draft, errors, saving, units, onPatch }: RecipeAbo
           </div>
         </div>
         <FormField label="Makes" description="e.g. loaf, 12 muffins" feedback={feedback(errors, "recipeYield")}>
-          <Input
+          <TextInput
             name="recipeYield"
             value={draft.recipeYield}
             autoComplete="off"
@@ -261,7 +261,7 @@ export function TagsField({ draft, saving, knownTags, suggestedTags, leftOutTags
 export function SourceField({ draft, errors, saving, onPatch }: RecipeAboutProps) {
   return (
     <FormField label="Source" description="Where the recipe came from" feedback={feedback(errors, "sourceUrl")}>
-      <Input
+      <TextInput
         name="sourceUrl"
         type="url"
         inputMode="url"

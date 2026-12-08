@@ -1,8 +1,8 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Card } from "@sixthshift/design-system/card";
 import { EmptyBoundary } from "@sixthshift/design-system/empty-boundary";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { ReorderList } from "../../../../components/ui/ReorderList";
 import { addNote, type FieldErrors, type RecipeDraft, removeNote, updateNote } from "../../draft";
@@ -34,7 +34,7 @@ export function NotesEditor({ draft, onChange, errors = {}, disabled }: NotesEdi
       >
         Notes
       </EditorSectionHeader>
-      <Card size="sm">
+      <Card variant="elevated" size="sm">
         <EmptyBoundary
           isEmpty={notes.length === 0}
           fallback={
@@ -56,7 +56,7 @@ export function NotesEditor({ draft, onChange, errors = {}, disabled }: NotesEdi
               const textError = errors[`notes.${ni}.text`];
               return (
                 <div className="flex flex-col gap-2 border-border-subtle @2xl:border-l-2 @2xl:pl-3" data-note={ni}>
-                  <Input
+                  <TextInput
                     name={`notes.${ni}.title`}
                     aria-label={`${label} title`}
                     aria-invalid={titleError !== undefined || undefined}

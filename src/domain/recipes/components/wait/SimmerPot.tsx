@@ -23,12 +23,12 @@ export function SimmerPot({ boil = false, className }: { boil?: boolean; classNa
     <svg viewBox="0 0 160 156" className={`simmer-pot overflow-visible ${className ?? ""}`} data-boil={boil ? "hard" : "low"} aria-hidden="true">
       <defs>
         <radialGradient id={`${id}-glow`}>
-          <stop offset="0%" className="[stop-color:var(--color-amber-400)]" stopOpacity="0.8" />
-          <stop offset="100%" className="[stop-color:var(--color-amber-400)]" stopOpacity="0" />
+          <stop offset="0%" className="[stop-color:var(--color-warning-400)]" stopOpacity="0.8" />
+          <stop offset="100%" className="[stop-color:var(--color-warning-400)]" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${id}-flame`} x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0%" className="[stop-color:var(--color-amber-500)]" />
-          <stop offset="100%" className="[stop-color:var(--color-amber-200)]" />
+          <stop offset="0%" className="[stop-color:var(--color-warning-500)]" />
+          <stop offset="100%" className="[stop-color:var(--color-warning-200)]" />
         </linearGradient>
         <filter id={`${id}-soft`} x="-50%" y="-20%" width="200%" height="140%">
           <feGaussianBlur stdDeviation="0.8" />
@@ -45,7 +45,7 @@ export function SimmerPot({ boil = false, className }: { boil?: boolean; classNa
         <path className="simmer-sparkle" style={beat({ i: 2 })} d={sparkle(138, 84, 4)} />
         <path className="simmer-sparkle" style={beat({ i: 3 })} d={sparkle(24, 92, 3.5)} />
       </g>
-      <g className="fill-(--color-amber-400)">
+      <g className="fill-(--color-warning-400)">
         <path className="simmer-sparkle" style={beat({ i: 4 })} d={sparkle(40, 18, 3.5)} />
         <path className="simmer-sparkle" style={beat({ i: 5 })} d={sparkle(118, 12, 4)} />
       </g>
@@ -63,8 +63,8 @@ export function SimmerPot({ boil = false, className }: { boil?: boolean; classNa
         <path d="M66 62c-7-1-10-5-10-10 6 0 10 4 10 10z" />
       </g>
       <g className="simmer-toss" style={beat({ i: 1, dx: 12, spin: 1 })}>
-        <circle cx="90" cy="60" r="5" className="fill-(--color-amber-500)" />
-        <circle cx="90" cy="60" r="2" className="fill-(--color-amber-200)" />
+        <circle cx="90" cy="60" r="5" className="fill-(--color-warning-500)" />
+        <circle cx="90" cy="60" r="2" className="fill-(--color-warning-200)" />
       </g>
       <g className="simmer-toss" style={beat({ i: 2, dx: -6, spin: 1 })}>
         <circle cx="78" cy="60" r="4.5" className="fill-none stroke-fg-subtle" strokeWidth="2" />

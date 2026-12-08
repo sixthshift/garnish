@@ -146,7 +146,7 @@ export function IngredientsEditor({
       )}
       <ParseAllSheet open={parseAllOpen} onOpenChange={setParseAllOpen} draft={draft} pi={pi} units={units} disabled={disabled} onChange={onChange} />
       <BulkAddSheet<IngredientReview> open={bulkOpen} onOpenChange={setBulkOpen} itemName="ingredient" disabled={disabled} review={review} />
-      <Card size="sm">
+      <Card variant="elevated" size="sm">
         <EmptyBoundary
           isEmpty={ingredients.length === 0}
           fallback={

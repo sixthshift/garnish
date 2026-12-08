@@ -1,9 +1,9 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Input } from "@sixthshift/design-system/input";
 import { Modal, ModalBody, ModalHeader } from "@sixthshift/design-system/modal";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { TagChip } from "@sixthshift/design-system/tag-chip";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -72,7 +72,7 @@ export function FoodSheet({ food, link, aisles, usage, onPatch, onClose, onEditA
                 + Add a name
               </Button>
             ) : (
-              <Input
+              <TextInput
                 autoFocus
                 className="w-48"
                 aria-label="New name"

@@ -1,5 +1,5 @@
-import { Input } from "@sixthshift/design-system/input";
 import { SearchInput } from "@sixthshift/design-system/search-input";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { picker } from "../../../../lib/ui/picker";
 import { filterUnits, foodReference, parseQuantityRange, quantityText, unitReference } from "../../draft";
 import type { IngredientFieldsProps } from "./IngredientFields";
@@ -14,7 +14,7 @@ export function amountFields(props: IngredientFieldsProps, quantityError: string
   const { ingredient, path, label, units, disabled, quantityDraft, unitText, foodText, foodRows } = props;
   const fields = (
     <>
-      <Input
+      <TextInput
         name={`${path}.quantity`}
         aria-label={`${label} quantity`}
         aria-invalid={quantityError !== undefined || undefined}

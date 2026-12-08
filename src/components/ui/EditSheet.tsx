@@ -1,9 +1,9 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Input } from "@sixthshift/design-system/input";
 import { Select } from "@sixthshift/design-system/select";
 import { Sheet } from "@sixthshift/design-system/sheet";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { useState } from "react";
 import { type EditableItem, type FieldSpec, type FieldValues, fieldValues, initialValues, type SavedValues, validateValues } from "../../lib/ui/editSheet";
@@ -76,7 +76,7 @@ export function EditSheetContent({ title, fields, item = null, onSave, onCancel,
                 ) : field.kind === "textarea" ? (
                   <Textarea value={value} disabled={busy} placeholder={field.placeholder} onChange={(event) => set(field.name, event.target.value)} />
                 ) : (
-                  <Input
+                  <TextInput
                     type={field.kind === "number" ? "number" : "text"}
                     value={value}
                     disabled={busy}

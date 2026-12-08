@@ -132,7 +132,7 @@ export function ChapterList() {
           <SectionTitle as="h2" id={`part-${part.chapters[0]}`}>
             {part.title}
           </SectionTitle>
-          <Card size="xs" className="px-0 py-0">
+          <Card variant="elevated" size="xs" className="px-0 py-0">
             <ol className="flex flex-col divide-y divide-border-subtle">
               {part.chapters.map((number) => {
                 const chapter = CONTENTS.find((each) => each.number === number);
@@ -240,7 +240,7 @@ export function ChapterArticles({ chapter }: { chapter: Chapter }) {
             {group.title}
           </SectionTitle>
           {group.title === "Terms" ? (
-            <Card size="xs" className="px-5 py-1.5">
+            <Card variant="elevated" size="xs" className="px-5 py-1.5">
               <dl className="grid gap-x-8 mobile:grid-cols-1 mobile:sm:grid-cols-2 desktop:grid-cols-2">
                 {group.items.map((item) => {
                   const entry = library.get(item.slug);
@@ -262,7 +262,7 @@ export function ChapterArticles({ chapter }: { chapter: Chapter }) {
               </dl>
             </Card>
           ) : (
-            <Card size="xs" className="px-0 py-0">
+            <Card variant="elevated" size="xs" className="px-0 py-0">
               <ol className="flex flex-col divide-y divide-border-subtle">
                 {group.items.map((item) => (
                   <ChapterRow key={item.slug} chapter={chapter} item={item} />

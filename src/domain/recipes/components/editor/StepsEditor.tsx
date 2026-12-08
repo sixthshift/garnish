@@ -130,7 +130,7 @@ export function StepsEditor({
               No steps of its own
             </Muted>
           ) : (
-            <Card size="sm">
+            <Card variant="elevated" size="sm">
               <BulkInlineAdd
                 itemName="step"
                 disabled={disabled}

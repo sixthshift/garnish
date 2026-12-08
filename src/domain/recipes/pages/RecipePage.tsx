@@ -177,7 +177,7 @@ export function RecipePage() {
       {/* A card on a phone lifts the list off the page; a desktop's column is a page of the spread already. */}
       {hasIngredients && desktop && <div className="flex flex-col gap-6">{lists}</div>}
       {hasIngredients && !desktop && (
-        <Card size="lg" className="flex flex-col gap-6">
+        <Card variant="elevated" size="lg" className="flex flex-col gap-6">
           {lists}
         </Card>
       )}
@@ -195,7 +195,7 @@ export function RecipePage() {
     <section className="flex flex-col gap-3" aria-label="Notes" data-testid="recipe-notes">
       <SectionTitle as="h2">Notes</SectionTitle>
       {recipe.notes.map((note) => (
-        <Card key={note.id} title={note.title.trim() !== "" ? note.title : undefined}>
+        <Card variant="elevated" key={note.id} title={note.title.trim() !== "" ? note.title : undefined}>
           <p className="whitespace-pre-line">{note.text}</p>
         </Card>
       ))}

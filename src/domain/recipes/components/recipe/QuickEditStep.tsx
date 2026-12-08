@@ -1,6 +1,6 @@
-import { Input } from "@sixthshift/design-system/input";
 import { Label } from "@sixthshift/design-system/label";
 import { Sheet } from "@sixthshift/design-system/sheet";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { Toggle } from "@sixthshift/design-system/toggle";
 import { useState } from "react";
@@ -45,7 +45,7 @@ export function QuickEditStepBody({ step, busy = false, error = null, preview = 
       <Sheet.Body>
         <div className="flex flex-col gap-2">
           <Label htmlFor="quick-edit-step-title">Label</Label>
-          <Input
+          <TextInput
             id="quick-edit-step-title"
             placeholder="Optional, e.g. Sear beef"
             value={title}
@@ -74,7 +74,7 @@ export function QuickEditStepBody({ step, busy = false, error = null, preview = 
             <Textarea aria-label="Step" rows={6} placeholder="What to do" value={value} disabled={busy} onChange={(event) => setValue(event.target.value)} />
           )}
           <Label htmlFor="quick-edit-step-summary">Supporting line</Label>
-          <Input
+          <TextInput
             id="quick-edit-step-summary"
             placeholder="Optional, e.g. It will look curdled at this point"
             value={summary}

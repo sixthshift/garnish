@@ -1,8 +1,8 @@
 import { Button } from "@sixthshift/design-system/button";
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { Select } from "@sixthshift/design-system/select";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import type { Dispatch, SetStateAction } from "react";
 import type { Unit } from "../../../../../db/models/unit/repo";
 import { blankConversion, type ConversionDraft } from "./foodEditDraft";
@@ -32,7 +32,7 @@ export function ConversionRows({ conversions, units, busy, onChange: setConversi
           ) : (
             conversions.map((row, index) => (
               <div key={row.key} className="flex flex-wrap items-center gap-2">
-                <Input
+                <TextInput
                   className="w-16"
                   inputMode="decimal"
                   value={row.quantity}
@@ -48,7 +48,7 @@ export function ConversionRows({ conversions, units, busy, onChange: setConversi
                   onValueChange={(value) => patchConversion(row.key, { unitId: value })}
                 />
                 <span aria-hidden="true">=</span>
-                <Input
+                <TextInput
                   className="w-16"
                   inputMode="decimal"
                   value={row.toQuantity}

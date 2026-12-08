@@ -1,6 +1,6 @@
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Input } from "@sixthshift/design-system/input";
 import { Sheet } from "@sixthshift/design-system/sheet";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { useState } from "react";
 import { SaveFooter } from "../../../../components/ui/EditSheet";
@@ -59,7 +59,7 @@ export function MadeThisSheetContent({
           }}
         >
           <FormField label="Date" required feedback={error ? { message: error, intent: "danger" } : undefined}>
-            <Input type="date" value={occurredOn} disabled={busy} aria-label="Date" onChange={(event) => setOccurredOn(event.target.value)} />
+            <TextInput type="date" value={occurredOn} disabled={busy} aria-label="Date" onChange={(event) => setOccurredOn(event.target.value)} />
           </FormField>
           <NumberStepper label="Servings" value={servings} min={1} disabled={busy} onChange={setServings} />
           <FormField label="Comment" description="How did it go?">

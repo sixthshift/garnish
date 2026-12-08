@@ -104,7 +104,7 @@ function CardTags({ tags }: { tags: readonly Tag[] }) {
 /** Grid card body: image on top, text below. The original, still the default. */
 function GridBody({ recipe, src, priority, totalTime }: BodyProps) {
   return (
-    <Card className="flex h-full flex-col overflow-hidden p-0 transition-colors group-hover:border-border-normal-hovered">
+    <Card variant="elevated" className="flex h-full flex-col overflow-hidden p-0 transition-colors group-hover:border-border-normal-hovered">
       <CardImage src={src} priority={priority} className="aspect-4/3 w-full" />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <span className="font-semibold text-fg-strong group-hover:underline">{recipe.name}</span>
@@ -118,7 +118,7 @@ function GridBody({ recipe, src, priority, totalTime }: BodyProps) {
 /** List card body: Mealie's `RecipeCardMobile` row — a small square image on the left, text stacked to the right. */
 function ListBody({ recipe, src, priority, totalTime }: BodyProps) {
   return (
-    <Card className="flex flex-row items-stretch overflow-hidden p-0 transition-colors group-hover:border-border-normal-hovered">
+    <Card variant="elevated" className="flex flex-row items-stretch overflow-hidden p-0 transition-colors group-hover:border-border-normal-hovered">
       <CardImage src={src} priority={priority} className="aspect-square w-24 shrink-0 sm:w-28" />
       {/* `pr-14` keeps the text clear of the heart, which sits over this column's top-right corner. */}
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-1 p-3 pr-14">

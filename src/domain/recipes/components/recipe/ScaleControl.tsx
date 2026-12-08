@@ -1,7 +1,7 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { Popover } from "@sixthshift/design-system/popover";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { getRouteApi } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { nextServings } from "../../recipe";
@@ -72,7 +72,7 @@ export function ScaleControl({ servings }: { servings: number }) {
               <label htmlFor="servings-target" className="text-sm text-fg-subtle">
                 Servings
               </label>
-              <Input
+              <TextInput
                 id="servings-target"
                 type="number"
                 inputMode="decimal"

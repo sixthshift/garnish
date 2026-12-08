@@ -567,7 +567,7 @@ describe("/recipes/$slug/edit", () => {
     // A recipe with a yield opens it where the servings are (decisions row 211).
     expect(html).toMatch(/<details open=""[^>]*aria-label="Yield"/);
     expect(html).toMatch(/<input[^>]*name="recipeYieldQuantity"[^>]*value="1"/);
-    expect(html).toMatch(/aria-label="Yield unit"[^>]*><span class="truncate">gram<\/span>/);
+    expect(html).toMatch(/aria-label="Yield unit"[^>]*><span class="truncate[^"]*">gram<\/span>/);
     expect(html).toMatch(/<input[^>]*name="recipeYield"[^>]*value="tart"/);
     expect(html).toMatch(/<input[^>]*name="prepTime"[^>]*value="20"/);
     expect(html).toMatch(/<input[^>]*name="performTime"[^>]*value="40"/);
@@ -749,7 +749,7 @@ describe("/recipes/new", () => {
     // fields are still in the form (decisions row 211).
     expect(html).toMatch(/<details data-disclosure[^>]*aria-label="Yield"/);
     expect(html).not.toContain('<details open=""');
-    expect(html).toMatch(/aria-label="Yield unit"[^>]*><span class="truncate">No unit<\/span>/);
+    expect(html).toMatch(/aria-label="Yield unit"[^>]*><span class="truncate[^"]*">No unit<\/span>/);
     expect(html).toMatch(/<input[^>]*name="prepTime"[^>]*value=""/);
     expect(html).not.toContain('aria-label="Remove '); // no tags yet
     expect(html).toContain('data-placeholder="image"');

@@ -2,10 +2,10 @@ import { Badge } from "@sixthshift/design-system/badge";
 import { Button } from "@sixthshift/design-system/button";
 import { Card } from "@sixthshift/design-system/card";
 import { Checkbox } from "@sixthshift/design-system/checkbox";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { Select } from "@sixthshift/design-system/select";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Toggle } from "@sixthshift/design-system/toggle";
 import { cn } from "@sixthshift/design-system/utils";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
@@ -169,7 +169,7 @@ export function FoodsGrid({
           </Button>
         </div>
 
-        <Card size="sm" className="min-w-0 p-0">
+        <Card variant="elevated" size="sm" className="min-w-0 p-0">
           <table className="w-full border-separate border-spacing-0 text-left text-sm" aria-rowcount={visible.length + 1}>
             <caption className="sr-only">foods</caption>
             <thead>
@@ -301,13 +301,13 @@ export function FoodsGrid({
       </div>
 
       {open === null ? (
-        <Card className="sticky top-[calc(var(--top-bar)+1.5rem)] hidden desktop:xl:block" data-testid="food-details-empty">
+        <Card variant="elevated" className="sticky top-[calc(var(--top-bar)+1.5rem)] hidden desktop:xl:block" data-testid="food-details-empty">
           <Muted as="p" className="text-sm">
             Click a food to see what it is also called, its aisle and the recipes that use it.
           </Muted>
         </Card>
       ) : (
-        <div className="fixed top-[calc(var(--top-bar)+1.5rem)] right-6 z-content-sticky max-h-[calc(100dvh-var(--top-bar)-3rem)] w-[380px] overflow-y-auto rounded-xl shadow-xl desktop:xl:sticky desktop:xl:right-auto desktop:xl:w-auto desktop:xl:shadow-none">
+        <div className="fixed top-[calc(var(--top-bar)+1.5rem)] right-6 z-content-sticky max-h-[calc(100dvh-var(--top-bar)-3rem)] w-[380px] overflow-y-auto rounded-xl shadow-lg desktop:xl:sticky desktop:xl:right-auto desktop:xl:w-auto desktop:xl:shadow-none">
           <FoodDetails
             food={open}
             aisles={aisles}
@@ -412,7 +412,7 @@ function TextField({ initial, label, onCommit, onCancel }: { initial: string; la
   };
   return (
     <div data-no-open>
-      <Input
+      <TextInput
         autoFocus
         aria-label={label}
         value={value}

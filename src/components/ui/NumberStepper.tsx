@@ -1,6 +1,6 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Input } from "@sixthshift/design-system/input";
 import { Label } from "@sixthshift/design-system/label";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { cn } from "@sixthshift/design-system/utils";
 import { useId, useState } from "react";
 import { clamp, parseDecimal, stepValue } from "../../lib/numbers";
@@ -53,7 +53,7 @@ export function NumberStepper({ value, onChange, min, max, step = 1, label, id, 
         >
           −
         </Button>
-        <Input
+        <TextInput
           id={inputId}
           type="text"
           inputMode="decimal"

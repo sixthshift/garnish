@@ -1,6 +1,6 @@
 import { Checkbox } from "@sixthshift/design-system/checkbox";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { DraftIngredient, FieldErrors } from "../../draft";
 import type { FoodRow, Unit } from "../../reference";
@@ -82,7 +82,7 @@ export function IngredientFields(props: IngredientFieldsProps) {
       </div>
     ) : null;
   const noteField = (className?: string) => (
-    <Input
+    <TextInput
       name={`${path}.note`}
       aria-label={`${label} note`}
       placeholder="Note, e.g. sifted"
@@ -95,7 +95,7 @@ export function IngredientFields(props: IngredientFieldsProps) {
     />
   );
   const textField = (
-    <Input
+    <TextInput
       name={`${path}.originalText`}
       aria-label={`${label} text`}
       placeholder="e.g. a pinch of salt"

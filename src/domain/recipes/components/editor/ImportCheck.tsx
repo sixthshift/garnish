@@ -140,7 +140,7 @@ export function ImportCheckCard({ draft, check, state }: { draft: RecipeDraft; c
   const asking = Object.keys(state.pending).length;
   const source = draft.sourceUrl ?? "";
   return (
-    <Card size="md" className="flex flex-col gap-3" data-testid="import-check">
+    <Card variant="elevated" size="md" className="flex flex-col gap-3" data-testid="import-check">
       {source !== "" && (
         <p className="text-sm">
           From{" "}

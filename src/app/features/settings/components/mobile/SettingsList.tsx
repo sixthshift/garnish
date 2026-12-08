@@ -86,7 +86,7 @@ export function SettingsList({ groups, footer }: { groups: SettingsListGroup[]; 
           <SectionTitle as="h2" id={`settings-group-${group.label}`} className="px-1.5">
             {group.label}
           </SectionTitle>
-          <Card size="sm" className="overflow-hidden p-0">
+          <Card variant="elevated" size="sm" className="overflow-hidden p-0">
             <ul className="divide-y divide-border-subtle">
               {group.rows.map((row) => (
                 <li key={row.value}>

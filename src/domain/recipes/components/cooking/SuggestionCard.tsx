@@ -23,7 +23,7 @@ export function SuggestionCard({
 }) {
   const choices = decisionsFor(suggestion.adjustment);
   return (
-    <Card size="md" className="flex flex-col gap-3" data-testid="suggestion" data-kind={suggestion.adjustment.kind} data-decision={decision}>
+    <Card variant="elevated" size="md" className="flex flex-col gap-3" data-testid="suggestion" data-kind={suggestion.adjustment.kind} data-decision={decision}>
       <Muted as="p" className="text-xs font-semibold tracking-wide uppercase">
         {view.label}
       </Muted>

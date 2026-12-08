@@ -1,6 +1,6 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Input } from "@sixthshift/design-system/input";
 import { Modal, ModalBody, ModalHeader } from "@sixthshift/design-system/modal";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { useId, useRef } from "react";
 import { nextSearchIndex } from "../../../../lib/search";
 import { CommandList } from "../../../components/command/CommandList";
@@ -41,7 +41,7 @@ export function CommandSheet({ onClose, today: fixedToday }: { onClose: () => vo
     <Modal size="md" align="top" className="max-sm:h-[92dvh]" onOpenChange={(open) => !open && onClose()}>
       <ModalHeader className="pb-3">Plan, add or find</ModalHeader>
       <div className="flex flex-col gap-3 px-6 pb-2">
-        <Input
+        <TextInput
           ref={input}
           role="combobox"
           aria-expanded="true"

@@ -26,7 +26,7 @@ export function ShoppingCard({ items }: { items: readonly ShoppingItem[] | null 
 
   return (
     <section aria-labelledby="to-buy">
-      <Card className="flex items-center gap-3.5">
+      <Card variant="elevated" className="flex items-center gap-3.5">
         {progress !== null && progress.total > 0 && <ProgressRing ticked={progress.ticked} total={progress.total} className="size-16" />}
         <div className="flex min-w-0 flex-1 flex-col">
           <h2 id="to-buy" className="font-display text-lg font-semibold text-fg-strong">

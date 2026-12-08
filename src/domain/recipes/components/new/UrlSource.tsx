@@ -1,6 +1,6 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { SourceStage } from "./SourceStage";
 
 export type UrlSourceProps = {
@@ -49,7 +49,7 @@ export function UrlSource({ url, busy, error, onUrlChange, onFetch, onBack, onPa
       onSkip={onSkip}
       onBack={onBack}
     >
-      <Input
+      <TextInput
         name="url"
         type="url"
         inputMode="url"

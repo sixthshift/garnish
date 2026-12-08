@@ -28,7 +28,7 @@ export function YourRecipes({ recipes, foods }: { recipes: readonly RecipeSummar
       {recipes.length === 0 ? (
         <p className="text-sm text-fg-subtle">{foods.length === 0 ? "None of your foods match this yet." : "None of your recipes use it yet."}</p>
       ) : (
-        <Card size="xs" className="px-0 py-0">
+        <Card variant="elevated" size="xs" className="px-0 py-0">
           <ul className="flex flex-col divide-y divide-border-subtle">
             {recipes.map((recipe) => {
               const image = recipeImageUrl(recipe.image);

@@ -299,7 +299,7 @@ function KindData({ entry, now }: { entry: AnyEntry; now: Month }) {
     case "table":
       return (
         <>
-          <Card size="lg">
+          <Card variant="elevated" size="lg">
             <Table entry={entry} />
           </Card>
           {entry.notes && <Markdown source={entry.notes} className="gap-3 text-sm leading-relaxed text-fg-subtle" />}
@@ -338,7 +338,7 @@ export function EntryArticle({ entry, now, drawn = true, number }: { entry: Entr
   return (
     <article className="flex min-w-0 flex-col mobile:gap-9 desktop:gap-11">
       {drawn && drawingFor(entry) && (
-        <Card size="lg">
+        <Card variant="elevated" size="lg">
           <Drawing entry={entry} />
         </Card>
       )}

@@ -35,7 +35,7 @@ export function ReadyStep({
       <h2 id="ready" className="text-lg font-semibold">
         Your week
       </h2>
-      <Card className="p-0">
+      <Card variant="elevated" className="p-0">
         <ul className="divide-y divide-border-subtle">
           {weekDates(monday).map((date) => {
             const existing = days.find((day) => day.date === date)?.entries ?? [];

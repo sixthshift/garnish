@@ -23,6 +23,16 @@ const RECIPE_HOOK: Record<string, string> = {
   Badge: "badge",
   Toggle: "toggle",
   ToggleGroup: "toggle-group-item",
+  Card: "card",
+};
+
+/**
+ * Variants a recipe styles in its class list rather than its CSS, so
+ * `styledVariants` cannot see them: Card's `elevated` is its `shadow-sm`
+ * (Card.tsx, 0.13).
+ */
+const CLASS_VARIANTS: Record<string, string[]> = {
+  Card: ["elevated"],
 };
 
 /** Every intent a slot is defined for: `[data-intent="x"]` anywhere in `css`. Pure. */
@@ -159,7 +169,7 @@ describe("every variant and intent garnish passes is one the CSS styles", () => 
         if (prop === "variant") {
           const hook = RECIPE_HOOK[component];
           if (hook === undefined) offenders.push(`${where} — no recipe hook listed for ${component}`);
-          else if (!styledVariants(css, hook).has(value)) offenders.push(where);
+          else if (!styledVariants(css, hook).has(value) && !CLASS_VARIANTS[component]?.includes(value)) offenders.push(where);
         }
       }
     }

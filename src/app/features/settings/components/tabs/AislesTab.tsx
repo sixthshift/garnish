@@ -66,7 +66,7 @@ export function AislesTab({ aisles }: { aisles: readonly Aisle[] }) {
       {order.length === 0 ? (
         <Muted as="p">No aisles yet.</Muted>
       ) : (
-        <Card size="sm">
+        <Card variant="elevated" size="sm">
           <ReorderList
             items={order}
             keyOf={(aisle) => aisle.id}

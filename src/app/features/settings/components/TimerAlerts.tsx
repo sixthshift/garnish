@@ -33,7 +33,7 @@ export function TimerAlerts() {
           <Switch
             aria-label="Timer alerts on this device"
             checked={state === "on"}
-            pending={pending}
+            loading={pending}
             disabled={blocked}
             onCheckedChange={setEnabled}
             data-testid="timer-alerts-switch"

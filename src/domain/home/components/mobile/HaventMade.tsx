@@ -16,7 +16,7 @@ export function HaventMade({ recipes, today }: { recipes: readonly RecipeSummary
   return (
     <section aria-labelledby="a-while" className="flex flex-col gap-2.5">
       <HomeSectionHead id="a-while" title="Haven't made in a while" />
-      <Card size="xs" className="rounded-xl px-3.5 py-0.5">
+      <Card variant="elevated" size="xs" className="rounded-xl px-3.5 py-0.5">
         <ul className="flex flex-col divide-y divide-border-subtle">
           {recipes.map((recipe) => (
             <li key={recipe.id}>

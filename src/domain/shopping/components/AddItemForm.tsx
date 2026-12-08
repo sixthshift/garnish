@@ -1,4 +1,4 @@
-import { Input } from "@sixthshift/design-system/input";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { useState } from "react";
 
 /** The box at the top: Enter adds a free-text line and clears the field. */
@@ -13,7 +13,7 @@ export function AddItemForm({ onAdd, busy }: { onAdd: (text: string) => void; bu
   };
   return (
     <form onSubmit={submit} data-testid="shopping-add">
-      <Input
+      <TextInput
         value={text}
         onChange={(event) => setText(event.target.value)}
         disabled={busy}

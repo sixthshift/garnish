@@ -1,11 +1,11 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Card } from "@sixthshift/design-system/card";
 import { Checkbox } from "@sixthshift/design-system/checkbox";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Select } from "@sixthshift/design-system/select";
 import { TagChip } from "@sixthshift/design-system/tag-chip";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import type { FoodLink } from "../../../../../domain/library/library";
@@ -70,7 +70,7 @@ export function FoodDetails({ food, aisles, units, packs, link, recipes, usage, 
   const count = using?.length ?? usage;
 
   return (
-    <Card className="flex flex-col gap-5" role="region" aria-labelledby="food-details" data-testid="food-details">
+    <Card variant="elevated" className="flex flex-col gap-5" role="region" aria-labelledby="food-details" data-testid="food-details">
       <div className="flex items-start gap-2">
         <h2 id="food-details" className="min-w-0 flex-1 text-xl font-semibold text-fg-strong wrap-anywhere">
           {food.name}
@@ -90,7 +90,7 @@ export function FoodDetails({ food, aisles, units, packs, link, recipes, usage, 
               Add a name
             </Button>
           ) : (
-            <Input
+            <TextInput
               autoFocus
               className="w-44"
               aria-label="New name"

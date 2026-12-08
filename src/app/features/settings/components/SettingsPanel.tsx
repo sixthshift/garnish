@@ -18,7 +18,7 @@ export function SettingsPanel({ title, lead, foot, children }: { title: string; 
           {lead}
         </Muted>
       )}
-      <Card size="sm" className="divide-y divide-border-subtle p-0">
+      <Card variant="elevated" size="sm" className="divide-y divide-border-subtle p-0">
         {children}
       </Card>
       {foot && (

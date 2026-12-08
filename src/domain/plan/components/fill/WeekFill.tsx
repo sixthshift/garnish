@@ -65,7 +65,7 @@ export function WeekFill({ className }: { className?: string }) {
         <path className="pen-sparkle" style={turn(0)} d={sparkle(6, 70, 5)} />
         <path className="pen-sparkle" style={turn(2)} d={sparkle(236, 110, 4)} />
       </g>
-      <g className="fill-(--color-amber-400)">
+      <g className="fill-(--color-warning-400)">
         <path className="pen-sparkle" style={turn(1)} d={sparkle(230, 14, 6)} />
       </g>
     </svg>

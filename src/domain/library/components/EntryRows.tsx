@@ -15,7 +15,7 @@ const chevron = (
 export function EntryRows({ entries, meta }: { entries: readonly AnyEntry[]; meta?: (entry: AnyEntry) => string | undefined }) {
   if (entries.length === 0) return null;
   return (
-    <Card size="xs" className="px-0 py-0">
+    <Card variant="elevated" size="xs" className="px-0 py-0">
       <ul className="flex flex-col divide-y divide-border-subtle">
         {entries.map((entry) => {
           const note = meta?.(entry);

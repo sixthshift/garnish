@@ -1,8 +1,8 @@
 import { Button } from "@sixthshift/design-system/button";
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { Select } from "@sixthshift/design-system/select";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import type { Dispatch, SetStateAction } from "react";
 import type { Unit } from "../../../../../db/models/unit/repo";
 import { blankPack, EACH, type PackDraft } from "./foodEditDraft";
@@ -30,7 +30,7 @@ export function PackRows({ packs, units, busy, onChange: setPacks }: PackRowsPro
           ) : (
             packs.map((row, index) => (
               <div key={row.key} className="flex flex-wrap items-center gap-2">
-                <Input
+                <TextInput
                   className="w-20"
                   inputMode="decimal"
                   value={row.quantity}

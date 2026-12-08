@@ -8,6 +8,7 @@ export function SeasonCalendar({ now }: { now: Month }) {
   const ahead = MONTHS.map((_, step) => (((now - 1 + step) % 12) + 1) as Month);
   return (
     <Card
+      variant="elevated"
       size="md"
       className="flex flex-col divide-y divide-border-subtle py-1 desktop:grid desktop:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] desktop:gap-x-8 desktop:divide-y-0 desktop:py-2"
     >

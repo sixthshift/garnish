@@ -101,7 +101,7 @@ export function DesktopEntry({
         </div>
 
         {plate?.diagram && (
-          <Card size="lg" className="col-span-full flex flex-col items-center gap-3">
+          <Card variant="elevated" size="lg" className="col-span-full flex flex-col items-center gap-3">
             <figure className="flex w-full flex-col items-center gap-3">
               <Diagram id={plate.diagram} current={entry.slug === plate.slug ? undefined : entry.slug} className="max-h-[26rem]" />
               <figcaption className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">

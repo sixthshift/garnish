@@ -125,7 +125,7 @@ export function DesktopLibrary({
       {found !== null ? (
         <section aria-label="Found">
           {found.length > 0 ? (
-            <Card size="lg">
+            <Card variant="elevated" size="lg">
               <ul className="columns-[20rem] gap-10">
                 {found.map((entry) => (
                   <li key={entry.slug} className="mb-4 flex break-inside-avoid flex-col">
@@ -170,7 +170,7 @@ export function DesktopLibrary({
           <ChapterTiles />
         </>
       ) : (
-        <Card size="lg" className="columns-[15rem] gap-10 px-10 py-8">
+        <Card variant="elevated" size="lg" className="columns-[15rem] gap-10 px-10 py-8">
           {letters.map(([letter, entries]) => (
             <section key={letter} id={anchor(letter)} aria-label={letter} className="mb-6 break-inside-avoid scroll-mt-[calc(var(--top-bar)+1rem)]">
               <h2 className="mb-2 border-b border-border-subtle font-display text-2xl font-semibold text-fg-strong">{letter}</h2>

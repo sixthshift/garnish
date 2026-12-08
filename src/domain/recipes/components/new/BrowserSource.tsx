@@ -39,7 +39,7 @@ export function BrowserSource({ onBack }: BrowserSourceProps) {
   return (
     <div className="flex flex-col gap-3" data-source-stage="browser">
       <StageBack onBack={onBack} />
-      <Card size="lg" className="flex flex-col gap-4 mobile:p-4">
+      <Card variant="elevated" size="lg" className="flex flex-col gap-4 mobile:p-4">
         <h2 className="text-lg font-medium">Save from your browser</h2>
         <ol className="flex list-decimal flex-col gap-3 pl-5">
           <li>

@@ -89,7 +89,7 @@ const turn = (i: number) => ({ "--i": i }) as CSSProperties;
 function RecipeSketch({ found }: { found: ImportPreview | null }) {
   if (found === null) {
     return (
-      <Card size="lg" className="flex flex-col gap-5 mobile:p-4" aria-hidden="true" data-testid="import-sketch">
+      <Card variant="elevated" size="lg" className="flex flex-col gap-5 mobile:p-4" aria-hidden="true" data-testid="import-sketch">
         <div className="flex items-center gap-3">
           <div className="sketch-bar size-16 shrink-0 rounded-lg" />
           <div className="flex grow flex-col gap-2">
@@ -121,7 +121,7 @@ function RecipeSketch({ found }: { found: ImportPreview | null }) {
   const moreIngredients = found.ingredientLines.length - ingredients.length;
 
   return (
-    <Card size="lg" className="flex flex-col gap-5 text-left mobile:p-4" data-testid="import-found">
+    <Card variant="elevated" size="lg" className="flex flex-col gap-5 text-left mobile:p-4" data-testid="import-found">
       <div className="flex items-center gap-3">
         {found.image !== null && <img src={found.image} alt="" className="sketch-photo size-16 shrink-0 rounded-lg object-cover" />}
         <div className="sketch-land flex min-w-0 flex-col" style={turn(0)}>

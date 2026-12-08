@@ -139,7 +139,7 @@ export function DataTable<T>({
       {/* No overflow on the card: a row's menu hangs below the row and must not be clipped by it. The
           table fits because optional columns are `secondary` (shown on a desktop, or a wide one), the row's actions are one ⋯,
           and the name column (`wrap: "anywhere"`) breaks a long unbroken name rather than widening the page. */}
-      <Card size="sm" className="min-w-0 p-0">
+      <Card variant="elevated" size="sm" className="min-w-0 p-0">
         {/* The edge cells of every row stand off the card's border, whichever columns a table has. */}
         <table className="w-full border-collapse text-left text-sm [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-3" aria-rowcount={visible.length + 1}>
           <caption className="sr-only">{plural}</caption>

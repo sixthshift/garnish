@@ -1,8 +1,8 @@
 import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Input } from "@sixthshift/design-system/input";
 import { Select } from "@sixthshift/design-system/select";
 import { Sheet } from "@sixthshift/design-system/sheet";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { useState } from "react";
 import { SaveFooter } from "../../../../components/ui/EditSheet";
 import type { Unit } from "../../../../db/models/unit/repo";
@@ -87,13 +87,13 @@ export function UnitEditSheetContent({ unit, units = [], onSave, onCancel, busy 
           }}
         >
           <FormField label="Name" required feedback={error ? { message: error, intent: "danger" } : undefined}>
-            <Input value={name} disabled={busy} onChange={(event) => setName(event.target.value)} />
+            <TextInput value={name} disabled={busy} onChange={(event) => setName(event.target.value)} />
           </FormField>
           <FormField label="Plural">
-            <Input value={pluralName} disabled={busy} onChange={(event) => setPluralName(event.target.value)} />
+            <TextInput value={pluralName} disabled={busy} onChange={(event) => setPluralName(event.target.value)} />
           </FormField>
           <FormField label="Abbreviation">
-            <Input value={abbreviation} disabled={busy} onChange={(event) => setAbbreviation(event.target.value)} />
+            <TextInput value={abbreviation} disabled={busy} onChange={(event) => setAbbreviation(event.target.value)} />
           </FormField>
           <Checkbox label="Use abbreviation" checked={useAbbreviation} disabled={busy} onCheckedChange={setUseAbbreviation} />
           <Checkbox label="Fractions" checked={fraction} disabled={busy} onCheckedChange={setFraction} />
@@ -104,7 +104,7 @@ export function UnitEditSheetContent({ unit, units = [], onSave, onCancel, busy 
             feedback={standardError ? { message: standardError, intent: "danger" } : undefined}
           >
             <div className="flex flex-wrap items-center gap-2">
-              <Input
+              <TextInput
                 className="w-24"
                 inputMode="decimal"
                 value={standardQuantity}

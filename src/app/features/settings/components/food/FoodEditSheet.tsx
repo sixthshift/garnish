@@ -1,9 +1,9 @@
 import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { Sheet } from "@sixthshift/design-system/sheet";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { useState } from "react";
 import { SaveFooter } from "../../../../../components/ui/EditSheet";
@@ -126,10 +126,10 @@ export function FoodEditSheetContent({
           }}
         >
           <FormField label="Name" required feedback={error ? { message: error, intent: "danger" } : undefined}>
-            <Input value={name} disabled={busy} onChange={(event) => setName(event.target.value)} />
+            <TextInput value={name} disabled={busy} onChange={(event) => setName(event.target.value)} />
           </FormField>
           <FormField label="Plural">
-            <Input value={pluralName} disabled={busy} onChange={(event) => setPluralName(event.target.value)} />
+            <TextInput value={pluralName} disabled={busy} onChange={(event) => setPluralName(event.target.value)} />
           </FormField>
           <FormField label="Aisle" description="Type to pick one, or create a new one.">
             <SearchInput

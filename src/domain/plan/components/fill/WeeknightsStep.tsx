@@ -77,7 +77,7 @@ export function WeeknightsStep({
           .
         </p>
       )}
-      <Card className="p-0">
+      <Card variant="elevated" className="p-0">
         <ul className="divide-y divide-border-subtle">
           {dates.map((date, index) => {
             const id = nights[index] ?? null;

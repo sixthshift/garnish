@@ -65,7 +65,7 @@ export function SourceStage({
   return (
     <form data-source-stage={stage} onSubmit={submit} className="flex flex-col gap-3">
       <StageBack onBack={onBack} disabled={busy} />
-      <Card size="lg" className="flex flex-col gap-4 mobile:p-4">
+      <Card variant="elevated" size="lg" className="flex flex-col gap-4 mobile:p-4">
         <h2 className="text-lg font-medium">{title}</h2>
         {children}
         {error != null && (

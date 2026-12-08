@@ -170,7 +170,7 @@ export function Glance({ entry, className }: { entry: AnyEntry; className?: stri
   const term = "border-t border-border-subtle py-2 text-fg-subtle";
   const value = "border-t border-border-subtle py-2 text-fg-strong";
   return (
-    <Card size="sm" className={cn("flex flex-col gap-2 px-5 py-4", className)}>
+    <Card variant="elevated" size="sm" className={cn("flex flex-col gap-2 px-5 py-4", className)}>
       <SectionTitle as="h2">At a glance</SectionTitle>
       <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] text-sm leading-snug">
         {suits.length > 0 && (
@@ -249,7 +249,7 @@ export function splitIngredient(line: string): { amount: string; food: string; p
 function PracticeRecipe({ slug, practice, index, of }: { slug: string; practice: Practice; index: number; of: number }) {
   const label = "text-xs font-medium tracking-wide text-fg-subtle uppercase";
   return (
-    <Card size="lg" className="flex flex-col gap-0 overflow-hidden p-0" aria-label={practice.name}>
+    <Card variant="elevated" size="lg" className="flex flex-col gap-0 overflow-hidden p-0" aria-label={practice.name}>
       <div className="flex flex-col gap-1.5 border-b border-border-subtle px-6 pt-5 pb-4 mobile:px-5">
         <span className={label}>
           Practice {index + 1} of {of}

@@ -1,11 +1,11 @@
 import { Button } from "@sixthshift/design-system/button";
 import { FormField } from "@sixthshift/design-system/form-field";
 import { Heading } from "@sixthshift/design-system/heading";
-import { Input } from "@sixthshift/design-system/input";
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
 import { toast } from "@sixthshift/design-system/overlay";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { cn } from "@sixthshift/design-system/utils";
 import { getRouteApi, Link, useNavigate, useRouter } from "@tanstack/react-router";
@@ -151,7 +151,7 @@ export function ReviewPage() {
       <Rating value={rating ?? 0} onChange={(value) => setRatingValue(value === 0 ? null : value)} disabled={busy} />
       <div className="grid grid-cols-2 gap-3">
         <FormField label="Date" required feedback={error ? { message: error, intent: "danger" } : undefined}>
-          <Input type="date" value={occurredOn} disabled={busy} aria-label="Date" onChange={(event) => setOccurredOn(event.target.value)} />
+          <TextInput type="date" value={occurredOn} disabled={busy} aria-label="Date" onChange={(event) => setOccurredOn(event.target.value)} />
         </FormField>
         <NumberStepper label="Servings" value={servings} min={1} disabled={busy} onChange={setServings} />
       </div>

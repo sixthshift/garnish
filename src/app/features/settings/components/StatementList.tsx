@@ -125,7 +125,7 @@ export function StatementList({ statements, ops, guideName, noteFor }: Statement
       {order.length === 0 ? (
         <Muted as="p">No statements yet.</Muted>
       ) : (
-        <Card size="sm">
+        <Card variant="elevated" size="sm">
           <ReorderList
             items={order}
             keyOf={(rule) => rule.id}

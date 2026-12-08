@@ -71,7 +71,7 @@ export function PenCard({ className }: { className?: string }) {
         <path className="pen-sparkle" style={beat({ i: 0 })} d={sparkle(12, 40, 5)} />
         <path className="pen-sparkle" style={beat({ i: 2 })} d={sparkle(190, 120, 4)} />
       </g>
-      <g className="fill-(--color-amber-400)">
+      <g className="fill-(--color-warning-400)">
         <path className="pen-sparkle" style={beat({ i: 1 })} d={sparkle(186, 22, 6)} />
         <path className="pen-sparkle" style={beat({ i: 3 })} d={sparkle(10, 140, 3.5)} />
       </g>

@@ -1,9 +1,9 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Checkbox } from "@sixthshift/design-system/checkbox";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { Select } from "@sixthshift/design-system/select";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import type { Dispatch, SetStateAction } from "react";
 import { picker } from "../../../../lib/ui/picker";
 import type { Unit } from "../../reference";
@@ -63,7 +63,7 @@ export function AlternativeRows({ alternatives, units, foods, lineUnitId, onChan
                     })}
                   />
                   <div className="flex items-center gap-2">
-                    <Input
+                    <TextInput
                       className="w-20"
                       inputMode="decimal"
                       placeholder="Same"
@@ -109,7 +109,7 @@ export function AlternativeRows({ alternatives, units, foods, lineUnitId, onChan
               <Muted as="span" className="text-sm">
                 Per
               </Muted>
-              <Input
+              <TextInput
                 className="w-20"
                 inputMode="decimal"
                 placeholder="—"
@@ -125,7 +125,7 @@ export function AlternativeRows({ alternatives, units, foods, lineUnitId, onChan
                 onValueChange={(value) => patch(row.key, { basisUnitId: value })}
               />
             </div>
-            <Input
+            <TextInput
               value={row.note}
               placeholder="Note, e.g. stand 5 minutes"
               aria-label={`${name} note`}

@@ -27,7 +27,7 @@ export function OtherMeals({
       <h2 id="other-meals" className="text-lg font-semibold">
         Breakfast and lunch
       </h2>
-      <Card className="p-0">
+      <Card variant="elevated" className="p-0">
         <ul className="divide-y divide-border-subtle">
           {others.map((other, index) => {
             const recipe = byId.get(other.recipeId);

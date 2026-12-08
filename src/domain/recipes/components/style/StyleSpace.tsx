@@ -131,7 +131,7 @@ export function StyleSpace({ parts, run, onSave, saveLabels, secondary, skipLabe
           )}
 
           {style.panelOpen && (
-            <Card size="sm" className="flex flex-col gap-3" aria-label="House style for this run">
+            <Card variant="elevated" size="sm" className="flex flex-col gap-3" aria-label="House style for this run">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <SectionTitle as="h2">House style</SectionTitle>
                 <Muted as="span" className="text-sm">
@@ -185,7 +185,7 @@ export function StyleSpace({ parts, run, onSave, saveLabels, secondary, skipLabe
               onDraft={style.editStep}
             />
           ) : (
-            <Card size="sm" className="mx-auto w-full max-w-2xl" data-testid="style-original">
+            <Card variant="elevated" size="sm" className="mx-auto w-full max-w-2xl" data-testid="style-original">
               <RecipeVersion parts={style.author} rows={allRows(original)} />
             </Card>
           )}

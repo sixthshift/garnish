@@ -38,7 +38,7 @@ export function LibraryWorkPage() {
           {work.author}, {work.edition}
         </p>
       </header>
-      <Card size="lg">
+      <Card variant="elevated" size="lg">
         <p className="text-[1.0625rem] leading-relaxed">{work.about}</p>
       </Card>
       <section aria-labelledby="citing" className="flex flex-col gap-2.5">

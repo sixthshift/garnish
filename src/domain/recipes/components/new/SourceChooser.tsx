@@ -1,8 +1,8 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Card, cardVariants } from "@sixthshift/design-system/card";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { cn } from "@sixthshift/design-system/utils";
 import { type FormEvent, type ReactNode, useState } from "react";
 import type { SourceKind } from "./importSummary";
@@ -99,7 +99,7 @@ export function SourceChooser({ onChoose, onReadUrl, disabled, aiAvailable = fal
   return (
     <div className="flex flex-col gap-8 mobile:gap-6" data-source-stage="choose">
       {/* A phone takes the medium card's padding, so every way in fits above the tab bar. */}
-      <Card size="lg" className="mobile:p-4">
+      <Card variant="elevated" size="lg" className="mobile:p-4">
         <form className="flex flex-col gap-4 mobile:gap-3" onSubmit={submit} data-source="url">
           <div className="flex flex-col gap-1">
             <label htmlFor="source-url" className="text-lg font-medium">
@@ -110,7 +110,7 @@ export function SourceChooser({ onChoose, onReadUrl, disabled, aiAvailable = fal
             </Muted>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
+            <TextInput
               id="source-url"
               name="url"
               type="url"

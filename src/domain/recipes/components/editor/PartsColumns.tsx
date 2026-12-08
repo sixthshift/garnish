@@ -1,5 +1,5 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Input } from "@sixthshift/design-system/input";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { useState } from "react";
 import { ConfirmDialog } from "../../../../components/ui/ConfirmDialog";
 import { Menu } from "../../../../components/ui/Menu";
@@ -73,7 +73,7 @@ export function MethodColumn({ draft, onChange, errors = {}, disabled }: PartsCo
         <div key={part.id ?? pi} className="flex flex-col gap-3" data-part={pi}>
           {!bare && (
             <div className="flex items-center gap-2">
-              <Input
+              <TextInput
                 name={`parts.${pi}.name`}
                 value={part.name ?? ""}
                 placeholder={`Part ${pi + 1} name`}

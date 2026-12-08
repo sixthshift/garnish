@@ -1,9 +1,9 @@
 import { Badge } from "@sixthshift/design-system/badge";
 import { Button } from "@sixthshift/design-system/button";
 import { Heading } from "@sixthshift/design-system/heading";
-import { Input } from "@sixthshift/design-system/input";
 import { Muted } from "@sixthshift/design-system/muted";
 import { toast } from "@sixthshift/design-system/overlay";
+import { TextInput } from "@sixthshift/design-system/text-input";
 import { Toggle } from "@sixthshift/design-system/toggle";
 import { cn } from "@sixthshift/design-system/utils";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
@@ -170,7 +170,12 @@ export function FoodsList({ foods, usage, packs = [], links = [], aisles, units,
       </div>
 
       <div ref={bar} className="sticky top-0 z-content-sticky -mx-4 bg-bg-subtle px-4 pt-1.5 pb-2">
-        <Input aria-label="Search foods" placeholder="Search foods and their other names" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <TextInput
+          aria-label="Search foods"
+          placeholder="Search foods and their other names"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
         {held !== undefined && (
           <div aria-hidden="true" className="absolute inset-x-0 top-full bg-bg-subtle px-5 pt-2 pb-1 text-sm font-bold text-fg-brand" data-held-letter>
             {held}
