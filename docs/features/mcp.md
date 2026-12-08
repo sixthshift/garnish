@@ -306,7 +306,9 @@ You say to Claude: *"Add this recipe: https://example.com/char-siu"*. Here's wha
 3. `buildMcpServer(caller)` registers the read tools and the write tools. Delete isn't granted, so those three tools don't exist on this server.
 4. The SDK parses the JSON-RPC, finds `import_recipe`, and validates `{url}` against its zod schema. Bad arguments are rejected before garnish's code runs.
 5. The handler calls `importFromUrl` (`src/server/import/fromUrl.ts`), **the same importer the import screen uses**: it fetches the page, reads its recipe data, sorts it into parts with garnish's own AI model if one is configured, matches ingredients to the household's foods, saves it, and keeps the page's photo. With nobody to answer Check's questions, the save never makes a unit and makes a food only for a line it read plainly; any other line is kept as its own text (decisions.md row 238). How that works is [import.md](import.md).
-6. The answer goes back as JSON text, and Claude tells you, mentioning any foods it had to create, as the instructions ask.
+6. **If every line has a food, garnish starts styling it and answers straight away.** `styleSaved` (`src/server/ai/houseStyle.ts`) runs the same restyle as the recipe's Style page, with the household's prompt and the statements that are on, in the background, since it can take minutes. It writes the rewrite only if the facts check finds nothing lost and nobody saved the recipe meanwhile; the author's version is kept for Restore (row 255). If some lines have no food, it waits and hands them back as `unmatched`.
+7. **Claude settles any unmatched lines** with `match_ingredients`, saying which household food each one is. Settling the last one starts step 6. (`style_recipe` starts it by hand, for a recipe left with a line that names no food.)
+8. The answer goes back as JSON text, and Claude tells you, mentioning any foods it had to create and whether the recipe was styled, as the instructions ask.
 
 The import can end three ways. These are real answers, from a test page carrying a char siu recipe in its schema.org data and a second page carrying none, with no AI model configured (long ids and the empty fields trimmed):
 
@@ -328,11 +330,26 @@ The import can end three ways. These are real answers, from a test page carrying
   },
   "createdFoods": ["maltose"],
   "readBy": "the page's own recipe data",
-  "image": "The page's picture could not be kept."
+  "image": "The page's picture could not be kept.",
+  "style": "Not put in the house style: garnish has no model set up, so it is kept as its author wrote it."
 }
 ```
 
-The starter foods had no maltose, and "maltose" is a plain one-word read, so the import made it and says so. A unit is never made this way, so the answer has no `createdUnits`. Each step already `uses` the ingredients it names, because the import links them as the editor would. `readBy` tells the model whether the page's own data or garnish's model did the reading.
+The starter foods had no maltose, and "maltose" is a plain one-word read, so the import made it and says so. A unit is never made this way, so the answer has no `createdUnits`. Each step already `uses` the ingredients it names, because the import links them as the editor would. `readBy` tells the model whether the page's own data or garnish's model did the reading, and `style` whether garnish put it in the house style. With a model set up, `style` says garnish is putting it in the house style in the background, and the recipe in the answer is still the author's: the styled one is saved a minute or two later.
+
+**Lines with no food.** When a line was not read plainly, here "3 tbsp of the sticky malt syrup from the Chinese grocer", the answer adds `unmatched`, and styling waits:
+
+```json
+{
+  "recipe": { "…": "as above, that line with \"food\": null" },
+  "createdFoods": [],
+  "readBy": "the page's own recipe data",
+  "unmatched": [{ "id": "a43883e6-…", "text": "3 tbsp of the sticky malt syrup from the Chinese grocer" }],
+  "style": "Not put in the house style yet: settle the unmatched lines with match_ingredients, and garnish styles it once none is left."
+}
+```
+
+Claude then calls `match_ingredients` with `{ id: "a43883e6-…", food: "maltose", newFood: true }`. The line keeps its words and is tied to the food; `newFood` is needed because the household had no maltose, and without it the call is refused. Its answer has `unmatched: []` and a `style` saying garnish is styling it in the background.
 
 **Already here.** The same address a second time saves nothing and names the recipe that is there:
 
@@ -353,23 +370,23 @@ Every tool's answer comes from one of two helpers in `tools.ts`: `ok(value)` (pr
 
 A model knows garnish only through two things: the **instructions** it receives at `initialize`, and the **tool definitions** it receives from `tools/list`. Both are text written for a model to read, and both are worth reading as such.
 
-A tool definition is a name, a title, a description and a JSON Schema for its arguments, made from the tool's zod schema. This is `import_recipe` exactly as `tools/list` gives it:
+A tool definition is a name, a title, a description and a JSON Schema for its arguments, made from the tool's zod schema. This is `style_recipe` as `tools/list` gives it (the SDK's `$schema` and `execution` fields left out):
 
 ```json
 {
-  "name": "import_recipe",
-  "title": "Import a recipe from a web page",
-  "description": "Read the recipe on a web page and save it, as garnish's own import does: the page's own recipe data, sorted into parts by garnish's model when one is set up, ingredients matched to the household's foods. Use it rather than create_recipe for any recipe that is on a page. A recipe already imported from the same address is not saved twice; its id is answered instead. Answers the stored recipe and any foods it had to create.",
+  "name": "style_recipe",
+  "title": "Put a recipe in the house style",
+  "description": "Put a recipe in the household's house style with garnish's own model and prompt, as the recipe's Style page does. It runs in the background and the answer comes at once; the rewrite is saved a minute or two later if garnish's check finds nothing lost or changed, with the author's version kept to go back to. An import is styled by itself once its lines are matched; use this for one left with lines that name no food, or for a recipe already here. Never rewrite the steps yourself.",
   "inputSchema": {
     "type": "object",
-    "properties": { "url": { "type": "string", "minLength": 1, "description": "The recipe page's address, http or https" } },
-    "required": ["url"]
+    "properties": { "recipe": { "type": "string", "description": "The recipe's id or slug" } },
+    "required": ["recipe"]
   },
   "annotations": { "readOnlyHint": false, "destructiveHint": false, "openWorldHint": true }
 }
 ```
 
-The description does three jobs: what the tool does, when to choose it over another ("rather than create_recipe"), and what comes back. Every tool's description is written to that pattern, and every argument carries a `.describe()` saying where its value comes from ("The recipe's id or slug, from search_recipes"). The schema is enforced: a call that leaves out a required argument never reaches garnish's code, and the model is told why:
+The description does three jobs: what the tool does, when to use it ("use this for one left with lines that name no food, or for a recipe already here. Never rewrite the steps yourself"), and what comes back. Every tool's description is written to that pattern, and every argument carries a `.describe()` saying where its value comes from ("The recipe's id or slug, from search_recipes"). The schema is enforced: a call that leaves out a required argument never reaches garnish's code, and the model is told why:
 
 ```
 MCP error -32602: Input validation error: Invalid arguments for tool get_recipe:
@@ -390,12 +407,13 @@ The **instructions** (`src/server/mcp/instructions.ts`, about 30 lines) carry wh
 | Confirm before deleting | The delete scope allows it; the person should still say yes. |
 | `add_plan_to_shopping_list` adds a planned week, each meal once | Adding the week's recipes one by one with `add_to_shopping_list` would miss the plan's chosen options and add a meal twice. |
 | To find a new recipe: check the household's first, compare candidates, recommend one, then `import_recipe`, not retyping | garnish does not search the web; the assistant does, and the import keeps the author's own words (row 235). |
+| An import in three steps: garnish reads, the assistant settles the `unmatched` lines with `match_ingredients`, garnish styles it in the background; never rewrite the steps yourself | The household's restyle prompt is the one stylist, checked by the facts check, with the author's version kept (row 255). |
 
 When a model misbehaves through the connector, these two texts are the first place to look. A change to either reaches every client the next time it connects.
 
 ### The tools
 
-The tools fall into three groups, one per scope: **read** (search and read recipes, foods, units, tags, the house style, the shopping list and the meal plan), **write** (create, import and change recipes, add a recipe or a planned week to the list, add to the plan, tick a line) and **delete** (delete a recipe, remove a list line or a plan entry). Eighteen in all; the full list, tool by tool, is in [reference › MCP](../reference/mcp.md), and the code that defines them is `src/server/mcp/tools.ts`, one `registerTool` per tool. Only `import_recipe` reaches outside garnish, and only `delete_recipe` takes a backup first.
+The tools fall into three groups, one per scope: **read** (search and read recipes, foods, units, tags, the house style, the shopping list and the meal plan), **write** (create, import, match the foods of, style and change recipes, add a recipe or a planned week to the list, add to the plan, tick a line) and **delete** (delete a recipe, remove a list line or a plan entry). Twenty in all; the full list, tool by tool, is in [reference › MCP](../reference/mcp.md), and the code that defines them is `src/server/mcp/tools.ts`, one `registerTool` per tool. Only `import_recipe` reaches outside garnish, and only `delete_recipe` takes a backup first.
 
 Each tool also carries MCP **annotations**: `readOnlyHint`, `destructiveHint`, `openWorldHint` (it touches the outside world), `idempotentHint`. Clients use these to decide when to ask you before running a tool, for example before a destructive one.
 

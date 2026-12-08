@@ -11,9 +11,12 @@ import tags from "../../db/models/tag/repo";
 import units from "../../db/models/unit/repo";
 import { isoDate, MEALS, planEntryInputSchema, weekMonday } from "../../domain/plan/plan";
 import type { Importer } from "../../domain/recipes/import";
+import { singularFood } from "../../domain/recipes/ingredient";
 import { choiceRows, type Recipe, type RecipeSummary, rowChoices, scaledForServings, withChoices } from "../../domain/recipes/recipe";
 import { recipeAdditions, shoppingItemInputSchema, shoppingItemLabel } from "../../domain/shopping/shopping";
 import { VERSION } from "../../lib/version";
+import type { AiClient } from "../ai/client";
+import { cannotStyle, styleInBackground } from "../ai/houseStyle";
 import ai from "../ai/provider";
 import { loggedImageRefs, recipeImageRefs, releaseImages } from "../core/imageRefs";
 import { importFromUrl } from "../import/fromUrl";
@@ -24,7 +27,17 @@ import { addWeekToShopping } from "../plan/shopping";
 import { INSTRUCTIONS } from "./instructions";
 import type { Caller } from "./oauth/server";
 import type { Scope } from "./oauth/tokens";
-import { createRecipeSchema, documentFromMcp, facetLayerInputs, parseDocument, recipeForMcp, updateRecipeSchema, type Vocabulary } from "./recipeDocument";
+import {
+  createRecipeSchema,
+  documentFromMcp,
+  facetLayerInputs,
+  facetsInputSchema,
+  type McpRecipe,
+  parseDocument,
+  recipeForMcp,
+  updateRecipeSchema,
+  type Vocabulary,
+} from "./recipeDocument";
 import { backupBeforeDelete } from "./safety";
 
 /** A tool's answer: JSON text, which every MCP client shows and every model reads. */
@@ -34,8 +47,30 @@ const fail = (message: string): CallToolResult => ({ isError: true, content: [{ 
 
 const vocabulary = (): Vocabulary => ({ units: units.list(), foods: foods.list(), tags: tags.list() });
 
-/** The server's importer, and whether its model is set up: what import_recipe reads a page with. Injected by tests. */
-const serverImport = { importer, modelAvailable: () => ai.configured() };
+/** What the connector's import uses: the server's importer, whether its model is set up, and the model that styles. Injected by tests. */
+export type McpDeps = { importer: Importer; modelAvailable: () => boolean; ai: AiClient };
+
+const serverImport: McpDeps = { importer, modelAvailable: () => ai.configured(), ai };
+
+/**
+ * A recipe's lines garnish could not tie to a food, by id and text: what the
+ * model is asked to settle with match_ingredients. Pure.
+ */
+function unmatchedLines(recipe: McpRecipe): { id: string; text: string }[] {
+  return recipe.parts.flatMap((part) => part.ingredients.filter((row) => row.food === null).map((row) => ({ id: row.id, text: row.text })));
+}
+
+/**
+ * Start garnish's restyle of a recipe without waiting for it, and say so: the
+ * answer's word on the house style. A restyle takes minutes, longer than an
+ * assistant's call should wait (decisions.md row 255).
+ */
+function startStyling(id: string, ai: AiClient): string {
+  const refused = cannotStyle(ai);
+  if (refused !== null) return `Not put in the house style: ${refused}`;
+  if (styleInBackground(id, ai) === "running") return "garnish is already putting it in the house style.";
+  return "garnish is putting it in the house style now, in the background; it takes a minute or two. The author's version is kept, and the recipe's Style page goes back to it. If the rewrite would lose anything the recipe says, it is kept as it is.";
+}
 
 /**
  * The choices `names` make: each name matched, ignoring case, to an option of
@@ -94,7 +129,7 @@ const reason = (error: unknown): string => (error instanceof Error ? error.messa
  * caller's scopes allow. Built per request: the endpoint is stateless, so
  * nothing outlives the request but the database.
  */
-export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer: Importer; modelAvailable: () => boolean } = serverImport): McpServer {
+export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = serverImport): McpServer {
   const server = new McpServer({ name: "garnish", version: VERSION }, { instructions: INSTRUCTIONS });
   const can = (scope: Scope) => caller.scopes.includes(scope);
 
@@ -247,11 +282,16 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer:
       {
         title: "Import a recipe from a web page",
         description:
-          "Read the recipe on a web page and save it, as garnish's own import does: the page's own recipe data, sorted into parts by garnish's model when one is set up, ingredients matched to the household's foods. Use it rather than create_recipe for any recipe that is on a page. A recipe already imported from the same address is not saved twice; its id is answered instead. Answers the stored recipe and any foods it had to create.",
-        inputSchema: { url: z.string().trim().min(1).describe("The recipe page's address, http or https") },
+          "Read the recipe on a web page and save it, as garnish's own import does: the page's own recipe data and picture, sorted into parts by garnish's model when one is set up, ingredients matched to the household's foods. Use it rather than create_recipe for any recipe that is on a page. When every line matched a food, garnish then puts it in the house style itself, in the background; when some did not, the answer lists them as unmatched: settle them with match_ingredients, and garnish styles it then. A recipe already imported from the same address is not saved twice; its id is answered instead.",
+        inputSchema: {
+          url: z.string().trim().min(1).describe("The recipe page's address, http or https"),
+          facets: facetsInputSchema.optional().describe("What the recipe is, by the layers whose answer is plain from the page; never week"),
+        },
         annotations: IMPORT,
       },
-      async ({ url }) => {
+      async ({ url, facets }) => {
+        let imported: Recipe;
+        let answer: Record<string, unknown>;
         try {
           const result = await importFromUrl(url, { importer: deps.importer, modelAvailable: deps.modelAvailable() });
           if (result.status === "duplicate")
@@ -260,19 +300,113 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: { importer:
             return fail(
               `The page "${result.name}" has no recipe data garnish can read. If you can read the recipe on it, write it with create_recipe, with sourceUrl set to the page.`
             );
-          return ok({
-            recipe: recipeForMcp(result.recipe),
+          imported = result.recipe;
+          answer = {
             createdFoods: result.foodsCreated,
             ...(result.unitsCreated.length > 0 && { createdUnits: result.unitsCreated }),
             readBy: result.readBy === "ai" ? "the page, sorted into parts by garnish's model" : "the page's own recipe data",
             ...(result.note !== null && { note: result.note }),
             ...(!result.imageKept && { image: "The page's picture could not be kept." }),
-          });
+          };
         } catch (error) {
           return fail(
             `The recipe was not imported: ${reason(error)} If you can read the recipe on the page, write it with create_recipe, with sourceUrl set to the page.`
           );
         }
+        if (facets !== undefined) {
+          const { doc } = documentFromMcp({ facets }, vocabulary(), imported);
+          imported = recipes.ref(imported.id).replace(parseDocument(doc)) ?? imported;
+        }
+        const unmatched = unmatchedLines(recipeForMcp(imported));
+        if (unmatched.length > 0)
+          return ok({
+            recipe: recipeForMcp(imported),
+            ...answer,
+            unmatched,
+            style: "Not put in the house style yet: settle the unmatched lines with match_ingredients, and garnish styles it once none is left.",
+          });
+        return ok({ recipe: recipeForMcp(imported), ...answer, style: startStyling(imported.id, deps.ai) });
+      }
+    );
+
+    server.registerTool(
+      "match_ingredients",
+      {
+        title: "Say which food an ingredient line is",
+        description:
+          "Tie a recipe's ingredient lines to the household's foods, by the line's id from get_recipe or import_recipe's unmatched list and the food's name as list_foods gives it. Only the lines named change; their words stay as they are. A food the household does not have is made only when newFood is true, and only for a food in its own right, never a size, cut or preparation. Answers the recipe and the lines still unmatched.",
+        inputSchema: {
+          recipe: z.string().describe("The recipe's id or slug"),
+          lines: z
+            .array(
+              z.object({
+                id: z.string().describe("The ingredient line's id"),
+                food: z.string().trim().min(1).describe("The household's name for the food"),
+                newFood: z.boolean().optional().describe("Make the food when the household has none by that name"),
+              })
+            )
+            .min(1),
+        },
+        annotations: { ...WRITE, idempotentHint: true },
+      },
+      async ({ recipe: key, lines }) => {
+        const current = findRecipe(key);
+        if (!current) return fail(`No recipe has the id or slug "${key}". Use search_recipes to find it.`);
+        const shown = recipeForMcp(current);
+        const ids = new Set(shown.parts.flatMap((part) => part.ingredients.map((row) => row.id)));
+        const stray = lines.filter((line) => !ids.has(line.id)).map((line) => line.id);
+        if (stray.length > 0) return fail(`The recipe has no ingredient line with the id ${stray.map((id) => `"${id}"`).join(", ")}. Read it with get_recipe.`);
+        const createdFoods: string[] = [];
+        try {
+          const base = vocabulary();
+          const known = { ...base, foods: [...base.foods] };
+          const is = (name: string) => (other: string | null) => other !== null && other.toLocaleLowerCase("en-AU") === name.toLocaleLowerCase("en-AU");
+          for (const line of lines) {
+            const here = known.foods.some((food) => is(line.food)(food.name) || is(line.food)(food.pluralName) || food.aliases.some(is(line.food)));
+            if (here) continue;
+            if (!line.newFood)
+              return fail(`"${line.food}" is not one of the household's foods. list_foods gives them; send newFood: true only for a food in its own right.`);
+            const named = singularFood(line.food.toLocaleLowerCase("en-AU"));
+            const made = foods.findOrCreate(named.name, named.pluralName);
+            createdFoods.push(made.name);
+            known.foods.push(made);
+          }
+          const wanted = new Map(lines.map((line) => [line.id, line.food]));
+          const parts = shown.parts.map((part) => ({
+            id: part.id,
+            name: part.name,
+            ingredients: part.ingredients.map((row) => ({ id: row.id, text: row.text, ...(wanted.has(row.id) && { food: wanted.get(row.id)! }) })),
+            steps: part.steps.map((step) => ({ id: step.id, title: step.title, text: step.text, summary: step.summary })),
+          }));
+          const { doc } = documentFromMcp({ parts }, known, current);
+          const stored = recipes.ref(current.id).replace(parseDocument(doc));
+          if (!stored) return fail("The recipe was deleted while it was being changed.");
+          const answer = recipeForMcp(stored);
+          const unmatched = unmatchedLines(answer);
+          // The last unmatched line of a recipe not yet styled finishes the import: garnish styles it.
+          const style = unmatched.length === 0 && recipes.ref(stored.id).authorParts() === null ? { style: startStyling(stored.id, deps.ai) } : {};
+          return ok({ recipe: answer, createdFoods, unmatched, ...style });
+        } catch (error) {
+          return fail(`The lines were not changed: ${reason(error)}`);
+        }
+      }
+    );
+
+    server.registerTool(
+      "style_recipe",
+      {
+        title: "Put a recipe in the house style",
+        description:
+          "Put a recipe in the household's house style with garnish's own model and prompt, as the recipe's Style page does. It runs in the background and the answer comes at once; the rewrite is saved a minute or two later if garnish's check finds nothing lost or changed, with the author's version kept to go back to. An import is styled by itself once its lines are matched; use this for one left with lines that name no food, or for a recipe already here. Never rewrite the steps yourself.",
+        inputSchema: { recipe: z.string().describe("The recipe's id or slug") },
+        annotations: { ...WRITE, openWorldHint: true },
+      },
+      async ({ recipe: key }) => {
+        const current = findRecipe(key);
+        if (!current) return fail(`No recipe has the id or slug "${key}". Use search_recipes to find it.`);
+        const refused = cannotStyle(deps.ai);
+        if (refused !== null) return fail(`Not put in the house style: ${refused}`);
+        return ok({ recipe: { id: current.id, slug: current.slug, name: current.name }, style: startStyling(current.id, deps.ai) });
       }
     );
 

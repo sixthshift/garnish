@@ -5,13 +5,18 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { expect, test } from "vitest";
 import foods from "../../../src/db/models/food/repo";
 import recipes from "../../../src/db/models/recipe/repo";
+import styleRules from "../../../src/db/models/style/repo";
 import units from "../../../src/db/models/unit/repo";
 import { ImportError, Importer, type PageResponse } from "../../../src/domain/recipes/import";
+import type { AiClient } from "../../../src/server/ai/client";
+import { styling } from "../../../src/server/ai/houseStyle";
 import { importFromUrl } from "../../../src/server/import/fromUrl";
 import { buildMcpServer } from "../../../src/server/mcp/tools";
+import { fakeAi, useChosenModels } from "../../helpers/ai";
 import { useTempDataDir } from "../../helpers/server";
 
 useTempDataDir();
+useChosenModels({ restyle: "fake-model" });
 
 const URL_ = "https://example.test/char-siu";
 
@@ -120,9 +125,12 @@ test("a page that cannot be got throws the importer's error, and nothing is save
   expect(recipes.query({ by: "url", url: URL_ })).toHaveLength(0);
 });
 
-/** The connector over an in-memory transport, its importer the fake one, every scope granted. */
-async function connector(importer: Importer): Promise<Client> {
-  const server = buildMcpServer({ scopes: ["read", "write", "delete"] }, { importer, modelAvailable: () => false });
+/** A model that is not set up: what a server with no AI answers. */
+const noAi: AiClient = { ...fakeAi("never asked"), configured: () => false };
+
+/** The connector over an in-memory transport, its importer the fake one, every scope granted; `ai` styles. */
+async function connector(importer: Importer, ai: AiClient = noAi): Promise<Client> {
+  const server = buildMcpServer({ scopes: ["read", "write", "delete"] }, { importer, modelAvailable: () => false, ai });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
   const client = new Client({ name: "test", version: "1.0.0" });
@@ -154,4 +162,140 @@ test("import_recipe refuses a page it cannot read with a way on: create_recipe",
 
   expect(answer.isError).toBe(true);
   expect(answer.content[0]!.text).toContain("create_recipe");
+});
+
+type Imported = {
+  recipe: { id: string; parts: { name: string; ingredients: { id: string; text: string; food: string | null }[]; steps: { title: string; text: string }[] }[] };
+  unmatched?: { id: string; text: string }[];
+  style: string;
+};
+
+/** The char siu rewritten in the house style: every line in place, every fact kept. */
+const CHAR_SIU_STYLED = JSON.stringify({
+  parts: [
+    {
+      name: "",
+      ingredients: [
+        { line: 1, note: "cut into strips" },
+        { line: 2, note: "" },
+        { line: 3, note: "" },
+      ],
+      steps: [
+        { title: "Marinate the pork", text: "Marinate the pork shoulder with the hoisin sauce overnight.", summary: "" },
+        { title: "Roast", text: "Roast at 200°C, basting with the maltose.", summary: "" },
+      ],
+    },
+  ],
+});
+
+test("import_recipe answers at once and garnish puts a fully matched recipe in the house style in the background", async () => {
+  styleRules.create({ text: "Give every step a label." });
+  const ai = fakeAi(CHAR_SIU_STYLED);
+  const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }), ai);
+  const answer = (await client.callTool({ name: "import_recipe", arguments: { url: URL_, facets: { course: ["main"], cuisine: ["chinese"] } } })) as ToolAnswer;
+
+  expect(answer.isError).toBeFalsy();
+  const body = JSON.parse(answer.content[0]!.text) as Imported;
+  expect(body.unmatched).toBeUndefined();
+  expect(body.style).toContain("in the background");
+  expect((await styling(body.recipe.id))?.styled).toBe(true);
+
+  expect(ai.calls).toHaveLength(1);
+  expect(ai.calls[0]!.prompt).toContain("Give every step a label.");
+  const stored = recipes.getById(body.recipe.id)!;
+  expect(stored.parts[0]!.steps.map((step) => step.title)).toEqual(["Marinate the pork", "Roast"]);
+  expect(stored.facets.course).toEqual(["main"]);
+  expect(stored.facets.cuisine).toEqual(["chinese"]);
+  expect(recipes.ref(stored.id).authorParts()).not.toBeNull();
+});
+
+test("a rewrite that loses a fact is not saved", async () => {
+  styleRules.create({ text: "Give every step a label." });
+  const lost = CHAR_SIU_STYLED.replace("Roast at 200°C, basting", "Roast, basting");
+  const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }), fakeAi(lost));
+  const body = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
+
+  const result = await styling(body.recipe.id);
+  expect(result?.styled).toBe(false);
+  expect(result?.styled === false && result.reason).toContain("200");
+  const stored = recipes.getById(body.recipe.id)!;
+  expect(stored.parts[0]!.steps[1]!.text).toContain("200°C");
+  expect(recipes.ref(stored.id).authorParts()).toBeNull();
+});
+
+test("a recipe saved while it is being styled keeps the save, and the rewrite is dropped", async () => {
+  styleRules.create({ text: "Give every step a label." });
+  let answer: (text: string) => void = () => {};
+  const ai = fakeAi(() => new Promise<string>((resolve) => (answer = resolve)));
+  const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }), ai);
+  const body = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
+
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  await client.callTool({ name: "update_recipe", arguments: { id: body.recipe.id, description: "Changed by hand." } });
+  answer(CHAR_SIU_STYLED);
+  const result = await styling(body.recipe.id);
+
+  expect(result?.styled === false && result.reason).toContain("changed while it was being styled");
+  const stored = recipes.getById(body.recipe.id)!;
+  expect(stored.description).toBe("Changed by hand.");
+  expect(stored.parts[0]!.steps[0]!.title).toBe("");
+});
+
+test("with no model set up, the import is saved as its author wrote it and says so", async () => {
+  const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }));
+  const body = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
+
+  expect(body.style).toContain("no model set up");
+  expect(styling(body.recipe.id)).toBeUndefined();
+  expect(recipes.getById(body.recipe.id)!.parts[0]!.steps[0]!.text).toBe("Marinate the pork shoulder overnight.");
+});
+
+/** A page whose second line names no food garnish would make with nobody to review it. */
+const UNCLEAR_PAGE = SCHEMA_PAGE.replace("3 tbsp maltose", "3 tbsp of the sticky malt syrup from the Chinese grocer");
+
+test("unmatched lines are handed back, and settling the last one starts the restyle", async () => {
+  styleRules.create({ text: "Give every step a label." });
+  const ai = fakeAi(CHAR_SIU_STYLED);
+  const client = await connector(new Importer({ fetchPage: page(UNCLEAR_PAGE), model: noModel }), ai);
+  const imported = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
+
+  expect(imported.unmatched?.map((line) => line.text)).toEqual([expect.stringContaining("malt syrup")]);
+  expect(imported.style).toContain("match_ingredients");
+  expect(styling(imported.recipe.id)).toBeUndefined();
+
+  const refused = (await client.callTool({
+    name: "match_ingredients",
+    arguments: { recipe: imported.recipe.id, lines: [{ id: imported.unmatched![0]!.id, food: "maltose" }] },
+  })) as ToolAnswer;
+  expect(refused.isError).toBe(true);
+  expect(refused.content[0]!.text).toContain("newFood");
+
+  const matched = JSON.parse(
+    (
+      (await client.callTool({
+        name: "match_ingredients",
+        arguments: { recipe: imported.recipe.id, lines: [{ id: imported.unmatched![0]!.id, food: "maltose", newFood: true }] },
+      })) as ToolAnswer
+    ).content[0]!.text
+  ) as { recipe: Imported["recipe"]; createdFoods: string[]; unmatched: unknown[]; style: string };
+  expect(matched.createdFoods).toEqual(["maltose"]);
+  expect(matched.unmatched).toEqual([]);
+  expect(matched.style).toContain("in the background");
+  const line = matched.recipe.parts[0]!.ingredients.find((row) => row.id === imported.unmatched![0]!.id)!;
+  expect(line.food).toBe("maltose");
+  expect(line.text).toContain("malt syrup");
+
+  expect((await styling(imported.recipe.id))?.styled).toBe(true);
+  expect(recipes.getById(imported.recipe.id)!.parts[0]!.steps[0]!.title).toBe("Marinate the pork");
+});
+
+test("style_recipe styles a recipe left with a line that names no food", async () => {
+  styleRules.create({ text: "Give every step a label." });
+  const client = await connector(new Importer({ fetchPage: page(UNCLEAR_PAGE), model: noModel }), fakeAi(CHAR_SIU_STYLED));
+  const imported = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
+
+  const started = (await client.callTool({ name: "style_recipe", arguments: { recipe: imported.recipe.id } })) as ToolAnswer;
+  expect(started.isError).toBeFalsy();
+  expect(started.content[0]!.text).toContain("in the background");
+  expect((await styling(imported.recipe.id))?.styled).toBe(true);
 });
