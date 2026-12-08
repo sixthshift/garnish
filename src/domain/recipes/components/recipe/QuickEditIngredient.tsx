@@ -1,8 +1,8 @@
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { Toggle } from "@sixthshift/design-system/toggle";
 import { useEffect, useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
 import { SaveFooter } from "../../../../components/ui/EditSheet";
+import { Sheet } from "../../../../components/ui/Sheet";
 import { type DraftIngredient, foodReference, isTextOnly, matchUnit, textOnlyPatch, unitReference } from "../../draft";
 import type { FoodRow, Unit } from "../../reference";
 import { FOOD_SEARCH_DEBOUNCE_MS, IngredientFields } from "../editor/IngredientFields";

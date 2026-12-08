@@ -1,8 +1,8 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Muted } from "@sixthshift/design-system/muted";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { useEffect, useRef, useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
+import { Sheet } from "../../../../components/ui/Sheet";
 import { messageFrom } from "../../../../lib/errors";
 import { applyParsedRows, type DraftIngredient, filterUnits, type IngredientReview, parseAllRows, placeholders, type RecipeDraft } from "../../draft";
 import type { FoodRow, Unit } from "../../reference";

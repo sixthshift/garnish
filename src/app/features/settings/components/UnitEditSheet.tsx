@@ -1,10 +1,10 @@
 import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { FormField } from "@sixthshift/design-system/form-field";
 import { Select } from "@sixthshift/design-system/select";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { TextInput } from "@sixthshift/design-system/text-input";
 import { useState } from "react";
 import { SaveFooter } from "../../../../components/ui/EditSheet";
+import { Sheet } from "../../../../components/ui/Sheet";
 import type { Unit } from "../../../../db/models/unit/repo";
 import { parseQuantity } from "../../../../domain/recipes/draft";
 

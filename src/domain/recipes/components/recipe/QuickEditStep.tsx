@@ -1,11 +1,11 @@
 import { Label } from "@sixthshift/design-system/label";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { Toggle } from "@sixthshift/design-system/toggle";
 import { useState } from "react";
 import { SaveFooter } from "../../../../components/ui/EditSheet";
 import { Markdown } from "../../../../components/ui/Markdown";
+import { Sheet } from "../../../../components/ui/Sheet";
 
 /** A step's three prose fields: what this sheet edits and what it saves. */
 export type StepPatch = { title: string; text: string; summary: string };

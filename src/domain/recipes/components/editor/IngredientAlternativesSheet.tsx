@@ -4,9 +4,9 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { useEffect, useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
+import { Sheet } from "../../../../components/ui/Sheet";
 import { type DraftIngredient, foodReference } from "../../draft";
 import type { FoodRow, Unit } from "../../reference";
 import { AlternativeRows } from "./AlternativeRows";

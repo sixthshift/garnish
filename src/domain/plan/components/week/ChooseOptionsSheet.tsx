@@ -4,11 +4,11 @@
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
 import { RadioButtonGroup } from "@sixthshift/design-system/radio-button-group";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { useEffect, useState } from "react";
 import { updatePlanEntry } from "../../../../api/rpc/plan";
 import { getRecipe } from "../../../../api/rpc/recipes";
 import { SaveFooter } from "../../../../components/ui/EditSheet";
+import { Sheet } from "../../../../components/ui/Sheet";
 import { useMutate } from "../../../../lib/mutate";
 import { formatIngredient } from "../../../recipes/ingredient";
 import { choiceRows, type Recipe, rowChoices } from "../../../recipes/recipe";

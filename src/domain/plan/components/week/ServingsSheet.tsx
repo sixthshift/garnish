@@ -3,12 +3,12 @@
 
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { useEffect, useState } from "react";
 import { updatePlanEntry } from "../../../../api/rpc/plan";
 import { getRecipe } from "../../../../api/rpc/recipes";
 import { SaveFooter } from "../../../../components/ui/EditSheet";
 import { NumberStepper } from "../../../../components/ui/NumberStepper";
+import { Sheet } from "../../../../components/ui/Sheet";
 import { useMutate } from "../../../../lib/mutate";
 import type { PlanEntry } from "../../plan";
 

@@ -1,6 +1,6 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { bulkLines } from "../../../domain/recipes/ingredient";
+import { Sheet } from "../Sheet";
 import { BulkAddFields } from "./BulkAddFields";
 import { BulkReviewList } from "./BulkReviewList";
 import { type BulkReview, useBulkStage } from "./useBulkStage";

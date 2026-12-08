@@ -1,11 +1,11 @@
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { useState } from "react";
 import { SaveFooter } from "../../../../components/ui/EditSheet";
 import { ImageUpload } from "../../../../components/ui/ImageUpload";
 import { NumberStepper } from "../../../../components/ui/NumberStepper";
+import { Sheet } from "../../../../components/ui/Sheet";
 import { isValidDate } from "../../../../lib/dates";
 import { todayIso } from "../../../plan/plan";
 import type { TimelineEventInput } from "../../recipe";

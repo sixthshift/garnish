@@ -1,8 +1,8 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { Muted } from "@sixthshift/design-system/muted";
-import { Sheet } from "@sixthshift/design-system/sheet";
 import { useState } from "react";
+import { Sheet } from "../../../../components/ui/Sheet";
 import { formatDateStamp } from "../../../../lib/dates";
 import type { BackupCounts, RestoreCheck } from "../model/backup";
 
