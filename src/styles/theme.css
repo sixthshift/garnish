@@ -12,8 +12,8 @@
  * (tier 3, `--button-bg` and friends) are left alone: nothing here re-wires a
  * component, it only changes what the meanings resolve to — with five
  * exceptions, the off Switch's track, the neutral soft Badge, the disabled
- * brand Button, the selected Tab and the ProgressBar's track, at the end of
- * the file.
+ * brand Button, the selected Tab, the pressed Toggle and the ProgressBar's
+ * track, at the end of the file.
  *
  *   brand     teal     (a deep blue-green: #2c666c fills in light, #4ba5a9 in dark)
  *   neutrals  earth    (warm paper instead of cool slate)
@@ -347,8 +347,8 @@ h1 {
 /* The neutral soft Badge. Its fill is the neutral tint, which is
    `--bg-subtle`: the page itself (rule 1), so a time badge, a tab's count or a
    review chip on the page was text with no chip. Re-pointed one step past the
-   page and a card in both modes (earth-300 in light, earth-800 in dark), the
-   step the toggles' selected fill uses. Matched by what it is not, because
+   page and a card in both modes (earth-300 in light, earth-800 in dark).
+   Matched by what it is not, because
    any intent the library has not named falls through to the neutral family,
    so every named family but neutral is listed. On the badge rather than the
    neutral intent's tint slot: the neutral slots are the `[data-intent]`
@@ -361,7 +361,7 @@ h1 {
 /* The disabled primary Button. The library dims any disabled button to half
    opacity, which on a brand fill left a muddy teal: in dark, dark text at
    2.5:1 on it. A primary action that cannot be pressed yet is not the primary
-   action yet (rule 5), so it drops the brand for the neutral selected step,
+   action yet (rule 5), so it drops the brand for the neutral tint's pressed step,
    with the subtle text read on it at full opacity: 4.07:1 in light, 4.85:1
    in dark, the label legible while the grey says "not yet". */
 .btn[data-variant="solid"][data-intent="brand"]:disabled {
@@ -373,19 +373,32 @@ h1 {
 /* The selected Tab. The library fills it `--bg-brand-pressed`: dark teal in
    light and a bright cyan pill in dark, brand as emphasis on a control that
    is not the page's action. It takes the one selected look every toggle and
-   the nav use (rule 5): the neutral tint's pressed step, with normal text.
-   The library's hovered cells point back at these, so hover holds. */
+   the nav use (rule 5): the neutral solid fill, a selected ToggleGroup item's
+   since 0.13. The library's hovered cells point back at these, so hover
+   holds. */
 .tabs-trigger[data-selected="true"] {
-  --tabs-trigger-bg: var(--bg-subtle-pressed);
-  --tabs-trigger-fg: var(--fg-normal);
+  --tabs-trigger-bg: var(--bg-strong);
+  --tabs-trigger-fg: var(--fg-on-strong);
+}
+
+/* A pressed outline or ghost Toggle. The library still gives it the tint's
+   pressed step, the pale wash 0.13 took off ToggleGroup for sitting near
+   1.2:1 against the page; it takes the group's solid fill instead, so a
+   single toggle reads as chosen as a segment does (rule 5). */
+.toggle[data-state="on"]:is([data-variant="outline"], [data-variant="ghost"]) {
+  --toggle-bg: var(--intent-solid-bg);
+  --toggle-bg-hovered: var(--intent-solid-bg);
+  --toggle-bg-pressed: var(--intent-solid-bg-pressed);
+  --toggle-fg: var(--intent-solid-fg);
+  --toggle-border: var(--intent-solid-bg);
 }
 
 /* The ProgressBar's track. The library paints it `--bg-strong`, the inverse
    surface: near-black in light, and in dark a cream bar, so the part of the
    shopping list still to buy was the brightest thing on the page and the
-   teal of what is done sat dimmer than it. It takes the neutral selected
-   step instead, one past the page and a card in both modes (earth-300 in
-   light, earth-800 in dark), the track Home's ProgressRing draws too, so
+   teal of what is done sat dimmer than it. It takes the neutral tint's
+   pressed step instead, one past the page and a card in both modes
+   (earth-300 in light, earth-800 in dark), the track Home's ProgressRing draws too, so
    the fill is what stands out. */
 .progress-bar {
   --progress-bar-track-bg: var(--bg-subtle-pressed);

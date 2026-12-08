@@ -16,10 +16,10 @@ test("the brand scale is declared as teal, with the values that ship", () => {
   expect(theme).not.toMatch(/var\(--color-emerald-/);
 });
 
-test("the nav's current place takes the toggles' neutral selected fill, not brand", () => {
+test("the nav's current place takes the toggles' neutral solid fill, not brand", () => {
   const shell = src("app/components/layout/Nav.tsx");
   const active = shell.match(/const activeClass = "([^"]+)"/)?.[1] ?? "";
-  expect(active).toBe("bg-bg-subtle-pressed text-fg-normal");
+  expect(active).toBe("bg-bg-strong text-fg-on-strong");
 });
 
 /** Every `.tsx` under src/, relative to it. */
@@ -66,13 +66,14 @@ test("a neutral soft Badge is filled one step past the page, once, in the theme"
   expect(src("app/features/settings/pages/SettingsPage.tsx")).not.toContain("--badge-bg");
 });
 
-test("the selected Tab takes the neutral selected fill, in the theme", () => {
-  expect(theme).toMatch(/\.tabs-trigger\[data-selected="true"\] \{\s*--tabs-trigger-bg: var\(--bg-subtle-pressed\);\s*--tabs-trigger-fg: var\(--fg-normal\);/);
+test("the selected Tab and a pressed Toggle take the neutral solid fill, in the theme", () => {
+  expect(theme).toMatch(/\.tabs-trigger\[data-selected="true"\] \{\s*--tabs-trigger-bg: var\(--bg-strong\);\s*--tabs-trigger-fg: var\(--fg-on-strong\);/);
+  expect(theme).toMatch(/\.toggle\[data-state="on"\]:is\(\[data-variant="outline"\], \[data-variant="ghost"\]\) \{\s*--toggle-bg: var\(--intent-solid-bg\);/);
 });
 
-test("the Style space's chosen version takes the neutral selected fill on its heading, and brand only on its checked radio", () => {
+test("the Style space's chosen version takes the neutral solid fill on its heading, and brand only on its checked radio", () => {
   const compare = src("domain/recipes/components/style/StyleCompare.tsx");
-  expect(compare).toContain('chosen ? "bg-bg-subtle-pressed"');
+  expect(compare).toContain('chosen ? "bg-bg-strong text-fg-on-strong"');
   expect(compare).toContain('chosen ? "border-border-brand bg-bg-brand"');
   expect(compare).not.toContain('"solid"');
 });

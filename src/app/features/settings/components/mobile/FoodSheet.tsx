@@ -107,7 +107,7 @@ export function FoodSheet({ food, link, aisles, usage, onPatch, onClose, onEditA
                   onClick={() => !on && onPatch({ aisleId: aisle.id })}
                   className={cn(
                     "min-h-9 rounded-full border px-3 text-sm",
-                    on ? "border-transparent bg-bg-subtle-pressed font-medium text-fg-strong" : "border-border-normal text-fg-normal hover:bg-bg-normal-hovered"
+                    on ? "border-transparent bg-bg-strong font-medium text-fg-on-strong" : "border-border-normal text-fg-normal hover:bg-bg-normal-hovered"
                   )}
                 >
                   {aisle.name}

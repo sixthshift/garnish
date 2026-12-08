@@ -33,10 +33,10 @@ const itemClass: Record<NavPlacement, string> = {
 };
 const inactiveClass = "text-fg-subtle hover:bg-bg-subtle-hovered hover:text-fg-normal";
 // The current place takes the toggles' selected fill (ToggleGroup's `on` state:
-// the neutral tint's pressed step and its text partner), not brand: brand is the
-// primary action's alone (design-language rule 5), and every "this one is chosen"
-// in the app reads the same way.
-const activeClass = "bg-bg-subtle-pressed text-fg-normal";
+// the neutral solid fill, `bg-strong`, and its text partner), not brand: brand is
+// the primary action's alone (design-language rule 5), and every "this one is
+// chosen" in the app reads the same way.
+const activeClass = "bg-bg-strong text-fg-on-strong";
 
 /**
  * One place's link, a desktop's top bar's or a phone's tab bar's. Until the

@@ -111,7 +111,7 @@ export function PlanPhone({
                     onClick={() => scrollToDay(one.date, scrollBehaviour())}
                     className={cn(
                       "flex w-full flex-col items-center gap-px rounded-xl border pt-1.5 pb-2",
-                      marked ? "border-border-strong bg-bg-subtle-pressed text-fg-strong" : "border-border-subtle bg-bg-normal text-fg-normal"
+                      marked ? "border-transparent bg-bg-strong text-fg-on-strong" : "border-border-subtle bg-bg-normal text-fg-normal"
                     )}
                   >
                     <span aria-hidden="true" className={cn("font-semibold text-[11px]", !marked && "text-fg-subtle")}>
@@ -120,7 +120,7 @@ export function PlanPhone({
                     <span aria-hidden="true" className="font-semibold text-base leading-tight">
                       {Number(one.date.slice(8))}
                     </span>
-                    {/* The dot says planned; today is the pressed fill and a strong edge, not the brand (design-language rule 5). */}
+                    {/* The dot says planned; the day in view is the neutral solid fill, not the brand (design-language rule 5). */}
                     <span
                       aria-hidden="true"
                       data-testid={planned ? "plan-day-dot" : undefined}

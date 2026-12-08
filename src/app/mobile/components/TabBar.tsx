@@ -107,7 +107,9 @@ export function TabBar({ className }: { className?: string }) {
                 item={item}
                 className="group flex min-w-0 flex-col items-center gap-0.5 rounded-md text-[0.6875rem] leading-4 font-medium text-fg-subtle data-[status=active]:text-fg-normal"
               >
-                <span className="grid h-7 w-12 place-items-center rounded-full group-data-[status=active]:bg-bg-subtle-pressed">{icons[item.to]}</span>
+                <span className="grid h-7 w-12 place-items-center rounded-full group-data-[status=active]:bg-bg-strong group-data-[status=active]:text-fg-on-strong">
+                  {icons[item.to]}
+                </span>
                 {item.label}
               </PlaceLink>
             )}

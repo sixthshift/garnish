@@ -122,8 +122,8 @@ describe("the week", () => {
     expect(html.match(/aria-current="date"/g)).toHaveLength(1);
     const button = /<button[^>]*aria-current="date"[^>]*>/.exec(html)?.[0] ?? "";
     expect(button).toContain('aria-label="Wednesday 16 September"');
-    expect(button).toContain("border-border-strong bg-bg-subtle-pressed");
-    expect(html.match(/border-border-strong bg-bg-subtle-pressed text-fg-strong/g)).toHaveLength(1);
+    expect(button).toContain("border-transparent bg-bg-strong text-fg-on-strong");
+    expect(html.match(/border-transparent bg-bg-strong text-fg-on-strong/g)).toHaveLength(1);
     expect(html).not.toContain("text-fg-on-brand");
   });
 

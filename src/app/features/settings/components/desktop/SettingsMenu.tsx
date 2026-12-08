@@ -64,7 +64,7 @@ export function SettingsMenu({
                   aria-current={on ? "page" : undefined}
                   className={cn(
                     "flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-sm",
-                    on ? "bg-bg-subtle-pressed font-medium text-fg-strong" : "text-fg-normal hover:bg-bg-subtle-hovered"
+                    on ? "bg-bg-strong font-medium text-fg-on-strong" : "text-fg-normal hover:bg-bg-subtle-hovered"
                   )}
                   onClick={() => onChange(section.value)}
                 >

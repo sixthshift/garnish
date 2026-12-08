@@ -190,7 +190,7 @@ export function StyleCompare(props: StyleCompareProps) {
             <label
               className={cn(
                 "flex w-full cursor-pointer items-center gap-3 px-4 py-3 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-border-brand has-[input:focus-visible]:ring-inset",
-                chosen ? "bg-bg-subtle-pressed" : "bg-bg-subtle hover:bg-bg-subtle-hovered"
+                chosen ? "bg-bg-strong text-fg-on-strong" : "bg-bg-subtle hover:bg-bg-subtle-hovered"
               )}
             >
               <input type="radio" name={name} value={side} checked={chosen} onChange={() => onChoose(side)} className="sr-only" />
@@ -204,10 +204,12 @@ export function StyleCompare(props: StyleCompareProps) {
                 {chosen && <span className="size-2 rounded-full bg-fg-on-brand" />}
               </span>
               <span className="flex min-w-0 grow flex-col">
-                <span className="font-medium text-fg-strong">{label}</span>
-                <span className="text-sm text-fg-subtle">{versionLine(stepCount(parts), isRewrite ? findings.length : 0)}</span>
+                <span className={cn("font-medium", !chosen && "text-fg-strong")}>{label}</span>
+                <span className={cn("text-sm", chosen ? "opacity-80" : "text-fg-subtle")}>
+                  {versionLine(stepCount(parts), isRewrite ? findings.length : 0)}
+                </span>
               </span>
-              <span aria-hidden="true" className={cn("shrink-0 text-sm", chosen ? "font-medium text-fg-normal" : "text-fg-subtle")}>
+              <span aria-hidden="true" className={cn("shrink-0 text-sm", chosen ? "font-medium" : "text-fg-subtle")}>
                 {chosen ? "Saving this" : "Use this"}
               </span>
             </label>
