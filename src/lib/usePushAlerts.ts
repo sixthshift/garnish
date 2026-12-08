@@ -21,8 +21,8 @@ export type PushAlerts = {
   pending: boolean;
   /** Why the last change failed, or null. */
   error: string | null;
-  /** Turn alerts on or off. */
-  setEnabled: (enabled: boolean) => void;
+  /** Turn alerts on or off; true once the device has done it, false when it failed (`error` says why). */
+  setEnabled: (enabled: boolean) => Promise<boolean>;
 };
 
 /**
@@ -59,9 +59,15 @@ export function usePushAlerts(): PushAlerts {
     setPending(true);
     setError(null);
     const ports = browserPorts();
-    (enabled ? enablePush(ports) : disablePush(ports))
-      .then(setState)
-      .catch((failure: unknown) => setError(messageFrom(failure)))
+    return (enabled ? enablePush(ports) : disablePush(ports))
+      .then((next) => {
+        setState(next);
+        return true;
+      })
+      .catch((failure: unknown) => {
+        setError(messageFrom(failure));
+        return false;
+      })
       .finally(() => setPending(false));
   }, []);
 

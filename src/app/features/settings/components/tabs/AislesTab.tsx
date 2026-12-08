@@ -12,9 +12,11 @@ import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 import type { SavedValues } from "../../../../../lib/ui/editSheet";
 import { NAME_FIELDS } from "../columns";
+import { useSaved } from "../Saved";
 
 export function AislesTab({ aisles }: { aisles: readonly Aisle[] }) {
   const mutate = useMutate();
+  const saved = useSaved();
   const [order, setOrder] = useState<Aisle[]>(() => aisles.slice());
   useEffect(() => setOrder(aisles.slice()), [aisles]);
   const [editing, setEditing] = useState<Aisle | null>(null);
@@ -26,6 +28,7 @@ export function AislesTab({ aisles }: { aisles: readonly Aisle[] }) {
     setOrder(next);
     try {
       await mutate(() => reorderAisles({ data: { ids: next.map((aisle) => aisle.id) } }));
+      saved();
     } catch (error) {
       setOrder(previous);
       toastError("Could not reorder aisles", error);

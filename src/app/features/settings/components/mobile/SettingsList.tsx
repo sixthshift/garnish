@@ -5,6 +5,7 @@ import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ChevronRight } from "../../../../../components/ui/icons";
+import { SavedProvider, useSavedStatus } from "../Saved";
 import type { SettingsSectionId } from "../settingsSections";
 
 /** One row of the list: the place, its tile, and the number beside it, if it has one. */
@@ -134,6 +135,7 @@ export function SettingsList({ groups, footer }: { groups: SettingsListGroup[]; 
  * search held at the top), so it passes `bare`.
  */
 export function SettingsSectionScreen({ label, bare = false, children }: { label: string; bare?: boolean; children: ReactNode }) {
+  const saved = useSavedStatus();
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4" data-section-screen>
       <Link to="/settings" className="flex min-h-10 items-center gap-1 self-start font-medium text-fg-brand" data-back-to-settings>
@@ -142,8 +144,13 @@ export function SettingsSectionScreen({ label, bare = false, children }: { label
         </span>
         Settings
       </Link>
-      {!bare && <Heading as="h1">{label}</Heading>}
-      {children}
+      {!bare && (
+        <div className="flex items-baseline justify-between gap-4">
+          <Heading as="h1">{label}</Heading>
+          {saved.status}
+        </div>
+      )}
+      <SavedProvider value={saved.flash}>{children}</SavedProvider>
     </div>
   );
 }

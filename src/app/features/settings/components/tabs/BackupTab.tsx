@@ -124,7 +124,14 @@ export function BackupTab() {
             </a>
           </Button>
         </SettingRow>
-        <SettingRow label="Restore" description="Replace everything here with a backup. You'll see what it holds before anything changes.">
+      </SettingsPanel>
+      <LibraryImport />
+      {/* Last on the page and on its own, away from the everyday Download (the design system's settings pattern, Danger zone; decisions.md row 260). Neutral, not red: red is the confirm's (design-language rule 5). */}
+      <SettingsPanel title="Danger zone">
+        <SettingRow
+          label="Restore"
+          description="Replace everything here with a backup. You'll see what it holds before anything changes, and what it replaces is kept on the server as a snapshot."
+        >
           <Button
             type="button"
             variant="outline"
@@ -159,7 +166,6 @@ export function BackupTab() {
         </Message>
       )}
       {check && <RestoreSheet open check={check} busy={busy} onRestore={() => void run()} onCancel={reset} />}
-      <LibraryImport />
     </SettingsColumn>
   );
 }

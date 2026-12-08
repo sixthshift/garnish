@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { type ComponentProps, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { type SettingsGroup, SettingsMenu } from "../../../../../../src/app/features/settings/components/desktop/SettingsMenu";
+import { useSaved } from "../../../../../../src/app/features/settings/components/Saved";
 import { renderInRouter } from "../../../../../helpers/dom";
 import { atDesktop } from "../../../../../helpers/layout";
 
@@ -69,4 +70,26 @@ test("the place shown is the one it is given, and a press asks for another rathe
   expect(onChange).toHaveBeenCalledWith("style");
   // Until the address moves, the place shown stays.
   expect(screen.getByRole("heading", { level: 2, name: "Units" })).toBeTruthy();
+});
+
+/** A setting that saves the moment it changes, as the AI model's dropdown or a statement's switch does. */
+function InstantSetting() {
+  const saved = useSaved();
+  return (
+    <button type="button" onClick={saved}>
+      Change it
+    </button>
+  );
+}
+
+test("a setting that saves at once says Saved beside the section's heading, quietly, rather than in a toast", async () => {
+  const user = userEvent.setup();
+  const withSetting: SettingsGroup[] = [{ label: "Data", sections: [{ value: "ai", label: "AI", content: <InstantSetting /> }] }];
+  await renderInRouter(<Menu groups={withSetting} />);
+
+  const status = screen.getByRole("status");
+  expect(status.textContent).toBe("");
+  await user.click(screen.getByRole("button", { name: "Change it" }));
+  expect(status.textContent).toBe("Saved");
+  expect(status.closest("section")?.querySelector("h2")?.textContent).toBe("AI");
 });

@@ -16,6 +16,7 @@ import {
   offeredNames,
   type StatusModel,
 } from "../../../../../server/ai/client";
+import { useSaved } from "../Saved";
 import { SettingRow, SettingsColumn, SettingsPanel } from "../SettingsPanel";
 
 /** The choice's value for "no model selected": the feature is off until one is. */
@@ -52,12 +53,14 @@ export function modelOptions(row: StatusModel, offered: readonly OfferedModel[] 
 export function ModelChoice({ row, offered, disabled }: { row: StatusModel; offered: readonly OfferedModel[] | null; disabled: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const saved = useSaved();
 
   const choose = async (value: string) => {
     setBusy(true);
     try {
       await chooseAiModel({ data: { use: row.use, model: value === NOT_SELECTED ? null : value } });
       await router.invalidate();
+      saved();
     } catch (error) {
       toastError("Could not choose that model", error);
     } finally {

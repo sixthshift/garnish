@@ -2,6 +2,8 @@
 
 How garnish looks, and why. Six rules. The design system (`@sixthshift/design-system`) supplies the tokens and primitives and documents its own reasoning in `design-system/docs/` — this file records only what garnish decides on top, and where it diverges.
 
+**Before building a new kind of page, read the design system's pattern for it** (Storybook › Patterns, or `design-system/src/stories/patterns/`): List and detail, Forms, Settings, and Errors and status are the ones garnish's pages are. Follow it unless a rule here says otherwise, and record a deliberate divergence under Known divergences below, so it is not later "fixed" back (decisions.md row 260).
+
 Compiled 2026-09-18 from screenshots of every page at 390px and 1440px, against the design system's `visual-hierarchy.md`, `density.md`, `design-philosophy.md` and `responsive.md`.
 
 ## 1. Two surfaces, and only two
@@ -91,10 +93,11 @@ Recorded so they are not silently "fixed":
 
 - **Two-column recipe page.** The system's settled rule is single column, drill-in via routing. The recipe page keeps ingredients sticky beside the method on a desktop, and the print stylesheet depends on it. Decisions 99, 145 and 206.
 - **Two experiences, not one stretched layout.** `responsive.md` names mobile / `sm:` / `lg:` as the adaptive vocabulary. Garnish, as expecting does, splits at the same 64rem but follows it two ways: `useLayout()` where the structure differs and the `mobile:` and `desktop:` variants where only the spacing does; there is no `md:` or `lg:` (decision 206, which replaces the old break at `md:` and decision 145's exception at `lg:`).
+- **From the patterns, kept on purpose** (row 260). A save bar that stands rather than appearing on the first edit (row 259). A confirm, not an undo, for Clear ticked and a cook-log entry's Delete, since the server has no way back for them (row 140). The growing sprig while a page loads, not skeleton rows: it shows only past `pendingMs`, which on a household's own network is seldom. The settings Danger zone (Settings › Backup's Restore, last on the page, on its own) without the pattern's red outline and red button: red is the confirm's (rule 5), and a restore keeps a snapshot of what it replaces, so it confirms with what the backup holds rather than by typing a name.
 - **Six local components the system also ships.** `src/components/ui/` keeps its own `DataTable`, `NumberStepper`, `Markdown`, `Menu`, `Disclosure` and `SaveBar`, each built from the system's pieces, because the library's version does less than garnish needs (decision 180). `DataTable` adds row selection with a bulk Delete, search across every name a row answers to, a ⋯ menu per row, tap-to-open and a virtual list (rows 137, 174, 176, 177). `NumberStepper` takes decimals, 1.5 servings, where the library's is whole numbers only. `Markdown` is a parser with no HTML output and no `react-markdown`, and renders only what a step needs: paragraphs, lists, bold and italic. `NumberStepper` also because the library's opens a phone's numeric keypad, which has no decimal point (still so in 0.13). Weighed against 0.13 (decisions.md row 259): `Menu` opens upward when below would run under the tab bar or a stuck Save bar, which `DropdownMenu`'s flip cannot see, since both sit inside the window, and it opens in a markup test; `Disclosure` is one boxed section with a hint beside its title ("Added 3"), where `Accordion` is a borderless stack of rows with no hint; `SaveBar` is the form's own standing submit, above the tab bar, keeping focus clear of itself, where the library's floats in only while there are unsaved changes. Anything else the system ships — `Steps` among them — is used as it is.
 
 ## Related
 
-- [`decisions.md`](decisions.md) — rows 97, 98, 137, 141, 180, 206, 207, 237, 256, 258 and 259
+- [`decisions.md`](decisions.md) — rows 97, 98, 137, 141, 180, 206, 207, 237, 256, 258, 259 and 260
 - `design-system/docs/visual-hierarchy.md` — the surface system and the axes
 - `design-system/docs/density.md` — the three density modes

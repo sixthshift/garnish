@@ -16,7 +16,7 @@ Two pairs of words, kept apart (decisions.md row 131). **Backup and restore** ar
 
 Only names that match one of these patterns exactly are pruned (`automaticBackupOf`); `garnish-backup-*.zip` and anything else in the folder are never touched.
 
-**Restoring one.** `bun run restore <file.zip>`, or an upload on Settings › Backup behind Mealie's confirm: the sheet names what will be replaced (recipes, cooks, plan entries, list lines) and Restore stays disabled until "I understand this replaces everything" is ticked. Either way:
+**Restoring one.** `bun run restore <file.zip>`, or an upload from Settings › Backup's Danger zone, last on the page, behind Mealie's confirm: the sheet names what will be replaced (recipes, cooks, plan entries, list lines) and Restore stays disabled until "I understand this replaces everything" is ticked. Either way:
 1. The file is read and checked in full — zip, `garnish.json` against the schema, every reference resolved, the version known — before anything is touched. A failure names the problem and writes nothing.
 2. A `.db` snapshot of the current database (`VACUUM INTO`, `backups/garnish-pre-restore-YYYYMMDD-HHmmss.db`) is taken, so a wrong file can be undone by hand. It is a safety net, not a backup the household chooses.
 3. The new images are written to a staging folder of this restore's own (`images.restoring-<snapshot name>-images/`), then `images/` moves beside the snapshot as `garnish-pre-restore-…-images/` (an empty folder when there was none, so the snapshot always has one).

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { ReorderList } from "../../../../components/ui/ReorderList";
 import { useMutate } from "../../../../lib/mutate";
 import { toastError } from "../../../../lib/toast";
+import { useSaved } from "./Saved";
 
 /** The shape both guides' rows share: the house style statement and the planner statement are the same object. */
 export type Statement = { id: string; text: string; enabled: boolean };
@@ -57,6 +58,7 @@ function autosize(el: HTMLTextAreaElement) {
  */
 export function StatementList({ statements, ops, guideName, noteFor }: StatementListProps) {
   const mutate = useMutate();
+  const saved = useSaved();
   const [order, setOrder] = useState<Statement[]>(() => statements.slice());
   useEffect(() => setOrder(statements.slice()), [statements]);
   const [draft, setDraft] = useState("");
@@ -72,6 +74,7 @@ export function StatementList({ statements, ops, guideName, noteFor }: Statement
     setOrder(next);
     try {
       await mutate(() => ops.reorder(next.map((rule) => rule.id)));
+      saved();
     } catch (error) {
       setOrder(previous);
       toastError(`Could not reorder the ${guideName}`, error);
@@ -81,6 +84,7 @@ export function StatementList({ statements, ops, guideName, noteFor }: Statement
   const toggle = async (rule: Statement, enabled: boolean) => {
     try {
       await mutate(() => ops.update(rule.id, { enabled }));
+      saved();
     } catch (error) {
       toastError("Could not change the statement", error);
     }
@@ -91,7 +95,7 @@ export function StatementList({ statements, ops, guideName, noteFor }: Statement
     if (next === "" || next === rule.text) return;
     try {
       await mutate(() => ops.update(rule.id, { text: next }));
-      toast({ intent: "success", title: "Statement saved" });
+      saved();
     } catch (error) {
       toastError("Could not save the statement", error);
     }

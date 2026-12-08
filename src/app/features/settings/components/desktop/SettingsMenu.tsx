@@ -3,6 +3,7 @@ import { Heading } from "@sixthshift/design-system/heading";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { cn } from "@sixthshift/design-system/utils";
 import type { ReactNode } from "react";
+import { SavedProvider, useSavedStatus } from "../Saved";
 
 /** One place in the menu: what it is called, its count if it has one, and what it shows. */
 export type SettingsSection = {
@@ -40,6 +41,7 @@ export function SettingsMenu({
 }) {
   const all = groups.flatMap((group) => group.sections);
   const current = all.find((section) => section.value === value) ?? all[0];
+  const saved = useSavedStatus();
 
   return (
     <div className="grid min-h-[calc(100dvh-var(--top-bar))] grid-cols-[230px_minmax(0,1fr)]">
@@ -83,10 +85,15 @@ export function SettingsMenu({
       </nav>
       {current !== undefined && (
         <section aria-labelledby="settings-section" className="flex min-w-0 flex-col gap-4 px-8 py-6" data-section={current.value}>
-          <Heading as="h2" id="settings-section">
-            {current.label}
-          </Heading>
-          <div className={cn("min-w-0", !current.wide && "max-w-3xl")}>{current.content}</div>
+          <div className={cn("flex items-baseline justify-between gap-4", !current.wide && "max-w-3xl")}>
+            <Heading as="h2" id="settings-section">
+              {current.label}
+            </Heading>
+            {saved.status}
+          </div>
+          <SavedProvider value={saved.flash}>
+            <div className={cn("min-w-0", !current.wide && "max-w-3xl")}>{current.content}</div>
+          </SavedProvider>
         </section>
       )}
     </div>

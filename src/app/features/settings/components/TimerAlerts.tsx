@@ -1,6 +1,7 @@
 import { Message } from "@sixthshift/design-system/message";
 import { Switch } from "@sixthshift/design-system/switch";
 import { usePushAlerts } from "../../../../lib/usePushAlerts";
+import { useSaved } from "./Saved";
 import { SettingRow, SettingsColumn, SettingsPanel } from "./SettingsPanel";
 
 /** What the section says for each state. Pure. */
@@ -20,6 +21,7 @@ export function timerAlertsNote(state: "unsupported" | "off" | "on" | "denied"):
 /** The Alerts tab: one switch, for this device. A state that stops it working is a warning above it, not helper text. */
 export function TimerAlerts() {
   const { state, pending, error, setEnabled } = usePushAlerts();
+  const saved = useSaved();
   const blocked = state === "unsupported" || state === "denied";
   return (
     <SettingsColumn>
@@ -35,7 +37,7 @@ export function TimerAlerts() {
             checked={state === "on"}
             loading={pending}
             disabled={blocked}
-            onCheckedChange={setEnabled}
+            onCheckedChange={(enabled) => void setEnabled(enabled).then((done) => done && saved())}
             data-testid="timer-alerts-switch"
           />
         </SettingRow>
