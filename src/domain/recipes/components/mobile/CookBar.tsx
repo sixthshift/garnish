@@ -99,7 +99,7 @@ export function CookBar({ recipe, servings, choices, resume = false }: CookBarPr
         <Modal size="sm" closable aria-label={`Plan ${recipe.name}`} onOpenChange={(open) => !open && setPlanning(false)}>
           <ModalHeader>Put on the plan</ModalHeader>
           {/* Clear of the home indicator, as the filters sheet's footer is. */}
-          <ModalBody className="max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <ModalBody>
             <PlanPopoverContent recipe={recipe} onChoose={(date, chosen) => void planTo(date, chosen)} />
           </ModalBody>
         </Modal>

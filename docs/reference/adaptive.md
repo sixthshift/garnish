@@ -75,7 +75,7 @@ Part of the reference: what is true, stated tersely. [features/adaptive.md](../f
 Row 208.
 
 - **What is pressed most sits in the thumb's half:** Start cooking, the trolley bar, the library's search, the sprig.
-- **Choices open as sheets from the bottom,** using the design system's `Modal`, which becomes a bottom sheet under 640px. Each sheet pads its last part for `env(safe-area-inset-bottom)` itself.
+- **Choices open as sheets from the bottom,** using the design system's `Modal`, which becomes a bottom sheet below its `narrow` line (64rem, set once in `src/styles.css`) and pads itself for `env(safe-area-inset-bottom)`. A class that changes with the sheet is `narrow:` or `not-narrow:`.
 - **`SwipeRow`** (`src/components/ui/SwipeRow.tsx`, logic in `src/lib/ui/swipeRow.ts`):
   - a drag counts after 8px, and only when it moved more across than down (`swipeAxis`);
   - the row follows the finger only towards a side with an action (`swipeOffset`);

@@ -75,7 +75,7 @@ export function PlanAddSheet({
     // not jump as a search's results come and go. Its own height, not the
     // viewport's, is what counts on iOS: the keyboard covers the page there
     // rather than shrinking it, so dvh does not move when it opens.
-    <Modal size="md" align="top" aria-label={`Adding to ${day}`} className="max-sm:h-[92dvh]" onOpenChange={(open) => !open && onClose()}>
+    <Modal size="md" align="top" aria-label={`Adding to ${day}`} className="narrow:h-[92dvh]" onOpenChange={(open) => !open && onClose()}>
       <ModalHeader className="flex-row items-center gap-3 space-y-0 pb-3">
         <div className="min-w-0 flex-1">
           <Caption className="font-semibold text-fg-brand uppercase tracking-wider">Adding to</Caption>
@@ -86,7 +86,7 @@ export function PlanAddSheet({
         </Button>
       </ModalHeader>
       {/* Clear of the home indicator, as the filters sheet's footer is. */}
-      <ModalBody className="flex flex-col gap-3 pt-0 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-testid="plan-add-sheet">
+      <ModalBody className="flex flex-col gap-3 pt-0" data-testid="plan-add-sheet">
         <PlanAddForm
           date={date}
           busy={busy}

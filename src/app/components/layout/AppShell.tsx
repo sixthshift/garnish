@@ -43,22 +43,8 @@ function NavigationProgress() {
   );
 }
 
-/**
- * The design system's `bootstrapTheme`, guarded: it reads `localStorage`
- * outside a try, so storage the browser blocks would throw and take the
- * shell down. That is in the external package and cannot be fixed here; with
- * storage blocked the theme stays as the boot script painted it.
- */
-export function bootstrapThemeSafely(bootstrap: () => () => void = bootstrapTheme): () => void {
-  try {
-    return bootstrap();
-  } catch {
-    return () => {};
-  }
-}
-
 export function AppShell() {
-  useEffect(() => bootstrapThemeSafely(), []);
+  useEffect(() => bootstrapTheme(), []);
   // The address and the screen decide these only once the page is the
   // browser's: the shell is the same for every address (row 169).
   const hydrated = useHydrated();

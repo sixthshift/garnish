@@ -77,7 +77,7 @@ export function FiltersSheet({ count, sort, dir, onSortChange, onRandom, onClear
         )}
       </ModalBody>
       {/* Clear of the home indicator, as the tab bar and cook footer are. */}
-      <ModalFooter className="max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <ModalFooter>
         <Button type="button" variant="solid" intent="brand" className="w-full" onClick={onClose}>
           {count === 1 ? "Show 1 recipe" : `Show ${count} recipes`}
         </Button>

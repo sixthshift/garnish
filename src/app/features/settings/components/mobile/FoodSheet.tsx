@@ -61,7 +61,7 @@ export function FoodSheet({ food, link, aisles, usage, onPatch, onClose, onEditA
   return (
     <Modal size="md" closable onOpenChange={(open) => !open && onClose()}>
       <ModalHeader>{food.name}</ModalHeader>
-      <ModalBody className="flex flex-col gap-5 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <ModalBody className="flex flex-col gap-5">
         <Field label="Also called">
           <div className="flex flex-wrap items-center gap-1.5" data-testid="food-aliases">
             {food.aliases.map((alias) => (

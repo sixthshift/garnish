@@ -151,7 +151,7 @@ function LineSheet({
   return (
     <Modal size="md" closable aria-label={`${found.label}, where it came from`} onOpenChange={(next) => !next && onClose()}>
       <ModalHeader>{flag !== null ? "Check this line" : "Where it came from"}</ModalHeader>
-      <ModalBody className="flex flex-col gap-4 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-testid="line-source">
+      <ModalBody className="flex flex-col gap-4" data-testid="line-source">
         {context !== undefined && (
           <section className="flex flex-col gap-2" aria-label="On the page">
             <Muted as="p" className="text-xs font-medium uppercase tracking-wide">

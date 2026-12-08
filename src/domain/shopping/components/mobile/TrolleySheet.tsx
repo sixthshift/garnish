@@ -31,7 +31,7 @@ export function TrolleySheet({
   offline: boolean;
 }) {
   return (
-    <Modal size="md" closable aria-label="In the trolley" className="max-sm:max-h-[85dvh]" onOpenChange={(open) => !open && onClose()}>
+    <Modal size="md" closable aria-label="In the trolley" className="narrow:max-h-[85dvh]" onOpenChange={(open) => !open && onClose()}>
       <ModalHeader>In the trolley · {items.length}</ModalHeader>
       <ModalBody className="flex flex-col gap-2">
         <Muted as="p" className="text-sm">
@@ -44,7 +44,7 @@ export function TrolleySheet({
         </ul>
       </ModalBody>
       {/* Clear of the home indicator, as the filters sheet's footer is. */}
-      <ModalFooter className="max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <ModalFooter>
         <Button type="button" variant="outline" intent="neutral" className="w-full" disabled={busy || offline} onClick={onClear}>
           Clear the trolley
         </Button>

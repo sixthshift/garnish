@@ -38,7 +38,7 @@ export function CommandSheet({ onClose, today: fixedToday }: { onClose: () => vo
     // is the box, which a focus of our own could only race (the plan's add
     // sheet's two frames lose to it in a real browser). The scrim above the
     // sheet, Esc and a done command close it.
-    <Modal size="md" align="top" className="max-sm:h-[92dvh]" onOpenChange={(open) => !open && onClose()}>
+    <Modal size="md" align="top" className="narrow:h-[92dvh]" onOpenChange={(open) => !open && onClose()}>
       <ModalHeader className="pb-3">Plan, add or find</ModalHeader>
       <div className="flex flex-col gap-3 px-6 pb-2">
         <TextInput
@@ -75,7 +75,7 @@ export function CommandSheet({ onClose, today: fixedToday }: { onClose: () => vo
         </fieldset>
       </div>
       {/* Clear of the home indicator, as the plan's add sheet is. */}
-      <ModalBody className="flex flex-col gap-2 px-4 max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <ModalBody className="flex flex-col gap-2 px-4">
         <CommandList
           id={listId}
           options={options}

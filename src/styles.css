@@ -6,6 +6,13 @@
    after the theme import, and stays unlayered so it outranks the library. */
 @import "./styles/theme.css";
 
+/* The design system's phone line, moved to garnish's (decisions.md row 206):
+   below 64rem a Modal is a bottom sheet and a Sheet fills the screen, as the
+   phone layout does everywhere else. The library's own default is 40rem.
+   Write `narrow:` and `not-narrow:` for anything that changes with the
+   sheet; `mobile:` and `desktop:` remain for the page's two layouts. */
+@custom-variant narrow (@media (width < 64rem));
+
 /* The two experiences (decisions.md row 206, src/lib/layout.ts): `mobile:` and
    `desktop:` follow <html data-layout>, which a boot script sets before the
    first paint on the same line `useLayout()` follows. Use them for a small

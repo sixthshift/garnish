@@ -11,9 +11,10 @@
  * face. Component tokens
  * (tier 3, `--button-bg` and friends) are left alone: nothing here re-wires a
  * component, it only changes what the meanings resolve to — with five
- * exceptions, the off Switch's track, the neutral soft Badge, the disabled
- * brand Button, the selected Tab, the pressed Toggle and the ProgressBar's
- * track, at the end of the file.
+ * exceptions, the off Switch's track, the neutral soft Badge, the selected
+ * Tab, the pressed Toggle and the ProgressBar's track, at the end of the
+ * file. (A disabled solid Button was a sixth until 0.13, which greys it at
+ * full opacity itself.)
  *
  *   brand     teal     (a deep blue-green: #2c666c fills in light, #4ba5a9 in dark)
  *   neutrals  earth    (warm paper instead of cool slate)
@@ -358,18 +359,6 @@ h1 {
   --badge-bg: var(--bg-subtle-pressed);
 }
 
-/* The disabled primary Button. The library dims any disabled button to half
-   opacity, which on a brand fill left a muddy teal: in dark, dark text at
-   2.5:1 on it. A primary action that cannot be pressed yet is not the primary
-   action yet (rule 5), so it drops the brand for the neutral tint's pressed step,
-   with the subtle text read on it at full opacity: 4.07:1 in light, 4.85:1
-   in dark, the label legible while the grey says "not yet". */
-.btn[data-variant="solid"][data-intent="brand"]:disabled {
-  --button-bg: var(--bg-subtle-pressed);
-  --button-fg: var(--fg-subtle);
-  opacity: 1;
-}
-
 /* The selected Tab. The library fills it `--bg-brand-pressed`: dark teal in
    light and a bright cyan pill in dark, brand as emphasis on a control that
    is not the page's action. It takes the one selected look every toggle and
@@ -393,10 +382,10 @@ h1 {
   --toggle-border: var(--intent-solid-bg);
 }
 
-/* The ProgressBar's track. The library paints it `--bg-strong`, the inverse
-   surface: near-black in light, and in dark a cream bar, so the part of the
-   shopping list still to buy was the brightest thing on the page and the
-   teal of what is done sat dimmer than it. It takes the neutral tint's
+/* The ProgressBar's track. The library painted it `--bg-strong`, the inverse
+   surface, so the part of the shopping list still to buy was the brightest
+   thing on the page; since 0.13 it is `--border-subtle`, earth-200 on an
+   earth-100 page, 1.1:1 in light, so the track all but disappears. It takes the neutral tint's
    pressed step instead, one past the page and a card in both modes
    (earth-300 in light, earth-800 in dark), the track Home's ProgressRing draws too, so
    the fill is what stands out. */

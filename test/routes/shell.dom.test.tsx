@@ -1,3 +1,4 @@
+import { bootstrapTheme } from "@sixthshift/design-system/hooks";
 // What the address and the screen decide in the shell, drawn once the page is
 // the browser's (decisions.md rows 169, 206): a recipe being cooked is fullscreen, a phone
 // gets the tab bar and a desktop the top bar, a task hides the phone's tab
@@ -11,7 +12,7 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { AppShell, bootstrapThemeSafely } from "../../src/app/components/layout/AppShell";
+import { AppShell } from "../../src/app/components/layout/AppShell";
 import { atDesktop, resizeTo } from "../helpers/layout";
 
 function shellAt(path: string) {
@@ -98,12 +99,24 @@ test("crossing the line keeps the page mounted: the same element, not a fresh on
   expect(screen.getByRole("heading", { name: "/" })).toBe(before);
 });
 
+// The design system has caught this itself since 0.13; garnish's guard went with it.
 test("blocked storage in the design system's theme bootstrap does not take the shell down", () => {
-  const cleanup = bootstrapThemeSafely(() => {
-    throw new DOMException("blocked", "SecurityError");
+  const own = Object.getOwnPropertyDescriptor(window, "localStorage");
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    get() {
+      throw new DOMException("blocked", "SecurityError");
+    },
   });
-  expect(cleanup).toBeTypeOf("function");
-  expect(() => cleanup()).not.toThrow();
+  try {
+    let cleanup: () => void = () => {};
+    expect(() => {
+      cleanup = bootstrapTheme();
+    }).not.toThrow();
+    expect(() => cleanup()).not.toThrow();
+  } finally {
+    if (own) Object.defineProperty(window, "localStorage", own);
+  }
 });
 
 describe("on a desktop", () => {

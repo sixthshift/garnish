@@ -36,7 +36,12 @@ export function CommandPalette({ onClose, today: fixedToday }: { onClose: () => 
   };
 
   return (
-    <Modal align="top" aria-label="Command bar" onOpenChange={(open) => !open && onClose()} className="sm:top-[11vh] sm:w-[min(42.5rem,90vw)] shadow-lg">
+    <Modal
+      align="top"
+      aria-label="Command bar"
+      onOpenChange={(open) => !open && onClose()}
+      className="not-narrow:top-[11vh] not-narrow:w-[min(42.5rem,90vw)] shadow-lg"
+    >
       <div className="flex items-center gap-3 border-b border-border-normal px-4 py-3.5">
         <span className="text-fg-subtle">
           <SearchIcon size={18} />

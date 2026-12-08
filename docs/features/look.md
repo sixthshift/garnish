@@ -83,7 +83,7 @@ The choice is per device: Light, Dark or System, in Settings › Appearance (`Th
 Three pieces keep that attribute right:
 
 1. **The inline script** in the root route's head (`themeScript` in `src/routes/root.tsx`, row 155) reads the saved choice before the body is parsed and sets `data-theme`, resolving System from the OS's `prefers-color-scheme`. Without it a dark-mode phone would paint the shell light and then flip. The server cannot know the choice, so `<html>` carries `suppressHydrationWarning` for its own attributes.
-2. **`bootstrapTheme()`**, from the design system's hooks, runs once in `AppShell`'s effect. From then on it follows changes: the OS switching to dark while System is chosen, or the choice being changed in another tab. It reads `localStorage` without a `try`, so where the browser blocks storage it would throw and take the whole shell down; `AppShell` calls it through `bootstrapThemeSafely`, which catches that and leaves the theme as the head script painted it.
+2. **`bootstrapTheme()`**, from the design system's hooks, runs once in `AppShell`'s effect. From then on it follows changes: the OS switching to dark while System is chosen, or the choice being changed in another tab. Where the browser blocks storage it leaves the theme as the head script painted it; the design system has caught that itself since 0.13, and a test in `test/routes/shell.dom.test.tsx` blocks storage to keep it so.
 3. **The toggle** writes the choice twice on purpose: through garnish's preference (so `usePref` readers update) and through the design system's `setTheme` (so the page repaints at once).
 
 In dark mode the page is the darkest surface and a card sits half a step lighter (`earth-925`, row 139), as in the real world a raised surface catches more light. The browser's own chrome colour (`theme-color`) is set twice in `Document.tsx`, once per scheme, and in the web manifest, as literal hex, because neither can read CSS.
@@ -117,11 +117,10 @@ Where each is used, and why, is in [design-language.md › Typography](../design
 - **A colour is written as a hex value or a palette step in a component.** It would not follow dark mode. Components use the semantic tokens only.
 - **A design-system upgrade renames or drops a token.** `theme.css` sets tokens by name; if a component stops reading one, garnish's setting no longer reaches it and the component quietly takes the design system's default. Check the theme after every upgrade.
 
-The owner wants to know where `@sixthshift/design-system` is itself the cause of a weaker look. Two are about colour and one about storage; the four about sheets and the layout machinery are in [adaptive.md › Limits](adaptive.md#10-limits-and-where-the-design-system-makes-it-weaker).
+The owner wants to know where `@sixthshift/design-system` is itself the cause of a weaker look. Two are about colour; the one about the layout machinery is in [adaptive.md › Limits](adaptive.md#10-limits-and-where-the-design-system-makes-it-weaker).
 
-1. **Six component colours had to be overridden** (the end of `theme.css`), each because a token pointed at a surface that is the page itself or at the brand, or kept a look the library had dropped elsewhere: the off `Switch`'s track and the neutral soft `Badge`'s fill were `--bg-subtle`, the page colour, so they vanished on the page; the selected `Tab` was brand, against the one-selected-look rule; a pressed `Toggle` kept the pale wash 0.13 took off `ToggleGroup`; the `ProgressBar`'s track was `--bg-strong`, so in dark the part still to buy was the brightest thing on the shopping page; and a disabled brand `Button` went to a muddy half-opacity teal. *In the design system:* point these at a step one past the page (`--bg-subtle-pressed`) by default, and give a disabled primary button a neutral fill rather than opacity.
+1. **Five component colours are overridden** (the end of `theme.css`), each because a token pointed at a surface that is the page itself or at the brand, or kept a look the library had dropped elsewhere: the off `Switch`'s track and the neutral soft `Badge`'s fill were `--bg-subtle`, the page colour, so they vanished on the page; the selected `Tab` was brand, against the one-selected-look rule; a pressed `Toggle` kept the pale wash 0.13 took off `ToggleGroup`; and the `ProgressBar`'s track, `--bg-strong` until 0.13 and now `--border-subtle`, about 1.1:1 against the page in light, so the track barely shows. A disabled brand `Button` was a sixth until 0.13 greyed it at full opacity itself. *In the design system:* point the switch, the badge and the track at a step one past the page (`--bg-subtle-pressed`) by default, and give a single `Toggle` the solid fill `ToggleGroup` has.
 2. **The palette garnish's tokens name is no longer shipped.** Linen 0.6.0 dropped the teal (shipped as `emerald`) and the earth scales, so `theme.css` redeclares both. That is fine for a re-skin, but it means the theme carries its own palette and must be kept by hand.
-3. **`bootstrapTheme` trusts storage.** It reads `localStorage` outside a `try`, so a browser that blocks site data throws from it. garnish guards the call (`bootstrapThemeSafely` in `AppShell`, tested in `test/routes/shell.dom.test.tsx`), but every app using the hook needs the same guard. *In the design system:* wrap its storage reads and fall back to the system's scheme, as garnish's own head script does.
 
 ---
 
@@ -132,7 +131,7 @@ src/styles.css                           the design system's theme import and @s
 src/styles/theme.css                     garnish's palette, semantic tokens (light, dark), fonts, the five overrides
 src/routes/root.tsx                      the theme script in the head
 src/app/pages/Document.tsx               <html suppressHydrationWarning>, theme-color metas, the body's colours
-src/app/components/layout/AppShell.tsx   bootstrapThemeSafely: bootstrapTheme, guarded against blocked storage
+src/app/components/layout/AppShell.tsx   runs bootstrapTheme once
 src/lib/prefs.ts                         prefs.theme
 src/app/features/settings/components/ThemeToggle.tsx   Light / Dark / System
 src/components/ui/                       local primitives built from the design system's pieces

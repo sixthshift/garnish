@@ -141,7 +141,7 @@ export function AddToShoppingSheetContent({ recipe, onAdd, onCancel, busy = fals
         )}
       </ModalBody>
       {/* Clear of the home indicator, as the filters sheet's footer is. */}
-      <ModalFooter className="max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      <ModalFooter>
         <Button type="button" variant="ghost" intent="neutral" disabled={busyAdding} onClick={onCancel}>
           Cancel
         </Button>

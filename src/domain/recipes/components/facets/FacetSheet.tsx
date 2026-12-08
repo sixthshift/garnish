@@ -77,8 +77,8 @@ export function FacetSheet({ name, facets, onClose }: { name: string; facets: Fa
         ))}
       </ModalBody>
       {/* Clear of the home indicator, as the filters sheet is. */}
-      <ModalFooter className="max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <Button type="button" variant="solid" intent="brand" className="w-full sm:w-auto" onClick={close}>
+      <ModalFooter>
+        <Button type="button" variant="solid" intent="brand" className="w-full not-narrow:w-auto" onClick={close}>
           Done
         </Button>
       </ModalFooter>
