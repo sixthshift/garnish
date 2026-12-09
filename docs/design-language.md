@@ -1,8 +1,8 @@
 # Design language
 
-How garnish looks, and why. Six rules. The design system (`@sixthshift/design-system`) supplies the tokens and primitives and documents its own reasoning in `design-system/docs/` — this file records only what garnish decides on top, and where it diverges.
+How garnish looks, and why. Six rules. The design system (`@sixthshift/design-system`) supplies the tokens and primitives and documents its own rules in the guide it ships, `node_modules/@sixthshift/design-system/docs/guide/README.md` — this file records only what garnish decides on top, and where it diverges.
 
-**Before building a new kind of page, read the design system's pattern for it** (Storybook › Patterns, or `design-system/src/stories/patterns/`): List and detail, Forms, Settings, and Errors and status are the ones garnish's pages are. Follow it unless a rule here says otherwise, and record a deliberate divergence under Known divergences below, so it is not later "fixed" back (decisions.md row 260).
+**Before building a new kind of page, read the design system's pattern for it** (`node_modules/@sixthshift/design-system/src/stories/patterns/`, starting at `Overview.mdx`, or Storybook › Patterns): List and detail, Forms, Settings, and Errors and status are the ones garnish's pages are. Follow it unless a rule here says otherwise, and record a deliberate divergence under Known divergences below, so it is not later "fixed" back (decisions.md row 260).
 
 Compiled 2026-09-18 from screenshots of every page at 390px and 1440px, against the design system's `visual-hierarchy.md`, `density.md`, `design-philosophy.md` and `responsive.md`.
 
@@ -42,7 +42,7 @@ The design system's three modes, assigned:
 | Recipes index, plan, shopping | **Scan** — rows with whitespace between groups |
 | Settings reference tables | **Browse** — single-line rows, `text-sm`, minimal padding |
 
-Mixing two on one surface is the "rhythm jolt" `density.md` exists to prevent. A page that needs both has two jobs.
+Mixing two on one surface is what the guide's "One density per page" (`layout/hierarchy.md`) exists to prevent. A page that needs both has two jobs.
 
 ## 4. One measure, one header
 
@@ -100,5 +100,5 @@ Recorded so they are not silently "fixed":
 ## Related
 
 - [`decisions.md`](decisions.md) — rows 97, 98, 137, 141, 180, 206, 207, 237, 256, 258, 259, 260 and 261
-- `design-system/docs/visual-hierarchy.md` — the surface system and the axes
-- `design-system/docs/density.md` — the three density modes
+- `node_modules/@sixthshift/design-system/docs/guide/layout/hierarchy.md` — the two surfaces, the type ramp, colour and the density modes
+- `node_modules/@sixthshift/design-system/docs/guide/principles.md` — the rules every page follows

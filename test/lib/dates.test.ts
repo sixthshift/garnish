@@ -47,12 +47,24 @@ describe("the rule", () => {
 
   // The design system's guide: format through `/date-time`, never by hand.
   // `src/lib/dates.ts` is where garnish does that; the plan's day labels are
-  // written out on purpose (decisions.md row 261).
+  // written out on purpose (decisions.md row 261). The rule reads line by line,
+  // so `toLocaleString` counts too: no file in src/ calls it on a number, so
+  // every call is a date's. One line is allowed by its exact text, a
+  // Diagnostics event's full moment, which keeps its seconds as no formatter
+  // does, and only once; a second call in that file still fails.
+  const handFormatting = /toLocaleDateString|toLocaleTimeString|toLocaleString|Intl\.DateTimeFormat/;
+  const allowed =
+    "src/app/features/settings/components/tabs/DiagnosticsTab.tsx: {`${new Date(event.occurredAt).toLocaleString(LOCALE)} · Garnish ${event.version}`}";
   test("no date is formatted by hand outside src/lib/dates.ts", () => {
     const offenders = walk(join(root, "src"))
-      .filter((path) => /toLocaleDateString|toLocaleTimeString|Intl\.DateTimeFormat/.test(readFileSync(path, "utf8")))
-      .map((path) => relative(root, path))
-      .filter((path) => path !== "src/lib/dates.ts");
-    expect(offenders).toEqual([]);
+      .filter((path) => relative(root, path) !== "src/lib/dates.ts")
+      .flatMap((path) =>
+        readFileSync(path, "utf8")
+          .split("\n")
+          .filter((line) => handFormatting.test(line))
+          .map((line) => `${relative(root, path)}: ${line.trim()}`)
+      );
+    expect(offenders.filter((line) => line !== allowed)).toEqual([]);
+    expect(offenders.filter((line) => line === allowed).length).toBeLessThanOrEqual(1);
   });
 });

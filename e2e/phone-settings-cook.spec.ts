@@ -97,6 +97,15 @@ test("cooking on a phone: the method first, Note and Finish under the thumb, and
   await expect(page.getByRole("heading", { level: 1, name: "How did it go?" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Comment" })).toHaveValue("Noted: Rice caught a little.");
   await expect(page.getByTestId("no-suggestions")).toBeVisible();
+
+  // The review's date is the design system's picker in en-AU (decisions.md row 261): day, month, year, left to right.
+  const madeThis = page.getByRole("region", { name: "Made this" });
+  const [day, month, year] = await Promise.all(["Day", "Month", "Year"].map((part) => madeThis.getByRole("spinbutton", { name: part }).boundingBox()));
+  expect(day && month && year && day.x < month.x && month.x < year.x).toBe(true);
+  await madeThis.getByRole("spinbutton", { name: "Day" }).click();
+  await page.keyboard.type("05032026");
+  await expect(madeThis.getByRole("spinbutton", { name: "Month" })).toHaveAttribute("aria-valuenow", "3");
+
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("cook-bar").getByRole("link", { name: "Start cooking" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

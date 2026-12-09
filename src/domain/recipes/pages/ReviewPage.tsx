@@ -1,11 +1,12 @@
 import { Button } from "@sixthshift/design-system/button";
+import { DatePicker } from "@sixthshift/design-system/date-picker";
+import type { ISODate } from "@sixthshift/design-system/date-time";
 import { FormField } from "@sixthshift/design-system/form-field";
 import { Heading } from "@sixthshift/design-system/heading";
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
 import { toast } from "@sixthshift/design-system/overlay";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
-import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { cn } from "@sixthshift/design-system/utils";
 import { getRouteApi, Link, useNavigate, useRouter } from "@tanstack/react-router";
@@ -151,7 +152,12 @@ export function ReviewPage() {
       <Rating value={rating ?? 0} onChange={(value) => setRatingValue(value === 0 ? null : value)} disabled={busy} />
       <div className="grid grid-cols-2 gap-3">
         <FormField label="Date" required feedback={error ? { message: error, intent: "danger" } : undefined}>
-          <TextInput type="date" value={occurredOn} disabled={busy} aria-label="Date" onChange={(event) => setOccurredOn(event.target.value)} />
+          {/* The design system's picker, in the provider's en-AU: typed day first, its calendar from Monday. */}
+          <DatePicker
+            value={isValidDate(occurredOn) ? (occurredOn as ISODate) : undefined}
+            isDisabled={busy}
+            onValueChange={(date) => setOccurredOn(date ?? "")}
+          />
         </FormField>
         <NumberStepper label="Servings" value={servings} min={1} disabled={busy} onChange={setServings} />
       </div>
