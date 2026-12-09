@@ -16,13 +16,12 @@ const route = getRouteApi("/shopping");
 const currentRestoreGeneration = async (): Promise<number> => (await shoppingGeneration()).generation;
 
 /**
- * The route's own wiring. Reads are the loader's (the service worker's data
- * cache answers them offline); writes are server-first as everywhere else,
- * with one exception: a tick, an untick, a remove or a typed line made with
- * no network — or one whose write fails anyway, `navigator.onLine` being
- * optimistic — goes into the outbox instead, unless the server refused it for
- * good (the line is gone), which re-reads the list instead, and is applied to the rendered
- * list at once. The header says how many are waiting until they land.
+ * The route's own wiring. Reads are the loader's; writes are server-first as
+ * everywhere else, with one exception: a tick, an untick, a remove or a typed
+ * line made with no network (or one whose write fails anyway, `navigator.onLine`
+ * being optimistic) goes into the outbox instead and is applied to the rendered
+ * list at once, unless the server refused it for good (the line is gone), which
+ * re-reads the list. The header says how many are waiting until they land.
  */
 export function ShoppingPage() {
   const { items, packs, units, generation } = route.useLoaderData();

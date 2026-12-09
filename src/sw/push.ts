@@ -1,6 +1,6 @@
 // What a timer push carries, shared by the server that sends it and the
-// worker that shows it. Its own file for the same reason as message.ts: both
-// sides import it and neither should pull the other's code in.
+// worker that shows it. Its own file because both sides import it and neither
+// should pull the other's code in.
 
 /** The payload of one timer push: what the notification says and where a tap goes. */
 export type TimerPush = {

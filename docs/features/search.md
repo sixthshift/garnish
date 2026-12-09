@@ -1,6 +1,6 @@
 # How finding a recipe works
 
-A walkthrough of how the household finds a recipe in garnish, for someone who has to read, run or change it: what happens between pressing a filter on the Recipes page and the cards that come back, and the other places that ask the same question. [reference › API](../reference/api.md) and [reference › Frontend](../reference/frontend.md) are the reference, and [decisions.md](../decisions.md) rows 90 (one query for every "which recipes"), 134 (the filters in the address and, on a phone, in a sheet), 209 and 219 (facets) and 254 (the stemmed, accent-folded name search) record why it was built this way. This page explains how it works. How the page reaches the server at all (the shell, server functions, the service worker) is in [runtime.md](runtime.md).
+A walkthrough of how the household finds a recipe in garnish, for someone who has to read, run or change it: what happens between pressing a filter on the Recipes page and the cards that come back, and the other places that ask the same question. [reference › API](../reference/api.md) and [reference › Frontend](../reference/frontend.md) are the reference, and [decisions.md](../decisions.md) rows 90 (one query for every "which recipes"), 134 (the filters in the address and, on a phone, in a sheet), 209 and 219 (facets) and 254 (the stemmed, accent-folded name search) record why it was built this way. This page explains how it works. How the page reaches the server at all (the shell, server functions) is in [runtime.md](runtime.md).
 
 Each section describes the idea in plain words first and then points to the code. The examples were captured by running the code under vitest against the dev library (`bun run dev:seed`'s twenty recipes, `src/db/dev/`), with long output cut short.
 
@@ -328,7 +328,7 @@ The connector's instructions tell the model to search before it changes or impor
 | Whether the Filters sheet or More tags is open | The component's own state | Lost on navigation, on purpose. |
 | What the desktop's side panel shows | The address, as the root route's `panel` | Not a dependency of the list's loader. |
 | Grid or list view (desktop) | This device's `localStorage`, `garnish.viewMode` | A preference of the device, not of the household (`src/lib/prefs.ts`). Unset, a desktop starts with the grid. |
-| The answers | The router's loader cache, and the service worker's data cache | `listRecipes` is a `GET`, so the service worker keeps the last answer to each exact request and can show it with no connection (see [runtime.md](runtime.md)). A combination of filters never loaded before has no copy. |
+| The answers | The router's loader cache, in the open page only | Nothing is kept on the phone (decisions.md row 263): with no connection the list cannot be read again (see [runtime.md](runtime.md)). |
 | Recipes, tags, foods, facets | The database | `recipe`, `recipe_tag` and `tag`, `part` and `ingredient`, `recipe_facet (recipe_id, layer, value)`. Nothing about searching is stored. |
 
 ---

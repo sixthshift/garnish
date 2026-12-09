@@ -101,11 +101,10 @@ export function pendingItem(entry: Extract<OutboxEntry, { kind: "add" }>, positi
 }
 
 /**
- * `items` as the cook should see them: the last read from the server (or the
- * service worker's cache of it) with every pending write already applied. A
- * tick strikes the row through immediately, a remove takes it off the list,
- * a typed line joins the foot of it, and an entry for a line that is no
- * longer there is simply ignored. Pure.
+ * `items` as the cook should see them: the last read from the server with
+ * every pending write already applied. A tick strikes the row through at once,
+ * a remove takes it off the list, a typed line joins the foot of it, and an
+ * entry for a line that is no longer there is simply ignored. Pure.
  */
 export function applyOutbox(items: readonly ShoppingItem[], queue: readonly OutboxEntry[]): ShoppingItem[] {
   const pending = new Map(queue.map((entry) => [entry.itemId, entry.kind]));

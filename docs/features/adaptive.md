@@ -263,7 +263,7 @@ By convention a drag right does the kind thing (push a plan entry a day, put a s
 
 ### What the server sends
 
-garnish runs in SPA mode (row 169): for every address, the server sends the same frame with a loading sprig, and the browser draws the page. The service worker keeps one copy of that frame and, offline, answers every address with it. So the frame cannot depend on the address (which page is current, whether the bar is hidden) or on the screen. React on the server cannot know the screen anyway.
+garnish runs in SPA mode (row 169): for every address, the server sends the same frame with a loading sprig, and the browser draws the page. So the frame cannot depend on the address (which page is current, whether the bar is hidden) or on the screen. React on the server cannot know the screen anyway.
 
 So before React has taken over the page, `AppShell` draws `ShellBeforeHydration`, the one place in the app where **both** bars are drawn, each hidden by a variant. Captured from a server render of `/shopping`:
 
@@ -273,7 +273,7 @@ So before React has taken over the page, `AppShell` draws `ShellBeforeHydration`
 <nav aria-label="Main" class="fixed inset-x-0 bottom-0 z-app-bar grid grid-cols-7 … desktop:hidden">…the tab bar…</nav>
 ```
 
-No link carries `aria-current`: until React takes over, the places are plain links with none marked (`PlaceLink` in `Nav.tsx`), because the same copy answers every address. This is the one deliberate exception to "never draw both and hide one", and it is safe because the shell has nothing to run.
+No link carries `aria-current`: until React takes over, the places are plain links with none marked (`PlaceLink` in `Nav.tsx`), because the same shell answers every address. This is the one deliberate exception to "never draw both and hide one", and it is safe because the shell has nothing to run.
 
 ### Why there is no flash
 
@@ -291,7 +291,7 @@ The order of events on a cold load:
 
 `useHydrated()` (`src/lib/useHydrated.ts`) is a three-line hook that is false while React is matching the server's markup and true from the render after. The page itself was never drawn on the server, so `useLayout()`'s server answer (`"mobile"`) is only ever seen by markup that does not ask for it. Because the boot script has already set `data-layout`, step 4 draws the same bar that was already showing: what changes is the page arriving in place of the sprig, and the current place being marked.
 
-The bars in the shell do change in one case: a route that hides the bar or is fullscreen (the editor, a recipe while cooking) shows the bar under the sprig on a cold load and drops it at step 4. That is the price of one cached shell for every address.
+The bars in the shell do change in one case: a route that hides the bar or is fullscreen (the editor, a recipe while cooking) shows the bar under the sprig on a cold load and drops it at step 4. That is the price of one shell for every address.
 
 ---
 
@@ -315,7 +315,7 @@ All the storage reads are wrapped so a blocked or full storage falls back to the
 - **A part draws both layouts and hides one with CSS.** It works on screen, but the hidden half mounts, runs its effects and may fetch. The tests cannot catch this in general; review has to. The phone's recipe tabs are a deliberate exception of a different kind: both tabs are drawn and the other hidden so that a printout has the whole recipe.
 - **Someone writes `md:` or `lg:`.** `test/app/layout.test.ts` fails, naming the file and the class.
 - **A `mobile/` file imports from `desktop/`.** The same test fails, naming the import.
-- **The address or the screen is read in the frame before hydration.** The shell would then differ by address, and offline the single cached copy would show the wrong thing on every page except `/`. Anything the frame decides from the address waits for `useHydrated()`; `e2e/offline.spec.ts` and `e2e/typing.spec.ts` hold this (row 169).
+- **The address or the screen is read in the frame before hydration.** The shell would then differ by address, which row 169 rules out, and a place marked in it would be left in place by React after hydration, marking the wrong place. Anything the frame decides from the address waits for `useHydrated()`; `e2e/typing.spec.ts` holds the hydration side of this (row 169).
 - **The layout flashes.** If the boot script were removed or failed, the first paint would show both bars, since neither variant would match, until React ran. It is wrapped in `try`, so a failure leaves the attribute unset rather than throwing.
 - **State lost on a resize.** Crossing the line keeps the page mounted, but a part that `useLayout()` swaps is replaced, so what it held goes: the chosen chip captured in section 4, or an open menu inside the phone's list. Starting or leaving cooking remounts the whole page, since cooking draws no frame. This rarely matters on real devices, since a phone never crosses the line and an iPad does only when turned.
 - **Something stuck to the foot hides under the tab bar.** It should position itself from `--app-bar` (and `--app-bar-rise` for the sprig), never from a hard-coded height.

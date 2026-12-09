@@ -29,7 +29,7 @@ Part of the reference: what is true, stated tersely. [features/adaptive.md](../f
   - the library's filters inline or in a sheet;
   - the plan's picker or its sheet.
 - **Never draw both and hide one.** The hidden one would mount, run its effects and fetch. Two exceptions:
-  - the shell before hydration draws both bars, each hidden by its variant: it has nothing to run, and offline one cached copy answers every address (row 169);
+  - the shell before hydration draws both bars, each hidden by its variant: it has nothing to run, and the server sends the same shell for every address (row 169);
   - the phone recipe page's two tabs are both drawn, so a printout has the whole recipe.
 - **Adjustments with the variants.** The same parts spaced or sized differently use `mobile:` and `desktop:` (`p-4 desktop:p-6`). A variant outranks a bare breakpoint, so a width inside one layout is stacked after it: `desktop:xl:table-cell`.
 - **No `md:` or `lg:`.** `test/app/layout.test.ts` reads every `.ts`, `.tsx` and `.css` under `src/` and fails on one. Container queries (`@md:`) and token names (`--radius-md`) are allowed.

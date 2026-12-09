@@ -1,6 +1,6 @@
 # How the library works
 
-A walkthrough of the library, garnish's built-in field guide, for someone who has to read, run or change its code: where an article is written, how it reaches the screen, how it is found, how it reads offline, and how the household's own recipes appear beside it. [reference › Library](../reference/library.md) is the reference. Its decisions are rows 231 to 234, 236, 237 and 254 of [decisions.md](../decisions.md). What the library *teaches*, its chapters, sources and voice, is in [library-contents.md](../library-contents.md) and [library-lessons.md](../library-lessons.md), and this page does not repeat it.
+A walkthrough of the library, garnish's built-in field guide, for someone who has to read, run or change its code: where an article is written, how it reaches the screen, how it is found, how its content is loaded in pieces, and how the household's own recipes appear beside it. [reference › Library](../reference/library.md) is the reference. Its decisions are rows 231 to 234, 236, 237 and 254 of [decisions.md](../decisions.md). What the library *teaches*, its chapters, sources and voice, is in [library-contents.md](../library-contents.md) and [library-lessons.md](../library-lessons.md), and this page does not repeat it.
 
 Each section describes the idea in plain words first and then points to the code. The counts and outputs below were captured by running the real code in a scratch test against the content as it stands (5 December 2026), with long output cut short where marked.
 
@@ -10,7 +10,7 @@ A note on the word: elsewhere in garnish "library" also means the household's ow
 
 ## 1. The idea in one paragraph
 
-garnish ships with a cookery textbook: 690 articles on how cooking works, the ingredients, the methods, the equipment and the reference tables, arranged in sixteen chapters. Most of the articles that teach a method end in one to three **practice recipes**. The household reads it; nobody edits it. Because it never changes at home, it is not kept in the database at all. **Every article is a piece of TypeScript in the source code**, bundled into the app like any other code, so it arrives with an update, is never backed up or restored, and reads offline once the app is installed (row 231). The library touches household data in two places: an article about a food, such as beef shin, lists the household's recipes that use that food, and a practice recipe can be saved as one of the household's own with **Save to my recipes**.
+garnish ships with a cookery textbook: 690 articles on how cooking works, the ingredients, the methods, the equipment and the reference tables, arranged in sixteen chapters. Most of the articles that teach a method end in one to three **practice recipes**. The household reads it; nobody edits it. Because it never changes at home, it is not kept in the database at all. **Every article is a piece of TypeScript in the source code**, bundled into the app like any other code, so it arrives with an update and is never backed up or restored (row 231). The library touches household data in two places: an article about a food, such as beef shin, lists the household's recipes that use that food, and a practice recipe can be saved as one of the household's own with **Save to my recipes**.
 
 ---
 
@@ -291,15 +291,15 @@ Nothing about the library search goes to the server or the database.
 
 ---
 
-## 5. How the content is bundled, loaded lazily and kept offline
+## 5. How the content is bundled and loaded lazily
 
 **Bundled, in pieces.** The articles are ordinary modules, so Vite bundles them at build time. They are large: when the library was one chunk, it was about 3.3 MB (0.8 MB with Brotli), and opening any article downloaded all 690. Now the build has the index, about half a megabyte, which is all the contents, shelves and search need, and one chunk for each of the forty content files, fetched only when an article in it is opened. The compressed copies are served by Nitro according to the browser's `Accept-Encoding`. The three traced engravings are another 220 KB of source (`components/diagrams/traced/`).
 
 **Loaded lazily.** The route tree is part of the app's main bundle, so anything a route file imports at the top is downloaded by every page. Each library route therefore imports the library inside its loader with `await import("../library")`, and its page component with `lazyRouteComponent`. Vite splits a dynamic import into its own chunk, so the index is fetched only when someone first opens a library page, and a content file only when one of its articles is opened (`loadEntry`). Two other places need the index and also import it dynamically: the food sheet and food details in Settings › Foods (`useLibrary` in `src/app/features/settings/components/food/useLibrary.ts`), which show "In the library". Nothing outside `src/domain/library/` imports the content statically.
 
-**Kept offline.** The service worker (see [runtime.md](runtime.md)) precaches every file the client build emits (`precacheList` in `src/sw/plugin.ts`), and the index and every content chunk are among them, so all of the library is on the phone, not only the articles already opened. Installed, the app already has the whole library on the phone before it is first opened, and the worker answers `/assets/…` requests from that cache first. Every page address gets the same cached shell (SPA mode, row 169), so `/library/braising` opens with no connection at all. What may be missing offline is only the household's side: `listFoods`, `listFoodLinks` and `listRecipes` are GET server functions, which the worker tries on the network and falls back to its data cache for; a food article whose answers were never cached reads without "Your recipes".
+**Not kept offline.** garnish keeps no copy of itself on the phone (row 263; see [runtime.md](runtime.md)), and the library is no exception. The index and the content chunks come from the server when they are first needed, and between visits the browser's own HTTP cache keeps them, as it keeps every built file. An open page keeps what it has already loaded, so with the connection gone an article in a content file already fetched still opens, without "Your recipes", since `listFoods`, `listFoodLinks` and `listRecipes` need the server; an article in a file not yet fetched, like any page the app moves to offline, says "You are offline".
 
-A new build means a new precache: the old copy of the library is dropped when the new worker activates. The content is never "out of date" on a device for longer than the app itself is.
+A new build names its chunks anew. A page left open across a deploy that reaches for a chunk it has not loaded finds it gone and reloads itself onto the new build ([runtime.md › After a deploy](runtime.md#after-a-deploy)), so the content on a device is never older than the build the page is running.
 
 ---
 
@@ -354,7 +354,7 @@ What no test can check is whether the prose is true. Row 232 handles that editor
 | Reading type | `src/styles/theme.css`, `src/styles.css`, the font package | no | a code change |
 | A food's hand-made link to an article | `food_library` table, `038_food_library.sql` (row 233) | **yes**, on the food | Settings › Foods |
 | Search text, view | the address, `?q=` and `?view=az` | no | typing |
-| The content on a device | the service worker's precache | no | each new build |
+| The content on a device | the browser's HTTP cache, a chunk once it has been fetched | no | each new build |
 
 Nothing in the database refers to an article except `food_library.entry`, a slug with no foreign key. If an article is later renamed or removed, a link to its old slug is passed over and the food falls back to matching by its names.
 

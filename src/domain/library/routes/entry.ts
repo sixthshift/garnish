@@ -23,8 +23,7 @@ export type LibraryEntryData = {
  * asked of the server is the household's side, the recipes made with what the entry is
  * about, matched through the household's foods by the names it goes by, or by
  * the household's own links where it has corrected a match (row 233).
- * Offline that ask fails and the page reads without it (the library is
- * cached whole with the app).
+ * When that ask fails the page reads without it.
  */
 export const libraryEntry = createRoute({
   getParentRoute: () => library,

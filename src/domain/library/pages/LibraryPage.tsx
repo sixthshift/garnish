@@ -22,7 +22,6 @@ const memberCount = (entry: AnyEntry) => {
  * scroll, the chapters under their parts, then the shelves. On a phone the shelves are lists
  * of rows, Ingredients its outermost families; a desktop's is its own
  * design, for now the index, every entry A to Z (`DesktopLibrary`, row 207).
- * Everything ships with the page, so it reads offline as well as on.
  */
 export function LibraryPage() {
   const { q = "", view } = route.useSearch();

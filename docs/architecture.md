@@ -39,7 +39,7 @@ src/
   app/             the app itself: pages/ (Document, Root, RouteStates), components/layout/ (AppShell, Frame, Nav), mobile/ and desktop/ fillings for the frame's slots, model/, and features/settings/
   components/      what unrelated sections or the shell share: Page, recipe/, shopping/, ui/ (local primitives and icons)
   lib/             generic utilities and shared browser plumbing; lib/ui/ the logic behind components/ui
-  sw/              the service worker, what the page and server share with it, and its Vite plugin
+  sw/              the service worker (timer notifications), the push payload the server shares with it, and its Vite plugin
   styles/          theme.css, the Garnish theme over the design system's tokens
   router.tsx, server.ts (shell mode first, then boot, then Start), start.ts (request middleware)
 public/            manifest.webmanifest (with the share target), icons

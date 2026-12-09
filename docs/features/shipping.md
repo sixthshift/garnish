@@ -34,7 +34,7 @@ Everything below is detail on that paragraph.
  │                                 /data  ◀── bind mount ──  ./data on the host (or GARNISH_DATA_DIR)      │
  │                                          garnish.db (+ -wal, -shm)   images/   backups/                 │
  └────────────────────────────────────────────────────────────────────────────────────────────────────────┘
-                                   ▲ LAN
+                                   ▲ the network
                          phones and laptops (the PWA, its service worker)
 ```
 
@@ -78,7 +78,7 @@ Three things are decided at build time rather than read at run time, so that `.o
 
 **The version and the commit.** `vite.config.ts` reads `package.json`'s `version` and works out the commit (`GARNISH_COMMIT` if the build was handed one, otherwise `git rev-parse --short=7 HEAD`, otherwise empty), and inlines both as constants through `define`. `src/lib/version.ts` exposes them as `VERSION`, `COMMIT` and `buildLabel()`, which joins them as `1.11.0 (7cd02ae)`. Nothing reads `package.json` or `.git` at run time (decisions.md row 165).
 
-**The service worker.** `src/sw/plugin.ts` bundles the hand-written worker during the browser build and emits it as `sw.js` among the build's own assets, with the list of every built file and a version that is a hash of its own content. It has to be emitted during the build rather than written afterwards, because Nitro serves static files from a list it makes at build time, and a file added later would be a 404 (decisions.md row 37). That hash, not the release number, is how a phone tells that a new build has arrived ([runtime.md › The service worker](runtime.md#6-the-service-worker)).
+**The service worker.** `src/sw/plugin.ts` bundles the hand-written worker during the browser build and emits it as `sw.js` among the build's own assets. It has to be emitted during the build rather than written afterwards, because Nitro serves static files from a list it makes at build time, and a file added later would be a 404 (decisions.md row 37). The worker is there for timer notifications alone and keeps no copy of the app, so it plays no part in a phone picking up a new build (decisions.md row 263; [runtime.md › The service worker](runtime.md#6-the-service-worker)).
 
 ---
 
@@ -189,7 +189,7 @@ The case followed here is a real one. On 9 November 2026 (Sydney time) a batch o
                                 push :latest :1.11.0 :sha-7cd02ae
                                 publish the GitHub release
  home server:  docker compose pull → docker compose up -d → first request → copy, migrate → healthy
- phones:       new sw.js noticed → "A new version is ready" → Reload
+ phones:       next page load → the new build; a page left open reloads when it needs a file that is gone
 ```
 
 ### ① The gate
@@ -359,7 +359,7 @@ The same version and commit appear at the foot of Settings (`Version.tsx`), at t
 
 ### ⑩ The phones pick it up
 
-A new build has new asset names, so its `sw.js` differs, and a phone notices when it opens garnish afresh, or when garnish comes back to the foreground after half an hour or more (`checkOnForeground`, decisions.md row 253). The new service worker downloads the new files and waits. The page shows a notice that stays until it is answered, "A new version is ready", with **Reload**. The old version keeps running until the household presses it, so nobody loses a recipe page mid-cook (decisions.md row 94). [runtime.md › Updates after a deploy](runtime.md#updates-after-a-deploy) has the mechanism. The service worker compares its own content hash, not the release number, so a rebuild with no changed asset offers no update.
+garnish keeps no copy of itself on a phone (decisions.md row 263), so there is nothing to pick up: the next page load gets the new shell from the server, and the shell names the new build's files. There is no update notice and no update check. A page left open across the deploy keeps running the old build until it reaches for a file it has not loaded yet; that file is gone, since every build names its files anew, and the page reloads itself onto the new build (`installStaleBuildReload`, `src/app/model/staleBuild.ts`). [runtime.md › After a deploy](runtime.md#after-a-deploy) has the mechanism. The browser installs a new service worker only when `sw.js` itself changes, which most releases do not.
 
 ### Timer alerts during the restart
 
@@ -441,7 +441,7 @@ Settings › Diagnostics (`DiagnosticsTab.tsx`, loaded by `listDiagnostics`) sho
 | The migrations | Inlined in the bundle; applied ones listed in the `migration` table | the new ones arrive with the image | — |
 | Credentials and choices (`AI_*`, `PUSH_CONTACT`, …) | The compose file or `.env` beside it | no | no |
 | Diagnostic log lines | Docker's log for the container | no | **yes**, with the container; the rows in `garnish.db` stay |
-| What each phone has cached | The phone's service-worker caches | the build's files are, on Reload | — |
+| What each phone has cached | The browser's own HTTP cache: the build's files, named by their contents | yes: the next page load fetches the new build's files | — |
 
 Everything worth keeping is in one host folder. Copying that folder, or a backup zip from Settings › Backup ([backup.md](backup.md)), is the whole household.
 

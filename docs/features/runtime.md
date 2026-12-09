@@ -1,6 +1,6 @@
 # How garnish runs
 
-A walkthrough of what happens between opening garnish on a phone and seeing the shopping list, ticking a line off, and that tick reaching the database, including when the phone has no connection to garnish at the time. It is written for someone who has to read, run or change the code. [architecture.md](../architecture.md) is the reference (its [PWA](../reference/pwa.md), [Persistence rules](../reference/persistence.md#persistence-rules), [API](../reference/api.md) and [Frontend](../reference/frontend.md) sections), CLAUDE.md holds the rules for where files go, and [decisions.md](../decisions.md) records why, chiefly rows 68 (the offline queue), 87 (repositories), 94 (updates), 169 (the shell) and 206 (the two layouts). This page explains how the parts fit together; what happens inside particular requests is in the pages beside it: [import.md](import.md) for reading a recipe in, [ingredients.md](ingredients.md) for how an ingredient line is understood, [ai.md](ai.md) for the optional model and [mcp.md](mcp.md) for the connector. To run it, see [development.md › Run from a build](../development.md#run-from-a-build).
+A walkthrough of what happens between opening garnish on a phone and seeing the shopping list, ticking a line off, and that tick reaching the database, including when the phone has no connection to garnish at the time. It is written for someone who has to read, run or change the code. [architecture.md](../architecture.md) is the reference (its [PWA](../reference/pwa.md), [Persistence rules](../reference/persistence.md#persistence-rules), [API](../reference/api.md) and [Frontend](../reference/frontend.md) sections), CLAUDE.md holds the rules for where files go, and [decisions.md](../decisions.md) records why, chiefly rows 68 (the offline queue), 87 (repositories), 169 (the shell), 206 (the two layouts) and 263 (no copy on the device). This page explains how the parts fit together; what happens inside particular requests is in the pages beside it: [import.md](import.md) for reading a recipe in, [ingredients.md](ingredients.md) for how an ingredient line is understood, [ai.md](ai.md) for the optional model and [mcp.md](mcp.md) for the connector. To run it, see [development.md › Run from a build](../development.md#run-from-a-build).
 
 Each section describes the idea in plain words first and then names the code. The HTTP traffic below was captured from a real production build (`bun run build`, then `bun run start` with an empty `DATA_DIR`), and the queue's contents from a run of `src/lib/outbox.ts` under vitest. Long bodies are cut short.
 
@@ -8,7 +8,7 @@ Each section describes the idea in plain words first and then names the code. Th
 
 ## 1. The idea in one paragraph
 
-garnish is one program on a computer at home, with one database file beside it. When a phone asks for any page, the program sends back the same thing every time: an empty frame with the navigation bar and a loading sprig, plus the JavaScript that draws pages. The phone's browser then works out which page was asked for, asks the program for that page's data in small separate requests, and draws it. A change, such as ticking a line, is another small request, after which the page asks for its data again. A helper inside the browser, the **service worker**, keeps a copy of the frame, the JavaScript and the last data it saw, so a page visited before still opens with no connection. The shopping list goes one step further: a tick made with no connection is written into a queue on the phone and sent when the connection returns.
+garnish is one program on a server the household runs, with one database file beside it. When a phone asks for any page, the program sends back the same thing every time: an empty frame with the navigation bar and a loading sprig, plus the JavaScript that draws pages. The phone's browser then works out which page was asked for, asks the program for that page's data in small separate requests, and draws it. A change, such as ticking a line, is another small request, after which the page asks for its data again. Nothing of garnish is kept on the phone, so every page and every read needs the server. The shopping list is the exception for writes: a tick made on the list already open, with no connection, is written into a queue on the phone and sent when the connection returns.
 
 Everything below is detail on that paragraph.
 
@@ -17,26 +17,31 @@ Everything below is detail on that paragraph.
 ## 2. Who is involved
 
 ```
- ┌────────────────────────── the phone ──────────────────────────┐          ┌──────────── the computer at home ────────────┐
+ ┌────────────────────────── the phone ──────────────────────────┐          ┌───────────────── the server ──────────────────┐
  │                                                               │          │                                               │
- │  ┌──────────────┐   every request   ┌──────────────────────┐   │   LAN    │  ┌──────────────────────────────┐             │
- │  │ The page     │──────────────────▶│ The service worker   │───┼─────────▶│  │ The server process (Bun)     │             │
- │  │ (React, the  │◀──────────────────│ (sw.js: two caches)  │◀──┼──────────│  │ Nitro → TanStack Start       │             │
- │  │  router)     │                   └──────────────────────┘   │          │  │  • page requests → the shell │             │
- │  │              │                                              │          │  │  • /_serverFn/* → functions  │             │
- │  │              │──▶ localStorage: the shopping queue,         │          │  │  • /api/*       → routes     │             │
- │  │              │    theme, view choices                       │          │  └──────────────┬───────────────┘             │
- │  │              │──▶ sessionStorage: cooking ticks, timers     │          │                 │ Drizzle over bun:sqlite     │
- │  └──────────────┘                                              │          │                 ▼                             │
- │                                                               │          │  DATA_DIR/garnish.db   images/   backups/     │
+ │  ┌──────────────┐        every request                        │ network  │  ┌──────────────────────────────┐             │
+ │  │ The page     │─────────────────────────────────────────────┼─────────▶│  │ The server process (Bun)     │             │
+ │  │ (React, the  │◀────────────────────────────────────────────┼──────────│  │ Nitro → TanStack Start       │             │
+ │  │  router)     │                                             │          │  │  • page requests → the shell │             │
+ │  │              │──▶ localStorage: the shopping and notebook  │          │  │  • /_serverFn/* → functions  │             │
+ │  │              │    queues, theme, view choices              │          │  │  • /api/*       → routes     │             │
+ │  │              │──▶ sessionStorage: cooking ticks, timers    │          │  └──────────────┬───────────────┘             │
+ │  └──────────────┘                                             │          │                 │ Drizzle over bun:sqlite     │
+ │                                                               │          │                 ▼                             │
+ │  ┌───────────────────────────────┐                            │          │  DATA_DIR/garnish.db   images/   backups/     │
+ │  │ The service worker (sw.js):   │                            │          │                                               │
+ │  │ shows a timer's notification; │                            │          │                                               │
+ │  │ answers no request            │                            │          │                                               │
+ │  └───────────────────────────────┘                            │          │                                               │
+ │                                                               │          │                                               │
  └───────────────────────────────────────────────────────────────┘          └───────────────────────────────────────────────┘
 ```
 
 | Who | In plain words | In the code |
 |---|---|---|
 | **The page** | What you see and press. It decides which page an address means, fetches that page's data and draws it. | React 19, TanStack Router; `src/router.tsx`, `src/routes/tree.ts`, each section's `routes/` and `pages/` |
-| **The service worker** | A small script the browser runs beside the page. Every request the page makes passes through it, and it can answer from its own copies. | `src/sw/worker.ts`, built into `sw.js` by `src/sw/plugin.ts`; registered by `src/lib/sw.ts` |
-| **The server process** | The one program at home. It hands out the frame and the JavaScript, runs the data requests and writes changes. | `src/server.ts`, run by Nitro's Bun preset from `.output/server/index.mjs` |
+| **The service worker** | A small script the browser keeps for the site and runs apart from the page. It is not between the page and the server: it shows a timer's notification when a push arrives, and nothing else. | `src/sw/worker.ts`, built into `sw.js` by `src/sw/plugin.ts`; registered by `src/lib/sw.ts` |
+| **The server process** | The one program on the server. It hands out the frame and the JavaScript, runs the data requests and writes changes. | `src/server.ts`, run by Nitro's Bun preset from `.output/server/index.mjs` |
 | **The server functions** | The data requests the app makes of the server: "list the shopping items", "tick this line". Each is a function in the code that the page calls as if it were local. | `src/api/rpc/*.ts`, `createServerFn` |
 | **The repositories** | The only code that reads and writes the database, one per kind of thing (recipes, the shopping list…). | `src/db/models/<domain>/repo.ts` |
 | **The database** | One SQLite file holding everything the household has made. | `DATA_DIR/garnish.db`, opened by `src/server/core/db.ts` |
@@ -78,7 +83,7 @@ The answer for `/recipes/anything` was byte-for-byte the same apart from that on
 
 - **Two tiny scripts in the head** run before anything is painted. One sets `data-theme` (light or dark, from `localStorage`), the other sets `data-layout` to `mobile` or `desktop` from the screen width, so the right bar is visible from the first paint and nothing flashes.
 - **Both bars are in the HTML**, each hidden by a `mobile:hidden` or `desktop:hidden` class. The server cannot know the screen, and the same copy has to serve every screen (see the next point).
-- **No link is marked as the current page.** This is on purpose. Offline, the service worker answers every address with the one copy it saved from `/`, so if the shell said "you are on Recipes", it would say so on every page. The parts of the frame that depend on the address wait until React is running in the browser. A component asks `useHydrated()` (`src/lib/useHydrated.ts`), which is false while React is taking over the server's HTML and true from then on. `AppShell`, `Nav` and the desktop's command bar use it.
+- **No link is marked as the current page.** This is on purpose. The server sends one shell for every address (decisions.md row 169), so if the shell said "you are on Recipes", it would say so on every page. The parts of the frame that depend on the address wait until React is running in the browser. A component asks `useHydrated()` (`src/lib/useHydrated.ts`), which is false while React is taking over the server's HTML and true from then on. `AppShell`, `Nav` and the desktop's command bar use it.
 
 The loading sprig (`RoutePending` in `src/app/pages/RouteStates.tsx`) is plain CSS animation, so it moves before any JavaScript has loaded, and it fades in only after a moment, so a fast open shows nothing.
 
@@ -126,7 +131,7 @@ export const tickShoppingItem = createServerFn({ method: "POST" })
   .handler(async ({ data }) => required(shopping.tick(data.id, data.ticked), "shopping item", data.id));
 ```
 
-Reads use `GET`, so the service worker can keep a copy; writes use `POST`. Every function lives at `/_serverFn/<id>`, where in a production build the id is a SHA-256 hash and the server's manifest maps it back to the function. The arguments and the answer are encoded with **seroval**, a JSON format that can also carry `undefined`, dates and errors: in it `{"t":1,"s":"lemons"}` is a string, `{"t":2,"s":2}` is `true`, `{"t":2,"s":3}` is `false`, `{"t":2,"s":0}` is `null` and `{"t":2,"s":1}` is `undefined`. The reply is always an object of `result`, `error` and `context`.
+Reads use `GET` and writes use `POST`. Every function lives at `/_serverFn/<id>`, where in a production build the id is a SHA-256 hash and the server's manifest maps it back to the function. The arguments and the answer are encoded with **seroval**, a JSON format that can also carry `undefined`, dates and errors: in it `{"t":1,"s":"lemons"}` is a string, `{"t":2,"s":2}` is `true`, `{"t":2,"s":3}` is `false`, `{"t":2,"s":0}` is `null` and `{"t":2,"s":1}` is `undefined`. The reply is always an object of `result`, `error` and `context`.
 
 The loader's read, as the browser sends it (no arguments, so no query string):
 
@@ -227,20 +232,20 @@ Every write in the app works this way: a server function, then `invalidate()`. A
 
 ## 5. Ticking a line with no connection
 
-### Why only the shopping list
+### Why the shopping list
 
-garnish is on the home network only. In the supermarket the phone has mobile data but cannot reach garnish, and the shopping list is the one screen that is used there. So the list, alone in the app, keeps working when the server cannot be reached: its ticks, unticks, removals and newly typed lines are queued on the phone and sent later (decisions.md row 68). Every other write waits for a connection, and the recipe editor disables Save while `useOnline()` says the browser is offline.
+The shopping list is the one screen used in the supermarket, and the back of a supermarket is often a dead spot. So the list keeps working when the server cannot be reached: its ticks, unticks, removals and newly typed lines are queued on the phone and sent later (decisions.md rows 68 and 263). The notebook keeps a queue of its own in the same way (row 262). Every other write waits for a connection, and the recipe editor disables Save while `useOnline()` says the browser is offline.
 
-### Reading the list offline
+### The list is already open
 
-The list has to be on screen before it can be ticked. With no connection, the service worker answers the page request with its saved shell, the JavaScript from its saved copy of the build, and the loader's three `GET /_serverFn/…` reads from the copies it saved the last time they succeeded (section 6). The list you see is therefore the list as it was when this phone last read it with a connection. A phone that has never opened the shopping list with a connection has no copy to show.
+The list has to be on screen before it can be ticked, and garnish keeps no copy of it on the phone (row 263). The list you tick is the one the page read when it opened, with a connection, and it stays on screen when the connection drops, because nothing takes it away. Opening the list with no connection, or moving to it from another page, shows "You are offline" instead (section 10).
 
 ### The tick goes into the queue
 
 When you tick, the page decides between sending and queueing:
 
 - If the browser says it is offline (`useOnline()`, over `navigator.onLine` and the `online`/`offline` events), the tick goes straight into the queue.
-- If the browser believes it is online, as it does in the supermarket on mobile data, the page tries to send it. The request fails, and the page puts the tick in the queue instead and shows the notice "Saved for when you're back online". If instead the server answers that it refuses the write for good (the line is gone, removed on another phone), nothing is queued: the page says "That line is no longer on the list" and reads the list again.
+- If the browser believes it is online, as it often does in a dead spot, where the phone still has a network but nothing gets through, the page tries to send it. The request fails, and the page puts the tick in the queue instead and shows the notice "Saved for when you're back online". If instead the server answers that it refuses the write for good (the line is gone, removed on another phone), nothing is queued: the page says "That line is no longer on the list" and reads the list again.
 
 The queue is the **outbox** (`src/lib/outbox.ts`, driven by `useOutbox` in `src/lib/useOutbox.ts`). It is a JSON array in `localStorage` under the key `garnish.outbox.shopping`, so it survives the app being closed or the phone restarting. After one tick it holds:
 
@@ -254,7 +259,7 @@ The page never shows the server's list as it is. It shows `applyOutbox(items, qu
 
 ### Sending the queue when the connection returns
 
-The queue is sent (**flushed**) at three moments: when the page opens, when the browser's `online` event fires, and when the app regains focus while the browser believes it is online. The focus case is the one that usually happens: you get home, the phone joins the Wi-Fi without telling the page, and you open the app.
+The queue is sent (**flushed**) at three moments: when the page opens, when the browser's `online` event fires, and when the app regains focus while the browser believes it is online. The focus case is the one that usually happens: you leave the dead spot, the connection comes back without the page being told, and you open the app again.
 
 A flush sends the entries oldest first, each through the same server function an online tick uses (`sendOutboxEntry` in `src/domain/shopping/components/shoppingListActions.ts`: `tickShoppingItem`, `removeShoppingItem` or `addShoppingItems`). It stops at the first failure that may pass (no network, the server down or answering 5xx, a 408 or 429) and keeps that entry and everything after it, so an untick can never land before the tick it follows. An entry the server refuses for good, a not-found or any other 4xx (`isPermanentRefusal`), is dropped and the flush carries on, so one dead line cannot hold the rest of the queue up forever (decisions.md row 244). A captured run, first against a server that cannot be reached and then against one that answers:
 
@@ -275,30 +280,19 @@ The cooking ticks on a recipe page are a different mechanism with a similar name
 
 ## 6. The service worker
 
-### What it is and when it exists
+### What it is, and what it does not do
 
-A service worker is a script the browser installs for a site and runs separately from the page. It sees every request the page makes and can answer from its own caches. garnish's is hand-written (`src/sw/worker.ts`, about 200 lines, no Workbox). `src/sw/plugin.ts` bundles it during the client build and emits it as `sw.js` among the build's assets, with two things baked in: the list of every file in the build and a **version**, a hash of the worker's own code (decisions.md row 37). The page registers `/sw.js` from `Document` (`src/app/pages/Document.tsx`, through `registerServiceWorker` in `src/lib/sw.ts`) in production builds only. In `bun run dev` there is no worker, because one would serve old modules over Vite's live updates.
+A service worker is a script the browser installs for a site and runs apart from the page. A worker can sit between the page and the network and answer requests from its own copies; garnish's does not (decisions.md row 263). It has no `fetch` listener, so every request goes to the network as if there were no worker, and it keeps no cache. It is there so that the phone has something of garnish's to wake when a timer's push arrives: it shows the notification and, when that is tapped, opens the timer's page ([reference › PWA](../reference/pwa.md) covers the push path).
 
-### What it caches
+garnish's is hand-written (`src/sw/worker.ts`, about 100 lines, no Workbox). `src/sw/plugin.ts` bundles it during the client build and emits it as `sw.js` among the build's assets (decisions.md row 37). The page registers `/sw.js` from `Document` (`src/app/pages/Document.tsx`, through `registerServiceWorker` in `src/lib/sw.ts`) in production builds only; in `bun run dev` there is no `/sw.js`. A new worker takes over as soon as it installs (`skipWaiting`), since it holds nothing a page needs, and when it activates it deletes every cache whose name starts with `garnish-`: what the workers before row 263 kept, a copy of the build and of every read.
 
-The worker sorts each request into one of four policies (`classifyRequest`):
-
-| Request | Policy | In plain words |
-|---|---|---|
-| A page (`mode: navigate`) | **Network first, shell as fallback** | Ask the server. If it cannot be reached, answer with the shell saved at install, whatever the address. Navigations are never saved, so the offline shell is always the one fetched from `/` when this version installed. |
-| `/assets/*` and the files from `public/` (icons, manifest) | **Cache first** | All of them are saved at install. Their names contain a hash of their contents, so a saved copy is never out of date. |
-| `GET /_serverFn/*` and `GET /api/images/*` | **Network first, save on success** | Ask the server and save a copy of any successful answer. If the server cannot be reached, answer with the saved copy, or with `503 offline` if there is none. |
-| Anything else, including every `POST` | **Untouched** | Goes to the network as if there were no worker. This is why a write made offline fails and is queued by the page. |
-
-There are two caches. `garnish-precache-<version>` holds the shell and the build's files and is replaced on each deploy. `garnish-data-v1` holds the saved data answers and images and survives deploys. A data answer is saved under its full address, including the encoded arguments, so `getRecipe` for one recipe and for another are separate entries. This is why a recipe read with a connection opens without one, and one never opened on this phone does not.
-
-### Updates after a deploy
+### After a deploy
 
 [pwa.md](pwa.md) follows the whole of this, from install to a timer's push.
 
-A new build has new asset names, so its `sw.js` differs, and the browser notices on its next check. The new worker downloads its files into a new precache and then **waits**. It does not take over at once, because taking over deletes the old precache, and the running page may still need chunks from it (decisions.md row 94). The browser checks for a new `sw.js` when a page is loaded, but a phone that keeps garnish open on a recipe for days may never load one. So the page also asks (`registration.update()`) whenever it comes back to the foreground, at most once every 30 minutes (`checkOnForeground`, `UPDATE_CHECK_MS` in `src/lib/sw.ts`; decisions.md row 253). The page notices the waiting worker (`watchForUpdate`) and shows a notice that stays until answered: "A new version is ready", with **Reload**. Pressing it tells the worker to take over (the `SKIP_WAITING` message, `src/sw/message.ts`), and every open tab reloads once onto the new build. A first install has nothing to wait behind and takes over immediately.
+Since nothing of the app is kept on the phone, a deploy is simply in the next page load: the shell comes from the server and names the new build's files. There is no update notice and no update check. The browser installs a new worker only when the bytes of `sw.js` change, which is when `src/sw/` has changed, so most deploys install none.
 
-The worker also shows the notification when a cooking timer's push arrives and opens the timer's page when it is tapped ([reference › PWA](../reference/pwa.md) covers the push path).
+A page left open across a deploy still runs the build it loaded, and moving between screens does not load a page. The first time it reaches for a file it has not loaded yet (a screen never opened, a library chapter), that file is gone, because each build names its files anew. Vite reports this on the window (`vite:preloadError`), and `installStaleBuildReload` (`src/app/model/staleBuild.ts`, installed by `Document`) reloads the page onto the new build. It does not reload offline, where the server cannot send the new build either and the page says it is offline, nor a second time within ten seconds (`STALE_RELOAD_GAP_MS`), which would be a loop rather than a deploy. A server function the deploy changed fails on such a page until it is reloaded, because the page calls it by the old build's id.
 
 ---
 
@@ -364,9 +358,9 @@ Server routes are added to the route tree only in the server's build (`tree.ts` 
 | Recipes, the list, the plan, settings, foods | `garnish.db` | yes | yes | yes |
 | Photos | `DATA_DIR/images/` | yes | yes | yes |
 | The database handle, repositories | Server memory | rebuilt on the first request | rebuilt | — |
-| The shell, JS, CSS, fonts, icons | `garnish-precache-<version>` | yes | replaced by the new version's | no |
-| Last-read data and images | `garnish-data-v1` | yes | **yes** | no |
+| The build's JS, CSS and fonts | The browser's own HTTP cache, as for any site (sent `immutable`, named by their contents) | yes | no: the new build's files have new names | no |
 | Queued shopping-list changes | `localStorage`, `garnish.outbox.shopping` (and `garnish.outbox.generation`) | yes | yes | **no: unsent changes are lost** |
+| Queued notebook changes | `localStorage`, `garnish.outbox.notebook` | yes | yes | **no: unsent changes are lost** |
 | Theme, shopping view (aisles or meals), plan-fill choices | `localStorage` | yes | yes | no |
 | Cooking ticks and running timers on a recipe | `sessionStorage`, this tab only | yes | yes | no; also gone when the tab closes |
 
@@ -378,15 +372,15 @@ A restore from backup replaces the database, so Settings › Backup also empties
 
 | What happens | What you see | Why |
 |---|---|---|
-| The phone has no connection, and the page was opened on this phone before | The page, with its data as last read. On the shopping list, changes are queued with "N changes waiting". | The worker answers from its caches; the outbox holds the writes. |
-| The phone has no connection, and the page was never opened on this phone | An error view whose message is "offline" | The worker has no saved copy and answers `503 offline` (see the note at the end of this table). |
-| The phone has a connection but the server is down or unreachable (mobile data, the computer off) | Pages already visited show their last-read data with no warning. Writes fail with a notice, except on the shopping list, where they queue. An uncached page shows the error view. | The browser believes it is online; the worker silently falls back to its copies. |
+| The connection drops with a page open | The page stays as it was read. On the shopping list and in the notebook, changes are queued, with "N changes waiting". | Nothing takes the page's data away; the queues hold the writes (rows 68 and 262). |
+| The phone has no connection, and you move to another page | The error view, "You are offline", with Retry. Opening garnish cold shows the browser's own offline page. | Every page reads from the server (row 263), and the read fails as a network error. |
+| The phone has a connection but the server is down or unreachable (the server off, a network that cannot reach it) | Moving to a page shows "Can't reach the server". Writes fail with a notice, except on the shopping list and in the notebook, where they queue. | The browser believes it is online, so the failed read is put down to the server. |
 | A write is refused (bad input, a row that no longer exists) | A notice with the reason (`toastError`). On the shopping list, a tick or removal on a line that is gone says "That line is no longer on the list" and reads the list again; one that fails for any other reason is queued. | The server function's validator or `notFoundMiddleware` answers with an error, which the page catches. `isPermanentRefusal` tells a refusal for good (not-found, a 4xx other than 408 and 429) from one that may pass. |
-| A new version has been deployed while the app is open | "A new version is ready" with Reload, at the latest when the app next comes to the foreground after 30 minutes; the old version keeps running until then | The new worker waits rather than replacing the running page's files; `checkOnForeground` asks for it. |
+| A new version has been deployed while the app is open | Nothing at first; the page reloads onto the new build when it next needs a file it has not loaded | The old build's files are gone, and `installStaleBuildReload` answers `vite:preloadError` (section 6). |
 | The data directory cannot be written, or the database will not open or migrate | Every request answers 503 with the reason, `/api/health` too; once the folder is fixed the next try (at most every 10 seconds) starts it. After five failures in a row the process exits and Docker restarts it | `createBooter` remembers the failure and tries again; see [shipping.md](shipping.md#a-migration-fails-on-the-server). |
 | Anything unexpected throws on the server | The error view or a notice; the failure is listed in Settings › Diagnostics | `recordFunctionFailures` and `recordApiFailures` write it down (decisions.md row 166). |
 
-The error view (`ErrorView` in `src/app/pages/RouteStates.tsx`) has a Retry button that re-runs the page's loaders, and it names the build under its message so a screenshot says what was running. It says "You are offline" or "Can't reach the server" only for a failed `fetch` itself. Once the service worker is installed, a data read never fails that way, because the worker answers with a copy or with its own `503 offline`, so the view shows the text "offline" under a general heading instead.
+The error view (`ErrorView` in `src/app/pages/RouteStates.tsx`) has a Retry button that re-runs the page's loaders, and it names the build under its message so a screenshot says what was running. For a failed `fetch` itself it says "You are offline" when the browser says it is offline, and "Can't reach the server" when it believes it is online (`describeError` in `src/lib/errors.ts`); anything else is shown as itself under "Something went wrong".
 
 ---
 
@@ -415,7 +409,8 @@ src/domain/<section>/pages/          the pages those routes draw
 src/api/rpc/*.ts                     server functions, one file per resource
 src/api/rest/, */routes/api/         server routes (/api/*), handlers in src/server/api/
 
-src/app/pages/Document.tsx           the HTML document; registers the service worker
+src/app/pages/Document.tsx           the HTML document; registers the service worker, installs the stale-build reload
+src/app/model/staleBuild.ts          reload a page left open across a deploy
 src/app/pages/RouteStates.tsx        the loading sprig, the error view
 src/app/components/layout/AppShell.tsx   the shell before hydration, then one Frame filled with a phone's or a desktop's bars
 src/app/components/layout/Frame.tsx      the frame both layouts share: top, side and foot slots around the page
@@ -424,16 +419,16 @@ src/lib/useLayout.ts, layout.ts      mobile or desktop, and the head script that
 src/lib/mutate.ts                    a write, then router.invalidate()
 src/lib/useOnline.ts                 what the browser believes about its connection
 src/lib/outbox.ts, useOutbox.ts      the shopping list's queue: enqueue, apply, flush
+src/domain/notebook/components/notebookQueue.ts   the notebook's queue
 src/lib/storage.ts                   safe localStorage / sessionStorage access
 src/lib/ticks.ts, useTicks.ts        cooking ticks (sessionStorage, never sent)
-src/lib/sw.ts                        registering the worker, the foreground update check, the update notice
+src/lib/sw.ts                        registering the worker
 
-src/sw/worker.ts                     the service worker: caches and policies, push
-src/sw/plugin.ts                     builds sw.js into the client build with the file list and version
-src/sw/message.ts                    SKIP_WAITING, the one message page and worker share
+src/sw/worker.ts                     the service worker: clears old caches, push, notification taps
+src/sw/plugin.ts                     builds sw.js into the client build
 ```
 
-The service worker, the outbox, the online tracker and the update watch are all written over small injected interfaces (`ServiceWorkerScopeLike`, a storage, a `send` function) rather than the browser's globals, so `test/pwa/sw.test.ts`, `test/lib/outbox.test.ts` and `test/lib/sw.test.ts` run them in node with fakes. `e2e/offline.spec.ts` and the offline test in `e2e/phone-shopping.spec.ts` run them in a real browser. [testing.md](../testing.md) explains the layers.
+The service worker, the outbox, the online tracker and the stale-build reload are all written over small injected interfaces (`ServiceWorkerScopeLike`, `StaleBuildWindow`, a storage, a `send` function) rather than the browser's globals, so `test/pwa/sw.test.ts`, `test/lib/outbox.test.ts`, `test/lib/sw.test.ts` and `test/app/model/staleBuild.test.ts` run them in node with fakes. `e2e/offline.spec.ts` and the offline tests in `e2e/phone-shopping.spec.ts` and `e2e/notebook.spec.ts` run them in a real browser. [testing.md](../testing.md) explains the layers.
 
 ---
 
@@ -450,8 +445,8 @@ The service worker, the outbox, the online tracker and the update watch are all 
 | **Server route** | A plain HTTP endpoint under `/api/*`, for callers other than the app's screens. |
 | **Repository** | The module that reads and writes one kind of thing in the database. |
 | **Invalidate** | Mark the loaded data as stale so the loaders run again. |
-| **Service worker** | A script the browser runs beside the page that can answer the page's requests from its own caches. |
-| **Precache** | The service worker's copy of one build's files, made when it installs. |
+| **Service worker** | A script the browser keeps for a site and runs apart from its pages. It can answer requests (garnish's does not), and it is woken for pushes. |
+| **Stale-build reload** | A page left open across a deploy loading itself again when a file it reaches for is gone. |
 | **Outbox** | The shopping list's queue of changes waiting to be sent. |
 | **Flush** | Sending the outbox's entries to the server, oldest first. |
 | **seroval** | The JSON-based format server functions use for their arguments and answers. |

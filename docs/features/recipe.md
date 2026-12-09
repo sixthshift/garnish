@@ -337,7 +337,7 @@ A step photo is uploaded on its own (`POST /api/recipes/:id/steps/:stepId/image`
 |---|---|---|
 | A required field is empty or a number is out of range | The message beside the field; nothing is sent | `validateDraft` |
 | A range written backwards ("6–5 tbsp") | "The second amount must be more than the first", on the amount | the schema's range rule, and a `CHECK` on the table |
-| The connection drops while editing | "You are offline"; Save disabled; typing continues and the draft is kept in `localStorage` | writes are never queued, only the shopping list's are |
+| The connection drops while editing | "You are offline"; Save disabled; typing continues and the draft is kept in `localStorage` | writes are never queued, only the shopping list's and the notebook's are |
 | The save fails on the server | "Could not create recipe" or "Could not save changes" with the reason; the form stays as it was and the draft stays stored | the transaction rolls back, so nothing is half-written |
 | The photo upload fails after the save | The recipe is saved; the toast turns to a warning, "The image did not upload: …" | the image is a second request |
 | A link names a row that is no longer in the recipe | Nothing; the link is dropped on save | the repository skips it rather than failing (row 228) |

@@ -28,7 +28,7 @@ When you cook a recipe, you press **Made this**, pick the day, say how many it s
                                                         point the event at the file ──────▶ timeline_event.image
 
   History list ◀──────── ③ GET /api/images/timeline/<eventId>.jpg ◀── read ─────────────── images/timeline/…
-    (through the service worker, which keeps a copy for offline)
+    (from the server each time, or a 304 when it has not changed)
 ```
 
 | In plain words | In the code |
@@ -194,7 +194,7 @@ Before touching the disk, `handleGetImage` checks that the name is exactly `<uui
 etag: W/"d-mx5uww2r"
 ```
 
-**Offline.** The service worker treats every `/api/images/…` address as data: it fetches from the network first and keeps a copy of each successful answer in its data cache, which survives new versions of the app. When the phone is offline, it answers from that copy. So a photo you have seen once while online is there in the kitchen with no signal; one you have never opened is not. How the service worker works in general is in [runtime.md](runtime.md#6-the-service-worker).
+**Offline.** garnish keeps no copy of anything for offline (decisions.md row 263), and a photo is no exception. The browser holds one it has fetched in its own HTTP cache, but `must-revalidate` means it asks the server before using it again, so with no connection a photo already drawn on an open page stays, and one not yet drawn does not appear. How the app behaves with no connection in general is in [runtime.md](runtime.md#5-ticking-a-line-with-no-connection).
 
 ### What "last made" feeds
 
@@ -302,7 +302,7 @@ Setting a rating marks the recipe as updated; setting the favourite flag does no
 | A photo's name | `recipe.image`, `step.image`, `timeline_event.image` | yes, as a path inside the zip (`images/timeline/1cfcbffa-….png`) | the backup's |
 | A photo's bytes | a file under `DATA_DIR/images/`, `images/steps/`, `images/timeline/` | yes, every file the database names | the backup's files |
 | A photo no row names any more | deleted when the write that let go of it commits; one left by an older version, or by a failure after the commit, stays | no | moved aside with the old `images/` |
-| A photo seen on the phone | the service worker's data cache, on that phone | no | refreshed the next time it is fetched online |
+| A photo seen on the phone | the browser's HTTP cache, on that phone, checked against the server before each use | no | the next fetch gets the restored file |
 
 The backup taken in the run held exactly the three named files beside the JSON:
 
@@ -366,7 +366,7 @@ In plain words:
 - Photos are stored as sent: no resizing, no thumbnails. The 48-pixel square in History is the full photo drawn small.
 - A step photo needs the step to have been saved once.
 - A cook is a day, not a time. Two cooks on the same day are both kept, in the order they were saved.
-- A photo is available offline only if that phone has already fetched it while online.
+- A photo needs the server: with no connection, only one already drawn on an open page is there.
 
 ---
 
@@ -409,7 +409,6 @@ src/server/core/imageRefs.ts              which photos a recipe names, checkImag
 src/db/models/image/repo.ts               inUse: whether any row still names a file (no tables)
 src/app/features/settings/model/backup/schema.ts   IMAGE_FOLDERS: the three folders, shared with the backup
 src/server/backup/take.ts, restore.ts     the photos in a backup and a restore
-src/sw/worker.ts                          the service worker's network-first cache for /api/images/
 ```
 
 The tests are `test/api/rpc/timeline.test.ts`, `test/db/timeline.test.ts`, `test/domain/recipes/routes/api/timelineImages.test.ts` (with its neighbours for the recipe and step photos) `test/server/core/imageRefs.test.ts` (photo files deleted once nothing names them) and `test/lib/images.test.ts`.

@@ -82,7 +82,7 @@ export function AppShell() {
  * The shell the server sends, before the page is the browser's: the one place
  * both layouts' chrome is drawn, each hidden by its variant (decisions.md row
  * 206). It has nothing to run, the boot script has already put the layout on
- * `<html data-layout>`, and one cached copy must answer every address offline
+ * `<html data-layout>`, and the server sends the same shell for every address
  * (row 169), so it cannot ask the screen in React.
  */
 function ShellBeforeHydration() {

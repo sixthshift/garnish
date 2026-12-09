@@ -14,61 +14,34 @@ Part of the reference: what is true, stated tersely. [features/pwa.md](../featur
 
 ## Service worker
 
+decisions.md row 263: the worker is for timer notifications alone. It answers no request and keeps no copy of anything, so every page and every read comes from the server.
+
 - Hand-written, no Workbox: `src/sw/worker.ts` (`installServiceWorker`), started by `src/sw/entry.ts`.
 - **Built** by `serviceWorkerPlugin` (`src/sw/plugin.ts`) in the client build's `generateBundle`. It is bundled with `Bun.build` and emitted as the asset `sw.js`, because Nitro serves only the static files in the manifest it bakes at build time, and a file written afterwards is a 404 (decisions.md row 37). The build fails outside Bun.
-- **Baked in** (`SwConfig`):
-  - `shell: "/"`;
-  - `precache`: every emitted file minus `*.map`, plus every file in `public/` minus `sw.js`, as sorted paths;
-  - `version`: the first 12 hex characters of a SHA-256 of the bundled code (`versionOf`).
-  - In the build of 2 December 2026: 108 paths, about 6.3 MB, `sw.js` 6,932 bytes.
-- **Registered** by `registerServiceWorker` (`src/lib/sw.ts`) from `Document`, at scope `/`. Production builds only (`import.meta.env.PROD`). Needs a secure origin: HTTPS, or `localhost`.
+- **Registered** by `registerServiceWorker` (`src/lib/sw.ts`) from `Document`, at scope `/`. Production builds only (`import.meta.env.PROD`). Needs a secure origin: HTTPS, or `localhost`. A worker that will not register only means no timer alerts.
 
-### Caches
+| Event | What the worker does |
+|---|---|
+| `install` | `skipWaiting()`: a new worker takes over at once, since it holds nothing a page needs |
+| `activate` | Deletes every cache named `garnish-*` (what the workers before row 263 kept), then `clients.claim()` |
+| `push` | Shows a timer's notification ([Timer alerts](#timer-alerts)) |
+| `notificationclick` | Opens the timer's page |
 
-| Name | Holds | Filled | Removed |
-|---|---|---|---|
-| `garnish-precache-<version>` | The shell and every precache path | On install (`cache.addAll`, all or nothing); a cache-first miss is added | On the next version's activate |
-| `garnish-data-v1` | `GET /_serverFn/*` and `GET /api/images/*` responses, keyed by full URL, including `?payload=` | Every `ok` network answer | Never by garnish; no size limit |
+- No `fetch` listener: the browser handles every request as if there were no worker.
+- `/assets/**` is served with `cache-control: public, max-age=31536000, immutable` (the Nitro route rule), so the browser's own cache keeps the built files between loads. `sw.js` gets an ETag and no explicit cache header.
 
-Activate deletes every cache named `garnish-*` except these two, then calls `clients.claim()`.
+## Deploys
 
-### Fetch rules
-
-`classifyRequest(request, origin, precache)`:
-
-| Request | Rule | Behaviour |
-|---|---|---|
-| Not `GET`, or another origin, or an unparseable URL | passthrough | Not handled |
-| `mode: navigate` | navigation | Network; on failure the cached shell; failing that, `503` |
-| `/assets/*`, or a precache path | asset | Precache; on a miss, network, stored if `ok` |
-| `/_serverFn/*`, `/api/images/*` | data | Network, stored if `ok`; on failure the data cache; failing that, `503` |
-| Anything else (`/api/health`, `/api/mcp`, …) | passthrough | Not handled |
-
-- Navigations are never stored. The offline shell is always the `/` copy taken at install.
-- The `503` is `text/plain`, body `offline`. The server-function client turns it into `Error("offline")`, not a `TypeError`.
-- `/assets/**` is served with `cache-control: public, max-age=31536000, immutable` (the Nitro route rule). `sw.js` gets an ETag and no explicit cache header.
-
-## Updates
-
-decisions.md row 94: updates are offered, not taken; row 253: the page asks for one on returning to the foreground.
-
-1. The browser compares `sw.js` byte for byte. Any changed asset changes the precache list, and so the bytes. A rebuild with no changed file offers nothing.
-2. The new worker installs its precache and **waits**. There is no `skipWaiting()` on install, because activating deletes the old precache, which the running page may still need.
-3. `watchForUpdate` calls `onReady` once with the waiting worker. It is found from `registration.waiting` (installed before the page loaded), or from `updatefound`, then `statechange`, then `installed` while a controller exists. With no controller, it is a first install and not an update.
-4. `Document` shows `updateNotice`: title "A new version is ready", text "Reload to pick it up. Anything unsaved stays as it is until you do.", action **Reload**, `duration: 0` (sticky).
-5. **Reload** posts `SKIP_WAITING` (`{ type: "garnish:skip-waiting" }`, `src/sw/message.ts`). The worker calls `skipWaiting()`, then activates and claims the open tabs.
-6. `reloadOnControllerChange` reloads each tab once, on its first `controllerchange`.
-
-Some cases fall outside those steps:
-
-- **A first install** activates at once and claims the page.
-- **A waiting worker** also takes over by itself once no page uses the old one (every garnish window closed), with no notice.
-- **The update check.** The browser's own runs on a navigation (a cold open or a reload) and at least daily. The page adds one: on `visibilitychange` to visible, `registration.update()`, at most once every 30 minutes (`checkOnForeground`, `UPDATE_CHECK_MS` in `src/lib/sw.ts`), the first a full interval after registering. A failed ask is ignored. An app that stays in the foreground the whole time is checked only by the browser.
+- The next page load is the new build. There is no update notice and no update check.
+- The browser installs a new worker only when the bytes of `sw.js` change, which is when `src/sw/` changes. Most deploys install nothing.
+- **A page left open across a deploy** still runs the build it loaded. When it next asks for a file it has not loaded (a route's chunk, a library chapter), the new build no longer has it, and Vite dispatches `vite:preloadError` on the window. `installStaleBuildReload` (`src/app/model/staleBuild.ts`, installed by `Document`) reloads the page, unless it is offline or it did so in the last 10 seconds (`STALE_RELOAD_GAP_MS`, the time kept in `sessionStorage` under `garnish.staleBuildReload`). The error still reaches the page, which shows it if no reload follows. A lazy route component also reloads once by itself (TanStack Router's `lazyRouteComponent`).
+- A page left open across a deploy also calls server functions by the old build's ids. One whose code changed fails until the page is reloaded.
 
 ## Offline
 
-- **Writes.** Only the shopping list's writes queue (decisions.md row 68): ticks, removes and typed lines. Every other write waits, and `useOnline` (`src/lib/useOnline.ts`) shows a notice in the editor and disables Save.
-- **The outbox** (`src/lib/outbox.ts`, `useOutbox.ts`):
+- **Pages and reads** need the server. With no connection, a page the app moves to shows "You are offline" (`describeError`, `src/lib/errors.ts`, from the `TypeError` a failed `fetch` rejects with); a cold open is the browser's own offline page.
+- **Writes.** Two kinds of write queue on the device, so a change made on a page that is already open is kept: the shopping list's ticks, removes and typed lines (decisions.md rows 68 and 104), and every notebook change (row 262, `notebookQueue.ts`, under `garnish.outbox.notebook`). Every other write waits, and `useOnline` (`src/lib/useOnline.ts`) shows a notice in the editor and disables Save.
+- **The shopping list's outbox** (`src/lib/outbox.ts`, `useOutbox.ts`):
   - It is kept in `localStorage` under `garnish.outbox.shopping`.
   - It flushes on mount, on `online`, and on window `focus` while online.
   - Online, a write that fails is queued, unless the server refused it for good (`isPermanentRefusal`: not found, or any 4xx but 408 and 429): then it is not queued, a toast says "That line is no longer on the list" and the list is re-read (`ShoppingPage.tsx`).

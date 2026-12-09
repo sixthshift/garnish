@@ -88,7 +88,7 @@ In dark mode the page is the darkest surface and a card sits half a step lighter
 
 ### Fonts
 
-Four typefaces, all self-hosted through fontsource packages imported at the top of `theme.css`, so nothing is fetched from a font service and they work offline:
+Four typefaces, all self-hosted through fontsource packages imported at the top of `theme.css`, so nothing is fetched from a font service:
 
 - **Inter** for the interface;
 - **Fraunces**, a warm serif, for page and recipe titles: every `h1` and nothing below it (row 152);
@@ -105,7 +105,7 @@ Where each is used, and why, is in [design-language.md › Typography](../design
 |---|---|---|
 | Light, dark or system | `localStorage["theme"]`, the design system's own key | This device, until changed |
 | The colours themselves | `src/styles/theme.css`, built into the CSS | Until the next build |
-| The fonts | Self-hosted, in the build's assets and the service worker's precache | Until the next build |
+| The fonts | Self-hosted, in the build's assets, kept by the browser's HTTP cache (served `immutable`) | Until the next build |
 
 ---
 

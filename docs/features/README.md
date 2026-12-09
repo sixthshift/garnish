@@ -29,10 +29,10 @@ One walkthrough a feature, for understanding garnish without reading its code. E
 
 ## The machinery
 
-- [How the app runs](runtime.md): a page loaded, a change saved, offline and the outbox.
+- [How the app runs](runtime.md): a page loaded, a change saved, a tick with no connection and the outbox, a deploy.
 - [Adaptive design](adaptive.md): one app split at 1024px into a phone's and a desktop's, one page drawn both ways, the frames, sheets and swipes.
 - [How it looks](look.md): the design system, the theme, dark mode and the fonts.
-- [The phone app](pwa.md): installing, the service worker, offline, a new version, timer alerts by push.
+- [The phone app](pwa.md): installing, the service worker, losing the connection, a new version, timer alerts by push.
 - [The AI layer](ai.md): providers, the model per use, a restyle end to end.
 - [The MCP connector](mcp.md): an assistant connecting through OAuth and calling a tool.
 - [Shipping and running it](shipping.md): the build, Docker, CI and releases, diagnostics.

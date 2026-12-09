@@ -33,9 +33,8 @@ export function queueChange(queue: readonly NotebookChange[], change: NotebookCh
 
 /**
  * The notes as the household should see them: the last read from the server
- * (or the service worker's copy of it) with every pending change applied. A
- * save edits its note, or adds it when it is new here; a delete takes it off.
- * Newest first. Pure.
+ * with every pending change applied. A save edits its note, or adds it when it
+ * is new here; a delete takes it off. Newest first. Pure.
  */
 export function applyChanges(notes: readonly Note[], queue: readonly NotebookChange[]): Note[] {
   const byId = new Map(notes.map((note) => [note.id, note]));

@@ -12,7 +12,7 @@ export type ShoppingListData = {
   packs: FoodPack[];
   /** Every unit: the sizes' units. */
   units: Unit[];
-  /** The restore generation the list was read under, or null when it could not be read (offline, never cached). */
+  /** The restore generation the list was read under, or null when it could not be read (offline). */
   generation: number | null;
 };
 

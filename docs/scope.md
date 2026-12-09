@@ -7,7 +7,7 @@
 - Import from a URL: schema.org `ld+json` where the page has it, an OpenGraph stub where it does not, reviewed before it is saved. No per-site scrapers, no AI (decisions rows 58 and 120).
 - Scaling with fixed-quantity support.
 - Cooking from the recipe page: the page folded to one header line, Now on the step being cooked, an assistant, a review of tonight's changes, wake lock (decisions.md row 214).
-- PWA: installable, offline read of cached recipes.
+- PWA: installable, timer alerts by push. No offline read: pages come from the server, and only the shopping list's and the notebook's changes queue on the device (decisions.md row 263).
 - Foods, units, aisles: managed lists, autocomplete in the editor. Units seeded, metric default.
 - Rating, notes, last made.
 - Docker image, SQLite on a volume, backup command.
@@ -16,7 +16,7 @@
 
 Stages 7 to 15, in the order they were built. The argument for each is in [decisions.md](decisions.md); how they were built is in the git history.
 
-- Shopping list (stage 7). One household list, merged by food and unit, expandable to its sources, grouped by aisle, added to from the recipe at the page's scale. Opens, ticks and takes a typed line offline through the outbox, the app's first queued write (decisions rows 68 and 104).
+- Shopping list (stage 7). One household list, merged by food and unit, expandable to its sources, grouped by aisle, added to from the recipe at the page's scale. Once open, ticks and takes a typed line offline through the outbox, the app's first queued write (decisions rows 68 and 104).
 - Sub-recipes and conversions (stage 8). Conversions per food, so 1 cup flour and 300 g flour merge; a food made by a recipe links to it and scales through it. One level only; nothing further is planned (decisions row 130).
 - Meal plan (stage 9). A week of days, a recipe or a plain line on each, the week addable to the list in one tap.
 - Out and in (stage 10). JSON and Cooklang export; import from Mealie and Tandoor backups, the adoption path neither incumbent offers.

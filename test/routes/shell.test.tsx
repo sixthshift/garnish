@@ -54,7 +54,7 @@ describe("app shell", () => {
   });
 
   // decisions.md row 169: the shell is drawn before the page is the
-  // browser's, and offline one cached copy answers every address, so it must
+  // browser's, and the server sends one shell for every address, so it must
   // read the same everywhere — both navs, no place marked, the tab bar kept.
   // What the address decides is drawn once hydrated: test/routes/shell.dom.test.tsx.
   test.each(["/recipes/lemon-tart?cooking=true", "/recipes/lemon-tart/edit", "/recipes/new?source=manual", "/settings"])(

@@ -1,8 +1,8 @@
-import { toast } from "@sixthshift/design-system/overlay";
 import { HeadContent, Scripts } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
-import { registerServiceWorker, updateNotice } from "../../lib/sw";
+import { registerServiceWorker } from "../../lib/sw";
 import { installErrorReporting } from "../model/reportError";
+import { installStaleBuildReload } from "../model/staleBuild";
 
 // PWA manifest colours are literal hex because a manifest cannot read CSS.
 // They mirror the Garnish theme's tokens (src/styles/theme.css):
@@ -16,16 +16,14 @@ const themeColorDark = "#4ba5a9";
 
 /** The HTML document every page is drawn in: the root route's shell component. */
 export function Document({ children }: { children: ReactNode }) {
-  // Client-only, production-only: public/sw.js exists only in a build, and a
-  // worker in dev would serve stale modules over Vite's. A deploy that lands
-  // while the app is open offers itself as a notice rather than taking over.
-  // An error no boundary catches is sent to the server's diagnostics all the same.
+  // Client-only. An error no boundary catches is sent to the server's
+  // diagnostics all the same; a page left open across a deploy reloads onto
+  // the new build when it reaches for a file the old one had; and the worker
+  // behind timer notifications is registered, in a build only, since
+  // public/sw.js exists only there.
   useEffect(() => installErrorReporting(window), []);
-  useEffect(() => {
-    registerServiceWorker(typeof navigator === "undefined" ? undefined : navigator, import.meta.env.PROD, {
-      onUpdateReady: (waiting) => void toast(updateNotice(waiting)),
-    });
-  }, []);
+  useEffect(() => installStaleBuildReload(window), []);
+  useEffect(() => void registerServiceWorker(navigator, import.meta.env.PROD), []);
   return (
     <html lang="en-AU" suppressHydrationWarning>
       <head>

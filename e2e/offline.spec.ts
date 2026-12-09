@@ -1,21 +1,26 @@
-// Offline, the service worker answers every page with the one shell it cached
-// and the data it last fetched (decisions.md row 169): a page visited online
-// opens cold offline, drawn by the browser, with no error. The shell is the
-// same for every address, so the cached copy fits whichever page is asked for.
+// garnish keeps no copy of itself on the device (decisions.md row 263): the
+// service worker is there for timer notifications alone, every page and read
+// comes from the server, and with no connection a page says so plainly. The
+// shopping list's and the notebook's queues, which keep a change made on an
+// open page, have their own specs.
 import { expect, test } from "./fixtures";
 
-test("a page visited online opens cold offline from the cached shell", async ({ page, context, open }) => {
-  await open("/plan");
+test("the worker registers and keeps nothing", async ({ page, open }) => {
+  await open("/recipes");
   await page.evaluate(() => navigator.serviceWorker.ready);
-  // Once more, so this page's data is in the worker's cache as well as the shell.
-  await page.reload({ waitUntil: "networkidle" });
+  await open("/plan");
+  expect(await page.evaluate(() => caches.keys())).toEqual([]);
+});
 
-  await context.setOffline(true);
-  await page.goto("/plan");
-  await expect(page.getByRole("heading", { level: 1, name: "Plan" })).toBeVisible();
-  // The cached shell is the one fetched for "/": had it marked Recipes as the
-  // current place, that mark would outlive hydration here. It marks nothing,
-  // and the browser draws the phone's one nav and marks Plan (decisions.md row 206).
-  await expect(page.locator('nav[aria-label="Main"] a[aria-current="page"]')).toHaveText(["Plan"]);
-  await context.setOffline(false);
+test.describe("with no connection", () => {
+  // The page's reads fail: the browser logs each one, and the router the load that failed.
+  test.use({ allowedErrors: [/ERR_INTERNET_DISCONNECTED|TypeError: Failed to fetch/] });
+
+  test("moving to another page says the phone is offline", async ({ page, context, open }) => {
+    await open("/recipes");
+    await context.setOffline(true);
+    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Shopping" }).click();
+    await expect(page.getByText("You are offline")).toBeVisible();
+    await context.setOffline(false);
+  });
 });

@@ -52,7 +52,7 @@ See [decisions.md](decisions.md). The load-bearing ones:
 
 - Multi-tenancy, public instance, accounts.
 - Inventory. Grocy exists.
-- Native app. Responsive PWA with offline read and wake lock.
+- Native app. Responsive PWA with wake lock and timer alerts.
 - Feature parity for its own sake.
 
 ## Known limits

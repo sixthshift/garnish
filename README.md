@@ -39,7 +39,7 @@ To serve it on another port, change the first number in `"9988:9988"`.
 
 ### On your phone
 
-Open the same address in your phone's browser and add it to the home screen. Installing it as an app, reading recipes offline and timer alerts all need the page served over HTTPS, so put Garnish behind the reverse proxy you already use for your home services. Over plain `http://` everything else works in the browser.
+Open the same address in your phone's browser and add it to the home screen. Installing it as an app and timer alerts both need the page served over HTTPS, so put Garnish behind the reverse proxy you already use. Over plain `http://` everything else works in the browser.
 
 ## Using Garnish
 

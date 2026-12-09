@@ -43,7 +43,7 @@ const activeClass = "bg-bg-strong text-fg-on-strong";
 /**
  * One place's link, a desktop's top bar's or a phone's tab bar's. Until the
  * page is hydrated it is a plain link with no place marked: the shell must
- * read the same for every address, since offline one cached copy answers
+ * read the same for every address, since the server sends one shell for
  * them all (decisions.md row 169). A router `Link` marks itself
  * `aria-current` (and `data-status="active"`) as it renders, and React would
  * leave a stale one in place.
