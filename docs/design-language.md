@@ -84,6 +84,7 @@ Set by the theme, listed here so the ramp is visible in one place:
 - **JetBrains Mono** — the JSON editor.
 - **A middle ink** (`text-fg-mid`, earth 800 in light, 300 in dark) between normal and subtle, for a standfirst or an aside that is read rather than skimmed.
 - `SectionTitle` is the small-caps letterspaced label. Use the primitive; the editor had hand-rolled it as `Muted` + `uppercase tracking-wide` one type step smaller, in a different grey.
+- **Dates** in en-AU through the design system's formatters (`src/lib/dates.ts`): "11 Sept 2026", "3:04 pm". The plan's day labels are the one place written out (decisions.md row 261).
 
 ## Known divergences from the design system
 
@@ -98,6 +99,6 @@ Recorded so they are not silently "fixed":
 
 ## Related
 
-- [`decisions.md`](decisions.md) — rows 97, 98, 137, 141, 180, 206, 207, 237, 256, 258, 259 and 260
+- [`decisions.md`](decisions.md) — rows 97, 98, 137, 141, 180, 206, 207, 237, 256, 258, 259, 260 and 261
 - `design-system/docs/visual-hierarchy.md` — the surface system and the axes
 - `design-system/docs/density.md` — the three density modes

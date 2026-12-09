@@ -10,6 +10,7 @@ import { SubRecipesProvider } from "../../../components/recipe/SubRecipes";
 import { AddToShoppingButton } from "../../../components/shopping/AddToShoppingButton";
 import { PencilIcon } from "../../../components/ui/icons";
 import { Sheet } from "../../../components/ui/Sheet";
+import { formatDayMonth } from "../../../lib/dates";
 import { useMutate } from "../../../lib/mutate";
 import { useIngredientMode } from "../../../lib/prefs";
 import { toastError } from "../../../lib/toast";
@@ -214,7 +215,7 @@ export function RecipePage() {
   // whether to review it or start again (decisions.md row 214).
   const stale = cooking && session !== null && isStale(session) && (
     <Message intent="warning" data-testid="stale-cooking">
-      <p>This cook was started on {new Date(session.startedAt).toLocaleDateString("en-AU", { day: "numeric", month: "long" })} and never finished.</p>
+      <p>This cook was started on {formatDayMonth(session.startedAt)} and never finished.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <Button asChild variant="outline" intent="neutral" size="sm">
           <Link to="/recipes/$slug/review" params={{ slug: recipe.slug }}>

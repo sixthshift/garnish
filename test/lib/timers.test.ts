@@ -3,12 +3,12 @@
 // life of a timer — start, tick, pause, resume, expire, dismiss, clear — is
 // tested with plain numbers and no fake clock.
 import { describe, expect, test } from "vitest";
-import { formatRemaining } from "../../src/lib/dates";
 import type { StorageLike } from "../../src/lib/storage";
 import {
   chipTimerId,
   clearTimers,
   dismissTimer,
+  formatRemaining,
   getTimers,
   isStepTimer,
   pauseTimer,

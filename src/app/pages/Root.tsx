@@ -1,12 +1,13 @@
 import { ErrorBoundary } from "@sixthshift/design-system/error-boundary";
 import { DesignSystemProvider } from "@sixthshift/design-system/provider";
+import { LOCALE } from "../../lib/dates";
 import { TOAST_POSITION } from "../../lib/toast";
 import { AppShell } from "../components/layout/AppShell";
 import { AppErrorFallback } from "./RouteStates";
 
 /**
  * Around every page: the root route's component. The provider names the
- * locale, en-AU, for the design system's date and time components and
+ * locale, en-AU (`LOCALE`), for the design system's date and time components and
  * formatters (`useLocale()`), and hosts the toast stack, outside the boundary
  * so a render error in the shell does not take a notice with it; `toast()` is callable from anywhere, and the stack is placed
  * above the phone's bottom nav. The boundary is the last line of defence: a
@@ -17,7 +18,7 @@ import { AppErrorFallback } from "./RouteStates";
  */
 export function Root() {
   return (
-    <DesignSystemProvider locale="en-AU" overlay={{ toastClassName: TOAST_POSITION }}>
+    <DesignSystemProvider locale={LOCALE} overlay={{ toastClassName: TOAST_POSITION }}>
       <ErrorBoundary fallback={(props) => <AppErrorFallback {...props} />}>
         <AppShell />
       </ErrorBoundary>

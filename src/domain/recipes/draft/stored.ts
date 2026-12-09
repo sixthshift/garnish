@@ -1,3 +1,4 @@
+import { formatDayTime } from "../../../lib/dates";
 import { randomUuid } from "../../../lib/id";
 import type { RemovableStorage, StorageLike } from "../../../lib/storage";
 import { type ParsedRecipeInput, recipeInputSchema } from "../recipe";
@@ -132,9 +133,7 @@ export function clearDraft(storage: RemovableStorage, recipeId?: string | null):
 
 /** When the draft was written, the way en-AU writes it ("11 Sep, 3:04 pm"). Empty for an unparseable stamp. Pure. */
 export function formatSavedAt(savedAt: string): string {
-  const at = new Date(savedAt);
-  if (Number.isNaN(at.getTime())) return "";
-  return new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(at);
+  return formatDayTime(savedAt);
 }
 
 /** What the resume notice says: when the draft was written, and that its picture was not kept. Pure. */

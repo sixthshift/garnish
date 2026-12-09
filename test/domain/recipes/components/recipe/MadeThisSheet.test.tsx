@@ -2,11 +2,12 @@
 // MadeThisSheetContent renders. M25.3 added a rating star row here; M29.4
 // removed it again (rating lives in the header only), so these tests check
 // the sheet has no stars rather than that it does.
+import { LocaleProvider } from "@sixthshift/design-system/locale";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { todayIso } from "../../../../../src/domain/plan/plan";
 import { MadeThisSheetContent } from "../../../../../src/domain/recipes/components/recipe/MadeThisSheet";
-import { isValidDate } from "../../../../../src/lib/dates";
+import { isValidDate, LOCALE } from "../../../../../src/lib/dates";
 
 describe("todayIso", () => {
   test("writes the local calendar date as YYYY-MM-DD", () => {
@@ -36,13 +37,22 @@ describe("isValidDate", () => {
 });
 
 describe("MadeThisSheetContent render", () => {
-  const render = (busy = false) => renderToString(<MadeThisSheetContent today="2026-09-11" busy={busy} onSave={() => {}} onCancel={() => {}} />);
+  // In the app's locale, as the root's provider gives it.
+  const render = (busy = false) =>
+    renderToString(
+      <LocaleProvider locale={LOCALE}>
+        <MadeThisSheetContent today="2026-09-11" busy={busy} onSave={() => {}} onCancel={() => {}} />
+      </LocaleProvider>
+    );
 
   test("offers a date defaulting to today, a servings stepper, a comment and a photo picker", () => {
     const html = render();
     expect(html).toContain("Made this");
-    expect(html).toContain('type="date"');
-    expect(html).toContain('value="2026-09-11"');
+    // The design system's picker, typed day first in en-AU: 11 / 09 / 2026.
+    expect(html).toContain("Open calendar");
+    const segments = [...html.matchAll(/data-segment="(\w+)"/g)].map((match) => match[1]);
+    expect(segments).toEqual(["day", "month", "year"]);
+    expect(html).toContain('aria-valuetext="11"');
     expect(html).toContain("Servings");
     expect(html).toContain("Comment");
     expect(html).toContain("Photo");
