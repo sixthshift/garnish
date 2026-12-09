@@ -94,7 +94,7 @@ export function matchRecipes<T extends Pick<RecipeSummary, "name">>(recipes: rea
 /** The recipe an option opens or plans: what its row shows. */
 export type CommandRecipe = Pick<PlanRecipe, "id" | "slug" | "name" | "image">;
 
-export type CommandGroup = "Tonight" | "Do" | "Plan" | "Recipes" | "Go to" | "Shopping";
+export type CommandGroup = "Tonight" | "Do" | "Plan" | "Recipes" | "Go to" | "Shopping" | "Notebook";
 
 /** Somewhere the router can go: a path and, for the plan's fill, its search. */
 export type CommandTarget = { to: string; search?: Record<string, string> };
@@ -103,7 +103,8 @@ export type CommandOption =
   | { kind: "open"; group: CommandGroup; label: string; hint?: string; recipe: CommandRecipe }
   | { kind: "plan"; group: "Plan"; label: string; recipe: CommandRecipe; date: string }
   | { kind: "go"; group: CommandGroup; label: string; hint?: string; target: CommandTarget }
-  | { kind: "shop"; group: "Shopping"; label: string; text: string };
+  | { kind: "shop"; group: "Shopping"; label: string; text: string }
+  | { kind: "jot"; group: "Notebook"; label: string; text: string };
 
 export type CommandContext = {
   query: string;
@@ -126,10 +127,13 @@ const goTo = navItems.map((item) => ({ label: item.label, target: { to: item.to 
  * is on tonight, planning next week, importing, and the places. Otherwise:
  * with a trailing day, the top recipes put on that day; the recipes that
  * match; the places the first word starts; and, without a day or when no
- * recipe matches, the whole line added to the shopping list, last, so a recipe or a place is what
- * Enter takes first when there is one.
+ * recipe matches, the whole line added to the shopping list and then the line
+ * as a note (row 262), last, so a recipe or a place is what Enter takes first
+ * when there is one. A query starting "jot" or "note" is a note alone.
  */
 export function buildOptions({ query, today, recipes, tonight = [], nextWeek = null }: CommandContext): CommandOption[] {
+  const jotted = jotText(query);
+  if (jotted !== null) return [jotOption(jotted)];
   const { words, terms, date } = parseQuery(query, today);
   const options: CommandOption[] = [];
   if (words.length === 0) {
@@ -158,8 +162,26 @@ export function buildOptions({ query, today, recipes, tonight = [], nextWeek = n
   if (date === null || hits.length === 0) {
     const text = query.trim();
     options.push({ kind: "shop", group: "Shopping", label: `Add “${text}” to the shopping list`, text });
+    // And whatever could go on the list could be a note instead, last of all (row 262).
+    options.push(jotOption(text));
   }
   return options;
+}
+
+/** The words that ask for a note before what it says: "jot try dry-brining", "note: buy a wok". */
+const JOT_WORDS = /^(?:jot|note)\b[:\s]*/i;
+
+/** What a query starting "jot" or "note" puts in the notebook, or null when it does not start so or says nothing after. Pure. */
+export function jotText(query: string): string | null {
+  const trimmed = query.trim();
+  const match = JOT_WORDS.exec(trimmed);
+  if (match === null) return null;
+  const text = trimmed.slice(match[0].length).trim();
+  return text === "" ? null : text;
+}
+
+function jotOption(text: string): CommandOption {
+  return { kind: "jot", group: "Notebook", label: `Add “${text}” to the notebook`, text };
 }
 
 function nightsHint(count: number): string {

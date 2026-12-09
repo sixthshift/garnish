@@ -95,7 +95,7 @@ function OptionIcon({ option }: { option: CommandOption }) {
   }
   return (
     <span aria-hidden="true" className={cn(box, "bg-bg-subtle text-base text-fg-subtle")}>
-      {option.kind === "shop" ? "+" : "→"}
+      {option.kind === "shop" || option.kind === "jot" ? "+" : "→"}
     </span>
   );
 }

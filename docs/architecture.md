@@ -35,7 +35,7 @@ src/
   db/seed/         the units, foods, aisles and guides a fresh database starts with
   db/dev/          dev-only: the twenty-recipe library and its week (`bun run dev:seed`), never shipped
   db/diagram/      draws the schema as an HTML page (`bun run db:diagram`)
-  domain/          the five sections — home/, recipes/, plan/, shopping/, library/ — each with its modules, pages/, components/ and routes/
+  domain/          the six sections — home/, recipes/, plan/, shopping/, library/, notebook/ — each with its modules, pages/, components/ and routes/
   app/             the app itself: pages/ (Document, Root, RouteStates), components/layout/ (AppShell, Frame, Nav), mobile/ and desktop/ fillings for the frame's slots, model/, and features/settings/
   components/      what unrelated sections or the shell share: Page, recipe/, shopping/, ui/ (local primitives and icons)
   lib/             generic utilities and shared browser plumbing; lib/ui/ the logic behind components/ui

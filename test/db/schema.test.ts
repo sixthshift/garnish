@@ -106,6 +106,7 @@ test("the migrations create every table in reference/data-model.md", () => {
     "mcp_pairing",
     "meal_plan_entry",
     "migration",
+    "notebook_note",
     "oauth_client",
     "oauth_grant",
     "oauth_token",

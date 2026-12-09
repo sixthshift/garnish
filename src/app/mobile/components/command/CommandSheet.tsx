@@ -87,7 +87,9 @@ export function CommandSheet({ onClose, today: fixedToday }: { onClose: () => vo
           itemClassName="min-h-12 text-base"
           wrap
         />
-        <p className="px-2.5 text-sm text-fg-subtle">End with a day to plan it. Anything else goes on the shopping list.</p>
+        <p className="px-2.5 text-sm text-fg-subtle">
+          End with a day to plan it. Anything else goes on the shopping list, or start with “jot” to put it in the notebook.
+        </p>
       </ModalBody>
     </Modal>
   );

@@ -27,6 +27,7 @@ export const IDS = {
   source: "31000000-0000-4000-8000-000000000001",
   styleRule: "40000000-0000-4000-8000-000000000001",
   plannerRule: "50000000-0000-4000-8000-000000000001",
+  notebookNote: "60000000-0000-4000-8000-000000000001",
 } as const;
 
 /** A fresh copy each call, so a test may break it in place. */
@@ -202,6 +203,7 @@ export function sampleBackup(): Backup {
     styleRules: [{ id: IDS.styleRule, position: 0, text: "Metric only.", enabled: true, createdAt: at, updatedAt: at }],
     plannerRules: [{ id: IDS.plannerRule, position: 0, text: "Weeknights under 45 minutes.", enabled: false, createdAt: at, updatedAt: at }],
     aiModels: [{ use: "cook", model: "gemini-flash-latest" }],
+    notebook: [{ id: IDS.notebookNote, text: "Find a hong shao rou recipe\nhttps://thewoksoflife.com", createdAt: at, updatedAt: at }],
   };
 }
 
@@ -216,6 +218,7 @@ const counts = (over: Partial<BackupCounts> = {}): BackupCounts => ({
   shopping: 0,
   styleRules: 0,
   plannerRules: 0,
+  notebook: 0,
   images: 0,
   ...over,
 });
@@ -223,6 +226,6 @@ const counts = (over: Partial<BackupCounts> = {}): BackupCounts => ({
 /** What the restore check answers for a household of 142 recipes and a backup of 138, for the confirm sheet's tests. */
 export const RESTORE_CHECK: RestoreCheck = {
   createdAt: "2026-10-07T09:15:00.000Z",
-  current: counts({ recipes: 142, timeline: 38, plan: 7, units: 30, styleRules: 9, plannerRules: 7, images: 1 }),
+  current: counts({ recipes: 142, timeline: 38, plan: 7, units: 30, styleRules: 9, plannerRules: 7, notebook: 4, images: 1 }),
   backup: counts({ recipes: 138, timeline: 35, shopping: 12, units: 30, styleRules: 9, plannerRules: 6, images: 40 }),
 };

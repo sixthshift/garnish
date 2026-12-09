@@ -34,6 +34,7 @@ test("a backup with one row of every kind passes", () => {
     shopping: 1,
     styleRules: 1,
     plannerRules: 1,
+    notebook: 1,
     images: 3,
   });
 });

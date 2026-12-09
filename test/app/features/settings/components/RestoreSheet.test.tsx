@@ -14,6 +14,7 @@ describe("replacementLines", () => {
       "0 list lines become 12",
       "30 units become 30",
       "16 guide statements become 15",
+      "4 notes become 0",
       "1 photo becomes 40",
     ]);
   });

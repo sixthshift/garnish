@@ -7,6 +7,7 @@ import {
   type CommandRecipe,
   highlight,
   isDayWord,
+  jotText,
   matchRecipes,
   parseQuery,
   resolveDay,
@@ -79,6 +80,7 @@ describe("buildOptions", () => {
       ["Go to", "Shopping"],
       ["Go to", "Recipes"],
       ["Go to", "Library"],
+      ["Go to", "Notebook"],
       ["Go to", "Settings"],
     ]);
     expect(options[1]).toMatchObject({ kind: "go", hint: "5 empty nights", target: { to: "/plan/fill", search: { week: "2026-11-09" } } });
@@ -89,13 +91,18 @@ describe("buildOptions", () => {
     expect(options[0]).toEqual({ kind: "go", group: "Do", label: "Plan next week", target: { to: "/plan/fill" } });
   });
 
-  test("words: the matching recipes, the places the first word starts, and the line for the shopping list last", () => {
+  test("words: the matching recipes, the places the first word starts, and the line for the shopping list and the notebook last", () => {
     const options = buildOptions({ query: "rice", today, recipes: [ragu, rice] });
     expect(options).toEqual([
       { kind: "open", group: "Recipes", label: "Chicken Fried Rice", recipe: rice },
       { kind: "shop", group: "Shopping", label: "Add “rice” to the shopping list", text: "rice" },
+      { kind: "jot", group: "Notebook", label: "Add “rice” to the notebook", text: "rice" },
     ]);
-    expect(buildOptions({ query: "pl", today, recipes: [] }).map((option) => option.label)).toEqual(["Plan", "Add “pl” to the shopping list"]);
+    expect(buildOptions({ query: "pl", today, recipes: [] }).map((option) => option.label)).toEqual([
+      "Plan",
+      "Add “pl” to the shopping list",
+      "Add “pl” to the notebook",
+    ]);
   });
 
   test("words and a day: the recipes put on that day first, then opened, and nothing for the shopping list", () => {
@@ -109,8 +116,21 @@ describe("buildOptions", () => {
   test("a day with no recipe to put on it is a line for the shopping list after all", () => {
     expect(buildOptions({ query: "hot cross buns fri", today, recipes: [ragu, rice] }).map((option) => option.label)).toEqual([
       "Add “hot cross buns fri” to the shopping list",
+      "Add “hot cross buns fri” to the notebook",
     ]);
-    expect(buildOptions({ query: "sun", today, recipes: [] }).map((option) => option.kind)).toEqual(["shop"]);
+    expect(buildOptions({ query: "sun", today, recipes: [] }).map((option) => option.kind)).toEqual(["shop", "jot"]);
+  });
+
+  test("starting with jot or note: the rest as a note, and nothing else", () => {
+    for (const query of ["jot try dry-brining the chicken", "Note: try dry-brining the chicken", "  jot   try dry-brining the chicken "]) {
+      expect(buildOptions({ query, today, recipes: [ragu] })).toEqual([
+        { kind: "jot", group: "Notebook", label: "Add “try dry-brining the chicken” to the notebook", text: "try dry-brining the chicken" },
+      ]);
+    }
+    // "jot" alone says nothing yet, and "notebook" is the place, not a note.
+    expect(jotText("jot")).toBeNull();
+    expect(jotText("notebook")).toBeNull();
+    expect(buildOptions({ query: "notebook", today, recipes: [] })[0]).toMatchObject({ kind: "go", label: "Notebook" });
   });
 
   test("at most four recipes to plan and six to open", () => {

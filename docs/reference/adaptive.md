@@ -46,7 +46,7 @@ Part of the reference: what is true, stated tersely. [features/adaptive.md](../f
 | | A phone's | A desktop's |
 |---|---|---|
 | Slots | `mobileFrame(hideNav)`, `src/app/mobile/components/MobileLayout.tsx`: `foot` is the tab bar (none with `hideNav`) | `desktopFrame()`, `src/app/desktop/components/DesktopLayout.tsx`: `top` is the top bar, `side` the side panel |
-| Bar | `TabBar`, fixed at the foot, seven slots: Home, Plan, Shopping, the sprig (a raised brand button, row 218), Recipes, Library, an empty slot keeping the sprig centred (row 231) | `TopBar`: the logo, the five places, the command bar, Settings at the far end |
+| Bar | `TabBar`, fixed at the foot, seven slots: Home, Plan, Shopping, the sprig (a raised brand button, row 218), Recipes, Library, Notebook, three either side of the sprig (rows 231, 262) | `TopBar`: the logo, the six places, the command bar, Settings at the far end |
 | Settings | Not on the bar: Home's gear, or the sprig's sheet | On the bar |
 | Commands | The sprig opens `CommandSheet` (`app/mobile/components/command/`) | A pill in the top bar; Ctrl K or ⌘ K anywhere, `/` outside a field (`app/desktop/components/command/`) |
 | A recipe link | Goes to the recipe's page | Opens the side panel (`RecipeLink`) |

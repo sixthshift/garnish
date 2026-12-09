@@ -43,10 +43,10 @@ describe("app shell", () => {
     expect(html).toContain(text);
     // Both layouts' navs are in the shell; until hydration the variants decide which shows (decisions.md row 206).
     expect(html.match(/aria-label="Main"/g)).toHaveLength(2);
-    // A desktop's top bar names the five places and Settings; a phone's tab bar the five, each under its icon, the sprig and an empty slot.
-    for (const label of ["Home", "Plan", "Shopping", "Recipes", "Library", "Settings"]) expect(html).toContain(`>${label}</a>`);
+    // A desktop's top bar names the six places and Settings; a phone's tab bar the six, each under its icon, three either side of the sprig.
+    for (const label of ["Home", "Plan", "Shopping", "Recipes", "Library", "Notebook", "Settings"]) expect(html).toContain(`>${label}</a>`);
     const tabBar = html.match(/<nav aria-label="Main" class="fixed[\s\S]*?<\/nav>/)?.[0] ?? "";
-    expect(tabBar.match(/<a /g)).toHaveLength(5);
+    expect(tabBar.match(/<a /g)).toHaveLength(6);
     expect(tabBar).not.toContain("Settings");
     expect(tabBar).toContain('aria-label="Plan, add or find"');
     // New is an action on the recipes page, not a nav destination.

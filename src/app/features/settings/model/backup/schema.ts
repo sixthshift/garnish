@@ -243,6 +243,14 @@ export const backupRuleSchema = z.object({
   updatedAt: timestamp,
 });
 
+/** A note in the notebook (decisions.md row 262). */
+export const backupNoteSchema = z.object({
+  id,
+  text: nonEmpty,
+  createdAt: timestamp,
+  updatedAt: timestamp,
+});
+
 /** A model chosen in Settings › AI for one use (decisions.md row 217). */
 export const backupAiModelSchema = z.object({
   use: z.enum(["import", "restyle", "planner", "cook"]),
@@ -280,6 +288,8 @@ export const backupSchema = z.object({
   plannerRules: z.array(backupRuleSchema).default([]),
   // The models chosen in Settings › AI (row 217); absent from older backups, which restore every use to its default.
   aiModels: z.array(backupAiModelSchema).default([]),
+  // The notebook (row 262); absent from older backups, which restore it empty.
+  notebook: z.array(backupNoteSchema).default([]),
 });
 
 export type Backup = z.infer<typeof backupSchema>;
@@ -297,6 +307,7 @@ export type BackupCounts = {
   shopping: number;
   styleRules: number;
   plannerRules: number;
+  notebook: number;
   images: number;
 };
 
@@ -324,6 +335,7 @@ export function countsOf(backup: Backup): BackupCounts {
     shopping: backup.shopping.length,
     styleRules: backup.styleRules.length,
     plannerRules: backup.plannerRules.length,
+    notebook: backup.notebook.length,
     images: imagePathsOf(backup).length,
   };
 }

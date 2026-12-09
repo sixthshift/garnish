@@ -5,7 +5,8 @@ import { useHydrated } from "../../../lib/useHydrated";
 
 // Home is the day as it stands (tonight, the week, the list); Recipes is the
 // household's collection, reached when choosing rather than every time the app
-// opens; Library is the reference that ships with garnish (decisions.md row 231).
+// opens; Library is the reference that ships with garnish (decisions.md row 231);
+// Notebook is the household's scratch pad, the sixth place (row 262).
 // "New" is not here: creating a recipe is an action on the recipes page, not a
 // place to navigate to, so it lives as a button in that page's header.
 // `end` items sit at the far end of a desktop's top bar (Settings is chrome, not
@@ -17,6 +18,7 @@ export const navItems = [
   { to: "/shopping", label: "Shopping", exact: false, end: false },
   { to: "/recipes", label: "Recipes", exact: false, end: false },
   { to: "/library", label: "Library", exact: false, end: false },
+  { to: "/notebook", label: "Notebook", exact: false, end: false },
   { to: "/settings", label: "Settings", exact: false, end: true },
 ] as const;
 
@@ -77,7 +79,7 @@ export function PlaceLink({
   );
 }
 
-/** A desktop's five places and Settings, in the order a phone's tab bar keeps. */
+/** A desktop's six places and Settings, in the order a phone's tab bar keeps. */
 export function Nav({ placement, className, children, ...props }: React.HTMLAttributes<HTMLElement> & { placement: NavPlacement }) {
   // `children` sit between the places and the `end` ones (a desktop's command
   // bar) and take the free width themselves; without them the end is pushed over.

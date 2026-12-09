@@ -1,9 +1,10 @@
 import { toast } from "@sixthshift/design-system/overlay";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { addPlanEntry, listPlanWeek } from "../../../api/rpc/plan";
 import { listRecipes } from "../../../api/rpc/recipes";
 import { addShoppingItems } from "../../../api/rpc/shopping";
+import { newNote, notebookQueue, sendNotebookChange } from "../../../domain/notebook/components/notebookQueue";
 import { dayName, nextMonday, type PlanDay, todayIso, weekMonday } from "../../../domain/plan/plan";
 import { useMutate } from "../../../lib/mutate";
 import { clampSelection } from "../../../lib/search";
@@ -37,11 +38,12 @@ async function readPlan(today: string): Promise<PlanGlance> {
  * shared by a desktop's palette and a phone's + sheet: what was typed, the
  * options it makes (`commands.ts`), the one highlighted, and `run`, which
  * closes the bar and opens a recipe, puts one on a day, adds a line to the
- * shopping list or goes to a page. Each draws it in its own way.
+ * shopping list, jots a note in the notebook or goes to a page. Each draws it in its own way.
  */
 export function useCommands({ onClose, today: fixedToday }: { onClose: () => void; today?: string }) {
   const today = fixedToday ?? todayIso();
   const navigate = useNavigate();
+  const router = useRouter();
   const mutate = useMutate();
   const [query, setQueryState] = useState("");
   const [selected, setSelected] = useState(0);
@@ -117,6 +119,14 @@ export function useCommands({ onClose, today: fixedToday }: { onClose: () => voi
           toastError("Couldn't add to the shopping list", error);
         }
         return;
+      case "jot": {
+        // Through the notebook's queue, as the page writes (row 262): kept on this device and sent when it can be.
+        const queue = notebookQueue();
+        queue.push(newNote(option.text));
+        toast({ intent: "success", title: `Added “${option.text}” to the notebook` });
+        await queue.flush(sendNotebookChange, () => router.invalidate());
+        return;
+      }
     }
   };
 

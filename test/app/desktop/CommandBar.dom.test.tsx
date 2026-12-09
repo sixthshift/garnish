@@ -99,10 +99,16 @@ describe("on a desktop", () => {
     const { router } = await app();
     await user.keyboard("{Control>}k{/Control}");
     await user.keyboard("r");
-    // Both recipes have an "r"; the line for the shopping list comes last.
+    // Both recipes have an "r"; the line for the shopping list, then the note, come last.
     await screen.findByRole("option", { name: "Fried Rice" });
     const options = screen.getAllByRole("option");
-    expect(options.map((option) => option.textContent)).toEqual(["Beef Ragu", "Fried Rice", "→Recipes", "+Add “r” to the shopping list"]);
+    expect(options.map((option) => option.textContent)).toEqual([
+      "Beef Ragu",
+      "Fried Rice",
+      "→Recipes",
+      "+Add “r” to the shopping list",
+      "+Add “r” to the notebook",
+    ]);
     expect(options[0]).toHaveAttribute("aria-selected", "true");
 
     await user.keyboard("{ArrowDown}");

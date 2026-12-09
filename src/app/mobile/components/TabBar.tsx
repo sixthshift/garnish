@@ -15,8 +15,9 @@ const places = navItems.filter((item) => !item.end);
 
 /**
  * The bar keeps the same number of places either side of the sprig (decisions
- * row 231): with five places a sixth slot is held empty at the end until a
- * sixth place is chosen. It is nothing to press and nothing to read.
+ * row 231): with an odd number of places a slot is held empty at the end. It
+ * is nothing to press and nothing to read. Notebook filled the one held for
+ * a sixth place (row 262).
  */
 const slots: readonly (NavItem | null)[] = places.length % 2 === 0 ? places : [...places, null];
 
@@ -56,13 +57,15 @@ const icons: Record<NavItem["to"], ReactNode> = {
   "/recipes": icon(<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5zM4 20.5A1.5 1.5 0 0 0 5.5 22H20M8 7h8" />),
   // Books on a shelf, one leaning: the reference beside the household's own cookbook.
   "/library": icon(<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.2 5.1l3.8-1 3 15.5-3.8 1z" />),
+  // A notepad with its lines: the household's own jottings (row 262).
+  "/notebook": icon(<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M9 16h3" />),
   "/settings": null,
 };
 
 /**
  * A phone's places, under the thumb (decisions.md row 208): Home, Plan,
  * Shopping, the sprig that opens the command sheet (row 218), Recipes,
- * Library and a slot held empty (row 231). `z-app-bar` lifts the
+ * Library and Notebook (rows 231, 262). `z-app-bar` lifts the
  * bar over page content (a card's heart is positioned too, and would
  * otherwise paint on top of it) and keeps it under sheets, popovers and
  * modals, which take the design system's higher layers.

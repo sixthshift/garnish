@@ -5,10 +5,10 @@ import { Nav } from "../../components/layout/Nav";
 import { CommandBar } from "./command/CommandBar";
 
 /**
- * A desktop's top bar (decisions.md row 206): the logo, the five places (Home, Plan,
- * Shopping, Recipes, Library), the command bar (row 207) and Settings at the
+ * A desktop's top bar (decisions.md row 206): the logo, the six places (Home, Plan,
+ * Shopping, Recipes, Library, Notebook), the command bar (row 207) and Settings at the
  * far end, the same on every page. A bar rather than a
- * sidebar: five places sit in a row, and the width a sidebar takes from every
+ * sidebar: six places sit in a row, and the width a sidebar takes from every
  * page is what side-by-side pages want. Its height is `--top-bar`
  * (src/styles.css), so what sticks while a page scrolls sticks under it.
  */

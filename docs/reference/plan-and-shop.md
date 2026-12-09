@@ -27,6 +27,13 @@ One list for the household, with no owner and no list table (decisions.md row 67
 
 - A planned week always expands a sub-recipe into the child's own ingredients at the servings the row's amount asks for (`subRecipeScale`), falling back to the one line when the amount cannot be related to the child's yield. MCP `add_to_shopping_list` never expands one; it takes `choose` (food names from `get_recipe`'s `options`, an unknown one refused) and adds a recipe with no servings as written, with a note.
 
+## Notebook
+
+- The household's scratch pad (decisions.md row 262): `notebook_note` (042_notebook.sql), free text with its stamps, listed newest first. No link to a recipe, food or day.
+- Every write is queued on the device first (`src/domain/notebook/components/notebookQueue.ts`, under `garnish.outbox.notebook`) and sent from the queue, on the write itself when online, on mount, on coming back online and on focus. One change a note, the last; a note changed again while its flush runs keeps the newer change. The flush is `flushOutbox` from `src/lib/outbox.ts`, generic over the entry, so the shopping queue's rules hold: a failure that may pass keeps the change and everything after it, a 4xx drops it.
+- The id is made on the device, so a note jotted offline keeps it when it lands, and the stamp is the device's, so the later edit wins wherever it was made. An offline edit to a note another device deleted brings it back. A restore does not drop the queue, unlike the shopping list's: a queued note is the household's own new writing.
+- The sprig's "jot …" or "note …" (and the last option for any line that could go on the list) writes through the same queue.
+
 ## Meal plan
 
 One plan for the household, with no owner and no plan table (decisions.md row 71), and **the day as the unit**: a day holds as many entries as it holds, in `position` order, and an entry *may* name its meal — breakfast, lunch or dinner — but usually names none (decisions.md row 100). `007_plan.sql` builds it, `012_planner.sql` adds the meal; the document is `src/domain/plan/plan/`, the repository `src/db/models/plan/repo.ts`, the server functions `src/api/rpc/plan.ts`.

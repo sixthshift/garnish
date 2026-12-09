@@ -12,6 +12,7 @@ const pages: Array<{ path: string; heading: string | RegExp }> = [
   { path: "/plan", heading: "Plan" },
   { path: "/plan/fill", heading: "Plan the week" },
   { path: "/shopping", heading: "Shopping" },
+  { path: "/notebook", heading: "Notebook" },
   { path: "/settings", heading: "Settings" },
 ];
 

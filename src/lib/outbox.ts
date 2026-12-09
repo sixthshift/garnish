@@ -127,13 +127,13 @@ export function applyOutbox(items: readonly ShoppingItem[], queue: readonly Outb
 }
 
 /** What one flush attempt did. `queue` is what is still pending afterwards. */
-export type FlushResult = {
+export type FlushResult<E = OutboxEntry> = {
   /** Entries still waiting: the one that failed and everything behind it. */
-  queue: OutboxEntry[];
+  queue: E[];
   /** Entries the server accepted, in the order they were sent. */
-  sent: OutboxEntry[];
+  sent: E[];
   /** Entries the server refused for good (the line is gone, the write is invalid): dropped so the rest can go. */
-  dropped: OutboxEntry[];
+  dropped: E[];
   /** Why the flush stopped, when it did. */
   error?: unknown;
 };
@@ -161,12 +161,13 @@ export function isPermanentRefusal(error: unknown): boolean {
  * rather than skipped over, and the next flush starts again from the same
  * place. An entry the server refuses for good (`isPermanentRefusal`: a tick on
  * a line another device has removed) is dropped and the flush carries on, so
- * one dead line cannot hold the rest of the queue up forever. Never throws: a
+ * one dead line cannot hold the rest of the queue up forever. Generic over the
+ * entry, so the notebook's queue (row 262) flushes the same way. Never throws: a
  * failure is a result, because the caller is an effect nobody is watching.
  */
-export async function flushOutbox(queue: readonly OutboxEntry[], send: (entry: OutboxEntry) => Promise<unknown>): Promise<FlushResult> {
-  const sent: OutboxEntry[] = [];
-  const dropped: OutboxEntry[] = [];
+export async function flushOutbox<E = OutboxEntry>(queue: readonly E[], send: (entry: E) => Promise<unknown>): Promise<FlushResult<E>> {
+  const sent: E[] = [];
+  const dropped: E[] = [];
   for (let index = 0; index < queue.length; index += 1) {
     const entry = queue[index]!;
     try {

@@ -13,6 +13,7 @@ import { aisle } from "../aisle/schema";
 import { cookSession } from "../cooking/schema";
 import { food, foodConversion, foodPack } from "../food/schema";
 import { foodLibrary } from "../library/schema";
+import { notebookNote } from "../notebook/schema";
 import { mealPlanEntry } from "../plan/schema";
 import { plannerRule } from "../planner/schema";
 import { insertAlternatives, readAlternatives } from "../recipe/alternatives";
@@ -131,6 +132,7 @@ export function backupRepository(db: Database) {
   function clear(tx: ReturnType<typeof orm>): void {
     for (const table of [
       cookSession,
+      notebookNote,
       shoppingItemSource,
       shoppingItem,
       mealPlanEntry,
@@ -290,6 +292,11 @@ export function backupRepository(db: Database) {
         styleRules: dz.select().from(styleRule).orderBy(asc(styleRule.position), asc(styleRule.id)).all().map(rule),
         plannerRules: dz.select().from(plannerRule).orderBy(asc(plannerRule.position), asc(plannerRule.id)).all().map(rule),
         aiModels: dz.select({ use: aiSetting.use, model: aiSetting.model }).from(aiSetting).orderBy(asc(aiSetting.use)).all(),
+        notebook: dz
+          .select({ id: notebookNote.id, text: notebookNote.text, createdAt: notebookNote.createdAt, updatedAt: notebookNote.updatedAt })
+          .from(notebookNote)
+          .orderBy(asc(notebookNote.createdAt), asc(notebookNote.id))
+          .all(),
       };
     },
 
@@ -325,6 +332,7 @@ export function backupRepository(db: Database) {
         shopping: rows(shoppingItem),
         styleRules: rows(styleRule),
         plannerRules: rows(plannerRule),
+        notebook: rows(notebookNote),
         images,
       };
     },
@@ -437,6 +445,7 @@ export function backupRepository(db: Database) {
         for (const row of body.styleRules) tx.insert(styleRule).values(row).run();
         for (const row of body.plannerRules) tx.insert(plannerRule).values(row).run();
         for (const row of body.aiModels) tx.insert(aiSetting).values(row).run();
+        for (const row of body.notebook) tx.insert(notebookNote).values(row).run();
         tx.insert(restoreGeneration)
           .values({ id: 1, generation: 1 })
           .onConflictDoUpdate({ target: restoreGeneration.id, set: { generation: sql`${restoreGeneration.generation} + 1` } })

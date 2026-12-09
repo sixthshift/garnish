@@ -16,6 +16,7 @@ const COUNTED: { key: keyof BackupCounts | "guides"; one: string; many: string }
   { key: "aisles", one: "aisle", many: "aisles" },
   { key: "tags", one: "tag", many: "tags" },
   { key: "guides", one: "guide statement", many: "guide statements" },
+  { key: "notebook", one: "note", many: "notes" },
   { key: "images", one: "photo", many: "photos" },
 ];
 

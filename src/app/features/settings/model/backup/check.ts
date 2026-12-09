@@ -58,6 +58,7 @@ export function referenceProblems(backup: Backup): string[] {
   const sources = table("shopping source");
   const styleRules = table("style rule");
   const plannerRules = table("planner rule");
+  const notebookNotes = table("notebook note");
 
   // Every id first, so a reference may point forward in the file.
   backup.aisles.forEach((row, i) => {
@@ -110,6 +111,9 @@ export function referenceProblems(backup: Backup): string[] {
   });
   backup.plannerRules.forEach((row, i) => {
     plannerRules.add(row.id, `plannerRules[${i}]`);
+  });
+  backup.notebook.forEach((row, i) => {
+    notebookNotes.add(row.id, `notebook[${i}]`);
   });
 
   const ref = (target: Table, name: string, id: string | null, where: string) => {

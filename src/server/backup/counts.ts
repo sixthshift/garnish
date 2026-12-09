@@ -14,6 +14,7 @@ export function describeCounts(counts: BackupCounts): string {
     plural(counts.aisles, "aisle"),
     plural(counts.tags, "tag"),
     plural(counts.styleRules + counts.plannerRules, "guide statement"),
+    plural(counts.notebook, "note"),
     plural(counts.images, "image"),
   ].join(", ");
 }
