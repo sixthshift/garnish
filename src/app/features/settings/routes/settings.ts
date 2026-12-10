@@ -1,4 +1,4 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { getAiStatus } from "../../../../api/rpc/ai";
 import { listAisles } from "../../../../api/rpc/aisles";
@@ -17,6 +17,7 @@ import type { PlannerRule } from "../../../../domain/plan/planner";
 import type { RecipeSummary } from "../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, TagUsage, Unit } from "../../../../domain/recipes/reference";
 import type { StyleRule } from "../../../../domain/recipes/style";
+import { lazyPage } from "../../../../lib/lazyPage";
 import { Route as rootRoute } from "../../../../routes/root";
 import type { AiStatus } from "../../../../server/ai/client";
 import { SETTINGS_SECTIONS } from "../components/settingsSections";
@@ -83,5 +84,5 @@ export const settingsRoute = createRoute({
       diagnostics,
     };
   },
-  component: lazyRouteComponent(() => import("../pages/SettingsPage"), "SettingsPage"),
+  component: lazyPage(() => import("../pages/SettingsPage"), "SettingsPage"),
 });

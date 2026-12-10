@@ -104,11 +104,14 @@ The worker has no `fetch` listener, so it is never between the page and the netw
 
 You are at the back of the shop and the signal drops, with the shopping list open.
 
+- **The tab bar says so.** A thin line grows along its top, parted by the sprig: "Offline" to the left, "Ticks and notes are kept" to the right. On a page with no tab bar, the editor say, the line takes the bar's place alone and says saving waits; on a desktop, a pill in the top bar beside Settings says "Offline". garnish knows from the browser's own flag (`navigator.onLine`), which the phone keeps up to date from its Wi-Fi and mobile data; nothing is sent to find out. The flag can say online on a network that carries nothing, one bar that will not load a page, and then the bar says nothing and a request simply fails. When the flag says online again the line says "Back online" for three seconds and goes. ([screenshots](../screenshots/offline-phone.png))
+
 - **The list stays on the screen.** It was read when the page opened, and nothing takes it away.
 - **Ticking a line** cannot reach the server. The shopping list is built for this: ticks, removes and typed lines go into a queue in `localStorage` (`garnish.outbox.shopping`), the line looks ticked at once, the header says how many changes are waiting, and the queue is sent when the connection returns or the app comes back to the foreground. [runtime.md › Ticking a line with no connection](runtime.md#5-ticking-a-line-with-no-connection) follows one tick through the queue.
 - **A note** in the notebook goes into its own queue (`garnish.outbox.notebook`) the same way.
-- **Moving to another page** needs the server. The page says "You are offline" (`describeError`), and Retry tries again.
-- **Editing a recipe** waits too: the editor shows a notice and disables Save.
+- **Going back to a page already seen** since the app opened, the recipe you are cooking from or the list after checking it, shows what it had. Every page's load is remembered in memory (`src/app/model/loaderMemory.ts`), and a load that fails for want of a network is answered with the last one for that page. When the connection is back, such a page reads afresh by itself.
+- **Moving to a page not seen since the app opened** needs the server. The page fills with a drawing of a cloud struck through and says "This page needs a connection", that pages already opened still work, and that this one loads when you are back online, which it then does by itself; Retry tries now, and Go back returns to the page you came from ([screenshot](../screenshots/offline-page-phone.png)). That holds even for the notebook, whose read gives way offline so notes can still be jotted: its page's own file has not been downloaded yet, and `lazyPage` (`src/lib/lazyPage.ts`) reports that as the connection's failure, where the router would otherwise reload the page onto the browser's error.
+- **Editing a recipe** waits too: Save is disabled until the connection is back.
 
 Opening garnish cold with no connection shows the browser's own offline page, as any site would.
 

@@ -7,6 +7,7 @@ import { createMemoryHistory, createRootRoute, createRoute, createRouter, Router
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, test, vi } from "vitest";
+import type { ConnectionStatus } from "../../../src/app/components/layout/connection";
 import { MobileLayout } from "../../../src/app/mobile/components/MobileLayout";
 import { addDays, dayName, dayParts, type PlanDay, todayIso } from "../../../src/domain/plan/plan";
 
@@ -36,8 +37,8 @@ afterEach(() => {
 });
 
 /** A phone's layout over a home page and a recipe page, at `/`. */
-async function app() {
-  const root = createRootRoute({ component: () => <MobileLayout hideNav={false} /> });
+async function app(status: ConnectionStatus = "online") {
+  const root = createRootRoute({ component: () => <MobileLayout hideNav={false} status={status} /> });
   const home = createRoute({ getParentRoute: () => root, path: "/", component: () => <h1>Home</h1> });
   const recipe = createRoute({ getParentRoute: () => root, path: "recipes/$slug", component: () => <h1>A recipe</h1> });
   const anywhere = createRoute({ getParentRoute: () => root, path: "$", component: () => <h1>Elsewhere</h1> });
@@ -60,10 +61,21 @@ test("the tab bar is Home, Plan, Shopping, the sprig, Recipes, Library and Noteb
   const slots = [...bar.querySelectorAll("a, button")].map((slot) => slot.getAttribute("aria-label") ?? slot.textContent);
   expect(slots).toEqual(["Home", "Plan", "Shopping", "Plan, add or find", "Recipes", "Library", "Notebook"]);
   // Three either side of the sprig (decisions.md row 231): Notebook took the slot held empty for a sixth place (row 262).
-  expect(bar.children).toHaveLength(7);
+  // The slots are the bar's row; online there is nothing above it.
+  expect(bar.children).toHaveLength(1);
+  expect(bar.lastElementChild?.children).toHaveLength(7);
   expect(bar.querySelector('[aria-hidden="true"]:empty')).toBeNull();
   expect(within(bar).queryByRole("link", { name: "Settings" })).toBeNull();
   expect(within(bar).getByRole("link", { current: "page" })).toHaveTextContent("Home");
+});
+
+test("offline, the bar grows the connection's strip above its places, parted by the sprig", async () => {
+  await app("offline");
+  const bar = screen.getByRole("navigation", { name: "Main" });
+  const strip = within(bar).getByRole("status");
+  expect(strip).toHaveTextContent("Offline");
+  expect(strip).toHaveTextContent("Ticks and notes are kept");
+  expect(bar.firstElementChild).toBe(strip);
 });
 
 test("the sprig opens the sheet with its box focused and examples from the plan", async () => {

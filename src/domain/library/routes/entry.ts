@@ -1,7 +1,8 @@
-import { createRoute, lazyRouteComponent, notFound } from "@tanstack/react-router";
+import { createRoute, notFound } from "@tanstack/react-router";
 import { listFoods } from "../../../api/rpc/foods";
 import { listFoodLinks } from "../../../api/rpc/library";
 import { listRecipes } from "../../../api/rpc/recipes";
+import { lazyPage } from "../../../lib/lazyPage";
 import type { RecipeSummary } from "../../recipes/recipe";
 import type { Entry } from "../library";
 import { library } from "./library";
@@ -45,5 +46,5 @@ export const libraryEntry = createRoute({
     }
   },
   head: ({ loaderData }) => (loaderData === undefined ? {} : { meta: [{ title: loaderData.name }] }),
-  component: lazyRouteComponent(() => import("../pages/LibraryEntryPage"), "LibraryEntryPage"),
+  component: lazyPage(() => import("../pages/LibraryEntryPage"), "LibraryEntryPage"),
 });

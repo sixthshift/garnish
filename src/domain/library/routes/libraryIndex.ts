@@ -1,5 +1,6 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { lazyPage } from "../../../lib/lazyPage";
 import { library } from "./library";
 
 /** `?q=` is the search, kept in the address so Back returns to it; `?view=az` the A to Z rather than the contents. */
@@ -11,5 +12,5 @@ export const libraryIndex = createRoute({
   path: "/",
   validateSearch: LibrarySearch,
   head: () => ({ meta: [{ title: "Library" }] }),
-  component: lazyRouteComponent(() => import("../pages/LibraryPage"), "LibraryPage"),
+  component: lazyPage(() => import("../pages/LibraryPage"), "LibraryPage"),
 });

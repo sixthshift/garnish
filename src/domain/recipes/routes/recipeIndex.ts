@@ -1,9 +1,10 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { aiAvailable } from "../../../api/rpc/ai";
 import { getCooking } from "../../../api/rpc/cooking";
 import { getRecipe, subRecipesOf } from "../../../api/rpc/recipes";
 import { listTimeline } from "../../../api/rpc/timeline";
+import { lazyPage } from "../../../lib/lazyPage";
 import type { CookSession } from "../cooking";
 import type { Recipe, SubRecipe, TimelineEvent } from "../recipe";
 import { recipe } from "./recipe";
@@ -51,5 +52,5 @@ export const recipeIndex = createRoute({
   // the first title it finds. No loader data yet — pending, or a load that
   // failed — returns nothing and leaves the root's title in place.
   head: ({ loaderData }) => (loaderData === undefined ? {} : { meta: [{ title: loaderData.recipe.name }] }),
-  component: lazyRouteComponent(() => import("../pages/RecipePage"), "RecipePage"),
+  component: lazyPage(() => import("../pages/RecipePage"), "RecipePage"),
 });

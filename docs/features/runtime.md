@@ -238,7 +238,7 @@ The shopping list is the one screen used in the supermarket, and the back of a s
 
 ### The list is already open
 
-The list has to be on screen before it can be ticked, and garnish keeps no copy of it on the phone (row 263). The list you tick is the one the page read when it opened, with a connection, and it stays on screen when the connection drops, because nothing takes it away. Opening the list with no connection, or moving to it from another page, shows "You are offline" instead (section 10).
+The list has to be on screen before it can be ticked, and garnish keeps no copy of it on the phone (row 263). The list you tick is the one the page read when it opened, with a connection, and it stays on screen when the connection drops, because nothing takes it away. Moving to it from another page with no connection shows "This page needs a connection" instead (section 10). While the phone says it is offline, the tab bar says so.
 
 ### The tick goes into the queue
 
@@ -373,14 +373,15 @@ A restore from backup replaces the database, so Settings › Backup also empties
 | What happens | What you see | Why |
 |---|---|---|
 | The connection drops with a page open | The page stays as it was read. On the shopping list and in the notebook, changes are queued, with "N changes waiting". | Nothing takes the page's data away; the queues hold the writes (rows 68 and 262). |
-| The phone has no connection, and you move to another page | The error view, "You are offline", with Retry. Opening garnish cold shows the browser's own offline page. | Every page reads from the server (row 263), and the read fails as a network error. |
-| The phone has a connection but the server is down or unreachable (the server off, a network that cannot reach it) | Moving to a page shows "Can't reach the server". Writes fail with a notice, except on the shopping list and in the notebook, where they queue. | The browser believes it is online, so the failed read is put down to the server. |
+| The phone has no connection, and you move to a page already seen since the app opened | What that page last showed, with "Offline" in the bar; it reads afresh when the connection is back | Each page's last load is remembered in memory (`loaderMemory.ts`, row 263) |
+| The phone has no connection, and you move to a page not seen since the app opened | "Offline" in the bar, and the error view, "This page needs a connection", with Retry. Opening garnish cold shows the browser's own offline page. | Every page reads from the server (row 263), and the read fails as a network error. |
+| The phone has a connection but the server is down or unreachable (the server off, a network that cannot reach it) | Moving to a page shows "Can't reach garnish". Writes fail with a notice, except on the shopping list and in the notebook, where they queue. | The browser believes it is online, so the failed read is put down to the server. |
 | A write is refused (bad input, a row that no longer exists) | A notice with the reason (`toastError`). On the shopping list, a tick or removal on a line that is gone says "That line is no longer on the list" and reads the list again; one that fails for any other reason is queued. | The server function's validator or `notFoundMiddleware` answers with an error, which the page catches. `isPermanentRefusal` tells a refusal for good (not-found, a 4xx other than 408 and 429) from one that may pass. |
 | A new version has been deployed while the app is open | Nothing at first; the page reloads onto the new build when it next needs a file it has not loaded | The old build's files are gone, and `installStaleBuildReload` answers `vite:preloadError` (section 6). |
 | The data directory cannot be written, or the database will not open or migrate | Every request answers 503 with the reason, `/api/health` too; once the folder is fixed the next try (at most every 10 seconds) starts it. After five failures in a row the process exits and Docker restarts it | `createBooter` remembers the failure and tries again; see [shipping.md](shipping.md#a-migration-fails-on-the-server). |
 | Anything unexpected throws on the server | The error view or a notice; the failure is listed in Settings › Diagnostics | `recordFunctionFailures` and `recordApiFailures` write it down (decisions.md row 166). |
 
-The error view (`ErrorView` in `src/app/pages/RouteStates.tsx`) has a Retry button that re-runs the page's loaders, and it names the build under its message so a screenshot says what was running. For a failed `fetch` itself it says "You are offline" when the browser says it is offline, and "Can't reach the server" when it believes it is online (`describeError` in `src/lib/errors.ts`); anything else is shown as itself under "Something went wrong".
+The error view (`ErrorView` in `src/app/pages/RouteStates.tsx`) has a Retry button that re-runs the page's loaders. A failed network fills the page instead, as an empty state does (`ConnectionLost`: a cloud struck through with the sprig, the heading, what still works, Retry and Go back), and retries by itself when the browser says it is online again; any other failure is a danger message, and it names the build under its message so a screenshot says what was running. For a failed `fetch` itself it says "This page needs a connection" when the browser says it is offline (the bar already says the phone is), and "Can't reach garnish" when it believes it is online (`describeError` in `src/lib/errors.ts`); anything else is shown as itself under "Something went wrong".
 
 ---
 

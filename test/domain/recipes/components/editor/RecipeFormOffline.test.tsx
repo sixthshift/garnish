@@ -1,4 +1,5 @@
-// The editor's offline notice. RecipeForm reads useOnline() but takes an
+// The editor offline: Save is refused (the strip in the bar's place says why, BareConnectionStrip).
+// RecipeForm reads useOnline() but takes an
 // `online` prop override so the state can be fixed for a renderToString pass;
 // the form needs a router for useNavigate/useMutate, so it is mounted under a
 // one-route tree with a memory history.
@@ -20,32 +21,25 @@ const submitButton = (html: string) => html.match(/<button[^>]*type="submit"[^>]
 const isDisabled = (tag: string) => /\sdisabled(=""|\s|>)/.test(tag);
 
 describe("RecipeForm offline", () => {
-  test("offline: the notice shows and Save is disabled", async () => {
+  test("offline: Save is disabled, and the form draws no offline notice of its own", async () => {
     const html = await render({ online: false });
-    expect(html).toContain('data-testid="offline-notice"');
-    expect(html).toContain("You are offline");
-    expect(html).toContain("Changes cannot be saved offline");
-    expect(html).toMatch(/data-intent="warning"|role="status"/);
+    expect(html).not.toContain("You are offline");
     expect(isDisabled(submitButton(html))).toBe(true);
   });
 
   test("online: no notice and Save is enabled", async () => {
     const html = await render({ online: true });
-    expect(html).not.toContain("offline-notice");
-    expect(html).not.toContain("You are offline");
     expect(isDisabled(submitButton(html))).toBe(false);
   });
 
   test("with no override the server render assumes online (matches the first client render)", async () => {
     const html = await render({});
-    expect(html).not.toContain("offline-notice");
     expect(isDisabled(submitButton(html))).toBe(false);
   });
 
-  test("editing offline: the edit form carries the notice too", async () => {
+  test("editing offline: Save is disabled on the edit form too", async () => {
     const html = await render({ online: false, existing: { id: "11111111-1111-4111-8111-111111111111", slug: "lemon-tart" } });
     expect(html).toContain('aria-label="Edit recipe"');
-    expect(html).toContain("You are offline");
     expect(isDisabled(submitButton(html))).toBe(true);
   });
 });

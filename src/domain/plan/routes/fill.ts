@@ -1,8 +1,9 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { aiAvailable } from "../../../api/rpc/ai";
 import { listPlanWeek } from "../../../api/rpc/plan";
 import { listRecipes } from "../../../api/rpc/recipes";
+import { lazyPage } from "../../../lib/lazyPage";
 import type { RecipeSummary } from "../../recipes/recipe";
 import { addDays, type PlanDay, todayIso, weekMonday } from "../plan";
 import { plan } from "./plan";
@@ -42,5 +43,5 @@ export const planFill = createRoute({
     ]);
     return { today, monday, days, previousDays, recipes, plannerAvailable: available.available };
   },
-  component: lazyRouteComponent(() => import("../pages/PlanFillPage"), "PlanFillPage"),
+  component: lazyPage(() => import("../pages/PlanFillPage"), "PlanFillPage"),
 });

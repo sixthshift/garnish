@@ -19,9 +19,14 @@ export function isNetworkError(error: unknown): boolean {
 export function describeError(error: unknown, online = true): ErrorDescription {
   if (isNetworkError(error)) {
     if (!online) {
-      return { title: "You are offline", detail: "Reconnect, then retry.", network: true };
+      // The app's bar says the phone is offline; this says what that means for the page.
+      return {
+        title: "This page needs a connection",
+        detail: "Pages opened since garnish started still work. This one comes from the server, and loads when you are back online.",
+        network: true,
+      };
     }
-    return { title: "Can't reach the server", detail: "Garnish is not answering. Check it is running, then retry.", network: true };
+    return { title: "Can't reach garnish", detail: "The server is not answering. Check it is running, then retry.", network: true };
   }
   const message = error instanceof Error ? error.message : String(error);
   return { title: "Something went wrong", detail: message === "" ? "No details were given." : message, network: false };

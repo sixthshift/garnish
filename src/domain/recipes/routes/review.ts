@@ -1,7 +1,8 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { aiAvailable } from "../../../api/rpc/ai";
 import { getCooking } from "../../../api/rpc/cooking";
 import { getRecipe } from "../../../api/rpc/recipes";
+import { lazyPage } from "../../../lib/lazyPage";
 import { type CookSession, type Suggestion, sessionSuggestions } from "../cooking";
 import type { Recipe } from "../recipe";
 import { recipe } from "./recipe";
@@ -25,5 +26,5 @@ export const recipeReview = createRoute({
     return { recipe, session, suggestions: session === null ? [] : sessionSuggestions(session), aiAvailable: ai.available };
   },
   head: ({ loaderData }) => (loaderData === undefined ? {} : { meta: [{ title: `How did it go? · ${loaderData.recipe.name}` }] }),
-  component: lazyRouteComponent(() => import("../pages/ReviewPage"), "ReviewPage"),
+  component: lazyPage(() => import("../pages/ReviewPage"), "ReviewPage"),
 });

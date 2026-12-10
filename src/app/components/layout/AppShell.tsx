@@ -1,6 +1,6 @@
 import { bootstrapTheme } from "@sixthshift/design-system/hooks";
 import { cn } from "@sixthshift/design-system/utils";
-import { Outlet, useMatches, useRouterState } from "@tanstack/react-router";
+import { Outlet, useMatches, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useHydrated } from "../../../lib/useHydrated";
 import { useLayout } from "../../../lib/useLayout";
@@ -8,6 +8,8 @@ import { desktopFrame } from "../../desktop/components/DesktopLayout";
 import { TopBar } from "../../desktop/components/TopBar";
 import { mobileFrame } from "../../mobile/components/MobileLayout";
 import { APP_BAR_HEIGHT, TabBar } from "../../mobile/components/TabBar";
+import { loaderMemory } from "../../model/loaderMemory";
+import { useConnectionStatus } from "./connection";
 import { Frame } from "./Frame";
 
 // The app's frame: a phone's layout or a desktop's (decisions.md row 206),
@@ -49,6 +51,12 @@ export function AppShell() {
   // browser's: the shell is the same for every address (row 169).
   const hydrated = useHydrated();
   const layout = useLayout();
+  const connection = useConnectionStatus();
+  const router = useRouter();
+  // Back online after a page showed what it last loaded: read it afresh.
+  useEffect(() => {
+    if (connection === "back" && loaderMemory.takeServedStale()) void router.invalidate();
+  }, [connection, router]);
   const fullscreenRoute = useMatches({
     select: (matches) =>
       matches.some(
@@ -73,7 +81,7 @@ export function AppShell() {
     <>
       <NavigationProgress />
       {/* One frame for both, its slots filled per layout: crossing the line swaps the bars and keeps the page mounted. */}
-      <Frame {...(layout === "desktop" ? desktopFrame() : mobileFrame(hideNavRoute))} />
+      <Frame {...(layout === "desktop" ? desktopFrame(connection) : mobileFrame(hideNavRoute, connection))} />
     </>
   );
 }

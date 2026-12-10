@@ -1,5 +1,4 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Message } from "@sixthshift/design-system/message";
 import { Toggle } from "@sixthshift/design-system/toggle";
 import { type ReactNode, useState } from "react";
 import { ConfirmDialog } from "../../../../components/ui/ConfirmDialog";
@@ -120,16 +119,7 @@ export function RecipeForm({
     onChange: form.setDraft,
     onFile: form.setFile,
   };
-  const notices = (
-    <>
-      {!form.online && (
-        <Message intent="warning" title="You are offline" data-testid="offline-notice">
-          Changes cannot be saved offline. Keep editing; Save comes back with the connection.
-        </Message>
-      )}
-      {form.pending !== null && <DraftNotice text={form.pending.text} onResume={form.resumePending} onDiscard={form.discardPending} />}
-    </>
-  );
+  const notices = form.pending !== null && <DraftNotice text={form.pending.text} onResume={form.resumePending} onDiscard={form.discardPending} />;
   const toolbar = (
     <RecipeFormToolbar
       title={draft.name}

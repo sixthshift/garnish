@@ -1,6 +1,7 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { aiAvailable } from "../../../api/rpc/ai";
 import { getRecipe } from "../../../api/rpc/recipes";
+import { lazyPage } from "../../../lib/lazyPage";
 import type { Recipe } from "../recipe";
 import { recipe } from "./recipe";
 
@@ -15,5 +16,5 @@ export const recipeStyle = createRoute({
     const [recipe, ai] = await Promise.all([getRecipe({ data: { slug: params.slug } }), aiAvailable().catch(() => ({ available: false }))]);
     return { recipe, aiAvailable: ai.available };
   },
-  component: lazyRouteComponent(() => import("../pages/StyleRecipePage"), "StyleRecipePage"),
+  component: lazyPage(() => import("../pages/StyleRecipePage"), "StyleRecipePage"),
 });

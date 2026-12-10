@@ -1,7 +1,8 @@
-import { createRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
+import { createRoute, redirect } from "@tanstack/react-router";
 import { listPlanWeek } from "../../../api/rpc/plan";
 import { listRecipes } from "../../../api/rpc/recipes";
 import { listShoppingItems } from "../../../api/rpc/shopping";
+import { lazyPage } from "../../../lib/lazyPage";
 import { Route as rootRoute } from "../../../routes/root";
 import { nextMonday, todayIso, weekMonday } from "../../plan/plan";
 import { RecipeListSearch } from "../../recipes/routes/recipesIndex";
@@ -30,5 +31,5 @@ export const homeRoute = createRoute({
     ]);
     return { today, monday, days, nextDays, toBuy: items === null ? null : items.filter((item) => !item.ticked).length, items, recipes };
   },
-  component: lazyRouteComponent(() => import("../pages/HomePage"), "HomePage"),
+  component: lazyPage(() => import("../pages/HomePage"), "HomePage"),
 });

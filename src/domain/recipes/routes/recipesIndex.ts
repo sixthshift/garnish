@@ -1,8 +1,9 @@
-import { createRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
+import { createRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { listFoodSummaries } from "../../../api/rpc/foods";
 import { listRecipes, recipeFacetCounts, recipeShelfCounts } from "../../../api/rpc/recipes";
 import { listTagUsage } from "../../../api/rpc/tags";
+import { lazyPage } from "../../../lib/lazyPage";
 import { type FacetCount, facetsFromSearch } from "../components/facets/facetSearch";
 import type { RecipeSummary, ShelfCounts } from "../recipe";
 import type { FoodSummary, TagUsage } from "../reference";
@@ -116,5 +117,5 @@ export const recipesIndex = createRoute({
     }
     return { recipes, tags, foods, shelves, facetCounts };
   },
-  component: lazyRouteComponent(() => import("../pages/RecipesPage"), "RecipesPage"),
+  component: lazyPage(() => import("../pages/RecipesPage"), "RecipesPage"),
 });

@@ -1,14 +1,17 @@
 import { cn } from "@sixthshift/design-system/utils";
 import { Fragment, type ReactNode, useState } from "react";
 import { LogoMark } from "../../components/Logo";
+import type { ConnectionStatus } from "../../components/layout/connection";
 import { type NavItem, navItems, PlaceLink } from "../../components/layout/Nav";
+import { ConnectionStrip } from "./ConnectionStrip";
 import { CommandSheet } from "./command/CommandSheet";
 
 // The tab bar's real height, so `--app-bar` means what it says: its top rule,
 // its `pt-1.5`, one item (a 1.75rem icon, a 0.125rem gap and a 1rem label) and
-// the bottom padding that grows into the home indicator. The sprig rises above
-// the bar and adds nothing to it. Change it with the bar's items or padding.
-export const APP_BAR_HEIGHT = "[--app-bar:calc(3.25rem_+_1px_+_max(0.375rem,env(safe-area-inset-bottom)))]";
+// the bottom padding that grows into the home indicator, and the connection's
+// strip while it shows (`--app-bar-strip`, set by the frame). The sprig rises
+// above the bar and adds nothing to it. Change it with the bar's items or padding.
+export const APP_BAR_HEIGHT = "[--app-bar:calc(3.25rem_+_1px_+_var(--app-bar-strip,0px)_+_max(0.375rem,env(safe-area-inset-bottom)))]";
 
 /** A phone's places: the five, without the `end` ones (Settings is a gear on Home, decisions.md row 208). */
 const places = navItems.filter((item) => !item.end);
@@ -78,46 +81,43 @@ const icons: Record<NavItem["to"], ReactNode> = {
  * `Link`'s `data-status`, which the shell before hydration never has, so it
  * marks nothing (row 169). The sprig does nothing until then.
  */
-export function TabBar({ className }: { className?: string }) {
+export function TabBar({ className, status = "online" }: { className?: string; status?: ConnectionStatus }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      {/* Wider than a phone the bar still spans the screen, but its seven slots keep together in the middle. */}
-      <nav
-        aria-label="Main"
-        className={cn(
-          "fixed inset-x-0 bottom-0 z-app-bar grid grid-cols-7 items-start justify-center border-t border-border-normal sm:grid-cols-[repeat(7,minmax(0,6.5rem))] bg-bg-normal px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]",
-          className
-        )}
-      >
-        {slots.map((item, index) => (
-          <Fragment key={item?.to ?? "empty"}>
-            {index === middle && (
-              <button
-                type="button"
-                aria-label="Plan, add or find"
-                aria-haspopup="dialog"
-                onClick={() => setOpen(true)}
-                className="-mt-5 grid size-14 place-items-center justify-self-center rounded-full bg-bg-brand text-fg-on-brand shadow-lg outline-offset-2 active:scale-95"
-              >
-                <LogoMark size={32} decorative />
-              </button>
-            )}
-            {item === null ? (
-              <span aria-hidden="true" />
-            ) : (
-              <PlaceLink
-                item={item}
-                className="group flex min-w-0 flex-col items-center gap-0.5 rounded-md text-[0.6875rem] leading-4 font-medium text-fg-subtle data-[status=active]:text-fg-normal"
-              >
-                <span className="grid h-7 w-12 place-items-center rounded-full group-data-[status=active]:bg-bg-strong group-data-[status=active]:text-fg-on-strong">
-                  {icons[item.to]}
-                </span>
-                {item.label}
-              </PlaceLink>
-            )}
-          </Fragment>
-        ))}
+      <nav aria-label="Main" className={cn("fixed inset-x-0 bottom-0 z-app-bar border-t border-border-normal bg-bg-normal", className)}>
+        <ConnectionStrip status={status} />
+        {/* Wider than a phone the bar still spans the screen, but its seven slots keep together in the middle. */}
+        <div className="grid grid-cols-7 items-start justify-center px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] sm:grid-cols-[repeat(7,minmax(0,6.5rem))]">
+          {slots.map((item, index) => (
+            <Fragment key={item?.to ?? "empty"}>
+              {index === middle && (
+                <button
+                  type="button"
+                  aria-label="Plan, add or find"
+                  aria-haspopup="dialog"
+                  onClick={() => setOpen(true)}
+                  className="-mt-5 grid size-14 place-items-center justify-self-center rounded-full bg-bg-brand text-fg-on-brand shadow-lg outline-offset-2 active:scale-95"
+                >
+                  <LogoMark size={32} decorative />
+                </button>
+              )}
+              {item === null ? (
+                <span aria-hidden="true" />
+              ) : (
+                <PlaceLink
+                  item={item}
+                  className="group flex min-w-0 flex-col items-center gap-0.5 rounded-md text-[0.6875rem] leading-4 font-medium text-fg-subtle data-[status=active]:text-fg-normal"
+                >
+                  <span className="grid h-7 w-12 place-items-center rounded-full group-data-[status=active]:bg-bg-strong group-data-[status=active]:text-fg-on-strong">
+                    {icons[item.to]}
+                  </span>
+                  {item.label}
+                </PlaceLink>
+              )}
+            </Fragment>
+          ))}
+        </div>
       </nav>
       {open && <CommandSheet onClose={() => setOpen(false)} />}
     </>

@@ -5,6 +5,7 @@
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { createRecipe } from "../../src/api/rpc/recipes";
+import { APP_BAR_HEIGHT } from "../../src/app/mobile/components/TabBar";
 import { RouteError, RoutePending } from "../../src/app/pages/RouteStates";
 import { renderRoute as render } from "../helpers/routes";
 import { callServerFn, useTempDataDir } from "../helpers/server";
@@ -67,7 +68,7 @@ describe("app shell", () => {
         expect(nav).not.toContain('data-status="active"');
         expect(nav).not.toContain('aria-current="page"');
       }
-      expect(html).toContain("[--app-bar:calc(3.25rem_+_1px_+_max(0.375rem,env(safe-area-inset-bottom)))]");
+      expect(html).toContain(APP_BAR_HEIGHT);
     }
   );
 
@@ -75,7 +76,7 @@ describe("app shell", () => {
     const html = await render("/recipes/new");
     expect(html.match(/aria-label="Main"/g)).toHaveLength(2);
     // The bar's real height: 53px of bar plus the home indicator, not a round guess.
-    expect(html).toContain("[--app-bar:calc(3.25rem_+_1px_+_max(0.375rem,env(safe-area-inset-bottom)))]");
+    expect(html).toContain(APP_BAR_HEIGHT);
   });
 
   test("the style page hides the tab bar too", async () => {

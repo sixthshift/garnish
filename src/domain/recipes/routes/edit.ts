@@ -1,8 +1,9 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { getRecipe } from "../../../api/rpc/recipes";
 import { listTags } from "../../../api/rpc/tags";
 import { listUnits } from "../../../api/rpc/units";
+import { lazyPage } from "../../../lib/lazyPage";
 import type { Recipe } from "../recipe";
 import type { Tag, Unit } from "../reference";
 import { recipe } from "./recipe";
@@ -23,5 +24,5 @@ export const recipeEdit = createRoute({
     const [recipe, units, tags] = await Promise.all([getRecipe({ data: { slug: params.slug } }), listUnits({ data: {} }), listTags({ data: {} })]);
     return { recipe, units, tags };
   },
-  component: lazyRouteComponent(() => import("../pages/EditRecipePage"), "EditRecipePage"),
+  component: lazyPage(() => import("../pages/EditRecipePage"), "EditRecipePage"),
 });

@@ -1,5 +1,6 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { listNotes } from "../../../api/rpc/notebook";
+import { lazyPage } from "../../../lib/lazyPage";
 import { Route as rootRoute } from "../../../routes/root";
 import type { Note } from "../notebook";
 
@@ -13,5 +14,5 @@ export const notebookRoute = createRoute({
   path: "notebook",
   // A failed read is not an error page: notes jotted here while away still show, and land when the phone is home.
   loader: async (): Promise<NotebookData> => ({ notes: await listNotes().catch(() => null) }),
-  component: lazyRouteComponent(() => import("../pages/NotebookPage"), "NotebookPage"),
+  component: lazyPage(() => import("../pages/NotebookPage"), "NotebookPage"),
 });

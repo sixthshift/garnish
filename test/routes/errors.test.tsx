@@ -38,11 +38,11 @@ beforeEach(() => {
 const pages = ["/", "/recipes/lemon-tart", "/recipes/lemon-tart/edit", "/recipes/lemon-tart?cooking=true", "/recipes/new", "/settings"];
 
 describe("server unreachable", () => {
-  test.each(pages)("%s shows the can't-reach-the-server view with Retry", async (path) => {
+  test.each(pages)("%s fills the page with can't-reach-garnish and Retry, not a fault's alert", async (path) => {
     const html = await renderRoute(path);
     expect(html).toContain("data-error-view");
-    expect(html).toContain("Can&#x27;t reach the server");
-    expect(html).toContain('role="alert"');
+    expect(html).toMatch(/<h1[^>]*>Can&#x27;t reach garnish<\/h1>/);
+    expect(html).not.toContain('role="alert"');
     expect(html).toMatch(/<button[^>]*>Retry<\/button>/);
     expect(html).not.toContain("Something went wrong");
     expect(html).not.toContain("fetch failed"); // the raw message is not the copy
@@ -56,7 +56,7 @@ describe("server unreachable", () => {
   test("each browser's fetch failure message counts as the network", async () => {
     for (const message of ["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource.", "fetch failed"]) {
       failure.error = new TypeError(message);
-      expect(await renderRoute("/settings")).toContain("Can&#x27;t reach the server");
+      expect(await renderRoute("/settings")).toContain("Can&#x27;t reach garnish");
     }
   });
 });
@@ -68,7 +68,7 @@ describe("generic loader error", () => {
     expect(html).toContain("Something went wrong");
     expect(html).toContain("disk is full");
     expect(html).toMatch(/<button[^>]*>Retry<\/button>/);
-    expect(html).not.toContain("reach the server");
+    expect(html).not.toContain("reach garnish");
   });
 
   test("a thrown non-Error still renders", async () => {
@@ -97,15 +97,15 @@ describe("isNetworkError", () => {
 describe("describeError", () => {
   test("network while online blames the server", () => {
     expect(describeError(new TypeError("Failed to fetch"), true)).toEqual({
-      title: "Can't reach the server",
-      detail: "Garnish is not answering. Check it is running, then retry.",
+      title: "Can't reach garnish",
+      detail: "The server is not answering. Check it is running, then retry.",
       network: true,
     });
   });
 
   test("network while offline blames the connection", () => {
     const described = describeError(new TypeError("Failed to fetch"), false);
-    expect(described.title).toBe("You are offline");
+    expect(described.title).toBe("This page needs a connection");
     expect(described.network).toBe(true);
   });
 
@@ -121,7 +121,7 @@ describe("describeError", () => {
 describe("ErrorView and AppErrorFallback", () => {
   test("render without a router (bare) with the message and Retry", () => {
     const html = renderToString(<ErrorView error={new TypeError("fetch failed")} reset={() => {}} />);
-    expect(html).toContain("Can&#x27;t reach the server");
+    expect(html).toContain("Can&#x27;t reach garnish");
     expect(html).toContain("Retry");
   });
 

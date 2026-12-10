@@ -1,6 +1,7 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { listPlanWeek } from "../../../api/rpc/plan";
+import { lazyPage } from "../../../lib/lazyPage";
 import { nextMonday, type PlanDay, weekMonday } from "../plan";
 import { plan } from "./plan";
 
@@ -24,5 +25,5 @@ export const planIndex = createRoute({
     const [days, nextDays] = await Promise.all([listPlanWeek({ data: { monday } }), listPlanWeek({ data: { monday: nextMonday(monday) } })]);
     return { monday, days, nextDays };
   },
-  component: lazyRouteComponent(() => import("../pages/PlanPage"), "PlanPage"),
+  component: lazyPage(() => import("../pages/PlanPage"), "PlanPage"),
 });

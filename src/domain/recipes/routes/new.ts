@@ -1,8 +1,9 @@
-import { createRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
+import { createRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { aiAvailable } from "../../../api/rpc/ai";
 import { listTags } from "../../../api/rpc/tags";
 import { listUnits } from "../../../api/rpc/units";
+import { lazyPage } from "../../../lib/lazyPage";
 import { sharedUrl } from "../../../lib/urls";
 import type { Tag, Unit } from "../reference";
 import { recipes } from "./recipes";
@@ -46,5 +47,5 @@ export const recipeNew = createRoute({
     const [units, tags, ai] = await Promise.all([listUnits({ data: {} }), listTags({ data: {} }), aiAvailable().catch(() => ({ available: false }))]);
     return { units, tags, aiAvailable: ai.available };
   },
-  component: lazyRouteComponent(() => import("../pages/NewRecipePage"), "NewRecipePage"),
+  component: lazyPage(() => import("../pages/NewRecipePage"), "NewRecipePage"),
 });

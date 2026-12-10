@@ -1,7 +1,9 @@
 import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
 import { Logo } from "../../components/Logo";
+import type { ConnectionStatus } from "../../components/layout/connection";
 import { Nav } from "../../components/layout/Nav";
+import { ConnectionPill } from "./ConnectionPill";
 import { CommandBar } from "./command/CommandBar";
 
 /**
@@ -11,8 +13,10 @@ import { CommandBar } from "./command/CommandBar";
  * sidebar: six places sit in a row, and the width a sidebar takes from every
  * page is what side-by-side pages want. Its height is `--top-bar`
  * (src/styles.css), so what sticks while a page scrolls sticks under it.
+ * While the computer is offline, and for a moment after, a pill says so
+ * beside Settings (row 263).
  */
-export function TopBar({ className }: { className?: string }) {
+export function TopBar({ className, status = "online" }: { className?: string; status?: ConnectionStatus }) {
   return (
     <header
       data-print="hide"
@@ -23,6 +27,7 @@ export function TopBar({ className }: { className?: string }) {
       </Link>
       <Nav placement="top" className="flex flex-1 items-center gap-1">
         <CommandBar />
+        <ConnectionPill status={status} />
       </Nav>
     </header>
   );

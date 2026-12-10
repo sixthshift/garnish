@@ -1,7 +1,8 @@
-import { createRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { createRoute } from "@tanstack/react-router";
 import { listFoodPacks } from "../../../api/rpc/foods";
 import { listShoppingItems, shoppingGeneration } from "../../../api/rpc/shopping";
 import { listUnits } from "../../../api/rpc/units";
+import { lazyPage } from "../../../lib/lazyPage";
 import { Route as rootRoute } from "../../../routes/root";
 import type { FoodPack, Unit } from "../../recipes/reference";
 import type { ShoppingItem } from "../shopping";
@@ -31,5 +32,5 @@ export const shoppingRoute = createRoute({
     ]);
     return { items, packs, units, generation };
   },
-  component: lazyRouteComponent(() => import("../pages/ShoppingPage"), "ShoppingPage"),
+  component: lazyPage(() => import("../pages/ShoppingPage"), "ShoppingPage"),
 });
