@@ -77,7 +77,10 @@ export function snapshotFor(input: PlanInput): { snapshot: Snapshot<PlanRecipe>;
   const { slots, nightsOff } = openNights(input.monday, input.today, week, templateOf(input.rules));
   // What stands around the slots: this week's entries and the week before, so a rule sees Sunday's beef from Monday.
   const standing: Standing[] = input.entries.filter((entry) => entry.date >= shiftDate(input.monday, -7) && entry.date <= sunday);
-  const history = eatenFrom(input.entries, input.cooks, input.today);
+  // Eaten by the time the week starts: a dinner planned for tonight, when the
+  // week ahead is planned on a Sunday, will have been eaten by its Monday, so it
+  // counts; planning the week already under way, what is past counts.
+  const history = eatenFrom(input.entries, input.cooks, input.today > input.monday ? input.today : input.monday);
   return { snapshot: { monday: input.monday, today: input.today, slots, recipes: input.recipes, history, standing }, nightsOff };
 }
 

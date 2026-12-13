@@ -2,9 +2,11 @@
 // overdue a recipe is, and a recipe once a week, judged on their own.
 import { expect, test } from "vitest";
 import {
+  autoWeeks,
   DEFAULT_PLAN_RULES,
   DEFAULT_TEMPLATE,
   describeRule,
+  dinnersPerWeek,
   type MustRule,
   type PlanRecipe,
   rhythmOf,
@@ -60,8 +62,8 @@ test("a day that asks for a facet takes only a recipe that says it", () => {
   expect(describeRule({ type: "template", params: fishFriday })).toContain("Fri weeknight, fish or seafood");
 });
 
-test("overdue is the weeks since eaten over the rhythm, counted to the Monday, capped", () => {
-  const overdue = rule<ScoreRule<PlanRecipe>>("overdue");
+test("overdue is the weeks since eaten over the rhythm, counted to the Monday, and grows slowly past due", () => {
+  const overdue = rule<ScoreRule<PlanRecipe>>("overdue", { weeks: 4, favouritesTwice: true, rhythms: [], newWeeks: 2 });
   const ragu = planRecipe("Ragu");
   const fave = planRecipe("Fave", { favourite: true });
   const history = [
@@ -69,20 +71,40 @@ test("overdue is the weeks since eaten over the rhythm, counted to the Monday, c
     { date: "2026-11-30", recipeId: "fave", source: "made" as const },
   ];
   const snap = snapshot({ history });
-  // Four weeks to the Monday over a four-week rhythm.
+  // Four weeks to the Monday over a four-week rhythm, whichever night.
   expect(overdue.judge(ragu, night("2026-12-17"), snap)).toEqual({ points: 1, reason: "Last had 4 weeks ago, wanted every 4 weeks" });
-  // A favourite's two weeks: two weeks gone is exactly due.
+  // A favourite twice as often: two weeks gone is due.
   expect(overdue.judge(fave, night("2026-12-14"), snap)?.points).toBe(1);
-  expect(overdue.judge(planRecipe("New"), night("2026-12-14"), snap)).toEqual({ points: 1, reason: "Not made yet" });
-  const ancient = planRecipe("Ancient", { lastMade: "2024-01-01" });
-  expect(overdue.judge(ancient, night("2026-12-14"), snap)?.points).toBe(2);
+  // Never made: counted from the day it was added, due two weeks on.
+  expect(overdue.judge(planRecipe("New", { added: "2026-11-30" }), night("2026-12-14"), snap)).toEqual({
+    points: 1,
+    reason: "Not made yet, added 2 weeks ago",
+  });
+  expect(overdue.judge(planRecipe("Fresh", { added: "2026-12-12" }), night("2026-12-14"), snap)?.reason).toBe("Not made yet, just added");
+  // Long gone counts for more, but slowly, and a longer absence always more.
+  const year = overdue.judge(planRecipe("Year", { lastMade: "2025-12-15" }), night("2026-12-14"), snap)!.points;
+  const twoYears = overdue.judge(planRecipe("Two years", { lastMade: "2024-12-16" }), night("2026-12-14"), snap)!.points;
+  expect(year).toBeCloseTo(1 + Math.log(52 / 4), 1);
+  expect(twoYears).toBeGreaterThan(year);
+  expect(twoYears).toBeLessThan(5);
 });
 
-test("a rhythm by kind: the shortest that matches, and a favourite's when shorter", () => {
-  const params = { weeks: 4, favouriteWeeks: 2, rhythms: [{ layer: "mainIngredient" as const, value: "fish", weeks: 1 }], cap: 2, neverEaten: 1 };
-  expect(rhythmOf(planRecipe("Fish", { facets: { mainIngredient: ["fish"] } }), params)).toBe(1);
-  expect(rhythmOf(planRecipe("Fave", { favourite: true }), params)).toBe(2);
-  expect(rhythmOf(planRecipe("Plain"), params)).toBe(4);
+test("the auto rhythm is the library over the dinners a week", () => {
+  expect(autoWeeks(16, 7)).toBeCloseTo(16 / 7);
+  expect(autoWeeks(150, 7)).toBeCloseTo(150 / 7);
+  expect(autoWeeks(3, 7)).toBe(1);
+  // Five planned nights a week: the template's nights off count against it.
+  const template = { days: DEFAULT_TEMPLATE.days.map((day, i) => (i >= 5 ? { ...day, plan: false } : day)) };
+  expect(dinnersPerWeek([{ type: "template", params: template, enabled: true, position: 0 }])).toBe(5);
+  expect(dinnersPerWeek([])).toBe(7);
+});
+
+test("a rhythm by kind: the shortest that matches; a favourite's halved", () => {
+  const params = { weeks: 4, favouritesTwice: true, rhythms: [{ layer: "mainIngredient" as const, value: "fish", weeks: 1 }], newWeeks: 2 };
+  expect(rhythmOf(planRecipe("Fish", { facets: { mainIngredient: ["fish"] } }), params, 3)).toBe(1);
+  expect(rhythmOf(planRecipe("Fave", { favourite: true }), params, 3)).toBe(2);
+  expect(rhythmOf(planRecipe("Plain"), params, 3)).toBe(4);
+  expect(rhythmOf(planRecipe("Plain"), { ...params, weeks: null }, 3)).toBe(3);
 });
 
 test("a recipe once a week, whether chosen or already standing", () => {

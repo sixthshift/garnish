@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { and, asc, eq, exists, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
+import { and, asc, eq, exists, inArray, isNotNull, isNull, ne, type SQL, sql } from "drizzle-orm";
 import {
   type Alternative,
   type Facets,
@@ -591,6 +591,39 @@ export function recipeRepository(db: Database) {
         .from(recipe)
         .get();
       return row ?? { all: 0, try: 0 };
+    },
+
+    /**
+     * The foods each recipe's ingredient lines name, every part, each food
+     * once: what the planner's shared-ingredients rule reads (decisions.md row
+     * 264). A recipe with no food named has no entry.
+     */
+    foodsByRecipe(): Map<string, string[]> {
+      const rows = dz
+        .selectDistinct({ recipeId: part.recipeId, foodId: ingredient.foodId })
+        .from(ingredient)
+        .innerJoin(part, eq(part.id, ingredient.partId))
+        .where(isNotNull(ingredient.foodId))
+        .orderBy(asc(part.recipeId), asc(ingredient.foodId))
+        .all();
+      const byRecipe = new Map<string, string[]>();
+      for (const row of rows) {
+        const foods = byRecipe.get(row.recipeId) ?? [];
+        foods.push(row.foodId!);
+        byRecipe.set(row.recipeId, foods);
+      }
+      return byRecipe;
+    },
+
+    /** The day each recipe was added, `YYYY-MM-DD`: when the planner starts counting a recipe never made (decisions.md row 264). */
+    addedOn(): Map<string, string> {
+      return new Map(
+        dz
+          .select({ id: recipe.id, createdAt: recipe.createdAt })
+          .from(recipe)
+          .all()
+          .map((row) => [row.id, row.createdAt.slice(0, 10)])
+      );
     },
 
     /** How many recipes carry each facet value, over the whole collection, for the library's filters to show beside each. */

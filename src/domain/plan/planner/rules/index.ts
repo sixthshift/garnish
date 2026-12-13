@@ -34,19 +34,26 @@ export const DEFAULT_PLAN_RULES: readonly StoredPlanRule[] = [
   { type: "overdue", params: DEFAULT_OVERDUE, enabled: true, position: 1 },
 ];
 
-function build(settings: PlanRuleSettings): Rule<PlanRecipe> {
+/** How many dinners a week the household plans: the template's planned days, or all seven. */
+export function dinnersPerWeek(stored: readonly StoredPlanRule[]): number {
+  const template = stored.find((rule) => rule.type === "template" && rule.enabled);
+  return template?.type === "template" ? template.params.days.filter((day) => day.plan).length : 7;
+}
+
+function build(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {
   switch (settings.type) {
     case "template":
       return templateRule(settings.params);
     case "overdue":
-      return overdueRule(settings.params);
+      return overdueRule(settings.params, perWeek);
   }
 }
 
 /** The rules the chooser runs: once a week first, then the switched-on rules in their order. Pure. */
 export function rulesFrom(stored: readonly StoredPlanRule[]): Rule<PlanRecipe>[] {
   const on = stored.filter((rule) => rule.enabled).sort((a, b) => a.position - b.position);
-  return [onceRule, ...on.map(build)];
+  const perWeek = dinnersPerWeek(stored);
+  return [onceRule, ...on.map((rule) => build(rule, perWeek))];
 }
 
 /** A rule as one sentence, for Settings and the planner's notes. Pure. */
@@ -57,9 +64,9 @@ export function describeRule(settings: PlanRuleSettings): string {
       return `The week: ${days.join("; ")}.`;
     }
     case "overdue": {
-      const { weeks, favouriteWeeks } = settings.params;
-      const favourites = favouriteWeeks === null ? "" : `, a favourite every ${favouriteWeeks}`;
-      return `Bring back what is due: a recipe every ${weeks} weeks${favourites}.`;
+      const { weeks, favouritesTwice } = settings.params;
+      const every = weeks === null ? "as often as the library allows" : `every ${weeks} weeks`;
+      return `Bring back what is due: a recipe ${every}${favouritesTwice ? ", a favourite twice as often" : ""}.`;
     }
   }
 }

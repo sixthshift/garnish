@@ -19,6 +19,8 @@ export type PlanRecipe = {
   lastMade: string | null;
   /** The ids of the foods its ingredient lines name. */
   foods: readonly string[];
+  /** The day it was added, `YYYY-MM-DD`: a recipe never made is counted from here. */
+  added: string;
 };
 
 /** Each recipe's latest day eaten, from the history and the cook log's last date, read once a snapshot. */
@@ -39,11 +41,22 @@ export function lastEatenOn(recipe: PlanRecipe, history: readonly Eaten[]): stri
 
 /** Every dinner around a night as the rules see it: the standing entries' recipes and the other nights chosen, each with its day. */
 export function around(week: WeekView<PlanRecipe>): { date: string; recipe: PlanRecipe }[] {
-  const standing = week.snapshot.standing.flatMap((entry: Standing) => {
-    const recipe = entry.recipeId === null ? undefined : week.recipe(entry.recipeId);
-    return recipe ? [{ date: entry.date, recipe }] : [];
-  });
-  return [...standing, ...week.others.map((night) => ({ date: night.slot.date, recipe: night.recipe }))];
+  return [...standingDinners(week), ...week.others.map((night) => ({ date: night.slot.date, recipe: night.recipe }))];
+}
+
+const standingSeen = new WeakMap<object, { date: string; recipe: PlanRecipe }[]>();
+
+/** The standing entries' recipes, each with its day, read once a snapshot. */
+export function standingDinners(week: WeekView<PlanRecipe>): { date: string; recipe: PlanRecipe }[] {
+  let standing = standingSeen.get(week.snapshot);
+  if (!standing) {
+    standing = week.snapshot.standing.flatMap((entry: Standing) => {
+      const recipe = entry.recipeId === null ? undefined : week.recipe(entry.recipeId);
+      return recipe ? [{ date: entry.date, recipe }] : [];
+    });
+    standingSeen.set(week.snapshot, standing);
+  }
+  return standing;
 }
 
 /** The Sunday ending the snapshot's week. */

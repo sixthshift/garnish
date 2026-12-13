@@ -161,6 +161,15 @@ bun run propose --veg 2                                              # two veget
 bun run propose --rules my-statements.txt --prompt                   # one statement per line; print the prompt and stop
 ```
 
+To judge the planner's rules without the app (decisions.md row 264), run them week after week, each planned week taken as eaten, and read the measures of a good run: who came up, who was forgotten, what was broken, how long a week took. Nothing is written:
+
+```
+bun run plan:simulate                                                # 12 weeks from next Monday over the live database, read-only
+bun run plan:simulate --backup data/prod-backups/garnish-prod-….zip  # over a backup file instead, loaded into memory
+bun run plan:simulate --synthetic 150 --weeks 26                     # over a made-up library of 150 dinners
+bun run plan:simulate --rules my-rules.json                          # other rules: a JSON list of { type, params, enabled, position }
+```
+
 `--week` takes any date in the week wanted, normalised to its Monday, and defaults to the coming week (the household is usually filling next week, not the one under way); `--days` picks which of its seven days to open, `mon` to `sun`, and defaults to the days not yet gone by, as Plan the week does (all seven for a week still to come; a week wholly past needs `--days`); `--veg` asks for that many vegetarian dinners, 0 to 5, and defaults to none; `--meals` picks which meals open a slot on each of those days and defaults to dinner, as Plan the week does. Each model's proposal is printed as a table (day, meal, recipe, reason), with the check's dropped and unfilled counts and the time taken. Nothing is written either way.
 
 ## Common changes

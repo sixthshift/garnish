@@ -48,7 +48,7 @@ test("a week planned: weeknights quick, the weekend's long cook, the most overdu
   expect(weeknights).not.toContain("Dal");
   expect(weeknights).toContain("Pie");
   expect(weeknights).toContain("Ragu");
-  expect(best.nights.find((n) => n.recipe.name === "Ragu")?.reasons.map((r) => r.text)).toEqual(["Last had 6 weeks ago, wanted every 4 weeks"]);
+  expect(best.nights.find((n) => n.recipe.name === "Ragu")?.reasons.map((r) => r.text)).toEqual(["Last had 6 weeks ago, wanted every week"]);
   expect(week.weeks[1]).toBeDefined();
 });
 
@@ -58,4 +58,17 @@ test("with no template, every open night is planned and any recipe goes anywhere
   const week = planWeek({ monday: MON, today: "2026-12-19", recipes, entries: [], cooks: [], rules });
   expect(week.slots.map((s) => s.date)).toEqual(["2026-12-19", "2026-12-20"]);
   expect(week.weeks[0]!.broken).toEqual([]);
+});
+
+test("planning on a Sunday, tonight's dinner counts as eaten for the week ahead", () => {
+  const recipes = [planRecipe("Roast", { facets: { week: ["weekend"] } }), planRecipe("Pie", { facets: { week: ["weekend"] } })];
+  const rules = DEFAULT_PLAN_RULES;
+  // Last eaten long ago, the roast is more overdue: unless tonight's roast counts.
+  const entries = [
+    { date: "2026-12-13", meal: "dinner" as const, recipeId: "roast", text: "" },
+    { date: "2026-10-01", meal: "dinner" as const, recipeId: "pie", text: "" },
+  ];
+  const week = planWeek({ monday: MON, today: "2026-12-13", recipes, entries, cooks: [], rules });
+  const saturday = week.weeks[0]!.nights.find((n) => n.slot.date === "2026-12-19")!;
+  expect(saturday.recipe.name).toBe("Pie");
 });

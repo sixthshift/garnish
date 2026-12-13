@@ -1,5 +1,5 @@
 import type { MustRule } from "../rule";
-import { around, type PlanRecipe, sundayOf } from "./recipe";
+import { type PlanRecipe, standingDinners, sundayOf } from "./recipe";
 
 /**
  * A recipe once a week: not on a night when the week already has it, chosen
@@ -11,7 +11,9 @@ export const onceRule: MustRule<PlanRecipe> = {
   tier: "must",
   judge: (recipe, _slot, week) => {
     const sunday = sundayOf(week.snapshot);
-    const twice = around(week).some((other) => other.recipe.id === recipe.id && other.date >= week.snapshot.monday && other.date <= sunday);
+    const twice =
+      week.others.some((other) => other.recipe.id === recipe.id) ||
+      standingDinners(week).some((other) => other.recipe.id === recipe.id && other.date >= week.snapshot.monday && other.date <= sunday);
     return twice ? { allowed: false, reason: "Already on this week" } : null;
   },
 };
