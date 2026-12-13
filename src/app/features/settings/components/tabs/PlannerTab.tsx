@@ -111,7 +111,7 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
         <SettingRow label="No time" description="A night's time limit lets these through.">
           <span className="text-sm tabular-nums">{seen.noTime}</span>
         </SettingRow>
-        <SettingRow label="Not made yet">
+        <SettingRow label="Never marked made" description="No Made this logged. The planner also counts a dinner planned on a day gone by as made.">
           <span className="text-sm tabular-nums">{seen.neverMade}</span>
         </SettingRow>
       </SettingsPanel>
@@ -235,7 +235,7 @@ function DueSettings({ params, auto, busy, onChange }: { params: OverdueParams; 
   const [weeks, setWeeks] = useState("1");
   const every = [
     { value: AUTO, label: `As the library allows: about ${auto <= 1 ? "every week" : `every ${auto} weeks`}` },
-    ...weekOptions(1, 26).map((o) => ({ ...o, label: `Every ${o.label}` })),
+    ...weekOptions(1, 52).map((o) => ({ ...o, label: `Every ${o.label}` })),
   ];
 
   return (
@@ -263,7 +263,7 @@ function DueSettings({ params, auto, busy, onChange }: { params: OverdueParams; 
       <SettingRow label="A new recipe is due" description="Counted from the day you added it.">
         <Select
           aria-label="A new recipe is due"
-          options={weekOptions(1, 8).map((o) => ({ ...o, label: `${o.label} after adding` }))}
+          options={weekOptions(1, 12).map((o) => ({ ...o, label: `${o.label} after adding` }))}
           value={String(params.newWeeks)}
           disabled={busy}
           onValueChange={(v) => onChange({ ...params, newWeeks: Number(v) })}
@@ -301,7 +301,7 @@ function DueSettings({ params, auto, busy, onChange }: { params: OverdueParams; 
             }}
           />
           <Select aria-label="Which" placeholder="Which…" options={valueOptions(layer)} value={value} disabled={busy} onValueChange={setValue} />
-          <Select aria-label="Every" options={weekOptions(1, 12)} value={weeks} disabled={busy} onValueChange={setWeeks} />
+          <Select aria-label="Every" options={weekOptions(1, 52)} value={weeks} disabled={busy} onValueChange={setWeeks} />
           <Button
             type="button"
             variant="outline"

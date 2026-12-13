@@ -163,7 +163,7 @@ test("Add writes the dinners, the nights off and the head count", async () => {
   await open();
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Next" }));
-  await user.click(screen.getByRole("button", { name: "Add 3 to the plan" }));
+  await user.click(screen.getByRole("button", { name: "Add 4 to the plan" }));
   await waitFor(() =>
     expect(fns.applyPlanProposal).toHaveBeenCalledWith({
       data: {
@@ -178,4 +178,32 @@ test("Add writes the dinners, the nights off and the head count", async () => {
     })
   );
   expect(fns.addPlanWeekToShopping).toHaveBeenCalledWith({ data: { monday: MONDAY } });
+});
+
+test("Next best week keeps a night taken off, and judges the new week without it", async () => {
+  fns.judgePlanWeek.mockResolvedValue({ nights: [night("2026-11-02", dal), night("2026-11-07", lamb)], broken: [] });
+  await open();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Tue night off" }));
+  await waitFor(() => expect(fns.judgePlanWeek).toHaveBeenCalledTimes(1));
+  fns.judgePlanWeek.mockResolvedValue({ nights: [night("2026-11-02", pie), night("2026-11-07", lamb)], broken: [] });
+  await user.click(screen.getByRole("button", { name: "Next best week" }));
+  await waitFor(() => expect(fns.judgePlanWeek).toHaveBeenCalledTimes(2));
+  expect((fns.judgePlanWeek.mock.calls[1] as unknown as [{ data: { nights: unknown[] } }])[0].data.nights).toEqual([
+    { date: "2026-11-02", recipeId: pie.id },
+    { date: "2026-11-07", recipeId: lamb.id },
+  ]);
+  expect(screen.getByRole("button", { name: "Tue night off" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a retry after the shopping list failed does not write the week twice", async () => {
+  fns.addPlanWeekToShopping.mockRejectedValueOnce(new Error("offline"));
+  await open();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Next" }));
+  await user.click(screen.getByRole("button", { name: "Add 4 to the plan" }));
+  await waitFor(() => expect(fns.addPlanWeekToShopping).toHaveBeenCalledTimes(1));
+  await user.click(screen.getByRole("button", { name: "Add 4 to the plan" }));
+  await waitFor(() => expect(fns.addPlanWeekToShopping).toHaveBeenCalledTimes(2));
+  expect(fns.applyPlanProposal).toHaveBeenCalledTimes(1);
 });

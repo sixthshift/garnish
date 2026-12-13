@@ -17,7 +17,7 @@ export type PlanRecipe = {
   rating: number | null;
   /** The cook log's latest day, `YYYY-MM-DD`, for a cook older than the history reaches; null when never logged. */
   lastMade: string | null;
-  /** The ids of the foods its ingredient lines name. */
+  /** The names of the fresh foods its ingredient lines name (`FRESH_AISLES` on the server). */
   foods: readonly string[];
   /** The day it was added, `YYYY-MM-DD`: a recipe never made is counted from here. */
   added: string;

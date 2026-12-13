@@ -57,7 +57,7 @@ export function rulesWithDefaults(rows: readonly { type: string; params: unknown
     const row = byType.get(fallback.type);
     if (!row) return fallback;
     const read = planRuleSchema.safeParse({ type: row.type, params: row.params });
-    return read.success ? { ...read.data, enabled: row.enabled, position: row.position } : { ...fallback, position: row.position };
+    return read.success ? { ...read.data, enabled: row.enabled, position: row.position } : { ...fallback, enabled: row.enabled, position: row.position };
   }).sort((a, b) => a.position - b.position || PLAN_RULE_TYPES.indexOf(a.type) - PLAN_RULE_TYPES.indexOf(b.type));
 }
 

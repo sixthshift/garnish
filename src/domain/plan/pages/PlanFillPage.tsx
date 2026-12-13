@@ -3,7 +3,7 @@ import { Muted } from "@sixthshift/design-system/muted";
 import { toast } from "@sixthshift/design-system/overlay";
 import { Steps } from "@sixthshift/design-system/steps";
 import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { addPlanWeekToShopping } from "../../../api/rpc/plan";
 import { applyPlanProposal, judgePlanWeek, type PlanWeekView, swapPlanNight } from "../../../api/rpc/planner";
 import { Page, PageHeader } from "../../../components/Page";
@@ -46,7 +46,7 @@ export function PlanFillPage() {
   const { today, monday, days, recipes, planned } = route.useLoaderData();
   const router = useRouter();
   const byId = useMemo(() => new Map(recipes.map((recipe) => [recipe.id, recipe])), [recipes]);
-  const { dates, nightsOff, weeks } = planned;
+  const { dates, nightsOff, weeks, proven } = planned;
 
   const [step, setStep] = useState(0);
   const [which, setWhich] = useState(0);
@@ -61,11 +61,24 @@ export function PlanFillPage() {
     setWeek({ ...next, chosen: chosen ?? next.chosen });
   };
 
-  const nextBest = () => {
+  // Nights the household took off stay off through Next best week, which is then judged again without them.
+  const nextBest = async () => {
     const at = (which + 1) % weeks.length;
+    const off = new Set(dates.filter((_, i) => week.chosen[i] === null));
+    const next = fromView(dates, weeks[at]);
+    const chosen = next.chosen.map((id, i) => (off.has(dates[i]!) ? null : id));
     setWhich(at);
     setSkips({});
-    setWeek(fromView(dates, weeks[at]));
+    setWeek({ ...next, chosen });
+    if (off.size === 0) return;
+    setBusy(true);
+    try {
+      show(await judgePlanWeek({ data: { monday, today, nights: keptNights(dates, chosen) } }), chosen);
+    } catch (error) {
+      toastError("Couldn't judge the week again", error);
+    } finally {
+      setBusy(false);
+    }
   };
 
   const swap = async (index: number) => {
@@ -79,8 +92,10 @@ export function PlanFillPage() {
         toast({ title: "Nothing else fits that night" });
         return;
       }
-      setSkips({ ...skips, [date]: skip });
-      const chosen = week.chosen.map((id, i) => (i === index ? (view.nights.find((n) => n.date === date)?.recipeId ?? id) : id));
+      const offered = view.nights.find((n) => n.date === date)?.recipeId;
+      // Back to one already offered: Swap has been round them all, and this is a fresh round.
+      setSkips({ ...skips, [date]: offered && skip.includes(offered) ? [] : skip });
+      const chosen = week.chosen.map((id, i) => (i === index ? (offered ?? id) : id));
       show(view, chosen);
     } catch (error) {
       toastError("Couldn't swap that night", error);
@@ -106,10 +121,13 @@ export function PlanFillPage() {
   const { entries, lines } = sessionEntries(dates, week.chosen, nightsOff);
   const brokenNights = dates.filter((date, i) => week.chosen[i] !== null && (week.reasons[date] ?? []).some((r) => r.broken)).length;
 
+  // Once the week is written a retry only adds it to the list: writing it again would put every dinner on twice.
+  const written = useRef(false);
   const save = async () => {
     setBusy(true);
     try {
-      if (entries.length + lines.length > 0) await applyPlanProposal({ data: { entries, lines, servings } });
+      if (!written.current && entries.length + lines.length > 0) await applyPlanProposal({ data: { entries, lines, servings } });
+      written.current = true;
       if (addToList) {
         const result = await addPlanWeekToShopping({ data: { monday } });
         toast({ ...weekAddedMessage(result), action: "View list", onAction: () => void router.navigate({ to: "/shopping" }) });
@@ -159,7 +177,7 @@ export function PlanFillPage() {
               )}
             </div>
             {weeks.length > 1 && (
-              <Button type="button" variant="outline" intent="neutral" size="sm" disabled={busy} onClick={nextBest}>
+              <Button type="button" variant="outline" intent="neutral" size="sm" disabled={busy} onClick={() => void nextBest()}>
                 Next best week
               </Button>
             )}
@@ -181,12 +199,14 @@ export function PlanFillPage() {
             />
           )}
           {(brokenNights > 0 || week.weekBroken.length > 0) && (
-            <div className="flex flex-col gap-1 text-sm">
+            <div className="flex flex-col gap-1 text-sm" role="status">
               {week.weekBroken.map((reason) => (
                 <p key={reason} className="text-fg-warning">{`Gave way: ${reason}.`}</p>
               ))}
               <Muted as="p" className="text-sm">
-                The library can't keep every rule this week, so the lowest gave way. More recipes, or more said about them, give it more to choose from.
+                {proven || which > 0
+                  ? "The library can't keep every rule this week, so the lowest gave way. More recipes, or more said about them, give it more to choose from."
+                  : "The lowest rule gave way in the best week found; there was too much to look through to be sure no week keeps them all. Swap may find one."}
               </Muted>
             </div>
           )}
@@ -223,7 +243,7 @@ export function PlanFillPage() {
           </Button>
         ) : (
           <Button type="button" intent="brand" onClick={() => void save()} disabled={busy || (entries.length + lines.length === 0 && !addToList)}>
-            {entries.length === 0 ? "Done" : `Add ${entries.length} to the plan`}
+            {entries.length + lines.length === 0 ? "Done" : `Add ${entries.length + lines.length} to the plan`}
           </Button>
         )}
       </div>

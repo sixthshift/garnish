@@ -90,8 +90,9 @@ garnish-backup-20261007-091500.zip
   }[],
 
   styleRules:   { id, position, text, enabled, createdAt, updatedAt }[],
-  plannerRules: { id, position, text, enabled, createdAt, updatedAt }[],
-  aiModels:     { use, model }[]
+  aiModels:     { use, model }[],
+  notebook:     { id, text, createdAt, updatedAt }[],
+  planRules:    { type, position, params, enabled }[]   // the planner's rules, one a type (rows 264, 265); a backup's older plannerRules and planner model are read and not restored
 }
 ```
 

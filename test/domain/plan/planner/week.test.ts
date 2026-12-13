@@ -82,23 +82,36 @@ test("planning on a Sunday, tonight's dinner counts as eaten for the week ahead"
   expect(saturday.recipe.name).toBe("Pie");
 });
 
-test("Swap holds the other nights, skips what it offered, wraps when the list runs out; a night off takes the best", () => {
-  const recipes = ["A", "B", "C"].map((name, i) => planRecipe(name, { lastMade: `2026-10-0${i + 1}` }));
+test("Swap holds the other nights, skips what it offered and what other nights have, and starts again at the best when it runs out", () => {
+  // Months apart, so each is clearly more overdue than the next.
+  const recipes = ["A", "B", "C", "D"].map((name, i) => planRecipe(name, { lastMade: `2026-0${3 + 2 * i}-01` }));
   const rules = DEFAULT_PLAN_RULES.filter((r) => r.type !== "template" && r.type !== "new");
   const input: PlanInput = { monday: MON, today: "2026-12-13", recipes, entries: [], cooks: [], rules };
   const chosen = [
     { date: "2026-12-14", recipeId: "a" },
     { date: "2026-12-15", recipeId: "b" },
   ];
-  const first = swapPlannedNight(input, chosen, "2026-12-14", ["a"])!;
-  expect(first.nights.map((n) => n.recipe.id)).toEqual(["c", "b"]);
-  // C offered too: nothing is left but B, which Tuesday has, so it wraps round to the best that is not A.
-  const wrapped = swapPlannedNight(input, chosen, "2026-12-14", ["a", "c"])!;
-  expect(wrapped.nights.find((n) => n.slot.date === "2026-12-14")?.recipe.id).not.toBe("a");
+  const on = (week: ReturnType<typeof swapPlannedNight>) => week?.nights.find((n) => n.slot.date === "2026-12-14")?.recipe.id;
+  // Monday steps C, then D, never B, which Tuesday has.
+  expect(swapPlannedNight(input, chosen, "2026-12-14", ["a"])!.nights.map((n) => n.recipe.id)).toEqual(["c", "b"]);
+  expect(on(swapPlannedNight(input, chosen, "2026-12-14", ["a", "c"]))).toBe("d");
+  // Everything offered: back to the best that is neither Monday's nor Tuesday's.
+  expect(on(swapPlannedNight(input, [{ date: "2026-12-14", recipeId: "d" }, chosen[1]!], "2026-12-14", ["a", "c", "d"]))).toBe("a");
   // Monday off, then on: the best for it with Tuesday held.
-  const back = swapPlannedNight(input, [{ date: "2026-12-15", recipeId: "b" }], "2026-12-14", [])!;
-  expect(back.nights.find((n) => n.slot.date === "2026-12-14")?.recipe.id).toBe("a");
+  expect(on(swapPlannedNight(input, [chosen[1]!], "2026-12-14", []))).toBe("a");
   expect(swapPlannedNight({ ...input, recipes: [] }, [], "2026-12-14", [])).toBeNull();
+});
+
+test("only dinners stand beside the week: Sunday's lunch of pie neither takes the pie from a dinner nor counts as one", () => {
+  const pie = planRecipe("Pie", { facets: { mainIngredient: ["beef"] }, lastMade: "2026-09-01" });
+  const salad = planRecipe("Salad", { lastMade: "2026-11-30" });
+  const rules = DEFAULT_PLAN_RULES.filter((r) => r.type !== "template");
+  // A lunch still to come; one gone by is eaten, and "not again so soon" rightly reads it.
+  const entries = [{ date: "2026-12-20", meal: "lunch" as const, recipeId: "pie", text: "" }];
+  // Planned on the Saturday: the weekend's two nights are open.
+  const week = planWeek({ monday: MON, today: "2026-12-19", recipes: [pie, salad], entries, cooks: [], rules });
+  expect(week.weeks[0]!.nights.map((n) => n.recipe.id)).toContain("pie");
+  expect(week.weeks[0]!.broken).toEqual([]);
 });
 
 test("the week as the household left it, judged again: a night taken off, a rule broken by a swap", () => {

@@ -22,7 +22,6 @@ export type Reason = { rule: string; tier: Rule<ChoosableRecipe>["tier"]; text: 
 /** A night of a chosen week, with what the rules said about it. */
 export type ChosenNight<R extends ChoosableRecipe> = Night<R> & { reasons: Reason[] };
 
-/** A must rule a week breaks, and where. */
 /** A must rule a week breaks: where, for a rule about a night; null for a rule about the whole week, said once. */
 export type Broken = { rule: string; slot: Slot | null; reason: string };
 
@@ -48,11 +47,12 @@ export type ChooseResult<R extends ChoosableRecipe> = {
 export type ChooseOptions = { weeks?: number; budget?: number };
 
 /**
- * Steps (a rule judging a recipe for a night) the search may take: a few
- * tenths of a second for seven dinners over 300 recipes. The first week it reaches is
- * built best first and is usually already the best; most of the rest goes on
- * proving nothing beats it, which near-equal scores make long, so the proof
- * is what the budget cuts short.
+ * Steps (a rule judging a recipe for a night) the search may take: about a
+ * third of a second for seven dinners over 300 recipes. The first week it
+ * reaches is built best first. On a small library the budget is enough to prove
+ * the week the best; on a large one it runs out, and the week kept is the best
+ * found, which keeps every must rule it can but may be a step below the best on
+ * score (`complete` says which).
  */
 export const DEFAULT_BUDGET = 300_000;
 
@@ -109,7 +109,7 @@ function evaluate<R extends ChoosableRecipe>(
   let score = 0;
   let tiebreak = 0;
   const chosen = nights.map((night, index): ChosenNight<R> => {
-    const week: WeekView<R> = { snapshot, others: nights.filter((_, i) => i !== index), recipe };
+    const week: WeekView<R> = { snapshot, others: nights.filter((_, i) => i !== index), recipe, open: 0 };
     const reasons: Reason[] = [];
     rules.must.forEach((rule, k) => {
       const verdict = rule.judge(night.recipe, night.slot, week);
@@ -196,10 +196,12 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
   if (slots.length === 0) return { weeks: [evaluate(snapshot, ruled, [], recipe)], complete: true };
 
   const early = ruled.must.map((rule) => rule.early !== false);
-  const alone: WeekView<R> = { snapshot, others: [], recipe };
+  const alone: WeekView<R> = { snapshot, others: [], recipe, open: slots.length - 1 };
 
   // Each night's recipes, best first: fewest early breaks on their own, then
-  // the highest score, then a hash of the night and the recipe.
+  // the highest score, then the most tie-break points on their own (so the
+  // first week reached already leans on the season and what is liked), then a
+  // hash of the night and the recipe.
   const candidates = slots.map((slot) => {
     const ranked = snapshot.recipes.map((candidate) => {
       const breaks = ruled.must.map((rule, k) => (early[k] && rule.judge(candidate, slot, alone)?.allowed === false ? 1 : 0));
@@ -207,10 +209,11 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
         recipe: candidate,
         breaks,
         score: soloScore(ruled.score, candidate, slot, snapshot),
+        lean: ruled.tiebreak.reduce((sum, rule) => sum + (rule.judge(candidate, slot, alone)?.points ?? 0), 0),
         seal: hash(`${snapshot.monday}|${slotKey(slot)}|${candidate.id}`),
       };
     });
-    ranked.sort((a, b) => compareMust(a.breaks, b.breaks) || comparePoints(a.score, b.score) || a.seal - b.seal);
+    ranked.sort((a, b) => compareMust(a.breaks, b.breaks) || comparePoints(a.score, b.score) || comparePoints(a.lean, b.lean) || a.seal - b.seal);
     return ranked;
   });
 
@@ -234,17 +237,19 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
     if (depth === order.length) {
       // A complete week is judged by every rule on every night: it costs that many steps.
       steps += slots.length * rules.length;
-      if (steps > budget) {
+      // The first complete week is always kept, however the budget stands: an answer, even unproven, beats none.
+      if (steps > budget && kept.weeks.length > 0) {
         complete = false;
         return;
       }
+      if (steps > budget) complete = false;
       kept.offer(evaluate(snapshot, ruled, placed as Night<R>[], recipe));
       return;
     }
     const index = order[depth]!;
     const slot = slots[index]!;
     const others = placed.filter((night): night is Night<R> => night !== undefined);
-    const week: WeekView<R> = { snapshot, others, recipe };
+    const week: WeekView<R> = { snapshot, others, recipe, open: order.length - depth - 1 };
     // Judge every recipe for this night against the nights already placed,
     // then try them best first; once one cannot beat the kept weeks, none
     // after it can, so the rest are skipped.
@@ -253,14 +258,14 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
       ruled.must.forEach((rule, k) => {
         if (early[k] && rule.judge(candidate.recipe, slot, week)?.allowed === false) next[k]! += 1;
       });
-      return { recipe: candidate.recipe, next, total: score + candidate.score };
+      return { recipe: candidate.recipe, next, total: score + candidate.score, lean: candidate.lean };
     });
     steps += tried.length * Math.max(1, early.filter(Boolean).length);
-    if (steps > budget) {
+    if (steps > budget && kept.weeks.length > 0) {
       complete = false;
       return;
     }
-    tried.sort((a, b) => compareMust(a.next, b.next) || comparePoints(a.total, b.total));
+    tried.sort((a, b) => compareMust(a.next, b.next) || comparePoints(a.total, b.total) || comparePoints(a.lean, b.lean));
     for (const { recipe: chosen, next, total } of tried) {
       const worst = kept.last;
       if (kept.full && worst) {

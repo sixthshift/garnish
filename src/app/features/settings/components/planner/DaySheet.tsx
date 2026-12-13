@@ -16,7 +16,13 @@ const KINDS = [
   { value: "weekend", label: "The weekend" },
   { value: "any", label: "Either" },
 ];
-const LIMITS = [NONE, "30", "45", "60", "90", "120"].map((value) => ({ value, label: value === NONE ? "No limit" : `Under ${value} minutes` }));
+const LIMIT_MINUTES = [30, 45, 60, 90, 120];
+
+/** The time limits offered, and the day's own if it is not one of them. */
+function limitOptions(current: number | null) {
+  const minutes = current === null || LIMIT_MINUTES.includes(current) ? LIMIT_MINUTES : [...LIMIT_MINUTES, current].sort((a, b) => a - b);
+  return [{ value: NONE, label: "No limit" }, ...minutes.map((m) => ({ value: String(m), label: `Under ${m} minutes` }))];
+}
 
 export type DaySheetContentProps = { name: string; day: DayTemplate; busy?: boolean; onSave: (day: DayTemplate) => void; onCancel: () => void };
 
@@ -40,7 +46,8 @@ export function DaySheetContent({ name, day, busy = false, onSave, onCancel }: D
       text: plan ? "" : text.trim(),
       week: week as DayTemplate["week"],
       maxMinutes: limit === NONE ? null : Number(limit),
-      facets: layer === NONE || values.length === 0 ? [] : [{ layer: layer as FacetLayer, values }],
+      // The sheet edits what the day asks for first; anything more it asks for is kept as it was.
+      facets: [...(layer === NONE || values.length === 0 ? [] : [{ layer: layer as FacetLayer, values }]), ...day.facets.slice(1)],
     });
 
   return (
@@ -57,7 +64,7 @@ export function DaySheetContent({ name, day, busy = false, onSave, onCancel }: D
                 <Select aria-label="Kind of night" options={KINDS} value={week} disabled={busy} onValueChange={setWeek} />
               </FormField>
               <FormField label="Time" description="A recipe with no time recorded is let through.">
-                <Select aria-label="Time" options={LIMITS} value={limit} disabled={busy} onValueChange={setLimit} />
+                <Select aria-label="Time" options={limitOptions(day.maxMinutes)} value={limit} disabled={busy} onValueChange={setLimit} />
               </FormField>
               <FormField label="Asks for" description="Only a recipe that says it goes on this night: Friday is fish.">
                 <Select

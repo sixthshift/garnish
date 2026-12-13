@@ -34,7 +34,7 @@ export const overdueParamsSchema = z.object({
   /** Rhythms by kind; a recipe several match takes the shortest. */
   rhythms: z.array(rhythmSchema).default([]),
   /** A recipe never made is due this many weeks after it was added, and grows from there. */
-  newWeeks: z.number().int().min(1).max(52).default(2),
+  newWeeks: z.number().int().min(1).max(12).default(2),
 });
 
 export type OverdueParams = z.infer<typeof overdueParamsSchema>;

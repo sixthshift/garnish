@@ -41,8 +41,8 @@ export function WeekStep({
   ].sort((a, b) => a.date.localeCompare(b.date));
 
   return (
-    <Card variant="elevated" className="p-0">
-      <ul className="divide-y divide-border-subtle">
+    <Card variant="elevated" className="p-0" aria-busy={busy}>
+      <ul className="divide-y divide-border-subtle" aria-live="polite">
         {rows.map((row) => {
           const { weekday, day } = dayParts(row.date);
           if (row.off) {

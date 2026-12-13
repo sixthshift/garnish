@@ -33,10 +33,11 @@ test("plan rules: every type at its default until set, then the row; reorder and
   expect(repo.planRules.reset()).toEqual(DEFAULT_PLAN_RULES);
 });
 
-test("plan rules: a stored row that no longer reads is its default, in its place", () => {
+test("plan rules: a stored row whose settings no longer read takes the default settings, keeping its switch and place", () => {
   db.run('INSERT INTO plan_rule (type, position, params, enabled) VALUES (\'cap\', 0, \'{"layer":"nonsense","max":2}\', 0)');
   const cap = repo.planRules.list().find((r) => r.type === "cap");
-  expect(cap).toEqual({ ...DEFAULT_PLAN_RULES.find((r) => r.type === "cap"), position: 0 });
+  // Its settings go back to the default; its switch and its place are kept.
+  expect(cap).toEqual({ ...DEFAULT_PLAN_RULES.find((r) => r.type === "cap"), enabled: false, position: 0 });
 });
 
 test("the planner's reads of recipes: fresh foods by name, and the day each was added", () => {

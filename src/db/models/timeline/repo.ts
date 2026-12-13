@@ -39,20 +39,6 @@ export function timelineRepository(db: Database) {
 
     get,
 
-    /**
-     * Every logged cook on or after `since`, across every recipe, newest
-     * first: the date it happened and the name of what was cooked. What the
-     * proposal sends as RECENT (M39.4), beside the weeks of plan before it.
-     */
-    recent: (since: string): { date: string; name: string }[] =>
-      dz
-        .select({ date: timelineEvent.occurredOn, name: recipe.name })
-        .from(timelineEvent)
-        .innerJoin(recipe, eq(timelineEvent.recipeId, recipe.id))
-        .where(gte(timelineEvent.occurredOn, since))
-        .orderBy(desc(timelineEvent.occurredOn), desc(timelineEvent.createdAt))
-        .all(),
-
     /** Every logged cook on or after `since`, oldest first: the day and the recipe. What the planner's history reads (decisions.md row 264). */
     cooksSince: (since: string): { date: string; recipeId: string }[] =>
       dz

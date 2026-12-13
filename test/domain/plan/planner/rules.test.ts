@@ -27,7 +27,7 @@ function snapshot(over: Partial<Snapshot<PlanRecipe>> = {}): Snapshot<PlanRecipe
 
 function view(over: Partial<WeekView<PlanRecipe>> = {}, snap = snapshot()): WeekView<PlanRecipe> {
   const byId = new Map(snap.recipes.map((r) => [r.id, r]));
-  return { snapshot: snap, others: [], recipe: (id) => byId.get(id), ...over };
+  return { snapshot: snap, others: [], recipe: (id) => byId.get(id), open: 0, ...over };
 }
 
 function rule<T>(type: string, params?: unknown): T {
@@ -186,7 +186,8 @@ test("counts: at most two never made; the vegetarian nights a week asks for", ()
   const rules = rulesFrom(on);
   const fresh = rules.find((r) => r.id === "new") as MustRule<PlanRecipe>;
   const veg = rules.find((r) => r.id === "vegetarian") as MustRule<PlanRecipe>;
-  expect(veg.early).toBe(false);
+  expect(veg.early).not.toBe(false);
+  expect(veg.scope).toBe("week");
   const a = planRecipe("A");
   const b = planRecipe("B");
   const made = planRecipe("Made", { lastMade: "2026-10-01" });
@@ -205,6 +206,8 @@ test("counts: at most two never made; the vegetarian nights a week asks for", ()
     allowed: false,
     reason: "Fewer vegetarian nights than the 2 your rules ask for",
   });
+  // A night still to place could be the second: not broken yet.
+  expect(veg.judge(made, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: dal }], open: 1 }))).toBeNull();
 });
 
 test("tie-breaks: in season by the Southern Hemisphere, a favourite or a high rating, a shared fresh food", () => {

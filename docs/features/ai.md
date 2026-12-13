@@ -101,7 +101,6 @@ Before a screen offers a model-backed action, its route loader asks the server o
 |---|---|---|
 | New recipe | Pasted text is read by the model; a page is sorted into parts before Check; Style comes after Check (Source, Check, Style, Save) | Pasted text opens Check with the text beside an empty recipe, to sort by hand; pasted HTML is still read by the rules; Source, Check, Save |
 | Recipe page › menu | **Restyle steps** | Not shown; the Style page itself says "Restyling needs a model" |
-| Plan the week | The model's week is the first pass | The weeknight recipes' week (decisions.md rows 194, 219) |
 | Cooking | **Ask about this recipe** | **Note for the review** |
 | Finish cooking › review | The model's suggested changes | Tonight's adjustments, as taken |
 

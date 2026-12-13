@@ -90,3 +90,14 @@ test("a planned week is written whole: the dinners at the head count, the nights
   expect(planned.dates).not.toContain("2026-12-17");
   expect(planned.dates).not.toContain(MONDAY);
 });
+
+test("an update is refused when its settings are partial, a type is named twice in an order, or a week is not a Monday", async () => {
+  await callServerFn(updatePlanRule, {
+    type: "overdue",
+    params: { weeks: null, favouritesTwice: true, rhythms: [{ layer: "mainIngredient", value: "fish", weeks: 1 }], newWeeks: 2 },
+  });
+  await expect(callServerFn(updatePlanRule, { type: "overdue", params: { weeks: 3 } } as never)).rejects.toThrow(/missing/);
+  expect((await callServerFn(listPlanRules)).find((r) => r.type === "overdue")?.params).toMatchObject({ rhythms: [{ value: "fish" }] });
+  await expect(callServerFn(reorderPlanRules, { types: ["cap", "cap"] })).rejects.toThrow();
+  await expect(callServerFn(planTheWeek, { monday: "2026-12-15", today: TODAY })).rejects.toThrow();
+});

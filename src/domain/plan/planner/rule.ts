@@ -45,6 +45,13 @@ export type WeekView<R extends ChoosableRecipe> = {
   snapshot: Snapshot<R>;
   others: readonly Night<R>[];
   recipe: (id: string) => R | undefined;
+  /**
+   * How many nights are still to be placed besides the one judged: 0 on a
+   * complete week. A rule about what the week holds as a whole ("at least two
+   * vegetarian nights") reads it to break only once the week can no longer
+   * keep it, which is what lets it be judged early.
+   */
+  open: number;
 };
 
 /** A must rule's word on one night: allowed (perhaps with a reason worth showing), or broken, always with a reason. */
@@ -59,9 +66,11 @@ export type Points = { points: number; reason?: string };
  *
  * `early` (true unless said) promises that placing more nights never lifts
  * a break this rule gives, so the search may judge it on a half-planned week
- * and drop what cannot win. "No beef two nights running" is early; "at least
- * two vegetarian nights" is not, since the week is short of them until its
- * last night is placed, so it is judged on complete weeks only.
+ * and drop what cannot win. "No beef two nights running" is early; so is "at
+ * least two vegetarian nights", which breaks only once the nights still open
+ * (`WeekView.open`) cannot make up the count. A rule that could not say that
+ * of a half-planned week would be `early: false`, judged on complete weeks
+ * only, and the search could then not steer towards keeping it.
  */
 export type MustRule<R extends ChoosableRecipe> = {
   id: string;

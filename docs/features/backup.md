@@ -174,9 +174,9 @@ POST /api/restore?check=1      (multipart, the zip in the "file" field)
 {
   "createdAt": "2026-12-02T09:15:00.000Z",
   "backup":  { "recipes": 1, "foods": 8,  "units": 15, "aisles": 3, "tags": 2, "timeline": 1, "plan": 1,
-               "shopping": 0, "styleRules": 15, "plannerRules": 7, "images": 1 },
+               "shopping": 0, "styleRules": 15, "planRules": 0, "images": 1 },
   "current": { "recipes": 1, "foods": 16, "units": 15, "aisles": 5, "tags": 3, "timeline": 0, "plan": 1,
-               "shopping": 0, "styleRules": 15, "plannerRules": 7, "images": 0 }
+               "shopping": 0, "styleRules": 15, "planRules": 0, "images": 0 }
 }
 ```
 
@@ -203,7 +203,7 @@ Because the check covers everything the database would refuse, a restore that pa
 
 **③ Move the old photos aside.** The live `images/` is renamed to sit beside the snapshot, as `backups/garnish-pre-restore-20261202-103000-images/`. If there was no `images/` folder, an empty one is made there instead, so the snapshot always has a photo folder to put back.
 
-**④ Replace the tables, in one transaction.** `repo.replace()` empties every household table, children before parents (cooking sessions, shopping sources, shopping lines, plan, cooks, step links, steps, alternatives, ingredients, parts, notes, tags on recipes, facets, conversions, pack sizes, library links, foods, recipes, units, aisles, tags, both guides, AI model choices), so no reliance is placed on cascades. It then inserts the file's rows. Two kinds of reference point "backwards" (a food can name the recipe that makes it, and a unit can name its standard unit), so those two are left empty on the first pass and filled in once every row exists. It works out each recipe's last-made date from the restored cooks, and adds one to the **restore generation**, a counter in the `restore_generation` table that other devices read (below). If anything fails inside the transaction, SQLite rolls it all back, the old photos are moved back to `images/`, the staging folder is deleted, and the database and its photos are as they were.
+**④ Replace the tables, in one transaction.** `repo.replace()` empties every household table, children before parents (cooking sessions, shopping sources, shopping lines, plan, cooks, step links, steps, alternatives, ingredients, parts, notes, tags on recipes, facets, conversions, pack sizes, library links, foods, recipes, units, aisles, tags, the house style, the planner's rules, AI model choices), so no reliance is placed on cascades. It then inserts the file's rows. Two kinds of reference point "backwards" (a food can name the recipe that makes it, and a unit can name its standard unit), so those two are left empty on the first pass and filled in once every row exists. It works out each recipe's last-made date from the restored cooks, and adds one to the **restore generation**, a counter in the `restore_generation` table that other devices read (below). If anything fails inside the transaction, SQLite rolls it all back, the old photos are moved back to `images/`, the staging folder is deleted, and the database and its photos are as they were.
 
 **⑤ Move the new photos in.** Only after the transaction has committed is the staging folder renamed to `images/`. Renaming a folder is a single quick operation, so there is no moment when half the photos are old and half new.
 
@@ -227,7 +227,7 @@ The answer names the snapshot:
 200
 { "createdAt": "2026-12-02T09:15:00.000Z",
   "counts": { "recipes": 1, "foods": 8, "units": 15, "aisles": 3, "tags": 2, "timeline": 1, "plan": 1,
-              "shopping": 0, "styleRules": 15, "plannerRules": 7, "images": 1 },
+              "shopping": 0, "styleRules": 15, "planRules": 0, "images": 1 },
   "snapshot": "garnish-pre-restore-20261202-103000.db" }
 ```
 

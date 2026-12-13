@@ -391,8 +391,7 @@ src/db/models/timeline/repo.ts            list, create, remove, setImage, recent
 Where last made is read
 src/domain/home/home/tiles.ts, today.ts   Haven't made in a while, To try
 src/domain/plan/components/week/shelf.ts  the planner's shelf
-src/domain/plan/components/fill/fill.ts   filling a week
-src/domain/plan/planner/proposal.ts, src/server/ai/planner.ts   the AI planner's prompt
+src/domain/plan/planner/rules/recipe.ts   the planner: when a recipe was last eaten, from the plan and the cook log
 src/db/models/recipe/repo.ts              neverMade filter, lastMade sort
 
 Photos

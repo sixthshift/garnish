@@ -35,7 +35,7 @@ export function RuleSheetContent({ rule, busy = false, onSave, onCancel }: RuleS
           <FormField label="Not again for" description="Anything eaten this long before the Monday stays off the week.">
             <Select
               aria-label="Not again for"
-              options={weekOptions(1, 6)}
+              options={weekOptions(1, 12)}
               value={String(p.weeks)}
               disabled={busy}
               onValueChange={(v) => set({ ...p, weeks: Number(v) })}
@@ -77,7 +77,7 @@ export function RuleSheetContent({ rule, busy = false, onSave, onCancel }: RuleS
           <FormField label="At most">
             <Select
               aria-label="At most"
-              options={counts(1, 5, (n) => (n === 1 ? "Once a week" : n === 2 ? "Twice a week" : `${n} times a week`))}
+              options={counts(1, 7, (n) => (n === 1 ? "Once a week" : n === 2 ? "Twice a week" : `${n} times a week`))}
               value={String(p.max)}
               disabled={busy}
               onValueChange={(v) => set({ ...p, max: Number(v) })}
@@ -93,7 +93,7 @@ export function RuleSheetContent({ rule, busy = false, onSave, onCancel }: RuleS
         <FormField label="Not made yet, at most" description="So a big import doesn't fill a month with untried dishes.">
           <Select
             aria-label="Not made yet, at most"
-            options={counts(0, 5, (n) => (n === 0 ? "None" : n === 1 ? "1 a week" : `${n} a week`))}
+            options={counts(0, 7, (n) => (n === 0 ? "None" : n === 1 ? "1 a week" : `${n} a week`))}
             value={String(p.max)}
             disabled={busy}
             onValueChange={(v) => set({ ...p, max: Number(v) })}

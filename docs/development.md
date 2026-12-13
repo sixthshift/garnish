@@ -161,7 +161,7 @@ bun run plan:simulate --synthetic 150 --weeks 26                     # over a ma
 bun run plan:simulate --rules my-rules.json                          # other rules: a JSON list of { type, params, enabled, position }
 ```
 
-`--week` takes any date in the week wanted, normalised to its Monday, and defaults to the coming week (the household is usually filling next week, not the one under way); `--days` picks which of its seven days to open, `mon` to `sun`, and defaults to the days not yet gone by, as Plan the week does (all seven for a week still to come; a week wholly past needs `--days`); `--veg` asks for that many vegetarian dinners, 0 to 5, and defaults to none; `--meals` picks which meals open a slot on each of those days and defaults to dinner, as Plan the week does. Each model's proposal is printed as a table (day, meal, recipe, reason), with the check's dropped and unfilled counts and the time taken. Nothing is written either way.
+`--start` is the Monday to begin from (next Monday when unset), `--weeks` how many to plan (12), `--budget` the search's effort a week. The report gives the weeks, the dinners and how many were left empty, each must rule's breaks, how many weeks were proven the best and how long a week took, how many recipes came up and how often, those never planned, how overdue each dinner was when chosen, repeats two weeks running, the recipes left over twice their rhythm by the end, and what the rhythms ask for against what the run plans.
 
 ## Common changes
 

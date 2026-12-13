@@ -107,7 +107,7 @@ The plan is the main evidence. A recipe planned on a day before the week being p
 
 The chooser fills the **fussiest night first**, the one the fewest recipes may go on, so Friday's only fish is not spent on Monday. On each night it tries recipes best first against the nights already placed, and it drops any half-planned week that cannot beat the best weeks found so far. It keeps the best few weeks, each a different set of recipes, for **Next best week**.
 
-Its effort is capped (`DEFAULT_BUDGET`, about a third of a second at most). The first week it reaches is nearly always the best; most of the effort goes on proving nothing beats it. The answer says which: proven the best, or the best found. Either way the same inputs give the same week.
+Its effort is capped (`DEFAULT_BUDGET`, about a third of a second at most). On a small library it proves the week the best. On a larger one it often runs out first, and the week is the best it found: every must rule it can keep is kept, but the score may be a step below a week more effort would find (in a review's probe, half the weeks of a 40-dinner library, by a quarter to one point). The page says which when a rule gave way. Either way the same inputs give the same week.
 
 ### Giving way
 

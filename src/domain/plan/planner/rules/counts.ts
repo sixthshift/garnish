@@ -15,22 +15,24 @@ export type NewParams = z.infer<typeof newParamsSchema>;
 export const DEFAULT_NEW: NewParams = { max: 2 };
 
 /**
- * At least `nights` vegetarian dinners in the week. The week is short of them
- * until its last night is placed, so the search judges it on complete weeks
- * only (not early); a short week breaks it on each night that is not
- * vegetarian, so the night to swap is the one it names.
+ * At least `nights` vegetarian dinners in the week. A night that is not
+ * vegetarian breaks it only once the week can no longer reach the count: the
+ * vegetarian nights already in it, with every night still to place, fall
+ * short. That is true of a half-planned week as of a whole one, and only grows
+ * as nights are placed, so the search judges it early and puts the vegetarian
+ * nights in itself rather than finding the week short at its end. Said once,
+ * for the week.
  */
 export function vegetarianRule(params: VegetarianParams): MustRule<PlanRecipe> {
   return {
     id: "vegetarian",
     tier: "must",
-    early: false,
     scope: "week",
     judge: (recipe, _slot, week) => {
-      const sunday = sundayOf(week.snapshot);
       if (isVegetarian(recipe)) return { allowed: true, reason: "A vegetarian night" };
+      const sunday = sundayOf(week.snapshot);
       const count = around(week).filter((other) => other.date >= week.snapshot.monday && other.date <= sunday && isVegetarian(other.recipe)).length;
-      return count >= params.nights ? null : { allowed: false, reason: `Fewer vegetarian nights than the ${params.nights} your rules ask for` };
+      return count + week.open >= params.nights ? null : { allowed: false, reason: `Fewer vegetarian nights than the ${params.nights} your rules ask for` };
     },
   };
 }

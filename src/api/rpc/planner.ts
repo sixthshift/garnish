@@ -37,9 +37,9 @@ export const UpdatePlanRuleInput = z.union([
 ]);
 
 /**
- * The update, checked strictly: settings the type does not have are refused
- * rather than dropped, since dropping them and filling in the defaults would
- * quietly put the rule back. (Reading a stored row stays lenient: a row from
+ * The update, checked strictly: settings come whole, every one the type has and
+ * none it does not, since a setting dropped, or one left out and filled in
+ * from the defaults, would quietly put part of the rule back. (Reading a stored row stays lenient: a row from
  * an older release falls back to its default rather than failing the week.)
  */
 export function parseUpdatePlanRule(raw: z.input<typeof UpdatePlanRuleInput>): z.infer<typeof UpdatePlanRuleInput> {
@@ -49,6 +49,8 @@ export function parseUpdatePlanRule(raw: z.input<typeof UpdatePlanRuleInput>): z
     const known = Object.keys(data.params);
     const unknown = given.filter((key) => !known.includes(key));
     if (unknown.length > 0) throw new Error(`${data.type} has no setting ${unknown.join(", ")}`);
+    const missing = known.filter((key) => !given.includes(key));
+    if (missing.length > 0) throw new Error(`${data.type} needs every setting; missing ${missing.join(", ")}`);
   }
   return data;
 }
@@ -61,7 +63,14 @@ export const updatePlanRule = createServerFn({ method: "POST" })
 /** The rules' order, as the full list of types. */
 export const reorderPlanRules = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
-  .validator(z.object({ types: z.array(z.enum(PLAN_RULE_TYPES)).min(1) }))
+  .validator(
+    z.object({
+      types: z
+        .array(z.enum(PLAN_RULE_TYPES))
+        .min(1)
+        .refine((types) => new Set(types).size === types.length, "a rule type twice"),
+    })
+  )
   .handler(async ({ data }) => planner.planRules.reorder(data.types));
 
 /** Every rule back to its default. */
@@ -101,7 +110,7 @@ function inputFor(monday: string, today: string) {
 }
 
 /** `today` comes from the page: the kitchen's clock says which day it is, not the server's UTC. */
-const PlanWeekInput = z.object({ monday: isoDate, today: isoDate });
+const PlanWeekInput = z.object({ monday: isoDate.refine((date) => new Date(`${date}T00:00:00Z`).getUTCDay() === 1, "not a Monday"), today: isoDate });
 const ChosenNights = z.array(z.object({ date: isoDate, recipeId: Id }));
 
 /** The week's open nights planned by the household's rules: the best week, and the next best for Next best week. Nothing is written. */
