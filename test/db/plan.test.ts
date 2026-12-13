@@ -195,3 +195,14 @@ test("one select answers a week of entries pointing at the same recipe", () => {
 
   expect(labels()).toEqual([["Lemon tart"], ["Lemon tart", "Pasta"], [], [], [], [], []]);
 });
+
+test("between reads every entry in a run of days, oldest first, for the planner's history (M54.2)", () => {
+  const ragu = seedRecipe("Ragu");
+  repo.add(parse({ date: TUESDAY, recipeId: ragu.id, text: "Ragu", meal: "dinner" }));
+  repo.add(parse({ date: MONDAY, text: "Dinner at Mum's" }));
+  repo.add(parse({ date: "2026-09-25", text: "outside" }));
+  expect(repo.between(MONDAY, SUNDAY)).toEqual([
+    { date: MONDAY, meal: null, recipeId: null, text: "Dinner at Mum's" },
+    { date: TUESDAY, meal: "dinner", recipeId: ragu.id, text: "Ragu" },
+  ]);
+});

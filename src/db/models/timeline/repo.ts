@@ -53,6 +53,15 @@ export function timelineRepository(db: Database) {
         .orderBy(desc(timelineEvent.occurredOn), desc(timelineEvent.createdAt))
         .all(),
 
+    /** Every logged cook on or after `since`, oldest first: the day and the recipe. What the planner's history reads (decisions.md row 264). */
+    cooksSince: (since: string): { date: string; recipeId: string }[] =>
+      dz
+        .select({ date: timelineEvent.occurredOn, recipeId: timelineEvent.recipeId })
+        .from(timelineEvent)
+        .where(gte(timelineEvent.occurredOn, since))
+        .orderBy(timelineEvent.occurredOn, timelineEvent.recipeId)
+        .all(),
+
     /** Log a cook and pull recipe.last_made up to the recipe's latest date. */
     create(recipeId: string, input: TimelineEventInput): TimelineEvent {
       const id = crypto.randomUUID();

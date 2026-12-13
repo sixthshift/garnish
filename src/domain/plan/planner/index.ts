@@ -1,5 +1,7 @@
 export type { Broken, ChooseOptions, ChooseResult, ChosenNight, ChosenWeek, Reason } from "./choose";
 export { chooseWeek, compareWeeks, DEFAULT_BUDGET, swapChoices } from "./choose";
+export type { LoggedCook, PlannedEntry } from "./history";
+export { daysBetween, eatenFrom, lastEaten, weekday } from "./history";
 export type { Meal } from "./meals";
 export { MEALS, mealName } from "./meals";
 export type { PlannerRule } from "./planner";

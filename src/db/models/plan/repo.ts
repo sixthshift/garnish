@@ -130,6 +130,20 @@ export function planRepository(db: Database) {
       return groupByDay(monday, assemble(rows));
     },
 
+    /**
+     * Every entry from `from` to `to`, both days included, as the planner
+     * reads them (decisions.md row 264): the day, the meal, the recipe and the
+     * line. Oldest first, then in day order.
+     */
+    between(from: string, to: string): { date: string; meal: PlanEntry["meal"]; recipeId: string | null; text: string }[] {
+      return dz
+        .select({ date: mealPlanEntry.date, meal: mealPlanEntry.meal, recipeId: mealPlanEntry.recipeId, text: mealPlanEntry.text })
+        .from(mealPlanEntry)
+        .where(and(gte(mealPlanEntry.date, from), lte(mealPlanEntry.date, to)))
+        .orderBy(asc(mealPlanEntry.date), ...order)
+        .all();
+    },
+
     get,
 
     /** Append an entry to the end of its day. */

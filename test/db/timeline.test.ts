@@ -148,3 +148,13 @@ test("setImage points an event at a stored photo, and clears it again", () => {
 test("setImage on an unknown event changes nothing", () => {
   expect(repo.setImage("99999999-9999-4999-8999-999999999999", "x.png")).toBe(false);
 });
+
+test("cooksSince reads every logged cook from a day on, oldest first (M54.2)", () => {
+  repo.create(recipeId, { occurredOn: "2026-09-10", message: "", image: null, servings: null });
+  repo.create(recipeId, { occurredOn: "2026-09-01", message: "", image: null, servings: null });
+  repo.create(recipeId, { occurredOn: "2026-08-01", message: "", image: null, servings: null });
+  expect(repo.cooksSince("2026-09-01")).toEqual([
+    { date: "2026-09-01", recipeId },
+    { date: "2026-09-10", recipeId },
+  ]);
+});
