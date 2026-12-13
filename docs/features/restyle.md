@@ -58,7 +58,7 @@ Each row is its **whole sentence**, because that text is exactly what is read to
 - `enabled`: whether it is ticked **by default** for a run. It is not a lock: the Style page starts from these ticks and any statement can be turned on or off for one recipe.
 - `position`: the order the statements are numbered in the prompt.
 
-Settings › Style (`src/app/features/settings/components/tabs/StyleTab.tsx`) is where the household adds, rewords, switches, reorders and deletes statements. Its list component is shared with the planner guide, which is the same kind of object with different sentences. Under the heading it says: *"Temperatures, times and quantities are never changed, whatever the guide says."*
+Settings › Style (`src/app/features/settings/components/tabs/StyleTab.tsx`) is where the household adds, rewords, switches, reorders and deletes statements. Its list component (`StatementList`) was shared with the planner guide until the planner's rules replaced it (decisions.md row 264). Under the heading it says: *"Temperatures, times and quantities are never changed, whatever the guide says."*
 
 ### The seeded guide
 

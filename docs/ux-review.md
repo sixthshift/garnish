@@ -88,7 +88,7 @@ Parser rules stay out of this: the threshold for a new rule is unchanged.
 
 ## 5. The week remembers what was cooked
 
-**Seen.** Finishing cooking (the review, row 214) logs Made this, and the cook log feeds `lastMade`. Plan the week reads it to carry missed meals forward (`missedRecipes`). But neither Home's week nor Plan shows which nights happened, so the household cannot see what the planner sees, and a meal cooked without pressing Made this reads as missed with no way to say otherwise from the plan.
+**Seen.** Finishing cooking (the review, row 214) logs Made this, and the cook log feeds `lastMade`. Since decisions.md row 264 the planner no longer depends on it: a dinner planned on a day gone by counts as eaten, and Made this only confirms one or adds one never planned, so there are no "missed" meals to carry forward. What is left of this item is the household seeing which nights happened: neither Home's week nor Plan shows it.
 
 **Direction.**
 - A past entry whose recipe was made on or after its day shows a tick on Home's week and on Plan. One that was not shows as not made, quietly.

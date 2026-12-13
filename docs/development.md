@@ -152,15 +152,6 @@ bun run restyle beef-ragu --rules my-statements.txt --prompt         # one state
 
 Each model's rewrite is printed with the facts check's verdict and the step count before and after. A statement or prompt change should read well on two models before it is kept.
 
-To try the planner guide on a real week without writing anything:
-
-```bash
-bun run propose                                                      # the coming week, all seven days, dinner, on the Planner model chosen in Settings › AI
-bun run propose --week 2026-09-21 --days mon,tue,wed --meals breakfast,dinner --model gemini-flash-lite-latest,gemini-3.6-flash
-bun run propose --veg 2                                              # two vegetarian nights, as the session's Vegetarian nights
-bun run propose --rules my-statements.txt --prompt                   # one statement per line; print the prompt and stop
-```
-
 To judge the planner's rules without the app (decisions.md row 264), run them week after week, each planned week taken as eaten, and read the measures of a good run: who came up, who was forgotten, what was broken, how long a week took. Nothing is written:
 
 ```
@@ -204,11 +195,11 @@ How the AI layer works is [ai.md](features/ai.md).
 
 1. **Name the use.** Add it to `AiUse`, `AI_USES` and `AI_USE_LABELS` in `src/server/ai/client.ts`, and to the `use` enum and check of `ai_setting` with a migration that widens it (as `034_ai_setting_uses.sql` did) and to `src/db/models/ai/schema.ts`. Settings › AI then shows its dropdown, starting on Not selected, since there is no default (decisions.md row 217).
 2. **Write the prompt and the answer's shape in the domain, as pure functions.** A prompt builder, a JSON Schema written out by hand (every property named and required, `additionalProperties: false`), and a zod twin that a test holds it to. Rules that are garnish's, not the household's, are fixed lines, not statements.
-3. **Read the answer through `readJsonAnswer`** (`src/lib/ai.ts`), then check it against what garnish already holds: ids that exist, rows placed once, facts kept. Decide whether a bad part drops that line (as the planner does) or the whole answer (as the import's anchor check does), and throw `AiError("malformed", …)` with a sentence the screen can show.
+3. **Read the answer through `readJsonAnswer`** (`src/lib/ai.ts`), then check it against what garnish already holds: ids that exist, rows placed once, facts kept. Decide whether a bad part drops that line or the whole answer (as the import's anchor check does), and throw `AiError("malformed", …)` with a sentence the screen can show.
 4. **Ask in `src/server/ai/<use>.ts`.** `run<Use>(input, { ai = serverAi, model = ai.model("<use>") })`: one `ai.ask` with a timeout, anything that is not an `AiError` turned into `failed`. Return a proposal and write nothing; the write is a separate server function that goes through the editor's or the repository's own schema once the household accepts.
 5. **Gate the screen.** Its route loader asks `aiAvailable()`, and the screen offers the action only when it is true, with a way to do the job without a model when it is false. Show `AiError` messages as they come; no model selected is one of them.
 6. **Test it with `fakeAi`** and `useChosenModels({ <use>: "test-model" })`: the prompt it builds, what it asks (`fake.calls`), what a good answer becomes, and each bad answer's message. Never a real provider.
-7. **If the prompt needs tuning against real recipes, give it a lab** beside `restyleLab*.ts` and `plannerLab*.ts`, over `lab.ts`'s `openLabDb` and `eachModel`, as a `package.json` script that writes nothing.
+7. **If the prompt needs tuning against real recipes, give it a lab** beside `restyleLab*.ts`, over `lab.ts`'s `openLabDb` and `eachModel`, as a `package.json` script that writes nothing.
 8. **Document it.** A line under Uses in [reference › AI](reference/ai.md), a row in ai.md's comparison table, the README's AI paragraph if the household will see it, and why in decisions.md.
 
 ### Adding an import reader

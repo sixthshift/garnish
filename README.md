@@ -5,8 +5,8 @@ A recipe manager for one household, running on your own network. It is made for 
 - **Recipes in parts.** A pie is a filling and a pastry, each with its own ingredients and steps. A part can be a recipe of its own, and scales with the one that uses it.
 - **Import from anywhere.** Paste a link, or share a page from your phone's browser, and Garnish reads the recipe off it for you to check before it is saved. Mealie and Tandoor backups come across whole.
 - **Cook from the recipe.** The page folds to the step you are on, keeps the screen awake, and its timers can wake your phone when they finish; at the end it asks which of tonight's changes to keep.
-- **Plan and shop.** A week of meals, and a shopping list grouped by aisle that merges what the week needs.
-- **Optional AI.** Read a recipe out of pasted text, rewrite a method in your household's own style, suggest a week of meals, or answer questions while you cook, by voice if you like. Off unless you turn it on.
+- **Plan and shop.** A week of dinners planned by your own rules (how often you want each dish, what each night is), and a shopping list grouped by aisle that merges what the week needs.
+- **Optional AI.** Read a recipe out of pasted text, rewrite a method in your household's own style, or answer questions while you cook, by voice if you like. Off unless you turn it on.
 
 There are no accounts: everyone on your network shares one library. Do not expose it to the internet.
 
@@ -48,9 +48,9 @@ Open the same address in your phone's browser and add it to the home screen. Ins
 - **Cook** — one card per step, full screen. Start a timer from a step, and swipe or use the arrow keys between cards.
 - **Made this** — log that you cooked it, with a date, a note and a photo. The history sits under the recipe.
 - **Add a recipe** — from a web page's address, from a Mealie or Tandoor backup, or typed in yourself. On a phone where Garnish is installed, share a page to Garnish to import it. When a site blocks a plain download of the page, or draws its recipe with JavaScript, Garnish opens it in a headless browser it carries in the image (about 200 MB of it); a site that blocks that too can still be pasted or sent from your own browser.
-- **Plan** — a week of meals, a recipe or a plain line in each slot; add the whole week to the shopping list in one tap.
+- **Plan** — a week of meals, a recipe or a plain line in each slot; Plan the week fills the open nights by your rules, says why each dish is there, and adds the whole week to the shopping list in one tap.
 - **Shopping** — one list for the household, grouped by aisle, with the same food from different recipes merged into one line.
-- **Settings** — your foods, units, aisles and tags; the house style and the planner's guide; backup and restore; AI; MCP; appearance; and timer alerts for this device.
+- **Settings** — your foods, units, aisles and tags; the house style and the planner's rules; backup and restore; AI; MCP; appearance; and timer alerts for this device.
 
 ## Configuration
 
@@ -99,7 +99,7 @@ Gemini's free tier may train on what it is sent. For an import that is the recip
 
 It counts against the same usage limits as your own Claude use.
 
-**Models.** Settings › AI has a dropdown for each feature — reading recipes, the house style, the meal planner and the cooking assistant — listing the models your provider offers. Each starts on **Not selected**: Garnish doesn't guess, since only you know which of your provider's models you want, so a feature is off until you pick one, and says so when you try it. For a start, `gemini-flash-lite-latest` on Gemini's free tier or `haiku` on Claude are fast and enough for every feature. A change applies to the next question, with no restart. Your choices are kept in the database and travel in backups.
+**Models.** Settings › AI has a dropdown for each feature — reading recipes, the house style and the cooking assistant — listing the models your provider offers. Each starts on **Not selected**: Garnish doesn't guess, since only you know which of your provider's models you want, so a feature is off until you pick one, and says so when you try it. For a start, `gemini-flash-lite-latest` on Gemini's free tier or `haiku` on Claude are fast and enough for every feature. A change applies to the next question, with no restart. Your choices are kept in the database and travel in backups.
 
 **Checking it.** Settings › AI shows which provider is on and whether its key is set (never the key itself), and checks the connection as it opens, without spending anything; **Test again** repeats it. With Claude Code it can only confirm the token was found; your first import proves it works.
 
@@ -135,7 +135,7 @@ Everything — the database and every photo — lives in one folder on the host:
 
 ## Backup
 
-A backup is the whole household in one zip: every recipe and its photos, the cook history, the meal plan, the shopping list and both guides. Download one from **Settings › Backup**, or from the machine running Garnish:
+A backup is the whole household in one zip: every recipe and its photos, the cook history, the meal plan, the shopping list, the house style and the planner's rules. Download one from **Settings › Backup**, or from the machine running Garnish:
 
 ```bash
 curl -fo garnish-backup.zip http://localhost:9988/api/backup.zip

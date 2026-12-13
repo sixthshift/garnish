@@ -24,11 +24,11 @@ src/
   api/rest/        the app's own server routes: health, the MCP connector and its OAuth door; index.ts is restRoutes
   server/core/     boot (DATA_DIR, backupsDir, createBooter), startup (the one start), db (the handle), backups (naming and pruning backups/), images (imageDir, storeImage), imageRefs (which photos rows name), errors, fn and middleware, diagnostics
   server/api/      the Request → Response handlers the server routes wire up: images, export, importFile, backup, mcp
-  server/ai/       the AI client and its two providers (provider/), and each use: import (in server/import), restyle, planner, cooking; the restyle and planner labs
+  server/ai/       the AI client and its two providers (provider/), and each use: import (in server/import), restyle, cooking; the restyle lab
   server/import/   the importer's ports: the page fetch, its second profile, the headless browser (render.ts), image fetch, the library import
   server/mcp/      the MCP server: its tools, instructions and recipe document, the safety backup before a delete, and oauth/ (the door)
   server/backup/   take (the household as a zip), restore (check, snapshot, replace), and the two CLIs
-  server/push/     timer alerts by Web Push; server/plan/ the choice a new plan entry rotates to (row 198)
+  server/push/     timer alerts by Web Push; server/plan/ the choice a new plan entry rotates to (row 198), what the planner reads from the database (planInput.ts), and the planner's simulator (rows 264 and 265)
   db/connection/   open.ts (WAL, foreign keys) and client.ts (the Drizzle handle)
   db/models/       one folder per domain: schema.ts (its tables) and repo.ts (its repository); backup/ is one repository over every table
   db/migrations/   the *.sql that build the database, and migrate.ts that applies them
@@ -48,7 +48,7 @@ e2e/               Playwright over the production build (docs/testing.md)
 data/              runtime volume: garnish.db, images/, backups/ (gitignored)
 ```
 
-Scripts in `package.json`: `dev`, `build`, `start`, `check`, `lint`, `format`, `test`, `e2e`, `migrate`, `seed`, `dev:seed`, `dev:sample`, `db:generate`, `db:diagram`, `bench:ingredients`, `backup`, `restore`, `icons`, `restyle`, `propose`, `version:next`, `docs`, `library:index`. README.md and [development.md](development.md) say how to use them. `lint` and `format` are Biome (`biome.json`, the design system's configuration: two spaces, double quotes, semicolons, a 160-column line, imports organised); the devcontainer sets it as the editor's formatter on save.
+Scripts in `package.json`: `dev`, `build`, `start`, `check`, `lint`, `format`, `test`, `e2e`, `migrate`, `seed`, `dev:seed`, `dev:sample`, `db:generate`, `db:diagram`, `bench:ingredients`, `backup`, `restore`, `icons`, `restyle`, `plan:simulate`, `version:next`, `docs`, `library:index`. README.md and [development.md](development.md) say how to use them. `lint` and `format` are Biome (`biome.json`, the design system's configuration: two spaces, double quotes, semicolons, a 160-column line, imports organised); the devcontainer sets it as the editor's formatter on save.
 
 ## Stack
 

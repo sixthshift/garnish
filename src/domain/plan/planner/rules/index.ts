@@ -80,7 +80,7 @@ export const RULE_TIERS: Record<PlanRuleType, Rule<PlanRecipe>["tier"]> = {
 
 /**
  * A fresh household's rules, in order: the seven sentences of the old planner
- * guide (row 101) as rules. "Weeknights are quick" is the template's time
+ * guide as rules. "Weeknights are quick" is the template's time
  * limit; "nothing we ate lately" is how overdue plus not two weeks running;
  * "vary the week" is the main ingredient never two nights running and a
  * cuisine at most twice; "lean on favourites, bring one back" is how overdue

@@ -8,7 +8,7 @@ Each section describes the idea in plain words first and then points to the code
 
 ## 1. The idea in one paragraph
 
-garnish is a recipe manager that works without AI. A model can help in four places: reading a recipe out of a page or a paste (**import**), rewriting a method in the household's own voice (**restyle**), suggesting a week of dinners (**planner**) and answering questions at the stove (**cooking assistant**). In each of them the model only ever **proposes**. Its answer is a JSON document in a shape garnish dictates, and garnish checks that document with the same kind of validation the editor's saves go through, then shows it to the household, who decide what to keep. Nothing a model says is written to the database by the model's say-so alone. And if no model is set up, each screen either hides the option or falls back to doing the job without one.
+garnish is a recipe manager that works without AI. A model can help in three places: reading a recipe out of a page or a paste (**import**), rewriting a method in the household's own voice (**restyle**) and answering questions at the stove (**cooking assistant**). Planning the week is not one of them: the household's own rules plan it, with no model ([planning.md](planning.md), decisions.md row 264). In each of them the model only ever **proposes**. Its answer is a JSON document in a shape garnish dictates, and garnish checks that document with the same kind of validation the editor's saves go through, then shows it to the household, who decide what to keep. Nothing a model says is written to the database by the model's say-so alone. And if no model is set up, each screen either hides the option or falls back to doing the job without one.
 
 Everything below is detail on that paragraph.
 
@@ -19,9 +19,8 @@ Everything below is detail on that paragraph.
 ```
  Screen (browser)            Server function                 The AI client                        The model
  ────────────────            ───────────────                 ─────────────                        ─────────
- Style page    ─────────▶   restyleSteps    ─┐
- New recipe    ─────────▶   importFromText  ─┤                ┌─ withDiagnostics (times and logs every call)
- Plan the week ─────────▶   proposePlanWeek ─┼─▶ ai.ask(…) ──▶│
+ Style page    ─────────▶   restyleSteps    ─┐                ┌─ withDiagnostics (times and logs every call)
+ New recipe    ─────────▶   importFromText  ─┼─▶ ai.ask(…) ──▶│
  Cooking panel ─────────▶   askCooking      ─┘                └─ serverClient: reads AI_PROVIDER ──┬─▶ api:         any OpenAI-compatible API (Gemini by default)
                                                                                                    └─▶ claude-code: Claude Code on a Claude subscription
         ▲                                                                                                 │
@@ -30,7 +29,7 @@ Everything below is detail on that paragraph.
 
 | Who | In plain words | In the code |
 |---|---|---|
-| **A use** | One of the four jobs a model helps with. Each builds its own question and checks its own answer. | `AiUse`: `import`, `restyle`, `planner`, `cook` (`src/server/ai/client.ts`) |
+| **A use** | One of the three jobs a model helps with. Each builds its own question and checks its own answer. | `AiUse`: `import`, `restyle`, `cook` (`src/server/ai/client.ts`) |
 | **The AI client** | The one way the app talks to a model. A use hands it a question and gets back text, or an error saying what went wrong. A use never learns which provider is behind it. | `AiClient`: `configured()`, `model(use)`, `status()`, `check()`, `ask(request)` |
 | **A provider** | One way of reaching a model. There are two, and exactly one is active. | `src/server/ai/provider/api.ts`, `claudeCode.ts` |
 | **The chooser** | Reads `AI_PROVIDER` and puts the right provider behind the client, or a stand-in that is never available. | `src/server/ai/provider/index.ts`, whose default export is the server's client |
@@ -82,7 +81,7 @@ Settings › AI checks the connection when the tab opens and again on **Test aga
 
 ### The model: chosen per use in Settings › AI, and nowhere else
 
-Each of the four uses has its own dropdown in Settings › AI, listing **Not selected** and the models the connection check found (decisions.md row 217). Each starts on Not selected. garnish does not guess, because it cannot know which of an unknown provider's models answer well. A choice is written straight to the `ai_setting` table, one row per use, and applies to the next question.
+Each of the three uses has its own dropdown in Settings › AI, listing **Not selected** and the models the connection check found (decisions.md row 217). Each starts on Not selected. garnish does not guess, because it cannot know which of an unknown provider's models answer well. A choice is written straight to the `ai_setting` table, one row per use, and applies to the next question.
 
 When a use is asked with no model selected, `requireModel` stops it before anything is sent:
 
@@ -242,17 +241,17 @@ The Style page shows the message under *"Couldn't rewrite this in your house sty
 
 ## 5. How the other uses differ
 
-All four uses follow the same pattern: build a prompt, ask once, validate the answer against a zod schema, check it against what garnish already knows, and hand back a proposal. They differ in what they check and in what happens to a bad part.
+All three uses follow the same pattern: build a prompt, ask once, validate the answer against a zod schema, check it against what garnish already knows, and hand back a proposal. They differ in what they check and in what happens to a bad part.
 
-| | Import | Restyle | Planner | Cooking assistant |
-|---|---|---|---|---|
-| Asked from | New recipe, and the MCP connector's `import_recipe` | Style page; an import's Style stage | Plan the week | The cooking panel; the review after Finish |
-| Model chosen as | Recipe import | Restyle | Planner | Cooking assistant |
-| Waits up to | 60 s | 60 s, then 90 s per revision, 3 min in all | 60 s | 30 s for a reply, 60 s for the review |
-| The answer is | A recipe in garnish's import shape | Each part's line numbers, notes and steps | A recipe id and a reason per slot | A reply, a note, and up to three adjustments |
-| Checked against | The page's own data, when it had some | The original's numbers, foods and conditions | The library and the open slots | The recipe's own rows and steps |
-| A bad part | Throws away the model's sort, keeps the page's reading | Sent back for revision, then shown with findings | That line dropped, with a reason | That adjustment dropped |
-| Written by | Save, after Check (the editor) | Save, after the Style page | Ready, after review | Save on the review, through the editor's schema |
+| | Import | Restyle | Cooking assistant |
+|---|---|---|---|
+| Asked from | New recipe, and the MCP connector's `import_recipe` | Style page; an import's Style stage | The cooking panel; the review after Finish |
+| Model chosen as | Recipe import | Restyle | Cooking assistant |
+| Waits up to | 60 s | 60 s, then 90 s per revision, 3 min in all | 30 s for a reply, 60 s for the review |
+| The answer is | A recipe in garnish's import shape | Each part's line numbers, notes and steps | A reply, a note, and up to three adjustments |
+| Checked against | The page's own data, when it had some | The original's numbers, foods and conditions | The recipe's own rows and steps |
+| A bad part | Throws away the model's sort, keeps the page's reading | Sent back for revision, then shown with findings | That adjustment dropped |
+| Written by | Save, after Check (the editor) | Save, after the Style page | Save on the review, through the editor's schema |
 
 ### Import: sorting a page into parts
 
@@ -271,51 +270,6 @@ Check then opens on the page's reading with one quiet line: *"Couldn't sort this
 A **paste** has no structured data, so the model reads the recipe out of the text itself (`aiPrompt` without an anchor), with rules never to invent a line, time or quantity. There is nothing to check it against, so what it read goes straight to Check, which is the recipe editor, where every line is shown and editable before anything is saved. Either way the answer is first validated into `ScrapedRecipeSchema` and normalised (`parseAiAnswer`), and a recipe is saved only through the editor's own schema.
 
 The import reaches the model through a port (`createModelPort`, `src/server/import/importer.ts`), so the domain's `Importer` never imports the AI client. When the model is unavailable for a page, the port's error is quiet: the rules' reading stands, which is how the import works with no model.
-
-### Planner: proposing a week
-
-`proposeWeek` (`src/server/ai/planner.ts`) gathers the week from the database: the open and taken slots, the planner guide's statements that are on, what is already planned from today to the end of the week, what was eaten in the four weeks before it, and the library, one line per recipe with its id, time, rating, facets and when it was last made. A library over 500 recipes is cut to 500, favourites and best rated first, and the prompt says so. The prompt, trimmed:
-
-```
-Propose meals for the week below, and answer with JSON matching the schema.
-Today is 2026-12-02.
-This household is in Australia: the southern hemisphere, so read the month below for the season.
-… (what a weeknight and a weekend recipe mean, what facets mean for a slot, variety)
-
-WEEK:
-2026-12-07 dinner — OPEN
-2026-12-08 dinner — TAKEN: Leftover lasagne
-
-Rules for the answer:
-- Answer with one recipe for every slot marked OPEN below, and never two for the same slot. …
-- `recipeId` must be an id from the LIBRARY below, copied exactly. Never invent an id, …
-
-HOUSE STATEMENTS:
-- Quick weeknights.
-
-ALREADY PLANNED (from today to the end of the week, not yet eaten; keep the week varied around these):
-2026-12-08 dinner  Leftover lasagne
-
-RECENT (what was eaten lately, most of a month back):
-2026-11-30  Lasagne
-
-LIBRARY (id | name | tags | time | rating | fav | facets | last made):
-2ab1045e-… | Garlic butter mushrooms |  | 15 min | ★4 | fav | never made
-```
-
-"Eaten" means a day gone by. An entry planned for today or later, in this week or in the days before it, has not been eaten yet, so it is listed under ALREADY PLANNED, whatever its meal, rather than under RECENT, and a cook logged for today does not count as recent either.
-
-Unlike the import's check, the planner's (`checkProposal`, `src/domain/plan/planner/proposalCheck.ts`) **keeps the week and drops the bad lines**, because a week with one bad suggestion is still a useful week. Given an answer with one good line, one for a taken slot and one with an invented id:
-
-```json
-{ "entries": [{ "date": "2026-12-07", "meal": "dinner", "recipeId": "2ab1045e-…", "reason": "Quick for a Monday." }],
-  "dropped": [
-    { "kind": "not-open",       "reason": "2026-12-08 dinner is already taken by Leftover lasagne." },
-    { "kind": "unknown-recipe", "reason": "2026-12-07 dinner: that recipe is not in the library." } ],
-  "unfilled": [] }
-```
-
-Only an answer that is not a week at all fails. Plan the week shows the proposal for the household to Swap, Skip or accept, and fills whatever the model left open from the weeknight recipes. Nothing reaches the plan until **Ready** calls `applyPlanProposal`, which writes each entry through the plan's own schema, as adding it by hand does: at the head count Plan the week was given, or else at the recipe's own servings (`withDefaultServings`, decisions.md row 251).
 
 ### Cooking assistant: questions at the stove
 
@@ -359,14 +313,14 @@ A model that ignores the format but answers in words has still answered: its tex
 |---|---|---|
 | Which provider, and its key or token | The server's environment (`AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `CLAUDE_CODE_OAUTH_TOKEN`) | No. Settings shows whether a key is set, never the key or its length |
 | The model chosen for each use | `ai_setting`, one row per use (`033_ai_setting.sql`, `034_ai_setting_uses.sql`) | Yes (`aiModels`); a restore replaces them, and an older backup without them leaves every use on Not selected |
-| The house style and planner guide (what the prompts say) | `style_rule`, `planner_rule` | Yes |
+| The house style (what the restyle's prompt says) | `style_rule` | Yes |
 | A restyled recipe's original | `recipe.source_parts` | No: a backup leaves it out ([reference › Backup](../reference/backup.md)) |
 | The cooking conversation | `cook_session.messages`, one session per recipe, until Finish or Discard | No |
 | A record of each call (provider, model, what was asked, seconds) | A line on stdout per answer; failures and refused checks in `diagnostic_event` | No |
 | Prompts and answers | Nowhere. They exist only for the length of the request | — |
 | A Claude Code session | A temp folder outside the data folder, with `persistSession: false` | No |
 
-What leaves the server is the prompt: for an import, the page's text or the paste; for a restyle, the recipe's ingredients and steps; for the planner, the library's names, ratings and recent meals; for the cooking assistant, the recipe and the conversation. With the default `api` endpoint that goes to Gemini's free tier, which may train on it, and Settings › AI says so. A paid tier, a model on the LAN, or a subscription avoids that.
+What leaves the server is the prompt: for an import, the page's text or the paste; for a restyle, the recipe's ingredients and steps; for the cooking assistant, the recipe and the conversation. With the default `api` endpoint that goes to Gemini's free tier, which may train on it, and Settings › AI says so. A paid tier, a model on the LAN, or a subscription avoids that.
 
 ---
 
@@ -388,7 +342,6 @@ Each provider maps its own errors onto these (`httpFailureMessage` for `api`; `c
 | Import, a page | Quietly keeps the rules' reading, with the one-line note on Check |
 | Import, a paste | Says why on the source screen; nothing is written, and the text can be pasted again |
 | Restyle | Shows the message, keeps the steps as written, offers Try again |
-| Planner | Says so; the weeknight recipes' week stands |
 | Cooking assistant | The chat shows the message; the review falls back to the adjustments taken |
 
 No failure leaves anything half-written, because nothing is written until the household accepts a proposal.
@@ -406,7 +359,7 @@ No failure leaves anything half-written, because nothing is written until the ho
 - The import's `Importer` takes its page fetch and its model as ports, so the whole pipeline runs with two fakes.
 - The e2e server starts with `--no-env-file` and no `AI_PROVIDER`, so the browser tests see the app as it is without a model.
 
-Whether a prompt actually works on real models is a different question. The **labs** answer it, by hand and against the live database, writing nothing: `bun run restyle <recipe>` and `bun run propose` try the house style or the planner guide on one or more models and print each answer with its check (`restyleLab*.ts`, `plannerLab*.ts`, sharing `lab.ts`). The restyle lab opens the database read-only (`openDatabaseReadOnly`), so it cannot write even by mistake. The propose lab plans the days from today on unless `--days` names others (all seven for a week still to come), and `--veg <0..5>` asks for that many vegetarian dinners, as Plan the week's Vegetarian nights does. Their commands are in [development.md › Trying the AI on real recipes](../development.md#trying-the-ai-on-real-recipes). A change to a prompt or a statement should read well on two models before it is kept.
+Whether a prompt actually works on real models is a different question. The **labs** answer it, by hand and against the live database, writing nothing: `bun run restyle <recipe>` tries the house style on one or more models and prints each answer with its check (`restyleLab*.ts`, over `lab.ts`). It opens the database read-only (`openDatabaseReadOnly`), so it cannot write even by mistake. (The planner's lab went with the model's planner; the rules have a simulator instead, `bun run plan:simulate`, which asks no model.) Their commands are in [development.md › Trying the AI on real recipes](../development.md#trying-the-ai-on-real-recipes). A change to a prompt or a statement should read well on two models before it is kept.
 
 ---
 
@@ -414,18 +367,16 @@ Whether a prompt actually works on real models is a different question. The **la
 
 ```
 src/server/ai/
-  client.ts               the AiClient interface, AiError and its four kinds, the four uses, modelFor/requireModel
+  client.ts               the AiClient interface, AiError and its four kinds, the three uses, modelFor/requireModel
   provider/
     index.ts              AI_PROVIDER → a provider (or noProvider); withDiagnostics; the server's client (default export)
     api.ts                any OpenAI-compatible endpoint: chat/completions, the /models check, error messages
     claudeCode.ts         Claude Code over the Agent SDK: the lockdown, the no-prompt check, error mapping
   restyle.ts              runRestyle and its revision loop; restyleSteps, restyleDraft, applyRestyle, createRestyledRecipe, restoreSteps
   restylePrompt.ts        the restyle's prompt, revision prompt, schema, parser and placeLines
-  planner.ts              proposalInput (the gathering), runProposal, proposeWeek
   cooking.ts              runAssistant, runSuggestions
-  lab.ts                  what the two labs share
+  lab.ts                  what a lab needs: the database, read-only, and a timed run per model
   restyleLab.ts, restyleLabCli.ts     bun run restyle
-  plannerLab.ts, plannerLabCli.ts     bun run propose
 
 src/lib/ai.ts             readJsonAnswer and stripFence: every use's answer is read through these
 src/server/import/importer.ts             createModelPort: the import's model port over the AI client
@@ -433,11 +384,10 @@ src/domain/recipes/import/model.ts        the import's prompts (anchored and not
 src/domain/recipes/import/check.ts        checkAgainstAnchor
 src/domain/recipes/import/sort.ts         shouldReadWithModel, sortedRead, SORT_NOTE
 src/domain/recipes/style/                 checkRestyle: the restyle's facts and reading checks
-src/domain/plan/planner/                  proposalPrompt, PROPOSAL_JSON_SCHEMA, checkProposal
 src/domain/recipes/cooking/               assistantPrompt, offerToAdjustment, suggestPrompt, parseSuggestions
 
 src/api/rpc/ai.ts         aiAvailable (the gate), getAiStatus, testAiConnection, chooseAiModel
-src/api/rpc/planner.ts, cookingAssistant.ts   the planner's and the assistant's server functions
+src/api/rpc/cookingAssistant.ts   the assistant's server functions
 src/db/models/ai/         ai_setting: the model chosen per use
 src/app/features/settings/components/tabs/AiTab.tsx   Settings › AI
 
@@ -454,7 +404,7 @@ The domain modules hold the prompts, schemas and checks as pure functions, with 
 
 | Term | Meaning |
 |---|---|
-| **Use** | One of the four jobs a model does: import, restyle, planner, cook. Each has its own model choice. |
+| **Use** | One of the three jobs a model does: import, restyle, cook. Each has its own model choice. |
 | **Provider** | A way of reaching a model: `api` (a key and an OpenAI-compatible endpoint) or `claude-code` (a subscription through Claude Code). |
 | **AI client** | `AiClient`, the one interface every use asks through. |
 | **Structured output** | Asking the model to answer in JSON matching a given schema, rather than free text. |
