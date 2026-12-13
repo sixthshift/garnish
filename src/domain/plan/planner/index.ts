@@ -1,7 +1,7 @@
 export type { Broken, ChooseOptions, ChooseResult, ChosenNight, ChosenWeek, Reason } from "./choose";
 export { chooseWeek, compareWeeks, DEFAULT_BUDGET, swapChoices } from "./choose";
 export type { LoggedCook, PlannedEntry } from "./history";
-export { daysBetween, eatenFrom, lastEaten, weekday } from "./history";
+export { daysBetween, eatenFrom, lastEaten, shiftDate, weekday } from "./history";
 export type { Meal } from "./meals";
 export { MEALS, mealName } from "./meals";
 export type { PlannerRule } from "./planner";
@@ -12,3 +12,12 @@ export type { DroppedEntry, ProposalCheck, UnfilledSlot } from "./proposalCheck"
 export { checkProposal } from "./proposalCheck";
 export type { ChoosableRecipe, Eaten, MustRule, MustVerdict, Night, Points, Rule, ScoreRule, Slot, Snapshot, Standing, TieBreakRule, WeekView } from "./rule";
 export { slotKey } from "./rule";
+export type { PlanRuleSettings, PlanRuleType, StoredPlanRule } from "./rules";
+export { DEFAULT_PLAN_RULES, describeRule, planRuleSchema, RULE_TIERS, rulesFrom } from "./rules";
+export type { OverdueParams } from "./rules/overdue";
+export { rhythmOf } from "./rules/overdue";
+export type { PlanRecipe } from "./rules/recipe";
+export type { DayTemplate, TemplateParams } from "./rules/template";
+export { DEFAULT_TEMPLATE, describeDay, WEEKDAY_NAMES } from "./rules/template";
+export type { NightOff, PlanEntryFact, PlanInput, PlannedWeek } from "./week";
+export { HISTORY_DAYS, openNights, planWeek, snapshotFor } from "./week";

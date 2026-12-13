@@ -1,0 +1,61 @@
+// A week planned from plain data (M54.3): the open nights, the nights off, and
+// the chooser over the household's rules.
+import { expect, test } from "vitest";
+import { DEFAULT_PLAN_RULES, DEFAULT_TEMPLATE, openNights, type PlanInput, planWeek, type StoredPlanRule } from "../../../../src/domain/plan/planner";
+import { planRecipe } from "../../../helpers/planRecipe";
+
+const MON = "2026-12-14";
+
+test("open nights: from today on, not a day with its dinner, not a night the template takes off", () => {
+  const template = {
+    days: DEFAULT_TEMPLATE.days.map((day, i) => (i === 3 ? { ...day, plan: false, text: "Leftovers" } : i === 6 ? { ...day, plan: false } : day)),
+  };
+  const entries = [
+    { date: "2026-12-16", meal: null, recipeId: null, text: "Dinner at Mum's" },
+    { date: "2026-12-18", meal: "lunch" as const, recipeId: null, text: "Sandwiches" },
+  ];
+  const { slots, nightsOff } = openNights(MON, "2026-12-15", entries, template);
+  expect(slots.map((s) => s.date)).toEqual(["2026-12-15", "2026-12-18", "2026-12-19"]);
+  expect(nightsOff).toEqual([{ date: "2026-12-17", text: "Leftovers" }]);
+});
+
+test("a week planned: weeknights quick, the weekend's long cook, the most overdue in, the recent left out", () => {
+  const recipes = [
+    planRecipe("Ragu", { facets: { week: ["weeknight"] }, totalTime: 40 }),
+    planRecipe("Stir fry", { facets: { week: ["weeknight"] }, totalTime: 25 }),
+    planRecipe("Dal", { facets: { week: ["weeknight"] }, totalTime: 35 }),
+    planRecipe("Tacos", { facets: { week: ["weeknight"] }, totalTime: 30 }),
+    planRecipe("Soup", { facets: { week: ["weeknight"] }, totalTime: 30 }),
+    planRecipe("Pie", { facets: { week: ["weeknight"] }, totalTime: 40 }),
+    planRecipe("Lamb", { facets: { week: ["weekend"] }, totalTime: 240 }),
+    planRecipe("Roast", { facets: { week: ["weekend"] }, totalTime: 120 }),
+  ];
+  const entries = [
+    { date: "2026-12-10", meal: "dinner" as const, recipeId: "pie", text: "" },
+    { date: "2026-11-01", meal: "dinner" as const, recipeId: "ragu", text: "" },
+  ];
+  const input: PlanInput = { monday: MON, today: "2026-12-13", recipes, entries, cooks: [{ date: "2026-12-12", recipeId: "dal" }], rules: DEFAULT_PLAN_RULES };
+  const week = planWeek(input, { weeks: 2 });
+  expect(week.complete).toBe(true);
+  const best = week.weeks[0]!;
+  expect(best.broken).toEqual([]);
+  const byDate = Object.fromEntries(best.nights.map((n) => [n.slot.date, n.recipe.name]));
+  expect(new Set([byDate["2026-12-19"], byDate["2026-12-20"]])).toEqual(new Set(["Lamb", "Roast"]));
+  // Five weeknights from six: the dal, logged yesterday, is the one left out; the pie, planned four days before the Monday, is less recent.
+  const weeknights = Object.entries(byDate)
+    .filter(([d]) => d < "2026-12-19")
+    .map(([, name]) => name);
+  expect(weeknights).not.toContain("Dal");
+  expect(weeknights).toContain("Pie");
+  expect(weeknights).toContain("Ragu");
+  expect(best.nights.find((n) => n.recipe.name === "Ragu")?.reasons.map((r) => r.text)).toEqual(["Last had 6 weeks ago, wanted every 4 weeks"]);
+  expect(week.weeks[1]).toBeDefined();
+});
+
+test("with no template, every open night is planned and any recipe goes anywhere", () => {
+  const rules: StoredPlanRule[] = DEFAULT_PLAN_RULES.filter((r) => r.type !== "template");
+  const recipes = [planRecipe("A"), planRecipe("B")];
+  const week = planWeek({ monday: MON, today: "2026-12-19", recipes, entries: [], cooks: [], rules });
+  expect(week.slots.map((s) => s.date)).toEqual(["2026-12-19", "2026-12-20"]);
+  expect(week.weeks[0]!.broken).toEqual([]);
+});
