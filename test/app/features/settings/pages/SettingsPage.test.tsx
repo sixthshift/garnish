@@ -22,7 +22,7 @@ import { PlannerTab } from "../../../../../src/app/features/settings/components/
 import { StyleTab } from "../../../../../src/app/features/settings/components/tabs/StyleTab";
 import { renameClash, TagsTab } from "../../../../../src/app/features/settings/components/tabs/TagsTab";
 import { Version } from "../../../../../src/app/features/settings/components/Version";
-import type { PlannerRule } from "../../../../../src/domain/plan/planner";
+import { DEFAULT_PLAN_RULES } from "../../../../../src/domain/plan/planner";
 import type { RecipeSummary } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import type { Aisle, FoodRow, TagUsage, Unit } from "../../../../../src/domain/recipes/reference";
@@ -389,41 +389,44 @@ describe("StyleTab render", () => {
   });
 });
 
-function plannerRule(id: string, text: string, enabled: boolean, position: number): PlannerRule {
-  return { id, position, text, enabled, createdAt: "2026-09-18T00:00:00.000Z", updatedAt: "2026-09-18T00:00:00.000Z" };
-}
-
-describe("PlannerTab render", () => {
-  const RULES = [
-    plannerRule("p1", "Nothing we ate in the last three weeks, unless it is a favourite.", true, 0),
-    plannerRule("p2", "Two vegetarian dinners a week.", false, 1),
+describe("PlannerTab render (M54.6, decisions.md rows 264 and 265)", () => {
+  const recipes: RecipeSummary[] = [
+    {
+      ...summary("11111111-1111-4111-8111-111111111111", "Ragu"),
+      facets: { ...noFacets(), course: ["main"], week: ["weeknight"], mainIngredient: ["beef"] },
+      totalTime: 40,
+    },
+    { ...summary("22222222-2222-4222-8222-222222222222", "Lamb"), facets: { ...noFacets(), week: ["weekend"] } },
+    { ...summary("33333333-3333-4333-8333-333333333333", "Salsa verde"), facets: { ...noFacets(), course: ["sauce"] } },
   ];
-  test("is the statements alone: the meal checkboxes went to the proposal sheet (M39.7)", () => {
-    const html = renderToString(<PlannerTab rules={RULES} />);
-    expect(html).not.toContain('role="checkbox"');
-    for (const label of ["Breakfast", "Lunch", "Dinner"]) expect(html).not.toContain(`>${label}<`);
-    expect(html).not.toContain("Meals planned");
+  const html = renderToString(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={recipes} />);
+
+  test("what the planner sees: the dinners counted, the sauce left out", () => {
+    expect(html).toContain("What the planner sees");
+    expect(html).toMatch(/Dinners<\/span>[\s\S]*?>2</);
+    expect(html).toContain("1 · 1 · 0");
   });
 
-  test("the statements are the same list the Style tab renders: switch, editable text, move, remove and an add box", () => {
-    const html = renderToString(<PlannerTab rules={RULES} />);
-    expect(html).toContain("Nothing we ate in the last three weeks");
-    expect(html).toContain("Two vegetarian dinners a week.");
-    expect(html.match(/role="switch"/g)?.length).toBe(2);
-    expect(html).toContain('aria-label="Statement: Two vegetarian dinners a week."');
-    expect(html).toContain('aria-label="Move statement 1 down"');
-    expect(html).toContain('aria-label="Remove statement 2"');
-    expect(html).toContain('data-narrow="above"');
-    expect(html).toContain('aria-label="New statement"');
-    expect(html).toContain(">Add<");
-    // The style guide's caveat belongs to the style guide only.
-    expect(html).not.toContain("until it understands them");
+  test("the week a day a row, each with its line and an Edit", () => {
+    for (const day of ["Monday", "Thursday", "Saturday"]) expect(html).toContain(`aria-label="Edit ${day}"`);
+    expect(html).toContain("Weeknight, under 45 minutes");
+    expect(html).toContain("Weekend");
   });
 
-  test("an empty guide says so instead of an empty list, and still offers the add box", () => {
-    const html = renderToString(<PlannerTab rules={[]} />);
-    expect(html).toContain("No statements yet.");
-    expect(html).toContain('aria-label="New statement"');
+  test("the must rules in order, each switchable and movable, the ones with settings editable", () => {
+    expect(html).toContain('aria-label="Move rule 1 down"');
+    expect(html).toContain('aria-label="Edit Not two nights running"');
+    expect(html).not.toContain('aria-label="Edit Your week"');
+    expect(html).toContain("No cuisine more than twice a week.");
+    expect(html.indexOf("Your week</span>")).toBeLessThan(html.indexOf("Vegetarian nights</span>"));
+  });
+
+  test("what is due, with the auto rhythm said in weeks, and the tie-breaks", () => {
+    expect(html).toContain("Bring back what is due");
+    expect(html).toContain("A rhythm by kind");
+    expect(html).toContain("Between equals");
+    expect(html).toContain('aria-label="Shared fresh food"');
+    expect(html).toContain("Put the rules back as they were");
   });
 });
 

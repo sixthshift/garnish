@@ -34,6 +34,7 @@ test("a backup with one row of every kind passes", () => {
     shopping: 1,
     styleRules: 1,
     plannerRules: 1,
+    planRules: 1,
     notebook: 1,
     images: 3,
   });
@@ -173,4 +174,13 @@ test("automaticBackupOf knows garnish's own automatic files, and nothing else", 
     "notes.txt",
   ])
     expect(automaticBackupOf(name)).toBeNull();
+});
+
+test("a planner rule type twice is refused: the type is the key (M54.6)", () => {
+  const backup = sampleBackup();
+  backup.planRules = [...backup.planRules, { ...backup.planRules[0]!, position: 9 }];
+  const result = checkBackup(backup);
+  expect(result.ok).toBe(false);
+  if (result.ok) return;
+  expect(result.problems.join("\n")).toContain("planRules[1]");
 });

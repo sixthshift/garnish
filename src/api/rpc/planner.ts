@@ -4,7 +4,16 @@ import plan from "../../db/models/plan/repo";
 import planner from "../../db/models/planner/repo";
 import recipes from "../../db/models/recipe/repo";
 import { isoDate, planEntryInputSchema, weekDates, weekMonday } from "../../domain/plan/plan";
-import { MEALS, mealName, PlannerRuleCreate, PlannerRuleId, PlannerRuleReorder, PlannerRuleUpdate } from "../../domain/plan/planner";
+import {
+  MEALS,
+  mealName,
+  PLAN_RULE_TYPES,
+  PlannerRuleCreate,
+  PlannerRuleId,
+  PlannerRuleReorder,
+  PlannerRuleUpdate,
+  planRuleSchema,
+} from "../../domain/plan/planner";
 import { Id } from "../../domain/recipes/reference";
 import { proposeWeek } from "../../server/ai/planner";
 import { required } from "../../server/core/errors";
@@ -44,6 +53,35 @@ export const reorderPlannerRules = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(PlannerRuleReorder)
   .handler(async ({ data }) => planner.rules.reorder(data.ids));
+
+// --- The rules (decisions.md rows 264 and 265) -----------------------------
+
+/** Every rule, its own or its default, in order. */
+export const listPlanRules = createServerFn({ method: "GET" })
+  .middleware([notFoundMiddleware])
+  .handler(async () => planner.planRules.list());
+
+/** One rule's settings, its switch, or both; the settings are checked by the type's own schema. */
+export const UpdatePlanRuleInput = z.union([
+  z.intersection(planRuleSchema, z.object({ enabled: z.boolean().optional() })),
+  z.object({ type: z.enum(PLAN_RULE_TYPES), enabled: z.boolean() }),
+]);
+
+export const updatePlanRule = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(UpdatePlanRuleInput)
+  .handler(async ({ data }) => planner.planRules.update(data.type, { params: "params" in data ? data.params : undefined, enabled: data.enabled }));
+
+/** The rules' order, as the full list of types. */
+export const reorderPlanRules = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(z.object({ types: z.array(z.enum(PLAN_RULE_TYPES)).min(1) }))
+  .handler(async ({ data }) => planner.planRules.reorder(data.types));
+
+/** Every rule back to its default. */
+export const resetPlanRules = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .handler(async () => planner.planRules.reset());
 
 // --- The proposal (M39.4) --------------------------------------------------
 

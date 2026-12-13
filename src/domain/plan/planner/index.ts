@@ -10,10 +10,12 @@ export type { LibraryRecipe, PlannedMeal, ProposalAnswerEntry, ProposalEntry, Pr
 export { MAX_LIBRARY_LINES, PROPOSAL_JSON_SCHEMA, ProposalError, parseProposalAnswer, proposalPrompt } from "./proposal";
 export type { DroppedEntry, ProposalCheck, UnfilledSlot } from "./proposalCheck";
 export { checkProposal } from "./proposalCheck";
+export type { Readiness } from "./readiness";
+export { readiness } from "./readiness";
 export type { ChoosableRecipe, Eaten, MustRule, MustVerdict, Night, Points, Rule, ScoreRule, Slot, Snapshot, Standing, TieBreakRule, WeekView } from "./rule";
 export { slotKey } from "./rule";
 export type { PlanRuleSettings, PlanRuleType, StoredPlanRule } from "./rules";
-export { DEFAULT_PLAN_RULES, describeRule, dinnersPerWeek, planRuleSchema, RULE_TIERS, rulesFrom } from "./rules";
+export { DEFAULT_PLAN_RULES, describeRule, dinnersPerWeek, PLAN_RULE_TYPES, planRuleSchema, RULE_TIERS, rulesFrom, rulesWithDefaults } from "./rules";
 export type { OverdueParams } from "./rules/overdue";
 export { autoWeeks, overduePoints, rhythmOf } from "./rules/overdue";
 export type { PlanRecipe } from "./rules/recipe";

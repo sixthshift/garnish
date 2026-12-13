@@ -15,7 +15,7 @@ import { food, foodConversion, foodPack } from "../food/schema";
 import { foodLibrary } from "../library/schema";
 import { notebookNote } from "../notebook/schema";
 import { mealPlanEntry } from "../plan/schema";
-import { plannerRule } from "../planner/schema";
+import { plannerRule, planRule } from "../planner/schema";
 import { insertAlternatives, readAlternatives } from "../recipe/alternatives";
 import { selectFacets, writeFacets } from "../recipe/facets";
 import { alternative, alternativeItem, ingredient, part, recipe, recipeFacet, recipeNote, recipeTag, step, stepIngredient } from "../recipe/schema";
@@ -156,6 +156,7 @@ export function backupRepository(db: Database) {
       tag,
       styleRule,
       plannerRule,
+      planRule,
       aiSetting,
     ])
       tx.delete(table).run();
@@ -297,6 +298,11 @@ export function backupRepository(db: Database) {
           .from(notebookNote)
           .orderBy(asc(notebookNote.createdAt), asc(notebookNote.id))
           .all(),
+        planRules: dz
+          .select({ type: planRule.type, position: planRule.position, params: planRule.params, enabled: planRule.enabled })
+          .from(planRule)
+          .orderBy(asc(planRule.position), asc(planRule.type))
+          .all(),
       };
     },
 
@@ -332,6 +338,7 @@ export function backupRepository(db: Database) {
         shopping: rows(shoppingItem),
         styleRules: rows(styleRule),
         plannerRules: rows(plannerRule),
+        planRules: rows(planRule),
         notebook: rows(notebookNote),
         images,
       };
@@ -446,6 +453,10 @@ export function backupRepository(db: Database) {
         for (const row of body.plannerRules) tx.insert(plannerRule).values(row).run();
         for (const row of body.aiModels) tx.insert(aiSetting).values(row).run();
         for (const row of body.notebook) tx.insert(notebookNote).values(row).run();
+        for (const row of body.planRules)
+          tx.insert(planRule)
+            .values({ ...row, params: row.params ?? {} })
+            .run();
         tx.insert(restoreGeneration)
           .values({ id: 1, generation: 1 })
           .onConflictDoUpdate({ target: restoreGeneration.id, set: { generation: sql`${restoreGeneration.generation} + 1` } })

@@ -14,7 +14,7 @@ import { type SettingsData, type settingsRoute as SettingsRoute, SettingsSearch 
 import type { DiagnosticEvent } from "../../src/db/models/diagnostic/repo";
 import recipes from "../../src/db/models/recipe/repo";
 import type { FoodLink } from "../../src/domain/library/library";
-import type { PlannerRule } from "../../src/domain/plan/planner";
+import type { StoredPlanRule } from "../../src/domain/plan/planner";
 import type { FacetCount } from "../../src/domain/recipes/components/facets/facetSearch";
 import type { CookSession } from "../../src/domain/recipes/cooking";
 import { nextServings, noFacets, type Recipe, type RecipeSummary, type ShelfCounts, type SubRecipe, type TimelineEvent } from "../../src/domain/recipes/recipe";
@@ -781,9 +781,9 @@ describe("/settings", () => {
     ]) {
       expect(html).toMatch(new RegExp(`href="/settings\\?section=${value}"[^>]*>[\\s\\S]*?>${label}</span>`));
     }
-    // Each guide's row counts the statements that are on; the library's, what it holds.
+    // The style guide's row counts the statements that are on, the planner's its rules that are on (nine of ten by default); the library's, what it holds.
     expect(html).toMatch(/>Style<\/span><span[^>]*>15</);
-    expect(html).toMatch(/>Planner<\/span><span[^>]*>5</);
+    expect(html).toMatch(/>Planner<\/span><span[^>]*>9</);
     expect(html).toMatch(new RegExp(`>Foods</span><span[^>]*>${foods.length}<`));
     // Home is the way out; no place is drawn until one is opened.
     expect(html).toMatch(/<a(?=[^>]*href="\/")[^>]*aria-label="Home"/);
@@ -868,7 +868,7 @@ describe("loader data types match the domain schemas", () => {
       tags: TagUsage[];
       recipes: RecipeSummary[];
       styleRules: StyleRule[];
-      plannerRules: PlannerRule[];
+      planRules: StoredPlanRule[];
       ai: AiStatus;
       mcp: McpStatus;
       diagnostics: DiagnosticEvent[];

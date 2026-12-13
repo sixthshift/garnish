@@ -7,6 +7,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import type { SettingsData } from "../../../../../src/app/features/settings/routes/settings";
 import { SettingsSearch } from "../../../../../src/app/features/settings/routes/settings";
+import { DEFAULT_PLAN_RULES } from "../../../../../src/domain/plan/planner";
 
 vi.mock("../../../../../src/api/rpc/foods", () => ({
   updateFood: vi.fn(),
@@ -30,7 +31,7 @@ const data: SettingsData = {
   tags: [],
   recipes: [],
   styleRules: [],
-  plannerRules: [],
+  planRules: [...DEFAULT_PLAN_RULES],
   ai: { provider: null, problem: null, credential: "", configured: false, baseUrl: "", isDefaultProvider: true, models: [] },
   mcp: { url: "http://garnish.local/mcp", problem: null, pairingCode: "ABCD-1234", connections: [] },
   diagnostics: [],

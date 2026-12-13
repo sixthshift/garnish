@@ -31,6 +31,36 @@ export const planRuleSchema = z.discriminatedUnion("type", [
 export type PlanRuleSettings = z.infer<typeof planRuleSchema>;
 export type PlanRuleType = PlanRuleSettings["type"];
 
+/** Every type, in the default order. */
+export const PLAN_RULE_TYPES = [
+  "template",
+  "recent",
+  "running",
+  "cap",
+  "new",
+  "vegetarian",
+  "overdue",
+  "season",
+  "liked",
+  "shared",
+] as const satisfies readonly PlanRuleType[];
+
+/**
+ * The household's rules from what is stored: each type's row if it has one
+ * and it still reads, else its default, in position order. A row whose
+ * settings no longer read (a type's settings changed shape in a release) is
+ * its default, so a stale row never fails a week. Pure.
+ */
+export function rulesWithDefaults(rows: readonly { type: string; params: unknown; enabled: boolean; position: number }[]): StoredPlanRule[] {
+  const byType = new Map(rows.map((row) => [row.type, row]));
+  return DEFAULT_PLAN_RULES.map((fallback) => {
+    const row = byType.get(fallback.type);
+    if (!row) return fallback;
+    const read = planRuleSchema.safeParse({ type: row.type, params: row.params });
+    return read.success ? { ...read.data, enabled: row.enabled, position: row.position } : { ...fallback, position: row.position };
+  }).sort((a, b) => a.position - b.position || PLAN_RULE_TYPES.indexOf(a.type) - PLAN_RULE_TYPES.indexOf(b.type));
+}
+
 /** A rule as stored: its settings, its switch and its place. */
 export type StoredPlanRule = PlanRuleSettings & { enabled: boolean; position: number };
 

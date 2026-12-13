@@ -4,7 +4,12 @@
 // sheet in M39.7.
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";
+import { aisleRepository } from "../../src/db/models/aisle/repo";
+import { foodRepository } from "../../src/db/models/food/repo";
 import { type PlannerRepository, plannerRepository } from "../../src/db/models/planner/repo";
+import { recipeRepository } from "../../src/db/models/recipe/repo";
+import { DEFAULT_PLAN_RULES } from "../../src/domain/plan/planner";
+import { recipeInputSchema } from "../../src/domain/recipes/recipe";
 import { migratedDb } from "../helpers/db";
 
 let db: Database;
@@ -67,4 +72,41 @@ test("the meals table is gone: which meals a week plans for is a per-run choice 
     .all()
     .map((row) => row.name);
   expect(tables).not.toContain("planner_meal");
+});
+
+// --- The planner's rules (M54.6, decisions.md rows 264 and 265) -------------
+
+test("plan rules: every type at its default until set, then the row; reorder and reset", () => {
+  expect(repo.planRules.list()).toEqual(DEFAULT_PLAN_RULES);
+  const capped = repo.planRules.update("cap", { params: { layer: "cuisine", max: 3 } });
+  expect(capped.find((r) => r.type === "cap")).toEqual({ type: "cap", params: { layer: "cuisine", max: 3 }, enabled: true, position: 3 });
+  const off = repo.planRules.update("season", { enabled: false });
+  expect(off.find((r) => r.type === "season")?.enabled).toBe(false);
+  expect(off.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3 });
+  const moved = repo.planRules.reorder(["cap", "template"]);
+  expect(moved.map((r) => r.type).slice(0, 3)).toEqual(["cap", "template", "recent"]);
+  expect(moved.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3 });
+  expect(repo.planRules.reset()).toEqual(DEFAULT_PLAN_RULES);
+});
+
+test("plan rules: a stored row that no longer reads is its default, in its place", () => {
+  db.run('INSERT INTO plan_rule (type, position, params, enabled) VALUES (\'cap\', 0, \'{"layer":"nonsense","max":2}\', 0)');
+  const cap = repo.planRules.list().find((r) => r.type === "cap");
+  expect(cap).toEqual({ ...DEFAULT_PLAN_RULES.find((r) => r.type === "cap"), position: 0 });
+});
+
+test("the planner's reads of recipes: fresh foods by name, and the day each was added", () => {
+  const produce = aisleRepository(db).create({ name: "Fruit & veg" });
+  const pantry = aisleRepository(db).create({ name: "Pantry" });
+  const coriander = foodRepository(db).create({ name: "coriander", aisleId: produce.id });
+  const salt = foodRepository(db).create({ name: "salt", aisleId: pantry.id });
+  const line = (food: typeof coriander, text: string) => ({ quantity: null, unit: null, food, note: "", originalText: text, fixed: false });
+  const larb = recipeRepository(db).create(
+    recipeInputSchema.parse({ name: "Larb", parts: [{ name: "", ingredients: [line(coriander, "coriander"), line(salt, "salt")], steps: [] }] })
+  );
+  const plain = recipeRepository(db).create(recipeInputSchema.parse({ name: "Plain", parts: [{ name: "", ingredients: [], steps: [] }] }));
+  expect(Object.fromEntries(recipeRepository(db).foodsByRecipe(["Fruit & veg"]))).toEqual({ [larb.id]: ["coriander"] });
+  expect(Object.fromEntries(recipeRepository(db).foodsByRecipe())).toEqual({ [larb.id]: ["coriander", "salt"] });
+  const added = recipeRepository(db).addedOn();
+  expect(added.get(plain.id)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });

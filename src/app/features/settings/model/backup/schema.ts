@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MEALS } from "../../../../../domain/plan/planner";
+import { MEALS, PLAN_RULE_TYPES } from "../../../../../domain/plan/planner";
 import { facetsSchema, noFacets } from "../../../../../domain/recipes/recipe";
 import { imageContentType } from "../../../../../lib/imageFile";
 
@@ -251,6 +251,14 @@ export const backupNoteSchema = z.object({
   updatedAt: timestamp,
 });
 
+/** One of the planner's rules (decisions.md rows 264 and 265): its settings are read by the type's own schema on restore. */
+export const backupPlanRuleSchema = z.object({
+  type: z.enum(PLAN_RULE_TYPES),
+  position: z.number().int(),
+  params: z.unknown(),
+  enabled: z.boolean(),
+});
+
 /** A model chosen in Settings › AI for one use (decisions.md row 217). */
 export const backupAiModelSchema = z.object({
   use: z.enum(["import", "restyle", "planner", "cook"]),
@@ -290,6 +298,8 @@ export const backupSchema = z.object({
   aiModels: z.array(backupAiModelSchema).default([]),
   // The notebook (row 262); absent from older backups, which restore it empty.
   notebook: z.array(backupNoteSchema).default([]),
+  // The planner's rules (rows 264 and 265); absent from older backups, which restore every rule to its default.
+  planRules: z.array(backupPlanRuleSchema).default([]),
 });
 
 export type Backup = z.infer<typeof backupSchema>;
@@ -307,6 +317,7 @@ export type BackupCounts = {
   shopping: number;
   styleRules: number;
   plannerRules: number;
+  planRules: number;
   notebook: number;
   images: number;
 };
@@ -335,6 +346,7 @@ export function countsOf(backup: Backup): BackupCounts {
     shopping: backup.shopping.length,
     styleRules: backup.styleRules.length,
     plannerRules: backup.plannerRules.length,
+    planRules: backup.planRules.length,
     notebook: backup.notebook.length,
     images: imagePathsOf(backup).length,
   };

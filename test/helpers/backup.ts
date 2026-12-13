@@ -204,6 +204,7 @@ export function sampleBackup(): Backup {
     plannerRules: [{ id: IDS.plannerRule, position: 0, text: "Weeknights under 45 minutes.", enabled: false, createdAt: at, updatedAt: at }],
     aiModels: [{ use: "cook", model: "gemini-flash-latest" }],
     notebook: [{ id: IDS.notebookNote, text: "Find a hong shao rou recipe\nhttps://thewoksoflife.com", createdAt: at, updatedAt: at }],
+    planRules: [{ type: "cap", position: 3, params: { layer: "cuisine", max: 3 }, enabled: true }],
   };
 }
 
@@ -219,6 +220,7 @@ const counts = (over: Partial<BackupCounts> = {}): BackupCounts => ({
   styleRules: 0,
   plannerRules: 0,
   notebook: 0,
+  planRules: 0,
   images: 0,
   ...over,
 });

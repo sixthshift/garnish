@@ -59,6 +59,7 @@ export function referenceProblems(backup: Backup): string[] {
   const styleRules = table("style rule");
   const plannerRules = table("planner rule");
   const notebookNotes = table("notebook note");
+  const planRules = table("planner rule type");
 
   // Every id first, so a reference may point forward in the file.
   backup.aisles.forEach((row, i) => {
@@ -114,6 +115,10 @@ export function referenceProblems(backup: Backup): string[] {
   });
   backup.notebook.forEach((row, i) => {
     notebookNotes.add(row.id, `notebook[${i}]`);
+  });
+  // A rule's type is its key: one row a type.
+  backup.planRules.forEach((row, i) => {
+    planRules.add(row.type, `planRules[${i}]`);
   });
 
   const ref = (target: Table, name: string, id: string | null, where: string) => {
