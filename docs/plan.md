@@ -36,6 +36,18 @@ Rules:
 
 ## Tasks
 
+## M54 Planning by rules (decisions.md row 264)
+
+The week is planned by a deterministic engine over the household's ordered rules, weeknights and weekend, and the AI planner goes. The design is row 264; each task brings its tests.
+
+- [ ] **M54.1 The engine.** In `src/domain/plan/planner/`, pure: slots from a week's open days and meals (`openDays` moves here), the rule interface (filter, night off, spacing, count, preference), the search in date order with backing up and a fixed step budget, giving way from the bottom of the list, the hash tie-break of Monday and recipe id, a reason a night and the rules that gave way, and Swap. Tested with hand-built libraries: same inputs give the same week, a rule that cannot be kept gives way and is named, a filled day is never touched.
+- [ ] **M54.2 The catalogue.** Each rule type as one module: its zod params, its check or order, its sentence. Under N minutes; a weekday's facet; night off; not made in N weeks unless a favourite; no layer two nights running; at most N of a layer's value; at least N vegetarian; at most N never made; at least N not made in M weeks; the preferences (missed first, in season, favourites and rating, longest since made). A test each.
+- [ ] **M54.3 Storage.** `043_plan_rule.sql`: `plan_rule` replaces `planner_rule`; repository in `src/db/models/planner/`; seed the defaults translated from the seven sentences; the backup carries the rules, and an older backup's `planner_rule` restores to the seeded list.
+- [ ] **M54.4 Plan the week runs the engine.** A `planWeek` server function (`src/api/rpc/planner.ts`) reads the library, the cook log and the plan and returns the week, each slot's ranked alternatives for Swap, and what gave way; the fill page offers it for weeknights and the weekend, with the reasons and a line for what gave way. `fill.ts`'s pools and `variety.ts` go once the engine covers them; the vegetarian nights leave the device. Unit, DOM and e2e.
+- [ ] **M54.5 Settings › Planner.** The ordered list of rules: add from the catalogue with a sheet per type, set, reorder, switch, delete; the readiness line above it. Built from the design system's settings pattern.
+- [ ] **M54.6 The AI planner goes.** The proposal, its check, `src/server/ai/planner.ts`, the planner lab, `proposePlanWeek`, the wait screen and Ask again, `planner` as an AI use (`044` narrows `ai_setting`'s check) and its row in Settings › AI; `CLAUDE.md`'s AI line.
+- [ ] **M54.7 The docs.** decisions.md rows 101, 192, 194, 212 and 217 trimmed or removed and their citations repointed to 264; `docs/features/planning.md` rewritten around a captured run of the engine; `reference/plan-and-shop.md`, `features/ai.md` and `reference/ai.md` brought in line.
+
 ## M53 The Library (decisions.md row 231)
 
 The section, its pages, the tab bar's place and a first batch of content (Meat › Beef and its eleven cuts with the cut map, Tomatoes and five varieties, three techniques, three pieces of equipment, doneness, the seasons, five terms) are in. The UI is refined in place with Jason; what is left:

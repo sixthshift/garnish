@@ -41,7 +41,7 @@ Stages 7 to 15, in the order they were built. The argument for each is in [decis
 
 - In-editor AI help: unit conversion, rewording, suggesting alternatives (stored as row 199's).
 - Recipe variants: a choice that changes the steps too (prawns 2 minutes, beef seared in batches), built on parts.
-- The planner's model choosing the options, with a reason, rather than the weeknight recipes in order.
+- Planning the week by itself: the rules' engine (decisions row 264) run on a schedule, filling next week's open nights without being asked.
 - Choosing an alternative while cooking or shopping: a change the review at Finish asks about (row 214), or a list line swapped for it.
 
 ## Open
