@@ -61,9 +61,9 @@ describe("the configuration", () => {
 
   test("each use's chosen model means what it means for the other provider", () => {
     configure({});
-    Object.assign(chosen, { import: "sonnet", planner: "opus" });
+    Object.assign(chosen, { import: "sonnet", cook: "opus" });
     const ai = claudeCodeProvider();
-    expect([ai.model("import"), ai.model("planner")]).toEqual(["sonnet", "opus"]);
+    expect([ai.model("import"), ai.model("cook")]).toEqual(["sonnet", "opus"]);
   });
 
   test("the status names the token's variable and never the token", () => {
@@ -200,7 +200,7 @@ describe("check", () => {
 
   test("marks each selected use by whether Claude Code offers its model, by name or full id, lists every model, and does not claim the token is proved", async () => {
     configure({ CLAUDE_CODE_OAUTH_TOKEN: "tok" });
-    Object.assign(chosen, { restyle: "claude-opus-5-5", planner: "claude-mystery" });
+    Object.assign(chosen, { restyle: "claude-opus-5-5", cook: "claude-mystery" });
     let seen: unknown;
     const offered = [
       { name: "default", resolvesTo: "claude-sonnet-5" },
@@ -215,10 +215,10 @@ describe("check", () => {
       ok: true,
       baseUrl: CLAUDE_CODE_ENDPOINT,
       credentialProved: false,
-      // Import and cook are not selected, so there is nothing of theirs to check.
+      // Import is not selected, so there is nothing of its to check.
       models: [
         { use: "restyle", model: "claude-opus-5-5", listed: true },
-        { use: "planner", model: "claude-mystery", listed: false },
+        { use: "cook", model: "claude-mystery", listed: false },
       ],
       offered,
     });

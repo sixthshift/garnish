@@ -4,63 +4,24 @@ import plan from "../../db/models/plan/repo";
 import planner from "../../db/models/planner/repo";
 import recipes from "../../db/models/recipe/repo";
 import timeline from "../../db/models/timeline/repo";
-import { isoDate, planEntryInputSchema, weekDates, weekMonday } from "../../domain/plan/plan";
+import { isoDate, planEntryInputSchema, weekMonday } from "../../domain/plan/plan";
 import {
   type ChosenWeek,
   judgePlannedWeek,
-  MEALS,
   mealName,
   type NightOff,
   PLAN_RULE_TYPES,
-  PlannerRuleCreate,
-  PlannerRuleId,
-  PlannerRuleReorder,
-  PlannerRuleUpdate,
   type PlanRecipe,
   planRuleSchema,
   planWeek,
   swapPlannedNight,
 } from "../../domain/plan/planner";
 import { Id } from "../../domain/recipes/reference";
-import { proposeWeek } from "../../server/ai/planner";
 import { required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { withRotatedChoices } from "../../server/plan/choices";
 import { planInputFrom } from "../../server/plan/planInput";
 import { withDefaultServings } from "../../server/plan/servings";
-
-/** The whole planner guide in reading order. No query: a handful of statements are always read together. */
-export const listPlannerRules = createServerFn({ method: "GET" })
-  .middleware([notFoundMiddleware])
-  .handler(async () => planner.rules.list());
-
-/** A new statement, at the foot of the guide and on unless told otherwise. */
-export const createPlannerRule = createServerFn({ method: "POST" })
-  .middleware([notFoundMiddleware])
-  .validator(PlannerRuleCreate)
-  .handler(async ({ data }) => planner.rules.create(data));
-
-/** Edit in place: the text, the switch, or both. */
-export const updatePlannerRule = createServerFn({ method: "POST" })
-  .middleware([notFoundMiddleware])
-  .validator(PlannerRuleUpdate)
-  .handler(async ({ data: { id, ...patch } }) => required(planner.rules.update(id, patch), "planner rule", id));
-
-/** Deletes and returns the row, as the other deletes do. */
-export const deletePlannerRule = createServerFn({ method: "POST" })
-  .middleware([notFoundMiddleware])
-  .validator(PlannerRuleId)
-  .handler(async ({ data }) => {
-    const rule = required(planner.rules.get(data.id), "planner rule", data.id);
-    planner.rules.remove(data.id);
-    return rule;
-  });
-
-/** Set every statement's position from its index in `ids` (the full order); returns the guide in the new order. */
-export const reorderPlannerRules = createServerFn({ method: "POST" })
-  .middleware([notFoundMiddleware])
-  .validator(PlannerRuleReorder)
-  .handler(async ({ data }) => planner.rules.reorder(data.ids));
 
 // --- The rules (decisions.md rows 264 and 265) -----------------------------
 
@@ -75,9 +36,26 @@ export const UpdatePlanRuleInput = z.union([
   z.object({ type: z.enum(PLAN_RULE_TYPES), enabled: z.boolean() }),
 ]);
 
+/**
+ * The update, checked strictly: settings the type does not have are refused
+ * rather than dropped, since dropping them and filling in the defaults would
+ * quietly put the rule back. (Reading a stored row stays lenient: a row from
+ * an older release falls back to its default rather than failing the week.)
+ */
+export function parseUpdatePlanRule(raw: z.input<typeof UpdatePlanRuleInput>): z.infer<typeof UpdatePlanRuleInput> {
+  const data = UpdatePlanRuleInput.parse(raw);
+  if ("params" in data) {
+    const given = Object.keys("params" in raw && raw.params ? raw.params : {});
+    const known = Object.keys(data.params);
+    const unknown = given.filter((key) => !known.includes(key));
+    if (unknown.length > 0) throw new Error(`${data.type} has no setting ${unknown.join(", ")}`);
+  }
+  return data;
+}
+
 export const updatePlanRule = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
-  .validator(UpdatePlanRuleInput)
+  .validator(parseUpdatePlanRule)
   .handler(async ({ data }) => planner.planRules.update(data.type, { params: "params" in data ? data.params : undefined, enabled: data.enabled }));
 
 /** The rules' order, as the full list of types. */
@@ -150,44 +128,7 @@ export const swapPlanNight = createServerFn({ method: "POST" })
     return week === null ? null : weekView(week);
   });
 
-// --- The proposal (M39.4) --------------------------------------------------
-
-/**
- * The week to propose for: the Monday, the days of that week that are open,
- * and the meals. At least one day, every one a day of that week — a proposal
- * for a day the caller is not showing is a proposal nobody asked for — and at
- * least one meal, since both are Plan the week's per-run choice (decisions.md
- * row 194) rather than a setting with a default to fall back on.
- */
-export const ProposePlanWeekInput = z
-  .object({
-    monday: isoDate,
-    dates: z.array(isoDate).min(1, "tick at least one day"),
-    meals: z.array(mealName).min(1, "tick at least one meal"),
-    /** How many dinners the household wants vegetarian (decisions.md row 212). */
-    vegetarianNights: z.number().int().min(0).max(7).default(0),
-  })
-  .refine(({ monday, dates }) => dates.every((date) => weekDates(monday).includes(date)), {
-    message: "every date must be a day of that week",
-    path: ["dates"],
-  });
-
-/**
- * Propose a filling for the week's open slots. Reads the library, the week,
- * the last four weeks and the planner guide, asks the model once, and answers
- * with the checked week — the entries to review (each carrying the recipe to
- * draw), the lines dropped, the slots left empty and the ones the week already
- * had. Nothing is written: `applyPlanProposal` is what writes.
- */
-export const proposePlanWeek = createServerFn({ method: "POST" })
-  .middleware([notFoundMiddleware])
-  .validator(ProposePlanWeekInput)
-  .handler(async ({ data }) => {
-    const dates = weekDates(data.monday).filter((date) => data.dates.includes(date));
-    // Meal order is the day's, not the tick's, so the slots read breakfast, lunch, dinner.
-    const meals = MEALS.filter((meal) => data.meals.includes(meal));
-    return proposeWeek({ monday: data.monday, dates, meals, vegetarianNights: data.vegetarianNights });
-  });
+// --- Writing a planned week -------------------------------------------------
 
 /**
  * The entries the household ticked, as the sheet sends them: a slot and the

@@ -232,7 +232,6 @@ describe("AiTab render", () => {
     models: [
       { use: "import" as const, model: null },
       { use: "restyle" as const, model: "gemini-flash-latest" },
-      { use: "planner" as const, model: "gemini-pro-latest" },
       { use: "cook" as const, model: null },
     ],
   };
@@ -243,12 +242,14 @@ describe("AiTab render", () => {
     expect(at(">Provider<")).toBeGreaterThan(-1);
     expect(at(">Provider<")).toBeLessThan(at("Test connection"));
     expect(at("Test connection")).toBeLessThan(at(">Models<"));
-    for (const label of ["Recipe import", "Restyle", "Planner", "Cooking assistant"]) expect(html).toContain(label);
+    for (const label of ["Recipe import", "Restyle", "Cooking assistant"]) expect(html).toContain(label);
+    // The planner plans by the household's rules, with no model (decisions.md row 264).
+    expect(html).not.toContain("Planner model");
   });
 
   test("every use's model is a dropdown, and no model variable is named (row 217)", () => {
     const html = renderToString(<AiTab status={status} />);
-    for (const label of ["Recipe import", "Restyle", "Planner", "Cooking assistant"]) expect(html).toContain(`aria-label="${label} model"`);
+    for (const label of ["Recipe import", "Restyle", "Cooking assistant"]) expect(html).toContain(`aria-label="${label} model"`);
     expect(html).not.toMatch(/AI_(IMPORT|RESTYLE|PLANNER|COOK)_MODEL/);
   });
 

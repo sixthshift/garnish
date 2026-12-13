@@ -27,7 +27,7 @@ export const ASSISTANT_TIMEOUT_MS = 30_000;
 /**
  * Ask the assistant once. `factor` is the page's servings over the recipe's
  * own, so an amount it offers is stored at the recipe's servings. Fails as
- * an `AiError`, the way the import, the restyle and the planner do.
+ * an `AiError`, the way the import and the restyle do.
  */
 export async function runAssistant(input: AssistantInput, factor: number, options: { ai?: AiClient; model?: string } = {}): Promise<AssistantAnswer> {
   const { ai = serverAi, model = ai.model("cook") } = options;

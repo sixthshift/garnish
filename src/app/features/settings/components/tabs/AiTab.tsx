@@ -136,7 +136,7 @@ export function AiTab({ status }: { status: AiStatus }) {
     <SettingsColumn>
       <SettingsPanel
         title="Provider"
-        lead="Set on the server with environment variables: AI_PROVIDER says how the model is reached — api, with an API key, or claude-code, on a Claude subscription — and that provider reads its own. Without one, pasting a recipe to import is hidden and restyle and the planner are unavailable; everything else works."
+        lead="Set on the server with environment variables: AI_PROVIDER says how the model is reached — api, with an API key, or claude-code, on a Claude subscription — and that provider reads its own. Without one, pasting a recipe to import is hidden and restyle and the cooking assistant are unavailable; everything else works, planning the week included."
         foot={
           status.isDefaultProvider
             ? "Gemini's free tier may train on what is sent to it — for an import, only the text you pasted. Set AI_BASE_URL to a paid provider or a model on the LAN to avoid that."

@@ -261,6 +261,7 @@ export const backupPlanRuleSchema = z.object({
 
 /** A model chosen in Settings › AI for one use (decisions.md row 217). */
 export const backupAiModelSchema = z.object({
+  // "planner" is read from an older backup and not restored: the model's planner went (row 264).
   use: z.enum(["import", "restyle", "planner", "cook"]),
   model: nonEmpty,
 });
@@ -293,7 +294,7 @@ export const backupSchema = z.object({
   plan: z.array(backupPlanEntrySchema).default([]),
   shopping: z.array(backupShoppingItemSchema).default([]),
   styleRules: z.array(backupRuleSchema).default([]),
-  plannerRules: z.array(backupRuleSchema).default([]),
+  // `plannerRules`, the planner guide's statements, went with the model's planner (row 264): an older backup's are not read.
   // The models chosen in Settings › AI (row 217); absent from older backups, which restore every use to its default.
   aiModels: z.array(backupAiModelSchema).default([]),
   // The notebook (row 262); absent from older backups, which restore it empty.
@@ -316,7 +317,6 @@ export type BackupCounts = {
   plan: number;
   shopping: number;
   styleRules: number;
-  plannerRules: number;
   planRules: number;
   notebook: number;
   images: number;
@@ -345,7 +345,6 @@ export function countsOf(backup: Backup): BackupCounts {
     plan: backup.plan.length,
     shopping: backup.shopping.length,
     styleRules: backup.styleRules.length,
-    plannerRules: backup.plannerRules.length,
     planRules: backup.planRules.length,
     notebook: backup.notebook.length,
     images: imagePathsOf(backup).length,

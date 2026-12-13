@@ -22,7 +22,6 @@
     "backup": "bun run src/server/backup/backupCli.ts",
     "restore": "bun run src/server/backup/restoreCli.ts",
     "restyle": "bun run src/server/ai/restyleLabCli.ts",
-    "propose": "bun run src/server/ai/plannerLabCli.ts",
     "plan:simulate": "bun run src/server/plan/simulateCli.ts",
     "icons": "bun run scripts/icons.tsx",
     "version:next": "bun run scripts/version.ts",

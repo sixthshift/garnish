@@ -37,10 +37,10 @@ function autosize(el: HTMLTextAreaElement) {
 }
 
 /**
- * An ordered guide of statements: the rows, and the box that adds one. Both
- * Settings guides render this — the house style read to the restyle, and the
- * planner guide read to the proposal — because they are the same list with
- * different sentences, and a second copy would drift.
+ * An ordered guide of statements: the rows, and the box that adds one. The
+ * house style read to the restyle renders it; the planner guide did too until
+ * the planner's rules replaced it (decisions.md row 264), which is why the
+ * guide's name is a prop.
  *
  * Each row is the statement itself, editable in place, because a household's
  * voice is the wording and a modal to change one word would be in the way; a

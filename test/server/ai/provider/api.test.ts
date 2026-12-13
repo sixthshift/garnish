@@ -67,7 +67,6 @@ describe("the configuration", () => {
     expect(ai.status().models).toEqual([
       { use: "import", model: null },
       { use: "restyle", model: null },
-      { use: "planner", model: null },
       { use: "cook", model: null },
     ]);
     expect(DEFAULT_AI_BASE_URL).toBe("https://generativelanguage.googleapis.com/v1beta/openai");
@@ -75,10 +74,10 @@ describe("the configuration", () => {
 
   test("each use's model is its own choice, and none follows another's", () => {
     chosen.import = "import-model";
-    chosen.planner = "planner-model";
+    chosen.cook = "cook-model";
     delete chosen.restyle;
     const ai = apiProvider();
-    expect([ai.model("import"), ai.model("planner")]).toEqual(["import-model", "planner-model"]);
+    expect([ai.model("import"), ai.model("cook")]).toEqual(["import-model", "cook-model"]);
     expect(() => ai.model("restyle")).toThrow(/No Restyle model is selected/);
   });
 
@@ -197,11 +196,11 @@ describe("the model names", () => {
   });
 
   test("each selected use is marked by whether the list names its model; an unselected one is left out", () => {
-    const selected = { import: "a", restyle: "b", planner: "c" } as Record<string, string>;
+    const selected = { import: "a", restyle: "b", cook: "c" } as Record<string, string>;
     expect(checkModels(["models/a", "b"], (use) => selected[use] ?? null)).toEqual([
       { use: "import", model: "a", listed: true },
       { use: "restyle", model: "b", listed: true },
-      { use: "planner", model: "c", listed: false },
+      { use: "cook", model: "c", listed: false },
     ]);
   });
 });
@@ -217,7 +216,7 @@ describe("check", () => {
 
   test("a GET of the model list with the key, never a completion", async () => {
     configure({ AI_API_KEY: "k", AI_BASE_URL: "http://llm.lan/v1/" });
-    Object.assign(chosen, { import: "m", restyle: "m", planner: "p" });
+    Object.assign(chosen, { import: "m", restyle: "m", cook: "p" });
     const fetcher = fakeFetch(200, { data: [{ id: "m" }, { id: "p" }] });
     const result = await apiProvider(fetcher).check();
     expect(fetcher.calls).toHaveLength(1);
@@ -232,7 +231,7 @@ describe("check", () => {
       models: [
         { use: "import", model: "m", listed: true },
         { use: "restyle", model: "m", listed: true },
-        { use: "planner", model: "p", listed: true },
+        { use: "cook", model: "p", listed: true },
       ],
       offered: [{ name: "m" }, { name: "p" }],
     });

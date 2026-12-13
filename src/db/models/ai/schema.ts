@@ -6,9 +6,9 @@ import { nowUtc } from "../columns";
 export const aiSetting = sqliteTable(
   "ai_setting",
   {
-    use: text("use", { enum: ["import", "restyle", "planner", "cook"] }).primaryKey(),
+    use: text("use", { enum: ["import", "restyle", "cook"] }).primaryKey(),
     model: text("model").notNull(),
     updatedAt: text("updated_at").notNull().default(nowUtc),
   },
-  (t) => [check("ai_setting_use", sql`${t.use} IN ('import', 'restyle', 'planner', 'cook')`)]
+  (t) => [check("ai_setting_use", sql`${t.use} IN ('import', 'restyle', 'cook')`)]
 );

@@ -1,58 +1,92 @@
-// The planner server functions (M39.2). The database these run against is
-// seeded on open, so the guide starts with the seven default statements. The
-// meal switches went with M39.7: which meals a week plans for is chosen on the
-// proposal sheet now.
-import { isNotFound } from "@tanstack/react-router";
+// The planner's server functions (decisions.md rows 264 and 265): the rules,
+// each its own or its default, set, reordered and put back; a week planned
+// from the database by them, a night swapped and the week judged again; and a
+// planned week written, its nights off as lines.
 import { expect, test } from "vitest";
-import { createPlannerRule, deletePlannerRule, listPlannerRules, reorderPlannerRules, updatePlannerRule } from "../../../src/api/rpc/planner";
-import { DEFAULT_PLANNER_RULES } from "../../../src/db/seed/planner";
-import type { NotFoundData } from "../../../src/server/core/fn";
+import { addPlanEntry, listPlanWeek } from "../../../src/api/rpc/plan";
+import {
+  applyPlanProposal,
+  judgePlanWeek,
+  listPlanRules,
+  planTheWeek,
+  reorderPlanRules,
+  resetPlanRules,
+  swapPlanNight,
+  updatePlanRule,
+} from "../../../src/api/rpc/planner";
+import { createRecipe } from "../../../src/api/rpc/recipes";
+import { DEFAULT_PLAN_RULES, DEFAULT_TEMPLATE } from "../../../src/domain/plan/planner";
+import { noFacets } from "../../../src/domain/recipes/recipe";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
 useTempDataDir();
 
-const MISSING = "00000000-0000-4000-8000-000000000000";
+const MONDAY = "2026-12-14";
+const TODAY = "2026-12-13";
 
-test("the guide reads back as the seeded statements, in order, five of seven on", async () => {
-  const rules = await callServerFn(listPlannerRules);
-  expect(rules.map((r) => r.text)).toEqual(DEFAULT_PLANNER_RULES.map((r) => r.text));
-  expect(rules.map((r) => r.position)).toEqual(DEFAULT_PLANNER_RULES.map((_, i) => i));
-  expect(rules.filter((r) => r.enabled)).toHaveLength(5);
+async function dinner(name: string, week: ("weeknight" | "weekend")[], lastMade: string | null = "2026-10-01T08:00:00.000Z") {
+  return callServerFn(createRecipe, { name, parts: [{ name: "" }], facets: { ...noFacets(), course: ["main"], week }, lastMade });
+}
+
+test("the rules read back as the defaults until set; settings are checked by the type's own schema", async () => {
+  expect(await callServerFn(listPlanRules)).toEqual(DEFAULT_PLAN_RULES);
+  const set = await callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 3 } });
+  expect(set.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3 });
+  const off = await callServerFn(updatePlanRule, { type: "season", enabled: false });
+  expect(off.find((r) => r.type === "season")?.enabled).toBe(false);
+  await expect(callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 99 } })).rejects.toThrow();
+  await expect(callServerFn(updatePlanRule, { type: "recent", params: { layer: "cuisine", max: 2 } } as never)).rejects.toThrow();
+  const moved = await callServerFn(reorderPlanRules, { types: ["cap"] });
+  expect(moved[0]?.type).toBe("cap");
+  expect(await callServerFn(resetPlanRules)).toEqual(DEFAULT_PLAN_RULES);
 });
 
-test("create adds a statement at the foot, on by default and trimmed", async () => {
-  const made = await callServerFn(createPlannerRule, { text: "  No takeaway on a Thursday.  " });
-  expect(made).toMatchObject({ text: "No takeaway on a Thursday.", enabled: true, position: DEFAULT_PLANNER_RULES.length });
-  const rules = await callServerFn(listPlannerRules);
-  expect(rules.at(-1)).toEqual(made);
+test("a week planned from the database: every open night, the weekend's from the weekend recipes, nothing written", async () => {
+  for (const name of ["Ragu", "Dal", "Tacos", "Soup", "Stir fry", "Pie"]) await dinner(name, ["weeknight"]);
+  await dinner("Lamb", ["weekend"]);
+  await dinner("Roast", ["weekend"]);
+  await callServerFn(addPlanEntry, { date: "2026-12-16", text: "Dinner at Mum's" });
+  const planned = await callServerFn(planTheWeek, { monday: MONDAY, today: TODAY });
+  expect(planned.dates).toEqual(["2026-12-14", "2026-12-15", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"]);
+  const best = planned.weeks[0]!;
+  expect(best.broken).toEqual([]);
+  expect(planned.weeks.length).toBeGreaterThan(1);
+  const weekend = best.nights.filter((n) => n.date >= "2026-12-19");
+  expect(weekend).toHaveLength(2);
+  expect(best.nights[0]!.reasons.some((r) => r.tier === "score")).toBe(true);
+  expect((await callServerFn(listPlanWeek, { monday: MONDAY })).flatMap((d) => d.entries)).toHaveLength(1);
 });
 
-test("update edits the text and the switch, one field at a time", async () => {
-  const made = await callServerFn(createPlannerRule, { text: "No takeaway on a Thursday." });
-  const off = await callServerFn(updatePlannerRule, { id: made.id, enabled: false });
-  expect(off).toMatchObject({ id: made.id, text: "No takeaway on a Thursday.", enabled: false });
-  const reworded = await callServerFn(updatePlannerRule, { id: made.id, text: "No takeaway midweek." });
-  expect(reworded).toMatchObject({ text: "No takeaway midweek.", enabled: false });
+test("swap a night with the others held; judge the week again with a night off", async () => {
+  const a = await dinner("A", []);
+  const b = await dinner("B", []);
+  const c = await dinner("C", []);
+  const nights = [
+    { date: MONDAY, recipeId: a.id },
+    { date: "2026-12-15", recipeId: b.id },
+  ];
+  const swapped = await callServerFn(swapPlanNight, { monday: MONDAY, today: TODAY, nights, date: MONDAY, skip: [a.id] });
+  expect(swapped?.nights.map((n) => n.recipeId)).toEqual([c.id, b.id]);
+  const judged = await callServerFn(judgePlanWeek, { monday: MONDAY, today: TODAY, nights: [nights[1]!] });
+  expect(judged.nights.map((n) => n.date)).toEqual(["2026-12-15"]);
 });
 
-test("delete returns the removed statement and takes it off the guide", async () => {
-  const made = await callServerFn(createPlannerRule, { text: "No takeaway on a Thursday." });
-  expect(await callServerFn(deletePlannerRule, { id: made.id })).toEqual(made);
-  expect((await callServerFn(listPlannerRules)).map((r) => r.id)).not.toContain(made.id);
-});
-
-test("update and delete of an unknown id are not-found errors", async () => {
-  const caught = await callServerFn(updatePlannerRule, { id: MISSING, enabled: true }).catch((e: unknown) => e);
-  expect(isNotFound(caught)).toBe(true);
-  expect((caught as { data: NotFoundData }).data).toMatchObject({ entity: "planner rule", id: MISSING });
-  const gone = await callServerFn(deletePlannerRule, { id: MISSING }).catch((e: unknown) => e);
-  expect(isNotFound(gone)).toBe(true);
-});
-
-test("reorder sets positions from the given order and returns the guide in it", async () => {
-  const rules = await callServerFn(listPlannerRules);
-  const ids = rules.map((r) => r.id);
-  const moved = await callServerFn(reorderPlannerRules, { ids: [ids.at(-1)!, ...ids.slice(0, -1)] });
-  expect(moved.map((r) => r.text)).toEqual([DEFAULT_PLANNER_RULES.at(-1)!.text, ...DEFAULT_PLANNER_RULES.slice(0, -1).map((r) => r.text)]);
-  expect(moved.map((r) => r.position)).toEqual(moved.map((_, i) => i));
+test("a planned week is written whole: the dinners at the head count, the nights off as lines", async () => {
+  const ragu = await dinner("Ragu", ["weeknight"]);
+  await callServerFn(updatePlanRule, {
+    type: "template",
+    params: { days: DEFAULT_TEMPLATE.days.map((d, i) => (i === 3 ? { ...d, plan: false, text: "Leftovers" } : d)) },
+  });
+  await callServerFn(applyPlanProposal, {
+    entries: [{ date: MONDAY, meal: "dinner", recipeId: ragu.id }],
+    lines: [{ date: "2026-12-17", text: "Leftovers" }],
+    servings: 3,
+  });
+  const week = await callServerFn(listPlanWeek, { monday: MONDAY });
+  expect(week[0]!.entries[0]).toMatchObject({ recipe: { name: "Ragu" }, servings: 3, meal: "dinner" });
+  expect(week[3]!.entries[0]).toMatchObject({ text: "Leftovers", recipe: null, meal: "dinner" });
+  // The night off is the template's: planning the week again does not ask for it.
+  const planned = await callServerFn(planTheWeek, { monday: MONDAY, today: TODAY });
+  expect(planned.dates).not.toContain("2026-12-17");
+  expect(planned.dates).not.toContain(MONDAY);
 });

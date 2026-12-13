@@ -1,7 +1,8 @@
 /**
- * Seeding a guide of statements — the house style guide and the planner guide
- * are the same object with different sentences, so they are seeded by the same
- * function rather than by two copies of this argument.
+ * Seeding a guide of statements: the house style guide. It was shared with the
+ * planner guide until the planner's rules replaced it (decisions.md row 264),
+ * and stays a helper of its own, since the argument it carries is the guide's
+ * and not the style's.
  */
 
 /**
@@ -16,7 +17,7 @@ export type SeededStatement = { text: string; enabled?: boolean; position?: numb
 /** A row a guide repository stores: everything this seed needs to know about one. */
 export type Statement = { id: string; text: string };
 
-/** The part of a guide repository this seed uses. Both `styleRuleRepository` and `plannerRepository.rules` fit. */
+/** The part of a guide repository this seed uses: `styleRuleRepository` fits. */
 export type StatementRepository<T extends Statement> = {
   list(): T[];
   create(input: { text: string; enabled?: boolean; position?: number }): T;

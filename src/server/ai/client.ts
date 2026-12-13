@@ -1,7 +1,7 @@
 // The AI client: the one language the app speaks to a model in. An `AiClient`
 // knows whether it is configured, which model each use asks, what Settings
 // shows of it, how to test it, and how to ask it a question. The features —
-// the import, the restyle, the planner, the cooking assistant — hold an `AiClient` and never learn
+// the import, the restyle, the cooking assistant — hold an `AiClient` and never learn
 // what is behind it. A provider is one implementation of it, one file per way
 // of reaching a model under provider/ — api.ts and claudeCode.ts — and the
 // folder's index reads `AI_PROVIDER` to say which one this server uses.
@@ -25,16 +25,15 @@ export class AiError extends Error {
 /** The same shape the URL import injects, so a test can drive the HTTP path with a fake `fetch`. */
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
-/** The four things the app asks a model for: the import, the restyle, the planner and the cooking assistant (row 217). Each may name its own model. */
-export type AiUse = "import" | "restyle" | "planner" | "cook";
+/** The three things the app asks a model for: the import, the restyle and the cooking assistant (row 217; the planner is rules alone, row 264). Each may name its own model. */
+export type AiUse = "import" | "restyle" | "cook";
 
-export const AI_USES = ["import", "restyle", "planner", "cook"] as const satisfies readonly AiUse[];
+export const AI_USES = ["import", "restyle", "cook"] as const satisfies readonly AiUse[];
 
 /** Each use as Settings › AI names it. */
 export const AI_USE_LABELS: Record<AiUse, string> = {
   import: "Recipe import",
   restyle: "Restyle",
-  planner: "Planner",
   cook: "Cooking assistant",
 };
 

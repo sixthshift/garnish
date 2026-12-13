@@ -15,7 +15,7 @@ import { food, foodConversion, foodPack } from "../food/schema";
 import { foodLibrary } from "../library/schema";
 import { notebookNote } from "../notebook/schema";
 import { mealPlanEntry } from "../plan/schema";
-import { plannerRule, planRule } from "../planner/schema";
+import { planRule } from "../planner/schema";
 import { insertAlternatives, readAlternatives } from "../recipe/alternatives";
 import { selectFacets, writeFacets } from "../recipe/facets";
 import { alternative, alternativeItem, ingredient, part, recipe, recipeFacet, recipeNote, recipeTag, step, stepIngredient } from "../recipe/schema";
@@ -155,7 +155,6 @@ export function backupRepository(db: Database) {
       aisle,
       tag,
       styleRule,
-      plannerRule,
       planRule,
       aiSetting,
     ])
@@ -291,7 +290,6 @@ export function backupRepository(db: Database) {
             })),
           })),
         styleRules: dz.select().from(styleRule).orderBy(asc(styleRule.position), asc(styleRule.id)).all().map(rule),
-        plannerRules: dz.select().from(plannerRule).orderBy(asc(plannerRule.position), asc(plannerRule.id)).all().map(rule),
         aiModels: dz.select({ use: aiSetting.use, model: aiSetting.model }).from(aiSetting).orderBy(asc(aiSetting.use)).all(),
         notebook: dz
           .select({ id: notebookNote.id, text: notebookNote.text, createdAt: notebookNote.createdAt, updatedAt: notebookNote.updatedAt })
@@ -337,7 +335,6 @@ export function backupRepository(db: Database) {
         plan: rows(mealPlanEntry),
         shopping: rows(shoppingItem),
         styleRules: rows(styleRule),
-        plannerRules: rows(plannerRule),
         planRules: rows(planRule),
         notebook: rows(notebookNote),
         images,
@@ -450,8 +447,12 @@ export function backupRepository(db: Database) {
               .run();
         }
         for (const row of body.styleRules) tx.insert(styleRule).values(row).run();
-        for (const row of body.plannerRules) tx.insert(plannerRule).values(row).run();
-        for (const row of body.aiModels) tx.insert(aiSetting).values(row).run();
+        // A backup from before the model's planner went may name a planner model: there is no such use now (decisions.md row 264).
+        for (const row of body.aiModels)
+          if (row.use !== "planner")
+            tx.insert(aiSetting)
+              .values({ ...row, use: row.use })
+              .run();
         for (const row of body.notebook) tx.insert(notebookNote).values(row).run();
         for (const row of body.planRules)
           tx.insert(planRule)

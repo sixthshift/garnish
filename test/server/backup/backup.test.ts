@@ -134,13 +134,23 @@ describe("the round trip", () => {
 
     const b = dataDir();
     seedSample(b.db);
-    b.db.run("INSERT INTO ai_setting (use, model) VALUES ('planner', 'left-behind')");
+    b.db.run("INSERT INTO ai_setting (use, model) VALUES ('restyle', 'left-behind')");
     await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, LATER);
     expect(b.db.query("SELECT use, model FROM ai_setting").all()).toEqual([{ use: "cook", model: "gemini-flash-latest" }]);
 
     const { garnish: _, aiModels: __, ...older } = sampleBackup();
     backupRepository(b.db).replace({ ...older, aiModels: [] });
     expect(b.db.query("SELECT use FROM ai_setting").all()).toEqual([]);
+
+    // A backup from before the model's planner went may name a planner model: it is not restored (decisions.md row 264).
+    backupRepository(b.db).replace({
+      ...older,
+      aiModels: [
+        { use: "planner", model: "gone" },
+        { use: "cook", model: "kept" },
+      ],
+    });
+    expect(b.db.query("SELECT use, model FROM ai_setting").all()).toEqual([{ use: "cook", model: "kept" }]);
   });
 
   test("an amount's range travels with it, and a backup from before ranges restores every row as one amount (row 220)", async () => {

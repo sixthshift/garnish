@@ -20,7 +20,7 @@ const COUNTED: { key: keyof BackupCounts | "guides"; one: string; many: string }
   { key: "images", one: "photo", many: "photos" },
 ];
 
-const countOf = (counts: BackupCounts, key: keyof BackupCounts | "guides") => (key === "guides" ? counts.styleRules + counts.plannerRules : counts[key]);
+const countOf = (counts: BackupCounts, key: keyof BackupCounts | "guides") => (key === "guides" ? counts.styleRules : counts[key]);
 
 /**
  * What a restore replaces, one line per kind of thing: "142 recipes become

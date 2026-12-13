@@ -41,8 +41,8 @@ test("every use can be selected, each on its own", () => {
   const settings = chosen();
   settings.choose("import", "a");
   settings.choose("restyle", "b");
-  settings.choose("planner", "c");
-  expect([modelFor("import"), modelFor("restyle"), modelFor("planner"), modelFor("cook")]).toEqual(["a", "b", "c", null]);
+  settings.choose("cook", "c");
+  expect([modelFor("import"), modelFor("restyle"), modelFor("cook")]).toEqual(["a", "b", "c"]);
 });
 
 test("the cooking assistant's choice survives the table being widened (034_ai_setting_uses.sql)", () => {
@@ -56,11 +56,14 @@ test("the cooking assistant's choice survives the table being widened (034_ai_se
   migrate(db, { sources: upTo(33) });
   db.run("INSERT INTO ai_setting (use, model) VALUES ('cook', 'kept')");
   expect(() => db.run("INSERT INTO ai_setting (use, model) VALUES ('planner', 'x')")).toThrow();
+  migrate(db, { sources: upTo(43) });
+  db.run("INSERT INTO ai_setting (use, model) VALUES ('planner', 'chosen')");
+  // 044 takes the planner's use away again with the model's planner (decisions.md row 264), keeping the others.
   migrate(db);
   const settings = aiSettingRepository(db);
   expect(settings.model("cook")).toBe("kept");
-  settings.choose("planner", "now-allowed");
-  expect(settings.model("planner")).toBe("now-allowed");
+  expect(db.query("SELECT use FROM ai_setting ORDER BY use").all()).toEqual([{ use: "cook" }]);
+  expect(() => db.run("INSERT INTO ai_setting (use, model) VALUES ('planner', 'x')")).toThrow();
 });
 
 test("a reader that throws is no choice", () => {

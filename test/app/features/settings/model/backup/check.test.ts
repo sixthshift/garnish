@@ -33,7 +33,6 @@ test("a backup with one row of every kind passes", () => {
     plan: 1,
     shopping: 1,
     styleRules: 1,
-    plannerRules: 1,
     planRules: 1,
     notebook: 1,
     images: 3,

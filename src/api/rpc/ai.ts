@@ -7,7 +7,7 @@ import { notFoundMiddleware } from "../../server/core/fn";
 
 /**
  * Whether a model is configured: the one gate for every feature that asks one —
- * the import's paste and Style stage, the restyle, the planner's Propose. One
+ * the import's paste and Style stage, the restyle, the cooking assistant. One
  * key is the whole of the setup. Read on the server every time rather than
  * cached: giving the container a key should not need the app restarted.
  */

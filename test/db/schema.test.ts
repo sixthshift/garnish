@@ -112,7 +112,6 @@ test("the migrations create every table in reference/data-model.md", () => {
     "oauth_token",
     "part",
     "plan_rule",
-    "planner_rule",
     "push_subscription",
     "push_vapid",
     "recipe",

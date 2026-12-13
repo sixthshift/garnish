@@ -6,9 +6,8 @@ import { StatementList, type StatementOps } from "../StatementList";
 
 /**
  * The Style tab: the house style guide, which is the list of statements the
- * restyle pass reads out to the model. The list itself is `StatementList`,
- * shared with the planner guide; this tab is what the statements are for, and
- * which writes they go through.
+ * restyle pass reads out to the model. The list itself is `StatementList`;
+ * this tab is what the statements are for, and which writes they go through.
  *
  * One statement carries a caveat (`styleRuleNote`), printed under it; a row the
  * household has reworded has none, which is correct — the note is about the
