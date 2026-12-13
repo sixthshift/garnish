@@ -1,3 +1,5 @@
+export type { Broken, ChooseOptions, ChooseResult, ChosenNight, ChosenWeek, Reason } from "./choose";
+export { chooseWeek, compareWeeks, DEFAULT_BUDGET, swapChoices } from "./choose";
 export type { Meal } from "./meals";
 export { MEALS, mealName } from "./meals";
 export type { PlannerRule } from "./planner";
@@ -6,3 +8,5 @@ export type { LibraryRecipe, PlannedMeal, ProposalAnswerEntry, ProposalEntry, Pr
 export { MAX_LIBRARY_LINES, PROPOSAL_JSON_SCHEMA, ProposalError, parseProposalAnswer, proposalPrompt } from "./proposal";
 export type { DroppedEntry, ProposalCheck, UnfilledSlot } from "./proposalCheck";
 export { checkProposal } from "./proposalCheck";
+export type { ChoosableRecipe, Eaten, MustRule, MustVerdict, Night, Points, Rule, ScoreRule, Slot, Snapshot, Standing, TieBreakRule, WeekView } from "./rule";
+export { slotKey } from "./rule";

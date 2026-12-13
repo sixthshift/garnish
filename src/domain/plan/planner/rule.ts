@@ -1,0 +1,97 @@
+import type { Meal } from "./meals";
+
+// What the chooser works from and what a rule is (decisions.md row 264). The
+// chooser knows slots, history, rules and how to compare two weeks, and
+// nothing about fish, beef or rhythms: every judgement about a recipe is a
+// rule's. Pure types and one helper.
+
+/** A recipe as the chooser holds it: an id, and whatever else the rules read. */
+export type ChoosableRecipe = { id: string };
+
+/** A dinner (or any meal) to fill: one day, one meal. */
+export type Slot = { date: string; meal: Meal };
+
+/** What already stands on the plan around the slots: this week's entries and the end of the week before. */
+export type Standing = { date: string; meal: Meal | null; recipeId: string | null; text: string };
+
+/**
+ * One meal eaten. A planned dinner on a day gone by counts as eaten
+ * (`planned`); a Made this confirms one or adds one never planned (`made`).
+ * Which of the two a rule trusts, and how far, is the rule's to say.
+ */
+export type Eaten = { date: string; recipeId: string; source: "planned" | "made" };
+
+/** Everything a run reads, read once: the same snapshot always gives the same week. */
+export type Snapshot<R extends ChoosableRecipe> = {
+  /** The Monday of the week being planned, `YYYY-MM-DD`; it also seeds the final tie-break. */
+  monday: string;
+  today: string;
+  slots: readonly Slot[];
+  recipes: readonly R[];
+  history: readonly Eaten[];
+  standing: readonly Standing[];
+};
+
+/** One slot with the recipe the chooser put in it. */
+export type Night<R extends ChoosableRecipe> = { slot: Slot; recipe: R };
+
+/**
+ * The week as a rule sees it when judging one night: the snapshot, the
+ * other nights chosen so far (all of them once the week is complete, only
+ * those placed yet while it is being searched), and a lookup for the
+ * recipes the standing entries and the history name.
+ */
+export type WeekView<R extends ChoosableRecipe> = {
+  snapshot: Snapshot<R>;
+  others: readonly Night<R>[];
+  recipe: (id: string) => R | undefined;
+};
+
+/** A must rule's word on one night: allowed (perhaps with a reason worth showing), or broken, always with a reason. */
+export type MustVerdict = { allowed: true; reason?: string } | { allowed: false; reason: string };
+
+/** A points rule's word on one night. */
+export type Points = { points: number; reason?: string };
+
+/**
+ * Must: whether a recipe may go on a night. The household orders must rules,
+ * and when they cannot all be kept the lowest placed breaks first.
+ *
+ * `early` (true unless said) promises that placing more nights never lifts
+ * a break this rule gives, so the search may judge it on a half-planned week
+ * and drop what cannot win. "No beef two nights running" is early; "at least
+ * two vegetarian nights" is not, since the week is short of them until its
+ * last night is placed, so it is judged on complete weeks only.
+ */
+export type MustRule<R extends ChoosableRecipe> = {
+  id: string;
+  tier: "must";
+  early?: boolean;
+  judge: (recipe: R, slot: Slot, week: WeekView<R>) => MustVerdict | null;
+};
+
+/**
+ * Score: points for a recipe on a night, from the snapshot alone (how overdue
+ * it is, whether it suits the day). It does not see the other nights being
+ * planned: that is what lets the search bound a half-planned week, and so
+ * find the best week rather than the first.
+ */
+export type ScoreRule<R extends ChoosableRecipe> = {
+  id: string;
+  tier: "score";
+  judge: (recipe: R, slot: Slot, snapshot: Snapshot<R>) => Points | null;
+};
+
+/** Tie-break: points that settle weeks equal on must and score, seeing the whole week ("shares Tuesday's coriander"). */
+export type TieBreakRule<R extends ChoosableRecipe> = {
+  id: string;
+  tier: "tiebreak";
+  judge: (recipe: R, slot: Slot, week: WeekView<R>) => Points | null;
+};
+
+export type Rule<R extends ChoosableRecipe> = MustRule<R> | ScoreRule<R> | TieBreakRule<R>;
+
+/** A slot's key: date and meal together are the slot. Pure. */
+export function slotKey(slot: Slot): string {
+  return `${slot.date} ${slot.meal}`;
+}

@@ -40,7 +40,7 @@ Rules:
 
 The week is planned by a deterministic chooser over rules that see the whole week. The core comes first and is judged against the household's own data before the rules are finessed or any screen changes; the model's planner stays until then. Each task brings its tests.
 
-- [ ] **M54.1 The core.** In `src/domain/plan/planner/`, pure: the snapshot (slots, recipes, history, the week as it stands and the end of the week before), the rule interface (must, score, tie-break, each with a reason; must rules in order), comparing two weeks tier by tier with the hash tie-break, the search (fussiest night first, dropping what cannot win), Next best week, Swap with the other nights held, and each night's reasons. Tested with stand-in rules: the same snapshot gives the same week; the fussy night is not starved; a lower tier never outweighs a higher; a broken must rule is the lowest placed and is named; Swap moves one night.
+- [x] **M54.1 The core.** In `src/domain/plan/planner/`, pure: the snapshot (slots, recipes, history, the week as it stands and the end of the week before), the rule interface (must, score, tie-break, each with a reason; must rules in order), comparing two weeks tier by tier with the hash tie-break, the search (fussiest night first, dropping what cannot win), Next best week, Swap with the other nights held, and each night's reasons. Tested with stand-in rules: the same snapshot gives the same week; the fussy night is not starved; a lower tier never outweighs a higher; a broken must rule is the lowest placed and is named; Swap moves one night.
 - [ ] **M54.2 History.** Eaten, read from the plan and the cook log: a planned dinner on a day gone by counts, Made this confirms one or adds one never planned.
 - [ ] **M54.3 The first two rules.** The template (a day's filter over the facets and time, as a must rule) and how overdue (a score rule; its rhythm a setting with a plain default until the catalogue is settled).
 - [ ] **M54.4 The simulator.** A `package.json` script over a copy of the database, opened read-only as the labs are: plans weeks ahead as if each were eaten, and reports the measures of a good week from row 264. Run on the household's own data; Jason judges whether the rules plan well enough. **Stop here for that verdict.**
@@ -77,4 +77,5 @@ Open questions carried over from the finished stages, each Jason's call:
 
 ```
 date        task   result  commit   model  notes
+2026-12-13  M54.1  done    (this)   opus   chooser + rule types in planner/choose.ts, rule.ts; 300 recipes × 7 nights: first week found is the best, proof capped at ~0.1 s (DEFAULT_BUDGET), so `complete` says proven or best found; row 264 says so
 ```
