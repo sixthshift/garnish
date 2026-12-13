@@ -67,6 +67,13 @@ export type MustRule<R extends ChoosableRecipe> = {
   id: string;
   tier: "must";
   early?: boolean;
+  /**
+   * "night" (unless said): a break is about the night it is judged on, and is
+   * said under it. "week": about the week as a whole ("at most two not made
+   * yet"), so it is still counted a night at a time, but said once, for the
+   * week, rather than under every night it touches.
+   */
+  scope?: "night" | "week";
   judge: (recipe: R, slot: Slot, week: WeekView<R>) => MustVerdict | null;
 };
 

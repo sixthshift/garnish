@@ -25,11 +25,12 @@ export function vegetarianRule(params: VegetarianParams): MustRule<PlanRecipe> {
     id: "vegetarian",
     tier: "must",
     early: false,
+    scope: "week",
     judge: (recipe, _slot, week) => {
       const sunday = sundayOf(week.snapshot);
       if (isVegetarian(recipe)) return { allowed: true, reason: "A vegetarian night" };
       const count = around(week).filter((other) => other.date >= week.snapshot.monday && other.date <= sunday && isVegetarian(other.recipe)).length;
-      return count >= params.nights ? null : { allowed: false, reason: `${count} vegetarian nights; the week asks for ${params.nights}` };
+      return count >= params.nights ? null : { allowed: false, reason: `Fewer vegetarian nights than the ${params.nights} your rules ask for` };
     },
   };
 }
@@ -39,6 +40,7 @@ export function newRule(params: NewParams): MustRule<PlanRecipe> {
   return {
     id: "new",
     tier: "must",
+    scope: "week",
     judge: (recipe, _slot, week) => {
       const history = week.snapshot.history;
       if (lastEatenOn(recipe, history) !== null) return null;
@@ -47,7 +49,10 @@ export function newRule(params: NewParams): MustRule<PlanRecipe> {
         (other) => other.date >= week.snapshot.monday && other.date <= sunday && lastEatenOn(other.recipe, history) === null
       ).length;
       if (untried < params.max) return null;
-      return { allowed: false, reason: params.max === 0 ? "Not made yet, and the week takes none" : `The week already has ${untried} not made yet` };
+      return {
+        allowed: false,
+        reason: params.max === 0 ? "A recipe not made yet, which your rules take none of" : `More recipes not made yet than the ${params.max} your rules take`,
+      };
     },
   };
 }

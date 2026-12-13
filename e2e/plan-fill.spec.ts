@@ -1,0 +1,41 @@
+// Plan the week by the household's rules (decisions.md rows 192 and 264), end
+// to end: the rules fill a far-off empty week, a night is taken off and
+// brought back, and the week is written to the plan. The
+// library is shared with every other spec, so what lands on which night is the
+// unit tests' to say; this one follows the journey.
+import { createRecipe, expect, test, unique } from "./fixtures";
+
+/** A Monday years ahead, different each run, so an earlier run's week is never in the way. */
+function farMonday(): string {
+  const monday = new Date(Date.UTC(2031, 0, 6));
+  monday.setUTCDate(monday.getUTCDate() + 7 * Math.floor(Math.random() * 2000));
+  return monday.toISOString().slice(0, 10);
+}
+
+test("the rules plan a week; a night off and back; the week is added to the plan", async ({ page, open }) => {
+  const name = unique("Fill Ragu");
+  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g beef mince"], steps: ["Simmer."] });
+  const monday = farMonday();
+
+  await open(`/plan/fill?week=${monday}`);
+  await expect(page.getByRole("heading", { level: 2, name: "The week" })).toBeVisible();
+  await expect(page.getByText("Planned by")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Swap Sun" })).toBeVisible();
+
+  const off = page.getByRole("button", { name: "Mon night off" });
+  await off.click();
+  await expect(page.getByRole("button", { name: "Swap Mon" })).toBeDisabled();
+  await off.click();
+  await expect(page.getByRole("button", { name: "Swap Mon" })).toBeEnabled();
+
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Your week" })).toBeVisible();
+  // On by default; off here, since the list is every spec's and a week of the shared library's recipes would merge into their lines.
+  const toList = page.getByRole("checkbox", { name: "Add the week to the shopping list" });
+  await expect(toList).toBeChecked();
+  await toList.click();
+  await page.getByRole("button", { name: "Add 7 to the plan" }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/plan\\?week=${monday}`));
+  await expect(page.getByRole("list", { name: /^Week of/ }).getByRole("link")).toHaveCount(7);
+});

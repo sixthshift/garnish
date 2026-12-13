@@ -3,22 +3,30 @@ import { z } from "zod";
 import plan from "../../db/models/plan/repo";
 import planner from "../../db/models/planner/repo";
 import recipes from "../../db/models/recipe/repo";
+import timeline from "../../db/models/timeline/repo";
 import { isoDate, planEntryInputSchema, weekDates, weekMonday } from "../../domain/plan/plan";
 import {
+  type ChosenWeek,
+  judgePlannedWeek,
   MEALS,
   mealName,
+  type NightOff,
   PLAN_RULE_TYPES,
   PlannerRuleCreate,
   PlannerRuleId,
   PlannerRuleReorder,
   PlannerRuleUpdate,
+  type PlanRecipe,
   planRuleSchema,
+  planWeek,
+  swapPlannedNight,
 } from "../../domain/plan/planner";
 import { Id } from "../../domain/recipes/reference";
 import { proposeWeek } from "../../server/ai/planner";
 import { required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { withRotatedChoices } from "../../server/plan/choices";
+import { planInputFrom } from "../../server/plan/planInput";
 import { withDefaultServings } from "../../server/plan/servings";
 
 /** The whole planner guide in reading order. No query: a handful of statements are always read together. */
@@ -83,6 +91,65 @@ export const resetPlanRules = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .handler(async () => planner.planRules.reset());
 
+// --- Planning a week by the rules (decisions.md row 264) --------------------
+
+/** One reason a rule gave for a night, as Plan the week shows it. */
+export type PlanReasonView = { text: string; tier: "must" | "score" | "tiebreak"; broken: boolean };
+/** A night of a planned week: the day, the recipe, and why. */
+export type PlanNightView = { date: string; recipeId: string; reasons: PlanReasonView[] };
+/** A planned week: its nights, and each must rule it breaks, where (no date: a rule about the whole week). */
+export type PlanWeekView = { nights: PlanNightView[]; broken: { date: string | null; rule: string; reason: string }[] };
+/** What Plan the week opens on: the open nights, the template's nights off, the best week and the next best. */
+export type PlanTheWeek = { dates: string[]; nightsOff: NightOff[]; weeks: PlanWeekView[]; proven: boolean };
+
+/** How many weeks Next best week can step through. */
+export const NEXT_BEST_WEEKS = 5;
+
+function weekView(week: ChosenWeek<PlanRecipe>): PlanWeekView {
+  const tierOrder = { must: 0, score: 1, tiebreak: 2 };
+  return {
+    nights: week.nights.map((night) => ({
+      date: night.slot.date,
+      recipeId: night.recipe.id,
+      reasons: [...night.reasons].sort((a, b) => tierOrder[a.tier] - tierOrder[b.tier]).map((r) => ({ text: r.text, tier: r.tier, broken: r.broken === true })),
+    })),
+    broken: week.broken.map((b) => ({ date: b.slot?.date ?? null, rule: b.rule, reason: b.reason })),
+  };
+}
+
+/** The planner's whole input for a week: the library, a year of plan and cooks, and the household's rules. */
+function inputFor(monday: string, today: string) {
+  return planInputFrom({ plan, recipes, timeline }, monday, today, planner.planRules.list());
+}
+
+/** `today` comes from the page: the kitchen's clock says which day it is, not the server's UTC. */
+const PlanWeekInput = z.object({ monday: isoDate, today: isoDate });
+const ChosenNights = z.array(z.object({ date: isoDate, recipeId: Id }));
+
+/** The week's open nights planned by the household's rules: the best week, and the next best for Next best week. Nothing is written. */
+export const planTheWeek = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(PlanWeekInput)
+  .handler(async ({ data }): Promise<PlanTheWeek> => {
+    const planned = planWeek(inputFor(data.monday, data.today), { weeks: NEXT_BEST_WEEKS });
+    return { dates: planned.slots.map((slot) => slot.date), nightsOff: planned.nightsOff, weeks: planned.weeks.map(weekView), proven: planned.complete };
+  });
+
+/** The week as the household has changed it, judged again: each night's reasons and what it breaks. */
+export const judgePlanWeek = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(PlanWeekInput.extend({ nights: ChosenNights }))
+  .handler(async ({ data }): Promise<PlanWeekView> => weekView(judgePlannedWeek(inputFor(data.monday, data.today), data.nights)));
+
+/** Swap one night for its next best, the others held; `skip` is what Swap already offered there. Null when there is nothing else. */
+export const swapPlanNight = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(PlanWeekInput.extend({ nights: ChosenNights, date: isoDate, skip: z.array(Id).default([]) }))
+  .handler(async ({ data }): Promise<PlanWeekView | null> => {
+    const week = swapPlannedNight(inputFor(data.monday, data.today), data.nights, data.date, data.skip);
+    return week === null ? null : weekView(week);
+  });
+
 // --- The proposal (M39.4) --------------------------------------------------
 
 /**
@@ -137,6 +204,8 @@ export const ApplyPlanProposalInput = z.object({
       })
     )
     .default([]),
+  /** Lines to write as a night's dinner: the template's nights off ("Leftovers"). */
+  lines: z.array(z.object({ date: isoDate, text: z.string().trim().min(1).max(60) })).default([]),
   servings: z.number().positive().nullable().default(null),
 });
 
@@ -156,6 +225,7 @@ export const applyPlanProposal = createServerFn({ method: "POST" })
       const recipe = required(recipes.getById(entry.recipeId), "recipe", entry.recipeId);
       return planEntryInputSchema.parse({ date: entry.date, recipeId: recipe.id, text: recipe.name, meal: entry.meal, servings: data.servings });
     });
-    plan.addMany(withDefaultServings(withRotatedChoices(inputs)));
-    return plan.week(weekMonday(data.entries[0]?.date));
+    const lines = data.lines.map((line) => planEntryInputSchema.parse({ date: line.date, text: line.text, meal: "dinner" }));
+    plan.addMany([...withDefaultServings(withRotatedChoices(inputs)), ...lines]);
+    return plan.week(weekMonday(data.entries[0]?.date ?? data.lines[0]?.date));
   });

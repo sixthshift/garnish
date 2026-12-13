@@ -1,19 +1,18 @@
-// Plan the week with a model (decisions.md row 194): the page asks the planner
-// as it opens, shows its picks and reasons where the weeknight recipes' would be, and
-// writes what is accepted through applyPlanProposal. The server functions are
-// stand-ins, so the model's answer is fixed.
-
+// Plan the week, pressed (decisions.md row 264): the rules' week shown with its
+// reasons; Swap asks for the night's next best with the others held and steps
+// on when pressed again; Night off judges the week again; Next best week steps
+// through the weeks the server sent; Add writes the dinners, the template's
+// nights off and the head count.
 import { RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { noFacets, type RecipeSummary, type WeekPart } from "../../../../src/domain/recipes/recipe";
+import { noFacets, type RecipeSummary } from "../../../../src/domain/recipes/recipe";
 import { testRouter } from "../../../helpers/routes";
 
 const MONDAY = "2026-11-02";
 
-function summary(id: string, name: string, week: WeekPart | null): RecipeSummary {
+function summary(id: string, name: string): RecipeSummary {
   return {
     id,
     slug: name.toLowerCase(),
@@ -25,20 +24,42 @@ function summary(id: string, name: string, week: WeekPart | null): RecipeSummary
     totalTime: null,
     lastMade: null,
     favourite: false,
-    facets: { ...noFacets(), week: week === null ? [] : [week] },
+    facets: noFacets(),
     tags: [],
     ingredientPreview: [],
   };
 }
-const dal = summary("00000000-0000-4000-8000-000000000001", "Dal", "weeknight");
-const kofta = summary("00000000-0000-4000-8000-000000000002", "Kofta", "weeknight");
-const lamb = summary("00000000-0000-4000-8000-000000000003", "Lamb", "weekend");
+const dal = summary("00000000-0000-4000-8000-000000000001", "Dal");
+const kofta = summary("00000000-0000-4000-8000-000000000002", "Kofta");
+const lamb = summary("00000000-0000-4000-8000-000000000003", "Lamb");
+const pie = summary("00000000-0000-4000-8000-000000000004", "Pie");
+
+const reason = (text: string, broken = false) => ({ text, tier: broken ? ("must" as const) : ("score" as const), broken });
+const night = (date: string, recipe: RecipeSummary, ...reasons: ReturnType<typeof reason>[]) => ({ date, recipeId: recipe.id, reasons });
+
+const planned = {
+  dates: ["2026-11-02", "2026-11-03", "2026-11-07"],
+  nightsOff: [{ date: "2026-11-05", text: "Leftovers" }],
+  weeks: [
+    {
+      nights: [
+        night("2026-11-02", dal, reason("Last had 5 weeks ago, wanted every 3 weeks")),
+        night("2026-11-03", kofta, reason("Not made yet, added 3 weeks ago")),
+        night("2026-11-07", lamb, reason("Saturday is long cook")),
+      ],
+      broken: [],
+    },
+    { nights: [night("2026-11-02", pie), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] },
+  ],
+  proven: true,
+};
 
 const fns = vi.hoisted(() => ({
-  proposePlanWeek: vi.fn(),
+  planTheWeek: vi.fn(),
+  swapPlanNight: vi.fn(),
+  judgePlanWeek: vi.fn(),
   applyPlanProposal: vi.fn(async () => []),
   addPlanWeekToShopping: vi.fn(async () => ({ added: 3, meals: 3, skipped: 0 })),
-  aiAvailable: vi.fn(async () => ({ available: true })),
 }));
 
 vi.mock("../../../../src/api/rpc/plan", () => ({
@@ -51,141 +72,110 @@ vi.mock("../../../../src/api/rpc/plan", () => ({
   ),
   addPlanWeekToShopping: fns.addPlanWeekToShopping,
 }));
-const library = vi.hoisted(() => ({ current: [] as RecipeSummary[] }));
-vi.mock("../../../../src/api/rpc/recipes", () => ({ listRecipes: vi.fn(async () => library.current) }));
-vi.mock("../../../../src/api/rpc/ai", () => ({ aiAvailable: fns.aiAvailable }));
-vi.mock("../../../../src/api/rpc/planner", () => ({ proposePlanWeek: fns.proposePlanWeek, applyPlanProposal: fns.applyPlanProposal }));
-
-const entry = (date: string, recipe: RecipeSummary, reason: string) => ({
-  date,
-  meal: "dinner",
-  recipeId: recipe.id,
-  reason,
-  recipe: { id: recipe.id, slug: recipe.slug, name: recipe.name, image: null },
-});
+vi.mock("../../../../src/api/rpc/recipes", () => ({ listRecipes: vi.fn(async () => [dal, kofta, lamb, pie]) }));
+vi.mock("../../../../src/api/rpc/planner", () => ({
+  planTheWeek: fns.planTheWeek,
+  swapPlanNight: fns.swapPlanNight,
+  judgePlanWeek: fns.judgePlanWeek,
+  applyPlanProposal: fns.applyPlanProposal,
+}));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-10-31T10:00:00"));
-  fns.proposePlanWeek.mockReset();
-  fns.applyPlanProposal.mockClear();
+  for (const fn of Object.values(fns)) fn.mockClear();
+  fns.planTheWeek.mockResolvedValue(planned);
   window.localStorage.clear();
-  library.current = [dal, kofta, lamb];
 });
 afterEach(() => vi.useRealTimers());
 
 async function open() {
   const router = testRouter(`/plan/fill?week=${MONDAY}`);
   await router.load();
-  // StrictMode, as the dev server runs it: an effect mounted twice must still ask the model once.
-  render(
-    <StrictMode>
-      <RouterProvider router={router} />
-    </StrictMode>
-  );
+  render(<RouterProvider router={router} />);
+  await screen.findByText("Dal");
   return router;
 }
 
-test("the planner's picks and reasons fill the week, and Add writes them at the head count", async () => {
-  fns.proposePlanWeek.mockResolvedValue({
-    entries: [entry("2026-11-02", kofta, "not had since September"), entry("2026-11-07", lamb, "a slow cook for Saturday")],
-    dropped: [],
-    unfilled: [],
-    taken: [],
-  });
+test("the rules' week with its reasons, and the template's night off as it will be written", async () => {
   await open();
-  await screen.findByText("Chosen by the planner from your guide. Change anything below.");
-  expect(fns.proposePlanWeek).toHaveBeenCalledTimes(1);
-  expect(fns.proposePlanWeek).toHaveBeenCalledWith({
+  expect(fns.planTheWeek).toHaveBeenCalledWith({ data: { monday: MONDAY, today: "2026-10-31" } });
+  expect(screen.getByText("Last had 5 weeks ago, wanted every 3 weeks")).toBeInTheDocument();
+  expect(screen.getByText("Leftovers")).toBeInTheDocument();
+  expect(screen.getByText("A night off in your week")).toBeInTheDocument();
+});
+
+test("Swap holds the others, steps on when pressed again, and shows what the new week gives way on", async () => {
+  fns.swapPlanNight
+    .mockResolvedValueOnce({
+      nights: [night("2026-11-02", pie, reason("Italian 3 times this week", true)), night("2026-11-03", kofta), night("2026-11-07", lamb)],
+      broken: [{ date: "2026-11-02", rule: "cap", reason: "Italian 3 times this week" }],
+    })
+    .mockResolvedValueOnce({ nights: [night("2026-11-02", dal), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] });
+  await open();
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Swap Mon" }));
+  await screen.findByText("Pie");
+  expect(fns.swapPlanNight).toHaveBeenLastCalledWith({
     data: {
       monday: MONDAY,
-      dates: ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08"],
-      meals: ["dinner"],
-      vegetarianNights: 0,
+      today: "2026-10-31",
+      nights: [
+        { date: "2026-11-02", recipeId: dal.id },
+        { date: "2026-11-03", recipeId: kofta.id },
+        { date: "2026-11-07", recipeId: lamb.id },
+      ],
+      date: "2026-11-02",
+      skip: [dal.id],
     },
   });
-  expect(screen.getByText("not had since September")).toBeInTheDocument();
-  // Tuesday, which the planner left open, comes from the weeknight recipes.
-  expect(screen.getByText("Dal")).toBeInTheDocument();
+  expect(screen.getByText("Gave way: Italian 3 times this week")).toBeInTheDocument();
+  expect(screen.getByText(/The library can't keep every rule this week/)).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Swap Mon" }));
+  await waitFor(() => expect(fns.swapPlanNight).toHaveBeenCalledTimes(2));
+  expect((fns.swapPlanNight.mock.calls[1] as unknown as [{ data: { skip: string[] } }])[0].data.skip).toEqual([dal.id, pie.id]);
+});
 
+test("Night off judges the week again without that night; Next best week steps to the second", async () => {
+  fns.judgePlanWeek.mockResolvedValue({ nights: [night("2026-11-02", dal), night("2026-11-07", lamb)], broken: [] });
+  await open();
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Next" }));
-  expect(screen.getByText("a slow cook for Saturday")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Tue night off" }));
+  await waitFor(() =>
+    expect(fns.judgePlanWeek).toHaveBeenCalledWith({
+      data: {
+        monday: MONDAY,
+        today: "2026-10-31",
+        nights: [
+          { date: "2026-11-02", recipeId: dal.id },
+          { date: "2026-11-07", recipeId: lamb.id },
+        ],
+      },
+    })
+  );
+  expect(screen.queryByText("Kofta")).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Next best week" }));
+  expect(await screen.findByText("Pie")).toBeInTheDocument();
+  expect(screen.getByText(/second best week/)).toBeInTheDocument();
+});
+
+test("Add writes the dinners, the nights off and the head count", async () => {
+  await open();
+  const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Next" }));
   await user.click(screen.getByRole("button", { name: "Add 3 to the plan" }));
   await waitFor(() =>
     expect(fns.applyPlanProposal).toHaveBeenCalledWith({
       data: {
         entries: [
-          { date: "2026-11-02", meal: "dinner", recipeId: kofta.id },
-          { date: "2026-11-03", meal: "dinner", recipeId: dal.id },
+          { date: "2026-11-02", meal: "dinner", recipeId: dal.id },
+          { date: "2026-11-03", meal: "dinner", recipeId: kofta.id },
           { date: "2026-11-07", meal: "dinner", recipeId: lamb.id },
         ],
+        lines: [{ date: "2026-11-05", text: "Leftovers" }],
         servings: 4,
       },
     })
   );
-});
-
-test("when the planner fails the weeknight recipes' week stands, with why", async () => {
-  fns.proposePlanWeek.mockRejectedValue(new Error("No AI provider is set."));
-  await open();
-  await screen.findByText("The planner couldn't answer, so these are from your weeknight recipes.");
-  expect(screen.getByText("No AI provider is set.")).toBeInTheDocument();
-  expect(screen.getByText("Dal")).toBeInTheDocument();
-  expect(screen.getByText("Kofta")).toBeInTheDocument();
-});
-
-test("while the planner chooses the step is its loading screen; with nothing marked Weeknight its picks can still be swapped", async () => {
-  const plain = [summary("00000000-0000-4000-8000-000000000011", "Soup", null), summary("00000000-0000-4000-8000-000000000012", "Pie", null)];
-  library.current = plain;
-  let answer: (value: unknown) => void = () => {};
-  fns.proposePlanWeek.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-  await open();
-  expect(await screen.findByTestId("planner-wait")).toHaveTextContent("Planning your week…");
-  expect(screen.getByText(/^Choosing \d+ dinners from your guide\.$/)).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Swap Mon" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
-  answer({ entries: [entry("2026-11-02", plain[0]!, "a soup for Monday")], dropped: [], unfilled: [], taken: [] });
-  await screen.findByText("a soup for Monday");
-  expect(screen.queryByText(/No recipes are marked Weeknight yet/)).toBeNull();
-  const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Swap Mon" }));
-  expect(screen.getAllByText("Pie").length).toBeGreaterThan(0);
-});
-
-test("Use my weeknight recipes instead stops waiting on the weeknight recipes' week, and a late answer changes nothing", async () => {
-  let answer: (value: unknown) => void = () => {};
-  fns.proposePlanWeek.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-  await open();
-  const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Use my weeknight recipes instead" }));
-  expect(screen.queryByTestId("planner-wait")).toBeNull();
-  expect(screen.getByText("From your weeknight recipes. Ask the planner again whenever you like.")).toBeInTheDocument();
-  expect(screen.getByText("Dal")).toBeInTheDocument();
-  answer({ entries: [entry("2026-11-02", kofta, "the planner's late pick")], dropped: [], unfilled: [], taken: [] });
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  expect(screen.queryByText("the planner's late pick")).toBeNull();
-  expect(screen.getByRole("button", { name: "Ask again" })).toBeEnabled();
-});
-
-test("Vegetarian nights is remembered and asks the planner again with it (decisions.md row 212)", async () => {
-  fns.proposePlanWeek.mockResolvedValue({ entries: [entry("2026-11-02", kofta, "a regular")], dropped: [], unfilled: [], taken: [] });
-  await open();
-  await screen.findByText("Chosen by the planner from your guide. Change anything below.");
-  const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Increase Vegetarian nights" }));
-  await waitFor(() => expect(fns.proposePlanWeek).toHaveBeenCalledTimes(2));
-  expect(fns.proposePlanWeek.mock.calls[1]![0]).toMatchObject({ data: { vegetarianNights: 1 } });
-  expect(window.localStorage.getItem("garnish.planner.vegetarianNights")).toBe("1");
-});
-
-test("ticking Also plan Lunch asks the planner again for lunch as well", async () => {
-  fns.proposePlanWeek.mockResolvedValue({ entries: [entry("2026-11-02", kofta, "a regular")], dropped: [], unfilled: [], taken: [] });
-  await open();
-  await screen.findByText("Chosen by the planner from your guide. Change anything below.");
-  const user = userEvent.setup();
-  await user.click(screen.getByRole("checkbox", { name: "Lunch" }));
-  await waitFor(() => expect(fns.proposePlanWeek).toHaveBeenCalledTimes(2));
-  expect(fns.proposePlanWeek.mock.calls[1]![0]).toMatchObject({ data: { meals: ["dinner", "lunch"] } });
+  expect(fns.addPlanWeekToShopping).toHaveBeenCalledWith({ data: { monday: MONDAY } });
 });

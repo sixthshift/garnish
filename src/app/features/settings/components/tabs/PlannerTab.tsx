@@ -234,7 +234,7 @@ function DueSettings({ params, auto, busy, onChange }: { params: OverdueParams; 
   const [value, setValue] = useState<string>("");
   const [weeks, setWeeks] = useState("1");
   const every = [
-    { value: AUTO, label: `As the library allows: about every ${auto} ${auto === 1 ? "week" : "weeks"}` },
+    { value: AUTO, label: `As the library allows: about ${auto <= 1 ? "every week" : `every ${auto} weeks`}` },
     ...weekOptions(1, 26).map((o) => ({ ...o, label: `Every ${o.label}` })),
   ];
 

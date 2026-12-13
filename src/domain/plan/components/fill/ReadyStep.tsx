@@ -15,6 +15,7 @@ export function ReadyStep({
   monday,
   days,
   entries,
+  lines = [],
   byId,
   servings,
   onServingsChange,
@@ -24,6 +25,8 @@ export function ReadyStep({
   monday: string;
   days: readonly PlanDay[];
   entries: readonly { date: string; meal: Meal; recipeId: string }[];
+  /** Lines the session writes: the template's nights off. */
+  lines?: readonly { date: string; text: string }[];
   byId: ReadonlyMap<string, RecipeSummary>;
   servings: number;
   onServingsChange: (servings: number) => void;
@@ -40,6 +43,7 @@ export function ReadyStep({
           {weekDates(monday).map((date) => {
             const existing = days.find((day) => day.date === date)?.entries ?? [];
             const added = entries.filter((entry) => entry.date === date);
+            const written = lines.filter((line) => line.date === date);
             return (
               <li key={date} className="flex items-start gap-3 px-4 py-3">
                 <span className="w-10 shrink-0 text-sm font-semibold">{dayParts(date).weekday}</span>
@@ -52,7 +56,13 @@ export function ReadyStep({
                       <span className="ml-auto text-xs font-medium text-fg-brand">New</span>
                     </span>
                   ))}
-                  {existing.length === 0 && added.length === 0 && <span className={cn("text-fg-subtle")}>—</span>}
+                  {written.map((line) => (
+                    <span key={line.text} className="flex items-baseline gap-2">
+                      <span className="min-w-0">{line.text}</span>
+                      <span className="ml-auto text-xs font-medium text-fg-brand">New</span>
+                    </span>
+                  ))}
+                  {existing.length === 0 && added.length === 0 && written.length === 0 && <span className={cn("text-fg-subtle")}>—</span>}
                 </span>
               </li>
             );

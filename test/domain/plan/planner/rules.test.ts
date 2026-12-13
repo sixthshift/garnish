@@ -196,13 +196,14 @@ test("counts: at most two never made; the vegetarian nights a week asks for", ()
       { slot: night("2026-12-16"), recipe: b },
     ],
   });
-  expect(fresh.judge(planRecipe("C"), night(MON), two)).toEqual({ allowed: false, reason: "The week already has 2 not made yet" });
+  expect(fresh.judge(planRecipe("C"), night(MON), two)).toEqual({ allowed: false, reason: "More recipes not made yet than the 2 your rules take" });
+  expect(fresh.scope).toBe("week");
   expect(fresh.judge(made, night(MON), two)).toBeNull();
   const dal = planRecipe("Dal", { facets: { diet: ["vegetarian"] } });
   expect(veg.judge(dal, night(MON), view())).toEqual({ allowed: true, reason: "A vegetarian night" });
   expect(veg.judge(made, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: dal }] }))).toEqual({
     allowed: false,
-    reason: "1 vegetarian nights; the week asks for 2",
+    reason: "Fewer vegetarian nights than the 2 your rules ask for",
   });
 });
 
@@ -223,4 +224,21 @@ test("tie-breaks: in season by the Southern Hemisphere, a favourite or a high ra
     reason: "Shares the coriander with Larb",
   });
   expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2 } })).toBe("No cuisine more than twice a week.");
+});
+
+test("shared food: what most of the library uses (onion) counts for nothing", () => {
+  const shared = rulesFrom(DEFAULT_PLAN_RULES).find((r) => r.id === "shared")!;
+  const larb = planRecipe("Larb", { foods: ["onion", "coriander"] });
+  const salad = planRecipe("Salad", { foods: ["onion", "coriander"] });
+  const stew = planRecipe("Stew", { foods: ["onion"] });
+  const pie = planRecipe("Pie", { foods: ["onion"] });
+  // Coriander in two of nine recipes is particular; onion in all nine is not.
+  const others = Array.from({ length: 5 }, (_, i) => planRecipe(`Other ${i}`, { foods: ["onion"] }));
+  const snap = snapshot({ recipes: [larb, salad, stew, pie, ...others] });
+  type Judge = (r: PlanRecipe, s: ReturnType<typeof night>, w: WeekView<PlanRecipe>) => unknown;
+  expect((shared.judge as Judge)(stew, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: pie }] }, snap))).toBeNull();
+  expect((shared.judge as Judge)(salad, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: larb }] }, snap))).toEqual({
+    points: 1,
+    reason: "Shares the coriander with Larb",
+  });
 });

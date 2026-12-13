@@ -1,4 +1,4 @@
-import { type ChooseOptions, type ChooseResult, chooseWeek } from "./choose";
+import { type ChooseOptions, type ChooseResult, type ChosenWeek, chooseWeek, compareWeeks, judgeWeek, swapChoices } from "./choose";
 import { eatenFrom, type LoggedCook, shiftDate } from "./history";
 import type { Meal } from "./meals";
 import type { Slot, Snapshot, Standing } from "./rule";
@@ -90,4 +90,46 @@ export type PlannedWeek = ChooseResult<PlanRecipe> & { slots: Slot[]; nightsOff:
 export function planWeek(input: PlanInput, options: ChooseOptions = {}): PlannedWeek {
   const { snapshot, nightsOff } = snapshotFor(input);
   return { ...chooseWeek(snapshot, rulesFrom(input.rules), options), slots: [...snapshot.slots], nightsOff };
+}
+
+/** A night as the page holds it: the day and the recipe on it. */
+export type ChosenNightFact = { date: string; recipeId: string };
+
+function nightsOf(input: PlanInput, chosen: readonly ChosenNightFact[]) {
+  const byId = new Map(input.recipes.map((recipe) => [recipe.id, recipe]));
+  return [...chosen]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .flatMap((night) => {
+      const recipe = byId.get(night.recipeId);
+      return recipe ? [{ slot: { date: night.date, meal: "dinner" as const }, recipe }] : [];
+    });
+}
+
+/** The week as the household has it now, judged: each night's reasons and what it breaks. A recipe no longer in the library is left out. Pure. */
+export function judgePlannedWeek(input: PlanInput, chosen: readonly ChosenNightFact[]): ChosenWeek<PlanRecipe> {
+  const { snapshot } = snapshotFor(input);
+  return judgeWeek(snapshot, rulesFrom(input.rules), nightsOf(input, chosen));
+}
+
+/**
+ * Swap one night: the best recipe for it with the other nights held as they
+ * are, skipping the recipes in `skip` (the ones it has already offered), so
+ * pressing again steps down the list; wrapping to the best when the list runs
+ * out. Null when the library has nothing else. Pure.
+ */
+export function swapPlannedNight(input: PlanInput, chosen: readonly ChosenNightFact[], date: string, skip: readonly string[]): ChosenWeek<PlanRecipe> | null {
+  const { snapshot } = snapshotFor(input);
+  const rules = rulesFrom(input.rules);
+  const slot = { date, meal: "dinner" as const };
+  const others = chosen.filter((night) => night.date !== date);
+  const current = chosen.find((night) => night.date === date);
+  // A night off has nothing to swap out: hold the others and take the best for it.
+  const placeholder = current ?? (input.recipes[0] ? { date, recipeId: input.recipes[0].id } : undefined);
+  if (!placeholder) return null;
+  const week = judgeWeek(snapshot, rules, nightsOf(input, [...others, placeholder]));
+  const swaps = swapChoices(snapshot, rules, week, slot);
+  const ranked = current ? swaps : [week, ...swaps].sort(compareWeeks);
+  const recipeOn = (w: ChosenWeek<PlanRecipe>) => w.nights.find((night) => night.slot.date === date)?.recipe.id;
+  const fresh = ranked.filter((w) => !skip.includes(recipeOn(w) ?? "") && recipeOn(w) !== current?.recipeId);
+  return fresh[0] ?? ranked.find((w) => recipeOn(w) !== current?.recipeId) ?? null;
 }

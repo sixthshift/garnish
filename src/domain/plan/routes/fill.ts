@@ -1,7 +1,7 @@
 import { createRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { aiAvailable } from "../../../api/rpc/ai";
 import { listPlanWeek } from "../../../api/rpc/plan";
+import { type PlanTheWeek, planTheWeek } from "../../../api/rpc/planner";
 import { listRecipes } from "../../../api/rpc/recipes";
 import { lazyPage } from "../../../lib/lazyPage";
 import type { RecipeSummary } from "../../recipes/recipe";
@@ -16,12 +16,10 @@ export type PlanFillData = {
   monday: string;
   /** The week being filled, as it stands. */
   days: PlanDay[];
-  /** The week before it: what was eaten, so it is not offered again, and what did not happen, so it is. */
-  previousDays: PlanDay[];
-  /** Every recipe, newest first. */
+  /** Every recipe, to draw the nights by. */
   recipes: RecipeSummary[];
-  /** A model is configured: it makes the first pass, from the planner guide (decisions.md row 194). */
-  plannerAvailable: boolean;
+  /** The week the household's rules planned, and the next best (decisions.md row 264). */
+  planned: PlanTheWeek;
 };
 
 export const planFill = createRoute({
@@ -34,14 +32,12 @@ export const planFill = createRoute({
   loader: async ({ deps }): Promise<PlanFillData> => {
     const today = todayIso();
     const monday = weekMonday(deps.week ?? addDays(today, 7), today);
-    // Whether a model is configured is the first pass's business, not the week's: a failure plans without one.
-    const [days, previousDays, recipes, available] = await Promise.all([
+    const [days, recipes, planned] = await Promise.all([
       listPlanWeek({ data: { monday } }),
-      listPlanWeek({ data: { monday: addDays(monday, -7) } }),
       listRecipes({ data: {} }),
-      aiAvailable().catch(() => ({ available: false })),
+      planTheWeek({ data: { monday, today } }),
     ]);
-    return { today, monday, days, previousDays, recipes, plannerAvailable: available.available };
+    return { today, monday, days, recipes, planned };
   },
   component: lazyPage(() => import("../pages/PlanFillPage"), "PlanFillPage"),
 });

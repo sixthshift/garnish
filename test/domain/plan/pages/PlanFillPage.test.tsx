@@ -1,5 +1,6 @@
-// Plan the week (decisions.md row 192), the route end to end: its loader
-// against a temp DATA_DIR, the clock pinned so "today" is a known day.
+// Plan the week (decisions.md rows 192 and 264), the route end to end: its loader
+// against a temp DATA_DIR, the clock pinned so "today" is a known day, the
+// household's rules planning the week on the server.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { addPlanEntry } from "../../../../src/api/rpc/plan";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
@@ -13,6 +14,7 @@ const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<strin
 });
 vi.mock("../../../../src/api/rpc/plan", local);
 vi.mock("../../../../src/api/rpc/recipes", local);
+vi.mock("../../../../src/api/rpc/planner", local);
 
 const NEXT_MONDAY = "2026-09-21";
 
@@ -24,38 +26,43 @@ describe("/plan/fill", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  test("next week's weeknights are offered from the weeknight recipes, longest since made first, with why", async () => {
+  test("next week planned by the rules, weeknights and weekend, each night with why", async () => {
+    const weeknight = (name: string, lastMade: string) =>
+      callServerFn(createRecipe, { name, parts: [{ name: "" }], facets: { ...noFacets(), course: ["main"], week: ["weeknight"] }, performTime: 30, lastMade });
+    for (const [i, name] of ["Laksa", "Dal", "Tacos", "Stir fry", "Soup"].entries()) await weeknight(name, `2026-0${8 - (i % 2)}-0${i + 1}T08:00:00.000Z`);
     await callServerFn(createRecipe, {
-      name: "Laksa",
+      name: "Lamb shoulder",
       parts: [{ name: "" }],
-      facets: { ...noFacets(), week: ["weeknight"] },
-      lastMade: "2026-09-15T08:00:00.000Z",
+      facets: { ...noFacets(), week: ["weekend"] },
+      lastMade: "2026-06-01T08:00:00.000Z",
     });
     await callServerFn(createRecipe, {
-      name: "Dal",
+      name: "Roast chicken",
       parts: [{ name: "" }],
-      facets: { ...noFacets(), week: ["weeknight"] },
-      lastMade: "2026-08-01T08:00:00.000Z",
+      facets: { ...noFacets(), week: ["weekend"] },
+      lastMade: "2026-07-01T08:00:00.000Z",
     });
-    await callServerFn(createRecipe, { name: "Lamb shoulder", parts: [{ name: "" }], facets: { ...noFacets(), week: ["weekend"] } });
+    await callServerFn(createRecipe, { name: "Salsa verde", parts: [{ name: "" }], facets: { ...noFacets(), course: ["sauce"] } });
     const html = await renderRoute("/plan/fill");
     expect(html).toContain(">Plan the week</h1>");
     expect(html).toContain("21 – 27 Sep 2026");
-    expect(html).toContain('aria-label="Planning steps"');
-    expect(html).toContain("From your weeknight recipes, the ones you haven&#x27;t had for longest first.");
-    expect(html.indexOf("Dal")).toBeLessThan(html.indexOf("Laksa"));
-    expect(html).toContain("Last made 7 weeks ago");
-    // Two weeknight recipes for five weeknights: the rest start as nights off.
-    expect(html.match(/>Night off</g)?.length).toBeGreaterThanOrEqual(3);
-    // The weekend recipe is the next step's, not a weeknight's.
-    expect(html).not.toContain("Lamb shoulder");
+    expect(html).toContain("Planned by");
+    expect(html).toContain(">your rules</a>");
+    for (const name of ["Laksa", "Dal", "Tacos", "Stir fry", "Soup", "Lamb shoulder", "Roast chicken"]) expect(html).toContain(`>${name}</a>`);
+    // A sauce is never a dinner on its own.
+    expect(html).not.toContain("Salsa verde");
+    // The weekend recipes are the weekend's: Saturday's row holds one of them.
+    const saturday = html.slice(html.indexOf(">Sat<"), html.indexOf('aria-label="Swap Sat"'));
+    expect(saturday).toMatch(/Lamb shoulder|Roast chicken/);
+    expect(html).toMatch(/Last had \d+ weeks ago, wanted every week/);
+    expect(html).toContain('aria-label="Swap Sat"');
+    expect(html).toContain("Next best week");
   });
 
-  test("a day that already holds something is left out, and no weeknight recipes says how to start", async () => {
+  test("a day that already holds something is left out, and an empty library says how to start", async () => {
     await callServerFn(addPlanEntry, { date: NEXT_MONDAY, text: "Leftovers" });
     const html = await renderRoute(`/plan/fill?week=${NEXT_MONDAY}`);
     expect(html).not.toContain('aria-label="Swap Mon"');
-    expect(html).toContain('aria-label="Swap Tue"');
-    expect(html).toContain("No recipes are marked Weeknight yet, so Swap offers any recipe.");
+    expect(html).toContain("No recipe can be a dinner yet");
   });
 });

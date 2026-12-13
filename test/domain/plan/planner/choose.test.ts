@@ -174,3 +174,11 @@ test("no recipes, no weeks; no slots, one empty week", () => {
   expect(chooseWeek(snapshot([mon], []), [overdue]).weeks).toEqual([]);
   expect(chooseWeek(snapshot([], [ragu]), [overdue]).weeks[0]!.nights).toEqual([]);
 });
+
+test("a rule about the whole week is counted a night at a time but said once, for the week", () => {
+  const fewNew: MustRule<Dish> = { id: "few", tier: "must", scope: "week", judge: () => ({ allowed: false, reason: "too many new" }) };
+  const week = chooseWeek(snapshot([mon, tue, wed], [ragu, tacos, dal]), [noRepeat, fewNew, overdue]).weeks[0]!;
+  expect(week.must).toEqual([0, 3]);
+  expect(week.broken).toEqual([{ rule: "few", slot: null, reason: "too many new" }]);
+  expect(week.nights.every((n) => n.reasons.every((r) => !r.broken))).toBe(true);
+});

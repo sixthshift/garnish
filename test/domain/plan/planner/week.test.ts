@@ -1,7 +1,16 @@
 // A week planned from plain data (M54.3): the open nights, the nights off, and
 // the chooser over the household's rules.
 import { expect, test } from "vitest";
-import { DEFAULT_PLAN_RULES, DEFAULT_TEMPLATE, openNights, type PlanInput, planWeek, type StoredPlanRule } from "../../../../src/domain/plan/planner";
+import {
+  DEFAULT_PLAN_RULES,
+  DEFAULT_TEMPLATE,
+  judgePlannedWeek,
+  openNights,
+  type PlanInput,
+  planWeek,
+  type StoredPlanRule,
+  swapPlannedNight,
+} from "../../../../src/domain/plan/planner";
 import { planRecipe } from "../../../helpers/planRecipe";
 
 const MON = "2026-12-14";
@@ -71,4 +80,36 @@ test("planning on a Sunday, tonight's dinner counts as eaten for the week ahead"
   const week = planWeek({ monday: MON, today: "2026-12-13", recipes, entries, cooks: [], rules });
   const saturday = week.weeks[0]!.nights.find((n) => n.slot.date === "2026-12-19")!;
   expect(saturday.recipe.name).toBe("Pie");
+});
+
+test("Swap holds the other nights, skips what it offered, wraps when the list runs out; a night off takes the best", () => {
+  const recipes = ["A", "B", "C"].map((name, i) => planRecipe(name, { lastMade: `2026-10-0${i + 1}` }));
+  const rules = DEFAULT_PLAN_RULES.filter((r) => r.type !== "template" && r.type !== "new");
+  const input: PlanInput = { monday: MON, today: "2026-12-13", recipes, entries: [], cooks: [], rules };
+  const chosen = [
+    { date: "2026-12-14", recipeId: "a" },
+    { date: "2026-12-15", recipeId: "b" },
+  ];
+  const first = swapPlannedNight(input, chosen, "2026-12-14", ["a"])!;
+  expect(first.nights.map((n) => n.recipe.id)).toEqual(["c", "b"]);
+  // C offered too: nothing is left but B, which Tuesday has, so it wraps round to the best that is not A.
+  const wrapped = swapPlannedNight(input, chosen, "2026-12-14", ["a", "c"])!;
+  expect(wrapped.nights.find((n) => n.slot.date === "2026-12-14")?.recipe.id).not.toBe("a");
+  // Monday off, then on: the best for it with Tuesday held.
+  const back = swapPlannedNight(input, [{ date: "2026-12-15", recipeId: "b" }], "2026-12-14", [])!;
+  expect(back.nights.find((n) => n.slot.date === "2026-12-14")?.recipe.id).toBe("a");
+  expect(swapPlannedNight({ ...input, recipes: [] }, [], "2026-12-14", [])).toBeNull();
+});
+
+test("the week as the household left it, judged again: a night taken off, a rule broken by a swap", () => {
+  const ragu = planRecipe("Ragu", { facets: { mainIngredient: ["beef"] }, lastMade: "2026-10-01" });
+  const stew = planRecipe("Stew", { facets: { mainIngredient: ["beef"] }, lastMade: "2026-10-01" });
+  const input: PlanInput = { monday: MON, today: "2026-12-13", recipes: [ragu, stew], entries: [], cooks: [], rules: DEFAULT_PLAN_RULES };
+  const judged = judgePlannedWeek(input, [
+    { date: "2026-12-14", recipeId: "ragu" },
+    { date: "2026-12-15", recipeId: "stew" },
+    { date: "2026-12-16", recipeId: "gone" },
+  ]);
+  expect(judged.nights.map((n) => n.recipe.id)).toEqual(["ragu", "stew"]);
+  expect(judged.broken.map((b) => b.rule)).toEqual(["running", "running"]);
 });

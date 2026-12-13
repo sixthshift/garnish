@@ -1,5 +1,5 @@
 export type { Broken, ChooseOptions, ChooseResult, ChosenNight, ChosenWeek, Reason } from "./choose";
-export { chooseWeek, compareWeeks, DEFAULT_BUDGET, swapChoices } from "./choose";
+export { chooseWeek, compareWeeks, DEFAULT_BUDGET, judgeWeek, swapChoices } from "./choose";
 export type { LoggedCook, PlannedEntry } from "./history";
 export { daysBetween, eatenFrom, lastEaten, shiftDate, weekday } from "./history";
 export type { Meal } from "./meals";
@@ -23,5 +23,5 @@ export type { DayTemplate, TemplateParams } from "./rules/template";
 export { DEFAULT_TEMPLATE, describeDay, WEEKDAY_NAMES } from "./rules/template";
 export type { SimulationInput, SimulationReport } from "./simulate";
 export { simulate, simulationLines } from "./simulate";
-export type { NightOff, PlanEntryFact, PlanInput, PlannedWeek } from "./week";
-export { HISTORY_DAYS, openNights, planWeek, snapshotFor } from "./week";
+export type { ChosenNightFact, NightOff, PlanEntryFact, PlanInput, PlannedWeek } from "./week";
+export { HISTORY_DAYS, judgePlannedWeek, openNights, planWeek, snapshotFor, swapPlannedNight } from "./week";

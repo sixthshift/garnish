@@ -23,7 +23,8 @@ export type Reason = { rule: string; tier: Rule<ChoosableRecipe>["tier"]; text: 
 export type ChosenNight<R extends ChoosableRecipe> = Night<R> & { reasons: Reason[] };
 
 /** A must rule a week breaks, and where. */
-export type Broken = { rule: string; slot: Slot; reason: string };
+/** A must rule a week breaks: where, for a rule about a night; null for a rule about the whole week, said once. */
+export type Broken = { rule: string; slot: Slot | null; reason: string };
 
 /** A complete week and what it scored. Nights are in the snapshot's slot order. */
 export type ChosenWeek<R extends ChoosableRecipe> = {
@@ -115,8 +116,12 @@ function evaluate<R extends ChoosableRecipe>(
       if (!verdict) return;
       if (!verdict.allowed) {
         must[k]! += 1;
-        broken.push({ rule: rule.id, slot: night.slot, reason: verdict.reason });
-        reasons.push({ rule: rule.id, tier: "must", text: verdict.reason, broken: true });
+        if (rule.scope === "week") {
+          if (!broken.some((b) => b.rule === rule.id)) broken.push({ rule: rule.id, slot: null, reason: verdict.reason });
+        } else {
+          broken.push({ rule: rule.id, slot: night.slot, reason: verdict.reason });
+          reasons.push({ rule: rule.id, tier: "must", text: verdict.reason, broken: true });
+        }
       } else if (verdict.reason) {
         reasons.push({ rule: rule.id, tier: "must", text: verdict.reason });
       }
@@ -276,6 +281,14 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
     0
   );
   return { weeks: kept.weeks, complete };
+}
+
+/**
+ * A week as it stands, judged by every rule: the nights the household kept,
+ * swapped or took off, with each night's reasons and what it breaks. Pure.
+ */
+export function judgeWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rules: readonly Rule<R>[], nights: readonly Night<R>[]): ChosenWeek<R> {
+  return evaluate(snapshot, tiers(rules), nights, lookup(snapshot));
 }
 
 /**
