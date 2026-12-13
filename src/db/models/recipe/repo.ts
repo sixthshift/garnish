@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { and, asc, eq, exists, inArray, isNotNull, isNull, ne, type SQL, sql } from "drizzle-orm";
+import { and, asc, eq, exists, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
 import {
   type Alternative,
   type Facets,
@@ -23,7 +23,9 @@ import { matchesSearch, searchTerms } from "../../../lib/search";
 import { getDb } from "../../../server/core/db";
 import { type Executor, orm } from "../../connection/client";
 import { aisleRepository } from "../aisle/repo";
+import { aisle } from "../aisle/schema";
 import { foodRepository } from "../food/repo";
+import { food } from "../food/schema";
 import { type ReferenceReader, referenceReader } from "../references";
 import { tagRepository } from "../tag/repo";
 import { tag } from "../tag/schema";
@@ -595,21 +597,24 @@ export function recipeRepository(db: Database) {
 
     /**
      * The foods each recipe's ingredient lines name, every part, each food
-     * once: what the planner's shared-ingredients rule reads (decisions.md row
-     * 264). A recipe with no food named has no entry.
+     * once by name, from the aisles named only (all aisles when none are
+     * given): what the planner's shared-food rule reads (decisions.md row
+     * 264). A recipe with no such food has no entry.
      */
-    foodsByRecipe(): Map<string, string[]> {
+    foodsByRecipe(aisles?: readonly string[]): Map<string, string[]> {
       const rows = dz
-        .selectDistinct({ recipeId: part.recipeId, foodId: ingredient.foodId })
+        .selectDistinct({ recipeId: part.recipeId, name: food.name })
         .from(ingredient)
         .innerJoin(part, eq(part.id, ingredient.partId))
-        .where(isNotNull(ingredient.foodId))
-        .orderBy(asc(part.recipeId), asc(ingredient.foodId))
+        .innerJoin(food, eq(food.id, ingredient.foodId))
+        .leftJoin(aisle, eq(aisle.id, food.aisleId))
+        .where(aisles === undefined ? undefined : inArray(aisle.name, [...aisles]))
+        .orderBy(asc(part.recipeId), asc(food.name))
         .all();
       const byRecipe = new Map<string, string[]>();
       for (const row of rows) {
         const foods = byRecipe.get(row.recipeId) ?? [];
-        foods.push(row.foodId!);
+        foods.push(row.name);
         byRecipe.set(row.recipeId, foods);
       }
       return byRecipe;

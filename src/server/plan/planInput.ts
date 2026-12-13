@@ -8,6 +8,13 @@ import { slotPool } from "../../domain/plan/plan";
 import { HISTORY_DAYS, type PlanInput, type PlanRecipe, type StoredPlanRule, shiftDate } from "../../domain/plan/planner";
 import type { RecipeSummary } from "../../domain/recipes/recipe";
 
+/**
+ * The aisles whose food goes off: what a shared-food tie-break counts, so the
+ * other half of a bunch of coriander gets used and salt, shared by everything,
+ * counts for nothing. The seeded aisles' names (`src/db/seed/foods.ts`).
+ */
+export const FRESH_AISLES = ["Fruit & veg", "Dairy & eggs", "Deli", "Bakery"] as const;
+
 export type PlanRepos = {
   plan: Pick<PlanRepository, "between">;
   recipes: Pick<RecipeRepository, "query" | "foodsByRecipe" | "addedOn">;
@@ -44,7 +51,7 @@ export function planInputFrom(repos: PlanRepos, monday: string, today: string, r
   return {
     monday,
     today,
-    recipes: planRecipes(repos.recipes.query(), repos.recipes.foodsByRecipe(), repos.recipes.addedOn(), today),
+    recipes: planRecipes(repos.recipes.query(), repos.recipes.foodsByRecipe(FRESH_AISLES), repos.recipes.addedOn(), today),
     entries: repos.plan.between(since, shiftDate(monday, 6)),
     cooks: repos.timeline.cooksSince(since),
     rules,

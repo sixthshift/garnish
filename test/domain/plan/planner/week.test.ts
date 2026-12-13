@@ -22,13 +22,13 @@ test("open nights: from today on, not a day with its dinner, not a night the tem
 test("a week planned: weeknights quick, the weekend's long cook, the most overdue in, the recent left out", () => {
   const recipes = [
     planRecipe("Ragu", { facets: { week: ["weeknight"] }, totalTime: 40 }),
-    planRecipe("Stir fry", { facets: { week: ["weeknight"] }, totalTime: 25 }),
+    planRecipe("Stir fry", { facets: { week: ["weeknight"] }, totalTime: 25, lastMade: "2026-11-01" }),
     planRecipe("Dal", { facets: { week: ["weeknight"] }, totalTime: 35 }),
-    planRecipe("Tacos", { facets: { week: ["weeknight"] }, totalTime: 30 }),
-    planRecipe("Soup", { facets: { week: ["weeknight"] }, totalTime: 30 }),
+    planRecipe("Tacos", { facets: { week: ["weeknight"] }, totalTime: 30, lastMade: "2026-11-02" }),
+    planRecipe("Soup", { facets: { week: ["weeknight"] }, totalTime: 30, lastMade: "2026-11-03" }),
     planRecipe("Pie", { facets: { week: ["weeknight"] }, totalTime: 40 }),
-    planRecipe("Lamb", { facets: { week: ["weekend"] }, totalTime: 240 }),
-    planRecipe("Roast", { facets: { week: ["weekend"] }, totalTime: 120 }),
+    planRecipe("Lamb", { facets: { week: ["weekend"] }, totalTime: 240, lastMade: "2026-10-01" }),
+    planRecipe("Roast", { facets: { week: ["weekend"] }, totalTime: 120, lastMade: "2026-10-02" }),
   ];
   const entries = [
     { date: "2026-12-10", meal: "dinner" as const, recipeId: "pie", text: "" },
@@ -38,7 +38,7 @@ test("a week planned: weeknights quick, the weekend's long cook, the most overdu
   const week = planWeek(input, { weeks: 2 });
   expect(week.complete).toBe(true);
   const best = week.weeks[0]!;
-  expect(best.broken).toEqual([]);
+  expect(best.broken.map((b) => b.rule)).toEqual(["recent"]);
   const byDate = Object.fromEntries(best.nights.map((n) => [n.slot.date, n.recipe.name]));
   expect(new Set([byDate["2026-12-19"], byDate["2026-12-20"]])).toEqual(new Set(["Lamb", "Roast"]));
   // Five weeknights from six: the dal, logged yesterday, is the one left out; the pie, planned four days before the Monday, is less recent.

@@ -53,9 +53,15 @@ export function rhythmOf(recipe: PlanRecipe, params: OverdueParams, auto: number
   return recipe.favourite && params.favouritesTwice ? Math.max(1, own / 2) : own;
 }
 
-/** How overdue counts: as it is up to 1, more slowly past it. Pure. */
+/**
+ * How overdue counts: as it is up to 1, more slowly past it, in quarter steps.
+ * The steps make near-equal recipes equal (1.49 and 1.52 are both "half as
+ * long again"), so the tie-break rules (in season, a favourite, a shared
+ * bunch of coriander) decide between them rather than a hundredth of a week.
+ * Pure.
+ */
 export function overduePoints(due: number): number {
-  return due <= 1 ? due : 1 + Math.log(due);
+  return Math.round(4 * (due <= 1 ? due : 1 + Math.log(due))) / 4;
 }
 
 function weeksText(weeks: number): string {

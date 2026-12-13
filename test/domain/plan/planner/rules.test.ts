@@ -84,7 +84,8 @@ test("overdue is the weeks since eaten over the rhythm, counted to the Monday, a
   // Long gone counts for more, but slowly, and a longer absence always more.
   const year = overdue.judge(planRecipe("Year", { lastMade: "2025-12-15" }), night("2026-12-14"), snap)!.points;
   const twoYears = overdue.judge(planRecipe("Two years", { lastMade: "2024-12-16" }), night("2026-12-14"), snap)!.points;
-  expect(year).toBeCloseTo(1 + Math.log(52 / 4), 1);
+  // 1 + ln(13), in quarter steps.
+  expect(year).toBe(3.5);
   expect(twoYears).toBeGreaterThan(year);
   expect(twoYears).toBeLessThan(5);
 });
@@ -122,6 +123,104 @@ test("a recipe once a week, whether chosen or already standing", () => {
 });
 
 test("rulesFrom puts once a week first, then the switched-on rules in their order", () => {
-  expect(rulesFrom(DEFAULT_PLAN_RULES).map((r) => r.id)).toEqual(["once", "template", "overdue"]);
-  expect(rulesFrom(DEFAULT_PLAN_RULES.map((r) => (r.type === "template" ? { ...r, enabled: false } : r))).map((r) => r.id)).toEqual(["once", "overdue"]);
+  expect(rulesFrom(DEFAULT_PLAN_RULES).map((r) => r.id)).toEqual([
+    "once",
+    "template",
+    "recent",
+    "running",
+    "cap",
+    "new",
+    "overdue",
+    "season",
+    "liked",
+    "shared",
+  ]);
+  const reordered = DEFAULT_PLAN_RULES.map((r) => (r.type === "template" ? { ...r, enabled: false } : r.type === "cap" ? { ...r, position: 0.5 } : r));
+  expect(
+    rulesFrom(reordered)
+      .map((r) => r.id)
+      .slice(0, 3)
+  ).toEqual(["once", "cap", "recent"]);
+});
+
+test("not again so soon: anything in the whole week before, last Monday included; a favourite too unless let back", () => {
+  const base = DEFAULT_PLAN_RULES.find((r) => r.type === "recent")!;
+  const recent = rulesFrom([base]).find((r) => r.id === "recent") as MustRule<PlanRecipe>;
+  const ragu = planRecipe("Ragu");
+  const at = (date: string) => view({}, snapshot({ history: [{ date, recipeId: "ragu", source: "planned" }] }));
+  expect(recent.judge(ragu, night(MON), at("2026-12-07"))).toEqual({ allowed: false, reason: "Had it 7 days ago" });
+  expect(recent.judge(ragu, night(MON), at("2026-12-06"))).toBeNull();
+  const fave = planRecipe("Ragu", { favourite: true });
+  expect(recent.judge(fave, night(MON), at("2026-12-13"))).toEqual({ allowed: false, reason: "Had it just now" });
+  const lenient = rulesFrom([{ ...base, params: { weeks: 1, favourites: true } } as typeof base]).find((r) => r.id === "recent") as MustRule<PlanRecipe>;
+  expect(lenient.judge(fave, night(MON), at("2026-12-13"))).toBeNull();
+});
+
+test("variety: no main ingredient two nights running, Sunday's beside Monday; a cuisine at most twice", () => {
+  const rules = rulesFrom(DEFAULT_PLAN_RULES);
+  const running = rules.find((r) => r.id === "running") as MustRule<PlanRecipe>;
+  const cap = rules.find((r) => r.id === "cap") as MustRule<PlanRecipe>;
+  const ragu = planRecipe("Ragu", { facets: { mainIngredient: ["beef"], cuisine: ["italian"] } });
+  const stew = planRecipe("Stew", { facets: { mainIngredient: ["beef"] } });
+  const pasta = planRecipe("Pasta", { facets: { cuisine: ["italian"] } });
+  const plain = planRecipe("Plain");
+  const snap = snapshot({ recipes: [stew], standing: [{ date: "2026-12-13", meal: "dinner", recipeId: "stew", text: "" }] });
+  expect(running.judge(ragu, night(MON), view({}, snap))).toEqual({ allowed: false, reason: "beef two nights running" });
+  expect(running.judge(ragu, night("2026-12-15"), view({}, snap))).toBeNull();
+  expect(running.judge(plain, night(MON), view({}, snap))).toBeNull();
+  const twoItalian = view({
+    others: [
+      { slot: night("2026-12-15"), recipe: ragu },
+      { slot: night("2026-12-17"), recipe: pasta },
+    ],
+  });
+  expect(cap.judge(planRecipe("Risotto", { facets: { cuisine: ["italian"] } }), night("2026-12-19"), twoItalian)).toEqual({
+    allowed: false,
+    reason: "Italian 3 times this week",
+  });
+  expect(cap.judge(plain, night("2026-12-19"), twoItalian)).toBeNull();
+});
+
+test("counts: at most two never made; the vegetarian nights a week asks for", () => {
+  const on = DEFAULT_PLAN_RULES.map((r) => (r.type === "vegetarian" ? { ...r, enabled: true } : r));
+  const rules = rulesFrom(on);
+  const fresh = rules.find((r) => r.id === "new") as MustRule<PlanRecipe>;
+  const veg = rules.find((r) => r.id === "vegetarian") as MustRule<PlanRecipe>;
+  expect(veg.early).toBe(false);
+  const a = planRecipe("A");
+  const b = planRecipe("B");
+  const made = planRecipe("Made", { lastMade: "2026-10-01" });
+  const two = view({
+    others: [
+      { slot: night("2026-12-15"), recipe: a },
+      { slot: night("2026-12-16"), recipe: b },
+    ],
+  });
+  expect(fresh.judge(planRecipe("C"), night(MON), two)).toEqual({ allowed: false, reason: "The week already has 2 not made yet" });
+  expect(fresh.judge(made, night(MON), two)).toBeNull();
+  const dal = planRecipe("Dal", { facets: { diet: ["vegetarian"] } });
+  expect(veg.judge(dal, night(MON), view())).toEqual({ allowed: true, reason: "A vegetarian night" });
+  expect(veg.judge(made, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: dal }] }))).toEqual({
+    allowed: false,
+    reason: "1 vegetarian nights; the week asks for 2",
+  });
+});
+
+test("tie-breaks: in season by the Southern Hemisphere, a favourite or a high rating, a shared fresh food", () => {
+  const rules = rulesFrom(DEFAULT_PLAN_RULES);
+  const season = rules.find((r) => r.id === "season")!;
+  const liked = rules.find((r) => r.id === "liked")!;
+  const shared = rules.find((r) => r.id === "shared")!;
+  const salad = planRecipe("Salad", { facets: { season: ["summer"] }, foods: ["coriander", "lime"] });
+  const larb = planRecipe("Larb", { foods: ["coriander", "mince"] });
+  type Judge = (r: PlanRecipe, s: ReturnType<typeof night>, w: WeekView<PlanRecipe>) => unknown;
+  expect((season.judge as Judge)(salad, night(MON), view())).toEqual({ points: 1, reason: "In season for summer" });
+  expect((season.judge as Judge)(salad, night("2026-07-06"), view())).toBeNull();
+  expect((liked.judge as Judge)(planRecipe("Fave", { favourite: true }), night(MON), view())).toEqual({ points: 1, reason: "A favourite" });
+  expect((liked.judge as Judge)(planRecipe("Good", { rating: 4.5 }), night(MON), view())).toEqual({ points: 0.5, reason: "Rated 4.5" });
+  expect((shared.judge as Judge)(salad, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: larb }] }))).toEqual({
+    points: 1,
+    reason: "Shares the coriander with Larb",
+  });
+  expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2 } })).toBe("No cuisine more than twice a week.");
 });

@@ -47,8 +47,8 @@ export type ChooseResult<R extends ChoosableRecipe> = {
 export type ChooseOptions = { weeks?: number; budget?: number };
 
 /**
- * Steps (a recipe judged for a night) the search may take: about a tenth of
- * a second for seven dinners over 300 recipes. The first week it reaches is
+ * Steps (a rule judging a recipe for a night) the search may take: a few
+ * tenths of a second for seven dinners over 300 recipes. The first week it reaches is
  * built best first and is usually already the best; most of the rest goes on
  * proving nothing beats it, which near-equal scores make long, so the proof
  * is what the budget cuts short.
@@ -227,6 +227,12 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
 
   const search = (depth: number, must: number[], score: number): void => {
     if (depth === order.length) {
+      // A complete week is judged by every rule on every night: it costs that many steps.
+      steps += slots.length * rules.length;
+      if (steps > budget) {
+        complete = false;
+        return;
+      }
       kept.offer(evaluate(snapshot, ruled, placed as Night<R>[], recipe));
       return;
     }
@@ -244,7 +250,7 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
       });
       return { recipe: candidate.recipe, next, total: score + candidate.score };
     });
-    steps += tried.length;
+    steps += tried.length * Math.max(1, early.filter(Boolean).length);
     if (steps > budget) {
       complete = false;
       return;

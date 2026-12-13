@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { DEFAULT_PLAN_RULES, simulate, simulationLines } from "../../../../src/domain/plan/planner";
 import { planRecipe } from "../../../helpers/planRecipe";
 
-const recipes = Array.from({ length: 14 }, (_, i) => planRecipe(`Dish ${i + 1}`, { added: "2026-06-01" }));
+const recipes = Array.from({ length: 14 }, (_, i) => planRecipe(`Dish ${i + 1}`, { added: "2026-06-01", lastMade: "2026-10-01" }));
 let tick = 0;
 const clock = () => (tick += 5);
 

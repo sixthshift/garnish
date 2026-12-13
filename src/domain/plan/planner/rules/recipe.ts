@@ -41,8 +41,16 @@ export function lastEatenOn(recipe: PlanRecipe, history: readonly Eaten[]): stri
 
 /** Every dinner around a night as the rules see it: the standing entries' recipes and the other nights chosen, each with its day. */
 export function around(week: WeekView<PlanRecipe>): { date: string; recipe: PlanRecipe }[] {
-  return [...standingDinners(week), ...week.others.map((night) => ({ date: night.slot.date, recipe: night.recipe }))];
+  let all = aroundSeen.get(week);
+  if (!all) {
+    all = [...standingDinners(week), ...week.others.map((night) => ({ date: night.slot.date, recipe: night.recipe }))];
+    aroundSeen.set(week, all);
+  }
+  return all;
 }
+
+/** `around` read once a view: the search judges every recipe for a night against the same view. */
+const aroundSeen = new WeakMap<object, { date: string; recipe: PlanRecipe }[]>();
 
 const standingSeen = new WeakMap<object, { date: string; recipe: PlanRecipe }[]>();
 

@@ -1,9 +1,13 @@
 import { z } from "zod";
 import type { Rule } from "../rule";
+import { DEFAULT_NEW, DEFAULT_VEGETARIAN, newParamsSchema, newRule, vegetarianParamsSchema, vegetarianRule } from "./counts";
+import { likedParamsSchema, likedRule, seasonParamsSchema, seasonRule, sharedParamsSchema, sharedRule } from "./liked";
 import { onceRule } from "./once";
 import { DEFAULT_OVERDUE, overdueParamsSchema, overdueRule } from "./overdue";
+import { DEFAULT_RECENT, recentParamsSchema, recentRule } from "./recent";
 import type { PlanRecipe } from "./recipe";
-import { DEFAULT_TEMPLATE, describeDay, templateParamsSchema, templateRule, WEEKDAY_NAMES } from "./template";
+import { DEFAULT_TEMPLATE, describeDay, layerWord, templateParamsSchema, templateRule, WEEKDAY_NAMES } from "./template";
+import { capParamsSchema, capRule, DEFAULT_CAP, DEFAULT_RUNNING, runningParamsSchema, runningRule } from "./variety";
 
 // The household's rules as they are kept (decisions.md row 264): one row a
 // type, its settings, on or off, and a place in the order. Only the must
@@ -13,7 +17,15 @@ import { DEFAULT_TEMPLATE, describeDay, templateParamsSchema, templateRule, WEEK
 
 export const planRuleSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("template"), params: templateParamsSchema }),
+  z.object({ type: z.literal("recent"), params: recentParamsSchema }),
+  z.object({ type: z.literal("running"), params: runningParamsSchema }),
+  z.object({ type: z.literal("cap"), params: capParamsSchema }),
+  z.object({ type: z.literal("new"), params: newParamsSchema }),
+  z.object({ type: z.literal("vegetarian"), params: vegetarianParamsSchema }),
   z.object({ type: z.literal("overdue"), params: overdueParamsSchema }),
+  z.object({ type: z.literal("season"), params: seasonParamsSchema }),
+  z.object({ type: z.literal("liked"), params: likedParamsSchema }),
+  z.object({ type: z.literal("shared"), params: sharedParamsSchema }),
 ]);
 
 export type PlanRuleSettings = z.infer<typeof planRuleSchema>;
@@ -25,13 +37,38 @@ export type StoredPlanRule = PlanRuleSettings & { enabled: boolean; position: nu
 /** What each type is: its tier, for ordering and Settings. */
 export const RULE_TIERS: Record<PlanRuleType, Rule<PlanRecipe>["tier"]> = {
   template: "must",
+  recent: "must",
+  running: "must",
+  cap: "must",
+  new: "must",
+  vegetarian: "must",
   overdue: "score",
+  season: "tiebreak",
+  liked: "tiebreak",
+  shared: "tiebreak",
 };
 
-/** A fresh household's rules, in order. */
+/**
+ * A fresh household's rules, in order: the seven sentences of the old planner
+ * guide (row 101) as rules. "Weeknights are quick" is the template's time
+ * limit; "nothing we ate lately" is how overdue plus not two weeks running;
+ * "vary the week" is the main ingredient never two nights running and a
+ * cuisine at most twice; "lean on favourites, bring one back" is how overdue
+ * with favourites twice as often; "in season" a tie-break; "two vegetarian
+ * nights" is here and off, as it was; "a big batch for tomorrow's lunch" has
+ * no rule, since dinner is all the planner plans.
+ */
 export const DEFAULT_PLAN_RULES: readonly StoredPlanRule[] = [
   { type: "template", params: DEFAULT_TEMPLATE, enabled: true, position: 0 },
-  { type: "overdue", params: DEFAULT_OVERDUE, enabled: true, position: 1 },
+  { type: "recent", params: DEFAULT_RECENT, enabled: true, position: 1 },
+  { type: "running", params: DEFAULT_RUNNING, enabled: true, position: 2 },
+  { type: "cap", params: DEFAULT_CAP, enabled: true, position: 3 },
+  { type: "new", params: DEFAULT_NEW, enabled: true, position: 4 },
+  { type: "vegetarian", params: DEFAULT_VEGETARIAN, enabled: false, position: 5 },
+  { type: "overdue", params: DEFAULT_OVERDUE, enabled: true, position: 6 },
+  { type: "season", params: {}, enabled: true, position: 7 },
+  { type: "liked", params: {}, enabled: true, position: 8 },
+  { type: "shared", params: {}, enabled: true, position: 9 },
 ];
 
 /** How many dinners a week the household plans: the template's planned days, or all seven. */
@@ -44,8 +81,24 @@ function build(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {
   switch (settings.type) {
     case "template":
       return templateRule(settings.params);
+    case "recent":
+      return recentRule(settings.params);
+    case "running":
+      return runningRule(settings.params);
+    case "cap":
+      return capRule(settings.params);
+    case "new":
+      return newRule(settings.params);
+    case "vegetarian":
+      return vegetarianRule(settings.params);
     case "overdue":
       return overdueRule(settings.params, perWeek);
+    case "season":
+      return seasonRule;
+    case "liked":
+      return likedRule;
+    case "shared":
+      return sharedRule;
   }
 }
 
@@ -68,5 +121,23 @@ export function describeRule(settings: PlanRuleSettings): string {
       const every = weeks === null ? "as often as the library allows" : `every ${weeks} weeks`;
       return `Bring back what is due: a recipe ${every}${favouritesTwice ? ", a favourite twice as often" : ""}.`;
     }
+    case "recent": {
+      const { weeks, favourites } = settings.params;
+      return `Nothing eaten in the last ${weeks === 1 ? "week" : `${weeks} weeks`}${favourites ? ", unless a favourite" : ""}.`;
+    }
+    case "running":
+      return `No ${settings.params.layers.map(layerWord).join(" or ")} two nights running.`;
+    case "cap":
+      return `No ${layerWord(settings.params.layer)} more than ${settings.params.max === 1 ? "once" : settings.params.max === 2 ? "twice" : `${settings.params.max} times`} a week.`;
+    case "new":
+      return settings.params.max === 0 ? "No recipe not made yet." : `At most ${settings.params.max} not made yet a week.`;
+    case "vegetarian":
+      return `At least ${settings.params.nights} vegetarian ${settings.params.nights === 1 ? "night" : "nights"} a week.`;
+    case "season":
+      return "Between equals, what is in season.";
+    case "liked":
+      return "Between equals, a favourite or one rated highly.";
+    case "shared":
+      return "Between equals, one that uses fresh food another night needs.";
   }
 }
