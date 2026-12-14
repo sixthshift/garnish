@@ -16,6 +16,8 @@ import {
   type PlanRecipe,
   planRuleSchema,
   planWeek,
+  ruleNameIn,
+  type StoredPlanRule,
   swapPlannedNight,
 } from "../../domain/plan/planner";
 import { Id } from "../../domain/recipes/reference";
@@ -83,18 +85,20 @@ export const resetPlanRules = createServerFn({ method: "POST" })
 // --- Planning a week by the rules (decisions.md row 264) --------------------
 
 /** One reason a rule gave for a night, as Plan the week shows it: which rule, what it said, and the points it gave (none for a must rule). */
-export type PlanReasonView = { rule: string; text: string; tier: "must" | "score"; broken: boolean; points: number | null };
+/** `name` is the rule as the household set it: a limit by its own line (decisions.md row 269). */
+export type PlanReasonView = { rule: string; name: string; text: string; tier: "must" | "score"; broken: boolean; points: number | null };
 /** A night of a planned week: the day, the recipe, and why. */
 export type PlanNightView = { date: string; recipeId: string; reasons: PlanReasonView[] };
 /** A planned week: its nights, and each must rule it breaks, where (no date: a rule about the whole week). */
-export type PlanWeekView = { nights: PlanNightView[]; broken: { date: string | null; rule: string; reason: string; points: number | null }[] };
+export type PlanWeekView = { nights: PlanNightView[]; broken: { date: string | null; rule: string; name: string; reason: string; points: number | null }[] };
 /** What Plan the week opens on: the open nights, the template's nights off, the best week and the next best. */
 export type PlanTheWeek = { dates: string[]; nightsOff: NightOff[]; weeks: PlanWeekView[]; proven: boolean };
 
 /** How many weeks Next best week can step through. */
 export const NEXT_BEST_WEEKS = 5;
 
-function weekView(week: ChosenWeek<PlanRecipe>): PlanWeekView {
+function weekView(week: ChosenWeek<PlanRecipe>, rules: readonly StoredPlanRule[]): PlanWeekView {
+  const name = (id: string) => ruleNameIn(rules, id);
   const tierOrder = { must: 0, score: 1 };
   return {
     nights: week.nights.map((night) => ({
@@ -102,9 +106,9 @@ function weekView(week: ChosenWeek<PlanRecipe>): PlanWeekView {
       recipeId: night.recipe.id,
       reasons: [...night.reasons]
         .sort((a, b) => tierOrder[a.tier] - tierOrder[b.tier])
-        .map((r) => ({ rule: r.rule, text: r.text, tier: r.tier, broken: r.broken === true, points: r.points ?? null })),
+        .map((r) => ({ rule: r.rule, name: name(r.rule), text: r.text, tier: r.tier, broken: r.broken === true, points: r.points ?? null })),
     })),
-    broken: week.broken.map((b) => ({ date: b.slot?.date ?? null, rule: b.rule, reason: b.reason, points: b.points ?? null })),
+    broken: week.broken.map((b) => ({ date: b.slot?.date ?? null, rule: b.rule, name: name(b.rule), reason: b.reason, points: b.points ?? null })),
   };
 }
 
@@ -122,23 +126,33 @@ export const planTheWeek = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(PlanWeekInput)
   .handler(async ({ data }): Promise<PlanTheWeek> => {
-    const planned = planWeek(inputFor(data.monday, data.today), { weeks: NEXT_BEST_WEEKS });
-    return { dates: planned.slots.map((slot) => slot.date), nightsOff: planned.nightsOff, weeks: planned.weeks.map(weekView), proven: planned.complete };
+    const input = inputFor(data.monday, data.today);
+    const planned = planWeek(input, { weeks: NEXT_BEST_WEEKS });
+    return {
+      dates: planned.slots.map((slot) => slot.date),
+      nightsOff: planned.nightsOff,
+      weeks: planned.weeks.map((week) => weekView(week, input.rules)),
+      proven: planned.complete,
+    };
   });
 
 /** The week as the household has changed it, judged again: each night's reasons and what it breaks. */
 export const judgePlanWeek = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(PlanWeekInput.extend({ nights: ChosenNights }))
-  .handler(async ({ data }): Promise<PlanWeekView> => weekView(judgePlannedWeek(inputFor(data.monday, data.today), data.nights)));
+  .handler(async ({ data }): Promise<PlanWeekView> => {
+    const input = inputFor(data.monday, data.today);
+    return weekView(judgePlannedWeek(input, data.nights), input.rules);
+  });
 
 /** Swap one night for its next best, the others held; `skip` is what Swap already offered there. Null when there is nothing else. */
 export const swapPlanNight = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(PlanWeekInput.extend({ nights: ChosenNights, date: isoDate, skip: z.array(Id).default([]) }))
   .handler(async ({ data }): Promise<PlanWeekView | null> => {
-    const week = swapPlannedNight(inputFor(data.monday, data.today), data.nights, data.date, data.skip);
-    return week === null ? null : weekView(week);
+    const input = inputFor(data.monday, data.today);
+    const week = swapPlannedNight(input, data.nights, data.date, data.skip);
+    return week === null ? null : weekView(week, input.rules);
   });
 
 /** How every recipe stacks up on one night, the others held, in the chooser's order: the recipe there now marked, each with its due points, its total and why it lost. */

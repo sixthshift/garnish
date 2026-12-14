@@ -27,6 +27,8 @@ export const dayTemplateSchema = z.object({
   plan: z.boolean().default(true),
   /** What a night off writes on the plan; empty writes nothing. */
   text: z.string().trim().max(60).default(""),
+  /** A night off eaten from the night before's leftovers (decisions.md row 270): the night before favours a recipe that makes enough. */
+  leftovers: z.boolean().default(false),
   week: z.enum(["weeknight", "weekend", "any"]).default("any"),
   facets: z.array(dayFacetSchema).default([]),
   maxMinutes: z.number().int().positive().nullable().default(null),
@@ -41,10 +43,21 @@ export type TemplateParams = z.infer<typeof templateParamsSchema>;
 export const DEFAULT_TEMPLATE: TemplateParams = {
   points: -2000,
   days: WEEKDAY_NAMES.map((_, i): DayTemplate => {
-    if (i >= 5) return { plan: true, text: "", week: "weekend", facets: [], maxMinutes: null };
-    return { plan: true, text: "", week: "weeknight", facets: [], maxMinutes: i < 4 ? 45 : null };
+    if (i >= 5) return { plan: true, text: "", leftovers: false, week: "weekend", facets: [], maxMinutes: null };
+    return { plan: true, text: "", leftovers: false, week: "weeknight", facets: [], maxMinutes: i < 4 ? 45 : null };
   }),
 };
+
+/** Days stored before the leftovers switch (row 270): a night off whose line says leftovers is one. Anything else is left for the schema. Pure. */
+export function upgradeTemplateParams(params: unknown): unknown {
+  if (typeof params !== "object" || params === null || !Array.isArray((params as { days?: unknown }).days)) return params;
+  const days = (params as { days: unknown[] }).days.map((day) => {
+    if (typeof day !== "object" || day === null || "leftovers" in day) return day;
+    const { plan, text } = day as { plan?: unknown; text?: unknown };
+    return { ...day, leftovers: plan === false && typeof text === "string" && /leftover/i.test(text) };
+  });
+  return { ...params, days };
+}
 
 /** A date's day in the template. */
 export function dayOf(template: TemplateParams, date: string): DayTemplate {

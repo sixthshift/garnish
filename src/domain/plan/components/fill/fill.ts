@@ -1,12 +1,12 @@
-import { type NightOff, ruleName } from "../../planner";
+import type { NightOff } from "../../planner";
 
 // Plan the week's choices as the page holds them (decisions.md row 264): the
 // open nights, each with the recipe on it or none (a night off), and the lines
 // the template writes on its nights off. The rules chose the first offer on the
 // server; what is here only turns the choices into what is written. Pure.
 
-/** A reason as the page shows it: which rule, what it said, and its points (none for a must rule). */
-export type ReasonView = { rule: string; text: string; tier: "must" | "score"; broken: boolean; points: number | null };
+/** A reason as the page shows it: which rule and its name as the household set it, what it said, and its points (none for a must rule). */
+export type ReasonView = { rule: string; name: string; text: string; tier: "must" | "score"; broken: boolean; points: number | null };
 
 /**
  * A rule's line in a night's breakdown: its name, what it said, and its points,
@@ -24,7 +24,7 @@ export type Breakdown = { lines: BreakdownLine[]; total: number };
  */
 export function breakdown(reasons: readonly ReasonView[]): Breakdown {
   const lines = reasons.map((reason) => ({
-    name: ruleName(reason.rule),
+    name: reason.name,
     text: reason.text,
     points: reason.tier === "must" ? null : (reason.points ?? 0),
     broken: reason.broken,

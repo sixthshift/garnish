@@ -100,7 +100,7 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
   // The limits are one rule, always on; each limit has its own switch (row 269).
   const saveLimits = (next: Limit[], failure = "Could not save the limit") => write({ type: "cap", params: { limits: next }, enabled: true }, failure);
   // Whether any night of Your week is a leftovers night, for the leftovers rule to say so when none is.
-  const hasLeftoversNight = template.enabled && template.params.days.some((d) => !d.plan && /leftover/i.test(d.text));
+  const hasLeftoversNight = template.enabled && template.params.days.some((d) => !d.plan && d.leftovers);
 
   const settings = (
     <div className="flex min-w-0 flex-col gap-6">
@@ -278,8 +278,8 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
         })}
         <SettingRow
           label={RULE_NAMES.leftovers}
-          description={`The night before a night off called leftovers in Your week, a recipe that serves ${leftovers.params.servings} or more.${
-            hasLeftoversNight ? "" : " No night off is called leftovers yet."
+          description={`The night before a leftovers night in Your week, a recipe that serves ${leftovers.params.servings} or more.${
+            hasLeftoversNight ? "" : " No night is a leftovers night yet: switch one on in its day."
           }`}
         >
           <RuleControls

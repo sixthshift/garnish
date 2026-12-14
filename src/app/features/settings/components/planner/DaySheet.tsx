@@ -1,5 +1,6 @@
 import { CheckboxGroup } from "@sixthshift/design-system/checkbox-group";
 import { FormField } from "@sixthshift/design-system/form-field";
+import { Muted } from "@sixthshift/design-system/muted";
 import { Select } from "@sixthshift/design-system/select";
 import { Switch } from "@sixthshift/design-system/switch";
 import { TextInput } from "@sixthshift/design-system/text-input";
@@ -34,6 +35,7 @@ export type DaySheetContentProps = { name: string; day: DayTemplate; busy?: bool
 export function DaySheetContent({ name, day, busy = false, onSave, onCancel }: DaySheetContentProps) {
   const [plan, setPlan] = useState(day.plan);
   const [text, setText] = useState(day.text);
+  const [leftovers, setLeftovers] = useState(day.leftovers);
   const [week, setWeek] = useState<string>(day.week);
   const [limit, setLimit] = useState(day.maxMinutes === null ? NONE : String(day.maxMinutes));
   const asked = day.facets[0];
@@ -44,6 +46,7 @@ export function DaySheetContent({ name, day, busy = false, onSave, onCancel }: D
     onSave({
       plan,
       text: plan ? "" : text.trim(),
+      leftovers: !plan && leftovers,
       week: week as DayTemplate["week"],
       maxMinutes: limit === NONE ? null : Number(limit),
       // The sheet edits what the day asks for first; anything more it asks for is kept as it was.
@@ -91,9 +94,17 @@ export function DaySheetContent({ name, day, busy = false, onSave, onCancel }: D
               )}
             </>
           ) : (
-            <FormField label="Write on the plan" description="Left empty, the night is simply left alone.">
-              <TextInput value={text} placeholder="Leftovers" maxLength={60} disabled={busy} onChange={(event) => setText(event.target.value)} />
-            </FormField>
+            <>
+              <FormField label="Write on the plan" description="Left empty, the night is simply left alone.">
+                <TextInput value={text} placeholder="Leftovers" maxLength={60} disabled={busy} onChange={(event) => setText(event.target.value)} />
+              </FormField>
+              <div className="flex flex-col gap-1">
+                <Switch label="A leftovers night" checked={leftovers} disabled={busy} onCheckedChange={setLeftovers} />
+                <Muted as="p" className="text-sm">
+                  Eaten from the night before, so the planner favours a recipe that makes enough that night.
+                </Muted>
+              </div>
+            </>
           )}
         </div>
       </Sheet.Body>

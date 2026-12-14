@@ -8,7 +8,7 @@ import { type TemplateParams, WEEKDAY_NAMES } from "./template";
 // Cook extra before a leftovers night (decisions.md row 269): the night before
 // a night off the household calls leftovers, a recipe that serves enough for
 // two meals earns its points, so there is something to eat the next night.
-// A leftovers night is a night off in Your week whose line says "leftovers";
+// A leftovers night is a night off in Your week switched on as one (row 270);
 // a recipe that does not say how many it serves earns nothing. Pure.
 
 export const leftoversParamsSchema = z.object({
@@ -19,10 +19,10 @@ export const leftoversParamsSchema = z.object({
 export type LeftoversParams = z.infer<typeof leftoversParamsSchema>;
 export const DEFAULT_LEFTOVERS: LeftoversParams = { servings: 6, points: 100 };
 
-/** Whether a day of the week is a leftovers night: a night off whose line says leftovers. */
+/** Whether a date's day of the week is a leftovers night: a night off said to be one. */
 export function isLeftoversNight(template: TemplateParams, date: string): boolean {
   const day = template.days[weekday(date) - 1]!;
-  return !day.plan && /leftover/i.test(day.text);
+  return !day.plan && day.leftovers;
 }
 
 /** Points on the night before a leftovers night for a recipe that serves at least `servings`; none without a week to read. */

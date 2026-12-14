@@ -11,6 +11,7 @@ import {
   type PlanRecipe,
   planRuleSchema,
   rhythmOf,
+  ruleNameIn,
   rulesFrom,
   rulesWithDefaults,
   type ScoreRule,
@@ -336,10 +337,10 @@ test("rated two or less: its points off, a rating of none or three and up nothin
   expect(rule<ScoreRule<PlanRecipe>>("disliked", { points: -400 }).judge(planRecipe("Meh", { rating: 2 }), night(MON), view())?.points).toBe(-400);
 });
 
-test("cook extra before leftovers: the night before a night off called leftovers, a recipe that serves enough", () => {
-  // Thursday is leftovers; Saturday is a night off for something else.
+test("cook extra before leftovers: the night before a leftovers night, a recipe that serves enough", () => {
+  // Thursday is a leftovers night; Saturday is a night off for something else, even one whose line says leftovers (row 270).
   const days = DEFAULT_TEMPLATE.days.map((d, i) =>
-    i === 3 ? { ...d, plan: false, text: "Leftovers" } : i === 5 ? { ...d, plan: false, text: "Out for dinner" } : d
+    i === 3 ? { ...d, plan: false, text: "Eat up the fridge", leftovers: true } : i === 5 ? { ...d, plan: false, text: "Leftovers at Mum's" } : d
   );
   const stored = DEFAULT_PLAN_RULES.map((r) => (r.type === "template" ? { ...r, params: { ...r.params, days } } : r));
   const leftovers = rulesFrom(stored).find((r) => r.id === "leftovers") as ScoreRule<PlanRecipe>;
@@ -354,4 +355,23 @@ test("cook extra before leftovers: the night before a night off called leftovers
   // With Your week off every night is planned: there is no leftovers night.
   const off = stored.map((r) => (r.type === "template" ? { ...r, enabled: false } : r));
   expect((rulesFrom(off).find((r) => r.id === "leftovers") as ScoreRule<PlanRecipe>).judge(curry, wednesday, view())).toBeNull();
+});
+
+test("a night off stored before the leftovers switch is a leftovers night when its line says so (row 270)", () => {
+  const days = DEFAULT_TEMPLATE.days.map(({ leftovers: _, ...d }, i) => (i === 3 ? { ...d, plan: false, text: "Leftovers" } : d));
+  const [template] = rulesWithDefaults([{ type: "template", params: { days, points: -2000 }, enabled: true, position: 0 }]);
+  expect(template?.type === "template" && template.params.days.map((d) => d.leftovers)).toEqual([false, false, false, true, false, false, false]);
+});
+
+test("a rule's name as the household set it: a limit by its own line, any other rule by its name", () => {
+  const stored = DEFAULT_PLAN_RULES.map((r) =>
+    r.type === "cap"
+      ? { ...r, params: { limits: [...r.params.limits, { layer: "mainIngredient" as const, values: ["beef", "lamb"], max: 1, points: -300, enabled: true }] } }
+      : r
+  );
+  expect(ruleNameIn(stored, "cap:1")).toBe("Beef or lamb at most once a week");
+  expect(ruleNameIn(stored, "cap:0")).toBe("Each cuisine at most twice a week");
+  expect(ruleNameIn(stored, "cap:7")).toBe("At most so often");
+  expect(ruleNameIn(stored, "recent")).toBe("Not two weeks running");
+  expect(ruleNameIn(stored, "once")).toBe("Once a week");
 });

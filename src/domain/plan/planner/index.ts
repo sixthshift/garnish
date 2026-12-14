@@ -18,6 +18,7 @@ export {
   RULE_NAMES,
   RULE_TIERS,
   ruleName,
+  ruleNameIn,
   rulesFrom,
   rulesWithDefaults,
 } from "./rules";

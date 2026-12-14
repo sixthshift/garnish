@@ -430,7 +430,7 @@ describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
     expect(html).toContain("Add a limit");
     expect(html).toMatch(/aria-label="Rated two or less: points"[^>]*value="-100"/);
     expect(html).toMatch(/aria-label="Cook extra before leftovers"[^>]*value="100"/);
-    expect(html).toContain("No night off is called leftovers yet.");
+    expect(html).toContain("No night is a leftovers night yet: switch one on in its day.");
     expect(html).toContain(">0 to 500<");
     expect(html).not.toContain('aria-label="Move ');
     // Every rule can be switched off, the week and what is due among them.

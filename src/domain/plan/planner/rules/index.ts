@@ -20,7 +20,16 @@ import { onceRule } from "./once";
 import { DEFAULT_OVERDUE, overdueParamsSchema, overdueRule } from "./overdue";
 import { DEFAULT_RECENT, recentParamsSchema, recentRule } from "./recent";
 import type { PlanRecipe } from "./recipe";
-import { DEFAULT_TEMPLATE, describeDay, layerWord, type TemplateParams, templateParamsSchema, templateRule, WEEKDAY_NAMES } from "./template";
+import {
+  DEFAULT_TEMPLATE,
+  describeDay,
+  layerWord,
+  type TemplateParams,
+  templateParamsSchema,
+  templateRule,
+  upgradeTemplateParams,
+  WEEKDAY_NAMES,
+} from "./template";
 import { capParamsSchema, capRule, DEFAULT_CAP, DEFAULT_RUNNING, describeLimit, runningParamsSchema, runningRule, upgradeCapParams } from "./variety";
 
 // The household's rules as they are kept (decisions.md row 264): one row a
@@ -83,12 +92,15 @@ export function rulesWithDefaults(rows: readonly { type: string; params: unknown
 /**
  * A row as an older release stored it, read as this one does: a broken rule's
  * positive `penalty` (before row 268) as its negative `points`, and the one
- * limit (before row 269) as a list of one. A backup from before either
- * restores its settings rather than falling back to the defaults. Pure.
+ * limit (before row 269) as a list of one, and a night off from before row
+ * 270, which had no leftovers switch, as a leftovers night when its line says
+ * so. A backup from before any of them restores its settings rather than
+ * falling back to the defaults. Pure.
  */
 function upgrade<T extends { type: string; params: unknown; enabled: boolean }>(row: T): T {
   let { params, enabled } = row;
   if (row.type === "cap") ({ params, enabled } = upgradeCapParams(params, enabled));
+  else if (row.type === "template") params = upgradeTemplateParams(params);
   else if (typeof params === "object" && params !== null && "penalty" in params && !("points" in params)) {
     const { penalty, ...rest } = params as { penalty: unknown };
     params = typeof penalty === "number" ? { ...rest, points: -penalty } : rest;
@@ -120,6 +132,21 @@ export function ruleName(id: string): string {
   // A limit's id is `cap:<i>`, one a limit in the list.
   const type = id.split(":")[0]!;
   return type in RULE_NAMES ? RULE_NAMES[type as PlanRuleType] : type === "once" ? "Once a week" : id;
+}
+
+/**
+ * A rule's name as the household set it: a limit's own line ("Beef or lamb at
+ * most once a week") rather than the rule's, for its id `cap:<i>`; any other
+ * rule as `ruleName` says it. Pure.
+ */
+export function ruleNameIn(stored: readonly StoredPlanRule[], id: string): string {
+  const [type, at] = id.split(":");
+  if (type === "cap" && at !== undefined) {
+    const cap = stored.find((rule) => rule.type === "cap");
+    const limit = cap?.type === "cap" ? cap.params.limits[Number(at)] : undefined;
+    if (limit) return describeLimit(limit, layerWord);
+  }
+  return ruleName(id);
 }
 
 /** What each type is: its tier, for ordering and Settings. */

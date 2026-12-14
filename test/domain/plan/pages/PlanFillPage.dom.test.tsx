@@ -37,7 +37,8 @@ const lamb = summary("00000000-0000-4000-8000-000000000003", "Lamb");
 const pie = summary("00000000-0000-4000-8000-000000000004", "Pie");
 
 const reason = (text: string, broken = false) => ({
-  rule: broken ? "cap" : "overdue",
+  rule: broken ? "cap:0" : "overdue",
+  name: broken ? "Each cuisine at most twice a week" : "Bring back what is due",
   text,
   tier: broken ? ("must" as const) : ("score" as const),
   broken,
@@ -170,7 +171,7 @@ test("Swap holds the others, steps on when pressed again, and shows what the new
         night("2026-11-03", kofta),
         night("2026-11-07", lamb),
       ],
-      broken: [{ date: "2026-11-02", rule: "cap", reason: "Italian 3 times this week", points: -5 }],
+      broken: [{ date: "2026-11-02", rule: "cap:0", name: "Each cuisine at most twice a week", reason: "Italian 3 times this week", points: -5 }],
     })
     .mockResolvedValueOnce({ nights: [night("2026-11-02", dal), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] });
   await open();

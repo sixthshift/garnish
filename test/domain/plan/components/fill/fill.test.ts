@@ -11,15 +11,18 @@ import {
 } from "../../../../../src/domain/plan/components/fill/fill";
 
 const reasons: ReasonView[] = [
-  { rule: "template", text: "Friday is fish", tier: "must", broken: false, points: null },
-  { rule: "overdue", text: "Last had 5 weeks ago, wanted every 3 weeks", tier: "score", broken: false, points: 1.5 },
-  { rule: "season", text: "In season for summer", tier: "score", broken: false, points: 1 },
+  { rule: "template", name: "Your week", text: "Friday is fish", tier: "must", broken: false, points: null },
+  { rule: "overdue", name: "Bring back what is due", text: "Last had 5 weeks ago, wanted every 3 weeks", tier: "score", broken: false, points: 1.5 },
+  { rule: "season", name: "In season", text: "In season for summer", tier: "score", broken: false, points: 1 },
 ];
 
 test("a night's line: its kept reasons, must first, at most two; what it breaks on a line of its own", () => {
   expect(reasonLine(reasons)).toBe("Friday is fish · Last had 5 weeks ago, wanted every 3 weeks");
   expect(brokenLine(reasons)).toBeNull();
-  const breaking: ReasonView[] = [{ rule: "cap", text: "Italian 3 times this week", tier: "must", broken: true, points: null }, ...reasons.slice(1)];
+  const breaking: ReasonView[] = [
+    { rule: "cap", name: "Each cuisine at most twice a week", text: "Italian 3 times this week", tier: "must", broken: true, points: null },
+    ...reasons.slice(1),
+  ];
   expect(reasonLine(breaking)).toBe("Last had 5 weeks ago, wanted every 3 weeks · In season for summer");
   expect(brokenLine(breaking)).toBe("Italian 3 times this week");
 });
@@ -42,9 +45,9 @@ test("the session writes a dinner a kept night and a line a night off that has o
 test("a night's breakdown: one list, what gave way first, then the rules kept, then the points, most first; and the total", () => {
   const night: ReasonView[] = [
     ...reasons,
-    { rule: "once", text: "Already on this week", tier: "must", broken: true, points: null },
-    { rule: "liked", text: "A favourite", tier: "score", broken: false, points: 1 },
-    { rule: "shared", text: "Shares the coriander with Larb", tier: "score", broken: false, points: 2 },
+    { rule: "once", name: "Once a week", text: "Already on this week", tier: "must", broken: true, points: null },
+    { rule: "liked", name: "Favourites and high ratings", text: "A favourite", tier: "score", broken: false, points: 1 },
+    { rule: "shared", name: "Shared fresh food", text: "Shares the coriander with Larb", tier: "score", broken: false, points: 2 },
   ];
   expect(breakdown(night)).toEqual({
     lines: [

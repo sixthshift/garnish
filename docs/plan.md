@@ -56,6 +56,7 @@ The week is planned by a deterministic chooser over rules that see the whole wee
 - [x] **M54.14 Every rule switchable; points in hundreds.** A switch on every rule, the week and what is due among them; overdue 100 for a dish due, extras 25 and 50, penalties 500 to 2000, no decimals (row 267).
 - [x] **M54.15 Signed points.** A broken rule's points stored and typed negative (`params.points`, −2000 to 0), no sign drawn beside a field; migration 045 converts saved penalties (row 268).
 - [x] **M54.16 Three more rules.** Limits as a list (`cap:<i>`, each with points, switch and Edit, added and removed in `LimitSheet`), rated two or less (−100), cook extra before leftovers (+100, serves 6 or more, the night before a night off called leftovers); migration 046 (row 269).
+- [x] **M54.17 Leftovers switch; limits named.** A night off's *A leftovers night* switch; a broken limit named by its own line in Plan the week (row 270).
 
 ## M53 The Library (decisions.md row 231)
 
@@ -105,4 +106,5 @@ date        task   result  commit   model  notes
 2026-12-14  M54.14 done    (this)   opus   RuleSwitch on every row (the liked pair each switching its own points); overduePoints × 100 in 25s, extras 0–200 in 25s, penalties 25–2000 in 25s; the simulator's due back to rhythms; stored rows on the old scale fail the new schema and read as defaults. Prod and the walkthrough identical ×100
 2026-12-14  M54.15 done    (this)   opus   penalty params → signed `points` (penaltySchema −2000..0, default negative); build() negates into MustRule.penalty so the chooser is unchanged; PointsField takes min/max, accepts a leading - or −, no sign span; 045 json_set/json_remove migration with its test
 2026-12-14  M54.16 done    (this)   opus   cap params → {limits}, build() flatMaps one MustRule a switched-on limit; upgrade() in rulesWithDefaults reads the one-limit shape and pre-268 penalties; disliked and leftovers in rules/liked.ts and rules/leftovers.ts; PlanRecipe.servings via recipes.servingsByRecipe; 046 rebuilds plan_rule's CHECK; prod simulation unchanged
+2026-12-14  M54.17 done    (this)   opus   DayTemplate.leftovers (default false; upgradeTemplateParams reads old days from the line); DaySheet switch, dayChip shows Leftovers; PlanReasonView.name from ruleNameIn (cap:<i> → describeLimit)
 ```

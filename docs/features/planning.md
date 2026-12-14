@@ -129,7 +129,7 @@ When the best week breaks a rule, it says so, with what it cost. A rule about on
 | Favourites and high ratings | points | A favourite; or, not a favourite, rated four and over. | +50; +25 |
 | Shared fresh food | points | Shares a food from Fruit & veg, Dairy & eggs, Deli or Bakery with another night, once however many. A food in more than a quarter of the library (onion, garlic) counts for nothing. | +25 |
 | Rated two or less | points | A recipe rated one or two stars; it comes back less often, never barred. | −100 |
-| Cook extra before leftovers | points | The night before a night off in Your week whose line says "leftovers", a recipe that serves at least six (as written; one that doesn't say gets nothing), so there is enough for the next night. | +100 |
+| Cook extra before leftovers | points | The night before a leftovers night (a night off in Your week with its *A leftovers night* switch on; a night off stored before the switch is one when its line says leftovers), a recipe that serves at least six (as written; one that doesn't say gets nothing), so there is enough for the next night. | +100 |
 
 Each rule is a small function in `src/domain/plan/planner/rules/`; their defaults are `DEFAULT_PLAN_RULES` and how each reads as a sentence is `describeRule`. A rule with no row in `plan_rule` is its default, so nothing is seeded, and a row whose settings no longer read falls back to its default rather than failing the week (`rulesWithDefaults`).
 

@@ -43,11 +43,13 @@ test("a night off writes its line, and a rule's switch writes the switch alone",
   await user.click(screen.getByRole("button", { name: /^Edit Thursday/ }));
   const sheet = await screen.findByRole("dialog", { name: "Edit Thursday" });
   await user.click(within(sheet).getByRole("switch", { name: "Plan a dinner" }));
-  await user.type(within(sheet).getByPlaceholderText("Leftovers"), "Leftovers");
+  await user.type(within(sheet).getByPlaceholderText("Leftovers"), "Eat up the fridge");
+  // Its line is what is written; whether it is a leftovers night is its own switch (row 270).
+  await user.click(within(sheet).getByRole("switch", { name: "A leftovers night" }));
   await user.click(within(sheet).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
   const first = (rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: { params: { days: { plan: boolean; text: string }[] } } }])[0];
-  expect(first.data.params.days[3]).toMatchObject({ plan: false, text: "Leftovers" });
+  expect(first.data.params.days[3]).toMatchObject({ plan: false, text: "Eat up the fridge", leftovers: true });
 
   await user.click(screen.getByRole("switch", { name: "Vegetarian nights" }));
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
