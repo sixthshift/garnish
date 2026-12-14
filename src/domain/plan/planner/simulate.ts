@@ -85,7 +85,8 @@ export function simulate(input: SimulationInput, start: string, weeks: number, o
       thisWeek.add(night.recipe.id);
       if (previous.has(night.recipe.id)) backToBack += 1;
       const due = night.reasons.find((reason) => reason.rule === "overdue")?.points;
-      if (due !== undefined) dues.push(due);
+      // Overdue's points are a hundred to a rhythm: back to how many rhythms overdue.
+      if (due !== undefined) dues.push(due / 100);
     }
     for (const off of planned.nightsOff) entries.push({ date: off.date, meal: null, recipeId: null, text: off.text });
     for (const fault of best.broken) broken[fault.rule] = (broken[fault.rule] ?? 0) + 1;

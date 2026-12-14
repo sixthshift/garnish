@@ -21,6 +21,7 @@ export {
   rulesFrom,
   rulesWithDefaults,
 } from "./rules";
+export { DEFAULT_LIKED } from "./rules/liked";
 export type { OverdueParams } from "./rules/overdue";
 export { autoWeeks, overduePoints, rhythmOf } from "./rules/overdue";
 export type { PlanRecipe } from "./rules/recipe";

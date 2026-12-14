@@ -83,9 +83,20 @@ test("a rule's points: what breaking it costs is set beside it, its other settin
   const user = userEvent.setup();
   await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
   await user.click(screen.getByRole("combobox", { name: "Not two nights running: what breaking it costs" }));
-  await user.click(await screen.findByRole("option", { name: "−2" }));
+  await user.click(await screen.findByRole("option", { name: "−200" }));
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
-  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "running", params: { layers: ["mainIngredient"], penalty: 2 } } }]);
+  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "running", params: { layers: ["mainIngredient"], penalty: 200 } } }]);
   // Nothing to reorder: a rule's points, not its place, say how much it matters.
   expect(screen.queryByRole("button", { name: /^Move / })).toBeNull();
+});
+
+test("every rule has a switch: a favourite's off sets its points to nothing and keeps a high rating's; the week itself can go off", async () => {
+  const user = userEvent.setup();
+  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
+  await user.click(screen.getByRole("switch", { name: "A favourite" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
+  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "liked", params: { favourite: 0, rated: 25 }, enabled: true } }]);
+  await user.click(screen.getByRole("switch", { name: "Your week" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
+  expect(rpc.updatePlanRule.mock.calls[1]).toEqual([{ data: { type: "template", enabled: false } }]);
 });

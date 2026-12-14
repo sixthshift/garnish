@@ -113,7 +113,7 @@ export const RULE_TIERS: Record<PlanRuleType, Rule<PlanRecipe>["tier"]> = {
  * limit; "nothing we ate lately" is how overdue plus not two weeks running;
  * "vary the week" is the main ingredient never two nights running and a
  * cuisine at most twice; "lean on favourites, bring one back" is how overdue
- * with favourites twice as often; "in season" a quarter point; "two vegetarian
+ * with favourites twice as often; "in season" 25 points; "two vegetarian
  * nights" is here and off, as it was; "a big batch for tomorrow's lunch" has
  * no rule, since dinner is all the planner plans.
  */

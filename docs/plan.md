@@ -53,6 +53,7 @@ The week is planned by a deterministic chooser over rules that see the whole wee
 - [x] **M54.11 One total.** The tie-break tier goes: the extras (in season, a favourite or high rating, shared fresh food) are small weighted points added to how overdue, set in Settings › Planner › Extras; the week is compared on the must rules, then one total (row 266).
 - [x] **M54.12 Settings › Planner, redone.** Laid out as the questions asked of it: the week a tile a day, Never (the must rules but the week itself, a handle and a Move menu), Points (how due and the extras), what the planner can see at the foot with links.
 - [x] **M54.13 Every rule is points.** The household's must rules each cost a penalty when broken (Your week 20, not two weeks running 8, the rest 5), set beside the rule in one list in Settings › Planner; once a week stays absolute; no order to set (row 267).
+- [x] **M54.14 Every rule switchable; points in hundreds.** A switch on every rule, the week and what is due among them; overdue 100 for a dish due, extras 25 and 50, penalties 500 to 2000, no decimals (row 267).
 
 ## M53 The Library (decisions.md row 231)
 
@@ -99,4 +100,5 @@ date        task   result  commit   model  notes
 2026-12-14  M54.12 done    (this)   opus   WeekStrip (dayChip), Never without the template (reorder sends it first), Points one section with RhythmSheet, readiness last with links (week, shelf=try), PlanPreview (previewDays) re-planned on every rules change in desktop/PreviewPanel and mobile/PreviewSheet; the tab wide; the nav badge (rules on) dropped. e2e: settings-planner.spec.ts. Seen on dev in both layouts
 2026-12-14  M54.12 changed (this)   opus   Jason: the next-week preview goes (PlanPreview, PreviewPanel, PreviewSheet removed); the tab keeps the other tabs' width
 2026-12-14  M54.13 done    (this)   opus   row 267: MustRule.penalty (params.penalty, rules/penalty.ts), MustVerdict.times for count rules; the chooser takes penalties off the total and bounds them as incurred; brute force 200 weeks with random penalties; Settings one Rules list with PenaltySelect, no reorder; Plan the week says "−8 · Had it 4 days ago". Your week raised to 20 after the walkthrough's fish Friday went to stir-fry at 10. Simulator: prod unchanged, 150 × 26 at 92%
+2026-12-14  M54.14 done    (this)   opus   RuleSwitch on every row (the liked pair each switching its own points); overduePoints × 100 in 25s, extras 0–200 in 25s, penalties 25–2000 in 25s; the simulator's due back to rhythms; stored rows on the old scale fail the new schema and read as defaults. Prod and the walkthrough identical ×100
 ```

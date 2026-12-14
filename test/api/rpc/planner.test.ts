@@ -31,8 +31,8 @@ async function dinner(name: string, week: ("weeknight" | "weekend")[], lastMade:
 
 test("the rules read back as the defaults until set; settings are checked by the type's own schema", async () => {
   expect(await callServerFn(listPlanRules)).toEqual(DEFAULT_PLAN_RULES);
-  const set = await callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 3, penalty: 4 } });
-  expect(set.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3, penalty: 4 });
+  const set = await callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 3, penalty: 400 } });
+  expect(set.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3, penalty: 400 });
   // Every setting, the penalty among them: one left out is refused rather than quietly set back.
   await expect(callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 3 } })).rejects.toThrow("missing penalty");
   const off = await callServerFn(updatePlanRule, { type: "season", enabled: false });

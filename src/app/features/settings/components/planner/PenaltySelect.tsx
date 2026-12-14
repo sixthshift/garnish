@@ -1,7 +1,7 @@
 import { Select } from "@sixthshift/design-system/select";
 
-/** What breaking a rule may cost (decisions.md row 267): from a nudge to a wall. Overdue gives a dish long missed about 5. */
-const PENALTIES = [0.5, 1, 2, 3, 5, 8, 10, 15, 20];
+/** What breaking a rule may cost (decisions.md row 267): from a nudge to a wall. Overdue gives a dish due 100, one long missed about 500. */
+const PENALTIES = [50, 100, 200, 300, 500, 800, 1000, 1500, 2000];
 
 /** A rule's cost when broken, as a Select: "−5", the rule's own value kept if it is not one of the steps. */
 export function PenaltySelect({ label, value, disabled, onChange }: { label: string; value: number; disabled: boolean; onChange: (penalty: number) => void }) {

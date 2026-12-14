@@ -73,22 +73,22 @@ test("overdue is the weeks since eaten over the rhythm, counted to the Monday, a
   ];
   const snap = snapshot({ history });
   // Four weeks to the Monday over a four-week rhythm, whichever night.
-  expect(overdue.judge(ragu, night("2026-12-17"), view({}, snap))).toEqual({ points: 1, reason: "Last had 4 weeks ago, wanted every 4 weeks" });
+  expect(overdue.judge(ragu, night("2026-12-17"), view({}, snap))).toEqual({ points: 100, reason: "Last had 4 weeks ago, wanted every 4 weeks" });
   // A favourite twice as often: two weeks gone is due.
-  expect(overdue.judge(fave, night("2026-12-14"), view({}, snap))?.points).toBe(1);
+  expect(overdue.judge(fave, night("2026-12-14"), view({}, snap))?.points).toBe(100);
   // Never made: counted from the day it was added, due two weeks on.
   expect(overdue.judge(planRecipe("New", { added: "2026-11-30" }), night("2026-12-14"), view({}, snap))).toEqual({
-    points: 1,
+    points: 100,
     reason: "Not made yet, added 2 weeks ago",
   });
   expect(overdue.judge(planRecipe("Fresh", { added: "2026-12-12" }), night("2026-12-14"), view({}, snap))?.reason).toBe("Not made yet, just added");
   // Long gone counts for more, but slowly, and a longer absence always more.
   const year = overdue.judge(planRecipe("Year", { lastMade: "2025-12-15" }), night("2026-12-14"), view({}, snap))!.points;
   const twoYears = overdue.judge(planRecipe("Two years", { lastMade: "2024-12-16" }), night("2026-12-14"), view({}, snap))!.points;
-  // 1 + ln(13), in quarter steps.
-  expect(year).toBe(3.5);
+  // 1 + ln(13), in steps of 25 on a scale of 100.
+  expect(year).toBe(350);
   expect(twoYears).toBeGreaterThan(year);
-  expect(twoYears).toBeLessThan(5);
+  expect(twoYears).toBeLessThan(500);
 });
 
 test("the auto rhythm is the library over the dinners a week", () => {
@@ -223,10 +223,10 @@ test("the extras: in season by the Southern Hemisphere, a favourite or a high ra
   const larb = planRecipe("Larb", { foods: ["coriander", "mince"] });
   const pho = planRecipe("Pho", { foods: ["coriander", "noodles"] });
   type Judge = (r: PlanRecipe, s: ReturnType<typeof night>, w: WeekView<PlanRecipe>) => unknown;
-  expect((season.judge as Judge)(salad, night(MON), view())).toEqual({ points: 0.25, reason: "In season for summer" });
+  expect((season.judge as Judge)(salad, night(MON), view())).toEqual({ points: 25, reason: "In season for summer" });
   expect((season.judge as Judge)(salad, night("2026-07-06"), view())).toBeNull();
-  expect((liked.judge as Judge)(planRecipe("Fave", { favourite: true, rating: 5 }), night(MON), view())).toEqual({ points: 0.5, reason: "A favourite" });
-  expect((liked.judge as Judge)(planRecipe("Good", { rating: 4.5 }), night(MON), view())).toEqual({ points: 0.25, reason: "Rated 4.5" });
+  expect((liked.judge as Judge)(planRecipe("Fave", { favourite: true, rating: 5 }), night(MON), view())).toEqual({ points: 50, reason: "A favourite" });
+  expect((liked.judge as Judge)(planRecipe("Good", { rating: 4.5 }), night(MON), view())).toEqual({ points: 25, reason: "Rated 4.5" });
   // Once, however many nights it shares with.
   const both = view({
     others: [
@@ -234,21 +234,21 @@ test("the extras: in season by the Southern Hemisphere, a favourite or a high ra
       { slot: night("2026-12-16"), recipe: pho },
     ],
   });
-  expect(shared.judge(salad, night(MON), both)).toEqual({ points: 0.25, reason: "Shares the coriander with Larb" });
+  expect(shared.judge(salad, night(MON), both)).toEqual({ points: 25, reason: "Shares the coriander with Larb" });
   // The most it could give: its points for a recipe sharing a food with something in the library, else nothing.
   // Coriander in two of eight is particular enough to share.
   const plain = Array.from({ length: 5 }, (_, i) => planRecipe(`Plain ${i}`, { foods: [`food ${i}`] }));
   const library = snapshot({ recipes: [salad, larb, planRecipe("Pie", { foods: ["pastry"] }), ...plain] });
-  expect(shared.most!(salad, night(MON), library)).toBe(0.25);
+  expect(shared.most!(salad, night(MON), library)).toBe(25);
   expect(shared.most!(planRecipe("Pie", { foods: ["pastry"] }), night(MON), library)).toBe(0);
   // Set to other points, or nothing.
-  const heavier = rulesFrom(DEFAULT_PLAN_RULES.map((r) => (r.type === "liked" ? { ...r, params: { favourite: 1, rated: 0 } } : r))).find(
+  const heavier = rulesFrom(DEFAULT_PLAN_RULES.map((r) => (r.type === "liked" ? { ...r, params: { favourite: 100, rated: 0 } } : r))).find(
     (r) => r.id === "liked"
   )!;
-  expect((heavier.judge as Judge)(planRecipe("Fave", { favourite: true }), night(MON), view())).toEqual({ points: 1, reason: "A favourite" });
+  expect((heavier.judge as Judge)(planRecipe("Fave", { favourite: true }), night(MON), view())).toEqual({ points: 100, reason: "A favourite" });
   expect((heavier.judge as Judge)(planRecipe("Good", { rating: 5 }), night(MON), view())).toBeNull();
-  expect(describeRule({ type: "liked", params: { favourite: 0.5, rated: 0 } })).toBe("A favourite: +0.5; rated four or more: nothing.");
-  expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2, penalty: 5 } })).toBe("No cuisine more than twice a week.");
+  expect(describeRule({ type: "liked", params: { favourite: 50, rated: 0 } })).toBe("A favourite: +50; rated four or more: nothing.");
+  expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2, penalty: 500 } })).toBe("No cuisine more than twice a week.");
 });
 
 test("shared food: what most of the library uses (onion) counts for nothing", () => {
@@ -263,7 +263,7 @@ test("shared food: what most of the library uses (onion) counts for nothing", ()
   type Judge = (r: PlanRecipe, s: ReturnType<typeof night>, w: WeekView<PlanRecipe>) => unknown;
   expect((shared.judge as Judge)(stew, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: pie }] }, snap))).toBeNull();
   expect((shared.judge as Judge)(salad, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: larb }] }, snap))).toEqual({
-    points: 0.25,
+    points: 25,
     reason: "Shares the coriander with Larb",
   });
 });

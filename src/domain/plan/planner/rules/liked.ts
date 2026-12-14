@@ -17,8 +17,8 @@ export function seasonOf(date: string): "summer" | "autumn" | "winter" | "spring
   return "spring";
 }
 
-/** Points, in quarter steps up to two: what an extra may be worth. */
-const pointsSchema = z.number().min(0).max(2).multipleOf(0.25);
+/** Points, in steps of 25 up to 200: what an extra may be worth, on overdue's scale of 100 for a dish due. */
+const pointsSchema = z.number().int().min(0).max(200).multipleOf(25);
 
 export const seasonParamsSchema = z.object({ points: pointsSchema });
 export const likedParamsSchema = z.object({ favourite: pointsSchema, rated: pointsSchema });
@@ -27,9 +27,9 @@ export type SeasonParams = z.infer<typeof seasonParamsSchema>;
 export type LikedParams = z.infer<typeof likedParamsSchema>;
 export type SharedParams = z.infer<typeof sharedParamsSchema>;
 
-export const DEFAULT_SEASON: SeasonParams = { points: 0.25 };
-export const DEFAULT_LIKED: LikedParams = { favourite: 0.5, rated: 0.25 };
-export const DEFAULT_SHARED: SharedParams = { points: 0.25 };
+export const DEFAULT_SEASON: SeasonParams = { points: 25 };
+export const DEFAULT_LIKED: LikedParams = { favourite: 50, rated: 25 };
+export const DEFAULT_SHARED: SharedParams = { points: 25 };
 
 /** In season: a recipe said for this season. */
 export function seasonRule(params: SeasonParams): ScoreRule<PlanRecipe> {

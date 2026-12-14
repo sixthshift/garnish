@@ -8,7 +8,15 @@ import { useState } from "react";
 import { resetPlanRules, updatePlanRule } from "../../../../../api/rpc/planner";
 import { ConfirmDialog } from "../../../../../components/ui/ConfirmDialog";
 import { slotPool } from "../../../../../domain/plan/plan";
-import { type DayTemplate, describeRule, type OverdueParams, type PlanRuleSettings, readiness, type StoredPlanRule } from "../../../../../domain/plan/planner";
+import {
+  type DayTemplate,
+  DEFAULT_LIKED,
+  describeRule,
+  type OverdueParams,
+  type PlanRuleSettings,
+  readiness,
+  type StoredPlanRule,
+} from "../../../../../domain/plan/planner";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
@@ -95,7 +103,17 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
         lead="Every rule is worth points. A rule broken costs its points, so it is broken only when nothing that keeps it scores higher; the extras add a little. The week with the most points wins."
       >
         {mustRules(rules).map((r) => (
-          <SettingRow key={r.type} label={RULE_NAMES[r.type]} description={r.type === "template" ? "Each night as set in Your week above." : describeRule(r)}>
+          <SettingRow
+            key={r.type}
+            label={RULE_NAMES[r.type]}
+            description={
+              r.type !== "template"
+                ? describeRule(r)
+                : r.enabled
+                  ? "Each night as set in Your week above."
+                  : "Off: every night is planned, and any recipe goes on any night."
+            }
+          >
             {"penalty" in r.params && (
               <PenaltySelect
                 label={`${RULE_NAMES[r.type]}: what breaking it costs`}
@@ -111,69 +129,85 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
                 Edit
               </Button>
             )}
-            {r.type !== "template" && (
-              <Switch
-                checked={r.enabled}
-                aria-label={RULE_NAMES[r.type]}
-                disabled={busy}
-                onCheckedChange={(enabled) => void write({ type: r.type, enabled }, "Could not change the rule")}
-              />
-            )}
+            <RuleSwitch
+              label={RULE_NAMES[r.type]}
+              checked={r.enabled}
+              disabled={busy}
+              onChange={(enabled) => void write({ type: r.type, enabled }, "Could not change the rule")}
+            />
           </SettingRow>
         ))}
         <SettingRow
           label={RULE_NAMES.overdue}
-          description="How overdue a dish is: about 1 when it is due, more the longer it is missed. How it is worked out is below."
+          description={
+            overdue.enabled
+              ? "How overdue a dish is: 100 when it is due, more the longer it is missed. How it is worked out is below."
+              : "Off: no dish scores for being due, so nothing comes round on its own."
+          }
         >
-          <span className="text-sm tabular-nums text-fg-subtle">+0 to +5</span>
-        </SettingRow>
-        <SettingRow label="A favourite" description="On top of how due it is.">
-          <PointsSelect
-            label="A favourite"
-            value={extraPoints(liked, liked.params.favourite)}
+          <span className="text-sm tabular-nums text-fg-subtle">+0 to +500</span>
+          <RuleSwitch
+            label={RULE_NAMES.overdue}
+            checked={overdue.enabled}
             disabled={busy}
-            onChange={(favourite) =>
-              void write({ type: "liked", params: { favourite, rated: extraPoints(liked, liked.params.rated) }, enabled: true }, "Could not save the points")
-            }
+            onChange={(enabled) => void write({ type: "overdue", enabled }, "Could not change the rule")}
           />
         </SettingRow>
-        <SettingRow label="Rated four or more" description="For a recipe that is not a favourite.">
-          <PointsSelect
-            label="Rated four or more"
-            value={extraPoints(liked, liked.params.rated)}
-            disabled={busy}
-            onChange={(rated) =>
-              void write(
-                { type: "liked", params: { favourite: extraPoints(liked, liked.params.favourite), rated }, enabled: true },
-                "Could not save the points"
-              )
-            }
-          />
-        </SettingRow>
-        <SettingRow label={RULE_NAMES.season} description="A recipe said for the season the night falls in.">
-          <PointsSelect
-            label="In season"
-            value={extraPoints(rule("season"), rule("season").params.points)}
-            disabled={busy}
-            onChange={(points) => void write({ type: "season", params: { points }, enabled: true }, "Could not save the points")}
-          />
-        </SettingRow>
-        <SettingRow
-          label={RULE_NAMES.shared}
-          description="Uses a fresh food another night needs, so the other half of the bunch gets used. Once, however many nights."
-        >
-          <PointsSelect
-            label="Shared fresh food"
-            value={extraPoints(rule("shared"), rule("shared").params.points)}
-            disabled={busy}
-            onChange={(points) => void write({ type: "shared", params: { points }, enabled: true }, "Could not save the points")}
-          />
-        </SettingRow>
+        {(
+          [
+            { key: "favourite", label: "A favourite", description: "On top of how due it is." },
+            { key: "rated", label: "Rated four or more", description: "For a recipe that is not a favourite." },
+          ] as const
+        ).map(({ key, label, description }) => {
+          // The two share one rule: each switch turns its own points off, or back on at the default.
+          const on = liked.enabled && liked.params[key] > 0;
+          const other = key === "favourite" ? "rated" : "favourite";
+          const otherPoints = liked.enabled ? liked.params[other] : 0;
+          const save = (points: number) =>
+            void write(
+              { type: "liked", params: { ...liked.params, [key]: points, [other]: otherPoints }, enabled: points > 0 || otherPoints > 0 },
+              "Could not save the points"
+            );
+          return (
+            <SettingRow key={key} label={label} description={description}>
+              <PointsSelect label={label} value={on ? liked.params[key] : 0} disabled={busy || !on} onChange={save} />
+              <RuleSwitch label={label} checked={on} disabled={busy} onChange={(next) => save(next ? DEFAULT_LIKED[key] : 0)} />
+            </SettingRow>
+          );
+        })}
+        {(
+          [
+            { type: "season", label: RULE_NAMES.season, description: "A recipe said for the season the night falls in." },
+            {
+              type: "shared",
+              label: RULE_NAMES.shared,
+              description: "Uses a fresh food another night needs, so the other half of the bunch gets used. Once, however many nights.",
+            },
+          ] as const
+        ).map(({ type, label, description }) => {
+          const r = rule(type);
+          return (
+            <SettingRow key={type} label={label} description={description}>
+              <PointsSelect
+                label={label}
+                value={r.params.points}
+                disabled={busy || !r.enabled}
+                onChange={(points) => void write({ type, params: { points }, enabled: true }, "Could not save the points")}
+              />
+              <RuleSwitch
+                label={label}
+                checked={r.enabled}
+                disabled={busy}
+                onChange={(enabled) => void write({ type, enabled }, "Could not change the rule")}
+              />
+            </SettingRow>
+          );
+        })}
       </SettingsPanel>
 
       <SettingsPanel
         title="How what is due is worked out"
-        lead="The longer since you had a dish, against how often you want it, the more points it gets: about 1 when it is due."
+        lead="The longer since you had a dish, against how often you want it, the more points it gets: 100 when it is due."
       >
         <SettingRow label="How often" description="For a recipe no rhythm below covers.">
           <Select
@@ -337,13 +371,13 @@ function Count({ n, to, label }: { n: number; to?: { week?: string[]; shelf?: "t
   );
 }
 
-/** The points an extra gives, as its Select shows them: none when the rule is off. */
-function extraPoints(rule: { enabled: boolean }, points: number): number {
-  return rule.enabled ? points : 0;
+/** A rule's switch at the end of its row: every rule can be turned off. */
+function RuleSwitch({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
+  return <Switch checked={checked} aria-label={label} disabled={disabled} onCheckedChange={onChange} />;
 }
 
-/** What an extra may be worth, in quarter steps. */
-const POINTS = [0, 0.25, 0.5, 0.75, 1, 1.5, 2];
+/** What an extra may be worth, in steps of 25, on overdue's scale of 100 for a dish due. */
+const POINTS = [0, 25, 50, 75, 100, 150, 200];
 
 function PointsSelect({ label, value, disabled, onChange }: { label: string; value: number; disabled: boolean; onChange: (points: number) => void }) {
   const options = (POINTS.includes(value) ? POINTS : [...POINTS, value].sort((a, b) => a - b)).map((points) => ({

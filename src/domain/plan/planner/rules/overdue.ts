@@ -61,7 +61,8 @@ export function rhythmOf(recipe: PlanRecipe, params: OverdueParams, auto: number
  * Pure.
  */
 export function overduePoints(due: number): number {
-  return Math.round(4 * (due <= 1 ? due : 1 + Math.log(due))) / 4;
+  // On a scale of hundreds (row 267): 100 for a dish exactly due, in steps of 25.
+  return Math.round(4 * (due <= 1 ? due : 1 + Math.log(due))) * 25;
 }
 
 function weeksText(weeks: number): string {

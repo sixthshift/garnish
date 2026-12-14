@@ -421,12 +421,25 @@ describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
 
   test("the rules one list, each with its points: what breaking one costs, what an extra adds", () => {
     expect(html).toContain('aria-label="Your week: what breaking it costs"');
-    expect(html).toMatch(/aria-label="Not two weeks running: what breaking it costs"[\s\S]*?>−8</);
-    expect(html).toMatch(/aria-label="Not two nights running: what breaking it costs"[\s\S]*?>−5</);
+    expect(html).toMatch(/aria-label="Not two weeks running: what breaking it costs"[\s\S]*?>−800</);
+    expect(html).toMatch(/aria-label="Not two nights running: what breaking it costs"[\s\S]*?>−500</);
     expect(html).toContain('aria-label="Edit Not two nights running"');
     expect(html).toContain("No cuisine more than twice a week.");
-    expect(html).toContain("+0 to +5");
+    expect(html).toContain("+0 to +500");
     expect(html).not.toContain('aria-label="Move ');
+    // Every rule can be switched off, the week and what is due among them.
+    for (const name of [
+      "Your week",
+      "Not two weeks running",
+      "Vegetarian nights",
+      "Bring back what is due",
+      "A favourite",
+      "Rated four or more",
+      "In season",
+      "Shared fresh food",
+    ]) {
+      expect(html).toMatch(new RegExp(`role="switch"[^>]*aria-label="${name}"`));
+    }
     expect(html.indexOf("Not two weeks running</span>")).toBeLessThan(html.indexOf("Shared fresh food</span>"));
   });
 
