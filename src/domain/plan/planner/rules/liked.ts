@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ScoreRule } from "../rule";
+import { pointsSchema } from "./penalty";
 import type { PlanRecipe } from "./recipe";
 
 // The extras: points for what is in season, what the household likes, and what
@@ -16,9 +17,6 @@ export function seasonOf(date: string): "summer" | "autumn" | "winter" | "spring
   if (month <= 8) return "winter";
   return "spring";
 }
-
-/** Points, in steps of 25 up to 200: what an extra may be worth, on overdue's scale of 100 for a dish due. */
-const pointsSchema = z.number().int().min(0).max(200).multipleOf(25);
 
 export const seasonParamsSchema = z.object({ points: pointsSchema });
 export const likedParamsSchema = z.object({ favourite: pointsSchema, rated: pointsSchema });

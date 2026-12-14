@@ -79,13 +79,32 @@ test("putting the rules back asks first", async () => {
   await waitFor(() => expect(rpc.resetPlanRules).toHaveBeenCalledOnce());
 });
 
-test("a rule's points: what breaking it costs is set beside it, its other settings sent with it", async () => {
+test("a rule's points are typed: saved on Enter or leaving the field, any whole number, its other settings sent with it", async () => {
   const user = userEvent.setup();
   await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
-  await user.click(screen.getByRole("combobox", { name: "Not two nights running: what breaking it costs" }));
-  await user.click(await screen.findByRole("option", { name: "−200" }));
+  const running = screen.getByRole("textbox", { name: "Not two nights running: what breaking it costs" });
+  expect(running).toHaveValue("500");
+  await user.clear(running);
+  await user.type(running, "130");
+  // Nothing is saved while typing.
+  expect(rpc.updatePlanRule).not.toHaveBeenCalled();
+  await user.keyboard("{Enter}");
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
-  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "running", params: { layers: ["mainIngredient"], penalty: 200 } } }]);
+  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "running", params: { layers: ["mainIngredient"], penalty: 130 } } }]);
+
+  // An extra the same way, on leaving the field; something that is not a whole number goes back and saves nothing.
+  const season = screen.getByRole("textbox", { name: "In season" });
+  await user.clear(season);
+  await user.type(season, "40");
+  await user.tab();
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
+  expect(rpc.updatePlanRule.mock.calls[1]).toEqual([{ data: { type: "season", params: { points: 40 }, enabled: true } }]);
+  const shared = screen.getByRole("textbox", { name: "Shared fresh food" });
+  await user.clear(shared);
+  await user.type(shared, "lots");
+  await user.tab();
+  expect(shared).toHaveValue("25");
+  expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2);
   // Nothing to reorder: a rule's points, not its place, say how much it matters.
   expect(screen.queryByRole("button", { name: /^Move / })).toBeNull();
 });

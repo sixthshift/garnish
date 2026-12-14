@@ -24,6 +24,7 @@ export {
 export { DEFAULT_LIKED } from "./rules/liked";
 export type { OverdueParams } from "./rules/overdue";
 export { autoWeeks, overduePoints, rhythmOf } from "./rules/overdue";
+export { MAX_POINTS } from "./rules/penalty";
 export type { PlanRecipe } from "./rules/recipe";
 export type { DayTemplate, TemplateParams } from "./rules/template";
 export { DEFAULT_TEMPLATE, describeDay, WEEKDAY_NAMES } from "./rules/template";

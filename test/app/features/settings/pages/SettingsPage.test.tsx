@@ -421,8 +421,8 @@ describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
 
   test("the rules one list, each with its points: what breaking one costs, what an extra adds", () => {
     expect(html).toContain('aria-label="Your week: what breaking it costs"');
-    expect(html).toMatch(/aria-label="Not two weeks running: what breaking it costs"[\s\S]*?>−800</);
-    expect(html).toMatch(/aria-label="Not two nights running: what breaking it costs"[\s\S]*?>−500</);
+    expect(html).toMatch(/aria-label="Not two weeks running: what breaking it costs"[^>]*value="800"/);
+    expect(html).toMatch(/aria-label="Not two nights running: what breaking it costs"[^>]*value="500"/);
     expect(html).toContain('aria-label="Edit Not two nights running"');
     expect(html).toContain("No cuisine more than twice a week.");
     expect(html).toContain("+0 to +500");

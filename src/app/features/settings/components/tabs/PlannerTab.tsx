@@ -22,7 +22,7 @@ import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 import { DaySheet } from "../planner/DaySheet";
 import { ASKABLE_LAYERS, mustRules, RULE_NAMES, valueLabel, WEEKDAY_NAMES, weekOptions } from "../planner/labels";
-import { PenaltySelect } from "../planner/PenaltySelect";
+import { PointsField } from "../planner/PointsField";
 import { RhythmSheet } from "../planner/RhythmSheet";
 import { type EditableRule, isEditable, RuleSheet } from "../planner/RuleSheet";
 import { WeekStrip } from "../planner/WeekStrip";
@@ -115,7 +115,8 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
             }
           >
             {"penalty" in r.params && (
-              <PenaltySelect
+              <PointsField
+                sign="−"
                 label={`${RULE_NAMES[r.type]}: what breaking it costs`}
                 value={r.params.penalty}
                 disabled={busy || !r.enabled}
@@ -170,7 +171,7 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
             );
           return (
             <SettingRow key={key} label={label} description={description}>
-              <PointsSelect label={label} value={on ? liked.params[key] : 0} disabled={busy || !on} onChange={save} />
+              <PointsField sign="+" label={label} value={on ? liked.params[key] : 0} disabled={busy || !on} onChange={save} />
               <RuleSwitch label={label} checked={on} disabled={busy} onChange={(next) => save(next ? DEFAULT_LIKED[key] : 0)} />
             </SettingRow>
           );
@@ -188,7 +189,8 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
           const r = rule(type);
           return (
             <SettingRow key={type} label={label} description={description}>
-              <PointsSelect
+              <PointsField
+                sign="+"
                 label={label}
                 value={r.params.points}
                 disabled={busy || !r.enabled}
@@ -374,15 +376,4 @@ function Count({ n, to, label }: { n: number; to?: { week?: string[]; shelf?: "t
 /** A rule's switch at the end of its row: every rule can be turned off. */
 function RuleSwitch({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
   return <Switch checked={checked} aria-label={label} disabled={disabled} onCheckedChange={onChange} />;
-}
-
-/** What an extra may be worth, in steps of 25, on overdue's scale of 100 for a dish due. */
-const POINTS = [0, 25, 50, 75, 100, 150, 200];
-
-function PointsSelect({ label, value, disabled, onChange }: { label: string; value: number; disabled: boolean; onChange: (points: number) => void }) {
-  const options = (POINTS.includes(value) ? POINTS : [...POINTS, value].sort((a, b) => a - b)).map((points) => ({
-    value: String(points),
-    label: points === 0 ? "Nothing" : `+${points}`,
-  }));
-  return <Select aria-label={label} options={options} value={String(value)} disabled={disabled} onValueChange={(next) => onChange(Number(next))} />;
 }
