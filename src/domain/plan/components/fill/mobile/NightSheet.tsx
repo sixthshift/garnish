@@ -10,6 +10,7 @@ export function NightSheet({
   busy = false,
   onSwap,
   onClose,
+  children,
 }: {
   /** "Friday · Thai fish curry". */
   title: string;
@@ -17,6 +18,8 @@ export function NightSheet({
   busy?: boolean;
   onSwap: () => void;
   onClose: () => void;
+  /** What follows the breakdown: how the other recipes stack up. */
+  children?: React.ReactNode;
 }) {
   return (
     <Sheet open onOpenChange={(next) => !next && onClose()} size="sm" closable aria-label={`Why ${title}`}>
@@ -24,7 +27,10 @@ export function NightSheet({
         <h2 className="text-base font-medium">{title}</h2>
       </Sheet.Header>
       <Sheet.Body>
-        <NightBreakdown breakdown={breakdown} />
+        <div className="flex flex-col gap-6">
+          <NightBreakdown breakdown={breakdown} />
+          {children}
+        </div>
       </Sheet.Body>
       <Sheet.Footer>
         <Button type="button" variant="outline" intent="neutral" disabled={busy} onClick={onSwap}>

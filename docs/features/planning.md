@@ -212,6 +212,17 @@ Total                                                                0.5
 
 What gave way comes first, since that is what the household looks for, then the rules kept, then the points, most first. The total adds score and tie-break points alike: plain to read, though the chooser compares the score first and turns to the tie-breaks only between weeks level on it. The points are the ones `planWeek` returned above: the server sends each reason's rule and points (`PlanReasonView`), and `breakdown` in `fill.ts` lists and totals them, with the rules' names from `RULE_NAMES` (the same as Settings › Planner's). Nothing is worked out again on the page.
 
+Under it, **How they stack up**: every recipe for that night with the other nights held, in the chooser's own order (`nightChoices` in `week.ts`, through `listNightChoices`, asked for when a night is shown and again whenever the week changes). The chooser compares the rules first, then the due points, and only then the tie-breaks, so each row shows **Due** beside the **Total**, which is what makes the order plain: a dish with the higher total sits lower when it is less due. The recipe there now is marked "On the plan" and always shown; one another night has says "On Tue" and sinks to the foot (the planner puts a recipe on one night only); one that would break a rule here says which, in the rules' words ("pork two nights running"), and sits below every one that keeps them. The first five show, then **Show all**. Pressing a recipe puts it on the night and judges the week again, so the household can pick straight from the list rather than pressing Swap until it comes round. Tuesday's, from the production backup:
+
+```
+                                        Due   Total
+Beef Bulgogi Rice Bowls    On the plan  2.75  5.75
+Teriyaki Salmon with Sesame Greens      2.25  2.75
+Crispy Fish Tacos with Pickled Onion    1.75  6.75
+Shakshuka                               1.75  4.25
+Mapo Tofu   pork two nights running     2.25  2.25
+```
+
 ### ④ Next best week
 
 The server sent the next best weeks too, each a different set of recipes (the same recipes on other nights is not another week). **Next best week** steps through them without asking the server again:
@@ -443,7 +454,7 @@ src/domain/plan/routes/                 plan.ts (/plan), planIndex.ts (the week)
 src/domain/plan/pages/                  PlanPage.tsx, PlanFillPage.tsx
 src/domain/plan/components/week/        the week page: mobile/, desktop/, the add form, the shelf, Choose…, ServingsSheet,
                                         AddWeekToShoppingButton
-src/domain/plan/components/fill/        Plan the week: WeekStep.tsx, ReadyStep.tsx, NightBreakdown.tsx with
+src/domain/plan/components/fill/        Plan the week: WeekStep.tsx, ReadyStep.tsx, NightBreakdown.tsx and NightChoices.tsx with
                                         mobile/NightSheet.tsx and desktop/NightPanel.tsx; fill.ts (reason lines,
                                         the breakdown, sessionEntries); plannerPrefs.ts (how many are eating)
 src/app/features/settings/components/tabs/PlannerTab.tsx   Settings › Planner

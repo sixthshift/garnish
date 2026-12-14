@@ -62,10 +62,27 @@ const planned = {
   proven: true,
 };
 
+const choice = (recipe: RecipeSummary, due: number, total: number, more: { current?: boolean; elsewhere?: string; breaks?: string[] } = {}) => ({
+  recipeId: recipe.id,
+  current: more.current ?? false,
+  due,
+  total,
+  elsewhere: more.elsewhere ?? null,
+  breaks: more.breaks ?? [],
+});
+// Monday: Dal there; Pie less due; Lamb more due but beef two nights running; Kofta is Tuesday's.
+const mondayChoices = [
+  choice(dal, 1.5, 1.5, { current: true }),
+  choice(pie, 1, 2),
+  choice(lamb, 2.5, 2.5, { breaks: ["Lamb two nights running"] }),
+  choice(kofta, 3, 4, { elsewhere: "2026-11-03" }),
+];
+
 const fns = vi.hoisted(() => ({
   planTheWeek: vi.fn(),
   swapPlanNight: vi.fn(),
   judgePlanWeek: vi.fn(),
+  listNightChoices: vi.fn(),
   applyPlanProposal: vi.fn(async () => []),
   addPlanWeekToShopping: vi.fn(async () => ({ added: 3, meals: 3, skipped: 0 })),
 }));
@@ -85,6 +102,7 @@ vi.mock("../../../../src/api/rpc/planner", () => ({
   planTheWeek: fns.planTheWeek,
   swapPlanNight: fns.swapPlanNight,
   judgePlanWeek: fns.judgePlanWeek,
+  listNightChoices: fns.listNightChoices,
   applyPlanProposal: fns.applyPlanProposal,
 }));
 
@@ -93,6 +111,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-10-31T10:00:00"));
   for (const fn of Object.values(fns)) fn.mockClear();
   fns.planTheWeek.mockResolvedValue(planned);
+  fns.listNightChoices.mockResolvedValue(mondayChoices);
   window.localStorage.clear();
 });
 afterEach(() => vi.useRealTimers());
@@ -124,8 +143,7 @@ test("a phone: a night's reasons open its breakdown in a sheet, each rule with i
   expect(within(sheet).getByText("Mon · Dal")).toBeInTheDocument();
   expect(within(sheet).getByText("Bring back what is due")).toBeInTheDocument();
   expect(within(sheet).getByText("+1.5")).toBeInTheDocument();
-  expect(within(sheet).getByRole("rowheader", { name: "Total" })).toBeInTheDocument();
-  expect(within(sheet).getByText("1.5")).toBeInTheDocument();
+  expect(within(sheet).getByRole("rowheader", { name: "Total" }).closest("tr")?.textContent).toBe("Total1.5");
   await user.click(within(sheet).getByRole("button", { name: "Swap" }));
   await waitFor(() => expect(fns.swapPlanNight).toHaveBeenCalledTimes(1));
   expect((fns.swapPlanNight.mock.calls[0] as unknown as [{ data: { date: string } }])[0].data.date).toBe("2026-11-02");
@@ -246,4 +264,34 @@ test("a retry after the shopping list failed does not write the week twice", asy
   await user.click(screen.getByRole("button", { name: "Add 4 to the plan" }));
   await waitFor(() => expect(fns.addPlanWeekToShopping).toHaveBeenCalledTimes(2));
   expect(fns.applyPlanProposal).toHaveBeenCalledTimes(1);
+});
+
+test("how the others stack up on a night: due beside the total, why each lost, and one pressed goes on the night", async () => {
+  fns.judgePlanWeek.mockResolvedValue({ nights: [night("2026-11-02", pie), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] });
+  await open("desktop");
+  const user = userEvent.setup();
+  const panel = screen.getByRole("complementary", { name: "Why this night" });
+  const table = await within(panel).findByRole("table", { name: /Every recipe for this night/ });
+  expect(fns.listNightChoices).toHaveBeenLastCalledWith({
+    data: {
+      monday: MONDAY,
+      today: "2026-10-31",
+      nights: [
+        { date: "2026-11-02", recipeId: dal.id },
+        { date: "2026-11-03", recipeId: kofta.id },
+        { date: "2026-11-07", recipeId: lamb.id },
+      ],
+      date: "2026-11-02",
+    },
+  });
+  const rows = within(table).getAllByRole("row").slice(1);
+  expect(rows.map((row) => row.textContent)).toEqual(["DalOn the plan1.51.5", "Pie12", "LambLamb two nights running2.52.5", "KoftaOn Tue34"]);
+  // Neither the one there nor another night's can be pressed.
+  expect(within(table).queryByRole("button", { name: /Dal/ })).toBeNull();
+  expect(within(table).queryByRole("button", { name: /Kofta/ })).toBeNull();
+  await user.click(within(table).getByRole("button", { name: "Put Pie on this night" }));
+  await waitFor(() => expect(fns.judgePlanWeek).toHaveBeenCalledTimes(1));
+  expect((fns.judgePlanWeek.mock.calls[0] as unknown as [{ data: { nights: { recipeId: string }[] } }])[0].data.nights[0]!.recipeId).toBe(pie.id);
+  expect(await within(panel).findByText("Mon · Pie")).toBeInTheDocument();
+  await waitFor(() => expect(fns.listNightChoices).toHaveBeenCalledTimes(2));
 });

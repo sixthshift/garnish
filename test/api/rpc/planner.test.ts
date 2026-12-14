@@ -7,6 +7,7 @@ import { addPlanEntry, listPlanWeek } from "../../../src/api/rpc/plan";
 import {
   applyPlanProposal,
   judgePlanWeek,
+  listNightChoices,
   listPlanRules,
   planTheWeek,
   reorderPlanRules,
@@ -69,6 +70,11 @@ test("swap a night with the others held; judge the week again with a night off",
   expect(swapped?.nights.map((n) => n.recipeId)).toEqual([c.id, b.id]);
   const judged = await callServerFn(judgePlanWeek, { monday: MONDAY, today: TODAY, nights: [nights[1]!] });
   expect(judged.nights.map((n) => n.date)).toEqual(["2026-12-15"]);
+  // Monday's choices: every recipe, A marked as there, B as Tuesday's.
+  const choices = await callServerFn(listNightChoices, { monday: MONDAY, today: TODAY, nights, date: MONDAY });
+  expect(choices.map((choice) => choice.recipeId).sort()).toEqual([a.id, b.id, c.id].sort());
+  expect(choices.find((choice) => choice.current)?.recipeId).toBe(a.id);
+  expect(choices.find((choice) => choice.recipeId === b.id)?.elsewhere).toBe("2026-12-15");
 });
 
 test("a planned week is written whole: the dinners at the head count, the nights off as lines", async () => {

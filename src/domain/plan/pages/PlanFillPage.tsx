@@ -3,9 +3,9 @@ import { Muted } from "@sixthshift/design-system/muted";
 import { toast } from "@sixthshift/design-system/overlay";
 import { Steps } from "@sixthshift/design-system/steps";
 import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { addPlanWeekToShopping } from "../../../api/rpc/plan";
-import { applyPlanProposal, judgePlanWeek, type PlanWeekView, swapPlanNight } from "../../../api/rpc/planner";
+import { applyPlanProposal, judgePlanWeek, listNightChoices, type PlanWeekView, swapPlanNight } from "../../../api/rpc/planner";
 import { Page, PageHeader } from "../../../components/Page";
 import { weekAddedMessage } from "../../../lib/shopping";
 import { browserStorage } from "../../../lib/storage";
@@ -14,10 +14,12 @@ import { useLayout } from "../../../lib/useLayout";
 import { NightPanel } from "../components/fill/desktop/NightPanel";
 import { breakdown, keptNights, type ReasonView, sessionEntries } from "../components/fill/fill";
 import { NightSheet } from "../components/fill/mobile/NightSheet";
+import { NightChoices } from "../components/fill/NightChoices";
 import { readServings, writeServings } from "../components/fill/plannerPrefs";
 import { ReadyStep } from "../components/fill/ReadyStep";
 import { WeekStep, WeekStepEmpty } from "../components/fill/WeekStep";
 import { dayParts, weekLabel } from "../plan";
+import type { NightChoice } from "../planner";
 
 const route = getRouteApi("/plan/fill");
 
@@ -132,6 +134,46 @@ export function PlanFillPage() {
       ? null
       : { title: `${dayParts(dates[shown]!).weekday} · ${shownRecipe.name}`, breakdown: breakdown(week.reasons[dates[shown]!] ?? []) };
 
+  // How the other recipes stack up on the night shown, asked for again whenever the night or the week changes.
+  const choicesKey = shownNight === null || shown === null ? null : `${dates[shown]} ${week.chosen.join(",")}`;
+  const [choices, setChoices] = useState<{ key: string; list: NightChoice[] } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: choicesKey stands for everything the call reads, the night and the week
+  useEffect(() => {
+    if (choicesKey === null || shown === null) return;
+    let live = true;
+    listNightChoices({ data: { monday, today, nights: keptNights(dates, week.chosen), date: dates[shown]! } })
+      .then((list) => live && setChoices({ key: choicesKey, list }))
+      .catch(() => live && setChoices({ key: choicesKey, list: [] }));
+    return () => {
+      live = false;
+    };
+  }, [choicesKey]);
+
+  // Put a recipe from the list on the night shown, and judge the week again with it there.
+  const pick = async (index: number, recipeId: string) => {
+    const chosen = week.chosen.map((id, i) => (i === index ? recipeId : id));
+    setWeek({ ...week, chosen });
+    setSkips({ ...skips, [dates[index]!]: [] });
+    setBusy(true);
+    try {
+      show(await judgePlanWeek({ data: { monday, today, nights: keptNights(dates, chosen) } }), chosen);
+    } catch (error) {
+      toastError("Couldn't judge the week again", error);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const stackUp =
+    shown === null ? null : (
+      <NightChoices
+        key={dates[shown]}
+        choices={choices !== null && choices.key === choicesKey ? choices.list : null}
+        name={(id) => byId.get(id)?.name ?? "A recipe no longer in the library"}
+        busy={busy}
+        onPick={(recipeId) => void pick(shown, recipeId)}
+      />
+    );
+
   const { entries, lines } = sessionEntries(dates, week.chosen, nightsOff);
   const brokenNights = dates.filter((date, i) => week.chosen[i] !== null && (week.reasons[date] ?? []).some((r) => r.broken)).length;
 
@@ -214,7 +256,11 @@ export function PlanFillPage() {
                 onNightOff={(index, off) => void nightOff(index, off)}
                 onExplain={setExplaining}
               />
-              {desktop && <NightPanel night={shownNight} busy={busy} onSwap={() => shown !== null && void swap(shown)} />}
+              {desktop && (
+                <NightPanel night={shownNight} busy={busy} onSwap={() => shown !== null && void swap(shown)}>
+                  {stackUp}
+                </NightPanel>
+              )}
             </div>
           )}
           {!desktop && shownNight !== null && shown !== null && (
@@ -224,7 +270,9 @@ export function PlanFillPage() {
               busy={busy}
               onSwap={() => void swap(shown)}
               onClose={() => setExplaining(null)}
-            />
+            >
+              {stackUp}
+            </NightSheet>
           )}
           {(brokenNights > 0 || week.weekBroken.length > 0) && (
             <div className="flex flex-col gap-1 text-sm" role="status">

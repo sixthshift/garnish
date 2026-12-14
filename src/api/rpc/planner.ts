@@ -9,7 +9,9 @@ import {
   type ChosenWeek,
   judgePlannedWeek,
   mealName,
+  type NightChoice,
   type NightOff,
+  nightChoices,
   PLAN_RULE_TYPES,
   type PlanRecipe,
   planRuleSchema,
@@ -138,6 +140,12 @@ export const swapPlanNight = createServerFn({ method: "POST" })
     const week = swapPlannedNight(inputFor(data.monday, data.today), data.nights, data.date, data.skip);
     return week === null ? null : weekView(week);
   });
+
+/** How every recipe stacks up on one night, the others held, in the chooser's order: the recipe there now marked, each with its due points, its total and why it lost. */
+export const listNightChoices = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(PlanWeekInput.extend({ nights: ChosenNights, date: isoDate }))
+  .handler(async ({ data }): Promise<NightChoice[]> => nightChoices(inputFor(data.monday, data.today), data.nights, data.date));
 
 // --- Writing a planned week -------------------------------------------------
 

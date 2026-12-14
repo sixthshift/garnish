@@ -28,5 +28,5 @@ export type { DayTemplate, TemplateParams } from "./rules/template";
 export { DEFAULT_TEMPLATE, describeDay, WEEKDAY_NAMES } from "./rules/template";
 export type { SimulationInput, SimulationReport } from "./simulate";
 export { simulate, simulationLines } from "./simulate";
-export type { ChosenNightFact, NightOff, PlanEntryFact, PlanInput, PlannedWeek } from "./week";
-export { HISTORY_DAYS, judgePlannedWeek, openNights, planWeek, snapshotFor, swapPlannedNight } from "./week";
+export type { ChosenNightFact, NightChoice, NightOff, PlanEntryFact, PlanInput, PlannedWeek } from "./week";
+export { HISTORY_DAYS, judgePlannedWeek, nightChoices, openNights, planWeek, snapshotFor, swapPlannedNight } from "./week";

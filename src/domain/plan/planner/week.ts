@@ -137,3 +137,60 @@ export function swapPlannedNight(input: PlanInput, chosen: readonly ChosenNightF
   const candidates = ranked.filter((w) => recipeOn(w) !== current?.recipeId && !elsewhere.has(recipeOn(w)));
   return candidates.find((w) => !skip.includes(recipeOn(w))) ?? candidates[0] ?? ranked.find((w) => recipeOn(w) !== current?.recipeId) ?? null;
 }
+
+/**
+ * How one recipe stacks up on a night, the rest of the week held: its "due"
+ * points (the score tier, which the chooser compares first), its total on the
+ * night (score and tie-breaks together), and why it is not the one there: on
+ * another night already, a rule it would break, or nothing beyond its points.
+ */
+export type NightChoice = {
+  recipeId: string;
+  /** True for the recipe on the night now. */
+  current: boolean;
+  due: number;
+  total: number;
+  /** The other night it is on, `YYYY-MM-DD`, when it is. */
+  elsewhere: string | null;
+  /** What it would break here, in the rules' words; empty when nothing. */
+  breaks: string[];
+};
+
+/**
+ * Every recipe for one night with the other nights held as they are, in the
+ * chooser's own order (the same comparison as the week's, so the first that is
+ * not on the night now is what Swap offers, unless another night has it). The
+ * recipe on the night now is in the list, marked, for comparison. Pure.
+ */
+export function nightChoices(input: PlanInput, chosen: readonly ChosenNightFact[], date: string): NightChoice[] {
+  const { snapshot } = snapshotFor(input);
+  const rules = rulesFrom(input.rules);
+  const current = chosen.find((night) => night.date === date);
+  if (!current) return [];
+  const week = judgeWeek(snapshot, rules, nightsOf(input, chosen));
+  const held = new Map(chosen.filter((night) => night.date !== date).map((night) => [night.recipeId, night.date]));
+  const ownBroken = new Set(week.broken.filter((b) => b.slot === null).map((b) => b.rule));
+  const ranked = [week, ...swapChoices(snapshot, rules, week, { date, meal: "dinner" })].sort(compareWeeks);
+  return ranked.flatMap((w) => {
+    const night = w.nights.find((n) => n.slot.date === date);
+    if (!night) return [];
+    const points = (tier: "score" | "tiebreak") => night.reasons.filter((r) => r.tier === tier).reduce((sum, r) => sum + (r.points ?? 0), 0);
+    const elsewhere = held.get(night.recipe.id) ?? null;
+    const breaks = [
+      // "Already on this week" is said by `elsewhere`.
+      ...night.reasons.filter((r) => r.broken && r.rule !== "once").map((r) => r.text),
+      // A rule about the whole week this choice breaks and the week as it stands does not.
+      ...w.broken.filter((b) => b.slot === null && !ownBroken.has(b.rule)).map((b) => b.reason),
+    ];
+    return [
+      {
+        recipeId: night.recipe.id,
+        current: night.recipe.id === current.recipeId,
+        due: points("score"),
+        total: points("score") + points("tiebreak"),
+        elsewhere,
+        breaks,
+      },
+    ];
+  });
+}

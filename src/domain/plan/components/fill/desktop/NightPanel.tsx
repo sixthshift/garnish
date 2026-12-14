@@ -9,11 +9,14 @@ export function NightPanel({
   night,
   busy = false,
   onSwap,
+  children,
 }: {
   /** The night shown, or null when none is (every night off). */
   night: { title: string; breakdown: Breakdown } | null;
   busy?: boolean;
   onSwap: () => void;
+  /** What follows the breakdown: how the other recipes stack up. */
+  children?: React.ReactNode;
 }) {
   return (
     <aside className="sticky top-4" aria-label="Why this night">
@@ -29,6 +32,7 @@ export function NightPanel({
               </Button>
             </div>
             <NightBreakdown breakdown={night.breakdown} />
+            {children}
           </>
         )}
       </Card>

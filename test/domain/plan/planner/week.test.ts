@@ -5,6 +5,7 @@ import {
   DEFAULT_PLAN_RULES,
   DEFAULT_TEMPLATE,
   judgePlannedWeek,
+  nightChoices,
   openNights,
   type PlanInput,
   planWeek,
@@ -125,4 +126,32 @@ test("the week as the household left it, judged again: a night taken off, a rule
   ]);
   expect(judged.nights.map((n) => n.recipe.id)).toEqual(["ragu", "stew"]);
   expect(judged.broken.map((b) => b.rule)).toEqual(["running", "running"]);
+});
+
+test("how every recipe stacks up on a night, the others held: the chooser's order, each with its due points and total, and why it lost", () => {
+  const recipes = [
+    planRecipe("A", { lastMade: "2026-03-01", facets: { mainIngredient: ["beef"] } }),
+    planRecipe("B", { lastMade: "2026-05-01" }),
+    planRecipe("C", { lastMade: "2026-07-01" }),
+    // The most overdue of all, and beef.
+    planRecipe("D", { lastMade: "2026-02-01", facets: { mainIngredient: ["beef"] } }),
+  ];
+  const rules = DEFAULT_PLAN_RULES.filter((r) => r.type !== "template" && r.type !== "new");
+  const input: PlanInput = { monday: MON, today: "2026-12-13", recipes, entries: [], cooks: [], rules };
+  const chosen = [
+    { date: "2026-12-14", recipeId: "b" },
+    { date: "2026-12-15", recipeId: "a" },
+  ];
+  const choices = nightChoices(input, chosen, "2026-12-14");
+  // B is there and keeps every rule; C less due; D more due than either, but beef the night before Tuesday's beef; A is Tuesday's.
+  expect(choices.map((c) => c.recipeId)).toEqual(["b", "c", "d", "a"]);
+  const [b, c, d, a] = choices;
+  expect(b).toMatchObject({ current: true, elsewhere: null, breaks: [] });
+  expect(c).toMatchObject({ current: false, elsewhere: null, breaks: [] });
+  expect(c!.due).toBeLessThan(b!.due);
+  expect(d!.due).toBeGreaterThan(b!.due);
+  expect(d!.breaks).toEqual([expect.stringMatching(/two nights running/)]);
+  expect(a).toMatchObject({ elsewhere: "2026-12-15" });
+  expect(b!.total).toBeGreaterThanOrEqual(b!.due);
+  expect(nightChoices(input, chosen, "2026-12-16")).toEqual([]);
 });
