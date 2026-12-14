@@ -29,6 +29,8 @@ export type RecipeViewData = { recipe: Recipe; timeline: TimelineEvent[]; subRec
 export const recipeIndex = createRoute({
   getParentRoute: () => recipe,
   path: "/",
+  // Another recipe is another page: the router would keep this one mounted and its state seeded from the first recipe (decisions.md row 271).
+  remountDeps: ({ params }) => params.slug,
   validateSearch: RecipeViewSearch,
   // Cooking, the page draws its own one-line header in place of the bars.
   staticData: { fullscreen: (search) => search.cooking === true },

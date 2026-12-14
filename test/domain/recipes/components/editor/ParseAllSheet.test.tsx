@@ -83,9 +83,10 @@ describe("unparsedIndices and needsParseAll", () => {
 });
 
 describe("parseAllRows", () => {
-  test("reads every unparsed row, keyed by its position", () => {
-    const rows = parseAllRows(unparsed().parts[0]!.ingredients, vocabulary);
-    expect(rows.map((row) => row.key)).toEqual(["0", "1", "2"]);
+  test("reads every unparsed row, keyed by its id", () => {
+    const ingredients = unparsed().parts[0]!.ingredients;
+    const rows = parseAllRows(ingredients, vocabulary);
+    expect(rows.map((row) => row.key)).toEqual(ingredients.map((row) => row.id));
     expect(rows[0]!.originalText).toBe("200 g flour");
     // The known food and unit resolve; the unknown one is only proposed.
     expect(rows[0]!.food.kind).toBe("existing");
@@ -94,10 +95,11 @@ describe("parseAllRows", () => {
     expect(rows[1]!.foodText).toBe("almond meal");
   });
 
-  test("keys stay the row's position even when earlier rows are already parsed", () => {
+  test("only the unparsed rows, by id; a row without one by its position", () => {
     const base = emptyDraft();
-    const mixed = { ...base, parts: [{ ...base.parts[0]!, ingredients: [matchedRow(), textRow("200 g flour")] }] };
-    expect(parseAllRows(mixed.parts[0]!.ingredients, vocabulary).map((row) => row.key)).toEqual(["1"]);
+    const text = textRow("200 g flour");
+    const mixed = { ...base, parts: [{ ...base.parts[0]!, ingredients: [matchedRow(), text, { ...textRow("1 egg"), id: undefined }] }] };
+    expect(parseAllRows(mixed.parts[0]!.ingredients, vocabulary).map((row) => row.key)).toEqual([text.id, "#2"]);
   });
 });
 
@@ -127,6 +129,18 @@ describe("applyParsedRows", () => {
     const next = applyParsedRows(draft, 0, rows, new Map([["almond meal", almond]]), new Map());
     expect(next.parts[0]!.ingredients[1]!.food?.name).toBe("almond meal");
     expect(next.parts[0]!.ingredients[1]!.quantity).toBe(100);
+  });
+
+  test("a row deleted while the sheet was open takes nothing, and the rows after it keep their own parse (decisions.md row 271)", () => {
+    const draft = unparsed();
+    const rows = parseAllRows(draft.parts[0]!.ingredients, vocabulary);
+    // The first row is deleted in the editor behind the sheet before Apply.
+    const after = { ...draft, parts: [{ ...draft.parts[0]!, ingredients: draft.parts[0]!.ingredients.slice(1) }] };
+    const next = applyParsedRows(after, 0, rows, new Map(), new Map());
+    expect(next.parts[0]!.ingredients.map((row) => row.originalText)).toEqual(["100 g almond meal", after.parts[0]!.ingredients[1]!.originalText]);
+    // The flour's parse went with its row rather than onto the almond meal.
+    expect(next.parts[0]!.ingredients[0]!.food).toBeNull();
+    expect(next.parts[0]!.ingredients[0]!.quantity).toBe(after.parts[0]!.ingredients[0]!.quantity);
   });
 
   test("no rows, or an out-of-range part, changes nothing", () => {

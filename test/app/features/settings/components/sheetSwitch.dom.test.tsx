@@ -9,6 +9,7 @@ import { expect, test } from "vitest";
 import { FoodEditSheet } from "../../../../../src/app/features/settings/components/food/FoodEditSheet";
 import { UnitEditSheet } from "../../../../../src/app/features/settings/components/UnitEditSheet";
 import { EditSheet } from "../../../../../src/components/ui/EditSheet";
+import { EditNoteSheet } from "../../../../../src/domain/notebook/components/EditNoteSheet";
 import type { Aisle, FoodRow, Unit } from "../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../helpers/dom";
 
@@ -105,4 +106,15 @@ test("a food's sheet shows the second food's name", async () => {
     />
   );
   await switchesFrom("Butter", "Coriander");
+});
+
+test("a note's sheet shows the second note's text, so Save does not write the first's over it", async () => {
+  const note = (id: string, name: string) => ({ id, name, text: name, createdAt: "2026-12-14T00:00:00.000Z", updatedAt: "2026-12-14T00:00:00.000Z" });
+  await renderInRouter(
+    <Page
+      items={[note("n1", "Buy saffron"), note("n2", "Sharpen knives")]}
+      sheet={(item) => <EditNoteSheet note={item as never} onSave={() => {}} onCancel={() => {}} />}
+    />
+  );
+  await switchesFrom("Buy saffron", "Sharpen knives");
 });

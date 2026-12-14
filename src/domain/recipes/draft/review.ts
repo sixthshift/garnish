@@ -125,11 +125,12 @@ export function needsParseAll(part: DraftPart): boolean {
 
 /**
  * Every unparsed row of `ingredients` read against the vocabulary, as review
- * rows keyed by the row's position — which is what `applyParsedRows` patches
- * by, so the key has to stay the index and not the row's id. Pure.
+ * rows keyed by the row's id (`#<index>` for one without), which is what
+ * `applyParsedRows` patches by: the editor stays usable behind the sheet, so a
+ * row deleted or moved meanwhile must not hand its parse to its neighbour. Pure.
  */
 export function parseAllRows(ingredients: readonly DraftIngredient[], vocabulary: { units: readonly Unit[]; foods: readonly FoodRow[] }): IngredientReview[] {
-  return unparsedIndices(ingredients).map((index) => parseRowFor(ingredients[index]!.originalText ?? "", vocabulary, String(index)));
+  return unparsedIndices(ingredients).map((index) => parseRowFor(ingredients[index]!.originalText ?? "", vocabulary, ingredients[index]!.id ?? `#${index}`));
 }
 
 /**
@@ -145,10 +146,12 @@ export function applyParsedRows(
   createdUnits: ReadonlyMap<string, Unit>
 ): RecipeDraft {
   let next = draft;
+  const ingredients = draft.parts[pi]?.ingredients ?? [];
   for (const row of rows) {
-    const index = Number(row.key);
+    // By id where the row has one, so a row deleted or moved since the parse is found where it is now, or not at all.
+    const index = row.key.startsWith("#") ? Number(row.key.slice(1)) : ingredients.findIndex((ingredient) => ingredient.id === row.key);
     const patch = parsedRowPatch(row, createdFoods, createdUnits);
-    if (!Number.isInteger(index) || patch === null) continue;
+    if (!Number.isInteger(index) || index < 0 || patch === null) continue;
     next = updateIngredient(next, pi, index, patch);
   }
   return next;

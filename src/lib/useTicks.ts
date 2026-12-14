@@ -59,6 +59,10 @@ export function useAnyTicked(recipeId: string): boolean {
     return storage ? anyTicked(storage, recipeId) : false;
   }, [recipeId]);
   const [any, setAny] = useState(snapshot);
-  useEffect(() => subscribeTicks(() => setAny(snapshot())), [snapshot]);
+  // Read again when the recipe changes, as useTimers does: a page kept mounted from one recipe to another must not show the first one's.
+  useEffect(() => {
+    setAny(snapshot());
+    return subscribeTicks(() => setAny(snapshot()));
+  }, [snapshot]);
   return any;
 }

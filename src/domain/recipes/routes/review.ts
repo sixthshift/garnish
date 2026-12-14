@@ -18,6 +18,8 @@ export type ReviewData = { recipe: Recipe; session: CookSession | null; suggesti
 export const recipeReview = createRoute({
   getParentRoute: () => recipe,
   path: "review",
+  // Another recipe is another page: the router would keep this one mounted and its state seeded from the first recipe (decisions.md row 271).
+  remountDeps: ({ params }) => params.slug,
   staticData: { hideNav: true },
   loader: async ({ params }): Promise<ReviewData> => {
     const recipe = await getRecipe({ data: { slug: params.slug } });

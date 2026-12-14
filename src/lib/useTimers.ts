@@ -138,7 +138,11 @@ export function useTimers(recipeId: string): TimersApi {
   const [stored, setStored] = useState<Timer[]>(() => timersSnapshot(recipeId));
   const [now, setNow] = useState(() => Date.now());
 
-  useEffect(() => subscribeTimers(() => setStored(timersSnapshot(recipeId))), [recipeId]);
+  // Read again when the recipe changes, not only on the next write: a page kept mounted from one recipe to another (a sub-recipe's link) must not show the first one's timers.
+  useEffect(() => {
+    setStored(timersSnapshot(recipeId));
+    return subscribeTimers(() => setStored(timersSnapshot(recipeId)));
+  }, [recipeId]);
 
   const running = stored.some((timer) => timer.endsAt !== null);
   useEffect(() => {

@@ -29,6 +29,8 @@ export const planFill = createRoute({
   // A task finished with Add or Cancel: the phone's tab bar steps aside.
   staticData: { hideNav: true },
   loaderDeps: ({ search: { week } }) => ({ week }),
+  // Another week is another session: the page holds the first week's choices otherwise, and Add would write them onto the new dates (decisions.md row 271).
+  remountDeps: ({ loaderDeps }) => loaderDeps.week,
   loader: async ({ deps }): Promise<PlanFillData> => {
     const today = todayIso();
     const monday = weekMonday(deps.week ?? addDays(today, 7), today);

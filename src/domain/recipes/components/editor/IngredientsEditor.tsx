@@ -65,6 +65,8 @@ export function IngredientsEditor({
   // Pasted text with no model to read it starts in the first part's box (decisions.md row 203).
   const pasted = useContext(PastedTextContext);
   const [parseAllOpen, setParseAllOpen] = useState(false);
+  // Bumped when Parse all applies: its rows are patched in place, so each mounts afresh to read its new food rather than keep its text-only fields.
+  const [parsedAll, setParsedAll] = useState(0);
   // The whole food vocabulary, loaded once the bulk sheet opens or the list is
   // empty and showing its inline entry: parsing a pasted block needs every
   // food, not the query-by-query slice a row's combobox asks for.
@@ -144,7 +146,18 @@ export function IngredientsEditor({
           </div>
         </Message>
       )}
-      <ParseAllSheet open={parseAllOpen} onOpenChange={setParseAllOpen} draft={draft} pi={pi} units={units} disabled={disabled} onChange={onChange} />
+      <ParseAllSheet
+        open={parseAllOpen}
+        onOpenChange={setParseAllOpen}
+        draft={draft}
+        pi={pi}
+        units={units}
+        disabled={disabled}
+        onChange={(next) => {
+          setParsedAll((n) => n + 1);
+          onChange(next);
+        }}
+      />
       <BulkAddSheet<IngredientReview> open={bulkOpen} onOpenChange={setBulkOpen} itemName="ingredient" disabled={disabled} review={review} />
       <Card variant="elevated" size="sm">
         <EmptyBoundary
@@ -172,8 +185,8 @@ export function IngredientsEditor({
             onRemove={(_, ii) => onChange(removeIngredient(draft, pi, ii))}
             renderItem={(row, ii, reorder) => (
               <IngredientEditRow
-                // A row Check fills (Add, Pick) mounts afresh, so its fields read the new food.
-                key={`${row.id ?? ii}:${(row.id && check?.revisions[row.id]) || 0}`}
+                // A row Check fills (Add, Pick) or Parse all applies to mounts afresh, so its fields read the new food.
+                key={`${row.id ?? ii}:${(row.id && check?.revisions[row.id]) || 0}:${parsedAll}`}
                 ingredient={row}
                 pi={pi}
                 ii={ii}

@@ -17,6 +17,8 @@ export type EditRecipeData = { recipe: Recipe; units: Unit[]; tags: Tag[] };
 export const recipeEdit = createRoute({
   getParentRoute: () => recipe,
   path: "edit",
+  // Another recipe is another page: the router would keep this one mounted and its state seeded from the first recipe (decisions.md row 271).
+  remountDeps: ({ params }) => params.slug,
   validateSearch: EditRecipeSearch,
   // A task finished with Save or Cancel: the phone tab bar steps aside (decision 143).
   staticData: { hideNav: true },
