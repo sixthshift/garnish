@@ -200,7 +200,7 @@ Things to notice:
 
 On the page each night shows its kept reasons, must first, at most two ("Friday is fish or seafood · Last had 4 days ago, wanted every 2 weeks"), and anything broken on a line of its own (`reasonLine`, `brokenLine` in `components/fill/fill.ts`). Over the week: "Planned by your rules. Swap any you don't fancy.", with **your rules** linking to Settings › Planner.
 
-That line opens the night's **breakdown**: every reason above with the name of the rule that gave it and its points, grouped in the order the chooser decides. On a phone it is a sheet from the bottom with Swap at the foot; on a desktop it is a panel beside the list, showing the first night until another is chosen, so the household can step through the week with it open. Friday's reads:
+Pressing the row (anywhere but the recipe's name, which opens the recipe, and its buttons) opens the night's **breakdown**: every reason above with the name of the rule that gave it and its points, grouped in the order the chooser decides. On a phone it is a sheet from the bottom with Swap at the foot; on a desktop it is a panel beside the list, showing the first night until another is chosen, so the household can step through the week with it open. Friday's reads:
 
 ```
 Fri · Lemon fish with greens

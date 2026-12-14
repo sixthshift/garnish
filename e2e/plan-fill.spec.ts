@@ -42,7 +42,10 @@ test("the rules plan a week; a night off and back; the week is added to the plan
 
 test("a night's reasons open how the rules judged it: each rule's name and points", async ({ page, open }) => {
   await open(`/plan/fill?week=${farMonday()}`);
-  await page.getByRole("button", { name: /^Why Tue/ }).click();
+  // Anywhere on the row: here the day's name, pressed where it is drawn.
+  const tue = await page.getByText("Tue", { exact: true }).boundingBox();
+  if (!tue) throw new Error("Tuesday is not drawn");
+  await page.mouse.click(tue.x + tue.width / 2, tue.y + tue.height / 2);
   // A phone's sheet or a desktop's panel: the same breakdown either way.
   await expect(page.getByRole("heading", { level: 2, name: /^Tue · / })).toBeVisible();
   await expect(page.getByRole("region", { name: "Score" })).toBeVisible();

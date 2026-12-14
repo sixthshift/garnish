@@ -13,9 +13,10 @@ import { brokenLine, type ReasonView, reasonLine } from "./fill";
  * The week the rules planned (decisions.md row 264): every open night in date
  * order with the recipe on it and why, Swap for its next best with the others
  * held, Night off to leave it empty; the template's own nights off as they
- * will be written. A night that breaks a rule says which, under it. Its line
- * of reasons opens the night's breakdown (`onExplain`): a sheet on a phone, the
- * panel beside the list on a desktop, where `selected` marks the night shown.
+ * will be written. A night that breaks a rule says which, under it. A press
+ * anywhere on the row but its recipe's link and buttons opens the night's
+ * breakdown (`onExplain`): a sheet on a phone, the panel beside the list on a
+ * desktop, where `selected` marks the night shown.
  */
 export function WeekStep({
   dates,
@@ -73,33 +74,44 @@ export function WeekStep({
           const broken = off ? null : brokenLine(why);
           const line = reasonLine(why) || "Why this one";
           return (
-            <li key={row.date} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3", selected === row.index && "bg-bg-subtle")}>
+            <li
+              key={row.date}
+              className={cn(
+                "group relative flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3",
+                !off && "hover:bg-bg-subtle-hovered",
+                selected === row.index && "bg-bg-subtle"
+              )}
+            >
+              {/* The whole row opens the night's breakdown; the recipe's link, Swap and Night off sit above it. */}
+              {!off && (
+                <button
+                  type="button"
+                  aria-label={`Why ${weekday}: ${line}${broken ? `. Gave way: ${broken}` : ""}`}
+                  aria-pressed={selected === null ? undefined : selected === row.index}
+                  className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-brand"
+                  onClick={() => onExplain(row.index)}
+                />
+              )}
               <span className="w-16 shrink-0">
                 <span className="block text-sm font-semibold">{weekday}</span>
                 <span className="block text-xs text-fg-subtle">{day}</span>
               </span>
               <span className="flex min-w-0 flex-[1_1_10rem] flex-col">
                 {recipe ? (
-                  <Link to="/recipes/$slug" params={{ slug: recipe.slug }} className="font-medium hover:underline">
+                  <Link to="/recipes/$slug" params={{ slug: recipe.slug }} className="relative self-start font-medium hover:underline">
                     {recipe.name}
                   </Link>
                 ) : (
                   <span className={cn("font-medium text-fg-subtle")}>Night off</span>
                 )}
                 {!off && (
-                  <button
-                    type="button"
-                    aria-label={`Why ${weekday}: ${line}${broken ? `. Gave way: ${broken}` : ""}`}
-                    aria-pressed={selected === null ? undefined : selected === row.index}
-                    className="flex flex-col items-start rounded-sm text-left text-sm hover:underline focus-visible:outline-2 focus-visible:outline-border-brand"
-                    onClick={() => onExplain(row.index)}
-                  >
-                    <span className="text-fg-subtle">{`${line} ›`}</span>
+                  <span aria-hidden className="flex flex-col text-sm">
+                    <span className="text-fg-subtle group-hover:underline">{`${line} ›`}</span>
                     {broken && <span className="text-fg-warning">{`Gave way: ${broken}`}</span>}
-                  </button>
+                  </span>
                 )}
               </span>
-              <span className="flex gap-2">
+              <span className="relative flex gap-2">
                 <Button
                   type="button"
                   variant="outline"
