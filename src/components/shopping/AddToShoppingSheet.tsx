@@ -1,4 +1,4 @@
-import { Modal } from "@sixthshift/design-system/modal";
+import { Modal } from "../ui/Modal";
 import { AddToShoppingSheetContent, type AddToShoppingSheetContentProps } from "./AddToShoppingSheetContent";
 
 export type AddToShoppingSheetProps = AddToShoppingSheetContentProps & { open: boolean };

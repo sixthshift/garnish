@@ -1,12 +1,12 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Message } from "@sixthshift/design-system/message";
 import { toast } from "@sixthshift/design-system/overlay";
-import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { createRecipe } from "../../../../api/rpc/recipes";
 import { messageFrom } from "../../../../lib/errors";
 import { uploadRecipeImage } from "../../../../lib/images";
 import { useMutate } from "../../../../lib/mutate";
+import { useBackStack } from "../../../../lib/useBackStack";
 import { createRestyledRecipe, restyleDraft } from "../../../../server/ai/restyle";
 import { type RecipeDraft, validateDraft } from "../../draft";
 import type { RestyledPart } from "../../style";
@@ -41,7 +41,7 @@ export type ImportStyleProps = {
  * the author wrote it when nothing was taken.
  */
 export function ImportStyle({ draft, imageUrl, file, onBack, onCancel }: ImportStyleProps) {
-  const navigate = useNavigate();
+  const { returnTo } = useBackStack();
   const mutate = useMutate();
   const checked = useMemo(() => validateDraft(draft), [draft]);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
@@ -94,7 +94,8 @@ export function ImportStyle({ draft, imageUrl, file, onBack, onCancel }: ImportS
     });
     toast(saveNotice({ existing: false, imageError: image.error }));
     guard.release();
-    await navigate({ to: "/recipes/$slug", params: { slug: saved.slug } });
+    // The import's card becomes the recipe (decisions.md row 273): Back leaves it for where the import began.
+    await returnTo({ to: "/recipes/$slug", params: { slug: saved.slug } });
   };
 
   return (

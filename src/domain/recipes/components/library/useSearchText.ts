@@ -39,6 +39,6 @@ export function useSearchText(q: string): SearchText {
     return () => clearTimeout(timer);
   }, [query, q, navigate, router]);
 
-  const submit = () => void navigate({ to: ".", search: (prev: Record<string, unknown>) => ({ ...prev, q: searchParam(query) }) });
+  const submit = () => void navigate({ to: ".", search: (prev: Record<string, unknown>) => ({ ...prev, q: searchParam(query) }), replace: true });
   return { query, setQuery, submit };
 }

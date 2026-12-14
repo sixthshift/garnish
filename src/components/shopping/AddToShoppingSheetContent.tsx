@@ -1,6 +1,5 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Checkbox } from "@sixthshift/design-system/checkbox";
-import { ModalBody, ModalFooter, ModalHeader } from "@sixthshift/design-system/modal";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { useState } from "react";
@@ -10,6 +9,7 @@ import { type Ingredient, type Recipe, type SubRecipe, subRecipeScale } from "..
 import { additionsForWithSubRecipes, ingredientText, type ShoppingAddition, shoppingGroups } from "../../domain/shopping/shopping";
 import { toastError } from "../../lib/toast";
 import { useSubRecipes } from "../recipe/SubRecipes";
+import { ModalBody, ModalFooter, ModalHeader } from "../ui/Modal";
 
 export type AddToShoppingSheetContentProps = {
   /** The recipe as the page is showing it: already scaled. */

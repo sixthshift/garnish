@@ -2,11 +2,12 @@ import { Button } from "@sixthshift/design-system/button";
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
 import { toast } from "@sixthshift/design-system/overlay";
-import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Page, PageHeader } from "../../../components/Page";
 import { useMutate } from "../../../lib/mutate";
 import { toastError } from "../../../lib/toast";
+import { useBackStack } from "../../../lib/useBackStack";
 import { applyRestyle, restoreSteps, restyleSteps } from "../../../server/ai/restyle";
 import { StyleSpace } from "../components/style/StyleSpace";
 import { forSaving } from "../components/style/styleSession";
@@ -21,11 +22,12 @@ const route = getRouteApi("/recipes/$slug/style");
  */
 export function StyleRecipePage() {
   const { recipe, aiAvailable } = route.useLoaderData();
-  const navigate = useNavigate();
   const mutate = useMutate();
   const [confirmingRestore, setConfirmingRestore] = useState(false);
   const [restoring, setRestoring] = useState(false);
-  const back = () => navigate({ to: "/recipes/$slug", params: { slug: recipe.slug } });
+  const { returnTo } = useBackStack();
+  // Done or left, the restyle's card gives way to the recipe (row 273).
+  const back = () => returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug } });
 
   const save = async (parts: RestyledPart[] | null) => {
     if (parts === null) {

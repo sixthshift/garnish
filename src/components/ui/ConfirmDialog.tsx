@@ -1,6 +1,6 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Modal, ModalBody, ModalFooter, ModalHeader } from "@sixthshift/design-system/modal";
 import type { ReactNode } from "react";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "./Modal";
 
 export type ConfirmDialogProps = {
   /** Question in the header, e.g. "Delete Lemon tart?". */
@@ -14,11 +14,21 @@ export type ConfirmDialogProps = {
   /** While true both buttons are disabled and the danger button reads `busyLabel`. */
   busy?: boolean;
   busyLabel?: string;
+  /** False for a blocker's question: it answers a Back the router holds, so it takes no Back card of its own (decisions.md row 273). */
+  backCloses?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 };
 
-export function ConfirmDialogContent({ title, children, confirmLabel, busy = false, busyLabel, onCancel, onConfirm }: Omit<ConfirmDialogProps, "aria-label">) {
+export function ConfirmDialogContent({
+  title,
+  children,
+  confirmLabel,
+  busy = false,
+  busyLabel,
+  onCancel,
+  onConfirm,
+}: Omit<ConfirmDialogProps, "aria-label" | "backCloses">) {
   return (
     <>
       <ModalHeader>{title}</ModalHeader>
@@ -35,10 +45,10 @@ export function ConfirmDialogContent({ title, children, confirmLabel, busy = fal
   );
 }
 
-export function ConfirmDialog({ "aria-label": ariaLabel, ...props }: ConfirmDialogProps) {
+export function ConfirmDialog({ "aria-label": ariaLabel, backCloses, ...props }: ConfirmDialogProps) {
   const { busy = false, onCancel } = props;
   return (
-    <Modal size="sm" aria-label={ariaLabel} dismissable={!busy} onOpenChange={(open) => !open && onCancel()}>
+    <Modal size="sm" aria-label={ariaLabel} dismissable={!busy} backCloses={backCloses} onOpenChange={(open) => !open && onCancel()}>
       <ConfirmDialogContent {...props} />
     </Modal>
   );

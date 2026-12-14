@@ -9,7 +9,7 @@ import { toast } from "@sixthshift/design-system/overlay";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { cn } from "@sixthshift/design-system/utils";
-import { getRouteApi, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { discardCooking, finishCooking } from "../../../api/rpc/cooking";
 import { suggestCooking } from "../../../api/rpc/cookingAssistant";
@@ -22,6 +22,7 @@ import { formatDateStamp, isValidDate } from "../../../lib/dates";
 import { messageFrom } from "../../../lib/errors";
 import { uploadTimelineImage } from "../../../lib/images";
 import { toastError } from "../../../lib/toast";
+import { onPlainClick, useBackStack } from "../../../lib/useBackStack";
 import { todayIso } from "../../plan/plan";
 import { SuggestionCard } from "../components/cooking/SuggestionCard";
 import { CookPhotoError, clearCook, saveCookAndClear } from "../components/recipe/saveCook";
@@ -48,7 +49,8 @@ export function ReviewPage() {
   const [suggestions, setSuggestions] = useState<Suggestion[]>(taken);
   const [reading, setReading] = useState(session !== null && aiAvailable);
   const [readProblem, setReadProblem] = useState<string | null>(null);
-  const navigate = useNavigate();
+  // The review ends on the recipe, out of cooking, in the review's place (row 273).
+  const { returnTo } = useBackStack();
   const router = useRouter();
   const servingsAt = session?.servings ?? (recipe.recipeServings > 0 ? recipe.recipeServings : null);
 
@@ -116,7 +118,7 @@ export function ReviewPage() {
         title: "Cook logged",
         children: keeping > 0 ? `${keeping} ${keeping === 1 ? "change" : "changes"} kept in the recipe` : formatDateStamp(occurredOn),
       });
-      await navigate({ to: "/recipes/$slug", params: { slug: recipe.slug } });
+      await returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug } }, { exact: true });
     } catch (cause) {
       toastError(
         logged
@@ -137,7 +139,7 @@ export function ReviewPage() {
       await discardCooking({ data: { recipeId: recipe.id } });
       clearCook(recipe.id);
       await router.invalidate();
-      await navigate({ to: "/recipes/$slug", params: { slug: recipe.slug } });
+      await returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug } }, { exact: true });
     } catch (cause) {
       toastError("Could not discard this cook", cause);
       setBusy(false);
@@ -226,7 +228,14 @@ export function ReviewPage() {
     <div className="flex min-h-dvh flex-col" data-testid="review-page">
       <header className="sticky top-0 z-app-bar flex items-center gap-3 border-b border-border-normal bg-bg-normal px-4 py-2 desktop:top-(--top-bar) desktop:h-14 desktop:px-6">
         <Button asChild variant="ghost" intent="neutral" iconOnly aria-label="Back to cooking">
-          <Link to="/recipes/$slug" params={{ slug: recipe.slug }} search={session === null ? undefined : { cooking: true }}>
+          <Link
+            to="/recipes/$slug"
+            params={{ slug: recipe.slug }}
+            search={session === null ? undefined : { cooking: true }}
+            onClick={onPlainClick(
+              () => void returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug }, search: session === null ? undefined : { cooking: true } })
+            )}
+          >
             <span aria-hidden="true" className="text-2xl leading-none">
               ‹
             </span>

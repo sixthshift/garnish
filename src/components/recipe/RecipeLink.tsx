@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import type { AnchorHTMLAttributes, ReactNode, Ref } from "react";
 import type { RecipePanelTarget } from "../../app/model/panel";
 import { useLayout } from "../../lib/useLayout";
@@ -18,6 +18,8 @@ export type RecipeLinkProps = RecipePanelTarget &
  */
 export function RecipeLink({ slug, choices, servings, children, ...rest }: RecipeLinkProps) {
   const desktop = useLayout() === "desktop";
+  // With the panel already open, the next recipe takes its card rather than adding one (row 273): Back closes the panel, not each recipe looked at.
+  const panelOpen = useSearch({ strict: false, select: (search) => (search as { panel?: unknown }).panel !== undefined });
   const chosen = choices !== undefined && Object.keys(choices).length > 0 ? choices : undefined;
   if (desktop) {
     return (
@@ -28,6 +30,7 @@ export function RecipeLink({ slug, choices, servings, children, ...rest }: Recip
           panel: { slug, ...(chosen && { choices: chosen }), ...(servings !== undefined && { servings }) },
         })}
         resetScroll={false}
+        replace={panelOpen}
         data-opens="panel"
         {...rest}
       >

@@ -1,9 +1,12 @@
 import { createRouter } from "@tanstack/react-router";
 import { rememberLoads } from "./app/model/loaderMemory";
 import { RouteError, RouteNotFound, RoutePending } from "./app/pages/RouteStates";
+import { guardPops } from "./lib/backStack";
 import { routeTree } from "./routes/tree";
 
 export function getRouter() {
+  // Before the router makes its browser history: an open sheet's Back is caught ahead of the router's own listener (decisions.md row 273).
+  guardPops();
   const router = createRouter({
     routeTree,
     scrollRestoration: true,

@@ -1,7 +1,7 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Modal, ModalBody, ModalHeader } from "@sixthshift/design-system/modal";
 import { TextInput } from "@sixthshift/design-system/text-input";
 import { useId, useRef } from "react";
+import { Modal, ModalBody, ModalHeader } from "../../../../components/ui/Modal";
 import { nextSearchIndex } from "../../../../lib/search";
 import { CommandList } from "../../../components/command/CommandList";
 import { useCommands } from "../../../components/command/useCommands";

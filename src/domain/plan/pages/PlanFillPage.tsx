@@ -10,6 +10,7 @@ import { Page, PageHeader } from "../../../components/Page";
 import { weekAddedMessage } from "../../../lib/shopping";
 import { browserStorage } from "../../../lib/storage";
 import { toastError } from "../../../lib/toast";
+import { useBackStack } from "../../../lib/useBackStack";
 import { useLayout } from "../../../lib/useLayout";
 import { NightPanel } from "../components/fill/desktop/NightPanel";
 import { breakdown, costText, keptNights, type ReasonView, sessionEntries } from "../components/fill/fill";
@@ -50,6 +51,7 @@ function fromView(
 export function PlanFillPage() {
   const { today, monday, days, recipes, planned } = route.useLoaderData();
   const router = useRouter();
+  const { returnTo } = useBackStack();
   const byId = useMemo(() => new Map(recipes.map((recipe) => [recipe.id, recipe])), [recipes]);
   const { dates, nightsOff, weeks, proven, suggested } = planned;
 
@@ -185,7 +187,8 @@ export function PlanFillPage() {
         toast({ ...weekAddedMessage(result), action: "View list", onAction: () => void router.navigate({ to: "/shopping" }) });
       }
       await router.invalidate();
-      await router.navigate({ to: "/plan", search: { week: monday } });
+      // The task is done: back to the plan, on the week just planned, rather than a card above it (row 273).
+      await returnTo({ to: "/plan", search: { week: monday } }, { exact: true });
     } catch (error) {
       toastError("Couldn't plan the week", error);
       setBusy(false);

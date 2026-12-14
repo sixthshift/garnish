@@ -323,9 +323,11 @@ export function PracticeList({ entry }: { entry: Entry }) {
 function PagerLink({ entry, place, direction }: { entry: AnyEntry; place: Place; direction: "previous" | "next" }) {
   const number = numberOf(place.chapter, entry.slug);
   return (
+    // A step to the next lesson is sideways, not deeper: it replaces the card, so Back goes up to where the reading began (row 273).
     <Link
       to="/library/$slug"
       params={{ slug: entry.slug }}
+      replace
       className={cn(
         "flex flex-col gap-1 rounded-xl border border-border-normal bg-bg-normal px-5 py-4 hover:bg-bg-normal-hovered focus-visible:outline-2 focus-visible:outline-border-brand",
         direction === "next" && "text-right mobile:sm:col-start-2 desktop:col-start-2"

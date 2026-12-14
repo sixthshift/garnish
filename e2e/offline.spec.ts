@@ -49,10 +49,11 @@ test.describe("with no connection", () => {
     await context.setOffline(true);
     await nav.getByRole("link", { name: "Recipes" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Recipes" })).toBeVisible();
-    // Back, as a thumb would: the list, then the recipe it was opened from.
-    await page.goBack();
-    await expect(page.getByRole("heading", { level: 1, name: "Shopping" })).toBeVisible();
-    await page.goBack();
+    // The recipe again from the list, as a thumb would (a place resets Back's pile, decisions.md row 273).
+    await page
+      .getByRole("link", { name: /Offline lemon tart/ })
+      .first()
+      .click();
     await expect(page.getByRole("heading", { level: 1, name: "Offline lemon tart" })).toBeVisible();
     await expect(page.getByText("3 lemons")).toBeVisible();
     // Never loaded since the app opened.

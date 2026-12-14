@@ -8,6 +8,7 @@ import { PencilIcon } from "../../../../components/ui/icons";
 import { Rating } from "../../../../components/ui/Rating";
 import { formatDateStamp } from "../../../../lib/dates";
 import { recipeImageUrl } from "../../../../lib/images";
+import { onPlainClick, useBackStack } from "../../../../lib/useBackStack";
 import { yieldLine } from "../../ingredient";
 import type { Recipe } from "../../recipe";
 import { FacetDetails } from "../facets/FacetDetails";
@@ -47,6 +48,8 @@ export type PhoneRecipeProps = {
  */
 export function PhoneRecipe({ recipe, madeCount, onRate, actions, servings, ingredients, method, after, cookBar }: PhoneRecipeProps) {
   const [tab, setTab] = useState("ingredients");
+  // Up to the list (row 273): back to it, filters and all, when it is the card below; else in this one's place.
+  const { returnTo } = useBackStack();
   const src = recipeImageUrl(recipe.image);
   const steps = recipe.parts.reduce((count, part) => count + part.steps.length, 0);
   const lastMade = formatDateStamp(recipe.lastMade);
@@ -58,7 +61,7 @@ export function PhoneRecipe({ recipe, madeCount, onRate, actions, servings, ingr
   const buttons = (
     <div className="flex items-center gap-2" data-print="hide">
       <Button asChild variant="outline" intent="neutral" iconOnly className={GLASS}>
-        <Link to="/recipes" aria-label="Back to recipes">
+        <Link to="/recipes" aria-label="Back to recipes" onClick={onPlainClick(() => void returnTo({ to: "/recipes" }))}>
           <span aria-hidden="true" className="text-2xl leading-none">
             ‹
           </span>

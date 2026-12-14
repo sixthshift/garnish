@@ -31,6 +31,7 @@ One walkthrough a feature, for understanding garnish without reading its code. E
 
 - [How the app runs](runtime.md): a page loaded, a change saved, a tick with no connection and the outbox, a deploy.
 - [Adaptive design](adaptive.md): one app split at 1024px into a phone's and a desktop's, one page drawn both ways, the frames, sheets and swipes.
+- [Back and the history](navigation.md): Back as a pile of cards: places reset it, finished tasks leave no card, an open sheet is one.
 - [How it looks](look.md): the design system, the theme, dark mode and the fonts.
 - [The phone app](pwa.md): installing, the service worker, losing the connection, a new version, timer alerts by push.
 - [The AI layer](ai.md): providers, the model per use, a restyle end to end.

@@ -13,9 +13,27 @@ export const DISCARD_PASTE = "Nothing has been read yet. Leaving now loses the t
  * Cancel, and leaving /recipes/new from Check or Style by
  * the browser's Back, a nav link or a reload.
  */
-export function DiscardImportDialog({ onStay, onDiscard, body = DISCARD_RECIPE }: { onStay: () => void; onDiscard: () => void; body?: string }) {
+export function DiscardImportDialog({
+  onStay,
+  onDiscard,
+  body = DISCARD_RECIPE,
+  blocker = false,
+}: {
+  onStay: () => void;
+  onDiscard: () => void;
+  body?: string;
+  /** Raised by the router's blocker, answering a Back it holds: no Back card of its own (row 273). */
+  blocker?: boolean;
+}) {
   return (
-    <ConfirmDialog title="Discard this import?" confirmLabel="Discard" aria-label="Discard this import" onCancel={onStay} onConfirm={onDiscard}>
+    <ConfirmDialog
+      title="Discard this import?"
+      confirmLabel="Discard"
+      aria-label="Discard this import"
+      backCloses={!blocker}
+      onCancel={onStay}
+      onConfirm={onDiscard}
+    >
       <p>{body}</p>
     </ConfirmDialog>
   );
@@ -37,7 +55,7 @@ export function useImportGuard(holding: boolean, body: string = DISCARD_RECIPE) 
     disabled: !holding,
     withResolver: true,
   });
-  const dialog = blocker.status === "blocked" ? <DiscardImportDialog onStay={blocker.reset} onDiscard={blocker.proceed} body={body} /> : null;
+  const dialog = blocker.status === "blocked" ? <DiscardImportDialog blocker onStay={blocker.reset} onDiscard={blocker.proceed} body={body} /> : null;
   return {
     dialog,
     release: () => {

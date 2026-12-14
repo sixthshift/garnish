@@ -2,6 +2,7 @@ import { bootstrapTheme } from "@sixthshift/design-system/hooks";
 import { cn } from "@sixthshift/design-system/utils";
 import { Outlet, useMatches, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { useInstallBackStack } from "../../../lib/useBackStack";
 import { useHydrated } from "../../../lib/useHydrated";
 import { useLayout } from "../../../lib/useLayout";
 import { desktopFrame } from "../../desktop/components/DesktopLayout";
@@ -47,6 +48,8 @@ function NavigationProgress() {
 
 export function AppShell() {
   useEffect(() => bootstrapTheme(), []);
+  // The history read as a pile of cards (decisions.md row 273): hooked once, here.
+  useInstallBackStack();
   // The address and the screen decide these only once the page is the
   // browser's: the shell is the same for every address (row 169).
   const hydrated = useHydrated();

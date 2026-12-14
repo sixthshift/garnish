@@ -1,9 +1,9 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Caption } from "@sixthshift/design-system/caption";
-import { Modal, ModalBody, ModalHeader } from "@sixthshift/design-system/modal";
 import { Tabs } from "@sixthshift/design-system/tabs";
 import { cn } from "@sixthshift/design-system/utils";
 import { useState } from "react";
+import { Modal, ModalBody, ModalHeader } from "../../../../../components/ui/Modal";
 import { recipeImageUrl } from "../../../../../lib/images";
 import type { RecipeSummary } from "../../../../recipes/recipe";
 import { dayName, type Meal, type PlanEntry } from "../../../plan";

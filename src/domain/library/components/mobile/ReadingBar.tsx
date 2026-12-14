@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { onPlainClick, useBackStack } from "../../../../lib/useBackStack";
 import type { AnyEntry, Place } from "../../library";
 import { useCurrentSection } from "../useCurrentSection";
 
@@ -31,6 +32,8 @@ function useReadThrough(): number {
 export function ReadingBar({ entry, place, sections }: { entry: AnyEntry; place?: Place; sections: readonly { id: string; label: string }[] }) {
   const current = useCurrentSection(sections.map((each) => each.id));
   const through = useReadThrough();
+  // Up to the chapter or the library (row 273): back to it when it is the card below.
+  const { returnTo } = useBackStack();
   const label = sections.find((each) => each.id === current)?.label;
   return (
     <div className="sticky top-0 z-10 -mx-4 -mt-4 mb-1 flex items-center gap-3 border-b border-border-subtle bg-bg-normal/95 px-4 py-2.5 text-sm backdrop-blur">
@@ -40,11 +43,12 @@ export function ReadingBar({ entry, place, sections }: { entry: AnyEntry; place?
           params={{ chapter: place.chapter.slug }}
           className="shrink-0 text-fg-subtle"
           aria-label={`Back to chapter ${place.chapter.number}, ${place.chapter.title}`}
+          onClick={onPlainClick(() => void returnTo({ to: "/library/chapters/$chapter", params: { chapter: place.chapter.slug } }))}
         >
           ‹ {place.chapter.number}
         </Link>
       ) : (
-        <Link to="/library" className="shrink-0 text-fg-subtle">
+        <Link to="/library" className="shrink-0 text-fg-subtle" onClick={onPlainClick(() => void returnTo({ to: "/library" }))}>
           ‹ Library
         </Link>
       )}

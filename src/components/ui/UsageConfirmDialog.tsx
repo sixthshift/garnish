@@ -1,7 +1,7 @@
-import { Modal } from "@sixthshift/design-system/modal";
 import { Muted } from "@sixthshift/design-system/muted";
 import type { RecipeSummary } from "../../domain/recipes/recipe";
 import { ConfirmDialogContent } from "./ConfirmDialog";
+import { Modal } from "./Modal";
 
 export type UsageConfirmDialogProps = {
   /** What is being deleted, e.g. "butter". */

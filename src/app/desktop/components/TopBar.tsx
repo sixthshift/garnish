@@ -1,5 +1,6 @@
 import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
+import { onPlainClick, useBackStack } from "../../../lib/useBackStack";
 import { Logo } from "../../components/Logo";
 import type { ConnectionStatus } from "../../components/layout/connection";
 import { Nav } from "../../components/layout/Nav";
@@ -17,12 +18,14 @@ import { CommandBar } from "./command/CommandBar";
  * beside Settings (row 263).
  */
 export function TopBar({ className, status = "online" }: { className?: string; status?: ConnectionStatus }) {
+  const { toPlace } = useBackStack();
   return (
     <header
       data-print="hide"
       className={cn("sticky top-0 z-app-bar flex h-(--top-bar) shrink-0 items-center gap-6 border-b border-border-normal bg-bg-normal px-6", className)}
     >
-      <Link to="/" className="text-fg-brand">
+      {/* Home, as its place in the bar is: the pile resets under it (row 273). */}
+      <Link to="/" className="text-fg-brand" onClick={onPlainClick(() => void toPlace("/"))}>
         <Logo size={22} />
       </Link>
       <Nav placement="top" className="flex flex-1 items-center gap-1">

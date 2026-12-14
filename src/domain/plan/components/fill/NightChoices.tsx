@@ -1,10 +1,10 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Modal, ModalBody, ModalHeader } from "@sixthshift/design-system/modal";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { Switch } from "@sixthshift/design-system/switch";
 import { cn } from "@sixthshift/design-system/utils";
 import { useState } from "react";
+import { Modal, ModalBody, ModalHeader } from "../../../../components/ui/Modal";
 import { dayParts } from "../../plan";
 import type { NightChoice } from "../../planner";
 import { pointsText } from "./fill";

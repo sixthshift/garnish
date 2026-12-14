@@ -94,7 +94,7 @@ One walkthrough a feature in [features/](features/README.md), explained in plain
 - **Getting recipes in and out:** [recipe import](features/import.md), [backup, restore and export](features/backup.md), [finding recipes](features/search.md).
 - **The week:** [meal plan and planner](features/planning.md), [the shopping list](features/shopping.md), [cooking](features/cooking.md), [cook log and photos](features/timeline.md).
 - **The library:** [the library](features/library.md).
-- **The machinery:** [how the app runs](features/runtime.md), [adaptive design](features/adaptive.md), [how it looks](features/look.md), [the phone app](features/pwa.md), [the AI layer](features/ai.md), [the MCP connector](features/mcp.md), [shipping and running it](features/shipping.md).
+- **The machinery:** [how the app runs](features/runtime.md), [adaptive design](features/adaptive.md), [back and the history](features/navigation.md), [how it looks](features/look.md), [the phone app](features/pwa.md), [the AI layer](features/ai.md), [the MCP connector](features/mcp.md), [shipping and running it](features/shipping.md).
 
 ## Non-goals
 

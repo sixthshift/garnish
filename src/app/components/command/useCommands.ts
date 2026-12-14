@@ -9,6 +9,8 @@ import { dayName, nextMonday, type PlanDay, todayIso, weekMonday } from "../../.
 import { useMutate } from "../../../lib/mutate";
 import { clampSelection } from "../../../lib/search";
 import { toastError } from "../../../lib/toast";
+import { useBackStack } from "../../../lib/useBackStack";
+import { navItems } from "../layout/Nav";
 import { buildOptions, type CommandOption, type CommandRecipe, parseQuery, searchTermOf, suggestions } from "./commands";
 
 /** How long typing pauses before the recipe search runs. */
@@ -43,6 +45,7 @@ async function readPlan(today: string): Promise<PlanGlance> {
 export function useCommands({ onClose, today: fixedToday }: { onClose: () => void; today?: string }) {
   const today = fixedToday ?? todayIso();
   const navigate = useNavigate();
+  const { toPlace } = useBackStack();
   const router = useRouter();
   const mutate = useMutate();
   const [query, setQueryState] = useState("");
@@ -100,7 +103,9 @@ export function useCommands({ onClose, today: fixedToday }: { onClose: () => voi
         await navigate({ to: "/recipes/$slug", params: { slug: option.recipe.slug } });
         return;
       case "go":
-        await navigate({ to: option.target.to, search: option.target.search });
+        // A place goes as the tab bar's does, the pile reset under it (row 273); anything else is a step deeper.
+        if (option.target.search === undefined && navItems.some((item) => item.to === option.target.to)) await toPlace(option.target.to);
+        else await navigate({ to: option.target.to, search: option.target.search });
         return;
       case "plan":
         try {

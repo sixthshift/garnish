@@ -1,9 +1,9 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Modal, ModalBody, ModalHeader } from "@sixthshift/design-system/modal";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AddToShoppingButton } from "../../../../components/shopping/AddToShoppingButton";
 import { PlayIcon } from "../../../../components/ui/icons";
+import { Modal, ModalBody, ModalHeader } from "../../../../components/ui/Modal";
 import type { Choices, Recipe } from "../../recipe";
 import { PlanPopoverContent, usePlanTo } from "../recipe/PlanPopover";
 

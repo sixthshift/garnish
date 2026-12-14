@@ -1,5 +1,5 @@
 import { toast } from "@sixthshift/design-system/overlay";
-import { useBlocker, useNavigate } from "@tanstack/react-router";
+import { useBlocker } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
 import { createRecipe, updateRecipe } from "../../../../api/rpc/recipes";
 import { messageFrom } from "../../../../lib/errors";
@@ -7,6 +7,7 @@ import { uploadRecipeImage } from "../../../../lib/images";
 import { useMutate } from "../../../../lib/mutate";
 import { browserStorage } from "../../../../lib/storage";
 import { toastError } from "../../../../lib/toast";
+import { useBackStack } from "../../../../lib/useBackStack";
 import { useOnline } from "../../../../lib/useOnline";
 import {
   clearDraft,
@@ -43,7 +44,7 @@ export function useRecipeForm({
   isImport = false,
   importCheck,
 }: UseRecipeFormOptions) {
-  const navigate = useNavigate();
+  const { returnTo } = useBackStack();
   const mutate = useMutate();
   const detectedOnline = useOnline();
   const online = onlineOverride ?? detectedOnline;
@@ -192,7 +193,12 @@ export function useRecipeForm({
       });
       clearStoredDraft();
       toast(saveNotice({ existing: existing !== undefined, imageError: image.error }));
-      await navigate({ to: "/recipes/$slug", params: { slug: saved.slug }, search: {} });
+      // The editor's card becomes the recipe (row 273): Back goes where the edit began, not into the editor again.
+      // The recipe below is sought at the address it was opened at, since a rename moves it.
+      await returnTo(
+        { to: "/recipes/$slug", params: { slug: saved.slug }, search: {} },
+        existing ? { below: `/recipes/${encodeURIComponent(existing.slug)}` } : undefined
+      );
     } catch (error) {
       toastError(existing ? "Could not save changes" : "Could not create recipe", error);
       setSaving(false);

@@ -58,8 +58,8 @@ Part of the reference: what is true, stated tersely. [features/adaptive.md](../f
   - Otherwise the words open a recipe or go to a place, and the text can be added to the shopping list, offered last.
   - Empty, it offers tonight, planning next week, importing, and the places.
 - **The side panel** (`RecipePanel`) is opened from Home, the plan, the library or the shopping list.
-  - It is kept in the address, as `?panel={slug, choices?, servings?}` (the root's search), so Back closes it and the page beside it stays put.
-  - Close and Esc take it off.
+  - It is kept in the address, as `?panel={slug, choices?, servings?}` (the root's search), so Back closes it and the page beside it stays put. Opening the next recipe while it is open replaces the entry (row 273).
+  - Close and Esc take it off, stepping back when the entry below is the page without it.
   - Something to do and be done with (an add, a confirm) stays a sheet or dialog on both layouts.
 
 **Hiding the bars**, by `staticData` on any matched route (row 143):

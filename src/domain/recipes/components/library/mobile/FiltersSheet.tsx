@@ -1,7 +1,7 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Modal, ModalBody, ModalFooter, ModalHeader } from "@sixthshift/design-system/modal";
 import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { DiceIcon } from "../../../../../components/ui/icons";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "../../../../../components/ui/Modal";
 import { SORT_OPTIONS, type SortDir, type SortKey } from "../../../recipe";
 import { FilterBar, type FilterBarProps } from "../FilterBar";
 

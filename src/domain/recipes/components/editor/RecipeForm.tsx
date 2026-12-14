@@ -202,6 +202,7 @@ export function RecipeForm({
 
       {blocker.status === "blocked" && isImport && (
         <DiscardImportDialog
+          blocker
           onStay={blocker.reset}
           onDiscard={() => {
             form.clearStoredDraft();
@@ -214,6 +215,7 @@ export function RecipeForm({
           title="Discard changes?"
           confirmLabel="Discard"
           aria-label="Discard changes"
+          backCloses={false}
           onCancel={blocker.reset}
           onConfirm={() => {
             form.clearStoredDraft();

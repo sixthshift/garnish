@@ -1,7 +1,7 @@
-import { Modal } from "@sixthshift/design-system/modal";
 import { Select } from "@sixthshift/design-system/select";
 import { useState } from "react";
 import { ConfirmDialogContent } from "../../../../components/ui/ConfirmDialog";
+import { Modal } from "../../../../components/ui/Modal";
 
 /** What happens to the things that pointed at the row being merged away. */
 const CONSEQUENCE = {

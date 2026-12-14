@@ -27,7 +27,8 @@ function either(number: number, direction: "previous" | "next") {
   const chapter = CONTENTS.find((each) => each.number === number);
   if (!chapter) return <span />;
   return (
-    <Link to="/library/chapters/$chapter" params={{ chapter: chapter.slug }} className="hover:text-fg-normal hover:underline">
+    // Sideways to the next chapter: the card is replaced (row 273).
+    <Link to="/library/chapters/$chapter" params={{ chapter: chapter.slug }} replace className="hover:text-fg-normal hover:underline">
       {direction === "previous" ? `‹ ${chapter.number} · ${chapter.title}` : `${chapter.number} · ${chapter.title} ›`}
     </Link>
   );

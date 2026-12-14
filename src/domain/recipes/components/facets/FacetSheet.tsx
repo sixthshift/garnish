@@ -1,7 +1,7 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Modal, ModalBody, ModalFooter, ModalHeader } from "@sixthshift/design-system/modal";
 import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { useState } from "react";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "../../../../components/ui/Modal";
 import { BUILDING_BLOCKS, type Course, FACET_LAYERS, FACET_VALUES, type FacetLayer, type Facets, facetLabel, facetsSchema, LAYER_NAMES } from "../../recipe";
 
 /** Course's values in three groups, so a list of fourteen reads as what a dish is for. */

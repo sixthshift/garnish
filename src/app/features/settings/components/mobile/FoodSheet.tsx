@@ -1,5 +1,4 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Modal, ModalBody, ModalHeader } from "@sixthshift/design-system/modal";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { TagChip } from "@sixthshift/design-system/tag-chip";
@@ -7,6 +6,7 @@ import { TextInput } from "@sixthshift/design-system/text-input";
 import { cn } from "@sixthshift/design-system/utils";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { Modal, ModalBody, ModalHeader } from "../../../../../components/ui/Modal";
 import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodRow } from "../../../../../domain/recipes/reference";

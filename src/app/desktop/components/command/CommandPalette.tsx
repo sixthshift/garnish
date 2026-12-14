@@ -1,5 +1,5 @@
-import { Modal } from "@sixthshift/design-system/modal";
 import { useEffect, useId, useRef } from "react";
+import { Modal } from "../../../../components/ui/Modal";
 import { nextSearchIndex } from "../../../../lib/search";
 import { CommandList } from "../../../components/command/CommandList";
 import { useCommands } from "../../../components/command/useCommands";

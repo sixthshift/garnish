@@ -1,6 +1,6 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Modal, ModalBody, ModalFooter, ModalHeader } from "@sixthshift/design-system/modal";
 import { Muted } from "@sixthshift/design-system/muted";
+import { Modal, ModalBody, ModalFooter, ModalHeader } from "../../../../components/ui/Modal";
 import type { ShoppingItem } from "../../shopping";
 import { ShoppingRow } from "../ShoppingRow";
 

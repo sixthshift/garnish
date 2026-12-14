@@ -10,6 +10,7 @@ import { writeClipboard } from "../../../../lib/clipboard";
 import { saveFile } from "../../../../lib/download";
 import { useMutate } from "../../../../lib/mutate";
 import { toastError } from "../../../../lib/toast";
+import { useBackStack } from "../../../../lib/useBackStack";
 import { ingredientsText, type Recipe, recipeExport, recipeUrl, toCooklang } from "../../recipe";
 import { PlanPopover, usePlanTo } from "./PlanPopover";
 import { useQuickEditContext } from "./QuickEditContext";
@@ -24,6 +25,7 @@ export type RecipeActionsProps = {
 
 export function RecipeActions({ recipe, aiAvailable = false, className }: RecipeActionsProps) {
   const navigate = useNavigate();
+  const { returnTo } = useBackStack();
   const mutate = useMutate();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -77,7 +79,8 @@ export function RecipeActions({ recipe, aiAvailable = false, className }: Recipe
     try {
       await mutate(() => deleteRecipe({ data: { id: recipe.id } }));
       toast({ intent: "success", title: `${recipe.name} deleted` });
-      await navigate({ to: "/recipes" });
+      // Back to the list if that is where it was opened from, else in its place: never back onto the deleted recipe (row 273).
+      await returnTo({ to: "/recipes" });
     } catch (error) {
       toastError("Could not delete recipe", error);
       setDeleting(false);

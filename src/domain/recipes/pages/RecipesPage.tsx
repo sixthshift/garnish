@@ -47,12 +47,14 @@ export function RecipesPage() {
   // Each card's tags, most used first, so its few are the household's main shelves.
   const recipes = useMemo(() => found.map((recipe) => ({ ...recipe, tags: tagsByUse(recipe.tags, tags) })), [found, tags]);
 
+  // Sort, shelf and filters change what the list shows, not where you are: each replaces the card (row 273), so Back leaves the list.
   const onSortChange = (nextSort: SortKey, nextDir: SortDir) => {
     void navigate({
+      replace: true,
       search: (prev) => ({ ...prev, sort: nextSort, dir: nextDir, seed: nextSort === "random" ? newSeed() : undefined }),
     });
   };
-  const onShelfChange = (next: typeof shelf) => void navigate({ search: (prev) => ({ ...prev, shelf: next }) });
+  const onShelfChange = (next: typeof shelf) => void navigate({ replace: true, search: (prev) => ({ ...prev, shelf: next }) });
 
   const filterBar: FilterBarProps = {
     allTags: tags,
@@ -63,14 +65,15 @@ export function RecipesPage() {
     favourite,
     facets,
     facetCounts,
-    onFacetsChange: (next) => void navigate({ search: (prev) => ({ ...prev, ...facetSearch(next) }) }),
-    onTagsChange: (next) => void navigate({ search: (prev) => ({ ...prev, tag: undefined, tags: arrayParam(next) }) }),
-    onMatchChange: (next) => void navigate({ search: (prev) => ({ ...prev, match: next === "any" ? undefined : next }) }),
-    onFoodsChange: (next) => void navigate({ search: (prev) => ({ ...prev, foods: arrayParam(next) }) }),
-    onFavouriteChange: (next) => void navigate({ search: (prev) => ({ ...prev, favourite: next ? true : undefined }) }),
+    onFacetsChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, ...facetSearch(next) }) }),
+    onTagsChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, tag: undefined, tags: arrayParam(next) }) }),
+    onMatchChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, match: next === "any" ? undefined : next }) }),
+    onFoodsChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, foods: arrayParam(next) }) }),
+    onFavouriteChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, favourite: next ? true : undefined }) }),
   };
   const onClearFilters = () =>
     void navigate({
+      replace: true,
       search: (prev) => ({ ...prev, ...noFacetSearch(), tag: undefined, tags: undefined, foods: undefined, favourite: undefined, shelf: undefined }),
     });
   const filterCount = activeFilterCount(selected, foodsParam, favourite, facets);

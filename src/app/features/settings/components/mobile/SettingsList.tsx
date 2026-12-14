@@ -5,6 +5,7 @@ import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ChevronRight } from "../../../../../components/ui/icons";
+import { onPlainClick, useBackStack } from "../../../../../lib/useBackStack";
 import { SavedProvider, useSavedStatus } from "../Saved";
 import type { SettingsSectionId } from "../settingsSections";
 
@@ -70,13 +71,16 @@ const TILE: Record<SettingsSectionId, ReactNode> = {
  * row with its tile, its count and a chevron, opening as its own screen at
  * `?section=`, so it has an address and Back comes back here. Home is the way
  * out, at the top, since Settings has left the tab bar for a gear on Home.
+ * Both arrows here go up (decisions.md row 273): back when the card below is
+ * where they point, else in place of this one.
  */
 export function SettingsList({ groups, footer }: { groups: SettingsListGroup[]; footer?: ReactNode }) {
+  const { returnTo } = useBackStack();
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4">
       <div className="flex items-center gap-3">
         <Button asChild variant="outline" intent="neutral" size="lg" iconOnly className="shrink-0 rounded-full text-xl">
-          <Link to="/" aria-label="Home">
+          <Link to="/" aria-label="Home" onClick={onPlainClick(() => void returnTo({ to: "/" }))}>
             <span aria-hidden="true">‹</span>
           </Link>
         </Button>
@@ -136,9 +140,15 @@ export function SettingsList({ groups, footer }: { groups: SettingsListGroup[]; 
  */
 export function SettingsSectionScreen({ label, bare = false, children }: { label: string; bare?: boolean; children: ReactNode }) {
   const saved = useSavedStatus();
+  const { returnTo } = useBackStack();
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 p-4" data-section-screen>
-      <Link to="/settings" className="flex min-h-10 items-center gap-1 self-start font-medium text-fg-brand" data-back-to-settings>
+      <Link
+        to="/settings"
+        className="flex min-h-10 items-center gap-1 self-start font-medium text-fg-brand"
+        data-back-to-settings
+        onClick={onPlainClick(() => void returnTo({ to: "/settings" }))}
+      >
         <span aria-hidden="true" className="text-xl leading-none">
           ‹
         </span>

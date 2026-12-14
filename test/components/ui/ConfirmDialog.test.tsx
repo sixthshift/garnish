@@ -2,11 +2,11 @@
 // and paints only on the client, so the wrapper is checked to render empty
 // without throwing.
 
-import { Modal } from "@sixthshift/design-system/modal";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { ConfirmDialog, ConfirmDialogContent } from "../../../src/components/ui/ConfirmDialog";
+import { Modal } from "../../../src/components/ui/Modal";
 
 describe("ConfirmDialogContent", () => {
   test("renders the title, explanation, Cancel and the danger action, all enabled", () => {
