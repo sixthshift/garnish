@@ -50,7 +50,8 @@ test("a night's reasons open how the rules judged it: each rule's name and point
   await expect(page.getByRole("heading", { level: 2, name: /^Tue · / })).toBeVisible();
   await expect(page.getByRole("rowheader", { name: "Total" })).toBeVisible();
   await expect(page.getByText("Bring back what is due")).toBeVisible();
-  // How the others stack up: the one there now, marked, among them.
+  // How the others stack up: in their own modal, the one there now marked among them.
+  await page.getByRole("button", { name: /^Compare all/ }).click();
   const others = page.getByRole("table", { name: /Every recipe for this night/ });
   await expect(others.getByText("On the plan")).toBeVisible();
 });

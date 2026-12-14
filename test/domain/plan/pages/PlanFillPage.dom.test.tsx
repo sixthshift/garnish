@@ -266,12 +266,14 @@ test("a retry after the shopping list failed does not write the week twice", asy
   expect(fns.applyPlanProposal).toHaveBeenCalledTimes(1);
 });
 
-test("how the others stack up on a night: due beside the total, why each lost, and one pressed goes on the night", async () => {
+test("the next best at the card's foot; Compare all opens every recipe for the night in a modal, Due beside Total, why each lost, and one pressed goes on the night", async () => {
   fns.judgePlanWeek.mockResolvedValue({ nights: [night("2026-11-02", pie), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] });
   await open("desktop");
   const user = userEvent.setup();
   const panel = screen.getByRole("complementary", { name: "Why this night" });
-  const table = await within(panel).findByRole("table", { name: /Every recipe for this night/ });
+  // Lamb is more due, but breaks a rule: the next best that fits is Pie.
+  expect(await within(panel).findByText("Pie")).toBeInTheDocument();
+  expect(within(panel).getByText("Next best:")).toBeInTheDocument();
   expect(fns.listNightChoices).toHaveBeenLastCalledWith({
     data: {
       monday: MONDAY,
@@ -284,8 +286,23 @@ test("how the others stack up on a night: due beside the total, why each lost, a
       date: "2026-11-02",
     },
   });
-  const rows = within(table).getAllByRole("row").slice(1);
-  expect(rows.map((row) => row.textContent)).toEqual(["DalOn the plan1.51.5", "Pie12", "LambLamb two nights running2.52.5", "KoftaOn Tue34"]);
+  expect(within(panel).queryByRole("table", { name: /Every recipe for this night/ })).toBeNull();
+
+  await user.click(within(panel).getByRole("button", { name: "Compare all 4" }));
+  const modal = await screen.findByRole("dialog");
+  const table = within(modal).getByRole("table", { name: /Every recipe for this night/ });
+  const rows = () =>
+    within(table)
+      .getAllByRole("row")
+      .slice(1)
+      .map((row) => row.textContent);
+  // Only ones that fit, at first: the one there now, and Pie.
+  expect(rows()).toEqual(["DalOn the plan1.51.5", "Pie12"]);
+  await user.click(within(modal).getByRole("switch", { name: "Only ones that fit" }));
+  expect(rows()).toEqual(["DalOn the plan1.51.5", "Pie12", "LambLamb two nights running2.52.5", "KoftaOn Tue34"]);
+  await user.type(within(modal).getByLabelText("Search recipes"), "lam");
+  expect(rows()).toEqual(["LambLamb two nights running2.52.5"]);
+  await user.clear(within(modal).getByLabelText("Search recipes"));
   // Neither the one there nor another night's can be pressed.
   expect(within(table).queryByRole("button", { name: /Dal/ })).toBeNull();
   expect(within(table).queryByRole("button", { name: /Kofta/ })).toBeNull();
@@ -293,5 +310,5 @@ test("how the others stack up on a night: due beside the total, why each lost, a
   await waitFor(() => expect(fns.judgePlanWeek).toHaveBeenCalledTimes(1));
   expect((fns.judgePlanWeek.mock.calls[0] as unknown as [{ data: { nights: { recipeId: string }[] } }])[0].data.nights[0]!.recipeId).toBe(pie.id);
   expect(await within(panel).findByText("Mon · Pie")).toBeInTheDocument();
-  await waitFor(() => expect(fns.listNightChoices).toHaveBeenCalledTimes(2));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });

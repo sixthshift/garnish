@@ -14,7 +14,7 @@ import { useLayout } from "../../../lib/useLayout";
 import { NightPanel } from "../components/fill/desktop/NightPanel";
 import { breakdown, keptNights, type ReasonView, sessionEntries } from "../components/fill/fill";
 import { NightSheet } from "../components/fill/mobile/NightSheet";
-import { NightChoices } from "../components/fill/NightChoices";
+import { NextBest, NightCompare } from "../components/fill/NightChoices";
 import { readServings, writeServings } from "../components/fill/plannerPrefs";
 import { ReadyStep } from "../components/fill/ReadyStep";
 import { WeekStep, WeekStepEmpty } from "../components/fill/WeekStep";
@@ -151,6 +151,7 @@ export function PlanFillPage() {
 
   // Put a recipe from the list on the night shown, and judge the week again with it there.
   const pick = async (index: number, recipeId: string) => {
+    setComparing(false);
     const chosen = week.chosen.map((id, i) => (i === index ? recipeId : id));
     setWeek({ ...week, chosen });
     setSkips({ ...skips, [dates[index]!]: [] });
@@ -163,16 +164,11 @@ export function PlanFillPage() {
       setBusy(false);
     }
   };
-  const stackUp =
-    shown === null ? null : (
-      <NightChoices
-        key={dates[shown]}
-        choices={choices !== null && choices.key === choicesKey ? choices.list : null}
-        name={(id) => byId.get(id)?.name ?? "A recipe no longer in the library"}
-        busy={busy}
-        onPick={(recipeId) => void pick(shown, recipeId)}
-      />
-    );
+  // The full list of how they stack up, in its own modal.
+  const [comparing, setComparing] = useState(false);
+  const shownChoices = choices !== null && choices.key === choicesKey ? choices.list : null;
+  const recipeName = (id: string) => byId.get(id)?.name ?? "A recipe no longer in the library";
+  const stackUp = shown === null ? null : <NextBest choices={shownChoices} name={recipeName} onCompare={() => setComparing(true)} />;
 
   const { entries, lines } = sessionEntries(dates, week.chosen, nightsOff);
   const brokenNights = dates.filter((date, i) => week.chosen[i] !== null && (week.reasons[date] ?? []).some((r) => r.broken)).length;
@@ -273,6 +269,16 @@ export function PlanFillPage() {
             >
               {stackUp}
             </NightSheet>
+          )}
+          {comparing && shownNight !== null && shown !== null && (
+            <NightCompare
+              title={shownNight.title}
+              choices={shownChoices}
+              name={recipeName}
+              busy={busy}
+              onPick={(recipeId) => void pick(shown, recipeId)}
+              onClose={() => setComparing(false)}
+            />
           )}
           {(brokenNights > 0 || week.weekBroken.length > 0) && (
             <div className="flex flex-col gap-1 text-sm" role="status">
