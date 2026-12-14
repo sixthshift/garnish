@@ -13,7 +13,9 @@ import { brokenLine, type ReasonView, reasonLine } from "./fill";
  * The week the rules planned (decisions.md row 264): every open night in date
  * order with the recipe on it and why, Swap for its next best with the others
  * held, Night off to leave it empty; the template's own nights off as they
- * will be written. A night that breaks a rule says which, under it.
+ * will be written. A night that breaks a rule says which, under it. Its line
+ * of reasons opens the night's breakdown (`onExplain`): a sheet on a phone, the
+ * panel beside the list on a desktop, where `selected` marks the night shown.
  */
 export function WeekStep({
   dates,
@@ -22,8 +24,10 @@ export function WeekStep({
   nightsOff,
   byId,
   busy = false,
+  selected = null,
   onSwap,
   onNightOff,
+  onExplain,
 }: {
   dates: readonly string[];
   chosen: readonly (string | null)[];
@@ -32,8 +36,11 @@ export function WeekStep({
   nightsOff: readonly NightOff[];
   byId: ReadonlyMap<string, RecipeSummary>;
   busy?: boolean;
+  /** The night whose breakdown the desktop's panel shows. */
+  selected?: number | null;
   onSwap: (index: number) => void;
   onNightOff: (index: number, off: boolean) => void;
+  onExplain: (index: number) => void;
 }) {
   const rows: { date: string; index: number; off?: NightOff }[] = [
     ...dates.map((date, index) => ({ date, index })),
@@ -64,8 +71,9 @@ export function WeekStep({
           const off = recipe === undefined;
           const why = reasons[row.date] ?? [];
           const broken = off ? null : brokenLine(why);
+          const line = reasonLine(why) || "Why this one";
           return (
-            <li key={row.date} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+            <li key={row.date} className={cn("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3", selected === row.index && "bg-bg-subtle")}>
               <span className="w-16 shrink-0">
                 <span className="block text-sm font-semibold">{weekday}</span>
                 <span className="block text-xs text-fg-subtle">{day}</span>
@@ -78,8 +86,18 @@ export function WeekStep({
                 ) : (
                   <span className={cn("font-medium text-fg-subtle")}>Night off</span>
                 )}
-                {!off && reasonLine(why) !== "" && <span className="text-sm text-fg-subtle">{reasonLine(why)}</span>}
-                {broken && <span className="text-sm text-fg-warning">{`Gave way: ${broken}`}</span>}
+                {!off && (
+                  <button
+                    type="button"
+                    aria-label={`Why ${weekday}: ${line}${broken ? `. Gave way: ${broken}` : ""}`}
+                    aria-pressed={selected === null ? undefined : selected === row.index}
+                    className="flex flex-col items-start rounded-sm text-left text-sm hover:underline focus-visible:outline-2 focus-visible:outline-border-brand"
+                    onClick={() => onExplain(row.index)}
+                  >
+                    <span className="text-fg-subtle">{`${line} ›`}</span>
+                    {broken && <span className="text-fg-warning">{`Gave way: ${broken}`}</span>}
+                  </button>
+                )}
               </span>
               <span className="flex gap-2">
                 <Button

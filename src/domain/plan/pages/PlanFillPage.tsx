@@ -10,11 +10,14 @@ import { Page, PageHeader } from "../../../components/Page";
 import { weekAddedMessage } from "../../../lib/shopping";
 import { browserStorage } from "../../../lib/storage";
 import { toastError } from "../../../lib/toast";
-import { keptNights, type ReasonView, sessionEntries } from "../components/fill/fill";
+import { useLayout } from "../../../lib/useLayout";
+import { NightPanel } from "../components/fill/desktop/NightPanel";
+import { breakdown, keptNights, type ReasonView, sessionEntries } from "../components/fill/fill";
+import { NightSheet } from "../components/fill/mobile/NightSheet";
 import { readServings, writeServings } from "../components/fill/plannerPrefs";
 import { ReadyStep } from "../components/fill/ReadyStep";
 import { WeekStep, WeekStepEmpty } from "../components/fill/WeekStep";
-import { weekLabel } from "../plan";
+import { dayParts, weekLabel } from "../plan";
 
 const route = getRouteApi("/plan/fill");
 
@@ -55,6 +58,9 @@ export function PlanFillPage() {
   const [servings, setServings] = useState(() => readServings(browserStorage()));
   const [addToList, setAddToList] = useState(true);
   const [busy, setBusy] = useState(false);
+  const desktop = useLayout() === "desktop";
+  // The night whose breakdown is open: a phone's sheet, or the desktop's panel, which shows the first night until another is chosen.
+  const [explaining, setExplaining] = useState<number | null>(null);
 
   const show = (view: PlanWeekView, chosen?: (string | null)[]) => {
     const next = fromView(dates, view);
@@ -118,6 +124,14 @@ export function PlanFillPage() {
     }
   };
 
+  const firstNight = week.chosen.findIndex((id) => id !== null);
+  const shown = desktop ? (explaining !== null && week.chosen[explaining] ? explaining : firstNight < 0 ? null : firstNight) : explaining;
+  const shownRecipe = shown === null ? undefined : byId.get(week.chosen[shown] ?? "");
+  const shownNight =
+    shown === null || shownRecipe === undefined
+      ? null
+      : { title: `${dayParts(dates[shown]!).weekday} · ${shownRecipe.name}`, breakdown: breakdown(week.reasons[dates[shown]!] ?? []) };
+
   const { entries, lines } = sessionEntries(dates, week.chosen, nightsOff);
   const brokenNights = dates.filter((date, i) => week.chosen[i] !== null && (week.reasons[date] ?? []).some((r) => r.broken)).length;
 
@@ -141,7 +155,7 @@ export function PlanFillPage() {
   };
 
   return (
-    <Page width="focus">
+    <Page width={desktop && step === 0 ? "page" : "focus"}>
       <PageHeader
         title="Plan the week"
         actions={
@@ -187,15 +201,29 @@ export function PlanFillPage() {
           ) : weeks.length === 0 && dates.length > 0 ? (
             <WeekStepEmpty reason="library" />
           ) : (
-            <WeekStep
-              dates={dates}
-              chosen={week.chosen}
-              reasons={week.reasons}
-              nightsOff={nightsOff}
-              byId={byId}
+            <div className={desktop ? "grid grid-cols-[minmax(0,1fr)_22rem] items-start gap-6" : undefined}>
+              <WeekStep
+                dates={dates}
+                chosen={week.chosen}
+                reasons={week.reasons}
+                nightsOff={nightsOff}
+                byId={byId}
+                busy={busy}
+                selected={desktop ? shown : null}
+                onSwap={(index) => void swap(index)}
+                onNightOff={(index, off) => void nightOff(index, off)}
+                onExplain={setExplaining}
+              />
+              {desktop && <NightPanel night={shownNight} busy={busy} onSwap={() => shown !== null && void swap(shown)} />}
+            </div>
+          )}
+          {!desktop && shownNight !== null && shown !== null && (
+            <NightSheet
+              title={shownNight.title}
+              breakdown={shownNight.breakdown}
               busy={busy}
-              onSwap={(index) => void swap(index)}
-              onNightOff={(index, off) => void nightOff(index, off)}
+              onSwap={() => void swap(shown)}
+              onClose={() => setExplaining(null)}
             />
           )}
           {(brokenNights > 0 || week.weekBroken.length > 0) && (

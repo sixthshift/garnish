@@ -200,6 +200,19 @@ Things to notice:
 
 On the page each night shows its kept reasons, must first, at most two ("Friday is fish or seafood · Last had 4 days ago, wanted every 2 weeks"), and anything broken on a line of its own (`reasonLine`, `brokenLine` in `components/fill/fill.ts`). Over the week: "Planned by your rules. Swap any you don't fancy.", with **your rules** linking to Settings › Planner.
 
+That line opens the night's **breakdown**: every reason above with the name of the rule that gave it and its points, grouped in the order the chooser decides. On a phone it is a sheet from the bottom with Swap at the foot; on a desktop it is a panel beside the list, showing the first night until another is chosen, so the household can step through the week with it open. Friday's reads:
+
+```
+Fri · Lemon fish with greens
+RULES
+  ✗ Not two weeks running        Had it 4 days ago
+  ✓ Your week                    Friday is fish or seafood
+SCORE                                                   0.5
+  Bring back what is due   Last had 4 days ago, wanted every 2 weeks   +0.5
+```
+
+A broken rule comes first, since that is what the household looks for; a night that keeps every rule without any saying so reads "Keeps every rule". The points are the ones `planWeek` returned above: the server sends each reason's rule and points (`PlanReasonView`), and `breakdown` in `fill.ts` groups and totals them, with the rules' names from `RULE_NAMES` (the same as Settings › Planner's). Nothing is worked out again on the page.
+
 ### ④ Next best week
 
 The server sent the next best weeks too, each a different set of recipes (the same recipes on other nights is not another week). **Next best week** steps through them without asking the server again:
@@ -431,8 +444,9 @@ src/domain/plan/routes/                 plan.ts (/plan), planIndex.ts (the week)
 src/domain/plan/pages/                  PlanPage.tsx, PlanFillPage.tsx
 src/domain/plan/components/week/        the week page: mobile/, desktop/, the add form, the shelf, Choose…, ServingsSheet,
                                         AddWeekToShoppingButton
-src/domain/plan/components/fill/        Plan the week: WeekStep.tsx, ReadyStep.tsx; fill.ts (reason lines,
-                                        sessionEntries); plannerPrefs.ts (how many are eating)
+src/domain/plan/components/fill/        Plan the week: WeekStep.tsx, ReadyStep.tsx, NightBreakdown.tsx with
+                                        mobile/NightSheet.tsx and desktop/NightPanel.tsx; fill.ts (reason lines,
+                                        the breakdown, sessionEntries); plannerPrefs.ts (how many are eating)
 src/app/features/settings/components/tabs/PlannerTab.tsx   Settings › Planner
 src/app/features/settings/components/planner/              the day sheet, the rule sheet, their labels
 src/domain/home/home/today.ts           Home's tonight and next-week logic

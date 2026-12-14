@@ -64,6 +64,25 @@ export function rulesWithDefaults(rows: readonly { type: string; params: unknown
 /** A rule as stored: its settings, its switch and its place. */
 export type StoredPlanRule = PlanRuleSettings & { enabled: boolean; position: number };
 
+/** Each rule's name, as Settings › Planner lists it and Plan the week's breakdown says it. */
+export const RULE_NAMES: Record<PlanRuleType, string> = {
+  template: "Your week",
+  recent: "Not two weeks running",
+  running: "Not two nights running",
+  cap: "A cuisine at most so often",
+  new: "New recipes",
+  vegetarian: "Vegetarian nights",
+  overdue: "Bring back what is due",
+  season: "In season",
+  liked: "Favourites and high ratings",
+  shared: "Shared fresh food",
+};
+
+/** A rule's name from the id a reason carries: a stored type's, or "Once a week", which is always on and never stored. */
+export function ruleName(id: string): string {
+  return id in RULE_NAMES ? RULE_NAMES[id as PlanRuleType] : id === "once" ? "Once a week" : id;
+}
+
 /** What each type is: its tier, for ordering and Settings. */
 export const RULE_TIERS: Record<PlanRuleType, Rule<PlanRecipe>["tier"]> = {
   template: "must",

@@ -39,3 +39,12 @@ test("the rules plan a week; a night off and back; the week is added to the plan
   await expect(page).toHaveURL(new RegExp(`/plan\\?week=${monday}`));
   await expect(page.getByRole("list", { name: /^Week of/ }).getByRole("link")).toHaveCount(7);
 });
+
+test("a night's reasons open how the rules judged it: each rule's name and points", async ({ page, open }) => {
+  await open(`/plan/fill?week=${farMonday()}`);
+  await page.getByRole("button", { name: /^Why Tue/ }).click();
+  // A phone's sheet or a desktop's panel: the same breakdown either way.
+  await expect(page.getByRole("heading", { level: 2, name: /^Tue · / })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Score" })).toBeVisible();
+  await expect(page.getByText("Bring back what is due")).toBeVisible();
+});

@@ -80,8 +80,8 @@ export const resetPlanRules = createServerFn({ method: "POST" })
 
 // --- Planning a week by the rules (decisions.md row 264) --------------------
 
-/** One reason a rule gave for a night, as Plan the week shows it. */
-export type PlanReasonView = { text: string; tier: "must" | "score" | "tiebreak"; broken: boolean };
+/** One reason a rule gave for a night, as Plan the week shows it: which rule, what it said, and the points it gave (none for a must rule). */
+export type PlanReasonView = { rule: string; text: string; tier: "must" | "score" | "tiebreak"; broken: boolean; points: number | null };
 /** A night of a planned week: the day, the recipe, and why. */
 export type PlanNightView = { date: string; recipeId: string; reasons: PlanReasonView[] };
 /** A planned week: its nights, and each must rule it breaks, where (no date: a rule about the whole week). */
@@ -98,7 +98,9 @@ function weekView(week: ChosenWeek<PlanRecipe>): PlanWeekView {
     nights: week.nights.map((night) => ({
       date: night.slot.date,
       recipeId: night.recipe.id,
-      reasons: [...night.reasons].sort((a, b) => tierOrder[a.tier] - tierOrder[b.tier]).map((r) => ({ text: r.text, tier: r.tier, broken: r.broken === true })),
+      reasons: [...night.reasons]
+        .sort((a, b) => tierOrder[a.tier] - tierOrder[b.tier])
+        .map((r) => ({ rule: r.rule, text: r.text, tier: r.tier, broken: r.broken === true, points: r.points ?? null })),
     })),
     broken: week.broken.map((b) => ({ date: b.slot?.date ?? null, rule: b.rule, reason: b.reason })),
   };

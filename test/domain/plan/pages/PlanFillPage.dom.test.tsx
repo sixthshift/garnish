@@ -4,10 +4,12 @@
 // through the weeks the server sent; Add writes the dinners, the template's
 // nights off and the head count.
 import { RouterProvider } from "@tanstack/react-router";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { noFacets, type RecipeSummary } from "../../../../src/domain/recipes/recipe";
+import type { Layout } from "../../../../src/lib/layout";
+import { LayoutContext } from "../../../../src/lib/useLayout";
 import { testRouter } from "../../../helpers/routes";
 
 const MONDAY = "2026-11-02";
@@ -34,7 +36,13 @@ const kofta = summary("00000000-0000-4000-8000-000000000002", "Kofta");
 const lamb = summary("00000000-0000-4000-8000-000000000003", "Lamb");
 const pie = summary("00000000-0000-4000-8000-000000000004", "Pie");
 
-const reason = (text: string, broken = false) => ({ text, tier: broken ? ("must" as const) : ("score" as const), broken });
+const reason = (text: string, broken = false) => ({
+  rule: broken ? "cap" : "overdue",
+  text,
+  tier: broken ? ("must" as const) : ("score" as const),
+  broken,
+  points: broken ? null : 1.5,
+});
 const night = (date: string, recipe: RecipeSummary, ...reasons: ReturnType<typeof reason>[]) => ({ date, recipeId: recipe.id, reasons });
 
 const planned = {
@@ -89,10 +97,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-async function open() {
+async function open(layout?: Layout) {
   const router = testRouter(`/plan/fill?week=${MONDAY}`);
   await router.load();
-  render(<RouterProvider router={router} />);
+  const page = <RouterProvider router={router} />;
+  render(layout === undefined ? page : <LayoutContext value={layout}>{page}</LayoutContext>);
   await screen.findByText("Dal");
   return router;
 }
@@ -100,9 +109,39 @@ async function open() {
 test("the rules' week with its reasons, and the template's night off as it will be written", async () => {
   await open();
   expect(fns.planTheWeek).toHaveBeenCalledWith({ data: { monday: MONDAY, today: "2026-10-31" } });
-  expect(screen.getByText("Last had 5 weeks ago, wanted every 3 weeks")).toBeInTheDocument();
+  expect(screen.getByText("Last had 5 weeks ago, wanted every 3 weeks ›")).toBeInTheDocument();
   expect(screen.getByText("Leftovers")).toBeInTheDocument();
   expect(screen.getByText("A night off in your week")).toBeInTheDocument();
+});
+
+test("a phone: a night's reasons open its breakdown in a sheet, with the rule's name and points, and Swap from there", async () => {
+  fns.swapPlanNight.mockResolvedValueOnce({ nights: [night("2026-11-02", pie), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] });
+  await open("mobile");
+  const user = userEvent.setup();
+  expect(screen.queryByRole("complementary", { name: "Why this night" })).toBeNull();
+  await user.click(screen.getByRole("button", { name: /^Why Mon/ }));
+  const sheet = await screen.findByRole("dialog");
+  expect(within(sheet).getByText("Mon · Dal")).toBeInTheDocument();
+  expect(within(sheet).getByText("Keeps every rule.")).toBeInTheDocument();
+  expect(within(sheet).getByText("Bring back what is due")).toBeInTheDocument();
+  expect(within(sheet).getByText("+1.5")).toBeInTheDocument();
+  await user.click(within(sheet).getByRole("button", { name: "Swap" }));
+  await waitFor(() => expect(fns.swapPlanNight).toHaveBeenCalledTimes(1));
+  expect((fns.swapPlanNight.mock.calls[0] as unknown as [{ data: { date: string } }])[0].data.date).toBe("2026-11-02");
+  expect(await within(sheet).findByText("Mon · Pie")).toBeInTheDocument();
+});
+
+test("a desktop: the panel beside the list shows the first night, and another night's reasons show it instead", async () => {
+  await open("desktop");
+  const user = userEvent.setup();
+  const panel = screen.getByRole("complementary", { name: "Why this night" });
+  expect(within(panel).getByText("Mon · Dal")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Why Mon/ })).toHaveAttribute("aria-pressed", "true");
+  await user.click(screen.getByRole("button", { name: /^Why Sat/ }));
+  expect(within(panel).getByText("Sat · Lamb")).toBeInTheDocument();
+  expect(within(panel).getByText("Saturday is long cook")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^Why Mon/ })).toHaveAttribute("aria-pressed", "false");
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("Swap holds the others, steps on when pressed again, and shows what the new week gives way on", async () => {
