@@ -34,12 +34,12 @@ export const dayTemplateSchema = z.object({
 
 export type DayTemplate = z.infer<typeof dayTemplateSchema>;
 
-export const templateParamsSchema = z.object({ days: z.array(dayTemplateSchema).length(7), penalty: penaltySchema(2000) });
+export const templateParamsSchema = z.object({ days: z.array(dayTemplateSchema).length(7), points: penaltySchema(-2000) });
 export type TemplateParams = z.infer<typeof templateParamsSchema>;
 
 /** Monday to Thursday quick weeknights, Friday a weeknight, the weekend for weekend recipes: the seven defaults' "Weeknights are quick". */
 export const DEFAULT_TEMPLATE: TemplateParams = {
-  penalty: 2000,
+  points: -2000,
   days: WEEKDAY_NAMES.map((_, i): DayTemplate => {
     if (i >= 5) return { plan: true, text: "", week: "weekend", facets: [], maxMinutes: null };
     return { plan: true, text: "", week: "weeknight", facets: [], maxMinutes: i < 4 ? 45 : null };

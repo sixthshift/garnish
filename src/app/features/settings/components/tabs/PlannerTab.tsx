@@ -12,6 +12,7 @@ import {
   type DayTemplate,
   DEFAULT_LIKED,
   describeRule,
+  MAX_POINTS,
   type OverdueParams,
   type PlanRuleSettings,
   readiness,
@@ -114,15 +115,14 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
                   : "Off: every night is planned, and any recipe goes on any night."
             }
           >
-            {"penalty" in r.params && (
+            {"points" in r.params && (
               <PointsField
-                sign="−"
-                label={`${RULE_NAMES[r.type]}: what breaking it costs`}
-                value={r.params.penalty}
+                label={`${RULE_NAMES[r.type]}: points when broken`}
+                value={r.params.points}
+                min={-MAX_POINTS}
+                max={0}
                 disabled={busy || !r.enabled}
-                onChange={(penalty) =>
-                  void write({ type: r.type, params: { ...r.params, penalty } } as Parameters<typeof write>[0], "Could not save the points")
-                }
+                onChange={(points) => void write({ type: r.type, params: { ...r.params, points } } as Parameters<typeof write>[0], "Could not save the points")}
               />
             )}
             {isEditable(r) && (
@@ -146,7 +146,7 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
               : "Off: no dish scores for being due, so nothing comes round on its own."
           }
         >
-          <span className="text-sm tabular-nums text-fg-subtle">+0 to +500</span>
+          <span className="text-sm tabular-nums text-fg-subtle">0 to 500</span>
           <RuleSwitch
             label={RULE_NAMES.overdue}
             checked={overdue.enabled}
@@ -171,7 +171,7 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
             );
           return (
             <SettingRow key={key} label={label} description={description}>
-              <PointsField sign="+" label={label} value={on ? liked.params[key] : 0} disabled={busy || !on} onChange={save} />
+              <PointsField label={label} value={on ? liked.params[key] : 0} min={0} max={MAX_POINTS} disabled={busy || !on} onChange={save} />
               <RuleSwitch label={label} checked={on} disabled={busy} onChange={(next) => save(next ? DEFAULT_LIKED[key] : 0)} />
             </SettingRow>
           );
@@ -190,8 +190,9 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
           return (
             <SettingRow key={type} label={label} description={description}>
               <PointsField
-                sign="+"
                 label={label}
+                min={0}
+                max={MAX_POINTS}
                 value={r.params.points}
                 disabled={busy || !r.enabled}
                 onChange={(points) => void write({ type, params: { points }, enabled: true }, "Could not save the points")}

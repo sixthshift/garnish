@@ -11,17 +11,17 @@ import { around, type PlanRecipe, sundayOf } from "./recipe";
 // layer clashes with nothing. The nights around a week count too: Sunday's
 // beef is beside next Monday. Pure.
 
-export const runningParamsSchema = z.object({ layers: z.array(z.enum(FACET_LAYERS)).min(1).default(["mainIngredient"]), penalty: penaltySchema(500) });
+export const runningParamsSchema = z.object({ layers: z.array(z.enum(FACET_LAYERS)).min(1).default(["mainIngredient"]), points: penaltySchema(-500) });
 export type RunningParams = z.infer<typeof runningParamsSchema>;
-export const DEFAULT_RUNNING: RunningParams = { layers: ["mainIngredient"], penalty: 500 };
+export const DEFAULT_RUNNING: RunningParams = { layers: ["mainIngredient"], points: -500 };
 
 export const capParamsSchema = z.object({
   layer: z.enum(FACET_LAYERS).default("cuisine"),
   max: z.number().int().min(1).max(7).default(2),
-  penalty: penaltySchema(500),
+  points: penaltySchema(-500),
 });
 export type CapParams = z.infer<typeof capParamsSchema>;
-export const DEFAULT_CAP: CapParams = { layer: "cuisine", max: 2, penalty: 500 };
+export const DEFAULT_CAP: CapParams = { layer: "cuisine", max: 2, points: -500 };
 
 function values(recipe: PlanRecipe, layer: FacetLayer): readonly string[] {
   return recipe.facets[layer];

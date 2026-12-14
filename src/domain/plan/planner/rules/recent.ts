@@ -12,10 +12,10 @@ import { lastEatenOn, type PlanRecipe } from "./recipe";
 export const recentParamsSchema = z.object({
   weeks: z.number().int().min(1).max(12).default(1),
   favourites: z.boolean().default(false),
-  penalty: penaltySchema(800),
+  points: penaltySchema(-800),
 });
 export type RecentParams = z.infer<typeof recentParamsSchema>;
-export const DEFAULT_RECENT: RecentParams = { weeks: 1, favourites: false, penalty: 800 };
+export const DEFAULT_RECENT: RecentParams = { weeks: 1, favourites: false, points: -800 };
 
 export function recentRule(params: RecentParams): MustRule<PlanRecipe> {
   return {

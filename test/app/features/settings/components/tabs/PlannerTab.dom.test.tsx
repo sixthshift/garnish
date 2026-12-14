@@ -79,18 +79,25 @@ test("putting the rules back asks first", async () => {
   await waitFor(() => expect(rpc.resetPlanRules).toHaveBeenCalledOnce());
 });
 
-test("a rule's points are typed: saved on Enter or leaving the field, any whole number, its other settings sent with it", async () => {
+test("a rule's points are typed with their sign: saved on Enter or leaving the field, any whole number, its other settings sent with it", async () => {
   const user = userEvent.setup();
   await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
-  const running = screen.getByRole("textbox", { name: "Not two nights running: what breaking it costs" });
-  expect(running).toHaveValue("500");
+  const running = screen.getByRole("textbox", { name: "Not two nights running: points when broken" });
+  expect(running).toHaveValue("-500");
   await user.clear(running);
-  await user.type(running, "130");
+  await user.type(running, "-130");
   // Nothing is saved while typing.
   expect(rpc.updatePlanRule).not.toHaveBeenCalled();
   await user.keyboard("{Enter}");
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
-  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "running", params: { layers: ["mainIngredient"], penalty: 130 } } }]);
+  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "running", params: { layers: ["mainIngredient"], points: -130 } } }]);
+
+  // The sign is typed, never assumed (row 268): a positive number for a broken rule goes back and saves nothing.
+  await user.clear(running);
+  await user.type(running, "300");
+  await user.keyboard("{Enter}");
+  expect(running).toHaveValue("-500");
+  expect(rpc.updatePlanRule).toHaveBeenCalledOnce();
 
   // An extra the same way, on leaving the field; something that is not a whole number goes back and saves nothing.
   const season = screen.getByRole("textbox", { name: "In season" });
@@ -154,5 +161,5 @@ test("with a rule's sheet open, pressing another rule's Edit shows that rule's s
   await user.click(within(sheet).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
   // New recipes' own settings are saved, not the cuisine cap's under its name.
-  expect((rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: unknown }])[0].data).toMatchObject({ type: "new", params: { max: 2, penalty: 500 } });
+  expect((rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: unknown }])[0].data).toMatchObject({ type: "new", params: { max: 2, points: -500 } });
 });

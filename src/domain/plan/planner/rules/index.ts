@@ -138,8 +138,8 @@ export function dinnersPerWeek(stored: readonly StoredPlanRule[]): number {
 
 function build(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {
   const rule = buildRule(settings, perWeek);
-  // A household's rule costs its penalty when broken rather than being absolute (row 267).
-  return rule.tier === "must" && "penalty" in settings.params ? { ...rule, penalty: settings.params.penalty } : rule;
+  // A household's rule costs its points when broken rather than being absolute (rows 267, 268): stored negative, the chooser's penalty is what it takes off.
+  return rule.tier === "must" && "points" in settings.params ? { ...rule, penalty: -settings.params.points } : rule;
 }
 
 function buildRule(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {

@@ -7,13 +7,13 @@ import { around, isVegetarian, lastEatenOn, type PlanRecipe, sundayOf } from "./
 // so many recipes never made, so a big import does not fill a month with
 // untried dishes. Pure.
 
-export const vegetarianParamsSchema = z.object({ nights: z.number().int().min(1).max(7).default(2), penalty: penaltySchema(500) });
+export const vegetarianParamsSchema = z.object({ nights: z.number().int().min(1).max(7).default(2), points: penaltySchema(-500) });
 export type VegetarianParams = z.infer<typeof vegetarianParamsSchema>;
-export const DEFAULT_VEGETARIAN: VegetarianParams = { nights: 2, penalty: 500 };
+export const DEFAULT_VEGETARIAN: VegetarianParams = { nights: 2, points: -500 };
 
-export const newParamsSchema = z.object({ max: z.number().int().min(0).max(7).default(2), penalty: penaltySchema(500) });
+export const newParamsSchema = z.object({ max: z.number().int().min(0).max(7).default(2), points: penaltySchema(-500) });
 export type NewParams = z.infer<typeof newParamsSchema>;
-export const DEFAULT_NEW: NewParams = { max: 2, penalty: 500 };
+export const DEFAULT_NEW: NewParams = { max: 2, points: -500 };
 
 /**
  * At least `nights` vegetarian dinners in the week. A night that is not

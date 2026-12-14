@@ -248,7 +248,7 @@ test("the extras: in season by the Southern Hemisphere, a favourite or a high ra
   expect((heavier.judge as Judge)(planRecipe("Fave", { favourite: true }), night(MON), view())).toEqual({ points: 100, reason: "A favourite" });
   expect((heavier.judge as Judge)(planRecipe("Good", { rating: 5 }), night(MON), view())).toBeNull();
   expect(describeRule({ type: "liked", params: { favourite: 50, rated: 0 } })).toBe("A favourite: +50; rated four or more: nothing.");
-  expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2, penalty: 500 } })).toBe("No cuisine more than twice a week.");
+  expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2, points: -500 } })).toBe("No cuisine more than twice a week.");
 });
 
 test("shared food: what most of the library uses (onion) counts for nothing", () => {

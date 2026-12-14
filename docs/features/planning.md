@@ -79,7 +79,7 @@ The exact columns, checks and indexes are in [reference › Meal plan](../refere
 
 Every rule answers one question: *this recipe on this night, with the rest of the week as it is: what do you say?* Every answer is points, and the week with the most wins (rows 266 and 267).
 
-- **A rule broken costs its points.** "Friday asks for fish." "Not beef the night after beef." "Nothing we had last week." Each has a penalty taken off the total for every night that breaks it, or once for a rule about the whole week times how far it is broken (one vegetarian night short, one new recipe over). The penalties are large: *Your week* 2000, *not two weeks running* 800, the others 500. Overdue gives a dish exactly due 100 and one long missed about 500, so a rule is broken only where nothing that keeps it scores higher. Points are whole numbers on that scale; a household types any from 0 to 2000.
+- **A rule broken costs its points.** "Friday asks for fish." "Not beef the night after beef." "Nothing we had last week." Each has a penalty taken off the total for every night that breaks it, or once for a rule about the whole week times how far it is broken (one vegetarian night short, one new recipe over). The penalties are large: *Your week* 2000, *not two weeks running* 800, the others 500. Overdue gives a dish exactly due 100 and one long missed about 500, so a rule is broken only where nothing that keeps it scores higher. Points are whole numbers on that scale, stored and typed with their sign: a broken rule's from −2000 to 0, an extra's from 0 to 2000.
 - **Points for what the household wants.** The big one is **how overdue** a recipe is; the **extras** add a little for a dish in season, a favourite, or a bunch of coriander another night also needs.
 
 Two weeks are compared on their total; then a fixed hash of the week's Monday and its recipes settles a tie (`compareWeeks` in `choose.ts`). How much a rule matters is its penalty, set beside it in Settings › Planner, not a place in an order: a household that wants "a cuisine at most twice" to bend makes it −100, and one that wants it never broken makes it −2000. Every rule has a switch, *Your week* and *Bring back what is due* among them: with the week off, every night is planned and any recipe goes on any night; with what is due off, nothing comes round on its own.
@@ -118,12 +118,12 @@ When the best week breaks a rule, it says so, with what it cost. A rule about on
 
 | Rule | Kind | What it does | Default |
 |---|---|---|---|
-| Your week | penalty | The template, above. | −2000 a night |
-| Not two weeks running | penalty | Nothing eaten in the week before the Monday, the whole week; favourites not let back sooner unless said. | −800 a night |
-| Not two nights running | penalty | No main ingredient (or other layers chosen) on two nights side by side, Sunday's beside the next Monday. | −500 a night |
-| A cuisine at most so often | penalty | No cuisine more than twice a week. | −500 a night over |
-| New recipes | penalty, week | At most two recipes never made a week, so a big import does not fill a month. | −500 a recipe over |
-| Vegetarian nights | penalty, week | At least two vegetarian (or vegan) nights. | off; −500 a night short |
+| Your week | points when broken | The template, above. | −2000 a night |
+| Not two weeks running | points when broken | Nothing eaten in the week before the Monday, the whole week; favourites not let back sooner unless said. | −800 a night |
+| Not two nights running | points when broken | No main ingredient (or other layers chosen) on two nights side by side, Sunday's beside the next Monday. | −500 a night |
+| A cuisine at most so often | points when broken | No cuisine more than twice a week. | −500 a night over |
+| New recipes | points when broken, week | At most two recipes never made a week, so a big import does not fill a month. | −500 a recipe over |
+| Vegetarian nights | points when broken, week | At least two vegetarian (or vegan) nights. | off; −500 a night short |
 | Bring back what is due | points | How overdue, above. | +100 when due |
 | In season | points | A recipe said for this season, Southern Hemisphere. | +25 |
 | Favourites and high ratings | points | A favourite; or, not a favourite, rated four and over. | +50; +25 |
@@ -136,7 +136,7 @@ Each rule is a small function in `src/domain/plan/planner/rules/`; their default
 The page is laid out as the questions a household asks of the planner, and every change saves at once (`PlannerTab.tsx`):
 
 - **Your week**: a tile a day, Monday to Sunday, each saying what kind of night it is and what it asks ("Weeknight · Under 45 min", "Fish or Seafood", "Night off · Leftovers"); pressing one opens the day's sheet (`WeekStrip`, `dayChip`). Seven across on a desktop, four then three on a phone.
-- **Rules**: every rule in one list, each with what it is worth: what breaking it costs, typed as a whole number (`PointsField`, saved on Enter or leaving the field), its Edit where it has settings, and a switch on every rule, then *Bring back what is due* (+0 to +500) and the extras' points, typed the same way. No order to set: a rule's points say how much it matters.
+- **Rules**: every rule in one list, each with what it is worth: its points when broken, a negative whole number typed with its minus ("-500"; `PointsField`, saved on Enter or leaving the field, a positive one going back), its Edit where it has settings, and a switch on every rule, then *Bring back what is due* (0 to 500) and the extras' points, typed the same way as positive numbers. Nothing is drawn beside a field: the sign is the number's own (row 268). No order to set: a rule's points say how much it matters.
 - **How what is due is worked out**: the default rhythm, the rhythms by kind, each added in its own sheet (`RhythmSheet`), when a new recipe is due, and favourites twice as often.
 - **What the planner can see**: the counts of `readiness`, at the foot since it is a check rather than a setting; those the recipe list can show (marked weeknight, marked weekend, never made) link to them.
 

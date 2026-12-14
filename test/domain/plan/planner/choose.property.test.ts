@@ -64,7 +64,7 @@ test("on 200 small random weeks the search finds exactly what brute force finds"
     // Penalties from a wall down to a nudge, so a week can trade a broken rule for points (row 267).
     const stored = DEFAULT_PLAN_RULES.map((r, i) => ({
       ...r,
-      params: "penalty" in r.params ? { ...r.params, penalty: pick([0.25, 1, 2, 10]) } : r.params,
+      params: "points" in r.params && r.params.points < 0 ? { ...r.params, points: -pick([25, 100, 200, 1000]) } : r.params,
       enabled: r.type === "vegetarian" ? rnd() < 0.7 : true,
       position: i < 6 ? order[i]! : r.position,
     })) as StoredPlanRule[];
