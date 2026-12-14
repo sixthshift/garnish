@@ -9,5 +9,5 @@ test("the planner's settings: the week's tiles, the rules and the points", async
   await expect(page.getByRole("button", { name: /^Edit Monday: / })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Edit Sunday: / })).toBeVisible();
   await expect(page.getByRole("switch", { name: "Not two weeks running" })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "A favourite" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "A favourite" })).toHaveValue("50");
 });
