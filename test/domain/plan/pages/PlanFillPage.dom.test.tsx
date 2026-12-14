@@ -62,20 +62,19 @@ const planned = {
   proven: true,
 };
 
-const choice = (recipe: RecipeSummary, due: number, total: number, more: { current?: boolean; elsewhere?: string; breaks?: string[] } = {}) => ({
+const choice = (recipe: RecipeSummary, total: number, more: { current?: boolean; elsewhere?: string; breaks?: string[] } = {}) => ({
   recipeId: recipe.id,
   current: more.current ?? false,
-  due,
   total,
   elsewhere: more.elsewhere ?? null,
   breaks: more.breaks ?? [],
 });
-// Monday: Dal there; Pie less due; Lamb more due but beef two nights running; Kofta is Tuesday's.
+// Monday: Dal there; Pie fewer points; Lamb more, but lamb two nights running; Kofta is Tuesday's.
 const mondayChoices = [
-  choice(dal, 1.5, 1.5, { current: true }),
-  choice(pie, 1, 2),
-  choice(lamb, 2.5, 2.5, { breaks: ["Lamb two nights running"] }),
-  choice(kofta, 3, 4, { elsewhere: "2026-11-03" }),
+  choice(dal, 2.5, { current: true }),
+  choice(pie, 2),
+  choice(lamb, 3, { breaks: ["Lamb two nights running"] }),
+  choice(kofta, 4, { elsewhere: "2026-11-03" }),
 ];
 
 const fns = vi.hoisted(() => ({
@@ -266,12 +265,12 @@ test("a retry after the shopping list failed does not write the week twice", asy
   expect(fns.applyPlanProposal).toHaveBeenCalledTimes(1);
 });
 
-test("the next best at the card's foot; Compare all opens every recipe for the night in a modal, Due beside Total, why each lost, and one pressed goes on the night", async () => {
+test("the next best at the card's foot; Compare all opens every recipe for the night in a modal, each with its points and why it lost, and one pressed goes on the night", async () => {
   fns.judgePlanWeek.mockResolvedValue({ nights: [night("2026-11-02", pie), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] });
   await open("desktop");
   const user = userEvent.setup();
   const panel = screen.getByRole("complementary", { name: "Why this night" });
-  // Lamb is more due, but breaks a rule: the next best that fits is Pie.
+  // Lamb has more points, but breaks a rule: the next best that fits is Pie.
   expect(await within(panel).findByText("Pie")).toBeInTheDocument();
   expect(within(panel).getByText("Next best:")).toBeInTheDocument();
   expect(fns.listNightChoices).toHaveBeenLastCalledWith({
@@ -297,11 +296,11 @@ test("the next best at the card's foot; Compare all opens every recipe for the n
       .slice(1)
       .map((row) => row.textContent);
   // Only ones that fit, at first: the one there now, and Pie.
-  expect(rows()).toEqual(["DalOn the plan1.51.5", "Pie12"]);
+  expect(rows()).toEqual(["DalOn the plan2.5", "Pie2"]);
   await user.click(within(modal).getByRole("switch", { name: "Only ones that fit" }));
-  expect(rows()).toEqual(["DalOn the plan1.51.5", "Pie12", "LambLamb two nights running2.52.5", "KoftaOn Tue34"]);
+  expect(rows()).toEqual(["DalOn the plan2.5", "Pie2", "LambLamb two nights running3", "KoftaOn Tue4"]);
   await user.type(within(modal).getByLabelText("Search recipes"), "lam");
-  expect(rows()).toEqual(["LambLamb two nights running2.52.5"]);
+  expect(rows()).toEqual(["LambLamb two nights running3"]);
   await user.clear(within(modal).getByLabelText("Search recipes"));
   // Neither the one there nor another night's can be pressed.
   expect(within(table).queryByRole("button", { name: /Dal/ })).toBeNull();

@@ -1,4 +1,4 @@
-import { type ChooseOptions, type ChooseResult, type ChosenWeek, chooseWeek, compareWeeks, judgeWeek, swapChoices } from "./choose";
+import { type ChooseOptions, type ChooseResult, type ChosenWeek, chooseWeek, compareMust, comparePoints, compareWeeks, judgeWeek, swapChoices } from "./choose";
 import { eatenFrom, type LoggedCook, shiftDate } from "./history";
 import type { Meal } from "./meals";
 import type { Slot, Snapshot, Standing } from "./rule";
@@ -139,16 +139,15 @@ export function swapPlannedNight(input: PlanInput, chosen: readonly ChosenNightF
 }
 
 /**
- * How one recipe stacks up on a night, the rest of the week held: its "due"
- * points (the score tier, which the chooser compares first), its total on the
- * night (score and tie-breaks together), and why it is not the one there: on
- * another night already, a rule it would break, or nothing beyond its points.
+ * How one recipe stacks up on a night, the rest of the week held: its points
+ * on the night, every score rule's added up, and why it is not the one there:
+ * on another night already, a rule it would break, or nothing beyond its
+ * points.
  */
 export type NightChoice = {
   recipeId: string;
   /** True for the recipe on the night now. */
   current: boolean;
-  due: number;
   total: number;
   /** The other night it is on, `YYYY-MM-DD`, when it is. */
   elsewhere: string | null;
@@ -157,10 +156,13 @@ export type NightChoice = {
 };
 
 /**
- * Every recipe for one night with the other nights held as they are, in the
- * chooser's own order (the same comparison as the week's, so the first that is
- * not on the night now is what Swap offers, unless another night has it). The
- * recipe on the night now is in the list, marked, for comparison. Pure.
+ * Every recipe for one night with the other nights held as they are, best
+ * first: the must rules as the chooser compares them, then the points the
+ * recipe gets on the night, which is the number the list shows, then the
+ * week's comparison. (A shared food also adds to the night it is shared with,
+ * which the week's own total counts; ordering by the night's points keeps the
+ * list in the order of what it shows.) The recipe on the night now is in the
+ * list, marked, for comparison. Pure.
  */
 export function nightChoices(input: PlanInput, chosen: readonly ChosenNightFact[], date: string): NightChoice[] {
   const { snapshot } = snapshotFor(input);
@@ -170,11 +172,14 @@ export function nightChoices(input: PlanInput, chosen: readonly ChosenNightFact[
   const week = judgeWeek(snapshot, rules, nightsOf(input, chosen));
   const held = new Map(chosen.filter((night) => night.date !== date).map((night) => [night.recipeId, night.date]));
   const ownBroken = new Set(week.broken.filter((b) => b.slot === null).map((b) => b.rule));
-  const ranked = [week, ...swapChoices(snapshot, rules, week, { date, meal: "dinner" })].sort(compareWeeks);
+  const nightPoints = (w: ChosenWeek<PlanRecipe>) => (w.nights.find((n) => n.slot.date === date)?.reasons ?? []).reduce((sum, r) => sum + (r.points ?? 0), 0);
+  const ranked = [week, ...swapChoices(snapshot, rules, week, { date, meal: "dinner" })]
+    .map((w) => ({ w, points: nightPoints(w) }))
+    .sort((a, b) => compareMust(a.w.must, b.w.must) || comparePoints(a.points, b.points) || compareWeeks(a.w, b.w))
+    .map(({ w }) => w);
   return ranked.flatMap((w) => {
     const night = w.nights.find((n) => n.slot.date === date);
     if (!night) return [];
-    const points = (tier: "score" | "tiebreak") => night.reasons.filter((r) => r.tier === tier).reduce((sum, r) => sum + (r.points ?? 0), 0);
     const elsewhere = held.get(night.recipe.id) ?? null;
     const breaks = [
       // "Already on this week" is said by `elsewhere`.
@@ -186,8 +191,7 @@ export function nightChoices(input: PlanInput, chosen: readonly ChosenNightFact[
       {
         recipeId: night.recipe.id,
         current: night.recipe.id === current.recipeId,
-        due: points("score"),
-        total: points("score") + points("tiebreak"),
+        total: nightPoints(w),
         elsewhere,
         breaks,
       },

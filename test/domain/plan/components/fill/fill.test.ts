@@ -13,7 +13,7 @@ import {
 const reasons: ReasonView[] = [
   { rule: "template", text: "Friday is fish", tier: "must", broken: false, points: null },
   { rule: "overdue", text: "Last had 5 weeks ago, wanted every 3 weeks", tier: "score", broken: false, points: 1.5 },
-  { rule: "season", text: "In season for summer", tier: "tiebreak", broken: false, points: 1 },
+  { rule: "season", text: "In season for summer", tier: "score", broken: false, points: 1 },
 ];
 
 test("a night's line: its kept reasons, must first, at most two; what it breaks on a line of its own", () => {
@@ -43,8 +43,8 @@ test("a night's breakdown: one list, what gave way first, then the rules kept, t
   const night: ReasonView[] = [
     ...reasons,
     { rule: "once", text: "Already on this week", tier: "must", broken: true, points: null },
-    { rule: "liked", text: "A favourite", tier: "tiebreak", broken: false, points: 1 },
-    { rule: "shared", text: "Shares the coriander with Larb", tier: "tiebreak", broken: false, points: 2 },
+    { rule: "liked", text: "A favourite", tier: "score", broken: false, points: 1 },
+    { rule: "shared", text: "Shares the coriander with Larb", tier: "score", broken: false, points: 2 },
   ];
   expect(breakdown(night)).toEqual({
     lines: [

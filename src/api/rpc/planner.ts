@@ -83,7 +83,7 @@ export const resetPlanRules = createServerFn({ method: "POST" })
 // --- Planning a week by the rules (decisions.md row 264) --------------------
 
 /** One reason a rule gave for a night, as Plan the week shows it: which rule, what it said, and the points it gave (none for a must rule). */
-export type PlanReasonView = { rule: string; text: string; tier: "must" | "score" | "tiebreak"; broken: boolean; points: number | null };
+export type PlanReasonView = { rule: string; text: string; tier: "must" | "score"; broken: boolean; points: number | null };
 /** A night of a planned week: the day, the recipe, and why. */
 export type PlanNightView = { date: string; recipeId: string; reasons: PlanReasonView[] };
 /** A planned week: its nights, and each must rule it breaks, where (no date: a rule about the whole week). */
@@ -95,7 +95,7 @@ export type PlanTheWeek = { dates: string[]; nightsOff: NightOff[]; weeks: PlanW
 export const NEXT_BEST_WEEKS = 5;
 
 function weekView(week: ChosenWeek<PlanRecipe>): PlanWeekView {
-  const tierOrder = { must: 0, score: 1, tiebreak: 2 };
+  const tierOrder = { must: 0, score: 1 };
   return {
     nights: week.nights.map((night) => ({
       date: night.slot.date,

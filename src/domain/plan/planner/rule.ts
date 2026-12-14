@@ -87,25 +87,23 @@ export type MustRule<R extends ChoosableRecipe> = {
 };
 
 /**
- * Score: points for a recipe on a night, from the snapshot alone (how overdue
- * it is, whether it suits the day). It does not see the other nights being
- * planned: that is what lets the search bound a half-planned week, and so
- * find the best week rather than the first.
+ * Score: points for a recipe on a night, added up over the week into one
+ * total (how overdue it is, whether it is a favourite, whether it shares
+ * Tuesday's coriander). A rule that reads the snapshot alone gives a recipe on
+ * a night the same points whatever else is placed, so the search counts it
+ * exactly. A rule that reads the other nights (`week.others`) says `most`: the
+ * most it could ever give that recipe on that night, which is what lets the
+ * search bound a half-planned week, and so find the best week rather than the
+ * first.
  */
 export type ScoreRule<R extends ChoosableRecipe> = {
   id: string;
   tier: "score";
-  judge: (recipe: R, slot: Slot, snapshot: Snapshot<R>) => Points | null;
-};
-
-/** Tie-break: points that settle weeks equal on must and score, seeing the whole week ("shares Tuesday's coriander"). */
-export type TieBreakRule<R extends ChoosableRecipe> = {
-  id: string;
-  tier: "tiebreak";
   judge: (recipe: R, slot: Slot, week: WeekView<R>) => Points | null;
+  most?: (recipe: R, slot: Slot, snapshot: Snapshot<R>) => number;
 };
 
-export type Rule<R extends ChoosableRecipe> = MustRule<R> | ScoreRule<R> | TieBreakRule<R>;
+export type Rule<R extends ChoosableRecipe> = MustRule<R> | ScoreRule<R>;
 
 /** A slot's key: date and meal together are the slot. Pure. */
 export function slotKey(slot: Slot): string {

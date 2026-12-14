@@ -1,10 +1,12 @@
 import { z } from "zod";
-import type { TieBreakRule } from "../rule";
+import type { ScoreRule } from "../rule";
 import type { PlanRecipe } from "./recipe";
 
-// Tie-breaks: between weeks equally due, the one with what is in season, what
-// the household likes, and what shares fresh food with another night. None of
-// them outweighs a dish being more overdue. Pure.
+// The extras: points for what is in season, what the household likes, and what
+// shares fresh food with another night, added to how overdue a dish is in one
+// total. Each is small by default, a nudge between dishes about as due, so
+// none of them keeps a well-liked dish ahead of one long overdue; the
+// household sets how much each is worth. Pure.
 
 /** The Southern Hemisphere's season of a date: summer is December to February. */
 export function seasonOf(date: string): "summer" | "autumn" | "winter" | "spring" {
@@ -15,30 +17,45 @@ export function seasonOf(date: string): "summer" | "autumn" | "winter" | "spring
   return "spring";
 }
 
-export const seasonParamsSchema = z.object({});
-export const likedParamsSchema = z.object({});
-export const sharedParamsSchema = z.object({});
+/** Points, in quarter steps up to two: what an extra may be worth. */
+const pointsSchema = z.number().min(0).max(2).multipleOf(0.25);
+
+export const seasonParamsSchema = z.object({ points: pointsSchema });
+export const likedParamsSchema = z.object({ favourite: pointsSchema, rated: pointsSchema });
+export const sharedParamsSchema = z.object({ points: pointsSchema });
+export type SeasonParams = z.infer<typeof seasonParamsSchema>;
+export type LikedParams = z.infer<typeof likedParamsSchema>;
+export type SharedParams = z.infer<typeof sharedParamsSchema>;
+
+export const DEFAULT_SEASON: SeasonParams = { points: 0.25 };
+export const DEFAULT_LIKED: LikedParams = { favourite: 0.5, rated: 0.25 };
+export const DEFAULT_SHARED: SharedParams = { points: 0.25 };
 
 /** In season: a recipe said for this season. */
-export const seasonRule: TieBreakRule<PlanRecipe> = {
-  id: "season",
-  tier: "tiebreak",
-  judge: (recipe, slot) => {
-    const season = seasonOf(slot.date);
-    return recipe.facets.season.includes(season) ? { points: 1, reason: `In season for ${season}` } : null;
-  },
-};
+export function seasonRule(params: SeasonParams): ScoreRule<PlanRecipe> {
+  return {
+    id: "season",
+    tier: "score",
+    judge: (recipe, slot) => {
+      const season = seasonOf(slot.date);
+      return params.points > 0 && recipe.facets.season.includes(season) ? { points: params.points, reason: `In season for ${season}` } : null;
+    },
+  };
+}
 
 /** A favourite, or rated four stars or more. */
-export const likedRule: TieBreakRule<PlanRecipe> = {
-  id: "liked",
-  tier: "tiebreak",
-  judge: (recipe) => {
-    if (recipe.favourite) return { points: 1, reason: "A favourite" };
-    if (recipe.rating !== null && recipe.rating >= 4) return { points: 0.5, reason: `Rated ${recipe.rating}` };
-    return null;
-  },
-};
+export function likedRule(params: LikedParams): ScoreRule<PlanRecipe> {
+  return {
+    id: "liked",
+    tier: "score",
+    judge: (recipe) => {
+      if (recipe.favourite && params.favourite > 0) return { points: params.favourite, reason: "A favourite" };
+      if (!recipe.favourite && recipe.rating !== null && recipe.rating >= 4 && params.rated > 0)
+        return { points: params.rated, reason: `Rated ${recipe.rating}` };
+      return null;
+    },
+  };
+}
 
 /** A food in more than this share of the library is in everything (onion, garlic): sharing it says nothing. */
 export const COMMON_FOOD_SHARE = 0.25;
@@ -57,23 +74,48 @@ function commonFoods(recipes: readonly PlanRecipe[]): Set<string> {
   return common;
 }
 
+/** Each recipe's foods worth sharing: its own, less those in everything. */
+function ownFoods(recipe: PlanRecipe, recipes: readonly PlanRecipe[]): string[] {
+  const common = commonFoods(recipes);
+  return recipe.foods.filter((food) => !common.has(food));
+}
+
+const sharersSeen = new WeakMap<object, Set<string>>();
+
+/** The recipes that share a food worth sharing with some other recipe in the library, read once a snapshot: the only ones the rule could ever give points. */
+function sharers(recipes: readonly PlanRecipe[]): Set<string> {
+  let ids = sharersSeen.get(recipes);
+  if (!ids) {
+    const byFood = new Map<string, number>();
+    for (const recipe of recipes) for (const food of new Set(ownFoods(recipe, recipes))) byFood.set(food, (byFood.get(food) ?? 0) + 1);
+    ids = new Set(recipes.filter((recipe) => ownFoods(recipe, recipes).some((food) => (byFood.get(food) ?? 0) > 1)).map((recipe) => recipe.id));
+    sharersSeen.set(recipes, ids);
+  }
+  return ids;
+}
+
 /**
  * Shares a fresh food with another night this week: the other half of the
  * bunch gets used. A food most recipes use (onion) counts for nothing, so
- * what is shared is the coriander, not what everything has.
+ * what is shared is the coriander, not what everything has. Worth its points
+ * once, however many nights it shares with. It reads the other nights, so it
+ * says the most it could give: its points, for a recipe that shares a food
+ * with anything in the library.
  */
-export const sharedRule: TieBreakRule<PlanRecipe> = {
-  id: "shared",
-  tier: "tiebreak",
-  judge: (recipe, _slot, week) => {
-    const common = commonFoods(week.snapshot.recipes);
-    const own = recipe.foods.filter((food) => !common.has(food));
-    if (own.length === 0) return null;
-    const with_ = week.others
-      .map((other) => ({ other, food: own.find((food) => other.recipe.foods.includes(food)) }))
-      .filter((pair): pair is { other: (typeof week.others)[number]; food: string } => pair.food !== undefined);
-    if (with_.length === 0) return null;
-    const first = with_[0]!;
-    return { points: with_.length, reason: `Shares the ${first.food} with ${first.other.recipe.name}` };
-  },
-};
+export function sharedRule(params: SharedParams): ScoreRule<PlanRecipe> {
+  return {
+    id: "shared",
+    tier: "score",
+    judge: (recipe, _slot, week) => {
+      if (params.points === 0) return null;
+      const own = ownFoods(recipe, week.snapshot.recipes);
+      if (own.length === 0) return null;
+      for (const other of week.others) {
+        const food = own.find((f) => other.recipe.foods.includes(f));
+        if (food) return { points: params.points, reason: `Shares the ${food} with ${other.recipe.name}` };
+      }
+      return null;
+    },
+    most: (recipe, _slot, snapshot) => (sharers(snapshot.recipes).has(recipe.id) ? params.points : 0),
+  };
+}

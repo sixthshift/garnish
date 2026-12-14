@@ -10,7 +10,6 @@ import {
   type Slot,
   type Snapshot,
   swapChoices,
-  type TieBreakRule,
 } from "../../../../src/domain/plan/planner";
 
 type Dish = { id: string; due: number; main?: string; fish?: boolean; veg?: boolean; coriander?: boolean };
@@ -89,29 +88,35 @@ test("the fussy night is not starved: Friday keeps the tacos, and the week is th
   expect(week.nights[2]!.reasons.map((r) => r.text)).toEqual(["Friday is fish", "due 1.2"]);
 });
 
-test("a lower tier never outweighs a higher one", () => {
-  const favourB: TieBreakRule<Dish> = { id: "favour-b", tier: "tiebreak", judge: (r) => (r.id === "b" ? { points: 1000 } : null) };
+test("points never outweigh a must rule; points of every score rule add up in one total", () => {
   const a: Dish = { id: "a", due: 2 };
   const b: Dish = { id: "b", due: 1 };
-  expect(ids(chooseWeek(snapshot([mon], [a, b]), [overdue, favourB]).weeks[0]!)).toEqual(["a"]);
-
   const notA: MustRule<Dish> = { id: "not-a", tier: "must", judge: (r) => (r.id === "a" ? { allowed: false, reason: "no a" } : null) };
   const huge: ScoreRule<Dish> = { id: "huge", tier: "score", judge: (r) => ({ points: r.id === "a" ? 1e6 : 0 }) };
   expect(ids(chooseWeek(snapshot([mon], [a, b]), [notA, huge]).weeks[0]!)).toEqual(["b"]);
+  // b is less due (10 against 20) but favoured by 15: 25 beats 20.
+  const favourB: ScoreRule<Dish> = { id: "favour-b", tier: "score", judge: (r) => (r.id === "b" ? { points: 15 } : null) };
+  const week = chooseWeek(snapshot([mon], [a, b]), [overdue, favourB]).weeks[0]!;
+  expect(ids(week)).toEqual(["b"]);
+  expect(week.score).toBe(25);
 });
 
-test("the tie-break settles weeks equal on score, seeing the other nights", () => {
-  const coriander: TieBreakRule<Dish> = {
+test("a score rule that reads the other nights is bounded by its most, and the search still finds the best week", () => {
+  const coriander: ScoreRule<Dish> = {
     id: "shares",
-    tier: "tiebreak",
-    judge: (r, _slot, week) => (r.coriander && week.others.some((o) => o.recipe.coriander) ? { points: 1, reason: "shares the coriander" } : null),
+    tier: "score",
+    judge: (r, _slot, week) => (r.coriander && week.others.some((o) => o.recipe.coriander) ? { points: 5, reason: "shares the coriander" } : null),
+    most: (r) => (r.coriander ? 5 : 0),
   };
+  // Pie is the most due alone (12 against 10 each), but two that share the coriander make 10 + 5 each: 30 against 22.
   const larb: Dish = { id: "larb", due: 1, coriander: true };
   const pho: Dish = { id: "pho", due: 1, coriander: true };
-  const pie: Dish = { id: "pie", due: 1 };
-  const { weeks } = chooseWeek(snapshot([mon, tue], [pie, larb, pho]), [noRepeat, overdue, coriander]);
+  const pie: Dish = { id: "pie", due: 1.2 };
+  const { weeks, complete } = chooseWeek(snapshot([mon, tue], [pie, larb, pho]), [noRepeat, overdue, coriander]);
+  expect(complete).toBe(true);
   expect(ids(weeks[0]!).sort()).toEqual(["larb", "pho"]);
-  expect(weeks[0]!.tiebreak).toBe(2);
+  expect(weeks[0]!.score).toBe(30);
+  expect(weeks[0]!.nights[0]!.reasons.map((r) => r.text)).toContain("shares the coriander");
 });
 
 test("when the must rules cannot all be kept, the lowest placed breaks, and the week names it", () => {

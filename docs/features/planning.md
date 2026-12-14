@@ -20,7 +20,7 @@ Everything below is detail on that paragraph.
  Settings › Planner                         The recipe page
  the template (a day at a time),            each recipe's facets: course, week
  the must rules in order, what is due,      (weeknight / weekend), cuisine, diet,
- the tie-breaks                             main ingredient, season; time; favourite
+ the extras' points                         main ingredient, season; time; favourite
         │                                                │
         ▼                                                ▼
  ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -75,15 +75,16 @@ The exact columns, checks and indexes are in [reference › Meal plan](../refere
 
 ## 3. How the rules choose
 
-### Three kinds of rule
+### Two kinds of rule
 
-Every rule answers one question: *this recipe on this night, with the rest of the week as it is: what do you say?* It answers in one of three ways, and the three never mix.
+Every rule answers one question: *this recipe on this night, with the rest of the week as it is: what do you say?* It answers in one of two ways.
 
 - **Must**: allowed or not. "Not fish on a fish Friday." "Not beef the night after beef." The household puts these in an order in Settings › Planner.
-- **Score**: points. There is one score rule, **how overdue** a recipe is.
-- **Tie-break**: points that only count between weeks that are otherwise equal: a dish in season, a favourite, a bunch of coriander another night also needs.
+- **Points**: how much the rule likes the recipe there. The big one is **how overdue** a recipe is; the **extras** add a little for a dish in season, a favourite, or a bunch of coriander another night also needs. Every rule's points on every night add up to the week's one **total** (row 266).
 
-Two weeks are compared tier by tier. The week that breaks no must rule beats one that does; between two that both break one, the one breaking the lower-placed rule wins. Only if they are equal there does the score count, and only if the scores are equal do the tie-breaks. Then a fixed hash of the week's Monday and its recipes settles it. A lower tier can never outweigh a higher one, however many points it has, so a setting can be tuned within its tier without upsetting the ones above (`compareWeeks` in `choose.ts`).
+Two weeks are compared on the must rules first. The week that breaks no must rule beats one that does; between two that both break one, the one breaking the lower-placed rule wins. Only if they are equal there does the total count. Then a fixed hash of the week's Monday and its recipes settles it. No number of points buys a must rule (`compareWeeks` in `choose.ts`).
+
+The extras are small on purpose: a favourite is worth +0.5, in season +0.25, a high rating +0.25, a shared fresh food +0.25, against overdue's 1 for a dish exactly due and 2 or 3 for one long missed. They tip the balance between dishes about as due, and never keep a well-liked dish ahead of one long forgotten. The household sets each in Settings › Planner › Extras.
 
 Before every household rule there is one that is always on: **a recipe once a week** (`rules/once.ts`). Leftovers are a night off in the template, not a repeat.
 
@@ -95,7 +96,7 @@ What a recipe has not said is treated kindly where it can be. A recipe marked fo
 
 ### What is due
 
-How overdue a recipe is: the days since it was last eaten, counted to the week's Monday, over how often the household wants it (its **rhythm**). A dish wanted every two weeks and last eaten three weeks ago is 1.5, missed; one eaten last week is 0.5, too soon. Past 1 it grows more slowly (1 + ln), so a dish two years gone comes back first without counting for twenty dinners, and it moves in quarter steps, so 1.49 and 1.52 are the same and the tie-breaks get a say (`overduePoints` in `rules/overdue.ts`).
+How overdue a recipe is: the days since it was last eaten, counted to the week's Monday, over how often the household wants it (its **rhythm**). A dish wanted every two weeks and last eaten three weeks ago is 1.5, missed; one eaten last week is 0.5, too soon. Past 1 it grows more slowly (1 + ln), so a dish two years gone comes back first without counting for twenty dinners, and it moves in quarter steps, so 1.49 and 1.52 are the same and the extras get a say (`overduePoints` in `rules/overdue.ts`).
 
 The rhythm is, in order: the shortest rhythm the household gave a kind the recipe is ("fish every week", set under **A rhythm by kind**); else the household's own default if it set one; else **auto**, the library divided by the dinners planned a week, so a sixteen-recipe library comes round every two or three weeks and a hundred and fifty every twenty-one. Favourites come round twice as often. A recipe never made is counted from the day it was added, and is due two weeks after, so a new recipe comes up soon whatever the size of the library (`rhythmOf`, `autoWeeks`).
 
@@ -124,9 +125,9 @@ When the library cannot keep every must rule, the lowest-placed one gives way, a
 | New recipes | must, week | At most two recipes never made a week, so a big import does not fill a month. | on |
 | Vegetarian nights | must, week | At least two vegetarian (or vegan) nights. | off |
 | Bring back what is due | score | How overdue, above. | on |
-| In season | tie-break | A recipe said for this season, Southern Hemisphere. | on |
-| Favourites and high ratings | tie-break | A favourite, or rated four and over. | on |
-| Shared fresh food | tie-break | Shares a food from Fruit & veg, Dairy & eggs, Deli or Bakery with another night. A food in more than a quarter of the library (onion, garlic) counts for nothing. | on |
+| In season | points | A recipe said for this season, Southern Hemisphere. | +0.25 |
+| Favourites and high ratings | points | A favourite; or, not a favourite, rated four and over. | +0.5; +0.25 |
+| Shared fresh food | points | Shares a food from Fruit & veg, Dairy & eggs, Deli or Bakery with another night, once however many. A food in more than a quarter of the library (onion, garlic) counts for nothing. | +0.25 |
 
 Each rule is a small function in `src/domain/plan/planner/rules/`; their defaults are `DEFAULT_PLAN_RULES` and how each reads as a sentence is `describeRule`. A rule with no row in `plan_rule` is its default, so nothing is seeded, and a row whose settings no longer read falls back to its default rather than failing the week (`rulesWithDefaults`).
 
@@ -183,7 +184,7 @@ The best week, with every reason each rule gave and its points (as `planWeek` re
 
 ```
 Mon 14  Red lentil dal            Last had 7 weeks ago, wanted every 2 weeks (2.75)
-Tue 15  Chicken stir-fry          Last had 6 weeks ago, wanted every week (2.75) | A favourite (1)
+Tue 15  Chicken stir-fry          Last had 6 weeks ago, wanted every week (2.75) | A favourite (0.5)
 Fri 18  Lemon fish with greens    Friday is fish or seafood | BROKEN Had it 4 days ago | Last had 4 days ago, wanted every 2 weeks (0.5)
 Sat 19  Mushroom risotto          Not made yet, added 10 weeks ago (2.75)
 Sun 20  Beef ragu                 Last had 10 weeks ago, wanted every 2 weeks (3)
@@ -194,7 +195,7 @@ Things to notice:
 
 - **Friday gave way, and said which rule.** The only fish recipe was eaten on Thursday 10, so Friday can keep "Friday asks for fish" or "not two weeks running", not both. The template sits above "not two weeks running" in the order, so the lower one gives way. The page shows it under Friday as "Gave way: Had it 4 days ago".
 - **The fish counted as eaten without Made this.** It was planned on a day gone by.
-- **The stir-fry's rhythm is "every week"** because it is a favourite: twice as often as the library's one and a half weeks. It also took the favourite's tie-break point.
+- **The stir-fry's rhythm is "every week"** because it is a favourite: twice as often as the library's one and a half weeks. It also took the favourite's half point.
 - **The weekend.** The lamb, the one weekend-only recipe, was eaten last Saturday; the ragu, too long for a weeknight under 45 minutes, takes Sunday, and the risotto, marked for neither, Saturday.
 - **The tacos are out** (eaten last week), and so are the soup and the san choy bow: the week has five nights, and the five above scored highest.
 
@@ -210,31 +211,40 @@ Bring back what is due    Last had 4 days ago, wanted every 2 weeks  +0.5
 Total                                                                0.5
 ```
 
-What gave way comes first, since that is what the household looks for, then the rules kept, then the points, most first. The total adds score and tie-break points alike: plain to read, though the chooser compares the score first and turns to the tie-breaks only between weeks level on it. The points are the ones `planWeek` returned above: the server sends each reason's rule and points (`PlanReasonView`), and `breakdown` in `fill.ts` lists and totals them, with the rules' names from `RULE_NAMES` (the same as Settings › Planner's). Nothing is worked out again on the page.
+What gave way comes first, since that is what the household looks for, then the rules kept, then the points, most first. The total is the same number the chooser adds up for the week. The points are the ones `planWeek` returned above: the server sends each reason's rule and points (`PlanReasonView`), and `breakdown` in `fill.ts` lists and totals them, with the rules' names from `RULE_NAMES` (the same as Settings › Planner's). Nothing is worked out again on the page.
 
-At the card's foot, the **next best**: the first recipe after the one there that fits the night as the week stands ("Next best: Teriyaki Salmon with Sesame Greens"), and **Compare all 17**, which opens **how they stack up** in its own modal, so the card stays short however big the library grows. The modal lists every recipe for that night with the other nights held, in the chooser's own order (`nightChoices` in `week.ts`, through `listNightChoices`, asked for when a night is shown and again whenever the week changes). The chooser compares the rules first, then the due points, and only then the tie-breaks, so each row shows **Due** beside the **Total**, which is what makes the order plain: a dish with the higher total sits lower when it is less due. The recipe there now is marked "On the plan" and always shown. **Only ones that fit**, on at first, hides a recipe another night has ("On Tue", which sinks to the foot, since the planner puts a recipe on one night only) and one that would break a rule here (which says which, in the rules' words: "pork two nights running", and sits below every one that keeps them); a search box narrows by name. The modal is centred and never taller than the screen as it is seen (`90dvh`, so a phone's toolbars count), and only the list scrolls: the search, the switch and the Due and Total headings stay put above it. Pressing a recipe puts it on the night, closes the modal and judges the week again, so the household can pick straight from the list rather than pressing Swap until it comes round. Tuesday's, from the production backup, with Only ones that fit off:
+At the card's foot, the **next best**: the first recipe after the one there that fits the night as the week stands ("Next best: Teriyaki Salmon with Sesame Greens"), and **Compare all 17**, which opens **how they stack up** in its own modal, so the card stays short however big the library grows. The modal lists every recipe for that night with the other nights held (`nightChoices` in `week.ts`, through `listNightChoices`, asked for when a night is shown and again whenever the week changes): those that keep the rules first, by their **points** on that night, the same total the night's card shows; then those that break one. The recipe there now is marked "On the plan" and always shown. **Only ones that fit**, on at first, hides a recipe another night has ("On Tue", which sinks to the foot, since the planner puts a recipe on one night only) and one that would break a rule here (which says which, in the rules' words: "pork two nights running"); a search box narrows by name. The modal is centred and never taller than the screen as it is seen (`90dvh`, so a phone's toolbars count), and only the list scrolls: the search, the switch and the Points heading stay put above it. Pressing a recipe puts it on the night, closes the modal and judges the week again, so the household can pick straight from the list rather than pressing Swap until it comes round.
+
+A shared food adds to both nights that share it, so the week's total can favour a dish by a quarter more than its own points show; the list orders by the points it shows, and the chooser's week by the whole total. They differ only in that quarter.
+
+Tuesday's, captured from the development database with Only ones that fit off:
 
 ```
-                                        Due   Total
-Beef Bulgogi Rice Bowls    On the plan  2.75  5.75
-Teriyaki Salmon with Sesame Greens      2.25  2.75
-Crispy Fish Tacos with Pickled Onion    1.75  6.75
-Shakshuka                               1.75  4.25
-Mapo Tofu   pork two nights running     2.25  2.25
+                                                               Points
+Lamb Souvlaki with Tzatziki           On the plan                3.5
+Teriyaki Salmon with Sesame Greens                               2.75
+Shakshuka                                                        2.25
+Crispy Fish Tacos with Pickled Onion                             2.25
+Mapo Tofu                             pork two nights running    2.5
+Slow-Cooked Beef Ragu                 Marked weekend, and
+                                      Tuesday is a weeknight     3.25
+Minestrone                            Takes 70 minutes; Tuesday
+                                      asks for under 45          3.25
 ```
+
+The souvlaki keeps every rule and has the most points of those that do. The ragu and the minestrone have more, but break Tuesday's rules, so they sit below every dish that keeps them.
 
 ### ④ Next best week
 
 The server sent the next best weeks too, each a different set of recipes (the same recipes on other nights is not another week). **Next best week** steps through them without asking the server again:
 
 ```
-second:  Mon Pumpkin soup · Tue Chicken stir-fry · Fri Lemon fish · Sat Beef ragu · Sun Mushroom risotto
-         score 11.75, tie-break 1
-third:   Mon Pumpkin soup · Tue Red lentil dal · Fri Lemon fish · Sat Beef ragu · Sun Mushroom risotto
-         score 11.75, tie-break 0
+best:    Mon Red lentil dal · Tue Chicken stir-fry · Fri Lemon fish · Sat Mushroom risotto · Sun Beef ragu    12.25
+second:  Mon Pumpkin soup · Tue Chicken stir-fry · Fri Lemon fish · Sat Beef ragu · Sun Mushroom risotto    12.25
+third:   Mon Pumpkin soup · Tue Red lentil dal · Fri Lemon fish · Sat Beef ragu · Sun Mushroom risotto      11.75
 ```
 
-The first two are equal on every tier; the hash put the dal's week first. The third lost on the tie-break, having no favourite in it.
+The first two have the same total; the hash put the dal's week first. The third is half a point down, having no favourite in it.
 
 ### ⑤ The household changes it
 
@@ -247,8 +257,8 @@ The first two are equal on every tier; the hash put the dal's week first. The th
   **Swap again** skips the stir-fry and the soup both (the page keeps the list of what it has offered on each night):
 
   ```
-  Mon 14  Red lentil dal            Last had 7 weeks ago, wanted every 2 weeks (2.75) | Shares the coriander with Pork san choy bow (1)
-  Tue 15  Pork san choy bow         Not made yet, added 2 weeks ago (1.25) | Shares the coriander with Red lentil dal (1)
+  Mon 14  Red lentil dal            Last had 7 weeks ago, wanted every 2 weeks (2.75) | Shares the coriander with Pork san choy bow (0.25)
+  Tue 15  Pork san choy bow         Not made yet, added 2 weeks ago (1.25) | Shares the coriander with Red lentil dal (0.25)
   ```
 
   The san choy bow and the dal both use coriander, so both nights now show it: the other half of the bunch gets used. The onion they also share counts for nothing, being in every recipe here. When Swap has offered everything, it starts again from the best (`swapPlannedNight`).
@@ -475,7 +485,7 @@ The tests are `test/domain/plan/planner/` (the chooser with stand-in rules, each
 | **Open night** | A day of the week being planned that has no dinner (nor an entry naming no meal), has not gone by, and is not a night off in the template. |
 | **Slot** | A day and a meal together, "2026-12-15 dinner". What the chooser fills. |
 | **Template** | The household's normal week, one line a day. |
-| **Must, score, tie-break** | The three kinds of rule, compared in that order; a lower never outweighs a higher. |
+| **Must, points** | The two kinds of rule: the must rules compared first, then one total of points. |
 | **Overdue** | Days since last eaten over the recipe's rhythm, counted to the Monday. |
 | **Rhythm** | How often the household wants a recipe: by kind, its own default, or auto, the library over the dinners a week. |
 | **Gave way** | A must rule the week could not keep, the lowest placed, named where it broke. |

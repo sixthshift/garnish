@@ -6,7 +6,7 @@ export type { Meal } from "./meals";
 export { MEALS, mealName } from "./meals";
 export type { Readiness } from "./readiness";
 export { readiness } from "./readiness";
-export type { ChoosableRecipe, Eaten, MustRule, MustVerdict, Night, Points, Rule, ScoreRule, Slot, Snapshot, Standing, TieBreakRule, WeekView } from "./rule";
+export type { ChoosableRecipe, Eaten, MustRule, MustVerdict, Night, Points, Rule, ScoreRule, Slot, Snapshot, Standing, WeekView } from "./rule";
 export { slotKey } from "./rule";
 export type { PlanRuleSettings, PlanRuleType, StoredPlanRule } from "./rules";
 export {

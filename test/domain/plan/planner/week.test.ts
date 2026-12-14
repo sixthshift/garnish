@@ -128,7 +128,7 @@ test("the week as the household left it, judged again: a night taken off, a rule
   expect(judged.broken.map((b) => b.rule)).toEqual(["running", "running"]);
 });
 
-test("how every recipe stacks up on a night, the others held: the chooser's order, each with its due points and total, and why it lost", () => {
+test("how every recipe stacks up on a night, the others held: those that keep the rules by their points, then those that break one, and why each lost", () => {
   const recipes = [
     planRecipe("A", { lastMade: "2026-03-01", facets: { mainIngredient: ["beef"] } }),
     planRecipe("B", { lastMade: "2026-05-01" }),
@@ -148,10 +148,9 @@ test("how every recipe stacks up on a night, the others held: the chooser's orde
   const [b, c, d, a] = choices;
   expect(b).toMatchObject({ current: true, elsewhere: null, breaks: [] });
   expect(c).toMatchObject({ current: false, elsewhere: null, breaks: [] });
-  expect(c!.due).toBeLessThan(b!.due);
-  expect(d!.due).toBeGreaterThan(b!.due);
+  expect(c!.total).toBeLessThan(b!.total);
+  expect(d!.total).toBeGreaterThan(b!.total);
   expect(d!.breaks).toEqual([expect.stringMatching(/two nights running/)]);
   expect(a).toMatchObject({ elsewhere: "2026-12-15" });
-  expect(b!.total).toBeGreaterThanOrEqual(b!.due);
   expect(nightChoices(input, chosen, "2026-12-16")).toEqual([]);
 });

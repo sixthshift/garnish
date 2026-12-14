@@ -1,7 +1,17 @@
 import { z } from "zod";
 import type { Rule } from "../rule";
 import { DEFAULT_NEW, DEFAULT_VEGETARIAN, newParamsSchema, newRule, vegetarianParamsSchema, vegetarianRule } from "./counts";
-import { likedParamsSchema, likedRule, seasonParamsSchema, seasonRule, sharedParamsSchema, sharedRule } from "./liked";
+import {
+  DEFAULT_LIKED,
+  DEFAULT_SEASON,
+  DEFAULT_SHARED,
+  likedParamsSchema,
+  likedRule,
+  seasonParamsSchema,
+  seasonRule,
+  sharedParamsSchema,
+  sharedRule,
+} from "./liked";
 import { onceRule } from "./once";
 import { DEFAULT_OVERDUE, overdueParamsSchema, overdueRule } from "./overdue";
 import { DEFAULT_RECENT, recentParamsSchema, recentRule } from "./recent";
@@ -11,7 +21,7 @@ import { capParamsSchema, capRule, DEFAULT_CAP, DEFAULT_RUNNING, runningParamsSc
 
 // The household's rules as they are kept (decisions.md row 264): one row a
 // type, its settings, on or off, and a place in the order. Only the must
-// rules' order matters, since only they can clash; score and tie-break
+// rules' order matters, since only they can clash; the
 // points add up whatever the order. The catalogue is fixed in code: the
 // household sets a rule, it does not write one. Pure.
 
@@ -92,9 +102,9 @@ export const RULE_TIERS: Record<PlanRuleType, Rule<PlanRecipe>["tier"]> = {
   new: "must",
   vegetarian: "must",
   overdue: "score",
-  season: "tiebreak",
-  liked: "tiebreak",
-  shared: "tiebreak",
+  season: "score",
+  liked: "score",
+  shared: "score",
 };
 
 /**
@@ -103,7 +113,7 @@ export const RULE_TIERS: Record<PlanRuleType, Rule<PlanRecipe>["tier"]> = {
  * limit; "nothing we ate lately" is how overdue plus not two weeks running;
  * "vary the week" is the main ingredient never two nights running and a
  * cuisine at most twice; "lean on favourites, bring one back" is how overdue
- * with favourites twice as often; "in season" a tie-break; "two vegetarian
+ * with favourites twice as often; "in season" a quarter point; "two vegetarian
  * nights" is here and off, as it was; "a big batch for tomorrow's lunch" has
  * no rule, since dinner is all the planner plans.
  */
@@ -115,9 +125,9 @@ export const DEFAULT_PLAN_RULES: readonly StoredPlanRule[] = [
   { type: "new", params: DEFAULT_NEW, enabled: true, position: 4 },
   { type: "vegetarian", params: DEFAULT_VEGETARIAN, enabled: false, position: 5 },
   { type: "overdue", params: DEFAULT_OVERDUE, enabled: true, position: 6 },
-  { type: "season", params: {}, enabled: true, position: 7 },
-  { type: "liked", params: {}, enabled: true, position: 8 },
-  { type: "shared", params: {}, enabled: true, position: 9 },
+  { type: "season", params: DEFAULT_SEASON, enabled: true, position: 7 },
+  { type: "liked", params: DEFAULT_LIKED, enabled: true, position: 8 },
+  { type: "shared", params: DEFAULT_SHARED, enabled: true, position: 9 },
 ];
 
 /** How many dinners a week the household plans: the template's planned days, or all seven. */
@@ -143,11 +153,11 @@ function build(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {
     case "overdue":
       return overdueRule(settings.params, perWeek);
     case "season":
-      return seasonRule;
+      return seasonRule(settings.params);
     case "liked":
-      return likedRule;
+      return likedRule(settings.params);
     case "shared":
-      return sharedRule;
+      return sharedRule(settings.params);
   }
 }
 
@@ -159,6 +169,11 @@ export function rulesFrom(stored: readonly StoredPlanRule[]): Rule<PlanRecipe>[]
 }
 
 /** A rule as one sentence, for Settings and the planner's notes. Pure. */
+/** Points as a sentence says them: "+0.25", or "nothing" for none. */
+function pointsWords(points: number): string {
+  return points === 0 ? "nothing" : `+${points}`;
+}
+
 export function describeRule(settings: PlanRuleSettings): string {
   switch (settings.type) {
     case "template": {
@@ -183,10 +198,10 @@ export function describeRule(settings: PlanRuleSettings): string {
     case "vegetarian":
       return `At least ${settings.params.nights} vegetarian ${settings.params.nights === 1 ? "night" : "nights"} a week.`;
     case "season":
-      return "Between equals, what is in season.";
+      return `In season: ${pointsWords(settings.params.points)}.`;
     case "liked":
-      return "Between equals, a favourite or one rated highly.";
+      return `A favourite: ${pointsWords(settings.params.favourite)}; rated four or more: ${pointsWords(settings.params.rated)}.`;
     case "shared":
-      return "Between equals, one that uses fresh food another night needs.";
+      return `Uses fresh food another night needs: ${pointsWords(settings.params.points)}.`;
   }
 }

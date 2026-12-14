@@ -40,7 +40,7 @@ const AUTO = "auto";
  * Settings › Planner: the rules Plan the week plans by (decisions.md rows 264
  * and 265). What the planner can see of the library; the week's template, a
  * day at a time; the must rules in the order they give way; how what is due
- * comes back; and the tie-breaks. Every change saves at once.
+ * comes back; and what the extras add to it. Every change saves at once.
  */
 export function PlannerTab({ rules, recipes }: PlannerTabProps) {
   const mutate = useMutate();
@@ -166,17 +166,55 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
 
       <DueSettings params={overdue.params} auto={auto} busy={busy} onChange={saveOverdue} />
 
-      <SettingsPanel title="Between equals" lead="When two weeks are as due as each other, these decide. None outweighs a dish being more overdue.">
-        {(["season", "liked", "shared"] as const).map((type) => (
-          <SettingRow key={type} label={RULE_NAMES[type]} description={describeRule(rule(type))}>
-            <Switch
-              checked={rule(type).enabled}
-              aria-label={RULE_NAMES[type]}
-              disabled={busy}
-              onCheckedChange={(enabled) => void write({ type, enabled }, "Could not change the rule")}
-            />
-          </SettingRow>
-        ))}
+      <SettingsPanel
+        title="Extras"
+        lead="Added to how due a dish is, in one total. Kept small, they tip the balance between dishes about as due rather than keep a favourite ahead of one long overdue."
+      >
+        <SettingRow label={RULE_NAMES.season} description="A recipe said for the season the night falls in.">
+          <PointsSelect
+            label="In season"
+            value={extraPoints(rule("season"), rule("season").params.points)}
+            disabled={busy}
+            onChange={(points) => void write({ type: "season", params: { points }, enabled: true }, "Could not save the points")}
+          />
+        </SettingRow>
+        <SettingRow label="A favourite" description="Favourites also come round twice as often, if that is on above.">
+          <PointsSelect
+            label="A favourite"
+            value={extraPoints(rule("liked"), rule("liked").params.favourite)}
+            disabled={busy}
+            onChange={(favourite) =>
+              void write(
+                { type: "liked", params: { favourite, rated: extraPoints(rule("liked"), rule("liked").params.rated) }, enabled: true },
+                "Could not save the points"
+              )
+            }
+          />
+        </SettingRow>
+        <SettingRow label="Rated four or more" description="For a recipe that is not a favourite.">
+          <PointsSelect
+            label="Rated four or more"
+            value={extraPoints(rule("liked"), rule("liked").params.rated)}
+            disabled={busy}
+            onChange={(rated) =>
+              void write(
+                { type: "liked", params: { favourite: extraPoints(rule("liked"), rule("liked").params.favourite), rated }, enabled: true },
+                "Could not save the points"
+              )
+            }
+          />
+        </SettingRow>
+        <SettingRow
+          label={RULE_NAMES.shared}
+          description="Uses a fresh food another night needs, so the other half of the bunch gets used. Once, however many nights share it."
+        >
+          <PointsSelect
+            label="Shared fresh food"
+            value={extraPoints(rule("shared"), rule("shared").params.points)}
+            disabled={busy}
+            onChange={(points) => void write({ type: "shared", params: { points }, enabled: true }, "Could not save the points")}
+          />
+        </SettingRow>
       </SettingsPanel>
 
       <div>
@@ -320,4 +358,20 @@ function DueSettings({ params, auto, busy, onChange }: { params: OverdueParams; 
       </SettingRow>
     </SettingsPanel>
   );
+}
+
+/** The points an extra gives, as its Select shows them: none when the rule is off. */
+function extraPoints(rule: { enabled: boolean }, points: number): number {
+  return rule.enabled ? points : 0;
+}
+
+/** What an extra may be worth, in quarter steps. */
+const POINTS = [0, 0.25, 0.5, 0.75, 1, 1.5, 2];
+
+function PointsSelect({ label, value, disabled, onChange }: { label: string; value: number; disabled: boolean; onChange: (points: number) => void }) {
+  const options = (POINTS.includes(value) ? POINTS : [...POINTS, value].sort((a, b) => a - b)).map((points) => ({
+    value: String(points),
+    label: points === 0 ? "Nothing" : `+${points}`,
+  }));
+  return <Select aria-label={label} options={options} value={String(value)} disabled={disabled} onValueChange={(next) => onChange(Number(next))} />;
 }

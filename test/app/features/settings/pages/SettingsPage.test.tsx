@@ -422,11 +422,13 @@ describe("PlannerTab render (M54.6, decisions.md rows 264 and 265)", () => {
     expect(html.indexOf("Your week</span>")).toBeLessThan(html.indexOf("Vegetarian nights</span>"));
   });
 
-  test("what is due, with the auto rhythm said in weeks, and the tie-breaks", () => {
+  test("what is due, with the auto rhythm said in weeks, and the extras' points", () => {
     expect(html).toContain("Bring back what is due");
     expect(html).toContain("A rhythm by kind");
-    expect(html).toContain("Between equals");
+    expect(html).toContain("Extras");
+    expect(html).toContain("Added to how due a dish is, in one total.");
     expect(html).toContain('aria-label="Shared fresh food"');
+    expect(html).toContain('aria-label="A favourite"');
     expect(html).toContain("Put the rules back as they were");
   });
 });

@@ -56,8 +56,8 @@ export function rhythmOf(recipe: PlanRecipe, params: OverdueParams, auto: number
 /**
  * How overdue counts: as it is up to 1, more slowly past it, in quarter steps.
  * The steps make near-equal recipes equal (1.49 and 1.52 are both "half as
- * long again"), so the tie-break rules (in season, a favourite, a shared
- * bunch of coriander) decide between them rather than a hundredth of a week.
+ * long again"), so the extras (in season, a favourite, a shared bunch of
+ * coriander) decide between them rather than a hundredth of a week.
  * Pure.
  */
 export function overduePoints(due: number): number {
@@ -80,7 +80,7 @@ export function overdueRule(params: OverdueParams, perWeek: number): ScoreRule<P
   return {
     id: "overdue",
     tier: "score",
-    judge: (recipe, _slot, snapshot) => {
+    judge: (recipe, _slot, { snapshot }) => {
       const last = lastEatenOn(recipe, snapshot.history);
       if (last === null) {
         // Never made: counted from the day it was added, on its own rhythm, so a new recipe comes up soon and an old untried one is not left behind.

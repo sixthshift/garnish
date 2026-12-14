@@ -6,7 +6,7 @@ import { type NightOff, ruleName } from "../../planner";
 // server; what is here only turns the choices into what is written. Pure.
 
 /** A reason as the page shows it: which rule, what it said, and its points (none for a must rule). */
-export type ReasonView = { rule: string; text: string; tier: "must" | "score" | "tiebreak"; broken: boolean; points: number | null };
+export type ReasonView = { rule: string; text: string; tier: "must" | "score"; broken: boolean; points: number | null };
 
 /**
  * A rule's line in a night's breakdown: its name, what it said, and its points,

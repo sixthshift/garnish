@@ -9,7 +9,7 @@ import { HISTORY_DAYS, type PlanInput, type PlanRecipe, type StoredPlanRule, shi
 import type { RecipeSummary } from "../../domain/recipes/recipe";
 
 /**
- * The aisles whose food goes off: what a shared-food tie-break counts, so the
+ * The aisles whose food goes off: what the shared-food points count, so the
  * other half of a bunch of coriander gets used and salt, shared by everything,
  * counts for nothing. The seeded aisles' names (`src/db/seed/foods.ts`).
  */

@@ -1,18 +1,18 @@
 import { hash32 as hash } from "../../../lib/lists";
-import type { ChoosableRecipe, MustRule, Night, Rule, ScoreRule, Slot, Snapshot, TieBreakRule, WeekView } from "./rule";
+import type { ChoosableRecipe, MustRule, Night, Rule, ScoreRule, Slot, Snapshot, WeekView } from "./rule";
 import { slotKey } from "./rule";
 
 // The chooser (decisions.md row 264): the best week the rules allow, and the
-// same week every time. Two weeks are compared tier by tier: the one that
-// breaks no must rule, or breaks the lowest-placed one, wins; then the higher
-// score; then the higher tie-break; then a seal hashed from the week's Monday
-// and its recipes. A lower tier never outweighs a higher one.
+// same week every time. Two weeks are compared on the must rules first: the
+// one that breaks none, or breaks the lowest-placed one, wins; then the one
+// with the higher total of points; then a seal hashed from the week's Monday
+// and its recipes.
 //
 // The search fills the fussiest night first (the one fewest recipes may go
 // on) and, within a night, tries recipes best first; it drops any
 // half-planned week that cannot beat the weeks it already holds, judging
-// early must rules on what is placed and assuming the best score for what is
-// not. It stops after a fixed number of steps, so a run is bounded and still
+// early must rules on what is placed and assuming the most points for what is
+// not, and for what a rule that reads the other nights may yet give. It stops after a fixed number of steps, so a run is bounded and still
 // the same every time; `complete` says whether the week is proven the best,
 // and when it is not it is the best found in that effort. Pure.
 
@@ -31,8 +31,8 @@ export type ChosenWeek<R extends ChoosableRecipe> = {
   broken: Broken[];
   /** Breaks per must rule, in the rules' order: compared first, highest-placed rule first. */
   must: number[];
+  /** The week's points, every score rule on every night added up. */
   score: number;
-  tiebreak: number;
   /** The final tie-break, from the Monday and the recipes: lower wins. */
   seal: number;
 };
@@ -59,30 +59,39 @@ export const DEFAULT_BUDGET = 300_000;
 /** Points closer than this are equal, so the order sums were added in never decides a week. */
 const EPSILON = 1e-9;
 
-function compareMust(a: readonly number[], b: readonly number[]): number {
+/** Negative when `a` breaks less: the must rules compared highest-placed first. Pure. */
+export function compareMust(a: readonly number[], b: readonly number[]): number {
   for (let i = 0; i < a.length; i++) {
     if (a[i] !== b[i]) return a[i]! - b[i]!;
   }
   return 0;
 }
 
-function comparePoints(a: number, b: number): number {
+/** Negative when `a` is the more points, points closer than a billionth being equal. Pure. */
+export function comparePoints(a: number, b: number): number {
   if (Math.abs(a - b) <= EPSILON) return 0;
   return b - a;
 }
 
-/** Negative when `a` is the better week. Tier by tier, then the seal. Pure. */
+/** Negative when `a` is the better week. The must rules, then the points, then the seal. Pure. */
 export function compareWeeks<R extends ChoosableRecipe>(a: ChosenWeek<R>, b: ChosenWeek<R>): number {
-  return compareMust(a.must, b.must) || comparePoints(a.score, b.score) || comparePoints(a.tiebreak, b.tiebreak) || a.seal - b.seal;
+  return compareMust(a.must, b.must) || comparePoints(a.score, b.score) || a.seal - b.seal;
 }
 
-type Tiers<R extends ChoosableRecipe> = { must: MustRule<R>[]; score: ScoreRule<R>[]; tiebreak: TieBreakRule<R>[] };
+type Tiers<R extends ChoosableRecipe> = {
+  must: MustRule<R>[];
+  /** Score rules that read the snapshot alone: exact however the week goes. */
+  solo: ScoreRule<R>[];
+  /** Score rules that read the other nights, each with the most it could give. */
+  week: (ScoreRule<R> & { most: NonNullable<ScoreRule<R>["most"]> })[];
+};
 
 function tiers<R extends ChoosableRecipe>(rules: readonly Rule<R>[]): Tiers<R> {
+  const score = rules.filter((rule): rule is ScoreRule<R> => rule.tier === "score");
   return {
     must: rules.filter((rule): rule is MustRule<R> => rule.tier === "must"),
-    score: rules.filter((rule): rule is ScoreRule<R> => rule.tier === "score"),
-    tiebreak: rules.filter((rule): rule is TieBreakRule<R> => rule.tier === "tiebreak"),
+    solo: score.filter((rule) => rule.most === undefined),
+    week: score.filter((rule): rule is Tiers<R>["week"][number] => rule.most !== undefined),
   };
 }
 
@@ -91,9 +100,10 @@ function lookup<R extends ChoosableRecipe>(snapshot: Snapshot<R>): (id: string) 
   return (id) => byId.get(id);
 }
 
-function soloScore<R extends ChoosableRecipe>(rules: readonly ScoreRule<R>[], recipe: R, slot: Slot, snapshot: Snapshot<R>): number {
+/** What the rules that read the other nights give a recipe on a night against the nights in `week`. */
+function weekPoints<R extends ChoosableRecipe>(rules: Tiers<R>["week"], recipe: R, slot: Slot, week: WeekView<R>): number {
   let total = 0;
-  for (const rule of rules) total += rule.judge(recipe, slot, snapshot)?.points ?? 0;
+  for (const rule of rules) total += rule.judge(recipe, slot, week)?.points ?? 0;
   return total;
 }
 
@@ -107,7 +117,6 @@ function evaluate<R extends ChoosableRecipe>(
   const must = rules.must.map(() => 0);
   const broken: Broken[] = [];
   let score = 0;
-  let tiebreak = 0;
   const chosen = nights.map((night, index): ChosenNight<R> => {
     const week: WeekView<R> = { snapshot, others: nights.filter((_, i) => i !== index), recipe, open: 0 };
     const reasons: Reason[] = [];
@@ -126,22 +135,16 @@ function evaluate<R extends ChoosableRecipe>(
         reasons.push({ rule: rule.id, tier: "must", text: verdict.reason });
       }
     });
-    for (const rule of rules.score) {
-      const said = rule.judge(night.recipe, night.slot, snapshot);
+    for (const rule of [...rules.solo, ...rules.week]) {
+      const said = rule.judge(night.recipe, night.slot, week);
       if (!said) continue;
       score += said.points;
       if (said.reason) reasons.push({ rule: rule.id, tier: "score", text: said.reason, points: said.points });
     }
-    for (const rule of rules.tiebreak) {
-      const said = rule.judge(night.recipe, night.slot, week);
-      if (!said) continue;
-      tiebreak += said.points;
-      if (said.reason) reasons.push({ rule: rule.id, tier: "tiebreak", text: said.reason, points: said.points });
-    }
     return { ...night, reasons };
   });
   const seal = hash(`${snapshot.monday}|${nights.map((night) => night.recipe.id).join(",")}`);
-  return { nights: chosen, broken, must, score, tiebreak, seal };
+  return { nights: chosen, broken, must, score, seal };
 }
 
 /** The weeks kept so far: the best few, each a different set of recipes. */
@@ -199,21 +202,23 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
   const alone: WeekView<R> = { snapshot, others: [], recipe, open: slots.length - 1 };
 
   // Each night's recipes, best first: fewest early breaks on their own, then
-  // the highest score, then the most tie-break points on their own (so the
-  // first week reached already leans on the season and what is liked), then a
-  // hash of the night and the recipe.
+  // the most points on their own, then the most a rule that reads the other
+  // nights could add, then a hash of the night and the recipe. `exact` is what
+  // the rules that read the snapshot alone give, `most` that and the most the
+  // others could.
   const candidates = slots.map((slot) => {
     const ranked = snapshot.recipes.map((candidate) => {
       const breaks = ruled.must.map((rule, k) => (early[k] && rule.judge(candidate, slot, alone)?.allowed === false ? 1 : 0));
+      const exact = ruled.solo.reduce((sum, rule) => sum + (rule.judge(candidate, slot, alone)?.points ?? 0), 0);
       return {
         recipe: candidate,
         breaks,
-        score: soloScore(ruled.score, candidate, slot, snapshot),
-        lean: ruled.tiebreak.reduce((sum, rule) => sum + (rule.judge(candidate, slot, alone)?.points ?? 0), 0),
+        exact,
+        most: exact + ruled.week.reduce((sum, rule) => sum + rule.most(candidate, slot, snapshot), 0),
         seal: hash(`${snapshot.monday}|${slotKey(slot)}|${candidate.id}`),
       };
     });
-    ranked.sort((a, b) => compareMust(a.breaks, b.breaks) || comparePoints(a.score, b.score) || comparePoints(a.lean, b.lean) || a.seal - b.seal);
+    ranked.sort((a, b) => compareMust(a.breaks, b.breaks) || comparePoints(a.exact, b.exact) || comparePoints(a.most, b.most) || a.seal - b.seal);
     return ranked;
   });
 
@@ -222,10 +227,10 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
     .map((_, index) => ({ index, free: candidates[index]!.filter((c) => c.breaks.every((b) => b === 0)).length }))
     .sort((a, b) => a.free - b.free || a.index - b.index)
     .map((entry) => entry.index);
-  // The most the nights still to place could add to the score.
+  // The most the nights still to place could add to the points.
   const ceiling = new Array<number>(order.length + 1).fill(0);
   for (let i = order.length - 1; i >= 0; i--) {
-    ceiling[i] = ceiling[i + 1]! + Math.max(...candidates[order[i]!]!.map((c) => c.score));
+    ceiling[i] = ceiling[i + 1]! + Math.max(...candidates[order[i]!]!.map((c) => c.most));
   }
 
   const kept = new Kept<R>(size);
@@ -233,6 +238,9 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
   let steps = 0;
   let complete = true;
 
+  // `score` is the most the nights placed could end with: what the rules that
+  // read the snapshot alone gave them, and the most the others could, since a
+  // night placed early may yet share Thursday's coriander once Thursday is placed.
   const search = (depth: number, must: number[], score: number): void => {
     if (depth === order.length) {
       // A complete week is judged by every rule on every night: it costs that many steps.
@@ -251,27 +259,29 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
     const others = placed.filter((night): night is Night<R> => night !== undefined);
     const week: WeekView<R> = { snapshot, others, recipe, open: order.length - depth - 1 };
     // Judge every recipe for this night against the nights already placed,
-    // then try them best first; once one cannot beat the kept weeks, none
-    // after it can, so the rest are skipped.
+    // and try them best first: fewest breaks, then the most points they give
+    // now. A recipe that can no longer beat the kept weeks is skipped.
     const tried = candidates[index]!.map((candidate) => {
       const next = must.slice();
       ruled.must.forEach((rule, k) => {
         if (early[k] && rule.judge(candidate.recipe, slot, week)?.allowed === false) next[k]! += 1;
       });
-      return { recipe: candidate.recipe, next, total: score + candidate.score, lean: candidate.lean };
+      const now = candidate.exact + (ruled.week.length === 0 ? 0 : weekPoints(ruled.week, candidate.recipe, slot, week));
+      return { recipe: candidate.recipe, next, now, total: score + candidate.most };
     });
-    steps += tried.length * Math.max(1, early.filter(Boolean).length);
+    steps += tried.length * Math.max(1, early.filter(Boolean).length + ruled.week.length);
     if (steps > budget && kept.weeks.length > 0) {
       complete = false;
       return;
     }
-    tried.sort((a, b) => compareMust(a.next, b.next) || comparePoints(a.total, b.total) || comparePoints(a.lean, b.lean));
+    tried.sort((a, b) => compareMust(a.next, b.next) || comparePoints(a.now, b.now) || comparePoints(a.total, b.total));
     for (const { recipe: chosen, next, total } of tried) {
       const worst = kept.last;
       if (kept.full && worst) {
         const byMust = compareMust(next, worst.must);
+        // Sorted by must first: once one breaks more than the kept, every one after does.
         if (byMust > 0) break;
-        if (byMust === 0 && comparePoints(total + ceiling[depth + 1]!, worst.score) > 0) break;
+        if (byMust === 0 && comparePoints(total + ceiling[depth + 1]!, worst.score) > 0) continue;
       }
       placed[index] = { slot, recipe: chosen };
       search(depth + 1, next, total);

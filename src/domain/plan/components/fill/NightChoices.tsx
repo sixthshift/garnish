@@ -52,9 +52,9 @@ export function NextBest({
 }
 
 /**
- * Every recipe for one night, the others held, in the order the planner ranks
- * them: the rules first, then the due points, then the rest, so Due sits
- * beside Total to make the order plain. The recipe there now is marked and
+ * Every recipe for one night, the others held, best first: those that keep the
+ * rules, by their points on the night, then those that break one. The recipe
+ * there now is marked and
  * always shown; one on another night or that would break a rule says so, and
  * is hidden while "Only ones that fit" is on. Pressing one puts it on the
  * night. The list scrolls inside the modal.
@@ -85,35 +85,32 @@ export function NightCompare({
     // Centred, and no taller than the screen as it is seen (dvh: a phone's toolbars taken off), so it never runs past the bottom; the list scrolls inside.
     <Modal size="md" closable className="max-h-[90dvh]" onOpenChange={(open) => !open && onClose()}>
       <ModalHeader>{`${title}: how they stack up`}</ModalHeader>
-      <ModalBody className="flex flex-col gap-4">
-        {/* The search and the switch stay put while the list scrolls under them. */}
-        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 bg-(--modal-bg) pb-2">
-          <div className="min-w-0 flex-[1_1_12rem]">
-            <SearchInput value={search} aria-label="Search recipes" placeholder="Search recipes" onValueChange={setSearch} />
-          </div>
-          <Switch label="Only ones that fit" checked={fitOnly} onCheckedChange={setFitOnly} />
-          {/* The columns' headings, pinned with the controls; the table's own are there for a screen reader. */}
-          <div aria-hidden className="flex w-full border-b border-border-subtle pb-1 text-xs text-fg-subtle">
-            <span className="flex-1">Recipe</span>
-            <span className="w-16 text-right">Due</span>
-            <span className="w-16 text-right">Total</span>
-          </div>
+      {/* The search and the switch sit above the body, which is all that scrolls. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 px-6 pb-3">
+        <div className="min-w-0 flex-[1_1_12rem]">
+          <SearchInput value={search} aria-label="Search recipes" placeholder="Search recipes" onValueChange={setSearch} />
         </div>
+        <Switch label="Only ones that fit" checked={fitOnly} onCheckedChange={setFitOnly} />
+      </div>
+      <ModalBody className="flex flex-col gap-4">
         {choices === null ? (
           <Muted as="p">Weighing the others…</Muted>
         ) : (
           <table className="w-full table-fixed text-sm">
-            <caption className="sr-only">Every recipe for this night, best first, with its due points and total</caption>
+            <caption className="sr-only">Every recipe for this night, best first, with its points</caption>
             <colgroup>
               <col />
               <col className="w-16" />
-              <col className="w-16" />
             </colgroup>
-            <thead className="sr-only">
-              <tr>
-                <th scope="col">Recipe</th>
-                <th scope="col">Due</th>
-                <th scope="col">Total</th>
+            {/* The headings stick to the top of the list as it scrolls. */}
+            <thead className="sticky top-0 z-10 bg-(--modal-bg)">
+              <tr className="text-xs text-fg-subtle shadow-[inset_0_-1px_0_var(--border-subtle)]">
+                <th scope="col" className="pb-1 text-left font-normal">
+                  Recipe
+                </th>
+                <th scope="col" className="pb-1 text-right font-normal">
+                  Points
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -153,7 +150,6 @@ export function NightCompare({
                         </span>
                       )}
                     </th>
-                    <td className="py-2 pl-3 text-right tabular-nums">{pointsText(choice.due, false)}</td>
                     <td className="py-2 pl-3 text-right tabular-nums">{pointsText(choice.total, false)}</td>
                   </tr>
                 );
