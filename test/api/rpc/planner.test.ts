@@ -6,17 +6,22 @@ import { expect, test } from "vitest";
 import { addPlanEntry, listPlanWeek } from "../../../src/api/rpc/plan";
 import {
   applyPlanProposal,
+  dismissPlanSuggestion,
+  getAutoPlan,
+  getPlanSuggestion,
   judgePlanWeek,
   listNightChoices,
   listPlanRules,
+  planNextWeekNow,
   planTheWeek,
   reorderPlanRules,
   resetPlanRules,
   swapPlanNight,
+  updateAutoPlan,
   updatePlanRule,
 } from "../../../src/api/rpc/planner";
 import { createRecipe } from "../../../src/api/rpc/recipes";
-import { DEFAULT_PLAN_RULES, DEFAULT_TEMPLATE } from "../../../src/domain/plan/planner";
+import { DEFAULT_AUTO_PLAN, DEFAULT_PLAN_RULES, DEFAULT_TEMPLATE } from "../../../src/domain/plan/planner";
 import { noFacets } from "../../../src/domain/recipes/recipe";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
@@ -116,4 +121,50 @@ test("an update is refused when its settings are partial, a type is named twice 
   expect((await callServerFn(listPlanRules)).find((r) => r.type === "overdue")?.params).toMatchObject({ rhythms: [{ value: "fish" }] });
   await expect(callServerFn(reorderPlanRules, { types: ["cap", "cap"] })).rejects.toThrow();
   await expect(callServerFn(planTheWeek, { monday: "2026-12-15", today: TODAY })).rejects.toThrow();
+});
+
+// --- Planning on its own (decisions.md row 272) -----------------------------
+
+test("a week planned on its own is a suggestion: never on the plan, shown on its open nights, opened in Plan the week, gone once added", async () => {
+  for (const name of ["Ragu", "Dal", "Tacos", "Soup", "Stir fry", "Pie", "Lamb"]) await dinner(name, []);
+  const run = await callServerFn(planNextWeekNow, { today: TODAY });
+  expect(run).toEqual({ monday: MONDAY, dinners: 7 });
+  // Nothing is written to the plan.
+  expect((await callServerFn(listPlanWeek, { monday: MONDAY })).flatMap((d) => d.entries)).toEqual([]);
+  const suggestion = await callServerFn(getPlanSuggestion, { monday: MONDAY, today: TODAY });
+  expect(suggestion?.nights).toHaveLength(7);
+  expect(suggestion?.nights[0]).toMatchObject({ date: MONDAY, name: expect.any(String) });
+
+  // A night planned by hand since drops out of it.
+  await callServerFn(addPlanEntry, { date: MONDAY, text: "Dinner at Mum's" });
+  const left = await callServerFn(getPlanSuggestion, { monday: MONDAY, today: TODAY });
+  expect(left?.nights.map((n) => n.date)).not.toContain(MONDAY);
+
+  // Plan the week opens on it, as it was suggested.
+  const planned = await callServerFn(planTheWeek, { monday: MONDAY, today: TODAY });
+  expect(planned.suggested).toBe(true);
+  expect(planned.weeks[0]!.nights.map((n) => [n.date, n.recipeId])).toEqual(left!.nights.map((n) => [n.date, n.recipeId]));
+
+  // Added, it is no longer a suggestion.
+  await callServerFn(applyPlanProposal, { entries: left!.nights.map((n) => ({ date: n.date, meal: "dinner" as const, recipeId: n.recipeId })), lines: [] });
+  expect(await callServerFn(getPlanSuggestion, { monday: MONDAY, today: TODAY })).toBeNull();
+  expect((await callServerFn(planTheWeek, { monday: MONDAY, today: TODAY })).suggested).toBe(false);
+});
+
+test("a suggestion put aside is gone; the setting reads its default, takes a known zone only, and saves", async () => {
+  await dinner("Ragu", []);
+  await callServerFn(planNextWeekNow, { today: TODAY });
+  await callServerFn(dismissPlanSuggestion, { monday: MONDAY });
+  expect(await callServerFn(getPlanSuggestion, { monday: MONDAY, today: TODAY })).toBeNull();
+
+  expect(await callServerFn(getAutoPlan)).toEqual({ ...DEFAULT_AUTO_PLAN, lastMonday: MONDAY });
+  await expect(callServerFn(updateAutoPlan, { enabled: false, weekday: 5, hour: 18, timeZone: "Middle/Earth" })).rejects.toThrow();
+  await expect(callServerFn(updateAutoPlan, { enabled: false, weekday: 8, hour: 18, timeZone: "Australia/Sydney" })).rejects.toThrow();
+  expect(await callServerFn(updateAutoPlan, { enabled: false, weekday: 5, hour: 18, timeZone: "Australia/Sydney" })).toEqual({
+    enabled: false,
+    weekday: 5,
+    hour: 18,
+    timeZone: "Australia/Sydney",
+    lastMonday: MONDAY,
+  });
 });

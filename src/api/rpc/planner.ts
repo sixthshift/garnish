@@ -6,6 +6,7 @@ import recipes from "../../db/models/recipe/repo";
 import timeline from "../../db/models/timeline/repo";
 import { isoDate, planEntryInputSchema, weekMonday } from "../../domain/plan/plan";
 import {
+  autoPlanSchema,
   type ChosenWeek,
   judgePlannedWeek,
   mealName,
@@ -18,11 +19,13 @@ import {
   planWeek,
   ruleNameIn,
   type StoredPlanRule,
+  snapshotFor,
   swapPlannedNight,
 } from "../../domain/plan/planner";
 import { Id } from "../../domain/recipes/reference";
 import { required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
+import { autoPlanner } from "../../server/plan/autoPlanner";
 import { withRotatedChoices } from "../../server/plan/choices";
 import { planInputFrom } from "../../server/plan/planInput";
 import { withDefaultServings } from "../../server/plan/servings";
@@ -92,7 +95,8 @@ export type PlanNightView = { date: string; recipeId: string; reasons: PlanReaso
 /** A planned week: its nights, and each must rule it breaks, where (no date: a rule about the whole week). */
 export type PlanWeekView = { nights: PlanNightView[]; broken: { date: string | null; rule: string; name: string; reason: string; points: number | null }[] };
 /** What Plan the week opens on: the open nights, the template's nights off, the best week and the next best. */
-export type PlanTheWeek = { dates: string[]; nightsOff: NightOff[]; weeks: PlanWeekView[]; proven: boolean };
+/** `suggested`: the first week is the one planned on its own (decisions.md row 272), on the nights still open. */
+export type PlanTheWeek = { dates: string[]; nightsOff: NightOff[]; weeks: PlanWeekView[]; proven: boolean; suggested: boolean };
 
 /** How many weeks Next best week can step through. */
 export const NEXT_BEST_WEEKS = 5;
@@ -128,12 +132,79 @@ export const planTheWeek = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<PlanTheWeek> => {
     const input = inputFor(data.monday, data.today);
     const planned = planWeek(input, { weeks: NEXT_BEST_WEEKS });
-    return {
-      dates: planned.slots.map((slot) => slot.date),
-      nightsOff: planned.nightsOff,
-      weeks: planned.weeks.map((week) => weekView(week, input.rules)),
-      proven: planned.complete,
-    };
+    const weeks = planned.weeks.map((week) => weekView(week, input.rules));
+    // A week planned on its own opens as it was suggested, on the nights still open, the rules' others after it as Next best.
+    const kept = suggestedNights(input, planner.suggestions.get(data.monday)?.nights ?? []);
+    if (kept.length > 0) {
+      const ids = (week: PlanWeekView) =>
+        week.nights
+          .map((night) => night.recipeId)
+          .sort()
+          .join(",");
+      const first = weekView(judgePlannedWeek(input, kept), input.rules);
+      return {
+        dates: planned.slots.map((slot) => slot.date),
+        nightsOff: planned.nightsOff,
+        weeks: [first, ...weeks.filter((week) => ids(week) !== ids(first))].slice(0, NEXT_BEST_WEEKS),
+        proven: planned.complete,
+        suggested: true,
+      };
+    }
+    return { dates: planned.slots.map((slot) => slot.date), nightsOff: planned.nightsOff, weeks, proven: planned.complete, suggested: false };
+  });
+
+/** A suggestion's nights still open (the household may have planned one since) whose recipe is still in the library. */
+function suggestedNights(input: ReturnType<typeof inputFor>, nights: readonly { date: string; recipeId: string }[]) {
+  const open = new Set(snapshotFor(input).snapshot.slots.map((slot) => slot.date));
+  const known = new Set(input.recipes.map((recipe) => recipe.id));
+  return nights.filter((night) => open.has(night.date) && known.has(night.recipeId));
+}
+
+// --- Planning on its own (decisions.md row 272) -----------------------------
+
+/** The setting, and the week it last planned. */
+export const getAutoPlan = createServerFn({ method: "GET" })
+  .middleware([notFoundMiddleware])
+  .handler(async () => planner.auto.get());
+
+/** Save the setting and arm the clock for it; the page sends its own time zone. */
+export const updateAutoPlan = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(autoPlanSchema)
+  .handler(async ({ data }) => {
+    const saved = planner.auto.set(data);
+    autoPlanner.arm();
+    return saved;
+  });
+
+/** Plan next week now, as the clock would, replacing a suggestion already kept. */
+export const planNextWeekNow = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(z.object({ today: isoDate }))
+  .handler(async ({ data }) => autoPlanner.planNow(data.today));
+
+/** A week's suggestion as Home and Plan show it: its dinners still open, each with its recipe's name. */
+export type PlanSuggestionView = { monday: string; nights: { date: string; recipeId: string; name: string }[] };
+
+export const getPlanSuggestion = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(PlanWeekInput)
+  .handler(async ({ data }): Promise<PlanSuggestionView | null> => {
+    const suggestion = planner.suggestions.get(data.monday);
+    if (!suggestion) return null;
+    const input = inputFor(data.monday, data.today);
+    const names = new Map(input.recipes.map((recipe) => [recipe.id, recipe.name]));
+    const nights = suggestedNights(input, suggestion.nights).map((night) => ({ ...night, name: names.get(night.recipeId)! }));
+    return nights.length === 0 ? null : { monday: data.monday, nights };
+  });
+
+/** Put a suggested week aside: nothing is written, and it is not suggested again. */
+export const dismissPlanSuggestion = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(z.object({ monday: isoDate }))
+  .handler(async ({ data }) => {
+    planner.suggestions.remove(data.monday);
+    return null;
   });
 
 /** The week as the household has changed it, judged again: each night's reasons and what it breaks. */
@@ -201,5 +272,8 @@ export const applyPlanProposal = createServerFn({ method: "POST" })
     });
     const lines = data.lines.map((line) => planEntryInputSchema.parse({ date: line.date, text: line.text, meal: "dinner" }));
     plan.addMany([...withDefaultServings(withRotatedChoices(inputs)), ...lines]);
+    // A week added is no longer a suggestion (decisions.md row 272).
+    const first = data.entries[0]?.date ?? data.lines[0]?.date;
+    if (first) planner.suggestions.remove(weekMonday(first));
     return plan.week(weekMonday(data.entries[0]?.date ?? data.lines[0]?.date));
   });

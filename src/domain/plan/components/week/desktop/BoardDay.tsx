@@ -3,6 +3,7 @@ import { cardVariants } from "@sixthshift/design-system/card";
 import { cn } from "@sixthshift/design-system/utils";
 import { type DragEvent, useEffect, useRef, useState } from "react";
 import { dayName, dayParts, type PlanDay, type PlanEntry } from "../../../plan";
+import { useSuggested } from "../suggested";
 import { BoardEntry } from "./BoardEntry";
 import type { BoardDayHandlers } from "./PlanBoard";
 
@@ -43,6 +44,8 @@ export function BoardDay({
   const past = day.date < today;
   const picked = chosen === day.date;
   const empty = day.entries.length === 0;
+  // A week planned on its own, not yet added: its dinner shows faintly on an empty night (decisions.md row 272).
+  const suggestion = useSuggested()[day.date];
   const { weekday, day: dayOfMonth } = dayParts(day.date);
   const name = dayName(day.date);
 
@@ -126,7 +129,13 @@ export function BoardDay({
           ))}
         </ol>
       )}
-      {empty && <span className="sr-only">Nothing planned</span>}
+      {empty && suggestion !== undefined && !past ? (
+        <p className="px-1 text-sm italic text-fg-subtle">
+          <span className="sr-only">Nothing planned; </span>Suggested: {suggestion}
+        </p>
+      ) : (
+        empty && <span className="sr-only">Nothing planned</span>
+      )}
 
       <button
         type="button"

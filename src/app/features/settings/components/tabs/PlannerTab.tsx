@@ -9,7 +9,9 @@ import { resetPlanRules, updatePlanRule } from "../../../../../api/rpc/planner";
 import { ConfirmDialog } from "../../../../../components/ui/ConfirmDialog";
 import { slotPool } from "../../../../../domain/plan/plan";
 import {
+  type AutoPlan,
   type DayTemplate,
+  DEFAULT_AUTO_PLAN,
   DEFAULT_DISLIKED,
   DEFAULT_LIKED,
   describeLimit,
@@ -25,6 +27,7 @@ import {
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
+import { AutoPlanPanel } from "../planner/AutoPlanPanel";
 import { DaySheet } from "../planner/DaySheet";
 import { LimitSheet } from "../planner/LimitSheet";
 import { ASKABLE_LAYERS, mustRules, RULE_NAMES, valueLabel, WEEKDAY_NAMES, weekOptions } from "../planner/labels";
@@ -40,6 +43,8 @@ export type PlannerTabProps = {
   rules: readonly StoredPlanRule[];
   /** Every recipe: what the planner can see is counted from the dinners among them. */
   recipes: readonly RecipeSummary[];
+  /** Planning on its own (decisions.md row 272); its default when left out. */
+  autoPlan?: AutoPlan;
 };
 
 const AUTO = "auto";
@@ -51,7 +56,7 @@ const AUTO = "auto";
  * how what is due is worked out; and what the planner can see of the library.
  * Every change saves at once.
  */
-export function PlannerTab({ rules, recipes }: PlannerTabProps) {
+export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: PlannerTabProps) {
   const mutate = useMutate();
   const saved = useSaved();
   const [day, setDay] = useState<number | null>(null);
@@ -113,6 +118,8 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
         </Muted>
         <WeekStrip days={template.params.days} busy={busy} onEdit={setDay} />
       </section>
+
+      <AutoPlanPanel auto={autoPlan} />
 
       <SettingsPanel
         title="Rules"

@@ -78,7 +78,7 @@ Three things are decided at build time rather than read at run time, so that `.o
 
 **The version and the commit.** `vite.config.ts` reads `package.json`'s `version` and works out the commit (`GARNISH_COMMIT` if the build was handed one, otherwise `git rev-parse --short=7 HEAD`, otherwise empty), and inlines both as constants through `define`. `src/lib/version.ts` exposes them as `VERSION`, `COMMIT` and `buildLabel()`, which joins them as `1.11.0 (7cd02ae)`. Nothing reads `package.json` or `.git` at run time (decisions.md row 165).
 
-**The service worker.** `src/sw/plugin.ts` bundles the hand-written worker during the browser build and emits it as `sw.js` among the build's own assets. It has to be emitted during the build rather than written afterwards, because Nitro serves static files from a list it makes at build time, and a file added later would be a 404 (decisions.md row 37). The worker is there for timer notifications alone and keeps no copy of the app, so it plays no part in a phone picking up a new build (decisions.md row 263; [runtime.md › The service worker](runtime.md#6-the-service-worker)).
+**The service worker.** `src/sw/plugin.ts` bundles the hand-written worker during the browser build and emits it as `sw.js` among the build's own assets. It has to be emitted during the build rather than written afterwards, because Nitro serves static files from a list it makes at build time, and a file added later would be a 404 (decisions.md row 37). The worker is there for notifications alone (a timer's, a planned week's) and keeps no copy of the app, so it plays no part in a phone picking up a new build (decisions.md row 263; [runtime.md › The service worker](runtime.md#6-the-service-worker)).
 
 ---
 

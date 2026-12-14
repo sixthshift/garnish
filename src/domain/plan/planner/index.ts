@@ -1,3 +1,5 @@
+export type { AutoPlan } from "./auto";
+export { autoPlanSchema, DEFAULT_AUTO_PLAN, dueWeek, localTime, mondayAfter, nextRun, previousRun } from "./auto";
 export type { Broken, ChooseOptions, ChooseResult, ChosenNight, ChosenWeek, Reason } from "./choose";
 export { chooseWeek, compareWeeks, DEFAULT_BUDGET, judgeWeek, swapChoices } from "./choose";
 export type { LoggedCook, PlannedEntry } from "./history";

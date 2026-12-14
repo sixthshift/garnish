@@ -61,6 +61,7 @@ const planned = {
     { nights: [night("2026-11-02", pie), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] },
   ],
   proven: true,
+  suggested: false,
 };
 
 const choice = (recipe: RecipeSummary, total: number, more: { current?: boolean; elsewhere?: string; breaks?: string[] } = {}) => ({

@@ -51,7 +51,7 @@ export function PlanFillPage() {
   const { today, monday, days, recipes, planned } = route.useLoaderData();
   const router = useRouter();
   const byId = useMemo(() => new Map(recipes.map((recipe) => [recipe.id, recipe])), [recipes]);
-  const { dates, nightsOff, weeks, proven } = planned;
+  const { dates, nightsOff, weeks, proven, suggested } = planned;
 
   const [step, setStep] = useState(0);
   const [which, setWhich] = useState(0);
@@ -205,7 +205,11 @@ export function PlanFillPage() {
         }
       />
       <div className="-mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <Muted as="p">{weekLabel(monday)}</Muted>
+        <Muted as="p">
+          {weekLabel(monday)}
+          {/* A week planned on its own opens as it was suggested (decisions.md row 272). */}
+          {suggested && which === 0 && " · Suggested by your rules: swap anything, then add it"}
+        </Muted>
         <div className="w-[min(12rem,calc(100vw-2rem))]">
           <Steps steps={STEPS} current={step} onStepClick={setStep} aria-label="Planning steps" />
         </div>

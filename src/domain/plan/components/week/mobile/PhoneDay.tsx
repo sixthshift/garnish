@@ -3,6 +3,7 @@ import { Caption } from "@sixthshift/design-system/caption";
 import { cn } from "@sixthshift/design-system/utils";
 import { dayName, type PlanDay } from "../../../plan";
 import type { PlanWeekViewProps } from "../PlanWeekView";
+import { useSuggested } from "../suggested";
 import { PhoneEntry } from "./PhoneEntry";
 
 /** The id a day's section carries, for the header's day buttons to bring it up. */
@@ -44,6 +45,8 @@ export function PhoneDay({
   const marked = day.date === today;
   const past = day.date < today;
   const empty = day.entries.length === 0;
+  // A week planned on its own, not yet added: its dinner shows faintly on an empty night (decisions.md row 272).
+  const suggestion = useSuggested()[day.date];
   const name = dayName(day.date);
   const weekday = name.split(" ")[0] ?? name;
   const headingId = `${phoneDayId(day.date)}-name`;
@@ -100,6 +103,11 @@ export function PhoneDay({
         </ul>
       )}
 
+      {empty && !past && suggestion !== undefined && (
+        <p className="text-sm italic text-fg-subtle">
+          <span className="sr-only">Nothing planned; </span>Suggested: {suggestion}
+        </p>
+      )}
       {empty && !past && (
         <button
           type="button"

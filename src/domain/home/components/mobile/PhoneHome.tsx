@@ -43,7 +43,7 @@ type Adding = { date: string; swapping: PlanEntry | null };
  * An empty day's "+", Plan tonight and Swap open the plan's own add sheet for
  * that day, so a meal is planned from Home the way it is from Plan.
  */
-export function PhoneHome({ today, monday, days, nextDays, items, recipes, busy, searchRecipes, onAdd, onSwap }: HomeData & PhoneHomeActions) {
+export function PhoneHome({ today, monday, days, nextDays, items, recipes, suggested = 0, busy, searchRecipes, onAdd, onSwap }: HomeData & PhoneHomeActions) {
   const [adding, setAdding] = useState<Adding | null>(null);
   const { title, tonight, recipe, planNow, next } = homeToday({ today, monday, days, nextDays, recipes });
 
@@ -78,13 +78,14 @@ export function PhoneHome({ today, monday, days, nextDays, items, recipes, busy,
       <TonightHero
         entry={tonight}
         totalTime={recipe?.totalTime ?? null}
-        primary={!planNow}
+        primary={!planNow && suggested === 0}
         onSwap={(entry) => setAdding({ date: today, swapping: entry })}
         onPlan={() => setAdding({ date: today, swapping: null })}
       />
       <WeekStrip days={days} today={today} onPlan={(date) => setAdding({ date, swapping: null })} />
       <ShoppingCard items={items} />
-      {planNow ? <PlanNextWeekCard monday={next} /> : <NextWeekLine monday={next} count={entryCount(nextDays)} />}
+      {/* A suggested week waiting to be added takes the card at any time of the week (decisions.md row 272). */}
+      {planNow || suggested > 0 ? <PlanNextWeekCard monday={next} suggested={suggested} /> : <NextWeekLine monday={next} count={entryCount(nextDays)} />}
       <ToTryStories recipes={toTry(recipes, TO_TRY_LIMIT)} />
       <HaventMade recipes={longestSinceMade(recipes, today, A_WHILE_LIMIT)} today={today} />
 

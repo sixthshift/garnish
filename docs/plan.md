@@ -57,6 +57,7 @@ The week is planned by a deterministic chooser over rules that see the whole wee
 - [x] **M54.15 Signed points.** A broken rule's points stored and typed negative (`params.points`, −2000 to 0), no sign drawn beside a field; migration 045 converts saved penalties (row 268).
 - [x] **M54.16 Three more rules.** Limits as a list (`cap:<i>`, each with points, switch and Edit, added and removed in `LimitSheet`), rated two or less (−100), cook extra before leftovers (+100, serves 6 or more, the night before a night off called leftovers); migration 046 (row 269).
 - [x] **M54.17 Leftovers switch; limits named.** A night off's *A leftovers night* switch; a broken limit named by its own line in Plan the week (row 270).
+- [x] **M55 Planning on its own.** Once a week at a set day and hour, next week planned by the rules and kept as a suggestion, a push to say so, reviewed and added in Plan the week (row 272).
 
 ## M53 The Library (decisions.md row 231)
 
@@ -108,4 +109,5 @@ date        task   result  commit   model  notes
 2026-12-14  M54.16 done    (this)   opus   cap params → {limits}, build() flatMaps one MustRule a switched-on limit; upgrade() in rulesWithDefaults reads the one-limit shape and pre-268 penalties; disliked and leftovers in rules/liked.ts and rules/leftovers.ts; PlanRecipe.servings via recipes.servingsByRecipe; 046 rebuilds plan_rule's CHECK; prod simulation unchanged
 2026-12-14  M54.17 done    (this)   opus   DayTemplate.leftovers (default false; upgradeTemplateParams reads old days from the line); DaySheet switch, dayChip shows Leftovers; PlanReasonView.name from ruleNameIn (cap:<i> → describeLimit)
 2026-12-14  audit  done    (this)   opus   stale state seeded from props, two parallel reviewers then each finding checked: remountDeps on the four recipe routes (slug) and planFill (week); EditNoteSheet keyed on note.id; useTimers/useAnyTicked re-read on recipeId; Parse all bumps the row keys and applies by id. Safe and why: in the reviewers' reports, not kept
+2026-12-14  M55    done    (this)   opus   planning on its own: auto.ts schedule (Intl/Temporal zone hours, dueWeek), plan_auto + plan_suggestion (047), createAutoPlanner clock armed at startup, plannedPush in the worker, Settings › Planner › Plan automatically (day, hour, Plan now), Plan the week opens on the suggestion, Home card and Plan page show it (row 272)
 ```

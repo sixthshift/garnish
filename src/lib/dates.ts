@@ -56,3 +56,24 @@ export function isValidDate(value: string): boolean {
   const at = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
 }
+
+/** The calendar day and hour an instant falls on in `timeZone`: when a set hour has come (decisions.md row 272). Pure. */
+export function zonedHour(ms: number, timeZone: string): { date: string; hour: number } {
+  const at = Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
+  return { date: at.toPlainDate().toString(), hour: at.hour };
+}
+
+/** Whether `timeZone` is one this runtime knows. Pure. */
+export function isTimeZone(timeZone: string): boolean {
+  try {
+    Temporal.Instant.fromEpochMilliseconds(0).toZonedDateTimeISO(timeZone);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The zone this device is in, as an IANA name. */
+export function deviceTimeZone(): string {
+  return Temporal.Now.timeZoneId();
+}

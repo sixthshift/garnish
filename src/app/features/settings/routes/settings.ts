@@ -6,14 +6,14 @@ import { listDiagnostics } from "../../../../api/rpc/diagnostics";
 import { listFoodPacks, listFoods, listFoodUsage } from "../../../../api/rpc/foods";
 import { listFoodLinks } from "../../../../api/rpc/library";
 import { getMcpStatus, type McpStatus } from "../../../../api/rpc/mcp";
-import { listPlanRules } from "../../../../api/rpc/planner";
+import { getAutoPlan, listPlanRules } from "../../../../api/rpc/planner";
 import { listRecipes } from "../../../../api/rpc/recipes";
 import { listStyleRules } from "../../../../api/rpc/style";
 import { listTagUsage } from "../../../../api/rpc/tags";
 import { listUnits } from "../../../../api/rpc/units";
 import type { DiagnosticEvent } from "../../../../db/models/diagnostic/repo";
 import type { FoodLink } from "../../../../domain/library/library";
-import type { StoredPlanRule } from "../../../../domain/plan/planner";
+import type { AutoPlan, StoredPlanRule } from "../../../../domain/plan/planner";
 import type { RecipeSummary } from "../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, TagUsage, Unit } from "../../../../domain/recipes/reference";
 import type { StyleRule } from "../../../../domain/recipes/style";
@@ -37,6 +37,8 @@ export type SettingsData = {
   styleRules: StyleRule[];
   /** The planner's rules, each its own or its default, in order (decisions.md rows 264 and 265). */
   planRules: StoredPlanRule[];
+  /** Planning on its own (decisions.md row 272). */
+  autoPlan: AutoPlan;
   ai: AiStatus;
   mcp: McpStatus;
   diagnostics: DiagnosticEvent[];
@@ -53,7 +55,7 @@ export const settingsRoute = createRoute({
   path: "settings",
   validateSearch: SettingsSearch,
   loader: async (): Promise<SettingsData> => {
-    const [aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, styleRules, planRules, ai, mcp, diagnostics] = await Promise.all([
+    const [aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, styleRules, planRules, autoPlan, ai, mcp, diagnostics] = await Promise.all([
       listAisles({ data: {} }),
       listUnits({ data: {} }),
       listFoods({ data: {} }),
@@ -65,6 +67,7 @@ export const settingsRoute = createRoute({
       listRecipes({ data: { sort: "name", dir: "asc" } }),
       listStyleRules(),
       listPlanRules(),
+      getAutoPlan(),
       getAiStatus(),
       getMcpStatus(),
       listDiagnostics(),
@@ -80,6 +83,7 @@ export const settingsRoute = createRoute({
       recipes,
       styleRules,
       planRules,
+      autoPlan,
       ai,
       mcp,
       diagnostics,

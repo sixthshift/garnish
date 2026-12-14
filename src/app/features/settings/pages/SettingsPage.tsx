@@ -24,7 +24,7 @@ const route = getRouteApi("/settings");
 type Place = { label: string; sections: (SettingsGroup["sections"][number] & { value: SettingsSectionId; count?: number })[] };
 
 export function SettingsPage() {
-  const { aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, styleRules, planRules, ai, mcp, diagnostics } = route.useLoaderData();
+  const { aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, styleRules, planRules, autoPlan, ai, mcp, diagnostics } = route.useLoaderData();
   const { section } = route.useSearch();
   const navigate = route.useNavigate();
   const recent = recentCount(diagnostics, new Date());
@@ -60,7 +60,7 @@ export function SettingsPage() {
         {
           value: at("planner"),
           label: "Planner",
-          content: <PlannerTab rules={planRules} recipes={recipes} />,
+          content: <PlannerTab rules={planRules} recipes={recipes} autoPlan={autoPlan} />,
         },
       ],
     },

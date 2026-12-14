@@ -45,21 +45,25 @@ export function NextWeekTile({ monday, days }: { monday: string; days: readonly 
  * page asks (the weekend, next week empty), and then the page's one brand
  * fill (rule 5).
  */
-export function PlanNextWeekTile({ monday }: { monday: string }) {
+export function PlanNextWeekTile({ monday, suggested = 0 }: { monday: string; suggested?: number }) {
   return (
     <section aria-labelledby="plan-now" className="row-span-2 flex min-w-0 flex-col justify-between gap-3 rounded-2xl bg-bg-brand p-5 text-fg-on-brand">
       <div className="flex flex-col gap-1">
         <h2 id="plan-now" className="font-display text-xl font-semibold">
-          Next week isn't planned yet
+          {suggested > 0 ? "Next week is suggested" : "Next week isn't planned yet"}
         </h2>
-        <p className="opacity-85">Weeknight recipes for the weeknights, then something for the weekend.</p>
+        <p className="opacity-85">
+          {suggested > 0
+            ? `${suggested === 1 ? "1 dinner" : `${suggested} dinners`}, planned by your rules. Swap anything, then add it.`
+            : "Weeknight recipes for the weeknights, then something for the weekend."}
+        </p>
       </div>
       <Link
         to="/plan/fill"
         search={{ week: monday }}
         className="inline-flex min-h-10 items-center self-start rounded-lg bg-bg-normal px-4 text-sm font-medium text-fg-brand hover:bg-bg-normal-hovered"
       >
-        Plan next week
+        {suggested > 0 ? "Review" : "Plan next week"}
       </Link>
     </section>
   );

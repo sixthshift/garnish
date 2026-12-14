@@ -13,6 +13,8 @@ const rpc = vi.hoisted(() => ({
   updatePlanRule: vi.fn(async () => []),
   reorderPlanRules: vi.fn(async () => []),
   resetPlanRules: vi.fn(async () => []),
+  updateAutoPlan: vi.fn(async () => ({})),
+  planNextWeekNow: vi.fn(async () => ({ monday: "2026-12-21", dinners: 6 })),
 }));
 vi.mock("../../../../../../src/api/rpc/planner", () => rpc);
 
@@ -245,4 +247,29 @@ test("cook extra before leftovers: how many it must serve is set in its sheet; r
   await user.keyboard("{Enter}");
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
   expect(rpc.updatePlanRule.mock.calls[1]).toEqual([{ data: { type: "disliked", params: { points: -250 }, enabled: true } }]);
+});
+
+test("planning on its own: the switch saves with this device's time zone, the day and time follow it, and Plan now plans next week", async () => {
+  const user = userEvent.setup();
+  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
+  // Off by default: the day and time wait for the switch.
+  expect(screen.getByRole("combobox", { name: "Day" })).toBeDisabled();
+  await user.click(screen.getByRole("switch", { name: "Plan next week on its own" }));
+  await waitFor(() => expect(rpc.updateAutoPlan).toHaveBeenCalledOnce());
+  expect(rpc.updateAutoPlan.mock.calls[0]).toEqual([
+    { data: { enabled: true, weekday: 6, hour: 9, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone } },
+  ]);
+
+  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} autoPlan={{ enabled: true, weekday: 6, hour: 9, timeZone: "UTC" }} />);
+  const days = screen.getAllByRole("combobox", { name: "Day" });
+  await user.click(days.at(-1)!);
+  await user.click(await screen.findByRole("option", { name: "Friday" }));
+  await waitFor(() => expect(rpc.updateAutoPlan).toHaveBeenCalledTimes(2));
+  expect((rpc.updateAutoPlan.mock.calls[1] as unknown as [{ data: { weekday: number; enabled: boolean } }])[0].data).toMatchObject({
+    enabled: true,
+    weekday: 5,
+  });
+
+  await user.click(screen.getAllByRole("button", { name: "Plan now" }).at(-1)!);
+  await waitFor(() => expect(rpc.planNextWeekNow).toHaveBeenCalledOnce());
 });

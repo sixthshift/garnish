@@ -14,4 +14,6 @@ export type HomeData = {
   items: ShoppingItem[] | null;
   /** Every recipe, newest first: tonight's time comes from here, and the ones to try. */
   recipes: RecipeSummary[];
+  /** Dinners suggested for next week and not yet added (decisions.md row 272); 0 when none. Absent reads as none. */
+  suggested?: number;
 };

@@ -14,7 +14,7 @@ import { type SettingsData, type settingsRoute as SettingsRoute, SettingsSearch 
 import type { DiagnosticEvent } from "../../src/db/models/diagnostic/repo";
 import recipes from "../../src/db/models/recipe/repo";
 import type { FoodLink } from "../../src/domain/library/library";
-import type { StoredPlanRule } from "../../src/domain/plan/planner";
+import type { AutoPlan, StoredPlanRule } from "../../src/domain/plan/planner";
 import type { FacetCount } from "../../src/domain/recipes/components/facets/facetSearch";
 import type { CookSession } from "../../src/domain/recipes/cooking";
 import { nextServings, noFacets, type Recipe, type RecipeSummary, type ShelfCounts, type SubRecipe, type TimelineEvent } from "../../src/domain/recipes/recipe";
@@ -869,6 +869,7 @@ describe("loader data types match the domain schemas", () => {
       recipes: RecipeSummary[];
       styleRules: StyleRule[];
       planRules: StoredPlanRule[];
+      autoPlan: AutoPlan;
       ai: AiStatus;
       mcp: McpStatus;
       diagnostics: DiagnosticEvent[];

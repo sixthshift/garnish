@@ -5,7 +5,7 @@
 // `self`. It answers no request (decisions.md row 263), which both check.
 import { describe, expect, test, vi } from "vitest";
 import { buildServiceWorker } from "../../src/sw/plugin";
-import { isTimerPush, TIMER_TITLE, timerNotification, timerPush } from "../../src/sw/push";
+import { isPlannedPush, isTimerPush, plannedNotification, plannedPush, TIMER_TITLE, timerNotification, timerPush } from "../../src/sw/push";
 import {
   type ExtendableEventLike,
   installServiceWorker,
@@ -188,5 +188,21 @@ describe("build step", () => {
     const push = timerPush({ timerId: "t", label: "Rest the dough", url: "/recipes/bread" });
     await world.push(push);
     expect(world.shown).toEqual([{ title: TIMER_TITLE, options: timerNotification(push).options }]);
+  });
+});
+
+test("a planned week's push opens that week in Plan the week, tagged by its week so a second run replaces it (decisions.md row 272)", () => {
+  const push = plannedPush("2026-12-21", 6);
+  expect(isPlannedPush(push)).toBe(true);
+  expect(isPlannedPush({ ...push, monday: 1 })).toBe(false);
+  expect(isTimerPush(push)).toBe(false);
+  expect(plannedNotification(push)).toEqual({
+    title: "Next week is planned",
+    options: {
+      body: "6 dinners suggested by your rules. Have a look before you shop.",
+      tag: "planned:2026-12-21",
+      icon: "/icons/icon-192.png",
+      data: { url: "/plan/fill?week=2026-12-21" },
+    },
   });
 });

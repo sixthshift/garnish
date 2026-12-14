@@ -35,3 +35,28 @@ export function timerNotification(push: TimerPush): { title: string; options: { 
     options: { body: push.label, tag: `timer:${push.timerId}`, icon: "/icons/icon-192.png", data: { url: push.url } },
   };
 }
+
+/** The payload of a "week planned" push (decisions.md row 272): what the notification says and the week it opens. */
+export type PlannedPush = { type: "garnish:planned"; monday: string; body: string; url: string };
+
+/** The push for a week suggested with `dinners` dinners. Pure. */
+export function plannedPush(monday: string, dinners: number): PlannedPush {
+  return {
+    type: "garnish:planned",
+    monday,
+    body: `${dinners === 1 ? "1 dinner" : `${dinners} dinners`} suggested by your rules. Have a look before you shop.`,
+    url: `/plan/fill?week=${monday}`,
+  };
+}
+
+/** Whether a decoded push payload is a planned week's. Pure; `data` is untrusted. */
+export function isPlannedPush(data: unknown): data is PlannedPush {
+  if (typeof data !== "object" || data === null) return false;
+  const push = data as Record<string, unknown>;
+  return push.type === "garnish:planned" && typeof push.monday === "string" && typeof push.body === "string" && typeof push.url === "string";
+}
+
+/** The notification for a planned week, tagged by its week so a second run replaces rather than stacks. Pure. */
+export function plannedNotification(push: PlannedPush): { title: string; options: { body: string; tag: string; icon: string; data: { url: string } } } {
+  return { title: "Next week is planned", options: { body: push.body, tag: `planned:${push.monday}`, icon: "/icons/icon-192.png", data: { url: push.url } } };
+}

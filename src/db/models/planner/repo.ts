@@ -1,10 +1,18 @@
 import type { Database } from "bun:sqlite";
-import { type PlanRuleSettings, type PlanRuleType, rulesWithDefaults, type StoredPlanRule } from "../../../domain/plan/planner";
+import { eq, lt } from "drizzle-orm";
+import {
+  type AutoPlan,
+  DEFAULT_AUTO_PLAN,
+  type PlanRuleSettings,
+  type PlanRuleType,
+  rulesWithDefaults,
+  type StoredPlanRule,
+} from "../../../domain/plan/planner";
 import { lazy } from "../../../lib/lazy";
 import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
 import { nowUtc } from "../columns";
-import { planRule } from "./schema";
+import { planAuto, planRule, planSuggestion, type SuggestedLine, type SuggestedNight } from "./schema";
 
 /**
  * The planner's rules (decisions.md rows 264 and 265): one row a type, a type
@@ -55,7 +63,62 @@ export function plannerRepository(db: Database) {
     },
   };
 
-  return { planRules };
+  // --- Planning on its own (decisions.md row 272) ---------------------------
+
+  const auto = {
+    /** The setting, or the default before it was ever saved, with the week the last run planned. */
+    get(): AutoPlan & { lastMonday: string | null } {
+      const row = dz.select().from(planAuto).where(eq(planAuto.id, 1)).get();
+      if (!row) return { ...DEFAULT_AUTO_PLAN, lastMonday: null };
+      return { enabled: row.enabled, weekday: row.weekday, hour: row.hour, timeZone: row.timeZone, lastMonday: row.lastMonday };
+    },
+
+    /** Save the setting; the week last planned is kept. */
+    set(next: AutoPlan): AutoPlan & { lastMonday: string | null } {
+      dz.insert(planAuto)
+        .values({ id: 1, ...next })
+        .onConflictDoUpdate({ target: planAuto.id, set: { ...next, updatedAt: nowUtc } })
+        .run();
+      return auto.get();
+    },
+
+    /** Note the week a run planned, so it is not planned again. */
+    planned(monday: string): void {
+      const current = auto.get();
+      dz.insert(planAuto)
+        .values({ id: 1, enabled: current.enabled, weekday: current.weekday, hour: current.hour, timeZone: current.timeZone, lastMonday: monday })
+        .onConflictDoUpdate({ target: planAuto.id, set: { lastMonday: monday, updatedAt: nowUtc } })
+        .run();
+    },
+  };
+
+  const suggestions = {
+    /** The week suggested for `monday`, or null. */
+    get(monday: string): { monday: string; nights: SuggestedNight[]; lines: SuggestedLine[] } | null {
+      const row = dz.select().from(planSuggestion).where(eq(planSuggestion.monday, monday)).get();
+      return row ? { monday: row.monday, nights: row.nights, lines: row.lines } : null;
+    },
+
+    /** Keep a suggested week, replacing one for the same week. */
+    put(monday: string, nights: SuggestedNight[], lines: SuggestedLine[]): void {
+      dz.insert(planSuggestion)
+        .values({ monday, nights, lines })
+        .onConflictDoUpdate({ target: planSuggestion.monday, set: { nights, lines, createdAt: nowUtc } })
+        .run();
+    },
+
+    /** Forget the week suggested for `monday`: added, or put aside. */
+    remove(monday: string): void {
+      dz.delete(planSuggestion).where(eq(planSuggestion.monday, monday)).run();
+    },
+
+    /** Forget every week whose Monday is before `date`: a suggestion lapses once its week has begun. */
+    removeBefore(date: string): void {
+      dz.delete(planSuggestion).where(lt(planSuggestion.monday, date)).run();
+    },
+  };
+
+  return { planRules, auto, suggestions };
 }
 
 export type PlannerRepository = ReturnType<typeof plannerRepository>;

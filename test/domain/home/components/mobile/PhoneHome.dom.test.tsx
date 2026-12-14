@@ -192,3 +192,10 @@ test("through the week, next week is a line saying how much is planned", async (
   expect(within(next).getByText("1 meal planned")).toBeInTheDocument();
   expect(within(next).getByRole("link", { name: "Open" })).toHaveAttribute("href", `/plan?week=${NEXT_MONDAY}`);
 });
+
+test("a week planned on its own takes the brand card any day of the week, offering to review it (decisions.md row 272)", async () => {
+  await renderHome({ suggested: 6 });
+  const card = screen.getByRole("region", { name: "Next week is suggested" });
+  expect(within(card).getByText("6 dinners, planned by your rules. Swap anything, then add it.")).toBeInTheDocument();
+  expect(within(card).getByRole("link", { name: "Review" })).toHaveAttribute("href", `/plan/fill?week=${NEXT_MONDAY}`);
+});

@@ -18,6 +18,7 @@ import { foundLine, PLAN_RESULT_LIMIT, PlanAddForm } from "../../../../src/domai
 import { PlanSearchResult } from "../../../../src/domain/plan/components/week/PlanSearchResult";
 import { PlanWeekView } from "../../../../src/domain/plan/components/week/PlanWeekView";
 import { searchPlanRecipes } from "../../../../src/domain/plan/components/week/searchPlanRecipes";
+import { SuggestedContext } from "../../../../src/domain/plan/components/week/suggested";
 import { groupByDay, type PlanDay, type PlanEntry, planEntrySchema, weekDates } from "../../../../src/domain/plan/plan";
 import type { RecipeSummary } from "../../../../src/domain/recipes/recipe";
 import { elementHtml, renderRoute } from "../../../helpers/routes";
@@ -49,9 +50,13 @@ function entry(date: string, over: Record<string, unknown> = {}): PlanEntry {
 const noop = () => {};
 
 /** Render the week inside a throwaway router, so its `Link`s resolve. */
-async function render(days: PlanDay[], props: Partial<Parameters<typeof PlanWeekView>[0]> = {}): Promise<string> {
+async function render(days: PlanDay[], props: Partial<Parameters<typeof PlanWeekView>[0]> = {}, suggested: Record<string, string> = {}): Promise<string> {
   const rootRoute = createRootRoute({
-    component: () => <PlanWeekView monday={MONDAY} days={days} today={TODAY} onAddText={noop} onAddRecipe={noop} onMove={noop} onRemove={noop} {...props} />,
+    component: () => (
+      <SuggestedContext value={suggested}>
+        <PlanWeekView monday={MONDAY} days={days} today={TODAY} onAddText={noop} onAddRecipe={noop} onMove={noop} onRemove={noop} {...props} />
+      </SuggestedContext>
+    ),
   });
   const children = [
     createRoute({ getParentRoute: () => rootRoute, path: "/plan", component: () => null }),
@@ -146,6 +151,15 @@ describe("the week", () => {
   test("Plan the week opens the session for the shown week, while the week is not over", async () => {
     const html = await render(emptyWeek());
     expect(elementHtml(html, "plan-week-actions")).toContain(`href="/plan/fill?week=${MONDAY}"`);
+  });
+
+  test("a suggested week shows its dinners faintly on the empty nights to come, and Plan the week becomes Review (decisions.md row 272)", async () => {
+    const html = await render(emptyWeek(), {}, { "2026-09-17": "Laksa", "2026-09-15": "Ragu" });
+    expect(html).toContain("Suggested: <!-- -->Laksa");
+    // A night gone by shows no suggestion.
+    expect(html).not.toContain("Ragu");
+    expect(html).toContain("Review the suggestion (2)");
+    expect(html).not.toContain(">Plan the week<");
   });
 });
 

@@ -14,7 +14,7 @@ Part of the reference: what is true, stated tersely. [features/pwa.md](../featur
 
 ## Service worker
 
-decisions.md row 263: the worker is for timer notifications alone. It answers no request and keeps no copy of anything, so every page and every read comes from the server.
+decisions.md row 263: the worker is for notifications alone, a timer's and, since row 272, a planned week's. It answers no request and keeps no copy of anything, so every page and every read comes from the server.
 
 - Hand-written, no Workbox: `src/sw/worker.ts` (`installServiceWorker`), started by `src/sw/entry.ts`.
 - **Built** by `serviceWorkerPlugin` (`src/sw/plugin.ts`) in the client build's `generateBundle`. It is bundled with `Bun.build` and emitted as the asset `sw.js`, because Nitro serves only the static files in the manifest it bakes at build time, and a file written afterwards is a 404 (decisions.md row 37). The build fails outside Bun.

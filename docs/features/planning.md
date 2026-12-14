@@ -138,6 +138,7 @@ Each rule is a small function in `src/domain/plan/planner/rules/`; their default
 The page is laid out as the questions a household asks of the planner, and every change saves at once (`PlannerTab.tsx`):
 
 - **Your week**: a tile a day, Monday to Sunday, each saying what kind of night it is and what it asks ("Weeknight · Under 45 min", "Fish or Seafood", "Night off · Leftovers"); pressing one opens the day's sheet (`WeekStrip`, `dayChip`). Seven across on a desktop, four then three on a phone.
+- **Plan automatically**: on or off, the day and the hour next week is planned on its own, and *Plan now* (`AutoPlanPanel`; [Planning on its own](#planning-on-its-own)).
 - **Rules**: every rule in one list, each with what it is worth: its points when broken, a negative whole number typed with its minus ("-500"; `PointsField`, saved on Enter or leaving the field, a positive one going back), its Edit where it has settings, and a switch on every rule, then *Bring back what is due* (0 to 500) and the extras' points, typed the same way as positive numbers. Nothing is drawn beside a field: the sign is the number's own (row 268). No order to set: a rule's points say how much it matters.
 - **How what is due is worked out**: the default rhythm, the rhythms by kind, each added in its own sheet (`RhythmSheet`), when a new recipe is due, and favourites twice as often.
 - **What the planner can see**: the counts of `readiness`, at the foot since it is a check rather than a setting; those the recipe list can show (marked weeknight, marked weekend, never made) link to them.
@@ -343,6 +344,14 @@ A text entry is any line the household types on a day: "Dinner at Mum's", "out",
 ### Leftovers
 
 There is no leftovers feature. A night off in the template with "Leftovers" as its line writes that text on the day each time the week is planned, and a recipe never repeats within a week (`onceRule`).
+
+### Planning on its own
+
+Settings › Planner's *Plan automatically* (off until switched on) plans next week by itself: on the day and at the hour set there (Saturday 9am unless changed; a household that shops on Friday picks Friday), in the time zone of the device that saved it. At that hour the server does what Plan the week does, for the Monday to Sunday after, and keeps the week as a **suggestion**, apart from the plan (`plan_suggestion`), then sends "Next week is planned: 6 dinners suggested by your rules" to every device with alerts on. Nothing is on the plan until the household adds it, so a week suggested and ignored never counts as eaten.
+
+The suggestion shows on Home's next-week card ("Next week is suggested · Review") and on the Plan page, faintly on each empty night with *Review the suggestion* in place of *Plan the week*. Review opens Plan the week on the suggested dinners, for the nights still open: a night planned by hand since drops out. Swap, Next best and Compare work as ever; Add writes the week, adds it to the shopping list when ticked, and ends the suggestion. An unadded suggestion lapses once its week begins.
+
+The clock (`src/server/plan/autoPlan.ts`) is armed for the next set hour, like the timer alarms: nothing polls. A week is planned at most once (`plan_auto.last_monday`), so a restart never plans it again; a server down at the hour catches up when it starts, as long as that week has not begun. A week with no empty night keeps nothing and sends nothing. *Plan now* in Settings plans next week at once, replacing a suggestion it already has (decisions.md row 272).
 
 ### Planning by hand
 
