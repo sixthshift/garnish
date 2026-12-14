@@ -41,6 +41,10 @@ test("the rules plan a week; a night off and back; the week is added to the plan
 });
 
 test("a night's reasons open how the rules judged it: each rule's name and points", async ({ page, open }) => {
+  // Two of its own, so there is always another to compare, whatever ran before.
+  for (const dish of ["Compare Dal", "Compare Soup"]) {
+    await createRecipe(page, open, { name: unique(dish), servings: 4, ingredients: ["1 brown onion"], steps: ["Cook."] });
+  }
   await open(`/plan/fill?week=${farMonday()}`);
   // Anywhere on the row: here the day's name, pressed where it is drawn.
   const tue = await page.getByText("Tue", { exact: true }).boundingBox();

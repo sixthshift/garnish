@@ -82,31 +82,38 @@ export function NightCompare({
     (choice) => (choice.current || !fitOnly || fits(choice)) && (words === "" || name(choice.recipeId).toLowerCase().includes(words))
   );
   return (
-    <Modal size="md" closable align="top" onOpenChange={(open) => !open && onClose()}>
+    // Centred, and no taller than the screen as it is seen (dvh: a phone's toolbars taken off), so it never runs past the bottom; the list scrolls inside.
+    <Modal size="md" closable className="max-h-[90dvh]" onOpenChange={(open) => !open && onClose()}>
       <ModalHeader>{`${title}: how they stack up`}</ModalHeader>
       <ModalBody className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {/* The search and the switch stay put while the list scrolls under them. */}
+        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 bg-(--modal-bg) pb-2">
           <div className="min-w-0 flex-[1_1_12rem]">
             <SearchInput value={search} aria-label="Search recipes" placeholder="Search recipes" onValueChange={setSearch} />
           </div>
           <Switch label="Only ones that fit" checked={fitOnly} onCheckedChange={setFitOnly} />
+          {/* The columns' headings, pinned with the controls; the table's own are there for a screen reader. */}
+          <div aria-hidden className="flex w-full border-b border-border-subtle pb-1 text-xs text-fg-subtle">
+            <span className="flex-1">Recipe</span>
+            <span className="w-16 text-right">Due</span>
+            <span className="w-16 text-right">Total</span>
+          </div>
         </div>
         {choices === null ? (
           <Muted as="p">Weighing the others…</Muted>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full table-fixed text-sm">
             <caption className="sr-only">Every recipe for this night, best first, with its due points and total</caption>
-            <thead>
-              <tr className="text-xs text-fg-subtle">
-                <th scope="col" className="pb-1 text-left font-normal">
-                  Recipe
-                </th>
-                <th scope="col" className="pb-1 pl-3 text-right font-normal">
-                  Due
-                </th>
-                <th scope="col" className="pb-1 pl-3 text-right font-normal">
-                  Total
-                </th>
+            <colgroup>
+              <col />
+              <col className="w-16" />
+              <col className="w-16" />
+            </colgroup>
+            <thead className="sr-only">
+              <tr>
+                <th scope="col">Recipe</th>
+                <th scope="col">Due</th>
+                <th scope="col">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -120,7 +127,7 @@ export function NightCompare({
                       : null;
                 const pickable = !choice.current && choice.elsewhere === null;
                 return (
-                  <tr key={choice.recipeId} className={cn("border-t border-border-subtle align-top", choice.current && "bg-bg-subtle")}>
+                  <tr key={choice.recipeId} className={cn("border-b border-border-subtle align-top", choice.current && "bg-bg-subtle")}>
                     <th scope="row" className="py-2 text-left font-normal">
                       {pickable ? (
                         <button
@@ -135,7 +142,16 @@ export function NightCompare({
                       ) : (
                         <span className="font-medium">{name(choice.recipeId)}</span>
                       )}
-                      {why && <span className={cn("block", choice.breaks.length > 0 && !choice.current ? "text-fg-warning" : "text-fg-subtle")}>{why}</span>}
+                      {why && (
+                        <span
+                          className={cn(
+                            "block",
+                            !choice.current && choice.elsewhere === null && choice.breaks.length > 0 ? "text-fg-warning" : "text-fg-subtle"
+                          )}
+                        >
+                          {why}
+                        </span>
+                      )}
                     </th>
                     <td className="py-2 pl-3 text-right tabular-nums">{pointsText(choice.due, false)}</td>
                     <td className="py-2 pl-3 text-right tabular-nums">{pointsText(choice.total, false)}</td>
