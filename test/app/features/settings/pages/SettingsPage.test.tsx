@@ -405,12 +405,12 @@ describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
     html = await renderWithRouter(() => <PlannerTab rules={DEFAULT_PLAN_RULES} recipes={recipes} />);
   });
 
-  test("the sections in the order a household asks: the week, what never, the points, what the planner can see", () => {
+  test("the sections: the week, the rules with their points, how due is worked out, what the planner can see", () => {
     const at = (title: string) => html.indexOf(`>${title}</h2>`);
     expect(at("Your week")).toBeGreaterThan(-1);
-    expect(at("Your week")).toBeLessThan(at("Never"));
-    expect(at("Never")).toBeLessThan(at("Points"));
-    expect(at("Points")).toBeLessThan(at("What the planner can see"));
+    expect(at("Your week")).toBeLessThan(at("Rules"));
+    expect(at("Rules")).toBeLessThan(at("How what is due is worked out"));
+    expect(at("How what is due is worked out")).toBeLessThan(at("What the planner can see"));
   });
 
   test("the week a tile a day, each saying what kind of night and what it asks", () => {
@@ -419,13 +419,15 @@ describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
     expect(html).toContain('aria-label="Edit Sunday: Weekend"');
   });
 
-  test("the must rules but the week itself, each switchable and movable, the ones with settings editable", () => {
+  test("the rules one list, each with its points: what breaking one costs, what an extra adds", () => {
+    expect(html).toContain('aria-label="Your week: what breaking it costs"');
+    expect(html).toMatch(/aria-label="Not two weeks running: what breaking it costs"[\s\S]*?>−8</);
+    expect(html).toMatch(/aria-label="Not two nights running: what breaking it costs"[\s\S]*?>−5</);
     expect(html).toContain('aria-label="Edit Not two nights running"');
-    expect(html).toContain('aria-label="Move Not two weeks running"');
-    // The week itself is the strip above, not a rule in the list.
-    expect(html).not.toContain(">Your week</span>");
     expect(html).toContain("No cuisine more than twice a week.");
-    expect(html.indexOf("Not two weeks running</span>")).toBeLessThan(html.indexOf("Vegetarian nights</span>"));
+    expect(html).toContain("+0 to +5");
+    expect(html).not.toContain('aria-label="Move ');
+    expect(html.indexOf("Not two weeks running</span>")).toBeLessThan(html.indexOf("Shared fresh food</span>"));
   });
 
   test("the points: how often, with the auto rhythm said in weeks, a rhythm added in a sheet, and the extras", () => {

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { FACET_LAYERS, FACET_VALUES, type FacetLayer } from "../../../recipes/recipe";
 import { weekday } from "../history";
 import type { MustRule } from "../rule";
+import { penaltySchema } from "./penalty";
 import type { PlanRecipe } from "./recipe";
 
 // The week's template (decisions.md row 264): what kind of dinner each day of
@@ -33,11 +34,12 @@ export const dayTemplateSchema = z.object({
 
 export type DayTemplate = z.infer<typeof dayTemplateSchema>;
 
-export const templateParamsSchema = z.object({ days: z.array(dayTemplateSchema).length(7) });
+export const templateParamsSchema = z.object({ days: z.array(dayTemplateSchema).length(7), penalty: penaltySchema(20) });
 export type TemplateParams = z.infer<typeof templateParamsSchema>;
 
 /** Monday to Thursday quick weeknights, Friday a weeknight, the weekend for weekend recipes: the seven defaults' "Weeknights are quick". */
 export const DEFAULT_TEMPLATE: TemplateParams = {
+  penalty: 20,
   days: WEEKDAY_NAMES.map((_, i): DayTemplate => {
     if (i >= 5) return { plan: true, text: "", week: "weekend", facets: [], maxMinutes: null };
     return { plan: true, text: "", week: "weeknight", facets: [], maxMinutes: i < 4 ? 45 : null };

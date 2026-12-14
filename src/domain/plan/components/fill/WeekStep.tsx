@@ -86,7 +86,7 @@ export function WeekStep({
               {!off && (
                 <button
                   type="button"
-                  aria-label={`Why ${weekday}: ${line}${broken ? `. Gave way: ${broken}` : ""}`}
+                  aria-label={`Why ${weekday}: ${line}${broken ? `. Broke: ${broken}` : ""}`}
                   aria-pressed={selected === null ? undefined : selected === row.index}
                   className="absolute inset-0 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-border-brand"
                   onClick={() => onExplain(row.index)}
@@ -107,7 +107,7 @@ export function WeekStep({
                 {!off && (
                   <span aria-hidden className="flex flex-col text-sm">
                     <span className="text-fg-subtle group-hover:underline">{`${line} ›`}</span>
-                    {broken && <span className="text-fg-warning">{`Gave way: ${broken}`}</span>}
+                    {broken && <span className="text-fg-warning">{broken}</span>}
                   </span>
                 )}
               </span>

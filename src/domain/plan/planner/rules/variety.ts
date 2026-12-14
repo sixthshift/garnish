@@ -2,6 +2,7 @@ import { z } from "zod";
 import { FACET_LAYERS, type FacetLayer } from "../../../recipes/recipe";
 import { daysBetween } from "../history";
 import type { MustRule } from "../rule";
+import { penaltySchema } from "./penalty";
 import { around, type PlanRecipe, sundayOf } from "./recipe";
 
 // A varied week, read off what the household said each recipe is: no
@@ -10,13 +11,17 @@ import { around, type PlanRecipe, sundayOf } from "./recipe";
 // layer clashes with nothing. The nights around a week count too: Sunday's
 // beef is beside next Monday. Pure.
 
-export const runningParamsSchema = z.object({ layers: z.array(z.enum(FACET_LAYERS)).min(1).default(["mainIngredient"]) });
+export const runningParamsSchema = z.object({ layers: z.array(z.enum(FACET_LAYERS)).min(1).default(["mainIngredient"]), penalty: penaltySchema(5) });
 export type RunningParams = z.infer<typeof runningParamsSchema>;
-export const DEFAULT_RUNNING: RunningParams = { layers: ["mainIngredient"] };
+export const DEFAULT_RUNNING: RunningParams = { layers: ["mainIngredient"], penalty: 5 };
 
-export const capParamsSchema = z.object({ layer: z.enum(FACET_LAYERS).default("cuisine"), max: z.number().int().min(1).max(7).default(2) });
+export const capParamsSchema = z.object({
+  layer: z.enum(FACET_LAYERS).default("cuisine"),
+  max: z.number().int().min(1).max(7).default(2),
+  penalty: penaltySchema(5),
+});
 export type CapParams = z.infer<typeof capParamsSchema>;
-export const DEFAULT_CAP: CapParams = { layer: "cuisine", max: 2 };
+export const DEFAULT_CAP: CapParams = { layer: "cuisine", max: 2, penalty: 5 };
 
 function values(recipe: PlanRecipe, layer: FacetLayer): readonly string[] {
   return recipe.facets[layer];

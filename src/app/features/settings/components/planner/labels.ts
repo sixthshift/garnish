@@ -3,7 +3,7 @@ import { FACET_VALUES, type FacetLayer } from "../../../../../domain/recipes/rec
 
 // What Settings › Planner calls things (decisions.md rows 264 and 265). Pure.
 
-/** The must rules, in their order: the ones Settings lets the household reorder. */
+/** The must rules, in their stored order: the ones with a penalty, listed first in Settings. */
 export function mustRules(rules: readonly StoredPlanRule[]): StoredPlanRule[] {
   return rules.filter((rule) => ["template", "recent", "running", "cap", "new", "vegetarian"].includes(rule.type));
 }

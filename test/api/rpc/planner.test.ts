@@ -31,8 +31,10 @@ async function dinner(name: string, week: ("weeknight" | "weekend")[], lastMade:
 
 test("the rules read back as the defaults until set; settings are checked by the type's own schema", async () => {
   expect(await callServerFn(listPlanRules)).toEqual(DEFAULT_PLAN_RULES);
-  const set = await callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 3 } });
-  expect(set.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3 });
+  const set = await callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 3, penalty: 4 } });
+  expect(set.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3, penalty: 4 });
+  // Every setting, the penalty among them: one left out is refused rather than quietly set back.
+  await expect(callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 3 } })).rejects.toThrow("missing penalty");
   const off = await callServerFn(updatePlanRule, { type: "season", enabled: false });
   expect(off.find((r) => r.type === "season")?.enabled).toBe(false);
   await expect(callServerFn(updatePlanRule, { type: "cap", params: { layer: "cuisine", max: 99 } })).rejects.toThrow();
@@ -81,7 +83,7 @@ test("a planned week is written whole: the dinners at the head count, the nights
   const ragu = await dinner("Ragu", ["weeknight"]);
   await callServerFn(updatePlanRule, {
     type: "template",
-    params: { days: DEFAULT_TEMPLATE.days.map((d, i) => (i === 3 ? { ...d, plan: false, text: "Leftovers" } : d)) },
+    params: { ...DEFAULT_TEMPLATE, days: DEFAULT_TEMPLATE.days.map((d, i) => (i === 3 ? { ...d, plan: false, text: "Leftovers" } : d)) },
   });
   await callServerFn(applyPlanProposal, {
     entries: [{ date: MONDAY, meal: "dinner", recipeId: ragu.id }],

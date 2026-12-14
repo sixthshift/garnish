@@ -87,7 +87,7 @@ export type PlanReasonView = { rule: string; text: string; tier: "must" | "score
 /** A night of a planned week: the day, the recipe, and why. */
 export type PlanNightView = { date: string; recipeId: string; reasons: PlanReasonView[] };
 /** A planned week: its nights, and each must rule it breaks, where (no date: a rule about the whole week). */
-export type PlanWeekView = { nights: PlanNightView[]; broken: { date: string | null; rule: string; reason: string }[] };
+export type PlanWeekView = { nights: PlanNightView[]; broken: { date: string | null; rule: string; reason: string; points: number | null }[] };
 /** What Plan the week opens on: the open nights, the template's nights off, the best week and the next best. */
 export type PlanTheWeek = { dates: string[]; nightsOff: NightOff[]; weeks: PlanWeekView[]; proven: boolean };
 
@@ -104,7 +104,7 @@ function weekView(week: ChosenWeek<PlanRecipe>): PlanWeekView {
         .sort((a, b) => tierOrder[a.tier] - tierOrder[b.tier])
         .map((r) => ({ rule: r.rule, text: r.text, tier: r.tier, broken: r.broken === true, points: r.points ?? null })),
     })),
-    broken: week.broken.map((b) => ({ date: b.slot?.date ?? null, rule: b.rule, reason: b.reason })),
+    broken: week.broken.map((b) => ({ date: b.slot?.date ?? null, rule: b.rule, reason: b.reason, points: b.points ?? null })),
   };
 }
 

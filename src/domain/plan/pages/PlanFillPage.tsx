@@ -12,7 +12,7 @@ import { browserStorage } from "../../../lib/storage";
 import { toastError } from "../../../lib/toast";
 import { useLayout } from "../../../lib/useLayout";
 import { NightPanel } from "../components/fill/desktop/NightPanel";
-import { breakdown, keptNights, type ReasonView, sessionEntries } from "../components/fill/fill";
+import { breakdown, costText, keptNights, type ReasonView, sessionEntries } from "../components/fill/fill";
 import { NightSheet } from "../components/fill/mobile/NightSheet";
 import { NextBest, NightCompare } from "../components/fill/NightChoices";
 import { readServings, writeServings } from "../components/fill/plannerPrefs";
@@ -35,7 +35,7 @@ function fromView(
     chosen: dates.map((date) => byDate.get(date)?.recipeId ?? null),
     reasons: Object.fromEntries(dates.map((date) => [date, byDate.get(date)?.reasons ?? []])),
     // A rule about the whole week is said once, above the nights.
-    weekBroken: (week?.broken ?? []).filter((b) => b.date === null).map((b) => b.reason),
+    weekBroken: (week?.broken ?? []).filter((b) => b.date === null).map((b) => costText(b.reason, b.points)),
   };
 }
 
@@ -283,12 +283,12 @@ export function PlanFillPage() {
           {(brokenNights > 0 || week.weekBroken.length > 0) && (
             <div className="flex flex-col gap-1 text-sm" role="status">
               {week.weekBroken.map((reason) => (
-                <p key={reason} className="text-fg-warning">{`Gave way: ${reason}.`}</p>
+                <p key={reason} className="text-fg-warning">{`${reason}.`}</p>
               ))}
               <Muted as="p" className="text-sm">
                 {proven || which > 0
-                  ? "The library can't keep every rule this week, so the lowest gave way. More recipes, or more said about them, give it more to choose from."
-                  : "The lowest rule gave way in the best week found; there was too much to look through to be sure no week keeps them all. Swap may find one."}
+                  ? "A rule is broken this week, at the cost shown: no week that keeps it scores higher. More recipes, or more said about them, give the planner more to choose from."
+                  : "A rule is broken in the best week found, at the cost shown; there was too much to look through to be sure no better week keeps it. Swap may find one."}
               </Muted>
             </div>
           )}

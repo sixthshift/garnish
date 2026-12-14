@@ -4,8 +4,8 @@ import { type Breakdown, pointsText } from "./fill";
 
 /**
  * How the rules judged one night (decisions.md row 264), plainly: each rule
- * that said something, with what it said and its points (a must rule, which
- * gives none, kept or gave way), and the total. The same in the phone's sheet
+ * that said something, with what it said and its points (a rule broken, what
+ * it cost; one kept that gives no points, Kept), and the total. The same in the phone's sheet
  * and the desktop's panel.
  */
 export function NightBreakdown({ breakdown }: { breakdown: Breakdown }) {
@@ -21,7 +21,7 @@ export function NightBreakdown({ breakdown }: { breakdown: Breakdown }) {
               <span className="block font-medium">{line.name}</span>
               <span className={cn("block", line.broken ? "text-fg-warning" : "text-fg-subtle")}>{line.text}</span>
             </th>
-            <td className="py-2 text-right whitespace-nowrap tabular-nums">
+            <td className={cn("py-2 text-right whitespace-nowrap tabular-nums", line.points !== null && line.points < 0 && "text-fg-warning")}>
               {line.points !== null ? (
                 pointsText(line.points)
               ) : line.broken ? (

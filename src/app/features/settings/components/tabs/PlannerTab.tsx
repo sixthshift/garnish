@@ -1,15 +1,12 @@
 import { Button } from "@sixthshift/design-system/button";
-import { Card } from "@sixthshift/design-system/card";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Select } from "@sixthshift/design-system/select";
 import { Switch } from "@sixthshift/design-system/switch";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { reorderPlanRules, resetPlanRules, updatePlanRule } from "../../../../../api/rpc/planner";
+import { useState } from "react";
+import { resetPlanRules, updatePlanRule } from "../../../../../api/rpc/planner";
 import { ConfirmDialog } from "../../../../../components/ui/ConfirmDialog";
-import { Menu } from "../../../../../components/ui/Menu";
-import { ReorderList } from "../../../../../components/ui/ReorderList";
 import { slotPool } from "../../../../../domain/plan/plan";
 import { type DayTemplate, describeRule, type OverdueParams, type PlanRuleSettings, readiness, type StoredPlanRule } from "../../../../../domain/plan/planner";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
@@ -17,6 +14,7 @@ import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 import { DaySheet } from "../planner/DaySheet";
 import { ASKABLE_LAYERS, mustRules, RULE_NAMES, valueLabel, WEEKDAY_NAMES, weekOptions } from "../planner/labels";
+import { PenaltySelect } from "../planner/PenaltySelect";
 import { RhythmSheet } from "../planner/RhythmSheet";
 import { type EditableRule, isEditable, RuleSheet } from "../planner/RuleSheet";
 import { WeekStrip } from "../planner/WeekStrip";
@@ -32,29 +30,21 @@ export type PlannerTabProps = {
 
 const AUTO = "auto";
 
-/** The must rules the Never list orders: all but the template, which is the week itself, shown above it, and always gives way last. */
-function neverRules(all: readonly StoredPlanRule[]): StoredPlanRule[] {
-  return mustRules(all).filter((r) => r.type !== "template");
-}
-
 /**
  * Settings › Planner: the rules Plan the week plans by (decisions.md rows 264
- * to 266), laid out as the questions a household asks of it: what is each
- * night (the week, a tile a day); what must a week never do (the rules, in the
- * order they give way); what scores (how due a dish is and the extras, in one
- * total); and what the planner can see of the library. Every change saves
- * at once.
+ * to 267). What each night is (the week, a tile a day); the rules, one list,
+ * each with what it is worth: what a broken rule costs, what an extra adds;
+ * how what is due is worked out; and what the planner can see of the library.
+ * Every change saves at once.
  */
 export function PlannerTab({ rules, recipes }: PlannerTabProps) {
   const mutate = useMutate();
   const saved = useSaved();
-  const [order, setOrder] = useState(() => neverRules(rules));
   const [day, setDay] = useState<number | null>(null);
   const [editing, setEditing] = useState<EditableRule | null>(null);
   const [addingRhythm, setAddingRhythm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [resetting, setResetting] = useState(false);
-  useEffect(() => setOrder(neverRules(rules)), [rules]);
 
   const rule = <T extends PlanRuleSettings["type"]>(type: T) => rules.find((r) => r.type === type) as Extract<StoredPlanRule, { type: T }>;
   const template = rule("template");
@@ -81,21 +71,10 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
 
   const saveDay = async (index: number, next: DayTemplate) => {
     const days = template.params.days.map((d, i) => (i === index ? next : d));
-    if (await write({ type: "template", params: { days } }, "Could not save the day")) setDay(null);
+    if (await write({ type: "template", params: { ...template.params, days } }, "Could not save the day")) setDay(null);
   };
 
   const saveOverdue = (params: OverdueParams) => write({ type: "overdue", params }, "Could not save how what is due comes back");
-
-  const persistOrder = async (next: StoredPlanRule[]) => {
-    setOrder(next);
-    try {
-      await mutate(() => reorderPlanRules({ data: { types: ["template", ...next.map((r) => r.type)] } }));
-      saved();
-    } catch (error) {
-      setOrder(neverRules(rules));
-      toastError("Could not reorder the rules", error);
-    }
-  };
 
   const liked = rule("liked");
 
@@ -111,64 +90,90 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
         <WeekStrip days={template.params.days} busy={busy} onEdit={setDay} />
       </section>
 
-      <section className="flex flex-col gap-2" aria-labelledby="planner-never">
-        <SectionTitle as="h2" id="planner-never">
-          Never
-        </SectionTitle>
-        <Muted as="p" className="text-sm">
-          What a week should never do. Kept whenever the library allows; when it can't, the lowest gives way first and Plan the week says which. Your week gives
-          way last.
-        </Muted>
-        <Card variant="elevated" size="sm">
-          <ReorderList
-            items={order}
-            keyOf={(r) => r.type}
-            itemName="rule"
-            narrow="row"
-            onReorder={(next) => void persistOrder(next)}
-            renderItem={(r, _index, row) => (
-              <div className="flex items-start gap-3 rounded-md px-1 py-2">
-                <span className="mt-0.5">{row?.handle}</span>
-                <Switch
-                  checked={r.enabled}
-                  aria-label={RULE_NAMES[r.type]}
-                  className="mt-0.5"
-                  disabled={busy}
-                  onCheckedChange={(enabled) => void write({ type: r.type, enabled }, "Could not change the rule")}
-                />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-sm font-medium">{RULE_NAMES[r.type]}</span>
-                  <Muted as="span" className="text-sm">
-                    {describeRule(r)}
-                  </Muted>
-                </div>
-                {isEditable(r) && (
-                  <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${RULE_NAMES[r.type]}`} onClick={() => setEditing(r)}>
-                    Edit
-                  </Button>
-                )}
-                {(row?.moveUp || row?.moveDown) && (
-                  // Narrow, the moves are this menu; wide, the list draws its own arrows beside the row.
-                  <span className="@2xl:hidden">
-                    <Menu label={`Move ${RULE_NAMES[r.type]}`} iconOnly>
-                      <Menu.Item disabled={!row.moveUp} onSelect={() => row.moveUp?.()}>
-                        Move up
-                      </Menu.Item>
-                      <Menu.Item disabled={!row.moveDown} onSelect={() => row.moveDown?.()}>
-                        Move down
-                      </Menu.Item>
-                    </Menu>
-                  </span>
-                )}
-              </div>
+      <SettingsPanel
+        title="Rules"
+        lead="Every rule is worth points. A rule broken costs its points, so it is broken only when nothing that keeps it scores higher; the extras add a little. The week with the most points wins."
+      >
+        {mustRules(rules).map((r) => (
+          <SettingRow key={r.type} label={RULE_NAMES[r.type]} description={r.type === "template" ? "Each night as set in Your week above." : describeRule(r)}>
+            {"penalty" in r.params && (
+              <PenaltySelect
+                label={`${RULE_NAMES[r.type]}: what breaking it costs`}
+                value={r.params.penalty}
+                disabled={busy || !r.enabled}
+                onChange={(penalty) =>
+                  void write({ type: r.type, params: { ...r.params, penalty } } as Parameters<typeof write>[0], "Could not save the points")
+                }
+              />
             )}
+            {isEditable(r) && (
+              <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${RULE_NAMES[r.type]}`} onClick={() => setEditing(r)}>
+                Edit
+              </Button>
+            )}
+            {r.type !== "template" && (
+              <Switch
+                checked={r.enabled}
+                aria-label={RULE_NAMES[r.type]}
+                disabled={busy}
+                onCheckedChange={(enabled) => void write({ type: r.type, enabled }, "Could not change the rule")}
+              />
+            )}
+          </SettingRow>
+        ))}
+        <SettingRow
+          label={RULE_NAMES.overdue}
+          description="How overdue a dish is: about 1 when it is due, more the longer it is missed. How it is worked out is below."
+        >
+          <span className="text-sm tabular-nums text-fg-subtle">+0 to +5</span>
+        </SettingRow>
+        <SettingRow label="A favourite" description="On top of how due it is.">
+          <PointsSelect
+            label="A favourite"
+            value={extraPoints(liked, liked.params.favourite)}
+            disabled={busy}
+            onChange={(favourite) =>
+              void write({ type: "liked", params: { favourite, rated: extraPoints(liked, liked.params.rated) }, enabled: true }, "Could not save the points")
+            }
           />
-        </Card>
-      </section>
+        </SettingRow>
+        <SettingRow label="Rated four or more" description="For a recipe that is not a favourite.">
+          <PointsSelect
+            label="Rated four or more"
+            value={extraPoints(liked, liked.params.rated)}
+            disabled={busy}
+            onChange={(rated) =>
+              void write(
+                { type: "liked", params: { favourite: extraPoints(liked, liked.params.favourite), rated }, enabled: true },
+                "Could not save the points"
+              )
+            }
+          />
+        </SettingRow>
+        <SettingRow label={RULE_NAMES.season} description="A recipe said for the season the night falls in.">
+          <PointsSelect
+            label="In season"
+            value={extraPoints(rule("season"), rule("season").params.points)}
+            disabled={busy}
+            onChange={(points) => void write({ type: "season", params: { points }, enabled: true }, "Could not save the points")}
+          />
+        </SettingRow>
+        <SettingRow
+          label={RULE_NAMES.shared}
+          description="Uses a fresh food another night needs, so the other half of the bunch gets used. Once, however many nights."
+        >
+          <PointsSelect
+            label="Shared fresh food"
+            value={extraPoints(rule("shared"), rule("shared").params.points)}
+            disabled={busy}
+            onChange={(points) => void write({ type: "shared", params: { points }, enabled: true }, "Could not save the points")}
+          />
+        </SettingRow>
+      </SettingsPanel>
 
       <SettingsPanel
-        title="Points"
-        lead="Each night's dish scores points, and the week with the most wins. Most come from how overdue a dish is: the longer since you had it, against how often you want it. The extras add a little, to tip the balance between dishes about as due."
+        title="How what is due is worked out"
+        lead="The longer since you had a dish, against how often you want it, the more points it gets: about 1 when it is due."
       >
         <SettingRow label="How often" description="For a recipe no rhythm below covers.">
           <Select
@@ -221,48 +226,6 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
             aria-label="Favourites twice as often"
             disabled={busy}
             onCheckedChange={(favouritesTwice) => void saveOverdue({ ...overdue.params, favouritesTwice })}
-          />
-        </SettingRow>
-        <SettingRow label="A favourite" description="Extra points, on top of how due it is.">
-          <PointsSelect
-            label="A favourite"
-            value={extraPoints(liked, liked.params.favourite)}
-            disabled={busy}
-            onChange={(favourite) =>
-              void write({ type: "liked", params: { favourite, rated: extraPoints(liked, liked.params.rated) }, enabled: true }, "Could not save the points")
-            }
-          />
-        </SettingRow>
-        <SettingRow label="Rated four or more" description="For a recipe that is not a favourite.">
-          <PointsSelect
-            label="Rated four or more"
-            value={extraPoints(liked, liked.params.rated)}
-            disabled={busy}
-            onChange={(rated) =>
-              void write(
-                { type: "liked", params: { favourite: extraPoints(liked, liked.params.favourite), rated }, enabled: true },
-                "Could not save the points"
-              )
-            }
-          />
-        </SettingRow>
-        <SettingRow label={RULE_NAMES.season} description="A recipe said for the season the night falls in.">
-          <PointsSelect
-            label="In season"
-            value={extraPoints(rule("season"), rule("season").params.points)}
-            disabled={busy}
-            onChange={(points) => void write({ type: "season", params: { points }, enabled: true }, "Could not save the points")}
-          />
-        </SettingRow>
-        <SettingRow
-          label={RULE_NAMES.shared}
-          description="Uses a fresh food another night needs, so the other half of the bunch gets used. Once, however many nights."
-        >
-          <PointsSelect
-            label="Shared fresh food"
-            value={extraPoints(rule("shared"), rule("shared").params.points)}
-            disabled={busy}
-            onChange={(points) => void write({ type: "shared", params: { points }, enabled: true }, "Could not save the points")}
           />
         </SettingRow>
       </SettingsPanel>
@@ -352,7 +315,7 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
               .finally(() => setBusy(false));
           }}
         >
-          Your week, every rule's settings and their order go back to how garnish starts. What you changed is lost.
+          Your week and every rule's settings and points go back to how garnish starts. What you changed is lost.
         </ConfirmDialog>
       )}
     </>

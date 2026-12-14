@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { daysBetween } from "../history";
 import type { MustRule } from "../rule";
+import { penaltySchema } from "./penalty";
 import { lastEatenOn, type PlanRecipe } from "./recipe";
 
 // Not again so soon: a recipe eaten in the last few weeks before the Monday
@@ -8,9 +9,13 @@ import { lastEatenOn, type PlanRecipe } from "./recipe";
 // back sooner. How overdue already pushes a recent dish down; this makes "not
 // two weeks running" a rule the week cannot break quietly. Pure.
 
-export const recentParamsSchema = z.object({ weeks: z.number().int().min(1).max(12).default(1), favourites: z.boolean().default(false) });
+export const recentParamsSchema = z.object({
+  weeks: z.number().int().min(1).max(12).default(1),
+  favourites: z.boolean().default(false),
+  penalty: penaltySchema(8),
+});
 export type RecentParams = z.infer<typeof recentParamsSchema>;
-export const DEFAULT_RECENT: RecentParams = { weeks: 1, favourites: false };
+export const DEFAULT_RECENT: RecentParams = { weeks: 1, favourites: false, penalty: 8 };
 
 export function recentRule(params: RecentParams): MustRule<PlanRecipe> {
   return {

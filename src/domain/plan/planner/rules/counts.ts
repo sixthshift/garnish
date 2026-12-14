@@ -1,18 +1,19 @@
 import { z } from "zod";
 import type { MustRule } from "../rule";
+import { penaltySchema } from "./penalty";
 import { around, isVegetarian, lastEatenOn, type PlanRecipe, sundayOf } from "./recipe";
 
 // What the week holds as a whole: so many vegetarian nights, and no more than
 // so many recipes never made, so a big import does not fill a month with
 // untried dishes. Pure.
 
-export const vegetarianParamsSchema = z.object({ nights: z.number().int().min(1).max(7).default(2) });
+export const vegetarianParamsSchema = z.object({ nights: z.number().int().min(1).max(7).default(2), penalty: penaltySchema(5) });
 export type VegetarianParams = z.infer<typeof vegetarianParamsSchema>;
-export const DEFAULT_VEGETARIAN: VegetarianParams = { nights: 2 };
+export const DEFAULT_VEGETARIAN: VegetarianParams = { nights: 2, penalty: 5 };
 
-export const newParamsSchema = z.object({ max: z.number().int().min(0).max(7).default(2) });
+export const newParamsSchema = z.object({ max: z.number().int().min(0).max(7).default(2), penalty: penaltySchema(5) });
 export type NewParams = z.infer<typeof newParamsSchema>;
-export const DEFAULT_NEW: NewParams = { max: 2 };
+export const DEFAULT_NEW: NewParams = { max: 2, penalty: 5 };
 
 /**
  * At least `nights` vegetarian dinners in the week. A night that is not
@@ -32,7 +33,13 @@ export function vegetarianRule(params: VegetarianParams): MustRule<PlanRecipe> {
       if (isVegetarian(recipe)) return { allowed: true, reason: "A vegetarian night" };
       const sunday = sundayOf(week.snapshot);
       const count = around(week).filter((other) => other.date >= week.snapshot.monday && other.date <= sunday && isVegetarian(other.recipe)).length;
-      return count + week.open >= params.nights ? null : { allowed: false, reason: `Fewer vegetarian nights than the ${params.nights} your rules ask for` };
+      const short = params.nights - (count + week.open);
+      if (short <= 0) return null;
+      return {
+        allowed: false,
+        reason: `${short === 1 ? "One vegetarian night" : `${short} vegetarian nights`} short of the ${params.nights} your rules ask for`,
+        times: short,
+      };
     },
   };
 }
@@ -51,9 +58,14 @@ export function newRule(params: NewParams): MustRule<PlanRecipe> {
         (other) => other.date >= week.snapshot.monday && other.date <= sunday && lastEatenOn(other.recipe, history) === null
       ).length;
       if (untried < params.max) return null;
+      const over = untried + 1 - params.max;
       return {
         allowed: false,
-        reason: params.max === 0 ? "A recipe not made yet, which your rules take none of" : `More recipes not made yet than the ${params.max} your rules take`,
+        reason:
+          params.max === 0
+            ? `${over === 1 ? "A recipe" : `${over} recipes`} not made yet, which your rules take none of`
+            : `${over === 1 ? "One recipe" : `${over} recipes`} not made yet over the ${params.max} your rules take`,
+        times: over,
       };
     },
   };

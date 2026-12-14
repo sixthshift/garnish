@@ -34,10 +34,12 @@ export function breakdown(reasons: readonly ReasonView[]): Breakdown {
   return { lines, total: lines.reduce((sum, line) => sum + (line.points ?? 0), 0) };
 }
 
-/** Points as the breakdown writes them: at most two places, no trailing zeros, a sign on a line ("+2.25") and none on a total. Pure. */
+/** Points as the breakdown writes them: at most two places, no trailing zeros, a sign on a line ("+2.25", "−8") and none on a total but a minus. Pure. */
 export function pointsText(points: number, signed = true): string {
-  const text = String(Math.round(points * 100) / 100);
-  return signed && points >= 0 ? `+${text}` : text;
+  const rounded = Math.round(points * 100) / 100;
+  const text = String(Math.abs(rounded));
+  if (rounded < 0) return `−${text}`;
+  return signed ? `+${text}` : text;
 }
 
 /** What a night's line says: its reasons that are kept, must first, at most two. */
@@ -49,9 +51,14 @@ export function reasonLine(reasons: readonly ReasonView[]): string {
     .join(" · ");
 }
 
-/** What a night breaks, if anything, as the line under it says. */
+/** A rule a night breaks as the page says it: what it cost first, when it has a penalty ("−8 · Had it 4 days ago"). Pure. */
+export function costText(text: string, points: number | null | undefined): string {
+  return points === null || points === undefined ? text : `${pointsText(points)} · ${text}`;
+}
+
+/** What a night breaks, if anything, as the line under it says, each with what it cost. */
 export function brokenLine(reasons: readonly ReasonView[]): string | null {
-  const broken = reasons.filter((reason) => reason.broken).map((reason) => reason.text);
+  const broken = reasons.filter((reason) => reason.broken).map((reason) => costText(reason.text, reason.points));
   return broken.length === 0 ? null : broken.join(" · ");
 }
 

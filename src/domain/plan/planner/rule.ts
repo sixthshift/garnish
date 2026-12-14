@@ -54,8 +54,13 @@ export type WeekView<R extends ChoosableRecipe> = {
   open: number;
 };
 
-/** A must rule's word on one night: allowed (perhaps with a reason worth showing), or broken, always with a reason. */
-export type MustVerdict = { allowed: true; reason?: string } | { allowed: false; reason: string };
+/**
+ * A must rule's word on one night: allowed (perhaps with a reason worth
+ * showing), or broken, always with a reason. `times` says how far a rule about
+ * the whole week is broken (one vegetarian night short, two new recipes over),
+ * and a rule with a penalty costs it that many times; one unless said.
+ */
+export type MustVerdict = { allowed: true; reason?: string } | { allowed: false; reason: string; times?: number };
 
 /** A points rule's word on one night. */
 export type Points = { points: number; reason?: string };
@@ -83,6 +88,14 @@ export type MustRule<R extends ChoosableRecipe> = {
    * week, rather than under every night it touches.
    */
   scope?: "night" | "week";
+  /**
+   * What breaking it costs, in points off the week's total (decisions.md row
+   * 267): on each night that breaks it, or once for a rule about the whole
+   * week. Without one the rule is absolute: no number of points outweighs it,
+   * and when such rules clash the lowest placed breaks first. The household's
+   * rules all have one; "a recipe once a week" does not.
+   */
+  penalty?: number;
   judge: (recipe: R, slot: Slot, week: WeekView<R>) => MustVerdict | null;
 };
 

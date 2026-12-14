@@ -18,6 +18,7 @@ const MON = "2026-12-14";
 
 test("open nights: from today on, not a day with its dinner, not a night the template takes off", () => {
   const template = {
+    ...DEFAULT_TEMPLATE,
     days: DEFAULT_TEMPLATE.days.map((day, i) => (i === 3 ? { ...day, plan: false, text: "Leftovers" } : i === 6 ? { ...day, plan: false } : day)),
   };
   const entries = [
@@ -128,7 +129,7 @@ test("the week as the household left it, judged again: a night taken off, a rule
   expect(judged.broken.map((b) => b.rule)).toEqual(["running", "running"]);
 });
 
-test("how every recipe stacks up on a night, the others held: those that keep the rules by their points, then those that break one, and why each lost", () => {
+test("how every recipe stacks up on a night, the others held: by their points, a broken rule's penalty taken off, and why each lost", () => {
   const recipes = [
     planRecipe("A", { lastMade: "2026-03-01", facets: { mainIngredient: ["beef"] } }),
     planRecipe("B", { lastMade: "2026-05-01" }),
@@ -143,13 +144,14 @@ test("how every recipe stacks up on a night, the others held: those that keep th
     { date: "2026-12-15", recipeId: "a" },
   ];
   const choices = nightChoices(input, chosen, "2026-12-14");
-  // B is there and keeps every rule; C less due; D more due than either, but beef the night before Tuesday's beef; A is Tuesday's.
+  // B is there and keeps every rule; C less due; D more due than either, but beef the night before Tuesday's beef; A is Tuesday's, and a recipe once a week is absolute.
   expect(choices.map((c) => c.recipeId)).toEqual(["b", "c", "d", "a"]);
   const [b, c, d, a] = choices;
   expect(b).toMatchObject({ current: true, elsewhere: null, breaks: [] });
   expect(c).toMatchObject({ current: false, elsewhere: null, breaks: [] });
   expect(c!.total).toBeLessThan(b!.total);
-  expect(d!.total).toBeGreaterThan(b!.total);
+  // D is the most due, but beef two nights running costs 5: it falls below both.
+  expect(d!.total).toBeLessThan(c!.total);
   expect(d!.breaks).toEqual([expect.stringMatching(/two nights running/)]);
   expect(a).toMatchObject({ elsewhere: "2026-12-15" });
   expect(nightChoices(input, chosen, "2026-12-16")).toEqual([]);

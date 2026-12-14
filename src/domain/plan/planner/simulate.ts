@@ -17,7 +17,7 @@ export type SimulationReport = {
   /** Open dinners asked for, and how many the chooser could not fill. */
   nights: number;
   empty: number;
-  /** Must rules broken, by rule id, over the run. */
+  /** Rules broken, by rule id, over the run: each cost its penalty, or was absolute. */
   broken: Record<string, number>;
   /** Weeks whose first offer was proven the best. */
   proven: number;
@@ -134,7 +134,7 @@ export function simulationLines(report: SimulationReport): string[] {
     names.length === 0 ? "none" : names.length > 12 ? `${names.slice(0, 12).join(", ")} … (${names.length})` : names.join(", ");
   return [
     `Weeks ${report.weeks} · dinners ${report.nights} · left empty ${report.empty}`,
-    `Must rules broken: ${broken || "none"}`,
+    `Rules broken: ${broken || "none"}`,
     `Proven best: ${report.proven} of ${report.weeks} weeks · ${report.msPerWeek.mean.toFixed(0)} ms a week (slowest ${report.msPerWeek.max.toFixed(0)} ms)`,
     `Recipes ${report.recipes} · planned at least once ${report.used} (${pct(report.used, report.recipes)}) · each came up ${report.timesUsed.min}–${report.timesUsed.max} times, median ${report.timesUsed.median}`,
     `Never planned: ${list(report.neverUsed)}`,

@@ -79,11 +79,13 @@ test("putting the rules back asks first", async () => {
   await waitFor(() => expect(rpc.resetPlanRules).toHaveBeenCalledOnce());
 });
 
-test("a rule moved from its menu: the week itself stays first, the rest in their new order", async () => {
+test("a rule's points: what breaking it costs is set beside it, its other settings sent with it", async () => {
   const user = userEvent.setup();
   await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
-  await user.click(screen.getByRole("button", { name: "Move Not two weeks running" }));
-  await user.click(await screen.findByRole("menuitem", { name: "Move down" }));
-  await waitFor(() => expect(rpc.reorderPlanRules).toHaveBeenCalledOnce());
-  expect(rpc.reorderPlanRules.mock.calls[0]).toEqual([{ data: { types: ["template", "running", "recent", "cap", "new", "vegetarian"] } }]);
+  await user.click(screen.getByRole("combobox", { name: "Not two nights running: what breaking it costs" }));
+  await user.click(await screen.findByRole("option", { name: "−2" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
+  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "running", params: { layers: ["mainIngredient"], penalty: 2 } } }]);
+  // Nothing to reorder: a rule's points, not its place, say how much it matters.
+  expect(screen.queryByRole("button", { name: /^Move / })).toBeNull();
 });

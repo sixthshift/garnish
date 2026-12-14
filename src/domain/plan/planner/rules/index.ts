@@ -137,6 +137,12 @@ export function dinnersPerWeek(stored: readonly StoredPlanRule[]): number {
 }
 
 function build(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {
+  const rule = buildRule(settings, perWeek);
+  // A household's rule costs its penalty when broken rather than being absolute (row 267).
+  return rule.tier === "must" && "penalty" in settings.params ? { ...rule, penalty: settings.params.penalty } : rule;
+}
+
+function buildRule(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {
   switch (settings.type) {
     case "template":
       return templateRule(settings.params);

@@ -52,6 +52,7 @@ test("the template keeps a weekend recipe off a weeknight, and a long cook off a
 
 test("a day that asks for a facet takes only a recipe that says it", () => {
   const fishFriday: TemplateParams = {
+    ...DEFAULT_TEMPLATE,
     days: DEFAULT_TEMPLATE.days.map((day, i) => (i === 4 ? { ...day, facets: [{ layer: "mainIngredient", values: ["fish", "seafood"] }] } : day)),
   };
   const template = rule<MustRule<PlanRecipe>>("template", fishFriday);
@@ -95,7 +96,7 @@ test("the auto rhythm is the library over the dinners a week", () => {
   expect(autoWeeks(150, 7)).toBeCloseTo(150 / 7);
   expect(autoWeeks(3, 7)).toBe(1);
   // Five planned nights a week: the template's nights off count against it.
-  const template = { days: DEFAULT_TEMPLATE.days.map((day, i) => (i >= 5 ? { ...day, plan: false } : day)) };
+  const template = { ...DEFAULT_TEMPLATE, days: DEFAULT_TEMPLATE.days.map((day, i) => (i >= 5 ? { ...day, plan: false } : day)) };
   expect(dinnersPerWeek([{ type: "template", params: template, enabled: true, position: 0 }])).toBe(5);
   expect(dinnersPerWeek([])).toBe(7);
 });
@@ -197,15 +198,18 @@ test("counts: at most two never made; the vegetarian nights a week asks for", ()
       { slot: night("2026-12-16"), recipe: b },
     ],
   });
-  expect(fresh.judge(planRecipe("C"), night(MON), two)).toEqual({ allowed: false, reason: "More recipes not made yet than the 2 your rules take" });
+  expect(fresh.judge(planRecipe("C"), night(MON), two)).toEqual({ allowed: false, reason: "One recipe not made yet over the 2 your rules take", times: 1 });
   expect(fresh.scope).toBe("week");
   expect(fresh.judge(made, night(MON), two)).toBeNull();
   const dal = planRecipe("Dal", { facets: { diet: ["vegetarian"] } });
   expect(veg.judge(dal, night(MON), view())).toEqual({ allowed: true, reason: "A vegetarian night" });
   expect(veg.judge(made, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: dal }] }))).toEqual({
     allowed: false,
-    reason: "Fewer vegetarian nights than the 2 your rules ask for",
+    reason: "One vegetarian night short of the 2 your rules ask for",
+    times: 1,
   });
+  // None of them vegetarian, nothing left to place: two short, so its penalty twice.
+  expect(veg.judge(made, night(MON), view())).toMatchObject({ times: 2, reason: "2 vegetarian nights short of the 2 your rules ask for" });
   // A night still to place could be the second: not broken yet.
   expect(veg.judge(made, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: dal }], open: 1 }))).toBeNull();
 });
@@ -244,7 +248,7 @@ test("the extras: in season by the Southern Hemisphere, a favourite or a high ra
   expect((heavier.judge as Judge)(planRecipe("Fave", { favourite: true }), night(MON), view())).toEqual({ points: 1, reason: "A favourite" });
   expect((heavier.judge as Judge)(planRecipe("Good", { rating: 5 }), night(MON), view())).toBeNull();
   expect(describeRule({ type: "liked", params: { favourite: 0.5, rated: 0 } })).toBe("A favourite: +0.5; rated four or more: nothing.");
-  expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2 } })).toBe("No cuisine more than twice a week.");
+  expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2, penalty: 5 } })).toBe("No cuisine more than twice a week.");
 });
 
 test("shared food: what most of the library uses (onion) counts for nothing", () => {

@@ -1,5 +1,5 @@
-// The chooser against brute force (decisions.md row 264): on small random weeks
-// over the real rules, in random orders, with and without the vegetarian count
+// The chooser against brute force (decisions.md rows 264 and 267): on small random weeks
+// over the real rules, in random orders and with random penalties, with and without the vegetarian count
 // and a standing dinner beside the week, the search finds exactly the weeks an
 // exhaustive look finds, best first, each a different set of recipes. And at a
 // household's size, under the default budget, a count rule the library can
@@ -31,10 +31,10 @@ function random(seed: number) {
 
 const ids = (week: ChosenWeek<PlanRecipe>) => week.nights.map((n) => n.recipe.id).join(",");
 
-test("on 80 small random weeks the search finds exactly what brute force finds", () => {
+test("on 200 small random weeks the search finds exactly what brute force finds", () => {
   const rnd = random(12345);
   const pick = <T>(values: readonly T[]) => values[Math.floor(rnd() * values.length)]!;
-  for (let t = 0; t < 80; t++) {
+  for (let t = 0; t < 200; t++) {
     const n = 5 + Math.floor(rnd() * 3);
     const s = 2 + Math.floor(rnd() * 2);
     const recipes = Array.from({ length: n }, (_, i) =>
@@ -61,8 +61,10 @@ test("on 80 small random weeks the search finds exactly what brute force finds",
     const slots = days.map((d) => ({ date: shiftDate(MON, d), meal: "dinner" as const }));
     const standing = rnd() < 0.5 ? [{ date: shiftDate(MON, -1), meal: "dinner" as const, recipeId: pick(recipes).id, text: "" }] : [];
     const order = [0, 1, 2, 3, 4, 5].sort(() => rnd() - 0.5);
+    // Penalties from a wall down to a nudge, so a week can trade a broken rule for points (row 267).
     const stored = DEFAULT_PLAN_RULES.map((r, i) => ({
       ...r,
+      params: "penalty" in r.params ? { ...r.params, penalty: pick([0.25, 1, 2, 10]) } : r.params,
       enabled: r.type === "vegetarian" ? rnd() < 0.7 : true,
       position: i < 6 ? order[i]! : r.position,
     })) as StoredPlanRule[];

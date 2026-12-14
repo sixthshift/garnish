@@ -165,8 +165,12 @@ test("a desktop: the panel beside the list shows the first night, and another ni
 test("Swap holds the others, steps on when pressed again, and shows what the new week gives way on", async () => {
   fns.swapPlanNight
     .mockResolvedValueOnce({
-      nights: [night("2026-11-02", pie, reason("Italian 3 times this week", true)), night("2026-11-03", kofta), night("2026-11-07", lamb)],
-      broken: [{ date: "2026-11-02", rule: "cap", reason: "Italian 3 times this week" }],
+      nights: [
+        night("2026-11-02", pie, { ...reason("Italian 3 times this week", true), tier: "score" as const, points: -5 }),
+        night("2026-11-03", kofta),
+        night("2026-11-07", lamb),
+      ],
+      broken: [{ date: "2026-11-02", rule: "cap", reason: "Italian 3 times this week", points: -5 }],
     })
     .mockResolvedValueOnce({ nights: [night("2026-11-02", dal), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] });
   await open();
@@ -186,8 +190,9 @@ test("Swap holds the others, steps on when pressed again, and shows what the new
       skip: [dal.id],
     },
   });
-  expect(screen.getByText("Gave way: Italian 3 times this week")).toBeInTheDocument();
-  expect(screen.getByText(/The library can't keep every rule this week/)).toBeInTheDocument();
+  // A broken rule says what it cost.
+  expect(screen.getByText("−5 · Italian 3 times this week")).toBeInTheDocument();
+  expect(screen.getByText(/A rule is broken this week, at the cost shown/)).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Swap Mon" }));
   await waitFor(() => expect(fns.swapPlanNight).toHaveBeenCalledTimes(2));
   expect((fns.swapPlanNight.mock.calls[1] as unknown as [{ data: { skip: string[] } }])[0].data.skip).toEqual([dal.id, pie.id]);

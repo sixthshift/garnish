@@ -19,7 +19,7 @@ Everything below is detail on that paragraph.
 ```
  Settings › Planner                         The recipe page
  the template (a day at a time),            each recipe's facets: course, week
- the must rules in order, what is due,      (weeknight / weekend), cuisine, diet,
+ the rules and their points, what is due,  (weeknight / weekend), cuisine, diet,
  the extras' points                         main ingredient, season; time; favourite
         │                                                │
         ▼                                                ▼
@@ -49,7 +49,7 @@ Everything below is detail on that paragraph.
 | **A week** | Seven days, Monday first, empty days included. Every screen reads the plan a week at a time. | `plan.week(monday)`, `listPlanWeek` (`src/api/rpc/plan.ts`) |
 | **The week page** | The plan you look at and edit by hand. On a phone, a scrolling list of days; on a desktop, a board of this week and next beside a shelf of recipes. | `/plan`, `src/domain/plan/components/week/` (`mobile/PlanPhone.tsx`, `desktop/PlanBoard.tsx`) |
 | **Plan the week** | The two-step screen that fills a week's open nights. | `/plan/fill`, `src/domain/plan/pages/PlanFillPage.tsx`, `src/domain/plan/components/fill/` (`WeekStep.tsx`, `ReadyStep.tsx`, `fill.ts`) |
-| **The rules** | What the household has said a good week is: ten kinds, each on or off with its own settings, the must rules in an order. | `plan_rule` (`043_plan_rule.sql`), `src/db/models/planner/`, `src/domain/plan/planner/rules/`, Settings › Planner (`src/app/features/settings/components/tabs/PlannerTab.tsx`) |
+| **The rules** | What the household has said a good week is: ten kinds, each on or off with its own settings and its points. | `plan_rule` (`043_plan_rule.sql`), `src/db/models/planner/`, `src/domain/plan/planner/rules/`, Settings › Planner (`src/app/features/settings/components/tabs/PlannerTab.tsx`) |
 | **The template** | What each day of the week is: a weeknight or weekend night, maybe one kind of dish, maybe a time limit; or a night off with a line to write. | `rules/template.ts` |
 | **The chooser** | The part that picks the week: it tries whole weeks and keeps the best by the rules. It knows nothing about fish or beef; the rules do. | `src/domain/plan/planner/choose.ts` (`chooseWeek`, `judgeWeek`, `swapChoices`), `week.ts` (`planWeek`, `judgePlannedWeek`, `swapPlannedNight`) |
 | **What was eaten** | The plan's past dinners, and every Made this. | `history.ts` (`eatenFrom`) |
@@ -77,16 +77,16 @@ The exact columns, checks and indexes are in [reference › Meal plan](../refere
 
 ### Two kinds of rule
 
-Every rule answers one question: *this recipe on this night, with the rest of the week as it is: what do you say?* It answers in one of two ways.
+Every rule answers one question: *this recipe on this night, with the rest of the week as it is: what do you say?* Every answer is points, and the week with the most wins (rows 266 and 267).
 
-- **Must**: allowed or not. "Not fish on a fish Friday." "Not beef the night after beef." The household puts these in an order in Settings › Planner.
-- **Points**: how much the rule likes the recipe there. The big one is **how overdue** a recipe is; the **extras** add a little for a dish in season, a favourite, or a bunch of coriander another night also needs. Every rule's points on every night add up to the week's one **total** (row 266).
+- **A rule broken costs its points.** "Friday asks for fish." "Not beef the night after beef." "Nothing we had last week." Each has a penalty taken off the total for every night that breaks it, or once for a rule about the whole week times how far it is broken (one vegetarian night short, one new recipe over). The penalties are large: *Your week* 20, *not two weeks running* 8, the others 5. Overdue gives a dish long missed about 5, so a rule is broken only where nothing that keeps it scores higher.
+- **Points for what the household wants.** The big one is **how overdue** a recipe is; the **extras** add a little for a dish in season, a favourite, or a bunch of coriander another night also needs.
 
-Two weeks are compared on the must rules first. The week that breaks no must rule beats one that does; between two that both break one, the one breaking the lower-placed rule wins. Only if they are equal there does the total count. Then a fixed hash of the week's Monday and its recipes settles it. No number of points buys a must rule (`compareWeeks` in `choose.ts`).
+Two weeks are compared on their total; then a fixed hash of the week's Monday and its recipes settles a tie (`compareWeeks` in `choose.ts`). How much a rule matters is its penalty, set beside it in Settings › Planner, not a place in an order: a household that wants "a cuisine at most twice" to bend makes it −1, and one that wants it never broken makes it −20.
 
 The extras are small on purpose: a favourite is worth +0.5, in season +0.25, a high rating +0.25, a shared fresh food +0.25, against overdue's 1 for a dish exactly due and 2 or 3 for one long missed. They tip the balance between dishes about as due, and never keep a well-liked dish ahead of one long forgotten. The household sets each in Settings › Planner › Points.
 
-Before every household rule there is one that is always on: **a recipe once a week** (`rules/once.ts`). Leftovers are a night off in the template, not a repeat.
+Before every household rule there is one that is always on and has no penalty, so no number of points outweighs it: **a recipe once a week** (`rules/once.ts`). Leftovers are a night off in the template, not a repeat. The chooser still knows such absolute rules, compared before the total, the lowest placed breaking first; this is the only one.
 
 ### The template
 
@@ -108,23 +108,23 @@ The plan is the main evidence. A recipe planned on a day before the week being p
 
 The chooser fills the **fussiest night first**, the one the fewest recipes may go on, so Friday's only fish is not spent on Monday. On each night it tries recipes best first against the nights already placed, and it drops any half-planned week that cannot beat the best weeks found so far. It keeps the best few weeks, each a different set of recipes, for **Next best week**.
 
-Its effort is capped (`DEFAULT_BUDGET`, about a third of a second at most). On a small library it proves the week the best. On a larger one it often runs out first, and the week is the best it found: every must rule it can keep is kept, but the score may be a step below a week more effort would find (in a review's probe, half the weeks of a 40-dinner library, by a quarter to one point). The page says which when a rule gave way. Either way the same inputs give the same week.
+Its effort is capped (`DEFAULT_BUDGET`, about a third of a second at most). On a small library it proves the week the best. On a larger one it often runs out first, and the week is the best it found, which may be a step below a week more effort would find (in a review's probe, half the weeks of a 40-dinner library, by a quarter to one point). A rule broken is taken off as soon as it is, so a week that breaks one is dropped early unless it can still win. The page says which when a rule is broken. Either way the same inputs give the same week.
 
-### Giving way
+### A rule broken
 
-When the library cannot keep every must rule, the lowest-placed one gives way, and the week says so. A rule about one night ("Had it 4 days ago") is said under that night. A rule about the whole week ("More recipes not made yet than the 2 your rules take", "Fewer vegetarian nights than the 2 your rules ask for") is counted a night at a time but said once, under the week (`scope: "week"` on the rule).
+When the best week breaks a rule, it says so, with what it cost. A rule about one night ("−8 · Had it 4 days ago") is said under that night. A rule about the whole week ("−5 · One recipe not made yet over the 2 your rules take", "−10 · 2 vegetarian nights short of the 2 your rules ask for") is said once, under the week (`scope: "week"` on the rule), and costs its penalty as many times as it is short or over (`times` on the verdict).
 
 ### The ten rules
 
-| Rule | Tier | What it does | Default |
+| Rule | Kind | What it does | Default |
 |---|---|---|---|
-| Your week | must | The template, above. | on, first |
-| Not two weeks running | must | Nothing eaten in the week before the Monday, the whole week; favourites not let back sooner unless said. | on |
-| Not two nights running | must | No main ingredient (or other layers chosen) on two nights side by side, Sunday's beside the next Monday. | on |
-| A cuisine at most so often | must | No cuisine more than twice a week. | on |
-| New recipes | must, week | At most two recipes never made a week, so a big import does not fill a month. | on |
-| Vegetarian nights | must, week | At least two vegetarian (or vegan) nights. | off |
-| Bring back what is due | score | How overdue, above. | on |
+| Your week | penalty | The template, above. | −20 a night |
+| Not two weeks running | penalty | Nothing eaten in the week before the Monday, the whole week; favourites not let back sooner unless said. | −8 a night |
+| Not two nights running | penalty | No main ingredient (or other layers chosen) on two nights side by side, Sunday's beside the next Monday. | −5 a night |
+| A cuisine at most so often | penalty | No cuisine more than twice a week. | −5 a night over |
+| New recipes | penalty, week | At most two recipes never made a week, so a big import does not fill a month. | −5 a recipe over |
+| Vegetarian nights | penalty, week | At least two vegetarian (or vegan) nights. | off; −5 a night short |
+| Bring back what is due | points | How overdue, above. | about +1 when due |
 | In season | points | A recipe said for this season, Southern Hemisphere. | +0.25 |
 | Favourites and high ratings | points | A favourite; or, not a favourite, rated four and over. | +0.5; +0.25 |
 | Shared fresh food | points | Shares a food from Fruit & veg, Dairy & eggs, Deli or Bakery with another night, once however many. A food in more than a quarter of the library (onion, garlic) counts for nothing. | +0.25 |
@@ -136,8 +136,8 @@ Each rule is a small function in `src/domain/plan/planner/rules/`; their default
 The page is laid out as the questions a household asks of the planner, and every change saves at once (`PlannerTab.tsx`):
 
 - **Your week**: a tile a day, Monday to Sunday, each saying what kind of night it is and what it asks ("Weeknight · Under 45 min", "Fish or Seafood", "Night off · Leftovers"); pressing one opens the day's sheet (`WeekStrip`, `dayChip`). Seven across on a desktop, four then three on a phone.
-- **Never**: the must rules a week should not break, each with its switch, its Edit where it has settings, and a handle and a Move menu to reorder; the lowest gives way first. The template is not in the list: it is the week itself, shown above, and always gives way last, so a reorder sends it first (`neverRules`).
-- **Points**: how overdue counts (the default rhythm, the rhythms by kind, each added in its own sheet, `RhythmSheet`; when a new recipe is due; favourites twice as often) and the extras' points, in the one section since they add up to one total.
+- **Rules**: every rule in one list, each with what it is worth: what breaking it costs (`PenaltySelect`, −0.5 to −20) with its switch and its Edit where it has settings, then *Bring back what is due* (+0 to +5) and the extras' points. No order to set: a rule's points say how much it matters.
+- **How what is due is worked out**: the default rhythm, the rhythms by kind, each added in its own sheet (`RhythmSheet`), when a new recipe is due, and favourites twice as often.
 - **What the planner can see**: the counts of `readiness`, at the foot since it is a check rather than a setting; those the recipe list can show (marked weeknight, marked weekend, never made) link to them.
 
 ---
@@ -202,7 +202,7 @@ broken: [{ "rule": "recent", "date": "2026-12-18", "reason": "Had it 4 days ago"
 
 Things to notice:
 
-- **Friday gave way, and said which rule.** The only fish recipe was eaten on Thursday 10, so Friday can keep "Friday asks for fish" or "not two weeks running", not both. The template sits above "not two weeks running" in the order, so the lower one gives way. The page shows it under Friday as "Gave way: Had it 4 days ago".
+- **Friday broke a rule, and said which, and what it cost.** The only fish recipe was eaten on Thursday 10, so Friday can keep "Friday asks for fish" or "not two weeks running", not both. Breaking *Your week* costs 20 and *not two weeks running* 8, so the fish stays and pays 8. The page shows it under Friday as "−8 · Had it 4 days ago". With *Your week* at −10 instead, the chicken stir-fry's 3.25 points against the fish's 0.5 would make up the difference, and Friday would be stir-fry: how much each rule matters is its penalty.
 - **The fish counted as eaten without Made this.** It was planned on a day gone by.
 - **The stir-fry's rhythm is "every week"** because it is a favourite: twice as often as the library's one and a half weeks. It also took the favourite's half point.
 - **The weekend.** The lamb, the one weekend-only recipe, was eaten last Saturday; the ragu, too long for a weeknight under 45 minutes, takes Sunday, and the risotto, marked for neither, Saturday.
@@ -210,17 +210,17 @@ Things to notice:
 
 On the page each night shows its kept reasons, must first, at most two ("Friday is fish or seafood · Last had 4 days ago, wanted every 2 weeks"), and anything broken on a line of its own (`reasonLine`, `brokenLine` in `components/fill/fill.ts`). Over the week: "Planned by your rules. Swap any you don't fancy.", with **your rules** linking to Settings › Planner.
 
-Pressing the row (anywhere but the recipe's name, which opens the recipe, and its buttons) opens the night's **breakdown**: one plain list of every rule that said something about the night, with its points, and the total. A must rule gives no points, so its line says Kept or Gave way. On a phone it is a sheet from the bottom with Swap at the foot; on a desktop it is a panel beside the list, showing the first night until another is chosen, so the household can step through the week with it open. Friday's reads:
+Pressing the row (anywhere but the recipe's name, which opens the recipe, and its buttons) opens the night's **breakdown**: one plain list of every rule that said something about the night, with its points, and the total. A rule broken shows what it cost; one kept that gives no points says Kept. On a phone it is a sheet from the bottom with Swap at the foot; on a desktop it is a panel beside the list, showing the first night until another is chosen, so the household can step through the week with it open. Friday's reads:
 
 ```
 Fri · Lemon fish with greens
-Not two weeks running     Had it 4 days ago                          Gave way
+Not two weeks running     Had it 4 days ago                          −8
 Your week                 Friday is fish or seafood                  Kept
 Bring back what is due    Last had 4 days ago, wanted every 2 weeks  +0.5
-Total                                                                0.5
+Total                                                                −7.5
 ```
 
-What gave way comes first, since that is what the household looks for, then the rules kept, then the points, most first. The total is the same number the chooser adds up for the week. The points are the ones `planWeek` returned above: the server sends each reason's rule and points (`PlanReasonView`), and `breakdown` in `fill.ts` lists and totals them, with the rules' names from `RULE_NAMES` (the same as Settings › Planner's). Nothing is worked out again on the page.
+What was broken comes first, since that is what the household looks for, then the rules kept, then the points, most first. The total is the same number the chooser adds up for the week. The points are the ones `planWeek` returned above: the server sends each reason's rule and points (`PlanReasonView`), and `breakdown` in `fill.ts` lists and totals them, with the rules' names from `RULE_NAMES` (the same as Settings › Planner's). Nothing is worked out again on the page.
 
 At the card's foot, the **next best**: the first recipe after the one there that fits the night as the week stands ("Next best: Teriyaki Salmon with Sesame Greens"), and **Compare all 17**, which opens **how they stack up** in its own modal, so the card stays short however big the library grows. The modal lists every recipe for that night with the other nights held (`nightChoices` in `week.ts`, through `listNightChoices`, asked for when a night is shown and again whenever the week changes): those that keep the rules first, by their **points** on that night, the same total the night's card shows; then those that break one. The recipe there now is marked "On the plan" and always shown. **Only ones that fit**, on at first, hides a recipe another night has ("On Tue", which sinks to the foot, since the planner puts a recipe on one night only) and one that would break a rule here (which says which, in the rules' words: "pork two nights running"); a search box narrows by name. The modal is centred and never taller than the screen as it is seen (`90dvh`, so a phone's toolbars count), and only the list scrolls: the search, the switch and the Points heading stay put above it. Pressing a recipe puts it on the night, closes the modal and judges the week again, so the household can pick straight from the list rather than pressing Swap until it comes round.
 
@@ -248,12 +248,12 @@ The souvlaki keeps every rule and has the most points of those that do. The ragu
 The server sent the next best weeks too, each a different set of recipes (the same recipes on other nights is not another week). **Next best week** steps through them without asking the server again:
 
 ```
-best:    Mon Red lentil dal · Tue Chicken stir-fry · Fri Lemon fish · Sat Mushroom risotto · Sun Beef ragu    12.25
-second:  Mon Pumpkin soup · Tue Chicken stir-fry · Fri Lemon fish · Sat Beef ragu · Sun Mushroom risotto    12.25
-third:   Mon Pumpkin soup · Tue Red lentil dal · Fri Lemon fish · Sat Beef ragu · Sun Mushroom risotto      11.75
+best:    Mon Red lentil dal · Tue Chicken stir-fry · Fri Lemon fish · Sat Mushroom risotto · Sun Beef ragu    4.25
+second:  Mon Pumpkin soup · Tue Chicken stir-fry · Fri Lemon fish · Sat Beef ragu · Sun Mushroom risotto    4.25
+third:   Mon Pumpkin soup · Tue Red lentil dal · Fri Lemon fish · Sat Beef ragu · Sun Mushroom risotto      3.75
 ```
 
-The first two have the same total; the hash put the dal's week first. The third is half a point down, having no favourite in it.
+The first two have the same total, Friday's −8 in each; the hash put the dal's week first. The third is half a point down, having no favourite in it.
 
 ### ⑤ The household changes it
 
@@ -321,13 +321,13 @@ The rules ask more of a library than it may have. Run week after week over the n
 
 ```
 Weeks 8 · dinners 47 · left empty 0
-Must rules broken: recent 21
+Rules broken: recent 21
 Recipes 9 · planned at least once 9 (100%) · each came up 4–8 times, median 5
 Two weeks running: 20
 Demand: the rhythms ask for 25 dinners in four weeks; the run plans 24
 ```
 
-Six nights a week from nine dinners, one of them the only fish for every Friday: "not two weeks running" gives way most weeks, and says so each time. The fix is more recipes, or a different template, and Settings › Planner's **What the planner sees** says what there is to work with.
+Six nights a week from nine dinners, one of them the only fish for every Friday: "not two weeks running" is broken most weeks, at −8, and says so each time. The fix is more recipes, or a different template, and Settings › Planner's **What the planner can see** says what there is to work with.
 
 ### Text entries
 
@@ -374,7 +374,7 @@ Over a made-up library of 150 dinners, 26 weeks from 14 December, on the default
 ```
 # 26 weeks from 2026-12-14 over 150 made-up recipes (150 dinners)
 Weeks 26 · dinners 182 · left empty 0
-Must rules broken: none
+Rules broken: none
 Proven best: 0 of 26 weeks · 348 ms a week (slowest 592 ms)
 Recipes 150 · planned at least once 141 (94%) · each came up 0–3 times, median 1
 Never planned: Dinner 11, Dinner 15, Dinner 46, Dinner 77, Dinner 93, Dinner 98, Dinner 105, Dinner 119, Dinner 136
@@ -393,7 +393,7 @@ How to read it: nothing broken and nothing two weeks running; 94% of a large lib
 | Thing | Where | In a backup? |
 |---|---|---|
 | Plan entries, with meal, servings, choices and when they went on the shopping list | `meal_plan_entry` | Yes |
-| The rules: the template, each rule's settings and switch, the must rules' order | `plan_rule`, one row a type; a type with no row is its default | Yes, as `planRules` |
+| The rules: the template, each rule's settings, points and switch | `plan_rule`, one row a type; a type with no row is its default | Yes, as `planRules` |
 | Each recipe's facets, including week | `recipe_facet` | Yes |
 | When a recipe was last made | `recipe.last_made`, kept in step with the recipe's cook log (`timeline_event`) | Yes |
 | How many are eating | the device: `garnish.planner.servings`, default 4 | No |
@@ -407,7 +407,7 @@ An older backup's planner guide statements and planner model are read and not re
 
 | What happens | What the household sees | Why |
 |---|---|---|
-| The library cannot keep every must rule | "Gave way: …" under a night, or once under the week, and a line saying the library can't keep every rule this week | The lowest-placed rule gives way; more recipes, or more said about them, give the rules more to choose from. |
+| The best week breaks a rule | "−8 · Had it 4 days ago" under a night, or once under the week, and a line saying a rule is broken at the cost shown | No week that keeps it scores higher; more recipes, or more said about them, give the rules more to choose from, and a smaller penalty lets a rule bend sooner. |
 | A night's facet asks for something nothing says | Every candidate breaks the template there, so the night breaks it too, named | A day that asks for fish needs recipes marked fish. **What the planner can see** counts the gaps. |
 | Swap has nothing else for a night | "Nothing else fits that night" | Every other recipe has been offered there. |
 | A recipe is deleted while the screen is open | "Couldn't plan the week", and nothing is written | `applyPlanProposal` checks every recipe before writing. |
@@ -494,10 +494,10 @@ The tests are `test/domain/plan/planner/` (the chooser with stand-in rules, each
 | **Open night** | A day of the week being planned that has no dinner (nor an entry naming no meal), has not gone by, and is not a night off in the template. |
 | **Slot** | A day and a meal together, "2026-12-15 dinner". What the chooser fills. |
 | **Template** | The household's normal week, one line a day. |
-| **Must, points** | The two kinds of rule: the must rules compared first, then one total of points. |
+| **Points, penalty** | Every rule's word on a night: points it adds, or, for a rule broken, its penalty taken off. One total decides the week. |
 | **Overdue** | Days since last eaten over the recipe's rhythm, counted to the Monday. |
 | **Rhythm** | How often the household wants a recipe: by kind, its own default, or auto, the library over the dinners a week. |
-| **Gave way** | A must rule the week could not keep, the lowest placed, named where it broke. |
+| **Broken** | A rule the best week breaks, named where it broke, with what it cost. |
 | **Next best week** | The next of the weeks the chooser kept, each a different set of recipes. |
 | **Week facet** | Whether the household marked a recipe weeknight, weekend, both or neither. |
 | **Choices** | Which interchangeable food an entry's recipe uses, rotated from one entry to the next. |
