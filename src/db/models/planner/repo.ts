@@ -70,7 +70,7 @@ export function plannerRepository(db: Database) {
     get(): AutoPlan & { lastMonday: string | null } {
       const row = dz.select().from(planAuto).where(eq(planAuto.id, 1)).get();
       if (!row) return { ...DEFAULT_AUTO_PLAN, lastMonday: null };
-      return { enabled: row.enabled, weekday: row.weekday, hour: row.hour, timeZone: row.timeZone, lastMonday: row.lastMonday };
+      return { enabled: row.enabled, weekday: row.weekday, hour: row.hour, minute: row.minute, timeZone: row.timeZone, lastMonday: row.lastMonday };
     },
 
     /** Save the setting; the week last planned is kept. */
@@ -86,7 +86,15 @@ export function plannerRepository(db: Database) {
     planned(monday: string): void {
       const current = auto.get();
       dz.insert(planAuto)
-        .values({ id: 1, enabled: current.enabled, weekday: current.weekday, hour: current.hour, timeZone: current.timeZone, lastMonday: monday })
+        .values({
+          id: 1,
+          enabled: current.enabled,
+          weekday: current.weekday,
+          hour: current.hour,
+          minute: current.minute,
+          timeZone: current.timeZone,
+          lastMonday: monday,
+        })
         .onConflictDoUpdate({ target: planAuto.id, set: { lastMonday: monday, updatedAt: nowUtc } })
         .run();
     },

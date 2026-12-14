@@ -1,9 +1,11 @@
 import { Button } from "@sixthshift/design-system/button";
+import { type ISOTime, toISOTime } from "@sixthshift/design-system/date-time";
 import { toast } from "@sixthshift/design-system/overlay";
 import { Select } from "@sixthshift/design-system/select";
 import { Switch } from "@sixthshift/design-system/switch";
+import { TimePicker } from "@sixthshift/design-system/time-picker";
 import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { planNextWeekNow, updateAutoPlan } from "../../../../../api/rpc/planner";
 import { todayIso } from "../../../../../domain/plan/plan";
 import { type AutoPlan, WEEKDAY_NAMES } from "../../../../../domain/plan/planner";
@@ -15,14 +17,13 @@ import { SettingRow, SettingsPanel } from "../SettingsPanel";
 
 const DAYS = WEEKDAY_NAMES.map((name, i) => ({ value: String(i + 1), label: name }));
 
-/** An hour as a clock says it: "Midnight", "9am", "Midday", "6pm". Pure. */
-export function hourLabel(hour: number): string {
-  if (hour === 0) return "Midnight";
-  if (hour === 12) return "Midday";
-  return hour < 12 ? `${hour}am` : `${hour - 12}pm`;
-}
+/** How long after the last change a typed time is saved. */
+const TYPING_MS = 600;
 
-const HOURS = Array.from({ length: 24 }, (_, hour) => ({ value: String(hour), label: hourLabel(hour) }));
+/** The set time as the picker holds it, `HH:MM:SS`. Pure. */
+export function isoTime(hour: number, minute: number): ISOTime {
+  return toISOTime(`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`);
+}
 
 /**
  * Planning on its own (decisions.md row 272): on or off, the day and the hour
@@ -35,11 +36,26 @@ export function AutoPlanPanel({ auto }: { auto: AutoPlan }) {
   const saved = useSaved();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  // The time while it is typed: each segment typed reports a whole time, so it is saved a beat after the last.
+  const [time, setTime] = useState<ISOTime | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the typed time alone is the trigger; `save` reads the rest as it stands.
+  useEffect(() => {
+    if (time === null) return;
+    const handle = setTimeout(() => {
+      setTime(null);
+      if (time === isoTime(auto.hour, auto.minute)) return;
+      const [hour, minute] = time.split(":").map(Number) as [number, number];
+      void save({ hour, minute });
+    }, TYPING_MS);
+    return () => clearTimeout(handle);
+  }, [time]);
 
   const save = async (patch: Partial<AutoPlan>) => {
     setBusy(true);
     try {
-      await mutate(() => updateAutoPlan({ data: { enabled: auto.enabled, weekday: auto.weekday, hour: auto.hour, ...patch, timeZone: deviceTimeZone() } }));
+      await mutate(() =>
+        updateAutoPlan({ data: { enabled: auto.enabled, weekday: auto.weekday, hour: auto.hour, minute: auto.minute, ...patch, timeZone: deviceTimeZone() } })
+      );
       saved();
     } catch (error) {
       toastError("Could not save when to plan", error);
@@ -84,12 +100,15 @@ export function AutoPlanPanel({ auto }: { auto: AutoPlan }) {
         />
       </SettingRow>
       <SettingRow label="Time">
-        <Select
+        <TimePicker
           aria-label="Time"
-          options={HOURS}
-          value={String(auto.hour)}
-          disabled={busy || !auto.enabled}
-          onValueChange={(v) => void save({ hour: Number(v) })}
+          clockFormat="12h"
+          format="HH:mm"
+          minuteStep={5}
+          value={time ?? isoTime(auto.hour, auto.minute)}
+          isDisabled={busy || !auto.enabled}
+          // A time cleared or half typed is not reported; what is, is saved once typing stops.
+          onValueChange={(next) => next !== undefined && setTime(next)}
         />
       </SettingRow>
       <SettingRow label="Plan next week now" description="As it would on the day, replacing a week it already suggested.">

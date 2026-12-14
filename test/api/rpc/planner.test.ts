@@ -158,12 +158,13 @@ test("a suggestion put aside is gone; the setting reads its default, takes a kno
   expect(await callServerFn(getPlanSuggestion, { monday: MONDAY, today: TODAY })).toBeNull();
 
   expect(await callServerFn(getAutoPlan)).toEqual({ ...DEFAULT_AUTO_PLAN, lastMonday: MONDAY });
-  await expect(callServerFn(updateAutoPlan, { enabled: false, weekday: 5, hour: 18, timeZone: "Middle/Earth" })).rejects.toThrow();
-  await expect(callServerFn(updateAutoPlan, { enabled: false, weekday: 8, hour: 18, timeZone: "Australia/Sydney" })).rejects.toThrow();
-  expect(await callServerFn(updateAutoPlan, { enabled: false, weekday: 5, hour: 18, timeZone: "Australia/Sydney" })).toEqual({
+  await expect(callServerFn(updateAutoPlan, { enabled: false, weekday: 5, hour: 18, minute: 0, timeZone: "Middle/Earth" })).rejects.toThrow();
+  await expect(callServerFn(updateAutoPlan, { enabled: false, weekday: 8, hour: 18, minute: 0, timeZone: "Australia/Sydney" })).rejects.toThrow();
+  expect(await callServerFn(updateAutoPlan, { enabled: false, weekday: 5, hour: 18, minute: 0, timeZone: "Australia/Sydney" })).toEqual({
     enabled: false,
     weekday: 5,
     hour: 18,
+    minute: 0,
     timeZone: "Australia/Sydney",
     lastMonday: MONDAY,
   });

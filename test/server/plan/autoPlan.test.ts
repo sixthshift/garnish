@@ -9,7 +9,7 @@ import type { AutoPlan } from "../../../src/domain/plan/planner";
 import { type AutoPlanned, createAutoPlanner } from "../../../src/server/plan/autoPlan";
 import { migratedDb } from "../../helpers/db";
 
-const SYDNEY: AutoPlan = { enabled: true, weekday: 5, hour: 9, timeZone: "Australia/Sydney" };
+const SYDNEY: AutoPlan = { enabled: true, weekday: 5, hour: 9, minute: 0, timeZone: "Australia/Sydney" };
 const WEEK: AutoPlanned = {
   nights: [
     { date: "2026-12-21", recipeId: "laksa" },

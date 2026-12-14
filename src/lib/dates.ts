@@ -77,3 +77,9 @@ export function isTimeZone(timeZone: string): boolean {
 export function deviceTimeZone(): string {
   return Temporal.Now.timeZoneId();
 }
+
+/** The instant `date` at `hour`:`minute` falls on in `timeZone`; a time a change of clocks skips or repeats is taken as the clock would read it first. Pure. */
+export function zonedInstant(date: string, hour: number, minute: number, timeZone: string): number {
+  const [year, month, day] = date.split("-").map(Number) as [number, number, number];
+  return Temporal.ZonedDateTime.from({ timeZone, year, month, day, hour, minute }, { disambiguation: "compatible" }).epochMilliseconds;
+}

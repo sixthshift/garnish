@@ -3,7 +3,7 @@
 import { expect, test } from "vitest";
 import { type AutoPlan, dueWeek, localTime, mondayAfter, nextRun, previousRun } from "../../../../src/domain/plan/planner";
 
-const SYDNEY: AutoPlan = { enabled: true, weekday: 5, hour: 9, timeZone: "Australia/Sydney" };
+const SYDNEY: AutoPlan = { enabled: true, weekday: 5, hour: 9, minute: 0, timeZone: "Australia/Sydney" };
 const at = (iso: string) => Date.parse(iso);
 
 test("the set hour is the household's: Friday 9am in Sydney is Thursday 22:00 UTC in summer", () => {
@@ -36,4 +36,16 @@ test("a run is due once a week: after the set hour, before its week begins, and 
   expect(dueWeek(at("2026-12-21T01:00:00Z"), SYDNEY, "2026-12-14")).toBeNull();
   // Off is never due.
   expect(dueWeek(friday, { ...SYDNEY, enabled: false }, null)).toBeNull();
+});
+
+test("a time with minutes, in a zone half an hour off UTC, is found exactly (Adelaide is UTC+10:30 in summer)", () => {
+  const adelaide: AutoPlan = { enabled: true, weekday: 5, hour: 9, minute: 15, timeZone: "Australia/Adelaide" };
+  const now = at("2026-12-15T01:00:00Z");
+  // Friday 18 December, 9:15 in Adelaide, is Thursday 22:45 UTC.
+  expect(new Date(nextRun(now, adelaide)).toISOString()).toBe("2026-12-17T22:45:00.000Z");
+  expect(new Date(previousRun(now, adelaide)).toISOString()).toBe("2026-12-10T22:45:00.000Z");
+  // At the very minute, that run is the previous one and the next is a week on.
+  const there = at("2026-12-17T22:45:00Z");
+  expect(previousRun(there, adelaide)).toBe(there);
+  expect(new Date(nextRun(there, adelaide)).toISOString()).toBe("2026-12-24T22:45:00.000Z");
 });

@@ -31,12 +31,15 @@ export const planAuto = sqliteTable(
     timeZone: text("time_zone").notNull().default("UTC"),
     lastMonday: text("last_monday"),
     updatedAt: text("updated_at").notNull().default(nowUtc),
+    /** Added by 048, so last in the table. */
+    minute: integer("minute").notNull().default(0),
   },
   (t) => [
     check("plan_auto_one_row", sql`${t.id} = 1`),
     check("plan_auto_enabled_flag", sql`${t.enabled} IN (0, 1)`),
     check("plan_auto_weekday", sql`${t.weekday} BETWEEN 1 AND 7`),
     check("plan_auto_hour", sql`${t.hour} BETWEEN 0 AND 23`),
+    check("plan_auto_minute", sql`${t.minute} BETWEEN 0 AND 59`),
     check("plan_auto_last_monday", sql`${t.lastMonday} IS NULL OR ${t.lastMonday} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'`),
   ]
 );

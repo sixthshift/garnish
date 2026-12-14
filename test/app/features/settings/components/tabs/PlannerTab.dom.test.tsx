@@ -257,10 +257,10 @@ test("planning on its own: the switch saves with this device's time zone, the da
   await user.click(screen.getByRole("switch", { name: "Plan next week on its own" }));
   await waitFor(() => expect(rpc.updateAutoPlan).toHaveBeenCalledOnce());
   expect(rpc.updateAutoPlan.mock.calls[0]).toEqual([
-    { data: { enabled: true, weekday: 6, hour: 9, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone } },
+    { data: { enabled: true, weekday: 6, hour: 9, minute: 0, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone } },
   ]);
 
-  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} autoPlan={{ enabled: true, weekday: 6, hour: 9, timeZone: "UTC" }} />);
+  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} autoPlan={{ enabled: true, weekday: 6, hour: 9, minute: 0, timeZone: "UTC" }} />);
   const days = screen.getAllByRole("combobox", { name: "Day" });
   await user.click(days.at(-1)!);
   await user.click(await screen.findByRole("option", { name: "Friday" }));
@@ -269,6 +269,13 @@ test("planning on its own: the switch saves with this device's time zone, the da
     enabled: true,
     weekday: 5,
   });
+
+  // The time is the picker's: typed straight through, saved with its minutes.
+  const time = screen.getAllByRole("group", { name: "Time" }).at(-1)!;
+  await user.click(within(time).getAllByRole("spinbutton")[0]!);
+  await user.keyboard("0630p");
+  await waitFor(() => expect(rpc.updateAutoPlan).toHaveBeenCalledTimes(3));
+  expect((rpc.updateAutoPlan.mock.calls.at(-1) as unknown as [{ data: { hour: number; minute: number } }])[0].data).toMatchObject({ hour: 18, minute: 30 });
 
   await user.click(screen.getAllByRole("button", { name: "Plan now" }).at(-1)!);
   await waitFor(() => expect(rpc.planNextWeekNow).toHaveBeenCalledOnce());
