@@ -210,7 +210,8 @@ function sheetTitle(food: Food): string {
 export function FoodEditSheet({ open, ...props }: FoodEditSheetProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && props.onCancel()} size="sm" closable aria-label={sheetTitle(props.food)}>
-      <FoodEditSheetContent {...props} />
+      {/* Keyed on what it edits: the page stays usable behind a sheet, and another item pressed while it is open must start afresh, not keep this one's form. */}
+      <FoodEditSheetContent key={props.food.id} {...props} />
     </Sheet>
   );
 }

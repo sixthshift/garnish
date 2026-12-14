@@ -136,7 +136,8 @@ export function RuleSheetContent({ rule, busy = false, onSave, onCancel }: RuleS
 export function RuleSheet({ open, ...props }: RuleSheetContentProps & { open: boolean }) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && props.onCancel()} size="sm" closable aria-label={`Edit ${RULE_NAMES[props.rule.type]}`}>
-      <RuleSheetContent {...props} />
+      {/* Keyed on what it edits: the page stays usable behind a sheet, and another item pressed while it is open must start afresh, not keep this one's form. */}
+      <RuleSheetContent key={props.rule.type} {...props} />
     </Sheet>
   );
 }

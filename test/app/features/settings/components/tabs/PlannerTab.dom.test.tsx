@@ -100,3 +100,40 @@ test("every rule has a switch: a favourite's off sets its points to nothing and 
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
   expect(rpc.updatePlanRule.mock.calls[1]).toEqual([{ data: { type: "template", enabled: false } }]);
 });
+
+test("with a day's sheet open, pressing another day shows that day's settings, not the first's", async () => {
+  const user = userEvent.setup();
+  const fishFriday = DEFAULT_PLAN_RULES.map((r) =>
+    r.type === "template"
+      ? {
+          ...r,
+          params: {
+            ...r.params,
+            days: r.params.days.map((d, i) => (i === 4 ? { ...d, facets: [{ layer: "mainIngredient" as const, values: ["fish"] }] } : d)),
+          },
+        }
+      : r
+  );
+  await renderInRouter(<PlannerTab rules={fishFriday} recipes={[]} />);
+  await user.click(screen.getByRole("button", { name: /^Edit Friday/ }));
+  const friday = await screen.findByRole("dialog", { name: "Edit Friday" });
+  expect(within(friday).getByRole("combobox", { name: "Asks for" })).toHaveTextContent("Main ingredient");
+  // The sheet leaves the page usable: Monday's tile is pressed while Friday's is open.
+  await user.click(screen.getByRole("button", { name: /^Edit Monday/ }));
+  const monday = await screen.findByRole("dialog", { name: "Edit Monday" });
+  expect(within(monday).getByRole("combobox", { name: "Asks for" })).toHaveTextContent("Anything");
+  expect(within(monday).queryByRole("checkbox", { name: "Fish" })).toBeNull();
+});
+
+test("with a rule's sheet open, pressing another rule's Edit shows that rule's settings", async () => {
+  const user = userEvent.setup();
+  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
+  await user.click(screen.getByRole("button", { name: "Edit A cuisine at most so often" }));
+  await screen.findByRole("dialog", { name: "Edit A cuisine at most so often" });
+  await user.click(screen.getByRole("button", { name: "Edit New recipes" }));
+  const sheet = await screen.findByRole("dialog", { name: "Edit New recipes" });
+  await user.click(within(sheet).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
+  // New recipes' own settings are saved, not the cuisine cap's under its name.
+  expect((rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: unknown }])[0].data).toMatchObject({ type: "new", params: { max: 2, penalty: 500 } });
+});

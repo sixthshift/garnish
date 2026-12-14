@@ -105,7 +105,8 @@ export function DaySheetContent({ name, day, busy = false, onSave, onCancel }: D
 export function DaySheet({ open, ...props }: DaySheetContentProps & { open: boolean }) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && props.onCancel()} size="sm" closable aria-label={`Edit ${props.name}`}>
-      <DaySheetContent {...props} />
+      {/* Keyed on what it edits: the page stays usable behind a sheet, and another item pressed while it is open must start afresh, not keep this one's form. */}
+      <DaySheetContent key={props.name} {...props} />
     </Sheet>
   );
 }

@@ -125,7 +125,8 @@ export type EditSheetProps = EditSheetContentProps & { open: boolean };
 export function EditSheet({ open, ...props }: EditSheetProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && props.onCancel()} size="sm" closable aria-label={props.title}>
-      <EditSheetContent {...props} />
+      {/* Keyed on what it edits: the page stays usable behind a sheet, and another item pressed while it is open must start afresh, not keep this one's form. */}
+      <EditSheetContent key={String(props.item?.id ?? "")} {...props} />
     </Sheet>
   );
 }

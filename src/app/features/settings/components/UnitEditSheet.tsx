@@ -127,7 +127,8 @@ export type UnitEditSheetProps = UnitEditSheetContentProps & { open: boolean };
 export function UnitEditSheet({ open, ...props }: UnitEditSheetProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && props.onCancel()} size="sm" closable aria-label={`Edit ${props.unit.name}`}>
-      <UnitEditSheetContent {...props} />
+      {/* Keyed on what it edits: the page stays usable behind a sheet, and another item pressed while it is open must start afresh, not keep this one's form. */}
+      <UnitEditSheetContent key={props.unit.id} {...props} />
     </Sheet>
   );
 }
