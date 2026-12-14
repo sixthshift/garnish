@@ -60,7 +60,7 @@ export function SettingsPage() {
         {
           value: at("planner"),
           label: "Planner",
-          // Wide on a desktop: the settings, and next week's preview beside them.
+          // Full width on a desktop: the week's seven tiles and the rules want the room.
           wide: true,
           content: <PlannerTab rules={planRules} recipes={recipes} />,
         },

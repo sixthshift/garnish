@@ -51,7 +51,7 @@ The week is planned by a deterministic chooser over rules that see the whole wee
 - [x] **M54.9 Why a night got its recipe.** Each night's row opens its breakdown: one list of the rules that said something, each with its points (Kept or Gave way for a must rule), and the total; a sheet on a phone, a panel beside the list on a desktop.
 - [x] **M54.10 How they stack up.** The next best at the foot of a night's card; Compare all opens every recipe for it with the others held in a modal, by their points, why each lost, Only ones that fit and a search; one pressed goes on the night.
 - [x] **M54.11 One total.** The tie-break tier goes: the extras (in season, a favourite or high rating, shared fresh food) are small weighted points added to how overdue, set in Settings › Planner › Extras; the week is compared on the must rules, then one total (row 266).
-- [x] **M54.12 Settings › Planner, redone.** Laid out as the questions asked of it: the week a tile a day, Never (the must rules but the week itself, a handle and a Move menu), Points (how due and the extras), what the planner can see at the foot with links; next week planned live beside it on a desktop, behind a button on a phone.
+- [x] **M54.12 Settings › Planner, redone.** Laid out as the questions asked of it: the week a tile a day, Never (the must rules but the week itself, a handle and a Move menu), Points (how due and the extras), what the planner can see at the foot with links; full width on a desktop.
 
 ## M53 The Library (decisions.md row 231)
 
@@ -96,4 +96,5 @@ date        task   result  commit   model  notes
 2026-12-14  M54.10 moved  (this)   opus   the list out of the card (Jason: a big library makes a mega scroll): NextBest at the card's foot, NightCompare a modal (a sheet up from the bottom on a phone) with a search and Only ones that fit, on by default; picking closes it
 2026-12-14  M54.11 done    (this)   opus   row 266: Rule = must | score; ScoreRule judges on the week and gives `most` when it reads the other nights; the search counts solo rules exactly and bounds the rest; season +0.25, liked 0.5/0.25, shared +0.25 once, each a Select under Extras; the list's one Points column, ordered by the night's points. Simulator: prod 16 × 12 weeks unchanged (4–6 each, none back to back, new once), 2 of 12 proven (11 at 10× budget, same measures); 150 × 26 at 93%
 2026-12-14  M54.12 done    (this)   opus   WeekStrip (dayChip), Never without the template (reorder sends it first), Points one section with RhythmSheet, readiness last with links (week, shelf=try), PlanPreview (previewDays) re-planned on every rules change in desktop/PreviewPanel and mobile/PreviewSheet; the tab wide; the nav badge (rules on) dropped. e2e: settings-planner.spec.ts. Seen on dev in both layouts
+2026-12-14  M54.12 changed (this)   opus   Jason: the next-week preview goes (PlanPreview, PreviewPanel, PreviewSheet removed); the tab stays full width
 ```

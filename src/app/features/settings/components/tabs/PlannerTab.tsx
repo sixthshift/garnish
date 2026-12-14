@@ -15,12 +15,8 @@ import { type DayTemplate, describeRule, type OverdueParams, type PlanRuleSettin
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
-import { useLayout } from "../../../../../lib/useLayout";
 import { DaySheet } from "../planner/DaySheet";
-import { PreviewPanel } from "../planner/desktop/PreviewPanel";
 import { ASKABLE_LAYERS, mustRules, RULE_NAMES, valueLabel, WEEKDAY_NAMES, weekOptions } from "../planner/labels";
-import { PreviewSheet } from "../planner/mobile/PreviewSheet";
-import { PlanPreview } from "../planner/PlanPreview";
 import { RhythmSheet } from "../planner/RhythmSheet";
 import { type EditableRule, isEditable, RuleSheet } from "../planner/RuleSheet";
 import { WeekStrip } from "../planner/WeekStrip";
@@ -46,14 +42,12 @@ function neverRules(all: readonly StoredPlanRule[]): StoredPlanRule[] {
  * to 266), laid out as the questions a household asks of it: what is each
  * night (the week, a tile a day); what must a week never do (the rules, in the
  * order they give way); what scores (how due a dish is and the extras, in one
- * total); and what the planner can see of the library. Beside it on a desktop,
- * behind a button on a phone, next week as these rules plan it, planned again
- * at every change. Every change saves at once.
+ * total); and what the planner can see of the library. Full width on a
+ * desktop. Every change saves at once.
  */
 export function PlannerTab({ rules, recipes }: PlannerTabProps) {
   const mutate = useMutate();
   const saved = useSaved();
-  const desktop = useLayout() === "desktop";
   const [order, setOrder] = useState(() => neverRules(rules));
   const [day, setDay] = useState<number | null>(null);
   const [editing, setEditing] = useState<EditableRule | null>(null);
@@ -104,12 +98,9 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
   };
 
   const liked = rule("liked");
-  const preview = <PlanPreview version={JSON.stringify(rules)} recipes={recipes} />;
 
   const settings = (
     <div className="flex min-w-0 flex-col gap-6">
-      {!desktop && <PreviewSheet>{preview}</PreviewSheet>}
-
       <section className="flex flex-col gap-2" aria-labelledby="planner-week">
         <SectionTitle as="h2" id="planner-week">
           Your week
@@ -157,7 +148,8 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
                   </Button>
                 )}
                 {(row?.moveUp || row?.moveDown) && (
-                  <span>
+                  // Narrow, the moves are this menu; wide, the list draws its own arrows beside the row.
+                  <span className="@2xl:hidden">
                     <Menu label={`Move ${RULE_NAMES[r.type]}`} iconOnly>
                       <Menu.Item disabled={!row.moveUp} onSelect={() => row.moveUp?.()}>
                         Move up
@@ -312,14 +304,7 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
 
   return (
     <>
-      {desktop ? (
-        <div className="grid grid-cols-[minmax(0,42rem)_20rem] items-start gap-8">
-          {settings}
-          <PreviewPanel>{preview}</PreviewPanel>
-        </div>
-      ) : (
-        settings
-      )}
+      {settings}
 
       {day !== null && (
         <DaySheet

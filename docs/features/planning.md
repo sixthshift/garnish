@@ -140,7 +140,7 @@ The page is laid out as the questions a household asks of the planner, and every
 - **Points**: how overdue counts (the default rhythm, the rhythms by kind, each added in its own sheet, `RhythmSheet`; when a new recipe is due; favourites twice as often) and the extras' points, in the one section since they add up to one total.
 - **What the planner can see**: the counts of `readiness`, at the foot since it is a check rather than a setting; those the recipe list can show (marked weeknight, marked weekend, never made) link to them.
 
-Beside it on a desktop, and behind **Preview next week** at the top on a phone, is **next week as these rules plan it now** (`PlanPreview`): each day's dish and its points, a night off or a day already on the plan, what gave way, the total, and **Plan this week**. It asks `planTheWeek` again whenever the rules change, so a change shows what it does before the household plans. Nothing is written.
+The page runs the full width of a desktop.
 
 ---
 
@@ -479,8 +479,7 @@ src/domain/plan/components/fill/        Plan the week: WeekStep.tsx, ReadyStep.t
                                         mobile/NightSheet.tsx and desktop/NightPanel.tsx; fill.ts (reason lines,
                                         the breakdown, sessionEntries); plannerPrefs.ts (how many are eating)
 src/app/features/settings/components/tabs/PlannerTab.tsx   Settings › Planner
-src/app/features/settings/components/planner/              the week strip, the day, rule and rhythm sheets, the preview
-                                                           (desktop/PreviewPanel, mobile/PreviewSheet), their labels
+src/app/features/settings/components/planner/              the week strip, the day, rule and rhythm sheets, their labels
 src/domain/home/home/today.ts           Home's tonight and next-week logic
 src/server/mcp/tools.ts                 get_meal_plan, add_to_meal_plan, add_plan_to_shopping_list, remove_from_meal_plan
 ```
