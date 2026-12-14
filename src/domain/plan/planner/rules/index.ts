@@ -1,10 +1,14 @@
 import { z } from "zod";
 import type { Rule } from "../rule";
 import { DEFAULT_NEW, DEFAULT_VEGETARIAN, newParamsSchema, newRule, vegetarianParamsSchema, vegetarianRule } from "./counts";
+import { DEFAULT_LEFTOVERS, leftoversParamsSchema, leftoversRule } from "./leftovers";
 import {
+  DEFAULT_DISLIKED,
   DEFAULT_LIKED,
   DEFAULT_SEASON,
   DEFAULT_SHARED,
+  dislikedParamsSchema,
+  dislikedRule,
   likedParamsSchema,
   likedRule,
   seasonParamsSchema,
@@ -16,8 +20,8 @@ import { onceRule } from "./once";
 import { DEFAULT_OVERDUE, overdueParamsSchema, overdueRule } from "./overdue";
 import { DEFAULT_RECENT, recentParamsSchema, recentRule } from "./recent";
 import type { PlanRecipe } from "./recipe";
-import { DEFAULT_TEMPLATE, describeDay, layerWord, templateParamsSchema, templateRule, WEEKDAY_NAMES } from "./template";
-import { capParamsSchema, capRule, DEFAULT_CAP, DEFAULT_RUNNING, runningParamsSchema, runningRule } from "./variety";
+import { DEFAULT_TEMPLATE, describeDay, layerWord, type TemplateParams, templateParamsSchema, templateRule, WEEKDAY_NAMES } from "./template";
+import { capParamsSchema, capRule, DEFAULT_CAP, DEFAULT_RUNNING, describeLimit, runningParamsSchema, runningRule, upgradeCapParams } from "./variety";
 
 // The household's rules as they are kept (decisions.md row 264): one row a
 // type, its settings, on or off, and a place in the order. Only the must
@@ -36,6 +40,8 @@ export const planRuleSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("season"), params: seasonParamsSchema }),
   z.object({ type: z.literal("liked"), params: likedParamsSchema }),
   z.object({ type: z.literal("shared"), params: sharedParamsSchema }),
+  z.object({ type: z.literal("disliked"), params: dislikedParamsSchema }),
+  z.object({ type: z.literal("leftovers"), params: leftoversParamsSchema }),
 ]);
 
 export type PlanRuleSettings = z.infer<typeof planRuleSchema>;
@@ -53,6 +59,8 @@ export const PLAN_RULE_TYPES = [
   "season",
   "liked",
   "shared",
+  "disliked",
+  "leftovers",
 ] as const satisfies readonly PlanRuleType[];
 
 /**
@@ -64,11 +72,28 @@ export const PLAN_RULE_TYPES = [
 export function rulesWithDefaults(rows: readonly { type: string; params: unknown; enabled: boolean; position: number }[]): StoredPlanRule[] {
   const byType = new Map(rows.map((row) => [row.type, row]));
   return DEFAULT_PLAN_RULES.map((fallback) => {
-    const row = byType.get(fallback.type);
-    if (!row) return fallback;
+    const stored = byType.get(fallback.type);
+    if (!stored) return fallback;
+    const row = upgrade(stored);
     const read = planRuleSchema.safeParse({ type: row.type, params: row.params });
-    return read.success ? { ...read.data, enabled: row.enabled, position: row.position } : { ...fallback, enabled: row.enabled, position: row.position };
+    return read.success ? { ...read.data, enabled: row.enabled, position: row.position } : { ...fallback, enabled: stored.enabled, position: stored.position };
   }).sort((a, b) => a.position - b.position || PLAN_RULE_TYPES.indexOf(a.type) - PLAN_RULE_TYPES.indexOf(b.type));
+}
+
+/**
+ * A row as an older release stored it, read as this one does: a broken rule's
+ * positive `penalty` (before row 268) as its negative `points`, and the one
+ * limit (before row 269) as a list of one. A backup from before either
+ * restores its settings rather than falling back to the defaults. Pure.
+ */
+function upgrade<T extends { type: string; params: unknown; enabled: boolean }>(row: T): T {
+  let { params, enabled } = row;
+  if (row.type === "cap") ({ params, enabled } = upgradeCapParams(params, enabled));
+  else if (typeof params === "object" && params !== null && "penalty" in params && !("points" in params)) {
+    const { penalty, ...rest } = params as { penalty: unknown };
+    params = typeof penalty === "number" ? { ...rest, points: -penalty } : rest;
+  }
+  return { ...row, params, enabled };
 }
 
 /** A rule as stored: its settings, its switch and its place. */
@@ -79,18 +104,22 @@ export const RULE_NAMES: Record<PlanRuleType, string> = {
   template: "Your week",
   recent: "Not two weeks running",
   running: "Not two nights running",
-  cap: "A cuisine at most so often",
+  cap: "At most so often",
   new: "New recipes",
   vegetarian: "Vegetarian nights",
   overdue: "Bring back what is due",
   season: "In season",
   liked: "Favourites and high ratings",
   shared: "Shared fresh food",
+  disliked: "Rated two or less",
+  leftovers: "Cook extra before leftovers",
 };
 
 /** A rule's name from the id a reason carries: a stored type's, or "Once a week", which is always on and never stored. */
 export function ruleName(id: string): string {
-  return id in RULE_NAMES ? RULE_NAMES[id as PlanRuleType] : id === "once" ? "Once a week" : id;
+  // A limit's id is `cap:<i>`, one a limit in the list.
+  const type = id.split(":")[0]!;
+  return type in RULE_NAMES ? RULE_NAMES[type as PlanRuleType] : type === "once" ? "Once a week" : id;
 }
 
 /** What each type is: its tier, for ordering and Settings. */
@@ -105,6 +134,8 @@ export const RULE_TIERS: Record<PlanRuleType, Rule<PlanRecipe>["tier"]> = {
   season: "score",
   liked: "score",
   shared: "score",
+  disliked: "score",
+  leftovers: "score",
 };
 
 /**
@@ -128,6 +159,8 @@ export const DEFAULT_PLAN_RULES: readonly StoredPlanRule[] = [
   { type: "season", params: DEFAULT_SEASON, enabled: true, position: 7 },
   { type: "liked", params: DEFAULT_LIKED, enabled: true, position: 8 },
   { type: "shared", params: DEFAULT_SHARED, enabled: true, position: 9 },
+  { type: "disliked", params: DEFAULT_DISLIKED, enabled: true, position: 10 },
+  { type: "leftovers", params: DEFAULT_LEFTOVERS, enabled: true, position: 11 },
 ];
 
 /** How many dinners a week the household plans: the template's planned days, or all seven. */
@@ -136,13 +169,18 @@ export function dinnersPerWeek(stored: readonly StoredPlanRule[]): number {
   return template?.type === "template" ? template.params.days.filter((day) => day.plan).length : 7;
 }
 
-function build(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {
-  const rule = buildRule(settings, perWeek);
+/** What a rule reads besides its own settings: how many dinners a week, and the week's template when it is on. */
+type Context = { perWeek: number; template: TemplateParams | null };
+
+function build(settings: PlanRuleSettings, context: Context): Rule<PlanRecipe>[] {
+  // Each limit is a rule of its own, switched on its own (row 269).
+  if (settings.type === "cap") return settings.params.limits.flatMap((limit, i) => (limit.enabled ? [{ ...capRule(limit, i), penalty: -limit.points }] : []));
+  const rule = buildRule(settings, context);
   // A household's rule costs its points when broken rather than being absolute (rows 267, 268): stored negative, the chooser's penalty is what it takes off.
-  return rule.tier === "must" && "points" in settings.params ? { ...rule, penalty: -settings.params.points } : rule;
+  return [rule.tier === "must" && "points" in settings.params ? { ...rule, penalty: -settings.params.points } : rule];
 }
 
-function buildRule(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe> {
+function buildRule(settings: Exclude<PlanRuleSettings, { type: "cap" }>, { perWeek, template }: Context): Rule<PlanRecipe> {
   switch (settings.type) {
     case "template":
       return templateRule(settings.params);
@@ -150,8 +188,6 @@ function buildRule(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe
       return recentRule(settings.params);
     case "running":
       return runningRule(settings.params);
-    case "cap":
-      return capRule(settings.params);
     case "new":
       return newRule(settings.params);
     case "vegetarian":
@@ -164,14 +200,19 @@ function buildRule(settings: PlanRuleSettings, perWeek: number): Rule<PlanRecipe
       return likedRule(settings.params);
     case "shared":
       return sharedRule(settings.params);
+    case "disliked":
+      return dislikedRule(settings.params);
+    case "leftovers":
+      return leftoversRule(settings.params, template);
   }
 }
 
 /** The rules the chooser runs: once a week first, then the switched-on rules in their order. Pure. */
 export function rulesFrom(stored: readonly StoredPlanRule[]): Rule<PlanRecipe>[] {
   const on = stored.filter((rule) => rule.enabled).sort((a, b) => a.position - b.position);
-  const perWeek = dinnersPerWeek(stored);
-  return [onceRule, ...on.map((rule) => build(rule, perWeek))];
+  const template = stored.find((rule) => rule.type === "template" && rule.enabled);
+  const context: Context = { perWeek: dinnersPerWeek(stored), template: template?.type === "template" ? template.params : null };
+  return [onceRule, ...on.flatMap((rule) => build(rule, context))];
 }
 
 /** A rule as one sentence, for Settings and the planner's notes. Pure. */
@@ -198,7 +239,7 @@ export function describeRule(settings: PlanRuleSettings): string {
     case "running":
       return `No ${settings.params.layers.map(layerWord).join(" or ")} two nights running.`;
     case "cap":
-      return `No ${layerWord(settings.params.layer)} more than ${settings.params.max === 1 ? "once" : settings.params.max === 2 ? "twice" : `${settings.params.max} times`} a week.`;
+      return settings.params.limits.length === 0 ? "No limits." : `${settings.params.limits.map((limit) => describeLimit(limit, layerWord)).join("; ")}.`;
     case "new":
       return settings.params.max === 0 ? "No recipe not made yet." : `At most ${settings.params.max} not made yet a week.`;
     case "vegetarian":
@@ -209,5 +250,9 @@ export function describeRule(settings: PlanRuleSettings): string {
       return `A favourite: ${pointsWords(settings.params.favourite)}; rated four or more: ${pointsWords(settings.params.rated)}.`;
     case "shared":
       return `Uses fresh food another night needs: ${pointsWords(settings.params.points)}.`;
+    case "disliked":
+      return `Rated two or less: ${settings.params.points === 0 ? "nothing" : settings.params.points}.`;
+    case "leftovers":
+      return `The night before a leftovers night, a recipe that serves ${settings.params.servings} or more: ${pointsWords(settings.params.points)}.`;
   }
 }

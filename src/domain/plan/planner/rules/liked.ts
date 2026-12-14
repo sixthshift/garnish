@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ScoreRule } from "../rule";
-import { pointsSchema } from "./penalty";
+import { penaltySchema, pointsSchema } from "./penalty";
 import type { PlanRecipe } from "./recipe";
 
 // The extras: points for what is in season, what the household likes, and what
@@ -29,6 +29,11 @@ export const DEFAULT_SEASON: SeasonParams = { points: 25 };
 export const DEFAULT_LIKED: LikedParams = { favourite: 50, rated: 25 };
 export const DEFAULT_SHARED: SharedParams = { points: 25 };
 
+/** Rated two or less: points taken off, so a dish the household did not like comes back less often, never barred (row 269). */
+export const dislikedParamsSchema = z.object({ points: penaltySchema(-100) });
+export type DislikedParams = z.infer<typeof dislikedParamsSchema>;
+export const DEFAULT_DISLIKED: DislikedParams = { points: -100 };
+
 /** In season: a recipe said for this season. */
 export function seasonRule(params: SeasonParams): ScoreRule<PlanRecipe> {
   return {
@@ -52,6 +57,18 @@ export function likedRule(params: LikedParams): ScoreRule<PlanRecipe> {
         return { points: params.rated, reason: `Rated ${recipe.rating}` };
       return null;
     },
+  };
+}
+
+/** Rated one or two stars: its points, negative, on every night it could go on. A rating of none is no rating. */
+export function dislikedRule(params: DislikedParams): ScoreRule<PlanRecipe> {
+  return {
+    id: "disliked",
+    tier: "score",
+    judge: (recipe) =>
+      params.points !== 0 && recipe.rating !== null && recipe.rating > 0 && recipe.rating <= 2
+        ? { points: params.points, reason: `Rated ${recipe.rating}` }
+        : null,
   };
 }
 

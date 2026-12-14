@@ -9,11 +9,11 @@ import type { PlanRuleSettings } from "../../../../../domain/plan/planner";
 import type { FacetLayer } from "../../../../../domain/recipes/recipe";
 import { ASKABLE_LAYERS, RULE_NAMES, weekOptions } from "./labels";
 
-/** The must rules with settings to edit; the template has its own sheet a day. */
-export type EditableRule = Extract<PlanRuleSettings, { type: "recent" | "running" | "cap" | "new" | "vegetarian" }>;
+/** The rules with settings to edit beyond their points; the template has its own sheet a day, and the limits theirs (`LimitSheet`). */
+export type EditableRule = Extract<PlanRuleSettings, { type: "recent" | "running" | "new" | "vegetarian" | "leftovers" }>;
 
 export function isEditable(rule: PlanRuleSettings): rule is EditableRule {
-  return ["recent", "running", "cap", "new", "vegetarian"].includes(rule.type);
+  return ["recent", "running", "new", "vegetarian", "leftovers"].includes(rule.type);
 }
 
 const counts = (from: number, to: number, unit: (n: number) => string) =>
@@ -61,32 +61,6 @@ export function RuleSheetContent({ rule, busy = false, onSave, onCancel }: RuleS
       );
       break;
     }
-    case "cap": {
-      const p = draft.params;
-      fields = (
-        <>
-          <FormField label="Of each">
-            <Select
-              aria-label="Of each"
-              options={ASKABLE_LAYERS.filter((l) => l.value !== "season")}
-              value={p.layer}
-              disabled={busy}
-              onValueChange={(layer) => set({ ...p, layer: layer as FacetLayer })}
-            />
-          </FormField>
-          <FormField label="At most">
-            <Select
-              aria-label="At most"
-              options={counts(1, 7, (n) => (n === 1 ? "Once a week" : n === 2 ? "Twice a week" : `${n} times a week`))}
-              value={String(p.max)}
-              disabled={busy}
-              onValueChange={(v) => set({ ...p, max: Number(v) })}
-            />
-          </FormField>
-        </>
-      );
-      break;
-    }
     case "new": {
       const p = draft.params;
       fields = (
@@ -117,6 +91,21 @@ export function RuleSheetContent({ rule, busy = false, onSave, onCancel }: RuleS
       );
       break;
     }
+  }
+
+  if (draft.type === "leftovers") {
+    const p = draft.params;
+    fields = (
+      <FormField label="Serves at least" description="Enough for the night and the leftovers. A recipe that doesn't say how many it serves gets nothing.">
+        <Select
+          aria-label="Serves at least"
+          options={counts(2, 12, (n) => `${n} people`)}
+          value={String(p.servings)}
+          disabled={busy}
+          onValueChange={(v) => set({ ...p, servings: Number(v) })}
+        />
+      </FormField>
+    );
   }
 
   const empty = draft.type === "running" && draft.params.layers.length === 0;

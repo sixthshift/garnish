@@ -10,8 +10,12 @@ import { ConfirmDialog } from "../../../../../components/ui/ConfirmDialog";
 import { slotPool } from "../../../../../domain/plan/plan";
 import {
   type DayTemplate,
+  DEFAULT_DISLIKED,
   DEFAULT_LIKED,
+  describeLimit,
   describeRule,
+  type Limit,
+  layerWord,
   MAX_POINTS,
   type OverdueParams,
   type PlanRuleSettings,
@@ -22,6 +26,7 @@ import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 import { DaySheet } from "../planner/DaySheet";
+import { LimitSheet } from "../planner/LimitSheet";
 import { ASKABLE_LAYERS, mustRules, RULE_NAMES, valueLabel, WEEKDAY_NAMES, weekOptions } from "../planner/labels";
 import { PointsField } from "../planner/PointsField";
 import { RhythmSheet } from "../planner/RhythmSheet";
@@ -52,6 +57,8 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
   const [day, setDay] = useState<number | null>(null);
   const [editing, setEditing] = useState<EditableRule | null>(null);
   const [addingRhythm, setAddingRhythm] = useState(false);
+  // A limit being edited, by its place in the list; null for a new one.
+  const [limitAt, setLimitAt] = useState<{ index: number | null } | null>(null);
   const [busy, setBusy] = useState(false);
   const [resetting, setResetting] = useState(false);
 
@@ -86,6 +93,14 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
   const saveOverdue = (params: OverdueParams) => write({ type: "overdue", params }, "Could not save how what is due comes back");
 
   const liked = rule("liked");
+  const cap = rule("cap");
+  const disliked = rule("disliked");
+  const leftovers = rule("leftovers");
+  const limits = cap.params.limits;
+  // The limits are one rule, always on; each limit has its own switch (row 269).
+  const saveLimits = (next: Limit[], failure = "Could not save the limit") => write({ type: "cap", params: { limits: next }, enabled: true }, failure);
+  // Whether any night of Your week is a leftovers night, for the leftovers rule to say so when none is.
+  const hasLeftoversNight = template.enabled && template.params.days.some((d) => !d.plan && /leftover/i.test(d.text));
 
   const settings = (
     <div className="flex min-w-0 flex-col gap-6">
@@ -103,50 +118,61 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
         title="Rules"
         lead="Every rule is worth points. A rule broken costs its points, so it is broken only when nothing that keeps it scores higher; the extras add a little. The week with the most points wins."
       >
-        {mustRules(rules).map((r) => (
-          <SettingRow
-            key={r.type}
-            label={RULE_NAMES[r.type]}
-            description={
-              r.type !== "template"
-                ? describeRule(r)
-                : r.enabled
-                  ? "Each night as set in Your week above."
-                  : "Off: every night is planned, and any recipe goes on any night."
-            }
-          >
-            <RuleControls
-              edit={
-                isEditable(r) && (
-                  <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${RULE_NAMES[r.type]}`} onClick={() => setEditing(r)}>
-                    Edit
-                  </Button>
-                )
-              }
-              points={
-                "points" in r.params && (
-                  <PointsField
-                    label={`${RULE_NAMES[r.type]}: points when broken`}
-                    value={r.params.points}
-                    min={-MAX_POINTS}
-                    max={0}
-                    disabled={busy || !r.enabled}
-                    onChange={(points) =>
-                      void write({ type: r.type, params: { ...r.params, points } } as Parameters<typeof write>[0], "Could not save the points")
-                    }
-                  />
-                )
+        {mustRules(rules).map((r) =>
+          r.type === "cap" ? (
+            <LimitRows
+              key="cap"
+              limits={limits}
+              busy={busy}
+              onEdit={(index) => setLimitAt({ index })}
+              onAdd={() => setLimitAt({ index: null })}
+              onChange={(next) => void saveLimits(next)}
+            />
+          ) : (
+            <SettingRow
+              key={r.type}
+              label={RULE_NAMES[r.type]}
+              description={
+                r.type !== "template"
+                  ? describeRule(r)
+                  : r.enabled
+                    ? "Each night as set in Your week above."
+                    : "Off: every night is planned, and any recipe goes on any night."
               }
             >
-              <RuleSwitch
-                label={RULE_NAMES[r.type]}
-                checked={r.enabled}
-                disabled={busy}
-                onChange={(enabled) => void write({ type: r.type, enabled }, "Could not change the rule")}
-              />
-            </RuleControls>
-          </SettingRow>
-        ))}
+              <RuleControls
+                edit={
+                  isEditable(r) && (
+                    <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${RULE_NAMES[r.type]}`} onClick={() => setEditing(r)}>
+                      Edit
+                    </Button>
+                  )
+                }
+                points={
+                  "points" in r.params && (
+                    <PointsField
+                      label={`${RULE_NAMES[r.type]}: points when broken`}
+                      value={r.params.points}
+                      min={-MAX_POINTS}
+                      max={0}
+                      disabled={busy || !r.enabled}
+                      onChange={(points) =>
+                        void write({ type: r.type, params: { ...r.params, points } } as Parameters<typeof write>[0], "Could not save the points")
+                      }
+                    />
+                  )
+                }
+              >
+                <RuleSwitch
+                  label={RULE_NAMES[r.type]}
+                  checked={r.enabled}
+                  disabled={busy}
+                  onChange={(enabled) => void write({ type: r.type, enabled }, "Could not change the rule")}
+                />
+              </RuleControls>
+            </SettingRow>
+          )
+        )}
         <SettingRow
           label={RULE_NAMES.overdue}
           description={
@@ -189,6 +215,32 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
             </SettingRow>
           );
         })}
+        <SettingRow label={RULE_NAMES.disliked} description="Points off, so a dish you didn't like comes back less often. It still comes back.">
+          <RuleControls
+            points={
+              <PointsField
+                label={`${RULE_NAMES.disliked}: points`}
+                value={disliked.params.points}
+                min={-MAX_POINTS}
+                max={0}
+                disabled={busy || !disliked.enabled}
+                onChange={(points) => void write({ type: "disliked", params: { points }, enabled: true }, "Could not save the points")}
+              />
+            }
+          >
+            <RuleSwitch
+              label={RULE_NAMES.disliked}
+              checked={disliked.enabled}
+              disabled={busy}
+              onChange={(enabled) =>
+                void write(
+                  { type: "disliked", params: disliked.params.points === 0 ? DEFAULT_DISLIKED : disliked.params, enabled },
+                  "Could not change the rule"
+                )
+              }
+            />
+          </RuleControls>
+        </SettingRow>
         {(
           [
             { type: "season", label: RULE_NAMES.season, description: "A recipe said for the season the night falls in." },
@@ -224,6 +276,44 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
             </SettingRow>
           );
         })}
+        <SettingRow
+          label={RULE_NAMES.leftovers}
+          description={`The night before a night off called leftovers in Your week, a recipe that serves ${leftovers.params.servings} or more.${
+            hasLeftoversNight ? "" : " No night off is called leftovers yet."
+          }`}
+        >
+          <RuleControls
+            edit={
+              <Button
+                type="button"
+                variant="outline"
+                intent="neutral"
+                size="sm"
+                aria-label={`Edit ${RULE_NAMES.leftovers}`}
+                onClick={() => setEditing(leftovers)}
+              >
+                Edit
+              </Button>
+            }
+            points={
+              <PointsField
+                label={RULE_NAMES.leftovers}
+                value={leftovers.params.points}
+                min={0}
+                max={MAX_POINTS}
+                disabled={busy || !leftovers.enabled}
+                onChange={(points) => void write({ type: "leftovers", params: { ...leftovers.params, points }, enabled: true }, "Could not save the points")}
+              />
+            }
+          >
+            <RuleSwitch
+              label={RULE_NAMES.leftovers}
+              checked={leftovers.enabled}
+              disabled={busy}
+              onChange={(enabled) => void write({ type: "leftovers", enabled }, "Could not change the rule")}
+            />
+          </RuleControls>
+        </SettingRow>
       </SettingsPanel>
 
       <SettingsPanel
@@ -343,6 +433,28 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
           onSave={(next) => void write(next, "Could not save the rule").then((ok) => ok && setEditing(null))}
         />
       )}
+      {limitAt !== null && (
+        <LimitSheet
+          open
+          index={limitAt.index}
+          limit={limitAt.index === null ? null : (limits[limitAt.index] ?? null)}
+          busy={busy}
+          onCancel={() => setLimitAt(null)}
+          onRemove={
+            limitAt.index === null
+              ? undefined
+              : () =>
+                  void saveLimits(
+                    limits.filter((_, i) => i !== limitAt.index),
+                    "Could not remove the limit"
+                  ).then((ok) => ok && setLimitAt(null))
+          }
+          onSave={(limit) => {
+            const next = limitAt.index === null ? [...limits, limit] : limits.map((l, i) => (i === limitAt.index ? limit : l));
+            void saveLimits(next).then((ok) => ok && setLimitAt(null));
+          }}
+        />
+      )}
       {addingRhythm && (
         <RhythmSheet
           busy={busy}
@@ -392,7 +504,63 @@ function Count({ n, to, label }: { n: number; to?: { week?: string[]; shelf?: "t
   );
 }
 
-/** A rule's switch at the end of its row: every rule can be turned off. */
+/**
+ * The limits (decisions.md row 269), a row each in the rules' list: what it
+ * limits, its Edit, its points when broken and its switch; then a row to add
+ * another. Each change writes the whole list.
+ */
+function LimitRows({
+  limits,
+  busy,
+  onEdit,
+  onAdd,
+  onChange,
+}: {
+  limits: readonly Limit[];
+  busy: boolean;
+  onEdit: (index: number) => void;
+  onAdd: () => void;
+  onChange: (next: Limit[]) => void;
+}) {
+  const set = (index: number, patch: Partial<Limit>) => onChange(limits.map((l, i) => (i === index ? { ...l, ...patch } : l)));
+  return (
+    <>
+      {limits.map((limit, i) => {
+        const line = describeLimit(limit, layerWord);
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a limit has no id; its place in the list is what an edit writes to.
+          <SettingRow key={i} label={line} description="A limit, counted Monday to Sunday.">
+            <RuleControls
+              edit={
+                <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${line}`} onClick={() => onEdit(i)}>
+                  Edit
+                </Button>
+              }
+              points={
+                <PointsField
+                  label={`${line}: points when broken`}
+                  value={limit.points}
+                  min={-MAX_POINTS}
+                  max={0}
+                  disabled={busy || !limit.enabled}
+                  onChange={(points) => set(i, { points })}
+                />
+              }
+            >
+              <RuleSwitch label={line} checked={limit.enabled} disabled={busy} onChange={(enabled) => set(i, { enabled })} />
+            </RuleControls>
+          </SettingRow>
+        );
+      })}
+      <SettingRow label="A limit of your own" description="No cuisine more than twice a week; beef or lamb at most twice; no barbecue at all.">
+        <Button type="button" variant="outline" intent="neutral" size="sm" disabled={busy || limits.length >= 20} onClick={onAdd}>
+          Add a limit
+        </Button>
+      </SettingRow>
+    </>
+  );
+}
+
 /**
  * A rule's controls in three fixed columns, so every row's points sit in one
  * line down the list: its Edit (or nothing), its points, its switch.

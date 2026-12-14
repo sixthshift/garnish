@@ -17,7 +17,7 @@ export const FRESH_AISLES = ["Fruit & veg", "Dairy & eggs", "Deli", "Bakery"] as
 
 export type PlanRepos = {
   plan: Pick<PlanRepository, "between">;
-  recipes: Pick<RecipeRepository, "query" | "foodsByRecipe" | "addedOn">;
+  recipes: Pick<RecipeRepository, "query" | "foodsByRecipe" | "addedOn" | "servingsByRecipe">;
   timeline: Pick<TimelineRepository, "cooksSince">;
 };
 
@@ -30,7 +30,8 @@ export function planRecipes(
   summaries: readonly RecipeSummary[],
   foods: ReadonlyMap<string, readonly string[]>,
   added: ReadonlyMap<string, string>,
-  today: string
+  today: string,
+  servings: ReadonlyMap<string, number> = new Map()
 ): PlanRecipe[] {
   return slotPool(summaries, "dinner").map((summary) => ({
     id: summary.id,
@@ -42,6 +43,7 @@ export function planRecipes(
     lastMade: summary.lastMade?.slice(0, 10) ?? null,
     foods: foods.get(summary.id) ?? [],
     added: added.get(summary.id) ?? today,
+    servings: servings.get(summary.id) ?? null,
   }));
 }
 
@@ -51,7 +53,7 @@ export function planInputFrom(repos: PlanRepos, monday: string, today: string, r
   return {
     monday,
     today,
-    recipes: planRecipes(repos.recipes.query(), repos.recipes.foodsByRecipe(FRESH_AISLES), repos.recipes.addedOn(), today),
+    recipes: planRecipes(repos.recipes.query(), repos.recipes.foodsByRecipe(FRESH_AISLES), repos.recipes.addedOn(), today, repos.recipes.servingsByRecipe()),
     entries: repos.plan.between(since, shiftDate(monday, 6)),
     cooks: repos.timeline.cooksSince(since),
     rules,

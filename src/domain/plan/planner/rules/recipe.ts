@@ -21,6 +21,8 @@ export type PlanRecipe = {
   foods: readonly string[];
   /** The day it was added, `YYYY-MM-DD`: a recipe never made is counted from here. */
   added: string;
+  /** How many it serves, as written; absent or null when the recipe does not say. */
+  servings?: number | null;
 };
 
 /** Each recipe's latest day eaten, from the history and the cook log's last date, read once a snapshot. */

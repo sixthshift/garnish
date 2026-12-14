@@ -621,6 +621,18 @@ export function recipeRepository(db: Database) {
     },
 
     /** The day each recipe was added, `YYYY-MM-DD`: when the planner starts counting a recipe never made (decisions.md row 264). */
+    /** Each recipe's servings as written, for the planner's leftovers rule; a recipe that does not say (0) is left out. */
+    servingsByRecipe(): Map<string, number> {
+      return new Map(
+        dz
+          .select({ id: recipe.id, servings: recipe.servings })
+          .from(recipe)
+          .all()
+          .filter((row) => row.servings > 0)
+          .map((row) => [row.id, row.servings])
+      );
+    },
+
     addedOn(): Map<string, string> {
       return new Map(
         dz

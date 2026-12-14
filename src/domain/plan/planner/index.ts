@@ -21,13 +21,16 @@ export {
   rulesFrom,
   rulesWithDefaults,
 } from "./rules";
-export { DEFAULT_LIKED } from "./rules/liked";
+export { DEFAULT_LEFTOVERS, isLeftoversNight } from "./rules/leftovers";
+export { DEFAULT_DISLIKED, DEFAULT_LIKED } from "./rules/liked";
 export type { OverdueParams } from "./rules/overdue";
 export { autoWeeks, overduePoints, rhythmOf } from "./rules/overdue";
 export { MAX_POINTS } from "./rules/penalty";
 export type { PlanRecipe } from "./rules/recipe";
 export type { DayTemplate, TemplateParams } from "./rules/template";
-export { DEFAULT_TEMPLATE, describeDay, WEEKDAY_NAMES } from "./rules/template";
+export { DEFAULT_TEMPLATE, describeDay, layerWord, WEEKDAY_NAMES } from "./rules/template";
+export type { Limit } from "./rules/variety";
+export { DEFAULT_LIMIT, describeLimit } from "./rules/variety";
 export type { SimulationInput, SimulationReport } from "./simulate";
 export { simulate, simulationLines } from "./simulate";
 export type { ChosenNightFact, NightChoice, NightOff, PlanEntryFact, PlanInput, PlannedWeek } from "./week";

@@ -424,7 +424,13 @@ describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
     expect(html).toMatch(/aria-label="Not two weeks running: points when broken"[^>]*value="-800"/);
     expect(html).toMatch(/aria-label="Not two nights running: points when broken"[^>]*value="-500"/);
     expect(html).toContain('aria-label="Edit Not two nights running"');
-    expect(html).toContain("No cuisine more than twice a week.");
+    // Each limit a row of its own, with a row to add another (row 269).
+    expect(html).toMatch(/aria-label="Each cuisine at most twice a week: points when broken"[^>]*value="-500"/);
+    expect(html).toContain('aria-label="Edit Each cuisine at most twice a week"');
+    expect(html).toContain("Add a limit");
+    expect(html).toMatch(/aria-label="Rated two or less: points"[^>]*value="-100"/);
+    expect(html).toMatch(/aria-label="Cook extra before leftovers"[^>]*value="100"/);
+    expect(html).toContain("No night off is called leftovers yet.");
     expect(html).toContain(">0 to 500<");
     expect(html).not.toContain('aria-label="Move ');
     // Every rule can be switched off, the week and what is due among them.
@@ -437,6 +443,9 @@ describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
       "Rated four or more",
       "In season",
       "Shared fresh food",
+      "Each cuisine at most twice a week",
+      "Rated two or less",
+      "Cook extra before leftovers",
     ]) {
       expect(html).toMatch(new RegExp(`role="switch"[^>]*aria-label="${name}"`));
     }

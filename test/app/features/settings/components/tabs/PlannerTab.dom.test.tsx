@@ -154,12 +154,93 @@ test("with a day's sheet open, pressing another day shows that day's settings, n
 test("with a rule's sheet open, pressing another rule's Edit shows that rule's settings", async () => {
   const user = userEvent.setup();
   await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
-  await user.click(screen.getByRole("button", { name: "Edit A cuisine at most so often" }));
-  await screen.findByRole("dialog", { name: "Edit A cuisine at most so often" });
+  await user.click(screen.getByRole("button", { name: "Edit Not two nights running" }));
+  await screen.findByRole("dialog", { name: "Edit Not two nights running" });
   await user.click(screen.getByRole("button", { name: "Edit New recipes" }));
   const sheet = await screen.findByRole("dialog", { name: "Edit New recipes" });
   await user.click(within(sheet).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
   // New recipes' own settings are saved, not the cuisine cap's under its name.
   expect((rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: unknown }])[0].data).toMatchObject({ type: "new", params: { max: 2, points: -500 } });
+});
+
+test("a limit is added in its sheet, beside the one there was: beef or lamb at most once, the list written whole (row 269)", async () => {
+  const user = userEvent.setup();
+  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
+  await user.click(screen.getByRole("button", { name: "Add a limit" }));
+  const sheet = await screen.findByRole("dialog", { name: "Add a limit" });
+  await user.click(within(sheet).getByRole("combobox", { name: "Kind" }));
+  await user.click(await screen.findByRole("option", { name: "Main ingredient" }));
+  await user.click(within(sheet).getByRole("checkbox", { name: "Beef" }));
+  await user.click(within(sheet).getByRole("checkbox", { name: "Lamb" }));
+  await user.click(within(sheet).getByRole("combobox", { name: "At most" }));
+  await user.click(await screen.findByRole("option", { name: "Once a week" }));
+  await user.click(within(sheet).getByRole("button", { name: "Add" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
+  expect(rpc.updatePlanRule.mock.calls[0]).toEqual([
+    {
+      data: {
+        type: "cap",
+        enabled: true,
+        params: {
+          limits: [
+            { layer: "cuisine", values: [], max: 2, points: -500, enabled: true },
+            { layer: "mainIngredient", values: ["beef", "lamb"], max: 1, points: -500, enabled: true },
+          ],
+        },
+      },
+    },
+  ]);
+});
+
+test("a limit's switch, points and Remove each write the list with that limit alone changed", async () => {
+  const user = userEvent.setup();
+  const two = DEFAULT_PLAN_RULES.map((r) =>
+    r.type === "cap"
+      ? {
+          ...r,
+          params: {
+            limits: [
+              { layer: "cuisine" as const, values: [], max: 2, points: -500, enabled: true },
+              { layer: "method" as const, values: ["bbq"], max: 0, points: -900, enabled: true },
+            ],
+          },
+        }
+      : r
+  );
+  await renderInRouter(<PlannerTab rules={two} recipes={[]} />);
+  await user.click(screen.getByRole("switch", { name: "No bbq" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
+  expect(
+    (rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: { params: { limits: { enabled: boolean }[] } } }])[0].data.params.limits.map((l) => l.enabled)
+  ).toEqual([true, false]);
+  await user.click(screen.getByRole("button", { name: "Edit Each cuisine at most twice a week" }));
+  const sheet = await screen.findByRole("dialog", { name: "Edit the limit" });
+  await user.click(within(sheet).getByRole("button", { name: "Remove the limit" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
+  expect(rpc.updatePlanRule.mock.calls[1]).toEqual([
+    { data: { type: "cap", enabled: true, params: { limits: [{ layer: "method", values: ["bbq"], max: 0, points: -900, enabled: true }] } } },
+  ]);
+});
+
+test("cook extra before leftovers: how many it must serve is set in its sheet; rated two or less takes its points typed negative", async () => {
+  const user = userEvent.setup();
+  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
+  await user.click(screen.getByRole("button", { name: "Edit Cook extra before leftovers" }));
+  const sheet = await screen.findByRole("dialog", { name: "Edit Cook extra before leftovers" });
+  await user.click(within(sheet).getByRole("combobox", { name: "Serves at least" }));
+  await user.click(await screen.findByRole("option", { name: "8 people" }));
+  await user.click(within(sheet).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
+  expect((rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: unknown }])[0].data).toMatchObject({
+    type: "leftovers",
+    params: { servings: 8, points: 100 },
+  });
+
+  const disliked = screen.getByRole("textbox", { name: "Rated two or less: points" });
+  await user.clear(disliked);
+  await user.type(disliked, "-250");
+  await user.keyboard("{Enter}");
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
+  expect(rpc.updatePlanRule.mock.calls[1]).toEqual([{ data: { type: "disliked", params: { points: -250 }, enabled: true } }]);
 });

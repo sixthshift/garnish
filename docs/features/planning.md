@@ -49,7 +49,7 @@ Everything below is detail on that paragraph.
 | **A week** | Seven days, Monday first, empty days included. Every screen reads the plan a week at a time. | `plan.week(monday)`, `listPlanWeek` (`src/api/rpc/plan.ts`) |
 | **The week page** | The plan you look at and edit by hand. On a phone, a scrolling list of days; on a desktop, a board of this week and next beside a shelf of recipes. | `/plan`, `src/domain/plan/components/week/` (`mobile/PlanPhone.tsx`, `desktop/PlanBoard.tsx`) |
 | **Plan the week** | The two-step screen that fills a week's open nights. | `/plan/fill`, `src/domain/plan/pages/PlanFillPage.tsx`, `src/domain/plan/components/fill/` (`WeekStep.tsx`, `ReadyStep.tsx`, `fill.ts`) |
-| **The rules** | What the household has said a good week is: ten kinds, each on or off with its own settings and its points. | `plan_rule` (`043_plan_rule.sql`), `src/db/models/planner/`, `src/domain/plan/planner/rules/`, Settings › Planner (`src/app/features/settings/components/tabs/PlannerTab.tsx`) |
+| **The rules** | What the household has said a good week is: twelve kinds, each on or off with its own settings and its points. | `plan_rule` (`043_plan_rule.sql`), `src/db/models/planner/`, `src/domain/plan/planner/rules/`, Settings › Planner (`src/app/features/settings/components/tabs/PlannerTab.tsx`) |
 | **The template** | What each day of the week is: a weeknight or weekend night, maybe one kind of dish, maybe a time limit; or a night off with a line to write. | `rules/template.ts` |
 | **The chooser** | The part that picks the week: it tries whole weeks and keeps the best by the rules. It knows nothing about fish or beef; the rules do. | `src/domain/plan/planner/choose.ts` (`chooseWeek`, `judgeWeek`, `swapChoices`), `week.ts` (`planWeek`, `judgePlannedWeek`, `swapPlannedNight`) |
 | **What was eaten** | The plan's past dinners, and every Made this. | `history.ts` (`eatenFrom`) |
@@ -114,20 +114,22 @@ Its effort is capped (`DEFAULT_BUDGET`, about a third of a second at most). On a
 
 When the best week breaks a rule, it says so, with what it cost. A rule about one night ("−800 · Had it 4 days ago") is said under that night. A rule about the whole week ("−500 · One recipe not made yet over the 2 your rules take", "−1000 · 2 vegetarian nights short of the 2 your rules ask for") is said once, under the week (`scope: "week"` on the rule), and costs its penalty as many times as it is short or over (`times` on the verdict).
 
-### The ten rules
+### The rules
 
 | Rule | Kind | What it does | Default |
 |---|---|---|---|
 | Your week | points when broken | The template, above. | −2000 a night |
 | Not two weeks running | points when broken | Nothing eaten in the week before the Monday, the whole week; favourites not let back sooner unless said. | −800 a night |
 | Not two nights running | points when broken | No main ingredient (or other layers chosen) on two nights side by side, Sunday's beside the next Monday. | −500 a night |
-| A cuisine at most so often | points when broken | No cuisine more than twice a week. | −500 a night over |
+| At most so often | points when broken, a limit each | A list of limits, each its own rule with its own points and switch (`cap:0`, `cap:1` by place): of a kind, each value on its own ("each cuisine at most twice") or the values ticked counted together ("beef or lamb at most twice"), or none at all once something is ticked ("no bbq"). As many as the household adds in Settings, up to 20. | each cuisine at most twice, −500 a night over |
 | New recipes | points when broken, week | At most two recipes never made a week, so a big import does not fill a month. | −500 a recipe over |
 | Vegetarian nights | points when broken, week | At least two vegetarian (or vegan) nights. | off; −500 a night short |
 | Bring back what is due | points | How overdue, above. | +100 when due |
 | In season | points | A recipe said for this season, Southern Hemisphere. | +25 |
 | Favourites and high ratings | points | A favourite; or, not a favourite, rated four and over. | +50; +25 |
 | Shared fresh food | points | Shares a food from Fruit & veg, Dairy & eggs, Deli or Bakery with another night, once however many. A food in more than a quarter of the library (onion, garlic) counts for nothing. | +25 |
+| Rated two or less | points | A recipe rated one or two stars; it comes back less often, never barred. | −100 |
+| Cook extra before leftovers | points | The night before a night off in Your week whose line says "leftovers", a recipe that serves at least six (as written; one that doesn't say gets nothing), so there is enough for the next night. | +100 |
 
 Each rule is a small function in `src/domain/plan/planner/rules/`; their defaults are `DEFAULT_PLAN_RULES` and how each reads as a sentence is `describeRule`. A rule with no row in `plan_rule` is its default, so nothing is seeded, and a row whose settings no longer read falls back to its default rather than failing the week (`rulesWithDefaults`).
 
@@ -423,7 +425,7 @@ An older backup's planner guide statements and planner model are read and not re
 - **The week is the unit.** Every read is seven days from a Monday. The server functions take that Monday as given: the pages and the MCP tool turn any date into its Monday first, but `listPlanWeek` and `addPlanWeekToShopping` called with a Wednesday read Wednesday to Tuesday.
 - **Plan the week fills nights without a dinner only.** An entry that names no meal is taken as the day's dinner, so a recipe added by hand for lunch without the Lunch chip keeps Plan the week off that day. Days already past are never offered.
 - **Plan the week sets one head count for its whole run.** A single entry is changed afterwards with its **Servings…**.
-- **The rules are fixed in code.** The household switches, sets and orders them; a new kind of rule is a code change.
+- **The rules are fixed in code.** The household switches and sets them, and adds its own limits; a new kind of rule is a code change.
 - **Nothing runs by itself yet.** The same chooser could plan a week on a schedule (scope.md, Later).
 - **One plan for the household**, with no owner (rows 6 and 71).
 
@@ -454,7 +456,7 @@ src/domain/plan/planner/                the planner (no IO)
   choose.ts                             chooseWeek, compareWeeks, judgeWeek, swapChoices
   history.ts                            eatenFrom, lastEaten, the date helpers
   week.ts                               openNights, snapshotFor, planWeek, judgePlannedWeek, swapPlannedNight
-  rules/                                the ten rules and once a week; index.ts: DEFAULT_PLAN_RULES,
+  rules/                                the twelve rules and once a week; index.ts: DEFAULT_PLAN_RULES,
                                         rulesFrom, rulesWithDefaults, describeRule
   readiness.ts                          what the planner sees
   simulate.ts                           simulate, simulationLines

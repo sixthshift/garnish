@@ -55,6 +55,7 @@ The week is planned by a deterministic chooser over rules that see the whole wee
 - [x] **M54.13 Every rule is points.** The household's must rules each cost a penalty when broken (Your week 20, not two weeks running 8, the rest 5), set beside the rule in one list in Settings › Planner; once a week stays absolute; no order to set (row 267).
 - [x] **M54.14 Every rule switchable; points in hundreds.** A switch on every rule, the week and what is due among them; overdue 100 for a dish due, extras 25 and 50, penalties 500 to 2000, no decimals (row 267).
 - [x] **M54.15 Signed points.** A broken rule's points stored and typed negative (`params.points`, −2000 to 0), no sign drawn beside a field; migration 045 converts saved penalties (row 268).
+- [x] **M54.16 Three more rules.** Limits as a list (`cap:<i>`, each with points, switch and Edit, added and removed in `LimitSheet`), rated two or less (−100), cook extra before leftovers (+100, serves 6 or more, the night before a night off called leftovers); migration 046 (row 269).
 
 ## M53 The Library (decisions.md row 231)
 
@@ -103,4 +104,5 @@ date        task   result  commit   model  notes
 2026-12-14  M54.13 done    (this)   opus   row 267: MustRule.penalty (params.penalty, rules/penalty.ts), MustVerdict.times for count rules; the chooser takes penalties off the total and bounds them as incurred; brute force 200 weeks with random penalties; Settings one Rules list with PenaltySelect, no reorder; Plan the week says "−8 · Had it 4 days ago". Your week raised to 20 after the walkthrough's fish Friday went to stir-fry at 10. Simulator: prod unchanged, 150 × 26 at 92%
 2026-12-14  M54.14 done    (this)   opus   RuleSwitch on every row (the liked pair each switching its own points); overduePoints × 100 in 25s, extras 0–200 in 25s, penalties 25–2000 in 25s; the simulator's due back to rhythms; stored rows on the old scale fail the new schema and read as defaults. Prod and the walkthrough identical ×100
 2026-12-14  M54.15 done    (this)   opus   penalty params → signed `points` (penaltySchema −2000..0, default negative); build() negates into MustRule.penalty so the chooser is unchanged; PointsField takes min/max, accepts a leading - or −, no sign span; 045 json_set/json_remove migration with its test
+2026-12-14  M54.16 done    (this)   opus   cap params → {limits}, build() flatMaps one MustRule a switched-on limit; upgrade() in rulesWithDefaults reads the one-limit shape and pre-268 penalties; disliked and leftovers in rules/liked.ts and rules/leftovers.ts; PlanRecipe.servings via recipes.servingsByRecipe; 046 rebuilds plan_rule's CHECK; prod simulation unchanged
 ```

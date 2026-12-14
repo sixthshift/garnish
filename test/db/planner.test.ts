@@ -22,20 +22,28 @@ beforeEach(async () => {
 
 test("plan rules: every type at its default until set, then the row; reorder and reset", () => {
   expect(repo.planRules.list()).toEqual(DEFAULT_PLAN_RULES);
-  const capped = repo.planRules.update("cap", { params: { layer: "cuisine", max: 3, points: -500 } });
-  expect(capped.find((r) => r.type === "cap")).toEqual({ type: "cap", params: { layer: "cuisine", max: 3, points: -500 }, enabled: true, position: 3 });
+  const capped = repo.planRules.update("cap", { params: { limits: [{ layer: "cuisine", values: [], max: 3, points: -500, enabled: true }] } });
+  expect(capped.find((r) => r.type === "cap")).toEqual({
+    type: "cap",
+    params: { limits: [{ layer: "cuisine", values: [], max: 3, points: -500, enabled: true }] },
+    enabled: true,
+    position: 3,
+  });
   const off = repo.planRules.update("season", { enabled: false });
   expect(off.find((r) => r.type === "season")?.enabled).toBe(false);
-  expect(off.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3, points: -500 });
+  expect(off.find((r) => r.type === "cap")?.params).toEqual({ limits: [{ layer: "cuisine", values: [], max: 3, points: -500, enabled: true }] });
   const moved = repo.planRules.reorder(["cap", "template"]);
   expect(moved.map((r) => r.type).slice(0, 3)).toEqual(["cap", "template", "recent"]);
-  expect(moved.find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 3, points: -500 });
+  expect(moved.find((r) => r.type === "cap")?.params).toEqual({ limits: [{ layer: "cuisine", values: [], max: 3, points: -500, enabled: true }] });
   expect(repo.planRules.reset()).toEqual(DEFAULT_PLAN_RULES);
 });
 
 test("plan rules: a row stored before rules had points when broken reads with the type's default, its own settings kept (row 267)", () => {
   db.run('INSERT INTO plan_rule (type, position, params, enabled) VALUES (\'cap\', 3, \'{"layer":"cuisine","max":1}\', 1)');
-  expect(repo.planRules.list().find((r) => r.type === "cap")?.params).toEqual({ layer: "cuisine", max: 1, points: -500 });
+  // Read as a list of one limit (row 269), its points the default.
+  expect(repo.planRules.list().find((r) => r.type === "cap")?.params).toEqual({
+    limits: [{ layer: "cuisine", values: [], max: 1, points: -500, enabled: true }],
+  });
 });
 
 test("plan rules: a stored row whose settings no longer read takes the default settings, keeping its switch and place", () => {

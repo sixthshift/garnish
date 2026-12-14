@@ -9,8 +9,10 @@ import {
   dinnersPerWeek,
   type MustRule,
   type PlanRecipe,
+  planRuleSchema,
   rhythmOf,
   rulesFrom,
+  rulesWithDefaults,
   type ScoreRule,
   type Snapshot,
   type TemplateParams,
@@ -129,19 +131,21 @@ test("rulesFrom puts once a week first, then the switched-on rules in their orde
     "template",
     "recent",
     "running",
-    "cap",
+    "cap:0",
     "new",
     "overdue",
     "season",
     "liked",
     "shared",
+    "disliked",
+    "leftovers",
   ]);
   const reordered = DEFAULT_PLAN_RULES.map((r) => (r.type === "template" ? { ...r, enabled: false } : r.type === "cap" ? { ...r, position: 0.5 } : r));
   expect(
     rulesFrom(reordered)
       .map((r) => r.id)
       .slice(0, 3)
-  ).toEqual(["once", "cap", "recent"]);
+  ).toEqual(["once", "cap:0", "recent"]);
 });
 
 test("not again so soon: anything in the whole week before, last Monday included; a favourite too unless let back", () => {
@@ -160,7 +164,7 @@ test("not again so soon: anything in the whole week before, last Monday included
 test("variety: no main ingredient two nights running, Sunday's beside Monday; a cuisine at most twice", () => {
   const rules = rulesFrom(DEFAULT_PLAN_RULES);
   const running = rules.find((r) => r.id === "running") as MustRule<PlanRecipe>;
-  const cap = rules.find((r) => r.id === "cap") as MustRule<PlanRecipe>;
+  const cap = rules.find((r) => r.id === "cap:0") as MustRule<PlanRecipe>;
   const ragu = planRecipe("Ragu", { facets: { mainIngredient: ["beef"], cuisine: ["italian"] } });
   const stew = planRecipe("Stew", { facets: { mainIngredient: ["beef"] } });
   const pasta = planRecipe("Pasta", { facets: { cuisine: ["italian"] } });
@@ -248,7 +252,9 @@ test("the extras: in season by the Southern Hemisphere, a favourite or a high ra
   expect((heavier.judge as Judge)(planRecipe("Fave", { favourite: true }), night(MON), view())).toEqual({ points: 100, reason: "A favourite" });
   expect((heavier.judge as Judge)(planRecipe("Good", { rating: 5 }), night(MON), view())).toBeNull();
   expect(describeRule({ type: "liked", params: { favourite: 50, rated: 0 } })).toBe("A favourite: +50; rated four or more: nothing.");
-  expect(describeRule({ type: "cap", params: { layer: "cuisine", max: 2, points: -500 } })).toBe("No cuisine more than twice a week.");
+  expect(describeRule({ type: "cap", params: { limits: [{ layer: "cuisine", values: [], max: 2, points: -500, enabled: true }] } })).toBe(
+    "Each cuisine at most twice a week."
+  );
 });
 
 test("shared food: what most of the library uses (onion) counts for nothing", () => {
@@ -266,4 +272,86 @@ test("shared food: what most of the library uses (onion) counts for nothing", ()
     points: 25,
     reason: "Shares the coriander with Larb",
   });
+});
+
+// --- More rules (decisions.md row 269) ---------------------------------------
+
+test("limits: as many as set, each its own rule with its own points; values named count together, and none at all can be asked", () => {
+  const limits = [
+    { layer: "cuisine" as const, values: [], max: 2, points: -500, enabled: true },
+    { layer: "mainIngredient" as const, values: ["beef", "lamb"], max: 1, points: -300, enabled: true },
+    { layer: "method" as const, values: ["bbq"], max: 0, points: -900, enabled: true },
+    { layer: "cuisine" as const, values: ["thai"], max: 1, points: -100, enabled: false },
+  ];
+  const base = DEFAULT_PLAN_RULES.find((r) => r.type === "cap")!;
+  const rules = rulesFrom([{ ...base, params: { limits } } as typeof base]) as MustRule<PlanRecipe>[];
+  // The one switched off is no rule; the others keep their place in the list as their id.
+  expect(rules.map((r) => [r.id, r.penalty])).toEqual([
+    ["once", undefined],
+    ["cap:0", 500],
+    ["cap:1", 300],
+    ["cap:2", 900],
+  ]);
+  const [, , redMeat, fried] = rules;
+  const ragu = planRecipe("Ragu", { facets: { mainIngredient: ["beef"] } });
+  const shoulder = planRecipe("Shoulder", { facets: { mainIngredient: ["lamb"] } });
+  const oneBeef = view({ others: [{ slot: night("2026-12-15"), recipe: ragu }] });
+  expect(redMeat!.judge(shoulder, night("2026-12-17"), oneBeef)).toEqual({ allowed: false, reason: "Lamb: twice this week" });
+  expect(redMeat!.judge(planRecipe("Dal"), night("2026-12-17"), oneBeef)).toBeNull();
+  expect(redMeat!.judge(shoulder, night("2026-12-17"), view())).toBeNull();
+  expect(fried!.judge(planRecipe("Snags", { facets: { method: ["bbq"] } }), night(MON), view())).toEqual({
+    allowed: false,
+    reason: "Bbq: once this week",
+  });
+  expect(describeRule({ type: "cap", params: { limits } })).toBe(
+    "Each cuisine at most twice a week; Beef or lamb at most once a week; No bbq; Thai at most once a week."
+  );
+});
+
+test("limits: one stored before there could be several reads as a list of one, its points, most and switch kept", () => {
+  const read = rulesWithDefaults([
+    { type: "cap", params: { layer: "mainIngredient", max: 3, points: -200 }, enabled: false, position: 3 },
+    { type: "recent", params: { weeks: 2, favourites: true, penalty: 300 }, enabled: true, position: 1 },
+  ]);
+  expect(read.find((r) => r.type === "cap")).toMatchObject({
+    params: { limits: [{ layer: "mainIngredient", values: [], max: 3, points: -200, enabled: false }] },
+    enabled: true,
+  });
+  // A positive penalty from before row 268 reads as its negative points.
+  expect(read.find((r) => r.type === "recent")?.params).toEqual({ weeks: 2, favourites: true, points: -300 });
+  // A limit of none needs something named: "no cuisine at all" is not a limit.
+  const base = DEFAULT_PLAN_RULES.find((r) => r.type === "cap")!;
+  expect(planRuleSchema.safeParse({ type: "cap", params: { limits: [{ layer: "cuisine", values: [], max: 0 }] } }).success).toBe(false);
+  expect(planRuleSchema.safeParse({ type: "cap", params: { limits: [{ layer: "cuisine", values: ["nonsense"], max: 1 }] } }).success).toBe(false);
+  expect(base.params).toEqual({ limits: [{ layer: "cuisine", values: [], max: 2, points: -500, enabled: true }] });
+});
+
+test("rated two or less: its points off, a rating of none or three and up nothing", () => {
+  const disliked = rule<ScoreRule<PlanRecipe>>("disliked");
+  expect(disliked.judge(planRecipe("Meh", { rating: 2 }), night(MON), view())).toEqual({ points: -100, reason: "Rated 2" });
+  expect(disliked.judge(planRecipe("Bad", { rating: 1 }), night(MON), view())).toEqual({ points: -100, reason: "Rated 1" });
+  expect(disliked.judge(planRecipe("Fine", { rating: 3 }), night(MON), view())).toBeNull();
+  expect(disliked.judge(planRecipe("Unrated", { rating: 0 }), night(MON), view())).toBeNull();
+  expect(disliked.judge(planRecipe("Never", { rating: null }), night(MON), view())).toBeNull();
+  expect(rule<ScoreRule<PlanRecipe>>("disliked", { points: -400 }).judge(planRecipe("Meh", { rating: 2 }), night(MON), view())?.points).toBe(-400);
+});
+
+test("cook extra before leftovers: the night before a night off called leftovers, a recipe that serves enough", () => {
+  // Thursday is leftovers; Saturday is a night off for something else.
+  const days = DEFAULT_TEMPLATE.days.map((d, i) =>
+    i === 3 ? { ...d, plan: false, text: "Leftovers" } : i === 5 ? { ...d, plan: false, text: "Out for dinner" } : d
+  );
+  const stored = DEFAULT_PLAN_RULES.map((r) => (r.type === "template" ? { ...r, params: { ...r.params, days } } : r));
+  const leftovers = rulesFrom(stored).find((r) => r.id === "leftovers") as ScoreRule<PlanRecipe>;
+  const curry = planRecipe("Curry", { servings: 8 });
+  const wednesday = night("2026-12-16");
+  expect(leftovers.judge(curry, wednesday, view())).toEqual({ points: 100, reason: "Serves 8, for Thursday's leftovers" });
+  expect(leftovers.judge(planRecipe("For two", { servings: 2 }), wednesday, view())).toBeNull();
+  expect(leftovers.judge(planRecipe("Unsaid"), wednesday, view())).toBeNull();
+  // Not before a night off that isn't leftovers, nor on any other night.
+  expect(leftovers.judge(curry, night("2026-12-18"), view())).toBeNull();
+  expect(leftovers.judge(curry, night(MON), view())).toBeNull();
+  // With Your week off every night is planned: there is no leftovers night.
+  const off = stored.map((r) => (r.type === "template" ? { ...r, enabled: false } : r));
+  expect((rulesFrom(off).find((r) => r.id === "leftovers") as ScoreRule<PlanRecipe>).judge(curry, wednesday, view())).toBeNull();
 });
