@@ -4,7 +4,7 @@ import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Select } from "@sixthshift/design-system/select";
 import { Switch } from "@sixthshift/design-system/switch";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { resetPlanRules, updatePlanRule } from "../../../../../api/rpc/planner";
 import { ConfirmDialog } from "../../../../../components/ui/ConfirmDialog";
 import { slotPool } from "../../../../../domain/plan/plan";
@@ -115,27 +115,36 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
                   : "Off: every night is planned, and any recipe goes on any night."
             }
           >
-            {"points" in r.params && (
-              <PointsField
-                label={`${RULE_NAMES[r.type]}: points when broken`}
-                value={r.params.points}
-                min={-MAX_POINTS}
-                max={0}
-                disabled={busy || !r.enabled}
-                onChange={(points) => void write({ type: r.type, params: { ...r.params, points } } as Parameters<typeof write>[0], "Could not save the points")}
+            <RuleControls
+              edit={
+                isEditable(r) && (
+                  <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${RULE_NAMES[r.type]}`} onClick={() => setEditing(r)}>
+                    Edit
+                  </Button>
+                )
+              }
+              points={
+                "points" in r.params && (
+                  <PointsField
+                    label={`${RULE_NAMES[r.type]}: points when broken`}
+                    value={r.params.points}
+                    min={-MAX_POINTS}
+                    max={0}
+                    disabled={busy || !r.enabled}
+                    onChange={(points) =>
+                      void write({ type: r.type, params: { ...r.params, points } } as Parameters<typeof write>[0], "Could not save the points")
+                    }
+                  />
+                )
+              }
+            >
+              <RuleSwitch
+                label={RULE_NAMES[r.type]}
+                checked={r.enabled}
+                disabled={busy}
+                onChange={(enabled) => void write({ type: r.type, enabled }, "Could not change the rule")}
               />
-            )}
-            {isEditable(r) && (
-              <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${RULE_NAMES[r.type]}`} onClick={() => setEditing(r)}>
-                Edit
-              </Button>
-            )}
-            <RuleSwitch
-              label={RULE_NAMES[r.type]}
-              checked={r.enabled}
-              disabled={busy}
-              onChange={(enabled) => void write({ type: r.type, enabled }, "Could not change the rule")}
-            />
+            </RuleControls>
           </SettingRow>
         ))}
         <SettingRow
@@ -146,13 +155,14 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
               : "Off: no dish scores for being due, so nothing comes round on its own."
           }
         >
-          <span className="text-sm tabular-nums text-fg-subtle">0 to 500</span>
-          <RuleSwitch
-            label={RULE_NAMES.overdue}
-            checked={overdue.enabled}
-            disabled={busy}
-            onChange={(enabled) => void write({ type: "overdue", enabled }, "Could not change the rule")}
-          />
+          <RuleControls points={<span className="block text-right text-sm tabular-nums text-fg-subtle">0 to 500</span>}>
+            <RuleSwitch
+              label={RULE_NAMES.overdue}
+              checked={overdue.enabled}
+              disabled={busy}
+              onChange={(enabled) => void write({ type: "overdue", enabled }, "Could not change the rule")}
+            />
+          </RuleControls>
         </SettingRow>
         {(
           [
@@ -171,8 +181,11 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
             );
           return (
             <SettingRow key={key} label={label} description={description}>
-              <PointsField label={label} value={on ? liked.params[key] : 0} min={0} max={MAX_POINTS} disabled={busy || !on} onChange={save} />
-              <RuleSwitch label={label} checked={on} disabled={busy} onChange={(next) => save(next ? DEFAULT_LIKED[key] : 0)} />
+              <RuleControls
+                points={<PointsField label={label} value={on ? liked.params[key] : 0} min={0} max={MAX_POINTS} disabled={busy || !on} onChange={save} />}
+              >
+                <RuleSwitch label={label} checked={on} disabled={busy} onChange={(next) => save(next ? DEFAULT_LIKED[key] : 0)} />
+              </RuleControls>
             </SettingRow>
           );
         })}
@@ -189,20 +202,25 @@ export function PlannerTab({ rules, recipes }: PlannerTabProps) {
           const r = rule(type);
           return (
             <SettingRow key={type} label={label} description={description}>
-              <PointsField
-                label={label}
-                min={0}
-                max={MAX_POINTS}
-                value={r.params.points}
-                disabled={busy || !r.enabled}
-                onChange={(points) => void write({ type, params: { points }, enabled: true }, "Could not save the points")}
-              />
-              <RuleSwitch
-                label={label}
-                checked={r.enabled}
-                disabled={busy}
-                onChange={(enabled) => void write({ type, enabled }, "Could not change the rule")}
-              />
+              <RuleControls
+                points={
+                  <PointsField
+                    label={label}
+                    min={0}
+                    max={MAX_POINTS}
+                    value={r.params.points}
+                    disabled={busy || !r.enabled}
+                    onChange={(points) => void write({ type, params: { points }, enabled: true }, "Could not save the points")}
+                  />
+                }
+              >
+                <RuleSwitch
+                  label={label}
+                  checked={r.enabled}
+                  disabled={busy}
+                  onChange={(enabled) => void write({ type, enabled }, "Could not change the rule")}
+                />
+              </RuleControls>
             </SettingRow>
           );
         })}
@@ -375,6 +393,20 @@ function Count({ n, to, label }: { n: number; to?: { week?: string[]; shelf?: "t
 }
 
 /** A rule's switch at the end of its row: every rule can be turned off. */
+/**
+ * A rule's controls in three fixed columns, so every row's points sit in one
+ * line down the list: its Edit (or nothing), its points, its switch.
+ */
+function RuleControls({ edit, points, children }: { edit?: ReactNode; points?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[3.5rem_5rem_auto] items-center gap-2">
+      <div className="justify-self-end">{edit}</div>
+      <div>{points}</div>
+      {children}
+    </div>
+  );
+}
+
 function RuleSwitch({ label, checked, disabled, onChange }: { label: string; checked: boolean; disabled: boolean; onChange: (on: boolean) => void }) {
   return <Switch checked={checked} aria-label={label} disabled={disabled} onCheckedChange={onChange} />;
 }
