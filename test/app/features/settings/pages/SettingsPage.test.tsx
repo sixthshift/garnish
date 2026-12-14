@@ -12,7 +12,7 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 import { dedupeSummaries, foodsLabel, unitsLabel } from "../../../../../src/app/features/settings/components/settingsLabels";
 import { AislesTab } from "../../../../../src/app/features/settings/components/tabs/AislesTab";
 import { AiTab, connectedMessage, connectedTitle, modelOptions } from "../../../../../src/app/features/settings/components/tabs/AiTab";
@@ -390,7 +390,7 @@ describe("StyleTab render", () => {
   });
 });
 
-describe("PlannerTab render (M54.6, decisions.md rows 264 and 265)", () => {
+describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
   const recipes: RecipeSummary[] = [
     {
       ...summary("11111111-1111-4111-8111-111111111111", "Ragu"),
@@ -400,36 +400,47 @@ describe("PlannerTab render (M54.6, decisions.md rows 264 and 265)", () => {
     { ...summary("22222222-2222-4222-8222-222222222222", "Lamb"), facets: { ...noFacets(), week: ["weekend"] } },
     { ...summary("33333333-3333-4333-8333-333333333333", "Salsa verde"), facets: { ...noFacets(), course: ["sauce"] } },
   ];
-  const html = renderToString(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={recipes} />);
-
-  test("what the planner sees: the dinners counted, the sauce left out", () => {
-    expect(html).toContain("What the planner sees");
-    expect(html).toMatch(/Dinners<\/span>[\s\S]*?>2</);
-    expect(html).toContain("1 · 1 · 0");
+  let html = "";
+  beforeAll(async () => {
+    html = await renderWithRouter(() => <PlannerTab rules={DEFAULT_PLAN_RULES} recipes={recipes} />);
   });
 
-  test("the week a day a row, each with its line and an Edit", () => {
-    for (const day of ["Monday", "Thursday", "Saturday"]) expect(html).toContain(`aria-label="Edit ${day}"`);
-    expect(html).toContain("Weeknight, under 45 minutes");
-    expect(html).toContain("Weekend");
+  test("the sections in the order a household asks: the week, what never, the points, what the planner can see", () => {
+    const at = (title: string) => html.indexOf(`>${title}</h2>`);
+    expect(at("Your week")).toBeGreaterThan(-1);
+    expect(at("Your week")).toBeLessThan(at("Never"));
+    expect(at("Never")).toBeLessThan(at("Points"));
+    expect(at("Points")).toBeLessThan(at("What the planner can see"));
   });
 
-  test("the must rules in order, each switchable and movable, the ones with settings editable", () => {
-    expect(html).toContain('aria-label="Move rule 1 down"');
+  test("the week a tile a day, each saying what kind of night and what it asks", () => {
+    expect(html).toContain('aria-label="Edit Monday: Weeknight, Under 45 min"');
+    expect(html).toContain('aria-label="Edit Friday: Weeknight"');
+    expect(html).toContain('aria-label="Edit Sunday: Weekend"');
+  });
+
+  test("the must rules but the week itself, each switchable and movable, the ones with settings editable", () => {
     expect(html).toContain('aria-label="Edit Not two nights running"');
-    expect(html).not.toContain('aria-label="Edit Your week"');
+    expect(html).toContain('aria-label="Move Not two weeks running"');
+    // The week itself is the strip above, not a rule in the list.
+    expect(html).not.toContain(">Your week</span>");
     expect(html).toContain("No cuisine more than twice a week.");
-    expect(html.indexOf("Your week</span>")).toBeLessThan(html.indexOf("Vegetarian nights</span>"));
+    expect(html.indexOf("Not two weeks running</span>")).toBeLessThan(html.indexOf("Vegetarian nights</span>"));
   });
 
-  test("what is due, with the auto rhythm said in weeks, and the extras' points", () => {
-    expect(html).toContain("Bring back what is due");
-    expect(html).toContain("A rhythm by kind");
-    expect(html).toContain("Extras");
-    expect(html).toContain("Added to how due a dish is, in one total.");
+  test("the points: how often, with the auto rhythm said in weeks, a rhythm added in a sheet, and the extras", () => {
+    expect(html).toContain("As the library allows: about every");
+    expect(html).toContain("Add a rhythm");
+    expect(html).not.toContain('aria-label="Which"');
     expect(html).toContain('aria-label="Shared fresh food"');
     expect(html).toContain('aria-label="A favourite"');
     expect(html).toContain("Put the rules back as they were");
+  });
+
+  test("what the planner can see: the dinners counted, the sauce left out, the weeknight ones a link to them", () => {
+    expect(html).toMatch(/Dinners<\/span>[\s\S]*?>2</);
+    expect(html).toContain('aria-label="Show the recipes marked weeknight (1)"');
+    expect(html).toContain('href="/recipes?week=%5B%22weeknight%22%5D"');
   });
 });
 

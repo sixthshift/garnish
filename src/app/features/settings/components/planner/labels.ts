@@ -39,3 +39,12 @@ export function dayLine(day: DayTemplate, describe: (day: DayTemplate) => string
 }
 
 export { RULE_NAMES, WEEKDAY_NAMES };
+
+/** A day as the week strip shows it: what kind of night, and what it asks, a short line each. Pure. */
+export function dayChip(day: DayTemplate): { kind: string; details: string[] } {
+  if (!day.plan) return { kind: "Night off", details: day.text ? [day.text] : [] };
+  const kind = day.week === "weeknight" ? "Weeknight" : day.week === "weekend" ? "Weekend" : "Any night";
+  const details = day.facets.map((facet) => facet.values.map(valueLabel).join(" or "));
+  if (day.maxMinutes !== null) details.push(`Under ${day.maxMinutes} min`);
+  return { kind, details };
+}

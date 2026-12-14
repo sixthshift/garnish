@@ -60,7 +60,8 @@ export function SettingsPage() {
         {
           value: at("planner"),
           label: "Planner",
-          badge: planRules.filter((rule) => rule.enabled).length,
+          // Wide on a desktop: the settings, and next week's preview beside them.
+          wide: true,
           content: <PlannerTab rules={planRules} recipes={recipes} />,
         },
       ],

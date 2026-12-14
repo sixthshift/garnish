@@ -781,9 +781,9 @@ describe("/settings", () => {
     ]) {
       expect(html).toMatch(new RegExp(`href="/settings\\?section=${value}"[^>]*>[\\s\\S]*?>${label}</span>`));
     }
-    // The style guide's row counts the statements that are on, the planner's its rules that are on (nine of ten by default); the library's, what it holds.
+    // The style guide's row counts the statements that are on; the library's, what it holds. The planner's has none: a count of its rules said nothing.
     expect(html).toMatch(/>Style<\/span><span[^>]*>15</);
-    expect(html).toMatch(/>Planner<\/span><span[^>]*>9</);
+    expect(html).toMatch(/>Planner<\/span><span class="text-fg-subtle"><svg/);
     expect(html).toMatch(new RegExp(`>Foods</span><span[^>]*>${foods.length}<`));
     // Home is the way out; no place is drawn until one is opened.
     expect(html).toMatch(/<a(?=[^>]*href="\/")[^>]*aria-label="Home"/);

@@ -84,7 +84,7 @@ Every rule answers one question: *this recipe on this night, with the rest of th
 
 Two weeks are compared on the must rules first. The week that breaks no must rule beats one that does; between two that both break one, the one breaking the lower-placed rule wins. Only if they are equal there does the total count. Then a fixed hash of the week's Monday and its recipes settles it. No number of points buys a must rule (`compareWeeks` in `choose.ts`).
 
-The extras are small on purpose: a favourite is worth +0.5, in season +0.25, a high rating +0.25, a shared fresh food +0.25, against overdue's 1 for a dish exactly due and 2 or 3 for one long missed. They tip the balance between dishes about as due, and never keep a well-liked dish ahead of one long forgotten. The household sets each in Settings › Planner › Extras.
+The extras are small on purpose: a favourite is worth +0.5, in season +0.25, a high rating +0.25, a shared fresh food +0.25, against overdue's 1 for a dish exactly due and 2 or 3 for one long missed. They tip the balance between dishes about as due, and never keep a well-liked dish ahead of one long forgotten. The household sets each in Settings › Planner › Points.
 
 Before every household rule there is one that is always on: **a recipe once a week** (`rules/once.ts`). Leftovers are a night off in the template, not a repeat.
 
@@ -131,6 +131,17 @@ When the library cannot keep every must rule, the lowest-placed one gives way, a
 
 Each rule is a small function in `src/domain/plan/planner/rules/`; their defaults are `DEFAULT_PLAN_RULES` and how each reads as a sentence is `describeRule`. A rule with no row in `plan_rule` is its default, so nothing is seeded, and a row whose settings no longer read falls back to its default rather than failing the week (`rulesWithDefaults`).
 
+### Settings › Planner
+
+The page is laid out as the questions a household asks of the planner, and every change saves at once (`PlannerTab.tsx`):
+
+- **Your week**: a tile a day, Monday to Sunday, each saying what kind of night it is and what it asks ("Weeknight · Under 45 min", "Fish or Seafood", "Night off · Leftovers"); pressing one opens the day's sheet (`WeekStrip`, `dayChip`). Seven across on a desktop, four then three on a phone.
+- **Never**: the must rules a week should not break, each with its switch, its Edit where it has settings, and a handle and a Move menu to reorder; the lowest gives way first. The template is not in the list: it is the week itself, shown above, and always gives way last, so a reorder sends it first (`neverRules`).
+- **Points**: how overdue counts (the default rhythm, the rhythms by kind, each added in its own sheet, `RhythmSheet`; when a new recipe is due; favourites twice as often) and the extras' points, in the one section since they add up to one total.
+- **What the planner can see**: the counts of `readiness`, at the foot since it is a check rather than a setting; those the recipe list can show (marked weeknight, marked weekend, never made) link to them.
+
+Beside it on a desktop, and behind **Preview next week** at the top on a phone, is **next week as these rules plan it now** (`PlanPreview`): each day's dish and its points, a night off or a day already on the plan, what gave way, the total, and **Plan this week**. It asks `planTheWeek` again whenever the rules change, so a change shows what it does before the household plans. Nothing is written.
+
 ---
 
 ## 4. One week, end to end
@@ -157,7 +168,7 @@ The library has ten recipes. The server lets only dinners through to the planner
 
 The household has changed two days of its template: **Thursday is a night off, "Leftovers"**, and **Friday asks for fish or seafood**.
 
-What Settings › Planner's **What the planner sees** shows for this library (`readiness`):
+What Settings › Planner's **What the planner can see** shows for this library (`readiness`):
 
 ```json
 { "dinners": 9, "weeknight": 7, "weekend": 2, "unmarked": 1,
@@ -399,7 +410,7 @@ An older backup's planner guide statements and planner model are read and not re
 | What happens | What the household sees | Why |
 |---|---|---|
 | The library cannot keep every must rule | "Gave way: …" under a night, or once under the week, and a line saying the library can't keep every rule this week | The lowest-placed rule gives way; more recipes, or more said about them, give the rules more to choose from. |
-| A night's facet asks for something nothing says | Every candidate breaks the template there, so the night breaks it too, named | A day that asks for fish needs recipes marked fish. **What the planner sees** counts the gaps. |
+| A night's facet asks for something nothing says | Every candidate breaks the template there, so the night breaks it too, named | A day that asks for fish needs recipes marked fish. **What the planner can see** counts the gaps. |
 | Swap has nothing else for a night | "Nothing else fits that night" | Every other recipe has been offered there. |
 | A recipe is deleted while the screen is open | "Couldn't plan the week", and nothing is written | `applyPlanProposal` checks every recipe before writing. |
 | The week is added to the shopping list twice | "Nothing added: this week's meals were added before", with **Add again** | Each entry is stamped when it goes on the list (`added_to_list_at`) and skipped after. |
@@ -468,7 +479,8 @@ src/domain/plan/components/fill/        Plan the week: WeekStep.tsx, ReadyStep.t
                                         mobile/NightSheet.tsx and desktop/NightPanel.tsx; fill.ts (reason lines,
                                         the breakdown, sessionEntries); plannerPrefs.ts (how many are eating)
 src/app/features/settings/components/tabs/PlannerTab.tsx   Settings › Planner
-src/app/features/settings/components/planner/              the day sheet, the rule sheet, their labels
+src/app/features/settings/components/planner/              the week strip, the day, rule and rhythm sheets, the preview
+                                                           (desktop/PreviewPanel, mobile/PreviewSheet), their labels
 src/domain/home/home/today.ts           Home's tonight and next-week logic
 src/server/mcp/tools.ts                 get_meal_plan, add_to_meal_plan, add_plan_to_shopping_list, remove_from_meal_plan
 ```
