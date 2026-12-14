@@ -200,18 +200,17 @@ Things to notice:
 
 On the page each night shows its kept reasons, must first, at most two ("Friday is fish or seafood · Last had 4 days ago, wanted every 2 weeks"), and anything broken on a line of its own (`reasonLine`, `brokenLine` in `components/fill/fill.ts`). Over the week: "Planned by your rules. Swap any you don't fancy.", with **your rules** linking to Settings › Planner.
 
-Pressing the row (anywhere but the recipe's name, which opens the recipe, and its buttons) opens the night's **breakdown**: every reason above with the name of the rule that gave it and its points, grouped in the order the chooser decides. On a phone it is a sheet from the bottom with Swap at the foot; on a desktop it is a panel beside the list, showing the first night until another is chosen, so the household can step through the week with it open. Friday's reads:
+Pressing the row (anywhere but the recipe's name, which opens the recipe, and its buttons) opens the night's **breakdown**: one plain list of every rule that said something about the night, with its points, and the total. A must rule gives no points, so its line says Kept or Gave way. On a phone it is a sheet from the bottom with Swap at the foot; on a desktop it is a panel beside the list, showing the first night until another is chosen, so the household can step through the week with it open. Friday's reads:
 
 ```
 Fri · Lemon fish with greens
-RULES
-  ✗ Not two weeks running        Had it 4 days ago
-  ✓ Your week                    Friday is fish or seafood
-SCORE                                                   0.5
-  Bring back what is due   Last had 4 days ago, wanted every 2 weeks   +0.5
+Not two weeks running     Had it 4 days ago                          Gave way
+Your week                 Friday is fish or seafood                  Kept
+Bring back what is due    Last had 4 days ago, wanted every 2 weeks  +0.5
+Total                                                                0.5
 ```
 
-A broken rule comes first, since that is what the household looks for; a night that keeps every rule without any saying so reads "Keeps every rule". The points are the ones `planWeek` returned above: the server sends each reason's rule and points (`PlanReasonView`), and `breakdown` in `fill.ts` groups and totals them, with the rules' names from `RULE_NAMES` (the same as Settings › Planner's). Nothing is worked out again on the page.
+What gave way comes first, since that is what the household looks for, then the rules kept, then the points, most first. The total adds score and tie-break points alike: plain to read, though the chooser compares the score first and turns to the tie-breaks only between weeks level on it. The points are the ones `planWeek` returned above: the server sends each reason's rule and points (`PlanReasonView`), and `breakdown` in `fill.ts` lists and totals them, with the rules' names from `RULE_NAMES` (the same as Settings › Planner's). Nothing is worked out again on the page.
 
 ### ④ Next best week
 

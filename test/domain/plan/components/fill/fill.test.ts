@@ -39,7 +39,7 @@ test("the session writes a dinner a kept night and a line a night off that has o
   });
 });
 
-test("a night's breakdown: the rules, broken first, then the score and the tie-breaks, each with its rule's name, points and total", () => {
+test("a night's breakdown: one list, what gave way first, then the rules kept, then the points, most first; and the total", () => {
   const night: ReasonView[] = [
     ...reasons,
     { rule: "once", text: "Already on this week", tier: "must", broken: true, points: null },
@@ -47,21 +47,17 @@ test("a night's breakdown: the rules, broken first, then the score and the tie-b
     { rule: "shared", text: "Shares the coriander with Larb", tier: "tiebreak", broken: false, points: 2 },
   ];
   expect(breakdown(night)).toEqual({
-    rules: [
-      { name: "Once a week", text: "Already on this week", broken: true },
-      { name: "Your week", text: "Friday is fish", broken: false },
+    lines: [
+      { name: "Once a week", text: "Already on this week", points: null, broken: true },
+      { name: "Your week", text: "Friday is fish", points: null, broken: false },
+      { name: "Shared fresh food", text: "Shares the coriander with Larb", points: 2, broken: false },
+      { name: "Bring back what is due", text: "Last had 5 weeks ago, wanted every 3 weeks", points: 1.5, broken: false },
+      { name: "In season", text: "In season for summer", points: 1, broken: false },
+      { name: "Favourites and high ratings", text: "A favourite", points: 1, broken: false },
     ],
-    score: { total: 1.5, lines: [{ name: "Bring back what is due", text: "Last had 5 weeks ago, wanted every 3 weeks", points: 1.5 }] },
-    tiebreak: {
-      total: 4,
-      lines: [
-        { name: "Shared fresh food", text: "Shares the coriander with Larb", points: 2 },
-        { name: "In season", text: "In season for summer", points: 1 },
-        { name: "Favourites and high ratings", text: "A favourite", points: 1 },
-      ],
-    },
+    total: 5.5,
   });
-  expect(breakdown([])).toEqual({ rules: [], score: { total: 0, lines: [] }, tiebreak: { total: 0, lines: [] } });
+  expect(breakdown([])).toEqual({ lines: [], total: 0 });
 });
 
 test("points read as a person reads them: a sign on a line, none on a total, at most two places", () => {

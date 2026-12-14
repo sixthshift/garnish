@@ -48,6 +48,6 @@ test("a night's reasons open how the rules judged it: each rule's name and point
   await page.mouse.click(tue.x + tue.width / 2, tue.y + tue.height / 2);
   // A phone's sheet or a desktop's panel: the same breakdown either way.
   await expect(page.getByRole("heading", { level: 2, name: /^Tue · / })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Score" })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: "Total" })).toBeVisible();
   await expect(page.getByText("Bring back what is due")).toBeVisible();
 });

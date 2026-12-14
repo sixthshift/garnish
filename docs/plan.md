@@ -48,7 +48,7 @@ The week is planned by a deterministic chooser over rules that see the whole wee
 - [x] **M54.6 Storage and Settings › Planner.** The template, the rules, their order and settings in the database, carried by a backup; the readiness line; the screen.
 - [x] **M54.7 Plan the week runs the chooser.** A server function builds the snapshot and returns the week, the reasons, what was broken, Swap and Next best week; weeknights and weekend.
 - [x] **M54.8 The AI planner goes, and the docs.** Split: **M54.8.a** the code (done), **M54.8.b** the docs (done). The proposal, its check, the prompt, the planner lab, the wait screen, the planner's model; rows 101, 194, 212 and 217 trimmed or removed and repointed; `docs/features/planning.md` rewritten around a captured run.
-- [x] **M54.9 Why a night got its recipe.** Each night's reasons open its breakdown: the rules kept and broken, the score and the tie-breaks, each with the rule's name and points; a sheet on a phone, a panel beside the list on a desktop.
+- [x] **M54.9 Why a night got its recipe.** Each night's row opens its breakdown: one list of the rules that said something, each with its points (Kept or Gave way for a must rule), and the total; a sheet on a phone, a panel beside the list on a desktop.
 
 ## M53 The Library (decisions.md row 231)
 

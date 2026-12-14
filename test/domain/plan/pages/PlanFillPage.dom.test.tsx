@@ -114,7 +114,7 @@ test("the rules' week with its reasons, and the template's night off as it will 
   expect(screen.getByText("A night off in your week")).toBeInTheDocument();
 });
 
-test("a phone: a night's reasons open its breakdown in a sheet, with the rule's name and points, and Swap from there", async () => {
+test("a phone: a night's reasons open its breakdown in a sheet, each rule with its points and the total, and Swap from there", async () => {
   fns.swapPlanNight.mockResolvedValueOnce({ nights: [night("2026-11-02", pie), night("2026-11-03", kofta), night("2026-11-07", lamb)], broken: [] });
   await open("mobile");
   const user = userEvent.setup();
@@ -122,9 +122,10 @@ test("a phone: a night's reasons open its breakdown in a sheet, with the rule's 
   await user.click(screen.getByRole("button", { name: /^Why Mon/ }));
   const sheet = await screen.findByRole("dialog");
   expect(within(sheet).getByText("Mon · Dal")).toBeInTheDocument();
-  expect(within(sheet).getByText("Keeps every rule.")).toBeInTheDocument();
   expect(within(sheet).getByText("Bring back what is due")).toBeInTheDocument();
   expect(within(sheet).getByText("+1.5")).toBeInTheDocument();
+  expect(within(sheet).getByRole("rowheader", { name: "Total" })).toBeInTheDocument();
+  expect(within(sheet).getByText("1.5")).toBeInTheDocument();
   await user.click(within(sheet).getByRole("button", { name: "Swap" }));
   await waitFor(() => expect(fns.swapPlanNight).toHaveBeenCalledTimes(1));
   expect((fns.swapPlanNight.mock.calls[0] as unknown as [{ data: { date: string } }])[0].data.date).toBe("2026-11-02");

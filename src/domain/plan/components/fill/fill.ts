@@ -8,38 +8,30 @@ import { type NightOff, ruleName } from "../../planner";
 /** A reason as the page shows it: which rule, what it said, and its points (none for a must rule). */
 export type ReasonView = { rule: string; text: string; tier: "must" | "score" | "tiebreak"; broken: boolean; points: number | null };
 
-/** A points rule's line in a night's breakdown. */
-export type PointsLine = { name: string; text: string; points: number };
+/**
+ * A rule's line in a night's breakdown: its name, what it said, and its points,
+ * or for a must rule (which gives none) whether the night kept it.
+ */
+export type BreakdownLine = { name: string; text: string; points: number | null; broken: boolean };
+
+/** A night's breakdown: every rule that said something about it, one list, and the points added up. */
+export type Breakdown = { lines: BreakdownLine[]; total: number };
 
 /**
- * A night's reasons as its breakdown shows them, in the order the planner
- * decides: the must rules (kept or broken) first, then the score and its
- * total, then the tie-breaks and theirs. A rule with nothing to say about the
- * night is not in it. Pure.
+ * A night's reasons as one plain list: what gave way first, then the rules it
+ * keeps, then the points, most first; and the total of the points. A rule with
+ * nothing to say about the night is not in it. Pure.
  */
-export type Breakdown = {
-  rules: { name: string; text: string; broken: boolean }[];
-  score: { total: number; lines: PointsLine[] };
-  tiebreak: { total: number; lines: PointsLine[] };
-};
-
 export function breakdown(reasons: readonly ReasonView[]): Breakdown {
-  const points = (tier: "score" | "tiebreak") => {
-    const lines = reasons
-      .filter((reason) => reason.tier === tier)
-      .map((reason) => ({ name: ruleName(reason.rule), text: reason.text, points: reason.points ?? 0 }))
-      .sort((a, b) => b.points - a.points);
-    return { total: lines.reduce((sum, line) => sum + line.points, 0), lines };
-  };
-  return {
-    // Broken first: what gave way is what the household looks for.
-    rules: reasons
-      .filter((reason) => reason.tier === "must")
-      .map((reason) => ({ name: ruleName(reason.rule), text: reason.text, broken: reason.broken }))
-      .sort((a, b) => Number(b.broken) - Number(a.broken)),
-    score: points("score"),
-    tiebreak: points("tiebreak"),
-  };
+  const lines = reasons.map((reason) => ({
+    name: ruleName(reason.rule),
+    text: reason.text,
+    points: reason.tier === "must" ? null : (reason.points ?? 0),
+    broken: reason.broken,
+  }));
+  const rank = (line: BreakdownLine) => (line.broken ? 0 : line.points === null ? 1 : 2);
+  lines.sort((a, b) => rank(a) - rank(b) || (b.points ?? 0) - (a.points ?? 0));
+  return { lines, total: lines.reduce((sum, line) => sum + (line.points ?? 0), 0) };
 }
 
 /** Points as the breakdown writes them: at most two places, no trailing zeros, a sign on a line ("+2.25") and none on a total. Pure. */
