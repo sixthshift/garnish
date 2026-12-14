@@ -83,7 +83,7 @@ export function AutoPlanPanel({ auto }: { auto: AutoPlan }) {
           onValueChange={(v) => void save({ weekday: Number(v) })}
         />
       </SettingRow>
-      <SettingRow label="Time" description="In this device's time zone.">
+      <SettingRow label="Time">
         <Select
           aria-label="Time"
           options={HOURS}
