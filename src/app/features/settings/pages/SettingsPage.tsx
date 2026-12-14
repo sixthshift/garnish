@@ -60,8 +60,6 @@ export function SettingsPage() {
         {
           value: at("planner"),
           label: "Planner",
-          // Full width on a desktop: the week's seven tiles and the rules want the room.
-          wide: true,
           content: <PlannerTab rules={planRules} recipes={recipes} />,
         },
       ],

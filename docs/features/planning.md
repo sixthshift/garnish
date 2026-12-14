@@ -140,8 +140,6 @@ The page is laid out as the questions a household asks of the planner, and every
 - **Points**: how overdue counts (the default rhythm, the rhythms by kind, each added in its own sheet, `RhythmSheet`; when a new recipe is due; favourites twice as often) and the extras' points, in the one section since they add up to one total.
 - **What the planner can see**: the counts of `readiness`, at the foot since it is a check rather than a setting; those the recipe list can show (marked weeknight, marked weekend, never made) link to them.
 
-The page runs the full width of a desktop.
-
 ---
 
 ## 4. One week, end to end

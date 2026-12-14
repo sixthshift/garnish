@@ -42,8 +42,8 @@ function neverRules(all: readonly StoredPlanRule[]): StoredPlanRule[] {
  * to 266), laid out as the questions a household asks of it: what is each
  * night (the week, a tile a day); what must a week never do (the rules, in the
  * order they give way); what scores (how due a dish is and the extras, in one
- * total); and what the planner can see of the library. Full width on a
- * desktop. Every change saves at once.
+ * total); and what the planner can see of the library. Every change saves
+ * at once.
  */
 export function PlannerTab({ rules, recipes }: PlannerTabProps) {
   const mutate = useMutate();
