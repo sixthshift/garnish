@@ -32,11 +32,8 @@ import {
 } from "./template";
 import { capParamsSchema, capRule, DEFAULT_CAP, DEFAULT_RUNNING, describeLimit, runningParamsSchema, runningRule, upgradeCapParams } from "./variety";
 
-// The household's rules as they are kept (decisions.md row 264): one row a
-// type, its settings, on or off, and a place in the order. Only the must
-// rules' order matters, since only they can clash; the
-// points add up whatever the order. The catalogue is fixed in code: the
-// household sets a rule, it does not write one. Pure.
+// Stored order controls presentation. Points determine how strongly each
+// household rule affects the week (decisions.md rows 267 and 268).
 
 export const planRuleSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("template"), params: templateParamsSchema }),
@@ -56,22 +53,6 @@ export const planRuleSchema = z.discriminatedUnion("type", [
 export type PlanRuleSettings = z.infer<typeof planRuleSchema>;
 export type PlanRuleType = PlanRuleSettings["type"];
 
-/** Every type, in the default order. */
-export const PLAN_RULE_TYPES = [
-  "template",
-  "recent",
-  "running",
-  "cap",
-  "new",
-  "vegetarian",
-  "overdue",
-  "season",
-  "liked",
-  "shared",
-  "disliked",
-  "leftovers",
-] as const satisfies readonly PlanRuleType[];
-
 /**
  * The household's rules from what is stored: each type's row if it has one
  * and it still reads, else its default, in position order. A row whose
@@ -86,7 +67,7 @@ export function rulesWithDefaults(rows: readonly { type: string; params: unknown
     const row = upgrade(stored);
     const read = planRuleSchema.safeParse({ type: row.type, params: row.params });
     return read.success ? { ...read.data, enabled: row.enabled, position: row.position } : { ...fallback, enabled: stored.enabled, position: stored.position };
-  }).sort((a, b) => a.position - b.position || PLAN_RULE_TYPES.indexOf(a.type) - PLAN_RULE_TYPES.indexOf(b.type));
+  }).sort((a, b) => a.position - b.position); // Stable ties keep the default order.
 }
 
 /**
@@ -127,38 +108,17 @@ export const RULE_NAMES: Record<PlanRuleType, string> = {
   leftovers: "Cook extra before leftovers",
 };
 
-/** A rule's name from the id a reason carries: a stored type's, or "Once a week", which is always on and never stored. */
-export function ruleName(id: string): string {
-  // A limit's id is `cap:<i>`, one a limit in the list.
-  const type = id.split(":")[0]!;
-  return type in RULE_NAMES ? RULE_NAMES[type as PlanRuleType] : type === "once" ? "Once a week" : id;
-}
-
-/**
- * A rule's name as the household set it: a limit's own line ("Beef or lamb at
- * most once a week") rather than the rule's, for its id `cap:<i>`; any other
- * rule as `ruleName` says it. Pure.
- */
+/** Each limit has its own name, and the built-in repeat rule has no stored row. */
 export function ruleNameIn(stored: readonly StoredPlanRule[], id: string): string {
-  const [type, at] = id.split(":");
+  const [type = id, at] = id.split(":");
   if (type === "cap" && at !== undefined) {
     const cap = stored.find((rule) => rule.type === "cap");
     const limit = cap?.type === "cap" ? cap.params.limits[Number(at)] : undefined;
     if (limit) return describeLimit(limit, layerWord);
   }
-  return ruleName(id);
+  return type in RULE_NAMES ? RULE_NAMES[type as PlanRuleType] : type === "once" ? "Once a week" : id;
 }
 
-/**
- * A fresh household's rules, in order: the seven sentences of the old planner
- * guide as rules. "Weeknights are quick" is the template's time
- * limit; "nothing we ate lately" is how overdue plus not two weeks running;
- * "vary the week" is the main ingredient never two nights running and a
- * cuisine at most twice; "lean on favourites, bring one back" is how overdue
- * with favourites twice as often; "in season" 25 points; "two vegetarian
- * nights" is here and off, as it was; "a big batch for tomorrow's lunch" has
- * no rule, since dinner is all the planner plans.
- */
 export const DEFAULT_PLAN_RULES: readonly StoredPlanRule[] = [
   { type: "template", params: DEFAULT_TEMPLATE, enabled: true, position: 0 },
   { type: "recent", params: DEFAULT_RECENT, enabled: true, position: 1 },
@@ -174,10 +134,17 @@ export const DEFAULT_PLAN_RULES: readonly StoredPlanRule[] = [
   { type: "leftovers", params: DEFAULT_LEFTOVERS, enabled: true, position: 11 },
 ];
 
+/** The catalogue is non-empty and its default order is the order above. */
+export const PLAN_RULE_TYPES = DEFAULT_PLAN_RULES.map((rule) => rule.type) as [PlanRuleType, ...PlanRuleType[]];
+
+export function activeTemplate(stored: readonly StoredPlanRule[]): TemplateParams | null {
+  const template = stored.find((rule) => rule.type === "template");
+  return template?.enabled ? template.params : null;
+}
+
 /** How many dinners a week the household plans: the template's planned days, or all seven. */
 export function dinnersPerWeek(stored: readonly StoredPlanRule[]): number {
-  const template = stored.find((rule) => rule.type === "template" && rule.enabled);
-  return template?.type === "template" ? template.params.days.filter((day) => day.plan).length : 7;
+  return activeTemplate(stored)?.days.filter((day) => day.plan).length ?? 7;
 }
 
 /** What a rule reads besides its own settings: how many dinners a week, and the week's template when it is on. */
@@ -221,12 +188,10 @@ function buildRule(settings: Exclude<PlanRuleSettings, { type: "cap" }>, { perWe
 /** The rules the chooser runs: once a week first, then the switched-on rules in their order. Pure. */
 export function rulesFrom(stored: readonly StoredPlanRule[]): Rule<PlanRecipe>[] {
   const on = stored.filter((rule) => rule.enabled).sort((a, b) => a.position - b.position);
-  const template = stored.find((rule) => rule.type === "template" && rule.enabled);
-  const context: Context = { perWeek: dinnersPerWeek(stored), template: template?.type === "template" ? template.params : null };
+  const context = { perWeek: dinnersPerWeek(stored), template: activeTemplate(stored) };
   return [onceRule, ...on.flatMap((rule) => build(rule, context))];
 }
 
-/** A rule as one sentence, for Settings and the planner's notes. Pure. */
 /** Points as a sentence says them: "+0.25", or "nothing" for none. */
 function pointsWords(points: number): string {
   return points === 0 ? "nothing" : `+${points}`;

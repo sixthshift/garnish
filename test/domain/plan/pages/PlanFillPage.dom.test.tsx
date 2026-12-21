@@ -100,6 +100,7 @@ vi.mock("../../../../src/api/rpc/plan", () => ({
 }));
 vi.mock("../../../../src/api/rpc/recipes", () => ({ listRecipes: vi.fn(async () => [dal, kofta, lamb, pie]) }));
 vi.mock("../../../../src/api/rpc/planner", () => ({
+  getPlanSuggestion: async () => null,
   planTheWeek: fns.planTheWeek,
   swapPlanNight: fns.swapPlanNight,
   judgePlanWeek: fns.judgePlanWeek,

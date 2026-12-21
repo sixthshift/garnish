@@ -57,6 +57,12 @@ test("the rules read back as the defaults until set; settings are checked by the
   expect(await callServerFn(resetPlanRules)).toEqual(DEFAULT_PLAN_RULES);
 });
 
+test("invalid settings cannot silently turn into a switch-only update", async () => {
+  const before = await callServerFn(listPlanRules);
+  await expect(callServerFn(updatePlanRule, { type: "running", params: { layers: ["cuisine"], points: 400 }, enabled: false })).rejects.toThrow();
+  expect(await callServerFn(listPlanRules)).toEqual(before);
+});
+
 test("a week planned from the database: every open night, the weekend's from the weekend recipes, nothing written", async () => {
   for (const name of ["Ragu", "Dal", "Tacos", "Soup", "Stir fry", "Pie"]) await dinner(name, ["weeknight"]);
   await dinner("Lamb", ["weekend"]);

@@ -66,8 +66,8 @@ export type MustVerdict = { allowed: true; reason?: string } | { allowed: false;
 export type Points = { points: number; reason?: string };
 
 /**
- * Must: whether a recipe may go on a night. The household orders must rules,
- * and when they cannot all be kept the lowest placed breaks first.
+ * A failed check costs points unless it is absolute. The only absolute
+ * check in Garnish is the built-in rule against repeating a recipe.
  *
  * `early` (true unless said) promises that placing more nights never lifts
  * a break this rule gives, so the search may judge it on a half-planned week

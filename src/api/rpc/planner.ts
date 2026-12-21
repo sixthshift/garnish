@@ -8,18 +8,19 @@ import { isoDate, planEntryInputSchema, weekMonday } from "../../domain/plan/pla
 import {
   autoPlanSchema,
   type ChosenWeek,
+  dinnerSetKey,
   judgePlannedWeek,
   mealName,
   type NightChoice,
   type NightOff,
   nightChoices,
+  openingsFor,
   PLAN_RULE_TYPES,
   type PlanRecipe,
   planRuleSchema,
   planWeek,
   ruleNameIn,
   type StoredPlanRule,
-  snapshotFor,
   swapPlannedNight,
 } from "../../domain/plan/planner";
 import { Id } from "../../domain/recipes/reference";
@@ -40,7 +41,7 @@ export const listPlanRules = createServerFn({ method: "GET" })
 /** One rule's settings, its switch, or both; the settings are checked by the type's own schema. */
 export const UpdatePlanRuleInput = z.union([
   z.intersection(planRuleSchema, z.object({ enabled: z.boolean().optional() })),
-  z.object({ type: z.enum(PLAN_RULE_TYPES), enabled: z.boolean() }),
+  z.strictObject({ type: z.enum(PLAN_RULE_TYPES), enabled: z.boolean() }),
 ]);
 
 /**
@@ -132,32 +133,27 @@ export const planTheWeek = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<PlanTheWeek> => {
     const input = inputFor(data.monday, data.today);
     const planned = planWeek(input, { weeks: NEXT_BEST_WEEKS });
-    const weeks = planned.weeks.map((week) => weekView(week, input.rules));
-    // A week planned on its own opens as it was suggested, on the nights still open, the rules' others after it as Next best.
-    const kept = suggestedNights(input, planner.suggestions.get(data.monday)?.nights ?? []);
-    if (kept.length > 0) {
-      const ids = (week: PlanWeekView) =>
-        week.nights
-          .map((night) => night.recipeId)
-          .sort()
-          .join(",");
+    const dates = planned.slots.map((slot) => slot.date);
+    let weeks = planned.weeks.map((week) => weekView(week, input.rules));
+    const kept = suggestedNights(input, dates, planner.suggestions.get(data.monday)?.nights ?? []);
+    if (kept.length) {
+      // Keep the saved suggestion first. Moving the same recipes to other nights is not a new week.
       const first = weekView(judgePlannedWeek(input, kept), input.rules);
-      return {
-        dates: planned.slots.map((slot) => slot.date),
-        nightsOff: planned.nightsOff,
-        weeks: [first, ...weeks.filter((week) => ids(week) !== ids(first))].slice(0, NEXT_BEST_WEEKS),
-        proven: planned.complete,
-        suggested: true,
-      };
+      const key = (week: PlanWeekView) => dinnerSetKey(week.nights.map((night) => night.recipeId));
+      const saved = key(first);
+      weeks = [first, ...weeks.filter((week) => key(week) !== saved)].slice(0, NEXT_BEST_WEEKS);
     }
-    return { dates: planned.slots.map((slot) => slot.date), nightsOff: planned.nightsOff, weeks, proven: planned.complete, suggested: false };
+    return { dates, nightsOff: planned.nightsOff, weeks, proven: planned.complete, suggested: kept.length > 0 };
   });
 
-/** A suggestion's nights still open (the household may have planned one since) whose recipe is still in the library. */
-function suggestedNights(input: ReturnType<typeof inputFor>, nights: readonly { date: string; recipeId: string }[]) {
-  const open = new Set(snapshotFor(input).snapshot.slots.map((slot) => slot.date));
-  const known = new Set(input.recipes.map((recipe) => recipe.id));
-  return nights.filter((night) => open.has(night.date) && known.has(night.recipeId));
+/** Only suggest open nights whose recipes are still in the library. */
+function suggestedNights(input: ReturnType<typeof inputFor>, dates: readonly string[], nights: readonly { date: string; recipeId: string }[]) {
+  if (!nights.length) return [];
+  const names = new Map(input.recipes.map((recipe) => [recipe.id, recipe.name]));
+  return nights.flatMap((night) => {
+    const name = names.get(night.recipeId);
+    return name !== undefined && dates.includes(night.date) ? [{ ...night, name }] : [];
+  });
 }
 
 // --- Planning on its own (decisions.md row 272) -----------------------------
@@ -193,8 +189,8 @@ export const getPlanSuggestion = createServerFn({ method: "POST" })
     const suggestion = planner.suggestions.get(data.monday);
     if (!suggestion) return null;
     const input = inputFor(data.monday, data.today);
-    const names = new Map(input.recipes.map((recipe) => [recipe.id, recipe.name]));
-    const nights = suggestedNights(input, suggestion.nights).map((night) => ({ ...night, name: names.get(night.recipeId)! }));
+    const dates = openingsFor(input).slots.map((slot) => slot.date);
+    const nights = suggestedNights(input, dates, suggestion.nights);
     return nights.length === 0 ? null : { monday: data.monday, nights };
   });
 

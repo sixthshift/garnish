@@ -55,7 +55,7 @@ export type ChooseOptions = { weeks?: number; budget?: number };
  * found, which keeps every must rule it can but may be a step below the best on
  * score (`complete` says which).
  */
-export const DEFAULT_BUDGET = 300_000;
+const DEFAULT_BUDGET = 300_000;
 
 /** Points closer than this are equal, so the order sums were added in never decides a week. */
 const EPSILON = 1e-9;
@@ -105,8 +105,8 @@ function lookup<R extends ChoosableRecipe>(snapshot: Snapshot<R>): (id: string) 
   return (id) => byId.get(id);
 }
 
-/** What the rules that read the other nights give a recipe on a night against the nights in `week`. */
-function weekPoints<R extends ChoosableRecipe>(rules: Tiers<R>["week"], recipe: R, slot: Slot, week: WeekView<R>): number {
+/** Points for a candidate before the search commits to it. */
+function pointsFor<R extends ChoosableRecipe>(rules: readonly ScoreRule<R>[], recipe: R, slot: Slot, week: WeekView<R>): number {
   let total = 0;
   for (const rule of rules) total += rule.judge(recipe, slot, week)?.points ?? 0;
   return total;
@@ -123,6 +123,7 @@ function evaluate<R extends ChoosableRecipe>(
   const broken: Broken[] = [];
   let score = 0;
   const weekCost = new Map<string, { times: number; reason: string; penalty: number }>();
+  const scores = [...rules.solo, ...rules.week];
   const chosen = nights.map((night, index): ChosenNight<R> => {
     const week: WeekView<R> = { snapshot, others: nights.filter((_, i) => i !== index), recipe, open: 0 };
     const reasons: Reason[] = [];
@@ -159,7 +160,7 @@ function evaluate<R extends ChoosableRecipe>(
         reasons.push({ rule: rule.id, tier: "must", text: verdict.reason });
       }
     }
-    for (const rule of [...rules.solo, ...rules.week]) {
+    for (const rule of scores) {
       const said = rule.judge(night.recipe, night.slot, week);
       if (!said) continue;
       score += said.points;
@@ -173,6 +174,11 @@ function evaluate<R extends ChoosableRecipe>(
   }
   const seal = hash(`${snapshot.monday}|${nights.map((night) => night.recipe.id).join(",")}`);
   return { nights: chosen, broken, must, score, seal };
+}
+
+/** The same dinners on different nights count as one suggestion. Repeats still count. */
+export function dinnerSetKey(ids: string[]): string {
+  return ids.toSorted().join(",");
 }
 
 /** The weeks kept so far: the best few, each a different set of recipes. */
@@ -190,10 +196,7 @@ class Kept<R extends ChoosableRecipe> {
   }
 
   offer(week: ChosenWeek<R>): void {
-    const key = week.nights
-      .map((night) => night.recipe.id)
-      .sort()
-      .join(",");
+    const key = dinnerSetKey(week.nights.map((night) => night.recipe.id));
     const at = this.keys.indexOf(key);
     if (at >= 0) {
       if (compareWeeks(week, this.weeks[at]!) >= 0) return;
@@ -226,9 +229,9 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
   if (snapshot.recipes.length === 0) return { weeks: [], complete: true };
   if (slots.length === 0) return { weeks: [evaluate(snapshot, ruled, [], recipe)], complete: true };
 
-  const early = ruled.must.map((rule) => rule.early !== false);
   // Rules with a penalty the search can count as it goes: those whose break on a half-planned week is final.
   const softEarly = ruled.soft.filter((rule) => rule.early !== false);
+  const stepCost = Math.max(1, ruled.must.filter((rule) => rule.early !== false).length + softEarly.length + ruled.week.length);
   const alone: WeekView<R> = { snapshot, others: [], recipe, open: slots.length - 1 };
 
   // Each night's recipes, best first: fewest early breaks on their own, then
@@ -238,8 +241,8 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
   // others could.
   const candidates = slots.map((slot) => {
     const ranked = snapshot.recipes.map((candidate) => {
-      const breaks = ruled.must.map((rule, k) => (early[k] && rule.judge(candidate, slot, alone)?.allowed === false ? 1 : 0));
-      const exact = ruled.solo.reduce((sum, rule) => sum + (rule.judge(candidate, slot, alone)?.points ?? 0), 0);
+      const breaks = ruled.must.map((rule) => (rule.early !== false && rule.judge(candidate, slot, alone)?.allowed === false ? 1 : 0));
+      const exact = pointsFor(ruled.solo, candidate, slot, alone);
       // What its breaks on its own would cost, to rank it before any night is placed; the search counts them again against what is placed.
       const cost = softEarly.reduce(
         (sum, rule) => sum + (rule.scope !== "week" && rule.judge(candidate, slot, alone)?.allowed === false ? rule.penalty : 0),
@@ -285,11 +288,10 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
       // A complete week is judged by every rule on every night: it costs that many steps.
       steps += slots.length * rules.length;
       // The first complete week is always kept, however the budget stands: an answer, even unproven, beats none.
-      if (steps > budget && kept.weeks.length > 0) {
+      if (steps > budget) {
         complete = false;
-        return;
+        if (kept.weeks.length > 0) return;
       }
-      if (steps > budget) complete = false;
       kept.offer(evaluate(snapshot, ruled, placed as Night<R>[], recipe));
       return;
     }
@@ -303,7 +305,7 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
     const tried = candidates[index]!.map((candidate) => {
       const next = must.slice();
       ruled.must.forEach((rule, k) => {
-        if (early[k] && rule.judge(candidate.recipe, slot, week)?.allowed === false) next[k]! += 1;
+        if (rule.early !== false && rule.judge(candidate.recipe, slot, week)?.allowed === false) next[k]! += 1;
       });
       // A break of a rule with a penalty against the nights placed is final: it is taken off now, the week's own once.
       let cost = 0;
@@ -316,10 +318,10 @@ export function chooseWeek<R extends ChoosableRecipe>(snapshot: Snapshot<R>, rul
         cost += rule.penalty * (rule.scope === "week" ? (verdict.times ?? 1) : 1);
         if (rule.scope === "week") nextPaid = new Set([...nextPaid, rule.id]);
       }
-      const now = candidate.exact - cost + (ruled.week.length === 0 ? 0 : weekPoints(ruled.week, candidate.recipe, slot, week));
+      const now = candidate.exact - cost + pointsFor(ruled.week, candidate.recipe, slot, week);
       return { recipe: candidate.recipe, next, now, total: score + candidate.most - cost, paid: nextPaid };
     });
-    steps += tried.length * Math.max(1, early.filter(Boolean).length + softEarly.length + ruled.week.length);
+    steps += tried.length * stepCost;
     if (steps > budget && kept.weeks.length > 0) {
       complete = false;
       return;

@@ -1,5 +1,5 @@
 // Settings › Planner, pressed (decisions.md rows 264 to 266): a day of the week
-// edited from its tile, a rule switched and moved, a rhythm by kind added in its
+// edited from its tile, a rule switched, a rhythm by kind added in its
 // sheet, and the rules put back after a confirm. Each writes through the server
 // function.
 import { screen, waitFor, within } from "@testing-library/react";
@@ -11,7 +11,6 @@ import { renderInRouter } from "../../../../../helpers/dom";
 
 const rpc = vi.hoisted(() => ({
   updatePlanRule: vi.fn(async () => []),
-  reorderPlanRules: vi.fn(async () => []),
   resetPlanRules: vi.fn(async () => []),
   updateAutoPlan: vi.fn(async () => ({})),
   planNextWeekNow: vi.fn(async () => ({ monday: "2026-12-21", dinners: 6 })),
@@ -56,6 +55,12 @@ test("a night off writes its line, and a rule's switch writes the switch alone",
   await user.click(screen.getByRole("switch", { name: "Vegetarian nights" }));
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
   expect(rpc.updatePlanRule.mock.calls[1]).toEqual([{ data: { type: "vegetarian", enabled: true } }]);
+});
+
+test("the library summary uses the household's interval for new recipes", async () => {
+  const rules = DEFAULT_PLAN_RULES.map((rule) => (rule.type === "overdue" ? { ...rule, params: { ...rule.params, newWeeks: 4 } } : rule));
+  await renderInRouter(<PlannerTab rules={rules} recipes={[]} />);
+  expect(screen.getByText(/due 4 weeks after you added them/)).toBeVisible();
 });
 
 test("a rhythm by kind is added in its sheet to how what is due comes back", async () => {
@@ -247,6 +252,16 @@ test("cook extra before leftovers: how many it must serve is set in its sheet; r
   await user.keyboard("{Enter}");
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
   expect(rpc.updatePlanRule.mock.calls[1]).toEqual([{ data: { type: "disliked", params: { points: -250 }, enabled: true } }]);
+});
+
+test("changing the leftovers score keeps the serving threshold", async () => {
+  const user = userEvent.setup();
+  const rules = DEFAULT_PLAN_RULES.map((rule) => (rule.type === "leftovers" ? { ...rule, params: { ...rule.params, servings: 8 } } : rule));
+  await renderInRouter(<PlannerTab rules={rules} recipes={[]} />);
+  const points = screen.getByRole("textbox", { name: "Cook extra before leftovers" });
+  await user.clear(points);
+  await user.type(points, "250{Enter}");
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledWith({ data: { type: "leftovers", params: { servings: 8, points: 250 }, enabled: true } }));
 });
 
 test("planning on its own: the switch saves with this device's time zone, the day and time follow it, and Plan now plans next week", async () => {

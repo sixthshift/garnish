@@ -71,10 +71,8 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
   const rule = <T extends PlanRuleSettings["type"]>(type: T) => rules.find((r) => r.type === type) as Extract<StoredPlanRule, { type: T }>;
   const template = rule("template");
   const overdue = rule("overdue");
-  const seen = readiness(
-    slotPool(recipes, "dinner").map((r) => ({ facets: r.facets, totalTime: r.totalTime, lastMade: r.lastMade })),
-    rules
-  );
+  const seen = readiness(slotPool(recipes, "dinner"), rules);
+  const { newWeeks } = overdue.params;
   const auto = Math.round(seen.autoWeeks);
 
   const write = async (data: Parameters<typeof updatePlanRule>[0]["data"], failure: string) => {
@@ -100,7 +98,6 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
 
   const liked = rule("liked");
   const cap = rule("cap");
-  const disliked = rule("disliked");
   const leftovers = rule("leftovers");
   const limits = cap.params.limits;
   // The limits are one rule, always on; each limit has its own switch (row 269).
@@ -115,17 +112,14 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
           Your week
         </SectionTitle>
         <Muted as="p" className="text-sm">
-          What each night is. The planner fills a night only as its day asks; press a day to change it.
+          Choose a day to set your preferences or take the night off.
         </Muted>
         <WeekStrip days={template.params.days} busy={busy} onEdit={setDay} />
       </section>
 
       <AutoPlanPanel auto={autoPlan} />
 
-      <SettingsPanel
-        title="Rules"
-        lead="Every rule is worth points. A rule broken costs its points, so it is broken only when nothing that keeps it scores higher; the extras add a little. The week with the most points wins."
-      >
+      <SettingsPanel title="Rules" lead="The planner avoids repeating a recipe first. It then favours the week with the most points.">
         {mustRules(rules).map((r) =>
           r.type === "cap" ? (
             <LimitRows
@@ -230,105 +224,57 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
             </SettingRow>
           );
         })}
-        <SettingRow label={RULE_NAMES.disliked} description="Points off, so a dish you didn't like comes back less often. It still comes back.">
-          <RuleControls
-            points={
-              <PointsField
-                label={`${RULE_NAMES.disliked}: points`}
-                value={disliked.params.points}
-                min={-MAX_POINTS}
-                max={0}
-                disabled={busy || !disliked.enabled}
-                onChange={(points) => void write({ type: "disliked", params: { points }, enabled: true }, "Could not save the points")}
-              />
-            }
-          >
-            <RuleSwitch
-              label={RULE_NAMES.disliked}
-              checked={disliked.enabled}
-              disabled={busy}
-              onChange={(enabled) =>
-                void write(
-                  { type: "disliked", params: disliked.params.points === 0 ? DEFAULT_DISLIKED : disliked.params, enabled },
-                  "Could not change the rule"
-                )
-              }
-            />
-          </RuleControls>
-        </SettingRow>
         {(
           [
-            { type: "season", label: RULE_NAMES.season, description: "A recipe said for the season the night falls in." },
+            { type: "disliked", description: "A low rating makes a dish come back less often." },
+            { type: "season", description: "The recipe suits the season on that night." },
+            { type: "shared", description: "Another night uses the same fresh ingredient. Counts once per dinner." },
             {
-              type: "shared",
-              label: RULE_NAMES.shared,
-              description: "Uses a fresh food another night needs, so the other half of the bunch gets used. Once, however many nights.",
+              type: "leftovers",
+              description: `The night before leftovers, favour a recipe that serves ${leftovers.params.servings} or more.${
+                hasLeftoversNight ? "" : " No night is a leftovers night yet: switch one on in its day."
+              }`,
             },
           ] as const
-        ).map(({ type, label, description }) => {
+        ).map(({ type, description }) => {
           const r = rule(type);
+          const label = RULE_NAMES[type];
+          const negative = type === "disliked";
+          const savePoints = (points: number) => {
+            const update = type === "leftovers" ? { type, params: { ...leftovers.params, points } } : { type, params: { points } };
+            void write({ ...update, enabled: true }, "Could not save the points");
+          };
+          const toggle = (enabled: boolean) => {
+            // A zero penalty would leave a re-enabled rating rule doing nothing.
+            const update = r.type === "disliked" ? { type: r.type, params: r.params.points === 0 ? DEFAULT_DISLIKED : r.params, enabled } : { type, enabled };
+            void write(update, "Could not change the rule");
+          };
           return (
             <SettingRow key={type} label={label} description={description}>
               <RuleControls
+                edit={
+                  type === "leftovers" && (
+                    <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${label}`} onClick={() => setEditingType(type)}>
+                      Edit
+                    </Button>
+                  )
+                }
                 points={
                   <PointsField
-                    label={label}
-                    min={0}
-                    max={MAX_POINTS}
+                    label={negative ? `${label}: points` : label}
+                    min={negative ? -MAX_POINTS : 0}
+                    max={negative ? 0 : MAX_POINTS}
                     value={r.params.points}
                     disabled={busy || !r.enabled}
-                    onChange={(points) => void write({ type, params: { points }, enabled: true }, "Could not save the points")}
+                    onChange={savePoints}
                   />
                 }
               >
-                <RuleSwitch
-                  label={label}
-                  checked={r.enabled}
-                  disabled={busy}
-                  onChange={(enabled) => void write({ type, enabled }, "Could not change the rule")}
-                />
+                <RuleSwitch label={label} checked={r.enabled} disabled={busy} onChange={toggle} />
               </RuleControls>
             </SettingRow>
           );
         })}
-        <SettingRow
-          label={RULE_NAMES.leftovers}
-          description={`The night before a leftovers night in Your week, a recipe that serves ${leftovers.params.servings} or more.${
-            hasLeftoversNight ? "" : " No night is a leftovers night yet: switch one on in its day."
-          }`}
-        >
-          <RuleControls
-            edit={
-              <Button
-                type="button"
-                variant="outline"
-                intent="neutral"
-                size="sm"
-                aria-label={`Edit ${RULE_NAMES.leftovers}`}
-                onClick={() => setEditingType("leftovers")}
-              >
-                Edit
-              </Button>
-            }
-            points={
-              <PointsField
-                label={RULE_NAMES.leftovers}
-                value={leftovers.params.points}
-                min={0}
-                max={MAX_POINTS}
-                disabled={busy || !leftovers.enabled}
-                onChange={(points) => void write({ type: "leftovers", params: { ...leftovers.params, points }, enabled: true }, "Could not save the points")}
-              />
-            }
-          >
-            <RuleSwitch
-              label={RULE_NAMES.leftovers}
-              checked={leftovers.enabled}
-              disabled={busy}
-              onChange={(enabled) => void write({ type: "leftovers", enabled }, "Could not change the rule")}
-            />
-          </RuleControls>
-        </SettingRow>
       </SettingsPanel>
 
       <SettingsPanel
@@ -390,17 +336,14 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
         </SettingRow>
       </SettingsPanel>
 
-      <SettingsPanel
-        title="What the planner can see"
-        lead="Plan the week reads what you have said about your recipes. A gap makes it less sure, never wrong: a recipe that hasn't said something is let through."
-      >
+      <SettingsPanel title="What the planner can see" lead="The planner uses the details saved on each recipe to match it to a night.">
         <SettingRow label="Dinners" description="Mains, soups, salads, and anything whose course isn't said.">
           <Count n={seen.dinners} />
         </SettingRow>
-        <SettingRow label="Marked weeknight" description="Only these go on a weeknight, with those marked neither.">
+        <SettingRow label="Marked weeknight" description="Preferred on weeknights alongside unmarked recipes.">
           <Count n={seen.weeknight} to={{ week: ["weeknight"] }} label="the recipes marked weeknight" />
         </SettingRow>
-        <SettingRow label="Marked weekend" description="Only these go on a weekend night, with those marked neither.">
+        <SettingRow label="Marked weekend" description="Preferred on weekends alongside unmarked recipes.">
           <Count n={seen.weekend} to={{ week: ["weekend"] }} label="the recipes marked weekend" />
         </SettingRow>
         <SettingRow label="Marked neither" description="These go on any night.">
@@ -412,7 +355,14 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
         <SettingRow label="No time" description="A night's time limit lets these through.">
           <Count n={seen.noTime} />
         </SettingRow>
-        <SettingRow label="Never made" description="No Made this, and never planned on a day gone by: due two weeks after you added them.">
+        <SettingRow
+          label="Never made"
+          description={
+            overdue.enabled
+              ? `No recorded cooks. New recipes are due ${newWeeks} ${newWeeks === 1 ? "week" : "weeks"} after you added them.`
+              : "No recorded cooks."
+          }
+        >
           <Count n={seen.neverMade} to={{ shelf: "try" }} label="the recipes never made" />
         </SettingRow>
       </SettingsPanel>

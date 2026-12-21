@@ -1,7 +1,7 @@
 export type { AutoPlan } from "./auto";
 export { autoPlanSchema, DEFAULT_AUTO_PLAN, dueWeek, localTime, mondayAfter, nextRun, previousRun } from "./auto";
 export type { Broken, ChooseOptions, ChooseResult, ChosenNight, ChosenWeek, Reason } from "./choose";
-export { chooseWeek, compareWeeks, judgeWeek, swapChoices } from "./choose";
+export { chooseWeek, compareWeeks, dinnerSetKey, judgeWeek, swapChoices } from "./choose";
 export type { LoggedCook, PlannedEntry } from "./history";
 export { daysBetween, eatenFrom, lastEaten, shiftDate, weekday } from "./history";
 export type { Meal } from "./meals";
@@ -33,4 +33,4 @@ export { DEFAULT_LIMIT, describeLimit } from "./rules/variety";
 export type { SimulationInput, SimulationReport } from "./simulate";
 export { simulate, simulationLines } from "./simulate";
 export type { ChosenNightFact, NightChoice, NightOff, PlanEntryFact, PlanInput, PlannedWeek } from "./week";
-export { HISTORY_DAYS, judgePlannedWeek, nightChoices, openNights, planWeek, snapshotFor, swapPlannedNight } from "./week";
+export { HISTORY_DAYS, judgePlannedWeek, nightChoices, openingsFor, openNights, planWeek, swapPlannedNight } from "./week";

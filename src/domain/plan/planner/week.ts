@@ -2,7 +2,7 @@ import { type ChooseOptions, type ChooseResult, type ChosenWeek, chooseWeek, com
 import { eatenFrom, type LoggedCook, shiftDate } from "./history";
 import type { Meal } from "./meals";
 import type { Slot, Snapshot, Standing } from "./rule";
-import { rulesFrom, type StoredPlanRule } from "./rules";
+import { activeTemplate, rulesFrom, type StoredPlanRule } from "./rules";
 import type { PlanRecipe } from "./rules/recipe";
 import { dayOf, type TemplateParams } from "./rules/template";
 
@@ -64,20 +64,19 @@ export function openNights(
   return { slots, nightsOff };
 }
 
-/** The template the household has on, if it has one. */
-function templateOf(rules: readonly StoredPlanRule[]): TemplateParams | null {
-  const rule = rules.find((r) => r.type === "template" && r.enabled);
-  return rule?.type === "template" ? rule.params : null;
+/** Open dinners without building the cook history just to check a suggestion. */
+export function openingsFor(input: PlanInput) {
+  return openNights(input.monday, input.today, input.entries, activeTemplate(input.rules));
 }
 
 /** The chooser's snapshot for a week, and the nights the template takes off. Pure. */
-export function snapshotFor(input: PlanInput): { snapshot: Snapshot<PlanRecipe>; nightsOff: NightOff[] } {
+function snapshotFor(input: PlanInput): { snapshot: Snapshot<PlanRecipe>; nightsOff: NightOff[] } {
   const sunday = shiftDate(input.monday, 6);
-  const week = input.entries.filter((entry) => entry.date >= input.monday && entry.date <= sunday);
-  const { slots, nightsOff } = openNights(input.monday, input.today, week, templateOf(input.rules));
+  const { slots, nightsOff } = openingsFor(input);
+  const previousMonday = shiftDate(input.monday, -7);
   // What stands around the slots: this week's entries and the week before, so a rule sees Sunday's beef from Monday.
   // Dinners only: a lunch of last night's pie is not a second pie this week, nor beef the night before.
-  const standing: Standing[] = input.entries.filter((entry) => isDinner(entry) && entry.date >= shiftDate(input.monday, -7) && entry.date <= sunday);
+  const standing: Standing[] = input.entries.filter((entry) => isDinner(entry) && entry.date >= previousMonday && entry.date <= sunday);
   // Eaten by the time the week starts: a dinner planned for tonight, when the
   // week ahead is planned on a Sunday, will have been eaten by its Monday, so it
   // counts; planning the week already under way, what is past counts.
@@ -112,6 +111,21 @@ export function judgePlannedWeek(input: PlanInput, chosen: readonly ChosenNightF
   return judgeWeek(snapshot, rulesFrom(input.rules), nightsOf(input, chosen));
 }
 
+/** Hold every other night fixed. For an empty night, include the first recipe
+ * as the starting point so it competes with every replacement too. */
+function alternativesFor(input: PlanInput, chosen: readonly ChosenNightFact[], date: string) {
+  const current = chosen.find((night) => night.date === date);
+  const initial = current?.recipeId ?? input.recipes[0]?.id;
+  if (!initial) return null;
+  const others = chosen.filter((night) => night.date !== date);
+  const held = new Map(others.map((night) => [night.recipeId, night.date]));
+  const { snapshot } = snapshotFor(input);
+  const rules = rulesFrom(input.rules);
+  const week = judgeWeek(snapshot, rules, nightsOf(input, [...others, { date, recipeId: initial }]));
+  const swaps = swapChoices(snapshot, rules, week, { date, meal: "dinner" });
+  return { current, held, week, swaps };
+}
+
 /**
  * Swap one night: the best recipe for it with the other nights held as they
  * are, never one another night already has, skipping the recipes in `skip`
@@ -120,22 +134,18 @@ export function judgePlannedWeek(input: PlanInput, chosen: readonly ChosenNightF
  * of a fresh round. Null when the library has nothing else. Pure.
  */
 export function swapPlannedNight(input: PlanInput, chosen: readonly ChosenNightFact[], date: string, skip: readonly string[]): ChosenWeek<PlanRecipe> | null {
-  const { snapshot } = snapshotFor(input);
-  const rules = rulesFrom(input.rules);
-  const slot = { date, meal: "dinner" as const };
-  const others = chosen.filter((night) => night.date !== date);
-  const current = chosen.find((night) => night.date === date);
-  // A night off has nothing to swap out: hold the others and take the best for it.
-  const placeholder = current ?? (input.recipes[0] ? { date, recipeId: input.recipes[0].id } : undefined);
-  if (!placeholder) return null;
-  const week = judgeWeek(snapshot, rules, nightsOf(input, [...others, placeholder]));
-  const swaps = swapChoices(snapshot, rules, week, slot);
+  const choices = alternativesFor(input, chosen, date);
+  if (!choices) return null;
+  const { current, held, week, swaps } = choices;
   const ranked = current ? swaps : [week, ...swaps].sort(compareWeeks);
-  const recipeOn = (w: ChosenWeek<PlanRecipe>) => w.nights.find((night) => night.slot.date === date)?.recipe.id ?? "";
-  // Never a recipe another night already has, while anything else is left.
-  const elsewhere = new Set(others.map((night) => night.recipeId));
-  const candidates = ranked.filter((w) => recipeOn(w) !== current?.recipeId && !elsewhere.has(recipeOn(w)));
-  return candidates.find((w) => !skip.includes(recipeOn(w))) ?? candidates[0] ?? ranked.find((w) => recipeOn(w) !== current?.recipeId) ?? null;
+  let bestUnused: ChosenWeek<PlanRecipe> | undefined;
+  for (const candidate of ranked) {
+    const id = candidate.nights.find((night) => night.slot.date === date)?.recipe.id;
+    if (!id || held.has(id)) continue;
+    bestUnused ??= candidate;
+    if (!skip.includes(id)) return candidate;
+  }
+  return bestUnused ?? ranked[0] ?? null;
 }
 
 /**
@@ -165,36 +175,28 @@ export type NightChoice = {
  * list, marked, for comparison. Pure.
  */
 export function nightChoices(input: PlanInput, chosen: readonly ChosenNightFact[], date: string): NightChoice[] {
-  const { snapshot } = snapshotFor(input);
-  const rules = rulesFrom(input.rules);
-  const current = chosen.find((night) => night.date === date);
-  if (!current) return [];
-  const week = judgeWeek(snapshot, rules, nightsOf(input, chosen));
-  const held = new Map(chosen.filter((night) => night.date !== date).map((night) => [night.recipeId, night.date]));
+  if (!chosen.some((night) => night.date === date)) return [];
+  const choices = alternativesFor(input, chosen, date);
+  if (!choices?.current) return [];
+  const { current, held, week, swaps } = choices;
   const ownBroken = new Set(week.broken.filter((b) => b.slot === null).map((b) => b.rule));
-  const nightPoints = (w: ChosenWeek<PlanRecipe>) => (w.nights.find((n) => n.slot.date === date)?.reasons ?? []).reduce((sum, r) => sum + (r.points ?? 0), 0);
-  const ranked = [week, ...swapChoices(snapshot, rules, week, { date, meal: "dinner" })]
-    .map((w) => ({ w, points: nightPoints(w) }))
-    .sort((a, b) => compareMust(a.w.must, b.w.must) || comparePoints(a.points, b.points) || compareWeeks(a.w, b.w))
-    .map(({ w }) => w);
-  return ranked.flatMap((w) => {
-    const night = w.nights.find((n) => n.slot.date === date);
-    if (!night) return [];
-    const elsewhere = held.get(night.recipe.id) ?? null;
-    const breaks = [
-      // "Already on this week" is said by `elsewhere`.
-      ...night.reasons.filter((r) => r.broken && r.rule !== "once").map((r) => r.text),
-      // A rule about the whole week this choice breaks and the week as it stands does not.
-      ...w.broken.filter((b) => b.slot === null && !ownBroken.has(b.rule)).map((b) => b.reason),
-    ];
-    return [
-      {
-        recipeId: night.recipe.id,
-        current: night.recipe.id === current.recipeId,
-        total: nightPoints(w),
-        elsewhere,
-        breaks,
-      },
-    ];
-  });
+  return [week, ...swaps]
+    .flatMap((candidate) => {
+      const night = candidate.nights.find((n) => n.slot.date === date);
+      if (!night) return [];
+      const points = night.reasons.reduce((sum, reason) => sum + (reason.points ?? 0), 0);
+      return [{ candidate, night, points }];
+    })
+    .sort((a, b) => compareMust(a.candidate.must, b.candidate.must) || comparePoints(a.points, b.points) || compareWeeks(a.candidate, b.candidate))
+    .map(({ candidate, night, points }) => ({
+      recipeId: night.recipe.id,
+      current: night.recipe.id === current.recipeId,
+      total: points,
+      elsewhere: held.get(night.recipe.id) ?? null,
+      breaks: [
+        // A repeat is already explained by the date in "elsewhere".
+        ...night.reasons.filter((r) => r.broken && r.rule !== "once").map((r) => r.text),
+        ...candidate.broken.filter((b) => b.slot === null && !ownBroken.has(b.rule)).map((b) => b.reason),
+      ],
+    }));
 }
