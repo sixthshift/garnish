@@ -185,6 +185,5 @@ date        task   result  commit   model  notes
 2026-12-14  M54.17 done    (this)   opus   DayTemplate.leftovers (default false; upgradeTemplateParams reads old days from the line); DaySheet switch, dayChip shows Leftovers; PlanReasonView.name from ruleNameIn (cap:<i> → describeLimit)
 2026-12-14  audit  done    (this)   opus   stale state seeded from props, two parallel reviewers then each finding checked: remountDeps on the four recipe routes (slug) and planFill (week); EditNoteSheet keyed on note.id; useTimers/useAnyTicked re-read on recipeId; Parse all bumps the row keys and applies by id. Safe and why: in the reviewers' reports, not kept
 2026-12-14  M55    done    (this)   opus   planning on its own: auto.ts schedule (Intl/Temporal zone hours, dueWeek), plan_auto + plan_suggestion (047), createAutoPlanner clock armed at startup, plannedPush in the worker, Settings › Planner › Plan automatically (day, hour, Plan now), Plan the week opens on the suggestion, Home card and Plan page show it
+2026-12-21  P1.1   done    8bba988a opus   claudeCode.ts and its tests gone; claude-code refused by name with what to set; AiTab's two provider conditionals and the Claude Code Settings test went too, since tsc needed them
 ```
-
-- 2026-12-21 P1.1: `claudeCode.ts` and its tests deleted; `claude-code` refused by name. AiTab's two provider conditionals and the Claude Code Settings test went with it, since tsc needed them.
