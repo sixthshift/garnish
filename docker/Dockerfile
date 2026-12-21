@@ -17,13 +17,6 @@ WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
-# The Claude Code binary, for AI_PROVIDER=claude-code.
-# The Agent SDK finds it beside itself in node_modules, which the runtime stage
-# does not have, so it is set aside here and named by CLAUDE_CODE_EXECUTABLE.
-# The install brought the one for this stage's platform; the glibc build, as
-# -slim is Debian, never the -musl one.
-RUN cp "$(ls -d node_modules/@anthropic-ai/claude-agent-sdk-linux-* | grep -v musl | head -n 1)/claude" /usr/local/bin/claude
-
 COPY . .
 # The commit this image is built from, for the build to inline beside the
 # version (src/lib/version.ts): the context has no .git, so the workflow hands
@@ -42,7 +35,6 @@ FROM oven/bun:1.4.2-slim
 WORKDIR /app
 
 COPY --from=build /app/.output ./.output
-COPY --from=build /usr/local/bin/claude /usr/local/bin/claude
 
 # A headless browser for the import, for a page the plain fetch cannot get:
 # one walled off from a bare fetch, or whose recipe a script draws. The old headless shell rather than full Chromium:
@@ -57,7 +49,6 @@ RUN apt-get update \
 # HOST=0.0.0.0 so the Nitro bun preset listens beyond the container loopback.
 # BUN_JSC_useJIT=0 halves the memory under load.
 ENV DATA_DIR=/data \
-    CLAUDE_CODE_EXECUTABLE=/usr/local/bin/claude \
     CHROMIUM_PATH=/usr/bin/chromium-headless-shell \
     NODE_ENV=production \
     PORT=9988 \

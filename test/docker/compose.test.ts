@@ -71,7 +71,7 @@ describe("compose file", () => {
 
   test("passes the three AI variables through from the host, defaulting to empty", () => {
     expect(envValue(garnish.environment, "AI_PROVIDER")).toBe("${AI_PROVIDER:-}");
-    expect(envValue(garnish.environment, "CLAUDE_CODE_OAUTH_TOKEN")).toBe("${CLAUDE_CODE_OAUTH_TOKEN:-}");
+    expect(envValue(garnish.environment, "CLAUDE_CODE_OAUTH_TOKEN")).toBeUndefined();
     expect(envValue(garnish.environment, "AI_API_KEY")).toBe("${AI_API_KEY:-}");
     expect(envValue(garnish.environment, "AI_BASE_URL")).toBe("${AI_BASE_URL:-}");
   });

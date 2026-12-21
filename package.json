@@ -29,7 +29,6 @@
     "library:index": "bun run scripts/libraryIndex.ts"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "0.3.283",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
@@ -39,8 +38,6 @@
     "@tanstack/react-router": "^1.170.36",
     "@tanstack/react-start": "^1.168.54",
     "@tanstack/react-virtual": "3.14.13",
-    "ai": "^7.0.137",
-    "ai-sdk-provider-claude-code": "^4.3.3",
     "drizzle-orm": "^0.45.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
