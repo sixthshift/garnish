@@ -110,7 +110,7 @@ Total                                                  −750
 
 A rule that was kept and gives no points says **Kept**. **Gave way** appears only for **Once a week**, which has no penalty to show.
 
-**Compare all** lists every recipe for the night with the other nights held, and its points there, penalties included, as in the breakdown. On Tuesday the stir-fry reads 325, the soup 275 and the tacos −750 ("Had it 6 days ago"). A recipe on another night goes to the foot: the dal reads "On Mon" and −200. That is its 275, less 500 because on Tuesday too it would put legumes on two nights running, plus 25 for sharing coriander with Monday's dal. **Only ones that fit**, on by default, hides those rows and any that break a rule. Pressing any other recipe puts it on the night.
+**Compare all** lists every recipe for the night with the other nights held, and its points there, penalties included, as in the breakdown. On Tuesday the stir-fry reads 325, the soup 275 and the tacos −750 ("Had it 6 days ago"). A recipe on another night goes to the foot: the dal reads "On Mon" and −225. That is its 275, less 500 because on Tuesday too it would put legumes on two nights running. It earns nothing for the coriander it shares with Monday's dal, since that is the same dish, not another use for the bunch. **Only ones that fit**, on by default, hides those rows and any that break a rule. Pressing any other recipe puts it on the night.
 
 **Next best week** steps through the other weeks the planner kept, each a different set of recipes. Here the second week swaps the dal for the pumpkin soup and also scores 425. The third has both the soup and the dal but no stir-fry, and without the favourite it scores 375.
 

@@ -275,6 +275,35 @@ test("shared food: what most of the library uses (onion) counts for nothing", ()
   });
 });
 
+test("shared food: the same recipe on another night, as when once a week gives way, shares nothing", () => {
+  const shared = rulesFrom(DEFAULT_PLAN_RULES).find((r) => r.id === "shared")!;
+  const dal = planRecipe("Dal", { foods: ["coriander"] });
+  const larb = planRecipe("Larb", { foods: ["coriander"] });
+  const others = Array.from({ length: 6 }, (_, i) => planRecipe(`Other ${i}`, { foods: ["onion"] }));
+  const snap = snapshot({ recipes: [dal, larb, ...others] });
+  type Judge = (r: PlanRecipe, s: ReturnType<typeof night>, w: WeekView<PlanRecipe>) => unknown;
+  expect((shared.judge as Judge)(dal, night("2026-12-15"), view({ others: [{ slot: night(MON), recipe: dal }] }, snap))).toBeNull();
+  // Another recipe beside it still counts.
+  expect(
+    (shared.judge as Judge)(
+      dal,
+      night("2026-12-15"),
+      view(
+        {
+          others: [
+            { slot: night(MON), recipe: dal },
+            { slot: night("2026-12-16"), recipe: larb },
+          ],
+        },
+        snap
+      )
+    )
+  ).toEqual({
+    points: 25,
+    reason: "Shares the coriander with Larb",
+  });
+});
+
 // --- More rules ---------------------------------------
 
 test("limits: as many as set, each its own rule with its own points; values named count together, and none at all can be asked", () => {

@@ -99,7 +99,7 @@ A rule answers *this recipe on this night, given the rest of the week*. A **must
 | Bring back what is due | `overdue` | points | 100 when due | Rhythm settings (below). |
 | In season | `season` | points | +25 | Southern Hemisphere: summer is December to February. |
 | Favourites and high ratings | `liked` | points | favourite +50; rated 4 or more, not a favourite, +25 | |
-| Shared fresh food | `shared` | points | +25, once however many nights share it | Foods from `FRESH_AISLES` (Fruit & veg, Dairy & eggs, Deli, Bakery). A food in more than a quarter of the library (`COMMON_FOOD_SHARE`) counts for nothing. |
+| Shared fresh food | `shared` | points | +25, once however many nights share it | Foods from `FRESH_AISLES` (Fruit & veg, Dairy & eggs, Deli, Bakery). A food in more than a quarter of the library (`COMMON_FOOD_SHARE`) counts for nothing, and so does the same recipe on another night. |
 | Rated two or less | `disliked` | points | −100 | Rated 1 or 2. |
 | Cook extra before leftovers | `leftovers` | points | +100 | The night before a night off with **A leftovers night** on, a recipe whose servings reach `servings` (6). Read only while the template is on. |
 

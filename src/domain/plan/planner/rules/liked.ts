@@ -111,7 +111,7 @@ function sharers(recipes: readonly PlanRecipe[]): Set<string> {
 
 /**
  * Shares a fresh food with another night this week: the other half of the
- * bunch gets used. A food most recipes use (onion) counts for nothing, so
+ * bunch gets used. Another recipe's night, never the same recipe's. A food most recipes use (onion) counts for nothing, so
  * what is shared is the coriander, not what everything has. Worth its points
  * once, however many nights it shares with. It reads the other nights, so it
  * says the most it could give: its points, for a recipe that shares a food
@@ -126,6 +126,8 @@ export function sharedRule(params: SharedParams): ScoreRule<PlanRecipe> {
       const own = ownFoods(recipe, week.snapshot.recipes);
       if (own.length === 0) return null;
       for (const other of week.others) {
+        // The same dish on another night (once a week giving way) shares nothing: it is not another use for the bunch.
+        if (other.recipe.id === recipe.id) continue;
         const food = own.find((f) => other.recipe.foods.includes(f));
         if (food) return { points: params.points, reason: `Shares the ${food} with ${other.recipe.name}` };
       }
