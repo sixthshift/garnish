@@ -239,3 +239,40 @@ test("add_plan_to_shopping_list puts a planned week on the list once, as the app
   expect((await call(client, "get_shopping_list")).items.map((item: { text: string }) => item.text)).toEqual(["800 g plain flour"]);
   await client.close();
 });
+
+test("an assistant's change is built on the recipe as stored: fields it leaves out keep an app edit made since it read; parts it sends replace every part", async () => {
+  const client = await connect(grantToken("read write"));
+  const created = await call(client, "create_recipe", {
+    name: "Pumpkin soup",
+    parts: [{ name: "", ingredients: ["1 kg pumpkin"], steps: ["Roast the pumpkin.", "Blend until smooth."] }],
+  });
+  const read = await call(client, "get_recipe", { recipe: created.recipe.id });
+
+  // The household edits the recipe in the app after the assistant read it.
+  const stored = recipes.getById(read.id)!;
+  const edited = structuredClone(stored);
+  edited.description = "Edited in the app.";
+  edited.parts[0]!.steps[0]!.text = "Roast the pumpkin at 200°C for 40 minutes.";
+  recipes.ref(read.id).replace(recipeInputSchema.parse(edited));
+
+  // A change that sends only a name keeps the app's edit: nothing is refused for being stale.
+  const renamed = await call(client, "update_recipe", { id: read.id, name: "Roast pumpkin soup" });
+  expect(renamed.error).toBeUndefined();
+  expect(renamed.recipe).toMatchObject({ name: "Roast pumpkin soup", description: "Edited in the app." });
+  expect(renamed.recipe.parts[0].steps[0].text).toBe("Roast the pumpkin at 200°C for 40 minutes.");
+
+  // Parts sent from the stale read replace every part: the app's step edit goes back to what the assistant saw.
+  const parts = read.parts.map(
+    (part: { id: string; name: string; ingredients: { id: string; text: string }[]; steps: { id: string; title: string; text: string }[] }) => ({
+      id: part.id,
+      name: part.name,
+      ingredients: part.ingredients.map((row) => ({ id: row.id, text: row.text })),
+      steps: part.steps.map((step) => ({ id: step.id, title: step.title, text: step.text })),
+    })
+  );
+  const replaced = await call(client, "update_recipe", { id: read.id, parts });
+  expect(replaced.error).toBeUndefined();
+  expect(replaced.recipe.parts[0].steps[0].text).toBe("Roast the pumpkin.");
+  expect(replaced.recipe).toMatchObject({ name: "Roast pumpkin soup", description: "Edited in the app." });
+  await client.close();
+});
