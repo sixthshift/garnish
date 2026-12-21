@@ -1,12 +1,12 @@
 # Back and the history
 
-How garnish shapes the browser's history so Back behaves like an app's rather than a website's. It covers the places in the tab bar, a finished task, a change of view, the ‹ buttons, and an open sheet. It is written for someone who has to read, run or change the code. The stated facts are in [reference › Frontend](../reference/frontend.md) (the **History** entry); [decisions.md](../decisions.md) row 273 records why.
+How garnish shapes the browser's history so Back behaves like an app's rather than a website's. It covers the places in the tab bar, a finished task, a change of view, the ‹ buttons, and an open sheet. It is written for someone who has to read, run or change the code. The stated facts are in [reference › Frontend](../reference/frontend.md) (the **History** entry); [decisions.md](../decisions.md) rows 273 and 274 record why.
 
 ---
 
 ## 1. The idea in one paragraph
 
-A website adds an entry to the history at every tap, and people accept that Back walks through them all, because the browser's own Back button is in front of them. Installed on a phone, garnish has no address bar and no browser button. On Android the system Back still walks the history, and people expect it to behave as it does in their other apps: **Back undoes where you went, not every tap.** So garnish treats the history as a short pile of cards. Home is always at the bottom. A place from the tab bar sits on Home. Going deeper adds a card. Changing what is on screen, or finishing a task, swaps the top card instead of adding one. An open sheet is a card of its own, so Back closes it.
+A website adds an entry to the history at every tap, and people accept that Back walks through them all, because the browser's own Back button is in front of them. Installed on a phone, garnish has no address bar and no browser button. On Android the system Back still walks the history, and people expect it to behave as it does in their other apps: **Back undoes where you went, not every tap.** So garnish treats the history as a short pile of cards. Each place's main page (Home, Plan, Shopping, Recipes, Library, Notebook) is the bottom of the pile, with nothing under it: there is no Back from it, and on Android Back leaves the app. Going deeper adds a card. Changing what is on screen, or finishing a task, swaps the top card instead of adding one. An open sheet is a card of its own, so Back closes it.
 
 ---
 
@@ -28,25 +28,25 @@ These are the trail's states as the pure functions record them (`recordEntry`, `
 
 ```
 opens on Home                        ["/"]
-Recipes in the tab bar               ["/","/recipes"]
-taps the Quick filter                ["/","/recipes?tags=quick"]
-opens Chicken pie                    ["/","/recipes?tags=quick","/recipes/chicken-pie"]
-Edit                                 ["/","/recipes?tags=quick","/recipes/chicken-pie","/recipes/chicken-pie/edit"]
+Recipes in the tab bar               ["/recipes"]
+taps the Quick filter                ["/recipes?tags=quick"]
+opens Chicken pie                    ["/recipes?tags=quick","/recipes/chicken-pie"]
+Edit                                 ["/recipes?tags=quick","/recipes/chicken-pie","/recipes/chicken-pie/edit"]
 Save → returnMove: back
 ‹ Back to recipes → returnMove: back
 ```
 
 Read it as cards:
 
-1. **Recipes in the tab bar** pushes `/recipes` on Home. Back would go Home.
-2. **The Quick filter** replaces that card with `/recipes?tags=quick`. It does not add one, so Back still goes Home, not to the list without the filter.
+1. **Recipes in the tab bar** replaces Home with `/recipes`. A place's root has nothing under it, so there is no Back yet.
+2. **The Quick filter** replaces that card with `/recipes?tags=quick`. It does not add one, so there is still no Back, not even to the list without the filter.
 3. **Chicken pie** and **Edit** each go deeper, so each adds a card.
 4. **Save** asks `returnTo` for the recipe. The card below is `/recipes/chicken-pie`, so it steps back to it instead of pushing a second copy. The editor is now *above* the current card, where only Forward reaches it, and Back from the recipe goes to the filtered list, not into the editor again.
 5. **‹ Back to recipes** asks `returnTo` for `/recipes`. The card below is `/recipes?tags=quick`, the same page, so it steps back and the list keeps the filter it was left with.
 
 Had the recipe been opened from Home's Tonight card, the card below in step 5 would be Home, not the list. Then ‹ would replace the recipe's card with `/recipes`, and the system Back from there would go Home. The arrow says "Back to recipes", and it goes there.
 
-If Plan is tapped in the tab bar at any point, `toPlace` steps back to depth 0 (Home), and pushes `/plan`: the pile is `["/", "/plan"]` whatever was on it before.
+If Plan is tapped in the tab bar at any point, `toPlace` steps back to depth 0 and replaces it with `/plan`: the pile is `["/plan"]` whatever was on it before.
 
 ---
 
@@ -57,8 +57,7 @@ A web page cannot delete history. It can only step back and replace the entry it
 1. asks the page's **blockers** first, the editor's "Discard changes?" among them, since the steps that follow ignore them. If the person stays, nothing moves;
 2. takes off any overlay entries;
 3. steps back to depth 0 (`history.go(-depth)`), repeating if a leftover overlay entry made the count fall short;
-4. replaces that first entry with Home, unless it already is Home. A visit can begin anywhere: a notification opens Plan the week, a shared link opens a recipe;
-5. pushes the place.
+4. replaces that first entry with the place, unless it already is exactly the place. A visit can begin anywhere (a notification opens Plan the week, a shared link opens a recipe), and the place takes that entry too.
 
 Pressing the place you are on runs the same steps, so it comes back to the place's root (the recipe list without its filters, today's week). A modified click (⌘ or Ctrl, the middle button) is left to the link, which keeps its address so it can still open a tab.
 
@@ -84,7 +83,7 @@ So the editor's card turns into the recipe. A deleted recipe's card turns into t
 When a `Sheet` opens (or a `Modal` mounts), `useBackCloses` pushes an entry with the same address and the same router state, plus a marker (`garnishOverlay: <id>`). It pushes through `History.prototype.pushState`, beneath the router's own wrapper, so the router is not told.
 
 - **Back pressed while it is open.** The browser lands on the page's entry. A `popstate` listener on `window` runs before the router's, because `getRouter` registers it (`guardPops`) before `createRouter` makes the router's history: Chromium runs a window's listeners in the order they were added, whether they capture or not. It sees an open overlay whose entry is no longer current, calls its close (`onOpenChange(false)`, as Escape does), and stops the event, so the router never hears of it. A busy dialog (`dismissable` false) has its entry pushed back instead.
-- **Closed by its own controls.** On the next turn its entry is popped, silently in the same way. The next turn rather than at once, because a sheet that closes and navigates in one handler (a command run from the sprig) has its navigation written first.
+- **Closed by its own controls.** Its entry is popped silently in the same way, in a microtask rather than at once. A sheet that closes and navigates in one handler (a command run from the sprig) has its navigation written first, and a write that comes after waits for the step back to land.
 - **A navigation made from it.** The router's push is turned into a replace of the overlay's entry (`window.history.pushState` is wrapped), so the destination takes the sheet's card. A replace made from it, such as a filter changed in the Filters sheet, keeps the marker. When the sheet then closes, the page's entry below is rewritten to match the router, so the filter sticks.
 - **A blocker's own question** (the editor's "Discard changes?", "Discard this import?") passes `backCloses={false}`. It appears because the router is holding a Back, so a card of its own would fight that Back.
 

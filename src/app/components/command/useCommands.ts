@@ -103,7 +103,7 @@ export function useCommands({ onClose, today: fixedToday }: { onClose: () => voi
         await navigate({ to: "/recipes/$slug", params: { slug: option.recipe.slug } });
         return;
       case "go":
-        // A place goes as the tab bar's does, the pile reset under it (row 273); anything else is a step deeper.
+        // A place goes as the tab bar's does, the bottom of the pile (rows 273, 274); anything else is a step deeper.
         if (option.target.search === undefined && navItems.some((item) => item.to === option.target.to)) await toPlace(option.target.to);
         else await navigate({ to: option.target.to, search: option.target.search });
         return;

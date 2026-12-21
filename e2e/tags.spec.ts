@@ -130,6 +130,8 @@ test("Settings › Tags: a rename onto another tag's name merges, and a tag nobo
   await p.getByRole("button", { name: "Delete 1", exact: true }).click();
   await p.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(table.getByRole("link", { name: junk })).toHaveCount(0);
+  // The dialog gone, and its Back card with it (decisions.md row 273), before the page is left.
+  await expect(p.getByRole("dialog")).toHaveCount(0);
 
   await open(recipe);
   const main = p.getByRole("main");

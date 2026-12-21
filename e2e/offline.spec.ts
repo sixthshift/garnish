@@ -113,13 +113,17 @@ test.describe("with no connection", () => {
     await open("/");
     await context.setOffline(true);
     const nav = page.getByRole("navigation", { name: "Main" });
-    await nav.getByRole("link", { name: "Plan" }).click();
+    // Settings is a step deeper than Home, so there is a page before it to go back to.
+    await page.getByRole("link", { name: "Settings" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toBeVisible();
     await page.getByRole("button", { name: "Go back" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toHaveCount(0);
     await expect(page).toHaveURL(/\/$/);
 
+    // A place's root has nothing under it (decisions.md row 274), so it offers no Go back.
     await nav.getByRole("link", { name: "Plan" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Go back" })).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toBeVisible();
     await context.setOffline(false);
     await expect(page.getByRole("heading", { level: 1, name: "Plan" })).toBeVisible();

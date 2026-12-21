@@ -49,9 +49,10 @@ const activeClass = "bg-bg-strong text-fg-on-strong";
  * `aria-current` (and `data-status="active"`) as it renders, and React would
  * leave a stale one in place.
  *
- * Pressed, it resets the pile under the place (decisions.md row 273): Home at
- * the bottom, the place on top, so Back never walks through earlier places,
- * and pressing the place you are on brings it back to its root. A modified
+ * Pressed, it makes the place's root the bottom of the pile, with nothing
+ * under it (decisions.md rows 273, 274): Back only goes anywhere once you are
+ * deeper, never through earlier places, and pressing the place you are on
+ * brings it back to its root. A modified
  * click is left to the link, to open a tab.
  */
 export function PlaceLink({

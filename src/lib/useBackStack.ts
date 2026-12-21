@@ -58,10 +58,11 @@ async function blocked(router: AppRouter, to: string): Promise<boolean> {
 
 /**
  * Go to one of the app's places (a pillar: the tab bar's or the top bar's)
- * with the pile reset under it: Home at the bottom, the place on top, nothing
- * between. A web page cannot delete history, so it steps back to the first
- * entry of the visit, turns that into Home if it is not, and pushes the place.
- * Tapping the place you are on brings it back to its root.
+ * as the bottom of the pile, with nothing under it (decisions.md row 274):
+ * every place's root is a starting point, so Back from it leaves the app.
+ * A web page cannot delete history, so it steps back to the first entry of
+ * the visit and replaces it with the place. Tapping the place you are on
+ * brings it back to its root.
  */
 async function toPlace(router: AppRouter, to: string): Promise<void> {
   if (await blocked(router, to)) return;
@@ -75,15 +76,7 @@ async function toPlace(router: AppRouter, to: string): Promise<void> {
     }
   });
   const navigate = router.navigate as (options: { to: string; replace?: boolean; ignoreBlocker?: boolean }) => Promise<void>;
-  if (to === "/") {
-    if (history.location.href !== "/") await navigate({ to: "/", replace: true, ignoreBlocker: true });
-    return;
-  }
-  if (history.location.pathname !== "/") {
-    history.replace("/", undefined, { ignoreBlocker: true });
-    history.flush();
-  }
-  await navigate({ to, ignoreBlocker: true });
+  if (history.location.href !== to) await navigate({ to, replace: true, ignoreBlocker: true });
 }
 
 /**

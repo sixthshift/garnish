@@ -299,15 +299,18 @@ export function openOverlayCard(close: () => void, dismissable: () => boolean): 
     release: () => {
       if (!overlays.includes(overlay)) return;
       overlay.closing = true;
-      // The next turn, not now: a navigation made with the closing (a command
-      // run from the sheet) writes first and takes the entry's place itself.
-      setTimeout(() => {
+      // After the router's own write, not now: a navigation made with the
+      // closing (a command run from the sheet) takes the entry's place itself,
+      // and one written later waits for this step back (`pendingPop`). A
+      // microtask rather than the next turn, so a page left at once (a reload)
+      // is not stepped back from as it goes.
+      queueMicrotask(() => {
         const index = overlays.indexOf(overlay);
         if (index === -1) return;
         overlays.splice(index, 1);
         if (overlay.pushed && overlayOf(window.history.state) === overlay.id) void silentBack();
         overlay.pushed = false;
-      }, 0);
+      });
     },
   };
 }
