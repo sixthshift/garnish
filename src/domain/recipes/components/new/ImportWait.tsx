@@ -12,7 +12,7 @@ export type ImportWaitProps = {
   progress: ImportProgress;
   /** Whether a model is there to sort a page into parts: the page's list names that step only then. */
   aiAvailable: boolean;
-  /** End the model's sort and go on without it: offered only while it runs. */
+  /** End the model's step and go on without it: offered only while one runs (the sort into parts, or working out what it is). */
   onSkip?: () => void;
 };
 
@@ -43,8 +43,8 @@ export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
     0,
     steps.findIndex((step) => step.phase === progress.phase)
   );
-  // The long wait: the model's sort of a page, or its whole read of a paste.
-  const boil = progress.phase === "sort" || (progress.from === "text" && progress.phase === "get" && aiAvailable);
+  // The long wait: a model's step, or its whole read of a paste.
+  const boil = progress.phase === "sort" || progress.phase === "describe" || (progress.from === "text" && progress.phase === "get" && aiAvailable);
 
   return (
     // One column held to the page's width on a phone (`minmax(0,1fr)`): a grid's track otherwise grows to its longest unbreakable line.
@@ -66,7 +66,7 @@ export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
 
         {onSkip !== undefined && (
           <Button type="button" variant="ghost" intent="neutral" size="sm" onClick={onSkip}>
-            Skip sorting into parts
+            {progress.phase === "describe" ? "Skip, and set its course and tags yourself" : "Skip sorting into parts"}
           </Button>
         )}
       </div>

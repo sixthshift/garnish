@@ -60,11 +60,11 @@ export async function importFromUrl(url: string, deps: { importer: Importer; mod
   }
   // A stub the model could not turn into a recipe is still only a title and a picture.
   if (found.from === "stub") return { status: "no-recipe", name: found.recipe.name };
+  if (found.recipe.parts.every((part) => part.ingredients.length === 0 && part.steps.length === 0))
+    throw new ImportError("failed", "The page's recipe has no ingredients or steps.");
   if (deps.modelAvailable) describing ??= describe(found.recipe);
   const description = describing === null ? null : await describing;
   if (describing !== null && description === null) notes.push(DESCRIBE_NOTE);
-  if (found.recipe.parts.every((part) => part.ingredients.length === 0 && part.steps.length === 0))
-    throw new ImportError("failed", "The page's recipe has no ingredients or steps.");
 
   const rows = reviewRows(review.ingredientLines(found.recipe), vocabulary);
   // With no model nothing is guessed: every layer and the tags are the household's to set (decisions.md row 275).

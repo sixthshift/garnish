@@ -14,12 +14,10 @@ export type UrlSourceProps = {
   onPaste?: () => void;
   /** Set up the Save to Garnish bookmark: offered once a read has failed, after paste, since a blocked site is why it exists. */
   onBookmark?: () => void;
-  /** End the model's sort and open Check on the page's own reading; present only while it runs. */
-  onSkip?: () => void;
 };
 
 /** A web page's stage: one address. Reached from the chooser's field, or a share, once reading has begun. */
-export function UrlSource({ url, busy, error, onUrlChange, onFetch, onBack, onPaste, onBookmark, onSkip }: UrlSourceProps) {
+export function UrlSource({ url, busy, error, onUrlChange, onFetch, onBack, onPaste, onBookmark }: UrlSourceProps) {
   const ways = onPaste !== undefined || onBookmark !== undefined;
   return (
     <SourceStage
@@ -46,7 +44,6 @@ export function UrlSource({ url, busy, error, onUrlChange, onFetch, onBack, onPa
       action="Read the page"
       canSubmit={url.trim() !== ""}
       onSubmit={onFetch}
-      onSkip={onSkip}
       onBack={onBack}
     >
       <TextInput

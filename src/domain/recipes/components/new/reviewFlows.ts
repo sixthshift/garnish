@@ -52,7 +52,7 @@ export type ImportedCheck = {
   /** The page's picture, fetched into the form once Check opens. */
   imageUrl: string | null;
   pending: PendingLines;
-  /** The line saying the model's sort did not land, when it did not. */
+  /** What Check says of the read: a page with no recipe on it, a sort that did not land, or what it is not worked out; null when nothing. */
   note: string | null;
   /** A recipe already here from the same address or under the same name. */
   duplicate: { name: string; slug: string; by: DuplicateBy } | null;
@@ -76,8 +76,8 @@ export type ReadToCheck = {
 
 /**
  * A read as the draft Check opens on (decisions.md row 203). Nothing is
- * created: a food, unit or tag the library lacks is a placeholder the save
- * makes by name. Another app's export keeps its own tags and layers, which are
+ * created: a food or unit the library lacks is a placeholder the save makes by
+ * name, and so is an export's tag; a page's tags are the household's own. Another app's export keeps its own tags and layers, which are
  * the household's; a page's recipe takes the model's description already set,
  * for the household to take off what is wrong, or with none, nothing at all
  * (decisions.md row 275). A Tandoor export's nested recipe links to its food

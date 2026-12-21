@@ -77,7 +77,7 @@ export function RecipeSource(props: RecipeSourceProps) {
       return (
         <div className="flex flex-col gap-3">
           <StageBack onBack={state.leaveSource} />
-          <ImportWait progress={state.progress} aiAvailable={aiAvailable} onSkip={state.sorting ? state.skip : undefined} />
+          <ImportWait progress={state.progress} aiAvailable={aiAvailable} onSkip={state.skippable ? state.skip : undefined} />
         </div>
       );
     }
@@ -120,7 +120,6 @@ export function RecipeSource(props: RecipeSourceProps) {
           busy={busy}
           error={error}
           onRead={() => void state.readSent()}
-          onSkip={state.sorting ? state.skip : undefined}
           onPaste={() => onChoose("paste")}
           onBack={state.leaveSource}
         />
@@ -143,7 +142,6 @@ export function RecipeSource(props: RecipeSourceProps) {
         onBack={state.leaveSource}
         onPaste={state.pasteInstead}
         onBookmark={() => onChoose("browser")}
-        onSkip={state.sorting ? state.skip : undefined}
       />
     );
   }

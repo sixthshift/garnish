@@ -89,10 +89,10 @@ export function useRecipeSource(props: RecipeSourceProps) {
   // The address a failed read was of, when the reader went on to paste it instead: the paste's source.
   const [pasteFrom, setPasteFrom] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Whether the model is sorting the read into parts; the source stage holds until it lands or is skipped.
-  const [sorting, setSorting] = useState(false);
-  // Skip's way into a sort in flight: resolving it ends the wait on the rules' reading.
-  const skipSort = useRef<(() => void) | null>(null);
+  // Whether a model's step is running that Skip may end: the sort into parts, or working out what it is.
+  const [skippable, setSkippable] = useState(false);
+  // Skip's way into that step: resolving it ends the wait without the step's answer.
+  const skipWait = useRef<(() => void) | null>(null);
   // Which read is current: a read that is left (Back, a new address) must not land later.
   const readToken = useRef(0);
   const [error, setError] = useState<string | null>(null);
@@ -111,14 +111,33 @@ export function useRecipeSource(props: RecipeSourceProps) {
   const describe = (recipe: ScrapedRecipe): Promise<Description | null> =>
     (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe } })).catch(() => null);
 
-  /** A read, whole, to Check: the draft, what it still asks about, and the duplicate, if any. */
-  const toCheck = async (found: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras) => {
+  /** A model's step that Skip may end: its answer, or null when Skip ended it first. */
+  const skippableStep = async <T>(step: Promise<T>): Promise<T | null> => {
+    const skipped = new Promise<null>((resolve) => {
+      skipWait.current = () => resolve(null);
+    });
+    setSkippable(true);
+    try {
+      return await Promise.race([step, skipped]);
+    } finally {
+      skipWait.current = null;
+      setSkippable(false);
+    }
+  };
+
+  /**
+   * A read, whole, to Check: the draft, what it still asks about, and the
+   * duplicate, if any. `current` is asked after every wait, so a read left
+   * by Back or replaced by another never opens Check or moves the wait.
+   */
+  const toCheck = async (found: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras, current: () => boolean = () => true) => {
     // A page's or a paste's recipe is described by the model (decisions.md row 275); another app's export says its own, and a stub has nothing to describe.
     const describes = aiAvailable && (found.from === "schema" || found.from === "ai");
     let description: Description | null = null;
     if (describes) {
       setProgress((now) => now && { ...now, phase: "describe", found: previewOf(found) });
-      description = await (extras.describing ?? describe(found.recipe));
+      description = await skippableStep(extras.describing ?? describe(found.recipe));
+      if (!current()) return;
     }
     // An upload's wait has no recipe card to fill in.
     setProgress((now) => now && { ...now, phase: "match", found: extras.rows ? now.found : previewOf(found) });
@@ -132,11 +151,13 @@ export function useRecipeSource(props: RecipeSourceProps) {
       description,
       linkSubRecipeFood,
     });
+    if (!current()) return;
     const notes = [extras.note ?? (found.from === "stub" ? STUB_NOTE : null), describes && description === null ? DESCRIBE_NOTE : null].filter(
       (line): line is string => line !== null
     );
     const lookup = extras.by === "url" ? findDuplicate?.(found.url) : findDuplicateByName?.(found.recipe.name);
     const duplicate = (await lookup) ?? null;
+    if (!current()) return;
     const sourceText = extras.sourceText ?? found.pageText;
     onDraft({
       ...check,
@@ -202,25 +223,19 @@ export function useRecipeSource(props: RecipeSourceProps) {
       const describing = aiAvailable && found.from === "schema" ? describe(found.recipe) : undefined;
       if (shouldReadWithModel(found, aiAvailable)) {
         setProgress((now) => now && { ...now, phase: "sort", found: previewOf(found) });
-        setSorting(true);
-        const skipped = new Promise<null>((resolve) => {
-          skipSort.current = () => resolve(null);
-        });
-        const sorted = await Promise.race([sortedRead(found, reader), skipped]);
-        skipSort.current = null;
-        setSorting(false);
+        const sorted = await skippableStep(sortedRead(found, reader));
         if (!current()) return;
         if (sorted !== null) {
           shown = sorted.imported;
           note = sorted.note;
         }
       }
-      await toCheck(shown, foods, { by: "url", note, describing });
+      await toCheck(shown, foods, { by: "url", note, describing }, current);
     });
   };
 
-  /** End a sort in flight: Check opens on the rules' reading. */
-  const skip = () => skipSort.current?.();
+  /** End the model's step in flight: Check opens on the rules' reading, or with nothing worked out (and its note). */
+  const skip = () => skipWait.current?.();
 
   // A shared address is read as soon as the stage mounts: the share already
   // said which page, so asking for "Read the page" again would be a second
@@ -257,7 +272,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
       const [found, foods] = await Promise.all([loadText ? loadText(text) : importFromText({ data: { text, sourceUrl: pasteFrom ?? "" } }), fetchFoods()]);
       if (!current()) return;
       // Prose pasted is itself what was read; a page's markup is shown as its readable text, as an address's is.
-      await toCheck(found, foods, { by: "name", sourceText: looksLikeHtml(text.trim()) ? found.pageText : text.trim() });
+      await toCheck(found, foods, { by: "name", sourceText: looksLikeHtml(text.trim()) ? found.pageText : text.trim() }, current);
     });
   };
 
@@ -283,8 +298,8 @@ export function useRecipeSource(props: RecipeSourceProps) {
   /** Back from any source stage to the chooser. A read still running is let go: it must not open Check after Back. */
   const leaveSource = () => {
     readToken.current += 1;
-    skipSort.current = null;
-    setSorting(false);
+    skipWait.current = null;
+    setSkippable(false);
     setBusy(false);
     setError(null);
     setPasteFrom(null);
@@ -317,7 +332,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
     busy,
     error,
     progress,
-    sorting,
+    skippable,
     skip,
     setUrl,
     changeText,

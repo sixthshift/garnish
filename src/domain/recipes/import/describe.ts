@@ -7,6 +7,7 @@ import { readJsonAnswer } from "../../../lib/ai";
 import { FACET_LABELS, FACET_VALUES, type FacetLayer, type Facets, facetsSchema, LAYER_NAMES } from "../recipe";
 import { tagKey } from "../reference";
 import { ImportError } from "./errors";
+import { MAX_AI_TEXT } from "./model";
 import type { ScrapedRecipe } from "./scraped/types";
 
 /** What the model says the recipe is: facets from the lists, and tags the household already has, under its spelling. */
@@ -21,6 +22,15 @@ type DescribedLayer = (typeof DESCRIBED_LAYERS)[number];
 
 /** How long the question is given. It reads a recipe and picks from lists: seconds, with room for a slow provider. */
 export const DESCRIBE_TIMEOUT_MS = 45_000;
+
+/**
+ * Whether the question fits what one request may carry (`MAX_AI_TEXT`, the
+ * cap the read has too): the recipe and the household's tags together. A page
+ * up to `MAX_PAGE_BYTES` can hold far more, and is not sent. Pure.
+ */
+export function describeFits(recipe: ScrapedRecipe, knownTags: readonly string[]): boolean {
+  return describedRecipe(recipe).length + knownTags.join(", ").length <= MAX_AI_TEXT;
+}
 
 /** The line Check shows when the model could not say what the recipe is. */
 export const DESCRIBE_NOTE = "Couldn't work out its course, cuisine and tags. Set them yourself.";
@@ -73,12 +83,17 @@ function layerList(layer: DescribedLayer): string {
   return FACET_VALUES[layer].map((value) => (labels[value] && labels[value].toLowerCase() !== value ? `${value} (${labels[value]})` : value)).join(", ");
 }
 
-/** The recipe as the model reads it: what it is called and said to be, its times and its every line. Pure. */
-export function describedRecipe(recipe: ScrapedRecipe): string {
+/**
+ * The recipe as the model reads it: what it is called and said to be, its
+ * times and its every line, and the site's own labels unless `labels` is
+ * false. A tag's quote is looked for in it without the labels, so a site's
+ * keyword never grounds a tag (decisions.md row 275). Pure.
+ */
+export function describedRecipe(recipe: ScrapedRecipe, { labels = true }: { labels?: boolean } = {}): string {
   const lines = [`Name: ${recipe.name}`];
   if (recipe.description.trim() !== "") lines.push(`Description: ${recipe.description}`);
   if (recipe.prepMinutes !== null || recipe.cookMinutes !== null) lines.push(`Prep: ${recipe.prepMinutes ?? "?"} min, cook: ${recipe.cookMinutes ?? "?"} min`);
-  if (recipe.tags.length > 0) lines.push(`The site's own labels: ${recipe.tags.join(", ")}`);
+  if (labels && recipe.tags.length > 0) lines.push(`The site's own labels: ${recipe.tags.join(", ")}`);
   for (const part of recipe.parts) {
     lines.push("", part.name === "" ? "INGREDIENTS:" : `${part.name.toUpperCase()} INGREDIENTS:`, ...part.ingredients.map((line) => `- ${line}`));
     if (part.steps.length > 0)
@@ -123,6 +138,9 @@ const AnswerSchema = z.object({
   tags: z.array(z.object({ tag: z.string(), quote: z.string() })).default([]),
 }) satisfies z.ZodType<Record<DescribedLayer, string[]> & { tags: { tag: string; quote: string }[] }>;
 
+/** The shortest quote that can ground a tag: "a" or "30" would be found in almost any recipe. */
+const MIN_QUOTE = 4;
+
 /** Text as a quote is looked for in it: lower case, accents and punctuation set aside, one space between words. Pure. */
 function quoteKey(text: string): string {
   return text
@@ -146,9 +164,12 @@ export function parseDescription(content: string, knownTags: readonly string[], 
     DESCRIBED_LAYERS.map((layer) => [layer, read.value[layer].filter((value) => (FACET_VALUES[layer] as readonly string[]).includes(value))])
   );
   const byKey = new Map(knownTags.map((name) => [tagKey(name), name]));
-  // A tag stands only on words the recipe has: the model's word for it is not enough (decisions.md row 275).
-  const said = quoteKey(describedRecipe(recipe));
-  const grounded = read.value.tags.filter(({ quote }) => quoteKey(quote) !== "" && said.includes(quoteKey(quote)));
+  // A tag stands only on whole words the recipe itself has, not the site's labels: the model's word for it is not enough (decisions.md row 275).
+  const said = ` ${quoteKey(describedRecipe(recipe, { labels: false }))} `;
+  const grounded = read.value.tags.filter(({ quote }) => {
+    const key = quoteKey(quote);
+    return key.length >= MIN_QUOTE && said.includes(` ${key} `);
+  });
   const tags = [...new Set(grounded.flatMap(({ tag }) => byKey.get(tagKey(tag)) ?? []))];
   return { facets: facetsSchema.parse(facets), tags };
 }

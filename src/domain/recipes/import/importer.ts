@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { checkAgainstAnchor } from "./check";
-import { DESCRIBE_TIMEOUT_MS, type Description, describeJsonSchema, describePrompt, parseDescription } from "./describe";
+import { DESCRIBE_TIMEOUT_MS, type Description, describeFits, describeJsonSchema, describePrompt, parseDescription } from "./describe";
 import { ImportError } from "./errors";
 import { extractRecipe } from "./extract";
 import { houseLines } from "./houseLines";
@@ -118,18 +118,13 @@ export class Importer {
    * for the household to set, and says so.
    */
   async describe(recipe: ScrapedRecipe, knownTags: readonly string[]): Promise<Description> {
-    let content: string;
-    try {
-      content = await this.ports.model({
-        prompt: describePrompt(recipe, knownTags),
-        schema: describeJsonSchema(),
-        schemaName: "description",
-        timeoutMs: DESCRIBE_TIMEOUT_MS,
-      });
-    } catch (cause) {
-      if (cause instanceof ImportError) throw cause;
-      throw new ImportError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
-    }
+    if (!describeFits(recipe, knownTags)) throw new ImportError("failed", "That recipe is too long to ask about in one go.");
+    const content = await this.ask({
+      prompt: describePrompt(recipe, knownTags),
+      schema: describeJsonSchema(),
+      schemaName: "description",
+      timeoutMs: DESCRIBE_TIMEOUT_MS,
+    });
     return parseDescription(content, knownTags, recipe);
   }
 
@@ -270,6 +265,16 @@ export class Importer {
     return await this.modelRead(body, { sourceUrl, anchor, pageText: "" });
   }
 
+  /** One question put to the model port: its answer's content, or an `ImportError` (a failure the port did not name is `failed`). */
+  private async ask(request: ModelRequest): Promise<string> {
+    try {
+      return await this.ports.model(request);
+    } catch (cause) {
+      if (cause instanceof ImportError) throw cause;
+      throw new ImportError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
+    }
+  }
+
   /**
    * One prompt, one answer, and — when the read was anchored — the check over
    * it. The same whether the text came from a paste, a page's readable text,
@@ -284,13 +289,7 @@ export class Importer {
       throw new ImportError("failed", "That is too much text to read in one go. Paste one recipe at a time.");
     }
 
-    let content: string;
-    try {
-      content = await this.ports.model({ prompt: aiPrompt({ text, anchor }), schema: SCRAPED_JSON_SCHEMA, schemaName: "recipe", timeoutMs: READ_TIMEOUT_MS });
-    } catch (cause) {
-      if (cause instanceof ImportError) throw cause;
-      throw new ImportError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
-    }
+    const content = await this.ask({ prompt: aiPrompt({ text, anchor }), schema: SCRAPED_JSON_SCHEMA, schemaName: "recipe", timeoutMs: READ_TIMEOUT_MS });
     const answer = parseAiAnswer(content);
     if (anchor === null) return { from: "ai", url: sourceUrl, recipe: answer, pageText };
 

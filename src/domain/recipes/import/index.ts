@@ -6,13 +6,13 @@ export { DESCRIBE_NOTE, type Description } from "./describe";
 export { ImportError } from "./errors";
 // The importer: build one with a page fetch and a model, hand it a source.
 export { Importer, type PageResponse, type Ports } from "./importer";
-// Validating an anchor at the server boundary before it is handed back to the importer.
 // Whether pasted text is a page's markup, which the rules read, or prose, which only a model can.
 export { looksLikeHtml } from "./page/text";
 // What it produces.
 export type { ImportedRecipe } from "./result";
 // The review screen's face of the module: reading a result and building its rows.
 export * as review from "./review";
+// Validating an anchor, or a recipe to describe, at the server boundary before it is handed back to the importer.
 export { AnchorSchema, normaliseScraped } from "./scraped/schema";
 export type { ScrapedRecipe } from "./scraped/types";
 // The model's sort into parts, and the steps a page's own groups place: the screen and the connector run the same sequence.

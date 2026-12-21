@@ -3,8 +3,16 @@
 // a tag the household has, and a tag the recipe's own words say. Pure; no model is ever called.
 import { describe, expect, test } from "vitest";
 import type { ScrapedRecipe } from "../../../../src/domain/recipes/import";
-import { DESCRIBED_LAYERS, describedRecipe, describeJsonSchema, describePrompt, parseDescription } from "../../../../src/domain/recipes/import/describe";
+import {
+  DESCRIBED_LAYERS,
+  describedRecipe,
+  describeFits,
+  describeJsonSchema,
+  describePrompt,
+  parseDescription,
+} from "../../../../src/domain/recipes/import/describe";
 import { ImportError } from "../../../../src/domain/recipes/import/errors";
+import { MAX_AI_TEXT } from "../../../../src/domain/recipes/import/model";
 import { FACET_VALUES, noFacets } from "../../../../src/domain/recipes/recipe";
 
 const CURRY: ScrapedRecipe = {
@@ -36,6 +44,13 @@ describe("describeJsonSchema", () => {
 
   test("each tag comes with its quote", () => {
     expect(describeJsonSchema().properties.tags.items.required).toEqual(["tag", "quote"]);
+  });
+});
+
+describe("describeFits", () => {
+  test("a recipe and the household's tags within what one request carries fit; a page's worth of text does not", () => {
+    expect(describeFits(CURRY, KNOWN)).toBe(true);
+    expect(describeFits({ ...CURRY, description: "x".repeat(MAX_AI_TEXT) }, KNOWN)).toBe(false);
   });
 });
 
@@ -98,6 +113,17 @@ describe("parseDescription", () => {
       CURRY
     );
     expect(said.tags).toEqual([]);
+  });
+
+  test("a quote from the site's labels grounds nothing: the page's words never make a tag", () => {
+    expect(parseDescription(answer({ tags: [{ tag: "Curry", quote: "Western" }] }), KNOWN, { ...CURRY, tags: ["Western", "Curry night"] }).tags).toEqual([]);
+    expect(parseDescription(answer({ tags: [{ tag: "Kids", quote: "Curry night" }] }), KNOWN, { ...CURRY, tags: ["Curry night"] }).tags).toEqual([]);
+  });
+
+  test("a quote is matched as whole words, and a scrap too short to say anything grounds nothing", () => {
+    const beans = { ...CURRY, parts: [{ name: "", ingredients: ["400 g kidney beans"], steps: [] }] };
+    expect(parseDescription(answer({ tags: [{ tag: "Kids", quote: "kid" }] }), KNOWN, beans).tags).toEqual([]);
+    expect(parseDescription(answer({ tags: [{ tag: "Quick", quote: "10" }] }), KNOWN, CURRY).tags).toEqual([]);
   });
 
   test("a tag the household does not have is dropped, however well quoted", () => {

@@ -12,10 +12,11 @@ export function hasContent(scraped: ScrapedRecipe): boolean {
 
 /**
  * `ScrapedRecipe` as zod. The URL import builds this type by hand from
- * a page and needs no validation; an answer from `claude -p` is untrusted
- * input like any other, so the AI rung parses it through this and reports what
- * does not fit rather than saving it. Kept beside the type so the two cannot
- * drift, and it doubles as the JSON Schema handed to the CLI.
+ * a page and needs no validation; a model's answer is untrusted input like
+ * any other, so the AI rung parses it through this and reports what does not
+ * fit rather than saving it. Kept beside the type so the two cannot drift;
+ * `SCRAPED_JSON_SCHEMA` (`model.ts`) is its twin for the request, held to it by
+ * a test.
  *
  * Everything but the name has a default: an answer that leaves a field out is
  * telling us the page did not say, which is exactly what the empty value

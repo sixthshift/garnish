@@ -212,3 +212,47 @@ test("a model that cannot say what it is opens Check with nothing set, and says 
   expect(check.draft.tags).toEqual([]);
   expect(check.note).toBe(DESCRIBE_NOTE);
 });
+
+/** A model's reading of what it is that the test hands over when it likes. */
+function slowDescription() {
+  let answer: (said: Description) => void = () => {};
+  const loadDescription = vi.fn(() => new Promise<Description>((resolve) => (answer = resolve)));
+  return { loadDescription, answer: (said: Description) => answer(said) };
+}
+
+test("Skip ends working out what it is too: Check opens with nothing set, and says so", async () => {
+  const model = slowModel();
+  const describing = slowDescription();
+  const onDraft = vi.fn();
+  await renderInRouter(<RecipeSource {...props(model.loadText, onDraft, describing.loadDescription)} />);
+  await waitFor(() => expect(model.loadText).toHaveBeenCalledTimes(1));
+  model.answer(sorted);
+
+  const skip = await screen.findByRole("button", { name: "Skip, and set its course and tags yourself" });
+  expect(screen.getByRole("status")).toHaveTextContent("Working out what it is…");
+  await userEvent.click(skip);
+  await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
+  expect(noteOf(onDraft)).toBe(DESCRIBE_NOTE);
+  expect(partNames(onDraft)).toEqual(["Pastry", "Filling"]);
+
+  describing.answer(TART);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(onDraft).toHaveBeenCalledTimes(1);
+});
+
+test("Back while it works out what it is lets the read go: a later answer opens nothing", async () => {
+  const model = slowModel();
+  const describing = slowDescription();
+  const onDraft = vi.fn();
+  const onChoose = vi.fn();
+  await renderInRouter(<RecipeSource {...props(model.loadText, onDraft, describing.loadDescription)} onChoose={onChoose} />);
+  await waitFor(() => expect(model.loadText).toHaveBeenCalledTimes(1));
+  model.answer(sorted);
+  await screen.findByRole("button", { name: "Skip, and set its course and tags yourself" });
+
+  await userEvent.click(screen.getByRole("button", { name: "Back" }));
+  expect(onChoose).toHaveBeenCalledWith(null);
+  describing.answer(TART);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  expect(onDraft).not.toHaveBeenCalled();
+});
