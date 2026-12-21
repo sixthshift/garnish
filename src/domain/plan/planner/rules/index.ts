@@ -149,22 +149,6 @@ export function ruleNameIn(stored: readonly StoredPlanRule[], id: string): strin
   return ruleName(id);
 }
 
-/** What each type is: its tier, for ordering and Settings. */
-export const RULE_TIERS: Record<PlanRuleType, Rule<PlanRecipe>["tier"]> = {
-  template: "must",
-  recent: "must",
-  running: "must",
-  cap: "must",
-  new: "must",
-  vegetarian: "must",
-  overdue: "score",
-  season: "score",
-  liked: "score",
-  shared: "score",
-  disliked: "score",
-  leftovers: "score",
-};
-
 /**
  * A fresh household's rules, in order: the seven sentences of the old planner
  * guide as rules. "Weeknights are quick" is the template's time
