@@ -8,6 +8,8 @@ import { memoryStorage } from "../../../helpers/storage";
 
 vi.mock("../../../../src/api/rpc/notebook", () => ({ saveNote: vi.fn(async () => ({})), deleteNote: vi.fn() }));
 vi.mock("../../../../src/api/rpc/backup", () => ({ restoreGeneration: vi.fn() }));
+const toast = vi.hoisted(() => vi.fn());
+vi.mock("@sixthshift/design-system/overlay", () => ({ toast }));
 
 const stale = { kind: "save" as const, id: "a", text: "edited before the restore", at: "2026-12-01T10:00:00.000Z" };
 
@@ -39,4 +41,28 @@ test("two flushes at once that find a restore say so once", async () => {
   });
   await waitFor(() => expect(queue.list()).toEqual([]));
   expect(onRestored).toHaveBeenCalledOnce();
+});
+
+test("on a page left open through a restore, the first note after it is dropped and said; the next is sent", async () => {
+  const { saveNote } = await import("../../../../src/api/rpc/notebook");
+  vi.mocked(saveNote).mockClear();
+  let server = 1;
+  const queue = createNotebookQueue(memoryStorage(), { currentGeneration: async () => server });
+  const { result } = renderHook(() => useNotebookQueue({ online: true, onFlushed: async () => {}, generation: 1, queue }));
+  await waitFor(() => expect(queue.list()).toEqual([]));
+
+  // The restore happens on another device while this page stays open.
+  server = 2;
+  await act(() => result.current.push({ kind: "save", id: "b", text: "jotted after the restore", at: "2026-12-21T09:00:00.000Z" }));
+  await waitFor(() => expect(toast).toHaveBeenCalledOnce());
+  expect(toast).toHaveBeenCalledWith({
+    intent: "warning",
+    title: "The notebook was restored from a backup, so the changes waiting on this device were dropped",
+  });
+  expect(saveNote).not.toHaveBeenCalled();
+  expect(queue.list()).toEqual([]);
+
+  await act(() => result.current.push({ kind: "save", id: "c", text: "and this one", at: "2026-12-21T09:01:00.000Z" }));
+  await waitFor(() => expect(saveNote).toHaveBeenCalledOnce());
+  expect(vi.mocked(saveNote).mock.calls[0]![0]).toMatchObject({ data: { id: "c" } });
 });
