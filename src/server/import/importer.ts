@@ -1,7 +1,7 @@
 // The domain's Importer given the server's ports: fetch.ts for pages, render.ts for the ones a fetch cannot get, the server's AI client for the model.
 
 import { ImportError, Importer, type Ports } from "../../domain/recipes/import";
-import { type AiClient, AiError, type Fetcher } from "../ai/client";
+import { type AiClient, AiError, askModel, type Fetcher } from "../ai/client";
 import serverAi from "../ai/provider";
 import { createPageFetcher } from "./fetch";
 import { createPageRenderer, findChromium } from "./render";
@@ -13,7 +13,7 @@ export function createModelPort(ai: AiClient = serverAi): Ports["model"] {
     // pasted page's HTML is read by the rules, which is what the importer falls back to.
     if (!ai.configured()) throw new ImportError("unavailable", "No model is configured.");
     try {
-      return await ai.ask({ prompt, schema, schemaName, model: ai.model("import"), timeoutMs });
+      return await askModel(ai, { prompt, schema, schemaName, model: ai.model("import"), timeoutMs });
     } catch (cause) {
       if (cause instanceof AiError) throw new ImportError(cause.kind, cause.message);
       throw cause;

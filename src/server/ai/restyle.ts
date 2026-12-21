@@ -10,7 +10,7 @@ import diagnostics, { type DiagnosticReport } from "../core/diagnostics";
 import { required } from "../core/errors";
 import { notFoundMiddleware } from "../core/fn";
 import { checkRecipeImages, recipeImageRefs, releaseImages } from "../core/imageRefs";
-import { AI_TIMEOUT_MS, type AiClient, AiError } from "./client";
+import { AI_TIMEOUT_MS, type AiClient, askModel } from "./client";
 // This and the diagnostics import above are referenced only inside handlers,
 // so Start drops both from the client build: the provider reads the model choices from the database,
 // and it and diagnostics bring bun:sqlite, which throws in a browser.
@@ -154,14 +154,8 @@ export async function runRestyle(
     return { parts, check: checked(parts) };
   }
   const shown = promptParts(recipe.parts);
-  const ask = async (prompt: string, schemaName: string, timeoutMs = AI_TIMEOUT_MS) => {
-    try {
-      return await ai.ask({ prompt, schema: RESTYLE_JSON_SCHEMA, schemaName, model, timeoutMs });
-    } catch (cause) {
-      if (cause instanceof AiError) throw cause;
-      throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
-    }
-  };
+  const ask = (prompt: string, schemaName: string, timeoutMs = AI_TIMEOUT_MS) =>
+    askModel(ai, { prompt, schema: RESTYLE_JSON_SCHEMA, schemaName, model, timeoutMs });
   const read = (answered: AnsweredPart[]) => {
     const parts = placeLines(recipe.parts, answered);
     return { parts, check: checked(parts) };

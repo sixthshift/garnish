@@ -17,7 +17,7 @@ import {
   suggestPrompt,
 } from "../../domain/recipes/cooking";
 import type { Recipe } from "../../domain/recipes/recipe";
-import { AI_TIMEOUT_MS, type AiClient, AiError } from "./client";
+import { AI_TIMEOUT_MS, type AiClient, AiError, askModel } from "./client";
 import serverAi from "./provider";
 
 /** A chat answer is wanted at the stove: half a minute, not the import's minute. */
@@ -30,19 +30,13 @@ export const ASSISTANT_TIMEOUT_MS = 30_000;
  */
 export async function runAssistant(input: AssistantInput, factor: number, options: { ai?: AiClient; model?: string } = {}): Promise<AssistantAnswer> {
   const { ai = serverAi, model = ai.model("cook") } = options;
-  let content: string;
-  try {
-    content = await ai.ask({
-      prompt: assistantPrompt(input),
-      schema: ASSISTANT_JSON_SCHEMA,
-      schemaName: "cooking_answer",
-      model,
-      timeoutMs: ASSISTANT_TIMEOUT_MS,
-    });
-  } catch (cause) {
-    if (cause instanceof AiError) throw cause;
-    throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
-  }
+  const content = await askModel(ai, {
+    prompt: assistantPrompt(input),
+    schema: ASSISTANT_JSON_SCHEMA,
+    schemaName: "cooking_answer",
+    model,
+    timeoutMs: ASSISTANT_TIMEOUT_MS,
+  });
   try {
     return parseAssistantAnswer(content, input.recipe, factor);
   } catch (cause) {
@@ -60,19 +54,13 @@ export async function runAssistant(input: AssistantInput, factor: number, option
 export async function runSuggestions(recipe: Recipe, session: CookSession, options: { ai?: AiClient; model?: string } = {}): Promise<Suggestion[]> {
   const { ai = serverAi, model = ai.model("cook") } = options;
   const factor = session.servings !== null && recipe.recipeServings > 0 ? session.servings / recipe.recipeServings : 1;
-  let content: string;
-  try {
-    content = await ai.ask({
-      prompt: suggestPrompt(recipe, session),
-      schema: SUGGEST_JSON_SCHEMA,
-      schemaName: "cooking_suggestions",
-      model,
-      timeoutMs: AI_TIMEOUT_MS,
-    });
-  } catch (cause) {
-    if (cause instanceof AiError) throw cause;
-    throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
-  }
+  const content = await askModel(ai, {
+    prompt: suggestPrompt(recipe, session),
+    schema: SUGGEST_JSON_SCHEMA,
+    schemaName: "cooking_suggestions",
+    model,
+    timeoutMs: AI_TIMEOUT_MS,
+  });
   try {
     return parseSuggestions(content, recipe, session, factor);
   } catch (cause) {

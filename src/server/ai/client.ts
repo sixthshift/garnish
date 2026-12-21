@@ -102,6 +102,21 @@ export interface AiClient {
   ask(request: AiRequest): Promise<string>;
 }
 
+/**
+ * Ask `ai` one question, every failure an `AiError`: a client's own passes
+ * through, and anything else thrown (a fake, a fault below the provider) is
+ * `failed`, naming what was thrown. What the import, the restyle and the
+ * cooking assistant all ask through, so each screen sees one of the four kinds.
+ */
+export async function askModel(ai: AiClient, request: AiRequest): Promise<string> {
+  try {
+    return await ai.ask(request);
+  } catch (cause) {
+    if (cause instanceof AiError) throw cause;
+    throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
+  }
+}
+
 /** Where a model chosen in Settings is read from; the server points it at `ai_setting` (provider/index.ts). None until then, so a test sees no model selected until it selects one (`useChosenModels`). */
 let chosenModel: (use: AiUse) => string | null = () => null;
 
