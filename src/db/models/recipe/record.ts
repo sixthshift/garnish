@@ -9,6 +9,7 @@ import { food } from "../food/schema";
 import type { ReferenceReader } from "../references";
 import { writeFacets } from "./facets";
 import { ingredient, part, recipe, type SourcePart, step, stepIngredient } from "./schema";
+import { readSteps } from "./steps";
 
 /** What the repository lends a record: its handle and the document read and write it already knows how to do. */
 export type RecipeStorage = {
@@ -40,34 +41,33 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
   // rewrite quantities, alternatives, notes and tags on the way.
   // ===========================================================================
 
-  /** The recipe's parts in position order. */
-  function partRows() {
-    return dz.select({ id: part.id, name: part.name }).from(part).where(eq(part.recipeId, id)).orderBy(asc(part.position)).all();
-  }
-
-  /** The recipe's ingredient rows, part by part in position order: what a restyle's row numbers count through. */
-  function rowsInOrder() {
-    return dz
+  /** One snapshot before any rows move, shared by the author copy and the rewrite. */
+  function snapshot(tx: Executor) {
+    const parts = tx.select({ id: part.id, name: part.name }).from(part).where(eq(part.recipeId, id)).orderBy(asc(part.position)).all();
+    // A restyle numbers its ingredients in this order across all parts.
+    const rows = tx
       .select({ id: ingredient.id, partId: ingredient.partId, note: ingredient.note, foodId: ingredient.foodId })
       .from(ingredient)
       .innerJoin(part, eq(part.id, ingredient.partId))
       .where(eq(part.recipeId, id))
       .orderBy(asc(part.position), asc(ingredient.position))
       .all();
+    return { parts, rows, ...readSteps(tx, id) };
   }
 
-  /** The recipe as it stands, in the shape `source_parts` keeps: what a first restyle saves, so a restore can put it back. */
-  function currentLayout(): SourcePart[] {
-    const rows = rowsInOrder();
-    return partRows().map((row) => {
-      const own = rows.filter((r) => r.partId === row.id);
-      const steps = dz
-        .select({ title: step.title, text: step.text, summary: step.summary })
-        .from(step)
-        .where(eq(step.partId, row.id))
-        .orderBy(asc(step.position))
-        .all();
-      return { name: row.name, rows: own.map((r) => r.id), notes: own.map((r) => r.note), steps };
+  type Snapshot = ReturnType<typeof snapshot>;
+
+  function currentLayout({ parts, rows, stepRows }: Snapshot): SourcePart[] {
+    const ingredients = Map.groupBy(rows, (row) => row.partId);
+    const steps = Map.groupBy(stepRows, (row) => row.partId);
+    return parts.map(({ id, name }) => {
+      const own = ingredients.get(id) ?? [];
+      return {
+        name,
+        rows: own.map((r) => r.id),
+        notes: own.map((r) => r.note),
+        steps: (steps.get(id) ?? []).map(({ title, text, summary }) => ({ title, text, summary })),
+      };
     });
   }
 
@@ -93,29 +93,8 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
    * Any other step is new, and a photo on a step that went is no longer named
    * (the caller deletes the file once nothing names it).
    */
-  function layOut(tx: Executor, layout: readonly SourcePart[]): void {
-    const old = partRows();
-    const oldSteps = dz
-      .select({ id: step.id, partId: step.partId, text: step.text, image: step.image })
-      .from(step)
-      .innerJoin(part, eq(part.id, step.partId))
-      .where(eq(part.recipeId, id))
-      .orderBy(asc(part.position), asc(step.position))
-      .all();
-    const oldLinks = new Map<string, string[]>();
-    for (const link of dz
-      .select({ stepId: stepIngredient.stepId, ingredientId: stepIngredient.ingredientId })
-      .from(stepIngredient)
-      .where(
-        inArray(
-          stepIngredient.stepId,
-          oldSteps.map((s) => s.id)
-        )
-      )
-      .orderBy(asc(stepIngredient.position))
-      .all()) {
-      oldLinks.set(link.stepId, [...(oldLinks.get(link.stepId) ?? []), link.ingredientId]);
-    }
+  function layOut(tx: Executor, before: Snapshot, layout: readonly SourcePart[]): void {
+    const { parts: old, stepRows: oldSteps, linksByStep: oldLinks } = before;
     const fold = (name: string) => name.trim().toLowerCase();
     const free = new Set(old.map((row) => row.id));
     const byName = layout.map((entry) => {
@@ -138,7 +117,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         .set({ position: -(i + 1) })
         .where(eq(part.id, row.id))
         .run();
-    for (const [i, row] of rowsInOrder().entries())
+    for (const [i, row] of before.rows.entries())
       tx.update(ingredient)
         .set({ position: -(i + 1) })
         .where(eq(ingredient.id, row.id))
@@ -157,10 +136,10 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
     });
     for (const partId of free) tx.delete(part).where(eq(part.id, partId)).run(); // its steps cascade; its rows have all moved
 
-    const rows = new Map(rowsInOrder().map((row) => [row.id, row]));
+    const foodByIngredient = new Map(before.rows.map((row) => [row.id, row.foodId]));
     const laidOut = layout.map((entry) =>
       entry.rows.map((rowId) => {
-        const foodId = rows.get(rowId)?.foodId ?? null;
+        const foodId = foodByIngredient.get(rowId) ?? null;
         return { id: rowId, food: foodId === null ? null : (foods.get(foodId) ?? null) };
       })
     );
@@ -176,8 +155,8 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         unused.delete(same.id);
         return { ...same, links: oldLinks.get(same.id) ?? null };
       }
-      const before = oldSteps.filter((s) => s.partId === partId);
-      const placed = before.length === count ? before[stepPosition] : undefined;
+      const siblings = oldSteps.filter((s) => s.partId === partId);
+      const placed = siblings.length === count ? siblings[stepPosition] : undefined;
       if (placed && unused.has(placed.id)) {
         unused.delete(placed.id);
         return { ...placed, links: null };
@@ -201,7 +180,6 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         },
         laidOut.flatMap((own, i) => (i === position ? [] : own))
       );
-      const present = new Set(rows.keys());
       linked.forEach((s, stepPosition) => {
         const written = entry.steps[stepPosition]!;
         const kept = keptStep(partId, stepPosition, entry.steps.length, written.text);
@@ -217,7 +195,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
             image: kept?.image ?? null,
           })
           .run();
-        const links = kept?.links?.filter((ingredientId) => present.has(ingredientId)) ?? s.ingredientIds;
+        const links = kept?.links?.filter((ingredientId) => foodByIngredient.has(ingredientId)) ?? s.ingredientIds;
         links.forEach((ingredientId, i) => {
           tx.insert(stepIngredient).values({ stepId, ingredientId, position: i }).run();
         });
@@ -295,14 +273,20 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
     ): Recipe | null {
       const current = rowById(id);
       if (!current) return null;
-      const rows = rowsInOrder();
-      if (!placesEveryRow(rows.length, parts)) {
-        throw new Error(`The restyle does not place each of the recipe's ${rows.length} ingredient rows exactly once, so nothing was changed`);
-      }
       dz.transaction((tx) => {
-        if (current.sourceParts === null) tx.update(recipe).set({ sourceParts: currentLayout() }).where(eq(recipe.id, id)).run();
+        const before = snapshot(tx);
+        const { rows } = before;
+        if (!placesEveryRow(rows.length, parts)) {
+          throw new Error(`The restyle does not place each of the recipe's ${rows.length} ingredient rows exactly once, so nothing was changed`);
+        }
+        if (current.sourceParts === null)
+          tx.update(recipe)
+            .set({ sourceParts: currentLayout(before) })
+            .where(eq(recipe.id, id))
+            .run();
         layOut(
           tx,
+          before,
           parts.map((p) => ({ name: p.name, rows: p.rows.map((row) => rows[row]!.id), notes: [...p.notes], steps: p.steps.map((s) => ({ ...s })) }))
         );
         tx.update(recipe).set({ restyledAt: nowUtc, updatedAt: nowUtc }).where(eq(recipe.id, id)).run();
@@ -335,7 +319,8 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
       const kept = current.sourceParts;
       dz.transaction((tx) => {
         if (kept !== null && kept.length > 0) {
-          const rows = rowsInOrder();
+          const before = snapshot(tx);
+          const { rows } = before;
           const present = new Set(rows.map((row) => row.id));
           const layout = kept.map((entry) => {
             const at = entry.rows.flatMap((rowId, i) => (present.has(rowId) ? [i] : []));
@@ -345,19 +330,19 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
           // A part added since the restyle — a name the author's recipe never had,
           // holding only rows it never had — is the household's, and stays as it is.
           const keptNames = new Set(layout.map((entry) => entry.name.trim().toLowerCase()));
-          for (const added of currentLayout()) {
+          for (const added of currentLayout(before)) {
             if (keptNames.has(added.name.trim().toLowerCase()) || added.rows.some((rowId) => placed.has(rowId))) continue;
             layout.push(added);
             for (const rowId of added.rows) placed.add(rowId);
           }
-          const names = new Map(partRows().map((row) => [row.id, row.name.trim().toLowerCase()]));
+          const names = new Map(before.parts.map((row) => [row.id, row.name.trim().toLowerCase()]));
           for (const row of rows) {
             if (placed.has(row.id)) continue;
             const home = layout.find((entry) => entry.name.trim().toLowerCase() === names.get(row.partId)) ?? layout[layout.length - 1]!;
             home.rows.push(row.id);
             home.notes.push(row.note);
           }
-          layOut(tx, layout);
+          layOut(tx, before, layout);
         }
         tx.update(recipe).set({ sourceParts: null, restyledAt: null, updatedAt: nowUtc }).where(eq(recipe.id, id)).run();
       });

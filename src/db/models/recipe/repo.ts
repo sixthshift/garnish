@@ -34,6 +34,7 @@ import { insertAlternatives, readAlternatives, type StoredAlternative } from "./
 import { facetClauses, facetCounts, selectFacets, writeFacets } from "./facets";
 import { type RecipeRecord, type RecipeStorage, recipeRecord } from "./record";
 import { ingredient, part, recipe, recipeNote, recipeTag, step, stepIngredient } from "./schema";
+import { readSteps } from "./steps";
 import { type SummaryRow, selectTags, summariseAll, summaryColumns } from "./summary";
 
 // =============================================================================
@@ -237,32 +238,7 @@ export function recipeRepository(db: Database) {
       ingredientsByPart.set(i.partId, list);
     }
 
-    const stepRows = dz
-      .select({ id: step.id, partId: step.partId, title: step.title, text: step.text, summary: step.summary, image: step.image })
-      .from(step)
-      .innerJoin(part, eq(part.id, step.partId))
-      .where(eq(part.recipeId, row.id))
-      .orderBy(asc(part.position), asc(step.position))
-      .all();
-
-    // Step links, in the order they were written. Both ends are in this recipe
-    // by construction, so joining through the step's part scopes the read.
-    const linkRows = dz
-      .select({ stepId: stepIngredient.stepId, ingredientId: stepIngredient.ingredientId })
-      .from(stepIngredient)
-      .innerJoin(step, eq(step.id, stepIngredient.stepId))
-      .innerJoin(part, eq(part.id, step.partId))
-      .where(eq(part.recipeId, row.id))
-      .orderBy(asc(stepIngredient.position))
-      .all();
-
-    const linksByStep = new Map<string, string[]>();
-    for (const link of linkRows) {
-      const list = linksByStep.get(link.stepId) ?? [];
-      list.push(link.ingredientId);
-      linksByStep.set(link.stepId, list);
-    }
-
+    const { stepRows, linksByStep } = readSteps(dz, row.id);
     const stepsByPart = new Map<string, Step[]>();
     for (const s of stepRows) {
       const list = stepsByPart.get(s.partId) ?? [];
