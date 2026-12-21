@@ -409,6 +409,8 @@ How to read it: nothing broken and nothing two weeks running; 94% of a large lib
 | When a recipe was last made | `recipe.last_made`, kept in step with the recipe's cook log (`timeline_event`) | Yes |
 | How many are eating | the device: `garnish.planner.servings`, default 4 | No |
 | The planned weeks, the reasons and the screen's choices | the page's memory until Add or Cancel | No: leaving the page discards them |
+| Planning on its own: on or off, the day, the time, the zone, and the week it last planned | `plan_auto`, one row | No; a restore keeps it |
+| A week it planned that has not been added | `plan_suggestion` | No; a restore empties it, since its recipes were the old library's |
 
 An older backup's planner guide statements and planner model are read and not restored: the planner has no model (row 264).
 

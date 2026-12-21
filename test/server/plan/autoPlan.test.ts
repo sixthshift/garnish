@@ -24,12 +24,14 @@ let now: number;
 let timers: { callback: () => void; ms: number }[];
 const plan = vi.fn((_monday: string, _today: string) => WEEK);
 const notify = vi.fn(async (_monday: string, _dinners: number) => {});
+const report = vi.fn((_error: unknown) => {});
 
 function planner() {
   return createAutoPlanner({
     repo,
     plan,
     notify,
+    report,
     now: () => now,
     setTimer: (callback, ms) => {
       timers.push({ callback, ms });
@@ -45,6 +47,7 @@ beforeEach(() => {
   timers = [];
   plan.mockClear();
   notify.mockClear();
+  report.mockClear();
 });
 
 test("off, nothing is armed; on, it waits for the set hour, then plans next week once and says so", async () => {
@@ -86,7 +89,7 @@ test("a server down at the set hour catches up when it starts, while the week ha
   late.auto.set(SYDNEY);
   now = Date.parse("2026-12-21T01:00:00Z");
   plan.mockClear();
-  const other = createAutoPlanner({ repo: late, plan, notify, now: () => now, setTimer: () => 0, clearTimer: () => {} });
+  const other = createAutoPlanner({ repo: late, plan, notify, report, now: () => now, setTimer: () => 0, clearTimer: () => {} });
   other.arm();
   await other.settled();
   expect(plan).not.toHaveBeenCalled();
@@ -113,4 +116,31 @@ test("a suggestion lapses once its week has begun", async () => {
   now = Date.parse("2026-12-16T01:00:00Z");
   await planner().planNow("2026-12-16");
   expect(repo.suggestions.get("2026-12-14")).toBeNull();
+});
+
+// A failed run once rejected the chain every later run waited on, and re-armed into the same due run forever.
+test("a run that fails is reported once, not retried in a loop, and later runs and Plan now still work", async () => {
+  repo.auto.set(SYDNEY);
+  now = Date.parse("2026-12-19T23:00:00Z"); // Sunday 10am Sydney: next week's run is due
+  const clock = planner();
+  const get = vi.spyOn(repo.auto, "get");
+  plan.mockImplementationOnce(() => {
+    throw new Error("database is locked");
+  });
+  clock.arm();
+  await clock.settled();
+  expect(report).toHaveBeenCalledOnce();
+  expect(get.mock.calls.length).toBeLessThan(5);
+  // Armed for the next Friday rather than spinning on the failed week.
+  expect(timers.at(-1)!.ms).toBeGreaterThan(0);
+
+  expect(await clock.planNow("2026-12-20")).toEqual({ monday: "2026-12-21", dinners: 2 });
+});
+
+test("Plan now plans as of the page's day, not the server's", async () => {
+  repo.auto.set(SYDNEY);
+  now = Date.parse("2026-12-19T23:00:00Z"); // Sunday in Sydney
+  const clock = planner();
+  await clock.planNow("2026-12-16");
+  expect(plan).toHaveBeenCalledWith("2026-12-21", "2026-12-16");
 });

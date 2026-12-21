@@ -8,6 +8,7 @@ import recipes from "../../db/models/recipe/repo";
 import timeline from "../../db/models/timeline/repo";
 import { planWeek } from "../../domain/plan/planner";
 import { plannedPush } from "../../sw/push";
+import diagnostics from "../core/diagnostics";
 import { sendPush } from "../push/send";
 import { vapidKeys, vapidSubject } from "../push/vapid";
 import { type AutoPlanned, createAutoPlanner } from "./autoPlan";
@@ -38,6 +39,13 @@ export const autoPlanner = createAutoPlanner({
   repo: planner,
   plan: planForSuggestion,
   notify,
+  report: (error) =>
+    diagnostics.record({
+      source: "server",
+      level: "error",
+      name: "auto-plan",
+      message: `Planning on its own failed: ${error instanceof Error ? error.message : String(error)}`,
+    }),
   now: Date.now,
   setTimer: (callback, ms) => setTimeout(callback, ms),
   clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),

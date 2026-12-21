@@ -15,7 +15,7 @@ import { food, foodConversion, foodPack } from "../food/schema";
 import { foodLibrary } from "../library/schema";
 import { notebookNote } from "../notebook/schema";
 import { mealPlanEntry } from "../plan/schema";
-import { planRule } from "../planner/schema";
+import { planRule, planSuggestion } from "../planner/schema";
 import { insertAlternatives, readAlternatives } from "../recipe/alternatives";
 import { selectFacets, writeFacets } from "../recipe/facets";
 import { alternative, alternativeItem, ingredient, part, recipe, recipeFacet, recipeNote, recipeTag, step, stepIngredient } from "../recipe/schema";
@@ -127,11 +127,14 @@ export function backupRepository(db: Database) {
    * Empty every household table. Children first, so no cascade is relied on.
    * A cooking session is not in a backup, but it names a recipe being
    * replaced, so a restore ends it rather than leave it pointing at a recipe
-   * that may not be the same one.
+   * that may not be the same one. A week planned on its own is not in a
+   * backup either (row 272), and is dropped for the same reason: its recipes
+   * are the old library's. The setting itself (`plan_auto`) stays.
    */
   function clear(tx: ReturnType<typeof orm>): void {
     for (const table of [
       cookSession,
+      planSuggestion,
       notebookNote,
       shoppingItemSource,
       shoppingItem,

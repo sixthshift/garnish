@@ -31,13 +31,14 @@ export async function sendPush(
   subject: string,
   fetchLike: FetchLike = fetch
 ): Promise<PushOutcome> {
-  const details = webpush.generateRequestDetails(
-    { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
-    JSON.stringify(payload),
-    { TTL: TTL_SECONDS, urgency: "high", vapidDetails: { subject, publicKey: keys.publicKey, privateKey: keys.privateKey } }
-  );
-  const headers = Object.fromEntries(Object.entries(details.headers).map(([name, value]) => [name, String(value)]));
   try {
+    // Inside the try: a stored subscription or contact address it cannot read throws here, and is a refusal like any other.
+    const details = webpush.generateRequestDetails(
+      { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
+      JSON.stringify(payload),
+      { TTL: TTL_SECONDS, urgency: "high", vapidDetails: { subject, publicKey: keys.publicKey, privateKey: keys.privateKey } }
+    );
+    const headers = Object.fromEntries(Object.entries(details.headers).map(([name, value]) => [name, String(value)]));
     // Copied into a fresh buffer: fetch wants a plain ArrayBuffer-backed view, and Node's Buffer may sit on a shared pool.
     const body = details.body === undefined || details.body === null ? "" : typeof details.body === "string" ? details.body : Uint8Array.from(details.body);
     const response = await fetchLike(details.endpoint, { method: details.method, headers, body });

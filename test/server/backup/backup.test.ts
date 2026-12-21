@@ -12,6 +12,7 @@ import { databasePath, openDatabase } from "../../../src/db/connection/open";
 import { seedSample } from "../../../src/db/dev/sample";
 import { migrate } from "../../../src/db/migrations/migrate";
 import { backupRepository } from "../../../src/db/models/backup/repo";
+import { plannerRepository } from "../../../src/db/models/planner/repo";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { seed } from "../../../src/db/seed/seed";
 import { readZip, writeZip } from "../../../src/lib/zip";
@@ -70,6 +71,18 @@ test("what the repository is given it reads back unchanged", async () => {
   const { db } = await sampleHousehold();
   const { garnish: _, ...body } = sampleBackup();
   expect(backupRepository(db).read()).toEqual(body);
+});
+
+// Row 272: a week planned on its own names the old library's recipes; a restore drops it and keeps the setting.
+test("a restore drops a week planned on its own and keeps the setting", async () => {
+  const { db } = dataDir();
+  const planner = plannerRepository(db);
+  planner.auto.set({ enabled: true, weekday: 5, hour: 9, minute: 0, timeZone: "Australia/Sydney" });
+  planner.suggestions.put("2026-12-21", [{ date: "2026-12-21", recipeId: "old-laksa" }], []);
+  const { garnish: _, ...body } = sampleBackup();
+  backupRepository(db).replace(body);
+  expect(planner.suggestions.get("2026-12-21")).toBeNull();
+  expect(planner.auto.get().enabled).toBe(true);
 });
 
 describe("taking a backup", () => {
