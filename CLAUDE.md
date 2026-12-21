@@ -5,6 +5,7 @@ A personal recipe manager. Single household, runs on the LAN; the one public doo
 ## Docs
 
 - [`docs/intent.md`](docs/intent.md) — why, and what it refuses to do
+- [`docs/principles.md`](docs/principles.md) — the ten principles for design and review; read before designing a change
 - [`docs/architecture.md`](docs/architecture.md) — the overview: shape, layout, stack, and a map of the reference
 - [`docs/reference/`](docs/reference/) — one file a subject, the facts stated tersely: data model, recipes, import, AI, plan and shop, backup, library, API, MCP, frontend, adaptive, PWA, persistence
 - [`docs/features/`](docs/features/) — one walkthrough a feature, for understanding it without reading the code: how it works in plain words, followed through one real case, with real captured examples

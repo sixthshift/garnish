@@ -1,5 +1,6 @@
 - The product
   - [Intent](/intent.md)
+  - [Principles](/principles.md)
   - [Scope](/scope.md)
   - [Decisions](/decisions.md)
   - [Plan](/plan.md)

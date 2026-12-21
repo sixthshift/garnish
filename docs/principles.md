@@ -1,0 +1,14 @@
+# Principles
+
+Use these to guide design and review. Why garnish exists is in [intent.md](intent.md), and what was chosen over what is in [decisions.md](decisions.md). These are the rules those decisions keep coming back to. A change that breaks one needs a decisions row saying why.
+
+1. **The household decides.** An import, a restyle and a planned week are suggestions until someone accepts them. Where nobody is there to review, as when an assistant imports a recipe, write only what passes garnish's checks and leave the rest as it was. (Rows 171, 238, 255, 272.)
+2. **A recipe keeps what its author said.** Its layout, wording and units may change. Its ingredients, conditions and warnings may not quietly disappear. A line garnish cannot read is kept as text, never dropped or guessed at. (Rows 21, 112, 221, 227.)
+3. **Rules first, models second.** Importing, planning, shopping and cooking from a recipe must all work with no model. Don't ask a model for what rules can do. Check every answer against what garnish already holds, and discard one that fails. (Rows 217, 264.)
+4. **The household's data outlives the app.** Recipes are kept for decades. Check a backup in full before restoring it, and copy the database before a restore or a migration. When something new is stored, decide whether a backup carries it, and write down why if it does not. (Rows 131, 242.)
+5. **Nothing fails silently.** Refuse a save that would overwrite someone else's change, and keep the draft. If a queued change has to be dropped, say so. Record failures where the household can read them, and never report more than was checked. (Rows 166, 244, 246.)
+6. **Each fact has one home.** The database is the only store for what the household makes, and each thing is set in one place. Store exact amounts; scale, round and convert to pack sizes only when showing them. (Rows 184, 210, 250.)
+7. **Design for the moment of use.** Garnish is opened to cook tonight, plan a week, shop or find a recipe, often on a phone with one hand free. Organise screens around those moments, not around the tables behind them. A desktop gets its own layout, not a stretched phone's. (Rows 190, 206, 207, 208.)
+8. **One household, one door.** There are no accounts, so no feature may depend on who is asking. Only the MCP connector faces the internet, and a new route under its public paths does too. Treat every page and address an import reads as untrusted. (Rows 181, 240.)
+9. **Borrow before inventing.** When unsure, do what Mealie does. Diverge where it falls short for this household, and record why. Never add a feature only because another app has it. (Row 7, [intent.md](intent.md).)
+10. **Test where the failure would show.** Use the lowest layer that can see it: a function, the pieces together, or the built app in a browser. Never call a real model from a test. (Row 168, [testing.md](testing.md).)
