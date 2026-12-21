@@ -16,7 +16,7 @@ export * as review from "./review";
 export { AnchorSchema, normaliseScraped } from "./scraped/schema";
 export type { ScrapedRecipe } from "./scraped/types";
 // The model's sort into parts, and the steps a page's own groups place: the screen and the connector run the same sequence.
-export { type ModelReader, modelPass, SORT_NOTE, shouldReadWithModel, sortedRead, withPlacedSteps } from "./sort";
+export { type ModelReader, modelPass, type ReadSteps, readWhole, SORT_NOTE, shouldReadWithModel, sortedRead, type WholeRead, withPlacedSteps } from "./sort";
 export type { FileRecipe } from "./sources/fileRecipe";
 export type { MealieRecipe } from "./sources/mealie/types";
 export type { TandoorRecipe } from "./sources/tandoor/types";

@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { ImportError, Importer, type PageResponse, type Ports, type ScrapedRecipe } from "../../../../src/domain/recipes/import";
+import { ImportError, Importer, type PageResponse, type Ports, readWhole, type ScrapedRecipe } from "../../../../src/domain/recipes/import";
 import { MAX_PAGE_BYTES, type ModelRequest, parsePageUrl, READ_TIMEOUT_MS } from "../../../../src/domain/recipes/import/importer";
 import { MAX_AI_TEXT, SCRAPED_JSON_SCHEMA } from "../../../../src/domain/recipes/import/model";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
@@ -501,7 +501,7 @@ describe("a pasted page's HTML", () => {
     expect(imported.url).toBe("https://example.test/x");
   });
 
-  test("with a model, the schema rung is the anchor and the answer is checked against it", async () => {
+  test("with a model, the importer reads the rules alone; the caller's sort is anchored to that reading and checked against it", async () => {
     const sorted = {
       name: "Golden syrup dumplings",
       description: "Golden syrup dumplings, a family favourite for a cold night.",
@@ -517,7 +517,17 @@ describe("a pasted page's HTML", () => {
       ],
     };
     const run = fakeModel(JSON.stringify(sorted));
-    const imported = await reading(run).import({ kind: "text", text: RECIPE_200 });
+    const importer = reading(run);
+    const ruled = await importer.import({ kind: "text", text: RECIPE_200 });
+    expect(ruled.from).toBe("schema");
+    expect(run.calls).toHaveLength(0);
+    // The sort is `readWhole`'s, as it is for a fetched page.
+    const { imported } = await readWhole(ruled, {
+      aiAvailable: true,
+      vocabulary: { units: [], foods: [] },
+      sort: (text, anchor) => importer.import({ kind: "text", text, anchor: anchor ?? null }),
+      describe: async () => null,
+    });
     expect(run.calls[0]!.prompt).toContain("ANCHOR:");
     expect(run.calls[0]!.prompt).not.toContain("<script");
     expect(imported.from).toBe("ai");
@@ -534,9 +544,18 @@ describe("a pasted page's HTML", () => {
     expect(run.calls[0]!.prompt).not.toContain("ANCHOR:");
   });
 
-  test("the same page with its ld+json cut out is a stub, and the model then reads it unanchored", async () => {
+  test("the same page with its ld+json cut out is a stub, and the caller's sort then reads it unanchored", async () => {
     const run = fakeModel(answer);
-    const imported = await reading(run).import({ kind: "text", text: RECIPE_200_NO_LD });
+    const importer = reading(run);
+    const ruled = await importer.import({ kind: "text", text: RECIPE_200_NO_LD });
+    expect(ruled.from).toBe("stub");
+    expect(run.calls).toHaveLength(0);
+    const { imported } = await readWhole(ruled, {
+      aiAvailable: true,
+      vocabulary: { units: [], foods: [] },
+      sort: (text, anchor) => importer.import({ kind: "text", text, anchor: anchor ?? null }),
+      describe: async () => null,
+    });
     expect(run.calls).toHaveLength(1);
     expect(run.calls[0]!.prompt).not.toContain("ANCHOR:");
     expect(imported.from).toBe("ai");

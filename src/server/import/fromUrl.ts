@@ -3,18 +3,7 @@
 // and its reading of what the recipe is when one is configured, every row's proposal taken.
 
 import tags from "../../db/models/tag/repo";
-import {
-  DESCRIBE_NOTE,
-  type Description,
-  ImportError,
-  type ImportedRecipe,
-  type Importer,
-  review,
-  type ScrapedRecipe,
-  shouldReadWithModel,
-  sortedRead,
-  withPlacedSteps,
-} from "../../domain/recipes/import";
+import { ImportError, type ImportedRecipe, type Importer, readWhole, review } from "../../domain/recipes/import";
 import { reviewRows } from "../../domain/recipes/ingredient";
 import { noFacets } from "../../domain/recipes/recipe";
 import { currentVocabulary, fromSameAddress, type HereAlready, keepImage, type SaveReport, saveRead } from "./save";
@@ -46,24 +35,20 @@ export async function importFromUrl(url: string, deps: { importer: Importer; mod
   const here = fromSameAddress(fetched.url) ?? fromSameAddress(url);
   if (here !== null) return { status: "duplicate", existing: here };
 
-  let found = withPlacedSteps(fetched, vocabulary);
   const known = tags.list().map((tag) => tag.name);
-  const describe = (recipe: ScrapedRecipe): Promise<Description | null> => deps.importer.describe(recipe, known).catch(() => null);
-  // What it is needs the page's lines, not their parts: a page's own recipe data is asked about beside the sort, not after it.
-  let describing = deps.modelAvailable && found.from === "schema" ? describe(found.recipe) : null;
-  const notes: string[] = [];
-  if (shouldReadWithModel(found, deps.modelAvailable)) {
-    const sorted = await sortedRead(found, (text, anchor) => deps.importer.import({ kind: "text", text, sourceUrl: found.url, anchor: anchor ?? null }));
-    found = sorted.imported;
-    if (sorted.note !== null) notes.push(sorted.note);
-  }
+  const read = await readWhole(fetched, {
+    aiAvailable: deps.modelAvailable,
+    vocabulary,
+    sort: (text, anchor) => deps.importer.import({ kind: "text", text, sourceUrl: fetched.url, anchor: anchor ?? null }),
+    describe: (recipe) => deps.importer.describe(recipe, known).catch(() => null),
+  });
+  const found = read.imported;
   // A stub the model could not turn into a recipe is still only a title and a picture.
   if (found.from === "stub") return { status: "no-recipe", name: found.recipe.name };
   if (found.recipe.parts.every((part) => part.ingredients.length === 0 && part.steps.length === 0))
     throw new ImportError("failed", "The page's recipe has no ingredients or steps.");
-  if (deps.modelAvailable) describing ??= describe(found.recipe);
-  const description = describing === null ? null : await describing;
-  if (describing !== null && description === null) notes.push(DESCRIBE_NOTE);
+  const description = read.description;
+  const notes = [read.sortNote, read.describeNote].filter((line): line is string => line !== null);
 
   const rows = reviewRows(review.ingredientLines(found.recipe), vocabulary);
   // With no model nothing is guessed: every layer and the tags are the household's to set.

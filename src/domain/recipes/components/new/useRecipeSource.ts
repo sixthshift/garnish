@@ -6,18 +6,15 @@ import { describeImport, importFromPage, importFromText, importFromUrl } from ".
 import { messageFrom } from "../../../../lib/errors";
 import { emptyDraft, type IngredientReview } from "../../draft";
 import {
-  DESCRIBE_NOTE,
   type Description,
   type FileRecipe,
   type ImportedRecipe,
   looksLikeHtml,
   type ModelReader,
-  withPlacedSteps as placedSteps,
   postImportFile,
+  readWhole,
   review,
   type ScrapedRecipe,
-  shouldReadWithModel,
-  sortedRead,
 } from "../../import";
 import { reviewRows } from "../../ingredient";
 import type { FoodRow } from "../../reference";
@@ -71,11 +68,8 @@ type ReadExtras = {
   rowSteps?: number[] | null;
   subRecipes?: string[];
   by: DuplicateBy;
-  note?: string | null;
   /** What the read was made from, when it was not a page's readable text: the text pasted. */
   sourceText?: string;
-  /** The model's reading of what the recipe is, already asked for beside the sort; null when it could not say. */
-  describing?: Promise<Description | null>;
 };
 
 export function useRecipeSource(props: RecipeSourceProps) {
@@ -126,19 +120,26 @@ export function useRecipeSource(props: RecipeSourceProps) {
   };
 
   /**
-   * A read, whole, to Check: the draft, what it still asks about, and the
-   * duplicate, if any. `current` is asked after every wait, so a read left
-   * by Back or replaced by another never opens Check or moves the wait.
+   * A read, whole, to Check: the model's sort and its reading of what the
+   * recipe is (`readWhole`, the connector's sequence too), then the draft, what
+   * it still asks about, and the duplicate, if any. `current` is asked after
+   * every wait, so a read left by Back or replaced by another never opens
+   * Check, moves the wait or takes Skip from the read that replaced it.
    */
-  const toCheck = async (found: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras, current: () => boolean = () => true) => {
-    // A page's or a paste's recipe is described by the model; another app's export says its own, and a stub has nothing to describe.
-    const describes = aiAvailable && (found.from === "schema" || found.from === "ai");
-    let description: Description | null = null;
-    if (describes) {
-      setProgress((now) => now && { ...now, phase: "describe", found: previewOf(found) });
-      description = await skippableStep(extras.describing ?? describe(found.recipe));
-      if (!current()) return;
-    }
+  const toCheck = async (fetched: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras, current: () => boolean = () => true) => {
+    const read = await readWhole(fetched, {
+      aiAvailable,
+      vocabulary: { units, foods },
+      sort: reader,
+      // A read already left asks nothing more of the model.
+      describe: (recipe) => (current() ? describe(recipe) : Promise.resolve(null)),
+      onStep: (phase, found) => {
+        if (current()) setProgress((now) => now && { ...now, phase, found: previewOf(found) });
+      },
+      wait: (step) => (current() ? skippableStep(step) : Promise.resolve(null)),
+    });
+    if (!current()) return;
+    const found = read.imported;
     // An upload's wait has no recipe card to fill in.
     setProgress((now) => now && { ...now, phase: "match", found: extras.rows ? now.found : previewOf(found) });
     const rows = extras.rows ?? reviewRows(review.ingredientLines(found.recipe), { units, foods });
@@ -148,13 +149,11 @@ export function useRecipeSource(props: RecipeSourceProps) {
       rowSteps: extras.rowSteps ?? null,
       subRecipes: extras.subRecipes ?? [],
       tags,
-      description,
+      description: read.description,
       linkSubRecipeFood,
     });
     if (!current()) return;
-    const notes = [extras.note ?? (found.from === "stub" ? STUB_NOTE : null), describes && description === null ? DESCRIBE_NOTE : null].filter(
-      (line): line is string => line !== null
-    );
+    const notes = [read.sortNote ?? (found.from === "stub" ? STUB_NOTE : null), read.describeNote].filter((line): line is string => line !== null);
     const lookup = extras.by === "url" ? findDuplicate?.(found.url) : findDuplicateByName?.(found.recipe.name);
     const duplicate = (await lookup) ?? null;
     if (!current()) return;
@@ -168,8 +167,6 @@ export function useRecipeSource(props: RecipeSourceProps) {
       duplicate: duplicate === null ? null : { ...duplicate, by: extras.by },
     });
   };
-
-  const withPlacedSteps = (found: ImportedRecipe, foods: readonly FoodRow[]): ImportedRecipe => placedSteps(found, { units, foods });
 
   /** Read a page: the stage's own address, or one handed in by the chooser's field. */
   const read = (address: string = url) => readPageAt(address, () => (load ? load(address) : importFromUrl({ data: { url: address } })));
@@ -205,32 +202,14 @@ export function useRecipeSource(props: RecipeSourceProps) {
     }
   };
 
-  /**
-   * A page read whole before Check opens: the rules' result and, with a model,
-   * its sort into parts. Skip ends the wait on the rules' result; a sort that
-   * fails or is rejected ends it there too, with the note.
-   */
+  /** A page read whole before Check opens: the rules' result, then `toCheck`'s sort and description, each of which Skip may end. */
   const readPageAt = async (address: string, fetchPage: () => Promise<ImportedRecipe>) => {
     setUrl(address);
     urlRef.current = address;
     await guarded("page", async (current) => {
       const [fetched, foods] = await Promise.all([fetchPage(), fetchFoods()]);
       if (!current()) return;
-      const found = withPlacedSteps(fetched, foods);
-      let shown = found;
-      let note: string | null = null;
-      // What it is needs the page's lines, not their parts: asked beside the sort, not after it.
-      const describing = aiAvailable && found.from === "schema" ? describe(found.recipe) : undefined;
-      if (shouldReadWithModel(found, aiAvailable)) {
-        setProgress((now) => now && { ...now, phase: "sort", found: previewOf(found) });
-        const sorted = await skippableStep(sortedRead(found, reader));
-        if (!current()) return;
-        if (sorted !== null) {
-          shown = sorted.imported;
-          note = sorted.note;
-        }
-      }
-      await toCheck(shown, foods, { by: "url", note, describing }, current);
+      await toCheck(fetched, foods, { by: "url" }, current);
     });
   };
 
@@ -248,8 +227,9 @@ export function useRecipeSource(props: RecipeSourceProps) {
   });
 
   /**
-   * Pasted text: a page's HTML is read by the rules, plain text by the model,
-   * and either way it opens on Check. A failed read is shown here and nothing
+   * Pasted text: a page's HTML is read by the rules and then sorted as a
+   * fetched page is, plain text is read by the model, and either way it opens
+   * on Check. A failed read is shown here and nothing
    * is written.
    */
   const readText = async () => {

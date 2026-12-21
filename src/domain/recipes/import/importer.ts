@@ -89,7 +89,7 @@ export class Importer {
 
   /** A recipe out of a web page: the rules' result, with the page's text for a later read. */
   import(source: { kind: "url"; url: string }): Promise<ImportedRecipe>;
-  /** A recipe out of text: the model's read, anchored when the text is a page the rules already read. */
+  /** A recipe out of text: a page's source read by the rules, else the model's read, anchored when the rules already read the page. */
   import(source: { kind: "text"; text: string; sourceUrl?: string; anchor?: AnchorInput | null }): Promise<ImportedRecipe>;
   /** A recipe out of a page the reader's browser already has: the rules' result, exactly as a fetch of it would give. */
   import(source: { kind: "page"; html: string; url: string }): Promise<ImportedRecipe>;
@@ -222,42 +222,24 @@ export class Importer {
   }
 
   /**
-   * Text in, the model's reading out. Prose goes straight to the model. A
-   * paste that is a page's source takes the rules first, through the very
-   * same `extractRecipe` a fetched page goes through, so someone who got past
-   * a bot wall by copying view-source lands on exactly the result the fetch
-   * would have given: the JSON-LD as the anchor, the readable text as what
-   * the model sorts into parts, the check over the answer. A model failure on
-   * that path is not fatal — the rules already produced a usable recipe, so it
-   * is returned as it stands rather than thrown away with the error. That is
-   * also what happens when no model is configured at all.
+   * Text in, a recipe out. Prose goes straight to the model. A paste that is a
+   * page's source takes the rules alone, through the very same `extractRecipe`
+   * a fetched page goes through, so someone who got past a bot wall by copying
+   * view-source lands on exactly the result the fetch would have given; the
+   * caller then sorts it as it sorts a page (`readWhole`). Markup the rules
+   * could make nothing of still gets the model's fair go, over its readable
+   * text. An `anchor` means the caller already ran the rules over this page and
+   * is handing back its text for the sort.
    */
   private async read(text: string, options: { sourceUrl: string; anchor: ScrapedRecipe | null }): Promise<ImportedRecipe> {
     const { sourceUrl, anchor } = options;
     const body = text.trim();
     if (body === "") throw new ImportError("failed", "Paste the recipe first.");
 
-    // An anchor means the caller has already run the rules over this page and
-    // is handing back its text; only a bare paste can be markup.
     if (anchor === null && looksLikeHtml(body)) {
       const found = extractRecipe(body, sourceUrl);
-      // A page whose own recipe card placed every line and step needs no sort.
-      if (found?.partsFromPage === "complete") return found;
-      if (found !== null) {
-        try {
-          return await this.modelRead(found.pageText, {
-            sourceUrl,
-            anchor: found.from === "schema" ? found.recipe : null,
-            pageText: found.pageText,
-          });
-        } catch (cause) {
-          if (cause instanceof ImportError) return found;
-          throw cause;
-        }
-      }
-      // Markup the rules could make nothing of: the model still gets a fair go
-      // at it, over the readable text rather than the tags. That text is the
-      // page as read, so Check can show it beside what the model made of it.
+      if (found !== null) return found;
+      // That text is the page as read, so Check can show it beside what the model made of it.
       const readable = readableText(body);
       return await this.modelRead(readable, { sourceUrl, anchor: null, pageText: readable });
     }
