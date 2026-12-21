@@ -2,9 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import recipes, { type RecipeQuery } from "../../db/models/recipe/repo";
 import { duplicateInput, facetsSchema, type RecipeSummary, recipeInputSchema, scaleRecipe } from "../../domain/recipes/recipe";
+import { deleteRecipeAndPhotos } from "../../server/core/deleteRecipe";
 import { NotFound, required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
-import { checkRecipeImages, loggedImageRefs, recipeImageRefs, releaseImages } from "../../server/core/imageRefs";
+import { checkRecipeImages, recipeImageRefs, releaseImages } from "../../server/core/imageRefs";
 import { copyImage, deleteImage, imageDir } from "../../server/core/images";
 
 const recipeId = z.uuid();
@@ -230,10 +231,4 @@ export const duplicateRecipe = createServerFn({ method: "POST" })
 export const deleteRecipe = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(DeleteRecipeInput)
-  .handler(async ({ data }) => {
-    const doc = required(recipes.getById(data.id), "recipe", data.id);
-    const logged = loggedImageRefs(data.id);
-    if (!recipes.remove(data.id)) throw new NotFound("recipe", data.id);
-    releaseImages([...recipeImageRefs(doc), ...logged]);
-    return doc;
-  });
+  .handler(async ({ data }) => required(deleteRecipeAndPhotos(data.id), "recipe", data.id));

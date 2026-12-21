@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import foods from "../../../src/db/models/food/repo";
 import mcp from "../../../src/db/models/mcp/repo";
 import plan from "../../../src/db/models/plan/repo";
@@ -15,7 +15,7 @@ import { planEntryInputSchema } from "../../../src/domain/plan/plan";
 import { recipeInputSchema } from "../../../src/domain/recipes/recipe";
 import { handleMcp } from "../../../src/server/api/mcp";
 import { hashSecret } from "../../../src/server/mcp/oauth/tokens";
-import { resetSafetyBackups } from "../../../src/server/mcp/safety";
+import * as safety from "../../../src/server/mcp/safety";
 import { useTempDataDir } from "../../helpers/server";
 
 const temp = useTempDataDir({ starterFoods: true });
@@ -23,7 +23,7 @@ const ORIGIN = "https://garnish.example";
 const ENDPOINT = `${ORIGIN}/api/mcp`;
 
 beforeEach(() => {
-  resetSafetyBackups();
+  safety.resetSafetyBackups();
 });
 
 /** A token under a grant of `scope`, as the token endpoint would have issued it. */
@@ -126,6 +126,22 @@ test("create, find, read, change, shop for and delete a recipe", async () => {
   expect(existsSync(join(temp.dir, "backups", deleted.backup))).toBe(true);
   expect(await call(client, "get_recipe", { recipe: read.id })).toMatchObject({ error: expect.stringContaining("search_recipes") });
   await client.close();
+});
+
+test("delete_recipe reports a recipe removed while the backup was running", async () => {
+  const recipe = recipes.create(recipeInputSchema.parse({ name: "Loaf", parts: [{ name: "" }] }));
+  const client = await connect(grantToken("read delete"));
+  const backup = vi.spyOn(safety, "backupBeforeDelete").mockImplementationOnce(async () => {
+    recipes.remove(recipe.id);
+    return null;
+  });
+  try {
+    const result = await call(client, "delete_recipe", { id: recipe.id });
+    expect(result.error).toContain("disappeared");
+  } finally {
+    backup.mockRestore();
+    await client.close();
+  }
 });
 
 test("a bad write is refused with the reason, and nothing is saved", async () => {

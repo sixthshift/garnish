@@ -2,7 +2,6 @@
 
 import type { ImageKind } from "../../app/features/settings/model/backup";
 import images from "../../db/models/image/repo";
-import timeline from "../../db/models/timeline/repo";
 import type { ParsedRecipeInput, Recipe } from "../../domain/recipes/recipe";
 import { imageContentType } from "../../lib/imageFile";
 import { deleteImage, imageDir, isStoredImage } from "./images";
@@ -16,11 +15,6 @@ export function recipeImageRefs(recipe: Pick<Recipe, "image" | "parts"> | null):
   const refs: ImageRef[] = recipe.image === null ? [] : [{ kind: "recipe", file: recipe.image }];
   for (const part of recipe.parts) for (const step of part.steps) if (step.image !== null) refs.push({ kind: "step", file: step.image });
   return refs;
-}
-
-/** The photos of a recipe's cook log: what deleting the recipe lets go of beside its own. */
-export function loggedImageRefs(recipeId: string): ImageRef[] {
-  return timeline.list(recipeId).flatMap((event) => (event.image === null ? [] : [{ kind: "timeline" as const, file: event.image }]));
 }
 
 /**

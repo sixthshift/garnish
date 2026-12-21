@@ -18,7 +18,8 @@ import { VERSION } from "../../lib/version";
 import type { AiClient } from "../ai/client";
 import { cannotStyle, styleInBackground } from "../ai/houseStyle";
 import ai from "../ai/provider";
-import { loggedImageRefs, recipeImageRefs, releaseImages } from "../core/imageRefs";
+import { deleteRecipeAndPhotos } from "../core/deleteRecipe";
+import { recipeImageRefs, releaseImages } from "../core/imageRefs";
 import { importFromUrl } from "../import/fromUrl";
 import { importer } from "../import/importer";
 import { withRotatedChoices } from "../plan/choices";
@@ -562,10 +563,9 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
         const doc = findRecipe(id);
         if (!doc) return fail(`No recipe has the id or slug "${id}".`);
         const backup = await backupBeforeDelete();
-        const photos = [...recipeImageRefs(doc), ...loggedImageRefs(doc.id)];
-        recipes.remove(doc.id);
-        releaseImages(photos);
-        return ok({ deleted: doc.name, backup: backup ?? "covered by the backup taken in the last ten minutes" });
+        const deleted = deleteRecipeAndPhotos(doc.id);
+        if (!deleted) return fail("The recipe disappeared while making the backup.");
+        return ok({ deleted: deleted.name, backup: backup ?? "covered by the backup taken in the last ten minutes" });
       }
     );
 
