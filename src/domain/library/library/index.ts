@@ -5,7 +5,7 @@ import type { Entry } from "./entry";
 
 export { type Catalogue, catalogue, foldName } from "./catalogue";
 export { libraryProblems } from "./check";
-export { type Chapter, CONTENTS, type ContentsItem, type ContentsKind, chapterGroups, chapterOf, contentsProblems, writtenCount } from "./contents";
+export { type Chapter, CONTENTS, type ContentsItem, type ContentsKind, chapterGroups, chapterOf, contentsProblems } from "./contents";
 export type {
   AnyEntry,
   CalendarEntry,
@@ -39,7 +39,6 @@ export {
   partsProblems,
   placeOf,
   practicesOf,
-  readingOrder,
   readingTime,
 } from "./reading";
 export { MONTHS, monthName, monthOf, monthShort, monthsLabel, seasonOf } from "./seasons";

@@ -32,12 +32,6 @@ export function weekOptions(from: number, to: number): { value: string; label: s
   return Array.from({ length: to - from + 1 }, (_, i) => from + i).map((n) => ({ value: String(n), label: n === 1 ? "1 week" : `${n} weeks` }));
 }
 
-/** A day of the template as its row's line says it, starting with a capital. */
-export function dayLine(day: DayTemplate, describe: (day: DayTemplate) => string): string {
-  const text = describe(day);
-  return `${text[0]?.toUpperCase() ?? ""}${text.slice(1)}`;
-}
-
 export { RULE_NAMES, WEEKDAY_NAMES };
 
 /** A day as the week strip shows it: what kind of night, and what it asks, a short line each. Pure. */

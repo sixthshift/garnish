@@ -42,11 +42,6 @@ export function allRows(original: readonly OriginalPart[]): OriginalPart["ingred
   return original.flatMap((part) => part.ingredients);
 }
 
-/** The recipe as one part: what a rebuilt rewrite's findings are placed against. Pure. */
-export function wholeRecipe(original: readonly OriginalPart[]): OriginalPart {
-  return { name: "", ingredients: allRows(original), steps: original.flatMap((part) => part.steps) };
-}
-
 /** The author's recipe in the answer's shape: each part its own rows, notes and steps. Pure. */
 export function asWritten(original: readonly OriginalPart[]): RestyledPart[] {
   const inPlace = rowsInPlace(original);

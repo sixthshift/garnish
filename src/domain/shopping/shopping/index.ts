@@ -1,6 +1,6 @@
 export { additionsFor, additionsForWithSubRecipes, ingredientText, shoppingGroups } from "./additions";
 export type { ShoppingListMeal, ShoppingMeal } from "./groups";
-export { groupByAisle, mealKeysOf, mealsOf, shoppingAmount, shoppingItemLabel, shoppingMeals } from "./groups";
+export { groupByAisle, mealKeysOf, mealsOf, shoppingItemLabel, shoppingMeals } from "./groups";
 export type { ShoppingAddition, ShoppingListMerge, ShoppingMergePlan } from "./merge";
 export { additionInput, mergeIntoList } from "./merge";
 export type { PackSize } from "./packs";

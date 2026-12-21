@@ -62,7 +62,7 @@ Everything below is detail on that paragraph.
 
 ### Why two experiences and not one stretchy one
 
-Before row 206, garnish had one layout that grew a sidebar from 768px and widened from there. The band between 768 and 1023 pixels, a sidebar eating a quarter of a small screen, kept needing patches (rows 132, 142, 145). Row 206 replaced that with what the owner's other app, expecting, already did: two designs and one line, with no tablet layout. An iPad held upright gets a phone's layout stretched to a centred column; an iPad turned sideways (1180px or more) gets a desktop's. A third, tablet layout was rejected because everything would then be built three times.
+Before row 206, garnish had one layout that grew a sidebar from 768px and widened from there. The band between 768 and 1023 pixels, a sidebar eating a quarter of a small screen, kept needing patches (row 132 and two more, since removed). Row 206 replaced that with what the owner's other app, expecting, already did: two designs and one line, with no tablet layout. An iPad held upright gets a phone's layout stretched to a centred column; an iPad turned sideways (1180px or more) gets a desktop's. A third, tablet layout was rejected because everything would then be built three times.
 
 Each experience still flows within itself. A phone's layout between 640 and 1023px uses Tailwind's `sm:` to hold its content in a centred column, and a desktop's uses `xl:` and `2xl:` and container queries to add columns as it widens (row 207: "a desktop's width goes on more columns, not longer lines").
 

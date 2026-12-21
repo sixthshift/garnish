@@ -544,6 +544,3 @@ export function chapterGroups(chapter: Chapter): { title: string; items: Content
 
 /** The chapter at an address, or undefined. */
 export const chapterOf = (slug: string) => CONTENTS.find((chapter) => chapter.slug === slug);
-
-/** How many of a chapter's articles are written, `has` saying which addresses the library holds. */
-export const writtenCount = (chapter: Chapter, has: (slug: string) => boolean) => chapter.items.filter((each) => has(each.slug)).length;

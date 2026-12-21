@@ -1,6 +1,5 @@
 export { applyChanges, type NotebookChange, parseChanges, queueChange, waitingLabel } from "./changes";
 export {
-  byNewest,
   cleanNoteText,
   deleteNoteSchema,
   NOTE_MAX_LENGTH,
