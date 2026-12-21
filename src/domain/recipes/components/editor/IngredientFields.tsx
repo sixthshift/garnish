@@ -7,9 +7,6 @@ import type { FoodRow, Unit } from "../../reference";
 import { amountFields } from "./ingredientAmountFields";
 import { type ParseAction, parseAction } from "./ingredientReview";
 
-/** How long the food input waits after the last keystroke before querying. */
-export const FOOD_SEARCH_DEBOUNCE_MS = 200;
-
 /** What a row with nothing in it yet shows on its summary line. */
 export const EMPTY_INGREDIENT_SUMMARY = "New ingredient";
 

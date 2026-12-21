@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
 import {
   type DraftIngredient,
@@ -13,10 +13,13 @@ import {
   textOnlyPatch,
   unitReference,
 } from "../../draft";
-import type { FoodRow, Unit } from "../../reference";
-import { FOOD_SEARCH_DEBOUNCE_MS, type IngredientFieldsProps } from "./IngredientFields";
+import type { Unit } from "../../reference";
+import type { IngredientFieldsProps } from "./IngredientFields";
+import { useFoodSuggestions } from "./useFoodSuggestions";
 
-export type UseIngredientEditRowOptions = {
+const searchFoods = (q: string) => listFoods({ data: { q } });
+
+type UseIngredientEditRowOptions = {
   ingredient: DraftIngredient;
   path: string;
   label: string;
@@ -28,7 +31,7 @@ export type UseIngredientEditRowOptions = {
 };
 
 /** What the row's `IngredientFields` take, less what the row itself adds per width. */
-export type IngredientEditRowFieldProps = Omit<IngredientFieldsProps, "showOriginalText" | "controls">;
+type IngredientEditRowFieldProps = Omit<IngredientFieldsProps, "showOriginalText" | "controls">;
 
 export function useIngredientEditRow({ ingredient, path, label, units, errors, disabled, onPatch, onEnter }: UseIngredientEditRowOptions) {
   const [textOnly, setTextOnly] = useState(() => isTextOnly(ingredient));
@@ -37,35 +40,13 @@ export function useIngredientEditRow({ ingredient, path, label, units, errors, d
   const [unitText, setUnitText] = useState(ingredient.unit?.name ?? "");
   const [foodText, setFoodText] = useState(ingredient.food?.name ?? "");
   const [foodFocused, setFoodFocused] = useState(false);
-  const [foodRows, setFoodRows] = useState<FoodRow[]>([]);
   // The parse action: null until Parse is pressed, or once its
   // decision is applied or cancelled.
   const [parseReview, setParseReview] = useState<IngredientReview | null>(null);
   const [parseBusy, setParseBusy] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
 
-  // Query foods while the input has focus, a beat after the last keystroke.
-  useEffect(() => {
-    const q = foodText.trim();
-    if (!foodFocused || q === "") {
-      setFoodRows([]);
-      return;
-    }
-    let stale = false;
-    const timer = setTimeout(() => {
-      listFoods({ data: { q } })
-        .then((rows) => {
-          if (!stale) setFoodRows(rows);
-        })
-        .catch(() => {
-          if (!stale) setFoodRows([]);
-        });
-    }, FOOD_SEARCH_DEBOUNCE_MS);
-    return () => {
-      stale = true;
-      clearTimeout(timer);
-    };
-  }, [foodText, foodFocused]);
+  const foodRows = useFoodSuggestions(foodFocused ? foodText.trim() || null : null, searchFoods);
 
   const commitUnit = () => {
     const text = unitText.trim();

@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { IngredientReview } from "../../draft";
 import type { FoodRow, Unit } from "../../reference";
 import { asText, IngredientReviewFields, NO_UNIT, withoutUnit } from "./IngredientReviewFields";
-
-/** How long the food picker waits after the last keystroke before querying. */
-export const REVIEW_FOOD_DEBOUNCE_MS = 200;
+import { useFoodSuggestions } from "./useFoodSuggestions";
 
 /** The words of a food phrase worth searching on their own: "caster sugar, sifted" → caster, sugar, sifted. Pure. */
 export function foodSearchWords(text: string): string[] {
@@ -54,29 +52,8 @@ export function IngredientReviewRow({ row, label, unitMatches, searchFoods, disa
   const [unitQuery, setUnitQuery] = useState(choiceText(row.unit, row.unitText));
   const [foodQuery, setFoodQuery] = useState(choiceText(row.food, row.foodText));
   const [foodFocused, setFoodFocused] = useState(false);
-  const [foodRows, setFoodRows] = useState<FoodRow[]>([]);
-
-  // Query foods while the picker has focus, a beat after the last keystroke.
-  useEffect(() => {
-    if (!foodFocused) {
-      setFoodRows([]);
-      return;
-    }
-    let stale = false;
-    const timer = setTimeout(() => {
-      suggestFoods(searchFoods, foodQuery)
-        .then((rows) => {
-          if (!stale) setFoodRows(rows);
-        })
-        .catch(() => {
-          if (!stale) setFoodRows([]);
-        });
-    }, REVIEW_FOOD_DEBOUNCE_MS);
-    return () => {
-      stale = true;
-      clearTimeout(timer);
-    };
-  }, [foodQuery, foodFocused, searchFoods]);
+  const suggest = useCallback((query: string) => suggestFoods(searchFoods, query), [searchFoods]);
+  const foodRows = useFoodSuggestions(foodFocused ? foodQuery : null, suggest);
 
   const units = unitMatches(unitQuery);
 
