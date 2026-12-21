@@ -13,7 +13,7 @@ export const backupZipRoute = createRoute({
   },
 });
 
-/** POST /api/restore — check (`?check=1`) or restore a backup; a restore replaces everything. */
+/** POST /api/restore — check (`?check=1`) or restore a backup; a restore replaces the household's data and keeps the server's settings. */
 export const restoreRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/api/restore",

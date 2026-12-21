@@ -7,17 +7,18 @@ import { type FlushResult, flushOutbox, restoredSince } from "../../../lib/outbo
 import { browserStorage, type RemovableStorage } from "../../../lib/storage";
 import { type NotebookChange, parseChanges, queueChange } from "../notebook";
 
-// The notebook's writes on this device (decisions.md row 262): every save and
+// The notebook's writes on this device: every save and
 // delete goes into this queue first and is sent from it, so a note written with
 // no network is kept, shown at once and sent when the phone is back home. One
 // queue for the device, shared by the Notebook page and the command bar's
 // "Add to the notebook", so a note jotted from the sprig shows on the page
 // that is open under it.
 //
-// A restore replaces every note, so changes waiting from before it were made
-// against notes that are gone: the queue keeps the restore generation it last
-// saw, checks the server's before every send, and drops itself, unsent, when
-// it has changed, as the shopping list's does (decisions.md row 244).
+// A restore wipes and replaces the household's data, the changes waiting here
+// included: the queue keeps the restore generation it last saw, checks the
+// server's before every send, and drops itself, unsent, when it has changed, as the
+// shopping list's does. On a page left open through the restore that takes
+// the first change made there afterwards as well, which is intended.
 
 /** The key the queue lives under. */
 export const NOTEBOOK_QUEUE_KEY = "garnish.outbox.notebook";

@@ -14,9 +14,9 @@ import { RestoreSheet } from "../RestoreSheet";
 import { SettingRow, SettingsColumn, SettingsPanel } from "../SettingsPanel";
 
 /**
- * Forget this device's queued shopping and notebook writes: after a restore
- * they name lines and notes that may no longer exist. Silently, since this
- * device chose the restore. The notebook's queue lives in memory as well, so
+ * Forget this device's queued shopping and notebook writes: a restore wipes
+ * and replaces the household's data, what waits on a device included. Silently, since
+ * this device chose the restore. The notebook's queue lives in memory as well, so
  * it is cleared through the queue, then told the new generation, so a note
  * jotted next is not taken for one from before the restore.
  */
@@ -42,12 +42,12 @@ export function missingImagesToast(count: number): { intent: "warning"; title: s
 }
 
 /**
- * The Backup tab (decisions.md row 131): back up — the whole household down
+ * The Backup tab: back up — the whole household down
  * to this device as one zip, nothing kept on the server — and restore from
- * one. The verb is "back up", the file "a backup". A restore replaces everything, so the file is read and
+ * one. The verb is "back up", the file "a backup". A restore replaces the household's data, so the file is read and
  * checked on the server first, and only a file that passes opens the confirm.
  * Export, one recipe at a time, is the recipe page's. Below it, a whole
- * Mealie or Tandoor export brought in (`LibraryImport`, decisions.md row 201).
+ * Mealie or Tandoor export brought in (`LibraryImport`).
  */
 export function BackupTab() {
   const router = useRouter();
@@ -136,7 +136,7 @@ export function BackupTab() {
         </SettingRow>
       </SettingsPanel>
       <LibraryImport />
-      {/* Last on the page and on its own, away from the everyday Download (the design system's settings pattern, Danger zone; decisions.md row 260). Neutral, not red: red is the confirm's (design-language rule 5). */}
+      {/* Last on the page and on its own, away from the everyday Download (the design system's settings pattern, Danger zone). Neutral, not red: red is the confirm's (design-language rule 5). */}
       <SettingsPanel title="Danger zone">
         <SettingRow
           label="Restore"

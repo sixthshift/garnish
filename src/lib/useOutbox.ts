@@ -41,9 +41,11 @@ export type UseOutboxOptions = {
  * the page regains focus (coming back to the app in the car park is a focus,
  * not always an `online` event). One flush at a time: a second call while one
  * is in flight is dropped rather than queued, since the next trigger will pick
- * up whatever is left. A restore on any device bumps the server's restore
- * generation; a queue made under another one names replaced lines, so it is
- * dropped, never replayed onto the restored list.
+ * up whatever is left. A restore wipes and replaces the household's data, what
+ * waits on a device included: it bumps the server's restore generation, and a
+ * queue made under another one is dropped, never replayed onto the restored
+ * list. That takes a change made after the restore on a page left open
+ * through it too, since the page still holds the old generation: intended.
  */
 export function useOutbox({ send, online, onFlushed, storage, generation, currentGeneration, onDropped }: UseOutboxOptions): UseOutbox {
   const [outbox] = useState(() => createOutbox(storage ?? browserStorage()));

@@ -56,13 +56,14 @@ export function snapshotImagesDir(snapshotPath: string): string {
 }
 
 /**
- * Replace the household's data with a backup (decisions.md row 131). In
+ * Replace the household's data with a backup. In
  * order: read and check the whole file, writing nothing on a failure; take a
  * snapshot of the database as it stands; write the backup's images to a
  * staging folder of this restore's own; move `images/` beside the snapshot
  * (an empty folder there when there was none, so undoing by hand always has
  * one to put back); replace every household table in one transaction, which
- * also ends any cooking session and bumps the restore generation; then move
+ * also ends any cooking session and bumps the restore generation, so every
+ * device drops the changes it has waiting; then move
  * the staged images in. A failure before the commit moves the old images back,
  * so the database and its photos never disagree. Never merges: afterwards the
  * app is exactly as the backup was taken. Old snapshots beyond the newest few
