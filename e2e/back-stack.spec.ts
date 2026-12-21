@@ -128,6 +128,27 @@ test("the week arrows change the view, not the place: no card goes on however ma
   expect(await below(page)).toBe(0);
 });
 
+test("a filter set in the phone's filters sheet and closed by its own button sticks: a reload and a Back from a recipe keep it", async ({ page, open }) => {
+  const name = unique("Sticky Filter Stew");
+  await createRecipe(page, open, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
+  await open("/recipes");
+  await page.getByRole("button", { name: "Filters" }).click();
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  await sheet.getByRole("radiogroup", { name: "Order" }).getByRole("radio", { name: "Name (A–Z)" }).click();
+  await expect(page).toHaveURL(/sort=name/);
+  await sheet.getByRole("button", { name: /^Show \d+ recipes?$/ }).click();
+  await expect(sheet).toBeHidden();
+  // The page's own entry holds the filter now, not only the router.
+  await expect.poll(() => page.evaluate(() => location.search)).toContain("sort=name");
+  await page.reload();
+  await expect(page).toHaveURL(/sort=name/);
+
+  await page.getByRole("link", { name }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/recipes\?.*sort=name/);
+});
+
 test.describe("on a desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
 
@@ -140,5 +161,25 @@ test.describe("on a desktop", () => {
     await bar.getByRole("link", { name: "Plan" }).click();
     await expect(page).toHaveURL(/\/plan$/);
     expect(await below(page)).toBe(0);
+  });
+
+  test("closing the side panel keeps what changed in the list while it was open", async ({ page, open }) => {
+    const stem = unique("Panel Keep");
+    for (const name of [`${stem} Apple`, `${stem} Banana`])
+      await createRecipe(page, open, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
+    await open("/recipes?sort=name&dir=asc");
+    const wall = page.getByRole("list", { name: "Recipes" });
+    await wall.getByRole("link", { name: new RegExp(`${stem} Apple`) }).click();
+    const panel = page.getByRole("complementary", { name: "Recipe" });
+    await expect(panel.getByRole("heading", { level: 2, name: `${stem} Apple` })).toBeVisible();
+
+    // A search typed with the panel open replaces the card it sits on; Close must not step back over it.
+    await page.getByRole("complementary", { name: "Filters" }).getByRole("textbox", { name: "Search recipes" }).fill(stem);
+    await expect(page).toHaveURL(/panel=/);
+    await expect.poll(() => new URL(page.url()).search).toContain(encodeURIComponent(stem.split(" ")[0]!));
+    const searched = new URL(page.url()).searchParams.get("q");
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(panel).toHaveCount(0);
+    expect(new URL(page.url()).searchParams.get("q")).toBe(searched);
   });
 });

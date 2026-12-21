@@ -111,7 +111,7 @@ type Overlay = {
   id: string;
   /** Its entry is still in the history, on top of the page it opened over. */
   pushed: boolean;
-  /** Closed by its own controls; its entry goes on the next turn. */
+  /** Closed by its own controls; its entry goes in a microtask. */
   closing: boolean;
   dismissable: () => boolean;
   close: () => void;
@@ -265,8 +265,8 @@ export function installBackStack(routerEntry: CurrentEntry): () => void {
     write("replace", state, unused, url);
   };
 
-  // A reload while a sheet was open lands on its entry, with no sheet: step off it.
-  if (overlayOf(history.state) !== undefined) void silentBack();
+  // A reload while a sheet was open lands on its entry, with no sheet: step off it, keeping the address it held.
+  if (overlayOf(history.state) !== undefined) void silentBack().then(() => matchRouter(current));
 
   installed = () => {
     history.pushState = routerPush;
@@ -278,7 +278,7 @@ export function installBackStack(routerEntry: CurrentEntry): () => void {
 
 /** A handle on an open overlay's card. */
 export type OverlayCard = {
-  /** Its own controls closed it: its entry goes on the next turn, unless something has already replaced it. */
+  /** Its own controls closed it: its entry goes in a microtask, unless something has already replaced it. */
   release: () => void;
 };
 
@@ -290,7 +290,14 @@ export function openOverlayCard(close: () => void, dismissable: () => boolean): 
   overlays.push(overlay);
   const push = () => {
     if (overlay.closing || !overlays.includes(overlay)) return;
-    rawPush({ ...(withoutMarker(window.history.state) as object), [OVERLAY_KEY]: overlay.id });
+    const state = { ...(withoutMarker(window.history.state) as object), [OVERLAY_KEY]: overlay.id };
+    // One overlay closing as this one opens (a sheet giving way to its confirm): take its card rather
+    // than pile above it, where its own step back could no longer reach it and would leave a stray entry.
+    const top = overlayOnTop();
+    if (top?.closing) {
+      top.pushed = false;
+      rawReplace(state);
+    } else rawPush(state);
     overlay.pushed = true;
   };
   if (pendingPop) void pendingPop.then(push);
@@ -308,7 +315,9 @@ export function openOverlayCard(close: () => void, dismissable: () => boolean): 
         const index = overlays.indexOf(overlay);
         if (index === -1) return;
         overlays.splice(index, 1);
-        if (overlay.pushed && overlayOf(window.history.state) === overlay.id) void silentBack();
+        // Landed on the page's entry, which may hold the address the sheet opened at: a search changed
+        // while it was open (a filter) is written there too, as the system Back does.
+        if (overlay.pushed && overlayOf(window.history.state) === overlay.id) void silentBack().then(() => matchRouter(current));
         overlay.pushed = false;
       });
     },

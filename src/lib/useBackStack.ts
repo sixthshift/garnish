@@ -98,6 +98,10 @@ async function returnTo(router: AppRouter, options: Parameters<Navigate>[0], { e
     // A blocker kept the page, or the step landed elsewhere: leave it there.
     if (history.location.pathname !== pathOf(sought)) return;
     if (move === "back" && pathOf(sought) === target.pathname) return;
+    // The location built before the step, not `options` again: a search written as a function of the
+    // current one would now read the card below's, undoing what changed above it (a list's sort under a panel).
+    await router.navigate({ to: target.pathname, search: target.search, hash: target.hash, replace: true } as Parameters<Navigate>[0]);
+    return;
   }
   await router.navigate({ ...options, replace: true } as Parameters<Navigate>[0]);
 }

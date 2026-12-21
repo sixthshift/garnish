@@ -81,3 +81,37 @@ test("Settings › Foods: a food no name finds is linked to its library entry by
   await food.getByRole("link", { name: "Chuck" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Chuck" })).toBeVisible();
 });
+
+// A sheet giving way to a dialog in one go (the rename that clashes, offered as a merge) leaves no stray card behind (row 273).
+test("Settings › Foods: a rename onto another food's name offers the merge, and cancelling it leaves Back working", async ({ page, open }) => {
+  const first = unique("Quince paste a").toLowerCase();
+  const second = unique("Quince paste b").toLowerCase();
+  await open("/settings?section=foods");
+  for (const name of [first, second]) {
+    await page.getByRole("button", { name: "Add food" }).click();
+    const sheet = page.getByRole("dialog", { name: "New food" });
+    await sheet.getByRole("textbox", { name: "Name" }).fill(name);
+    await sheet.getByRole("button", { name: "Save" }).click();
+    await expect(sheet).toBeHidden();
+  }
+  const depth = () => page.evaluate(() => history.length);
+  const before = await depth();
+
+  await page.getByRole("textbox", { name: "Search foods" }).fill(second);
+  await page.getByRole("button", { name: new RegExp(`^${second}`) }).click();
+  await page.getByRole("dialog", { name: second }).getByRole("button", { name: "Edit all fields" }).click();
+  const editor = page.getByRole("dialog", { name: `Edit ${second}` });
+  await editor.getByRole("textbox", { name: "Name" }).fill(first);
+  await editor.getByRole("button", { name: "Save" }).click();
+  const merge = page.getByRole("dialog", { name: `Merge ${second}` });
+  await expect(merge).toBeVisible();
+  await merge.getByRole("button", { name: "Cancel" }).click();
+  await expect(merge).toBeHidden();
+
+  // Every card the sheets and the dialog took is gone: the page's own entry is on top, and Back leaves it.
+  await expect.poll(() => page.evaluate(() => (history.state as { garnishOverlay?: string } | null)?.garnishOverlay ?? null)).toBeNull();
+  expect(await depth()).toBeLessThanOrEqual(before + 3);
+  const url = page.url();
+  await page.goBack();
+  await expect.poll(() => page.url()).not.toBe(url);
+});
