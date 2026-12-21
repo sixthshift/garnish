@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import { Database } from "bun:sqlite";
+import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { BACKUP_JSON, type Backup, type BackupCounts, checkBackup, countsOf, imagePathsOf } from "../../app/features/settings/model/backup";
 import type { BackupRepository } from "../../db/models/backup/repo";
@@ -109,6 +110,92 @@ export async function restoreBackup(repo: BackupRepository, root: string, bytes:
   }
   renameSync(staging, images);
 
+  // An earlier restore stopped part-way may have left its staging folder behind: nothing needs it now.
+  sweepRestores(root, repo.generation(), generationOfSnapshot);
   pruneBackups(dir, "pre-restore");
   return { ok: true, counts: countsOf(read.backup), createdAt: garnish.createdAt, snapshot: snapshotPath };
+}
+
+/** How many restores a `pre-restore` snapshot had had when it was taken; null when it cannot be read. */
+export function generationOfSnapshot(path: string): number | null {
+  if (!existsSync(path)) return null;
+  let db: Database | null = null;
+  try {
+    db = new Database(path, { readonly: true });
+    const row = db.query("SELECT generation FROM restore_generation WHERE id = 1").get() as { generation: number } | null;
+    return row?.generation ?? 0;
+  } catch {
+    return null;
+  } finally {
+    db?.close();
+  }
+}
+
+/** What a start found of restores stopped part-way, and what it did. */
+export type RestoreSweep = {
+  /** The photos put back as `images/`: the backup's (the restore had committed) or the household's own from before it (it had not). */
+  putBack: { from: "backup" | "before"; folder: string } | null;
+  /** Staging folders nothing needs any more, deleted. */
+  removed: string[];
+  /** A committed restore's photos left staged because `images/` was made again since: moved by hand (guides/backup.md). */
+  stranded: string[];
+};
+
+/**
+ * Put right what a restore stopped part-way left (`restoreBackup`'s order:
+ * stage the backup's photos, move `images/` beside the snapshot, commit, move
+ * the staged photos in). Which photos match the database is told by the
+ * restore number (`generation`): the database a restore replaced, kept as its
+ * snapshot, had one fewer when it committed, and the same when it did not; of
+ * several snapshots one fewer, only the newest can have committed. With `images/` missing, the committed restore's staged photos go
+ * in, else the photos the newest uncommitted restore moved aside come back.
+ * A staging folder whose restore did not make this database is deleted; one
+ * that did, beside an `images/` made again since, is left for the household.
+ * Run on every start and after every restore.
+ */
+export function sweepRestores(root: string, generation: number, generationOf: (snapshotPath: string) => number | null): RestoreSweep {
+  const dir = backupsDir(root);
+  const images = join(root, "images");
+  const sweep: RestoreSweep = { putBack: null, removed: [], stranded: [] };
+  const names = (folder: string) => (existsSync(folder) ? readdirSync(folder) : []);
+  // A staging folder is `images.restoring-<snapshot>-images`; its snapshot is `<snapshot>.db` in backups/.
+  const snapshotOf = (keptName: string) => join(dir, `${keptName.slice(0, -"-images".length)}.db`);
+  const stagings = names(root)
+    .filter((name) => name.startsWith(`${STAGING}-`))
+    .sort()
+    .reverse();
+  // The restore that made this database: of the snapshots taken one restore earlier, the newest, since any
+  // restore begun after it committed would have snapshotted the database it made.
+  const maker = names(dir)
+    .filter((name) => /^garnish-pre-restore-.*\.db$/.test(name) && generationOf(join(dir, name)) === generation - 1)
+    .sort()
+    .reverse()[0];
+  const made = (keptName: string) => maker !== undefined && snapshotOf(keptName) === join(dir, maker);
+
+  if (!existsSync(images)) {
+    const committed = stagings.find((name) => made(name.slice(STAGING.length + 1)));
+    if (committed !== undefined) {
+      renameSync(join(root, committed), images);
+      sweep.putBack = { from: "backup", folder: committed };
+    } else {
+      const kept = names(dir)
+        .filter((name) => /^garnish-pre-restore-.*-images$/.test(name) && generationOf(snapshotOf(name)) === generation)
+        .sort()
+        .reverse()[0];
+      if (kept !== undefined) {
+        renameSync(join(dir, kept), images);
+        sweep.putBack = { from: "before", folder: join("backups", kept) };
+      }
+    }
+  }
+
+  for (const name of names(root).filter((entry) => entry.startsWith(`${STAGING}-`))) {
+    if (made(name.slice(STAGING.length + 1))) {
+      sweep.stranded.push(name);
+      continue;
+    }
+    rmSync(join(root, name), { recursive: true, force: true });
+    sweep.removed.push(name);
+  }
+  return sweep;
 }

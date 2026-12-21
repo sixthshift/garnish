@@ -154,36 +154,16 @@ A phone that has seen the restore takes the undo as another restore, and wipes w
 
 ## A restore was interrupted
 
-If the server or its container stopped partway through a restore, the page says **Couldn't restore the backup** or loses the server. When Garnish is running again, open **Recipes**. If every photo is missing, the restore stopped between moving the old photos out and moving the new ones in. Garnish is then running with no `images` folder in the data folder.
+If the server or its container stopped partway through a restore, the page says **Couldn't restore the backup** or loses the server. Start Garnish again. As it starts, it puts back the photos that match the data it holds: the backup's photos if the restore had already replaced the data, or your own photos if it hadn't. **Settings › Diagnostics** then has a warning saying which it did. Open **Recipes** and compare them with what the check showed before you pressed **Restore**, such as `12 recipes become 40`. If you still have what you had before, try the restore again.
 
-Both sets of photos are still there. The old ones are in `backups/garnish-pre-restore-<time>-images`, and the backup's are in a folder beside the database named `images.restoring-garnish-pre-restore-<time>-images`. To see them:
+One case is left to you. If the restore was interrupted on a Garnish from before it did this, and a photo was added afterwards, Garnish made a new `images` folder for it. Garnish then leaves the backup's photos where the restore put them, in a folder beside the database named `images.restoring-garnish-pre-restore-<time>-images`, and the Diagnostics warning names it. To put them in place, stop Garnish, check with `docker compose ps` that it has stopped, and move them in, using the folder's time:
 
 ```bash
-docker compose run --rm --no-deps garnish ls /data /data/backups
+docker compose stop garnish
+docker compose run --rm --no-deps garnish sh -c 'cd /data && mv images/* images.restoring-garnish-pre-restore-20261220-071500-images/ && rmdir images && mv images.restoring-garnish-pre-restore-20261220-071500-images images'
+docker compose start garnish
 ```
 
-Which way back depends on whether the restore had replaced the database before it stopped. The recipes tell you. Compare them with what the check showed before you pressed **Restore**, such as `12 recipes become 40`, or look for a recipe that only one of the two had.
-
-- If Garnish shows what the backup held, the database was replaced and only the photos are missing. Stop Garnish, check with `docker compose ps` that it has stopped, then move the backup's photos into place. Use the newest `images.restoring-…` folder's time:
-
-  ```bash
-  docker compose stop garnish
-  docker compose run --rm --no-deps garnish sh -c 'cd /data && test ! -e images && mv images.restoring-garnish-pre-restore-20261220-071500-images images'
-  docker compose start garnish
-  ```
-
-  If a photo was added since the interruption, Garnish made a new `images` folder for it, and the `test` stops the command before anything moves. Move that photo's file into the `images.restoring-…` folder, delete the empty `images` folder and run the command again.
-
-- If Garnish still shows what you had before, the database wasn't touched and only your own photos are out of place. Stop Garnish, check that it has stopped, then move them back from beside the copy, using the same time:
-
-  ```bash
-  docker compose stop garnish
-  docker compose run --rm --no-deps garnish sh -c 'cd /data && test ! -e images && mv backups/garnish-pre-restore-20261220-071500-images images'
-  docker compose start garnish
-  ```
-
-  If a photo was added since the interruption, the `test` stops the command: move that photo's file into the `garnish-pre-restore-…-images` folder, delete the empty `images` folder and run it again. Then try the restore again.
-
-Interrupted restores leave `images.restoring-…` folders behind, and Garnish doesn't delete them. Once the photos show again, delete the ones left over to save space.
+Garnish deletes a leftover `images.restoring-…` folder that nothing needs when it starts and after the next restore that completes.
 
 [What a restore does, and why](../understanding/backup.md) · [Names, formats and messages](../reference/backup.md)

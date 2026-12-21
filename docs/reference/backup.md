@@ -117,9 +117,9 @@ The restore (`restoreBackup`, `src/server/backup/restore.ts`) then:
 3. Moves `images/` to `backups/garnish-pre-restore-…-images/`, or makes that folder empty when there was no `images/`.
 4. In one transaction (`replace()`), empties every household table children first, inserts the file's rows with `food.recipeId` and `unit.standardUnitId` set in a second pass, sets each recipe's `lastMade` and adds one to `restore_generation`. A failure moves `images/` back and deletes the staging folder; the snapshot stays.
 5. Renames the staging folder to `images/`.
-6. Prunes restore snapshots to the newest ten.
+6. Deletes any staging folder an earlier, interrupted restore left (`sweepRestores`), and prunes restore snapshots to the newest ten.
 
-A server stopped between steps 3 and 5 leaves the data folder with no `images/`. Which folder then holds which photos, and how to put them back, is in the [backup guide](../guides/backup.md#a-restore-was-interrupted).
+A server stopped between steps 3 and 5 leaves the data folder with no `images/`. On every start (`src/server/core/startup.ts`), `sweepRestores` puts back the folder that matches the database. The restore that made the database is the newest snapshot whose `restore_generation` is one less than the database's (`generationOfSnapshot`). With `images/` missing, that restore's staging folder becomes `images/`. With no such restore, the newest `backups/garnish-pre-restore-…-images/` whose snapshot has the database's own number is moved back instead. A staging folder whose restore didn't make the database is deleted. One that did, beside an `images/` made since, is left and named. Anything done is recorded as a Diagnostics warning named `restore`. What is still done by hand is in the [backup guide](../guides/backup.md#a-restore-was-interrupted).
 
 ### Refusals
 
