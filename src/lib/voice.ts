@@ -1,4 +1,4 @@
-// Hands-free talk over the browser's own speech (decisions.md row 223): listen
+// Hands-free talk over the browser's own speech: listen
 // for one thing said, hand it over, speak the answer, listen again, until
 // stopped or left quiet. A state machine over the slices of the Web Speech API
 // it uses, so a test drives it with fakes; nothing here imports the app.

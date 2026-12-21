@@ -2,7 +2,7 @@ import type { Entry } from "../entry";
 
 const MCGEE_SEEDS = { work: "mcgee", where: "Chapter 9, Seeds: Grains, Legumes, and Nuts" } as const;
 
-// New lessons for chapter 10, Grains, pasta and legumes (docs/library-lessons.md, the map).
+// New lessons for chapter 10, Grains, pasta and legumes (the map is `CONTENTS` in ../contents.ts; how a lesson is written: docs/development/library-contents.md#writing-a-lesson).
 export const lessonsGrainsPantry: readonly Entry[] = [
   {
     slug: "porridge-and-oats",

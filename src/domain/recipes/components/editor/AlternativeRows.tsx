@@ -21,7 +21,7 @@ export type AlternativeRowsProps = {
 };
 
 /**
- * A line's alternatives as they are edited (decisions.md row 199): each one a
+ * A line's alternatives as they are edited: each one a
  * bordered group of foods with amounts, an optional "per" they are measured
  * against, a note, and whether the plan picks it.
  */

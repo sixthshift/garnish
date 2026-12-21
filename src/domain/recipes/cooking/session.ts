@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// A cooking session (decisions.md row 214): what happened while a recipe was
+// A cooking session: what happened while a recipe was
 // cooked from its page. One per recipe, held on the server so a reload, a
 // second device or the review on a desktop all see the same one. Nothing in it
 // is written to the recipe until the review keeps it.

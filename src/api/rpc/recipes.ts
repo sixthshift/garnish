@@ -39,7 +39,7 @@ export const ListRecipesInput = z
     foods: z.array(z.uuid()).optional(),
     /** Only favourited recipes when true. */
     favourite: z.boolean().optional(),
-    /** Facets: any of a layer's values, every layer given (decisions.md row 209). */
+    /** Facets: any of a layer's values, every layer given. */
     facets: facetsSchema.optional(),
     /** Only recipes never made when true. */
     neverMade: z.boolean().optional(),
@@ -87,7 +87,7 @@ export const SubRecipesInput = z.object({ id: recipeId });
 
 export const SetFavouriteInput = z.object({ id: recipeId, favourite: z.boolean() });
 
-/** Every layer at once; a layer left out or empty is cleared (decisions.md row 209). */
+/** Every layer at once; a layer left out or empty is cleared. */
 export const SetFacetsInput = z.object({ id: recipeId, facets: facetsSchema });
 
 /** `rating` is 0 to 5; 0 means "no rating" and clears the column to null, as pressing the current star does. */

@@ -68,7 +68,7 @@ test("a read-only connection sees only the read tools", async () => {
   await client.close();
 });
 
-test("a read connection can read the house style: the statements that are on, in order (row 222)", async () => {
+test("a read connection can read the house style: the statements that are on, in order", async () => {
   for (const rule of styleRules.list()) styleRules.remove(rule.id);
   styleRules.create({ text: "Give every step a heading." });
   styleRules.create({ text: "A statement that is off.", enabled: false });

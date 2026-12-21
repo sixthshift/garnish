@@ -54,7 +54,7 @@ export type RecipeFilter = {
   foods?: string[];
   /** Only favourited recipes when true; unset or false is unfiltered. */
   favourite?: boolean;
-  /** Facets asked for: any of the values within a layer, every layer given (decisions.md row 209). */
+  /** Facets asked for: any of the values within a layer, every layer given. */
   facets?: Partial<Facets>;
   /** Only recipes never made (no last-made date) when true: the ones to try. */
   neverMade?: boolean;
@@ -106,6 +106,7 @@ function orderClause(sort: Exclude<SortKey, "random">, dir: SortDir): SQL[] {
 }
 
 /**
+ * See docs/design/architecture.md for why a save must leave existing shared names alone.
  * The recipe is one aggregate: the `recipe` row owns its parts, ingredients,
  * steps, step links, notes and tag links, and points at units, foods, aisles
  * and tags that other repositories own. The repository is the collection:
@@ -214,7 +215,7 @@ export function recipeRepository(db: Database) {
       .orderBy(asc(part.position), asc(ingredient.position))
       .all();
 
-    // Each line's alternatives (decisions.md row 199), as documents: ids to
+    // Each line's alternatives, as documents: ids to
     // the units and foods they name, through the same caches.
     const alternatives = readAlternatives(
       dz,
@@ -352,7 +353,7 @@ export function recipeRepository(db: Database) {
     });
 
     // Every part and its ingredients first, then the steps: a step may link a
-    // row of any part (decisions.md row 228), so every row must exist before
+    // row of any part, so every row must exist before
     // the first link. A line the document gave no id gets a fresh one, which
     // nothing can name.
     const linkable = new Set<string>();
@@ -574,8 +575,7 @@ export function recipeRepository(db: Database) {
     /**
      * The foods each recipe's ingredient lines name, every part, each food
      * once by name, from the aisles named only (all aisles when none are
-     * given): what the planner's shared-food rule reads (decisions.md row
-     * 264). A recipe with no such food has no entry.
+     * given): what the planner's shared-food rule reads. A recipe with no such food has no entry.
      */
     foodsByRecipe(aisles?: readonly string[]): Map<string, string[]> {
       const rows = dz
@@ -596,7 +596,7 @@ export function recipeRepository(db: Database) {
       return byRecipe;
     },
 
-    /** The day each recipe was added, `YYYY-MM-DD`: when the planner starts counting a recipe never made (decisions.md row 264). */
+    /** The day each recipe was added, `YYYY-MM-DD`: when the planner starts counting a recipe never made. */
     /** Each recipe's servings as written, for the planner's leftovers rule; a recipe that does not say (0) is left out. */
     servingsByRecipe(): Map<string, number> {
       return new Map(

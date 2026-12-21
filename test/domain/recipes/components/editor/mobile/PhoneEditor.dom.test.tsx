@@ -1,4 +1,4 @@
-// The editor on a phone (decisions.md row 208): import's Check puts the lines
+// The editor on a phone: import's Check puts the lines
 // it is unsure of first, each opening in a sheet beside the page it came from;
 // every ingredient line shows how it was read, as it is typed; and Preview
 // shows the recipe as it will be saved.

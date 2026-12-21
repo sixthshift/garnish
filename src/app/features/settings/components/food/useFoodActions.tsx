@@ -26,7 +26,7 @@ export type FoodActionsProps = {
   aisles: readonly Aisle[];
   units: readonly Unit[];
   recipes: readonly RecipeSummary[];
-  /** The household's links to the library; given, the sheet shows "In the library" (decisions.md row 233). */
+  /** The household's links to the library; given, the sheet shows "In the library". */
   links?: readonly FoodLink[];
   /** After a delete lands, with the ids that went: the desktop grid drops them from its selection and its pane. */
   onDeleted?: (ids: string[]) => void;

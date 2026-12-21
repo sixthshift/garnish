@@ -2,8 +2,9 @@
 # `cd docker && docker compose up -d`. The image is the one GitHub Actions
 # publishes (.github/workflows/docker.yml); nothing is built here. Set
 # GARNISH_IMAGE to run another, e.g. one built locally with
-# `docker build -f docker/Dockerfile -t garnish:local .`. README.md "Run with
-# Docker" covers start, update, backup and restore. No `version` key: Compose
+# `docker build -f docker/Dockerfile -t garnish:local .`. Starting it is
+# docs/getting-started/install.md; updating, rolling back and backups are
+# docs/guides/maintenance.md and docs/guides/backup.md. No `version` key: Compose
 # v2 ignores it. test/docker/compose.test.ts asserts the image, service name,
 # port, volume, DATA_DIR and the AI variables.
 services:
@@ -16,7 +17,7 @@ services:
       - ${GARNISH_DATA_DIR:-./data}:/data
     environment:
       DATA_DIR: /data
-      # The AI (decisions.md rows 75 and 163). Passed through from the host,
+      # The AI. Passed through from the host,
       # and empty when the host has not set them. AI_PROVIDER says which and is
       # required: api reads AI_API_KEY and AI_BASE_URL; claude-code reads
       # CLAUDE_CODE_OAUTH_TOKEN, from `claude setup-token`. Unset, the paste
@@ -25,10 +26,10 @@ services:
       CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_BASE_URL: ${AI_BASE_URL:-}
-      # Timer alerts (decisions.md row 111) need nothing set; this is the
+      # Timer alerts need nothing set; this is the
       # optional contact the push services see, a mailto: or https: URL.
       PUSH_CONTACT: ${PUSH_CONTACT:-}
-      # The MCP connector's public address (README.md "MCP"), optional: your
+      # The MCP connector's public address (docs/reference/configuration.md, MCP), optional: your
       # tunnel's https origin, e.g. GARNISH_PUBLIC_URL=https://garnish.example.com
       # in the host's environment or a .env beside this file. Empty, garnish
       # works it out from the request that reached it.

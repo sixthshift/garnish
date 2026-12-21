@@ -31,7 +31,7 @@ import { withRotatedChoices } from "../../server/plan/choices";
 import { planInputFrom } from "../../server/plan/planInput";
 import { withDefaultServings } from "../../server/plan/servings";
 
-// --- The rules (decisions.md rows 264 and 265) -----------------------------
+// --- The rules -----------------------------
 
 /** Every rule, its own or its default, in order. */
 export const listPlanRules = createServerFn({ method: "GET" })
@@ -86,17 +86,17 @@ export const resetPlanRules = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .handler(async () => planner.planRules.reset());
 
-// --- Planning a week by the rules (decisions.md row 264) --------------------
+// --- Planning a week by the rules --------------------
 
 /** One reason a rule gave for a night, as Plan the week shows it: which rule, what it said, and the points it gave (none for a must rule). */
-/** `name` is the rule as the household set it: a limit by its own line (decisions.md row 269). */
+/** `name` is the rule as the household set it: a limit by its own line. */
 export type PlanReasonView = { rule: string; name: string; text: string; tier: "must" | "score"; broken: boolean; points: number | null };
 /** A night of a planned week: the day, the recipe, and why. */
 export type PlanNightView = { date: string; recipeId: string; reasons: PlanReasonView[] };
 /** A planned week: its nights, and each must rule it breaks, where (no date: a rule about the whole week). */
 export type PlanWeekView = { nights: PlanNightView[]; broken: { date: string | null; rule: string; name: string; reason: string; points: number | null }[] };
 /** What Plan the week opens on: the open nights, the template's nights off, the best week and the next best. */
-/** `suggested`: the first week is the one planned on its own (decisions.md row 272), on the nights still open. */
+/** `suggested`: the first week is the one planned on its own, on the nights still open. */
 export type PlanTheWeek = { dates: string[]; nightsOff: NightOff[]; weeks: PlanWeekView[]; proven: boolean; suggested: boolean };
 
 /** How many weeks Next best week can step through. */
@@ -156,7 +156,7 @@ function suggestedNights(input: ReturnType<typeof inputFor>, dates: readonly str
   });
 }
 
-// --- Planning on its own (decisions.md row 272) -----------------------------
+// --- Planning on its own -----------------------------
 
 /** The setting, and the week it last planned. */
 export const getAutoPlan = createServerFn({ method: "GET" })
@@ -268,7 +268,7 @@ export const applyPlanProposal = createServerFn({ method: "POST" })
     });
     const lines = data.lines.map((line) => planEntryInputSchema.parse({ date: line.date, text: line.text, meal: "dinner" }));
     plan.addMany([...withDefaultServings(withRotatedChoices(inputs)), ...lines]);
-    // A week added is no longer a suggestion (decisions.md row 272).
+    // A week added is no longer a suggestion.
     const first = data.entries[0]?.date ?? data.lines[0]?.date;
     if (first) planner.suggestions.remove(weekMonday(first));
     return plan.week(weekMonday(data.entries[0]?.date ?? data.lines[0]?.date));

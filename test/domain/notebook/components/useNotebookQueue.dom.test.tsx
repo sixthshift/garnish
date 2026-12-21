@@ -1,5 +1,4 @@
-// The notebook queue as the page holds it, after a restore elsewhere
-// (decisions.md row 244): the generation the notes were read under is
+// The notebook queue as the page holds it, after a restore elsewhere: the generation the notes were read under is
 // adopted on mount, and a drop is said once, even when coming back online and
 // the focus that comes with it start the same flush.
 import { act, renderHook, waitFor } from "@testing-library/react";

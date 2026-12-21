@@ -1,4 +1,4 @@
--- A choice of food in one row (decisions.md row 198): the stir-fry's protein
+-- A choice of food in one row: the stir-fry's protein
 -- is chicken thigh, or beef strips, or prawns. The row's own food is the
 -- first option and the default; `ingredient_option` holds the others, each a
 -- food with its own amount when it differs (400 g prawns against 500 g
@@ -20,7 +20,7 @@ CREATE TABLE ingredient_option (
 CREATE INDEX ingredient_option_food_id ON ingredient_option(food_id);
 CREATE INDEX ingredient_option_unit_id ON ingredient_option(unit_id);
 
--- The plan chooses (row 198): which option each row of the entry's recipe
+-- The plan chooses: which option each row of the entry's recipe
 -- takes, as a JSON object of ingredient id to food id. A row not named, or
 -- named with a food that is no longer one of its options, takes its own.
 ALTER TABLE meal_plan_entry ADD COLUMN choices TEXT NOT NULL DEFAULT '{}';

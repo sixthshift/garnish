@@ -1,5 +1,5 @@
 // Logging a cook with "Made this": the date is the design system's picker in
-// en-AU (decisions.md row 261), typed day first, and the history shows it.
+// en-AU, typed day first, and the history shows it.
 import { createRecipe, expect, test, unique } from "./fixtures";
 
 test("a cook's date is typed day first and shows in the history", async ({ page, open }) => {

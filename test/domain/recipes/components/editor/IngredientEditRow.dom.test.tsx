@@ -1,7 +1,7 @@
 // On a desktop an ingredient is one line — amount, unit, food, note — and what
 // left the line (Fixed, Text only, Move to, and on a narrow list the moves and
 // Remove) is in the row's ⋯, which these press (critique #10). A phone's row is
-// one tappable line, and its sheet holds those (decisions.md row 206).
+// one tappable line, and its sheet holds those.
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -102,7 +102,7 @@ describe("on a desktop", () => {
     const user = userEvent.setup();
     const state = harness(tart());
 
-    // A line reads back until clicked, then opens into its fields in place (decisions.md row 211).
+    // A line reads back until clicked, then opens into its fields in place.
     await user.click(screen.getByRole("button", { name: "Edit ingredient 2" }));
     await user.click(screen.getByRole("textbox", { name: "Ingredient 2 note" }));
     await user.keyboard("{Enter}");

@@ -47,7 +47,7 @@ describe("the rule", () => {
 
   // The design system's guide: format through `/date-time`, never by hand.
   // `src/lib/dates.ts` is where garnish does that; the plan's day labels are
-  // written out on purpose (decisions.md row 261). The rule reads line by line,
+  // written out on purpose. The rule reads line by line,
   // so `toLocaleString` counts too: no file in src/ calls it on a number, so
   // every call is a date's. One line is allowed by its exact text, a
   // Diagnostics event's full moment, which keeps its seconds as no formatter

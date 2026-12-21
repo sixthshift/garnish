@@ -1,4 +1,4 @@
-// The cooking module (decisions.md row 214): tonight's adjustments drawn on
+// The cooking module: tonight's adjustments drawn on
 // the recipe, and the review's suggestions kept in it or left as tonight's.
 import { describe, expect, test } from "vitest";
 import {

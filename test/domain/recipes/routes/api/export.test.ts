@@ -1,6 +1,6 @@
 // The export routes (M34.1, M34.2) against a temp DATA_DIR: one recipe's
 // document and its Cooklang file — the whole database is a backup now
-// (test/server/backup, decisions.md row 131) — over a fixture that exercises the parts of the
+// (test/server/backup) — over a fixture that exercises the parts of the
 // document an export is most likely to lose — a step linked to its ingredient
 // rows, an ingredient whose food is made by another recipe, a food conversion,
 // an aisle, a tag, and an image.

@@ -236,18 +236,18 @@ describe("AiTab render", () => {
     ],
   };
 
-  test("the provider, the connection and the models, in the order they are set up (row 217)", () => {
+  test("the provider, the connection and the models, in the order they are set up", () => {
     const html = renderToString(<AiTab status={status} />);
     const at = (text: string) => html.indexOf(text);
     expect(at(">Provider<")).toBeGreaterThan(-1);
     expect(at(">Provider<")).toBeLessThan(at("Test connection"));
     expect(at("Test connection")).toBeLessThan(at(">Models<"));
     for (const label of ["Recipe import", "Restyle", "Cooking assistant"]) expect(html).toContain(label);
-    // The planner plans by the household's rules, with no model (decisions.md row 264).
+    // The planner plans by the household's rules, with no model.
     expect(html).not.toContain("Planner model");
   });
 
-  test("every use's model is a dropdown, and no model variable is named (row 217)", () => {
+  test("every use's model is a dropdown, and no model variable is named", () => {
     const html = renderToString(<AiTab status={status} />);
     for (const label of ["Recipe import", "Restyle", "Cooking assistant"]) expect(html).toContain(`aria-label="${label} model"`);
     expect(html).not.toMatch(/AI_(IMPORT|RESTYLE|PLANNER|COOK)_MODEL/);
@@ -390,7 +390,7 @@ describe("StyleTab render", () => {
   });
 });
 
-describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
+describe("PlannerTab render", () => {
   const recipes: RecipeSummary[] = [
     {
       ...summary("11111111-1111-4111-8111-111111111111", "Ragu"),
@@ -424,7 +424,7 @@ describe("PlannerTab render (decisions.md rows 264 to 266)", () => {
     expect(html).toMatch(/aria-label="Not two weeks running: points when broken"[^>]*value="-800"/);
     expect(html).toMatch(/aria-label="Not two nights running: points when broken"[^>]*value="-500"/);
     expect(html).toContain('aria-label="Edit Not two nights running"');
-    // Each limit a row of its own, with a row to add another (row 269).
+    // Each limit a row of its own, with a row to add another.
     expect(html).toMatch(/aria-label="Each cuisine at most twice a week: points when broken"[^>]*value="-500"/);
     expect(html).toContain('aria-label="Edit Each cuisine at most twice a week"');
     expect(html).toContain("Add a limit");

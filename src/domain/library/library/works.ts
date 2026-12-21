@@ -1,4 +1,4 @@
-// The works the library draws on (`docs/library-contents.md`, The
+// The works the library draws on (`docs/development/library-contents.md`, The
 // bibliography). Every entry cites at least one, by key; each has a page of
 // its own listing the entries that draw on it.
 

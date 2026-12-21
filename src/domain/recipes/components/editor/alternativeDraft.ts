@@ -1,4 +1,4 @@
-// A line's alternatives as they are typed (decisions.md row 199): foods by
+// A line's alternatives as they are typed: foods by
 // name, amounts as text, until Done checks them and the sheet resolves the
 // names to foods.
 

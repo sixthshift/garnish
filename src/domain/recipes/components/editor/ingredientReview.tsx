@@ -13,8 +13,7 @@ import { ReadAsYouType } from "./mobile/ReadLine";
  * shared by the bulk-add sheet and the empty list's inline entry, so both land
  * rows identically — a line whose food was declined lands text-only either
  * way. A food or unit the reviewer approved and the library lacks is a
- * placeholder by name, which the recipe's save creates (decisions.md row
- * 203): a row removed before saving leaves nothing behind.
+ * placeholder by name, which the recipe's save creates: a row removed before saving leaves nothing behind.
  */
 export async function confirmReviewedIngredients(rows: readonly IngredientReview[], draft: RecipeDraft, pi: number): Promise<RecipeDraft> {
   const made = placeholders(rows);
@@ -32,7 +31,7 @@ export function ingredientReview(args: {
   foods: readonly FoodRow[];
   disabled?: boolean;
   confirm: (rows: IngredientReview[]) => void | Promise<void>;
-  /** Show how each line reads under the box as it is typed: a phone's (decisions.md row 208). */
+  /** Show how each line reads under the box as it is typed: a phone's. */
   readAsYouType?: boolean;
 }): BulkReview<IngredientReview> {
   const { units, foods, disabled, confirm, readAsYouType = false } = args;

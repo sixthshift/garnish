@@ -15,14 +15,14 @@ import { nowUtc } from "../columns";
 import { planAuto, planRule, planSuggestion, type SuggestedLine, type SuggestedNight } from "./schema";
 
 /**
- * The planner's rules (decisions.md rows 264 and 265): one row a type, a type
+ * The planner's rules: one row a type, a type
  * with no row its default. The planner guide's statements that lived here went
  * with the model's planner.
  */
 export function plannerRepository(db: Database) {
   const dz = orm(db);
 
-  // --- The rules (decisions.md rows 264 and 265) -----------------------------
+  // --- The rules -----------------------------
 
   const planRules = {
     /** Every type's rule, its row or its default, in order. */
@@ -63,7 +63,7 @@ export function plannerRepository(db: Database) {
     },
   };
 
-  // --- Planning on its own (decisions.md row 272) ---------------------------
+  // --- Planning on its own ---------------------------
 
   const auto = {
     /** The setting, or the default before it was ever saved, with the week the last run planned. */

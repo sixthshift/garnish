@@ -477,7 +477,7 @@ describe("subRecipeAdditions", () => {
     expect(additions).toEqual([{ quantity: null, unit: gram, food: pastry, originalText: expect.any(String), fixed: false, source: parentSource }]);
   });
 
-  test("a ranged row makes enough of the child for its upper bound (decisions.md row 220)", () => {
+  test("a ranged row makes enough of the child for its upper bound", () => {
     // 250–500 g of pastry: the whole 500 g yield, all 4 servings.
     expect(subRecipeScale(pastryRow({ quantityMax: 500 }), sweetPastry)).toBe(4);
     const additions = subRecipeAdditions(pastryRow({ quantityMax: 500 }), sweetPastry, null, parentSource);
@@ -700,7 +700,7 @@ describe("shoppingItemLabel", () => {
   });
 });
 
-describe("a range on the list (decisions.md row 220)", () => {
+describe("a range on the list", () => {
   test("buys the upper bound, so the household does not run short", () => {
     expect(amountToBuy({ quantity: 1, quantityMax: 2 })).toBe(2);
     expect(amountToBuy({ quantity: 1, quantityMax: null })).toBe(1);

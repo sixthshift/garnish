@@ -32,7 +32,7 @@ export function FinishCooking({ slug, className }: { slug: string; className?: s
 
 /**
  * The one line that stands in for the nav and the left page while the recipe
- * is cooked from (decisions.md row 214): ✕, the name, Cooking, the servings,
+ * is cooked from: ✕, the name, Cooking, the servings,
  * and on a desktop Finish. A phone holds Finish under the thumb instead.
  */
 export function CookingHeader({ recipe, end, className }: { recipe: Recipe; end?: ReactNode; className?: string }) {

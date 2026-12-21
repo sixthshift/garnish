@@ -10,7 +10,7 @@ export type SourceViewProps = {
 };
 
 /**
- * What the import read, beside Check on a desktop (decisions.md row 207): the
+ * What the import read, beside Check on a desktop: the
  * page's text, or what was pasted, a line at a time and numbered. A line a row
  * was made from reads plainly and a line nothing came from is greyed, so what
  * the read left out is there to see; pointing at a row in the editor lights

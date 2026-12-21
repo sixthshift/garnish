@@ -1,6 +1,6 @@
 import { bootstrapTheme } from "@sixthshift/design-system/hooks";
 // What the address and the screen decide in the shell, drawn once the page is
-// the browser's (decisions.md rows 169, 206): a recipe being cooked is fullscreen, a phone
+// the browser's: a recipe being cooked is fullscreen, a phone
 // gets the tab bar and a desktop the top bar, a task hides the phone's tab
 // bar, and the current place is marked. Before hydration the shell is the
 // same for every address; test/routes/shell.test.tsx holds that side.

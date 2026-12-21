@@ -53,7 +53,7 @@ export function extractRecipe(html: string, url: string): ImportedRecipe | null 
     const recipe = scrapedFromSchema(node);
     // A Recipe node with nothing in it is an SEO shell, not a recipe.
     if (!hasContent(recipe)) continue;
-    // A recipe card's ingredient groups, which the JSON-LD has nowhere to say (decisions.md row 204).
+    // A recipe card's ingredient groups, which the JSON-LD has nowhere to say.
     const grouped = withIngredientGroups(recipe, ingredientGroups(html) ?? []);
     if (grouped === null) return { from: "schema", url, recipe, pageText };
     return { from: "schema", url, recipe: grouped.recipe, pageText, partsFromPage: grouped.complete ? "complete" : "ingredients" };

@@ -1,4 +1,4 @@
-// Which recipes a slot of the plan is filled from, by course and meal (decisions.md row 209).
+// Which recipes a slot of the plan is filled from, by course and meal.
 import { describe, expect, test } from "vitest";
 import { slotPool, suitsSlot } from "../../../../src/domain/plan/plan";
 import type { Course, Facets, MealTime } from "../../../../src/domain/recipes/recipe";

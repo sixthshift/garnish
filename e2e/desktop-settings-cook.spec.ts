@@ -1,4 +1,4 @@
-// A desktop's Settings and cooking from the recipe page (decisions.md rows 207, 214): the places as a
+// A desktop's Settings and cooking from the recipe page: the places as a
 // menu down the left, Foods an editable grid with a details pane and a bar for
 // ticked rows; cooking the recipe page folded into one header line.
 import { createRecipe, expect, test, unique } from "./fixtures";

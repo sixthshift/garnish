@@ -29,7 +29,7 @@ export const DEFAULT_SEASON: SeasonParams = { points: 25 };
 export const DEFAULT_LIKED: LikedParams = { favourite: 50, rated: 25 };
 export const DEFAULT_SHARED: SharedParams = { points: 25 };
 
-/** Rated two or less: points taken off, so a dish the household did not like comes back less often, never barred (row 269). */
+/** Rated two or less: points taken off, so a dish the household did not like comes back less often, never barred. */
 export const dislikedParamsSchema = z.object({ points: penaltySchema(-100) });
 export type DislikedParams = z.infer<typeof dislikedParamsSchema>;
 export const DEFAULT_DISLIKED: DislikedParams = { points: -100 };

@@ -1,4 +1,4 @@
-// A made-up library for the simulator (decisions.md row 264): a household's
+// A made-up library for the simulator: a household's
 // worth of dinners with facets spread as a real one's are, some marked and
 // some not, so the rules can be judged at a size the household's own library
 // has not reached. The same size and seed always give the same library.

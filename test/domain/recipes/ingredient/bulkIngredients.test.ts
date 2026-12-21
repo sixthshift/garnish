@@ -110,7 +110,7 @@ describe("rowCommit", () => {
     expect(commit).toMatchObject({ textOnly: false, quantity: 2, unit: null, food: { kind: "existing", row: rosemary } });
   });
 
-  test("a declined unit's word stays on the line, leading the note (row 221)", () => {
+  test("a declined unit's word stays on the line, leading the note", () => {
     expect(rowCommit(review("2 sprigs rosemary, leaves picked")).note).toBe("sprigs, leaves picked");
     expect(rowCommit(review("2 large rosemary")).note).toBe("large");
   });

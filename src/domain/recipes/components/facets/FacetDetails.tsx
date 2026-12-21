@@ -100,7 +100,7 @@ export function FacetField({
 }
 
 /**
- * The recipe page's facets (decisions.md row 209): `FacetField`, written when
+ * The recipe page's facets: `FacetField`, written when
  * the sheet closes, with every layer at once, shown at once and put back with
  * a toast if the write fails, as the kind is.
  */

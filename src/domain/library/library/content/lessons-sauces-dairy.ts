@@ -3,7 +3,7 @@ import type { Entry } from "../entry";
 const EGGS = { work: "mcgee", where: "Chapter 2, Eggs" } as const;
 const DAIRY = { work: "mcgee", where: "Chapter 1, Milk and Dairy Products" } as const;
 
-/** The lessons of chapters 4 and 8 that the library lacked (decisions.md row 236). */
+/** The lessons of chapters 4 and 8 that the library lacked. */
 export const lessonsSaucesDairy: readonly Entry[] = [
   {
     slug: "souffles",

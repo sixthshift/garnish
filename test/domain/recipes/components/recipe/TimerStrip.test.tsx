@@ -118,7 +118,7 @@ describe("TimerStrip", () => {
     expect(html).toContain("bottom-[calc(var(--app-bar)+0.5rem)]");
     expect(html).toContain("z-app-bar");
     expect(html).toContain("desktop:bottom-4");
-    // A desktop has no side nav to clear (decisions.md row 206): the strip runs the screen's width.
+    // A desktop has no side nav to clear: the strip runs the screen's width.
     expect(html).not.toContain("left-56");
   });
 

@@ -126,7 +126,7 @@ export function SourceChooser({ onChoose, onReadUrl, disabled, aiAvailable = fal
               Import
             </Button>
           </div>
-          {/* Not another way in: the same web page, its markup sent by the reader's browser instead of fetched here (decisions.md row 200). */}
+          {/* Not another way in: the same web page, its markup sent by the reader's browser instead of fetched here. */}
           <div className="flex flex-wrap items-center gap-x-1 text-sm">
             <Muted as="span">Site blocks the import?</Muted>
             <Button type="button" variant="ghost" intent="neutral" size="sm" disabled={disabled} data-source="browser" onClick={() => onChoose("browser")}>

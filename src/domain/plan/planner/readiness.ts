@@ -2,7 +2,7 @@ import { dinnersPerWeek, type StoredPlanRule } from "./rules";
 import { autoWeeks } from "./rules/overdue";
 import type { PlanRecipe } from "./rules/recipe";
 
-// What the planner can see of the library (decisions.md row 264): the gaps
+// What the planner can see of the library: the gaps
 // that make the rules less smart, counted, so the household fills in what
 // makes a difference rather than tagging everything. Pure.
 

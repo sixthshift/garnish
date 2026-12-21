@@ -1,4 +1,4 @@
-// Home on a desktop (decisions.md row 207): the day as tiles. The loader's
+// Home on a desktop: the day as tiles. The loader's
 // data is a fixture; ticking from the shopping tile goes through the real
 // rpc's name, mocked here, and the line strikes through at once.
 import { screen, waitFor, within } from "@testing-library/react";

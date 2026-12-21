@@ -22,7 +22,7 @@ import { thaiGreenCurry } from "./recipes/thaiGreenCurry";
 
 /**
  * The dev library: twenty recipes a household might really keep, hand-written
- * in the house style (decisions.md row 124). Weeknight regulars cooked often,
+ * in the house style. Weeknight regulars cooked often,
  * a few weekend projects, building blocks the others link to as sub-recipes
  * (the stock and the pastry), baking, a salad and a soup; three added lately
  * and never made, a few unrated. Insertion order; the

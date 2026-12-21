@@ -1,4 +1,4 @@
-// What an import read, line by line, beside Check (decisions.md row 207): the
+// What an import read, line by line, beside Check: the
 // page's readable text, or the text pasted, each line marked with the rows of
 // the draft made from it. The only links are ones the import itself keeps: an
 // ingredient's `originalText` is the line it was parsed from, and a step's text

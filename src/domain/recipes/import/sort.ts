@@ -1,5 +1,5 @@
-// The model's sort of a page into parts, before anything is saved (decisions.md row 203): whether a read
-// is worth a model's pass, the pass itself, and the steps a page's own groups already place (row 204).
+// The model's sort of a page into parts, before anything is saved: whether a read
+// is worth a model's pass, the pass itself, and the steps a page's own groups already place.
 // The import screen runs it before Check; the MCP connector's import_recipe runs it before saving.
 import { messageFrom } from "../../../lib/errors";
 import type { FoodCandidate, UnitCandidate } from "../ingredient";
@@ -27,7 +27,7 @@ export async function modelPass(imported: ImportedRecipe, read: ModelReader): Pr
   }
 }
 
-/** The one line Check shows when the model's sort did not land (decisions.md row 203). */
+/** The one line Check shows when the model's sort did not land. */
 export const SORT_NOTE = "Couldn't sort this into parts. You can add parts yourself.";
 
 /**
@@ -56,7 +56,7 @@ export async function sortedRead(found: ImportedRecipe, read: ModelReader): Prom
 export function shouldReadWithModel(imported: ImportedRecipe, aiAvailable: boolean): boolean {
   if (!aiAvailable) return false;
   if (imported.check !== undefined) return false;
-  // The page's own recipe card already placed every line and step (decisions.md row 204).
+  // The page's own recipe card already placed every line and step.
   if (imported.partsFromPage === "complete") return false;
   if (imported.from !== "schema" && imported.from !== "stub") return false;
   return imported.pageText.trim() !== "";
@@ -65,7 +65,7 @@ export function shouldReadWithModel(imported: ImportedRecipe, aiAvailable: boole
 /**
  * A page whose recipe card grouped its ingredients and not its steps, with
  * the steps placed in the parts whose ingredients they name; settled, the
- * model has nothing left to sort (decisions.md row 204). Pure.
+ * model has nothing left to sort. Pure.
  */
 export function withPlacedSteps<U extends UnitCandidate, F extends FoodCandidate>(
   found: ImportedRecipe,

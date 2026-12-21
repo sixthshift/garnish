@@ -33,7 +33,7 @@ import {
 import { capParamsSchema, capRule, DEFAULT_CAP, DEFAULT_RUNNING, describeLimit, runningParamsSchema, runningRule, upgradeCapParams } from "./variety";
 
 // Stored order controls presentation. Points determine how strongly each
-// household rule affects the week (decisions.md rows 267 and 268).
+// household rule affects the week.
 
 export const planRuleSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("template"), params: templateParamsSchema }),
@@ -72,9 +72,8 @@ export function rulesWithDefaults(rows: readonly { type: string; params: unknown
 
 /**
  * A row as an older release stored it, read as this one does: a broken rule's
- * positive `penalty` (before row 268) as its negative `points`, and the one
- * limit (before row 269) as a list of one, and a night off from before row
- * 270, which had no leftovers switch, as a leftovers night when its line says
+ * positive `penalty` as its negative `points`, and the one
+ * limit as a list of one, and a night off that had no leftovers switch, as a leftovers night when its line says
  * so. A backup from before any of them restores its settings rather than
  * falling back to the defaults. Pure.
  */
@@ -151,10 +150,10 @@ export function dinnersPerWeek(stored: readonly StoredPlanRule[]): number {
 type Context = { perWeek: number; template: TemplateParams | null };
 
 function build(settings: PlanRuleSettings, context: Context): Rule<PlanRecipe>[] {
-  // Each limit is a rule of its own, switched on its own (row 269).
+  // Each limit is a rule of its own, switched on its own.
   if (settings.type === "cap") return settings.params.limits.flatMap((limit, i) => (limit.enabled ? [{ ...capRule(limit, i), penalty: -limit.points }] : []));
   const rule = buildRule(settings, context);
-  // A household's rule costs its points when broken rather than being absolute (rows 267, 268): stored negative, the chooser's penalty is what it takes off.
+  // A household's rule costs its points when broken rather than being absolute: stored negative, the chooser's penalty is what it takes off.
   return [rule.tier === "must" && "points" in settings.params ? { ...rule, penalty: -settings.params.points } : rule];
 }
 

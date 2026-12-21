@@ -139,7 +139,7 @@ describe("parseFood", () => {
     expect(parseFood("chicken thigh", [CHICKEN])).toEqual({ food: CHICKEN, foodText: "thigh", note: "thigh" });
   });
 
-  describe("keeps every word the line gave the food (row 221)", () => {
+  describe("keeps every word the line gave the food", () => {
     const BASIL = food("thai basil", null);
     const LIME = food("lime", "limes", ["lime wedges"]);
     const TOMATO = food("tomato", "tomatoes", ["ripe tomatoes"]);

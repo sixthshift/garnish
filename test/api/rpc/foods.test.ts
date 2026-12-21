@@ -81,7 +81,7 @@ test("mergeFood is not-found when either id is unknown", async () => {
   expect((missingTarget as { data: NotFoundData }).data).toMatchObject({ entity: "food", id: MISSING });
 });
 
-// --- Conversions (M32.1, decisions.md row 69) --------------------------------
+// --- Conversions (M32.1) --------------------------------
 
 test("updateFood carries conversions beside the other fields, and omitting them keeps them", async () => {
   const cup = unitRepo.findOrCreate("cup");

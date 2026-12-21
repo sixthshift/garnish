@@ -1,5 +1,4 @@
-// `bun run backup`: the whole household as a zip in DATA_DIR/backups
-// (decisions.md row 131). `bun run restore <zip>` puts one back.
+// `bun run backup`: the whole household as a zip in DATA_DIR/backups. `bun run restore <zip>` puts one back.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { backupFileName } from "../../app/features/settings/model/backup";

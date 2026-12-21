@@ -1,4 +1,4 @@
-// The notebook's pure core (decisions.md row 262): what a note may be, its
+// The notebook's pure core: what a note may be, its
 // links, and the device's queue of changes applied to what was last read.
 import { describe, expect, test } from "vitest";
 import {

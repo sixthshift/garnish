@@ -28,7 +28,7 @@ export const AskCookingInput = z.object({
 });
 
 /**
- * Ask the cooking assistant (decisions.md row 214). The recipe goes to the
+ * Ask the cooking assistant. The recipe goes to the
  * model as the page draws it — tonight's adjustments in, at the page's
  * servings and the session's choices — with the conversation so far. The
  * question and the answer are kept in the session, the answer with the
@@ -70,7 +70,7 @@ export const askCooking = createServerFn({ method: "POST" })
 export const SuggestCookingInput = z.object({ recipeId: z.uuid() });
 
 /**
- * The review's suggested changes from the model (decisions.md row 214), from
+ * The review's suggested changes from the model, from
  * the whole evening. `fromModel` says whether the model wrote them: with no
  * model, or when it fails, they are the adjustments taken, at their defaults,
  * and `problem` says why when it failed.

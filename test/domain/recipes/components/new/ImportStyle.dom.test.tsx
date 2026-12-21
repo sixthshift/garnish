@@ -1,4 +1,4 @@
-// The import's Style stage pressed (decisions.md row 203): Cancel is its way out
+// The import's Style stage pressed: Cancel is its way out
 // (critique #11), Back returns to Check, Skip saves the steps as written while
 // the rewrite runs, and a rewrite that fails leaves Save working. The model and
 // the guide are faked: nothing here may reach a hosted model.

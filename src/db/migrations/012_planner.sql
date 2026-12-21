@@ -1,4 +1,4 @@
--- A meal on a plan entry (M39.1, stage 14; decisions.md row 100).
+-- A meal on a plan entry (M39.1, stage 14).
 --
 -- 007_plan.sql argued days rather than meals, and for a week filled by hand
 -- that still holds: a day holds as many entries as it holds, in `position`
@@ -8,7 +8,7 @@
 -- is not something a proposal, a check or a review can talk about, while
 -- "Tuesday lunch" is. So an entry may now name its meal.
 --
--- Nullable, and NULL by default, which is what keeps row 71's default: a
+-- Nullable, and NULL by default, so a
 -- hand-typed line lands with no meal, exactly as it always did, and the week
 -- strip is still seven days rather than seven days by three slots. A meal is a
 -- label an entry may carry, never a slot the page draws empty.

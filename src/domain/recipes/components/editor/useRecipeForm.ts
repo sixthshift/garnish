@@ -162,7 +162,7 @@ export function useRecipeForm({
       });
       clearStoredDraft();
       toast(saveNotice({ existing: existing !== undefined, imageError }));
-      // The editor's card becomes the recipe (row 273): Back goes where the edit began, not into the editor again.
+      // The editor's card becomes the recipe: Back goes where the edit began, not into the editor again.
       // The recipe below is sought at the address it was opened at, since a rename moves it.
       await returnTo({ to: "/recipes/$slug", params: { slug }, search: {} }, existing ? { below: `/recipes/${encodeURIComponent(existing.slug)}` } : undefined);
     } catch (error) {

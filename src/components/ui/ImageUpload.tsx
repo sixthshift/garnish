@@ -17,8 +17,7 @@ export type ImageUploadProps = {
   /**
    * `stacked` (the default): the picture, the buttons under it. `hero`: the
    * picture fills its box edge to edge and the buttons sit on it, frosted, as
-   * the recipe editor's photo does where the recipe page's is (decisions.md
-   * row 211). The box's size is the caller's, through `className`.
+   * the recipe editor's photo does where the recipe page's is. The box's size is the caller's, through `className`.
    */
   variant?: "stacked" | "hero";
 };

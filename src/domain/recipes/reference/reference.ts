@@ -142,7 +142,7 @@ export const foodSchema = z.object({
 });
 
 /**
- * A size a food is sold in (decisions.md row 184): `quantity` of `unitId`, or
+ * A size a food is sold in: `quantity` of `unitId`, or
  * of the food itself when `unitId` is null ("6 eggs"). Not on the food
  * document: only the shopping list and the food's editor read them.
  */
@@ -166,7 +166,7 @@ export type FoodConversion = z.infer<typeof foodConversionSchema>;
 export type FoodPack = z.infer<typeof foodPackSchema>;
 export type Tag = z.infer<typeof tagSchema>;
 
-/** A tag with how many recipes carry it, for lists that rank tags by use (decisions.md row 173). */
+/** A tag with how many recipes carry it, for lists that rank tags by use. */
 export type TagUsage = Tag & { recipes: number };
 
 /**

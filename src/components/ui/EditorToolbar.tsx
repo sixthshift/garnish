@@ -58,7 +58,7 @@ export function EditorToolbar({
         )}
       </div>
       {actions}
-      {/* Save and Cancel are the phone's `SaveBar` job; here they are a desktop's (decisions.md row 206). */}
+      {/* Save and Cancel are the phone's `SaveBar` job; here they are a desktop's. */}
       {desktop && cancel}
       {desktop && (
         <Button type="submit" variant="solid" intent="brand" size="sm" disabled={busy || disabled}>

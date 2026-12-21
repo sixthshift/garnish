@@ -27,7 +27,7 @@ export function amountFields(props: IngredientFieldsProps, quantityError: string
         disabled={disabled}
         onChange={(event) => {
           props.onQuantityText(event.target.value);
-          // "5–6" is a range: both bounds at once (decisions.md row 220).
+          // "5–6" is a range: both bounds at once.
           props.onPatch(parseQuantityRange(event.target.value));
         }}
         onBlur={() => props.onQuantityText(null)}

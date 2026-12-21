@@ -60,7 +60,7 @@ export type RecipeFormProps = {
    * other stages do.
    */
   isImport?: boolean;
-  /** The import's Check (decisions.md row 203): what the read says, the lines it asks about, the tags it offers, and Back. */
+  /** The import's Check: what the read says, the lines it asks about, the tags it offers, and Back. */
   importCheck?: ImportCheckProps;
   /**
    * Forwarded to the JSON toggle's `Menu` (tests). The menu is closed by
@@ -155,7 +155,7 @@ export function RecipeForm({
       />
     </>
   ) : (
-    // A desktop's editor is the recipe page's three columns under the toolbar, a screen tall (decisions.md row 211).
+    // A desktop's editor is the recipe page's three columns under the toolbar, a screen tall.
     <div className="flex h-[calc(100dvh-var(--top-bar))] flex-col">
       {above !== undefined && <div className="px-6 pt-4">{above}</div>}
       {toolbar}

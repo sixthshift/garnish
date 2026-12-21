@@ -109,7 +109,7 @@ export function saveRead(read: ReadToSave, vocabulary: SaveVocabulary): SaveRepo
   }
 
   const known = tags.list();
-  // Another app's export carries the household's own tags, all kept; anything else may name only tags the household has (decisions.md row 275).
+  // Another app's export carries the household's own tags, all kept; anything else may name only tags the household has.
   const tagNames = read.ownTags ? tagNamesFrom(read.scraped.tags) : knownTagNames(read.scraped.tags, known);
   const draft = draftFromScraped({
     scraped: { ...read.scraped, tags: tagNames },

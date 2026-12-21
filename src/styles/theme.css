@@ -8,11 +8,11 @@
  * sets two of them, and keeps Linen's success, warning and danger:
  *
  *   brand     teal   (a deep blue-green: #2c666c fills in light, #4ba5a9 in dark;
- *                     shipped as `emerald` up to 0.5.0, decisions.md row 140)
+ *                     shipped as `emerald` up to 0.5.0)
  *   neutral   earth  (warm paper instead of Linen's sand)
  *
  * Then, per mode, only the tokens garnish puts on a different step from the
- * mapping (decisions.md row 258). The token blocks are unlayered and come
+ * mapping. The token blocks are unlayered and come
  * after the mapping, so they win by source order. Mode selectors mirror the
  * library's own, so the `data-theme` toggle keeps working. A departure here
  * does not reach a `[data-brand]` scope, which re-derives the brand from the
@@ -30,7 +30,7 @@
 @import "@fontsource-variable/fraunces";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
-/* The library's reading face: long text is set in a book serif (decisions.md row 237). */
+/* The library's reading face: long text is set in a book serif. */
 @import "@fontsource-variable/source-serif-4/opsz.css";
 @import "@fontsource-variable/source-serif-4/opsz-italic.css";
 
@@ -56,10 +56,10 @@
      usable utility. */
   --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
   /* Long reading, the library's articles: a book face, Inter staying the
-     interface's (decisions.md row 237). */
+     interface's. */
   --font-reading: "Source Serif 4 Variable", ui-serif, Georgia, serif;
   /* A middle ink between normal and subtle, for a standfirst or an aside that
-     is read rather than skimmed (decisions.md row 237). */
+     is read rather than skimmed. */
   --color-fg-mid: var(--fg-mid);
 }
 
@@ -148,7 +148,7 @@ h1 {
   --fg-subtle-disabled: var(--color-neutral-400);
 
   /* A middle ink between normal and subtle, for a standfirst or an aside that
-     is read rather than skimmed (decisions.md row 237). garnish's own token. */
+     is read rather than skimmed. garnish's own token. */
   --fg-mid: var(--color-neutral-800);
 
   /* Text on a disabled coloured fill: the lighter step. */
@@ -215,7 +215,7 @@ h1 {
   --fg-normal-disabled: var(--color-neutral-600);
   --fg-subtle-disabled: var(--color-neutral-700);
 
-  /* The middle ink (row 237). */
+  /* The middle ink. */
   --fg-mid: var(--color-neutral-300);
 
   /* Borders a step nearer the page than the mapping's: a line, not a frame. */

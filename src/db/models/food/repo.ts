@@ -221,7 +221,7 @@ export function foodRepository(db: Database) {
       return get(id);
     },
 
-    /** Every size every food is sold in, by food then size: what the shopping list rounds to (decisions.md row 184). */
+    /** Every size every food is sold in, by food then size: what the shopping list rounds to. */
     packs: (): FoodPack[] => dz.select().from(foodPack).orderBy(asc(foodPack.foodId), asc(foodPack.quantity), sql`rowid`).all(),
 
     packsOf,
@@ -298,8 +298,7 @@ export function foodRepository(db: Database) {
       dz.transaction((tx) => {
         tx.update(ingredient).set({ foodId: targetId }).where(eq(ingredient.foodId, sourceId)).run();
         tx.update(shoppingItem).set({ foodId: targetId }).where(eq(shoppingItem.foodId, sourceId)).run();
-        // An alternative of the source becomes one of the target (decisions.md
-        // row 199). A line now on the target that would offer the target as its
+        // An alternative of the source becomes one of the target. A line now on the target that would offer the target as its
         // own alternative loses that item, and the trigger takes an alternative
         // left with none.
         tx.update(alternativeItem).set({ foodId: targetId }).where(eq(alternativeItem.foodId, sourceId)).run();

@@ -13,7 +13,7 @@ export type RecipeFormCancelProps = {
 
 /**
  * Cancel: back to the recipe at the scale the edit link carried, or to the
- * list for a new recipe. It goes up (row 273): back when that is the card
+ * list for a new recipe. It goes up: back when that is the card
  * below, so the editor leaves no card behind it.
  */
 export function RecipeFormCancel({ existing, disabled }: RecipeFormCancelProps) {

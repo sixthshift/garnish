@@ -36,7 +36,7 @@ export const Route = createRootRoute({
     ],
     // The layout beside the theme, for the same reason: `data-layout` is on
     // <html> before the first paint, so the `mobile:` and `desktop:` variants
-    // never flash the other (decisions.md row 206).
+    // never flash the other.
     scripts: [{ children: themeScript }, { children: LAYOUT_BOOT_SCRIPT }],
   }),
   shellComponent: Document,

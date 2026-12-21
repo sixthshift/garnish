@@ -1,4 +1,4 @@
-// Home on a phone (decisions.md row 208): tonight filling the screen, the week
+// Home on a phone: tonight filling the screen, the week
 // as a strip, the shopping card, and Settings behind a gear. The database is
 // shared with the other specs, so this asserts on what it adds itself and on
 // the page's shape, not on what else is planned.
@@ -69,7 +69,7 @@ test("an empty day to come is planned from its + in the strip", async ({ page, o
   const note = unique("Picnic");
   await sheet.getByRole("combobox").fill(note);
   await sheet.getByRole("button", { name: `Add “${note}” as a note` }).click();
-  // The plan's sheet stays open for the next add (row 208); Done closes it.
+  // The plan's sheet stays open for the next add; Done closes it.
   await sheet.getByRole("button", { name: "Done" }).click();
   await expect(sheet).toBeHidden();
   await expect(week.getByText(note)).toBeVisible();

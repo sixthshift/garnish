@@ -6,8 +6,7 @@ import { type Shelf, shelfFromValue, shelfOptions } from "../shelf";
 const CHIP = "[&_button]:rounded-full [&_button]:px-3.5 [&_button]:whitespace-nowrap";
 
 /**
- * A phone's collections as one row of chips that scrolls sideways (decisions.md
- * row 208): the shelves, one at a time, and Favourites beside them, which
+ * A phone's collections as one row of chips that scrolls sideways: the shelves, one at a time, and Favourites beside them, which
  * narrows whichever shelf is chosen. Both are the address's, as the filter
  * sheet's are; the sheet's "Favourites only" is the same switch.
  */

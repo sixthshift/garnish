@@ -38,7 +38,7 @@ export function startingComment(once: string, notes: readonly { text: string; or
 }
 
 /**
- * How did it go? (decisions.md row 214): Made this — the rating, the date,
+ * How did it go?: Made this — the rating, the date,
  * the servings, a comment and a photo — beside tonight's changes as suggested
  * changes, each kept in the recipe or left as tonight's. Save logs the cook,
  * writes what was kept and ends the session; Not now goes back to cooking.
@@ -49,7 +49,7 @@ export function ReviewPage() {
   const [suggestions, setSuggestions] = useState<Suggestion[]>(taken);
   const [reading, setReading] = useState(session !== null && aiAvailable);
   const [readProblem, setReadProblem] = useState<string | null>(null);
-  // The review ends on the recipe, out of cooking, in the review's place (row 273).
+  // The review ends on the recipe, out of cooking, in the review's place.
   const { returnTo } = useBackStack();
   const router = useRouter();
   const servingsAt = session?.servings ?? (recipe.recipeServings > 0 ? recipe.recipeServings : null);

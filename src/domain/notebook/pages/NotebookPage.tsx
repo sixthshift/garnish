@@ -12,7 +12,7 @@ import { applyChanges, type Note } from "../notebook";
 const route = getRouteApi("/notebook");
 
 /**
- * The household's notebook (decisions.md row 262): a scratch pad for anything
+ * The household's notebook: a scratch pad for anything
  * to do with the kitchen. Every write goes into this device's queue and is
  * sent from it (`useNotebookQueue`), so the page shows a change at once, with
  * or without a network, and the queue's count says what has not landed yet.

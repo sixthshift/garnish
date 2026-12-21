@@ -1,5 +1,5 @@
 // A page whose file will not load offline is the connection's failure, not a
-// deploy to reload over (decisions.md row 263); online it is left as it is, so
+// deploy to reload over; online it is left as it is, so
 // the page reloads onto the new build. Every route's page goes through it.
 import { Glob } from "bun";
 import { expect, test } from "vitest";

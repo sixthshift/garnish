@@ -1,7 +1,7 @@
 // Critique #8: "Clear ticked" deleted every ticked line at once, from a red
 // button, with nothing to bring them back. It now asks first: the button is
 // neutral and the red is the dialog's. On a phone the button is the trolley
-// sheet's Clear the trolley (decisions.md row 208).
+// sheet's Clear the trolley.
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";

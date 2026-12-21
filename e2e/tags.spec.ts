@@ -1,5 +1,4 @@
-// A page's labels are never its tags or its facets (decisions.md rows 170,
-// 275): with no model, which is how these specs run, Check opens with no tag
+// A page's labels are never its tags or its facets: with no model, which is how these specs run, Check opens with no tag
 // and no layer set, for the household to set; the editor finds the
 // household's tags as they are typed and makes one only when asked.
 import type { Page } from "@playwright/test";
@@ -47,7 +46,7 @@ test("the editor finds the household's tags as you type, and creates one only wh
   const shelf = unique("Shelf").replace(" ", "");
   const made = `S${shelf.slice(1).toLowerCase()}`;
 
-  /** A step in the Method tab (decisions.md row 211); the tags sit near the top of the form. */
+  /** A step in the Method tab; the tags sit near the top of the form. */
   const addStep = async () => {
     await p.getByRole("tab", { name: /^Method/ }).click();
     await p.getByRole("region", { name: "Method" }).getByRole("textbox", { name: "New steps" }).fill("Cook it.");
@@ -115,7 +114,7 @@ test("Settings › Tags: a rename onto another tag's name merges, and a tag nobo
   await p.getByRole("button", { name: "Delete 1", exact: true }).click();
   await p.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(table.getByRole("link", { name: junk })).toHaveCount(0);
-  // The dialog gone, and its Back card with it (decisions.md row 273), before the page is left.
+  // The dialog gone, and its Back card with it, before the page is left.
   await expect(p.getByRole("dialog")).toHaveCount(0);
 
   await open(recipe);

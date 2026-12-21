@@ -5,8 +5,7 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 const ROW_ESTIMATE = 41;
 
 /**
- * A table's rows as a virtual list over the page's own scroll (decisions.md
- * row 176): only the rows near the screen are drawn, each measured as it lands
+ * A table's rows as a virtual list over the page's own scroll: only the rows near the screen are drawn, each measured as it lands
  * (a wrapped name makes a taller row), with spacer rows standing in for the
  * rest. Put `body` on the `<tbody>`, `measureElement` on each drawn `<tr>`
  * with its `data-index`, `spacer(gapAbove(at))` before each, and

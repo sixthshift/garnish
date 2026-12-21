@@ -10,7 +10,7 @@ export const listTags = createServerFn({ method: "GET" })
   .validator(ListQuery)
   .handler(async ({ data }) => tags.list(data.q));
 
-/** Every tag with how many recipes carry it: the filter bar ranks by it (decisions.md row 173). */
+/** Every tag with how many recipes carry it: the filter bar ranks by it. */
 export const listTagUsage = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
   .handler(async () => tags.usage());

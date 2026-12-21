@@ -11,7 +11,7 @@ import { recipe } from "../recipe/schema";
  *
  * `meal` names the entry's slot (breakfast / lunch / dinner) and is NULL for
  * the entries that name none, which is most of them: the day is still the
- * unit the week draws (decisions.md rows 71 and 100). It does not order
+ * unit the week draws. It does not order
  * anything — `position` is still the only order within a day.
  *
  * `recipeId` goes null when the recipe is deleted rather than taking the day's
@@ -31,7 +31,7 @@ export const mealPlanEntry = sqliteTable(
     servings: real("servings"),
     /** NULL: an entry with no slot. Mealie's `entry_type` minus `side`. */
     meal: text("meal", { enum: MEALS }),
-    /** Which option each row of the recipe takes: ingredient id to food id (decisions.md row 198). */
+    /** Which option each row of the recipe takes: ingredient id to food id. */
     choices: text("choices", { mode: "json" }).$type<Record<string, string>>().notNull().default({}),
     /** When its ingredients went on the shopping list; NULL until they have (041_plan_entry_added_to_list.sql). */
     addedToListAt: text("added_to_list_at"),

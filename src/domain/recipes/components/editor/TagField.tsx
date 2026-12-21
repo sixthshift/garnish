@@ -32,11 +32,11 @@ export type TagFieldProps = {
 };
 
 /**
- * The editor's tags (decisions.md row 172): the recipe's own as removable
+ * The editor's tags: the recipe's own as removable
  * chips, and a field that finds the household's tags as it is typed into. A
  * name it does not find is offered as "Create “…”", so a new tag is always a
  * choice rather than a typo; a list typed with commas is split by the tag
- * rule (row 170).
+ * rule.
  */
 export function TagField({ id, value, known, disabled, onChange }: TagFieldProps) {
   const [text, setText] = useState("");

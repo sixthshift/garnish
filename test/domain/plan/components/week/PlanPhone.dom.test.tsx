@@ -1,4 +1,4 @@
-// The plan on a phone (decisions.md row 208), pressed rather than read: the
+// The plan on a phone, pressed rather than read: the
 // header's day buttons bring a day up, the page opens at today, an entry
 // swipes right to the next day and left off the plan, and the add sheet stays
 // open across adds until Done. The DOM window is a phone's (390 wide).

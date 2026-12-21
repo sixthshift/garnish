@@ -1,4 +1,4 @@
-// What an import read beside Check (decisions.md row 207): each line is linked
+// What an import read beside Check: each line is linked
 // only to the rows the import itself made from it, word for word.
 import { expect, test } from "vitest";
 import { emptyDraft, indexSource, linkSource, NAME_ROW, previewRecipe, type RecipeDraft, sourceContext, wordsOf } from "../../../../src/domain/recipes/draft";

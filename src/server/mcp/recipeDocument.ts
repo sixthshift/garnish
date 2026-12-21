@@ -72,8 +72,7 @@ export const partInputSchema = z.object({
 });
 
 /**
- * Each facet layer as a model gives it: an array of that layer's fixed values
- * (decisions.md row 209), described so the model knows what it chooses
+ * Each facet layer as a model gives it: an array of that layer's fixed values, described so the model knows what it chooses
  * between. `search_recipes` filters by the same arrays.
  */
 export const facetLayerInputs = {
@@ -239,7 +238,7 @@ export function documentFromMcp(
       quantity: parsed.quantity,
       quantityMax: parsed.quantityMax,
       unit: parsed.unit,
-      // A word read as a unit the household lacks ("large", "packet") stays on the line (decisions.md row 221).
+      // A word read as a unit the household lacks ("large", "packet") stays on the line.
       note: parsed.unit === null ? keptWord(parsed.unitText, parsed.note) : parsed.note,
       originalText: line,
       fixed: parsed.fixed,
@@ -274,7 +273,7 @@ export function documentFromMcp(
   }
 
   /**
-   * A line read with its food given (decisions.md row 222): the amount and
+   * A line read with its food given: the amount and
    * unit as garnish reads them, the named food, and every word the reading
    * gave to another food kept in the note, so nothing of the line is lost.
    */
@@ -289,7 +288,7 @@ export function documentFromMcp(
 
   /**
    * The parts sent, every line read before any step: a step may link a row of
-   * any part (decisions.md row 228), so a kept link is kept while its row is
+   * any part, so a kept link is kept while its row is
    * anywhere in the recipe, and the matcher looks at the step's own part
    * first and then the rest.
    */

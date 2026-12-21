@@ -1,4 +1,4 @@
-// The simulator (M54.4, decisions.md row 264): weeks planned one after another,
+// The simulator (M54.4): weeks planned one after another,
 // each taken as eaten, and the measures of a good run. A budget keeps these
 // quick: fourteen identical recipes tie everywhere, so proving a week the best
 // would take the whole default effort.

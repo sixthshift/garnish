@@ -1,4 +1,4 @@
--- Conversions per food (decisions.md row 69).
+-- Conversions per food.
 --
 -- Read a row as "1 cup of plain flour is 125 g": `quantity` of `unit_id` of
 -- this food equals `to_quantity` of `to_unit_id`. It hangs off the food, not

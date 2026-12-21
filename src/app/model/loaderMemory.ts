@@ -1,6 +1,6 @@
 // What a page last loaded, kept in memory for as long as the app is open, so
 // that moving back to a page already seen with no connection shows what it
-// had rather than an error (decisions.md row 263). Nothing is stored on the
+// had rather than an error. Nothing is stored on the
 // device: closing the app or reloading it forgets everything, and a page not
 // loaded since it opened still says it needs a connection.
 

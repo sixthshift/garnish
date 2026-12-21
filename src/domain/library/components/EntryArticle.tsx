@@ -44,7 +44,7 @@ export function Section({ title, id, number, children }: { title: string; id?: s
 const prose = "reading gap-[1em]";
 
 /**
- * An article's body in the reading face (decisions.md row 237): its
+ * An article's body in the reading face: its
  * opening, its first letter dropped, then each of its sections under its
  * heading, numbered after the entry's own number when it has one.
  */
@@ -326,7 +326,7 @@ function KindData({ entry, now }: { entry: AnyEntry; now: Month }) {
 }
 
 /**
- * An entry as an article (decisions.md row 237): set on the page itself, as
+ * An entry as an article: set on the page itself, as
  * a book's text is, not in a card; what is data among it (its drawing, a
  * table's rows, a recipe) on a surface of its own. Its drawing, its body
  * under its numbered headings, what its kind sets among the prose (a

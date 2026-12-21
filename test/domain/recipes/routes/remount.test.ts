@@ -1,5 +1,4 @@
-// Another recipe, or another week to plan, is another page (decisions.md row
-// 271): the router would otherwise keep the page mounted, with its state seeded
+// Another recipe, or another week to plan, is another page: the router would otherwise keep the page mounted, with its state seeded
 // from the first (a sheet left open writing onto the second, a week's picks
 // written onto another week's dates).
 import { expect, test } from "vitest";

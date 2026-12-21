@@ -1,5 +1,5 @@
 // `AI_PROVIDER=api`: any model API reached with a key, over the
-// OpenAI-compatible request format every such API speaks (decisions.md row 75):
+// OpenAI-compatible request format every such API speaks:
 // one `chat/completions` POST per question, configured by `AI_API_KEY` and
 // `AI_BASE_URL`, with each use's model chosen in Settings › AI. Gemini's free
 // tier by default; a base URL and a choice of models move it to Mistral, Groq,

@@ -1,4 +1,4 @@
-// The Notebook page (decisions.md row 262): what each layout draws for notes,
+// The Notebook page: what each layout draws for notes,
 // for none and for a notebook that could not be read; and the route end to
 // end, its loader reading what the server functions wrote. The presses are
 // e2e/notebook.spec.ts's.

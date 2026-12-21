@@ -35,7 +35,7 @@ const views = [
 ] as const;
 
 /**
- * A desktop's library (decisions.md rows 207, 231), for now its index, read
+ * A desktop's library, for now its index, read
  * two ways: the contents, the chapters as tiles that open onto their pages,
  * as a textbook's; or every entry A to Z, as the index at the
  * back of a book, with the letters to jump by. A search over both. A family

@@ -2,7 +2,7 @@
 // time it reaches for a piece it has not loaded yet (a screen, a library
 // chapter) that file is gone, since every build names its files anew. Vite
 // tells the window (`vite:preloadError`); the answer is to load the page
-// again, so it runs the build the server has now (decisions.md row 263).
+// again, so it runs the build the server has now.
 
 import { browserStorage, type StorageLike } from "../../lib/storage";
 

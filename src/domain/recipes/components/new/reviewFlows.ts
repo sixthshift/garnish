@@ -68,19 +68,18 @@ export type ReadToCheck = {
   rowSteps: number[] | null;
   subRecipes: readonly string[];
   tags?: readonly Tag[];
-  /** What the model said the recipe is; null when there was no model or it could not say, and nothing is set (decisions.md row 275). */
+  /** What the model said the recipe is; null when there was no model or it could not say, and nothing is set. */
   description?: Description | null;
   /** The food standing for a recipe already here under `name`; `foodForRecipeNamed` unless a test overrides it. */
   linkSubRecipeFood?: (name: string) => Promise<FoodRow | null>;
 };
 
 /**
- * A read as the draft Check opens on (decisions.md row 203). Nothing is
+ * A read as the draft Check opens on. Nothing is
  * created: a food or unit the library lacks is a placeholder the save makes by
  * name, and so is an export's tag; a page's tags are the household's own. Another app's export keeps its own tags and layers, which are
  * the household's; a page's recipe takes the model's description already set,
- * for the household to take off what is wrong, or with none, nothing at all
- * (decisions.md row 275). A Tandoor export's nested recipe links to its food
+ * for the household to take off what is wrong, or with none, nothing at all. A Tandoor export's nested recipe links to its food
  * when that recipe is already here.
  */
 export async function checkFromRead({ imported, rows, rowSteps, subRecipes, tags = [], description = null, linkSubRecipeFood }: ReadToCheck) {

@@ -1,7 +1,7 @@
 // A page left open across a deploy still runs the build it loaded, and the
 // files it has not loaded yet are gone from the server, since every build
 // names its files anew. Reaching for one reloads the page onto the new build,
-// once (decisions.md row 263, src/app/model/staleBuild.ts).
+// once (src/app/model/staleBuild.ts).
 import { expect, test } from "./fixtures";
 
 // The old build's missing files, as the browser and the router report them.

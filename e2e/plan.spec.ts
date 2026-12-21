@@ -70,7 +70,7 @@ test("the list shows each planned dish its own share of a line they share, and a
   await expect(lentils.getByRole("link", { name: `${dal} Mon 200 g` })).toBeVisible();
   await expect(lentils.getByRole("link", { name: `${soup} Tue 100 g` })).toBeVisible();
 
-  // A phone's meal chip narrows the list to one dish's lines (decisions.md row 208): the soup's carrot and
+  // A phone's meal chip narrows the list to one dish's lines: the soup's carrot and
   // the shared lentils, still saying each dish's share, and not the dal's onion.
   const meals = page.getByRole("group", { name: "Meals" });
   await meals.getByRole("button", { name: `${soup}, Tue: 2 to buy` }).click();

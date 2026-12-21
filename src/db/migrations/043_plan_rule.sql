@@ -1,4 +1,4 @@
--- The planner's rules (decisions.md rows 264 and 265): one row a type, its
+-- The planner's rules: one row a type, its
 -- settings, on or off, and its place in the order.
 --
 -- The type is the key: the catalogue is fixed in code, the household sets a

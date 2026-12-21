@@ -1,4 +1,4 @@
-// The source stage of /recipes/new: reading a recipe whole, then handing it to Check (decisions.md row 203).
+// The source stage of /recipes/new: reading a recipe whole, then handing it to Check.
 
 import { useEffect, useRef, useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
@@ -131,7 +131,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
    * by Back or replaced by another never opens Check or moves the wait.
    */
   const toCheck = async (found: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras, current: () => boolean = () => true) => {
-    // A page's or a paste's recipe is described by the model (decisions.md row 275); another app's export says its own, and a stub has nothing to describe.
+    // A page's or a paste's recipe is described by the model; another app's export says its own, and a stub has nothing to describe.
     const describes = aiAvailable && (found.from === "schema" || found.from === "ai");
     let description: Description | null = null;
     if (describes) {
@@ -254,7 +254,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
    */
   const readText = async () => {
     // Prose with no model to read it: Check opens on an empty recipe with the
-    // text in the ingredient box, to be sorted by hand (decisions.md row 203).
+    // text in the ingredient box, to be sorted by hand.
     if (!aiAvailable && !looksLikeHtml(text.trim())) {
       setError(null);
       onDraft({
@@ -287,7 +287,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
     await guarded("file", async (current) => {
       const [found, foods] = await Promise.all([(loadFile ?? postImportFile)(file), fetchFoods()]);
       if (found.length === 0) throw new Error("No recipe in that file");
-      // A whole export is moving house, not adding a recipe (decisions.md row 201).
+      // A whole export is moving house, not adding a recipe.
       if (found.length > 1) throw new Error(`That file holds ${found.length} recipes. Bring a whole export in from Settings › Backup.`);
       if (!current()) return;
       setProgress((now) => now && { ...now, phase: "match" });

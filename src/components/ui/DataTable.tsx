@@ -31,7 +31,7 @@ export type DataTableProps<T> = {
   /** Plural of `itemName`; defaults to `itemName + "s"`. */
   itemNamePlural?: string;
   /**
-   * What a row can do, gathered in one ⋯ menu at the row's end (decision 54):
+   * What a row can do, gathered in one ⋯ menu at the row's end:
    * Edit, Merge. A menu per row rather than a button per action, so a phone
    * row keeps its width for the name.
    */

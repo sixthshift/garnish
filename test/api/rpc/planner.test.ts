@@ -1,4 +1,4 @@
-// The planner's server functions (decisions.md rows 264 and 265): the rules,
+// The planner's server functions: the rules,
 // each its own or its default, set, reordered and put back; a week planned
 // from the database by them, a night swapped and the week judged again; and a
 // planned week written, its nights off as lines.
@@ -38,10 +38,10 @@ test("the rules read back as the defaults until set; settings are checked by the
   expect(await callServerFn(listPlanRules)).toEqual(DEFAULT_PLAN_RULES);
   const set = await callServerFn(updatePlanRule, { type: "running", params: { layers: ["cuisine"], points: -400 } });
   expect(set.find((r) => r.type === "running")?.params).toEqual({ layers: ["cuisine"], points: -400 });
-  // Every setting, the points among them: one left out is refused rather than quietly set back; a broken rule's points are negative (row 268).
+  // Every setting, the points among them: one left out is refused rather than quietly set back; a broken rule's points are negative.
   await expect(callServerFn(updatePlanRule, { type: "running", params: { layers: ["cuisine"] } })).rejects.toThrow("missing points");
   await expect(callServerFn(updatePlanRule, { type: "running", params: { layers: ["cuisine"], points: 400 } })).rejects.toThrow();
-  // The limits are a list, written whole (row 269).
+  // The limits are a list, written whole.
   const limits = [
     { layer: "cuisine" as const, values: [], max: 2, points: -500, enabled: true },
     { layer: "mainIngredient" as const, values: ["beef", "lamb"], max: 2, points: -300, enabled: false },
@@ -129,7 +129,7 @@ test("an update is refused when its settings are partial, a type is named twice 
   await expect(callServerFn(planTheWeek, { monday: "2026-12-15", today: TODAY })).rejects.toThrow();
 });
 
-// --- Planning on its own (decisions.md row 272) -----------------------------
+// --- Planning on its own -----------------------------
 
 test("a week planned on its own is a suggestion: never on the plan, shown on its open nights, opened in Plan the week, gone once added", async () => {
   for (const name of ["Ragu", "Dal", "Tacos", "Soup", "Stir fry", "Pie", "Lamb"]) await dinner(name, []);

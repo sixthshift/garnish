@@ -2,9 +2,8 @@ import type { SeededStatement } from "./statements";
 
 /**
  * The starting guide, in reading order, all fifteen on. It began as the guide
- * Jason chose in a blind pair comparison over real recipe methods (decisions.md
- * row 124), and was then reworked against his own hand restyle of the sixteen
- * recipes in the library (rows 225 and 226): the recipe is laid out in parts
+ * Jason chose in a blind pair comparison over real recipe methods, and was then reworked against his own hand restyle of the sixteen
+ * recipes in the library: the recipe is laid out in parts
  * by what is made, with "To serve" last, a stage ends at a wait, a prep step comes
  * first, the time comes last after a comma, another method goes whole into the
  * supporting line, the oven setting is the author's alone, and the kitchen words

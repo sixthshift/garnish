@@ -149,11 +149,10 @@ export function scrapedFromSchema(node: JsonLdNode): ScrapedRecipe {
     // as a fallback, so a page that states both is taken at its word.
     cookMinutes: durationToMinutes(field(node, "cookTime", "performTime")) ?? durationToMinutes(node.totalTime),
     // The site's own labels, category and cuisine first, then its keywords and
-    // the diet it states. They are never the recipe's tags (decisions.md row
-    // 275): the model is shown them as the site's hint when it is asked what
+    // the diet it states. They are never the recipe's tags: the model is shown them as the site's hint when it is asked what
     // the recipe is. parseKeywords keeps each once.
     tags: parseKeywords([...list(node.recipeCategory), ...list(node.recipeCuisine), ...list(node.keywords), ...dietWords(node.suitableForDiet)]),
-    // Nothing is guessed from those words (decisions.md row 275): the model
+    // Nothing is guessed from those words: the model
     // says what the recipe is, or the household does.
     facets: noFacets(),
     parts,

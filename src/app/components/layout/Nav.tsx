@@ -6,13 +6,13 @@ import { useHydrated } from "../../../lib/useHydrated";
 
 // Home is the day as it stands (tonight, the week, the list); Recipes is the
 // household's collection, reached when choosing rather than every time the app
-// opens; Library is the reference that ships with garnish (decisions.md row 231);
-// Notebook is the household's scratch pad, the sixth place (row 262).
+// opens; Library is the reference that ships with garnish;
+// Notebook is the household's scratch pad, the sixth place.
 // "New" is not here: creating a recipe is an action on the recipes page, not a
 // place to navigate to, so it lives as a button in that page's header.
 // `end` items sit at the far end of a desktop's top bar (Settings is chrome, not
 // a sibling of Recipes); a phone's tab bar leaves them out and reaches Settings
-// by Home's gear or the sprig's sheet (decisions.md rows 208, 218).
+// by Home's gear or the sprig's sheet.
 export const navItems = [
   { to: "/", label: "Home", exact: true, end: false },
   { to: "/plan", label: "Plan", exact: false, end: false },
@@ -45,12 +45,12 @@ const activeClass = "bg-bg-strong text-fg-on-strong";
  * One place's link, a desktop's top bar's or a phone's tab bar's. Until the
  * page is hydrated it is a plain link with no place marked: the shell must
  * read the same for every address, since the server sends one shell for
- * them all (decisions.md row 169). A router `Link` marks itself
+ * them all. A router `Link` marks itself
  * `aria-current` (and `data-status="active"`) as it renders, and React would
  * leave a stale one in place.
  *
  * Pressed, it makes the place's root the bottom of the pile, with nothing
- * under it (decisions.md rows 273, 274): Back only goes anywhere once you are
+ * under it: Back only goes anywhere once you are
  * deeper, never through earlier places, and pressing the place you are on
  * brings it back to its root. A modified
  * click is left to the link, to open a tab.

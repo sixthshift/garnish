@@ -36,7 +36,7 @@ async function readPlan(today: string): Promise<PlanGlance> {
 }
 
 /**
- * The command bar's state and its doing (decisions.md rows 207 and 208),
+ * The command bar's state and its doing,
  * shared by a desktop's palette and a phone's + sheet: what was typed, the
  * options it makes (`commands.ts`), the one highlighted, and `run`, which
  * closes the bar and opens a recipe, puts one on a day, adds a line to the
@@ -103,7 +103,7 @@ export function useCommands({ onClose, today: fixedToday }: { onClose: () => voi
         await navigate({ to: "/recipes/$slug", params: { slug: option.recipe.slug } });
         return;
       case "go":
-        // A place goes as the tab bar's does, the bottom of the pile (rows 273, 274); anything else is a step deeper.
+        // A place goes as the tab bar's does, the bottom of the pile; anything else is a step deeper.
         if (option.target.search === undefined && navItems.some((item) => item.to === option.target.to)) await toPlace(option.target.to);
         else await navigate({ to: option.target.to, search: option.target.search });
         return;
@@ -125,7 +125,7 @@ export function useCommands({ onClose, today: fixedToday }: { onClose: () => voi
         }
         return;
       case "jot": {
-        // Through the notebook's queue, as the page writes (row 262): kept on this device and sent when it can be.
+        // Through the notebook's queue, as the page writes: kept on this device and sent when it can be.
         const queue = notebookQueue();
         // Changes waiting from before a restore go first, so the note just typed is not dropped with them; offline, it is queued as ever.
         if (await queue.catchUp()) notebookRestoredToast();

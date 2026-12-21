@@ -1,4 +1,4 @@
--- Substitutes (decisions.md row 196): another way to make an ingredient when
+-- Substitutes: another way to make an ingredient when
 -- the written one is missing. "Buttermilk can be milk and lemon".
 --
 -- A substitute has one owner. The food owns the ones true wherever it goes;

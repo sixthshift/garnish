@@ -1,10 +1,9 @@
--- What a recipe is, layer by layer (decisions.md row 209): its course, the
+-- What a recipe is, layer by layer: its course, the
 -- meals it suits, its cuisine, the diets it keeps to, its main ingredient,
 -- how it is cooked and its season. One row a value; a layer with no rows is
 -- not said. The values are the app's fixed lists (src/domain/recipes/recipe/
 -- facets.ts), checked there rather than here so a list can grow without a
--- table rebuild; the layer is checked here, since a new layer is a new row in
--- decisions.md anyway.
+-- table rebuild; the layer is checked here in the database.
 
 CREATE TABLE recipe_facet (
   recipe_id  TEXT NOT NULL REFERENCES recipe(id) ON DELETE CASCADE,

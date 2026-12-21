@@ -1,5 +1,5 @@
 // An imported part's steps are linked to the rows they name: the part's own
-// first, then the rest of the recipe's (decisions.md row 228).
+// first, then the rest of the recipe's.
 import { describe, expect, test } from "vitest";
 import { foodReference } from "../../../../src/domain/recipes/draft";
 import { withSuggestedLinks } from "../../../../src/domain/recipes/draft/scraped";

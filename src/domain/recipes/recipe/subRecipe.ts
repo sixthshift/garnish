@@ -26,7 +26,7 @@ function amountInYieldUnit(quantity: number, unit: Unit | null, food: Food | nul
  * nothing relates them: no amount on the row, no yield or no servings on the
  * child, or no conversion between the row's unit and the child's yield unit.
  * A range ("1–2 cups stock") makes enough for its upper bound, as the
- * shopping list buys it (decisions.md row 220). Pure.
+ * shopping list buys it. Pure.
  */
 export function subRecipeScale(ingredient: SubRecipeIngredient, child: SubRecipe): number | null {
   const { unit, food } = ingredient;

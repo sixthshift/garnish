@@ -13,7 +13,7 @@ export const food = sqliteTable(
     /** JSON array of strings; `{ mode: "json" }` parses and serialises it. */
     aliases: text("aliases", { mode: "json" }).$type<string[]>().notNull().default([]),
     aisleId: text("aisle_id").references(() => aisle.id, { onDelete: "set null" }),
-    /** Sub-recipe hook; behaviour deferred (scope.md). */
+    /** The recipe that makes this food: a row using it is a sub-recipe (docs/understanding/scaling.md). */
     recipeId: text("recipe_id").references(() => recipe.id, { onDelete: "set null" }),
     skipShopping: integer("skip_shopping", { mode: "boolean" }).notNull().default(false),
   },
@@ -56,7 +56,7 @@ export const foodConversion = sqliteTable(
 /**
  * A size the food is sold in: `quantity` of `unitId`, or of the food itself
  * when `unitId` is null ("each"). The shopping list rounds a line up to whole
- * packs of these (decisions.md row 184).
+ * packs of these.
  */
 export const foodPack = sqliteTable(
   "food_pack",

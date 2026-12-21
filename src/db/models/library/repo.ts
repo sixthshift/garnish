@@ -7,7 +7,7 @@ import { orm } from "../../connection/client";
 import { food } from "../food/schema";
 import { foodLibrary } from "./schema";
 
-/** The household's links from its foods to the library's entries (decisions.md row 233). */
+/** The household's links from its foods to the library's entries. */
 export function libraryRepository(db: Database) {
   const dz = orm(db);
 

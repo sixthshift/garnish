@@ -19,7 +19,7 @@ export type FoodSheetPatch = Partial<Pick<FoodRow, "aliases" | "aisleId">>;
 
 export type FoodSheetProps = {
   food: FoodRow;
-  /** The household's link to the library for this food, if it made one (decisions.md row 233). */
+  /** The household's link to the library for this food, if it made one. */
   link?: FoodLink;
   aisles: readonly Aisle[];
   /** How many recipes use it, from the page's loader, shown until the list arrives. */
@@ -40,7 +40,7 @@ export function withAlias(aliases: readonly string[], name: string): string[] {
 }
 
 /**
- * A food on a phone (decisions.md row 208, the mockup's food sheet): what it
+ * A food on a phone (the mockup's food sheet): what it
  * is also called, as chips that come off with their × and a name to add; its
  * aisle, a chip grid that saves on a tap; the recipes that use it as photos;
  * and Merge and Delete. The rarer fields stay in the full editor, one press

@@ -1,7 +1,6 @@
 import type { Eaten } from "./rule";
 
-// What the household has eaten, as the chooser reads it (decisions.md row
-// 264). The plan is the main evidence: a recipe planned on a day gone by
+// What the household has eaten, as the chooser reads it. The plan is the main evidence: a recipe planned on a day gone by
 // counts as eaten, because Made this is optional and a forgotten tap must not
 // make a dish come back week after week. A Made this confirms a planned
 // dinner, or adds one cooked without being planned. Pure.

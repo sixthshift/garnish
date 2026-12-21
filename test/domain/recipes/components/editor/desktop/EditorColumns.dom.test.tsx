@@ -1,4 +1,4 @@
-// The editor on a desktop (decisions.md row 211): the recipe page's three
+// The editor on a desktop: the recipe page's three
 // columns, each thing changed where the page shows it, and on an import's
 // Check the text it read in the method's column, each line lit by the row
 // made from it.

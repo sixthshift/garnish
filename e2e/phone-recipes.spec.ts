@@ -1,4 +1,4 @@
-// A phone's library and recipe page (decisions.md row 208): two columns of
+// A phone's library and recipe page: two columns of
 // photos found from the search at the foot, the collections as chips and the
 // filters in a sheet; then the recipe with Ingredients and Method as tabs and
 // Start cooking, the shopping list and the plan held under the thumb.

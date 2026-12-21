@@ -1,6 +1,5 @@
 // The app-wide middleware src/start.ts registers: every failure a server
-// function or an /api route throws is written down on its way out (decisions.md
-// row 166), then thrown on unchanged, so the caller sees what it always saw.
+// function or an /api route throws is written down on its way out, then thrown on unchanged, so the caller sees what it always saw.
 // The bodies run on the server alone; Start's compiler strips them, and the
 // imports only they use, from the client build.
 

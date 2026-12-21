@@ -480,7 +480,7 @@ test("a summary's ingredientPreview is the first six lines, part order then row 
   expect(summary.ingredientPreview).toEqual(["1 g food 1", "2 g food 2", "3 g food 3", "4 g food 4", "5 g food 5", "6 g food 6"]);
 });
 
-test("an amount's range round-trips through create and the summary; the table refuses one that does not rise (decisions.md row 220)", () => {
+test("an amount's range round-trips through create and the summary; the table refuses one that does not rise", () => {
   const doc: RecipeInput = {
     name: "Chicken",
     parts: [{ name: "", ingredients: [{ quantity: 600, quantityMax: 750, unit: gram, food: { id: crypto.randomUUID(), name: "chicken thigh" } }], steps: [] }],
@@ -648,7 +648,7 @@ test("favourite round-trips through create, update and the list summary", () => 
   expect(updated.favourite).toBe(false);
 });
 
-test("the week facet round-trips through create, update and the list summary, and defaults to not said (row 219)", () => {
+test("the week facet round-trips through create, update and the list summary, and defaults to not said", () => {
   expect(repo.create(recipeInputSchema.parse(minimal("Plain"))).facets.week).toEqual([]);
   const created = repo.create(recipeInputSchema.parse(minimal("Toast", { facets: { ...noFacets(), week: ["weeknight"] } })));
   expect(created.facets.week).toEqual(["weeknight"]);
@@ -743,7 +743,7 @@ test("a step reads back with the ingredients it links, in link order, and a row 
   expect({ ...again, updatedAt: created.updatedAt }).toEqual(created);
 });
 
-test("a step may link a row of another part (decisions.md row 228); a link naming no row of the recipe is dropped, and so is a repeat", () => {
+test("a step may link a row of another part; a link naming no row of the recipe is dropped, and so is a repeat", () => {
   const doc = linkedDoc();
   // ing3 lives in Sauce; ing1 lives in Pasta. Each step reaches into the other part.
   const nowhere = "99999999-9999-4999-8999-999999999999";
@@ -775,7 +775,7 @@ test("a step link goes with either side: deleting the recipe clears the table, a
   expect(count("step_ingredient")).toBe(0);
 });
 
-// --- Restyle (M37.5, decisions.md row 226) ----------------------------------
+// --- Restyle (M37.5) ----------------------------------
 // `ref(id).restyle` and `ref(id).restore` are the only writes that lay a
 // recipe's rows out and swap its steps without touching the rest of the
 // document, so they are tested against the table rather than only through the
@@ -824,7 +824,7 @@ test("a restyle keeps the author's recipe, replaces the steps and links the new 
   expect(repo.get(created.slug)).toEqual(after);
 });
 
-test("a restyled step links the rows it names in other parts too (decisions.md row 228)", () => {
+test("a restyled step links the rows it names in other parts too", () => {
   const created = repo.create(recipeInputSchema.parse(fullDoc));
   const after = repo.ref(created.id).restyle([restyled[0]!, restyled[1]!, restyledPart("", ["Toss the spaghetti through the butter and serve."], [])])!;
   expect(after.parts[2]!.steps[0]!.ingredientIds).toEqual([ids.ing1, ids.ing3]);
@@ -1049,7 +1049,7 @@ test("replace never writes last_made: a stale document cannot undo a logged cook
   expect(later.lastMade).toBe("2026-12-01T00:00:00.000Z");
 });
 
-// Facets (decisions.md row 209): seven layers of fixed values, each a set.
+// Facets: seven layers of fixed values, each a set.
 
 test("facets round-trip through create, update and the list summary, in each list's own order, and default to none said", () => {
   expect(repo.create(recipeInputSchema.parse(minimal("Plain"))).facets).toEqual(noFacets());

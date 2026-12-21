@@ -66,7 +66,7 @@ export function parseConversions(rows: readonly ConversionDraft[]): { conversion
 }
 
 // --- Sold in ----------------------------------------------------------------
-// The sizes a food is sold in (decisions.md row 184), edited as rows of an
+// The sizes a food is sold in, edited as rows of an
 // amount and a unit, where the unit may be "each": the food itself.
 
 /** The unit Select's value for a size counted in the food itself. */

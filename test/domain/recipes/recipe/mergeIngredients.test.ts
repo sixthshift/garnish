@@ -90,7 +90,7 @@ describe("mergeIngredients", () => {
     expect(merged[0]).toMatchObject({ quantity: 250, unit: gram, food: flour, id: flourA.id });
   });
 
-  test("a range sums at both ends, a single amount counting as its own upper bound (decisions.md row 220)", () => {
+  test("a range sums at both ends, a single amount counting as its own upper bound", () => {
     const merged = mergeIngredients({
       parts: [
         component([ingredient({ quantity: 100, quantityMax: 150, unit: gram, food: flour })]),

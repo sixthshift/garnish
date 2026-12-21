@@ -1,4 +1,4 @@
--- A cooking session (decisions.md row 214): what happened while a recipe was
+-- A cooking session: what happened while a recipe was
 -- cooked from its page — the servings and choices it began at, the
 -- adjustments taken, the notes said and the conversation with the assistant.
 -- One per recipe; a new Start cooking replaces it and the review's Save or a

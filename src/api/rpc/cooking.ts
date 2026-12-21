@@ -10,7 +10,7 @@ import { recipeInputSchema } from "../../domain/recipes/recipe";
 import { NotFound } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
 
-// The cooking session's calls (decisions.md row 214): begin, take or put back
+// The cooking session's calls: begin, take or put back
 // an adjustment, note something, finish with the review's choices, or
 // discard. The assistant's call is in cookingAssistant.ts.
 

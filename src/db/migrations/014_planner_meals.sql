@@ -6,7 +6,7 @@
 -- a default living in Settings was one more place to look before pressing
 -- Propose. Both choices now sit on the proposal sheet and are remembered on
 -- the device (`garnish.planner.meals`, beside `garnish.planner.days`), so the
--- database has nothing to say about them (decisions.md row 102).
+-- database has nothing to say about them.
 --
 -- The vocabulary does not change: `meal_plan_entry.meal` and the prompt still
 -- name the same three meals, and `MEALS` in `src/domain/planner/` is still

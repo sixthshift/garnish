@@ -9,7 +9,7 @@ import type { Layout } from "../../src/lib/layout";
 import { LayoutContext } from "../../src/lib/useLayout";
 import { routeTree } from "../../src/routes/tree";
 
-/** `layout` draws a desktop's page (decisions.md row 206); left out, a phone's, as the server's answer is. */
+/** `layout` draws a desktop's page; left out, a phone's, as the server's answer is. */
 export async function renderRoute(path: string, layout?: Layout): Promise<string> {
   const router = testRouter(path);
   await router.load();

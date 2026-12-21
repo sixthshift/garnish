@@ -26,8 +26,7 @@ function rowOf(target: EventTarget | null): string | null {
 }
 
 /**
- * The editor on a desktop, in the recipe page's own three columns (decisions.md
- * row 211, replacing row 207's form beside a preview): what the recipe is down
+ * The editor on a desktop, in the recipe page's own three columns: what the recipe is down
  * the left, the ingredients in the middle, the method on the right, each
  * changed where the page shows it, so the editor is its own preview. Each
  * column scrolls on its own under the toolbar, and the ingredients stay beside

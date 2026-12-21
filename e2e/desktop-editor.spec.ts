@@ -1,4 +1,4 @@
-// The editor on a desktop (decisions.md row 211): the recipe page's three
+// The editor on a desktop: the recipe page's three
 // columns, each thing changed where the page shows it; on an import's Check,
 // the text it read in the method's column.
 import { expect, test, unique } from "./fixtures";

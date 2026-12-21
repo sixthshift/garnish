@@ -1,4 +1,4 @@
-// Check, the import's stage in the editor (decisions.md row 203): the lines the
+// Check, the import's stage in the editor: the lines the
 // read could not settle are asked about one by one or all at once, the page's
 // new tags are one press away, and nothing reaches the library until Save.
 import { screen, waitFor, within } from "@testing-library/react";

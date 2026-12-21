@@ -24,7 +24,7 @@ export type Choice = "rewrite" | "original";
 
 /**
  * The household's choice: the rewrite or the author's recipe, the whole of
- * it (decisions.md row 229), and the rewritten step texts retyped in place,
+ * it, and the rewritten step texts retyped in place,
  * keyed by the rewrite's own part and step.
  */
 export type StyleChoices = {
@@ -132,7 +132,7 @@ function checkFindings(check: PartRestyleCheck | undefined): Finding[] {
 /**
  * Where the choice starts: on the rewrite, always. What the check found is
  * shown with it, for the household to weigh; it never quietly puts the
- * author's recipe in the rewrite's place (decisions.md row 229).
+ * author's recipe in the rewrite's place.
  */
 export function initialChoices(): StyleChoices {
   return { recipe: "rewrite", edits: {} };

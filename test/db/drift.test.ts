@@ -7,7 +7,7 @@
 // real database and compares it against the declared schema, column by column.
 //
 // A new migration therefore fails here until the schema is updated to match,
-// which is the point (decisions.md row 46).
+// which is the point.
 import type { Database } from "bun:sqlite";
 import { is } from "drizzle-orm";
 import { getTableConfig, SQLiteTable } from "drizzle-orm/sqlite-core";

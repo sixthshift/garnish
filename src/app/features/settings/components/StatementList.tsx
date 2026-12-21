@@ -39,7 +39,7 @@ function autosize(el: HTMLTextAreaElement) {
 /**
  * An ordered guide of statements: the rows, and the box that adds one. The
  * house style read to the restyle renders it; the planner guide did too until
- * the planner's rules replaced it (decisions.md row 264), which is why the
+ * the planner's rules replaced it, which is why the
  * guide's name is a prop.
  *
  * Each row is the statement itself, editable in place, because a household's

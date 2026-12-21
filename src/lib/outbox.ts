@@ -1,4 +1,5 @@
-// The one offline write path: ticks, unticks, removes and typed lines queue and replay; clearing the ticked stays server-first.
+// Shopping queues ticks, unticks, removals and typed lines. Clearing ticked items waits for the server.
+// See docs/design/household-data.md for why a restore invalidates pending writes.
 
 import type { ShoppingItem } from "../domain/shopping/shopping";
 import { randomUuid } from "./id";
@@ -161,7 +162,7 @@ export function isPermanentRefusal(error: unknown): boolean {
  * place. An entry the server refuses for good (`isPermanentRefusal`: a tick on
  * a line another device has removed) is dropped and the flush carries on, so
  * one dead line cannot hold the rest of the queue up forever. Generic over the
- * entry, so the notebook's queue (row 262) flushes the same way. Never throws: a
+ * entry, so the notebook's queue flushes the same way. Never throws: a
  * failure is a result, because the caller is an effect nobody is watching.
  */
 export async function flushOutbox<E = OutboxEntry>(queue: readonly E[], send: (entry: E) => Promise<unknown>): Promise<FlushResult<E>> {

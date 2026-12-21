@@ -1,6 +1,6 @@
 import type { NightOff } from "../../planner";
 
-// Plan the week's choices as the page holds them (decisions.md row 264): the
+// Plan the week's choices as the page holds them: the
 // open nights, each with the recipe on it or none (a night off), and the lines
 // the template writes on its nights off. The rules chose the first offer on the
 // server; what is here only turns the choices into what is written. Pure.

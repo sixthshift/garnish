@@ -1,4 +1,4 @@
--- What went wrong, kept where the household can read it (decisions.md row 166).
+-- What went wrong, kept where the household can read it.
 --
 -- One row per failure the app noticed: a server function or an /api route
 -- that threw, an error a browser caught and sent back, or a model call that

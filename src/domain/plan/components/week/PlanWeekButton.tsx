@@ -4,9 +4,8 @@ import { addDays } from "../../plan";
 import { suggestedIn, useSuggested } from "./suggested";
 
 /**
- * "Plan the week": the week's empty nights, filled by the household's rules
- * (decisions.md rows 192, 264); "Review the suggestion" when a week planned on
- * its own is waiting to be added (row 272). Gone once the week is over.
+ * "Plan the week": the week's empty nights, filled by the household's rules; "Review the suggestion" when a week planned on
+ * its own is waiting to be added. Gone once the week is over.
  */
 export function PlanWeekButton({ monday, today }: { monday: string; today: string }) {
   const suggested = suggestedIn(useSuggested(), monday, addDays(monday, 6));

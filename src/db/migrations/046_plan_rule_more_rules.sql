@@ -1,4 +1,4 @@
--- Two more rules (decisions.md row 269): `disliked` (rated two or less, points
+-- Two more rules: `disliked` (rated two or less, points
 -- off) and `leftovers` (cook extra before a leftovers night). SQLite cannot
 -- alter a check in place, so the table is rebuilt with the wider list, its
 -- rows copied as they are. The limits (`cap`) become a list in the same row,

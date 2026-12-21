@@ -89,7 +89,7 @@ test("mergeTag is not-found when either id is unknown", async () => {
   expect((missingTarget as { data: NotFoundData }).data).toMatchObject({ entity: "tag", id: MISSING });
 });
 
-// decisions.md row 173: the filter bar ranks tags by how many recipes carry them.
+// The filter bar ranks tags by how many recipes carry them.
 test("listTagUsage counts each tag's recipes, an unused tag at nought", async () => {
   const weeknight = newTag({ name: "Weeknight" });
   newTag({ name: "Unused" });

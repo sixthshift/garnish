@@ -50,7 +50,7 @@ jobs:
       - run: bun run test
       - run: bun run lint
 
-  # The built app in a real browser (decisions.md row 168): every page loads
+  # The built app in a real browser: every page loads
   # without an error, and the journeys a household relies on work end to end.
   # Beside the test job, not after it, so the gate takes the longer of the two.
   e2e:

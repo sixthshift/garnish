@@ -125,7 +125,7 @@ export function RuleSheetContent({ rule, busy = false, onSave, onCancel }: RuleS
 export function RuleSheet({ open, ...props }: RuleSheetContentProps & { open: boolean }) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && props.onCancel()} size="sm" closable aria-label={`Edit ${RULE_NAMES[props.rule.type]}`}>
-      {/* Keyed on the rule as it stands: the page stays usable behind a sheet, so another rule pressed, or this one changed behind it, starts the form afresh (row 271). */}
+      {/* Keyed on the rule as it stands: the page stays usable behind a sheet, so another rule pressed, or this one changed behind it, starts the form afresh. */}
       <RuleSheetContent key={JSON.stringify(props.rule)} {...props} />
     </Sheet>
   );

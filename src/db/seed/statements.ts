@@ -1,6 +1,6 @@
 /**
  * Seeding a guide of statements: the house style guide. It was shared with the
- * planner guide until the planner's rules replaced it (decisions.md row 264),
+ * planner guide until the planner's rules replaced it,
  * and stays a helper of its own, since the argument it carries is the guide's
  * and not the style's.
  */

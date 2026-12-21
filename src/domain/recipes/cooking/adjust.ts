@@ -2,7 +2,7 @@ import type { Ingredient, Recipe, Step } from "../recipe";
 import type { Food, Unit } from "../reference";
 import type { Adjustment, AdjustmentInput } from "./session";
 
-// Tonight's changes drawn on the page (decisions.md row 214): the recipe with
+// Tonight's changes drawn on the page: the recipe with
 // each adjustment in it, without writing anything. Pure.
 
 /**
@@ -71,7 +71,7 @@ function namedUnit(name: string, id: string): Unit {
 
 /** One ingredient as tonight has it. A left-out line is unchanged: the mark says so. */
 export function adjustedIngredient(ingredient: Ingredient, adjustment: Adjustment): Ingredient {
-  // A new amount is one amount: the range it replaces goes (decisions.md row 220).
+  // A new amount is one amount: the range it replaces goes.
   if (adjustment.kind === "amount") return { ...ingredient, quantity: adjustment.quantity, quantityMax: null };
   if (adjustment.kind !== "swap") return ingredient;
   return {

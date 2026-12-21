@@ -4,7 +4,7 @@ import { useLibrary } from "./useLibrary";
 
 /**
  * The library entry a food is about, as a link to it, and whether the
- * household linked it by hand (decisions.md row 233). A dash for none.
+ * household linked it by hand. A dash for none.
  */
 export function FoodLibraryLink({ food, link }: { food: NamedFood; link: FoodLink | undefined }) {
   const library = useLibrary();

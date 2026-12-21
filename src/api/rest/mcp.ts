@@ -2,7 +2,7 @@ import { createRoute } from "@tanstack/react-router";
 import { Route as rootRoute } from "../../routes/root";
 import { handleMcp, oauth } from "../../server/api/mcp";
 
-// The MCP door (decisions.md row 181). The only server routes outside /api/*: RFC 8414 and
+// The MCP door. The only server routes outside /api/*: RFC 8414 and
 // RFC 9728 fix the metadata at /.well-known/ under the issuer's origin, so a client finds them
 // without being told. Every address in them is built from the request (or GARNISH_PUBLIC_URL).
 

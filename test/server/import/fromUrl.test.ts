@@ -1,4 +1,4 @@
-// A page read and saved with nobody to review it (decisions.md row 235): the MCP connector's
+// A page read and saved with nobody to review it: the MCP connector's
 // import_recipe, over the domain's Importer with a fake page fetch and a fake model, and a real database.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
@@ -121,7 +121,7 @@ test("with a model, a page with no recipe data is read by it and saved", async (
   expect(recipes.getById(result.recipe.id)!.parts.flatMap((part) => part.ingredients)).toHaveLength(3);
 });
 
-// Row 275: with a model, what the recipe is comes from it; with none, nothing is guessed from the page.
+// With a model, what the recipe is comes from it; with none, nothing is guessed from the page.
 test("with a model, its reading of what the recipe is is saved: its layers, and the household's tags its words say", async () => {
   tags.findOrCreate("Barbecue");
   tags.findOrCreate("Kids");

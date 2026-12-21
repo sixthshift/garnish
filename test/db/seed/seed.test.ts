@@ -43,7 +43,7 @@ test("seeding twice leaves the count unchanged", () => {
   expect(styleCount()).toBe(beforeRules);
 });
 
-// The planner's rules are not seeded: a type with no row is its default (decisions.md row 264).
+// The planner's rules are not seeded: a type with no row is its default.
 test("the planner's rules are not seeded, and read as their defaults", () => {
   seed(db);
   expect(db.query<{ n: number }, []>("SELECT count(*) AS n FROM plan_rule").get()!.n).toBe(0);

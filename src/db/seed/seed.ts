@@ -64,7 +64,7 @@ export type SeedResult = {
  * actually did.
  *
  * The planner's rules are not seeded: a rule with no row is its default
- * (`043_plan_rule.sql`, decisions.md row 264).
+ * (`043_plan_rule.sql`).
  */
 export function seed(db: Database): SeedResult {
   const styleRepo = styleRuleRepository(db);

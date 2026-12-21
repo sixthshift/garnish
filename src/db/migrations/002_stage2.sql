@@ -1,4 +1,4 @@
--- Stage 2 additions: favourites and the "Made this" timeline (decisions 41, 43).
+-- Stage 2 additions: favourites and the "Made this" timeline.
 -- Same conventions as 001_init.sql: UUID text ids, ISO 8601 UTC timestamps,
 -- recipe-owned rows cascade on recipe delete.
 

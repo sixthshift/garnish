@@ -10,12 +10,12 @@ import type { ReactNode } from "react";
  *   focus  one column read top to bottom — the shopping list, the source
  *          chooser.
  *   full   a desktop's page that lays itself out to whatever width it has,
- *          1024 to 2560 (decisions.md row 207): no measure, the page's own
+ *          1024 to 2560: no measure, the page's own
  *          columns decide, and prose inside keeps its own max-w.
  *
  * Before this the six pages used `max-w-5xl`, `6xl`, `7xl`, `3xl` and nothing
  * at all, which is five answers to a question nobody had asked. The design
- * system leaves wide-screen measure open (docs/responsive.md), so this is
+ * system leaves wide-screen measure open (its docs/guide/layout/responsive.md), so this is
  * garnish's answer rather than a rule imported from it.
  */
 const WIDTH = {

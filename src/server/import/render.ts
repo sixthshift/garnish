@@ -1,4 +1,4 @@
-// The importer's `renderPage` port: a headless Chromium, run as one command, for a page the plain fetch could not get (decisions.md row 202).
+// The importer's `renderPage` port: a headless Chromium, run as one command, for a page the plain fetch could not get.
 
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -29,7 +29,7 @@ export function findChromium(env: Record<string, string | undefined> = process.e
 /**
  * The command line for one render. The old headless shell, not full Chromium's
  * new headless mode: a CDN that refused the second at connect answered the
- * first (row 202's trial). The user agent is the fetch's Chrome profile, so
+ * first. The user agent is the fetch's Chrome profile, so
  * the header says Chrome rather than HeadlessChrome. `--timeout` stops the
  * load at a wall-clock limit and dumps what is there; `--virtual-time-budget`
  * never settles on a page with endless timers. Pure.

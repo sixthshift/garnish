@@ -1,4 +1,4 @@
-// An import's lines in the household's terms (decisions.md row 227), on lines from the library's own sources.
+// An import's lines in the household's terms, on lines from the library's own sources.
 import { describe, expect, test } from "vitest";
 import { houseLines, metricText, splitCombined } from "../../../../src/domain/recipes/import/houseLines";
 

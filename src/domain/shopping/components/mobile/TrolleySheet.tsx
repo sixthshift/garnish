@@ -5,7 +5,7 @@ import type { ShoppingItem } from "../../shopping";
 import { ShoppingRow } from "../ShoppingRow";
 
 /**
- * What is in the trolley, in a sheet from the bottom (decisions.md row 208),
+ * What is in the trolley, in a sheet from the bottom,
  * opened from the bar at the foot of the list: a tap on a line (or its box)
  * takes it back out, and Clear the trolley asks first (`ClearTickedDialog`,
  * which the list opens once this has closed, so two dialogs never stack).

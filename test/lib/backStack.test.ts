@@ -1,4 +1,4 @@
-// The pure half of the history as a pile of cards (decisions.md row 273): an
+// The pure half of the history as a pile of cards: an
 // entry's depth and overlay marker, the trail of what each depth held, and
 // how "return to" decides between stepping back and replacing. The browser
 // half (the pop listener, the overlay entries) is driven by e2e/back-stack.spec.ts.

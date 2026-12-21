@@ -45,8 +45,7 @@ export { MONTHS, monthName, monthOf, monthShort, monthsLabel, seasonOf } from ".
 export { isWorkKey, WORKS, type Work, type WorkKey } from "./works";
 
 /**
- * The library garnish ships: everything in `content/`, read-only (decisions.md
- * row 231), as its index has it, without the articles and their practice.
+ * The library garnish ships: everything in `content/`, read-only, as its index has it, without the articles and their practice.
  */
 export const library = catalogue(INDEX);
 

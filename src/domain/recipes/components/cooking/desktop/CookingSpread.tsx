@@ -4,7 +4,7 @@ import { SCROLL_COLUMN } from "../../desktop/scrollColumn";
 import { StepLinksProvider } from "../../recipe/StepLinks";
 
 /**
- * A desktop's recipe while it is cooked from (decisions.md row 214): the
+ * A desktop's recipe while it is cooked from: the
  * spread without its left page — the ingredients, the method at its reading
  * measure, and a third column for what is said while cooking — each a screen
  * tall under the cooking header and scrolling on its own.

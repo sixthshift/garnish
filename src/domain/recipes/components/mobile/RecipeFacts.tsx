@@ -2,8 +2,7 @@ import type { Recipe } from "../../recipe";
 import { timeStats } from "../recipe/timeStats";
 
 /**
- * A phone's facts about a recipe as one strip of equal cells (decisions.md row
- * 208): prep, cook and total, those it has, and how many times it has been
+ * A phone's facts about a recipe as one strip of equal cells: prep, cook and total, those it has, and how many times it has been
  * made. The rating sits under it, where a press can change it.
  */
 export function RecipeFacts({ recipe, madeCount }: { recipe: Pick<Recipe, "prepTime" | "performTime">; madeCount: number }) {

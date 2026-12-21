@@ -12,8 +12,7 @@ const A_WHILE_DAYS = 14;
 /**
  * The weeknight recipes that have gone longest uncooked: never made first
  * (newest first, as `recipes` arrives), then the oldest `lastMade`, leaving out
- * any made in the last fortnight. Only recipes marked Weeknight (decisions.md
- * row 219): a weekend dish or an unmarked one is not a regular to miss.
+ * any made in the last fortnight. Only recipes marked Weeknight: a weekend dish or an unmarked one is not a regular to miss.
  */
 export function longestSinceMade(recipes: readonly RecipeSummary[], today: string, limit: number): RecipeSummary[] {
   const weeknights = recipes.filter((recipe) => fitsWeek(recipe.facets, "weeknight"));

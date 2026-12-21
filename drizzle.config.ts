@@ -8,8 +8,7 @@
 // The generated file is deliberately not written straight into migrations/:
 // drizzle-kit names files its own way (`0000_lively_moon.sql`) and keeps a
 // journal beside them, neither of which this project's runner reads. Keeping
-// generation in a scratch directory means one numbering scheme and one runner
-// (decisions.md row 46).
+// generation in a scratch directory means one numbering scheme and one runner.
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({

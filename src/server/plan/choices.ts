@@ -8,7 +8,7 @@ import { rotateChoices } from "../../domain/recipes/recipe";
 
 /**
  * New entries with a choice for every row whose recipe offers options and
- * that came without one (decisions.md row 198): the option the recipe's
+ * that came without one: the option the recipe's
  * earlier entries have used least, so the stir-fry is chicken one week and
  * beef the next. Entries in one write count each other, in order.
  */

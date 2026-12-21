@@ -22,7 +22,7 @@ export type RecipeSpreadProps = {
 const OWN_SCROLL = "relative desktop:@min-[1250px]/spread:min-h-0 desktop:@min-[1250px]/spread:overflow-y-auto";
 
 /**
- * A desktop's recipe page as a cookbook spread (decisions.md row 207): the
+ * A desktop's recipe page as a cookbook spread: the
  * photo and the story on the left page, then the ingredients, then the method
  * at a reading measure, each a screen tall and scrolling on its own, so the
  * list stays beside whichever step is being read. From about 1800px the notes
@@ -94,7 +94,7 @@ export function RecipeSpread({ recipe, header, ingredients, method, notes, histo
               )}
               data-testid="method-column"
             >
-              {/* A reading measure, however wide the column (row 207). */}
+              {/* A reading measure, however wide the column. */}
               <div className="flex max-w-[62ch] flex-col gap-6">{method}</div>
             </div>
             <div

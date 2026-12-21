@@ -1,4 +1,4 @@
-// A desktop's library as three panes (decisions.md row 207): a card opens the
+// A desktop's library as three panes: a card opens the
 // recipe in the side panel beside the wall, outlined while it is open there;
 // the arrow keys (and j/k) flip through the cards in the wall's order, Enter
 // opens the open one's page, and a key typed into a field is left alone.

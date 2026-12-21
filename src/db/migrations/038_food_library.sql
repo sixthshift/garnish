@@ -1,5 +1,4 @@
--- The household's corrections of how its foods meet the library (decisions.md
--- row 233). The library matches a food to an entry by its names; when it
+-- The household's corrections of how its foods meet the library. The library matches a food to an entry by its names; when it
 -- matches wrongly, or not at all, Settings › Foods links the food to the
 -- right entry, or to none, and the link wins over the names.
 --

@@ -9,7 +9,7 @@ const SavedContext = createContext<() => void>(() => {});
 /**
  * What a setting that saves the moment it changes calls once the write has
  * landed: the section's heading says "Saved" for two seconds (the design
- * system's settings pattern, Save models › Instant; decisions.md row 260).
+ * system's settings pattern, Save models › Instant).
  * Outside a settings section it does nothing.
  */
 export function useSaved(): () => void {

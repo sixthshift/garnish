@@ -1,4 +1,4 @@
-// How a day of the week reads on its tile in Settings › Planner (decisions.md row 265).
+// How a day of the week reads on its tile in Settings › Planner.
 import { expect, test } from "vitest";
 import { dayChip } from "../../../../../../src/app/features/settings/components/planner/labels";
 
@@ -18,7 +18,7 @@ test("a day's tile: the kind of night, then what it asks, a line each; a night o
     details: ["Leftovers"],
   });
   expect(dayChip({ plan: false, text: "", leftovers: false, week: "weekend", facets: [], maxMinutes: null })).toEqual({ kind: "Night off", details: [] });
-  // A leftovers night with nothing to write still says what it is (row 270).
+  // A leftovers night with nothing to write still says what it is.
   expect(dayChip({ plan: false, text: "", leftovers: true, week: "weekend", facets: [], maxMinutes: null })).toEqual({
     kind: "Night off",
     details: ["Leftovers"],

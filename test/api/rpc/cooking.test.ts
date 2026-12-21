@@ -1,4 +1,4 @@
-// The cooking session's server functions against a temp DATA_DIR (decisions.md row 214).
+// The cooking session's server functions against a temp DATA_DIR.
 import { isNotFound } from "@tanstack/react-router";
 import { expect, test } from "vitest";
 import { adjustCooking, discardCooking, finishCooking, getCooking, noteCooking, startCooking, unadjustCooking } from "../../../src/api/rpc/cooking";

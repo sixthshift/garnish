@@ -29,7 +29,7 @@ export type FoodDetailsProps = {
   units: readonly Unit[];
   /** This food's sizes. */
   packs: readonly FoodPack[];
-  /** The household's link to the library for this food, if it made one (decisions.md row 233). */
+  /** The household's link to the library for this food, if it made one. */
   link?: FoodLink;
   /** Every recipe, to name the one this food is made by. */
   recipes: readonly RecipeSummary[];
@@ -45,7 +45,7 @@ export type FoodDetailsProps = {
 };
 
 /**
- * A desktop's food details pane, beside the foods grid (decisions.md row 207):
+ * A desktop's food details pane, beside the foods grid:
  * what a food is called, where it shops and what uses it, at a glance, with
  * the quick fields (aliases, aisle, on hand) changed in place. The rarer ones
  * (sizes, conversions, plural, made by a recipe) are shown here and changed in

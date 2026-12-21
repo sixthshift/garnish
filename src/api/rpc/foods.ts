@@ -31,7 +31,7 @@ export const updateFood = createServerFn({ method: "POST" })
   .validator(FoodUpdate)
   .handler(async ({ data: { id, ...patch } }) => required(foods.update(id, patch), "food", id));
 
-/** Every size every food is sold in: what the shopping list rounds a line up to (decisions.md row 184). */
+/** Every size every food is sold in: what the shopping list rounds a line up to. */
 export const listFoodPacks = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
   .handler(async () => foods.packs());

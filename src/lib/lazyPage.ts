@@ -3,8 +3,7 @@
 // file will not load, taking it for a deploy that renamed the file. Offline,
 // that reload lands on the browser's own error page, so here a file that will
 // not load while the browser is offline is the connection's failure instead:
-// the page says it needs a connection, as any page does whose read fails
-// (decisions.md row 263). Online it is still a deploy, and the page reloads.
+// the page says it needs a connection, as any page does whose read fails. Online it is still a deploy, and the page reloads.
 
 import { lazyRouteComponent } from "@tanstack/react-router";
 

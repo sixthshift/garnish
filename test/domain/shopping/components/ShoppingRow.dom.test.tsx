@@ -1,4 +1,4 @@
-// A shopping row with no expanding part (decisions.md row 187): its text
+// A shopping row with no expanding part: its text
 // ticks it, its dishes link to their recipes, and it is removed by the trash
 // with a mouse or by a swipe left on a touch screen.
 import { fireEvent, screen } from "@testing-library/react";

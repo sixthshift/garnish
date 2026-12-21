@@ -6,7 +6,7 @@ import { ASSISTANT_JSON_SCHEMA, type CookingContext, offerToAdjustment, recipeFo
 import { type Suggestion, sessionSuggestions } from "./review";
 import { adjustmentSchema, type CookSession } from "./session";
 
-// The review's suggestions from a model (decisions.md row 214): what the
+// The review's suggestions from a model: what the
 // whole evening — the adjustments taken, what was said, the conversation, the
 // timers run again — says the recipe should change, each with why and the
 // choice it starts on. Pure; asked in src/server/ai/cooking.ts. Without a

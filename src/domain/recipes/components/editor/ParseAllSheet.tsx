@@ -120,7 +120,7 @@ export function ParseAllSheet({ open, onOpenChange, draft, pi, units, disabled, 
     setBusy(true);
     setError(null);
     try {
-      // A new food or unit is a placeholder by name, made when the recipe is saved (decisions.md row 203).
+      // A new food or unit is a placeholder by name, made when the recipe is saved.
       const made = placeholders(rows);
       // Only the parsed fields are patched; `originalText` survives whatever the parse decided.
       onChange(applyParsedRows(draft, pi, rows, made.foods, made.units));

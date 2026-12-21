@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useOnline } from "../../../lib/useOnline";
 
 // Whether the phone has a network, as the app's bars show it: a phone's tab
-// bar grows a strip, a desktop's top bar a pill (decisions.md row 263). It
+// bar grows a strip, a desktop's top bar a pill. It
 // goes by the browser's own flag alone, which is never wrong when it says
 // offline but can say online on a network that carries nothing; nothing is
 // sent to find out.

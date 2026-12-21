@@ -159,7 +159,7 @@ export function suitsByFamily(slugs: readonly string[]): { family: string; entri
 export const hasGlance = (entry: AnyEntry) => (entry.kind === "technique" && (entry.suits?.length ?? 0) > 0) || (entry.glance?.length ?? 0) > 0;
 
 /**
- * The figures a reader comes back for (decisions.md row 237): what a
+ * The figures a reader comes back for: what a
  * technique suits, named with its animal so two shoulders are told apart,
  * then the entry's own glance rows. Nothing to show, nothing drawn.
  */
@@ -323,7 +323,7 @@ export function PracticeList({ entry }: { entry: Entry }) {
 function PagerLink({ entry, place, direction }: { entry: AnyEntry; place: Place; direction: "previous" | "next" }) {
   const number = numberOf(place.chapter, entry.slug);
   return (
-    // A step to the next lesson is sideways, not deeper: it replaces the card, so Back goes up to where the reading began (row 273).
+    // A step to the next lesson is sideways, not deeper: it replaces the card, so Back goes up to where the reading began.
     <Link
       to="/library/$slug"
       params={{ slug: entry.slug }}

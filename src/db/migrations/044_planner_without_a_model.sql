@@ -1,8 +1,8 @@
--- The model's planner goes (decisions.md row 264): the week is planned by the
+-- The model's planner goes: the week is planned by the
 -- household's rules alone (`plan_rule`, 043).
 --
 -- `planner_rule`, the planner guide's statements read out to the model, is
--- dropped: the rules were built afresh rather than converted (row 264), and a
+-- dropped: the rules were built afresh rather than converted, and a
 -- sentence has no rule to become. `ai_setting` loses the `planner` use: its
 -- row, if one was chosen, is deleted and the check narrowed, rebuilt the way
 -- 034 widened it, since SQLite cannot alter a check in place.

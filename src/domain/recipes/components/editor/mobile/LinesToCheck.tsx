@@ -5,7 +5,7 @@ import { checkedRead, useLineSource } from "./LineSource";
 import { FlagDot, ReadLine } from "./ReadLine";
 
 /**
- * What needs a look first on a phone's Check (decisions.md row 208): each line
+ * What needs a look first on a phone's Check: each line
  * the import is unsure of, tapped to see it beside the page it came from. The
  * import is unsure of a food or a unit the library lacks and of a line it read
  * no food from; once none are left it says so, and says nothing for a recipe

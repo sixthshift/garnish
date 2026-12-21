@@ -36,7 +36,7 @@ function unitText(units: readonly Unit[], id: string | null): string {
   return unit.abbreviation !== "" ? unit.abbreviation : unit.name;
 }
 
-/** "250 g, 500 g": the sizes a food is sold in (decisions.md row 184), smallest first, or "" for none. Pure. */
+/** "250 g, 500 g": the sizes a food is sold in, smallest first, or "" for none. Pure. */
 export function packsText(packs: readonly FoodPack[], units: readonly Unit[]): string {
   return [...packs]
     .sort((a, b) => a.quantity - b.quantity)

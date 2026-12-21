@@ -10,7 +10,7 @@ export type UrlSourceProps = {
   onUrlChange: (url: string) => void;
   onFetch: () => void;
   onBack: () => void;
-  /** Paste the recipe instead: the first way on from a failed read (decisions.md row 202). */
+  /** Paste the recipe instead: the first way on from a failed read. */
   onPaste?: () => void;
   /** Set up the Save to Garnish bookmark: offered once a read has failed, after paste, since a blocked site is why it exists. */
   onBookmark?: () => void;

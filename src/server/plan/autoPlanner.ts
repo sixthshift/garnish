@@ -1,5 +1,5 @@
 // The one auto planner over the application database, planning by the
-// household's rules and telling every device with alerts on (decisions.md row 272).
+// household's rules and telling every device with alerts on.
 
 import plan from "../../db/models/plan/repo";
 import planner from "../../db/models/planner/repo";

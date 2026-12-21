@@ -5,7 +5,7 @@ import { guardPops } from "./lib/backStack";
 import { routeTree } from "./routes/tree";
 
 export function getRouter() {
-  // Before the router makes its browser history: an open sheet's Back is caught ahead of the router's own listener (decisions.md row 273).
+  // Before the router makes its browser history: an open sheet's Back is caught ahead of the router's own listener.
   guardPops();
   const router = createRouter({
     routeTree,
@@ -15,7 +15,7 @@ export function getRouter() {
     defaultErrorComponent: RouteError,
     defaultNotFoundComponent: RouteNotFound,
   });
-  // A page already seen keeps what it last loaded when the network fails (decisions.md row 263).
+  // A page already seen keeps what it last loaded when the network fails.
   rememberLoads(Object.values(router.routesById));
   return router;
 }

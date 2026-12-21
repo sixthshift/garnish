@@ -1,5 +1,5 @@
 // How garnish read an ingredient line, as a phone's editor shows it while it is
-// typed (decisions.md row 208): the amount and unit, the food, the note, apart.
+// typed: the amount and unit, the food, the note, apart.
 // A line typed into the box is read by the same parser bulk add reviews it
 // with; a row already in the draft is read from its fields.
 

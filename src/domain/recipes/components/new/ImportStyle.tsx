@@ -81,7 +81,7 @@ export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStylePro
     });
     toast(saveNotice({ existing: false, imageError }));
     guard.release();
-    // The import's card becomes the recipe (decisions.md row 273): Back leaves it for where the import began.
+    // The import's card becomes the recipe: Back leaves it for where the import began.
     await returnTo({ to: "/recipes/$slug", params: { slug } });
   };
 

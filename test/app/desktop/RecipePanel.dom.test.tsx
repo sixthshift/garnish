@@ -1,4 +1,4 @@
-// A desktop's side panel (decisions.md row 206): a recipe link opens the
+// A desktop's side panel: a recipe link opens the
 // recipe beside the page, by the address, so the page stays put; Close and Esc
 // take it off; a phone's same link goes to the recipe's page.
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";

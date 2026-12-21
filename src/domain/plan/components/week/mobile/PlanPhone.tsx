@@ -25,7 +25,7 @@ function scrollToDay(date: string, behavior: ScrollBehavior) {
 }
 
 /**
- * A phone's plan (decisions.md row 208, the Phone half of
+ * A phone's plan (the Phone half of
  * `docs/mockups/desktop.html`): one scrolling page of days, the chosen week
  * and then the next (the loader's `nextDays`), under a header that sticks:
  * the title, the week's arrows and its span, and the week's seven days as

@@ -1,5 +1,5 @@
 // 045_plan_rule_signed_points.sql stores a broken rule's cost as the negative
-// number it counts as (decisions.md row 268): a saved `penalty` of 500 becomes
+// number it counts as: a saved `penalty` of 500 becomes
 // `points` of -500, the rule's other settings kept, and an extra's points and a
 // row from before penalties untouched.
 import { readdirSync, readFileSync } from "node:fs";

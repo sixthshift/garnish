@@ -3,7 +3,7 @@ import { cn } from "@sixthshift/design-system/utils";
 import { type Breakdown, pointsText } from "./fill";
 
 /**
- * How the rules judged one night (decisions.md row 264), plainly: each rule
+ * How the rules judged one night, plainly: each rule
  * that said something, with what it said and its points (a rule broken, what
  * it cost; one kept that gives no points, Kept), and the total. The same in the phone's sheet
  * and the desktop's panel.

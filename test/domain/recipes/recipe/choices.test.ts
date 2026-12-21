@@ -1,4 +1,4 @@
-// A line's alternatives (decisions.md row 199): worked out at the line's
+// A line's alternatives: worked out at the line's
 // amount, the plan's choice among the ones it picks, and the plan varying that
 // choice from one time to the next.
 import { describe, expect, test } from "vitest";

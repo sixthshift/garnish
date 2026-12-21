@@ -26,7 +26,7 @@ export type RestyledStep = { title: string; text: string; summary: string };
  * from 0; `notes` is one note per entry of `rows`. The rows themselves are the
  * author's and the pass never sees their quantities to rewrite, so it can move
  * a row to another part, or reorder it, and say how it is prepared, but not
- * change it (decisions.md row 226): naming a row by number is what makes a
+ * change it: naming a row by number is what makes a
  * changed row impossible rather than merely forbidden.
  */
 export type RestyledPart = {

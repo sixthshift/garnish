@@ -49,7 +49,7 @@ export type StyleRuleId = z.infer<typeof StyleRuleId>;
  * edited or hand-written statement simply has none.
  *
  * Empty at present: the metric statement's caveat is gone, because the check
- * reads a pair as one quantity written twice (decisions.md row 114) rather than
+ * reads a pair as one quantity written twice rather than
  * as two facts, one of which went missing. Pure.
  */
 const NOTES: Record<string, string> = {};

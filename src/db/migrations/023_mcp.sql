@@ -1,4 +1,4 @@
--- The MCP door: the OAuth 2.1 state behind /api/mcp (decisions.md row 181).
+-- The MCP door: the OAuth 2.1 state behind /api/mcp.
 --
 -- garnish has no users, and still has none: what these tables remember is
 -- which *clients* the household let in, and the keys each one holds. A

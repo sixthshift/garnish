@@ -18,7 +18,7 @@ import { MergeDialog } from "../MergeDialog";
 import { dedupeSummaries } from "../settingsLabels";
 
 /**
- * Settings › Library › Tags (decisions.md row 174): the reference table the
+ * Settings › Library › Tags: the reference table the
  * other tabs use, so the tags can be searched, sorted by how many recipes
  * carry them, and the ones nobody uses selected and deleted together. A rename
  * onto a name another tag already has offers to merge into it.
@@ -161,7 +161,7 @@ export const TAG_COLUMNS: DataTableColumn<TagUsage>[] = [
 
 /**
  * The other tag a rename of `editing` to `name` would collide with, by the tag
- * key (decisions.md row 170), or null. Renaming a tag to its own name in
+ * key, or null. Renaming a tag to its own name in
  * another case is a rename, not a clash. Pure.
  */
 export function renameClash(tags: readonly TagUsage[], editing: TagUsage, name: string): TagUsage | null {

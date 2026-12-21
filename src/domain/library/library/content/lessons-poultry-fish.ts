@@ -3,7 +3,7 @@ import type { Entry } from "../entry";
 const MCGEE_MEAT = { work: "mcgee", where: "Chapter 3, Meat" } as const;
 const MCGEE_FISH = { work: "mcgee", where: "Chapter 4, Fish and Shellfish" } as const;
 
-// The lessons chapters 6 and 7 lacked (docs/library-lessons.md, decisions.md row 236).
+// The lessons chapters 6 and 7 lacked (docs/development/library-contents.md#writing-a-lesson).
 export const lessonsPoultryFish: readonly Entry[] = [
   {
     slug: "turkey",

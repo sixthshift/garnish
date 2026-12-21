@@ -1,5 +1,5 @@
 // Export is one recipe at a time, as a document or a Cooklang file; the whole
-// household is a backup (`src/server/backup/`, decisions.md row 131).
+// household is a backup (`src/server/backup/`).
 import recipes from "../../db/models/recipe/repo";
 import { exportedRecipe, toCooklang } from "../../domain/recipes/recipe";
 

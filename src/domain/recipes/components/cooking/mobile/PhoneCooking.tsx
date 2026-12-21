@@ -15,7 +15,7 @@ export type PhoneCookingProps = {
 };
 
 /**
- * A phone's recipe while it is cooked from (decisions.md row 214): the same
+ * A phone's recipe while it is cooked from: the same
  * Ingredients and Method tabs, opening on the method, under the cooking
  * header in place of the photo and the facts; the tab bar steps aside for Ask
  * (or Note) and Finish, held under the thumb.

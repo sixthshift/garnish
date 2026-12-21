@@ -1,6 +1,6 @@
 import type { Entry } from "../entry";
 
-// Chapter 13, Preserving: the lessons the chapter lacked (docs/library-lessons.md, decisions.md row 236).
+// Chapter 13, Preserving: the lessons the chapter lacked (docs/development/library-contents.md#writing-a-lesson).
 export const lessonsPreserving: readonly Entry[] = [
   {
     slug: "drying",

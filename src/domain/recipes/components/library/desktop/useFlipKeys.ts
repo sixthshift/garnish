@@ -20,7 +20,7 @@ export function flipTo(slugs: readonly string[], current: string, step: 1 | -1):
 const ARROWS_TAKEN = '[role="group"], [role="radiogroup"], [role="toolbar"], [role="tablist"], [role="menu"], [role="listbox"], [role="slider"]';
 
 /**
- * While the side panel holds a recipe from the library (decisions.md row 207),
+ * While the side panel holds a recipe from the library,
  * the keys flip through the recipes the wall is showing, in its order: → or j
  * the next, ← or k the one before, and Enter opens the open one's page. Each
  * flip replaces the address rather than adding to it, so Back still closes the

@@ -1,4 +1,4 @@
--- `component` becomes `part`, and every step belongs to one (decisions 48, 49).
+-- `component` becomes `part`, and every step belongs to one.
 --
 -- Two changes, one file, because the second depends on the first:
 --   1. The table and both foreign keys are renamed. `component` collided with

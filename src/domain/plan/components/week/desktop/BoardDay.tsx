@@ -44,7 +44,7 @@ export function BoardDay({
   const past = day.date < today;
   const picked = chosen === day.date;
   const empty = day.entries.length === 0;
-  // A week planned on its own, not yet added: its dinner shows faintly on an empty night (decisions.md row 272).
+  // A week planned on its own, not yet added: its dinner shows faintly on an empty night.
   const suggestion = useSuggested()[day.date];
   const { weekday, day: dayOfMonth } = dayParts(day.date);
   const name = dayName(day.date);

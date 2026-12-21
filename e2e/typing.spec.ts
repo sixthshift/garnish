@@ -1,5 +1,5 @@
 // What is typed the moment a page opens is kept. The server sends only the
-// shell and the browser draws the page (decisions.md row 169), so there is no
+// shell and the browser draws the page, so there is no
 // server-drawn field to type into before React owns it. When the server drew
 // the whole page, typing in the moment before hydration finished was replayed
 // as a change, failed the hydration (React #418), and redrew the form blank.

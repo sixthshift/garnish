@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isTimeZone, zonedHour, zonedInstant } from "../../../lib/dates";
 import { shiftDate, weekday } from "./history";
 
-// Planning on its own (decisions.md row 272): once a week, on a day and at a
+// Planning on its own: once a week, on a day and at a
 // time the household sets, in its own time zone, next week's empty nights are
 // planned by its rules and kept as a suggestion until the household adds them.
 // When that is, and which week it plans. Pure: the clock is passed in.

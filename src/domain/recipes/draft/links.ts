@@ -13,8 +13,7 @@ export function unionLinks(steps: readonly DraftStep[]): string[] {
 }
 
 /**
- * The recipe's ingredient rows `step` links, in link order, from any part
- * (decisions.md row 228); a link naming no row of the recipe is skipped. Pure.
+ * The recipe's ingredient rows `step` links, in link order, from any part; a link naming no row of the recipe is skipped. Pure.
  */
 export function linkedIngredients(draft: Pick<RecipeDraft, "parts">, step: DraftStep): DraftIngredient[] {
   const rows = draft.parts.flatMap((part) => part.ingredients);
@@ -77,7 +76,7 @@ export function unlinkIngredient<P extends { steps: DraftStep[] }>(part: P, ingr
 /**
  * The draft with the step-ingredient matcher run over part `pi`: every step with no
  * links gets the ingredients named in its text, its own part's first and then
- * the rest of the recipe's (decisions.md row 228), and a step that already
+ * the rest of the recipe's, and a step that already
  * links something is left alone. `filled` counts the steps that gained links,
  * which is what the button reports. Pure.
  */

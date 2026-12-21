@@ -1,4 +1,4 @@
-// The recipe page cooked from (decisions.md row 214): one header line in
+// The recipe page cooked from: one header line in
 // place of the bars and the left page, tonight's changes drawn in place, and
 // Finish to the review; and the review itself.
 import { afterEach, expect, test, vi } from "vitest";

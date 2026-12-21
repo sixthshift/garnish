@@ -1,4 +1,4 @@
-// The app's history as a short pile of cards (decisions.md row 273). The
+// The app's history as a short pile of cards. The
 // router numbers every entry it writes (`__TSR_index`, 0 for the first entry
 // of the visit), which is a card's depth. Two things are added here, beneath
 // the router and without its knowing:

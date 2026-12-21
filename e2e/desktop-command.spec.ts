@@ -1,4 +1,4 @@
-// A desktop's command bar (decisions.md row 207): a recipe's name and a day,
+// A desktop's command bar: a recipe's name and a day,
 // typed anywhere, puts it on that day's plan; anything else goes on the list.
 import { createRecipe, expect, test, unique } from "./fixtures";
 

@@ -1,4 +1,4 @@
-// Shopping on a phone, in the shop (decisions.md row 208): the meals as chips
+// Shopping on a phone, in the shop: the meals as chips
 // that narrow the list to one dish, big rows that a tap or a swipe right puts
 // in the trolley, a swipe left onto the row's own Delete, and the trolley as a
 // bar at the foot that opens a sheet to take a line back out or clear it.

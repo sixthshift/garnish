@@ -26,7 +26,7 @@ export const test = base.extend<Fixtures>({
     expect(errors, "the page logged errors").toEqual([]);
   },
   // The server sends the shell and the browser draws the page once the
-  // route's chunk and its loader data arrive (decisions.md row 169). A quiet
+  // route's chunk and its loader data arrive. A quiet
   // network means both are in, so a spec starts from the page as a person
   // would see it settled. typing.spec.ts is the one that types early on purpose.
   open: async ({ page }, use) => {
@@ -56,7 +56,7 @@ export async function createRecipe(
   await open("/recipes/new?source=manual");
   await page.getByRole("textbox", { name: "Name" }).fill(recipe.name);
   await page.getByRole("textbox", { name: "Servings" }).fill(String(recipe.servings));
-  // The editor is the recipe page's shape (decisions.md row 211): the ingredients and the method in their own columns, or on
+  // The editor is the recipe page's shape: the ingredients and the method in their own columns, or on
   // a phone their own tabs.
   const ingredients = page.getByRole("region", { name: "Ingredients" });
   await ingredients.getByRole("textbox", { name: "New ingredients" }).fill(recipe.ingredients.join("\n"));

@@ -43,7 +43,7 @@ function Choices({
 }
 
 /**
- * Every layer of what a recipe is, to set in one go (decisions.md row 209): a
+ * Every layer of what a recipe is, to set in one go: a
  * section a layer, each value a toggle, any number pressed. A sheet from the
  * bottom on a phone and a dialog on a desktop, as `Modal` is. Nothing is
  * written until it closes, by Done or otherwise, and then once, with every

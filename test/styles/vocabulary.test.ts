@@ -2,8 +2,7 @@
 // purpose — a consuming app may add its own in CSS — so a value the library
 // never styled, or has since removed, still type-checks and renders as the
 // neutral floor. Design system 0.9 removed Button's `link` variant and Badge's
-// `muted` intent, and garnish kept rendering both, unstyled, for ten days
-// (decisions.md row 180). This holds every literal `variant` and `intent` on a
+// `muted` intent, and garnish kept rendering both, unstyled, for ten days. This holds every literal `variant` and `intent` on a
 // design system component against the CSS that defines them: the library's
 // recipes and intent slots, plus garnish's own theme.
 import { readdirSync, readFileSync } from "node:fs";

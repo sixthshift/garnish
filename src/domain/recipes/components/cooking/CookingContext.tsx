@@ -4,7 +4,7 @@ import type { AdjustmentMark } from "../../cooking";
 import type { Recipe } from "../../recipe";
 
 /**
- * What the page knows while it is cooked from (decisions.md row 214): the
+ * What the page knows while it is cooked from: the
  * step being cooked, and each row tonight has changed with what it read
  * before. Absent when the page is not cooking, so a row reads it and draws
  * nothing extra.

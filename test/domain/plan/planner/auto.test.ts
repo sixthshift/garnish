@@ -1,4 +1,4 @@
-// Planning on its own (decisions.md row 272): when the set hour is, in the
+// Planning on its own: when the set hour is, in the
 // household's zone, and which week a run plans.
 import { expect, test } from "vitest";
 import { type AutoPlan, dueWeek, localTime, mondayAfter, nextRun, previousRun } from "../../../../src/domain/plan/planner";

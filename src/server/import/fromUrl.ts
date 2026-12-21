@@ -1,5 +1,4 @@
-// A web page read and saved with nobody to review it: what the MCP connector's import_recipe does
-// (decisions.md row 235). The same sequence as the import screen up to Check, then the save a
+// A web page read and saved with nobody to review it: what the MCP connector's import_recipe does. The same sequence as the import screen up to Check, then the save a
 // whole-library import makes: the rules' reading, the steps a page's groups place, the model's sort
 // and its reading of what the recipe is when one is configured, every row's proposal taken.
 
@@ -67,7 +66,7 @@ export async function importFromUrl(url: string, deps: { importer: Importer; mod
   if (describing !== null && description === null) notes.push(DESCRIBE_NOTE);
 
   const rows = reviewRows(review.ingredientLines(found.recipe), vocabulary);
-  // With no model nothing is guessed: every layer and the tags are the household's to set (decisions.md row 275).
+  // With no model nothing is guessed: every layer and the tags are the household's to set.
   const scraped = { ...found.recipe, facets: description?.facets ?? noFacets(), tags: description?.tags ?? [] };
   const saved = saveRead({ scraped, sourceUrl: found.url, rows, ownTags: false }, vocabulary);
   const imageKept = await keepImage(saved.recipe.id, found.recipe.image);

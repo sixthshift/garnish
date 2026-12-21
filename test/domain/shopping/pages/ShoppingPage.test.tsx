@@ -1,5 +1,5 @@
 // The shopping list page (M31.4): what `ShoppingListView` renders on a phone
-// (decisions.md row 208) for a list grouped by aisle, the dishes under each
+// for a list grouped by aisle, the dishes under each
 // line, the meals as chips, the trolley that ticked lines leave the aisles for,
 // and the empty state — plus the route end to end, loader and all, against a
 // temp DATA_DIR. The phone's presses are in ShoppingList.dom.test.tsx.
@@ -95,7 +95,7 @@ describe("grouping", () => {
   });
 });
 
-describe("the row (row 187)", () => {
+describe("the row", () => {
   test("no expanding part: the line, the dishes under it, and a remove for each way of pointing", () => {
     const html = render([
       item({
@@ -121,7 +121,7 @@ describe("the row (row 187)", () => {
   });
 });
 
-describe("the trolley (row 208)", () => {
+describe("the trolley", () => {
   test("ticked lines leave the aisles for a bar at the foot that says how many are in the trolley", () => {
     const html = render([item({ quantity: 3, food: lemons, ticked: true }), item({ quantity: 250, unit: gram, food: butter })]);
     const headings = [...html.matchAll(/data-testid="shopping-group"[^>]*>.*?<h2[^>]*>([^<]+)</g)].map((match) => match[1]);
@@ -145,7 +145,7 @@ describe("the trolley (row 208)", () => {
   });
 });
 
-describe("the meal chips (row 208)", () => {
+describe("the meal chips", () => {
   const TART = "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1";
   const tart = { id: "5a5a5a5a-5a5a-4a5a-8a5a-000000000001", recipeId: TART, recipeName: "Lemon tart", partName: "Mon 26 Oct", planDate: "2026-10-26" };
   const soup = { id: "5a5a5a5a-5a5a-4a5a-8a5a-000000000002", recipeName: "Soup", partName: "Wed 28 Oct", planDate: "2026-10-28" };
@@ -188,7 +188,7 @@ describe("the meal chips (row 208)", () => {
   });
 });
 
-describe("pack sizes (row 184)", () => {
+describe("pack sizes", () => {
   const each = { foodId: lemons.id, quantity: 1, unitId: null };
   const block250 = { id: "7a7a7a7a-7a7a-4a7a-8a7a-000000000001", foodId: butter.id, quantity: 250, unitId: gram.id };
   const block500 = { id: "7a7a7a7a-7a7a-4a7a-8a7a-000000000002", foodId: butter.id, quantity: 500, unitId: gram.id };

@@ -1,4 +1,4 @@
-// The tags an import may put on a recipe it reads from a page (decisions.md row 275): only those the
+// The tags an import may put on a recipe it reads from a page: only those the
 // household already has. A recipe site's keywords are written for search engines, not a household's
 // shelves, so an import never makes a tag; the model chooses among the household's own, and without
 // one the household tags the recipe itself.

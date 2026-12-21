@@ -47,7 +47,7 @@ describe("bun pin", () => {
   const version = fromImage(froms[0]!).split(":")[1]!;
   const [major, minor] = version.split(".").map(Number);
 
-  test("is Bun 1.4 or newer (decisions.md row 32)", () => {
+  test("is Bun 1.4 or newer", () => {
     expect(major).toBe(1);
     expect(minor).toBeGreaterThanOrEqual(4);
   });
@@ -71,7 +71,7 @@ describe("runtime contract", () => {
     expect(lines).toContainEqual(expect.stringMatching(/^ENV\s.*\bCLAUDE_CODE_EXECUTABLE=\/usr\/local\/bin\/claude\b/));
   });
 
-  test("carries the import's headless browser, and names it (decisions.md row 202)", () => {
+  test("carries the import's headless browser, and names it", () => {
     expect(lines).toContainEqual(
       expect.stringMatching(
         /^RUN\s+apt-get update\s+&&\s+apt-get install -y --no-install-recommends chromium-headless-shell\s+&&\s+rm -rf \/var\/lib\/apt\/lists\/\*$/
@@ -95,7 +95,7 @@ describe("runtime contract", () => {
     expect(lines).toContainEqual(expect.stringMatching(/^EXPOSE\s+9988$/));
   });
 
-  test("runs without the JIT, for memory (decisions.md row 188)", () => {
+  test("runs without the JIT, for memory", () => {
     expect(lines).toContainEqual(expect.stringMatching(/^ENV\s.*\bBUN_JSC_useJIT=0\b/));
   });
 

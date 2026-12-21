@@ -6,8 +6,7 @@ const subscribe = () => () => {};
  * False while React is hydrating server HTML (and on the server), true from the
  * render after, and true at once for anything mounted later. For markup that
  * must not depend on the address or the browser until the page is the
- * browser's: the server sends one shell for every address
- * (decisions.md row 169).
+ * browser's: the server sends one shell for every address.
  */
 export function useHydrated(): boolean {
   return useSyncExternalStore(

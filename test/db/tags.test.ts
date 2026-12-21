@@ -90,7 +90,7 @@ test("merging a tag into itself is a no-op that returns it unchanged", () => {
   expect(repo.list()).toEqual([weeknight]);
 });
 
-// The house rule (decisions.md row 170) is applied where every tag is finally stored.
+// The house rule is applied where every tag is finally stored.
 test("create, update and findOrCreate store the name in sentence case", () => {
   const thai = repo.create({ name: "  thai " });
   expect(thai).toMatchObject({ name: "Thai", slug: "thai" });

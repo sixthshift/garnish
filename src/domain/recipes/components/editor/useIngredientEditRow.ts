@@ -121,7 +121,7 @@ export function useIngredientEditRow({ ingredient, path, label, units, errors, d
     setParseBusy(true);
     setParseError(null);
     try {
-      // A new food or unit is a placeholder by name, made when the recipe is saved (decisions.md row 203).
+      // A new food or unit is a placeholder by name, made when the recipe is saved.
       const made = placeholders([parseReview]);
       const patch = parsedRowPatch(parseReview, made.foods, made.units);
       if (patch !== null) {

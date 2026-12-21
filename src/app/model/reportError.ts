@@ -1,5 +1,4 @@
-// Errors the browser catches, sent back to the server to be written down
-// (decisions.md row 166). Without this, an error view's message is the only
+// Errors the browser catches, sent back to the server to be written down. Without this, an error view's message is the only
 // trace of a failure the server never saw — a render, a chunk that would not
 // load — and it is gone when the tab closes.
 

@@ -40,7 +40,7 @@ export function updateIngredient(draft: RecipeDraft, pi: number, ii: number, pat
 
 /**
  * The draft with no step linking `ingredientId`. A step may link a row of any
- * part (decisions.md row 228), so a deleted row goes out of every part's step
+ * part, so a deleted row goes out of every part's step
  * links, in the draft, before save. An id-less row (never saved, never
  * linked) is a no-op. Pure.
  */
@@ -68,7 +68,7 @@ export function removeIngredient(draft: RecipeDraft, pi: number, ii: number): Re
  * at `toIndex`, which is clamped to that part's length — so the default,
  * `Infinity`, appends. The same part, or an out-of-range index, returns a
  * copy unchanged. The steps that linked it still do: a step may link a row of
- * any part (decisions.md row 228). Pure.
+ * any part. Pure.
  */
 export function moveIngredientTo(draft: RecipeDraft, fromPi: number, ii: number, toPi: number, toIndex = Number.POSITIVE_INFINITY): RecipeDraft {
   if (fromPi === toPi || !inRange(draft, fromPi, ii) || !inRange(draft, toPi)) return { ...draft, parts: draft.parts.slice() };

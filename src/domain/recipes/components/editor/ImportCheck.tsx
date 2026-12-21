@@ -1,4 +1,4 @@
-// Check, the import's stage in the editor (decisions.md row 203): what the read
+// Check, the import's stage in the editor: what the read
 // has to say at the top, and the lines it still asks about, each with Add, Pick
 // or Keep as text.
 

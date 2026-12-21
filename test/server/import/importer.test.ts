@@ -70,7 +70,7 @@ describe("createImporter", () => {
     expect((caught as Error).message).toMatch(/rate-limited/);
   });
 
-  test("a key but no import model selected is unavailable, says where to choose one, and sends nothing (row 217)", async () => {
+  test("a key but no import model selected is unavailable, says where to choose one, and sends nothing", async () => {
     process.env.AI_API_KEY = "k";
     delete chosen.import;
     const fetcher = fakeFetch(["", 500], [completion(answer), 200]);
@@ -95,7 +95,7 @@ describe("createImporter", () => {
   });
 });
 
-describe("with no model configured (decisions.md row 203)", () => {
+describe("with no model configured", () => {
   test("a pasted page is read by the rules, and the absent model is never asked", async () => {
     const ai = { ...fakeAi(answer), configured: () => false };
     const importer = createImporter(async () => new Response("unused"), ai);
@@ -113,7 +113,7 @@ describe("with no model configured (decisions.md row 203)", () => {
   });
 });
 
-test("a pasted page whose recipe card placed everything is not sent to the model (decisions.md row 204)", async () => {
+test("a pasted page whose recipe card placed everything is not sent to the model", async () => {
   const ai = fakeAi(answer);
   const importer = createImporter(async () => new Response("unused"), ai);
   const node = {

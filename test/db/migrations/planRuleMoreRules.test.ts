@@ -1,5 +1,4 @@
-// 046_plan_rule_more_rules.sql widens plan_rule's types for the two new rules
-// (decisions.md row 269): the rows there were stay as they were, and a
+// 046_plan_rule_more_rules.sql widens plan_rule's types for the two new rules: the rows there were stay as they were, and a
 // `disliked` or `leftovers` row can be written.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

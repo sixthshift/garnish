@@ -1,4 +1,4 @@
-// A recipe card's ingredient groups (decisions.md row 204): WP Recipe Maker's
+// A recipe card's ingredient groups: WP Recipe Maker's
 // markup read, laid over the JSON-LD's lines by count and checked by name, and
 // a main body's steps placed in the parts whose ingredients they name. The
 // pages are trimmed to the shapes four sites drew on 2026-11-06.

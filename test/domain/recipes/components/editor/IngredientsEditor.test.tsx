@@ -137,7 +137,7 @@ describe("parseQuantity", () => {
     ["5-", { quantity: null, quantityMax: null }],
     ["5-x", { quantity: null, quantityMax: null }],
     ["", { quantity: null, quantityMax: null }],
-  ])("parseQuantityRange(%j) (decisions.md row 220)", (text, expected) => {
+  ])("parseQuantityRange(%j)", (text, expected) => {
     expect(parseQuantityRange(text)).toEqual(expected);
   });
 
@@ -453,7 +453,7 @@ describe("IngredientsEditor", () => {
     expect(html.match(/aria-label="Ingredient \d actions"/g)).toHaveLength(2);
   });
 
-  test("a desktop reads each line back as the recipe page shows it, a button that opens it in place; the rest is in the row's menu (decisions.md row 211)", () => {
+  test("a desktop reads each line back as the recipe page shows it, a button that opens it in place; the rest is in the row's menu", () => {
     const html = render(<IngredientsEditor draft={tart()} pi={0} units={units} onChange={() => {}} />);
     expect(html).toContain(">Add ingredient<");
     expect(html.match(/aria-label="Edit ingredient \d"/g)).toHaveLength(2);
@@ -704,7 +704,7 @@ describe("ingredientSummary", () => {
 });
 
 describe("IngredientsEditor at both widths", () => {
-  test("a phone gets a one-line summary with a chevron, read apart; a desktop the same line, opening in place (decisions.md rows 208, 211)", () => {
+  test("a phone gets a one-line summary with a chevron, read apart; a desktop the same line, opening in place", () => {
     const html = render(<IngredientsEditor draft={tart()} pi={0} units={units} onChange={() => {}} />, "mobile");
 
     // Phone: one tappable line per row, and no inline fields.
@@ -1045,7 +1045,7 @@ describe("Enter on the row's last field (M21.4)", () => {
   });
 });
 
-// --- A deleted row leaves every step's links; a moved one keeps them (decisions.md row 228)
+// --- A deleted row leaves every step's links; a moved one keeps them
 
 /** The tart, with a step in Pastry linking both of its rows and a step in Filling linking its one. */
 function tartWithLinks(): RecipeDraft {
@@ -1060,7 +1060,7 @@ function tartWithLinks(): RecipeDraft {
 
 const stepLinksOf = (draft: RecipeDraft, pi: number) => draft.parts[pi]!.steps.map((step) => step.ingredientIds ?? []);
 
-describe("removeIngredient clears the row's links, and moveIngredientTo keeps them (decisions.md row 228)", () => {
+describe("removeIngredient clears the row's links, and moveIngredientTo keeps them", () => {
   test("deleting a row removes it from every step of its part", () => {
     const draft = tartWithLinks();
     const [flour, butter] = draft.parts[0]!.ingredients.map((row) => row.id!);

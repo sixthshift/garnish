@@ -29,7 +29,7 @@ export const recipeNew = createRoute({
   path: "new",
   validateSearch: NewRecipeSearch,
   // The chooser is a place and keeps the phone tab bar; a source stage, the
-  // review, Style and the form are a task with its own Back (decision 143).
+  // review, Style and the form are a task with its own Back.
   staticData: { hideNav: (search) => search.source !== undefined },
   // A share lands here as `?url=` or `?text=` (or both, or a title alone).
   // Whichever field holds the address, the page sees one shape: the URL
@@ -42,8 +42,7 @@ export const recipeNew = createRoute({
   },
   loader: async (): Promise<NewRecipeData> => {
     // Whether the AI rung can run is asked here rather than in the component,
-    // so the chooser never flashes an option that is about to disappear
-    //. A failed ask is "not installed": the other rungs still work.
+    // so the chooser never flashes an option that is about to disappear. A failed ask is "not installed": the other rungs still work.
     const [units, tags, ai] = await Promise.all([listUnits({ data: {} }), listTags({ data: {} }), aiAvailable().catch(() => ({ available: false }))]);
     return { units, tags, aiAvailable: ai.available };
   },

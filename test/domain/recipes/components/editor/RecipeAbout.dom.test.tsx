@@ -1,5 +1,4 @@
-// What a recipe is, in the editor where the recipe page shows it (decisions.md
-// row 211): how it is cooked and its course, cuisine and the rest are kept in
+// What a recipe is, in the editor where the recipe page shows it: how it is cooked and its course, cuisine and the rest are kept in
 // the draft and written with Save, never on their own as the page writes them.
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

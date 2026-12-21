@@ -1,4 +1,4 @@
--- The household's staples are on hand (decisions.md row 175): salt and
+-- The household's staples are on hand: salt and
 -- pepper, white and caster sugar, the cooking oils and ice reach a shopping
 -- list already ticked, as water and "salt and pepper" did from the seed. The
 -- seed flags them for a new database; this flags them in one made before it.

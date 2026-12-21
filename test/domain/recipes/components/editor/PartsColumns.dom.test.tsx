@@ -1,5 +1,4 @@
-// The recipe's parts split as the recipe page splits them (decisions.md row
-// 211): every part's ingredients in one column, every part's steps in the
+// The recipe's parts split as the recipe page splits them: every part's ingredients in one column, every part's steps in the
 // next, a part named, moved and removed where its steps are.
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

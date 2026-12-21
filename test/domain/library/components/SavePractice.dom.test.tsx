@@ -1,4 +1,4 @@
-// A practice recipe's "Save to my recipes" (decisions.md row 236): pressed, it saves through the
+// A practice recipe's "Save to my recipes": pressed, it saves through the
 // server's import save and links to the recipe made; one saved before is named instead.
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

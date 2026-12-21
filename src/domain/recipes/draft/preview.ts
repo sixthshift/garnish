@@ -25,8 +25,7 @@ function rowOf(row: DraftIngredient, id: string): Ingredient {
 }
 
 /**
- * The draft as the recipe it will be saved as, for the editor's live preview
- * (decisions.md row 207): every field the save would default filled in, and a
+ * The draft as the recipe it will be saved as, for the editor's live preview: every field the save would default filled in, and a
  * row with no id yet given one by its place, so the view can key on it. Unlike
  * `validateDraft` it never refuses: a recipe with no name yet is still worth
  * looking at while it is typed. The server's slug and timestamps are blank. Pure.

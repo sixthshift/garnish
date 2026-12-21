@@ -1,4 +1,4 @@
-// The history as a pile of cards (decisions.md rows 273, 274), pressed as a
+// The history as a pile of cards, pressed as a
 // person presses Back: a place's root is the bottom of the pile with nothing
 // under it, going deeper adds a card, a finished task leaves no card behind
 // it, a change of view replaces its card, and an open sheet is a card of its

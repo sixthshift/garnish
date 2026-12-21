@@ -1,4 +1,4 @@
-// The command bar's reading of what was typed (decisions.md row 207): a day at
+// The command bar's reading of what was typed: a day at
 // the end plans, anything else adds to the shopping list, and the words match
 // recipes and places.
 import { describe, expect, test } from "vitest";

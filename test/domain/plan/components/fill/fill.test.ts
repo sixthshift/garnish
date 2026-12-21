@@ -1,4 +1,4 @@
-// Plan the week's choices as the page holds them (M54.7, decisions.md row 264).
+// Plan the week's choices as the page holds them (M54.7).
 import { expect, test } from "vitest";
 import {
   breakdown,

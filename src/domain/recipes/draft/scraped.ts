@@ -13,7 +13,7 @@ import { tagsFromNames } from "./vocabulary";
 /**
  * `part` with `suggestLinks` run over its steps, so an imported
  * recipe arrives with its links filled for review: its own rows first, then
- * `elsewhere`, the other parts' (decisions.md row 228). `suggestLinks` needs an
+ * `elsewhere`, the other parts'. `suggestLinks` needs an
  * id on every row to name it in a link; the scraper's rows already carry
  * one (`newStep`, `reviewedIngredient`), but a fresh id is given here too,
  * defensively, rather than trusting that.

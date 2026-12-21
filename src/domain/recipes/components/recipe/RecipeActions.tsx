@@ -79,7 +79,7 @@ export function RecipeActions({ recipe, aiAvailable = false, className }: Recipe
     try {
       await mutate(() => deleteRecipe({ data: { id: recipe.id } }));
       toast({ intent: "success", title: `${recipe.name} deleted` });
-      // Back to the list if that is where it was opened from, else in its place: never back onto the deleted recipe (row 273).
+      // Back to the list if that is where it was opened from, else in its place: never back onto the deleted recipe.
       await returnTo({ to: "/recipes" });
     } catch (error) {
       toastError("Could not delete recipe", error);

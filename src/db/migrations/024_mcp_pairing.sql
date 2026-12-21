@@ -1,4 +1,4 @@
--- The MCP pairing code (decisions.md row 181): what the consent page asks for
+-- The MCP pairing code: what the consent page asks for
 -- before it lets a client in, in place of a passphrase set in the environment.
 --
 -- One row, made the first time anything asks for it, so there is nothing to

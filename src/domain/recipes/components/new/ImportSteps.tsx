@@ -1,6 +1,6 @@
 import { Steps } from "@sixthshift/design-system/steps";
 
-/** The stages an import goes through: Style only when a model is there to rewrite the steps (decisions.md row 203). */
+/** The stages an import goes through: Style only when a model is there to rewrite the steps. */
 const WITH_MODEL = ["Source", "Check", "Style", "Save"] as const;
 const WITHOUT_MODEL = ["Source", "Check", "Save"] as const;
 

@@ -28,7 +28,7 @@ export type RecipeDraft = {
   performTime: number | null;
   sourceUrl: string | null;
   favourite: boolean;
-  /** What it is, layer by layer (row 209): carried through an edit, set on the recipe page. */
+  /** What it is, layer by layer: carried through an edit, set on the recipe page. */
   facets: Facets;
   notes: DraftNote[];
   tags: Tag[];

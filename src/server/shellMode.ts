@@ -1,4 +1,4 @@
-// Every page request is answered with the shell (decisions.md row 169): the
+// Every page request is answered with the shell: the
 // document, the frame and the pending spinner, with no page drawn and no
 // loader run. The browser draws the page, as it does in Mealie, Tandoor,
 // Sonarr and Radarr.

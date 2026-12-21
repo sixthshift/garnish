@@ -1,4 +1,4 @@
-// A line's alternatives as stored (decisions.md row 199): read by line, and
+// A line's alternatives as stored: read by line, and
 // written with the rest of the recipe. The backup reads and writes them too.
 
 import { asc, inArray } from "drizzle-orm";

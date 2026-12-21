@@ -29,13 +29,13 @@ function oneOf<T>(key: string, fallback: T, values: readonly T[]): Pref<T> {
  * `bootstrapTheme` paints the same value before React runs.
  */
 export const prefs = {
-  /** The home page's recipe grid or list. Unset, a phone reads list instead: see `useViewMode`. */
+  /** The desktop Recipes page's grid or list; only `DesktopLibrary` reads it. Unset, see `useViewMode`. */
   viewMode: oneOf<ViewMode>("garnish.viewMode", "grid", ["grid", "list"]),
   /** The recipe page's ingredients as rows per part, or one list. */
   ingredientMode: oneOf<IngredientMode>("garnish.ingredientMode", "structured", ["structured", "summary"]),
   theme: oneOf<Theme>("theme", "system", ["light", "dark", "system"]),
   // `garnish.shoppingView` (the list by aisle or by meal) is gone: a phone's
-  // list is by aisle, narrowed to a meal by its chips (decisions.md row 208).
+  // list is by aisle, narrowed to a meal by its chips.
   // A device that saved one keeps the key, unread.
 } as const;
 
@@ -54,13 +54,13 @@ export function usePref<T>(pref: Pref<T>): [T, (value: T) => void] {
   return useLocalStorage(pref.key, pref.fallback, pref.isValid);
 }
 
-/** A desktop's layout (decisions.md row 206), where the home page's grid starts when no one has chosen a view. */
+/** A desktop's layout, where the Recipes page's grid starts when no one has chosen a view. */
 export const VIEW_MODE_GRID_QUERY = DESKTOP_MEDIA;
 
 /**
- * The view the home page shows while nothing is stored: a list on a phone,
- * where the grid's tall cards fit two to a screen and the index is for
- * scanning, and the table's grid on a desktop. With no screen to ask (the
+ * The view the Recipes page shows while nothing is stored: the grid on a
+ * desktop, the only layout that reads it. A narrower window would get the
+ * list, though no phone screen reads this preference. With no screen to ask (the
  * server, a test without a window) it is the table's fallback. Read when the
  * hook first renders, so the first paint is already right; a choice, once
  * stored, wins at every width.

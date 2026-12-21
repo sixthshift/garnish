@@ -1,4 +1,4 @@
-// The read as the draft Check opens on (decisions.md row 203): linked where the
+// The read as the draft Check opens on: linked where the
 // library knows a line, a placeholder the save creates where an export names
 // what it lacks, and the raw line, asked about, where the parse could not settle.
 import { describe, expect, test } from "vitest";
@@ -151,7 +151,7 @@ describe("placeholders", () => {
   });
 });
 
-describe("linesToCheck, what a phone's Check puts first (decisions.md row 208)", () => {
+describe("linesToCheck, what a phone's Check puts first", () => {
   const rows = reviewRows(lines, vocabulary);
   const { draft, pending } = importDraft({ scraped, sourceUrl: "https://example.test/tart", rows });
   const quince = draft.parts[0]!.ingredients[1]!.id!;

@@ -1,7 +1,7 @@
 /**
  * The starter foods and aisles every garnish database begins with — the
  * vocabulary an import is read against before the household has added a
- * food of its own (decisions.md row 121). Drawn from the ingredient lines of
+ * food of its own. Drawn from the ingredient lines of
  * some two thousand recipes on Australian and British sites, ranked by how
  * often each food is written, with a US cookbook corpus as a second opinion.
  *

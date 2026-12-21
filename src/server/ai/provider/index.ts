@@ -43,7 +43,7 @@ export function noProvider(problem: string): AiClient {
 }
 
 /**
- * `client` with every question timed and written down (decisions.md row 166):
+ * `client` with every question timed and written down:
  * a line on stdout for each answer, and a recorded error for each failure,
  * naming the provider, the model, what was asked for and how long it took. The
  * error is thrown on unchanged. The one place every model call passes, so the
@@ -97,7 +97,7 @@ export function serverClient(): AiClient {
   };
 }
 
-// Each use's model is the one chosen in Settings › AI (decisions.md row 217).
+// Each use's model is the one chosen in Settings › AI.
 readChosenModels((use) => aiSettings.model(use));
 
 export default withDiagnostics(serverClient());

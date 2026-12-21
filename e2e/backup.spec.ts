@@ -1,6 +1,6 @@
 // A backup downloaded and restored: what was there when it was taken comes
 // back, and what was added after it is gone (a restore replaces, it never
-// merges — CLAUDE.md, decisions.md row 131). This replaces the whole database,
+// merges — CLAUDE.md). This replaces the whole database,
 // which is why the config runs one worker.
 import { join } from "node:path";
 import { createRecipe, expect, test, unique } from "./fixtures";

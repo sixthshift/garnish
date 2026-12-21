@@ -1,4 +1,4 @@
-// Voice in the cooking assistant (decisions.md row 223), pressed: Voice starts it, what is said is asked as typed
+// Voice in the cooking assistant, pressed: Voice starts it, what is said is asked as typed
 // text is and the answer read aloud, Stop ends it, and a browser that cannot listen shows no Voice at all.
 import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

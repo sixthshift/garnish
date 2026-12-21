@@ -28,7 +28,7 @@ export type StepCardProps = {
 
 export function StepCard({ recipeId, step, position, ingredients = [], partId }: StepCardProps) {
   const [done, toggle] = useStepTick(recipeId, step.id);
-  // While the page is cooked from (decisions.md row 214): the first step not
+  // While the page is cooked from: the first step not
   // ticked is the one being cooked, and a step tonight has changed says so.
   const cooking = useCooking();
   const now = cooking !== null && cooking.nowStepId === step.id;
@@ -56,7 +56,7 @@ export function StepCard({ recipeId, step, position, ingredients = [], partId }:
 
   return (
     <li
-      // `cardVariants` rather than the primitive: decision 66 keeps a step in a
+      // `cardVariants` rather than the primitive: a step belongs in a
       // card, but Card renders a `<div>` and a step is an `<li>` in its part's
       // list. Borrowing the recipe keeps the surface identical to every other
       // card — including the `bg-bg-normal` that now lifts it off the base page
@@ -146,7 +146,7 @@ export function StepCard({ recipeId, step, position, ingredients = [], partId }:
                     timer={timer && { text: timer.text, done: timer.done, paused: !timer.done && timer.endsAt === null }}
                     // The strip and the notification at zero name the step, not the duration.
                     onStart={(seconds, matched) => {
-                      // Run again once done, while cooking: evidence the step's time is short, kept for the review (row 214).
+                      // Run again once done, while cooking: evidence the step's time is short, kept for the review.
                       if (timer?.done) cooking?.noteTimer?.(timerAgainNote(position, duration.text, step.text));
                       start({ id, label: step.text.trim() || matched, seconds });
                     }}

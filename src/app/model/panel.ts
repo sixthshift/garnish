@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// A desktop's side panel (decisions.md row 206): what is open in it lives in
+// A desktop's side panel: what is open in it lives in
 // the address, on the root's search, so Back closes it, a link to it opens it,
 // and the page beside it does not move. One thing at a time: opening the next
 // takes its place.

@@ -4,7 +4,7 @@ import type { ShoppingAddition, ShoppingAdditionSource } from "./merge";
 
 /**
  * How much of a line to buy: a range's upper bound, so the household does not
- * run short ("1–2 limes" buys 2; decisions.md row 220), else its amount. Pure.
+ * run short ("1–2 limes" buys 2), else its amount. Pure.
  */
 export function amountToBuy(ingredient: Pick<Ingredient, "quantity" | "quantityMax">): number | null {
   return ingredient.quantity === null ? null : (ingredient.quantityMax ?? ingredient.quantity);

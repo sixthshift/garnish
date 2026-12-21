@@ -1,4 +1,4 @@
-// What a thing said asks of voice itself, rather than of the cooking assistant (decisions.md row 223).
+// What a thing said asks of voice itself, rather than of the cooking assistant.
 import { expect, test } from "vitest";
 import { voiceCommand } from "../../../../../src/domain/recipes/components/cooking/CookingAssistant";
 

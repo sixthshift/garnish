@@ -6,7 +6,7 @@ import { activeTemplate, rulesFrom, type StoredPlanRule } from "./rules";
 import type { PlanRecipe } from "./rules/recipe";
 import { dayOf, type TemplateParams } from "./rules/template";
 
-// A week planned from plain data (decisions.md row 264): the recipes that can
+// A week planned from plain data: the recipes that can
 // be a dinner, the plan's entries and the cook log, and the household's rules,
 // made into the chooser's snapshot and run. The server reads the data and the
 // simulator makes it up; both plan the same way. Pure.
@@ -20,7 +20,7 @@ export type PlanEntryFact = { date: string; meal: Meal | null; recipeId: string 
 export type PlanInput = {
   monday: string;
   today: string;
-  /** The recipes that can be a dinner on their own, already narrowed by course (row 209). */
+  /** The recipes that can be a dinner on their own, already narrowed by course. */
   recipes: readonly PlanRecipe[];
   /** The plan from `HISTORY_DAYS` before today to the week's Sunday. */
   entries: readonly PlanEntryFact[];

@@ -3,7 +3,7 @@ import type { DayTemplate } from "../../../../../domain/plan/planner";
 import { dayChip, WEEKDAY_NAMES } from "./labels";
 
 /**
- * The household's week at a glance (decisions.md row 265): a tile a day, each
+ * The household's week at a glance: a tile a day, each
  * saying what kind of night it is and what it asks ("Weeknight · Under 45
  * min", "Fish or seafood", "Night off · Leftovers"). Pressing one opens the
  * day to edit. Seven across on a desktop; on a phone, four then three, so

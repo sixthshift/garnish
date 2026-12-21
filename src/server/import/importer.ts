@@ -9,7 +9,7 @@ import { createPageRenderer, findChromium } from "./render";
 /** The model port over an AI client: whatever the importer asks, in whatever shape it asks for, of the import's model. */
 export function createModelPort(ai: AiClient = serverAi): Ports["model"] {
   return async ({ prompt, schema, schemaName, timeoutMs }) => {
-    // No model is the app working without one, not a failure to record (decisions.md row 203): a
+    // No model is the app working without one, not a failure to record: a
     // pasted page's HTML is read by the rules, which is what the importer falls back to.
     if (!ai.configured()) throw new ImportError("unavailable", "No model is configured.");
     try {
@@ -31,7 +31,7 @@ export function createImporter(fetcher: Fetcher = fetch, ai: AiClient = serverAi
   return new Importer({ fetchPage: createPageFetcher(fetcher), renderPage, model: createModelPort(ai) });
 }
 
-/** The browser this server renders with, when it has one (decisions.md row 202). */
+/** The browser this server renders with, when it has one. */
 function serverRenderer(): Ports["renderPage"] {
   const chromium = findChromium();
   return chromium === null ? undefined : createPageRenderer(chromium);

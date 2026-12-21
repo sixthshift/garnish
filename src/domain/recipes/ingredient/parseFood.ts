@@ -41,7 +41,7 @@ export function parseFood<F extends FoodCandidate>(rest: string, foods: readonly
 
   const food = best?.food ?? null;
   const foodText = best === null ? head : head.slice(best.length).trim();
-  // A matched food keeps every word the line gave it (decisions.md row 221):
+  // A matched food keeps every word the line gave it:
   // the qualifiers an alias carries ("ripe tomatoes", "lime wedges") and the
   // words after the match ("Thai basil leaves", "chilli sauce or sriracha")
   // lead the note, since the line is shown by the food's own name.

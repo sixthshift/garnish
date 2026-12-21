@@ -1,4 +1,4 @@
-// Plan the week, pressed (decisions.md row 264): the rules' week shown with its
+// Plan the week, pressed: the rules' week shown with its
 // reasons; Swap asks for the night's next best with the others held and steps
 // on when pressed again; Night off judges the week again; Next best week steps
 // through the weeks the server sent; Add writes the dinners, the template's

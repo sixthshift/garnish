@@ -181,7 +181,7 @@ export function LogoIcon({ size, ground = ICON_GROUND, mark, cornerRadius = ICON
 /**
  * The horizontal lockup: mark plus the wordmark in the display face. The app
  * presents its name as Garnish — the capital is the name, not a sentence
- * position. Identifiers keep the lowercase form (decisions.md row 96).
+ * position. Identifiers keep the lowercase form.
  */
 export function Logo({ size, className, style }: LogoMarkProps) {
   return (

@@ -1,4 +1,4 @@
-# garnish — one container, SQLite on a volume. See docs/architecture.md.
+# garnish — one container, SQLite on a volume. See docs/design/architecture.md.
 #
 # Built from the repo root: `docker build -f docker/Dockerfile .`. The build
 # context's ignore file is Dockerfile.dockerignore beside this file. GitHub
@@ -6,7 +6,7 @@
 # every push to main; docker-compose.yml here pulls that image.
 #
 # Bun is pinned to the same version as .devcontainer/Dockerfile; the tag must
-# be Bun 1.4 or newer (docs/decisions.md row 32: 1.3.x cannot parse the built
+# be Bun 1.4 or newer (1.3.x cannot parse the built
 # server). test/docker/dockerfile.test.ts asserts the pin and the contract below.
 
 # --- Stage 1: install and build -------------------------------------------
@@ -17,7 +17,7 @@ WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
-# The Claude Code binary, for AI_PROVIDER=claude-code (decisions.md row 163).
+# The Claude Code binary, for AI_PROVIDER=claude-code.
 # The Agent SDK finds it beside itself in node_modules, which the runtime stage
 # does not have, so it is set aside here and named by CLAUDE_CODE_EXECUTABLE.
 # The install brought the one for this stage's platform; the glibc build, as
@@ -45,8 +45,7 @@ COPY --from=build /app/.output ./.output
 COPY --from=build /usr/local/bin/claude /usr/local/bin/claude
 
 # A headless browser for the import, for a page the plain fetch cannot get:
-# one walled off from a bare fetch, or whose recipe a script draws
-# (decisions.md row 202). The old headless shell rather than full Chromium:
+# one walled off from a bare fetch, or whose recipe a script draws. The old headless shell rather than full Chromium:
 # smaller, and answered where the new headless mode was refused at connect.
 # About 200 MB installed; src/server/import/render.ts finds it by CHROMIUM_PATH.
 RUN apt-get update \
@@ -56,7 +55,7 @@ RUN apt-get update \
 # Boot (src/server.ts) creates DATA_DIR, migrates and seeds before the first
 # request, so migrations run on every start; no separate step is needed.
 # HOST=0.0.0.0 so the Nitro bun preset listens beyond the container loopback.
-# BUN_JSC_useJIT=0 halves the memory under load (decisions.md row 188).
+# BUN_JSC_useJIT=0 halves the memory under load.
 ENV DATA_DIR=/data \
     CLAUDE_CODE_EXECUTABLE=/usr/local/bin/claude \
     CHROMIUM_PATH=/usr/bin/chromium-headless-shell \

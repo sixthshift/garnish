@@ -1,4 +1,4 @@
-// The library and the recipe page at a laptop's size (decisions.md row 207):
+// The library and the recipe page at a laptop's size:
 // the library in three panes (filters, the wall, the side panel) that the
 // arrow keys flip through, and the recipe page as a spread whose steps light
 // up their ingredients.

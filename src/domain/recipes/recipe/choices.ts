@@ -1,5 +1,4 @@
-// The plan's choice among a line's alternatives (decisions.md rows 198 and
-// 199): the line's own food is the default, the alternatives it marks
+// The plan's choice among a line's alternatives: the line's own food is the default, the alternatives it marks
 // `planPicks` are the others, and a plan entry says which one each line
 // takes, as ingredient id to food id.
 

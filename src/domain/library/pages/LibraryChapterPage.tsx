@@ -27,7 +27,7 @@ function either(number: number, direction: "previous" | "next") {
   const chapter = CONTENTS.find((each) => each.number === number);
   if (!chapter) return <span />;
   return (
-    // Sideways to the next chapter: the card is replaced (row 273).
+    // Sideways to the next chapter: the card is replaced.
     <Link to="/library/chapters/$chapter" params={{ chapter: chapter.slug }} replace className="hover:text-fg-normal hover:underline">
       {direction === "previous" ? `‹ ${chapter.number} · ${chapter.title}` : `${chapter.number} · ${chapter.title} ›`}
     </Link>
@@ -35,8 +35,7 @@ function either(number: number, direction: "previous" | "next") {
 }
 
 /**
- * One chapter of the library's contents (`docs/library-contents.md`,
- * decisions.md row 237): its opener (number, title and line, what reading
+ * One chapter of the library's contents (`docs/development/library-contents.md`): its opener (number, title and line, what reading
  * it involves, where to start), then its articles in the order they are
  * read, numbered, each marked a lesson or what kind of reference it is. On a desktop the chapter stands in a column of its own,
  * with the other chapters to step to under it; on a phone it heads the page.

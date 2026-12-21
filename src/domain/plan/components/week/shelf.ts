@@ -4,8 +4,7 @@ import { fitsWeek, type RecipeSummary, sinceMade } from "../../../recipes/recipe
 
 /**
  * The recipes to add from, sorted into four tabs: what a desktop's shelf
- * beside the board and a phone's add sheet both browse (decisions.md rows 207
- * and 208). Outside `desktop/` and `mobile/` because both draw it.
+ * beside the board and a phone's add sheet both browse. Outside `desktop/` and `mobile/` because both draw it.
  */
 export type ShelfTab = "weeknight" | "weekend" | "try" | "all";
 
@@ -18,7 +17,7 @@ export const SHELF_TABS: ReadonlyArray<{ value: ShelfTab; label: string }> = [
 
 /**
  * The recipes on one of the shelf's tabs. Weeknight and Weekend are the week
- * facet the household marked (decisions.md row 219), the longest since made first,
+ * facet the household marked, the longest since made first,
  * since that is the one a week wants next; To try is every recipe never
  * made; All is every recipe by name. Pure.
  */

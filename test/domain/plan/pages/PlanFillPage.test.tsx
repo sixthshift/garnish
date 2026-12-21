@@ -1,4 +1,4 @@
-// Plan the week (decisions.md rows 192 and 264), the route end to end: its loader
+// Plan the week, the route end to end: its loader
 // against a temp DATA_DIR, the clock pinned so "today" is a known day, the
 // household's rules planning the week on the server.
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";

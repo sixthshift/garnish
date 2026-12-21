@@ -1,4 +1,4 @@
-// Where the MCP door is (decisions.md row 181): the addresses it answers on, from the request that
+// Where the MCP door is: the addresses it answers on, from the request that
 // reached it, or from GARNISH_PUBLIC_URL when that is set. Always open; the pairing code is the guard.
 
 type Env = Record<string, string | undefined>;

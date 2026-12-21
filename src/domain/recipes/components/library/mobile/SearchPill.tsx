@@ -36,7 +36,7 @@ export type SearchPillProps = {
 
 /**
  * A phone's search, held at the foot of the screen just above the tab bar
- * where the thumb is (decisions.md row 208), with the filters as a round
+ * where the thumb is, with the filters as a round
  * button beside it carrying how many are set. Sticky rather than fixed, so at
  * the end of the list it settles under the last card instead of over it.
  */

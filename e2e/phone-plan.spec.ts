@@ -1,4 +1,4 @@
-// The plan on a phone (decisions.md row 208): the add sheet of photos that
+// The plan on a phone: the add sheet of photos that
 // stays open for the next, an entry swiped right to the next day by a finger
 // (touch, through the browser's own touch events), one taken off from its
 // menu, the header's day buttons, and the page opening at today.

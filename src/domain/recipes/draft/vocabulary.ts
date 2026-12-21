@@ -60,8 +60,7 @@ export function parseQuantity(text: string): number | null {
 const RANGE_FIELD = /^(.+?)\s*(?:-|–|—|\bto\b)\s*(.+)$/i;
 
 /**
- * A quantity field's text as an amount that may be a range (decisions.md row
- * 220): "5–6", "5-6", "1½ to 2" give both bounds, anything else is
+ * A quantity field's text as an amount that may be a range: "5–6", "5-6", "1½ to 2" give both bounds, anything else is
  * `parseQuantity`'s with no upper bound. Bounds the wrong way round ("6–5")
  * are kept as typed, so the save's validation can say so. A half that does not
  * read leaves no amount, as a field that does not read does. Pure.

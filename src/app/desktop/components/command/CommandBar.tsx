@@ -10,7 +10,7 @@ function isMac(): boolean {
 }
 
 /**
- * The command bar's pill in a desktop's top bar (decisions.md row 207), and
+ * The command bar's pill in a desktop's top bar, and
  * the keys that open it from anywhere: Ctrl K or ⌘ K toggles it, "/" opens it
  * when no field has the keyboard (a "/" typed into a note is a "/"), and no
  * other dialog is up. Esc, the Modal's, closes it.

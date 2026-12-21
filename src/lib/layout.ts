@@ -1,4 +1,4 @@
-// The two experiences (decisions.md row 206): a phone's and a desktop's, each
+// The two experiences: a phone's and a desktop's, each
 // designed on its own and still flowing with the width inside itself (`sm:`,
 // `xl:`, `2xl:`). Expecting's line and its rules, carried over.
 

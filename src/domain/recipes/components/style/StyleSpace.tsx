@@ -29,7 +29,7 @@ export type StyleSpaceProps = {
   saveLabels: Record<Choice, string>;
   /** The buttons before Save: Back, Cancel. */
   secondary?: ReactNode;
-  /** While the rewrite runs, a way past it: an import's "Skip, save as written" (decisions.md row 203). */
+  /** While the rewrite runs, a way past it: an import's "Skip, save as written". */
   skipLabel?: string;
   /** The guide; the server's by default. */
   loadRules?: () => Promise<StyleRule[]>;
@@ -53,7 +53,7 @@ export function saveWarning(check: {
 /**
  * The Style space: the author's recipe and the house style's side by side,
  * one of them chosen whole to save, starting on the house style, with Save
- * naming the one it keeps (decisions.md row 229). Shared by the import, where
+ * naming the one it keeps. Shared by the import, where
  * it comes before Save, and a saved recipe's Style page.
  */
 export function StyleSpace({ parts, run, onSave, saveLabels, secondary, skipLabel, loadRules }: StyleSpaceProps) {

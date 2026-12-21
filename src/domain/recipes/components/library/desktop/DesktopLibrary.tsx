@@ -27,7 +27,7 @@ export type DesktopLibraryProps = {
 };
 
 /**
- * A desktop's library in three panes (decisions.md row 207): the filters down
+ * A desktop's library in three panes: the filters down
  * the left, the wall of photos in the middle, and the recipe a card opens in
  * the side panel beside them (RecipePanel), which the arrow keys flip through.
  * A screen tall, each pane scrolling on its own. The list view stays; the grid

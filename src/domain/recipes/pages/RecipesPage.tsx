@@ -16,9 +16,8 @@ const route = getRouteApi("/recipes/");
 
 /**
  * The library. On a phone two columns of photos under the collections, the
- * search at the foot of the screen and the filters in a sheet (PhoneLibrary,
- * decisions.md row 208); on a desktop three panes, the filters as a column, a
- * wall of photos and the side panel (DesktopLibrary, row 207). Both read and
+ * search at the foot of the screen and the filters in a sheet (PhoneLibrary); on a desktop three panes, the filters as a column, a
+ * wall of photos and the side panel (DesktopLibrary). Both read and
  * write the same search params.
  */
 export function RecipesPage() {
@@ -47,7 +46,7 @@ export function RecipesPage() {
   // Each card's tags, most used first, so its few are the household's main shelves.
   const recipes = useMemo(() => found.map((recipe) => ({ ...recipe, tags: tagsByUse(recipe.tags, tags) })), [found, tags]);
 
-  // Sort, shelf and filters change what the list shows, not where you are: each replaces the card (row 273), so Back leaves the list.
+  // Sort, shelf and filters change what the list shows, not where you are: each replaces the card, so Back leaves the list.
   const onSortChange = (nextSort: SortKey, nextDir: SortDir) => {
     void navigate({
       replace: true,

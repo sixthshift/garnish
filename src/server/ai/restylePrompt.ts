@@ -19,7 +19,7 @@ import { AiError } from "./client";
  * wants every property named, every one required, and no extras. An
  * ingredient is answered by its number and a note, never by its words: the
  * model may move a line to another part and say how it is prepared, but has
- * nothing to rewrite its amount, unit or food with (decisions.md row 226).
+ * nothing to rewrite its amount, unit or food with.
  * `test/server/ai/restyle.test.ts` holds it to the zod schema.
  */
 export const RESTYLE_JSON_SCHEMA = {

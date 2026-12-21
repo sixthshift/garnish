@@ -1,4 +1,4 @@
-// The first rules (M54.3, decisions.md row 264): the week's template, how
+// The first rules (M54.3): the week's template, how
 // overdue a recipe is, and a recipe once a week, judged on their own.
 import { expect, test } from "vitest";
 import {
@@ -275,7 +275,7 @@ test("shared food: what most of the library uses (onion) counts for nothing", ()
   });
 });
 
-// --- More rules (decisions.md row 269) ---------------------------------------
+// --- More rules ---------------------------------------
 
 test("limits: as many as set, each its own rule with its own points; values named count together, and none at all can be asked", () => {
   const limits = [
@@ -318,7 +318,7 @@ test("limits: one stored before there could be several reads as a list of one, i
     params: { limits: [{ layer: "mainIngredient", values: [], max: 3, points: -200, enabled: false }] },
     enabled: true,
   });
-  // A positive penalty from before row 268 reads as its negative points.
+  // A positive penalty from an older release reads as its negative points.
   expect(read.find((r) => r.type === "recent")?.params).toEqual({ weeks: 2, favourites: true, points: -300 });
   // A limit of none needs something named: "no cuisine at all" is not a limit.
   const base = DEFAULT_PLAN_RULES.find((r) => r.type === "cap")!;
@@ -338,7 +338,7 @@ test("rated two or less: its points off, a rating of none or three and up nothin
 });
 
 test("cook extra before leftovers: the night before a leftovers night, a recipe that serves enough", () => {
-  // Thursday is a leftovers night; Saturday is a night off for something else, even one whose line says leftovers (row 270).
+  // Thursday is a leftovers night; Saturday is a night off for something else, even one whose line says leftovers.
   const days = DEFAULT_TEMPLATE.days.map((d, i) =>
     i === 3 ? { ...d, plan: false, text: "Eat up the fridge", leftovers: true } : i === 5 ? { ...d, plan: false, text: "Leftovers at Mum's" } : d
   );
@@ -357,7 +357,7 @@ test("cook extra before leftovers: the night before a leftovers night, a recipe 
   expect((rulesFrom(off).find((r) => r.id === "leftovers") as ScoreRule<PlanRecipe>).judge(curry, wednesday, view())).toBeNull();
 });
 
-test("a night off stored before the leftovers switch is a leftovers night when its line says so (row 270)", () => {
+test("a night off stored before the leftovers switch is a leftovers night when its line says so", () => {
   const days = DEFAULT_TEMPLATE.days.map(({ leftovers: _, ...d }, i) => (i === 3 ? { ...d, plan: false, text: "Leftovers" } : d));
   const [template] = rulesWithDefaults([{ type: "template", params: { days, points: -2000 }, enabled: true, position: 0 }]);
   expect(template?.type === "template" && template.params.days.map((d) => d.leftovers)).toEqual([false, false, false, true, false, false, false]);

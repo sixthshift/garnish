@@ -1,4 +1,4 @@
-// The library on a phone (decisions.md row 231): reached from the tab bar,
+// The library on a phone: reached from the tab bar,
 // searched, a family's cut map pressed through to a cut, and the household's
 // recipes made with it found through its foods.
 import { createRecipe, expect, test, unique } from "./fixtures";
@@ -33,7 +33,7 @@ test("the library is a place on the tab bar: search, a cut map to press, and the
   await expect(page.getByRole("link", { name: "Brisket", exact: true }).first()).toBeVisible();
 });
 
-test("the contents open a chapter, a chapter its articles in order, and a lesson leads on to the next (row 237)", async ({ page, open }) => {
+test("the contents open a chapter, a chapter its articles in order, and a lesson leads on to the next", async ({ page, open }) => {
   await open("/library");
   await page.getByRole("link", { name: /Chapter 5: Meat/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Meat/ })).toBeVisible();

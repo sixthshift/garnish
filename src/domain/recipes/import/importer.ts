@@ -1,3 +1,4 @@
+// See docs/design/import.md for what a model may change and what must survive a failed sort.
 import type { z } from "zod";
 import { checkAgainstAnchor } from "./check";
 import { DESCRIBE_TIMEOUT_MS, type Description, describeFits, describeJsonSchema, describePrompt, parseDescription } from "./describe";
@@ -39,8 +40,7 @@ export type Ports = {
   fetchPage: (url: URL) => Promise<PageResponse>;
   /**
    * Opens the address in a real browser and answers with the page as drawn,
-   * for a page `fetchPage` could not get or found no recipe in (decisions.md
-   * row 202). Absent when the server has no browser; the import then stops
+   * for a page `fetchPage` could not get or found no recipe in. Absent when the server has no browser; the import then stops
    * where the fetch did. Throws as `fetchPage` does.
    */
   renderPage?: (url: URL) => Promise<PageResponse>;
@@ -111,7 +111,7 @@ export class Importer {
   }
 
   /**
-   * What the recipe is, as the model reads it whole (decisions.md row 275):
+   * What the recipe is, as the model reads it whole:
    * its facets from the fixed lists, and those of the household's tags
    * (`knownTags`, by name) that fit. Throws `ImportError` when there is no
    * model or its answer is not one; the caller then leaves every layer empty
@@ -130,7 +130,7 @@ export class Importer {
 
   /**
    * GET the page and read a recipe out of it; when that does not end in a
-   * recipe, open it in a browser and read that (decisions.md row 202). A
+   * recipe, open it in a browser and read that. A
    * fetch that ends in a schema recipe is the answer. A 404 or 410, an
    * address that is not http(s) and a page too large stop at once: a browser
    * would only draw the same page, and a drawn 404 reads as a recipe called
@@ -241,7 +241,7 @@ export class Importer {
     // is handing back its text; only a bare paste can be markup.
     if (anchor === null && looksLikeHtml(body)) {
       const found = extractRecipe(body, sourceUrl);
-      // A page whose own recipe card placed every line and step needs no sort (decisions.md row 204).
+      // A page whose own recipe card placed every line and step needs no sort.
       if (found?.partsFromPage === "complete") return found;
       if (found !== null) {
         try {
@@ -304,7 +304,7 @@ export class Importer {
 }
 
 /**
- * The result with its lines in the household's terms (decisions.md row 227):
+ * The result with its lines in the household's terms:
  * imperial amounts without a metric twin converted and "1 egg + 1 yolk" split,
  * in the recipe and in a rejected answer alike, so Check shows what will be
  * saved. After the anchored read's check, which compares the model's answer to

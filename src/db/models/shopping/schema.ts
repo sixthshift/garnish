@@ -47,7 +47,7 @@ export const shoppingItemSource = sqliteTable(
     servings: real("servings"),
     /** What this source contributed to the line's quantity, in `unitId`. */
     quantity: real("quantity"),
-    /** The unit `quantity` is in; NULL is the line's own (decisions.md row 182). */
+    /** The unit `quantity` is in; NULL is the line's own. */
     unitId: text("unit_id").references(() => unit.id, { onDelete: "set null" }),
     /** The meal plan day that asked for it, YYYY-MM-DD; NULL when it came from anywhere else. */
     planDate: text("plan_date"),

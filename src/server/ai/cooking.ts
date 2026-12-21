@@ -1,5 +1,4 @@
-// The cooking assistant's question and the review's suggestions (decisions.md
-// row 214): one prompt, one answer each, read and checked by the domain
+// The cooking assistant's question and the review's suggestions: one prompt, one answer each, read and checked by the domain
 // (src/domain/recipes/cooking/). Nothing is written here; askCooking and
 // suggestCooking (src/api/rpc/cookingAssistant.ts) keep what is kept.
 
@@ -53,7 +52,7 @@ export async function runAssistant(input: AssistantInput, factor: number, option
 }
 
 /**
- * The review's suggestions (decisions.md row 214): the stored recipe and the
+ * The review's suggestions: the stored recipe and the
  * whole session, asked of the cook model once. Every adjustment taken is in
  * the result whatever the model says. Fails as an `AiError`; the caller falls
  * back to the adjustments alone.

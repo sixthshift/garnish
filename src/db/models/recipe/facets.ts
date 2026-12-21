@@ -3,7 +3,7 @@ import { FACET_LAYERS, type FacetLayer, type Facets, facetsSchema } from "../../
 import type { Db, Executor } from "../../connection/client";
 import { type FACET_LAYER_COLUMN, recipe, recipeFacet } from "./schema";
 
-// A recipe's facets (decisions.md row 209) in `recipe_facet`: read into the
+// A recipe's facets in `recipe_facet`: read into the
 // document's shape, written over whatever was there, and asked of in a filter.
 
 /** A layer as `recipe_facet.layer` spells it. */

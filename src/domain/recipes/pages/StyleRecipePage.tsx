@@ -26,7 +26,7 @@ export function StyleRecipePage() {
   const [confirmingRestore, setConfirmingRestore] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const { returnTo } = useBackStack();
-  // Done or left, the restyle's card gives way to the recipe (row 273).
+  // Done or left, the restyle's card gives way to the recipe.
   const back = () => returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug } });
 
   const save = async (parts: RestyledPart[] | null) => {

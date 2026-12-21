@@ -1,4 +1,4 @@
-// Settings › Backup's restore on this device (decisions.md row 244): the
+// Settings › Backup's restore on this device: the
 // device that chose the restore empties its own notebook queue, memory and
 // storage, silently: there is no "changes were dropped" toast for it.
 import { toastStore } from "@sixthshift/design-system/overlay";

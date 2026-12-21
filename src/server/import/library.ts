@@ -1,4 +1,4 @@
-// A whole Mealie or Tandoor export brought in at once (decisions.md row 201): every recipe saved without a
+// A whole Mealie or Tandoor export brought in at once: every recipe saved without a
 // review, foods and units matched by name and created where nothing matches, recipes already here skipped.
 
 import foods from "../../db/models/food/repo";

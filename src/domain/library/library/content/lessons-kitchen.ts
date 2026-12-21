@@ -1,7 +1,7 @@
 import type { Entry } from "../entry";
 
 // Chapters 1 and 2, How cooking works and The kitchen: the lessons the
-// library lacked (docs/library-lessons.md, the map).
+// library lacked (the map is `CONTENTS` in ../contents.ts; how a lesson is written: docs/development/library-contents.md#writing-a-lesson).
 
 export const lessonsKitchen: readonly Entry[] = [
   {

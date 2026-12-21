@@ -1,4 +1,4 @@
-// The notebook's queue on the device (decisions.md row 262): stored, sent in
+// The notebook's queue on the device: stored, sent in
 // order, kept when the network is not there, and a change made while a flush
 // runs is not lost.
 import { describe, expect, test, vi } from "vitest";
@@ -117,7 +117,7 @@ describe("createNotebookQueue", () => {
   });
 });
 
-describe("a restore since the queue was made (decisions.md row 244)", () => {
+describe("a restore since the queue was made", () => {
   /** A queue over `storage` that last saw generation `seen`, holding one change. */
   function madeUnder(seen: number, storage = memoryStorage(), currentGeneration?: () => Promise<number>) {
     storage.setItem(NOTEBOOK_GENERATION_KEY, String(seen));

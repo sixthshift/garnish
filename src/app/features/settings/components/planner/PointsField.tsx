@@ -3,7 +3,7 @@ import { cn } from "@sixthshift/design-system/utils";
 import { useState } from "react";
 
 /**
- * A rule's points as the signed number they count as (decisions.md row 268):
+ * A rule's points as the signed number they count as:
  * a broken rule's typed with its minus ("-500"), an extra's as it is ("50"),
  * nothing put before either. Whole numbers between `min` and `max`; saved when
  * the field is left or Enter is pressed, not at every keystroke, and anything

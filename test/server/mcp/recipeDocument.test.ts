@@ -46,14 +46,14 @@ test("a line is parsed against the household's foods, by plural or other name to
   expect(report).toEqual({ createdFoods: [], textOnly: [] });
 });
 
-test("no word of a line is lost: a size the household has no unit for and the words after the food stay in the note (row 221)", () => {
+test("no word of a line is lost: a size the household has no unit for and the words after the food stay in the note", () => {
   const input = createRecipeSchema.parse({ name: "Onions", parts: [{ ingredients: ["2 large spring onions, sliced", "1 tbsp spring onion paste"] }] });
   const [first, second] = documentFromMcp(input, vocabulary, null).doc.parts[0]!.ingredients!;
   expect(first).toMatchObject({ quantity: 2, unit: null, food: { id: ONION.id }, note: "large, sliced" });
   expect(second).toMatchObject({ quantity: 1, unit: { id: TBSP.id }, food: { id: ONION.id }, note: "paste" });
 });
 
-test("a line can name its food outright; a name the household doesn't have is refused (row 222)", () => {
+test("a line can name its food outright; a name the household doesn't have is refused", () => {
   const BLACK = food("00000000-0000-4000-8000-0000000000b2", "black peppercorns", null, ["white peppercorns"]);
   const WHITE = food("00000000-0000-4000-8000-0000000000b3", "white peppercorns", null);
   const peppers = { ...vocabulary, foods: [BLACK, WHITE] };
@@ -96,7 +96,7 @@ test("steps get links to the ingredients they mention", () => {
   expect(part.steps![1]!.ingredientIds).toEqual([]);
 });
 
-test("a step links an ingredient another part lists (decisions.md row 228)", () => {
+test("a step links an ingredient another part lists", () => {
   const input = createRecipeSchema.parse({
     name: "Onions",
     parts: [
@@ -108,7 +108,7 @@ test("a step links an ingredient another part lists (decisions.md row 228)", () 
   expect(doc.parts[0]!.steps![0]!.ingredientIds).toEqual([doc.parts[1]!.ingredients![0]!.id]);
 });
 
-test("the week is read, set, and kept by an update that does not send it (row 219)", () => {
+test("the week is read, set, and kept by an update that does not send it", () => {
   const created = parseDocument(
     documentFromMcp(createRecipeSchema.parse({ name: "Laksa", facets: { week: ["weeknight"] }, parts: [{}] }), vocabulary, null).doc
   );
@@ -159,7 +159,7 @@ test("facets are read, set on a create, and merged by layer on an update: a laye
   expect(() => updateRecipeSchema.parse({ facets: { course: ["chutney"] } })).toThrow();
 });
 
-test("a range in a line is kept, and reads back as the same line (decisions.md row 220)", () => {
+test("a range in a line is kept, and reads back as the same line", () => {
   const created = parseDocument(
     documentFromMcp(
       createRecipeSchema.parse({ name: "Onions", parts: [{ ingredients: ["5–6 tbsp spring onions, sliced", "1-2 spring onions"] }] }),

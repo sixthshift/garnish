@@ -1,8 +1,7 @@
 import { FACET_LAYERS, type FacetLayer, type Facets, facetsSchema, noFacets } from "../../recipe";
 
 /**
- * What another app's export says about the recipe's layers (decisions.md rows
- * 209, 275): a Mealie recipe's categories and tags, a Tandoor recipe's
+ * What another app's export says about the recipe's layers: a Mealie recipe's categories and tags, a Tandoor recipe's
  * keywords. Those are the household's own words from that app, so they are
  * read; a web page's labels are not (the model is asked what a page's recipe
  * is, or the household says). A word is matched whole, after case, accents

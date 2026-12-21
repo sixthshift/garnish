@@ -1,4 +1,4 @@
-// Shopping on a desktop is a walk round the shop (decisions.md row 207): the
+// Shopping on a desktop is a walk round the shop: the
 // aisles across the width, a trolley that ticked lines move into, and the
 // list's meals as a key that lights up their lines on hover and keeps them lit
 // on a click.

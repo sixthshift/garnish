@@ -23,7 +23,7 @@ beforeEach(() => {
   window.localStorage.clear();
 });
 
-// A desktop's, where the grid is what nobody has chosen yet (decisions.md rows 146, 206).
+// A desktop's, where the grid is what nobody has chosen yet.
 atDesktop();
 
 test("pressing List view switches every reader of the preference, and it is stored", async () => {

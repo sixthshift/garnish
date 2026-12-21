@@ -1,4 +1,4 @@
-// A desktop's layout (decisions.md row 206): from 1024px the top bar and no
+// A desktop's layout: from 1024px the top bar and no
 // tab bar, every page at a laptop's size with nothing wider than the screen.
 import type { Page } from "@playwright/test";
 import { createRecipe, expect, test, unique } from "./fixtures";

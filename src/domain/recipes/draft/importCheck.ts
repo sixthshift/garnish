@@ -1,4 +1,4 @@
-// The import's read as the draft Check opens on (decisions.md row 203): every
+// The import's read as the draft Check opens on: every
 // line the library already knows is linked, a food or unit the source named and
 // the library lacks is a placeholder the save creates by name, and a line the
 // parse could not settle stays as its raw text, waiting on the household.
@@ -144,7 +144,7 @@ export function checkStatus(draft: RecipeDraft, pending: PendingLines): string {
 }
 
 /**
- * A line Check puts first on a phone (decisions.md row 208), and why. `food`
+ * A line Check puts first on a phone, and why. `food`
  * and `unit` are the pending lines, a food or a unit the library lacks; `text`
  * is a line the read found no food in at all, so it is kept as written.
  * Nothing else the import does is unsure of itself: a matched line is matched.

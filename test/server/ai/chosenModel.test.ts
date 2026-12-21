@@ -1,4 +1,4 @@
-// A use's model: the one selected in Settings › AI, or none — no default (decisions.md row 217).
+// A use's model: the one selected in Settings › AI, or none — no default.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
@@ -58,7 +58,7 @@ test("the cooking assistant's choice survives the table being widened (034_ai_se
   expect(() => db.run("INSERT INTO ai_setting (use, model) VALUES ('planner', 'x')")).toThrow();
   migrate(db, { sources: upTo(43) });
   db.run("INSERT INTO ai_setting (use, model) VALUES ('planner', 'chosen')");
-  // 044 takes the planner's use away again with the model's planner (decisions.md row 264), keeping the others.
+  // 044 takes the planner's use away again with the model's planner, keeping the others.
   migrate(db);
   const settings = aiSettingRepository(db);
   expect(settings.model("cook")).toBe("kept");

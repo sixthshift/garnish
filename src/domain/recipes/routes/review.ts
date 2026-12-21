@@ -11,14 +11,14 @@ import { recipe } from "./recipe";
 export type ReviewData = { recipe: Recipe; session: CookSession | null; suggestions: Suggestion[]; aiAvailable: boolean };
 
 /**
- * The end of cooking (decisions.md row 214): Made this, and tonight's changes
+ * The end of cooking: Made this, and tonight's changes
  * as suggestions to keep in the recipe or leave as tonight's. A task finished
  * with Save, so a phone's tab bar steps aside.
  */
 export const recipeReview = createRoute({
   getParentRoute: () => recipe,
   path: "review",
-  // Another recipe is another page: the router would keep this one mounted and its state seeded from the first recipe (decisions.md row 271).
+  // Another recipe is another page: the router would keep this one mounted and its state seeded from the first recipe.
   remountDeps: ({ params }) => params.slug,
   staticData: { hideNav: true },
   loader: async ({ params }): Promise<ReviewData> => {

@@ -1,5 +1,5 @@
-// Settings › Foods on a phone is a virtual list (decisions.md row 176) filed
-// by letter (row 208): a screenful of the seeded foods is drawn, the alphabet
+// Settings › Foods on a phone is a virtual list filed
+// by letter: a screenful of the seeded foods is drawn, the alphabet
 // down the side jumps through every one of them, and a food opens in a sheet.
 import { expect, test, unique } from "./fixtures";
 
@@ -55,7 +55,7 @@ test("Settings › Foods: add a food, find it by an alias, tap its row to edit i
   await expect(page.getByRole("button", { name: /^almond meal/ })).toHaveCount(0);
 });
 
-test("Settings › Foods: a food no name finds is linked to its library entry by hand, and the link opens the entry (row 233)", async ({ page, open }) => {
+test("Settings › Foods: a food no name finds is linked to its library entry by hand, and the link opens the entry", async ({ page, open }) => {
   const name = unique("Stewing steak").toLowerCase();
   await open("/settings?section=foods");
   await page.getByRole("button", { name: "Add food" }).click();
@@ -82,7 +82,7 @@ test("Settings › Foods: a food no name finds is linked to its library entry by
   await expect(page.getByRole("heading", { level: 1, name: "Chuck" })).toBeVisible();
 });
 
-// A sheet giving way to a dialog in one go (the rename that clashes, offered as a merge) leaves no stray card behind (row 273).
+// A sheet giving way to a dialog in one go (the rename that clashes, offered as a merge) leaves no stray card behind.
 test("Settings › Foods: a rename onto another food's name offers the merge, and cancelling it leaves Back working", async ({ page, open }) => {
   const first = unique("Quince paste a").toLowerCase();
   const second = unique("Quince paste b").toLowerCase();

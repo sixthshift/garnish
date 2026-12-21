@@ -17,7 +17,7 @@ export type ScrapedRecipe = {
   cookMinutes: number | null;
   /** A page's own labels (its category, cuisine and keywords), shown to the model as a hint and never saved as tags; another app's export's tags, which are the household's own. */
   tags: string[];
-  /** The layers another app's export states (`facetsFromWords` over its categories); empty from a page, whose words are not read for them (decisions.md row 275). */
+  /** The layers another app's export states (`facetsFromWords` over its categories); empty from a page, whose words are not read for them. */
   facets: Facets;
   /** At least one part; the unnamed one is the main body. Each owns its ingredient lines, for `parseIngredient`, and its steps. */
   parts: ScrapedPart[];

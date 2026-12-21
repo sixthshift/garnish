@@ -29,7 +29,7 @@ export type PhotoWallProps = {
 };
 
 /**
- * A desktop's library as a wall of photos (decisions.md row 207): columns
+ * A desktop's library as a wall of photos: columns
  * about 220px wide, as many as the width holds, each card the photo with its
  * time on it and the heart, then the name and its first tags. A card opens the
  * recipe in the side panel (RecipeLink), the third pane, and stays outlined

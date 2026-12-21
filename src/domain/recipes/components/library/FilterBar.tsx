@@ -29,7 +29,7 @@ export type FilterBarProps = {
   match: TagMatch;
   foods: readonly string[];
   favourite: boolean;
-  /** The facets asked for, and how many recipes carry each value over the whole library (decisions.md row 209). */
+  /** The facets asked for, and how many recipes carry each value over the whole library. */
   facets: Facets;
   facetCounts: readonly FacetCount[];
   onFacetsChange: (facets: Facets) => void;

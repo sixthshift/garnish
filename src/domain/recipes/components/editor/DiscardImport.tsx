@@ -22,7 +22,7 @@ export function DiscardImportDialog({
   onStay: () => void;
   onDiscard: () => void;
   body?: string;
-  /** Raised by the router's blocker, answering a Back it holds: no Back card of its own (row 273). */
+  /** Raised by the router's blocker, answering a Back it holds: no Back card of its own. */
   blocker?: boolean;
 }) {
   return (

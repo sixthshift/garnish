@@ -47,8 +47,8 @@ describe("ConfirmDialog", () => {
   });
 });
 
-// Phone confirmations (M13.6): "sheet below md, centred above" — same call as
-// decision 44/45. Modal itself never paints server-side (see above), so its
+// Phone confirmations (M13.6): "sheet below md, centred above".
+// Modal itself never paints server-side (see above), so its
 // classnames are not something a static render can assert on; what's
 // checkable without a client renderer is the element ConfirmDialog builds —
 // it must be a bare `Modal` with `size="sm"` and no `align` override, since

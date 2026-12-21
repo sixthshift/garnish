@@ -41,7 +41,7 @@ function fromView(
 }
 
 /**
- * Planning a week (decisions.md rows 192 and 264): the household's rules plan
+ * Planning a week: the household's rules plan
  * every open night, weeknights and weekend, and say why; the household swaps
  * what it doesn't fancy, takes a night off, or steps to the next best week;
  * then the lot is written to the plan and the week added to the shopping
@@ -199,7 +199,7 @@ export function PlanFillPage() {
         toast({ ...weekAddedMessage(result), action: "View list", onAction: () => void router.navigate({ to: "/shopping" }) });
       }
       await router.invalidate();
-      // The task is done: back to the plan, on the week just planned, rather than a card above it (row 273).
+      // The task is done: back to the plan, on the week just planned, rather than a card above it.
       await returnTo({ to: "/plan", search: { week: monday } }, { exact: true });
     } catch (error) {
       toastError("Couldn't plan the week", error);
@@ -222,7 +222,7 @@ export function PlanFillPage() {
       <div className="-mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <Muted as="p">
           {weekLabel(monday)}
-          {/* A week planned on its own opens as it was suggested (decisions.md row 272). */}
+          {/* A week planned on its own opens as it was suggested. */}
           {suggested && which === 0 && " · Suggested by your rules: swap anything, then add it"}
         </Muted>
         <div className="w-[min(12rem,calc(100vw-2rem))]">

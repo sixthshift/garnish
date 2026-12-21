@@ -5,7 +5,7 @@ import { notFoundMiddleware } from "../../server/core/fn";
 // Backup and restore themselves are server routes (`src/app/features/settings/routes/api/`), since a file goes up and down.
 
 /**
- * How many restores the database has had (decisions.md row 244). A device
+ * How many restores the database has had. A device
  * reads it before sending the changes it queued, its shopping ticks or its
  * notebook edits, and drops them when it has changed: they were made against
  * data a restore has since replaced.

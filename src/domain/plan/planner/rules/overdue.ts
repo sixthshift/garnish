@@ -4,7 +4,7 @@ import { daysBetween } from "../history";
 import type { ScoreRule } from "../rule";
 import { lastEatenOn, type PlanRecipe } from "./recipe";
 
-// How overdue a recipe is (decisions.md row 264): the days since it was last
+// How overdue a recipe is: the days since it was last
 // eaten over how often the household wants it, its rhythm. A recipe wanted
 // every 2 weeks and last eaten 3 weeks ago is 1.5; above 1 it is missed,
 // below 1 it is too soon. The days are counted to the week's Monday, not the
@@ -61,7 +61,7 @@ export function rhythmOf(recipe: PlanRecipe, params: OverdueParams, auto: number
  * Pure.
  */
 export function overduePoints(due: number): number {
-  // On a scale of hundreds (row 267): 100 for a dish exactly due, in steps of 25.
+  // On a scale of hundreds: 100 for a dish exactly due, in steps of 25.
   return Math.round(4 * (due <= 1 ? due : 1 + Math.log(due))) * 25;
 }
 

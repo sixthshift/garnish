@@ -625,7 +625,7 @@ describe("linkedIngredients and linkableIngredients", () => {
     expect(names(linkableIngredients(draft, 0, { id: "s", text: "", ingredientIds: [flour!] }))).toEqual(["butter", "water"]);
   });
 
-  test("another part's rows are linked and offered too, after the step's own, named by their part (decisions.md row 228)", () => {
+  test("another part's rows are linked and offered too, after the step's own, named by their part", () => {
     let draft = addPart(pastry(), "Glaze");
     draft = addIngredient(draft, 1);
     draft = updateIngredient(draft, 1, 0, { quantity: 1, food: foodReference({ name: "egg" }) });
@@ -699,7 +699,7 @@ describe("suggestPartLinks and suggestNotice", () => {
     expect(fresh.filled).toBe(2);
   });
 
-  test("a step may be linked to another part's row it names (decisions.md row 228)", () => {
+  test("a step may be linked to another part's row it names", () => {
     let draft = addPart(pastry(), "Glaze");
     draft = addIngredient(draft, 1);
     draft = updateIngredient(draft, 1, 0, { quantity: 1, food: foodReference({ name: "egg" }) });
@@ -795,7 +795,7 @@ describe("StepsEditor ingredient picker (M28.3)", () => {
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Suggest links</);
   });
 
-  test("a part with no ingredients of its own may still suggest links to the recipe's other rows (decisions.md row 228)", () => {
+  test("a part with no ingredients of its own may still suggest links to the recipe's other rows", () => {
     let draft = addPart(pastry(), "To serve");
     draft = addStep(draft, 1, "Dust with the flour.");
     const html = renderToString(<StepsEditor draft={draft} pi={1} onChange={() => {}} />);

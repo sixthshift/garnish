@@ -16,7 +16,7 @@ import { emptyDraft, type PendingLines, type RecipeDraft } from "../draft";
 const route = getRouteApi("/recipes/new");
 
 /**
- * An import in flight (decisions.md row 203): the read as Check opens on it,
+ * An import in flight: the read as Check opens on it,
  * the draft as Check last left it, the lines Check still asks about, a picture
  * picked there, and which stage it is on. `version` remounts Check on a return
  * from Style, so the form opens on the draft as it was handed on.
@@ -33,8 +33,8 @@ export function NewRecipePage() {
   const [imported, setImported] = useState<Imported | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [blank] = useState(emptyDraft);
-  // The editor, on Check or typed by hand, sits beside its preview across a desktop's width (decisions.md row 207); a phone's is one column.
-  // A desktop's editor is the recipe page's three columns, a screen tall and edge to edge (decisions.md row 211): no page around it.
+  // The editor, on Check or typed by hand, sits beside its preview across a desktop's width; a phone's is one column.
+  // A desktop's editor is the recipe page's three columns, a screen tall and edge to edge: no page around it.
   const desktop = useLayout() === "desktop";
 
   const choose = (kind: SourceKind | null) => void navigate({ search: kind === null ? {} : { source: kind }, replace: true });

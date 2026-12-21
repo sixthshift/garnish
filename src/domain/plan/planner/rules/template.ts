@@ -5,7 +5,7 @@ import type { MustRule } from "../rule";
 import { penaltySchema } from "./penalty";
 import type { PlanRecipe } from "./recipe";
 
-// The week's template (decisions.md row 264): what kind of dinner each day of
+// The week's template: what kind of dinner each day of
 // the week is. A day is planned or a night off (with a line to write, such as
 // "Leftovers"); a planned day asks for a weeknight or a weekend recipe and,
 // if the household says so, a facet ("Friday is fish") and a time limit.
@@ -27,7 +27,7 @@ export const dayTemplateSchema = z.object({
   plan: z.boolean().default(true),
   /** What a night off writes on the plan; empty writes nothing. */
   text: z.string().trim().max(60).default(""),
-  /** A night off eaten from the night before's leftovers (decisions.md row 270): the night before favours a recipe that makes enough. */
+  /** A night off eaten from the night before's leftovers: the night before favours a recipe that makes enough. */
   leftovers: z.boolean().default(false),
   week: z.enum(["weeknight", "weekend", "any"]).default("any"),
   facets: z.array(dayFacetSchema).default([]),
@@ -48,7 +48,7 @@ export const DEFAULT_TEMPLATE: TemplateParams = {
   }),
 };
 
-/** Days stored before the leftovers switch (row 270): a night off whose line says leftovers is one. Anything else is left for the schema. Pure. */
+/** Days stored before the leftovers switch: a night off whose line says leftovers is one. Anything else is left for the schema. Pure. */
 export function upgradeTemplateParams(params: unknown): unknown {
   if (typeof params !== "object" || params === null || !Array.isArray((params as { days?: unknown }).days)) return params;
   const days = (params as { days: unknown[] }).days.map((day) => {

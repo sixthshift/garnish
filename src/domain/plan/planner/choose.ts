@@ -2,11 +2,11 @@ import { hash32 as hash } from "../../../lib/lists";
 import type { ChoosableRecipe, MustRule, Night, Rule, ScoreRule, Slot, Snapshot, WeekView } from "./rule";
 import { slotKey } from "./rule";
 
-// The chooser (decisions.md row 264): the best week the rules allow, and the
-// same week every time. Two weeks are compared on the absolute rules first
+// See docs/design/planning.md for why we compare whole weeks.
+// Two weeks are compared on the absolute rules first
 // (a must rule with no penalty: the one that breaks none, or breaks the
 // lowest-placed one, wins); then the one with the higher total of points, a
-// rule with a penalty taking it off for each break (row 267); then a seal
+// rule with a penalty taking it off for each break; then a seal
 // hashed from the week's Monday and its recipes.
 //
 // The search fills the fussiest night first (the one fewest recipes may go

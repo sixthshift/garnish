@@ -12,7 +12,7 @@ import type { HomeData } from "../home";
 export const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  // `/` was the recipe grid until decisions.md row 190: an old link or bookmark
+  // `/` was the recipe grid. An old link or bookmark
   // carrying its filters (`/?tag=weeknight`) goes on to the grid with them.
   beforeLoad: ({ location }) => {
     const filters = Object.fromEntries(Object.entries(location.search as Record<string, unknown>).filter(([key]) => key in RecipeListSearch.shape));

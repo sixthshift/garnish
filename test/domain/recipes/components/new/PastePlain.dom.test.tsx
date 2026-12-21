@@ -1,4 +1,4 @@
-// Plain text pasted with no model (decisions.md row 203): nothing can read it,
+// Plain text pasted with no model: nothing can read it,
 // so Check opens on an empty recipe with the text in the ingredient box, to be
 // sorted by hand. A page's HTML is still read by the rules, model or not.
 import { screen, waitFor } from "@testing-library/react";

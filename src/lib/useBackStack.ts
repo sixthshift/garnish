@@ -58,7 +58,7 @@ async function blocked(router: AppRouter, to: string): Promise<boolean> {
 
 /**
  * Go to one of the app's places (a pillar: the tab bar's or the top bar's)
- * as the bottom of the pile, with nothing under it (decisions.md row 274):
+ * as the bottom of the pile, with nothing under it:
  * every place's root is a starting point, so Back from it leaves the app.
  * A web page cannot delete history, so it steps back to the first entry of
  * the visit and replaces it with the place. Tapping the place you are on

@@ -5,7 +5,7 @@ import type { Recipe } from "../recipe";
 import { fitsRecipe } from "./adjust";
 import { type AdjustmentInput, adjustmentInputSchema, type CookMessage } from "./session";
 
-// The cooking assistant (decisions.md row 214): a chat about the recipe being
+// The cooking assistant: a chat about the recipe being
 // cooked, whose answers can offer adjustments for tonight. Pure: the prompt,
 // the answer's schema, and the check that keeps only adjustments to rows the
 // recipe has. The model is asked in src/server/ai/cooking.ts.

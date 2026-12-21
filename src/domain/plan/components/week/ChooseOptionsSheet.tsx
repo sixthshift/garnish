@@ -1,4 +1,4 @@
-// What a plan entry makes its recipe with (decisions.md row 198): for each
+// What a plan entry makes its recipe with: for each
 // row with options, which food this time. Opened from the entry's menu.
 
 import { Message } from "@sixthshift/design-system/message";

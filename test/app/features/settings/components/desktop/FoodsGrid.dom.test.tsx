@@ -1,4 +1,4 @@
-// A desktop's Settings › Foods (decisions.md row 207): a cell edits in place
+// A desktop's Settings › Foods: a cell edits in place
 // and saves through the same updateFood the sheet does, Esc puts it back; a
 // click on a row opens its details beside the grid; ticked rows get a bar.
 import { act, screen, waitFor, within } from "@testing-library/react";

@@ -1,4 +1,4 @@
-// The sizes a food is sold in (decisions.md row 184), against the real
+// The sizes a food is sold in, against the real
 // migrations: replaced wholesale, smallest first, and gone with their food or
 // their unit.
 import type { Database } from "bun:sqlite";

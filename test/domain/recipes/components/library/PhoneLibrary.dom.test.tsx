@@ -1,4 +1,4 @@
-// A phone's library (decisions.md row 208): two columns of photo cards, each
+// A phone's library: two columns of photo cards, each
 // going to its recipe's page; the collections as chips; the search held at the
 // foot with a round Filters button that carries the count and opens the
 // filters sheet, which sets the order, offers a random recipe and ends in

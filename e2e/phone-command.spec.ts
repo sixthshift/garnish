@@ -1,4 +1,4 @@
-// A phone's tab bar and its sprig (decisions.md rows 208, 218, 231, 262): Home, Plan, Shopping, the sprig,
+// A phone's tab bar and its sprig: Home, Plan, Shopping, the sprig,
 // Recipes, Library and Notebook, and the sprig a sheet that plans a recipe on a day,
 // adds a line to the shopping list, opens a recipe or goes to a page.
 import { createRecipe, expect, test, unique } from "./fixtures";

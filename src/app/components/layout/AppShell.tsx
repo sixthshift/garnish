@@ -13,10 +13,9 @@ import { loaderMemory } from "../../model/loaderMemory";
 import { useConnectionStatus } from "./connection";
 import { Frame } from "./Frame";
 
-// The app's frame: a phone's layout or a desktop's (decisions.md row 206),
+// The app's frame: a phone's layout or a desktop's,
 // chosen by the screen. Routes opt out of the frame with `fullscreen`, true or
-// a function of the search (the recipe page while it is cooked from, row
-// 214), and draw their own header. `hideNav` drops only the
+// a function of the search (the recipe page while it is cooked from), and draw their own header. `hideNav` drops only the
 // phone's tab bar, for a task finished with Save or Cancel (the editor, Style,
 // the new-recipe stages): a desktop's top bar stays.
 // A function decides from the route's search, for a route whose first screen
@@ -48,10 +47,10 @@ function NavigationProgress() {
 
 export function AppShell() {
   useEffect(() => bootstrapTheme(), []);
-  // The history read as a pile of cards (decisions.md row 273): hooked once, here.
+  // The history read as a pile of cards: hooked once, here.
   useInstallBackStack();
   // The address and the screen decide these only once the page is the
-  // browser's: the shell is the same for every address (row 169).
+  // browser's: the shell is the same for every address.
   const hydrated = useHydrated();
   const layout = useLayout();
   const connection = useConnectionStatus();
@@ -91,10 +90,8 @@ export function AppShell() {
 
 /**
  * The shell the server sends, before the page is the browser's: the one place
- * both layouts' chrome is drawn, each hidden by its variant (decisions.md row
- * 206). It has nothing to run, the boot script has already put the layout on
- * `<html data-layout>`, and the server sends the same shell for every address
- * (row 169), so it cannot ask the screen in React.
+ * both layouts' chrome is drawn, each hidden by its variant. It has nothing to run, the boot script has already put the layout on
+ * `<html data-layout>`, and the server sends the same shell for every address, so it cannot ask the screen in React.
  */
 function ShellBeforeHydration() {
   return (

@@ -1,4 +1,4 @@
-// Settings › Planner, pressed (decisions.md rows 264 to 266): a day of the week
+// Settings › Planner, pressed: a day of the week
 // edited from its tile, a rule switched, a rhythm by kind added in its
 // sheet, and the rules put back after a confirm. Each writes through the server
 // function.
@@ -45,7 +45,7 @@ test("a night off writes its line, and a rule's switch writes the switch alone",
   const sheet = await screen.findByRole("dialog", { name: "Edit Thursday" });
   await user.click(within(sheet).getByRole("switch", { name: "Plan a dinner" }));
   await user.type(within(sheet).getByPlaceholderText("Leftovers"), "Eat up the fridge");
-  // Its line is what is written; whether it is a leftovers night is its own switch (row 270).
+  // Its line is what is written; whether it is a leftovers night is its own switch.
   await user.click(within(sheet).getByRole("switch", { name: "A leftovers night" }));
   await user.click(within(sheet).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
@@ -101,7 +101,7 @@ test("a rule's points are typed with their sign: saved on Enter or leaving the f
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
   expect(rpc.updatePlanRule.mock.calls[0]).toEqual([{ data: { type: "running", params: { layers: ["mainIngredient"], points: -130 } } }]);
 
-  // The sign is typed, never assumed (row 268): a positive number for a broken rule goes back and saves nothing.
+  // The sign is typed, never assumed: a positive number for a broken rule goes back and saves nothing.
   await user.clear(running);
   await user.type(running, "300");
   await user.keyboard("{Enter}");
@@ -173,7 +173,7 @@ test("with a rule's sheet open, pressing another rule's Edit shows that rule's s
   expect((rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: unknown }])[0].data).toMatchObject({ type: "new", params: { max: 2, points: -500 } });
 });
 
-test("a limit is added in its sheet, beside the one there was: beef or lamb at most once, the list written whole (row 269)", async () => {
+test("a limit is added in its sheet, beside the one there was: beef or lamb at most once, the list written whole", async () => {
   const user = userEvent.setup();
   await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
   await user.click(screen.getByRole("button", { name: "Add a limit" }));
@@ -296,7 +296,7 @@ test("planning on its own: the switch saves with this device's time zone, the da
   await waitFor(() => expect(rpc.planNextWeekNow).toHaveBeenCalledOnce());
 });
 
-// Row 271: the page stays usable behind a sheet, so Save writes the rule's settings alone, never the switch it read when it opened.
+// The page stays usable behind a sheet, so Save writes the rule's settings alone, never the switch it read when it opened.
 test("a rule's sheet saves its settings alone: a switch flipped behind it is not undone", async () => {
   const user = userEvent.setup();
   await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);

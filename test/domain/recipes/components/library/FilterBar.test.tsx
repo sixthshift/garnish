@@ -147,7 +147,7 @@ describe("FilterBar", () => {
   });
 });
 
-describe("FilterBar's layers (decisions.md row 209)", () => {
+describe("FilterBar's layers", () => {
   test("a row of toggles a layer some recipe has, with counts; none when nothing has been said", () => {
     const props = {
       allTags: [],

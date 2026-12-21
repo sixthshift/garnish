@@ -4,7 +4,7 @@ import { Muted } from "@sixthshift/design-system/muted";
 import type { Breakdown } from "../fill";
 import { NightBreakdown } from "../NightBreakdown";
 
-/** A desktop's breakdown of the night chosen in the list, beside it: it stays open as the household steps through the week (decisions.md row 207). */
+/** A desktop's breakdown of the night chosen in the list, beside it: it stays open as the household steps through the week. */
 export function NightPanel({
   night,
   busy = false,

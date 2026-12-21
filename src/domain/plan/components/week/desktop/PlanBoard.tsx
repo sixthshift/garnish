@@ -37,14 +37,14 @@ export function dropPosition(day: PlanDay, entry: PlanEntry, index: number | nul
 }
 
 /**
- * A desktop's plan (decisions.md row 207): the chosen week and the one after
+ * A desktop's plan: the chosen week and the one after
  * it as a board, each day a column from about 1280px of board and a row under
  * it, beside a shelf of recipes to click into the chosen day or drag onto any.
  * Entries drag between days, both weeks alike. The arrows still move a week at
  * a time, so last week's second row is this week's first.
  *
  * The shelf adds to the day chosen, which a day's drop target chooses: today
- * when it is on the board, else the first Monday, as the picker did (row 206).
+ * when it is on the board, else the first Monday, as the picker did.
  */
 export function PlanBoard({
   monday,

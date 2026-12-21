@@ -1,5 +1,4 @@
-// The meal plan week (M33.2; a phone's page for a hand since M48.3,
-// decisions.md row 208): what `PlanWeekView` renders on a phone for a week —
+// The meal plan week (M33.2; a phone's page for a hand since M48.3): what `PlanWeekView` renders on a phone for a week —
 // the seven days as sections under a sticky strip of day buttons, each with
 // its one "Add to", today marked, the two week arrows — an entry of each kind
 // (a recipe, a plain line, a recipe that has since been deleted), the empty
@@ -123,7 +122,7 @@ describe("the week", () => {
     expect(html).toMatch(new RegExp(`data-date="${TODAY}" data-today="true"`));
     expect(elementHtml(html, "plan-today")).toContain("Today");
     expect(html.match(/data-testid="plan-today"/g)).toHaveLength(1);
-    // The day button: aria-current in words, the brand fill to the eye (the mockup's strip, row 208).
+    // The day button: aria-current in words, the brand fill to the eye (the mockup's strip).
     expect(html.match(/aria-current="date"/g)).toHaveLength(1);
     const button = /<button[^>]*aria-current="date"[^>]*>/.exec(html)?.[0] ?? "";
     expect(button).toContain('aria-label="Wednesday 16 September"');
@@ -153,7 +152,7 @@ describe("the week", () => {
     expect(elementHtml(html, "plan-week-actions")).toContain(`href="/plan/fill?week=${MONDAY}"`);
   });
 
-  test("a suggested week shows its dinners faintly on the empty nights to come, and Plan the week becomes Review (decisions.md row 272)", async () => {
+  test("a suggested week shows its dinners faintly on the empty nights to come, and Plan the week becomes Review", async () => {
     const html = await render(emptyWeek(), {}, { "2026-09-17": "Laksa", "2026-09-15": "Ragu" });
     expect(html).toContain("Suggested: <!-- -->Laksa");
     // A night gone by shows no suggestion.

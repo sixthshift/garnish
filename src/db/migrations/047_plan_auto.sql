@@ -1,4 +1,4 @@
--- Planning on its own (decisions.md row 272): the household's setting, one
+-- Planning on its own: the household's setting, one
 -- row, and the weeks it suggested, one row a week, until they are added or
 -- their week arrives.
 --

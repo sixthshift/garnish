@@ -12,7 +12,7 @@ export type ActiveFiltersProps = {
   tags: readonly string[];
   foods: readonly string[];
   favourite: boolean;
-  /** The facets asked for (decisions.md row 209); none when left out. */
+  /** The facets asked for; none when left out. */
   facets?: Facets;
   onFacetsChange?: (facets: Facets) => void;
   onTagsChange: (tags: string[]) => void;

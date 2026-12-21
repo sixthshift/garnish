@@ -27,7 +27,7 @@ describe("ImportSteps", () => {
     expect(html).toContain("Save");
   });
 
-  test("without a model the path has no Style, so the marker does not show one (decisions.md row 203)", () => {
+  test("without a model the path has no Style, so the marker does not show one", () => {
     const html = renderToString(<ImportSteps current="Check" model={false} />);
     expect(html).not.toContain("Style");
     expect(html).not.toContain("Review");

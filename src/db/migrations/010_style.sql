@@ -1,4 +1,4 @@
--- The house style guide (M37.2, decisions.md row 78, stage 13).
+-- The house style guide (M37.2, stage 13).
 --
 -- Every site writes its steps differently, and the import keeps the author's
 -- words on purpose -- stage 12's check rejects any changed line. So the

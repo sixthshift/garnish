@@ -1,6 +1,5 @@
 // The house rule for a tag's name, the one every way in applies: the editor's
-// tag input, every import, and the repository that finally stores it
-// (decisions.md row 170). A name is cleaned and given sentence case — the
+// tag input, every import, and the repository that finally stores it. A name is cleaned and given sentence case — the
 // first letter capital, the rest as given, so "Thai" and "BBQ" survive — and
 // two names are the same tag when their keys match, whatever their case,
 // spacing or accents' composition.

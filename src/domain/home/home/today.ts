@@ -5,8 +5,7 @@ import type { HomeData } from "./data";
 
 /**
  * The entry Home calls tonight's: the day's dinner when one is marked, else
- * its last recipe entry, else its last line. Most entries name no meal
- * (decisions.md row 100), and a day holding a lunch and a dinner is usually
+ * its last recipe entry, else its last line. Most entries name no meal, and a day holding a lunch and a dinner is usually
  * written in that order, so the last is the evening's. Null on an empty day.
  */
 export function tonightEntry(day: PlanDay | undefined): PlanEntry | null {

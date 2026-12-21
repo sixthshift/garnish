@@ -1,7 +1,7 @@
 export type { ImportCheck } from "./check";
 // Posting a file to the server: one recipe file, or a whole library.
 export { checkImportLibrary, IMPORT_FIELD, importLibrary, type LibraryCheck, type LibraryReport, postImportFile } from "./client";
-// What the model says a recipe is: its facets from the lists, and the household's tags that fit (decisions.md row 275).
+// What the model says a recipe is: its facets from the lists, and the household's tags that fit.
 export { DESCRIBE_NOTE, type Description } from "./describe";
 export { ImportError } from "./errors";
 // The importer: build one with a page fetch and a model, hand it a source.

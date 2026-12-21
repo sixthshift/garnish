@@ -67,11 +67,11 @@ const TILE: Record<SettingsSectionId, ReactNode> = {
 };
 
 /**
- * A phone's Settings (decisions.md row 208): one grouped list, each place a
+ * A phone's Settings: one grouped list, each place a
  * row with its tile, its count and a chevron, opening as its own screen at
  * `?section=`, so it has an address and Back comes back here. Home is the way
  * out, at the top, since Settings has left the tab bar for a gear on Home.
- * Both arrows here go up (decisions.md row 273): back when the card below is
+ * Both arrows here go up: back when the card below is
  * where they point, else in place of this one.
  */
 export function SettingsList({ groups, footer }: { groups: SettingsListGroup[]; footer?: ReactNode }) {

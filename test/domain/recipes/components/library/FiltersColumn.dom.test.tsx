@@ -1,4 +1,4 @@
-// A desktop's library filters as a column (decisions.md row 207): the shelves
+// A desktop's library filters as a column: the shelves
 // and the tags as pressed toggles with their counts, the food filter, the
 // favourites and the order, each change handed up as the phone's sheet hands
 // it, and a Clear once anything is set.
@@ -107,7 +107,7 @@ test("nothing set, nothing to clear", () => {
   expect(screen.queryByRole("button", { name: /Clear filters/ })).toBeNull();
 });
 
-// What a recipe is (decisions.md row 209): a list a layer under the shelves.
+// What a recipe is: a list a layer under the shelves.
 
 const counts = [
   { layer: "course" as const, value: "main", count: 9 },
@@ -125,7 +125,7 @@ test("each layer some recipe has lists its values with their counts, and a layer
   expect(screen.queryByRole("region", { name: "Diet" })).toBeNull();
 });
 
-test("Week is a layer like the others: Weeknight and Weekend with their counts (row 219)", async () => {
+test("Week is a layer like the others: Weeknight and Weekend with their counts", async () => {
   const user = userEvent.setup();
   const props = column({
     facetCounts: [

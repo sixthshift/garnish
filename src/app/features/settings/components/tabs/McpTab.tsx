@@ -32,7 +32,7 @@ export function addressNote(url: string): string {
 }
 
 /**
- * Settings › MCP (decisions.md row 181): the address to give an MCP client,
+ * Settings › MCP: the address to give an MCP client,
  * the pairing code the consent page asks for (hidden until shown, with Copy
  * and Regenerate), and every client the household has let in, each with
  * Disconnect. Always on: the address is the one this page was opened at,

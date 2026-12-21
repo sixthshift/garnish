@@ -6,7 +6,7 @@ import { type Decision, decisionsFor, type Suggestion, type SuggestionView } fro
 const DECISION_LABEL: Record<Decision, string> = { keep: "Keep in recipe", once: "Just this time", alternative: "Add as an alternative" };
 
 /**
- * One suggested change on the review (decisions.md row 214): what it changes,
+ * One suggested change on the review: what it changes,
  * before and after as the cook saw them, why it is suggested, and the choice
  * it is on — Keep in recipe, Just this time, or for a swap Add as an alternative.
  */

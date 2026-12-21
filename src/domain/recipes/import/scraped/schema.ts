@@ -69,7 +69,7 @@ export function normaliseScraped(parsed: z.output<typeof AnchorSchema>): Scraped
     ...parsed,
     name: parsed.name.trim(),
     tags,
-    // A page's words are not read for the layers (decisions.md row 275): the
+    // A page's words are not read for the layers: the
     // model is asked what the recipe is separately, so only facets an anchor
     // carried stay.
     facets: parsed.facets ?? noFacets(),

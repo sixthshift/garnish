@@ -1,4 +1,4 @@
-// The model sorting a page into parts before Check opens (decisions.md row 203):
+// The model sorting a page into parts before Check opens:
 // `modelPass` and `sortedRead` are ordinary async functions of a reader, so a
 // test can give one that resolves, throws or is rejected.
 import { describe, expect, test } from "vitest";

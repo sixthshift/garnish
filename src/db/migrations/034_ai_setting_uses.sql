@@ -1,6 +1,6 @@
 -- Every use's model is chosen in Settings › AI now, not only the cooking
 -- assistant's, and Settings is the only place a model is set: the model
--- variables are gone, and so are the default models (decisions.md row 217):
+-- variables are gone, and so are the default models:
 -- a use with no row has no model, and says so when asked. The choices are the household's now, so a backup
 -- carries them and a restore replaces them, unlike 033's. SQLite cannot widen
 -- a CHECK in place, so the table is rebuilt and the cooking assistant's choice

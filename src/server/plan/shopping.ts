@@ -35,7 +35,7 @@ function subRecipesOf(recipe: Recipe): EntrySubRecipes {
 /**
  * The recipe entries of the week beginning `monday` onto the shopping list
  * (`planWeekAdditions`): each made with the options the plan chose for it
- * (decisions.md row 198) at its servings, its sub-recipes expanded, merged
+ * at its servings, its sub-recipes expanded, merged
  * into the list as the recipe page's own "Add to shopping list" is
  * (`mergeIntoList`). An entry already put on the list is skipped, so adding
  * the week twice does not buy everything twice; `again` adds every entry

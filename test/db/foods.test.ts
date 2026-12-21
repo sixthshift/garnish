@@ -184,7 +184,7 @@ test("summaries returns every food's id and name by name, and nothing else", () 
   ]);
 });
 
-// --- Conversions (M32.1, decisions.md row 69) --------------------------------
+// --- Conversions (M32.1) --------------------------------
 
 /** A cup, a gram and a millilitre to convert between. */
 function seedUnits() {

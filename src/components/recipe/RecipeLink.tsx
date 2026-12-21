@@ -11,14 +11,14 @@ export type RecipeLinkProps = RecipePanelTarget &
   };
 
 /**
- * A link to a recipe, to look at (decisions.md row 206): on a phone its page;
+ * A link to a recipe, to look at: on a phone its page;
  * on a desktop the side panel beside the page you are on, which stays put
  * (`?panel=`, so Back closes it). The plan's choices and servings travel
  * either way.
  */
 export function RecipeLink({ slug, choices, servings, children, ...rest }: RecipeLinkProps) {
   const desktop = useLayout() === "desktop";
-  // With the panel already open, the next recipe takes its card rather than adding one (row 273): Back closes the panel, not each recipe looked at.
+  // With the panel already open, the next recipe takes its card rather than adding one: Back closes the panel, not each recipe looked at.
   const panelOpen = useSearch({ strict: false, select: (search) => (search as { panel?: unknown }).panel !== undefined });
   const chosen = choices !== undefined && Object.keys(choices).length > 0 ? choices : undefined;
   if (desktop) {

@@ -23,7 +23,7 @@ for (const { path, heading } of pages) {
   });
 }
 
-// \`/\` was the recipe grid (decisions.md row 190): an old link with its filters lands on the grid with them.
+// \`/\` was the recipe grid: an old link with its filters lands on the grid with them.
 test("an old link to the grid at / goes on to /recipes", async ({ page, open }) => {
   await open("/?q=nothing-matches-this");
   await expect(page).toHaveURL(/\/recipes\?q=nothing-matches-this/);
@@ -53,7 +53,7 @@ test.describe(() => {
   });
 });
 
-// decisions.md row 169: the server answers every page with the shell — the
+// The server answers every page with the shell — the
 // frame and a spinner — and the browser draws the page.
 test("a page arrives as the shell, not drawn", async ({ request }) => {
   const html = await (await request.get("/plan")).text();

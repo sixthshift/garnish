@@ -42,7 +42,7 @@ describe("app shell", () => {
   test.each(pages)("%s renders inside the shell", async (path, text) => {
     const html = await render(path);
     expect(html).toContain(text);
-    // Both layouts' navs are in the shell; until hydration the variants decide which shows (decisions.md row 206).
+    // Both layouts' navs are in the shell; until hydration the variants decide which shows.
     expect(html.match(/aria-label="Main"/g)).toHaveLength(2);
     // A desktop's top bar names the six places and Settings; a phone's tab bar the six, each under its icon, three either side of the sprig.
     for (const label of ["Home", "Plan", "Shopping", "Recipes", "Library", "Notebook", "Settings"]) expect(html).toContain(`>${label}</a>`);
@@ -54,7 +54,7 @@ describe("app shell", () => {
     expect(html).not.toContain(`>New</a>`);
   });
 
-  // decisions.md row 169: the shell is drawn before the page is the
+  // The shell is drawn before the page is the
   // browser's, and the server sends one shell for every address, so it must
   // read the same everywhere — both navs, no place marked, the tab bar kept.
   // What the address decides is drawn once hydrated: test/routes/shell.dom.test.tsx.

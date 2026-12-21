@@ -1,5 +1,4 @@
-// What the importer asks a model about what a recipe is, and how it checks the answer (decisions.md
-// row 275): the lists the schema allows, the prompt, and the parser that keeps only what is on a list,
+// What the importer asks a model about what a recipe is, and how it checks the answer: the lists the schema allows, the prompt, and the parser that keeps only what is on a list,
 // a tag the household has, and a tag the recipe's own words say. Pure; no model is ever called.
 import { describe, expect, test } from "vitest";
 import type { ScrapedRecipe } from "../../../../src/domain/recipes/import";

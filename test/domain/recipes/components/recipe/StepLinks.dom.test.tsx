@@ -1,5 +1,4 @@
-// A step and the ingredients it uses, lit together on a desktop's recipe
-// (decisions.md row 207): pointing at a step lights the rows it links in the
+// A step and the ingredients it uses, lit together on a desktop's recipe: pointing at a step lights the rows it links in the
 // list, pointing at a row lights the steps that use it and dims the rest, and
 // focus does what the pointer does. Outside the provider (a phone's page)
 // nothing lights.
@@ -112,7 +111,7 @@ describe("lighting a step's ingredients and an ingredient's steps", () => {
   });
 });
 
-test("stepLinkMaps reads both ways across parts (decisions.md row 228), and skips a link to a row the recipe lacks", () => {
+test("stepLinkMaps reads both ways across parts, and skips a link to a row the recipe lacks", () => {
   const other: Part = {
     ...part,
     id: "other",

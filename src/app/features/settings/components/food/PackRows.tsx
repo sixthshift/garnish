@@ -15,7 +15,7 @@ export type PackRowsProps = {
   onChange: Dispatch<SetStateAction<PackDraft[]>>;
 };
 
-/** The food sheet's "Sold in": the sizes the shopping list rounds a line up to (decisions.md row 184). */
+/** The food sheet's "Sold in": the sizes the shopping list rounds a line up to. */
 export function PackRows({ packs, units, busy, onChange: setPacks }: PackRowsProps) {
   const unitOptions = [{ value: EACH, label: "each" }, ...units.map((unit) => ({ value: unit.id, label: unit.name }))];
 

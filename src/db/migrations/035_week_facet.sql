@@ -1,6 +1,5 @@
 -- Which part of the week a recipe fits is a facet like the others, the layer
--- `week` with the values 'weeknight' and 'weekend' (decisions.md row 219,
--- folding in row 191's `kind`): a set, so a recipe can fit both. SQLite cannot
+-- `week` with the values 'weeknight' and 'weekend': a set, so a recipe can fit both. SQLite cannot
 -- widen a CHECK in place, so recipe_facet is rebuilt; each recipe's kind is
 -- carried across, 'rotation' becoming 'weeknight', and the column goes.
 

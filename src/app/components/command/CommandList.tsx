@@ -4,8 +4,7 @@ import { recipeImageUrl } from "../../../lib/images";
 import { type CommandOption, highlight } from "./commands";
 
 /**
- * The command bar's options under their group names (decisions.md rows 207
- * and 208), a desktop's palette's and a phone's + sheet's. The box above
+ * The command bar's options under their group names, a desktop's palette's and a phone's + sheet's. The box above
  * keeps focus and the keyboard; an option is chosen by pointer or by the
  * box's Enter. `itemClassName` sizes a row: a phone's are a finger's height;
  * `wrap` lets a label take two lines where the width is short of it, so

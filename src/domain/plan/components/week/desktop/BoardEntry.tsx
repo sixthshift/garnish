@@ -22,7 +22,7 @@ function startDrag(event: DragEvent, text: string, effect: "move" | "copy") {
  * when it names no meal. A plain line is its words alone. The card drags to
  * another day (or to another place in its own); its menu moves it, picks its
  * options or takes it off, for a keyboard or a hand that would rather not
- * drag. Its link opens the recipe in the side panel (decisions.md row 206).
+ * drag. Its link opens the recipe in the side panel.
  *
  * The card is the drag, not the link inside it: a link drags its address,
  * which no day would know what to do with.

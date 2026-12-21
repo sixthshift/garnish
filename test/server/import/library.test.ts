@@ -1,4 +1,4 @@
-// A whole Mealie or Tandoor export brought in from Settings › Backup (decisions.md row 201): every recipe
+// A whole Mealie or Tandoor export brought in from Settings › Backup: every recipe
 // saved without a review, foods matched or made, recipes already here skipped, nested Tandoor recipes linked.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

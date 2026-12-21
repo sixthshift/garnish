@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// What a rule is worth (decisions.md row 268): signed points, stored and shown
+// What a rule is worth: signed points, stored and shown
 // as they count. A rule broken costs its points, a negative number taken as it
 // is; an extra met adds its own, a positive one. Whole numbers up to 2000 either
 // way, on overdue's scale of 100 for a dish due. A broken rule's points are large

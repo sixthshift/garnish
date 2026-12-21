@@ -8,7 +8,7 @@ import { isWorkKey, library, WORKS } from "../library";
 const route = getRouteApi("/library/sources/$work");
 
 /**
- * A work the library draws on (`docs/library-contents.md`, The
+ * A work the library draws on (`docs/development/library-contents.md`, The
  * bibliography): who wrote it, the edition cited, why the library leans on
  * it, and every entry that cites it. One column on a phone and a desktop
  * alike; it is a short page. The loader has already turned an unknown work away.

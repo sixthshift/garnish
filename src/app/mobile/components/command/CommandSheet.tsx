@@ -6,8 +6,8 @@ import { CommandList } from "../../../components/command/CommandList";
 import { useCommands } from "../../../components/command/useCommands";
 
 /**
- * A phone's command bar, the tab bar's + (decisions.md row 208): the same
- * box as a desktop's palette (row 207), in a sheet from the bottom. It puts
+ * A phone's command bar, the tab bar's +: the same
+ * box as a desktop's palette, in a sheet from the bottom. It puts
  * a recipe on a day ("ragu tue"), adds a line to the shopping list, opens a
  * recipe or goes to a page, and closes with a toast for what it wrote. The
  * box has focus, so the keyboard is up at once; the chips under it are

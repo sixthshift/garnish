@@ -1,7 +1,7 @@
 import { createContext, type FocusEvent, type ReactNode, useContext, useMemo, useState } from "react";
 import type { Recipe } from "../../recipe";
 
-// A step and the ingredients it uses, lit together (decisions.md row 207):
+// A step and the ingredients it uses, lit together:
 // pointing at a step lights the rows it links in the ingredients list, and
 // pointing at a row lights the steps that use it and dims the rest. Focus does
 // the same as the pointer, so a keyboard gets it too. Nothing is said only
@@ -24,7 +24,7 @@ type StepLinksValue = {
 
 const StepLinksContext = createContext<StepLinksValue | null>(null);
 
-/** Both directions of the recipe's step-ingredient links; a step may link a row of any part (decisions.md row 228). Pure. */
+/** Both directions of the recipe's step-ingredient links; a step may link a row of any part. Pure. */
 export function stepLinkMaps(recipe: Pick<Recipe, "parts">): Pick<StepLinksValue, "stepsOf" | "ingredientsOf"> {
   const stepsOf = new Map<string, Set<string>>();
   const ingredientsOf = new Map<string, Set<string>>();

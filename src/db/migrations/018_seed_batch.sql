@@ -1,4 +1,4 @@
--- The seed batches a database has had (decisions.md row 121).
+-- The seed batches a database has had.
 --
 -- Units and the two guides are re-seeded on every start and matched by name,
 -- which is right for a short list the household rarely touches. Foods are the

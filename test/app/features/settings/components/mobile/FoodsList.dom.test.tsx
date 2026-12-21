@@ -1,4 +1,4 @@
-// A phone's Settings › Foods (decisions.md row 208): the foods filed by
+// A phone's Settings › Foods: the foods filed by
 // letter with an alphabet down the side that jumps to one, a row dragged left
 // to delete through the same confirm as its menu, and a tap opening the food
 // in a sheet whose aisle chips save on a tap.

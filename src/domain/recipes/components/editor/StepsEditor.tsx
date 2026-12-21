@@ -30,7 +30,7 @@ export type StepsEditorProps = {
   /**
    * With no steps, one quiet line rather than the paste box: a part of a
    * recipe with several, whose steps may well all be in another (the editor's
-   * columns, decisions.md row 211). The header's Bulk add and Add step remain.
+   * columns). The header's Bulk add and Add step remain.
    */
   quietWhenEmpty?: boolean;
 };
@@ -62,8 +62,7 @@ export function StepsEditor({
   /**
    * Enter in a step's textarea is a newline, so appending takes the modifier
    * (⌘/Ctrl+Enter) — the same key every chat box uses to send. From the last
-   * step it appends and focuses; from any earlier one it moves to the next
-   *.
+   * step it appends and focuses; from any earlier one it moves to the next.
    */
   const togglePreview = (id: string) => {
     setPreviewing((current) => {

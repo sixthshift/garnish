@@ -1,6 +1,6 @@
 // M24.1, then M47.4: every ingredient list in the ingredients column, every
 // step list in the method column, in both ingredient modes; on a phone one
-// after the other, on a desktop the spread (decisions.md row 207). Rendered
+// after the other, on a desktop the spread. Rendered
 // through the real route tree (see test/helpers/routes.tsx);
 // `elementHtml` slices one column out of the markup so containment, not just
 // presence, can be asserted.
@@ -126,7 +126,7 @@ describe("the ingredients and method columns (M24.1, critique #13; M47.4)", () =
     expect(html).not.toContain('data-testid="ingredient-mode-toggle"');
   });
 
-  test("a phone's page is one column: the ingredients, then the method, as two tabs under the page's measure (row 208)", async () => {
+  test("a phone's page is one column: the ingredients, then the method, as two tabs under the page's measure", async () => {
     await seedTart();
     const html = await renderRoute("/recipes/lemon-tart");
     const columns = elementHtml(html, "recipe-columns");
@@ -143,7 +143,7 @@ describe("the ingredients and method columns (M24.1, critique #13; M47.4)", () =
     expect(columns).toContain(">Method · 3 steps<");
   });
 
-  test("a desktop's page is a spread: the left page, the ingredients, the method and the notes, each scrolling on its own (row 207)", async () => {
+  test("a desktop's page is a spread: the left page, the ingredients, the method and the notes, each scrolling on its own", async () => {
     await seedTart();
     const html = await renderRoute("/recipes/lemon-tart", "desktop");
     expect(html).toContain('data-testid="recipe-spread"');
@@ -166,7 +166,7 @@ describe("the ingredients and method columns (M24.1, critique #13; M47.4)", () =
       const column = elementHtml(html, id);
       expect(column.slice(0, column.indexOf(">"))).toContain("desktop:@min-[1250px]/spread:overflow-y-auto");
     }
-    // The method keeps a reading measure however wide its column (row 207).
+    // The method keeps a reading measure however wide its column.
     expect(elementHtml(html, "method-column")).toContain("max-w-[62ch]");
     // The notes' column steps aside into its own grid column from 1800px rather than being drawn twice.
     const wrap = elementHtml(html, "method-and-notes");

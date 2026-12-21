@@ -35,7 +35,7 @@ export type PhoneHomeActions = {
 type Adding = { date: string; swapping: PlanEntry | null };
 
 /**
- * Home on a phone (decisions.md row 208): tonight's dish filling the screen,
+ * Home on a phone: tonight's dish filling the screen,
  * the week as a strip to flick, the shopping list a tap from Start, the call
  * to plan next week when it is due, To try as circles, and the regulars not
  * made in a while. Settings is the gear at the top, not a tab.
@@ -50,7 +50,7 @@ export function PhoneHome({ today, monday, days, nextDays, items, recipes, sugge
   const choose = (date: string, choice: PlanChoice, meal: Meal | null) => {
     const swapping = adding?.swapping ?? null;
     // A swap keeps the meal it replaces unless another is chosen in the sheet.
-    // The plan's sheet stays open for the next add (row 208), but a swap is one choice: the entry it replaces is gone after it.
+    // The plan's sheet stays open for the next add, but a swap is one choice: the entry it replaces is gone after it.
     if (swapping !== null) {
       onSwap(swapping, choice, meal ?? swapping.meal);
       setAdding(null);
@@ -84,7 +84,7 @@ export function PhoneHome({ today, monday, days, nextDays, items, recipes, sugge
       />
       <WeekStrip days={days} today={today} onPlan={(date) => setAdding({ date, swapping: null })} />
       <ShoppingCard items={items} />
-      {/* A suggested week waiting to be added takes the card at any time of the week (decisions.md row 272). */}
+      {/* A suggested week waiting to be added takes the card at any time of the week. */}
       {planNow || suggested > 0 ? <PlanNextWeekCard monday={next} suggested={suggested} /> : <NextWeekLine monday={next} count={entryCount(nextDays)} />}
       <ToTryStories recipes={toTry(recipes, TO_TRY_LIMIT)} />
       <HaventMade recipes={longestSinceMade(recipes, today, A_WHILE_LIMIT)} today={today} />
@@ -105,7 +105,7 @@ export function PhoneHome({ today, monday, days, nextDays, items, recipes, sugge
   );
 }
 
-/** A cog: Settings, which on a phone lives here rather than in the tab bar (decisions.md row 208). */
+/** A cog: Settings, which on a phone lives here rather than in the tab bar. */
 function GearIcon() {
   return (
     <svg

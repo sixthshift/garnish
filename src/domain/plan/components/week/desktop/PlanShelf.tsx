@@ -15,7 +15,7 @@ import type { BoardDrag } from "./PlanBoard";
 export const SHELF_RESULT_LIMIT = 8;
 
 /**
- * A desktop's shelf beside the board (decisions.md row 207): which day it adds
+ * A desktop's shelf beside the board: which day it adds
  * to, the search that takes a recipe or a plain note (the add sheet's own
  * form), and the recipes to browse in four tabs. A recipe clicked goes on the
  * chosen day; one dragged goes on whichever day it is dropped on. While a

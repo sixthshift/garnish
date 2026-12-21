@@ -60,7 +60,7 @@ test("tells the opener it is ready, reads the page it sends, and opens Check on 
   expect(loadPage).toHaveBeenCalledWith({ html: "<html>…</html>", url: SOURCE, title: "Anzac biscuits | Recipes" });
 });
 
-test("hands Check the page's text as what it read, for a desktop to show beside it (decisions.md row 207)", async () => {
+test("hands Check the page's text as what it read, for a desktop to show beside it", async () => {
   const opener = { postMessage: vi.fn() };
   withOpener(opener);
   const loadPage = vi.fn(async () => ({ ...found, pageText: "# Anzac biscuits\n200 g flour\nMix." }));

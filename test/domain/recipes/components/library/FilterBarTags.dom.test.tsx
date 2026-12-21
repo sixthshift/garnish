@@ -1,4 +1,4 @@
-// The filter bar's tags (decisions.md row 173): the most used up front with
+// The filter bar's tags: the most used up front with
 // their counts, the rest behind More tags with a search, and a choice made in
 // one group keeps the selection made in the other.
 import { render, screen, within } from "@testing-library/react";

@@ -1,4 +1,4 @@
-// garnish keeps no copy of itself on the device (decisions.md row 263): the
+// garnish keeps no copy of itself on the device: the
 // service worker is there for timer notifications alone, every page and read
 // comes from the server, and with no connection the app's bar says so (a
 // phone's tab bar grows a strip, a desktop's top bar a pill), and a page that
@@ -49,7 +49,7 @@ test.describe("with no connection", () => {
     await context.setOffline(true);
     await nav.getByRole("link", { name: "Recipes" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Recipes" })).toBeVisible();
-    // The recipe again from the list, as a thumb would (a place resets Back's pile, decisions.md row 273).
+    // The recipe again from the list, as a thumb would (a place resets Back's pile).
     await page
       .getByRole("link", { name: /Offline lemon tart/ })
       .first()
@@ -120,7 +120,7 @@ test.describe("with no connection", () => {
     await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toHaveCount(0);
     await expect(page).toHaveURL(/\/$/);
 
-    // A place's root has nothing under it (decisions.md row 274), so it offers no Go back.
+    // A place's root has nothing under it, so it offers no Go back.
     await nav.getByRole("link", { name: "Plan" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Go back" })).toHaveCount(0);

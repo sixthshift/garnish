@@ -1,5 +1,4 @@
-// 035_week_facet.sql folds the old `kind` into the week facet (decisions.md
-// row 219): 'rotation' becomes 'weeknight', 'weekend' stays, the facets a
+// 035_week_facet.sql folds the old `kind` into the week facet: 'rotation' becomes 'weeknight', 'weekend' stays, the facets a
 // recipe already had are kept, and the column goes.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

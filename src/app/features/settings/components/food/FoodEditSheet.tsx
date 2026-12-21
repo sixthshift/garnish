@@ -32,9 +32,9 @@ export type FoodPatch = {
   skipShopping: boolean;
   /** Replaces the food's conversions wholesale. */
   conversions: FoodConversionInput[];
-  /** Replaces the sizes the food is sold in wholesale (decisions.md row 184). */
+  /** Replaces the sizes the food is sold in wholesale. */
   packs: FoodPackInput[];
-  /** How the food meets the library, when the sheet changed it (decisions.md row 233). */
+  /** How the food meets the library, when the sheet changed it. */
   library?: LinkChoice;
 };
 

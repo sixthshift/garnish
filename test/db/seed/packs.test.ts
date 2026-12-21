@@ -1,4 +1,4 @@
-// The starter sizes (decisions.md row 184): every food and unit they name is
+// The starter sizes: every food and unit they name is
 // one the earlier batches make, they are applied once, and a food the
 // household has already sized or renamed is left alone.
 import type { Database } from "bun:sqlite";

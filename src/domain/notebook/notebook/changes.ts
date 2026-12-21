@@ -1,4 +1,4 @@
-// The notebook's writes as a queue (decisions.md row 262). Every write, online
+// The notebook's writes as a queue. Every write, online
 // or not, is queued on the device first and sent from the queue, so a note
 // written in the car park is on the page at once and lands when the phone is
 // back on the home network. Each note's last word is all the server needs, so

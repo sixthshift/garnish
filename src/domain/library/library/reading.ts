@@ -1,4 +1,4 @@
-// How the library is read through (decisions.md row 237): where an entry
+// How the library is read through: where an entry
 // sits in its chapter and what comes either side of it, how long it takes
 // to read, what a chapter holds, and the parts the chapters fall into. Pure,
 // over the contents and the catalogue.

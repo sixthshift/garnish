@@ -65,8 +65,7 @@ function EventRow({ event, now }: { event: DiagnosticEvent; now: Date }) {
 }
 
 /**
- * Settings › Diagnostics: what went wrong, readable on the phone (decisions.md
- * row 166). Every failure a server function, an /api route, a browser or a
+ * Settings › Diagnostics: what went wrong, readable on the phone. Every failure a server function, an /api route, a browser or a
  * model call ran into, newest first, each opening onto its detail — the stack,
  * the check report, the build that saw it. The same events are lines in the
  * server's log.

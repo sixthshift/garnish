@@ -86,7 +86,7 @@ export function StepEditRow({
     // On a narrow list (ReorderList's `@2xl` container) the handle, the step's
     // name and the menu share a line and the text takes the full width below
     // them; on a wide one they sit beside it, the handle at its first line.
-    // A card, as the recipe page's step is (decisions.md row 211): the number in its circle, the words typed where they are read.
+    // A card, as the recipe page's step is: the number in its circle, the words typed where they are read.
     <div
       className="flex items-start gap-2 rounded-xl border border-border-subtle bg-bg-normal p-3 focus-within:border-border-brand"
       data-step={si}

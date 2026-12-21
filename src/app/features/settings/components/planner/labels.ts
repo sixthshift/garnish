@@ -1,7 +1,7 @@
 import { type DayTemplate, RULE_NAMES, type StoredPlanRule, WEEKDAY_NAMES } from "../../../../../domain/plan/planner";
 import { FACET_VALUES, type FacetLayer } from "../../../../../domain/recipes/recipe";
 
-// What Settings › Planner calls things (decisions.md rows 264 and 265). Pure.
+// What Settings › Planner calls things. Pure.
 
 /** The must rules, in their stored order: the ones with a penalty, listed first in Settings. */
 export function mustRules(rules: readonly StoredPlanRule[]): StoredPlanRule[] {

@@ -1,4 +1,4 @@
-// The MCP door over HTTP (decisions.md row 181): the MCP endpoint, the OAuth server in front of it,
+// The MCP door over HTTP: the MCP endpoint, the OAuth server in front of it,
 // and the two metadata documents a client reads to find its way from one to the other.
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import mcp from "../../db/models/mcp/repo";

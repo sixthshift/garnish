@@ -3,7 +3,7 @@ import { Muted } from "@sixthshift/design-system/muted";
 import type { AdjustmentMark } from "../../cooking";
 
 /**
- * A row tonight has changed (decisions.md row 214): "tonight" beside it, and
+ * A row tonight has changed: "tonight" beside it, and
  * under it what it read before, struck through. A left-out line says so.
  */
 export function TonightMark({ mark, was }: { mark: AdjustmentMark; was?: string }) {

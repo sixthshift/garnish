@@ -1,4 +1,4 @@
-// What a recipe is, as the model reads it whole (decisions.md row 275): its facets from the fixed
+// What a recipe is, as the model reads it whole: its facets from the fixed
 // lists and the household's own tags that fit. The question is one prompt, the answer is checked
 // against those lists, and anything not on them is dropped; the request is the importer's `model` port.
 
@@ -15,7 +15,7 @@ export type Description = { facets: Facets; tags: string[] };
 
 /**
  * The layers the model is asked about: all but week, which only the household
- * knows (decisions.md row 219: a 40-minute roast can be a Sunday ritual).
+ * knows (a 40-minute roast can be a Sunday ritual).
  */
 export const DESCRIBED_LAYERS = ["course", "meal", "cuisine", "diet", "mainIngredient", "method", "season"] as const satisfies readonly FacetLayer[];
 type DescribedLayer = (typeof DESCRIBED_LAYERS)[number];
@@ -87,7 +87,7 @@ function layerList(layer: DescribedLayer): string {
  * The recipe as the model reads it: what it is called and said to be, its
  * times and its every line, and the site's own labels unless `labels` is
  * false. A tag's quote is looked for in it without the labels, so a site's
- * keyword never grounds a tag (decisions.md row 275). Pure.
+ * keyword never grounds a tag. Pure.
  */
 export function describedRecipe(recipe: ScrapedRecipe, { labels = true }: { labels?: boolean } = {}): string {
   const lines = [`Name: ${recipe.name}`];
@@ -105,7 +105,7 @@ export function describedRecipe(recipe: ScrapedRecipe, { labels = true }: { labe
 /**
  * What the model is asked: each layer with its values and what it means, the
  * household's tags to choose from, and the recipe. The rule throughout is the
- * one the household gave (decisions.md row 275): an empty layer is better
+ * one the household gave: an empty layer is better
  * than a wrong one, because Check shows what is said and a wrong value has
  * to be noticed to be taken off. Pure.
  */
@@ -164,7 +164,7 @@ export function parseDescription(content: string, knownTags: readonly string[], 
     DESCRIBED_LAYERS.map((layer) => [layer, read.value[layer].filter((value) => (FACET_VALUES[layer] as readonly string[]).includes(value))])
   );
   const byKey = new Map(knownTags.map((name) => [tagKey(name), name]));
-  // A tag stands only on whole words the recipe itself has, not the site's labels: the model's word for it is not enough (decisions.md row 275).
+  // A tag stands only on whole words the recipe itself has, not the site's labels: the model's word for it is not enough.
   const said = ` ${quoteKey(describedRecipe(recipe, { labels: false }))} `;
   const grounded = read.value.tags.filter(({ quote }) => {
     const key = quoteKey(quote);

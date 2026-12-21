@@ -1,4 +1,4 @@
-// Plan the week by the household's rules (decisions.md rows 192 and 264), end
+// Plan the week by the household's rules, end
 // to end: the rules fill a far-off empty week, a night is taken off and
 // brought back, and the week is written to the plan. The
 // library is shared with every other spec, so what lands on which night is the

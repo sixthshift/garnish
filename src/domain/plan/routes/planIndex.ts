@@ -13,9 +13,9 @@ export const PlanSearch = z.object({ week: z.string().optional() });
 export type PlanWeekData = {
   monday: string;
   days: PlanDay[];
-  /** The week after: a desktop's board shows the chosen week and the next one together (decisions.md row 207). */
+  /** The week after: a desktop's board shows the chosen week and the next one together. */
   nextDays: PlanDay[];
-  /** Both weeks' suggested dinners not yet added, by date: the recipe's name (decisions.md row 272). */
+  /** Both weeks' suggested dinners not yet added, by date: the recipe's name. */
   suggested: Record<string, string>;
 };
 

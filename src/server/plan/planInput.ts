@@ -1,4 +1,4 @@
-// Server only: what the planner reads, gathered from the database (decisions.md row 264).
+// Server only: what the planner reads, gathered from the database.
 // Repositories are passed in, so the simulator runs it over any database it opens.
 
 import type { PlanRepository } from "../../db/models/plan/repo";
@@ -22,7 +22,7 @@ export type PlanRepos = {
 };
 
 /**
- * The recipes that can be a dinner on their own (row 209's course test: a
+ * The recipes that can be a dinner on their own (a
  * main, a soup, a salad, or one whose course nobody has said), as the rules
  * read them. Pure.
  */

@@ -50,7 +50,7 @@ test("Edit and Start cooking are both in the open, beside the menu; neither is i
   expect(wide).toContain(">Start cooking<");
   expect(wide).toContain('href="/recipes/lemon-tart?cooking=true"');
   expect(wide).not.toContain('role="menuitem"'); // menu is closed by default
-  // A phone's Edit is round over the photo, and Start cooking is in the bar at the foot (decisions.md row 208).
+  // A phone's Edit is round over the photo, and Start cooking is in the bar at the foot.
   const html = await renderRoute("/recipes/lemon-tart");
   expect(html).toContain('aria-label="Edit"');
   expect(elementHtml(html, "cook-bar")).toContain("Start cooking");

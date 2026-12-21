@@ -21,12 +21,12 @@ export const isoDate = z
 const id = z.uuid();
 const text = z.string().default("");
 const servings = z.number().positive().nullable().default(null);
-/** Which option each row of the recipe takes: ingredient id to food id; a row not named takes its own (decisions.md row 198). */
+/** Which option each row of the recipe takes: ingredient id to food id; a row not named takes its own. */
 const choices = z.record(id, id);
 
 /**
  * The meal an entry may name, Mealie's `entry_type` minus `side`: a side or a
- * snack is an untyped entry (decisions.md row 100). NULL is the normal case —
+ * snack is an untyped entry. NULL is the normal case —
  * a day holds what it holds — and the meal is what stage 14's proposal needs
  * so a slot can be a fact rather than a guess. The enum itself belongs to the
  * planner, which is what decides the meals a week is planned for; the plan

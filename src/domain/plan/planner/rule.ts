@@ -1,6 +1,6 @@
 import type { Meal } from "./meals";
 
-// What the chooser works from and what a rule is (decisions.md row 264). The
+// What the chooser works from and what a rule is. The
 // chooser knows slots, history, rules and how to compare two weeks, and
 // nothing about fish, beef or rhythms: every judgement about a recipe is a
 // rule's. Pure types and one helper.
@@ -89,8 +89,7 @@ export type MustRule<R extends ChoosableRecipe> = {
    */
   scope?: "night" | "week";
   /**
-   * What breaking it costs, in points off the week's total (decisions.md row
-   * 267): on each night that breaks it, or once for a rule about the whole
+   * What breaking it costs, in points off the week's total: on each night that breaks it, or once for a rule about the whole
    * week. Without one the rule is absolute: no number of points outweighs it,
    * and when such rules clash the lowest placed breaks first. The household's
    * rules all have one; "a recipe once a week" does not.

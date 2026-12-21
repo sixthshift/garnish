@@ -51,7 +51,7 @@ async function collectImages(body: BackupBody, root: string): Promise<{ files: Z
 }
 
 /**
- * The whole household as a backup zip (decisions.md row 131): `garnish.json`
+ * The whole household as a backup zip: `garnish.json`
  * deflated, the images beside it stored, every entry stamped `now`. `root` is
  * the data directory the images live under.
  */

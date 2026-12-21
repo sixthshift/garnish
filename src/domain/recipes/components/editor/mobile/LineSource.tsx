@@ -1,5 +1,4 @@
-// A line beside the page it came from, on a phone's Check (decisions.md row
-// 208): a sheet with the source line lit amid its neighbours, what garnish made
+// A line beside the page it came from, on a phone's Check: a sheet with the source line lit amid its neighbours, what garnish made
 // of it, and what can be done about it. A desktop shows the whole source beside
 // the editor instead (desktop/EditorColumns).
 

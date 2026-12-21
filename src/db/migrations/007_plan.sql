@@ -1,6 +1,6 @@
--- The meal plan (decisions.md row 71).
+-- The meal plan.
 --
--- One plan for the household, the way there is one shopping list (row 67): no
+-- One plan for the household, the way there is one shopping list: no
 -- owner, no plan table, no plan id in any signature. A plan is nothing but the
 -- entries on its days, so the day is the only key it needs.
 --

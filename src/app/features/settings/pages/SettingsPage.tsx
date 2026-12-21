@@ -83,7 +83,7 @@ export function SettingsPage() {
     },
   ];
 
-  // A desktop's menu switches the panel beside it, so a section replaces the card; a phone's list opens each as a screen of its own (row 273).
+  // A desktop's menu switches the panel beside it, so a section replaces the card; a phone's list opens each as a screen of its own.
   if (layout === "desktop") {
     // The library's counts are the phone list's alone: the desktop menu badges what it always has.
     const menu = groups.map((group) => ({ ...group, sections: group.sections.map(({ count: _, ...rest }) => rest) }));

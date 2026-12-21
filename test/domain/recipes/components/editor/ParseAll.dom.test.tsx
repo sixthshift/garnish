@@ -1,4 +1,4 @@
-// Parse all, pressed (decisions.md row 271): the rows it fills mount afresh, so
+// Parse all, pressed: the rows it fills mount afresh, so
 // a row that was text only shows its new amount, unit and food rather than
 // keeping its raw-text field.
 import { screen, within } from "@testing-library/react";

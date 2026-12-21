@@ -21,7 +21,7 @@ export type FiltersSheetProps = FilterBarProps & {
 const sortValue = (sort: SortKey, dir: SortDir) => `${sort}-${dir}`;
 
 /**
- * A phone's filters in a sheet from the bottom (decisions.md row 208), opened
+ * A phone's filters in a sheet from the bottom, opened
  * from the round button beside the search: the tags with their counts and
  * Match all, the food, favourites, the order and a random recipe. `Modal`
  * rather than `Sheet`: below `sm` it rises from the bottom at its content's

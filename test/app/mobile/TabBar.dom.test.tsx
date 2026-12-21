@@ -1,4 +1,4 @@
-// A phone's tab bar and its sprig (decisions.md rows 208, 218, 231): Home, Plan,
+// A phone's tab bar and its sprig: Home, Plan,
 // Shopping, the sprig, Recipes, Library and Notebook; the sprig opens the command sheet, which plans a recipe
 // on a day, adds a line to the shopping list or opens a recipe, then closes
 // with a toast, through the same rpc as a desktop's command bar.
@@ -60,7 +60,7 @@ test("the tab bar is Home, Plan, Shopping, the sprig, Recipes, Library and Noteb
   const bar = screen.getByRole("navigation", { name: "Main" });
   const slots = [...bar.querySelectorAll("a, button")].map((slot) => slot.getAttribute("aria-label") ?? slot.textContent);
   expect(slots).toEqual(["Home", "Plan", "Shopping", "Plan, add or find", "Recipes", "Library", "Notebook"]);
-  // Three either side of the sprig (decisions.md row 231): Notebook took the slot held empty for a sixth place (row 262).
+  // Three either side of the sprig: Notebook took the slot held empty for a sixth place.
   // The slots are the bar's row; online there is nothing above it.
   expect(bar.children).toHaveLength(1);
   expect(bar.lastElementChild?.children).toHaveLength(7);

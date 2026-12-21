@@ -1,4 +1,4 @@
-// Rounding a line up to the sizes its food is sold in (decisions.md row 184).
+// Rounding a line up to the sizes its food is sold in.
 import { describe, expect, test } from "vitest";
 import { foodSchema, type Unit, unitSchema } from "../../../../src/domain/recipes/reference";
 import { type PackSize, packsFor, packsLabel, packsRepeatNeed } from "../../../../src/domain/shopping/shopping/packs";

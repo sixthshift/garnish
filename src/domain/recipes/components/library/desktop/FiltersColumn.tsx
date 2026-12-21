@@ -66,13 +66,11 @@ function FacetToggle({
 }
 
 /**
- * A desktop's library filters as a column down the left (decisions.md row
- * 207): the search, the shelves, the tags as a list with their counts, the
+ * A desktop's library filters as a column down the left: the search, the shelves, the tags as a list with their counts, the
  * foods, favourites and the order, each set through the address as the phone's
  * sheet sets them. It scrolls on its own, so the wall beside it keeps its
  * place. The shelf counts are over the whole library; the tag counts are each
- * tag's own (TagUsage). Under the shelves, what a recipe is (decisions.md row
- * 209), a list a layer of the values some recipe has, with their counts over
+ * tag's own (TagUsage). Under the shelves, what a recipe is, a list a layer of the values some recipe has, with their counts over
  * the whole library: any of a layer's values, every layer asked.
  */
 export function FiltersColumn(props: FiltersColumnProps) {

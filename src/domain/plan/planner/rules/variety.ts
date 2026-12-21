@@ -16,7 +16,7 @@ export type RunningParams = z.infer<typeof runningParamsSchema>;
 export const DEFAULT_RUNNING: RunningParams = { layers: ["mainIngredient"], points: -500 };
 
 /**
- * One limit (decisions.md row 269): of a layer, either each value on its own
+ * One limit: of a layer, either each value on its own
  * ("no cuisine more than twice": `values` empty) or the values named together
  * ("beef or lamb at most twice"), at most `max` nights a week; with values
  * named, `max` may be 0 ("no barbecue"). Each has its own points when broken
@@ -44,8 +44,8 @@ export const DEFAULT_LIMIT: Limit = { layer: "cuisine", values: [], max: 2, poin
 export const DEFAULT_CAP: CapParams = { limits: [DEFAULT_LIMIT] };
 
 /**
- * A limit as stored before there could be several (rows 265 to 268): one
- * layer, its most, its points (or, before row 268, a positive penalty), and
+ * A limit as stored before there could be several: one
+ * layer, its most, its points (or a legacy positive penalty), and
  * the row's switch as its own. Read as a list of one; anything else is left
  * for the schema to judge. Pure.
  */

@@ -10,7 +10,7 @@ import type { ShoppingItem } from "../shopping";
 
 export type ShoppingListData = {
   items: ShoppingItem[];
-  /** Every food's sizes, which the aisle view rounds a line up to (decisions.md row 184). */
+  /** Every food's sizes, which the aisle view rounds a line up to. */
   packs: FoodPack[];
   /** Every unit: the sizes' units. */
   units: Unit[];

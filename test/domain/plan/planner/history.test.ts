@@ -1,4 +1,4 @@
-// What was eaten (M54.2, decisions.md row 264): the plan is the evidence, and
+// What was eaten (M54.2): the plan is the evidence, and
 // Made this confirms or adds; nothing depends on anyone pressing it.
 import { expect, test } from "vitest";
 import { daysBetween, eatenFrom, lastEaten, weekday } from "../../../../src/domain/plan/planner";

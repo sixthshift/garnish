@@ -1,6 +1,6 @@
-// A recipe imported from a web page with no model (decisions.md row 203): the
+// A recipe imported from a web page with no model: the
 // address, one wait, Check with a line asked about first and shown beside the
-// page it came from (row 208), Add, Save, and the recipe page. The page is served by the spec itself, so nothing leaves the machine.
+// page it came from, Add, Save, and the recipe page. The page is served by the spec itself, so nothing leaves the machine.
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, unique } from "./fixtures";

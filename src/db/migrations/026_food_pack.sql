@@ -1,4 +1,4 @@
--- The sizes a food is sold in (decisions.md row 184): "butter comes in 250 g
+-- The sizes a food is sold in: "butter comes in 250 g
 -- and 500 g", "an egg comes in 6 and 12". The shopping list keeps the exact
 -- amount the recipes need and, drawing a line, rounds it up to whole packs:
 -- "400 g butter → 2 × 250 g".

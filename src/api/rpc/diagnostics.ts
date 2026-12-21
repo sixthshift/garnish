@@ -28,8 +28,7 @@ export const ClientErrorInput = z.object({
 });
 
 /**
- * An error a browser caught, written down beside the server's own (decisions.md
- * row 166). The browser holds the stack and the page; the server never saw the
+ * An error a browser caught, written down beside the server's own. The browser holds the stack and the page; the server never saw the
  * failure, so without this it is gone when the tab closes.
  */
 export const reportClientError = createServerFn({ method: "POST" })

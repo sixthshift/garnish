@@ -1,4 +1,4 @@
-// A lesson's practice recipe made the household's own (decisions.md row 236): saved the way an import
+// A lesson's practice recipe made the household's own: saved the way an import
 // nobody reviews is (`saveRead`), its lines parsed against the household's foods and units, a second
 // save finding the first, and an unknown lesson or recipe not found.
 import { expect, test } from "vitest";

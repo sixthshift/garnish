@@ -1,5 +1,5 @@
 -- A shopping line's source learns its unit and, when the meal plan put it
--- there, the plan's date (decisions.md row 182).
+-- there, the plan's date.
 --
 -- The list's meal view shows each dish its own share of a merged line: the
 -- 200 g of the 350 g of butter that the tart asked for. `quantity` already

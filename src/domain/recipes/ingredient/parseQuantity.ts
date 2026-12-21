@@ -36,8 +36,7 @@ const RANGE = /^\s*(?:-|–|—|to\b)\s*/i;
 
 /**
  * The leading amount of an ingredient line: `{ quantity, quantityMax, fixed, rest }`.
- * A range ("5-6", "5 – 6", "5 to 6", "1½–2", "1/2-1") keeps both bounds
- * (decisions.md row 220); one whose upper bound is not above its lower ("6-5",
+ * A range ("5-6", "5 – 6", "5 to 6", "1½–2", "1/2-1") keeps both bounds; one whose upper bound is not above its lower ("6-5",
  * "2-2") keeps the first and drops the second, as before ranges were kept.
  * No leading amount leaves `quantity` and `quantityMax` null, `fixed` false and `rest` unchanged.
  */

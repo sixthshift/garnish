@@ -17,11 +17,11 @@ const memberCount = (entry: AnyEntry) => {
 };
 
 /**
- * The library (decisions.md rows 231, 237): what it is, a search across
+ * The library: what it is, a search across
  * every entry, where to begin, what is in season this month in one row to
  * scroll, the chapters under their parts, then the shelves. On a phone the shelves are lists
  * of rows, Ingredients its outermost families; a desktop's is its own
- * design, for now the index, every entry A to Z (`DesktopLibrary`, row 207).
+ * design, for now the index, every entry A to Z (`DesktopLibrary`).
  */
 export function LibraryPage() {
   const { q = "", view } = route.useSearch();

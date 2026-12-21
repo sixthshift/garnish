@@ -55,7 +55,7 @@ export function IngredientEditRow({ ingredient, pi, ii, units, parts, reorder, o
     setSheetOpen(true);
     lines.doneEditing();
   }, [lines, ingredient.id]);
-  // A desktop's line, open in place into its fields (decisions.md row 211); a phone's opens its sheet instead.
+  // A desktop's line, open in place into its fields; a phone's opens its sheet instead.
   // A line with nothing in it yet (just added) opens at once, to be typed into.
   const [inlineOpen, setInlineOpen] = useState(() => sheetOpen || ingredientSummary(ingredient) === "");
   const [alternativesOpen, setAlternativesOpen] = useState(false);
@@ -216,7 +216,7 @@ export function IngredientEditRow({ ingredient, pi, ii, units, parts, reorder, o
               onClick={() => setSheetOpen(true)}
               data-flagged={flagged ? "true" : undefined}
             >
-              {/* How garnish read the line, apart: the amount as a chip, the food in bold, the note quieter (decisions.md row 208). */}
+              {/* How garnish read the line, apart: the amount as a chip, the food in bold, the note quieter. */}
               {flagged && <FlagDot className="mt-0 self-center" />}
               <span className="min-w-0 flex-1">{readBack}</span>
               <ChevronRight title="Open" />

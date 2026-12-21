@@ -1,4 +1,4 @@
-// Hands-free talk (decisions.md row 223): the loop over a fake microphone and a fake voice.
+// Hands-free talk: the loop over a fake microphone and a fake voice.
 import { describe, expect, test } from "vitest";
 import { createVoiceLoop, type RecognitionLike, speakable, type UtteranceLike, type VoiceEnv, type VoiceState } from "../../src/lib/voice";
 

@@ -1,4 +1,4 @@
-// A line's alternatives as they are typed (decisions.md row 199): what Done takes from them.
+// A line's alternatives as they are typed: what Done takes from them.
 import { expect, test } from "vitest";
 import {
   type AlternativeDraft,

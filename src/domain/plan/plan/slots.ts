@@ -2,12 +2,12 @@ import { type Course, type Facets, isBuildingBlock } from "../../recipes/recipe"
 import type { Meal } from "./schema";
 
 // Which recipes a slot of the plan may be filled from, by what the household
-// said a recipe is (decisions.md row 209). A dinner is a meal on its own, so
+// said a recipe is. A dinner is a meal on its own, so
 // it comes from a main, a soup or a salad, or from a recipe whose course
 // nobody has said yet, so an unmarked library still plans; never from a sauce
 // or a stock on its own, nor from a side, a starter, a dessert, a drink, a
 // snack or baking. A breakfast or a lunch prefers a recipe said to suit it.
-// The weeknight and weekend rules (row 219) apply after this, to what is left.
+// The weeknight and weekend rules apply after this, to what is left.
 
 /** The courses a dinner can be on its own. */
 export const DINNER_COURSES: readonly Course[] = ["main", "soup", "salad"];

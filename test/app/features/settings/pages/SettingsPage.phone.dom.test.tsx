@@ -1,4 +1,4 @@
-// A phone's Settings (decisions.md row 208): one grouped list, each place a
+// A phone's Settings: one grouped list, each place a
 // row that opens it as its own screen at `?section=`, so it has an address and
 // "‹ Settings" (or Back) comes back to the list; Home is the way out.
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";

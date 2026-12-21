@@ -36,7 +36,7 @@ export function timerNotification(push: TimerPush): { title: string; options: { 
   };
 }
 
-/** The payload of a "week planned" push (decisions.md row 272): what the notification says and the week it opens. */
+/** The payload of a "week planned" push: what the notification says and the week it opens. */
 export type PlannedPush = { type: "garnish:planned"; monday: string; body: string; url: string };
 
 /** The push for a week suggested with `dinners` dinners. Pure. */

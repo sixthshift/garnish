@@ -1,4 +1,4 @@
-// The plan on a desktop as a board (decisions.md row 207): this week and the
+// The plan on a desktop as a board: this week and the
 // next, a shelf that adds to the chosen day by a click, a drag from the shelf
 // onto any day, an entry dragged between days, and an entry opening in the panel.
 import { createRecipe, expect, test, unique } from "./fixtures";

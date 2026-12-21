@@ -9,7 +9,7 @@ export function FlagDot({ className }: { className?: string }) {
 }
 
 /**
- * One ingredient line as garnish read it, on a phone (decisions.md row 208):
+ * One ingredient line as garnish read it, on a phone:
  * the amount and unit as a small chip, the food in bold, the note quieter,
  * and "no amount" in amber where there is none. A line no food was read from
  * is its own words, marked as kept as text.

@@ -31,7 +31,7 @@ export function removePart(draft: RecipeDraft, index: number): RecipeDraft {
   if (draft.parts.length <= 1 || index < 0 || index >= draft.parts.length) {
     return { ...draft, parts: draft.parts.slice() };
   }
-  // A step of another part may link a row of this one (decisions.md row 228):
+  // A step of another part may link a row of this one:
   // those links go with the rows, rather than dangle until the server drops them.
   const gone = new Set(draft.parts[index]!.ingredients.flatMap((row) => (row.id === undefined ? [] : [row.id])));
   const parts = draft.parts

@@ -1,5 +1,5 @@
--- Alternatives (decisions.md row 199): a line's options (row 198) and its
--- substitutes (row 196) are one thing, "you can use this instead", and they
+-- Alternatives: a line's options and its
+-- substitutes are one thing, "you can use this instead", and they
 -- belong to the line only. A food no longer has substitutes of its own.
 --
 -- An alternative is one or more foods with amounts ("1 cup milk and 1 tbsp

@@ -1,4 +1,4 @@
-// Ranking tags by use for the recipe list (decisions.md row 173): the filter
+// Ranking tags by use for the recipe list: the filter
 // bar's shelves, and the order a card shows its few tags in.
 import { type Tag, type TagUsage, tagKey } from "../../reference";
 
@@ -6,8 +6,7 @@ import { type Tag, type TagUsage, tagKey } from "../../reference";
 export const TOP_TAGS = 8;
 
 /**
- * The tags the bar shows up front and those behind "More tags" (decisions.md
- * row 173): the `TOP_TAGS` most used, ties by name, plus any selected tag, so
+ * The tags the bar shows up front and those behind "More tags": the `TOP_TAGS` most used, ties by name, plus any selected tag, so
  * a filter in force never hides; the rest by use, narrowed to those whose name
  * contains `find`. Pure.
  */

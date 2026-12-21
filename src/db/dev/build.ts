@@ -4,7 +4,7 @@ import { foodRef, unitRef } from "./references";
 
 /**
  * The pieces the dev library's recipes are written with (`./recipes/`). A dev
- * recipe is hand-written in the house style (decisions.md row 124) and names
+ * recipe is hand-written in the house style and names
  * the seed's units and foods by name (`./references.ts`, which throws for a
  * name the seed does not have).
  */
@@ -30,7 +30,7 @@ export type DevRecipe = {
   cooks: readonly DevCook[];
   /** The recipe's photo, a file in `./images/`, or null for a recipe with none. */
   image: string | null;
-  /** The seeded food this recipe makes, linked to it as a sub-recipe (`food.recipe_id`, decisions.md row 70). */
+  /** The seeded food this recipe makes, linked to it as a sub-recipe (`food.recipe_id`). */
   makesFood?: string;
   /** Photos for some of its steps, by the step's id: files in `./images/`. */
   stepImages?: readonly { stepId: string; file: string }[];

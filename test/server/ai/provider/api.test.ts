@@ -1,4 +1,4 @@
-// The OpenAI-compatible provider (decisions.md row 75): the configuration, the
+// The OpenAI-compatible provider: the configuration, the
 // request shape, the error mapping, the connection check and the fence
 // stripper. No provider is ever called here — a test that spends a request is
 // not a test — so every case drives `apiProvider` with a fake `fetch`. What

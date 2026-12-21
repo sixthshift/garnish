@@ -1,7 +1,7 @@
 // "Side of beef, showing the several joints", a wood engraving in Isabella Beeton's Book of Household Management
 // (Internet Archive b20392758, leaf 326), public domain. Traced, not drawn: the
 // engraver's line is the ink; each region is the area its lines enclose, and
-// each mark is where Beeton printed the joint's number (decisions.md row 234).
+// each mark is where Beeton printed the joint's number.
 // Generated; regenerate from the scan rather than editing the paths by hand.
 
 export const beefTrace = {

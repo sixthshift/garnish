@@ -1,4 +1,4 @@
-// A line's alternatives (decisions.md row 199): set in the editor, shown under
+// A line's alternatives: set in the editor, shown under
 // the line, the plan choosing among the ones it picks, and the list buying
 // the choice.
 import { createRecipe, expect, test, unique } from "./fixtures";

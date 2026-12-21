@@ -18,7 +18,7 @@ import { TagField } from "./TagField";
 
 // What a recipe is, before its ingredients and its method: the editor's
 // pieces for what the recipe page shows above them, each in the place the
-// page shows it (decisions.md row 211). A desktop stacks them down its left
+// page shows it. A desktop stacks them down its left
 // column (`AboutColumn`); a phone splits them round its two tabs
 // (`PhoneAboveTabs`, `PhoneBelowTabs`).
 

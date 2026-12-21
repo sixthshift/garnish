@@ -22,9 +22,9 @@ export const RecipeListSearch = z.object({
   match: tagMatchSchema.optional().catch(undefined),
   foods: list,
   favourite: z.boolean().optional().catch(undefined),
-  /** The ones never made, or unset for everything. `rotation` and `weekend` are an old link's, which `beforeLoad` sends on to the week facet (row 219). */
+  /** The ones never made, or unset for everything. `rotation` and `weekend` are an old link's, which `beforeLoad` sends on to the week facet. */
   shelf: z.enum(["try", "rotation", "weekend"]).optional().catch(undefined),
-  // What a recipe is, one param a layer (decisions.md row 209). Strings, not the lists' enums: a value
+  // What a recipe is, one param a layer. Strings, not the lists' enums: a value
   // the lists dropped narrows by nothing rather than failing the page (facetsFromSearch).
   course: list,
   meal: list,
@@ -79,7 +79,7 @@ export const recipesIndex = createRoute({
   getParentRoute: () => recipes,
   path: "/",
   validateSearch: RecipeListSearch,
-  // The Rotation and Weekend shelves are the week facet since decisions.md row 219: an old link to one goes on to the same recipes.
+  // The Rotation and Weekend shelves are the week facet: an old link to one goes on to the same recipes.
   beforeLoad: ({ search }) => {
     if (search.shelf !== "rotation" && search.shelf !== "weekend") return;
     throw redirect({ to: "/recipes", search: { ...search, shelf: undefined, week: [search.shelf === "rotation" ? "weeknight" : "weekend"] } });

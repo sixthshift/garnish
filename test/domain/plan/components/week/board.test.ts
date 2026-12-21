@@ -1,4 +1,4 @@
-// The desktop board's pure parts (decisions.md row 207): where a dropped entry
+// The desktop board's pure parts: where a dropped entry
 // lands, what each week is called, the shelf's tabs and its "made … ago".
 import { describe, expect, test } from "vitest";
 import { boardWeekTitle } from "../../../../../src/domain/plan/components/week/desktop/BoardWeek";

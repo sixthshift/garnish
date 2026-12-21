@@ -1,4 +1,4 @@
-// The editor's tags (decisions.md row 172): typing finds the household's tags,
+// The editor's tags: typing finds the household's tags,
 // a name it does not find is created only when picked as "Create", and a chip
 // removes its tag.
 import { render, screen } from "@testing-library/react";

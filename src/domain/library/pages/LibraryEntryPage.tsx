@@ -11,14 +11,14 @@ import { library, monthOf, placeOf } from "../library";
 const route = getRouteApi("/library/$slug");
 
 /**
- * One entry (decisions.md rows 231, 237), read as a lesson: a slim bar that
+ * One entry, read as a lesson: a slim bar that
  * keeps its name and the section being read, its head (what it is and where
  * it stands in its chapter, its name and line, how long it takes), what to
  * know at a glance, then the article set on the page in the reading face,
  * its practice recipes and sources, the household's recipes made with it,
  * and the previous and next in its chapter. One column on a phone, the text
  * held to a book's measure on a tablet; a desktop's is its own design
- * (`DesktopEntry`, decisions.md row 207).
+ * (`DesktopEntry`).
  */
 export function LibraryEntryPage() {
   const { slug } = route.useParams();

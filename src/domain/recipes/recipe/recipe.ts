@@ -23,8 +23,7 @@ export const alternativeItemSchema = z.object({
 });
 
 /**
- * Another way to make the line: "you can use this instead" (decisions.md row
- * 199). Beef strips for the stir-fry's chicken; 1 cup milk and 1 tbsp lemon
+ * Another way to make the line: "you can use this instead". Beef strips for the stir-fry's chicken; 1 cup milk and 1 tbsp lemon
  * juice for a cup of buttermilk. `basisQuantity` of `basisUnit` is what the
  * items replace ("per 1 cup"); a null basis is a one-for-one swap. `planPicks`
  * marks the ones the plan rotates through, and those are a single food, which
@@ -42,14 +41,14 @@ export const alternativeSchema = z
 
 const ingredientFields = {
   quantity: z.number().nonnegative().nullable().default(null), // null: no amount ("salt to taste")
-  /** The upper bound of a range, "5–6 tbsp", above `quantity`; null is no range (decisions.md row 220). */
+  /** The upper bound of a range, "5–6 tbsp", above `quantity`; null is no range. */
   quantityMax: z.number().positive().nullable().default(null),
   unit: unitSchema.nullable().default(null),
   food: foodSchema.nullable().default(null),
   note: text,
   originalText: text,
   fixed: z.boolean().default(false), // has an amount, does not scale (Cooklang `=`)
-  /** What can be used instead of this line's food, in order; its own food is the default (decisions.md row 199). */
+  /** What can be used instead of this line's food, in order; its own food is the default. */
   alternatives: z.array(alternativeSchema).default([]),
 };
 
@@ -72,12 +71,11 @@ const stepFields = {
   summary: text,
   /**
    * The ingredients this step uses, in link order. Ids of rows of any part of
-   * the recipe (decisions.md row 228); a link naming anything else is dropped on save.
+   * the recipe; a link naming anything else is dropped on save.
    */
   ingredientIds: z.array(id).default([]),
   /**
-   * The step's photo as a stored file name, served from `/api/images/steps/`
-   *. Null is no photo. It rides in the document so a save, which
+   * The step's photo as a stored file name, served from `/api/images/steps/`. Null is no photo. It rides in the document so a save, which
    * re-inserts every step from it, keeps the photo a step already had.
    */
   image: z.string().nullable().default(null),
@@ -123,7 +121,7 @@ const recipeFields = {
   performTime: minutes,
   sourceUrl: z.string().nullable().default(null),
   favourite: z.boolean().default(false),
-  /** What it is, layer by layer (row 209); every layer empty until someone says. */
+  /** What it is, layer by layer; every layer empty until someone says. */
   facets: facetsSchema.default(noFacets),
   notes: z.array(recipeNoteSchema).default([]),
   tags: z.array(tagSchema).default([]),

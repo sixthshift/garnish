@@ -61,11 +61,10 @@ export function groupByAisle(items: readonly ShoppingItem[]): ShoppingAisleGroup
 }
 
 // --- Meals ------------------------------------------------------------------
-// Which dish asked for what (decisions.md rows 182 and 183), so a week's shop
+// Which dish asked for what, so a week's shop
 // can be read as what is for what: under each line, the dishes it is for; and
 // the list's dishes as a desktop's meals key and a phone's chips, which light
-// or narrow the list to one dish's lines (rows 207 and 208; the phone's own
-// meal view, row 182's, gave way to the chips). A dish is a recipe on a plan
+// or narrow the list to one dish's lines. A dish is a recipe on a plan
 // day — the same recipe on Monday and Thursday is two dishes — or, when the
 // recipe came from its own page, the recipe alone.
 
@@ -115,8 +114,8 @@ export interface ShoppingMeal {
 
 /**
  * The dishes a line is for, for the second line under it: each once, in the
- * order they reached the line (decisions.md row 183), each with its recipe's slug for a link and, on a
- * line two dishes share, its own amount (row 187): "Lemon tart 200 g · Roast
+ * order they reached the line, each with its recipe's slug for a link and, on a
+ * line two dishes share, its own amount: "Lemon tart 200 g · Roast
  * chicken 150 g". A hand-typed line or a plain plan entry is for no dish and
  * gives none. Pure.
  */
@@ -198,7 +197,7 @@ export function shoppingMeals(items: readonly ShoppingItem[]): ShoppingListMeal[
 const STEP = 1000;
 
 /**
- * A line's amount as the list says it (decisions.md row 184 keeps the amount
+ * A line's amount as the list says it (storage keeps the amount
  * the recipes need; this only words it). A count of the thing itself is
  * bought whole, so it rounds up: "0.75 onion" is 1 onion, "1.5 lemons" 2.
  * An amount that reaches a thousand of its unit is said in the unit a

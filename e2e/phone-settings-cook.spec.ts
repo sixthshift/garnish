@@ -1,4 +1,4 @@
-// A phone's Settings and cooking from the recipe page (decisions.md rows 208, 214): Settings one
+// A phone's Settings and cooking from the recipe page: Settings one
 // grouped list whose places open at `?section=`, Foods filed by letter with
 // rows that swipe left to delete and open in a sheet; cooking the recipe
 // page with Note and Finish under the thumb.
@@ -98,7 +98,7 @@ test("cooking on a phone: the method first, Note and Finish under the thumb, and
   await expect(page.getByRole("textbox", { name: "Comment" })).toHaveValue("Noted: Rice caught a little.");
   await expect(page.getByTestId("no-suggestions")).toBeVisible();
 
-  // The review's date is the design system's picker in en-AU (decisions.md row 261): day, month, year, left to right.
+  // The review's date is the design system's picker in en-AU: day, month, year, left to right.
   const madeThis = page.getByRole("region", { name: "Made this" });
   const [day, month, year] = await Promise.all(["Day", "Month", "Year"].map((part) => madeThis.getByRole("spinbutton", { name: part }).boundingBox()));
   expect(day && month && year && day.x < month.x && month.x < year.x).toBe(true);

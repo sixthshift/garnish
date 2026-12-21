@@ -1,5 +1,5 @@
 // Everything the library holds, a file a chapter or part of one, in the
-// contents' order (`library/contents.ts`, `docs/library-contents.md`). Each
+// contents' order (`library/contents.ts`, `docs/development/library-contents.md`). Each
 // file loads on its own, when an entry in it is opened (`loadEntry`): the
 // contents, the shelves and the search read the index (`index.gen.ts`)
 // instead, so the prose never ships with them. A new batch is a new file

@@ -39,19 +39,18 @@ import { useSaved } from "../Saved";
 import { SettingRow, SettingsPanel } from "../SettingsPanel";
 
 export type PlannerTabProps = {
-  /** The planner's rules, each its own or its default, in order (decisions.md rows 264 and 265). */
+  /** The planner's rules, each its own or its default, in order. */
   rules: readonly StoredPlanRule[];
   /** Every recipe: what the planner can see is counted from the dinners among them. */
   recipes: readonly RecipeSummary[];
-  /** Planning on its own (decisions.md row 272); its default when left out. */
+  /** Planning on its own; its default when left out. */
   autoPlan?: AutoPlan;
 };
 
 const AUTO = "auto";
 
 /**
- * Settings › Planner: the rules Plan the week plans by (decisions.md rows 264
- * to 267). What each night is (the week, a tile a day); the rules, one list,
+ * Settings › Planner: the rules Plan the week plans by. What each night is (the week, a tile a day); the rules, one list,
  * each with what it is worth: what a broken rule costs, what an extra adds;
  * how what is due is worked out; and what the planner can see of the library.
  * Every change saves at once.
@@ -60,7 +59,7 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
   const mutate = useMutate();
   const saved = useSaved();
   const [day, setDay] = useState<number | null>(null);
-  // The rule being edited, by type: the sheet reads it as it stands now, not as it was when Edit was pressed (row 271).
+  // The rule being edited, by type: the sheet reads it as it stands now, not as it was when Edit was pressed.
   const [editingType, setEditingType] = useState<EditableRule["type"] | null>(null);
   const [addingRhythm, setAddingRhythm] = useState(false);
   // A limit being edited, by its place in the list; null for a new one.
@@ -100,7 +99,7 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
   const cap = rule("cap");
   const leftovers = rule("leftovers");
   const limits = cap.params.limits;
-  // The limits are one rule, always on; each limit has its own switch (row 269).
+  // The limits are one rule, always on; each limit has its own switch.
   const saveLimits = (next: Limit[], failure = "Could not save the limit") => write({ type: "cap", params: { limits: next }, enabled: true }, failure);
   // Whether any night of Your week is a leftovers night, for the leftovers rule to say so when none is.
   const hasLeftoversNight = template.enabled && template.params.days.some((d) => !d.plan && d.leftovers);
@@ -479,7 +478,7 @@ function Count({ n, to, label }: { n: number; to?: { week?: string[]; shelf?: "t
 }
 
 /**
- * The limits (decisions.md row 269), a row each in the rules' list: what it
+ * The limits, a row each in the rules' list: what it
  * limits, its Edit, its points when broken and its switch; then a row to add
  * another. Each change writes the whole list.
  */

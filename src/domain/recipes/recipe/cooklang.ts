@@ -53,7 +53,7 @@ function cooklangUnit(unit: Unit | null): string {
 
 /**
  * The `{...}` an ingredient contributes: quantity, `%unit`, `=` prefix when fixed. "" when there is nothing to say.
- * A range is written `{5-6%tbsp}`, as cooklang-rs's range extension reads it (decisions.md row 220).
+ * A range is written `{5-6%tbsp}`, as cooklang-rs's range extension reads it.
  */
 function amountBody(ingredient: Pick<Ingredient, "quantity" | "quantityMax" | "unit" | "fixed">): string {
   const low = cooklangQuantity(ingredient.quantity);
@@ -173,7 +173,7 @@ function unreferencedLine(part: Part, linked: ReadonlySet<string>): string {
 /**
  * A named part as `== Name ==` followed by its steps; the unnamed part is just
  * its steps. Empty when the part has no steps and no rows to list. `ingredients` is the whole
- * recipe's rows, since a step may link another part's (decisions.md row 228).
+ * recipe's rows, since a step may link another part's.
  */
 function cooklangPart(part: Part, ingredients: ReadonlyMap<string, Ingredient>, linked: ReadonlySet<string>): string {
   const stepLines = part.steps.map((step) => cooklangStep(step, ingredients)).filter((line) => line !== "");

@@ -12,7 +12,7 @@ export type StepsEditorActionsProps = {
   draft: RecipeDraft;
   pi: number;
   steps: readonly DraftStep[];
-  /** How many ingredient rows the whole recipe has; "Suggest links" needs at least one, in any part (decisions.md row 228). */
+  /** How many ingredient rows the whole recipe has; "Suggest links" needs at least one, in any part. */
   ingredientCount: number;
   disabled?: boolean;
   onChange: (draft: RecipeDraft) => void;

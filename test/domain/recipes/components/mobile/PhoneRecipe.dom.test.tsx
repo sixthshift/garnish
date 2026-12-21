@@ -1,4 +1,4 @@
-// A phone's recipe page (decisions.md row 208): Ingredients and Method as two
+// A phone's recipe page: Ingredients and Method as two
 // tabs, one shown at a time and both kept for a printout; the photo held at
 // the top with its round buttons; and the bar at the foot whose Start cooking
 // goes to the page, cooking, at the page's servings, beside the shopping list and the

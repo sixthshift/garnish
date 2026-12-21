@@ -1,4 +1,4 @@
-// A desktop's command bar (decisions.md row 207): Ctrl K opens it over any
+// A desktop's command bar: Ctrl K opens it over any
 // page, the arrows and Enter choose, a recipe opens, a trailing day plans it,
 // and anything else goes on the shopping list.
 import { toastStore } from "@sixthshift/design-system/overlay";

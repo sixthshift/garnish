@@ -1,5 +1,4 @@
-// The command bar's "jot …" after a restore on another device (decisions.md
-// row 244): the notebook changes waiting from before it are dropped, unsent,
+// The command bar's "jot …" after a restore on another device: the notebook changes waiting from before it are dropped, unsent,
 // with a toast, and the note just typed is kept and sent.
 import { toastStore } from "@sixthshift/design-system/overlay";
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";

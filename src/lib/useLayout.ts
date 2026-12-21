@@ -10,13 +10,13 @@ const follow = followMedia(DESKTOP_MEDIA);
 export const LayoutContext = createContext<Layout | null>(null);
 
 /**
- * The layout this screen gets (`mobile` or `desktop`, decisions.md row 206),
+ * The layout this screen gets (`mobile` or `desktop`),
  * followed as the window is resized across the line, so a part that is
  * different in each draws the one that fits: `layout === "desktop" ? <X /> :
  * <Y />`, never both with one hidden. A small change of the same structure (a
  * gap, a size) is the `desktop:` or `mobile:` variant instead, which follows
  * the same line from `<html data-layout>`. The server only draws the shell
- * (SPA mode, row 169), so its answer, a phone's, is never what is shown once
+ * (SPA mode), so its answer, a phone's, is never what is shown once
  * the page is the browser's.
  */
 export function useLayout(): Layout {

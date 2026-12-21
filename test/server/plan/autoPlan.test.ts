@@ -1,4 +1,4 @@
-// The auto planner's clock (decisions.md row 272), over the real planner
+// The auto planner's clock, over the real planner
 // repository on a fresh database with the planning and the notification
 // faked: armed for the set hour, a missed run caught up, a week never planned
 // twice, a suggestion kept and told about once, and Plan now replacing it.

@@ -8,9 +8,9 @@ import { NoteForm } from "../NoteForm";
 import { ADD_PLACEHOLDER, EMPTY_TEXT, type NotebookViewProps, UNREAD_TEXT } from "../notebookView";
 
 /**
- * A phone's notebook (decisions.md row 262): the box to jot in at the top,
+ * A phone's notebook: the box to jot in at the top,
  * then the notes, newest first, one under another. A note swiped left is
- * deleted, a shortcut for its menu's Delete note (row 208).
+ * deleted, a shortcut for its menu's Delete note.
  */
 export function NotebookList({ notes, pending, unread, onAdd, onEdit, onDelete }: NotebookViewProps) {
   return (

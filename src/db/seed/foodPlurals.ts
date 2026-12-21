@@ -1,7 +1,7 @@
 /**
- * The second starter batch: plurals (decisions.md row 128). Corrections to
+ * The second starter batch: plurals. Corrections to
  * the first batch's foods (`foods.ts`), applied once per database after it,
- * now that the food agrees in number with its unit (row 127).
+ * now that the food agrees in number with its unit.
  *
  * - **Renames** turn a food counted by the piece but named in the plural into
  *   a singular name with that plural: "tea bags" becomes "tea bag" / "tea

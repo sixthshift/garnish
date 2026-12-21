@@ -154,7 +154,7 @@ export function referenceProblems(backup: Backup): string[] {
     recipe.tagIds.forEach((tagId, j) => {
       ref(tags, "tag", tagId, `recipes[${i}].tagIds[${j}]`);
     });
-    // A step may link a row of any of its recipe's parts (decisions.md row 228).
+    // A step may link a row of any of its recipe's parts.
     const own = new Set(recipe.parts.flatMap((part) => part.ingredients.map((row) => row.id)));
     recipe.parts.forEach((part, j) => {
       part.ingredients.forEach((row, k) => {

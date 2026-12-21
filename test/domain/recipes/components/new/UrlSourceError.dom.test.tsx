@@ -1,4 +1,4 @@
-// A page that could not be read (M43.3, decisions.md row 202): one error, and
+// A page that could not be read (M43.3): one error, and
 // inside it the two ways on — paste first, then the bookmark — each pressed.
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

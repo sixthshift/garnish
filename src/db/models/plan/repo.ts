@@ -27,7 +27,7 @@ export function planRepository(db: Database) {
   /**
    * The names of the foods each entry's choices pick, in recipe order: only a
    * choice that is still one of its row's options, in that row's recipe,
-   * counts (decisions.md row 198). A row on its own food names nothing.
+   * counts. A row on its own food names nothing.
    */
   function readChosen(rows: (typeof mealPlanEntry.$inferSelect)[]): Map<string, string[]> {
     const chosen = new Map<string, string[]>();
@@ -132,7 +132,7 @@ export function planRepository(db: Database) {
 
     /**
      * Every entry from `from` to `to`, both days included, as the planner
-     * reads them (decisions.md row 264): the day, the meal, the recipe and the
+     * reads them: the day, the meal, the recipe and the
      * line. Oldest first, then in day order.
      */
     between(from: string, to: string): { date: string; meal: PlanEntry["meal"]; recipeId: string | null; text: string }[] {
@@ -196,7 +196,7 @@ export function planRepository(db: Database) {
      * Merge `patch` into an entry. Null when `id` is unknown. The day and the
      * order are `move`'s business, so they are not in the patch.
      */
-    /** The choices of every entry of this recipe, oldest first: what `rotateChoices` varies from (decisions.md row 198). */
+    /** The choices of every entry of this recipe, oldest first: what `rotateChoices` varies from. */
     choicesOf(recipeId: string): Record<string, string>[] {
       return dz
         .select({ choices: mealPlanEntry.choices })

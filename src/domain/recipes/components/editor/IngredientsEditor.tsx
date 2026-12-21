@@ -44,7 +44,7 @@ export type IngredientsEditorProps = {
   disabled?: boolean;
   /** The list's heading: "Ingredients", or the part's name where the column already says what it lists. */
   heading?: string;
-  /** With no lines, one quiet line rather than the paste box: a part whose ingredients are all in another (decisions.md row 211). */
+  /** With no lines, one quiet line rather than the paste box: a part whose ingredients are all in another. */
   quietWhenEmpty?: boolean;
 };
 
@@ -62,7 +62,7 @@ export function IngredientsEditor({
   const desktop = useLayout() === "desktop";
   const [bulkOpen, setBulkOpen] = useState(false);
   const check = useImportCheck();
-  // Pasted text with no model to read it starts in the first part's box (decisions.md row 203).
+  // Pasted text with no model to read it starts in the first part's box.
   const pasted = useContext(PastedTextContext);
   const [parseAllOpen, setParseAllOpen] = useState(false);
   // Bumped when Parse all applies: its rows are patched in place, so each mounts afresh to read its new food rather than keep its text-only fields.

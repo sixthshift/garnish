@@ -1,4 +1,4 @@
-// A note in the household's notebook (decisions.md row 262): free text about
+// A note in the household's notebook: free text about
 // anything to do with the kitchen, a dish to look up, a technique to try,
 // something to buy. It links to nothing; the household resolves it by hand.
 

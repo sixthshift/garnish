@@ -1,6 +1,6 @@
 import type { Entry } from "../entry";
 
-// Chapter 16, Drinks: coffee, tea, cocoa and the drinks a household makes (docs/library-lessons.md, decisions.md row 236).
+// Chapter 16, Drinks: coffee, tea, cocoa and the drinks a household makes (docs/development/library-contents.md#writing-a-lesson).
 
 const MCGEE_TEA_COFFEE = { work: "mcgee", where: "Chapter 8, Flavorings from Plants: Herbs and Spices, Tea and Coffee" } as const;
 const MCGEE_MILK = { work: "mcgee", where: "Chapter 1, Milk and Dairy Products" } as const;

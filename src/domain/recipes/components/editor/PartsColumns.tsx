@@ -8,8 +8,7 @@ import type { Unit } from "../../reference";
 import { IngredientsEditor } from "./IngredientsEditor";
 import { StepsEditor } from "./StepsEditor";
 
-// The recipe's parts split as the recipe page splits them (decisions.md row
-// 211): every part's ingredients in one column, every part's steps in the
+// The recipe's parts split as the recipe page splits them: every part's ingredients in one column, every part's steps in the
 // next. A part is named, moved and removed where its steps are; its name heads
 // its ingredients too, read only, so the two columns never hold two boxes for
 // one name. A flat recipe (one unnamed part) shows no parts at all.

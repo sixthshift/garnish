@@ -1,5 +1,5 @@
 // The household's foods an entry is about: by name, plural or alias, whole
-// names only, unless the household has linked a food by hand (decisions.md row 233).
+// names only, unless the household has linked a food by hand.
 import { describe, expect, test } from "vitest";
 import { catalogue, type Entry, type FoodLink } from "../../../../src/domain/library/library";
 

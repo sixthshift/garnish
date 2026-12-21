@@ -49,7 +49,7 @@ function RecipeTiles({ recipes, foods }: { recipes: readonly RecipeSummary[]; fo
 }
 
 /**
- * One entry on a desktop (decisions.md rows 207, 231, 232, 237): an article
+ * One entry on a desktop: an article
  * set on the page at a book's measure in the reading face, with a column
  * beside it that stays in view while it is read, what to know at a glance
  * over the article's own contents. The two sit together in the middle of the

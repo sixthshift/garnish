@@ -7,14 +7,14 @@
    since its token blocks win by source order. */
 @import "./styles/theme.css";
 
-/* The design system's phone line, moved to garnish's (decisions.md row 206):
+/* The design system's phone line, moved to garnish's:
    below 64rem a Modal is a bottom sheet and a Sheet fills the screen, as the
    phone layout does everywhere else. The library's own default is 40rem.
    Write `narrow:` and `not-narrow:` for anything that changes with the
    sheet; `mobile:` and `desktop:` remain for the page's two layouts. */
 @custom-variant narrow (@media (width < 64rem));
 
-/* The two experiences (decisions.md row 206, src/lib/layout.ts): `mobile:` and
+/* The two experiences (src/lib/layout.ts): `mobile:` and
    `desktop:` follow <html data-layout>, which a boot script sets before the
    first paint on the same line `useLayout()` follows. Use them for a small
    change of the same structure (a gap, a size); where the structure differs,
@@ -39,7 +39,7 @@
   }
 }
 
-/* Long reading: the library's articles (decisions.md row 237). The body in
+/* Long reading: the library's articles. The body in
    the reading face at a book's size and leading; the opening paragraph's
    first letter dropped; a numbered list set as a method, its numbers large
    in the margin, as a textbook's steps. Unlayered, so it outranks the
@@ -724,7 +724,7 @@
   }
 }
 
-/* A desktop's top bar (TopBar, decisions.md row 206): its height, for what
+/* A desktop's top bar (TopBar): its height, for what
    sticks under it while a page scrolls and for the toasts placed from the top.
    Nothing on a phone, which has no top bar. On :root, not the shell, since
    sheets and toasts portal outside it. */

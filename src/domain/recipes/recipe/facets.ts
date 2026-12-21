@@ -1,15 +1,14 @@
 import { z } from "zod";
 
 /**
- * What a recipe is, layer by layer (decisions.md row 209): what it is in a
+ * What a recipe is, layer by layer: what it is in a
  * meal, when in the day it is eaten, where it is from, who can eat it, what
  * is at its heart, how it is cooked and when it is best. Each layer is a
  * fixed list the app knows, not free text: the planner, the library's filters,
  * the import and the MCP connector all rely on a value meaning one thing.
  * Every layer holds a set (a salad is a main or a side; a dish can be Thai and
  * Vietnamese), empty until the household or an import says. Which part of the
- * week a recipe fits, weeknight or weekend, is a layer like the rest (row 219,
- * which folded the old `kind` in). Tags remain for whatever fits no layer.
+ * week a recipe fits, weeknight or weekend, is a layer like the rest. Tags remain for whatever fits no layer.
  */
 
 /** What it is in a meal: a meal on its own, a part of one, or something made to go into or onto another. */
@@ -30,14 +29,14 @@ export const COURSES = [
   "dough",
 ] as const;
 
-/** When in the day it suits. The same three a plan entry is labelled with (row 100). */
+/** When in the day it suits. The same three a plan entry is labelled with. */
 export const MEAL_TIMES = ["breakfast", "lunch", "dinner"] as const;
 
 /**
  * Which part of the week it fits: a weeknight, with a weeknight's time, or the
- * weekend, with a weekend's. Only the household knows (row 219: a 40-minute
+ * weekend, with a weekend's. Only the household knows (a 40-minute
  * roast can be a Sunday ritual), and it stays these two on purpose: holidays
- * are the household's own, and a tag (row 219).
+ * are the household's own, and a tag.
  */
 export const WEEK_PARTS = ["weeknight", "weekend"] as const;
 
@@ -142,7 +141,7 @@ export function facetsEmpty(facets: Facets): boolean {
   return FACET_LAYERS.every((layer) => facets[layer].length === 0);
 }
 
-/** Whether the household said a recipe fits this part of the week (row 219). A recipe can fit both, or neither. */
+/** Whether the household said a recipe fits this part of the week. A recipe can fit both, or neither. */
 export function fitsWeek(facets: Pick<Facets, "week">, part: WeekPart): boolean {
   return facets.week.includes(part);
 }

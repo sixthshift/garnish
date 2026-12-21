@@ -61,7 +61,7 @@ export type CookBarProps = {
 };
 
 /**
- * A phone's recipe keeps Start cooking under the thumb (decisions.md row 208):
+ * A phone's recipe keeps Start cooking under the thumb:
  * a bar held at the foot of the screen above the tab bar, Start cooking wide
  * and in brand, and beside it round buttons that add the recipe to the
  * shopping list and put it on the plan. Planning opens the days as a sheet

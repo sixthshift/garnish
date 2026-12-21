@@ -3,7 +3,7 @@ import { Sheet } from "../../../../../components/ui/Sheet";
 import type { Breakdown } from "../fill";
 import { NightBreakdown } from "../NightBreakdown";
 
-/** A phone's breakdown of one night: up from the bottom, with Swap at the thumb (decisions.md row 208). */
+/** A phone's breakdown of one night: up from the bottom, with Swap at the thumb. */
 export function NightSheet({
   title,
   breakdown,

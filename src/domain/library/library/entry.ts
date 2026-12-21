@@ -1,4 +1,4 @@
-// What a library entry is (decisions.md row 231). The library is read-only
+// What a library entry is. The library is read-only
 // reference that ships with the app: each entry is written once, in
 // `content/`, and taken as correct. Every entry is an article: a summary, a
 // body of prose under headings chosen for its subject, and the sources it
@@ -56,7 +56,7 @@ type Base = {
    * The article: the small Markdown the app renders (paragraphs, lists,
    * bold, italic), its sections begun by a line `## Heading`. What comes
    * before the first heading opens the article. Written in the voice
-   * `docs/library-contents.md` sets.
+   * `docs/development/library-contents.md` sets.
    */
   body: string;
   /** The works it draws on, at least one. */
@@ -66,8 +66,7 @@ type Base = {
   /** The recipes that put it into practice, after the article: what makes an entry a lesson. */
   practice?: readonly Practice[];
   /**
-   * The figures a reader comes back for, at a glance beside the article
-   * (decisions.md row 237): each a label and its value, taken from the
+   * The figures a reader comes back for, at a glance beside the article: each a label and its value, taken from the
    * article's own text, never a figure it does not give.
    */
   glance?: readonly { label: string; value: string }[];

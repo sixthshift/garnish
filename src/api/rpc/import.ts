@@ -9,7 +9,7 @@ import { importer } from "../../server/import/importer";
 export const ImportFromUrlInput = z.object({ url: z.string().trim().min(1) });
 
 /**
- * What one web-page import leaves in the log (decisions.md row 202): a stdout
+ * What one web-page import leaves in the log: a stdout
  * line naming the host, how the page was got (the fetch, the browser, or
  * neither) and how long it took; and, when every way was walled off, a
  * warning for Settings › Diagnostics, which is the evidence on whether the
@@ -116,7 +116,7 @@ export const importFromText = createServerFn({ method: "POST" })
 export const DescribeImportInput = z.object({ recipe: AnchorSchema });
 
 /**
- * What a read recipe is, as the import's model says (decisions.md row 275):
+ * What a read recipe is, as the import's model says:
  * its facets from the fixed lists, and the household's own tags that fit.
  * Throws when there is no model or it could not answer; Check then opens with
  * every layer empty and says so.

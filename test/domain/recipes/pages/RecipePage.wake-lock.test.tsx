@@ -1,4 +1,4 @@
-// Row 213: the recipe page is what is left open at the stove, so it holds the
+// The recipe page is what is left open at the stove, so it holds the
 // screen awake as cook mode does. `renderToString` runs no effects, so the
 // hook is mocked and the test asserts the page asks for it.
 import { expect, test, vi } from "vitest";

@@ -131,7 +131,7 @@ describe("applyParsedRows", () => {
     expect(next.parts[0]!.ingredients[1]!.quantity).toBe(100);
   });
 
-  test("a row deleted while the sheet was open takes nothing, and the rows after it keep their own parse (decisions.md row 271)", () => {
+  test("a row deleted while the sheet was open takes nothing, and the rows after it keep their own parse", () => {
     const draft = unparsed();
     const rows = parseAllRows(draft.parts[0]!.ingredients, vocabulary);
     // The first row is deleted in the editor behind the sheet before Apply.

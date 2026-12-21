@@ -21,7 +21,7 @@ export type SettingsSection = {
 export type SettingsGroup = { label: string; sections: SettingsSection[] };
 
 /**
- * A desktop's Settings (decisions.md row 207): the places as a menu down the
+ * A desktop's Settings: the places as a menu down the
  * left, grouped, and the one chosen filling the rest of the width. The phone's
  * tabs become this rather than a row of twelve. The choice is the address's
  * (`?section=`, as the phone's list), so a link or the command bar opens a

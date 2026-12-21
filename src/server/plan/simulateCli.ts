@@ -1,6 +1,6 @@
 // `bun run plan:simulate [--weeks 12] [--start <monday>] [--backup <file.zip> | --synthetic <size>] [--rules <file.json>] [--budget <steps>]`:
 // the household's rules run week after week, each planned week taken as eaten,
-// and the measures of a good run printed (decisions.md row 264). Reads the live
+// and the measures of a good run printed. Reads the live
 // database read-only, a backup file, or a made-up library; writes nothing.
 
 import { z } from "zod";

@@ -28,16 +28,16 @@ export type SettingsData = {
   foods: FoodRow[];
   /** Recipes per food id; a food no recipe uses is absent. */
   foodUsage: Record<string, number>;
-  /** Every food's sizes, for the food sheet's "Sold in" (decisions.md row 184). */
+  /** Every food's sizes, for the food sheet's "Sold in". */
   foodPacks: FoodPack[];
-  /** The foods linked to the library by hand, for the food's "In the library" (decisions.md row 233). */
+  /** The foods linked to the library by hand, for the food's "In the library". */
   foodLinks: FoodLink[];
   tags: TagUsage[];
   recipes: RecipeSummary[];
   styleRules: StyleRule[];
-  /** The planner's rules, each its own or its default, in order (decisions.md rows 264 and 265). */
+  /** The planner's rules, each its own or its default, in order. */
   planRules: StoredPlanRule[];
-  /** Planning on its own (decisions.md row 272). */
+  /** Planning on its own. */
   autoPlan: AutoPlan;
   ai: AiStatus;
   mcp: McpStatus;

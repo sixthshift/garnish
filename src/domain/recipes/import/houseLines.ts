@@ -1,5 +1,5 @@
 // An imported recipe's lines put in the household's terms before anyone sees
-// them (decisions.md row 227): an imperial amount with no metric twin beside it
+// them: an imperial amount with no metric twin beside it
 // is converted, and a line that is two ingredients joined by "+" becomes two
 // lines. Pure, and safe to run twice: a converted line has no imperial left.
 

@@ -111,7 +111,7 @@ describe("suggestLinks", () => {
     expect(result!.ingredientIds).toEqual([]);
   });
 
-  test("a food in another part is linked, after the step's own (decisions.md row 228)", () => {
+  test("a food in another part is linked, after the step's own", () => {
     const butter = ingredient(food("butter"));
     const [result] = suggestLinks({ ingredients: part, steps: [step("Melt the butter, then add the flour.")] }, [butter]);
     expect(result!.ingredientIds).toEqual([flour.id, butter.id]);

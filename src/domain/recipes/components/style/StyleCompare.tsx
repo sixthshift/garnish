@@ -161,8 +161,7 @@ export type StyleCompareProps = {
 
 /**
  * The two versions of the recipe side by side, the author's and the house
- * style's, and the one to save chosen whole by its heading (decisions.md row
- * 229). The house style's comes first on a phone, where they stack, and on the
+ * style's, and the one to save chosen whole by its heading. The house style's comes first on a phone, where they stack, and on the
  * right on a desktop, where the eye ends. What the check found heads the
  * house style's version; it never chooses for the household.
  */

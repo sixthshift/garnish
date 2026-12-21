@@ -1,7 +1,6 @@
 /**
  * The logic behind `SwipeRow` (src/components/ui/SwipeRow.tsx): a row a
- * finger drags sideways to do one thing to the right and another to the left
- * (decisions.md row 208). Pure, so the component only wires pointers to it.
+ * finger drags sideways to do one thing to the right and another to the left. Pure, so the component only wires pointers to it.
  */
 
 /** Travel before a drag counts as sideways at all, rather than a tap or the start of a scroll. */

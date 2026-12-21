@@ -1,4 +1,4 @@
--- The author's recipe is kept whole, not part by part (decisions.md row 226).
+-- The author's recipe is kept whole, not part by part.
 --
 -- A restyle may now rebuild a recipe's parts -- split one by what is made, fold
 -- a heading like "choose ONE" into the main body, gather what is served into

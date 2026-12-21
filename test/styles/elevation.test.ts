@@ -1,6 +1,6 @@
 // Design-language rule 1: a card lifts off the page. In dark mode the page was
 // once earth-900 and a card earth-950, so every card read as a hole in the
-// page (decision 139). This resolves the two surface tokens in each mode
+// page. This resolves the two surface tokens in each mode
 // block of src/styles/theme.css through its palette and holds the order:
 // the card is lighter than the page, in light and in dark.
 import { readFileSync } from "node:fs";

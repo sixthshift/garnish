@@ -32,7 +32,7 @@ const DOUBLE_CLICK_MS = 250;
 type Editing = { id: string; field: GridField } | null;
 
 /**
- * A desktop's Settings › Foods (decisions.md row 207): the foods as a
+ * A desktop's Settings › Foods: the foods as a
  * spreadsheet the width of the page. A cell's double-click or Enter edits the
  * name, the aliases or the aisle in place and saves on Enter or leaving it (Esc
  * puts it back); ticked rows get a bar of what can be done to them all; a click
@@ -51,7 +51,7 @@ export function FoodsGrid({
   foods: readonly FoodRow[];
   usage: Readonly<Record<string, number>>;
   packs?: readonly FoodPack[];
-  /** The household's links to the library (decisions.md row 233). */
+  /** The household's links to the library. */
   links?: readonly FoodLink[];
   aisles: readonly Aisle[];
   units: readonly Unit[];
@@ -124,7 +124,7 @@ export function FoodsGrid({
     setRefocus(null);
   }, [refocus]);
 
-  // A virtual list over the page's own scroll, as every table's (decisions.md row 176).
+  // A virtual list over the page's own scroll, as every table's.
   const columnCount = 9;
   const {
     body,

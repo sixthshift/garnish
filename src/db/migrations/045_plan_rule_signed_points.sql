@@ -1,4 +1,4 @@
--- A rule's points are signed (decisions.md row 268): a broken rule's cost is
+-- A rule's points are signed: a broken rule's cost is
 -- stored as the negative number it counts as, under `points`, the key the
 -- extras already use, rather than as a positive `penalty` the screen put a
 -- minus before. A row stored before penalties had none and keeps its default.

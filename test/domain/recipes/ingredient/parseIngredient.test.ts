@@ -339,7 +339,7 @@ describe("round trip over the seed corpus", () => {
   });
 });
 
-describe("parseIngredient ranges (decisions.md row 220)", () => {
+describe("parseIngredient ranges", () => {
   test.each([
     ["5–6 tbsp plain flour", 5, 6, TABLESPOON, FLOUR],
     ["1-2 bananas", 1, 2, null, BANANA],

@@ -8,7 +8,7 @@ import type { Choices } from "../../recipe";
 /**
  * Cooking with no session yet — Start cooking, or Home's Cook — begins one at
  * the page's servings and choices, once, and reloads the page's data so the
- * session is in it (decisions.md row 214). A session already there is
+ * session is in it. A session already there is
  * resumed as it is.
  */
 export function useCookingSession(input: {

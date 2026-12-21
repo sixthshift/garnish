@@ -87,7 +87,7 @@ export type ZipInput = { name: string; bytes: Uint8Array; compress?: boolean };
 /** Bit 11 of the general-purpose flags: the name is UTF-8. */
 const UTF8_NAMES = 0x0800;
 
-/** CRC-32, as a zip's headers want it. Bun's native one: the server runs without the JIT (decisions.md row 188), where a per-bit loop over a backup's photos took over 300 ms. Pure. */
+/** CRC-32, as a zip's headers want it. Bun's native one: the server runs without the JIT, where a per-bit loop over a backup's photos took over 300 ms. Pure. */
 export function crc32(bytes: Uint8Array): number {
   return Bun.hash.crc32(bytes);
 }

@@ -45,7 +45,7 @@ export function PhoneDay({
   const marked = day.date === today;
   const past = day.date < today;
   const empty = day.entries.length === 0;
-  // A week planned on its own, not yet added: its dinner shows faintly on an empty night (decisions.md row 272).
+  // A week planned on its own, not yet added: its dinner shows faintly on an empty night.
   const suggestion = useSuggested()[day.date];
   const name = dayName(day.date);
   const weekday = name.split(" ")[0] ?? name;

@@ -5,7 +5,7 @@ import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
 import { aiSetting } from "./schema";
 
-/** A use whose model can be chosen in Settings: every one (decisions.md row 217). */
+/** A use whose model can be chosen in Settings: every one. */
 export type ChosenUse = (typeof aiSetting.$inferSelect)["use"];
 
 /** The models chosen in Settings › AI (033_ai_setting.sql, 034_ai_setting_uses.sql), one per use. */

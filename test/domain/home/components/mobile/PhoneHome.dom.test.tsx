@@ -1,4 +1,4 @@
-// Home on a phone (decisions.md row 208): tonight filling the screen, the
+// Home on a phone: tonight filling the screen, the
 // week as a strip, the shopping card, to try as circles and the regulars not
 // made in a while. The loader's data is a fixture and the plan's writes are
 // spies; the add sheet is the plan's own, opened from an empty day, Plan
@@ -193,7 +193,7 @@ test("through the week, next week is a line saying how much is planned", async (
   expect(within(next).getByRole("link", { name: "Open" })).toHaveAttribute("href", `/plan?week=${NEXT_MONDAY}`);
 });
 
-test("a week planned on its own takes the brand card any day of the week, offering to review it (decisions.md row 272)", async () => {
+test("a week planned on its own takes the brand card any day of the week, offering to review it", async () => {
   await renderHome({ suggested: 6 });
   const card = screen.getByRole("region", { name: "Next week is suggested" });
   expect(within(card).getByText("6 dinners, planned by your rules. Swap anything, then add it.")).toBeInTheDocument();

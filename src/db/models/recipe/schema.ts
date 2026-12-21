@@ -112,7 +112,7 @@ export const ingredient = sqliteTable(
     originalText: text("original_text").notNull().default(""),
     /** Has an amount, does not scale. Cooklang's `=`. */
     fixed: integer("fixed", { mode: "boolean" }).notNull().default(false),
-    /** The upper bound of a range, "5–6 tbsp" (decisions.md row 220). NULL: no range. Above `quantity`. */
+    /** The upper bound of a range, "5–6 tbsp". NULL: no range. Above `quantity`. */
     quantityMax: real("quantity_max"),
   },
   (t) => [
@@ -125,8 +125,7 @@ export const ingredient = sqliteTable(
 );
 
 /**
- * Another way to make a line: "you can use this instead" (decisions.md row
- * 199). One or more foods, in `alternativeItem`, measured against an optional
+ * Another way to make a line: "you can use this instead". One or more foods, in `alternativeItem`, measured against an optional
  * basis ("per 1 cup"; none is a one-for-one swap). `planPicks` marks the ones
  * the plan rotates through, each a single food. The trigger in
  * 030_alternative.sql deletes an alternative when its last item goes.
@@ -202,8 +201,7 @@ export const step = sqliteTable(
 );
 
 /**
- * Step-to-ingredient links. Many to many within one recipe (decisions.md row
- * 228): a step may link any ingredient of any of its recipe's parts, and an
+ * Step-to-ingredient links. Many to many within one recipe: a step may link any ingredient of any of its recipe's parts, and an
  * ingredient may be linked from several steps. The pair is the primary key, so
  * a step links a row at most once; `position` is the order the document listed
  * the links in. "Same recipe" is enforced by `repo.ts` on write — a link to
@@ -240,7 +238,7 @@ export const recipeTag = sqliteTable(
 /** The layers as the `recipe_facet.layer` column spells them; the document's `mainIngredient` is `main_ingredient`. */
 export const FACET_LAYER_COLUMN = ["course", "meal", "week", "cuisine", "diet", "main_ingredient", "method", "season"] as const;
 
-/** 031_recipe_facet.sql, widened by 035_week_facet.sql: what a recipe is, one row a value (decisions.md rows 209, 219). */
+/** 031_recipe_facet.sql, widened by 035_week_facet.sql: what a recipe is, one row a value. */
 export const recipeFacet = sqliteTable(
   "recipe_facet",
   {

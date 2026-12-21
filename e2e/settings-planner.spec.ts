@@ -1,4 +1,4 @@
-// Settings › Planner end to end (decisions.md rows 264 to 266): the week a tile
+// Settings › Planner end to end: the week a tile
 // a day, the rules a week should never break, and the points. Nothing is
 // changed: the rules are every spec's.
 import { expect, test } from "./fixtures";

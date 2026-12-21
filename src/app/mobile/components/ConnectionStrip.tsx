@@ -14,7 +14,7 @@ const WORDS: Record<Exclude<ConnectionStatus, "online">, { state: string; meanin
  * The connection's line at the top of a phone's tab bar, shown while the
  * phone is offline and for a moment after it is back. It keeps the bar's seven
  * columns, so the sprig rising out of the middle one parts it: the state to
- * its left, what still works to its right (decisions.md row 263).
+ * its left, what still works to its right.
  */
 export function ConnectionStrip({ status }: { status: ConnectionStatus }) {
   if (status === "online") return null;

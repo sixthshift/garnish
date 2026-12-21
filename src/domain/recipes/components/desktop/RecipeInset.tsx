@@ -24,7 +24,7 @@ type Loaded = { state: "loading" } | { state: "failed" } | { state: "ready"; rec
 
 /**
  * A recipe to look at beside the page it was opened from, in a desktop's side
- * panel (decisions.md row 206): its picture, name and time, then its
+ * panel: its picture, name and time, then its
  * ingredients and method, live, so a tick or a timer is the recipe page's own.
  * The plan's choices and servings are applied as the page would. Open the
  * recipe goes to its page, and Start cooking to its page, cooking.
@@ -76,7 +76,7 @@ export function RecipeInset({ slug, choices, servings, focusOnOpen = false }: Re
   const chosen = withChoices(loaded.recipe, choices ?? {});
   const recipe = scaledForServings(chosen, servings);
   const scaled = recipe !== chosen;
-  // Every row of the recipe: a step may link another part's (decisions.md row 228).
+  // Every row of the recipe: a step may link another part's.
   const rows = recipe.parts.flatMap((part) => part.ingredients);
   const image = recipeImageUrl(recipe.image);
   const time = formatDuration(totalMinutes(recipe.prepTime, recipe.performTime));
@@ -110,7 +110,7 @@ export function RecipeInset({ slug, choices, servings, focusOnOpen = false }: Re
         </header>
 
         {/* The panel's own width decides, not the screen's: wide enough for
-            both (a wide screen's panel, row 207), the list sits beside the
+            both (a wide screen's panel), the list sits beside the
             method rather than above it. */}
         <div className="@container">
           <StepLinksProvider recipe={recipe}>

@@ -62,7 +62,7 @@ export type FoodsListProps = {
   foods: readonly FoodRow[];
   usage: Readonly<Record<string, number>>;
   packs?: readonly FoodPack[];
-  /** The household's links to the library (decisions.md row 233). */
+  /** The household's links to the library. */
   links?: readonly FoodLink[];
   aisles: readonly Aisle[];
   units: readonly Unit[];
@@ -70,13 +70,13 @@ export type FoodsListProps = {
 };
 
 /**
- * Settings › Foods on a phone (decisions.md row 208, the mockup's `mFoods`):
+ * Settings › Foods on a phone (the mockup's `mFoods`):
  * the search held at the top, the foods filed by letter under headers that
  * stay put while their letter is on screen, and an alphabet down the right
  * edge that jumps to a letter at a tap or as a thumb slides down it. A row
  * dragged left deletes (through the same confirm as its ⋯ menu's Delete); a
  * tap opens the food in a sheet. Hundreds of foods, so only those near the
- * screen are drawn (decisions.md row 176); the letter held at the top is
+ * screen are drawn; the letter held at the top is
  * drawn once, over the list, for the row it is on, since a drawn row is
  * placed by the virtual list and cannot stick by itself.
  */
@@ -258,7 +258,7 @@ export function FoodsList({ foods, usage, packs = [], links = [], aisles, units,
 /**
  * One food: its name, the other names it goes by and its aisle, opening the
  * sheet at a tap. Dragged left it deletes, a shortcut for the ⋯ menu's
- * Delete, which asks first either way (decisions.md row 208).
+ * Delete, which asks first either way.
  */
 function FoodLine({
   food,

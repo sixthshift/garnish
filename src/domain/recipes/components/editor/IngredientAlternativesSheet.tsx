@@ -1,4 +1,4 @@
-// A line's alternatives in the editor (decisions.md row 199): what can be used
+// A line's alternatives in the editor: what can be used
 // instead of its food, and which of them the plan picks among.
 
 import { Button } from "@sixthshift/design-system/button";

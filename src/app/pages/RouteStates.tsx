@@ -113,8 +113,7 @@ function CloudStruck({ className }: { className?: string }) {
 /**
  * A page that could not load for want of a network, filling the space a page
  * would: what happened, what still works, Retry and, when there is somewhere
- * to go back to, Back, since a page already seen still shows what it had
- * (decisions.md row 263).
+ * to go back to, Back, since a page already seen still shows what it had.
  */
 function ConnectionLost({ title, detail, onRetry, onBack }: { title: string; detail: string; onRetry: () => void; onBack?: () => void }) {
   return (

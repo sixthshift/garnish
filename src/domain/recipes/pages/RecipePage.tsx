@@ -48,10 +48,10 @@ const route = getRouteApi("/recipes/$slug/");
 /**
  * A recipe's page. On a phone the photo with the page sliding up over it,
  * the ingredients and the method as two tabs and Start cooking held under the
- * thumb (PhoneRecipe, decisions.md row 208); on a desktop a cookbook spread
- * (RecipeSpread, row 207). Both are built from the same pieces here.
+ * thumb (PhoneRecipe); on a desktop a cookbook spread
+ * (RecipeSpread). Both are built from the same pieces here.
  *
- * `?cooking` is the same page cooked from (decisions.md row 214): the bars
+ * `?cooking` is the same page cooked from: the bars
  * and the left page fold into one header line, the first unticked step is
  * marked Now, tonight's changes are drawn in place, and Finish goes to the
  * review. The session behind it is the loader's.
@@ -64,7 +64,7 @@ export function RecipePage() {
   const requested = search.servings ?? (cooking ? (session?.servings ?? undefined) : undefined);
   const choices = search.choices ?? (cooking ? (session?.choices ?? undefined) : undefined);
   // The stored document with tonight's changes while cooking, made with the
-  // options a plan entry chose (decisions.md row 198) and scaled here rather
+  // options a plan entry chose and scaled here rather
   // than on the server, so a tap on plus or minus is a re-render and not a
   // round trip. Everything below reads `recipe`, never `stored`.
   const adjustments = cooking ? (session?.adjustments ?? []) : [];
@@ -85,7 +85,7 @@ export function RecipePage() {
   const ingredientsHeading = useRef<HTMLElement>(null);
   const desktop = useLayout() === "desktop";
   // The page is what is left open at the stove, so the screen stays on while
-  // it is (decisions.md row 213); silent where the browser can't.
+  // it is; silent where the browser can't.
   useWakeLock();
   useCookingSession({ recipeId: stored.id, cooking, session, servings: requested, choices });
   const nowStepId = useNowStep(recipe, cooking);
@@ -185,7 +185,7 @@ export function RecipePage() {
     </>
   );
 
-  // Every row of the recipe: a step may link another part's (decisions.md row 228).
+  // Every row of the recipe: a step may link another part's.
   const rows = recipe.parts.flatMap((part) => part.ingredients);
   const steps = recipe.parts.map((part) => <PartSteps key={part.id} part={part} recipeId={recipe.id} ingredients={rows} />);
 
@@ -212,7 +212,7 @@ export function RecipePage() {
   );
 
   // A session left two days or more is not quietly resumed: the cook says
-  // whether to review it or start again (decisions.md row 214).
+  // whether to review it or start again.
   const stale = cooking && session !== null && isStale(session) && (
     <Message intent="warning" data-testid="stale-cooking">
       <p>This cook was started on {formatDayMonth(session.startedAt)} and never finished.</p>

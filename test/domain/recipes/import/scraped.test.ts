@@ -167,7 +167,7 @@ describe("partsFromInstructions", () => {
     expect(partsFromInstructions(value)).toEqual([{ name: "", ingredients: [], steps: ["Mix.", "Bake."] }]);
   });
 
-  test("a list of HowToSection becomes one part each, named (decision 59)", () => {
+  test("a list of HowToSection becomes one part each, named", () => {
     const value = [
       { "@type": "HowToSection", name: "Pastry", itemListElement: [{ "@type": "HowToStep", text: "Rub in." }] },
       {
@@ -280,7 +280,7 @@ describe("scrapedFromSchema", () => {
     ]);
   });
 
-  // Row 275: a page's labels are the model's hint, never its facets or its tags.
+  // A page's labels are the model's hint, never its facets or its tags.
   test("category, cuisine, keywords and diet are the site's labels, and say nothing of the layers", () => {
     const read = scrapedFromSchema({
       "@type": "Recipe",
@@ -463,7 +463,7 @@ describe("ScrapedRecipeSchema and normaliseScraped (M34.5)", () => {
   });
 });
 
-// decisions.md row 275: the site's labels, shown to the model as a hint, lead with the
+// The site's labels, shown to the model as a hint, lead with the
 // category and the cuisine and are read beside the keywords, not only when keywords are missing.
 test("tags take the category and cuisine first, then the keywords, each once", () => {
   const recipe = scrapedFromSchema({

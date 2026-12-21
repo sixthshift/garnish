@@ -1,4 +1,4 @@
-// Planning on its own (decisions.md row 272): a clock armed for the household's
+// Planning on its own: a clock armed for the household's
 // set time, which plans next week's empty nights by the rules and keeps them as
 // a suggestion, then tells every device with alerts on. Like the timer alarms,
 // nothing polls: one timer for the next run, re-armed after every run and every

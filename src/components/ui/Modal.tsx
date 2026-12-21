@@ -3,7 +3,7 @@ import { useBackCloses } from "../../lib/useBackStack";
 
 /**
  * The design system's `Modal`, with a card of its own on the history while it
- * is mounted (decisions.md row 273): the system Back closes it, through
+ * is mounted: the system Back closes it, through
  * `onOpenChange(false)` as Escape does, rather than leaving the page under it.
  * A busy one (`dismissable` false) stays open on Back as it does on Escape.
  * One with no `onOpenChange` cannot be closed by the user, so it takes no card;

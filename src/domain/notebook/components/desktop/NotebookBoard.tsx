@@ -7,9 +7,8 @@ import { NoteForm } from "../NoteForm";
 import { ADD_PLACEHOLDER, EMPTY_TEXT, type NotebookViewProps, UNREAD_TEXT } from "../notebookView";
 
 /**
- * A desktop's notebook (decisions.md row 262): the box to jot in down the
- * left, and the notes as cards in as many columns as the width holds (row
- * 207), newest first along each row.
+ * A desktop's notebook: the box to jot in down the
+ * left, and the notes as cards in as many columns as the width holds, newest first along each row.
  */
 export function NotebookBoard({ notes, pending, unread, onAdd, onEdit, onDelete }: NotebookViewProps) {
   return (

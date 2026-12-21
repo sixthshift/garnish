@@ -14,7 +14,7 @@ export type ConfirmDialogProps = {
   /** While true both buttons are disabled and the danger button reads `busyLabel`. */
   busy?: boolean;
   busyLabel?: string;
-  /** False for a blocker's question: it answers a Back the router holds, so it takes no Back card of its own (decisions.md row 273). */
+  /** False for a blocker's question: it answers a Back the router holds, so it takes no Back card of its own. */
   backCloses?: boolean;
   onCancel: () => void;
   onConfirm: () => void;

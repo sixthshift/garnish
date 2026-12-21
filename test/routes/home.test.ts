@@ -1,4 +1,4 @@
-// `/` was the recipe grid until decisions.md row 190: Home's beforeLoad sends
+// `/` was the recipe grid. Home's beforeLoad sends
 // an old link carrying the grid's filters on to /recipes. The test router runs
 // as the server, which does not follow a redirect, so the hook is called as
 // the router calls it; e2e/smoke.spec.ts follows one in the browser.

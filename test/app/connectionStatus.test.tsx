@@ -1,4 +1,4 @@
-// The connection's place in the bars (decisions.md row 263): a phone's tab bar
+// The connection's place in the bars: a phone's tab bar
 // grows a strip parted by the sprig, a page with no bar shows the strip alone,
 // and a desktop's top bar a pill; nothing at all while online.
 import { renderToString } from "react-dom/server";

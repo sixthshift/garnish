@@ -9,7 +9,7 @@ import { ASKABLE_LAYERS, valueOptions, weekOptions } from "./labels";
 export type Rhythm = { layer: FacetLayer; value: string; weeks: number };
 
 /**
- * A rhythm for one kind of dish (decisions.md row 265): "fish every week",
+ * A rhythm for one kind of dish: "fish every week",
  * "pasta every two". Chosen in a sheet rather than three dropdowns left open
  * on the page; one for a kind already set replaces it.
  */

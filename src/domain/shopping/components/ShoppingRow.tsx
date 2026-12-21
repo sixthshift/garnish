@@ -30,14 +30,14 @@ function mealText(meal: ShoppingMeal): string {
 }
 
 /**
- * One line (decisions.md row 187): the tick box, the amount and food (or the
+ * One line: the tick box, the amount and food (or the
  * text) — tapping it ticks too — and under it the dishes it is for, each a
  * link to its recipe. Removing it is a trash icon that shows on hover with a
  * mouse, and on a touch screen a swipe left that slides the row off a red
  * Delete. Only one of the two is ever displayed, so only one is in the
  * accessibility tree.
  *
- * In the shop, on a phone (decisions.md row 208), a row is `big`, and an
+ * In the shop, on a phone, a row is `big`, and an
  * unticked one also takes a swipe right into the trolley (`SwipeRow`'s right
  * side): the same tick the box and a tap on the line give. The swipe left
  * stays this row's own two-step Delete, so no single gesture removes a line

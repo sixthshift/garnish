@@ -1,4 +1,4 @@
-// The household's backup and restore over HTTP (decisions.md row 131), for
+// The household's backup and restore over HTTP, for
 // Settings › Backup. The CLIs (`bun run backup`, `bun run restore`) do the same
 // through `src/server/backup/` without a server.
 import { basename } from "node:path";

@@ -1,4 +1,4 @@
-// The command bar's reading of what was typed (decisions.md row 207): the
+// The command bar's reading of what was typed: the
 // words, a day at the end of them, and the options that follow. Pure, so the
 // parsing and the choosing are tested without a palette; the palette brings
 // the recipes it found and the plan it read.
@@ -128,7 +128,7 @@ const goTo = navItems.map((item) => ({ label: item.label, target: { to: item.to 
  * with a trailing day, the top recipes put on that day; the recipes that
  * match; the places the first word starts; and, without a day or when no
  * recipe matches, the whole line added to the shopping list and then the line
- * as a note (row 262), last, so a recipe or a place is what Enter takes first
+ * as a note, last, so a recipe or a place is what Enter takes first
  * when there is one. A query starting "jot" or "note" is a note alone.
  */
 export function buildOptions({ query, today, recipes, tonight = [], nextWeek = null }: CommandContext): CommandOption[] {
@@ -162,7 +162,7 @@ export function buildOptions({ query, today, recipes, tonight = [], nextWeek = n
   if (date === null || hits.length === 0) {
     const text = query.trim();
     options.push({ kind: "shop", group: "Shopping", label: `Add “${text}” to the shopping list`, text });
-    // And whatever could go on the list could be a note instead, last of all (row 262).
+    // And whatever could go on the list could be a note instead, last of all.
     options.push(jotOption(text));
   }
   return options;

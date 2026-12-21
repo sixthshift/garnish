@@ -18,7 +18,7 @@ export const recipeSummarySchema = z.object({
   totalTime: z.number().int().nonnegative().nullable(),
   lastMade: z.iso.datetime().nullable(),
   favourite: z.boolean(),
-  /** What it is, layer by layer (row 209). */
+  /** What it is, layer by layer. */
   facets: facetsSchema,
   tags: z.array(tagSchema),
   /** The first ingredient lines, part order then row order, formatted with domain/recipes/ingredient/format.ts's formatIngredient. */

@@ -303,7 +303,7 @@ describe("isDirty", () => {
 // form needs a router (useNavigate, useBlocker). There is no DOM here, so the
 // autofocus is asserted as the attribute React serialises, not as
 // document.activeElement.
-// The order is the phone's recipe page (decisions.md row 211; a route renders as a phone here): the photo, the name, the
+// The order is the phone's recipe page (a route renders as a phone here): the photo, the name, the
 // description, the times, the servings, then what it is.
 describe("the head of the form", () => {
   const head = (html: string) =>

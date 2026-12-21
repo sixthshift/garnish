@@ -9,7 +9,7 @@ export type DisplayFood = Pick<Food, "name" | "pluralName">;
 /** The ingredient fields display needs. A full `Ingredient` satisfies it. */
 export type DisplayIngredient = {
   quantity: number | null;
-  /** The upper bound of a range, "5–6 tbsp" (decisions.md row 220). Missing or null: one amount. */
+  /** The upper bound of a range, "5–6 tbsp". Missing or null: one amount. */
   quantityMax?: number | null;
   unit: DisplayUnit | null;
   food: DisplayFood | null;

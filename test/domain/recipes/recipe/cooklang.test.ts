@@ -74,7 +74,7 @@ describe("cooklangStepText", () => {
     expect(text).toBe("Add the @bay leaf{=1}.");
   });
 
-  test("a range is written low-high, as cooklang-rs reads one (decisions.md row 220)", () => {
+  test("a range is written low-high, as cooklang-rs reads one", () => {
     const oil = ingredient("i1", { quantity: 5, quantityMax: 6, unit: unit("tablespoon", { abbreviation: "tbsp", useAbbreviation: true }), food: food("oil") });
     const text = cooklangStepText({ text: "Heat the oil.", ingredientIds: ["i1"] }, new Map([["i1", oil]]));
     expect(text).toBe("Heat the @oil{5-6%tbsp}.");

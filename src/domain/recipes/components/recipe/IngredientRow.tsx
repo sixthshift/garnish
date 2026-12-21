@@ -29,7 +29,7 @@ export type IngredientRowProps = {
 
 export function IngredientRow({ recipeId, ingredient, scaled = false, partId }: IngredientRowProps) {
   const [done, toggle] = useIngredientTick(recipeId, ingredient.id);
-  // Changed tonight, while the page is cooked from (decisions.md row 214).
+  // Changed tonight, while the page is cooked from.
   const cooking = useCooking();
   const mark = cooking?.marks.get(ingredient.id);
   // The quick-edit pencil and its sheet, or nothing outside the recipe page.
@@ -82,7 +82,7 @@ export function IngredientRow({ recipeId, ingredient, scaled = false, partId }: 
       {note}
     </Muted>
   );
-  // What it can be made with instead, at this line's amount (decisions.md row 199).
+  // What it can be made with instead, at this line's amount.
   // Spans, not a list: on an ordinary row this sits inside the row's button.
   const alternativeLines = ingredient.alternatives.length > 0 && (
     <Muted as="span" className={cn("flex flex-col text-sm", done && "line-through")} data-testid="ingredient-alternatives">

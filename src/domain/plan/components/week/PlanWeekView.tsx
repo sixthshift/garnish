@@ -31,10 +31,9 @@ export type PlanWeekViewProps = {
  *
  * On a phone, the days down one page under a sticky strip of day buttons,
  * this week and then the next, opening at today; entries swipe, and adding
- * is a sheet of photos that stays open for the next (decisions.md row 208,
- * `mobile/PlanPhone`).
+ * is a sheet of photos that stays open for the next (`mobile/PlanPhone`).
  *
- * On a desktop, a board (decisions.md row 207): this week and the next side
+ * On a desktop, a board: this week and the next side
  * by side with a shelf of recipes to click or drag onto a day.
  */
 export function PlanWeekView(props: PlanWeekViewProps) {

@@ -39,7 +39,7 @@ export function timelineRepository(db: Database) {
 
     get,
 
-    /** Every logged cook on or after `since`, oldest first: the day and the recipe. What the planner's history reads (decisions.md row 264). */
+    /** Every logged cook on or after `since`, oldest first: the day and the recipe. What the planner's history reads. */
     cooksSince: (since: string): { date: string; recipeId: string }[] =>
       dz
         .select({ date: timelineEvent.occurredOn, recipeId: timelineEvent.recipeId })

@@ -1,4 +1,4 @@
-// The review's suggestions from a model (decisions.md row 214).
+// The review's suggestions from a model.
 import { expect, test } from "vitest";
 import { timerAgainNote } from "../../../../src/domain/recipes/components/cooking/CookingContext";
 import { type CookSession, eveningForPrompt, parseSuggestions, SuggestError, suggestPrompt } from "../../../../src/domain/recipes/cooking";

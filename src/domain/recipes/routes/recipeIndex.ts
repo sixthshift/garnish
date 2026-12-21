@@ -11,9 +11,9 @@ import { recipe } from "./recipe";
 
 export const RecipeViewSearch = z.object({
   servings: z.number().positive().finite().optional(),
-  /** Which option each row takes, as the plan entry chose (decisions.md row 198): ingredient id to food id. */
+  /** Which option each row takes, as the plan entry chose: ingredient id to food id. */
   choices: z.record(z.string(), z.string()).optional(),
-  /** The page is being cooked from (decisions.md row 214): the nav steps aside and the page folds what is in the way. */
+  /** The page is being cooked from: the nav steps aside and the page folds what is in the way. */
   cooking: z.boolean().optional(),
 });
 
@@ -21,7 +21,7 @@ export const RecipeViewSearch = z.object({
  * What the page reads: the stored document, its logged cooks, and the recipes
  * its ingredient foods are made by. The sub-recipes come in one call
  * for the whole page rather than a fetch per row; a recipe with none costs no
- * request at all. The cooking session comes too (decisions.md row 214): the
+ * request at all. The cooking session comes too: the
  * page offers to resume it, and draws it while cooking.
  */
 export type RecipeViewData = { recipe: Recipe; timeline: TimelineEvent[]; subRecipes: SubRecipe[]; aiAvailable: boolean; session: CookSession | null };
@@ -29,7 +29,7 @@ export type RecipeViewData = { recipe: Recipe; timeline: TimelineEvent[]; subRec
 export const recipeIndex = createRoute({
   getParentRoute: () => recipe,
   path: "/",
-  // Another recipe is another page: the router would keep this one mounted and its state seeded from the first recipe (decisions.md row 271).
+  // Another recipe is another page: the router would keep this one mounted and its state seeded from the first recipe.
   remountDeps: ({ params }) => params.slug,
   validateSearch: RecipeViewSearch,
   // Cooking, the page draws its own one-line header in place of the bars.

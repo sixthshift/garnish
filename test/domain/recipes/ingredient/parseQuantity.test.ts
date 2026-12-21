@@ -111,7 +111,7 @@ describe("parseQuantity", () => {
     });
   });
 
-  describe("ranges keep both bounds (decisions.md row 220)", () => {
+  describe("ranges keep both bounds", () => {
     test.each([
       ["1-2 tbsp oil", 1, 2, "tbsp oil"],
       ["1 - 2 tbsp oil", 1, 2, "tbsp oil"],

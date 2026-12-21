@@ -27,7 +27,7 @@ describe("the import server functions", () => {
   });
 });
 
-describe("urlImportLog (decisions.md row 202)", () => {
+describe("urlImportLog", () => {
   const result = (via?: "fetch" | "render") =>
     ({ from: "schema", url: "https://example.test/x", recipe: { name: "Anzac biscuits" }, pageText: "", via }) as unknown as ImportedRecipe;
 

@@ -4,7 +4,7 @@ import { dinnersPerWeek, type StoredPlanRule } from "./rules";
 import { autoWeeks, DEFAULT_OVERDUE, type OverdueParams, rhythmOf } from "./rules/overdue";
 import { type PlanEntryFact, type PlanInput, planWeek } from "./week";
 
-// The simulator (decisions.md row 264): the household's rules run week after
+// The simulator: the household's rules run week after
 // week over its own library, each planned week taken as eaten, and what makes
 // a good run of weeks measured. Every recipe back within its rhythm, none
 // forgotten for months, the template's days met, must rules broken rarely.

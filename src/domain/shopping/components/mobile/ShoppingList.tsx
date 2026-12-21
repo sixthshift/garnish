@@ -15,7 +15,7 @@ import { MealChips } from "./MealChips";
 import { TrolleySheet } from "./TrolleySheet";
 
 /**
- * A phone's list, for use in the shop (decisions.md row 208): how far along
+ * A phone's list, for use in the shop: how far along
  * the trip is, the add box at the top, the meals as chips that narrow the
  * list to one dish, then the aisles in shop order with each aisle's name held
  * at the top while you are in it. A tap, the box or a swipe right puts a line

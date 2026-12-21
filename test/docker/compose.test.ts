@@ -76,7 +76,7 @@ describe("compose file", () => {
     expect(envValue(garnish.environment, "AI_BASE_URL")).toBe("${AI_BASE_URL:-}");
   });
 
-  test("names no model: each feature's is chosen in Settings › AI (decisions.md row 217)", () => {
+  test("names no model: each feature's is chosen in Settings › AI", () => {
     for (const name of ["AI_MODEL", "AI_IMPORT_MODEL", "AI_RESTYLE_MODEL", "AI_PLANNER_MODEL", "AI_COOK_MODEL"])
       expect(envValue(garnish.environment, name)).toBeUndefined();
   });

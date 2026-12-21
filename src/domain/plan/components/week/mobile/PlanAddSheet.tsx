@@ -13,8 +13,8 @@ import { openingTab, type ShelfTab } from "../shelf";
 import { shelfTabItems } from "../shelfTabItems";
 
 /**
- * A phone's "+ Add" opened (decisions.md row 208; a desktop's shelf sits
- * beside the board instead, row 207): a tall sheet titled with the day, the
+ * A phone's "+ Add" opened (a desktop's shelf sits
+ * beside the board instead): a tall sheet titled with the day, the
  * add form (the meal chips, and the box that searches recipes or takes a
  * plain note), then the recipes as photos in two columns under the shelf's
  * four tabs, Weeknight, Weekend, To try and All. A tap on a photo adds it and
@@ -22,8 +22,7 @@ import { shelfTabItems } from "../shelfTabItems";
  * a note alike, and Done closes it: planning a day is often two or three
  * things at once. While a search is typed its results stand in for the tabs.
  *
- * `Modal` rather than `Sheet`, as the recipe filters are (decisions.md rows
- * 44 and 45): on a phone it rises from the bottom, and it traps focus and
+ * `Modal` rather than `Sheet`, as the recipe filters are: on a phone it rises from the bottom, and it traps focus and
  * hands it back to the "+ Add" that opened it. The box does not take focus as
  * it opens: on a phone the keyboard would cover the photos, which are what
  * the sheet is for.

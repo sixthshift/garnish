@@ -1,4 +1,4 @@
-// A desktop's Settings (decisions.md row 207): the places as a menu down the
+// A desktop's Settings: the places as a menu down the
 // left, grouped, each with its count, and the one pressed filling the rest.
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

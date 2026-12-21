@@ -1,4 +1,4 @@
-// The planner repository (decisions.md rows 264 and 265): the rules, one row
+// The planner repository: the rules, one row
 // a type, a type with no row its default; and the recipe reads the planner
 // makes. The planner guide's statements went with the model's planner.
 import type { Database } from "bun:sqlite";
@@ -18,7 +18,7 @@ beforeEach(async () => {
   repo = plannerRepository(db);
 });
 
-// --- The planner's rules (M54.6, decisions.md rows 264 and 265) -------------
+// --- The planner's rules (M54.6) -------------
 
 test("plan rules: every type at its default until set, then the row; reorder and reset", () => {
   expect(repo.planRules.list()).toEqual(DEFAULT_PLAN_RULES);
@@ -38,9 +38,9 @@ test("plan rules: every type at its default until set, then the row; reorder and
   expect(repo.planRules.reset()).toEqual(DEFAULT_PLAN_RULES);
 });
 
-test("plan rules: a row stored before rules had points when broken reads with the type's default, its own settings kept (row 267)", () => {
+test("plan rules: a row stored before rules had points when broken reads with the type's default, its own settings kept", () => {
   db.run('INSERT INTO plan_rule (type, position, params, enabled) VALUES (\'cap\', 3, \'{"layer":"cuisine","max":1}\', 1)');
-  // Read as a list of one limit (row 269), its points the default.
+  // Read as a list of one limit, its points the default.
   expect(repo.planRules.list().find((r) => r.type === "cap")?.params).toEqual({
     limits: [{ layer: "cuisine", values: [], max: 1, points: -500, enabled: true }],
   });

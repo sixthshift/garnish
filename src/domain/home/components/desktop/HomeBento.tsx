@@ -15,7 +15,7 @@ const TO_TRY_LIMIT = 12;
 const RECENT_LIMIT = 3;
 
 /**
- * Home on a desktop (decisions.md row 207): the day as tiles that reflow with
+ * Home on a desktop: the day as tiles that reflow with
  * the width, from three columns at 1024 to eight at 2560. Each tile asks for
  * its columns and rows of 118px, and the grid packs them densely, so a tile
  * left out (nothing to try, next week already being planned) leaves no hole.

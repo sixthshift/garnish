@@ -1,6 +1,6 @@
 // The library's two pages through the real route tree: the shelves and the
 // search, and an entry with its cut map and the household's recipes made with
-// it, matched through the household's foods (decisions.md row 231).
+// it, matched through the household's foods.
 import { expect, test, vi } from "vitest";
 import { listFoods } from "../../../../src/api/rpc/foods";
 import { setFoodLink } from "../../../../src/api/rpc/library";
@@ -94,7 +94,7 @@ test("a cut marks itself on its family's map, says what else it is called, and f
   expect(html).toContain('href="/library/meat"');
 });
 
-test("a food the household linked by hand counts for the entry it chose, and not for the one its name found (row 233)", async () => {
+test("a food the household linked by hand counts for the entry it chose, and not for the one its name found", async () => {
   await recipeWith("Stew", "stewing steak");
   await recipeWith("Osso buco", "gravy beef");
   const foods = await callServerFn(listFoods, {});
@@ -214,7 +214,7 @@ test("a work's page: who wrote it, the edition, and every entry that cites it", 
   expect(await renderRoute("/library/sources/nobody")).toContain(">Not found</h1>");
 });
 
-test("a lesson says where it stands and how long it takes, shows its figures at a glance, and leads on to its neighbours (row 237)", async () => {
+test("a lesson says where it stands and how long it takes, shows its figures at a glance, and leads on to its neighbours", async () => {
   for (const layout of ["mobile", "desktop"] as const) {
     const html = await renderRoute("/library/braising", layout);
     expect(html).toContain("Lesson 3.13");

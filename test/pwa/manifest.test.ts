@@ -72,7 +72,7 @@ describe("manifest installability", () => {
     expect(readFileSync(pub(svg!.src), "utf8")).toContain("<svg");
   });
 
-  test("is a share target that lands a shared address on the import (decisions row 103)", () => {
+  test("is a share target that lands a shared address on the import", () => {
     // GET, so the share is a plain navigation the service worker already
     // handles; all three fields, because Android puts a browser's URL in text.
     expect(manifest.share_target?.action).toBe("/recipes/new");

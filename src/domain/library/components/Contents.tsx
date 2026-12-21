@@ -75,7 +75,7 @@ export function BeginHere({ className }: { className?: string }) {
 }
 
 /**
- * The contents' front on a desktop (decisions.md row 237): the chapters as
+ * The contents' front on a desktop: the chapters as
  * tiles under the parts they fall into, each its number, title and line and
  * what reading it involves, opening onto its page. A chapter with no lessons
  * is for looking up, and sits flat on the page.
@@ -226,7 +226,7 @@ function ChapterRow({ chapter, item }: { chapter: Chapter; item: ContentsItem })
 }
 
 /**
- * A chapter's articles in the order they are read (decisions.md row 237):
+ * A chapter's articles in the order they are read:
  * grouped by what they are, each numbered (3.1, 3.2…) and marked a lesson
  * or what kind of reference it is, with the minutes it takes; its terms
  * last, a glossary of each with its meaning.

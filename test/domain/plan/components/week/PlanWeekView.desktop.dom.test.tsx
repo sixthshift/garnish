@@ -1,4 +1,4 @@
-// The plan on a desktop as a board (decisions.md row 207): the chosen week and
+// The plan on a desktop as a board: the chosen week and
 // the next, a shelf beside them that adds to the chosen day, a day's target
 // that chooses it, and drags from the shelf onto a day and between days.
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";

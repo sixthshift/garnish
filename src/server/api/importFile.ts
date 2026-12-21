@@ -25,8 +25,7 @@ export async function handleImportFile(request: Request): Promise<Response> {
 }
 
 /**
- * POST /api/import/library — the same upload, every recipe in it saved
- * (decisions.md row 201). With `?check=1` nothing is written and the answer
+ * POST /api/import/library — the same upload, every recipe in it saved. With `?check=1` nothing is written and the answer
  * is what the export holds, for the confirm; otherwise it is the report.
  */
 export async function handleImportLibrary(request: Request): Promise<Response> {

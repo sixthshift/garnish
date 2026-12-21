@@ -46,7 +46,7 @@ export function usePictureUrl(picture: RecipePicture, stored: string | null): st
 
 /**
  * The recipe as it will be saved, drawn beside the editor on a desktop
- * (decisions.md row 207) and behind the phone's Preview (row 208), redrawn
+ * and behind the phone's Preview, redrawn
  * as the draft changes: the picture, the
  * name, the times and servings, then the ingredients beside the method, as
  * the recipe page lays them out, with its formatting (`inflectIngredient`,
@@ -202,7 +202,7 @@ function PreviewIngredient({ ingredient }: { ingredient: Ingredient }) {
   );
 }
 
-/** One part's steps; `ingredients` is the whole recipe's rows, since a step may link another part's (decisions.md row 228). */
+/** One part's steps; `ingredients` is the whole recipe's rows, since a step may link another part's. */
 function PreviewSteps({ part, ingredients }: { part: Part; ingredients: Ingredient[] }) {
   if (part.steps.length === 0) return null;
   return (

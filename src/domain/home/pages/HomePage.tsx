@@ -42,7 +42,7 @@ export function HomePage() {
     }
   };
 
-  // A desktop's Home is a different structure, tiles across the width (decisions.md row 207).
+  // A desktop's Home is a different structure, tiles across the width.
   if (layout === "desktop") return <HomeBento {...data} />;
   return (
     <PhoneHome

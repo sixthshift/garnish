@@ -5,7 +5,7 @@ import { useCommands } from "../../../components/command/useCommands";
 import { Kbd, SearchIcon } from "./Kbd";
 
 /**
- * The command bar's palette (decisions.md row 207): one box that opens a
+ * The command bar's palette: one box that opens a
  * recipe, puts one on a day ("ragu tue"), adds a line to the shopping list or
  * goes to a page. What was typed becomes options in `commands.ts`, and
  * `useCommands` reads the recipes and the plan they need and does what is

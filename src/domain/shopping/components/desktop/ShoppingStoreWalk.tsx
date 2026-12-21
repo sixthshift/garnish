@@ -35,7 +35,7 @@ const followTrolley = followMedia(TROLLEY_COLUMN_MEDIA);
 const trolleyColumnNow = () => mediaMatches(TROLLEY_COLUMN_MEDIA);
 
 /**
- * A desktop's shopping list as a walk round the shop (decisions.md row 207):
+ * A desktop's shopping list as a walk round the shop:
  * the aisles in the household's shop order flowing into newspaper columns
  * across the width, a trolley beside them that ticked lines slide into, and
  * on the right the meals the list is for, a key that lights up a meal's lines

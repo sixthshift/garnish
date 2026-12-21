@@ -8,7 +8,7 @@ import { useOnline } from "../../../lib/useOnline";
 type Saved = { name: string; slug: string; already: boolean };
 
 /**
- * A practice recipe made one of the household's (decisions.md row 236): saved
+ * A practice recipe made one of the household's: saved
  * as an import nobody reviews is, its lines read against the household's
  * foods and units, then a link to it. One saved before is named, not saved
  * twice. Offline it waits, as every write but the shopping list's does.

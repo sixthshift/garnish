@@ -9,7 +9,7 @@ import { dayParts } from "../../plan";
 import type { NightChoice } from "../../planner";
 import { pointsText } from "./fill";
 
-// How the other recipes stack up on a night (decisions.md row 264): a line at
+// How the other recipes stack up on a night: a line at
 // the foot of the night's card naming the next best, and the whole ranked list
 // in its own modal, so the card stays short however big the library grows.
 

@@ -1,4 +1,4 @@
-// The OAuth 2.1 authorization server behind the MCP door (decisions.md row 181), as Request -> Response
+// The OAuth 2.1 authorization server behind the MCP door, as Request -> Response
 // handlers over injected ports, so a test runs the whole flow with a fake clock and a fake document fetch.
 //
 // The flow it serves, as the MCP authorization spec draws it:

@@ -1,4 +1,4 @@
-// The chooser (M54.1, decisions.md row 264), judged with stand-in rules: the
+// The chooser (M54.1), judged with stand-in rules: the
 // real rules come later, and the core must be right without knowing them.
 import { expect, test } from "vitest";
 import {

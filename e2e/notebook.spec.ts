@@ -1,4 +1,4 @@
-// The notebook (decisions.md row 262): the household's scratch pad, the sixth
+// The notebook: the household's scratch pad, the sixth
 // place in a phone's tab bar. A note is jotted in the box at the top, tapped
 // to edit, swiped left to delete and brought back by the toast's Undo; the
 // sprig jots one from anywhere; and a note written with no network is kept on

@@ -1,4 +1,4 @@
-// What went wrong, written down (decisions.md row 166). Every failure the app
+// What went wrong, written down. Every failure the app
 // notices goes through `diagnostics.record`: one JSON line on stdout, which is
 // what `docker logs` shows, and one row in `diagnostic_event`, which is what
 // Settings › Diagnostics lists. Recording never throws — a log that fails must
@@ -63,7 +63,7 @@ export function describeThrown(error: unknown): { message: string; detail: Recor
 /**
  * A web page every way of reading was walled off from: the importer's
  * `ImportError` of kind `blocked`, which the import already records as a
- * warning (decisions.md rows 202 and 203). Told by its name and kind, so the
+ * warning. Told by its name and kind, so the
  * core does not import a domain. Pure.
  */
 function isBlockedImport(error: unknown): boolean {

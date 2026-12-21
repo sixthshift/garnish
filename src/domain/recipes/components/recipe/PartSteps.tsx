@@ -9,8 +9,7 @@ import { StepList } from "./StepList";
  * the aside so the method reads on its own). A part with ingredients but no
  * steps has nothing to show here — its list is in the aside — so it renders
  * nothing; a part that is genuinely blank says so, as before. `ingredients`
- * is every row of the recipe, since a step may link another part's
- * (decisions.md row 228).
+ * is every row of the recipe, since a step may link another part's.
  */
 export function PartSteps({ part, recipeId, ingredients }: { part: Part; recipeId: string; ingredients: Ingredient[] }) {
   const name = part.name.trim();

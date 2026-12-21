@@ -2,7 +2,7 @@ import { createContext, useContext } from "react";
 
 /**
  * The dinners a week planned on its own suggests and the household has not yet
- * added (decisions.md row 272), by date: the recipe's name. The Plan page
+ * added, by date: the recipe's name. The Plan page
  * provides them; an empty night shows its suggestion faintly, and a week with
  * any offers to review them. Empty everywhere else.
  */

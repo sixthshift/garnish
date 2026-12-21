@@ -1,4 +1,4 @@
-// First, for its side effect: Start reads it as its handler module loads (decisions.md row 169).
+// First, for its side effect: Start reads it as its handler module loads.
 import "./server/shellMode";
 import type { Register } from "@tanstack/react-router";
 import type { RequestHandler } from "@tanstack/react-start/server";

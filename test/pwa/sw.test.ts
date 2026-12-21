@@ -2,7 +2,7 @@
 // `addEventListener`, `skipWaiting`, `clients`, `registration`. It is
 // installed on the fake directly, and once more from the real built sw.js
 // (bundled here with the plugin the build uses) evaluated with the fake as
-// `self`. It answers no request (decisions.md row 263), which both check.
+// `self`. It answers no request, which both check.
 import { describe, expect, test, vi } from "vitest";
 import { buildServiceWorker } from "../../src/sw/plugin";
 import { isPlannedPush, isTimerPush, plannedNotification, plannedPush, TIMER_TITLE, timerNotification, timerPush } from "../../src/sw/push";
@@ -191,7 +191,7 @@ describe("build step", () => {
   });
 });
 
-test("a planned week's push opens that week in Plan the week, tagged by its week so a second run replaces it (decisions.md row 272)", () => {
+test("a planned week's push opens that week in Plan the week, tagged by its week so a second run replaces it", () => {
   const push = plannedPush("2026-12-21", 6);
   expect(isPlannedPush(push)).toBe(true);
   expect(isPlannedPush({ ...push, monday: 1 })).toBe(false);

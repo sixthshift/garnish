@@ -1,4 +1,4 @@
--- Tag names in the house style (decisions.md row 170): the first letter
+-- Tag names in the house style: the first letter
 -- capital, the rest as given. Every way a tag is made now applies it
 -- (src/domain/reference/tagName.ts); this brings the names made before it
 -- into line, so "chinese" from one site sits as "Chinese" beside the

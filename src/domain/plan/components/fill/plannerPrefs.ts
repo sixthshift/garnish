@@ -3,7 +3,7 @@ import { readItem, type StorageLike, writeItem } from "../../../../lib/storage";
 // What Plan the week remembers on the device between runs: how many are
 // eating, the household's size, which outlives the week. The vegetarian nights
 // left the device for a rule, and the other meals went with the model's
-// planner (decisions.md row 264).
+// planner.
 
 /** Where "how many are eating" is remembered: a household's size outlives the week. */
 export const PLANNER_SERVINGS_KEY = "garnish.planner.servings";

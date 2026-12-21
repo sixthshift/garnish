@@ -25,7 +25,7 @@ export class AiError extends Error {
 /** The same shape the URL import injects, so a test can drive the HTTP path with a fake `fetch`. */
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
-/** The three things the app asks a model for: the import, the restyle and the cooking assistant (row 217; the planner is rules alone, row 264). Each may name its own model. */
+/** The three things the app asks a model for: the import, the restyle and the cooking assistant (the planner is rules alone). Each may name its own model. */
 export type AiUse = "import" | "restyle" | "cook";
 
 export const AI_USES = ["import", "restyle", "cook"] as const satisfies readonly AiUse[];
@@ -37,7 +37,7 @@ export const AI_USE_LABELS: Record<AiUse, string> = {
   cook: "Cooking assistant",
 };
 
-/** A use's model as Settings shows it: the one selected, or null when none is (decisions.md row 217). */
+/** A use's model as Settings shows it: the one selected, or null when none is. */
 export type StatusModel = { use: AiUse; model: string | null };
 
 /**
@@ -127,8 +127,7 @@ export function readChosenModels(reader: (use: AiUse) => string | null): (use: A
 }
 
 /**
- * A use's model: the one selected in Settings › AI, or null when none is
- * (decisions.md row 217). There is no default: garnish cannot know which of
+ * A use's model: the one selected in Settings › AI, or null when none is. There is no default: garnish cannot know which of
  * an unknown provider's models can answer, so it never guesses. A reader that
  * throws (no database yet) is no selection.
  */

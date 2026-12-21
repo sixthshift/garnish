@@ -1,4 +1,4 @@
-// The library ships as an index and a file a chapter (decisions.md row 231):
+// The library ships as an index and a file a chapter:
 // the contents, the shelves and the search read the index up front, and an
 // entry's article loads with its own file. The index must say what the
 // content says, and every file must be one the app can load.

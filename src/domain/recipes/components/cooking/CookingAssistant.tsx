@@ -47,7 +47,7 @@ export type CookingAssistantProps = {
 };
 
 /**
- * Ask about this recipe while cooking it (decisions.md row 214). Each answer
+ * Ask about this recipe while cooking it. Each answer
  * that changes what to do brings its adjustments as rows to tap: Use tonight
  * draws it on the page, nothing written to the recipe; taken, it says so and
  * can be put back. A desktop's third column; a phone's half sheet.
@@ -107,7 +107,7 @@ export function CookingAssistant({ recipeId, session, servings, nowStepId, compa
   const spoken = (turn: CookSession["messages"][number] | undefined) =>
     turn === undefined || turn.role === "cook" ? "" : `${turn.text}${turn.offers.length > 0 ? " There's a change you can use tonight on the screen." : ""}`;
 
-  // Hands-free (decisions.md row 223): each thing said is asked as typed text is, and the answer is read aloud before listening again.
+  // Hands-free: each thing said is asked as typed text is, and the answer is read aloud before listening again.
   const voice = useVoice((said) => void answerAloud(said));
   const answerAloud = async (said: string) => {
     const command = voiceCommand(said);

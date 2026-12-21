@@ -1,5 +1,5 @@
 // A page already seen keeps what it last loaded when the network fails, and
-// only then (decisions.md row 263).
+// only then.
 import { expect, test, vi } from "vitest";
 import { createLoaderMemory, loadKey, rememberLoads } from "../../../src/app/model/loaderMemory";
 

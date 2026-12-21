@@ -18,7 +18,7 @@ export interface ContentsItem {
   members?: readonly string[];
 }
 
-/** A chapter of the library read as a textbook (`docs/library-contents.md`). */
+/** A chapter of the library read as a textbook (`docs/development/library-contents.md`). */
 export interface Chapter {
   slug: string;
   number: number;
@@ -48,7 +48,7 @@ const written = (name: string, kind: ContentsKind, slug: string, extra?: Extra) 
 
 /**
  * The library's table of contents: sixteen chapters, every article planned,
- * those written linked to their entries. Mirrors `docs/library-contents.md`,
+ * those written linked to their entries. Mirrors `docs/development/library-contents.md`,
  * which carries each article's sources; `contentsProblems` keeps the two
  * sets honest with each other.
  */

@@ -1,4 +1,4 @@
-// A line's alternatives (decisions.md row 199), against the real migrations:
+// A line's alternatives, against the real migrations:
 // written and read with the recipe, the plan's choice among the ones it
 // picks, what a food's deletion or merge does to them, and migration 030
 // carrying a database's options and line substitutes across.

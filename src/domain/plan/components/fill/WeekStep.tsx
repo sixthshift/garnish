@@ -10,7 +10,7 @@ import type { NightOff } from "../../planner";
 import { brokenLine, type ReasonView, reasonLine } from "./fill";
 
 /**
- * The week the rules planned (decisions.md row 264): every open night in date
+ * The week the rules planned: every open night in date
  * order with the recipe on it and why, Swap for its next best with the others
  * held, Night off to leave it empty; the template's own nights off as they
  * will be written. A night that breaks a rule says which, under it. A press

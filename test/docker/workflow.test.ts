@@ -55,7 +55,7 @@ describe("test job", () => {
   });
 });
 
-// decisions.md row 168: the built app in a real browser, beside the vitest gate rather than after it.
+// The built app in a real browser, beside the vitest gate rather than after it.
 describe("e2e job", () => {
   test("installs from the lockfile and Chromium with its system libraries, then runs the e2e specs", () => {
     const runs = e2e!.steps.map((step) => step.run).filter(Boolean);

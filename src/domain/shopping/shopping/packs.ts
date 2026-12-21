@@ -1,4 +1,4 @@
-// What to take off the shelf for a line (decisions.md row 184): the line keeps
+// What to take off the shelf for a line: the line keeps
 // the amount the recipes need, and this rounds it up to whole packs of the
 // sizes its food is sold in, for the aisle view's "400 g butter → 2 × 250 g".
 

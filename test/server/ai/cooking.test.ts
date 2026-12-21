@@ -1,4 +1,4 @@
-// The cooking assistant's question, asked of a fake model (decisions.md row 214).
+// The cooking assistant's question, asked of a fake model.
 import { expect, test } from "vitest";
 import type { Recipe } from "../../../src/domain/recipes/recipe";
 import type { AiClient, AiRequest } from "../../../src/server/ai/client";

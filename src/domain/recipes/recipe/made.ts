@@ -1,7 +1,6 @@
 /**
  * How long since a recipe was last made, said one way wherever it is shown:
- * Home's "Haven't made in a while" and the plan's shelf (decisions.md rows
- * 207 and 208). Each place frames it ("made 3 weeks ago", "3 weeks ago");
+ * Home's "Haven't made in a while" and the plan's shelf. Each place frames it ("made 3 weeks ago", "3 weeks ago");
  * the units and their thresholds are this file's alone. Pure.
  */
 

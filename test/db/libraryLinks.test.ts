@@ -1,4 +1,4 @@
-// The household's links from its foods to the library (decisions.md row 233),
+// The household's links from its foods to the library,
 // against the real migrations: set, changed, taken away, and gone with the food.
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";

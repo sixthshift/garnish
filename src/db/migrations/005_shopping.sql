@@ -1,4 +1,4 @@
--- The shopping list (decisions.md row 67).
+-- The shopping list.
 --
 -- One list for the household: no owner column, no list table, no "which list" —
 -- there is exactly one, the way there is exactly one recipe collection. Mealie

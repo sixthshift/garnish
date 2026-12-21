@@ -9,7 +9,7 @@ import { toastError } from "../../../../lib/toast";
 import type { CookSession } from "../../cooking";
 
 /**
- * What the cook says while cooking, without a model (decisions.md row 214):
+ * What the cook says while cooking, without a model:
  * a box to note something for the review ("too salty", "took ages to
  * thicken"), and what has been noted and changed so far, a change with Put
  * back. A desktop's third column; a phone's Note sheet.

@@ -34,7 +34,7 @@ export type PhoneLibraryProps = {
 };
 
 /**
- * A phone's library (decisions.md row 208): the title and New, the
+ * A phone's library: the title and New, the
  * collections as chips, what the sheet has set as chips to take off, two
  * columns of photos, and the search held at the foot of the screen with the
  * filters beside it in a sheet. Everything it sets is the address's, as a

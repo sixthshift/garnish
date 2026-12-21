@@ -1,4 +1,4 @@
-// The recipe page's facets (decisions.md row 209): the chips of what has been
+// The recipe page's facets: the chips of what has been
 // said, each a link to the library narrowed to it, and the sheet that sets
 // every layer, written once when it closes.
 import { screen, waitFor, within } from "@testing-library/react";

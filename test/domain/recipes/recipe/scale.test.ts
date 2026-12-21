@@ -146,7 +146,7 @@ describe("scaledForServings", () => {
   });
 });
 
-describe("a range scales at both ends (decisions.md row 220)", () => {
+describe("a range scales at both ends", () => {
   const ranged = () =>
     fixture({
       parts: [

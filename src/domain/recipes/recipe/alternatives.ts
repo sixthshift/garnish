@@ -1,4 +1,4 @@
-// What a line can be made with instead (decisions.md row 199), worked out at
+// What a line can be made with instead, worked out at
 // the line's amount.
 
 import { formatAmount, formatIngredient } from "../ingredient";

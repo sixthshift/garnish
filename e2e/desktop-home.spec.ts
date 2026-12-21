@@ -1,4 +1,4 @@
-// Home on a desktop (decisions.md row 207): the day as tiles across the
+// Home on a desktop: the day as tiles across the
 // width. The database is shared with the other specs, so this asserts on what
 // it adds itself and on the tiles' shape, not on what else is planned.
 import { createRecipe, expect, test, unique } from "./fixtures";
@@ -46,6 +46,6 @@ test("a line ticked from the shopping tile is ticked on the list", async ({ page
   await expect(page.getByRole("img", { name: `${(ticked ?? 0) + 1} of ${total} ticked` })).toBeVisible();
 
   await open("/shopping");
-  // A desktop's list keeps what is ticked in the trolley (the store walk, row 207).
+  // A desktop's list keeps what is ticked in the trolley (the store walk).
   await expect(page.getByRole("complementary", { name: "In the trolley" }).getByRole("checkbox", { name: label }).first()).toBeChecked();
 });

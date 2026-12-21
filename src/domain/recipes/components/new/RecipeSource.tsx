@@ -23,7 +23,7 @@ export type RecipeSourceProps = {
   onChoose: (kind: SourceKind | null) => void;
   /** An address handed in by the route (a share sheet's): the URL stage opens on it and reads it at once. */
   initialUrl?: string | null;
-  /** Called once a read is whole, with what Check opens on (decisions.md row 203). */
+  /** Called once a read is whole, with what Check opens on. */
   onDraft: (check: ImportedCheck) => void;
   /** Look for a recipe already imported from this address. */
   findDuplicate?: (url: string) => Promise<{ name: string; slug: string } | null>;
@@ -45,7 +45,7 @@ export type RecipeSourceProps = {
    * a `schema` result and absent for a paste or a stub.
    */
   loadText?: ModelReader;
-  /** Override the model's reading of what the recipe is (tests); otherwise `describeImport` does it (decisions.md row 275). */
+  /** Override the model's reading of what the recipe is (tests); otherwise `describeImport` does it. */
   loadDescription?: (recipe: ScrapedRecipe) => Promise<Description>;
   /**
    * The food standing for a recipe already here under `name`, for a

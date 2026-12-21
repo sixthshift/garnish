@@ -6,9 +6,9 @@ import { ShoppingList } from "./mobile/ShoppingList";
 
 /**
  * The list itself, writes injected. Rendered by the route and by the tests.
- * A phone's is for use in the shop (decisions.md row 208): one column of
+ * A phone's is for use in the shop: one column of
  * aisles, the meals as chips that narrow it, and a trolley at the foot; a
- * desktop's is the store walk (row 207): the aisles across the width, the
+ * desktop's is the store walk: the aisles across the width, the
  * trolley and the meals key beside them.
  */
 export function ShoppingListView(props: ShoppingListViewProps) {

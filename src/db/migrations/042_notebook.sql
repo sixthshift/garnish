@@ -1,4 +1,4 @@
--- The notebook (decisions.md row 262): the household's scratch pad, free-text
+-- The notebook: the household's scratch pad, free-text
 -- notes about anything to do with the kitchen, kept until someone deletes one.
 --
 -- One notebook, as there is one shopping list: no owner, no notebook table.

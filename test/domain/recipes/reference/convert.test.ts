@@ -52,7 +52,7 @@ const teaspoon: Unit = {
   standardUnitId: null,
 };
 
-// "1 cup of plain flour is 125 g" (decisions.md row 69).
+// "1 cup of plain flour is 125 g".
 const flour: Food = {
   id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
   name: "flour",

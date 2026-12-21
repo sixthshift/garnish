@@ -3,7 +3,7 @@ import { decodeEntities } from "../scraped/text";
 import type { ScrapedPart, ScrapedRecipe } from "../scraped/types";
 import { attributesOf, TAG, VOID_TAGS } from "./microdata";
 
-// A recipe card's ingredient groups (decisions.md row 204). schema.org's
+// A recipe card's ingredient groups. schema.org's
 // `recipeIngredient` is one flat list, so a page's "For the sauce" never
 // reaches the JSON-LD; WP Recipe Maker, the most common WordPress recipe
 // plugin, draws it in the card's markup the same way on every site:

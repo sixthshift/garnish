@@ -4,7 +4,7 @@ import { RecipePanel } from "./panel/RecipePanel";
 import { TopBar } from "./TopBar";
 
 /**
- * A desktop's layout (decisions.md row 206): the top bar, then the page, with
+ * A desktop's layout: the top bar, then the page, with
  * the side panel beside it when something is open in it. No tab bar, so
  * `--app-bar` is nothing and a save bar sits at the very bottom.
  */

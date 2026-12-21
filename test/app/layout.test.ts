@@ -1,4 +1,4 @@
-// The two experiences (decisions.md row 206): one line, followed two ways.
+// The two experiences: one line, followed two ways.
 // Tailwind's `md:` and `lg:` are gone, so nothing breaks at a third width the
 // layouts do not know; and what is only a phone's or only a desktop's stays
 // apart, neither importing the other.

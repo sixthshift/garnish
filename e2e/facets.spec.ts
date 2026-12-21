@@ -1,4 +1,4 @@
-// What a recipe is (decisions.md row 209): set from the recipe page's sheet,
+// What a recipe is: set from the recipe page's sheet,
 // shown as chips, and a chip is the library narrowed to that value.
 import { createRecipe, expect, test, unique } from "./fixtures";
 

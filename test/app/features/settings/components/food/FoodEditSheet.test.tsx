@@ -222,7 +222,7 @@ describe("made by a recipe", () => {
   });
 });
 
-describe("Sold in (row 184)", () => {
+describe("Sold in", () => {
   const packRow = (over: Partial<PackDraft> = {}): PackDraft => ({ key: "k", quantity: "250", unitId: gram.id, ...over });
 
   test("parsePacks: a size per row, 'each' as a null unit, blank rows dropped", () => {

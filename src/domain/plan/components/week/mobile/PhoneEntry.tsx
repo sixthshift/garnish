@@ -17,7 +17,7 @@ const AT_THE_END = Number.MAX_SAFE_INTEGER;
  * meal (or its time when it names none), and its servings when it sets them;
  * a plain line is its words, set apart in italics. The card opens the recipe.
  *
- * It swipes (`SwipeRow`, decisions.md row 208): right pushes it to the next
+ * It swipes (`SwipeRow`): right pushes it to the next
  * day, left takes it off. A day gone by does not push. The menu beside the
  * card does both too, for a thumb that would rather tap, a keyboard and a
  * screen reader, and it moves the entry to any day on the page or up and down

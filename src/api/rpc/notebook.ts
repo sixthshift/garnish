@@ -3,7 +3,7 @@ import notebook from "../../db/models/notebook/repo";
 import { deleteNoteSchema, saveNoteSchema } from "../../domain/notebook/notebook";
 import { notFoundMiddleware } from "../../server/core/fn";
 
-// The notebook (decisions.md row 262). Reads are GET, so the service worker
+// The notebook. Reads are GET, so the service worker
 // keeps the last one for a phone away from home; writes come from each
 // device's queue and are safe to send twice.
 

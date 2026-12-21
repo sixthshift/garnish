@@ -1,7 +1,7 @@
 // A saved recipe put in the house style with nobody to look at it first: the MCP connector's import, where the
 // household's restyle prompt is trusted to need no edits. Its facts check is the safety net: a rewrite that loses
 // or changes something the recipe says is not written, and the author's version stays. It runs in the background,
-// since a restyle can take minutes and an assistant's call should not wait on it (decisions.md row 255).
+// since a restyle can take minutes and an assistant's call should not wait on it.
 
 import recipes from "../../db/models/recipe/repo";
 import styleRules from "../../db/models/style/repo";

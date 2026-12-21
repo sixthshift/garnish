@@ -89,7 +89,7 @@ describe("/recipes (list)", () => {
     await seed("Pancakes");
     await seed("Lemon tart", { image: "lemon tart.webp" });
     const html = await renderRoute("/recipes", "desktop");
-    // A phone's card goes to the recipe's page; a desktop's opens it in the side panel (decisions.md row 206).
+    // A phone's card goes to the recipe's page; a desktop's opens it in the side panel.
     const phone = await renderRoute("/recipes");
     expect(html).toContain("3 recipes");
     for (const [name, slug] of [
@@ -105,8 +105,8 @@ describe("/recipes (list)", () => {
     expect(html).toContain('src="/api/images/flatbread.jpg"');
     expect(html).toContain('src="/api/images/lemon%20tart.webp"');
     expect(html.match(/data-placeholder="image"/g)).toHaveLength(1);
-    // A phone's card is the photo and the name (decisions.md row 208); a desktop's wall names the tags under the card, and the
-    // filters column offers every tag with its count, none selected (decisions.md row 207).
+    // A phone's card is the photo and the name; a desktop's wall names the tags under the card, and the
+    // filters column offers every tag with its count, none selected.
     expect(elementHtml(phone, "photo-grid").match(/data-testid="photo-card"/g)).toHaveLength(3);
     expect(phone).toContain('src="/api/images/flatbread.jpg"');
     expect(elementHtml(html, "photo-wall")).toContain(">Weeknight</span>");
@@ -179,7 +179,7 @@ describe("/recipes (list)", () => {
     expect(html).not.toContain("Toast");
   });
 
-  test("the week param narrows to the weeknight recipes, the shelf to the never made, and an old Rotation shelf goes on to the week (row 219)", async () => {
+  test("the week param narrows to the weeknight recipes, the shelf to the never made, and an old Rotation shelf goes on to the week", async () => {
     const laksa = await callServerFn(createRecipe, {
       name: "Laksa",
       parts: [{ name: "" }],
@@ -562,9 +562,9 @@ describe("/recipes/$slug/edit", () => {
     expect(html).toMatch(/<textarea[^>]*name="name"[^>]*>Lemon tart<\/textarea>/);
     expect(html).toMatch(/<textarea[^>]*name="description"[^>]*>Sharp and buttery\.<\/textarea>/);
     expect(html).toMatch(/aria-label="Servings".*?<input[^>]*value="6"/);
-    // Rating and last made are set from the view page, not here (decisions row 51).
+    // Rating and last made are set from the view page, not here.
     expect(html).not.toContain('aria-label="Rated 4 out of 5"');
-    // A recipe with a yield opens it where the servings are (decisions row 211).
+    // A recipe with a yield opens it where the servings are.
     expect(html).toMatch(/<details open=""[^>]*aria-label="Yield"/);
     expect(html).toMatch(/<input[^>]*name="recipeYieldQuantity"[^>]*value="1"/);
     expect(html).toMatch(/aria-label="Yield unit"[^>]*><span class="truncate[^"]*">gram<\/span>/);
@@ -585,7 +585,7 @@ describe("/recipes/$slug/edit", () => {
     expect(html).toContain('data-testid="menu-trigger"');
     // The toolbar comes first, before any field.
     expect(html.indexOf('data-testid="editor-toolbar"')).toBeLessThan(html.indexOf('name="name"'));
-    // A phone saves from the footer; a desktop from the toolbar, with no footer (decisions.md row 206).
+    // A phone saves from the footer; a desktop from the toolbar, with no footer.
     expect(html).toContain('data-testid="save-bar"');
     const wide = await renderRoute("/recipes/lemon-tart/edit", "desktop");
     expect(wide).not.toContain('data-testid="save-bar"');
@@ -594,7 +594,7 @@ describe("/recipes/$slug/edit", () => {
     expect(html).not.toContain("Unsaved changes");
   });
 
-  test("the editor runs in the recipe page's order: the name, the ingredients, the method, then the notes (decisions rows 135, 211)", async () => {
+  test("the editor runs in the recipe page's order: the name, the ingredients, the method, then the notes", async () => {
     await callServerFn(createRecipe, {
       name: "Lemon tart",
       recipeYield: "tart",
@@ -744,9 +744,9 @@ describe("/recipes/new", () => {
     expect(html).toMatch(/<textarea[^>]*name="name"[^>]*><\/textarea>/);
     expect(html).toMatch(/<textarea[^>]*name="description"[^>]*><\/textarea>/);
     expect(html).toMatch(/aria-label="Servings".*?<input[^>]*value="0"/);
-    expect(html).not.toContain('aria-label="Rated 0 out of 5"'); // decisions row 51
+    expect(html).not.toContain('aria-label="Rated 0 out of 5"');
     // A blank recipe makes nothing, so the yield opens folded — but its
-    // fields are still in the form (decisions row 211).
+    // fields are still in the form.
     expect(html).toMatch(/<details data-disclosure[^>]*aria-label="Yield"/);
     expect(html).not.toContain('<details open=""');
     expect(html).toMatch(/aria-label="Yield unit"[^>]*><span class="truncate[^"]*">No unit<\/span>/);
@@ -759,7 +759,7 @@ describe("/recipes/new", () => {
 });
 
 describe("/settings", () => {
-  // A phone's Settings is one grouped list (decisions.md row 208); each place opens at `?section=`.
+  // A phone's Settings is one grouped list; each place opens at `?section=`.
   test("a phone's Settings is one grouped list, each place a row to its own screen, with its count", async () => {
     const foods = await callServerFn(listFoods, {});
     const html = await renderRoute("/settings");

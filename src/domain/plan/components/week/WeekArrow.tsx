@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 /**
  * One of the two week arrows: a link, so the week has an address, that
- * replaces the card rather than adding one (decisions.md row 273): stepping
+ * replaces the card rather than adding one: stepping
  * through weeks is looking around the plan, and Back leaves it. 44px, a
  * kitchen's finger.
  */

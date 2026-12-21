@@ -1,5 +1,4 @@
-// `bun run restore <file.zip>`: replace the household's data with a backup
-// (decisions.md row 131). Never merges. The database as it was is kept first as
+// `bun run restore <file.zip>`: replace the household's data with a backup. Never merges. The database as it was is kept first as
 // DATA_DIR/backups/garnish-pre-restore-….db.
 import { databasePath, openDatabase } from "../../db/connection/open";
 import { migrate } from "../../db/migrations/migrate";

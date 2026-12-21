@@ -9,7 +9,7 @@ import { CardImage } from "../RecipeCard";
 const PRIORITY_CARDS = 4;
 
 /**
- * A phone's library as two columns of photos (decisions.md row 208): each
+ * A phone's library as two columns of photos: each
  * card the photo cut 4:5, the name over a dark fade at its foot, the time in
  * its top-left corner and the heart in its top-right. The grid is the phone's
  * only view: the list view mode is a desktop's now, since the photo is what a

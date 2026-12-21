@@ -192,7 +192,7 @@ describe("a food made by a recipe", () => {
     expect(html).not.toContain("Make ");
   });
 
-  // Row 214: with cook mode gone, the food's own link opens the child at the
+  // With cook mode gone, the food's own link opens the child at the
   // servings this line needs of it.
   test("the food's link opens the child at the servings the line needs", async () => {
     const html = await renderRow(ingredient({ quantity: 250, unit: gram, food: pastry }), [pastryRecipe]);

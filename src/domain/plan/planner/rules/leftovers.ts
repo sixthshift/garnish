@@ -5,10 +5,10 @@ import { pointsSchema } from "./penalty";
 import type { PlanRecipe } from "./recipe";
 import { type TemplateParams, WEEKDAY_NAMES } from "./template";
 
-// Cook extra before a leftovers night (decisions.md row 269): the night before
+// Cook extra before a leftovers night: the night before
 // a night off the household calls leftovers, a recipe that serves enough for
 // two meals earns its points, so there is something to eat the next night.
-// A leftovers night is a night off in Your week switched on as one (row 270);
+// A leftovers night is a night off in Your week switched on as one;
 // a recipe that does not say how many it serves earns nothing. Pure.
 
 export const leftoversParamsSchema = z.object({

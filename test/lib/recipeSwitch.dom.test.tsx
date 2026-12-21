@@ -1,5 +1,4 @@
-// A recipe page kept mounted from one recipe to another (a sub-recipe's link;
-// decisions.md row 271) reads the new recipe's timers and ticks, not the first's.
+// A recipe page kept mounted from one recipe to another (a sub-recipe's link) reads the new recipe's timers and ticks, not the first's.
 import { renderHook } from "@testing-library/react";
 import { beforeEach, expect, test } from "vitest";
 import { setIngredientTicked } from "../../src/lib/ticks";

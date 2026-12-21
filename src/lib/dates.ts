@@ -1,7 +1,6 @@
 // Dates as the app shows and reads them, through the design system's
 // formatters in the household's locale (its guide: format through
-// `/date-time`, never `toLocaleDateString`). Two exceptions (decisions.md row
-// 261): the plan's day labels, written out in `domain/plan/plan/labels.ts`, and
+// `/date-time`, never `toLocaleDateString`). Two exceptions: the plan's day labels, written out in `domain/plan/plan/labels.ts`, and
 // a Diagnostics event's moment to the second, which no formatter gives.
 
 import { formatDateMedium, formatDateShort, formatDateShortYear, formatTime, Temporal } from "@sixthshift/design-system/date-time";
@@ -57,7 +56,7 @@ export function isValidDate(value: string): boolean {
   return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === value;
 }
 
-/** The calendar day and hour an instant falls on in `timeZone`: when a set hour has come (decisions.md row 272). Pure. */
+/** The calendar day and hour an instant falls on in `timeZone`: when a set hour has come. Pure. */
 export function zonedHour(ms: number, timeZone: string): { date: string; hour: number } {
   const at = Temporal.Instant.fromEpochMilliseconds(ms).toZonedDateTimeISO(timeZone);
   return { date: at.toPlainDate().toString(), hour: at.hour };

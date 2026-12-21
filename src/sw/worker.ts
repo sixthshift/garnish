@@ -1,7 +1,7 @@
 // The service worker is here for notifications alone (a timer done, a week planned): a push becomes a
 // notification, and a tap on it lands on the timer's page. It keeps no copy of
 // anything and answers no request, so every page and every read comes from the
-// server, and a deploy is in the next page load (decisions.md row 263).
+// server, and a deploy is in the next page load.
 
 import { isPlannedPush, isTimerPush, plannedNotification, timerNotification } from "./push";
 
@@ -80,7 +80,7 @@ export function installServiceWorker(scope: ServiceWorkerScopeLike): void {
   // Every push shows a notification, whether or not the app is open: a push
   // that shows nothing costs the subscription on iOS and earns Chrome's own
   // "updated in the background" notice. Anything that is not a timer's is
-  // ignored. A planned week's push opens that week (decisions.md row 272).
+  // ignored. A planned week's push opens that week.
   scope.addEventListener("push", (event) => {
     const payload = pushPayload(event);
     const shown = isTimerPush(payload) ? timerNotification(payload) : isPlannedPush(payload) ? plannedNotification(payload) : null;

@@ -1,4 +1,4 @@
--- A model chosen in Settings › AI for a use (decisions.md row 215): the
+-- A model chosen in Settings › AI for a use: the
 -- cooking assistant's alone for now, so a chat model can be tried by feel
 -- without editing the server's environment. A use with no row asks its
 -- environment variable, then the provider's default; "Default" deletes the row.

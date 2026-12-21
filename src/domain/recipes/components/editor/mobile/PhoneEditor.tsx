@@ -22,13 +22,12 @@ export type PhoneEditorProps = {
 const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
 /**
- * The editor on a phone, in the phone's recipe page's own shape (decisions.md
- * row 211): the photo across the top, then the tags, the name, the words, the
+ * The editor on a phone, in the phone's recipe page's own shape: the photo across the top, then the tags, the name, the words, the
  * times and servings, the kind and what it is; then Ingredients and Method as
  * the page's two tabs, held at the top as the form scrolls, so a long method
  * is one tab rather than the whole form; then the notes and the source. On an
  * import's Check, what the read says and the lines to look at come first, each
- * line opening in a sheet beside the page it came from (row 208). The save
+ * line opening in a sheet beside the page it came from. The save
  * bar's Preview swaps the fields for the recipe as it will be saved, keeping
  * them mounted so a half-typed box keeps its words.
  */

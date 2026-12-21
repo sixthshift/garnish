@@ -10,7 +10,7 @@ import { SettingRow, SettingsPanel } from "./SettingsPanel";
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * Settings › Backup's way in from another app (decisions.md row 201): a whole
+ * Settings › Backup's way in from another app: a whole
  * Mealie backup or Tandoor export, every recipe saved without a review,
  * foods and units matched by name and made where nothing matches, recipes
  * already here left alone. It only adds, so a count is the whole confirm.

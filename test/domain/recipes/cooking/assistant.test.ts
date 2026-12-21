@@ -1,4 +1,4 @@
-// The cooking assistant's prompt and the check on its answer (decisions.md row 214).
+// The cooking assistant's prompt and the check on its answer.
 import { describe, expect, test } from "vitest";
 import { AssistantError, assistantPrompt, offerToAdjustment, parseAssistantAnswer, recipeForPrompt } from "../../../../src/domain/recipes/cooking";
 import type { Recipe } from "../../../../src/domain/recipes/recipe";

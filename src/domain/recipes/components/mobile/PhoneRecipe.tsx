@@ -38,7 +38,7 @@ export type PhoneRecipeProps = {
 };
 
 /**
- * A phone's recipe page (decisions.md row 208). The photo stays put at the
+ * A phone's recipe page. The photo stays put at the
  * top while the page slides up over it, with back, the heart, Edit and the ⋯
  * menu as round buttons on it; then the tags, the name and the facts, how the
  * household cooks it and its rating; then Ingredients and Method as two tabs
@@ -48,7 +48,7 @@ export type PhoneRecipeProps = {
  */
 export function PhoneRecipe({ recipe, madeCount, onRate, actions, servings, ingredients, method, after, cookBar }: PhoneRecipeProps) {
   const [tab, setTab] = useState("ingredients");
-  // Up to the list (row 273): back to it, filters and all, when it is the card below; else in this one's place.
+  // Up to the list: back to it, filters and all, when it is the card below; else in this one's place.
   const { returnTo } = useBackStack();
   const src = recipeImageUrl(recipe.image);
   const steps = recipe.parts.reduce((count, part) => count + part.steps.length, 0);

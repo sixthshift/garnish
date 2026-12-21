@@ -3,8 +3,7 @@ import { type ConnectionStatus, connectionIcon } from "../../components/layout/c
 
 /**
  * The connection's word in a desktop's top bar, beside Settings: shown while
- * the computer is offline and for a moment after it is back (decisions.md row
- * 263). The bar has the width a phone's lacks, so a pill says it, with what
+ * the computer is offline and for a moment after it is back. The bar has the width a phone's lacks, so a pill says it, with what
  * still works on hover.
  */
 export function ConnectionPill({ status }: { status: ConnectionStatus }) {

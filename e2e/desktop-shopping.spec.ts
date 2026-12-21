@@ -1,4 +1,4 @@
-// Shopping on a desktop (decisions.md row 207): the store walk. The aisles
+// Shopping on a desktop: the store walk. The aisles
 // across the width, a trolley that a tick moves a line into, and the list's
 // meals as a key that lights their lines up.
 import { createRecipe, expect, test, unique } from "./fixtures";

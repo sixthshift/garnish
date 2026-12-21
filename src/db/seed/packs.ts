@@ -1,6 +1,5 @@
 /**
- * The third starter batch: the sizes common foods are sold in (decisions.md
- * row 184), so the shopping list rounds "150 g butter" up to a 250 g block
+ * The third starter batch: the sizes common foods are sold in, so the shopping list rounds "150 g butter" up to a 250 g block
  * from the first week. Australian supermarket sizes, kept to the ones that
  * hold across the big chains; a food sold by weight off the counter (cheese,
  * meat) or by the sheet (pastry) has none, since no one size is right.

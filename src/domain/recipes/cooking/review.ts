@@ -5,7 +5,7 @@ import type { Food, Unit } from "../reference";
 import { adjustedIngredient, adjustedStep } from "./adjust";
 import { type Adjustment, adjustmentSchema, type CookSession } from "./session";
 
-// The review (decisions.md row 214): each of tonight's changes as a
+// The review: each of tonight's changes as a
 // suggestion, before and after, kept in the recipe or left as tonight's. Pure.
 
 /** What becomes of a suggestion: written into the recipe, only tonight's, or (a swap) added to its line as an alternative. */

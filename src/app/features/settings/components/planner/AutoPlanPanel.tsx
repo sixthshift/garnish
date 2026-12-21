@@ -26,7 +26,7 @@ export function isoTime(hour: number, minute: number): ISOTime {
 }
 
 /**
- * Planning on its own (decisions.md row 272): on or off, the day and the hour
+ * Planning on its own: on or off, the day and the hour
  * it plans next week, and a button to plan it now. Saving sends this
  * browser's time zone, so the hour is the kitchen's. What it plans is a
  * suggestion, added in Plan the week.

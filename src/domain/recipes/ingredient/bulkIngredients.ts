@@ -98,7 +98,7 @@ export function rowCommit<U, F>(row: ReviewRow<U, F>): RowCommit<U, F> {
     quantity: row.quantity,
     quantityMax: row.quantityMax,
     fixed: row.fixed,
-    // A word read as a unit the library lacks ("large", "packet") stays on the line when no unit is made of it (decisions.md row 221).
+    // A word read as a unit the library lacks ("large", "packet") stays on the line when no unit is made of it.
     note: unit === null ? keptWord(row.unitText, row.note) : row.note,
     unit,
     food,

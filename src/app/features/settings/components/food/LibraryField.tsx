@@ -12,7 +12,7 @@ import { useLibrary } from "./useLibrary";
 const SHOWN = 12;
 
 /**
- * The food sheet's "In the library" (decisions.md row 233): the entry the
+ * The food sheet's "In the library": the entry the
  * food is about, found by its names unless the household has said otherwise.
  * Picking another entry links the food to it; clearing the field keeps it out
  * of the library; "Match by its names" takes the household's word back.

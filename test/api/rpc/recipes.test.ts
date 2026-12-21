@@ -197,7 +197,7 @@ test("setFavourite flips the flag and round-trips through listRecipes; an unknow
   expect(data).toEqual({ entity: "recipe", id: ids.missing, message: `recipe ${ids.missing} not found` });
 });
 
-test("setFacets sets and clears the week, listRecipes filters by it (row 219)", async () => {
+test("setFacets sets and clears the week, listRecipes filters by it", async () => {
   const created = await callServerFn(createRecipe, doc());
   const weekend = { ...noFacets(), week: ["weekend" as const] };
   await expect(callServerFn(setFacets, { id: created.id, facets: weekend })).resolves.toEqual({ id: created.id, facets: weekend });

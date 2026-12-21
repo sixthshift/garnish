@@ -23,7 +23,7 @@ export type LimitSheetContentProps = {
 };
 
 /**
- * One limit (decisions.md row 269): of a kind, each one on its own ("no
+ * One limit: of a kind, each one on its own ("no
  * cuisine more than twice") or the ones ticked together ("beef or lamb at most
  * twice", "no barbecue"). Its points and switch stay on its row.
  */
@@ -84,7 +84,7 @@ export function LimitSheet({ open, index, ...props }: LimitSheetContentProps & {
   const title = props.limit === null ? "Add a limit" : "Edit the limit";
   return (
     <Sheet open={open} onOpenChange={(next) => !next && props.onCancel()} size="sm" closable aria-label={title}>
-      {/* Keyed on the limit as it stands, so another limit pressed, or this one changed behind it, starts afresh (row 271). */}
+      {/* Keyed on the limit as it stands, so another limit pressed, or this one changed behind it, starts afresh. */}
       <LimitSheetContent key={`${index ?? "new"}:${JSON.stringify(props.limit)}`} {...props} />
     </Sheet>
   );

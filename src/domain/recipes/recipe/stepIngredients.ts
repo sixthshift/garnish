@@ -82,8 +82,7 @@ type StepLike = Pick<Step, "id" | "text" | "ingredientIds">;
 /**
  * A part's steps with links filled in: every step with no links gets the ids
  * of the ingredients `ingredientsInStep` finds in its text, from its own part
- * first and then from `elsewhere`, the recipe's other parts' rows (decisions.md
- * row 228). A food listed in both goes to the step's own part, since ties go
+ * first and then from `elsewhere`, the recipe's other parts' rows. A food listed in both goes to the step's own part, since ties go
  * to the earlier row. A step that already links something is returned
  * unchanged. Pure.
  *

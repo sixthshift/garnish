@@ -10,8 +10,7 @@ const ON = "border-transparent bg-bg-strong text-fg-on-strong";
 const OFF = "border-border-normal bg-bg-normal text-fg-normal";
 
 /**
- * The meals the list is for, as a row of chips to flick (decisions.md row
- * 208): All, then each dish with its photo and how many of its lines are
+ * The meals the list is for, as a row of chips to flick: All, then each dish with its photo and how many of its lines are
  * still to buy. Pressing one narrows the list to that dish's lines; All, or
  * pressing it again, undoes it. It does the job the Aisles/Meals toggle did
  * on a phone, without leaving the shop's order.

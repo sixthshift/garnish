@@ -1,4 +1,4 @@
-// The editor on a phone (decisions.md rows 208, 211): the phone page's shape,
+// The editor on a phone: the phone page's shape,
 // Ingredients and Method as its two tabs; each ingredient line shows how it was
 // read as it is typed, Preview shows the recipe as it will be saved, and on an
 // import's Check a step opens beside the page it came from.

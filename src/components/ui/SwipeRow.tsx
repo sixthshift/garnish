@@ -11,7 +11,7 @@ export type SwipeAction = {
 };
 
 /**
- * A phone's row that a finger drags sideways (decisions.md row 208): past
+ * A phone's row that a finger drags sideways: past
  * 90px, letting go does that side's action; under it, the row springs back.
  * The swipe is a shortcut and never the only way: every action a row swipes
  * to must also be a button or a menu item on the row, for a mouse, a keyboard

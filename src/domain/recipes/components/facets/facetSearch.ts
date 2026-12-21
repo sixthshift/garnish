@@ -1,7 +1,7 @@
 import { arrayParam } from "../../../../lib/lists";
 import { FACET_LAYERS, FACET_VALUES, type FacetLayer, type Facets, facetsSchema, noFacets } from "../../recipe";
 
-// The library's facet filters in the address (decisions.md row 209): one
+// The library's facet filters in the address: one
 // search param a layer, named as the layer is, each a list of its values.
 // Pure.
 

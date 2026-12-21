@@ -12,7 +12,7 @@ export type RecipeTab = {
 };
 
 /**
- * A phone's recipe as two tabs, Ingredients and Method (decisions.md row 208),
+ * A phone's recipe as two tabs, Ingredients and Method,
  * the switch held at the top of the screen as the page scrolls under it.
  * Every panel is drawn and the others hidden, rather than only the chosen one
  * as the design system's Tabs do: a printout takes the whole recipe, both

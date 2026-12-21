@@ -17,7 +17,7 @@ export type FrameParts = {
 };
 
 /**
- * The one frame both layouts draw (decisions.md row 206): the page's outlet
+ * The one frame both layouts draw: the page's outlet
  * sits at the same place in the tree whichever layout fills the slots, so a
  * window resized across the line swaps the bars and keeps the page mounted,
  * with its open sheets and typed text. Each slot is the layout's to fill

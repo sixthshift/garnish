@@ -1,4 +1,4 @@
--- Timer alerts by Web Push (decisions.md row 111).
+-- Timer alerts by Web Push.
 --
 -- A timer's toast and buzz only reach a page that is open: the phone freezes
 -- a backgrounded app, so a cook who locks the screen for the twenty minutes

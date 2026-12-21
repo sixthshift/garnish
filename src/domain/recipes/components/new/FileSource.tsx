@@ -14,7 +14,7 @@ export type FileSourceProps = {
 /**
  * A recipe file's stage: one recipe's JSON, or a zip holding just one, from
  * Mealie or Tandoor, told apart by what is in it rather than by its name. A
- * whole export is Settings › Backup's (decisions.md row 201).
+ * whole export is Settings › Backup's.
  */
 export function FileSource({ file, busy, error, onFileChange, onRead, onBack }: FileSourceProps) {
   const inputId = "import-file";

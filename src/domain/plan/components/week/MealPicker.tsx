@@ -5,8 +5,7 @@ import { MEALS, type Meal, mealLabel } from "../../plan";
  * Which meal the next entry names, if any: three small chips, none of them
  * pressed to begin with. A `multiple` group rather than a `single` one because
  * single select has no deselect — pressing the pressed chip does nothing —
- * and "no meal" has to stay reachable, since it is the normal answer
- * (decisions.md row 100). One value at a time is `nextMeal`'s job.
+ * and "no meal" has to stay reachable, since it is the normal answer. One value at a time is `nextMeal`'s job.
  */
 export function MealPicker({
   value,

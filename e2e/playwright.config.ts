@@ -1,5 +1,5 @@
 // The e2e project: the production build, served the way the image serves it,
-// driven by a real browser (decisions.md row 168). vitest proves the parts; this
+// driven by a real browser. vitest proves the parts; this
 // proves they were assembled — a client bundle that throws as it loads
 // (v1.4.1's createRequire) passes every vitest file and fails here.
 //

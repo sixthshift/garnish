@@ -117,7 +117,7 @@ describe('import({ kind: "url" })', () => {
     expect(page.calls.map((url) => url.href)).toEqual([URL_UNDER_TEST]);
   });
 
-  test("a page's imperial amounts and joined lines arrive in the household's terms (decisions.md row 227)", async () => {
+  test("a page's imperial amounts and joined lines arrive in the household's terms", async () => {
     const page = SCHEMA_PAGE.replace('"1 cup plain flour","125 g butter"', '"3 pounds beef chuck","1 large egg + 1 egg yolk"').replace(
       '"Mix."',
       '"Bake at 325°F."'
@@ -185,7 +185,7 @@ describe('import({ kind: "url" })', () => {
   });
 });
 
-describe('import({ kind: "url" }) with a browser (decisions.md row 202)', () => {
+describe('import({ kind: "url" }) with a browser', () => {
   /** An importer over a fetch and a browser, with a model that must not be reached. */
   const withBrowser = (fetchPage: Ports["fetchPage"], renderPage: Ports["renderPage"]) =>
     new Importer({ fetchPage, renderPage, model: () => Promise.reject(new Error("model was called")) });
@@ -409,7 +409,7 @@ describe('import({ kind: "text" })', () => {
   // M49.5: the model is never asked for facets, so an accepted answer keeps
   // the anchor's (a diet the page stated has no tag to come back through) and
   // adds what its own tags say.
-  // Row 275: a read's words are no longer read for the layers; `describe` asks what the recipe is.
+  // A read's words are no longer read for the layers; `describe` asks what the recipe is.
   test("an unanchored answer's tags are the text's labels and say nothing of the layers", async () => {
     const imported = await reading(fakeModel(JSON.stringify({ ...FIXTURE, tags: ["Breakfast", "Gluten free", "quick"] }))).import({ kind: "text", text: "x" });
     expect(imported.recipe.tags).toEqual(["Breakfast", "Gluten free", "quick"]);
@@ -576,7 +576,7 @@ describe('import({ kind: "file" })', () => {
   });
 });
 
-describe("describe (row 275)", () => {
+describe("describe", () => {
   const known = ["Quick", "Curry", "Weeknight"];
   const answer = (value: object) =>
     JSON.stringify({ course: [], meal: [], cuisine: [], diet: [], mainIngredient: [], method: [], season: [], tags: [], ...value });

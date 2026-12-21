@@ -211,7 +211,7 @@ describe("formatIngredient", () => {
   });
 });
 
-describe("a range (decisions.md row 220)", () => {
+describe("a range", () => {
   const tbsp = unit({ name: "tablespoon", pluralName: "tablespoons", abbreviation: "tbsp", useAbbreviation: true });
   test.each([
     [{ quantity: 5, quantityMax: 6, unit: tbsp, food: flour }, "5–6 tbsp flour"],

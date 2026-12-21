@@ -1,4 +1,4 @@
-// One read before Check (decisions.md row 203): with a model, the source stage
+// One read before Check: with a model, the source stage
 // holds until the sort into parts lands, Skip ends the wait on the page's own
 // reading, and a sort that fails hands Check that reading with one quiet line.
 import { screen, waitFor } from "@testing-library/react";
@@ -53,7 +53,7 @@ function slowModel() {
   return { loadText, answer: (result: ImportedRecipe) => answer(result), fail: (cause: Error) => fail(cause) };
 }
 
-/** What the model says the tart is (row 275): asked beside the sort, from the page's own lines. */
+/** What the model says the tart is: asked beside the sort, from the page's own lines. */
 const TART: Description = { facets: { ...noFacets(), course: ["dessert"], method: ["oven"] }, tags: ["Baking"] };
 
 function props(
@@ -134,7 +134,7 @@ test("without a model there is nothing to skip and Check opens at once", async (
   expect(screen.queryByRole("button", { name: "Skip sorting into parts" })).not.toBeInTheDocument();
 });
 
-test("a recipe card's groups with every step placed need no sort: Check opens at once (decisions.md row 204)", async () => {
+test("a recipe card's groups with every step placed need no sort: Check opens at once", async () => {
   const grouped: ImportedRecipe = {
     from: "schema",
     url: SOURCE,
@@ -183,7 +183,7 @@ test("a recipe card's groups with every step placed need no sort: Check opens at
   ]);
 });
 
-// Row 275: what it is, asked of the page's own lines beside the sort, lands on Check already set.
+// What it is, asked of the page's own lines beside the sort, lands on Check already set.
 test("the model's reading of what it is comes on, set, with the sorted recipe", async () => {
   const model = slowModel();
   const onDraft = vi.fn();
