@@ -1,21 +1,83 @@
 # Import
 
-Part of the reference: what is true, stated tersely. The overview is [architecture.md](../architecture.md); the walkthrough is [import.md](../features/import.md).
+Entry points, limits, what each stage keeps or refuses, error messages and where each lives in the code. [Importing a recipe](../understanding/import.md) explains how the stages fit together.
 
-How it works, step by step, is walked through in [import.md](../features/import.md).
+## Entry points
 
-- **One importer.** `new Importer(ports).import(source)` (`src/domain/recipes/import/importer.ts`) takes `{kind:"url"}`, `{kind:"text", text, sourceUrl?, anchor?}`, `{kind:"page", html, url}` (the Save to Garnish bookmark, rows 122, 200) or `{kind:"file", file}`, and writes nothing. Its ports are `fetchPage` (`src/server/import/fetch.ts`), optional `renderPage` (`render.ts`) and `model` (`createModelPort` in `src/server/import/importer.ts`, the Recipe import model chosen in Settings › AI, row 217). The server holds one instance, `importer`; tests build their own with fakes.
-- **Fetch.** Server-side, since the browser cannot for CORS: GET with Chrome-on-macOS headers; a 403 is retried once with Firefox-on-Windows headers (`fetchProfiles.ts`). 15 s timeout (`PAGE_TIMEOUT_MS`); pages over 5,000,000 bytes are refused (`MAX_PAGE_BYTES`).
-- **Fallback (row 202).** When the fetch does not end in a schema recipe (unreachable, any non-2xx except 404/410, no recipe, or only a stub) and `renderPage` exists, the page is rendered with `chromium-headless-shell` (`CHROMIUM_PATH`, default `/usr/bin/chromium-headless-shell`): `--dump-dom --timeout=10000`, killed at 30 s, a fresh profile each time, one render at a time. 404, 410, a non-http(s) address or an oversized page stop at once. Refused by both is `ImportError("blocked")`, and the URL stage offers paste and then the bookmark. `via: "fetch" | "render"` goes into the log line only.
-- **Rules (rows 58, 179).** `extractRecipe` (`extract.ts`) tries JSON-LD (`page/jsonLd.ts`, flattening `@graph` and top-level arrays, surviving a malformed block), then microdata (`page/microdata.ts`), then the OpenGraph stub (`page/openGraph.ts`: a named, illustrated, linked shell with empty lists). A Recipe with no lines and no steps is a miss, so an SEO shell falls through to the stub. `scraped/schemaOrg.ts` normalises the node (image, yield, ISO-8601 durations, keywords, lines); `HowToSection`s become named parts (row 59). `readableText` (`page/text.ts`) keeps the page's prose, with `#` headings, capped at 40,000 characters (`MAX_PAGE_TEXT`). No per-site scrapers: intent.md names those as a hole this project exists to avoid.
-- **Recipe cards (rows 204, 205).** `page/recipeCard.ts` reads WP Recipe Maker's ingredient groups over the JSON-LD lines when the counts and food names agree. `withPlacedSteps`/`placeSteps` (run by the screen and `fromUrl.ts` against the household's foods) moves main-body steps to the part they name. `partsFromPage: "complete"` skips the model.
-- **House terms (row 227).** `houseLines` runs on every url/text/page result, after the check: imperial amounts without a metric twin within 14 characters are converted, and "a + b" lines are split. Not applied to file imports.
-- **Model sort (rows 76, 77, 203).** `shouldReadWithModel` is true only when a provider is configured, the result is `schema` or `stub` with page text, has no `check` yet and is not `complete`. The client sends `importFromText` the page text plus the rules' result as the anchor (`AnchorSchema`), so nothing is fetched twice. The anchored prompt asks only for sorting; the unanchored prompt (stubs, pasted prose) reads the recipe. Structured output follows `SCRAPED_JSON_SCHEMA` (`model.ts`), parsed with zod. 60 s (`READ_TIMEOUT_MS`). Text plus anchor JSON ≤ 40,000 characters (`MAX_AI_TEXT`).
-- **What it is (row 275).** `Importer.describe(recipe, knownTags)` (`describe.ts`) is a second model question, asked of the rules' reading beside the sort (a stub or a paste is asked after its read), on the same Recipe import model. The prompt carries the recipe whole (name, description, times, every line and step) and the page's own labels as a hint (`ScrapedRecipe.tags`: `recipeCategory`, `recipeCuisine`, `keywords`, `suitableForDiet`); `describeJsonSchema` gives each layer but week an `enum` of its values and each tag a `quote`. `parseDescription` keeps values on their list, tags the household has (household spelling), and only tags whose quote is in the recipe's text. 45 s (`DESCRIBE_TIMEOUT_MS`). The screen asks through `describeImport`; a failure leaves every layer and tag empty with `DESCRIBE_NOTE` on Check. With no model nothing is set: a page's labels are never tags or facets, and an import never makes or offers a tag. A Mealie or Tandoor export keeps its own tags and the layers `facetsFromWords` reads from its categories.
-- **Faithful check (row 76).** `checkAgainstAnchor` (`check.ts`) compares ingredient lines and steps as multisets across all parts, after entity decoding, whitespace collapse and trim, case-sensitive; part names are not compared. A mismatch returns the anchor as `from: "schema"` with the answer under `rejected`, and records a Diagnostics warning (`refusedImportReport`). `sortedRead` turns a rejection or a failure into the rules' reading plus `SORT_NOTE`.
-- **Paste.** HTML (`looksLikeHtml`) goes through `extractRecipe`, then the anchored sort on the server; if the model fails or there is none, the rules' result is returned. Prose goes to the unanchored model read; with no model it opens Check with the text in the ingredient box (`PASTE_NOTE`).
-- **Errors.** `ImportError` kinds: `failed`, `blocked`, `unavailable`, `timeout`, `malformed` (`errors.ts`).
-- **Screen (row 203).** `/recipes/new` (`?source=url|manual|file|paste|browser|page`, `?url=`, `?text=`/`?title=` from a share). Source, then one wait (Skip sorting into parts; Working out what it is), then Check (the model's layers and tags already set) (`RecipeForm isImport`: a known line comes in linked, an unknown food or unit is asked about — Add, Pick, Keep as text), then Style (only with a model), then Save. New foods, units and tags are placeholders by name until Save, so nothing reaches the library before it; an import's tags are only the household's own, chosen by the model (row 275). The same-address warning (`recipeBySource`) does not block. The picture comes through `fetchImage` (`src/server/import/imageFetch.ts`, row 240): http(s); every address the host resolves to is checked first and loopback, unspecified, private, link-local, CGNAT, unique-local, multicast and reserved space, IPv4-mapped and NAT64 addresses are refused (`isInternalAddress`), so a picture on the household's own LAN is refused too; redirects followed manually, at most 5, each rechecked; 15 s in all (`IMAGE_TIMEOUT_MS`); 20 MB, checked against Content-Length and again while reading; png/jpeg/webp/gif by sniffing. DNS rebinding is not covered: the fetch resolves the name again.
-- **Logging.** `importFromUrl` notes host, via (`fetch`/`render`/`none`) and seconds. A `blocked` import records a Diagnostics warning.
-- **Files.** `POST /api/import/file` (field `file`, 100 MB, `MAX_IMPORT_BYTES`) answers `{recipes}` and writes nothing. `sources/fileRecipe.ts` tells Mealie from Tandoor by shape. The screen accepts one recipe per file. `POST /api/import/library[?check=1]` (row 201, `src/server/import/library.ts`) saves every recipe not already here (by source address, then name), children first, through `saveRead` with `namedFoods`: every food the export names is made, no unit is.
-- **Unreviewed save (row 235).** `src/server/import/fromUrl.ts` (MCP `import_recipe`) runs the screen's sequence up to Check, `describe` included (layers the assistant sends replace the model's), then `saveRead` (`save.ts`, shared with `library.ts` and a lesson's practice recipe, `practice.ts`) and `keepImage`. `saveRead` takes each row through `review.acceptUnattended` (row 238): never a new unit (the word stays in the note); a new food only when `readConfidently` (no unit word left unread, 1–3 words of letters, no joining word such as "and" or "or", first word not a size or state such as "large", "fresh"), named by `singularFood` (singular, the line's word as plural; "green peppercorns" → "green peppercorn"); otherwise a text-only line. `foods.findOrCreate` finds by name, plural or alias, case-insensitively, before making one. A page already imported (same address, before or after redirects) is answered with `duplicate`; a stub with `no-recipe`.
+| Way in | Calls | Saves |
+|---|---|---|
+| Import from a web page, or a share to `/recipes/new?url=` | `importFromUrl` (`src/api/rpc/import.ts`) → `importer.import({ kind: "url", url })` | On Save, after Check |
+| Paste the recipe | `importFromText` → `{ kind: "text", text, sourceUrl?, anchor? }` | On Save, after Check |
+| Save to Garnish bookmark | `importFromPage` → `{ kind: "page", html, url }` | On Save, after Check |
+| Upload a recipe file | `POST /api/import/file` → `{ kind: "file", file }` | On Save, after Check |
+| Bring in from Mealie or Tandoor (Settings › Backup) | `POST /api/import/library[?check=1]` (`src/server/import/library.ts`) | At once, unreviewed |
+| MCP `import_recipe` | `importFromUrl` in `src/server/import/fromUrl.ts` | At once, unreviewed |
+
+`/recipes/new` takes `?source=url|manual|file|paste|browser|page`, `?url=`, and `?text=`/`?title=` from a share.
+
+`new Importer(ports).import(source)` (`src/domain/recipes/import/importer.ts`) writes nothing. Its ports are `fetchPage` (`src/server/import/fetch.ts`), optional `renderPage` (`render.ts`) and `model` (`createModelPort` in `src/server/import/importer.ts`, asking the Recipe import model chosen in Settings › AI). The server holds one instance, `importer`.
+
+## Limits
+
+| Limit | Value | Constant |
+|---|---|---|
+| Page fetch | 15 s | `PAGE_TIMEOUT_MS` (`fetch.ts`) |
+| Page size | 5,000,000 bytes | `MAX_PAGE_BYTES` (`importer.ts`) |
+| Headless browser: page settles | 10 s (`--timeout`) | `RENDER_SETTLE_MS` (`render.ts`) |
+| Headless browser: killed | 30 s | `RENDER_TIMEOUT_MS` |
+| Readable page text kept | 40,000 characters | `MAX_PAGE_TEXT` (`page/text.ts`) |
+| Text plus anchor JSON sent to the model | 40,000 characters | `MAX_AI_TEXT` (`model.ts`) |
+| Model read or sort | 60 s | `READ_TIMEOUT_MS` |
+| Model description (facets and tags) | 45 s | `DESCRIBE_TIMEOUT_MS` (`describe.ts`) |
+| Picture fetch | 15 s in all, 5 redirects, 20 MB | `IMAGE_TIMEOUT_MS`, `MAX_REDIRECTS` (`imageFetch.ts`), `MAX_IMAGE_BYTES` |
+| Export upload | 100 MB | `MAX_IMPORT_BYTES` (`src/server/api/importFile.ts`) |
+
+## Stages
+
+In order. [Importing a recipe](../understanding/import.md) follows one page through them.
+
+| Stage | Defined in | Behaviour |
+|---|---|---|
+| Fetch | `src/server/import/fetch.ts`, `fetchProfiles.ts` | GET with Chrome-on-macOS headers; a 403 is retried once with Firefox-on-Windows headers. `redirect: "follow"`. |
+| Browser fallback | `src/server/import/render.ts` | Runs when the fetch doesn't end in a schema recipe (unreachable, any non-2xx but 404 and 410, no recipe, or only a stub) and `renderPage` exists. `chromium-headless-shell` at `CHROMIUM_PATH` (default `/usr/bin/chromium-headless-shell`; the port is absent when the file isn't there): `--dump-dom`, a fresh profile each time, one render at a time. Never run for a 404, a 410, a non-http(s) address or an oversized page. |
+| Rules | `extract.ts` (`extractRecipe`), `page/jsonLd.ts`, `page/microdata.ts`, `page/openGraph.ts`, `scraped/schemaOrg.ts` | JSON-LD (`@graph` and top-level arrays; one malformed block doesn't stop the rest), then microdata, then the OpenGraph stub (name, description, picture, empty lists). A Recipe node with no lines and no steps is a miss. A `HowToSection` becomes a named part. Result `from`: `schema`, `stub`, `ai`, `mealie` or `tandoor`. |
+| Recipe card | `page/recipeCard.ts`; `withPlacedSteps` in `sort.ts` over `placeSteps.ts` | WP Recipe Maker's ingredient groups laid over the JSON-LD lines when the counts and food names agree. Main-body steps moved to the part whose foods they name, run by the screen and `src/server/import/fromUrl.ts` against the household's foods. `partsFromPage: "complete"` skips the model's sort. |
+| House terms | `houseLines.ts` | On every url, text and page result, after the check. Pounds, ounces, fluid ounces, pints, quarts, gallons, inches and °F with no metric amount within 14 characters are converted; "a + b" lines are split. Not applied to files or to the page text. |
+| Model sort | `sort.ts` (`shouldReadWithModel`, `sortedRead`), `model.ts` (`aiPrompt`, `SCRAPED_JSON_SCHEMA`, `parseAiAnswer`) | Asked when a provider is configured, the result is `schema` or `stub` with page text, has no `check` and isn't `complete`. The screen sends the page text and the rules' result (`AnchorSchema`) to `importFromText`, so nothing is fetched twice. Anchored prompt: sort only. Unanchored (a stub, pasted prose, pasted markup the rules can't read): read the recipe. |
+| Faithful check | `check.ts` (`checkAgainstAnchor`) | Ingredient lines and steps compared as multisets across all parts, after entity decoding, whitespace collapse and trim; case-sensitive; part names not compared. A mismatch returns the anchor as `from: "schema"` with the answer under `rejected`, and records a Diagnostics warning (`refusedImportReport`). `sortedRead` turns a rejection or a failure into the rules' reading plus `SORT_NOTE`. An unanchored read has no check. |
+| Description | `describe.ts` (`describeJsonSchema`, `parseDescription`); `Importer.describe` | Sends the whole recipe, the page's labels (`ScrapedRecipe.tags`) as a hint and the household's tag names. Each layer but week is an `enum`; each tag carries a `quote`. Kept: values on their list, tags the household has (in the household's spelling) whose quote is in the recipe's text without the labels. Asked beside the sort for `schema`, after the read for `ai`, never for a stub or a file; the screen asks through `describeImport`. Failure: nothing set, `DESCRIBE_NOTE`. No model: nothing set. Never makes or offers a tag. |
+| Paste | `importer.ts`, `page/text.ts` (`looksLikeHtml`) | HTML goes through `extractRecipe`, then the anchored sort on the server; with the model failing or absent, the rules' result is returned. Prose goes to the unanchored read; with no model, Check opens with the text in the ingredient box (`PASTE_NOTE`). |
+| Check | `RecipeForm` with `isImport`; `linesToCheck` in `src/domain/recipes/draft/importCheck.ts` | A line whose food and unit match comes in linked and isn't flagged, even when the match is the wrong food. An unknown food or unit is asked about (**Add**, **Pick**, **Keep as text**). A line with no food read is flagged as kept as written. New foods, units and tags are placeholders by name until Save. The same-address warning (`recipeBySource`) doesn't block. Stages shown: Source, Check, Style, Save with a model; Source, Check, Save without. |
+| Files | `src/server/api/importFile.ts`, `sources/fileRecipe.ts`; `src/server/import/library.ts` | `POST /api/import/file` (multipart field `file`) answers `{ recipes }` and writes nothing; Mealie and Tandoor told apart by shape; the screen takes one recipe per file. `POST /api/import/library` saves every recipe not already here (by source address, then name), nested Tandoor recipes first, through `saveRead` with `namedFoods`: every food the export names is made, no unit is. `?check=1` only counts. A Mealie or Tandoor export keeps its own tags, and `facetsFromWords` reads layers from its categories. |
+| Unreviewed save | `src/server/import/fromUrl.ts`, `save.ts` (`saveRead`, shared with `library.ts` and `practice.ts`), `review.ts` (`acceptUnattended`) | Runs the screen's sequence up to Check, description included (layers the assistant sends replace the model's), then `saveRead` and `keepImage`. Per row: never a new unit (the word stays in the note); a new food only for a line [read plainly](recipes.md#read-plainly), named by `singularFood` ("green peppercorns" → "green peppercorn"); otherwise a text-only line. The same address, before or after redirects: `duplicate`. A stub with no model: `no-recipe`; with a model, the unanchored read is saved. The MCP tool then returns unmatched lines or starts `styleInBackground` (`src/server/ai/houseStyle.ts`). |
+| Logging | `src/api/rpc/import.ts` | `importFromUrl` writes host, via (`fetch`, `render` or `none`) and seconds to stdout. A `blocked` import records the Diagnostics warning "Every way of reading *host* was walled off". |
+
+## Addresses the server fetches
+
+| Fetch | Fence |
+|---|---|
+| The picture (`fetchImage`, `fetchImageBytes` in `src/server/import/imageFetch.ts`) | http(s) only. Every address the host resolves to is checked first; loopback, unspecified, private, link-local, CGNAT, unique-local, multicast and reserved space, IPv4-mapped and NAT64 addresses are refused (`isInternalAddress`), so a picture on the household's own network is refused too. Redirects followed by hand and each rechecked. Size checked against Content-Length and again while reading. PNG, JPEG, WebP or GIF by sniffing. Not covered: DNS rebinding, since the fetch resolves the name again. |
+| The page (`fetch.ts`) and the headless browser (`render.ts`) | None. Any http(s) address is requested, and redirects are followed wherever they lead. Through MCP `import_recipe`, which faces the internet, a connected client can make the server request addresses on the household's network. |
+
+## Error messages
+
+Every failure is an `ImportError` (`errors.ts`) of kind `failed`, `blocked`, `unavailable` (no model), `timeout` or `malformed`.
+
+| Cause | Message |
+|---|---|
+| Not an http(s) address | Enter an http or https address |
+| Host unreachable | Could not reach *host* |
+| 404 or 410 (browser not tried) | *host* returned 404 |
+| 403 and no browser | *host* is blocking automated requests. |
+| Refused, and the browser found no recipe or failed | Couldn't get this recipe from *host*. (`blocked`) |
+| Empty answer | *host* returned an empty page |
+| Over 5,000,000 bytes | That page is too large to read |
+| No recipe data and no OpenGraph tags | No recipe data on that page. You can still start a blank recipe and type it in. |
+| Stub opened on Check (`STUB_NOTE`) | That page has no recipe data, so this is just its title and picture. The rest is yours to type in. |
+| Sort failed or rejected (`SORT_NOTE`) | Couldn't sort this into parts. You can add parts yourself. |
+| Description failed (`DESCRIBE_NOTE`) | Couldn't work out its course, cuisine and tags. Set them yourself. |
+| Empty paste | Paste the recipe first. |
+| Over `MAX_AI_TEXT` | That is too much text to read in one go. Paste one recipe at a time. |
+| Picture on a private address | *host* is on a private network; garnish only fetches images from the public internet |
+| File neither JSON nor zip | That file is not JSON or a zip (400) |
+| File with several recipes, on the screen | That file holds *N* recipes. Bring a whole export in from Settings › Backup. |

@@ -1,0 +1,353 @@
+@font-face {
+  font-family: Inter;
+  src: url(inter.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url(fraunces.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #fefcf9;
+  --side: #f6f3ed;
+  --surface: #fffefd;
+  --ink: #302e29;
+  --quiet: #65645d;
+  --line: #e3ded4;
+  --teal: #245f63;
+  --tint: #dfeee9;
+  --rust: #934a2b;
+  --theme-color: var(--teal);
+  --font-family: Inter, system-ui, sans-serif;
+  --sidebar-width: 18.5rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #211d1a;
+    --side: #28231f;
+    --surface: #302a25;
+    --ink: #f4efe6;
+    --quiet: #c4bcb0;
+    --line: #49423b;
+    --teal: #92d4cc;
+    --tint: #253f3b;
+    --rust: #f6b78d;
+  }
+}
+html,
+body,
+.content,
+.sidebar,
+.markdown-section {
+  font-family: var(--font-family);
+  background: var(--paper);
+  color: var(--ink);
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  background: var(--side);
+  border-color: var(--line);
+  padding: 0 1.15rem;
+}
+.sidebar > * {
+  flex-shrink: 0;
+}
+.sidebar .app-name {
+  order: -1;
+  margin: 1.65rem 0.35rem 1.3rem;
+}
+.sidebar .app-name-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font:
+    600 1.65rem / 1.2 Fraunces,
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+.app-name-link::before {
+  content: "";
+  background: url(icon.svg) center / contain no-repeat;
+  width: 2.35rem;
+  height: 2.35rem;
+}
+.sidebar .search {
+  margin: 0 0 0.4rem;
+  padding: 0;
+  border: none;
+  background: var(--side);
+}
+.sidebar .search input {
+  font: 400 0.86rem / 1.5 var(--font-family);
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 0.6rem;
+}
+.sidebar .sidebar-nav {
+  padding: 0 0 3rem;
+  margin: 0;
+}
+.sidebar-nav ul,
+.sidebar-nav ul li,
+.sidebar-nav ul li ul {
+  margin: 0;
+  padding: 0;
+}
+.sidebar .sidebar-nav .group > .group-title {
+  margin: 1.45rem 0.65rem 0.4rem;
+  color: var(--quiet);
+  font: 700 0.7rem / 1.5 var(--font-family);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+.sidebar-nav li > a {
+  display: block;
+  padding: 0.43rem 0.65rem;
+  border-radius: 0.45rem;
+  color: var(--ink);
+  font: 450 0.88rem / 1.45 var(--font-family);
+  white-space: normal;
+}
+.sidebar-nav li > a:hover,
+.sidebar-nav li.active > a,
+.sidebar-nav a[aria-current="page"],
+body:has(#garnish-handbook) .sidebar-nav a[href="#/README"] {
+  background: var(--tint);
+  color: var(--teal);
+  text-decoration: none;
+}
+.sidebar-nav .section-link {
+  font-size: 0.81rem;
+  color: var(--quiet);
+  padding-left: 1.5rem;
+}
+
+.markdown-section {
+  width: 100%;
+  max-width: 53rem;
+  min-width: 0;
+  margin-top: 0;
+  padding: 3.5rem 2.6rem 6rem;
+  line-height: 1.73;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.markdown-section :is(h1, h2, h3, h4) {
+  color: var(--ink);
+  letter-spacing: -0.035em;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.markdown-section h1 {
+  margin: 0 0 1rem;
+  font:
+    550 clamp(2rem, 4vw, 3.15rem) / 1.1 Fraunces,
+    Georgia,
+    serif;
+  color: var(--teal);
+}
+.markdown-section h1 + p {
+  font-size: 1.065rem;
+  color: var(--quiet);
+  line-height: 1.7;
+}
+.markdown-section h2 {
+  margin: 2.4rem 0 1rem;
+  font-size: 1.52rem;
+  border: 0;
+  padding: 0;
+}
+.markdown-section h3 {
+  font-size: 1.2rem;
+  margin-top: 1.9rem;
+}
+.markdown-section a.anchor,
+.markdown-section a.anchor span,
+.markdown-section strong {
+  color: inherit;
+}
+.markdown-section a:not(.anchor) {
+  color: var(--teal);
+  font-weight: 550;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--teal) 42%, transparent);
+  text-underline-offset: 0.19em;
+}
+.markdown-section a:not(.anchor):hover {
+  text-decoration-color: currentColor;
+}
+.markdown-section :is(blockquote, pre, table) {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.markdown-section blockquote {
+  border-left: 4px solid var(--teal);
+  padding: 0.2rem 1.3rem;
+  color: var(--ink);
+}
+.markdown-section table {
+  display: block;
+  overflow-x: auto;
+  font-size: 0.91rem;
+  line-height: 1.6;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.markdown-section table tr:nth-child(n) {
+  background: transparent;
+}
+/* A table wider than the screen scrolls sideways: a shadow at the edge that hides columns says so. */
+.markdown-section table {
+  background:
+    linear-gradient(to right, var(--surface) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 30%, transparent) right / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.14), transparent) left / 0.8rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.14), transparent) right / 0.8rem 100% no-repeat scroll,
+    var(--surface);
+}
+.markdown-section :is(th, td) {
+  border: none;
+  padding: 0.8rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  min-width: 8rem;
+}
+.markdown-section th {
+  background: var(--side);
+  font-weight: 650;
+}
+.markdown-section td {
+  border-top: 1px solid var(--line);
+}
+.markdown-section code {
+  color: var(--rust);
+  background: var(--side);
+  font-size: 0.88em;
+  white-space: break-spaces;
+}
+.markdown-section :not(pre) > code {
+  display: inline;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.markdown-section pre {
+  background: var(--side);
+  padding: 1.2rem;
+  overflow-x: auto;
+}
+.markdown-section pre > code {
+  white-space: pre;
+  color: var(--ink);
+  background: transparent;
+  padding: 0;
+}
+/* A reference table's first column is the name looked up (`/api/backup.zip`, a key): it breaks only at
+   a space, so its column widens to the longest name, and on a phone the table scrolls sideways. */
+.markdown-section td:first-child,
+.markdown-section td:first-child code {
+  overflow-wrap: break-word;
+}
+.markdown-section hr {
+  border-color: var(--line);
+}
+
+/* The three onboarding steps stay a numbered list in Markdown. */
+#garnish-handbook ~ #getting-started + ol {
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+#garnish-handbook ~ #getting-started + ol > li {
+  position: relative;
+  padding-left: 2.6rem;
+  margin: 0.9rem 0;
+}
+#garnish-handbook ~ #getting-started + ol > li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  background: var(--tint);
+  color: var(--teal);
+  border-radius: 50%;
+  width: 1.8rem;
+  text-align: center;
+  font: 650 0.88rem / 1.8rem var(--font-family);
+}
+#garnish-handbook ~ table {
+  display: table;
+  width: 100%;
+}
+#garnish-handbook ~ table td:first-child {
+  font-weight: 560;
+  width: 31%;
+}
+@media (max-width: 768px) {
+  .markdown-section {
+    padding: 3.6rem 1.25rem 5rem;
+  }
+  .markdown-section :is(td, th) {
+    padding: 0.65rem 0.75rem;
+    min-width: 7rem;
+  }
+  .sidebar-nav li > a {
+    padding-block: 0.65rem;
+  }
+  .sidebar .search input {
+    font-size: 1rem;
+  }
+}
+
+.markdown-section :is(pre, table) {
+  max-width: 100%;
+}
+#decisions ~ table :is(th, td):first-child {
+  min-width: 3rem;
+  color: var(--teal);
+  font-weight: 650;
+}
+#decisions ~ table :is(th, td):nth-child(2) {
+  min-width: 22rem;
+}
+@media (max-width: 768px) {
+  .sidebar-toggle {
+    top: 0.5rem;
+    height: 2.5rem;
+    width: 2.5rem;
+    transform: none;
+    border-radius: 0 0.6rem 0.6rem 0;
+  }
+  .markdown-section :is(table, pre) {
+    width: 100%;
+  }
+  .sidebar-toggle .sidebar-toggle-button {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transform: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    background: var(--tint);
+    border-radius: 0 0.65rem 0.65rem 0;
+    opacity: 1;
+  }
+  .sidebar-toggle .sidebar-toggle-button span {
+    background: var(--teal);
+    height: 2px;
+    width: 1.1rem;
+    margin: 0;
+  }
+}

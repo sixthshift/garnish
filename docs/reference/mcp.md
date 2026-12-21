@@ -1,23 +1,117 @@
 # MCP
 
-Part of the reference: what is true, stated tersely. The overview is [architecture.md](../architecture.md); the walkthrough is [mcp.md](../features/mcp.md).
+The MCP connector's routes, the OAuth flow's documents and secrets, its limits, and each tool's behaviour. Any MCP client that does OAuth connects the same way.
 
-An AI assistant reads and changes the household's recipes, shopping list and meal plan through an MCP server at `/api/mcp` (decisions.md row 181). Nothing in it is particular to one assistant: any MCP client that does OAuth connects — Claude, ChatGPT, or another. Assistants on the web and the phone call it from their makers' servers (claude.ai's from Anthropic's), so this one door faces the internet, through a tunnel the household runs; the paths to forward are `/.well-known/oauth-*`, `/api/oauth/*` and `/api/mcp`, and nothing else. How it works, step by step and request by request, is walked through in [mcp.md](../features/mcp.md).
+## Routes
 
-- **Always on, addressed by the request.** The pairing code is the guard, so there is no switch. The OAuth issuer and every address in the metadata come from the origin each request reached (`requestOrigin`: the `Host` or `X-Forwarded-Host` header, and https when `X-Forwarded-Proto` says so), so a client through the tunnel is answered in the public address and one on the LAN in the LAN's, and a token is bound to the one it was issued at. A forged header changes only the answer to the request that forged it. `GARNISH_PUBLIC_URL`, optional, pins the origin instead, for a tunnel that does not send `X-Forwarded-Proto`; a wrong value is ignored and Settings says why. Settings › MCP shows the address the browser opened garnish at — on the LAN, since the tunnel does not carry the app — or `GARNISH_PUBLIC_URL` when set.
-- **The pairing code.** What the consent page asks for: twelve characters of Crockford base32 (`K7QF-M2XP-9RTD`, 60 bits), made by garnish the first time anything asks (`mcp_pairing`, one row, 024_mcp_pairing.sql), so there is nothing to configure. Settings › MCP shows it hidden, with Show, Copy and Regenerate, and reads itself again when the window comes back into view, since connecting happens in another app. Every Allow replaces it — a conditional update on the code just checked, so two Allows on one code cannot both spend it — and a code that has been typed is never good twice. Regenerate replaces it too; neither disconnects anyone. Typed in any case, with or without dashes, O, I and L read as 0 and 1.
-- **The flow.** An MCP request without a token gets 401 naming `/.well-known/oauth-protected-resource/api/mcp`, which names the authorization server, whose metadata names the endpoints. The client registers (RFC 7591) or brings a Client ID Metadata Document, its client_id being the document's https URL (fetched only from a public host, no redirects, 16 KB, cached an hour). The person's browser opens `/api/oauth/authorize`, a plain server-rendered page (not an SPA page: the tunnel does not carry the app's assets) naming the client and, for a metadata client, its host, with a box per scope, the pairing code, Allow and Deny. Allow returns a code (two minutes, once, in memory) to the client's registered redirect; the client trades it with its PKCE verifier for an access token (one hour) and a refresh token (thirty days, replaced on each use).
-- **Tokens.** Stored only as SHA-256 hashes, bound to `/api/mcp` (RFC 8707). A grant is one Allow; Disconnect in Settings deletes it and its tokens. A spent refresh token presented again after thirty seconds is taken as stolen and revokes the grant.
-- **Limits.** Ten wrong pairing codes a minute stop the consent page checking until the minute is out, for everyone (behind a tunnel every caller looks alike), short so that nobody can lock the household out; thirty registrations an hour; thirty token requests a minute per client. Registered clients nobody allowed in are swept after a day.
-- **Tools.** One MCP server per request (stateless, JSON responses), holding the tools the token's scopes allow — `read`: search_recipes, get_recipe, list_foods, list_units, list_tags, get_house_style, get_shopping_list, get_meal_plan; `write`: create_recipe, import_recipe, match_ingredients, style_recipe, update_recipe, add_to_shopping_list, add_plan_to_shopping_list, tick_shopping_item, add_to_meal_plan; `delete`: delete_recipe, remove_shopping_item, remove_from_meal_plan — twenty in all. Each carries MCP's read-only or destructive hint. The recipe document carries `facets`, each layer an array of its fixed values; a write's `facets` changes only the layers it sends (a layer sent as `[]` is cleared), and search_recipes takes one filter per layer, any of its values, all layers given (decisions.md row 209).
-- **The recipe a model writes** (`recipeDocument.ts`) is not the editor's document: an ingredient is a line as a person types it, parsed by `parseIngredient` against the household's units and foods (name, plural, other names), and a step is its text. A line may also name its food (`{ text, food }`, the household's name for it), which then wins over the reading; a name the household lacks is refused (decisions.md row 222). A short unmatched food name (four words or fewer) becomes a new food and a longer one a text line, and the answer lists both. No word of a line is lost: a word read as a unit the household lacks leads the note (row 221). An edit sends ids from `get_recipe`; a row whose id and text are unchanged is kept whole (its food, links and photo), and fields left out keep their values. Steps with no links get `suggestLinks`'s. Its saves (`update_recipe`) carry no `expectedUpdatedAt`, so they are not refused when the app saved the recipe in between; the last write wins (row 246). A photo a rewrite drops is deleted once no row names it (row 247).
-- **get_recipe** gives each ingredient `{ id, text, food }`, plus `options` (the other foods by name) when the line has alternatives the plan picks between.
-- **add_to_shopping_list** takes a recipe (id or slug) with `servings` and `choose`, plain `lines`, or both. `choose` is food names, each matched case-insensitively to one of a line's options or its own food (name or plural); a name matching no line is refused, naming it. A recipe with no servings recorded is added as written, unscaled and unlabelled with servings, and the answer's `note` says so when `servings` was sent. Answers `{ added, note? }`.
-- **add_plan_to_shopping_list** (`week`: any date in it, this week by default; `again`, default false) puts a planned week on the list as the app's button does (`addWeekToShopping`, `src/server/plan/shopping.ts`, row 249): each recipe entry at its servings with its chosen options and its sub-recipes expanded, merged; text entries add nothing; an entry already added is skipped unless `again`. Answers `{ added, meals, skipped, note? }`.
-- **add_to_meal_plan** gives a recipe entry with no `servings` the recipe's own (`withDefaultServings`, row 251) and answers the entry with its `servings`.
-- **import_recipe** reads a page through the server's importer as the import screen does up to Check (the steps a page's groups place, the model's sort and its reading of what the recipe is when one is selected; `shouldReadWithModel`, `sortedRead`, `withPlacedSteps` in `domain/recipes/import/sort.ts`, shared by both, and `Importer.describe`, row 275), then saves it as the whole-library import does (`src/server/import/save.ts`, row 238): no unit is made, a food only for a line read plainly (the rest kept as text), the page's picture fetched through the fenced image fetch (row 240). The answer lists `createdFoods`; `createdUnits` can no longer appear. It is the one tool that reaches outside garnish (`openWorldHint`). The same address twice answers the recipe already here; a page with no recipe data is refused, pointing at create_recipe (decisions.md row 235). It takes optional `facets`, written after the save, each layer sent replacing the model's. Lines left with no food are answered as `unmatched` (`{id, text}`); with none, garnish starts putting it in the house style in the background (`styleInBackground`) and answers at once, `style` saying so, or why it cannot (no model, no statements on) (row 255).
-- **match_ingredients** ties lines to household foods by line id and food name (name, plural or another name); the line's words stay. A name the household lacks is refused unless `newFood`, which makes it (`singularFood`, `foods.findOrCreate`). Written through the update path, so every other row and step keeps its id, links and photo. Answers the recipe, `createdFoods` and the lines still `unmatched`; settling the last unmatched line of a recipe not yet restyled starts its restyle in the background, as `style`.
-- **style_recipe** starts `styleSaved` (`src/server/ai/houseStyle.ts`) in the background and answers at once; a second call while one runs answers that it is running. `styleSaved` runs `runRestyle` with the enabled house-style statements, checked against the author's parts when the recipe was restyled before, and writes it as an accepted restyle (`source_parts` kept, steps relinked, stamped) only when the facts check passes and the recipe's `updatedAt` is what it was when it started, so a save made meanwhile wins. A flagged rewrite is recorded in Diagnostics by the check; any other reason a background restyle left the recipe as it was is recorded too. No model or no statements on is refused at once. A restyle takes up to `RESTYLE_BUDGET_MS` (3 minutes).
-- **Before a delete** a backup zip of the household goes to `backups/garnish-before-mcp-*.zip`, at most one per ten minutes; the newest ten are kept (`pruneBackups`, row 243). delete_recipe then deletes the recipe's photo files, its steps' and its cook log's, once no other row names them (row 247).
-- **search_recipes** takes tags by name (any only) and has no foods, match, neverMade or dir; its sort leaves out `random`. Its summary is id, slug, name, tag names, totalMinutes, rating, favourite, facets and lastMade.
-- A recipe an assistant writes or rewrites through the connector gets no facts check and no `source_parts`, so it has no Restore.
+These are the paths a household's tunnel should forward, and the only ones it should. Garnish itself doesn't restrict where a request comes from: keeping the app, Settings and `/api/backup.zip` off the internet depends on the tunnel ([checking it](../guides/connect-an-assistant.md#set-up-the-tunnel)). Routes are in `src/api/rest/mcp.ts`, handlers in `src/server/api/mcp.ts` (`handleMcp`) and `src/server/mcp/oauth/server.ts`.
+
+| Route | Standard | Does |
+|---|---|---|
+| `POST /api/mcp` | MCP Streamable HTTP | One JSON-RPC request with `authorization: Bearer gat_…`. Answers JSON, never a stream. `GET` and `DELETE` with a good token answer `405`, `allow: POST` |
+| `GET /.well-known/oauth-protected-resource/api/mcp` and `/.well-known/oauth-protected-resource` | RFC 9728 | `{ resource, authorization_servers: [issuer], scopes_supported, bearer_methods_supported: ["header"], resource_name: "garnish" }` |
+| `GET /.well-known/oauth-authorization-server` | RFC 8414 | `issuer`, the four endpoints below, `response_types_supported: ["code"]`, `grant_types_supported: ["authorization_code", "refresh_token"]`, `code_challenge_methods_supported: ["S256"]`, `authorization_response_iss_parameter_supported: true`, `client_id_metadata_document_supported: true` |
+| `POST /api/oauth/register` | RFC 7591 | Registers a client: `201 { client_id, … }`, plus a `client_secret` when `token_endpoint_auth_method` is not `none` |
+| `GET`, `POST /api/oauth/authorize` | OAuth 2.1 | The consent page, and its Allow or Deny. Allow redirects with `code` and `iss` (RFC 9207) |
+| `POST /api/oauth/token` | OAuth 2.1, RFC 7636, RFC 8707 | Trades a code and its PKCE verifier, or a refresh token, for `{ access_token, token_type: "Bearer", expires_in: 3600, refresh_token, scope }` |
+| `POST /api/oauth/revoke` | RFC 7009 | Deletes the token's grant and every token under it. Always 200 |
+
+A request to `/api/mcp` without a good token gets `401` with `www-authenticate: Bearer resource_metadata="<origin>/.well-known/oauth-protected-resource/api/mcp", scope="read write delete"` and the body `{"error":"unauthorized","error_description":"garnish needs an access token. Connect it from your MCP client."}`.
+
+## Addresses
+
+The issuer, and every address in the metadata, is the origin the request reached (`requestOrigin`, `src/server/mcp/config.ts`): the `Host` or `X-Forwarded-Host` header, with https when `X-Forwarded-Proto` says so. `GARNISH_PUBLIC_URL` pins it instead, for every request, wherever it came from. It must be an https origin with no path (http is allowed only for `localhost` or `127.0.0.1`). A value that fails is ignored, and Settings › MCP shows why. Settings › MCP shows the address the browser opened Garnish at, or `GARNISH_PUBLIC_URL` when set. Tokens are bound to `<origin>/api/mcp` (RFC 8707), so a token from one address is refused at another.
+
+With `GARNISH_PUBLIC_URL` set, a client given any other address, such as the LAN's, can't sign in. The protected-resource metadata names the pinned resource, so an MCP SDK client stops on the mismatch, and a client that sends its own address as `resource` gets `invalid_target` from `/api/oauth/authorize` (`readAuthorize`, `src/server/mcp/oauth/server.ts`).
+
+## Clients
+
+- **Registered** (RFC 7591): callbacks must be https, or http on a loopback address. A loopback callback may change its port (RFC 8252). A client secret is kept only as a hash.
+- **Client ID Metadata Document**: the `client_id` is an https URL with a path, fetched by `fetchClientDocument` (`src/server/mcp/oauth/clients.ts`). The host must be a name, not an IP address, and must not resolve to a private address. No redirects, 5 seconds, at most 16 KB (`MAX_DOCUMENT_BYTES`). The document must name itself by the URL it was fetched from. Cached in memory for an hour, and saved to the database only when someone presses Allow.
+- Registered clients never allowed in are swept after a day.
+- The metadata-document fetch resolves the name, checks the addresses, then fetches, which resolves the name again. A DNS answer that changes between the two is not caught.
+
+## The consent page
+
+Plain server-rendered HTML (`consentPage.ts`), since the tunnel doesn't carry the app's assets. It names the client and, for a metadata client, its host. Headers: `x-frame-options: DENY` and a content security policy of `default-src 'none'` with `frame-ancestors 'none'`. Before drawing, `readAuthorize` checks the client, that `redirect_uri` is registered (otherwise the error stays on the page), PKCE with `S256`, that `resource` is this endpoint, and the scopes. Allow with nothing ticked asks again without spending the code. Deny redirects with `access_denied`.
+
+| Scope | The box says |
+|---|---|
+| `read` | Read recipes, foods, the shopping list and the meal plan |
+| `write` | Add and change recipes, the shopping list and the meal plan |
+| `delete` | Delete recipes, and remove lines from the shopping list and the meal plan |
+
+The page shows all three boxes, and each scope the client asked for starts ticked. A request naming no scope asks for all three, so the delete box starts ticked unless the client named only other scopes. Only ticked boxes among the requested scopes are granted: ticking a box the client didn't ask for grants nothing.
+
+**The pairing code** (`mcp_pairing`, one row; made in `src/db/models/mcp/repo.ts`): twelve characters of Crockford base32 in groups of four, `K7QF-M2XP-9RTD`, 60 bits, made the first time it is asked for. Read in any case, dashes optional, O as 0, I and L as 1, compared in constant time. Every Allow replaces it with a conditional update on the code just checked, so two Allows can't both spend it. Settings › MCP shows it hidden, with **Show**, **Copy** and **Regenerate**, and reads it again when the page comes back into view. Regenerating doesn't disconnect anyone.
+
+## Secrets
+
+All stored as SHA-256 hashes, never as themselves. Lifetimes are in `src/server/mcp/oauth/tokens.ts`.
+
+| Prefix | What | Lifetime | Kept |
+|---|---|---|---|
+| `gac_` | Authorization code | 2 minutes, once, for its own client, callback and PKCE verifier | Memory (`CodeStore`, at most 100 pending) |
+| `gat_` | Access token | 1 hour | `oauth_token` |
+| `grt_` | Refresh token | 30 days, replaced on each use | `oauth_token` |
+| `gcs_` | Client secret, for a client that asks for one | No expiry | `oauth_client` |
+
+A refresh issues a new refresh token with a fresh 30 days, so a client that refreshes at least once every 30 days stays connected. A refresh token left unused for 30 days expires: the refresh answers `invalid_grant`, and the client has to go through the consent page again with a new pairing code. Its grant row stays, and Settings › MCP keeps listing it until **Disconnect**. Expired tokens are deleted the next time any tokens are issued.
+
+A spent refresh token presented again within 30 seconds (`REFRESH_GRACE_SECONDS`) gets a fresh pair. After that it revokes the whole grant. A grant (`oauth_grant`) is one Allow. **Disconnect** in Settings › MCP deletes it, and its tokens go with it. Each authenticated request notes the time on its grant, which Settings shows as last used.
+
+None of these tables, nor `mcp_pairing`, is in a backup, and a restore leaves them as they are ([backup reference](backup.md#what-a-backup-leaves-out)).
+
+## Limits
+
+| Limit | Value | Constant |
+|---|---|---|
+| Wrong pairing codes | 10 a minute for everyone together, then the page waits out the minute | `PAIRING_ATTEMPTS_PER_MINUTE` |
+| Registrations | 30 an hour | `REGISTRATIONS_PER_HOUR` |
+| Token requests | 30 a minute per client | `TOKEN_REQUESTS_PER_MINUTE` |
+| Unallowed clients swept | after 24 hours | `STALE_CLIENT_SECONDS` |
+
+Counters, codes and fetched client documents live in memory (`src/server/mcp/oauth/memory.ts`) and reset on a restart.
+
+## Tools
+
+One MCP server per request, holding only the tools the token's scopes allow (`buildMcpServer`, `src/server/mcp/tools.ts`). A tool outside the scopes is absent, and a call to it gets the SDK's `Tool <name> not found`. Arguments are checked against each tool's zod schema by the SDK before Garnish's code runs. Every answer is JSON text (`ok`) or an error result with a sentence (`fail`). The instructions sent at `initialize` are `src/server/mcp/instructions.ts`. The MCP SDK is `@modelcontextprotocol/sdk`, pinned in `package.json`.
+
+| Scope | Tools |
+|---|---|
+| `read` | `search_recipes`, `get_recipe`, `list_foods`, `list_units`, `list_tags`, `get_house_style`, `get_shopping_list`, `get_meal_plan` |
+| `write` | `create_recipe`, `import_recipe`, `match_ingredients`, `style_recipe`, `update_recipe`, `add_to_shopping_list`, `add_plan_to_shopping_list`, `tick_shopping_item`, `add_to_meal_plan` |
+| `delete` | `delete_recipe`, `remove_shopping_item`, `remove_from_meal_plan` |
+
+A grant with all three scopes has these 20 tools. Each tool carries MCP's annotations (`readOnlyHint`, `destructiveHint`, `openWorldHint`, `idempotentHint`).
+
+### The recipe a model writes
+
+`src/server/mcp/recipeDocument.ts`. Not the editor's document: an ingredient is a line as a person types it, parsed by `parseIngredient` against the household's units and foods (name, plural, other names), and a step is its text with an optional title and summary.
+
+- A line may name its food (`{ text, food }`, the household's name for it), which wins over the reading. A name the household lacks is refused.
+- An unmatched food name of four words or fewer becomes a new food, and a longer one leaves the line as text. The answer lists both. A word read as a unit the household lacks leads the note, so no word is lost.
+- An edit sends ids from `get_recipe`. `update_recipe` changes only the fields sent, but `parts`, if sent, replaces every part. A row whose id and text are unchanged is kept whole (its food, links and photo). A step photo the new parts drop is deleted once no row names it.
+- Steps with no links get `suggestLinks`'s.
+- The result goes through `parseDocument`, the editor's validation.
+- No tool sends `expectedUpdatedAt`: `update_recipe`, `match_ingredients` and the `facets` of `import_recipe` replace the recipe as it stands, and are not refused when the app saved it meanwhile. `update_recipe` reads the recipe just before writing, keeps the fields it wasn't sent, and replaces the rest.
+- A recipe written through `create_recipe` or `update_recipe` gets no facts check and no `source_parts`, so it has no **Restore original steps**.
+- `facets`: each layer an array of its fixed values. A write changes only the layers it sends, and a layer sent as `[]` is cleared.
+
+### Per tool
+
+- **search_recipes**: `query` (part of the name), `tags` by name (any of them), `favourite`, one filter per facet layer (any of its values; all layers given must match), and `sort`: `name`, `updated`, `lastMade`, `rating` or `created`. An unknown tag name answers no recipes and a note. Each result is id, slug, name, tag names, total minutes, rating, favourite, facets and last made.
+- **get_recipe**: each ingredient as `{ id, text, food }`, plus `options` (the other foods by name) when the line has alternatives the plan picks between.
+- **import_recipe** (`url`, optional `facets`): reads the page through the server's importer as the import screen does, then saves it unattended (`src/server/import/save.ts`). No unit is made, and a food only for a line read plainly; other lines stay as text. The page's picture goes through the fenced image fetch. Answers `{ recipe, createdFoods, readBy, image?, note? }`, with `unmatched: { id, text }[]` when lines have no food, and `style` saying whether Garnish is styling it in the background (`styleInBackground`) or why not (no model chosen, no statements on). The same address twice answers `{ alreadyHere, note: "Not saved again." }`. A page with no recipe data is an error pointing at `create_recipe`. `facets` sent replace the model's reading of those layers. It and `style_recipe` carry `openWorldHint`. The page fetch has no private-address fence ([Import › Addresses the server fetches](import.md#addresses-the-server-fetches)).
+- **match_ingredients**: ties lines to household foods by line id and food name (name, plural or another name). The line's words stay. A name the household lacks is refused unless `newFood`, which makes it. Written through the update path, so other rows keep their ids, links and photos. Answers the recipe, `createdFoods` and the lines still `unmatched`. Settling the last unmatched line of a recipe not yet restyled starts its restyle in the background.
+- **style_recipe**: starts `styleSaved` (`src/server/ai/houseStyle.ts`) in the background and answers at once. A second call while one runs says it is running. The rewrite is saved as an accepted restyle (`source_parts` kept, steps relinked) only when the facts check passes and the recipe's `updatedAt` hasn't changed since it started. A flagged rewrite, or any other reason the background restyle left the recipe alone, is recorded in Diagnostics. No model or no statements on is refused at once. A restyle may take up to `RESTYLE_BUDGET_MS` (3 minutes).
+- **add_to_shopping_list**: a recipe (id or slug) with `servings` and `choose`, plain `lines`, or both. `choose` is food names, each matched ignoring case to a line's option or its own food. A name matching no line is refused, naming it. A recipe with no servings recorded is added as written, and the answer's `note` says so when `servings` was sent. Answers `{ added, note? }`.
+- **add_plan_to_shopping_list** (`week`: any date in it, this week by default; `again`, default false): puts a planned week on the list as the app's button does (`addWeekToShopping`, `src/server/plan/shopping.ts`). Each recipe entry at its servings with its chosen options and sub-recipes, merged; text entries add nothing; an entry already added is skipped unless `again`. Answers `{ added, meals, skipped, note? }`.
+- **add_to_meal_plan**: a recipe entry with no `servings` gets the recipe's own (`withDefaultServings`, `src/server/plan/servings.ts`). Answers the entry with its `servings`.
+- **delete_recipe**: takes a backup first (below), then deletes the recipe and its photo files, its steps' and its cook log's, once no other row names them. Answers `{ deleted, backup }`. `backup` is the name of the file written, or, when no backup was written because the last was under ten minutes ago, the fixed text `covered by the backup taken in the last ten minutes`. A recipe removed while the backup was being taken answers `The recipe disappeared while making the backup.`
+
+### The backup before a delete
+
+`backupBeforeDelete` (`src/server/mcp/safety.ts`) writes the whole household to `DATA_DIR/backups/garnish-before-mcp-YYYYMMDD-HHmmss.zip`, at most once every ten minutes (`SAFETY_BACKUP_EVERY_MS`). The time of the last one is kept in memory, so the first delete after a restart always takes one. The newest ten are kept (`AUTOMATIC_BACKUPS`). The backup holds the household as it was when it was taken, so a recipe created or changed since is in it as it was then, or not at all ([what that means for a restore](../understanding/backup.md#is-a-recipe-an-assistant-deletes-covered-by-a-backup)). `remove_shopping_item` and `remove_from_meal_plan` take no backup.
+
+[Connect an assistant](../guides/connect-an-assistant.md) sets the tunnel up and connects a client. [The MCP connector](../understanding/mcp.md) follows one connection and one import through.

@@ -1,0 +1,27 @@
+# How much can an import decide?
+
+A recipe site can supply a perfectly good list of ingredients and lose the headings that separate a cake from its icing. Garnish can ask a model to recover those headings without giving it permission to change the amounts.
+
+## Separate the words from the layout
+
+Garnish looks for structured recipe data shared by many sites. Site-specific readers would need repair whenever a publisher rearranged a page. Mealie and Tandoor, the apps Garnish copies by default, both run several hundred per-site readers before anything else, so switching to either wouldn't remove that weakness. The standard recipe data is the part of their approach that doesn't decay site by site. The same test admits one plugin's markup: Garnish reads the ingredient groups WP Recipe Maker writes, because that is one plugin's standard output used across many sites, not one site's layout.
+
+Fetching the page directly also avoids starting a browser for every recipe. When that misses content rendered by scripts, a browser can give the reader another view of the same page. A missing page never goes to the browser, because a drawn "Page not found" carries link-preview tags that the rules would read as a recipe of that name.
+
+When Garnish already has the lines, it can check a proposed arrangement. Every original line must come back exactly as often as it appeared. Checking only the number of lines would let a duplicate hide an omission. A failed sort leaves the original reading available. When the page supplies no structured recipe, there is no equivalent list to compare against. The [import walkthrough](../understanding/import.md) explains what to check in that case.
+
+The site's labels are weak evidence for how a household organises its collection. A model can suggest classifications from the recipe and choose from the household's tags. Without a model, the household can fill them in. Only the household knows whether a forty-minute roast belongs on a weeknight.
+
+## Who can correct a guess?
+
+An ingredient line has two jobs. A cook must be able to read it even when Garnish can't parse it. The shopping list needs a known food and unit before it can combine amounts reliably. No set of fixed rules reads every line a recipe site writes, and switching apps doesn't change that. Keeping the author's text lets one job succeed when the other can't.
+
+A person reviewing an import can spot that “large” isn't a unit. An unattended save has no such check. Creating that unit would affect the next recipe the household imports. Garnish therefore creates no units on that path and only creates foods from lines it can read confidently. [Ingredient lines](../reference/recipes.md) gives the matching rules.
+
+An assistant can find a page and ask for it to be imported. Garnish reads the page itself so the same checks apply whichever assistant found it. The [architecture walkthrough](architecture.md#following-an-assistants-import) shows which requests cross the home network boundary.
+
+## Rewriting is a different promise
+
+A rewrite can deliberately change wording and regroup steps. An exact text comparison would reject the work the cook asked for. Instead, Garnish checks facts that must survive the rewrite. Dropping “if the sauce is too thick” can change the dish even if every quantity survives. The [house style walkthrough](../understanding/restyle.md) covers the limits of those checks and how the cook compares versions.
+
+The server operator chooses which provider can receive a request. The household chooses a model for each use in Settings so it can change one without redeploying the server or changing the others. [What Garnish asks a model to do](../understanding/ai.md) describes what leaves the household for each use.

@@ -1,86 +1,184 @@
 # Data model
 
-Part of the reference: what is true, stated tersely. The overview is [architecture.md](../architecture.md); the tables, their columns and keys, and how a recipe scales. How a page reaches them is [runtime.md](../features/runtime.md).
+The tables and the rules that hold them together, then how an amount is scaled and shown, and the units a database starts with. How a recipe is saved is explained in [The recipe and its editor](../understanding/recipe.md), and the household's foods and units in [Foods, units, aisles and tags](../understanding/vocabulary.md). Why the shapes follow Mealie, and why a recipe has parts, is in [From a recipe to the shopping list](../design/recipes.md).
 
-## Data model
+## Tables
 
-Mealie's schema outside recipe internals, minus users and groups. Tandoor's shape inside recipes. When a field is in doubt, Mealie wins.
+The tables, as the migrations build them (`?` is nullable; every `id` is the primary key):
 
 ```
-recipe        id, slug, name, description, image, rating, last_made, favourite,
-              servings, yield_quantity, yield_unit_id?, yield_text,
-              prep_minutes, cook_minutes, source_url, created_at, updated_at,
-              restyled_at?, source_parts? (JSON, 037_source_parts.sql)
-recipe_note   id, recipe_id, position, title, text
-timeline_event id, recipe_id, occurred_on, message, image, servings?, created_at   (servings: 009_cook_servings.sql)
-part          id, recipe_id, position, name
-ingredient    id, part_id, position, quantity?, unit_id?, food_id?,
-              note, original_text, fixed, quantity_max?
-step          id, part_id, position, title, text, summary, image?   (title, summary: 016_step_fields.sql)
-step_ingredient step_id, ingredient_id, position
-food          id, name, plural_name, aliases, aisle_id?, recipe_id?, skip_shopping
-food_conversion id, food_id, unit_id, quantity, to_unit_id, to_quantity
-food_pack     id, food_id, quantity, unit_id?
-food_library  food_id, entry?
-alternative   id, ingredient_id, position, basis_quantity?, basis_unit_id?,
-              note, plan_picks
-alternative_item id, alternative_id, position, food_id, quantity?, unit_id?
-aisle         id, name, position
-unit          id, name, plural_name, abbreviation, use_abbreviation, fraction,
-              standard_quantity?, standard_unit_id?, portion
-tag           id, name, slug
-recipe_tag    recipe_id, tag_id
-recipe_facet  recipe_id, layer, value
-shopping_item id, position, food_id?, unit_id?, quantity?, text, ticked,
-              created_at, updated_at
-shopping_item_source id, item_id, recipe_id?, recipe_name, part_name,
-              servings?, quantity?
-meal_plan_entry id, date, position, recipe_id?, text, servings?, meal?, choices,
-              added_to_list_at?   (041_plan_entry_added_to_list.sql)
-style_rule    id, position, text, enabled, created_at, updated_at
-notebook_note id, text, created_at, updated_at   (042_notebook.sql)
-plan_rule     type, position, params, enabled, updated_at   (043_plan_rule.sql)
-plan_auto     id (1), enabled, weekday, hour, time_zone, last_monday, updated_at, minute   (047_plan_auto.sql, 048)
-plan_suggestion  monday, nights, lines, created_at   (047_plan_auto.sql)
-restore_generation id (always 1), generation   (040_restore_generation.sql)
-migration     id, name, applied_at
+recipe              id, slug, name, description, image?, rating?, last_made?, favourite,
+                    servings, yield_quantity, yield_unit_id?, yield_text,
+                    prep_minutes?, cook_minutes?, source_url?, created_at, updated_at,
+                    restyled_at?, source_parts? (JSON)
+recipe_note         id, recipe_id, position, title, text
+recipe_tag          recipe_id, tag_id
+recipe_facet        recipe_id, layer, value
+part                id, recipe_id, position, name
+ingredient          id, part_id, position, quantity?, unit_id?, food_id?,
+                    note, original_text, fixed, quantity_max?
+step                id, part_id, position, title, text, summary, image?
+step_ingredient     step_id, ingredient_id, position
+alternative         id, ingredient_id, position, basis_quantity?, basis_unit_id?, note, plan_picks
+alternative_item    id, alternative_id, position, food_id, quantity?, unit_id?
+timeline_event      id, recipe_id, occurred_on, message, image?, servings?, created_at
+cook_session        id, recipe_id, servings?, choices?, adjustments, notes, messages,
+                    started_at, updated_at
+
+food                id, name, plural_name?, aliases, aisle_id?, recipe_id?, skip_shopping
+food_conversion     id, food_id, unit_id, quantity, to_unit_id, to_quantity
+food_pack           id, food_id, quantity, unit_id?
+food_library        food_id, entry?
+unit                id, name, plural_name?, abbreviation, use_abbreviation, fraction,
+                    standard_quantity?, standard_unit_id?, portion
+aisle               id, name, position
+tag                 id, name, slug
+
+shopping_item       id, position, food_id?, unit_id?, quantity?, text, ticked, created_at, updated_at
+shopping_item_source id, item_id, recipe_id?, recipe_name, part_name, servings?, quantity?,
+                    unit_id?, plan_date?
+meal_plan_entry     id, date, position, recipe_id?, text, servings?, meal?, choices (JSON),
+                    added_to_list_at?
+plan_rule           type, position, params, enabled, updated_at
+plan_auto           id (always 1), enabled, weekday, hour, minute, time_zone, last_monday?, updated_at
+plan_suggestion     monday, nights, lines, created_at
+notebook_note       id, text, created_at, updated_at
+style_rule          id, position, text, enabled, created_at, updated_at
+ai_setting          use, model, updated_at
+
+diagnostic_event    id, occurred_at, source, level, name, message, detail?, version
+push_vapid          id, public_key, private_key, created_at
+push_subscription   id, endpoint, p256dh, auth, created_at
+timer_alarm         id, subscription_id, timer_id, label, url, ends_at, created_at
+mcp_pairing         id, code, created_at
+oauth_client        id, name, kind, redirect_uris, secret_hash?, created_at
+oauth_grant         id, client_id, scope, created_at, last_used_at?
+oauth_token         hash, grant_id, kind, resource, expires_at, used_at?, created_at
+restore_generation  id (always 1), generation
+seed_batch          name, applied_at
+migration           id, name, applied_at
 ```
 
-Ids are UUID text; timestamps are ISO 8601 UTC text. `food`, `unit`, `aisle` and `tag` names are unique case-insensitively. Deleting a recipe cascades to its parts, ingredients, steps, notes, timeline events and tag links; deleting a part cascades to its ingredients and steps; a step link cascades from either side, so deleting a step or an ingredient takes the links naming it; deleting a food, unit or aisle sets the references null, except what cascades: a food's `food_conversion`, `food_pack`, `food_library` and `alternative_item` rows, and a unit's `food_conversion` and `food_pack` rows. A food delete first turns each of its shopping lines into plain text in the words it read as ("250 g plain flour"), so the line is kept rather than left blank. A food merge repoints `ingredient.food_id`, `alternative_item.food_id` and `shopping_item.food_id`, and keeps the merged-away food's name, plural and aliases as aliases of the one kept, so the next import reads them as it. A unit merge repoints `ingredient.unit_id`, `recipe.yield_unit_id`, `alternative.basis_unit_id`, `alternative_item.unit_id`, `shopping_item.unit_id`, `shopping_item_source.unit_id`, food conversions, pack sizes and other units' standard links; it drops only a conversion or pack size the kept unit already has, and a conversion that would now run from a unit to itself, and the merged-away unit's own standard link passes to a kept unit that has none. Food `findOrCreate` matches the name, then the plural, then an alias, each ignoring case ("spring onions" finds "spring onion"); unit and aisle `findOrCreate` match the name only, ignoring case; tag `findOrCreate` matches by `tagKey`. A food create or rename onto a name another food has is refused with "A food called X already exists — merge them instead?"; a rename drops an alias equal to the new name or plural, and a line's leading note clause the new name now says (`noteAfterRename`: "whole-egg" once the food is "whole-egg mayonnaise"). How the vocabulary is kept, a merge followed through, is [vocabulary.md](../features/vocabulary.md). `position` is unique within its parent.
+What a backup carries of these is in [reference › Backup](backup.md). The migrations are `src/db/migrations/NNN_name.sql`, applied in order by `src/db/migrations/migrate.ts`. Each file opens with a comment saying what it changes. Each domain's Drizzle tables are declared in `src/db/models/<domain>/schema.ts`.
 
-Migrations so far: `001_init.sql` is the first schema; `002_stage2.sql` adds `recipe.favourite` and `timeline_event` (decisions.md rows 41 and 43); `003_parts.sql` renames `component` to `part` and moves every step onto one, dropping `step.recipe_id` and rescoping `step.position` (decisions.md rows 48 and 49); `004_step_links.sql` adds `step_ingredient` (decisions.md row 228); `005_shopping.sql` adds `shopping_item` and `shopping_item_source` (decisions.md row 67); `006_conversions.sql` adds `food_conversion` (decisions.md row 69); `007_plan.sql` adds `meal_plan_entry` (decisions.md row 71); `008_step_images.sql` adds `step.image` (M35.1); `009_cook_servings.sql` adds `timeline_event.servings` (M35.2); `010_style.sql` adds `style_rule` (decisions.md row 78); `011_restyle.sql` adds `part.source_steps` and `recipe.restyled_at`, the kept original steps and the stamp a restyle leaves (M37.5); `012_planner.sql` adds `meal_plan_entry.meal`, nullable, one of breakfast / lunch / dinner (decisions.md row 100); `013_planner_guide.sql` adds `planner_rule` and `planner_meal`, the planner guide and the three meal switches (a model's planner, since replaced by the rules, decisions.md row 264); `014_planner_meals.sql` drops `planner_meal` again, which meals a week plans for being a per-run choice on the proposal sheet rather than a setting (that sheet went with the model's planner, decisions.md row 264); `015_push.sql` adds `push_vapid`, `push_subscription` and `timer_alarm` for timer alerts by Web Push (decisions.md row 111); `016_step_fields.sql` adds `step.title` and `step.summary`, the step's label and its supporting line (decisions.md row 112); `017_source_part.sql` replaces `part.source_steps` with `part.source_part`, the whole of a part as the author left it, since a restyle now writes labels, supporting lines and ingredient notes too (decisions.md row 113); `018_seed_batch.sql` adds `seed_batch`, the names of the seed batches a database has had, so the starter foods are applied once rather than on every start (decisions.md row 121); `019_unit_portion.sql` adds `unit.portion`, set on slice and piece, the units that cut one item and so keep the food beside them singular (decisions.md row 127); `020_diagnostics.sql` adds `diagnostic_event`, the failures Settings › Diagnostics lists, which no backup carries (decisions.md row 166); `028_substitute.sql` adds `substitute`, `substitute_item` and `ingredient.substitutes_off` (decisions.md row 199); `029_ingredient_option.sql` adds `ingredient_option` and `meal_plan_entry.choices` (decisions.md row 198); `030_alternative.sql` merges the two into `alternative` and `alternative_item`, on the line only, carrying a database's options across ticked for the plan and its line substitutes unticked, and drops a food's own substitutes and `ingredient.substitutes_off` (decisions.md row 199); `031_recipe_facet.sql` adds `recipe_facet`, what a recipe is layer by layer (decisions.md row 209); `032_cook_session.sql` adds `cook_session`, one recipe's cooking session, which no backup carries (decisions.md row 214); `033_ai_setting.sql` adds `ai_setting`, a model chosen in Settings › AI for the cooking assistant (decisions.md row 217); `034_ai_setting_uses.sql` widens it to every use, the only place a model is set, carried by a backup (decisions.md row 217); `037_source_parts.sql` moves the restyle's kept original from each part (`part.source_part`) to the recipe (`recipe.source_parts`), whole, since a restyle may now rebuild the parts (decisions.md row 226); `038_food_library.sql` adds `food_library`, a food's match to a library entry set by hand (decisions.md row 233); `039_unit_standard_links.sql` fills in the seeded units' standard links on an older database, for a unit still under its seeded name, with no link of its own and whose base unit is still there; `040_restore_generation.sql` adds `restore_generation` (declared in `src/db/models/backup/schema.ts`), one row counting the restores the database has had, bumped in the restore's own transaction, which no backup carries: a device drops its queued shopping changes when it changes (decisions.md row 244); `041_plan_entry_added_to_list.sql` adds `meal_plan_entry.added_to_list_at`, when the entry's ingredients went on the shopping list, NULL until they have, carried by a backup as `addedToListAt` (decisions.md row 249). `042_notebook.sql` adds `notebook_note`, the household's notebook: free text and its two stamps, the id made by the writing device and `updated_at` that device's stamp of the edit, so the later edit wins; carried by a backup as `notebook` (decisions.md row 262). `043_plan_rule.sql` adds `plan_rule`, the planner's rules, one row a type keyed by the type, its settings as JSON the type's own schema reads, on or off and its place among the must rules; a type with no row is its default; carried by a backup as `planRules` (decisions.md rows 264 and 265). `044_planner_without_a_model.sql` drops `planner_rule`, the planner guide's statements, and takes `planner` out of `ai_setting`'s uses: the week is planned by the rules alone (decisions.md row 264). `047_plan_auto.sql` adds `plan_auto`, the one row of planning on its own (on or off, the day and hour in the household's zone, and the week it last planned), and `plan_suggestion`, a week it planned and the household has not added, kept apart from the plan so it is never read as eaten; neither is carried by a backup, and a restore empties `plan_suggestion`, whose recipes were the old library's (decisions.md row 272). `048_plan_auto_minute.sql` adds `plan_auto.minute`: the set time is a time of day, picked with the design system's `TimePicker`. The seeded units' links are decisions.md row 239.
+### Keys, deletes and merges
 
-The document the API reads and writes (`src/domain/recipes/recipe/recipe.ts`) mirrors these columns in camelCase, with Mealie's names where Mealie has the concept: `servings` → `recipeServings`, `yield_quantity` → `recipeYieldQuantity`, `yield_text` → `recipeYield`, `prep_minutes` → `prepTime`, `cook_minutes` → `performTime`. The two times are integer minutes, not Mealie's free-text strings (decisions.md row 35). Array order carries `position`, so the document has no position fields. Foreign keys come back as nested objects (`unit`, `food`, `yieldUnit`, `tags`); writes use only the nested `id`. Steps exist only inside `parts`; the document has no recipe-level `steps` array. A step carries `ingredientIds`: the ids of the ingredients it uses, in link order.
+- Ids are UUID text, and timestamps are ISO 8601 UTC text.
+- `food`, `unit`, `aisle` and `tag` names are unique ignoring case (`COLLATE NOCASE`). `recipe.slug` and `tag.slug` are unique.
+- `position` is unique within its parent for a recipe's parts and notes, a part's ingredients and steps, and an alternative's items. A step links an ingredient at most once.
+- Deleting a recipe cascades to its parts, ingredients, steps, notes, facets, tag links, timeline events and cooking session, and sets `food.recipe_id`, `meal_plan_entry.recipe_id` and `shopping_item_source.recipe_id` to null. Deleting a part cascades to its ingredients and steps. A step link goes with either the step or the ingredient.
+- Deleting a food, unit or aisle sets the references to it to null, except what cascades: a food's `food_conversion`, `food_pack`, `food_library` and `alternative_item` rows, and a unit's `food_conversion` and `food_pack` rows. A trigger deletes an `alternative` left with no items.
+- A food delete first turns each of its shopping lines into plain text in the words it showed ("250 g plain flour"), so the line isn't left blank.
+- A food merge repoints `ingredient.food_id`, `alternative_item.food_id` and `shopping_item.food_id`, drops an alternative item that would offer the kept food as an alternative to itself, and adds the merged-away food's name, plural and aliases to the kept food's aliases.
+- A unit merge repoints `ingredient.unit_id`, `recipe.yield_unit_id`, `alternative.basis_unit_id`, `alternative_item.unit_id`, `shopping_item.unit_id`, `shopping_item_source.unit_id`, food conversions, pack sizes and other units' standard links. It drops only a conversion or pack size the kept unit already has, and a conversion that would now run from a unit to itself. The merged-away unit's standard link passes to a kept unit that has none.
+- Food `findOrCreate` matches the name, then the plural, then an alias, each ignoring case ("spring onions" finds "spring onion"). Unit and aisle `findOrCreate` match the name only, ignoring case. Tag `findOrCreate` matches by `tagKey`.
+- A food create or rename onto a name another food has is refused with "A food called X already exists — merge them instead?". A rename drops an alias equal to the new name or plural, and a line's leading note clause the new name now says (`noteAfterRename`: "whole-egg" once the food is "whole-egg mayonnaise").
 
-- A recipe is an ordered list of parts. Every recipe has at least one; a single unnamed part is the flat case.
-- Each part owns its ingredients and its steps. Same food in two parts is two rows.
-- Steps link ingredients, many to many, **across the whole recipe** (decisions.md row 228). Ownership is the tree; a link is only "this step uses that row". A step may link any ingredient of any part, so a "Prepare the ingredients" step links everything it cuts, and an ingredient may be linked from several steps. A link naming a row outside the recipe is dropped on save rather than failing it, so the repository writes every part's rows before any step. The matcher (`suggestLinks`) tries the step's own part first, so a food listed in two parts goes to the step's own row. A link carries the whole row: splitting one amount across steps is two rows, not two links.
-- The unnamed part (`name = ''`) is the recipe's main body, printed without a heading — so a recipe with one named sub-preparation does not have to invent a heading like "To assemble" for the rest of its method.
-- `quantity` null means "no amount" (salt to taste). `fixed` true means "has an amount, does not scale" (one egg wash). Cooklang's `=`. `quantityMax` is a range's upper bound, "5–6 tbsp", above `quantity`; null is one amount. It scales with `quantity`, and the shopping list and a sub-recipe's servings take it, so nothing runs short (decisions.md row 220).
-- `food_id` and `unit_id` are nullable. A line that is only text still saves. `original_text` is always kept.
-- Servings and yield: `servings` and `yield_quantity` are numbers and scale; `yield_text` is display. Mealie's three fields. `yield_unit_id` lets a parent later ask for "150 ml of this".
-- Sub-recipes attach to the **food**, not the ingredient row: `food.recipe_id`. An ingredient line reads "150 g hollandaise" and does not care whether hollandaise has a recipe. Tandoor's shape. A parent scales through it (decisions.md row 70): `subRecipeScale` in `src/domain/recipes/recipe/subRecipe.ts` expresses the row's amount in the child's `yield_unit` — the same unit, or through the food's conversions — and reads off `(amount / yield_quantity) * servings`, null whenever nothing relates the two. That derived figure is the link's hint on the recipe page, the child link on the ingredient row (`IngredientRow.tsx`, shown while cooking too), and the servings the shopping sheet fetches the child at. Since the page scales its document before rendering, the parent's own scale flows through. One level only: expanding a child does not expand the child's own sub-recipes, and nothing guards a cycle because nothing recurses. A parent follows its child's yield live, nothing pinned; both stay as they are (decisions.md row 130).
-- `favourite` is a 0/1 flag on the recipe, not a magic tag (decisions.md row 43). Which part of the week a recipe fits is the facet layer `week`, `weeknight` and `weekend`, a set like the others (decisions.md row 219, folding in the old `kind`, which `035_week_facet.sql` carried across and dropped): set by the household and never inferred, not even by an import; the planner's template keeps a weekend recipe off a weeknight and the other way round, each recipe first narrowed to what can be a dinner on its own (`suitsSlot` in `src/domain/plan/plan/slots.ts`: a main, a soup, a salad, or no course said). Beside them, a recipe's **facets** (`recipe_facet`, decisions.md row 209, reversing row 42's "tags are the only organiser"): eight layers, each a fixed list in `src/domain/recipes/recipe/facets.ts` — course (main, side, sauce…), meal (breakfast, lunch, dinner), week (weeknight, weekend), cuisine, diet, main ingredient, method and season — one row a value, every layer a set and empty until said. The document carries them as `facets: { course, meal, week, cuisine, diet, mainIngredient, method, season }`; the table checks the layer and the app checks the value, so a list can grow without a rebuild, and a read drops a value the lists no longer hold. A filter asks any of a layer's values and every layer given. Tags stay for whatever fits no layer; there are no tools. A week is planned by the facets too (decisions.md rows 264 and 265, `src/domain/plan/planner/rules/`): the household's rules read them, a value nobody has said being neutral.
-- Alternatives (decisions.md row 199, `030_alternative.sql`, which replaced rows 198 and 199's tables): what a line can be made with instead. An `alternative` belongs to one ingredient line and cascades from it; its `alternative_item` rows are what goes in, each a food with an amount measured against the alternative's basis (`basis_quantity` of `basis_unit_id`, "per 1 cup"; none is a straight swap, whose own amounts scale with the line, and an item with no amount takes the line's). `plan_picks` marks the ones the plan rotates through, each a single food. Deleting an item's food cascades to the item, and a trigger deletes an alternative left with none; merging foods moves the items and drops a food offered as the alternative to itself. A food has no alternatives of its own. In the recipe document they are the line's `alternatives`; `alternativeText` (`src/domain/recipes/recipe/alternatives.ts`) writes each under the line at its amount on the recipe page, cooking or not. `meal_plan_entry.choices` (JSON, ingredient id to food id) is which food each line takes for that entry; it is JSON rather than a table because a recipe save deletes and re-inserts the recipe's rows, so a foreign key into them would be wiped by every save. The entry also reads `chosen` (the chosen foods' names) and `choosable`. `src/domain/recipes/recipe/choices.ts` holds `withChoices` (the recipe made with them: the server applies it before adding a week to the list, the recipe and cook pages from `?choices=`) and `rotateChoices` (a new entry's choice, the food the recipe's earlier entries used least; `src/server/plan/choices.ts` applies it on add, in Plan the week and from the MCP connector). Backups carry them; Cooklang export drops them.
-- `timeline_event` is one logged cook: `occurred_on` is a calendar date (`YYYY-MM-DD`), `message` a comment, `image` an optional photo file name. `recipe.last_made` is meant to be derived: creating or deleting an event recomputes it as midnight UTC of the greatest `occurred_on`, falling back to null. A recipe write never writes it: `replace` keeps the stored value, so only the cook log moves it. Events are listed by `occurred_on DESC, created_at DESC`. Mealie's "Made this" shape (decisions.md row 41).
-- `food.skip_shopping` is "on hand" (Mealie's `onHand`): water, salt, pepper, white and caster sugar, the cooking oils. `aisle` is its own table.
-- Conversions are per food (decisions.md row 69): `food_conversion` reads "1 cup of plain flour is 125 g", one row per food per pair of units, both units cascading, and the food document carries them as `conversions`. `unit.standard_quantity` / `unit.standard_unit_id` keep the unit-to-unit conversions that hold whatever is being measured (1 l is 1000 ml). A cup of flour is 125 g and a cup of sugar is 220 g, so the food's rows are tried first and the unit's are the fallback.
-- Quantities are stored as decimals. `unit.fraction` says whether to render ½ or 0.5.
-- Images live on the disk volume: `DATA_DIR/images/<recipeId>.<ext>`, one per recipe, `DATA_DIR/images/steps/<stepId>.<ext>`, one per step, and `DATA_DIR/images/timeline/<eventId>.<ext>`, one per logged cook. `recipe.image`, `step.image` and `timeline_event.image` hold only the file name. Not in the DB. A file goes from the disk once no row names it any more (`releaseImages` in `src/server/core/imageRefs.ts`, after the write that let go of it has committed): a deleted recipe takes its photo, its steps' and its cook log's, a deleted cook-log entry its photo, a save, restyle or restore that drops a step its photo, a replaced photo the old file. A file another row still names (a copy's, a merged step's) stays. `src/db/models/image/repo.ts` answers whether any row names a file (`inUse`) and has no tables of its own. A stored name is a bare `<uuid>.<ext>` that exists in its folder; a save may keep a name the row already has even if the file is missing. How photos are taken in and stored is [timeline.md](../features/timeline.md).
+### The recipe document
 
-- The facet layers' fixed values are listed in one place, `src/domain/recipes/recipe/facets.ts` (`COURSES`, `MEAL_TIMES`, `WEEK_PARTS`, `CUISINES`, `DIETS`, `MAIN_INGREDIENTS`, `METHODS`, `SEASONS`; decisions.md rows 209, 219).
+The document the API reads and writes (`src/domain/recipes/recipe/recipe.ts`: `recipeSchema` to read, `recipeInputSchema` to write) mirrors the columns in camelCase, with Mealie's names where Mealie has the concept: `servings` is `recipeServings`, `yield_quantity` is `recipeYieldQuantity`, `yield_text` is `recipeYield`, `prep_minutes` is `prepTime`, `cook_minutes` is `performTime`. The two times are integer minutes, not Mealie's free-text strings.
+
+- Array order carries `position`, so the document has no position fields.
+- Foreign keys come back as nested objects (`unit`, `food`, `yieldUnit`, `tags`). Writes use only the nested `id`, and a write may omit an id, which the server then makes.
+- The read shape adds the slug and `createdAt`, `updatedAt` and `restyledAt`, which only the server sets.
+- Steps exist only inside `parts`. The document has no recipe-level `steps` array. A step carries `ingredientIds`, the ingredients it uses in link order.
+
+### Recipe rows
+
+- A recipe is an ordered list of parts. Every recipe has at least one. A single unnamed part is a flat recipe.
+- Each part owns its ingredients and its steps. The same food in two parts is two rows.
+- The unnamed part (`name = ''`) is the recipe's main body, printed without a heading.
+- Steps link ingredients many to many, **across the whole recipe**. A link naming a row outside the recipe, or a repeat, is dropped on save rather than failing it, so the repository writes every part's rows before any step. The matcher (`suggestLinks`) tries the step's own part first, so a food listed in two parts goes to the step's own row. A link carries the whole row: splitting one amount across steps takes two rows.
+- `quantity` null means no amount ("salt, to taste"). `fixed` true means the amount doesn't scale (one egg for the egg wash), written with Cooklang's leading `=`. `quantity_max` is a range's upper bound, above `quantity` (a `CHECK` refuses one that doesn't rise); null is a single amount. It scales with `quantity`, and the shopping list and a sub-recipe's servings take it.
+- `food_id` and `unit_id` are nullable, so a line that is only text still saves. `original_text` is always kept.
+- `servings` and `yield_quantity` are numbers and scale. `yield_text` is for display. `yield_unit_id` lets a parent recipe ask for "150 ml of this".
+- A whole-recipe save (`ref(id).replace`) with `expectedUpdatedAt` is refused with "This recipe changed elsewhere — reload" when the stored `updated_at` differs. Without `expectedUpdatedAt` it replaces whatever is stored: every MCP write (`update_recipe`, `match_ingredients`, the layers sent with `import_recipe`) and the review after cooking call it that way. It never writes `last_made`.
+- `favourite` is a 0/1 flag on the recipe, not a tag.
+- `timeline_event` is one logged cook: `occurred_on` is a calendar date (`YYYY-MM-DD`), `message` a comment, `image` an optional photo file name. Creating or deleting an event sets `recipe.last_made` to midnight UTC of the latest `occurred_on`, or null. Events are listed by `occurred_on DESC, created_at DESC`.
+- `food.skip_shopping` is "on hand" (Mealie's `onHand`): the food goes onto the shopping list already ticked.
+
+### Facets
+
+A recipe's facets (`recipe_facet`) say what it is, in eight layers, each a fixed list in `src/domain/recipes/recipe/facets.ts`:
+
+| Layer | Constant | Values |
+|---|---|---|
+| course | `COURSES` | main, soup, salad, side, starter, dessert, baking, snack, drink, and the building blocks sauce, condiment, spice-mix, stock, dough |
+| meal | `MEAL_TIMES` | breakfast, lunch, dinner |
+| week | `WEEK_PARTS` | weeknight, weekend |
+| cuisine | `CUISINES` | see the file |
+| diet | `DIETS` | see the file |
+| main ingredient | `MAIN_INGREDIENTS` | see the file |
+| method | `METHODS` | see the file |
+| season | `SEASONS` | see the file |
+
+- One row per value. Every layer is a set and empty until something is said. The document carries them as `facets: { course, meal, week, cuisine, diet, mainIngredient, method, season }`.
+- The table checks the layer and the app checks the value, so a list can grow without a rebuild. A read drops a stored value the lists no longer hold.
+- A filter matches any of a layer's values given, and every layer given.
+- The week layer is set by the household and never inferred, not even by an import. The planner reads the facets (`src/domain/plan/planner/rules/`). A value nobody has set counts as neutral.
+- Tags are for whatever fits no layer.
+
+### Sub-recipes, alternatives and choices
+
+- A sub-recipe attaches to the **food**, not the ingredient row: `food.recipe_id` (Tandoor's shape). `subRecipeScale` in `src/domain/recipes/recipe/subRecipe.ts` puts the row's amount (its upper bound for a range) in the child's yield unit, through the same unit, the food's conversions or the units' standard links, and returns `(amount / yield_quantity) * servings`. It returns null when nothing relates them, or the child has no yield or no servings. That figure is the hint on the recipe page ("Make 4.5 servings"), the child link's servings, and the servings the shopping sheet fetches the child at. One level only, and a parent follows its child's yield live. **Make this a food** (`foodForRecipe`) makes or finds the food, named with the recipe's name, its first letter lower-cased (`foodNameOf`), unless the first word is all capitals ("XO sauce").
+- An `alternative` belongs to one ingredient line and cascades from it. Its `alternative_item` rows are what goes in, each a food with an amount measured against the alternative's basis (`basis_quantity` of `basis_unit_id`, "per 1 cup"). With no basis it is a straight swap: an item's own amount scales with the line, and an item with no amount takes the line's. `plan_picks` marks the ones the plan rotates through, each a single food. A food has no alternatives of its own. In the document they are the line's `alternatives`. `alternativeText` (`src/domain/recipes/recipe/alternatives.ts`) writes each one under the line at the line's amount.
+- `meal_plan_entry.choices` (JSON, ingredient id to food id) is the food each line takes for that entry ([why JSON](../design/recipes.md#when-the-plan-chooses-the-cheese)). A choice naming no line, or a food that isn't one of the line's plan picks, is ignored. The entry also reads `chosen` (the chosen foods' names) and `choosable`.
+- `src/domain/recipes/recipe/choices.ts`: `withChoices` makes the recipe with the choices, and `rotateChoices` gives a new entry the food the recipe's earlier entries used least, then the one used longest ago, then the first listed. `src/server/plan/choices.ts` applies it when an entry is added, by **Plan the week** and from the MCP connector.
+- Backups carry alternatives and choices. Cooklang export drops them.
+
+### Conversions
+
+- Conversions are per food: `food_conversion` reads "1 cup of plain flour is 125 g", one row per food for each pair of units, cascading from both units. The food document carries them as `conversions`.
+- `unit.standard_quantity` and `unit.standard_unit_id` are the unit-to-unit conversions that hold whatever is measured (1 l is 1000 ml).
+- `convert` (`src/domain/recipes/reference/convert.ts`) finds the shortest route through the food's conversions, both ways, and the two units' own standard links. A volume and a weight relate only through a food's conversions.
+
+### Images on disk
+
+- Photos live on the data volume: `DATA_DIR/images/<recipeId>.<ext>`, one per recipe; `DATA_DIR/images/steps/<stepId>.<ext>`, one per step; and `DATA_DIR/images/timeline/<eventId>.<ext>`, one per logged cook. `recipe.image`, `step.image` and `timeline_event.image` hold only the file name.
+- A stored name is a bare `<uuid>.<ext>` that exists in its folder (`checkRecipeImages` in `src/server/core/imageRefs.ts`). A save may keep a name the row already has even if the file is missing.
+- A file is deleted once no row names it any more, after the write that let go of it has committed (`releaseImages`). A file another row still names, such as a duplicate's or a merged step's, stays. `src/db/models/image/repo.ts` answers whether any row names a file (`inUse`) and has no tables of its own.
+- How photos are taken in and stored is [Cook log and photos](../understanding/timeline.md).
 
 ## Scaling
 
-- `factor = target_servings / recipe.servings`
-- Linear ingredients multiply by `factor`, and so does `recipeYieldQuantity`. Fixed and null quantities do not.
-- Timers and cookware never scale.
-- Choices are applied before scaling everywhere (recipe page, plan week, cooking assistant: adjustments, then `withChoices`, then `scaledForServings`); a choice's amount is written at the recipe's own size. A `fixed` line's alternatives do not scale either. A straight-swap item with no amount follows the line's amount; `chooseOption` first fixes the other alternatives at the line's original amount, so choosing "300 g ricotta" on a 250 g mozzarella line leaves "250 g cheddar", not 300 g, and scaling still multiplies it.
-- `nextServings` steps in whole servings and never below 1, snapping a fractional value first (4.5 goes to 5 or 4). The sub-recipe link passes servings rounded to 2 decimal places.
-- Display: a unit with `fraction` snaps to the nearest of 18 glyphs (⅒–⅞) or the whole number; a unit without it, and a line with no unit, shows decimals to 2 places. No rounding to kitchen quantities; the unit never changes when scaling. Only the shopping list words an amount for buying (`shoppingAmount`): a count with no unit rounds up to a whole one, and an amount of 1000 or more of a unit steps up to the unit whose standard link is exactly 1000 of it (1500 g reads 1.5 kg).
-- The seeded units carry Australian metric standard links (`DEFAULT_UNITS` in `src/domain/recipes/reference/units.ts`, which `src/db/seed/units.ts` re-exports): 1 kg is 1000 g, 1 l 1000 ml, 1 tsp 5 ml, 1 tbsp 20 ml, 1 cup 250 ml, 1 oz 28.35 g, 1 lb 453.6 g. The seed applies them once per database (`seed_batch` `default-units-1`), so a unit the household removes stays removed; `039_unit_standard_links.sql` fills them into an older database. Settings › Units' edit sheet has a Standard field to set or clear one.
-- "Make this a food" (`foodForRecipe`) names the food with the recipe's name, its first letter lower-cased (`foodNameOf`), unless the first word is all capitals ("XO sauce").
-- How it all works, with a lasagne followed through, is [scaling.md](../features/scaling.md).
-- Nothing scaled is ever persisted. A recipe stored with 0 servings has no factor and is returned as stored.
-- Where it happens (decisions.md row 62): **on the client**. The recipe and cook loaders fetch the stored document once — `?servings=` is not a loader dep — and each page applies `scaledForServings(doc, servings)` from the search param, so − and + repaint without a request while the URL still carries the scale.
-- `getRecipe({ slug, servings })` scales the same way on the server, for outside callers; in the app only the shopping sheet passes `servings`, when it fetches a sub-recipe. The recipe page's loader never does, so a URL opened cold is scaled in the browser too. Both sides call the one pure function in `src/domain/recipes/recipe/scale.ts`, so they cannot drift.
+- `factor = target_servings / recipe.servings`.
+- Linear amounts multiply by `factor`, at both ends of a range, and so does `recipeYieldQuantity`. Fixed and null amounts don't. A fixed line's alternatives don't scale either. Times in step text and notes never scale.
+- Choices are applied before scaling everywhere (recipe page, plan week, cooking assistant: adjustments, then `withChoices`, then `scaledForServings`). A choice's amount is written at the recipe's own size. `chooseOption` fixes the other alternatives at the line's original amount first, so choosing "300 g ricotta" on a 250 g mozzarella line leaves "250 g cheddar", not 300 g.
+- A per-basis alternative is worked out from the line's amount (`alternativeAt`), not multiplied by the factor. When the line can't be put in the basis unit, it is shown as written with "per" its basis.
+- `nextServings` steps in whole servings and never goes below 1, snapping a fractional value first (4.5 goes to 5 or 4). The sub-recipe link passes servings rounded to 2 decimal places.
+- A recipe stored with 0 servings has no factor. `scaledForServings` and `getRecipe` return it as stored, and the page shows "Servings not set".
+- Nothing scaled is ever stored.
+- Where it happens: **in the browser**. The recipe and cook loaders fetch the stored document once (`?servings=` isn't a loader dependency), and each page applies `scaledForServings(doc, servings)` from the search parameter, so − and + repaint without a request. `getRecipe({ slug, servings })` scales the same way on the server for outside callers. In the app, only the shopping sheet passes `servings`, when it fetches a sub-recipe. Both call the one pure function in `src/domain/recipes/recipe/scale.ts`.
+
+## Showing an amount
+
+- Amounts are stored as decimals. `unit.fraction` decides how one is shown (`formatQuantity` and `formatAmount` in `src/domain/recipes/ingredient/format.ts`).
+- With `fraction`: a whole number and the nearest of 18 fraction characters (⅒ to ⅞), or the whole number when that's closer (0.9 shows "⅞", 2.96 shows "3"). An amount too small for any fraction falls back to decimals.
+- Without `fraction`, and a line with no unit: decimals to 2 places, trailing zeros dropped ("937.5", "0.75").
+- A range is "low–high" with an en dash, and collapses to one number when both ends read the same once rounded. The upper end decides the plural ("1–2 limes").
+- The food agrees in number with its amount: a bare count is singular at 1 or below; a measure takes the plural; a `portion` unit (slice, piece) keeps the food singular.
+- No rounding to kitchen quantities, and scaling never changes a line's unit. Only the shopping list words an amount for buying (`shoppingAmount`): a count with no unit rounds up to a whole one, and 1000 or more of a unit steps up to the unit whose standard link is exactly 1000 of it (1500 g reads 1.5 kg).
+
+## Seeded units
+
+`DEFAULT_UNITS` in `src/domain/recipes/reference/units.ts` (re-exported by `src/db/seed/units.ts`), applied once per database as the `seed_batch` `default-units-1`, so a unit the household removes stays removed:
+
+| Unit | Shown | Fractions | Standard link |
+|---|---|---|---|
+| gram | g | no | — |
+| kilogram | kg | no | 1000 g |
+| millilitre | ml | no | — |
+| litre | l | no | 1000 ml |
+| teaspoon | tsp | yes | 5 ml |
+| tablespoon | tbsp | yes | 20 ml |
+| cup | cup | yes | 250 ml |
+| ounce | oz | no | 28.35 g |
+| pound | lb | no | 453.6 g |
+| pinch | pinch | yes | — |
+| piece | piece (abbreviation `pc`, not shown) | yes, portion | — |
+| slice | slice | yes, portion | — |
+| clove | clove | yes | — |
+| can | can | yes | — |
+| bunch | bunch | yes | — |
+
+`039_unit_standard_links.sql` fills the links into an older database, for a unit still under its seeded name, with no link of its own, whose base unit is still there. Settings › Units' edit sheet has a **Standard** field to set or clear one.

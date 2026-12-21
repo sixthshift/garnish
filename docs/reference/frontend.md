@@ -1,42 +1,236 @@
 # Frontend
 
-Part of the reference: what is true, stated tersely. The overview is [architecture.md](../architecture.md); how a page loads is [runtime.md](../features/runtime.md).
+The browser app's addresses, search params, error screens, what it keeps on the device, and the facts each screen holds that no other page does. The two layouts are in [Adaptive](adaptive.md), the offline rules and the queues in [PWA](pwa.md#offline), and how a page loads in [How Garnish runs](../design/runtime.md).
 
-- Routes: `/` (Home), `/recipes` (the library; `q`, `tag`/`tags`, `match`, `foods`, `favourite`, `shelf`, one param per facet layer, `sort`, `dir`, `seed`), `/recipes/new` (`?source=&url=&text=&title=`), `/recipes/$slug` (`?servings=&choices=&cooking=`), `/recipes/$slug/edit`, `/recipes/$slug/style`, `/recipes/$slug/review`, `/plan` and `/plan/fill` (`?week=`), `/shopping`, `/library` (`?q=&view=az`), `/library/chapters/$chapter`, `/library/sources/$work` and `/library/$slug` (decisions.md row 231), `/settings`. Search params are zod-validated (`validateSearch` on the leaf that owns them) and feed the loader, so the URL is the state — except `servings`, which the recipe page reads straight from the search and applies itself (see Scaling).
-- Shell: two experiences ([Adaptive](adaptive.md)): a phone's tab bar, a desktop's top bar. The recipe page while cooked from opts out with `staticData.fullscreen` as a function of its search (decisions.md row 214). Router-wide pending, error and not-found views (`src/app/pages/RouteStates.tsx`) built from design system pieces; a design system `ErrorBoundary` around the shell is the last line of defence; every list sits in an `EmptyBoundary`. A failed fetch is shown as "can't reach the server" with Retry, or "you are offline" when the browser knows. Every error view names the build under its message and sends the error to the server's diagnostics as it renders, as the window's own `error` and `unhandledrejection` handlers do for what no boundary catches (decisions.md row 166). One design system toast stack is mounted in `src/app/pages/Root.tsx`; saves, deletes and upload failures report through the design system's `toast` (`toastError` in `src/lib/toast.ts` for a failure) rather than inline copy.
-- **Adaptive:** two experiences split at 1024px, a phone's and a desktop's, with every page drawn for each: [adaptive.md](adaptive.md).
-- **History** (decisions.md rows 273, 274; explained in [navigation.md](../features/navigation.md)): the router's `__TSR_index` is an entry's depth. `toPlace(to)` (`src/lib/useBackStack.ts`), from `PlaceLink`, the top bar's logo and a place in the command sheet or bar: asks the page's blockers, takes off any overlay entries, steps back (`go`, ignoring blockers) to depth 0 and replaces it with `to` unless it already is exactly that, so a place's root has nothing under it (row 274). `returnTo(options, { exact?, below? })`, for a finished task and every ‹: steps back when the trail's entry at depth − 1 has the target's path (or `below`'s, a renamed recipe's old address), setting the target's search after only when `exact` or `below` asks; otherwise navigates with `replace`. The trail (`garnish:trail` in sessionStorage) records the href at each depth from the router's history events; a push drops what is above. View changes navigate with `replace`: the recipe list's sort, shelf, filters and search, `WeekArrow`, the library's pager and chapter links, a desktop's Settings menu, `RecipeLink` while the panel is open. `useBackCloses(open, close, dismissable)` (the local `Sheet` and `Modal`; `Modal` takes `backCloses={false}` for a blocker's question) pushes the current state plus `garnishOverlay: <id>` through `History.prototype.pushState`, below the router; a `popstate` listener registered before the router's (`guardPops`, called by `getRouter` ahead of `createRouter`, since a window's listeners run in the order added, capture or not) closes the overlays above the entry landed on and stops the event, steps past an overlay's leftover entry, and re-pushes a busy one's; `window.history.pushState`/`replaceState` are wrapped so a router push from an overlay entry replaces it and a replace keeps its marker. Closed by its own controls an overlay's entry is popped silently on the next turn. Installed once by `AppShell` (`useInstallBackStack`).
-- Client stores, all guarded with try/catch so a blocked or full storage degrades to defaults:
-  - `src/lib/prefs.ts` — localStorage, per device: list view mode, sort, structured/summary ingredients, theme.
-  - `src/lib/ticks.ts` — sessionStorage, keyed by recipe id: which ingredients and steps are ticked. Shared by the view page, cooking or not.
-- List: cards carry image, name, rating stars, total-time chip, up to three tags with `+N`, and a favourite heart that writes through `setFavourite` optimistically. Grid and list modes, scroll position restored on back. Filters: tag chips with an any/all switch (the top 8 by use, plus any selected, `TOP_TAGS`), a food picker, favourites, and one filter per facet layer offering only values some recipe carries (`offeredValues`); on a desktop a sort menu and a dice button that opens one random recipe, on a phone both in the Filters sheet. The search box is debounced 300 ms (`SEARCH_DEBOUNCE_MS`) and writes with `replace`, as Enter does, and so do the filters, the sort and the shelf (decisions.md row 273); a pending write is dropped when the page is left. The command bar also finds recipes by name, through `listRecipes`. The `/recipes` loader makes five reads (listRecipes, listTagUsage, listFoodSummaries, recipeShelfCounts, recipeFacetCounts); the last four do not depend on the filters, so a change of filters on the open page reuses them, while arriving or reloading reads them afresh. Every search param has its own `.catch`, so a value that does not parse is dropped and the rest still applies, and a tag or food deleted since the link was made is taken out of the address by a `replace` redirect; `loaderDeps` maps `shelf=try` to `neverMade` and the layer params to `facets`, and `beforeLoad` redirects `shelf=rotation|weekend` to `week=[…]`. Home's To try is never-made, newest first, at most 12; Haven't made in a while is weeknight-only, leaving out the last 14 days, 3 on a phone and 4 on a desktop. How it all works is [search.md](../features/search.md).
-- Recipe view: header with the image beside the text on a desktop and stacked on a phone, name, rating, description, tags, a prep/cook/total stat strip and a yield line; footer carries the source link and the created and updated dates. Ingredient rows follow Mealie (quantity, unit, **bold** food, dimmed note, `fixed` marker) with a tick box each, and a Structured/Summary switch between per-part blocks and one merged list (`mergeIngredients` in `src/domain/recipes/recipe/mergeIngredients.ts`). Steps tick to dim and collapse; step text renders through a safe markdown subset (`src/lib/markdown.ts`: paragraphs, bold, italics, lists, no raw HTML). A "Serves N" chip with − / + and a number popover scales, as does "Scale to…" on an ingredient row (`servingsForTarget`). Edit and Cook are buttons; a `Menu` holds Duplicate, Make this a food, Plan, Fix a line, Restyle steps ("Restore original steps" when no model is set up and the recipe was restyled), Copy link, Copy ingredients, Copy as Cooklang, Download JSON, Download Cooklang (`src/lib/download.ts`, from `/api/recipes/<slug>.json` and `.cook`), Print and Delete; Print is a `@media print` block in `styles.css`, not a second route. Start cooking sits beside Edit.
-- Made this: a `sheet` beside last-made takes a date, a servings stepper defaulting to the page's current scale (M35.2), a comment and an optional photo; the timeline sits under Notes, newest first, each event deletable, and a row shows "serves N" when the cook recorded one. The review (below) is the other way to log one.
-- Cooking (decisions.md row 214; cook mode is gone): `?cooking` on the recipe page folds the bars and the left page into one header line (`CookingHeader`: ✕, the name, a Cooking badge and the servings, plus Finish on a desktop; no timer) and keeps everything else as it is. On a phone Ask (or Note) and Finish sit in a bar under the thumb; on a desktop Ask is the assistant column. The first unticked step is marked Now (`useNowStep`). A cooking session (`cook_session`, `src/domain/recipes/cooking/`, `src/api/rpc/cooking.ts`) holds the servings and choices it began at, the adjustments taken, the notes and the conversation; the page draws the stored recipe with the adjustments in (`withAdjustments`), each changed row marked "tonight" with what it read before (`TonightMark`). With a model, the assistant (`askCooking`, `src/server/ai/cooking.ts`, the `cook` use, whose model Settings › AI chooses as it does every use's, row 217) answers with adjustments offered as rows to tap; without one, Note keeps words for the review. Re-running a finished timer is noted. Finish opens `/recipes/$slug/review`: Made this beside suggested changes — the model's from the whole evening (`suggestCooking`), else the adjustments taken — each Keep in recipe, Just this time or, for a swap, Add as an alternative; Save logs the cook and `finishCooking` writes what was kept through the editor's validation and ends the session. The page holds a screen wake lock whether cooking or not (row 213).
-- New recipe: `/recipes/new` asks where the recipe is from (decisions.md row 120) — **a web page**, or **your own** — and `?source` carries the answer, so each stage is somewhere Back leaves the way it leaves any other screen.
-- URL import, paste and file: the source stage hands the address, text or file to the importer and opens Check on what it reads; the whole road is [Import](import.md).
-- Editor: the order is the view page's order (decisions.md row 211) — image, name, description, servings, then the parts, then notes; yield, times, tags, facets and the source sit where the page shows them (row 211 removed the `Details` disclosure). How a recipe is edited and saved is [recipe.md](../features/recipe.md). Rating and last made are not in the form at all; they belong to the view page and the timeline (row 51). An `EditorToolbar` heads the page with the recipe's name, the dirty note, "Edit as JSON" and the save, on a desktop; on a phone the save is `SaveBar`, a footer (`useLayout()` chooses).
-- Editor parts: a recipe with one unnamed part prints its two lists bare — no name field, card, heading or reorder handle (row 53) — and "Add part" gives every part its chrome. Each part has an ingredient list and a step list; there is no step list outside a part. Unit and food autocomplete with find-or-create, and Enter in either takes the typed name as a new reference when the list is closed (row 55); a text-only ingredient row saves as Mealie's disable-amount case. Enter on an ingredient row's last field, and ⌘/Ctrl+Enter in a step's textarea, append a row and focus it from the last row and move to the next from any earlier one (`src/lib/rowKeys.ts`). On a phone an ingredient row collapses to one summary line with a chevron that opens a `sheet` over the same fields; on a desktop the inline row stays and shows `originalText` in grey above a parsed row. `ReorderList` drags by a handle (pointer events, 250 ms touch delay) within a list and between parts, with the up/down buttons and "Move to" kept.
-- Editor lists: row actions are in one `⋮` per row and list actions sit once in the section header (row 54). A step's menu holds preview, insert above/below, split by paragraph, merge with next and delete; the header holds Split all, Merge all, Bulk add and Add step. The ingredient header holds Bulk add; a part where nothing has resolved to a food heads its list with a "Parse all" banner that reads every text-only row through `parseIngredient` and reviews them in one sheet. A step row previews its markdown in place through `Markdown` (row 56). The photo field takes a file only (row 79); `fetchImage` is used only for an import's picture. The photo is uploaded after the save (`POST /api/recipes/:id/image`); a failure turns the toast into a warning and does not undo the save. "Edit as JSON" swaps the form for the document, applied through `recipeInputSchema`. Dirty tracking, a `useBlocker` confirm on route leave and a `beforeunload` prompt.
+## Routes
 
-- Settings: design system `tabs` — Foods, Units, Aisles, Tags, Backup, Appearance — over one local `DataTable` (search, sortable columns, edit `sheet` from a field spec, delete confirm listing the affected recipes). Foods and Units also merge into a target; Aisles reorder by drag; Tags show how many recipes carry each, select for a bulk delete, click through to the filtered list, and a rename onto another tag's name offers to merge (decisions.md row 174). Backup downloads `/api/backup.zip` and restores from one: the file is checked on the server first, and only one that passes opens RestoreSheet, which lists what it replaces beside what is here and holds Restore until "I understand this replaces everything" is ticked; a restore also clears this device's shopping outbox, and every other device drops its own on its next flush: the restore bumps the server's restore generation (`shoppingGeneration`), the outbox keeps the one it was made under in `localStorage["garnish.outbox.generation"]`, and a change drops the queue with a toast ("The list was restored from a backup, so the changes waiting on this device were dropped"; decisions.md row 244). Appearance holds the light / dark / system theme toggle.
-- Theme follows the pref, falling back to the system, via the design system's `bootstrapTheme` and `data-theme`; an inline script sets the attribute before first paint. With storage blocked, `bootstrapTheme` leaves the painted theme in place (guarded in the design system since 0.13). Fonts, self-hosted via fontsource and imported in `src/styles/theme.css`: Fraunces (h1 only), Inter, Source Serif 4 (`--font-reading`) and JetBrains Mono.
-- Dates: the root wraps the app in the design system's `DesignSystemProvider` with `locale` `en-AU` (`LOCALE`, `src/lib/dates.ts`), so its date picker types day first and starts the week on Monday. Every date the app shows goes through `src/lib/dates.ts`, the design system's `/date-time` formatters in that locale ("11 Sept 2026", "11 Sept, 3:04 pm", "11 September", "3:04 pm"); a test (`test/lib/dates.test.ts`) keeps `toLocaleDateString`, `toLocaleTimeString` and `Intl.DateTimeFormat` out of the rest of `src/`. Two exceptions (decisions.md row 261): the plan's day labels, written out so "Sep" does not turn into "Sept" between ICU builds, and a Diagnostics event's moment to the second. The Made this sheet's date is the design system's `DatePicker`.
-- The unsaved draft lives in `localStorage` under `garnish.draft.<recipeId>` for a recipe, or `garnish.draft.new.<tab>` for a new one, the tab's id kept in `sessionStorage["garnish.draft.tab"]` (`newDraftId`), so two tabs writing new recipes keep their own; with no session storage it is the shared `garnish.draft.new`. Each holds `savedAt` and `hadImage`; it is written on every change while dirty and cleared by a save or Discard. A new recipe offers this tab's draft, else the newest another tab or the older shared key left (`findNewDraft`), which is then written under this tab's id.
-- Quick edits on the recipe page (Edit step: label, text, supporting line; the ingredient pencil) send the whole document through `updateRecipe` after `validateDraft` (`saveQuickEdit`); they are the only place a step's label and supporting line are typed by hand. They and the editor send the `updatedAt` they loaded as `expectedUpdatedAt`, and a recipe saved since is refused with "This recipe changed elsewhere — reload" (decisions.md row 246).
-- Once a recipe has parts, an empty part shows "No ingredients of its own" / "No steps of its own" instead of the paste box; an empty method's box splits by paragraph.
-- Saving a cook writes the entry first, then uploads the photo, then clears ticks, timers and the timers' server alarms (`saveCookAndClear` → `clearCook`, shared with the review). A photo that fails after the entry was written throws `CookPhotoError` carrying the entry; Save again uploads onto it rather than logging twice. The sheet's default date is the device's local date (`todayIso`).
-- Durations in step text (`durationsIn`): a range starts at its lower bound, a bare "m" is not minutes, "1 hour 30 minutes" is one duration, ½ ¼ ¾ are read, and a step's chips are deduped by length (`stepDurations`).
-- Cooking assistant: the last 12 turns (`HISTORY_TURNS`), at most 3 offers an answer, at most 6 model suggestions, 30 s. One adjustment per row (`adjustmentKey`); amounts are stored at the recipe's own servings (an offer divided by page/stored); an amount adjustment needs a line with a quantity. Timer labels are cut, not refused, to 200 in `AskCookingInput.context.timers` and 500 in `TimerAlarmInput.label` (`LABEL_MAX`), ending in "…" (`clip`, `src/lib/names.ts`). A failed alarm write, or `setTimerAlarm` answering `set: false` (the server no longer knows the device), shows one "Timer alert not set" toast a page load.
-- A cooking session is stale after 2 days (`STALE_SESSION_MS`: Review it / Start again). Discard, like Save, clears ticks, timers and alarms (`clearCook`). The review saves in order: log the cook, clear ticks, timers and alarms, rating, `finishCooking`; a retry does not re-log, and after a failed photo uploads onto the logged entry. Its defaults are Keep for an amount, step or tip and Just this time for a swap or left-out; a taken adjustment the model leaves out is put back; a swap's unit that cannot be found leads the line's note.
-- Voice: a quiet spell of 5 minutes or 4 failures in a row stops it; it says "Listening." first. `speakable` reads ranges as "3 to 5" and °C as "degrees".
-- How it all works, an evening's cook followed through, is [cooking.md](../features/cooking.md).
-- The `mobile:` variant also applies in print and `desktop:` never does, so a printout is a phone's layout (`@custom-variant` in `src/styles.css`).
-- `--app-bar` is the tab bar's height, `APP_BAR_HEIGHT` = `calc(3.25rem + 1px + max(0.375rem, env(safe-area-inset-bottom)))`, `0px` on a desktop and under `hideNav`; a phone page also pads `--app-bar-rise` (1.25rem) for the sprig. `--top-bar` is `3.5rem` under `data-layout="desktop"`, else `0px`.
-- `staticData.hideNav` (true, or a function of the search) hides only the phone's tab bar: on edit, style, review, `/plan/fill`, and `/recipes/new` once `source` is set.
-- `useLayout()` answers `"mobile"` on the server. Crossing 64rem refills the one `Frame`'s slots (`mobileFrame`/`desktopFrame`) and keeps the page mounted, with its open sheets and typed text; only a part chosen by `useLayout()` remounts. Entering or leaving `?cooking` (fullscreen) remounts the page.
-- State seeded from a prop is keyed on the prop's identity where it is rendered (a sheet's content on its item's id), or read again in an effect: a Sheet leaves the page usable, so another item can be pressed while one is open. A page that holds such state remounts on the param naming its item (`remountDeps`: the recipe pages on `slug`, Plan the week on `week`), since the router keeps a page mounted when only its params or search change (decisions.md row 271).
-- On a phone the design system's `Modal` is the bottom sheet, below its `narrow` line, which `src/styles.css` sets to 64rem, and it pads itself for the home indicator; `Sheet`, imported from `src/components/ui/Sheet.tsx` (never the package's subpath), rises from the bottom on a phone and is a right-hand drawer on a desktop (`sheetSide`), used for edit forms (`EditSheet`, `MadeThisSheet`, `RestoreSheet`, the food and unit sheets).
-- The theme is stored under `localStorage["theme"]`, the design system's own key and JSON encoding; `ThemeToggle` writes both the pref and the design system's `setTheme`. `theme.css` sets the brand ramp to teal and the neutral ramp to earth, re-declares per mode only the semantic tokens garnish puts off the library's mapping (row 258), and overrides five component tokens in the library's `overrides` layer.
-- How the two layouts are drawn, the shopping list followed both ways, is [adaptive.md](../features/adaptive.md); the design system and the theme are [look.md](../features/look.md).
-- Settings › Units and Tags are `DataTable`s; Foods is `FoodsList` and `FoodSheet` on a phone and `FoodsGrid` and `FoodDetails` on a desktop; Aisles is a `ReorderList`.
+Each section's routes are in its `routes/` folder, put together in `src/routes/tree.ts`. Every page is lazy (`lazyPage`, `src/lib/lazyPage.ts`).
+
+| Address | Page | Search params |
+|---|---|---|
+| `/` | Home | — |
+| `/recipes` | The recipe list | `q`, `tag`, `tags`, `match`, `foods`, `favourite`, `shelf`, one param per facet layer (`course`, `meal`, `week`, `cuisine`, `diet`, `mainIngredient`, `method`, `season`), `sort`, `dir`, `seed` |
+| `/recipes/new` | New recipe: the chooser, then the stage `source` names | `source` (`url`, `manual`, `file`, `paste`, `browser`, `page`), `url`, and the share target's `text` and `title`, read in `beforeLoad` and never passed to the page |
+| `/recipes/$slug` | The recipe | `servings`, `choices` (ingredient id to food id), `cooking` |
+| `/recipes/$slug/edit` | The editor | `servings` |
+| `/recipes/$slug/style` | Restyle | — |
+| `/recipes/$slug/review` | The review after cooking | — |
+| `/plan` | The week | `week` |
+| `/plan/fill` | Plan the week | `week` |
+| `/shopping` | The shopping list | — |
+| `/library` | The Library's contents | `q`, `view` (`az`) |
+| `/library/chapters/$chapter`, `/library/sources/$work`, `/library/$slug` | A chapter, a source, an entry | — |
+| `/notebook` | The notebook | — |
+| `/settings` | Settings | `section`: `foods`, `units`, `aisles`, `tags`, `style`, `planner`, `backup`, `ai`, `mcp`, `appearance`, `alerts`, `diagnostics` |
+| any | The root | `panel`: a desktop's side panel, `{ slug, choices?, servings? }` (`src/app/model/panel.ts`) |
+
+- Search params are zod schemas in `validateSearch` on the leaf that owns them, so the address is the state. Only the recipe list and the two plan pages feed theirs to the loader (`loaderDeps`); every other page reads its params straight from the search, so changing one doesn't reload the page's data.
+- On `/recipes`, every param has its own `.catch`, so a value that doesn't parse is dropped and the rest still apply. A tag or food deleted since the link was made is taken out of the address by a `replace` redirect. `loaderDeps` maps `shelf=try` to `neverMade` and the layer params to `facets`, and `beforeLoad` redirects `shelf=rotation|weekend` to `week=[…]`. `panel` and `section` also `.catch` to nothing.
+- `/` takes no params of its own: an old link carrying the recipe list's params (`/?tag=weeknight`, from when `/` was the list) is redirected to `/recipes` with them.
+- A page that holds state seeded from its item remounts on the param naming it (`remountDeps`): the recipe pages and the review on `slug`, Plan the week on `week`. The router otherwise keeps a page mounted when only its params or search change.
+- `staticData.hideNav` and `staticData.fullscreen` hide the bars ([Adaptive › Hiding the bars](adaptive.md#the-frames)). The recipe page is fullscreen while `cooking` is true.
+
+## Error and loading screens
+
+Router-wide, from `src/app/pages/RouteStates.tsx`, set in `src/router.tsx`:
+
+| Component | When | What it shows |
+|---|---|---|
+| `RoutePending` | The first load, and a navigation whose loader outlasts `pendingMs` | A loading animation in the page's place |
+| `ErrorView` (as `RouteError`, and `AppErrorFallback` for the design system's `ErrorBoundary` round the shell) | A loader or render throws | The title and detail `describeError` (`src/lib/errors.ts`) chooses, with **Retry** and the build label (`Garnish 1.11.0 (7cd02ae)`) |
+| `ConnectionLost`, inside `ErrorView` | A network failure | A cloud struck through, the title, the detail, **Retry**, and **Go back** when there is history. It retries by itself when the browser comes back online |
+| `RouteNotFound` | No route, or a loader's not-found | **Not found**, "There is nothing at this address.", and **Back to recipes** |
+
+`describeError(error, online)`:
+
+| Error | Browser's flag | Title | Detail |
+|---|---|---|---|
+| A failed `fetch` (`isNetworkError`) | offline | This page needs a connection | "Pages opened since garnish started still work. This one comes from the server, and loads when you are back online." |
+| A failed `fetch` | online | Can't reach garnish | "The server is not answering. Check it is running, then retry." |
+| Anything else | either | Something went wrong | The error's message, or "No details were given." |
+
+- Every error view sends its error to the server's diagnostics as it renders (`reportError`, `src/app/model/reportError.ts`), as the window's `error` and `unhandledrejection` handlers do for what no boundary catches: once per message and place, at most `REPORTS_PER_LOAD` (10) a page load, never for a network failure, a redirect or a not-found.
+- Saves, deletes and upload failures report through the design system's `toast` (`toastError` in `src/lib/toast.ts` for a failure), from one toast stack in `src/app/pages/Root.tsx`.
+
+## On the device
+
+Every read and write is wrapped in try/catch (`src/lib/storage.ts`), so a blocked or full storage falls back to the default, or keeps the value for the page's life only.
+
+| Key | Storage | Holds | Gone when |
+|---|---|---|---|
+| `theme` | local | `"light"`, `"dark"` or `"system"`, JSON-encoded: the design system's own key, so its `bootstrapTheme` and the head script paint it before React | Changed in Settings › Appearance |
+| `garnish.viewMode` | local | A desktop's recipe list as `grid` or `list`, default `grid`. Only a desktop's list reads it | Changed |
+| `garnish.ingredientMode` | local | The recipe page's ingredients as `structured` (per part) or `summary` (one merged list) | Changed |
+| `garnish.planner.servings` | local | How many Plan the week cooks for, default 4 (`src/domain/plan/components/fill/plannerPrefs.ts`) | Changed |
+| `garnish.draft.<recipeId>` | local | An existing recipe's unsaved edit, with `savedAt` and `hadImage` | Saved or discarded |
+| `garnish.draft.new.<tab>` | local | A new recipe's unsaved edit, one per tab. `garnish.draft.new` is the shared key used with no session storage, and the key older versions wrote | Saved or discarded |
+| `garnish.draft.tab` | session | This tab's id for its new-recipe draft (`newDraftId`) | The tab closes |
+| `garnish.outbox.shopping`, `garnish.outbox.generation` | local | The shopping queue and the restore generation it last saw ([PWA › The queues](pwa.md#the-queues)) | Sent, or dropped after a restore ([Backup › After a restore](backup.md#after-a-restore)) |
+| `garnish.outbox.notebook`, `garnish.outbox.notebook.generation` | local | The notebook's queue and the restore generation it last saw ([Notebook › The queue on the device](notebook.md#the-queue-on-the-device)) | Sent, or dropped after a restore ([Backup › After a restore](backup.md#after-a-restore)) |
+| `garnish.ticks.<recipeId>` | session | Ticked ingredient and step ids (`src/lib/ticks.ts`), shared by the recipe page cooking or not | The tab closes, or the cook is saved or discarded |
+| `garnish.timers.<recipeId>` | session | The recipe's timers (`src/lib/timers.ts`) | The tab closes, or the cook is saved or discarded |
+| `garnish:trail` | session | The address at each history depth ([History](#history)) | The tab closes |
+| `garnish.staleBuildReload` | session | When the page last reloaded onto a new build ([PWA › Deploys](pwa.md#deploys)) | The tab closes |
+
+- The preferences are one table, `prefs` in `src/lib/prefs.ts`, read through `usePref`. A preference is the device's own and never reaches the server. `garnish.shoppingView` is no longer read; a device that saved it keeps the key.
+- A draft is written on every change while the editor is dirty. A new recipe offers this tab's draft, else the newest another tab or the shared key left (`findNewDraft`), which is then written under this tab's id. A save or Discard removes the draft only if it still holds what this tab wrote, so a later write from another tab survives.
+- Pages seen since the app opened are remembered in memory, not storage ([PWA › Offline](pwa.md#offline)).
+
+## History
+
+Why Back behaves this way, and what a new screen must do, is in [Back and the history](../design/navigation.md). The pure functions are in `src/lib/backStack.ts` and the hooks in `src/lib/useBackStack.ts`. The tables below are copied from those files and the screens that use them, and nothing checks them: where they disagree, the code is right.
+
+| Term | What it is |
+|---|---|
+| Depth | `__TSR_index` (`INDEX_KEY`), which TanStack Router writes into every entry's state, read by `depthOf`: 0 for the visit's first entry, one more for each push, unchanged by a replace |
+| Trail | `sessionStorage` `garnish:trail`: the address each depth last held, updated on every move the router makes (`recordEntry`). A push forgets what was above the new entry. It survives a reload and lasts as long as the tab |
+| Overlay entry | An entry an open local `Sheet` or `Modal` pushes: the same address and router state plus `garnishOverlay: <id>` (`OVERLAY_KEY`). It's written through `History.prototype.pushState`, under the router's own wrapper, so the router never sees it |
+
+### Moves
+
+| Move | Used by | Does |
+|---|---|---|
+| `toPlace(to)` | `PlaceLink` (the phone's tab bar and the desktop's top bar), the desktop logo, a place chosen in **Plan, add or find** or **Search, plan or add anything…** | 1. Asks the page's blockers (`router.history._getBlockers()`); if one keeps the page, nothing moves. 2. Takes off any overlay entries. 3. Steps back to depth 0 with `history.go(-depth)`, ignoring blockers, repeating up to 8 times while the depth is above 0. 4. Replaces that entry with `to`, unless it already is exactly `to`. A modified click (⌘, Ctrl or the middle button, `isPlainClick` false) is left to the link |
+| `returnTo(options, { exact?, below? })` | The editor's Save and Cancel, an import's save, a restyle, the review after cooking, a delete, Add on Plan the week, every ‹ (the recipe page's, Settings', the library's reading bar), the side panel's Close | `returnMove` compares the trail's entry at depth − 1 with the target's path, or with `below` (a renamed recipe's old address). When they match, it steps back; then, if `exact` asks for the target's own search or `below` named another address, it replaces with the target. Otherwise it navigates to the target with `replace`. If a blocker keeps the page during the step, it stays there |
+| Navigate with `replace` | The recipe list's sort, shelf, filters and search; `WeekArrow`; the library's pager and chapter links; a desktop's Settings menu; `RecipeLink` while the panel is open | Changes the view without adding an entry |
+| An ordinary link | Going deeper: a recipe from a list, a sub-recipe, a plan day, the editor | Pushes an entry |
+
+### Overlays
+
+| Piece | Where | Does |
+|---|---|---|
+| `useBackCloses(open, close, dismissable)` | `src/lib/useBackStack.ts`, used by `Sheet` and `Modal` in `src/components/ui/` | Pushes an overlay entry while open |
+| `guardPops` | `src/lib/backStack.ts`, called by `getRouter` (`src/router.tsx`) before `createRouter` | Adds the `popstate` listener before the router's, so it hears Back first (Chromium runs a window's listeners in the order they were added) |
+| `useInstallBackStack` | Called once by `AppShell` | Wraps `window.history.pushState` and `replaceState`, and keeps the trail |
+
+| Event | Result |
+|---|---|
+| Back with an overlay open | The overlay's close runs (`onOpenChange(false)`, as Escape) and the event is stopped before the router hears it. A busy overlay (`dismissable` false) has its entry pushed back instead |
+| The overlay closed by its own controls | Its entry is popped silently in a microtask, unless something has replaced it first |
+| A navigation pushed from an open overlay | Turned into a replace of the overlay's entry, so the destination takes its place |
+| A replace from an open overlay (a filter set in the Filters sheet) | Keeps the marker. When the sheet closes, the page's entry below is rewritten to match the router |
+| A blocker's own question ("Discard changes?", "Discard this import?") | `Modal backCloses={false}`: no entry of its own |
+| A reload while an overlay was open | The app starts on the overlay's entry and steps off it |
+
+### Limits
+
+- A reset (`toPlace`) drops the Forward entries, in a browser tab as in the installed app.
+- Where the trail doesn't know an entry below (a visit begun midway, cleared session storage), `returnTo` replaces rather than steps back. The history then holds one more entry than needed, and the page is the right one.
+- An overlay entry left behind (two sheets open, the inner closed first) is stepped past in the direction the move was going.
+- The reset relies on the router's `history._getBlockers()`, and the wrappers sit on top of the router's own `pushState` and `replaceState` patch. A router upgrade can change either.
+
+## Screens
+
+What each screen holds that the walkthroughs don't list, copied from each section's `components/` and unchecked: where this disagrees with the code, the code is right. The layouts of each are in [Adaptive › Page by page](adaptive.md#page-by-page).
+
+### The recipe list
+
+- Every card carries the image, the name, a total-time chip, up to three tags with `+N` (`MAX_CARD_TAGS`; the phone's photo cards show no tags), and a favourite heart that writes through `setFavourite` optimistically. Rating stars are on the desktop's list rows only. Scroll position is restored on Back.
+- Filters: tag chips with an any/all switch (the top 8 by use, plus any selected, `TOP_TAGS`), a food picker, favourites, and one filter per facet layer offering only values some recipe carries (`offeredValues`). The search box writes the address 300 ms after you pause (`SEARCH_DEBOUNCE_MS`, [Finding a recipe](../understanding/search.md)).
+- The loader makes five reads: `listRecipes`, `listTagUsage`, `listFoodSummaries`, `recipeShelfCounts`, `recipeFacetCounts`. The last four don't depend on the filters, so a change of filters on the open page reuses them.
+- Home's To try is never-made, newest first, at most 12. Haven't made in a while is weeknight recipes only, leaving out the last 14 days, 3 on a phone and 4 on a desktop.
+
+### The recipe page
+
+- Ingredient rows follow Mealie: quantity, unit, the food in bold, a dimmed note, a `fixed` marker, and a tick box. The Structured/Summary switch shows per-part blocks or one merged list (`mergeIngredients`, `src/domain/recipes/recipe/mergeIngredients.ts`).
+- Step text renders through a safe markdown subset (`src/lib/markdown.ts`: paragraphs, bold, italics, lists, no raw HTML). A step's duration chips come from `durationsIn`: a range starts at its lower bound, a bare "m" is not minutes, "1 hour 30 minutes" is one duration, ½ ¼ ¾ are read, and chips are deduplicated by length (`stepDurations`).
+- The menu holds Duplicate, Make this a food, Plan, Fix a line, Restyle steps ("Restore original steps" when no model is set up and the recipe was restyled), Copy link, Copy ingredients, Copy as Cooklang, Download JSON, Download Cooklang (from `/api/recipes/<slug>.json` and `.cook`), Print and Delete. Print is a `@media print` block in `styles.css`.
+- Quick edits (Edit step: label, text, supporting line; the ingredient pencil) send the whole document through `updateRecipe` after `validateDraft` (`saveQuickEdit`). They're the only place a step's label and supporting line are typed by hand.
+- The page holds a screen wake lock, cooking or not.
+
+### Made this and cooking
+
+- Made this is a sheet beside last made: a date (the device's local date by default, `todayIso`), a servings stepper defaulting to the page's scale, a comment and an optional photo. Saving writes the entry, then uploads the photo, then clears ticks, timers and their server alarms (`saveCookAndClear` → `clearCook`). A photo that fails after the entry was written throws `CookPhotoError` carrying the entry, and Save again uploads onto it rather than logging twice.
+- A cooking session (`cook_session`, `src/domain/recipes/cooking/`, `src/api/rpc/cooking.ts`) is stale after 2 days (`STALE_SESSION_MS`), offering Review it or Start again. Discard, like Save, clears ticks, timers and alarms.
+- The review saves in order: log the cook, clear ticks, timers and alarms, the rating, `finishCooking`. A retry doesn't log again. Its defaults are Keep for an amount, step or tip, and Just this time for a swap or a left-out line. A taken adjustment the model leaves out is put back.
+- The assistant offers at most 3 adjustments an answer, and the review at most 6 suggestions. Its timeouts and what it sends are in [AI](ai.md#uses). Timer labels sent with a question are cut to 200 characters with "…".
+- Voice stops after 5 quiet minutes or 4 failures in a row, and says "Listening." first. `speakable` reads ranges as "3 to 5" and °C as "degrees".
+- [Cooking from a recipe](../understanding/cooking.md) follows an evening through.
+
+### The editor
+
+- The order is the recipe page's. Rating and last made aren't in the form; they belong to the recipe page and the cook log.
+- A recipe with one unnamed part shows its two lists bare, with no name field, card, heading or reorder handle. **Add part** gives every part its chrome. An empty part shows "No ingredients of its own" or "No steps of its own".
+- Unit and food fields autocomplete with find-or-create. Enter in either takes the typed name as a new reference when the list is closed. Enter on an ingredient row's last field, and ⌘ or Ctrl+Enter in a step, add a row from the last row and move to the next from any earlier one (`src/lib/rowKeys.ts`).
+- Row actions are in one ⋮ per row, list actions once in the section header. A part where nothing has resolved to a food heads its list with **Parse all**.
+- The photo field takes a file only. The photo uploads after the save (`POST /api/recipes/:id/image`); a failure turns the toast into a warning and doesn't undo the save.
+- **Edit as JSON** swaps the form for the document, applied through `recipeInputSchema`.
+- The editor and quick edits send the `updatedAt` they loaded as `expectedUpdatedAt`, and a recipe saved since is refused with "This recipe changed elsewhere — reload". Leaving with unsaved changes asks first (`useBlocker`, and `beforeunload`).
+- [Writing and editing a recipe](../understanding/recipe.md) walks through a save.
+
+### Settings
+
+- Four groups, chosen by `section`: Library (Foods, Units, Aisles, Tags), Cooking (Style, Planner), Data (Backup, AI, MCP), App (Appearance, Alerts, Diagnostics), as `SettingsMenu` on a desktop and `SettingsList` on a phone (`src/app/features/settings/pages/SettingsPage.tsx`).
+- Units and Tags are the local `DataTable`: search, sortable columns, an edit sheet, and a delete confirm listing the recipes it touches. Foods and Units merge into a target; Aisles reorder by drag. Tags show how many recipes carry each, select for a bulk delete, and offer to merge when renamed onto another tag's name.
+- Backup downloads `/api/backup.zip`. A restore checks the file on the server first, and only one that passes opens the restore sheet, which holds **Restore** until "I understand this replaces everything" is ticked. What a restore does to each device's queues is in [Backup › After a restore](backup.md#after-a-restore).
+
+### Dates and fonts
+
+- The root wraps the app in the design system's `DesignSystemProvider` with locale `en-AU` (`LOCALE`, `src/lib/dates.ts`), so the date picker types day first and starts the week on Monday. Every date shown goes through `src/lib/dates.ts` ("11 Sept 2026", "11 Sept, 3:04 pm", "11 September", "3:04 pm"). No other file formats a date itself, with two exceptions: the plan's day labels, written out so "Sep" doesn't turn into "Sept" between ICU builds, and a Diagnostics event's time to the second.
+- Fonts are in [The look › Fonts](#fonts).
+
+## The look
+
+The rules these serve are in [Design language](../design/design-language.md).
+
+### The design system
+
+`@sixthshift/design-system` supplies the tokens and the components. Its guide ships with the installed version, `node_modules/@sixthshift/design-system/docs/guide/README.md`, its component list is `reference/components.md` beside the guide, and its page patterns are in `node_modules/@sixthshift/design-system/src/stories/patterns/` (start at `Overview.mdx`).
+
+- Every component is imported from its own path, `import { Button } from "@sixthshift/design-system/button"`. The package has no root export.
+- The library ships no stylesheet. `src/styles.css` imports Tailwind, then the library's Linen theme, then `@source`s the package so Tailwind generates the classes its components use, then imports Garnish's `src/styles/theme.css`. The order matters: Garnish's token blocks win by coming later.
+- `src/styles.css` moves the library's `narrow` line from 40rem to 64rem, so a `Modal` becomes a bottom sheet and a `Sheet` fills the screen where Garnish's phone layout starts.
+
+### Theme
+
+`src/styles/theme.css`:
+
+| Part | What it sets |
+|---|---|
+| Ramps | `brand` is teal (`#2c666c` fills in light, `#4ba5a9` in dark). `neutral` is earth, with an extra step `--color-neutral-925` (`#2f2520`) for a dark card. `success`, `warning` and `danger` stay Linen's |
+| Departures from the library's mapping | Re-declared semantic tokens, one block for light and one for dark. In light the neutrals sit a step darker; in dark `--bg-normal` is `neutral-925`, half a step off the page, and the brand fill is lighter with dark text. `--bg-surface` is pointed at `--bg-normal` in both |
+| Component tokens, in `@layer overrides` | The off switch's track (`--switch-bg`), the neutral soft badge's fill (`--badge-bg`), the selected tab (`--tabs-trigger-*`), a pressed single toggle (`--toggle-*`) and the progress bar's track (`--progress-bar-track-bg`). The layer comes after `utilities`, so these beat the components without `!important` |
+| Middle ink | `text-fg-mid`: earth 800 in light, 300 in dark |
+
+### Dark mode
+
+| Piece | Where | Does |
+|---|---|---|
+| The choice | `localStorage` `theme`, JSON `"light"`, `"dark"` or `"system"` (the library's own key and format); set in Settings › Appearance (`ThemeToggle`) | `ThemeToggle` writes it through Garnish's preference and through the library's `setTheme`, so both readers update and the page repaints at once |
+| The attribute | `data-theme` on `<html>`, `light` or `dark` | What the colours switch on. Unset reads as light |
+| Head script | `themeScript` in `src/routes/root.tsx` | Sets `data-theme` before the body is parsed, resolving `system` from `prefers-color-scheme`. Wrapped in `try`; blocked storage leaves the attribute unset. `<html>` carries `suppressHydrationWarning` |
+| `bootstrapTheme()` | The library's hooks, run once in `AppShell` | Follows later changes: the OS switching while `system` is chosen, or the choice changed in another tab |
+| Browser chrome | `theme-color` metas in `src/app/pages/Document.tsx` and the manifest | Literal hex ([PWA › Install](pwa.md#install)) |
+
+### Fonts
+
+Self-hosted through fontsource packages imported at the top of `src/styles/theme.css`, so nothing is fetched from a font service.
+
+| Font | Token | Used for |
+|---|---|---|
+| Fraunces | `--font-display` | Every `h1`; anything else only with `font-display` |
+| Inter | the default | The interface |
+| Source Serif 4 | `--font-reading` | The library's article bodies, standfirsts and intros |
+| JetBrains Mono | the monospace | The JSON editor |
+
+### Where components live
+
+| Where | What | Examples |
+|---|---|---|
+| `src/components/ui/` | Primitives Garnish built from the library's pieces, shared by unrelated sections | `SwipeRow`, `Menu`, `ReorderList`, `SaveBar`, `ConfirmDialog`, `EditSheet`, `DataTable`, `NumberStepper`, `Markdown`, `Disclosure` |
+| `src/components/ui/Sheet.tsx`, `Modal.tsx` | Thin wrappers round the library's, giving a sheet its side for the layout and both a history entry ([History](#history)). Import these, not the library's | — |
+| `src/lib/ui/` | The logic behind those primitives, with no React drawing | `swipeRow.ts`, `menu.ts`, `reorder.ts`, `dataTable.ts`, `keys.ts` |
+| `src/components/` (outside `ui/`) | Parts several sections or the shell share | `Page`, `recipe/RecipeLink`, `shopping/AddToShoppingSheet` |
+| A section's `components/` | Parts only that section uses | `domain/shopping/components/ShoppingRow` |
+
+Six of the local primitives replace a component the library also ships. What each adds:
+
+| Component | What Garnish adds |
+|---|---|
+| `DataTable` | Row selection with a bulk Delete, search across every name a row answers to, a ⋯ menu per row, tap to open, and a virtual list |
+| `NumberStepper` | Decimals (1.5 servings). The library's takes whole numbers and opens a phone's numeric keypad, which has no decimal point |
+| `Markdown` | A parser with no HTML output and no `react-markdown`: paragraphs, lists, bold and italic |
+| `Menu` | Opens upward when below would run under the tab bar or a stuck Save bar, which `DropdownMenu`'s flip can't see |
+| `Disclosure` | One boxed section with a hint beside its title ("Added 3"), where `Accordion` is a borderless stack of rows |
+| `SaveBar` | The form's own standing submit above the tab bar, where the library's floats in only while there are unsaved changes |
+

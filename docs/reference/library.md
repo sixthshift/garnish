@@ -1,20 +1,119 @@
 # Library
 
-Part of the reference: what is true, stated tersely. The overview is [architecture.md](../architecture.md); what the library teaches and how its articles are written is [library-contents.md](../library-contents.md).
+Lookup for the field guide under `/library`: where its parts live, the checks that hold it, how to count it, and the values its pages use. The library is read-only content shipped as code, not household data. It is not in the database, a backup or a migration. The one exception is a food's hand-set match to an article, which is the household's.
 
-The field guide that ships with garnish (decisions.md row 231): read-only reference, not household data.
+## Where it lives
 
-- **Where:** the section `src/domain/library/`: its module `library/` (the entry kinds, `catalogue` over a list of entries, `entryOf` and `foodsOf`, the months, `libraryProblems`), the content in `library/content/` (one file a subject: `content/index.ts` loads each on its own, `content/all.ts` imports them all for the tests and the index generator, `content/index.gen.ts` is the generated index), its pages, its components (`diagrams/` holds the drawings, one component each) and its routes (`/library?q=&view=`, `/library/chapters/$chapter`, `/library/sources/$work`, `/library/$slug`). The contents (`library/contents.ts`, `CONTENTS`) are the table of `docs/library-contents.md`: sixteen chapters in four `PARTS` (1–3, 4–10, 11–13 and 16, 14–15), every article planned, the written ones naming their entry; `contentsProblems` holds them to reaching every entry once.
-- **An entry** is an article (`entry.ts`): a summary, a body of the app's small Markdown with sections begun by `## Heading` (`sectionsOf`), and its sources, each a work from `works.ts` and, where certain, the chapter. Its kind (essay, family, ingredient, technique, equipment, table, calendar, term) decides the shelf and the fixed data set among the prose: a family's members (`parent`), `groups` and `diagram`; an ingredient's names, substitutes and months; what a technique suits; a table's columns and rows; a term's longer entry. Written in the voice `docs/library-contents.md` sets. Each work has a page, `/library/sources/$work`, listing the entries that cite it.
-- **Nothing of the library is stored.** The content ships with the build in two layers (row 254), fetched from the server like the rest of the build; nothing of it is kept for offline (row 263). The **index** (`content/index.gen.ts`, `INDEX`, read by `library = catalogue(INDEX)`) holds every entry as `EntryInfo`: every field but the article (`body`) and its `practice`, plus `minutes`, `practices` and the `file` it is written in; the contents, the shelves, the search, the seasons and the food links read only it. Each **content file** is a chunk of its own (`CONTENT_FILES`), loaded when an entry in it is opened (`loadEntry(slug)`, in the entry route's loader). The index is generated, not written: `bun run library:index` (`scripts/libraryIndex.ts`, over `indexSource`) must be rerun after any content edit, and `test/domain/library/library/index.test.ts` fails while it is behind the content. A new content file goes in `content/index.ts` and `content/all.ts`, then the script. Not in the database, not in a backup, not in a migration.
-- **Your recipes.** A food is about the entry its names find: its name, plural, then aliases, each matched whole and folded (case, accents, spacing) against the names the entries answer to, one owner a name (`catalogue.entryOf`). Where that is wrong or finds nothing, the household links the food by hand in the food sheet in Settings › Foods, to another entry or to none (decisions.md row 233), and the link wins: `food_library` (`038_food_library.sql`, `src/db/models/library/`), one row a corrected food, `entry` NULL for none, a slug the library no longer has passed over. It is the household's, so it is in the backup, on the food (`library`). An entry's foods are those whose entry is it or one under it (`foodsOf`); `listRecipes({ foods })` returns the recipes using them. Asked in the entry route's loader with `listFoodLinks`; when that fails, the page reads without it. The food sheet and the food's details load the library's index lazily (`food/useLibrary`).
-- **On a desktop** (row 207) each page is its own design, a field guide's (`components/desktop/`): the library's home is, for now, its index, read two ways: the contents, the sixteen chapters as tiles each opening onto its page (its number, title and line in a column with the other chapters under it, its articles beside, grouped by what they are, the written linked and the rest in grey), or every entry A to Z under its letter in newspaper columns with the letters to jump by; the search over both (the front page it will have is still being found in `docs/mockups/library.html`, the contents' layouts in `docs/mockups/library-contents.html`). A phone has the chapters two across under its shelves, and the same chapter page in one column; an entry is its name set large with what else it is called, its family's drawing across the page with it lit, then a standard article read top to bottom at a reading width (40rem on a phone, 42.5rem on a desktop with a sticky rail; a family's members under its text), with what a technique suits and what to read next in a column beside it, and the household's recipes as photo tiles under both. Never its sections side by side as columns. The seasons take the page's width.
-- **Checked, not reviewed.** `test/domain/library/library/check.test.ts` holds the shipped content to `libraryProblems` and to one owner per food name among the ingredients; every member of a family with a cut map is on it, a numbered part or a line in its key, each part shaded as its group (`test/domain/library/pages/LibraryPages.test.tsx`).
-- Counts as of 2026-12-02: 690 entries (386 ingredient, 115 technique, 51 essay, 50 family, 50 term, 23 equipment, 14 table, 1 calendar), 236 lessons, 422 practice recipes.
-- Numbering: an item's number is its place in `readingOrder` (the chapter's items minus terms); terms and cuts reached only through a family have no number and no previous/next (`placeOf`). Reading time is words ÷ 230 over the body and the practice recipes, at least 1 minute (`minutesToRead`); chapter lines use `readingTime`, rounded to 5 minutes past the hour.
-- `search` reads the query as the recipes' search does (`searchTerms`, `matchesSearch` in `src/lib/search.ts`): each word folded for case and accents and stemmed ("braise" finds Braising), every word somewhere in the text in any order, a word inside a longer one still found. It ranks a name that holds every word, first when the name begins with the first word, then an aka, then the summary, ties by name. No body text: the index does not carry it.
-- Article Markdown is `src/lib/markdown.ts`'s subset (paragraphs, lists, bold, italic) plus `## ` sections; links and `###` render as literal text, and no check catches them. `libraryProblems` holds practice names unique (letters only), ingredients and steps non-empty, `serves` a positive integer, glance rows non-blank.
-- A practice recipe is saved into the household's recipes by its **Save to my recipes** button (`SavePractice.tsx` → `savePracticeRecipe` in `src/api/rpc/library.ts` → `savePractice` in `src/server/import/practice.ts`, row 236): its lines read against the household's foods and units and stored by `saveRead`, as an import nobody reviews is (no unit made, a food only from a plainly read line; [recipes.md](recipes.md#ingredient-lines)), with source `/library/<slug>`. A second save finds the first, by that source or a recipe of the same name (`alreadyHere`), and names it instead ("Already in your recipes:"). Disabled offline. On the page, a lesson's lines are split into amount and food by the recipe parser (`splitIngredient` → `parseIngredient`, over the default units plus sprig, stick and bulb). `POST /api/import/library` is the unrelated whole-export import (row 201).
-- Reading layout: `.reading` is 1.1875rem / 1.62 (1.125rem on a phone), `.reading-opening` drops the first letter, `--font-reading` is Source Serif 4, `--color-fg-mid`.
-- The index chunk (about 0.5 MB raw, in place of the 3.3 MB single chunk before) and the forty content chunks are reached only by dynamic import (route loaders, `useLibrary`, `loadEntry`); the browser's HTTP cache keeps a chunk once fetched (`/assets/**` is served `immutable`), and the entry loader's three GET server functions are not cached. There is no tracing script in the repo for `components/diagrams/traced/`.
-- How it all works, a lesson followed from its source file to the page, is [library.md](../features/library.md).
+| What | Where |
+|---|---|
+| The module, imported only through its `index.ts` | `src/domain/library/library/` |
+| Entry kinds, `EntryInfo` (the index's shape), `Practice`, `sectionsOf` | `entry.ts` |
+| Lookup by slug, family tree, search, seasons, food matching (`entryOf`, `foodsOf`) | `catalogue.ts`; the app's catalogue is `library = catalogue(INDEX)` in `index.ts` |
+| Table of contents, `CONTENTS`, and `contentsProblems` | `contents.ts` |
+| `PARTS`, `placeOf`, `numberOf`, `minutesToRead`, `readingTime`, `chapterStats` | `reading.ts` |
+| The bibliography, `WORKS` | `works.ts` |
+| `libraryProblems` | `check.ts` |
+| The articles, one file a subject | `content/*.ts` |
+| Each content file as its own lazy load, `CONTENT_FILES` | `content/index.ts` |
+| Every content file at once, `CONTENT_BY_FILE` (tests and the generator only) | `content/all.ts` |
+| The generated index, `INDEX`; never edited by hand | `content/index.gen.ts` |
+| The generator | `scripts/libraryIndex.ts` over `indexSource.ts`; run as `bun run library:index` |
+| Pages, components, routes | `src/domain/library/pages/`, `components/`, `routes/` |
+| Cut maps | `components/diagrams/`: `traced/{beef,lamb,pork}.ts` (generated, no tracing script in the repository), `cutMaps.ts` (region → name, slug, tone), `CutMap.tsx` |
+| A food's hand-set match | table `food_library` (`038_food_library.sql`), `src/db/models/library/`; `listFoodLinks`, `setFoodLink` in `src/api/rpc/library.ts` |
+| Save to my recipes | `SavePractice.tsx` → `savePracticeRecipe` (`src/api/rpc/library.ts`) → `savePractice` (`src/server/import/practice.ts`) |
+| Lazy index for Settings › Foods | `src/app/features/settings/components/food/useLibrary.ts` |
+
+## Routes
+
+| Address | Route file | Loads |
+|---|---|---|
+| `/library`, `?q=` (any text), `?view=az` | `libraryIndex.ts` | nothing; `validateSearch` checks both |
+| `/library/chapters/$chapter` | `chapter.ts` | the chapter's title, or Not found |
+| `/library/sources/$work` | `work.ts` | the work's title, or Not found; the page lists every entry citing it (`library.citing`) |
+| `/library/$slug` | `entry.ts` | the entry in full (`loadEntry`) and, for a food entry, `listFoods`, `listFoodLinks` and `listRecipes({ foods, sort: "name" })`; any failure there gives `recipes: null` and the page reads without **Your recipes** |
+
+`library.ts` is the path-only parent and `index.ts` exports `libraryRoutes`. Every loader imports the module with `await import("../library")`, and every page is a `lazyPage`.
+
+## Entries
+
+- Kinds: essay, family, ingredient, technique, equipment, table, calendar, term. The kind decides the shelf and which fields are allowed: a family's `parent` (on its members), `groups` and `diagram` (`beef-cuts`, `lamb-cuts`, `pork-cuts`); an ingredient's other names, `substitutes` and `months`; a technique's `suits`; a table's `columns` and `rows`; a term's `see`.
+- Every entry has `slug` (lower-case words joined by hyphens, unique), `name`, `summary`, `body` and `sources` (a `WorkKey` and optionally `where`, a chapter, never a page).
+- Cross-links (`related`, `suits`, `see`, `parent`, `substitutes[].slug`, `groups`) are slugs, never URLs.
+- `glance`, a label and a value each, fills the **At a glance** card. Braising is the only entry with it.
+- `practice`: one to three recipes, each `name`, `serves` (a positive integer), `shows`, `ingredients` (lines as typed), `steps`. An entry with practice recipes is labelled a lesson.
+- Body Markdown is `src/lib/markdown.ts`'s subset: paragraphs, bulleted and numbered lists, bold, italic, plus `## ` sections (`sectionsOf`). Links and `###` render as literal text, and no check catches them.
+
+## Counting it
+
+The index carries every entry's kind and its number of practice recipes. Counts change with every content edit, so read them from the index rather than from a document. From the repository root, after `bun run library:index`:
+
+```bash
+bun -e 'import { INDEX } from "./src/domain/library/library/content/index.gen"; const k = Object.groupBy(INDEX, (e) => e.kind); console.log(INDEX.length, "entries;", Object.entries(k).map(([n, l]) => `${l.length} ${n}`).join(", ")); const l = INDEX.filter((e) => e.practices > 0); console.log(l.length, "lessons;", l.reduce((n, e) => n + e.practices, 0), "practice recipes")'
+```
+
+It prints the entries by kind, then the lessons and their practice recipes. `bun run library:index` itself prints the entry count and the index's size. The number of chapters is fixed by `CONTENTS`, and the number of content files by `CONTENT_FILES`.
+
+## Index and loading
+
+- The index (`EntryInfo`) is every entry without `body` and `practice`, plus `minutes`, `practices` and `file`. The contents, shelves, search, seasons and food matching read only it.
+- `loadEntry(slug)` looks up the entry's `file` in the index and imports that one content file, a chunk of its own.
+- The index and the content chunks are reached only by dynamic import (route loaders, `useLibrary`, `loadEntry`). Built files under `/assets/` are served `immutable`, so the browser's HTTP cache keeps a chunk once fetched until a new build renames it. Nothing is cached for offline.
+- `test/domain/library/library/index.test.ts` fails while `index.gen.ts` differs from what the content generates, while a file in `content/` is missing from `CONTENT_FILES`, if the index exceeds a quarter of the content's size, or if anything in `src/` imports `content/all.ts`.
+
+## Numbering and reading time
+
+- An item's number is its position in `readingOrder`: the chapter's items with the terms removed. Terms, and cuts reached only through their family, have no number and no previous or next (`placeOf`).
+- Sections are numbered under the entry (`3.13.1` …), with anchors `s-<heading>`. Practice is the next number after the last section.
+- `PARTS`: Foundations (chapters 1–3), Ingredients and what is made from them (4–10), Baking, flavour, keeping and drinks (11–13, 16), For looking up (14–15). `partsProblems` holds every chapter to exactly one part.
+- Reading time is words ÷ 230 over the body and the practice recipes, at least 1 minute (`minutesToRead`). Chapter lines use `readingTime`: minutes under an hour, otherwise hours and minutes rounded to 5. A chapter with no lessons reads "N articles · for looking up".
+
+## Search
+
+`library.search(q)` uses `searchTerms` and `matchesSearch` from `src/lib/search.ts`, as the recipe search does: each word folded for case and accents and lightly stemmed, every word present in any order, a word inside a longer one counting. Rank: name holds every word and begins with the first; name holds every word; an other name (`aka`) holds every word; the summary holds every word; ties by name. The body is not searched. `?q=` replaces the history entry as you type.
+
+## Food matching
+
+- A household food's hand-set link wins: a slug, or `entry` NULL for none, set from **In the library** on the food's sheet in Settings › Foods. A slug the library no longer has is ignored.
+- Otherwise the food's name, plural, then aliases, each folded (case, accents, spacing) and matched whole against the names entries answer to, one owner a name (`catalogue.entryOf`).
+- An entry's foods are those whose entry is it or one under it (`foodsOf`).
+- `food_library` is in the backup, on the food (`library`), and goes with the food when it is deleted or merged away.
+- `test/domain/library/library/check.test.ts` holds every ingredient name to one entry.
+
+## Save to my recipes
+
+- Saved through `saveRead` as an unattended import: no unit is created, and a food only from a plainly read line ([reference › Ingredient lines](recipes.md#ingredient-lines)). Source is `/library/<slug>`; `shows` becomes the description; one unnamed part.
+- Lines are parsed against the household's units. The page's own amount column (`splitIngredient` → `parseIngredient`) reads over `DEFAULT_UNITS` plus sprig, stick and bulb; the save does not add those.
+- A second save returns `{ status: "duplicate", existing }` when a recipe has that source or the same name (`alreadyHere`), shown as "Already in your recipes:".
+- The button is disabled while `useOnline` says offline.
+- `POST /api/import/library` is the unrelated whole-export import from Mealie or Tandoor.
+
+## Checks
+
+| Test | Holds |
+|---|---|
+| `test/domain/library/library/check.test.ts` | `libraryProblems` empty over the shipped content (slugs, cross-links, parents, groups, tables, blank fields, sources, months, practice recipes, a dish practised in only one lesson); `contentsProblems` empty (every entry reached once, by its planned kind); every planned article written; chapters numbered in order; one owner per ingredient name |
+| `test/domain/library/library/reading.test.ts` | numbering, reading time, chapter stats, `partsProblems`, `splitIngredient` |
+| `test/domain/library/library/index.test.ts` | the index is current and loadable, as above |
+| `test/domain/library/pages/LibraryPages.test.tsx` | every page through the real routes; every member of a family with a cut map is on it, numbered or in its key, shaded as its group |
+| `test/server/import/practice.test.ts` | saving a practice recipe, and the second save |
+| `test/db/libraryLinks.test.ts` | the `food_library` repository |
+| `e2e/library.spec.ts`, `e2e/desktop-library.spec.ts` | phone and desktop in a real browser |
+
+## Reading type and layout
+
+Set for reading:
+
+| What | Value | Where |
+|---|---|---|
+| Article text | Source Serif 4, `--font-reading` (`@fontsource-variable/source-serif-4`) | `src/styles/theme.css` |
+| Headings | Fraunces, `--font-display` | `src/styles/theme.css` |
+| Interface | Inter | |
+| `.reading` | 1.1875rem / 1.62, 1.125rem on a phone; hyphenation on; numbered lists as a method, large numbers in the margin | `src/styles.css` |
+| `.reading-opening` | drops the first letter of the opening paragraph | `src/styles.css` |
+| Middle ink | `--color-fg-mid`, for the standfirst and a practice recipe's "what it shows" | `src/styles/theme.css` |
+| Measure | 40rem column on a phone; 42.5rem on a desktop with a sticky side column (At a glance, On this page) | `LibraryEntryPage.tsx`, `components/desktop/DesktopEntry.tsx` |
+
+On a desktop each page is its own design: the front page is, for now, the contents as chapter tiles or every entry A to Z (`?view=az`), while its own design is worked out in `docs/mockups/library.html`. A family's drawing spans the page above the text, and **Your recipes** sits under both columns as photo tiles. Sections are never set side by side as columns.
+
+See also [The library](../understanding/library.md) for how it behaves, [Why the library is built this way](../design/library.md) for the reasons, and [Writing the library](../development/library-contents.md) for how an article is written and added.
