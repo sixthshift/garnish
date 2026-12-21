@@ -24,6 +24,8 @@ Each section's routes are in its `routes/` folder, put together in `src/routes/t
 | `/settings` | Settings | `section`: `foods`, `units`, `aisles`, `tags`, `style`, `planner`, `backup`, `ai`, `mcp`, `appearance`, `alerts`, `diagnostics` |
 | any | The root | `panel`: a desktop's side panel, `{ slug, choices?, servings? }` (`src/app/model/panel.ts`) |
 
+`test/docs/frontendReference.test.ts` fails when a route validates a parameter this table doesn't name, or the table names one the route doesn't validate.
+
 - Search params are zod schemas in `validateSearch` on the leaf that owns them, so the address is the state. Only the recipe list and the two plan pages feed theirs to the loader (`loaderDeps`); every other page reads its params straight from the search, so changing one doesn't reload the page's data.
 - On `/recipes`, every param has its own `.catch`, so a value that doesn't parse is dropped and the rest still apply. A tag or food deleted since the link was made is taken out of the address by a `replace` redirect. `loaderDeps` maps `shelf=try` to `neverMade` and the layer params to `facets`, and `beforeLoad` redirects `shelf=rotation|weekend` to `week=[…]`. `panel` and `section` also `.catch` to nothing.
 - `/` takes no params of its own: an old link carrying the recipe list's params (`/?tag=weeknight`, from when `/` was the list) is redirected to `/recipes` with them.
@@ -71,6 +73,8 @@ Every read and write is wrapped in try/catch (`src/lib/storage.ts`), so a blocke
 | `garnish.timers.<recipeId>` | session | The recipe's timers (`src/lib/timers.ts`) | The tab closes, or the cook is saved or discarded |
 | `garnish:trail` | session | The address at each history depth ([History](#history)) | The tab closes |
 | `garnish.staleBuildReload` | session | When the page last reloaded onto a new build ([PWA › Deploys](pwa.md#deploys)) | The tab closes |
+
+`test/docs/frontendReference.test.ts` fails when the code keeps a key this table doesn't list, or the table lists one the code no longer keeps.
 
 - The preferences are one table, `prefs` in `src/lib/prefs.ts`, read through `usePref`. A preference is the device's own and never reaches the server. `garnish.shoppingView` is no longer read; a device that saved it keeps the key.
 - A draft is written on every change while the editor is dirty. A new recipe offers this tab's draft, else the newest another tab or the shared key left (`findNewDraft`), which is then written under this tab's id. A save or Discard removes the draft only if it still holds what this tab wrote, so a later write from another tab survives.
