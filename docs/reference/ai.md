@@ -1,14 +1,48 @@
 # AI
 
-Part of the reference: what is true, stated tersely. The overview is [architecture.md](../architecture.md); the walkthrough is [ai.md](../features/ai.md).
+The model layer: the client, the providers and their variables, the uses with their models and timeouts, the gate that decides whether a screen offers a model, and the limits on what a question carries. [What Garnish asks a model to do](../understanding/ai.md) explains how each answer is checked, and [Turn on AI](../guides/turn-on-ai.md) sets a provider up.
 
-Optional: the app works without a model, and every model answer is a proposal, validated by zod into garnish's own shapes, checked against what garnish already holds, shown, and written only when the household accepts it (decisions.md rows 162, 163, 217). How it works, step by step, is walked through in [ai.md](../features/ai.md).
+## Client and providers
 
-- **The client.** `AiClient` (`src/server/ai/client.ts`): `configured()`, `model(use)`, `status()`, `check()`, `ask({ prompt, schema, schemaName, model, timeoutMs })`. A use never learns the provider. Failures are `AiError` of kind `unavailable`, `timeout`, `failed` or `malformed`, whose message is what the screen shows. The server's client is the default export of `src/server/ai/provider/index.ts`, wrapped in `withDiagnostics` (a stdout line per answer with provider, model, schema name and seconds; failures to `diagnostic_event`; never the prompt or the answer; row 166).
-- **Providers.** `AI_PROVIDER`, no default, read on every call: `api` (`provider/api.ts`; `AI_API_KEY`, `AI_BASE_URL`, Gemini's OpenAI-compatible endpoint when unset; one `chat/completions` POST, the prompt as one user turn, strict `json_schema`, `temperature: 0`) or `claude-code` (`provider/claudeCode.ts`; `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CODE_EXECUTABLE` in the image; one Agent SDK session per question, locked down by `lockedSettings`: no tools, settings sources, MCP servers or prompts, `persistSession: false`, thinking off, own cwd and config dir under the OS temp dir). Each reads only its own variables. Unset or unknown is `noProvider`, never configured, with the reason in Settings.
-- **The connection check** spends no tokens: `api` lists `/models` (proves the key); `claude-code` asks a session for its account and models without a prompt (proves the binary and that the token was picked up, not that it is valid; `credentialProved: false`).
-- **Models.** Three uses, `import`, `restyle`, `cook` (the planner's went with row 264, `044_planner_without_a_model.sql`), each with a model chosen in Settings › AI from the check's list and nowhere else, with no default (`ai_setting`, a row per use, `033`/`034`; row 217). None selected: `requireModel` throws `unavailable` naming the use. A backup carries them (`aiModels`); a restore replaces them.
-- **The gate.** `aiAvailable()` (`src/api/rpc/ai.ts`) is `ai.configured()`, asked by route loaders every time: new recipe, recipe page (the cooking assistant), Style page. It checks the provider, not the model choice, so a screen with a provider and no model selected offers the action and it fails with the "No … model is selected" message.
-- **Uses.** Import: the model sorts a page's structured lines into parts (`aiPrompt` with an anchor; `checkAgainstAnchor` discards any answer that changes a line) or reads a paste; through the `model` port (`createModelPort`, `src/server/import/importer.ts`); 60 s ([Import](import.md)). Restyle: see [House style](recipes.md#house-style); 60 s, revisions 90 s, up to three, 180 s in all. The planner asks no model: the household's rules plan the week ([Planner](plan-and-shop.md#planner), row 264). Cooking assistant: a reply, a note and up to three adjustments, each kept only if `fitsRecipe` (`src/domain/recipes/cooking/assistant.ts`), 30 s; the review's suggestions 60 s, falling back to the adjustments taken.
-- **Answers** are read by `readJsonAnswer` (`src/lib/ai.ts`): fence stripped, `JSON.parse`, zod. Prompts, schemas and checks are pure functions in the domain; `src/server/ai/` asks.
-- **Tests** never call a model: `fakeAi` and `useChosenModels` (`test/helpers/ai.ts`); `vitest.env.ts` clears the AI variables; providers are tested through injected `fetch` and `ask`/`inspect` ports. The lab (`bun run restyle`) tries the house style on real models against the live database and writes nothing, opening it read-only (`openLabDb(…, { readonly: true })`, `openDatabaseReadOnly`).
+- **The client.** `AiClient` (`src/server/ai/client.ts`): `configured()`, `model(use)`, `status()`, `check()`, `ask({ prompt, schema, schemaName, model, timeoutMs })`. A use never learns the provider. Failures are `AiError` of kind `unavailable`, `timeout`, `failed` or `malformed`, whose message is what the screen shows. The server's client is the default export of `src/server/ai/provider/index.ts`, wrapped in `withDiagnostics`: a stdout line per answer with provider, model, schema name, seconds and answer length; failures to `diagnostic_event`; never the prompt or the answer.
+- **`AI_PROVIDER`**, no default.
+  - `api` (`provider/api.ts`) reads `AI_API_KEY` and `AI_BASE_URL`, which defaults to Gemini's OpenAI-compatible endpoint (`DEFAULT_AI_BASE_URL`). One `chat/completions` POST per question: the prompt as one user turn, strict `json_schema`, `temperature: 0`.
+  - `claude-code` (`provider/claudeCode.ts`) reads `CLAUDE_CODE_OAUTH_TOKEN` (and `CLAUDE_CODE_EXECUTABLE`, set in the image). One Agent SDK session per question, locked down by `lockedSettings`: no tools, settings sources or MCP servers, `persistSession: false`, thinking off, its own working and config folders under the OS temp folder.
+  - Each provider reads only its own variables. Unset or any other value is `noProvider`: never configured, with the reason shown in Settings › AI.
+- **Read per call.** `serverClient` reads the variables on every call, so a change to the process's environment needs no restart. A container's environment is fixed when the container is created: after editing `.env` or `docker-compose.yml`, run `docker compose up -d`.
+- **The connection check** sends no prompt and spends no tokens; 10 s (`CHECK_TIMEOUT_MS`, `CLAUDE_CODE_CHECK_TIMEOUT_MS`). `api` lists `${AI_BASE_URL}/models`, which proves the key. `claude-code` asks a session for its account and models, which proves the binary starts and picked up the token, not that the token is valid (`credentialProved: false`).
+
+## Uses
+
+Each use has a model chosen in Settings › AI from the check's list and nowhere else, with no default (`ai_setting`, a row per use). With none selected, `requireModel` throws `unavailable` naming the use: "No *Use* model is selected. Choose one in Settings › AI." A backup leaves the choices out, and a restore keeps them. The planner asks no model.
+
+| Use (`AiUse`, label) | Asks | Schema name | Timeout | Checked by |
+|---|---|---|---|---|
+| `import`, Recipe import | Sort a page's lines into parts (with an anchor), or read a recipe out of text (without) | `recipe` | 60 s, `READ_TIMEOUT_MS` | `checkAgainstAnchor`; an unanchored read is only validated |
+| `import`, Recipe import | What the recipe is: facets and the household's tags (`describe.ts`) | `description` | 45 s, `DESCRIBE_TIMEOUT_MS` | `parseDescription`: lists, household tags, quotes |
+| `restyle`, Restyle | The method in the house style, and revisions | `restyle`, `restyle-revise` | 60 s (`AI_TIMEOUT_MS`); revisions 90 s (`REVISE_TIMEOUT_MS`), up to 3 (`MAX_REVISIONS`), 180 s in all (`RESTYLE_BUDGET_MS`) | `checkRestyle` (`src/domain/recipes/style/`) |
+| `cook`, Cooking assistant | A reply, a note and up to three adjustments | `cooking_answer` | 30 s, `ASSISTANT_TIMEOUT_MS` | `offerToAdjustment` (`src/domain/recipes/cooking/assistant.ts`) over `fitsRecipe` (`adjust.ts`) |
+| `cook`, Cooking assistant | Suggested changes at the review | `cooking_suggestions` | 60 s, `AI_TIMEOUT_MS` | falls back to the adjustments taken |
+
+The timeouts are defined beside their use: `src/domain/recipes/import/importer.ts` and `describe.ts`, `src/server/ai/restyle.ts`, `src/server/ai/cooking.ts` and `src/server/ai/client.ts`.
+
+The import reaches the model through its `model` port (`createModelPort`, `src/server/import/importer.ts`). The connector's background restyle is `styleSaved` / `styleInBackground` in `src/server/ai/houseStyle.ts`. It writes only when the check passes and the recipe's `updatedAt` hasn't changed since it started; otherwise it records why in Diagnostics.
+
+Answers are read by `readJsonAnswer` (`src/lib/ai.ts`): code fence stripped, `JSON.parse`, then zod.
+
+## The gate
+
+`aiAvailable()` (`src/api/rpc/ai.ts`) answers `{ available }` from `ai.configured()`: a provider is chosen and has its key or token. The model choices are not consulted. Route loaders ask it on every load of the new-recipe page, the recipe page, the Style page and the cook review.
+
+## What a question sends
+
+What each use sends is listed in [What leaves the server](../understanding/ai.md#what-leaves-the-server). The limits:
+
+| Use | Limit | Over the limit |
+|---|---|---|
+| Sort or read | The page's readable text plus the anchor JSON (the rules' reading), or the pasted text: 40,000 characters together (`MAX_AI_TEXT`, `src/domain/recipes/import/model.ts`) | Nothing is sent, and the read fails with "That is too much text to read in one go. Paste one recipe at a time." A sort then falls back to the rules' reading with `SORT_NOTE` |
+| Describe | The recipe as sent plus every household tag name: `MAX_AI_TEXT` (`describeFits`) | Nothing is sent, and the import goes on as a failed description |
+| Restyle | Each part's lines and steps, and the enabled house-style statements | No cap |
+| Cooking assistant | The last 12 turns of the conversation (`HISTORY_TURNS`, `src/domain/recipes/cooking/assistant.ts`), with the ids of lines and steps | Older turns are left out |
+
+Tests never call a model. How they stand in for one is in [Checks by feature › AI](../development/checks.md#ai).

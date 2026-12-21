@@ -73,7 +73,7 @@ test("what the repository is given it reads back unchanged", async () => {
   expect(backupRepository(db).read()).toEqual(body);
 });
 
-// Row 272: a week planned on its own names the old library's recipes; a restore drops it and keeps the setting.
+// A week planned on its own names the old library's recipes; a restore drops it and keeps the setting.
 test("a restore drops a week planned on its own and keeps the setting", async () => {
   const { db } = dataDir();
   const planner = plannerRepository(db);
@@ -140,33 +140,30 @@ describe("the round trip", () => {
     expect(readdirSync(b.dir).filter((name) => name.startsWith("images."))).toEqual([]);
   });
 
-  test("the models chosen in Settings › AI travel with it, and a backup from before them leaves every use on its default (row 217)", async () => {
+  test("the models chosen in Settings › AI stay out of it, and a restore keeps this server's, even from a backup that named some", async () => {
     const a = await sampleHousehold();
+    a.db.run("INSERT INTO ai_setting (use, model) VALUES ('cook', 'chosen-there')");
     const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
-    expect((await unpack(backup.bytes)).json.aiModels).toEqual([{ use: "cook", model: "gemini-flash-latest" }]);
+    expect((await unpack(backup.bytes)).json).not.toHaveProperty("aiModels");
 
     const b = dataDir();
     seedSample(b.db);
-    b.db.run("INSERT INTO ai_setting (use, model) VALUES ('restyle', 'left-behind')");
+    b.db.run("INSERT INTO ai_setting (use, model) VALUES ('restyle', 'chosen-here')");
     await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, LATER);
-    expect(b.db.query("SELECT use, model FROM ai_setting").all()).toEqual([{ use: "cook", model: "gemini-flash-latest" }]);
+    expect(b.db.query("SELECT use, model FROM ai_setting").all()).toEqual([{ use: "restyle", model: "chosen-here" }]);
 
-    const { garnish: _, aiModels: __, ...older } = sampleBackup();
-    backupRepository(b.db).replace({ ...older, aiModels: [] });
-    expect(b.db.query("SELECT use FROM ai_setting").all()).toEqual([]);
-
-    // A backup from before the model's planner went may name a planner model: it is not restored (decisions.md row 264).
-    backupRepository(b.db).replace({
-      ...older,
-      aiModels: [
-        { use: "planner", model: "gone" },
-        { use: "cook", model: "kept" },
-      ],
-    });
-    expect(b.db.query("SELECT use, model FROM ai_setting").all()).toEqual([{ use: "cook", model: "kept" }]);
+    // An older backup carried them: they are read past, not restored.
+    const older = { ...sampleBackup(), aiModels: [{ use: "cook", model: "from-the-file" }] };
+    const images = [`images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`];
+    const zip = await writeZip([
+      { name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(older)) },
+      ...images.map((name) => ({ name, bytes: PNG_BYTES })),
+    ]);
+    expect((await restoreBackup(backupRepository(b.db), b.dir, zip, LATER)).ok).toBe(true);
+    expect(b.db.query("SELECT use, model FROM ai_setting").all()).toEqual([{ use: "restyle", model: "chosen-here" }]);
   });
 
-  test("an amount's range travels with it, and a backup from before ranges restores every row as one amount (row 220)", async () => {
+  test("an amount's range travels with it, and a backup from before ranges restores every row as one amount", async () => {
     const images = [`images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`];
     const zipOf = (json: unknown) =>
       writeZip([{ name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(json)) }, ...images.map((name) => ({ name, bytes: PNG_BYTES }))]);

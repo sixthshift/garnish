@@ -8,7 +8,6 @@ import { lazy } from "../../../lib/lazy";
 import { uniqueBackupPath } from "../../../server/core/backups";
 import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
-import { aiSetting } from "../ai/schema";
 import { aisle } from "../aisle/schema";
 import { cookSession } from "../cooking/schema";
 import { food, foodConversion, foodPack } from "../food/schema";
@@ -43,7 +42,7 @@ function groupBy<T>(rows: readonly T[], key: (row: T) => string): Map<string, T[
 export type BackupBody = Omit<Backup, "garnish">;
 
 /**
- * The household's data as one thing (decisions.md row 131): read whole into the
+ * The household's data as one thing: read whole into the
  * backup's shape, or replaced whole by one. It is the one repository that
  * spans every domain's tables, because a backup and a restore are the one
  * operation that does. The push tables, `migration` and `seed_batch` are not
@@ -128,7 +127,7 @@ export function backupRepository(db: Database) {
    * A cooking session is not in a backup, but it names a recipe being
    * replaced, so a restore ends it rather than leave it pointing at a recipe
    * that may not be the same one. A week planned on its own is not in a
-   * backup either (row 272), and is dropped for the same reason: its recipes
+   * backup either, and is dropped for the same reason: its recipes
    * are the old library's. The setting itself (`plan_auto`) stays.
    */
   function clear(tx: ReturnType<typeof orm>): void {
@@ -159,7 +158,6 @@ export function backupRepository(db: Database) {
       tag,
       styleRule,
       planRule,
-      aiSetting,
     ])
       tx.delete(table).run();
   }
@@ -293,7 +291,6 @@ export function backupRepository(db: Database) {
             })),
           })),
         styleRules: dz.select().from(styleRule).orderBy(asc(styleRule.position), asc(styleRule.id)).all().map(rule),
-        aiModels: dz.select({ use: aiSetting.use, model: aiSetting.model }).from(aiSetting).orderBy(asc(aiSetting.use)).all(),
         notebook: dz
           .select({ id: notebookNote.id, text: notebookNote.text, createdAt: notebookNote.createdAt, updatedAt: notebookNote.updatedAt })
           .from(notebookNote)
@@ -308,8 +305,7 @@ export function backupRepository(db: Database) {
     },
 
     /**
-     * The database as it stood before a restore replaced it (decisions.md row
-     * 131): a safety net to put back by hand, not a backup the household
+     * The database as it stood before a restore replaced it: a safety net to put back by hand, not a backup the household
      * chooses. A `VACUUM INTO` copy in `dir` (created if missing), consistent
      * even in WAL mode with other connections open; returns its path. A
      * second snapshot within the same second gets `-1`, `-2`… on its name.
@@ -401,7 +397,7 @@ export function backupRepository(db: Database) {
               .values({ ...note, recipeId: r.id, position })
               .run();
           });
-          // Every part's rows before any step: a step may link a row of another part (decisions.md row 228).
+          // Every part's rows before any step: a step may link a row of another part.
           r.parts.forEach((p, partPosition) => {
             tx.insert(part).values({ id: p.id, recipeId: r.id, position: partPosition, name: p.name }).run();
             p.ingredients.forEach(({ alternatives, ...i }, position) => {
@@ -450,12 +446,6 @@ export function backupRepository(db: Database) {
               .run();
         }
         for (const row of body.styleRules) tx.insert(styleRule).values(row).run();
-        // A backup from before the model's planner went may name a planner model: there is no such use now (decisions.md row 264).
-        for (const row of body.aiModels)
-          if (row.use !== "planner")
-            tx.insert(aiSetting)
-              .values({ ...row, use: row.use })
-              .run();
         for (const row of body.notebook) tx.insert(notebookNote).values(row).run();
         for (const row of body.planRules)
           tx.insert(planRule)
@@ -468,7 +458,7 @@ export function backupRepository(db: Database) {
       });
     },
 
-    /** How many restores this database has had: what a device's queued shopping changes were made under. */
+    /** How many restores this database has had: what a device's queued shopping and notebook changes were made under, so a restore wipes them. */
     generation(): number {
       return dz.select({ generation: restoreGeneration.generation }).from(restoreGeneration).where(eq(restoreGeneration.id, 1)).get()?.generation ?? 0;
     },

@@ -70,7 +70,7 @@ export function sampleBackup(): Backup {
         skipShopping: false,
         conversions: [{ id: IDS.conversion, unitId: IDS.kilogram, quantity: 1, toUnitId: IDS.gram, toQuantity: 1000 }],
         packs: [{ id: IDS.pack, quantity: 250, unitId: IDS.gram }],
-        // Linked to the library by hand (decisions.md row 233).
+        // Linked to the library by hand.
         library: { entry: "butter" },
       },
       {
@@ -200,7 +200,6 @@ export function sampleBackup(): Backup {
       },
     ],
     styleRules: [{ id: IDS.styleRule, position: 0, text: "Metric only.", enabled: true, createdAt: at, updatedAt: at }],
-    aiModels: [{ use: "cook", model: "gemini-flash-latest" }],
     notebook: [{ id: IDS.notebookNote, text: "Find a hong shao rou recipe\nhttps://thewoksoflife.com", createdAt: at, updatedAt: at }],
     planRules: [{ type: "cap", position: 3, params: { layer: "cuisine", max: 3 }, enabled: true }],
   };

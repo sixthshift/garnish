@@ -4,7 +4,7 @@ import { facetsSchema, noFacets } from "../../../../../domain/recipes/recipe";
 import { imageContentType } from "../../../../../lib/imageFile";
 
 // The backup's `garnish.json`, as docs/reference/backup.md draws
-// it (decisions.md row 131). Normalised: a row names a food, unit, aisle, tag or
+// it. Normalised: a row names a food, unit, aisle, tag or
 // recipe by id and the top-level list holds the one copy. Ids are the
 // database's own, so a restore puts every link back as it was.
 
@@ -79,7 +79,7 @@ export const backupConversionSchema = z.object({
   toQuantity: z.number().positive(),
 });
 
-/** A size the food is sold in (decisions.md row 184); a null unit is "each". */
+/** A size the food is sold in; a null unit is "each". */
 export const backupPackSchema = z.object({
   id,
   quantity: z.number().positive(),
@@ -87,7 +87,7 @@ export const backupPackSchema = z.object({
 });
 
 /**
- * A line's alternative (decisions.md row 199). No id: nothing points at one,
+ * A line's alternative. No id: nothing points at one,
  * so a restore mints its own.
  */
 export const backupAlternativeSchema = z.object({
@@ -117,7 +117,7 @@ export const backupFoodSchema = z.object({
   conversions: z.array(backupConversionSchema).default([]),
   packs: z.array(backupPackSchema).default([]),
   /**
-   * The household's link to the library (decisions.md row 233): null for none
+   * The household's link to the library: null for none
    * made, matched by its names; `{ entry: null }` for nothing in the library.
    */
   library: z.object({ entry: z.string().nullable() }).nullable().default(null),
@@ -129,7 +129,7 @@ export const backupIngredientSchema = z
   .object({
     id,
     quantity,
-    // A range's upper bound (decisions.md row 220). Absent from a backup made before ranges existed.
+    // A range's upper bound. Absent from a backup made before ranges existed.
     quantityMax: z.number().positive().nullable().default(null),
     unitId: id.nullable().default(null),
     foodId: id.nullable().default(null),
@@ -168,7 +168,7 @@ export const backupRecipeSchema = z.object({
   image: image("recipe"),
   rating: z.number().min(0).max(5).nullable().default(null),
   favourite: z.boolean().default(false),
-  // Absent from a backup made before them (row 209): such a recipe has none said.
+  // Absent from a backup made before them: such a recipe has none said.
   facets: facetsSchema.default(noFacets),
   recipeServings: z.number().nonnegative().default(0),
   recipeYieldQuantity: z.number().nonnegative().default(0),
@@ -204,7 +204,7 @@ export const backupPlanEntrySchema = z.object({
   recipeId: id.nullable().default(null),
   text,
   servings: z.number().positive().nullable().default(null),
-  // Which option each row takes (decisions.md row 198); absent from older backups.
+  // Which option each row takes; absent from older backups.
   choices: z.record(id, id).default({}),
   // When its ingredients went on the shopping list; absent from older backups.
   addedToListAt: z.string().nullable().default(null),
@@ -243,7 +243,7 @@ export const backupRuleSchema = z.object({
   updatedAt: timestamp,
 });
 
-/** A note in the notebook (decisions.md row 262). */
+/** A note in the notebook. */
 export const backupNoteSchema = z.object({
   id,
   text: nonEmpty,
@@ -251,19 +251,12 @@ export const backupNoteSchema = z.object({
   updatedAt: timestamp,
 });
 
-/** One of the planner's rules (decisions.md rows 264 and 265): its settings are read by the type's own schema on restore. */
+/** One of the planner's rules: its settings are read by the type's own schema on restore. */
 export const backupPlanRuleSchema = z.object({
   type: z.enum(PLAN_RULE_TYPES),
   position: z.number().int(),
   params: z.unknown(),
   enabled: z.boolean(),
-});
-
-/** A model chosen in Settings › AI for one use (decisions.md row 217). */
-export const backupAiModelSchema = z.object({
-  // "planner" is read from an older backup and not restored: the model's planner went (row 264).
-  use: z.enum(["import", "restyle", "planner", "cook"]),
-  model: nonEmpty,
 });
 
 // --- The file ---------------------------------------------------------------
@@ -294,12 +287,12 @@ export const backupSchema = z.object({
   plan: z.array(backupPlanEntrySchema).default([]),
   shopping: z.array(backupShoppingItemSchema).default([]),
   styleRules: z.array(backupRuleSchema).default([]),
-  // `plannerRules`, the planner guide's statements, went with the model's planner (row 264): an older backup's are not read.
-  // The models chosen in Settings › AI (row 217); absent from older backups, which restore every use to its default.
-  aiModels: z.array(backupAiModelSchema).default([]),
-  // The notebook (row 262); absent from older backups, which restore it empty.
+  // `plannerRules`, the planner guide's statements, went with the model's planner: an older backup's are not read.
+  // `aiModels`, the models chosen in Settings › AI, are server settings, not the household's data: an older
+  // backup's are not read, and a restore keeps this server's choices.
+  // The notebook; absent from older backups, which restore it empty.
   notebook: z.array(backupNoteSchema).default([]),
-  // The planner's rules (rows 264 and 265); absent from older backups, which restore every rule to its default.
+  // The planner's rules; absent from older backups, which restore every rule to its default.
   planRules: z.array(backupPlanRuleSchema).default([]),
 });
 

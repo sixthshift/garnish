@@ -1,54 +1,48 @@
 # Backup and restore
 
-Part of the reference: what is true, stated tersely. The overview is [architecture.md](../architecture.md).
+The backup file's format, the endpoints and commands that take and restore one, what a restore changes, and the per-recipe exports. Backup and restore cover the whole household and a restore replaces, never merges; export is one recipe and is never read back.
 
-Two pairs of words, kept apart (decisions.md row 131). **Backup and restore** are the whole household: a backup is everything the household made, and a restore *replaces* the database with it — never merges, never overlays — so afterwards the app is exactly as it was when the backup was taken. **Export and import** are one recipe at a time: export is a readable copy (`/api/recipes/:slug.json`, `.cook`), import adds a recipe through the review and never removes anything. Mealie draws the same line: Settings › Backups for the instance, recipe import and export apart from it.
+## Endpoints and commands
 
-**Taking one.** `bun run backup` writes `DATA_DIR/backups/garnish-backup-YYYYMMDD-HHmmss.zip` (UTC); Settings › Backup's **Download backup** fetches the same file from `GET /api/backup.zip` (`downloadBackup`, saved by `saveFile` in `src/lib/download.ts`) and keeps nothing on the server. It is read from the live database through the repositories, so it is consistent with what the app shows. A photo is opened only when its path is a stored file of its kind's folder (`images/<uuid>.<ext>`, `images/steps/…`, `images/timeline/…`, by `imageFileOf`); a missing file or any other path is written as null and listed in `missing-images.txt` in the zip, its count in the `x-garnish-missing-images` header, and the page then shows a warning toast ("Backed up, but N photos were missing").
+| Call | Does | Answers |
+|---|---|---|
+| `GET /api/backup.zip` | Builds a backup in memory and sends it. Keeps nothing on the server. | The zip, `content-disposition: attachment; filename="garnish-backup-YYYYMMDD-HHmmss.zip"` (UTC), `cache-control: no-store`, and `x-garnish-missing-images: <count>` |
+| `POST /api/restore?check=1` | Reads and checks the upload. Writes nothing. | `200 { createdAt, backup: Counts, current: Counts }`, or `400 { problems: string[] }` |
+| `POST /api/restore` | Checks the upload again, then restores it. | `200 { createdAt, counts: Counts, snapshot }`, where `snapshot` is the file name of the copy in `backups/`, or `400 { problems }` with nothing written |
+| `GET /api/recipes/<slug>.json` | One recipe's [JSON export](#export). | The document, or `404 {"error":"recipe <slug> not found"}` |
+| `GET /api/recipes/<slug>.cook` | One recipe's [Cooklang export](#export). | `text/plain; charset=utf-8`, or the same 404 |
+| `bun run backup` | Migrates if needed, then writes `DATA_DIR/backups/garnish-backup-YYYYMMDD-HHmmss.zip`. Refuses to overwrite an existing file. | Prints the path, a one-line count and `missing on disk, left out: <path>` for each missing photo |
+| `bun run restore <file.zip>` | Migrates and seeds the database as the server's start would, then restores. | Prints the counts and the snapshot's full path, or `not restored, nothing was changed` and each problem |
 
-**What garnish writes into `backups/` by itself, and keeps.** Each automatic file is named so a same-second twin gets `-1`, `-2`… before its ending (`uniqueBackupPath`, `src/server/core/backups.ts`), and after writing one garnish deletes all but the newest of that kind by the time in the name (`pruneBackups`, limits in `AUTOMATIC_BACKUPS`; decisions.md row 243):
+Both posts are multipart, with the zip in the field `file`. A restore reads only the upload: no endpoint or screen lists `backups/` or restores a file from it. The upload limit is 500 MB (`MAX_BACKUP_BYTES`, `src/server/api/backup.ts`). Handlers: `handleBackupZip`, `handleRestore` (`src/server/api/backup.ts`), `handleRecipeJson`, `handleRecipeCook` (`src/server/api/export.ts`). CLIs: `src/server/backup/backupCli.ts`, `restoreCli.ts`. Running them is in [Local development](../development/local.md#backup-and-restore-from-the-command-line).
 
-| Kind | Name | Written by | Kept |
-|---|---|---|---|
-| `pre-restore` | `garnish-pre-restore-YYYYMMDD-HHmmss.db` and its `-images/` folder | every restore | 10 |
-| `before-mcp` | `garnish-before-mcp-YYYYMMDD-HHmmss.zip` | the MCP `delete_recipe`, at most one per ten minutes | 10 |
-| `pre-migrate` | `garnish-pre-migrate-<from>-to-<to>-YYYYMMDD-HHmmss.db` | the server's start, `bun run migrate`, `backup` or `restore` when it applies migrations to an existing database (`VACUUM INTO`; [persistence](persistence.md#deploy)) | 5 |
+`Counts` (`BackupCounts` in `src/app/features/settings/model/backup/schema.ts`) has one number each for `recipes`, `foods`, `units`, `aisles`, `tags`, `timeline`, `plan`, `shopping`, `styleRules`, `planRules`, `notebook` and `images`.
 
-Only names that match one of these patterns exactly are pruned (`automaticBackupOf`); `garnish-backup-*.zip` and anything else in the folder are never touched.
+The confirm sheet (`RestoreSheet.tsx`) names the backup's date (`createdAt`), then shows one line a kind, `<now> <kind> become <then>`, for recipes, cooks, plan entries, list lines, foods, units, aisles, tags, guide statements (the house style's), notes and photos, leaving out a kind that is empty on both sides (`replacementLines`). It shows counts only: no recipe or other name. The planner's rules are not shown. **Restore** stays disabled until **I understand this replaces everything** is ticked.
 
-**Restoring one.** `bun run restore <file.zip>`, or an upload from Settings › Backup's Danger zone, last on the page, behind Mealie's confirm: the sheet names what will be replaced (recipes, cooks, plan entries, list lines) and Restore stays disabled until "I understand this replaces everything" is ticked. Either way:
-1. The file is read and checked in full — zip, `garnish.json` against the schema, every reference resolved, the version known — before anything is touched. A failure names the problem and writes nothing.
-2. A `.db` snapshot of the current database (`VACUUM INTO`, `backups/garnish-pre-restore-YYYYMMDD-HHmmss.db`) is taken, so a wrong file can be undone by hand. It is a safety net, not a backup the household chooses.
-3. The new images are written to a staging folder of this restore's own (`images.restoring-<snapshot name>-images/`), then `images/` moves beside the snapshot as `garnish-pre-restore-…-images/` (an empty folder when there was none, so the snapshot always has one).
-4. One transaction empties the household's tables (cooking sessions first), inserts the file's rows and adds one to the restore generation. A failure moves the old `images/` back and deletes the staging folder, so the database and its photos never disagree.
-5. After the commit the staged folder is renamed to `images/`, and old snapshots beyond the newest ten are pruned. The snapshot and its photos undo a restore together.
-
-**Container.** A zip: `garnish.json` and the image files under the paths the JSON names. Images go in stored (they are already compressed), the JSON deflated.
+## The zip
 
 ```
-garnish-backup-20261007-091500.zip
-├── garnish.json
-└── images/
-    ├── <uuid>.<ext>            recipe images
-    ├── steps/<uuid>.<ext>      step photos
-    └── timeline/<uuid>.<ext>   cook photos
+garnish-backup-20261220-071500.zip
+├── garnish.json              deflated, 2-space indents
+├── missing-images.txt        only when a photo was left out: one path a line
+└── images/                   stored, not compressed
+    ├── <uuid>.<ext>          recipe photos
+    ├── steps/<uuid>.<ext>    step photos
+    └── timeline/<uuid>.<ext> cook photos
 ```
 
-**Rules for `garnish.json`.**
-- Keys are camelCase, the domain documents' names. Ids are the database's UUIDs, kept, so every link survives a round trip: an ingredient to its food, a food to the recipe that makes it, a plan entry or a shopping source to its recipe.
-- Normalised: a row names a food, unit, aisle, tag or recipe by id, and the top-level list holds the one copy. Nothing is written twice, so nothing can disagree.
-- Timestamps are ISO instants (`2026-10-07T09:15:00.000Z`), days are `YYYY-MM-DD`, quantities are numbers or null, text defaults to `''`, never null.
-- An image is a path inside the zip (`images/steps/9b1c….jpg`) or null. An image the database names but the disk does not have is written as null.
-- Lists are in a stable order (by `position` where there is one, else by name, else by date), so two backups of the same database differ only in `createdAt`.
-- Derived values are left out: `recipe.lastMade` (from the timeline) and a food's or tag's usage counts.
+Entries are stamped with the backup's time. The paths are the same as under `DATA_DIR`. A photo is read only when its path is a stored file of its kind's folder (`imageFileOf`); any other path, or a file missing from disk, is written as `null` and listed in `missing-images.txt`. The zip reader handles stored and deflated entries in a classic zip, not ZIP64 (`src/lib/zip.ts`).
 
-**Shape.**
+## garnish.json
+
+Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. The file is normalised: a row names a food, unit, aisle, tag or recipe by id, and the top-level list holds the one copy. Timestamps are ISO instants, days are `YYYY-MM-DD`, quantities are numbers or `null`, and text defaults to `''`. Lists are in a stable order (by `position` where there is one, else by name, else by date), so two backups of one database differ only in `createdAt`.
 
 ```ts
 {
   garnish: {
     format: "garnish-backup",
-    version: 1,                 // bumped only when a reader of the old shape would misread the new one
+    version: 1,                 // BACKUP_VERSION; bumped only when an older reader would misread the file
     createdAt: string,          // ISO instant
     appVersion: string          // src/lib/version.ts, for the record; not read back
   },
@@ -60,8 +54,7 @@ garnish-backup-20261007-091500.zip
   foods:  { id, name, pluralName, aliases: string[], aisleId, recipeId, skipShopping,
             conversions: { id, unitId, quantity, toUnitId, toQuantity }[],
             packs: { id, quantity, unitId }[],
-            library: { entry } | null }[],
-                                                                // aisleId → aisles, recipeId → recipes
+            library: { entry } | null }[],                      // aisleId → aisles, recipeId → recipes
 
   recipes: {
     id, slug, name, description, image,
@@ -74,42 +67,120 @@ garnish-backup-20261007-091500.zip
       id, name,                                                 // '' is the unnamed main body
       ingredients: { id, quantity, quantityMax, unitId, foodId, note, originalText, fixed,
                      alternatives: { basisQuantity, basisUnitId, note, planPicks,
-                                     items: { foodId, quantity, unitId }[] }[] }[],   // no ids
+                                     items: { foodId, quantity, unitId }[] }[] }[],   // alternatives have no ids
       steps: { id, title, text, summary, ingredientIds: string[], image }[]
     }[],
     createdAt, updatedAt
   }[],
 
   timeline: { id, recipeId, occurredOn, message, image, servings, createdAt }[],
+  plan:     { id, date, position, meal, recipeId, text, servings, choices, addedToListAt }[],
+                                                                // meal: breakfast | lunch | dinner | null
+  shopping: { id, position, quantity, unitId, foodId, text, ticked, createdAt, updatedAt,
+              sources: { id, recipeId, recipeName, partName, servings, quantity, unitId, planDate }[] }[],
 
-  plan: { id, date, position, meal, recipeId, text, servings, choices, addedToListAt }[],   // meal: breakfast | lunch | dinner | null; addedToListAt: ISO instant or null
-
-  shopping: {
-    id, position, quantity, unitId, foodId, text, ticked, createdAt, updatedAt,
-    sources: { id, recipeId, recipeName, partName, servings, quantity, unitId, planDate }[]
-  }[],
-
-  styleRules:   { id, position, text, enabled, createdAt, updatedAt }[],
-  aiModels:     { use, model }[],
-  notebook:     { id, text, createdAt, updatedAt }[],
-  planRules:    { type, position, params, enabled }[]   // the planner's rules, one a type (rows 264, 265); a backup's older plannerRules and planner model are read and not restored
+  styleRules: { id, position, text, enabled, createdAt, updatedAt }[],   // the house style
+  notebook:   { id, text, createdAt, updatedAt }[],
+  planRules:  { type, position, params, enabled }[]                      // the planner's rules
 }
 ```
 
-**Left out, on purpose.**
-- Restyle originals: `recipe.source_parts` and `recipe.restyledAt`. The backed-up steps are the recipe's current steps; a restored recipe reads as if it had never been restyled, and Restore original has nothing to offer.
-- The MCP server's OAuth clients, grants and token hashes belong to the server and the clients it let in. A restore leaves them as they are, so a connected assistant stays connected.
-- Timer alerts: push subscriptions, the VAPID key pair and pending alarms belong to the server and the devices that subscribed to it, not to the household's data. A restore leaves them as they are.
-- Cooking sessions (`cook_session`): not in the file, and `clear()` empties the table first, so every cook in progress ends; the confirm sheet says "Any cooking in progress ends, and its notes and adjustments are not kept".
-- `restore_generation` (migration `040_restore_generation.sql`): one row counting the restores this database has had, bumped inside the restore's transaction, never read from or written to the file.
-- `diagnostic_event` and `mcp_pairing`: not in the file; a restore leaves both alone.
-- Bookkeeping: the `migration` and `seed_batch` tables. A restore runs into a database already migrated and seeded, and keeps that database's own record of both.
+Every list and every field added after the first version has a default, so an older file restores with it empty. An older file's `plannerRules` and `aiModels` are read past and not restored. Derived values are left out: a recipe's `lastMade` is set from the restored timeline, and usage counts are worked out again. The schema is `backupSchema` in `src/app/features/settings/model/backup/schema.ts`.
 
-**Reading it back.** A version newer than the reader knows is refused by name; an older one is read by the same schema, its missing fields filled by zod defaults; there is no upgrade step, and `backupSchema` accepts only `version: 1`. References run both ways (a food may name the recipe that makes it, a recipe's rows name foods; a unit may name its standard unit), so the insert runs in two passes: the lists in the order above with `food.recipeId` and `unit.standardUnitId` held back, then those two set once every row exists. A reference to an id the file does not hold fails the check in step 1.
-- The check runs in stages and stops at the first that fails, so only one stage's problems show at a time: zip signature, unzip, `garnish.json` present, JSON parse, envelope and version, schema, references and uniqueness (aisle, unit, tag and food names case-folded; tag and recipe slugs; per-food conversion pairs), then images present. Settings shows the first 20 problems, then "…and N more".
-- The staging folder is named for its snapshot, so two restores never share one; a restore removes only its own. Moving `images/` aside happens before the commit and the staged folder moves in after it: a server stopped between the two leaves no `images/`, the new photos in the staging folder.
-- Zip entries are stamped with the backup's time; `garnish.json` is pretty-printed with 2-space indents; `missing-images.txt` is present only when a photo was left out. The CLI prints the left-out paths.
-- `bun run backup` refuses to overwrite an existing file; `bun run restore` migrates and seeds before restoring.
-- After a restore, Settings clears this device's shopping outbox and calls `router.invalidate()`. Other devices drop theirs when they next see a different restore generation: the shopping route's loader reads it (`shoppingGeneration`), `useOutbox` reads it again before a flush, and `Outbox.adopt` compares it with `garnish.outbox.generation` in `localStorage`, dropping the queue with a toast when it differs. A device with no recorded generation keeps its queue (decisions.md row 244).
-- `/api/restore` refusals before the check: `Expected a file upload`, `Missing file field "file"`, `That file is empty`, `That file is too large to be a garnish backup`. `GET /api/backup.zip` sends `cache-control: no-store`. The `.json`/`.cook` 404 body is `{"error":"recipe <slug> not found"}`.
-- How it all works, a backup and restore followed through, is [backup.md](../features/backup.md).
+## What a backup leaves out
+
+A backup leaves these out, and a restore leaves them as they are unless the table says otherwise.
+
+| Left out | Table | On restore |
+|---|---|---|
+| A cook in progress | `cook_session` | Emptied: every cook in progress ends, and its notes and adjustments are lost |
+| A week planned on its own and not yet added | `plan_suggestion` | Emptied |
+| The plan-on-its-own setting | `plan_auto` | Kept |
+| A restyled recipe's original | `recipe.source_parts`, `restyledAt` | The restored recipe has no original to go back to |
+| MCP clients, grants, token hashes and the pairing code | `oauth_client`, `oauth_grant`, `oauth_token`, `mcp_pairing` | Kept; a connected assistant stays connected |
+| Timer alerts: subscriptions, the push key pair, pending alarms | `push_subscription`, `push_vapid`, `timer_alarm` | Kept |
+| The models chosen in Settings › AI | `ai_setting` | Kept |
+| Diagnostics | `diagnostic_event` | Kept |
+| How many restores this database has had | `restore_generation` | Increased by one |
+| Migration and seed bookkeeping | `migration`, `seed_batch` | Kept |
+
+The library's articles ship as code and are never in the database. A food's link to a library entry is backed up, as its `library` field.
+
+## Checking and restoring
+
+The check (`readBackup` in `src/server/backup/restore.ts`, `checkBackup` in `src/app/features/settings/model/backup/check.ts`) runs in stages and stops at the first that fails: zip signature, unzip, `garnish.json` present, JSON parse, envelope and version, schema, then references and uniqueness, then photos present. References: every id a row names must be in the file, and no id may appear twice. Uniqueness: aisle, unit, tag and food names ignoring case; tag and recipe slugs exactly; a food's conversion pairs.
+
+The restore (`restoreBackup`, `src/server/backup/restore.ts`) then:
+
+1. Copies the database with `VACUUM INTO` to `backups/garnish-pre-restore-YYYYMMDD-HHmmss.db` (`snapshot()` in `src/db/models/backup/repo.ts`).
+2. Writes the backup's photos to the staging folder `DATA_DIR/images.restoring-garnish-pre-restore-YYYYMMDD-HHmmss-images/`, emptying it first if it exists.
+3. Moves `images/` to `backups/garnish-pre-restore-…-images/`, or makes that folder empty when there was no `images/`.
+4. In one transaction (`replace()`), empties every household table children first, inserts the file's rows with `food.recipeId` and `unit.standardUnitId` set in a second pass, sets each recipe's `lastMade` and adds one to `restore_generation`. A failure moves `images/` back and deletes the staging folder; the snapshot stays.
+5. Renames the staging folder to `images/`.
+6. Prunes restore snapshots to the newest ten.
+
+A server stopped between steps 3 and 5 leaves the data folder with no `images/`. Which folder then holds which photos, and how to put them back, is in the [backup guide](../guides/backup.md#a-restore-was-interrupted).
+
+### Refusals
+
+| Cause | Problem text |
+|---|---|
+| Not a multipart form | `Expected a file upload` |
+| No `file` field | `Missing file field "file"` |
+| Empty upload | `That file is empty` |
+| Over 500 MB | `That file is too large to be a garnish backup` |
+| Not a zip | `This is not a garnish backup: a backup is a .zip file` |
+| No `garnish.json` | `This is not a garnish backup: it has no garnish.json` |
+| Bad JSON | `garnish.json is not valid JSON` |
+| No envelope | `This is not a garnish backup` |
+| Newer version | `This backup is from a newer garnish (backup version <n>); update garnish before restoring it` |
+| A field fails the schema | `<path>: <reason>`, such as `recipes[0].parts[0].ingredients[0].quantity: Too small: expected number to be >=0` |
+| A dangling reference | such as `plan[0].recipeId: recipe <id> is not in the backup` |
+| A photo missing from the zip | `<path> is named in garnish.json but is not in the zip` |
+
+Settings shows the first 20 problems, then `…and N more`, under **That backup can't be restored. Nothing was changed.**
+
+## After a restore
+
+A restore wipes every device's waiting shopping-list and notebook changes along with the household's data.
+
+On the device that ran the restore, Settings shows a toast that closes after a few seconds: **Restored from the backup of `<date>`**, then **The database as it was is kept as `<snapshot>`.**, where `<snapshot>` is the file name alone, such as `garnish-pre-restore-20261220-071500.db`. That device empties its own shopping and notebook queues without a message, records the new restore generation for the notebook queue, and reloads every page's data (`clearOutbox` in `src/app/features/settings/components/tabs/BackupTab.tsx`, then `router.invalidate()`).
+
+Every other device learns of the restore from the **restore generation**: one number in `restore_generation`, which every restore increases by one in the same transaction that replaces the data. It is read through the `restoreGeneration` server function (`src/api/rpc/backup.ts`). Each queue stores the number it last saw, under its own key, and compares (`restoredSince` in `src/lib/outbox.ts`):
+
+| Queue | Number stored under | Compared | Message when dropped |
+|---|---|---|---|
+| Shopping list | `garnish.outbox.generation` | when the shopping page loads, and before each send | **The list was restored from a backup, so the changes waiting on this device were dropped** |
+| Notebook | `garnish.outbox.notebook.generation` | when the Notebook page loads, before each send, and before "jot …" adds a note ([notebook reference](notebook.md#after-a-restore)) | **The notebook was restored from a backup, so the changes waiting on this device were dropped** |
+
+| The stored number | Result |
+|---|---|
+| The same as the server's | The queue is sent as usual. |
+| Different | The whole queue is dropped unsent, with the message, and the new number stored. |
+| None stored yet (a first visit, or a browser with no storage) | The queue is kept, and the number stored if the browser can. |
+| The server's can't be read | Nothing is sent; the queue is kept for the next try. |
+
+The comparison is for a different number, not a higher one. Undoing a restore by hand puts back the database copied before it, with the number it had then, so a device that saw the restore drops what it holds again.
+
+A page left open through the restore still holds the number it read before. The check before its next send finds the new number and drops the whole queue, including what was added on that page since the restore. On the Notebook page that is the first note added or edited afterwards, since every note change is queued first. On the shopping page it is a change queued offline or after a failed send; one sent straight away isn't queued. "Jot …" checks the number before it queues its note ([notebook reference](notebook.md#after-a-restore)), so a note jotted after a restore while connected is kept.
+
+A suggested week from **Plan automatically** is gone after a restore; the setting itself is kept.
+
+## Files in backups/
+
+Garnish writes these into `DATA_DIR/backups/` by itself (`AUTOMATIC_BACKUPS` in `schema.ts`). A second file in the same second gets `-1`, `-2`… before its ending (`uniqueBackupPath`, `src/server/core/backups.ts`). After writing one, Garnish deletes all but the newest of that kind, by the time in the name (`pruneBackups`). Every time in a name is UTC.
+
+| Kind | Name | Written by | Kept |
+|---|---|---|---|
+| `pre-restore` | `garnish-pre-restore-YYYYMMDD-HHmmss.db` and its `-images/` folder | every restore | 10 |
+| `before-mcp` | `garnish-before-mcp-YYYYMMDD-HHmmss.zip` | the MCP `delete_recipe`, at most once every ten minutes (`SAFETY_BACKUP_EVERY_MS`, `src/server/mcp/safety.ts`); the last time is held in memory, so the first delete after a start always writes one. The tool's answer names the file, or says the last one covers the delete | 10 |
+| `pre-migrate` | `garnish-pre-migrate-<from>-to-<to>-YYYYMMDD-HHmmss.db` | a start, `bun run migrate`, `backup` or `restore` that applies migrations to an existing database ([persistence](persistence.md#deploy)) | 5 |
+
+Only names matching one of these patterns exactly are pruned (`automaticBackupOf`). `garnish-backup-*.zip` from `bun run backup`, and anything else in the folder, is never deleted.
+
+## Export
+
+Settings › Backup's footer points to the recipe page's ⋯ menu, which has **Download JSON**, **Download Cooklang** and **Copy as Cooklang**.
+
+- JSON (`exportedRecipe`, `src/domain/recipes/recipe/export.ts`): the recipe document as the editor saves it, with the photo as its `/api/images/<file>` address. Not normalised: each ingredient carries its whole unit and food.
+- Cooklang (`toCooklang`, `src/domain/recipes/recipe/cooklang.ts`; Copy as Cooklang runs it in the browser): metadata lines `>> title`, `description`, `servings`, `prep time` and `cook time` in minutes, `source` and `tags`; a named part as `== Name ==`; each linked ingredient as `@food{quantity%unit}` where the step names it, else at the step's end; an ingredient no step links as a line at the head of its part; a fixed amount as `{=…}`, a range as `{5-6%tbsp}`; a single duration as `~{12%minutes}`, a range of times left as words; a step's title before its text as `Title: text` and its summary as a `>` note; the recipe's notes at the foot as `>` notes. Left out: an ingredient's preparation note, alternatives, photo, rating, favourite, facets and yield.
