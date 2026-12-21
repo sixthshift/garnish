@@ -307,7 +307,7 @@ describe("AiTab render", () => {
   });
 
   test("with no provider it says Not set and why, shows no credential row and no models, and the test is disabled", () => {
-    const problem = "No AI provider is set. Set AI_PROVIDER to api (with AI_API_KEY) or claude-code (with CLAUDE_CODE_OAUTH_TOKEN) to use this.";
+    const problem = "No AI provider is set. Set AI_PROVIDER to api (with AI_API_KEY) to use this.";
     const html = renderToString(
       <AiTab status={{ provider: null, problem, credential: "", configured: false, baseUrl: "", isDefaultProvider: false, models: [] }} />
     );
@@ -317,25 +317,6 @@ describe("AiTab render", () => {
     expect(html).not.toContain("AI_BASE_URL");
     expect(html).not.toContain(">Models<");
     expect(html).toMatch(/<button[^>]*disabled/);
-  });
-
-  test("on Claude Code it names the token's variable and has no endpoint row", () => {
-    const html = renderToString(
-      <AiTab
-        status={{
-          ...status,
-          provider: "claude-code",
-          credential: "CLAUDE_CODE_OAUTH_TOKEN",
-          isDefaultProvider: false,
-          baseUrl: "Claude Code, on the subscription",
-        }}
-      />
-    );
-    expect(html).toContain("CLAUDE_CODE_OAUTH_TOKEN");
-    expect(html).toContain("claude-code");
-    expect(html).not.toContain("AI_API_KEY");
-    expect(html).not.toContain("AI_BASE_URL");
-    expect(html).not.toMatch(/may train on what is sent/);
   });
 });
 

@@ -12,8 +12,8 @@ import { notFoundMiddleware } from "../core/fn";
 import { checkRecipeImages, recipeImageRefs, releaseImages } from "../core/imageRefs";
 import { AI_TIMEOUT_MS, type AiClient, AiError } from "./client";
 // This and the diagnostics import above are referenced only inside handlers,
-// so Start drops both from the client build: the provider brings Node-only SDKs (claude-agent-sdk) that throw in a
-// browser, and diagnostics brings bun:sqlite.
+// so Start drops both from the client build: the provider reads the model choices from the database,
+// and it and diagnostics bring bun:sqlite, which throws in a browser.
 import serverAi from "./provider";
 import {
   type AnsweredPart,

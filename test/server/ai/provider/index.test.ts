@@ -5,7 +5,7 @@ import { AiError } from "../../../../src/server/ai/client";
 import serverAi, { noProvider, providerChoice } from "../../../../src/server/ai/provider";
 import { useTempDataDir } from "../../../helpers/server";
 
-const KEYS = ["AI_PROVIDER", "AI_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"] as const;
+const KEYS = ["AI_PROVIDER", "AI_API_KEY"] as const;
 const saved = Object.fromEntries(KEYS.map((key) => [key, process.env[key]]));
 
 afterEach(() => {
@@ -23,7 +23,13 @@ function configure(env: Partial<Record<(typeof KEYS)[number], string>>) {
 describe("providerChoice", () => {
   test("names a provider only by its exact name", () => {
     expect(providerChoice("api")).toEqual({ name: "api" });
-    expect(providerChoice(" claude-code ")).toEqual({ name: "claude-code" });
+    expect(providerChoice(" api ")).toEqual({ name: "api" });
+  });
+
+  test("claude-code, no longer offered, is refused by name with what to set instead", () => {
+    const problem = (providerChoice("claude-code") as { problem: string }).problem;
+    expect(problem).toMatch(/claude-code, which is no longer offered/);
+    expect(problem).toMatch(/AI_PROVIDER=api with AI_API_KEY/);
   });
 
   test("unset is no provider, and says which to set", () => {
@@ -32,7 +38,7 @@ describe("providerChoice", () => {
     for (const value of [undefined, "", "  "]) {
       const choice = providerChoice(value);
       expect(choice, String(value)).toHaveProperty("problem");
-      expect((choice as { problem: string }).problem).toMatch(/AI_PROVIDER to api .* or claude-code/);
+      expect((choice as { problem: string }).problem).toMatch(/AI_PROVIDER to api \(with AI_API_KEY\)/);
     }
   });
 
@@ -65,13 +71,14 @@ describe("the server's client", () => {
     expect(serverAi.status()).toMatchObject({ provider: null, problem: expect.stringContaining("No AI provider is set") });
   });
 
-  test("with both credentials set, AI_PROVIDER alone decides which is read", () => {
-    configure({ AI_PROVIDER: "api", AI_API_KEY: "k", CLAUDE_CODE_OAUTH_TOKEN: "tok" });
+  test("AI_PROVIDER=api reads the key; claude-code is off even with a key set", () => {
+    configure({ AI_PROVIDER: "api", AI_API_KEY: "k" });
     expect(serverAi.status()).toMatchObject({ provider: "api", credential: "AI_API_KEY", configured: true });
+    expect(() => serverAi.model("import")).toThrow(/No Recipe import model is selected/);
 
     configure({ AI_PROVIDER: "claude-code", AI_API_KEY: "k" });
-    expect(serverAi.status()).toMatchObject({ provider: "claude-code", credential: "CLAUDE_CODE_OAUTH_TOKEN", configured: false });
-    expect(() => serverAi.model("import")).toThrow(/No Recipe import model is selected/);
+    expect(serverAi.configured()).toBe(false);
+    expect(serverAi.status()).toMatchObject({ provider: null, problem: expect.stringContaining("no longer offered") });
   });
 
   test("AI_PROVIDER is read on every call", () => {

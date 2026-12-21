@@ -1,9 +1,9 @@
 // The providers: one file per way of reaching a model, each an `AiClient`
-// (../client.ts). `AI_PROVIDER` routes: `api` reads `AI_API_KEY` and
-// `AI_BASE_URL`, `claude-code` reads `CLAUDE_CODE_OAUTH_TOKEN`, and neither
-// reads the other's, so both may be set and the variable alone decides. It has
-// no default — a `.env` says which AI it uses in one line — so unset, or set to
-// anything else, the AI is off and Settings says why. This index is the one
+// (../client.ts). `AI_PROVIDER` routes: `api`, the one provider, reads
+// `AI_API_KEY` and `AI_BASE_URL`. It has no default — a `.env` says which AI it
+// uses in one line — so unset, or set to anything else, the AI is off and
+// Settings says why; `claude-code`, a provider garnish once had, is refused by
+// name. This index is the one
 // place that chooses; everything else imports the default export and asks it:
 // `import ai from "…/ai/provider"; ai.ask(…)`. Tests and the labs bring their
 // own (`apiProvider(fakeFetch)`, or a fake that answers from a fixture).
@@ -12,21 +12,25 @@ import aiSettings from "../../../db/models/ai/repo";
 import diagnostics, { type Diagnostics } from "../../core/diagnostics";
 import { AI_PROVIDERS, type AiClient, AiError, type AiProviderName, readChosenModels } from "../client";
 import { apiProvider } from "./api";
-import { claudeCodeProvider } from "./claudeCode";
 
 /** `AI_PROVIDER`, read: a provider's name, or why there is none. Pure. */
 export function providerChoice(value = process.env.AI_PROVIDER): { name: AiProviderName } | { problem: string } {
   const raw = (value ?? "").trim();
   if ((AI_PROVIDERS as readonly string[]).includes(raw)) return { name: raw as AiProviderName };
   if (raw === "") {
-    return { problem: "No AI provider is set. Set AI_PROVIDER to api (with AI_API_KEY) or claude-code (with CLAUDE_CODE_OAUTH_TOKEN) to use this." };
+    return { problem: "No AI provider is set. Set AI_PROVIDER to api (with AI_API_KEY) to use this." };
   }
-  return { problem: `AI_PROVIDER is "${raw}", which is not a provider here. Set it to api or claude-code.` };
+  if (raw === "claude-code") {
+    return {
+      problem: "AI_PROVIDER is claude-code, which is no longer offered. Set AI_PROVIDER=api with AI_API_KEY, then choose each model again in Settings › AI.",
+    };
+  }
+  return { problem: `AI_PROVIDER is "${raw}", which is not a provider here. Set it to api.` };
 }
 
 /** The provider a name stands for. */
-export function providerNamed(name: AiProviderName): AiClient {
-  return name === "claude-code" ? claudeCodeProvider() : apiProvider();
+export function providerNamed(_name: AiProviderName): AiClient {
+  return apiProvider();
 }
 
 /** The client when no provider is chosen: never configured, and every question and check says why. */

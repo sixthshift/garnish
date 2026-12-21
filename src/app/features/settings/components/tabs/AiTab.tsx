@@ -152,7 +152,7 @@ export function AiTab({ status }: { status: AiStatus }) {
           )}
         </SettingRow>
         {status.provider !== null && (
-          <SettingRow label={status.provider === "claude-code" ? "Token" : "API key"} description={<code>{status.credential}</code>}>
+          <SettingRow label="API key" description={<code>{status.credential}</code>}>
             {status.configured ? (
               // A fixed-length mask: the key never leaves the server, and neither does its length.
               <code className="text-[0.625rem] tracking-widest text-fg-subtle" data-testid="ai-key-status">
@@ -194,7 +194,7 @@ export function AiTab({ status }: { status: AiStatus }) {
       )}
       {result?.ok && (
         <Message intent={result.models.every((row) => row.listed) ? "success" : "warning"} size="sm" title={connectedTitle(result)}>
-          {connectedMessage(result, status.provider === "claude-code" ? "token" : "key")}
+          {connectedMessage(result, "key")}
         </Message>
       )}
 
