@@ -34,16 +34,7 @@ export function emptyDraft(): RecipeDraft {
  */
 export function draftFromRecipe(recipe: Recipe): RecipeDraft {
   const { slug: _slug, createdAt: _createdAt, updatedAt: _updatedAt, restyledAt: _restyledAt, ...rest } = recipe;
-  return {
-    ...rest,
-    notes: rest.notes.map((note) => ({ ...note })),
-    tags: rest.tags.map((tag) => ({ ...tag })),
-    parts: rest.parts.map((part) => ({
-      ...part,
-      ingredients: part.ingredients.map((ingredient) => ({ ...ingredient })),
-      steps: part.steps.map((step) => ({ ...step })),
-    })),
-  };
+  return draftFromInput(rest);
 }
 
 /** Structural equality over the JSON-shaped values a draft is made of. Key order is not a difference; array order is. */

@@ -1,9 +1,7 @@
 import { toast } from "@sixthshift/design-system/overlay";
 import { useBlocker } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createRecipe, updateRecipe } from "../../../../api/rpc/recipes";
-import { messageFrom } from "../../../../lib/errors";
-import { uploadRecipeImage } from "../../../../lib/images";
 import { useMutate } from "../../../../lib/mutate";
 import { browserStorage } from "../../../../lib/storage";
 import { toastError } from "../../../../lib/toast";
@@ -25,20 +23,20 @@ import {
   validateDraft,
 } from "../../draft";
 import { useImportCheckState } from "./ImportCheck";
-import { imageFromUrl } from "./importedImage";
+import { savePicture } from "./importedImage";
 import type { RecipeFormProps } from "./RecipeForm";
 import { saveNotice } from "./recipeFormText";
 
-export type UseRecipeFormOptions = Pick<
+type UseRecipeFormOptions = Pick<
   RecipeFormProps,
-  "initial" | "existing" | "online" | "importedImageUrl" | "storage" | "continueWith" | "isImport" | "importCheck"
+  "initial" | "existing" | "online" | "initialPicture" | "storage" | "continueWith" | "isImport" | "importCheck"
 >;
 
 export function useRecipeForm({
   initial,
   existing,
   online: onlineOverride,
-  importedImageUrl,
+  initialPicture = null,
   storage: storageProp,
   continueWith,
   isImport = false,
@@ -50,7 +48,7 @@ export function useRecipeForm({
   const online = onlineOverride ?? detectedOnline;
   const [draft, setDraft] = useState<RecipeDraft>(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [file, setFile] = useState<File | null>(null);
+  const [picture, setPicture] = useState(initialPicture);
   const [saving, setSaving] = useState(false);
   const [json, setJson] = useState<string | null>(null);
   const [jsonError, setJsonError] = useState<string | null>(null);
@@ -63,19 +61,17 @@ export function useRecipeForm({
   // fields are live but nothing is written back: the choice comes first. A
   // new recipe also offers the newest draft another tab left (`findNewDraft`),
   // which this tab takes over if it is resumed.
-  const [pending, setPending] = useState<{ draft: RecipeDraft; text: string; from: string } | null>(() => {
+  const [pending, setPending] = useState<{ draft: RecipeDraft; text: string; from: string; raw: string } | null>(() => {
     if (!storage) return null;
     const found = existing ? { id: existing.id, stored: getDraft(storage, existing.id) } : findNewDraft(storage, draftId);
     if (found === null || found.stored === null) return null;
     const candidate = draftFromInput(found.stored.draft);
-    return isDirty(initial, candidate) ? { draft: candidate, text: draftNoticeText(found.stored), from: found.id } : null;
+    return isDirty(initial, candidate) ? { draft: candidate, text: draftNoticeText(found.stored), from: found.id, raw: found.stored.raw } : null;
   });
 
-  // The import's own picture, fetched into `file` on arrival, is not a change anyone made.
-  const [fileImported, setFileImported] = useState(false);
-  const dirty = (isDirty(initial, draft) || (file !== null && !fileImported)) && !saving;
-  // An import is held however little it has been changed: nothing stores it but this form.
-  const holding = dirty || (isImport && !saving);
+  const changed = isDirty(initial, draft) || picture !== initialPicture;
+  const dirty = changed && !saving;
+  const holding = (changed || isImport) && !saving;
   // An import's stages share /recipes/new, so only leaving the page is held; Back to the chooser asks on its own.
   const blocker = useBlocker({
     shouldBlockFn: ({ current, next }) => !isImport || next.pathname !== current.pathname,
@@ -87,62 +83,44 @@ export function useRecipeForm({
   const patch = (fields: Partial<RecipeDraft>) => setDraft((current) => ({ ...current, ...fields }));
   const check = useImportCheckState(importCheck?.pending, draft, setDraft);
 
-  // Write through on every change while the form is dirty. The picked file is
-  // not stored (it is a File handle, not JSON); `hadImage` remembers there was
-  // one so the notice can say to pick it again.
-  useEffect(() => {
-    if (storage === undefined || pending !== null || saving) return;
-    if (isDirty(initial, draft) || file !== null) putDraft(storage, draftId, draft, file !== null);
-  }, [storage, pending, saving, initial, draft, file, draftId]);
+  // Undoing the last edit clears only this form's write. Another tab may
+  // have edited the same recipe since this form last touched storage.
+  const lastWrite = useRef<string | null>(null);
+  const transfer = useRef<{ from: string; raw: string } | null>(null);
+  const clearStoredDraft = useCallback(() => {
+    if (storage && lastWrite.current !== null) clearDraft(storage, draftId, lastWrite.current);
+    lastWrite.current = null;
+  }, [storage, draftId]);
 
-  // An imported image is a URL on someone else's server. Fetch it once, into
-  // the same `file` a picked one lands in, so Save stores it here.
   useEffect(() => {
-    if (importedImageUrl == null || importedImageUrl === "") return;
-    let stale = false;
-    imageFromUrl(importedImageUrl)
-      .then((fetched) => {
-        if (stale) return;
-        setFile(fetched);
-        setFileImported(true);
-      })
-      .catch(() => {
-        // Shown as a warning by `saveNotice` only if a save actually tries it.
-      });
-    return () => {
-      stale = true;
-    };
-  }, [importedImageUrl]);
-
-  /** Forget the stored draft: after a save, a discard, or leaving anyway. */
-  const clearStoredDraft = () => {
-    if (storage) clearDraft(storage, draftId);
-  };
+    if (!storage || pending || saving) return;
+    if (!changed) return clearStoredDraft();
+    const written = putDraft(storage, draftId, draft, picture !== null);
+    if (written === null) return;
+    lastWrite.current = written;
+    // Remove the source only after this tab has a copy and only if the
+    // other tab hasn't changed it since the offer appeared.
+    if (transfer.current) {
+      clearDraft(storage, transfer.current.from, transfer.current.raw);
+      transfer.current = null;
+    }
+  }, [storage, pending, saving, changed, draft, picture, draftId, clearStoredDraft]);
 
   const resumePending = () => {
     if (pending === null) return;
-    // Another tab's draft becomes this tab's: it is written again under this tab's id on the next change.
-    if (storage && pending.from !== draftId) {
-      putDraft(storage, draftId, pending.draft, false);
-      clearDraft(storage, pending.from);
-    }
+    if (pending.from !== draftId) transfer.current = { from: pending.from, raw: pending.raw };
+    else lastWrite.current = pending.raw;
     setDraft(pending.draft);
     setPending(null);
   };
 
   const discardPending = () => {
-    if (storage && pending !== null) clearDraft(storage, pending.from);
-    clearStoredDraft();
+    if (storage && pending !== null) clearDraft(storage, pending.from, pending.raw);
     setPending(null);
   };
 
   const toggleJson = () => {
-    if (json !== null) {
-      setJson(null);
-      setJsonError(null);
-      return;
-    }
-    setJson(draftToJson(draft));
+    setJson(json === null ? draftToJson(draft) : null);
     setJsonError(null);
   };
 
@@ -160,7 +138,7 @@ export function useRecipeForm({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!online) return;
+    if (!online || saving) return;
     const result = validateDraft(draft);
     if (!result.ok) {
       setErrors(result.errors);
@@ -170,35 +148,23 @@ export function useRecipeForm({
     if (continueWith) {
       // Nothing is written here: the draft goes back to the stage that saves it.
       clearStoredDraft();
-      continueWith.onContinue(draft, file, check?.pending ?? {});
+      continueWith.onContinue(draft, picture, check?.pending ?? {});
       return;
     }
     setSaving(true);
-    // A failed image does not fail the save: the document is stored either way and the notice says so.
-    const image: { error: string | null } = { error: null };
     try {
-      const saved = await mutate(async () => {
+      const { slug, imageError } = await mutate(async () => {
         // The stamp the page loaded: a recipe saved elsewhere since is refused ("This recipe changed elsewhere — reload"), and the draft stays stored.
         const recipe = existing
           ? await updateRecipe({ data: { id: existing.id, doc: result.data, expectedUpdatedAt: existing.updatedAt } })
           : await createRecipe({ data: result.data });
-        if (file) {
-          try {
-            await uploadRecipeImage(recipe.id, file);
-          } catch (error) {
-            image.error = messageFrom(error);
-          }
-        }
-        return recipe;
+        return { slug: recipe.slug, imageError: await savePicture(recipe.id, picture) };
       });
       clearStoredDraft();
-      toast(saveNotice({ existing: existing !== undefined, imageError: image.error }));
+      toast(saveNotice({ existing: existing !== undefined, imageError }));
       // The editor's card becomes the recipe (row 273): Back goes where the edit began, not into the editor again.
       // The recipe below is sought at the address it was opened at, since a rename moves it.
-      await returnTo(
-        { to: "/recipes/$slug", params: { slug: saved.slug }, search: {} },
-        existing ? { below: `/recipes/${encodeURIComponent(existing.slug)}` } : undefined
-      );
+      await returnTo({ to: "/recipes/$slug", params: { slug }, search: {} }, existing ? { below: `/recipes/${encodeURIComponent(existing.slug)}` } : undefined);
     } catch (error) {
       toastError(existing ? "Could not save changes" : "Could not create recipe", error);
       setSaving(false);
@@ -212,11 +178,8 @@ export function useRecipeForm({
     setDraft,
     patch,
     errors,
-    file,
-    setFile: (picked: File | null) => {
-      setFile(picked);
-      setFileImported(false);
-    },
+    picture,
+    setPicture,
     saving,
     json,
     setJson,

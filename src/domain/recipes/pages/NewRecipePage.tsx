@@ -4,6 +4,7 @@ import { recipeByName, recipeBySource } from "../../../api/rpc/recipes";
 import { Page, PageHeader } from "../../../components/Page";
 import { useLayout } from "../../../lib/useLayout";
 import { DiscardImportDialog } from "../components/editor/DiscardImport";
+import { importPicture, type RecipePicture } from "../components/editor/importedImage";
 import { RecipeForm } from "../components/editor/RecipeForm";
 import { ImportSteps } from "../components/new/ImportSteps";
 import { ImportStyle } from "../components/new/ImportStyle";
@@ -20,7 +21,7 @@ const route = getRouteApi("/recipes/new");
  * picked there, and which stage it is on. `version` remounts Check on a return
  * from Style, so the form opens on the draft as it was handed on.
  */
-type Imported = { check: ImportedCheck; draft: RecipeDraft; pending: PendingLines; file: File | null; stage: "check" | "style"; version: number };
+type Imported = { check: ImportedCheck; draft: RecipeDraft; pending: PendingLines; picture: RecipePicture; stage: "check" | "style"; version: number };
 
 export function NewRecipePage() {
   const { units, tags, aiAvailable } = route.useLoaderData();
@@ -57,8 +58,7 @@ export function NewRecipePage() {
         <PageHeader title={imported.draft.name.trim() || "New recipe"} actions={<ImportSteps current="Style" model compact />} />
         <ImportStyle
           draft={imported.draft}
-          imageUrl={imported.check.imageUrl}
-          file={imported.file}
+          picture={imported.picture}
           onBack={() => setImported({ ...imported, stage: "check", version: imported.version + 1 })}
           onCancel={discard}
         />
@@ -75,7 +75,7 @@ export function NewRecipePage() {
         initial={imported.draft}
         units={units}
         tags={tags}
-        importedImageUrl={imported.check.imageUrl}
+        initialPicture={imported.picture}
         isImport
         importCheck={{
           pending: imported.pending,
@@ -89,7 +89,7 @@ export function NewRecipePage() {
           aiAvailable
             ? {
                 label: "Continue",
-                onContinue: (draft, file, pending) => setImported({ ...imported, draft, pending, file: file ?? imported.file, stage: "style" }),
+                onContinue: (draft, picture, pending) => setImported({ ...imported, draft, pending, picture, stage: "style" }),
                 onBack: () => setLeaving(true),
               }
             : undefined
@@ -136,7 +136,9 @@ export function NewRecipePage() {
         initialUrl={url ?? null}
         aiAvailable={aiAvailable}
         onChoose={choose}
-        onDraft={(check) => setImported({ check, draft: check.draft, pending: check.pending, file: null, stage: "check", version: 0 })}
+        onDraft={(check) =>
+          setImported({ check, draft: check.draft, pending: check.pending, picture: importPicture(check.imageUrl), stage: "check", version: 0 })
+        }
         findDuplicate={findDuplicateBySource}
         findDuplicateByName={findDuplicateByName}
       />

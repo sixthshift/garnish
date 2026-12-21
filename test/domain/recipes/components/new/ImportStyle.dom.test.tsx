@@ -20,7 +20,7 @@ vi.mock("../../../../../src/api/rpc/style", () => ({ listStyleRules: vi.fn(async
 
 async function renderStage(draft: ReturnType<typeof emptyDraft>, onCancel: () => void, onBack: () => void = () => {}) {
   const rootRoute = createRootRoute({
-    component: () => <ImportStyle draft={draft} imageUrl={null} file={null} onBack={onBack} onCancel={onCancel} />,
+    component: () => <ImportStyle draft={draft} picture={null} onBack={onBack} onCancel={onCancel} />,
   });
   const router = createRouter({ routeTree: rootRoute, history: createMemoryHistory({ initialEntries: ["/"] }) });
   await router.load();

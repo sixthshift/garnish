@@ -5,6 +5,8 @@ import { type ParsedRecipeInput, recipeInputSchema } from "../recipe";
 
 /** A draft as it comes back off the storage: the parsed document, when it was written, and whether an image had been picked. */
 export type StoredDraft = {
+  /** Exact storage value, so a later write from another tab survives cleanup. */
+  raw: string;
   draft: ParsedRecipeInput;
   savedAt: string;
   hadImage: boolean;
@@ -86,8 +88,9 @@ export function findNewDraft(storage: ListableStorage, ownId: string): { id: str
  */
 export function getDraft(storage: RemovableStorage, recipeId?: string | null): StoredDraft | null {
   let parsed: unknown;
+  let raw: string | null;
   try {
-    const raw = storage.getItem(draftKey(recipeId));
+    raw = storage.getItem(draftKey(recipeId));
     if (raw == null) return null;
     parsed = JSON.parse(raw);
   } catch {
@@ -100,13 +103,13 @@ export function getDraft(storage: RemovableStorage, recipeId?: string | null): S
   // stored object parses straight back into the document.
   const result = recipeInputSchema.safeParse(parsed);
   if (!result.success) return null;
-  return { draft: result.data, savedAt, hadImage: hadImage === true };
+  return { raw, draft: result.data, savedAt, hadImage: hadImage === true };
 }
 
 /**
  * Write `draft` as the stored draft for `recipeId`. `savedAt` is injectable so
  * the write is a pure function of its arguments. A throwing storage (full,
- * disabled, private mode) just means the draft does not survive.
+ * disabled, private mode) returns null. The exact value identifies our write.
  */
 export function putDraft(
   storage: RemovableStorage,
@@ -114,17 +117,20 @@ export function putDraft(
   draft: unknown,
   hadImage: boolean,
   savedAt: string = new Date().toISOString()
-): void {
+): string | null {
   try {
-    storage.setItem(draftKey(recipeId), JSON.stringify({ ...(draft as object), savedAt, hadImage }));
+    const value = JSON.stringify({ ...(draft as object), savedAt, hadImage });
+    storage.setItem(draftKey(recipeId), value);
+    return value;
   } catch {
-    // ignored: see above
+    return null;
   }
 }
 
 /** Forget the stored draft for `recipeId`. Called on a save and on a confirmed discard. */
-export function clearDraft(storage: RemovableStorage, recipeId?: string | null): void {
+export function clearDraft(storage: RemovableStorage, recipeId?: string | null, expected?: string): void {
   try {
+    if (expected !== undefined && storage.getItem(draftKey(recipeId)) !== expected) return;
     storage.removeItem(draftKey(recipeId));
   } catch {
     // ignored: a storage that cannot be written to has nothing in it either

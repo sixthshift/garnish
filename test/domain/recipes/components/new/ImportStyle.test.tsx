@@ -38,7 +38,7 @@ describe("ImportSteps", () => {
 
 describe("ImportStyle", () => {
   test("a draft that does not validate is sent back to Check rather than restyled", async () => {
-    const html = await renderWithRouter(() => <ImportStyle draft={emptyDraft()} imageUrl={null} file={null} onBack={() => {}} onCancel={() => {}} />);
+    const html = await renderWithRouter(() => <ImportStyle draft={emptyDraft()} picture={null} onBack={() => {}} onCancel={() => {}} />);
     expect(html).toContain('data-testid="import-style-invalid"');
     expect(html).toContain("Back to Check");
     expect(html).not.toContain('data-testid="style-space"');
@@ -48,7 +48,7 @@ describe("ImportStyle", () => {
     const draft = draftFromInput(
       recipeInputSchema.parse({ name: "Kung pao chicken", parts: [{ name: "", ingredients: [], steps: [{ text: "Toast the peanuts." }] }] })
     );
-    const html = await renderWithRouter(() => <ImportStyle draft={draft} imageUrl={null} file={null} onBack={() => {}} onCancel={() => {}} />);
+    const html = await renderWithRouter(() => <ImportStyle draft={draft} picture={null} onBack={() => {}} onCancel={() => {}} />);
     expect(html).toContain('data-testid="style-space"');
     expect(html).toContain("Save in house style");
     expect(html).toContain(">Back<");

@@ -25,9 +25,6 @@ vi.mock("../../../../../src/api/rpc/foods", async (importOriginal) => ({
   listFoods: vi.fn(async () => []),
   findOrCreateFood: rpc.findOrCreateFood,
 }));
-vi.mock("../../../../../src/domain/recipes/components/editor/importedImage", () => ({
-  imageFromUrl: vi.fn(async () => new File(["jpeg"], "tart.jpg", { type: "image/jpeg" })),
-}));
 vi.mock("../../../../../src/api/rpc/units", async (importOriginal) => ({ ...(await importOriginal<object>()), findOrCreateUnit: rpc.findOrCreateUnit }));
 
 beforeEach(() => {
@@ -165,11 +162,46 @@ test("the page's own picture, fetched on arrival, is not an unsaved change", asy
   const { draft, pending } = opened();
   const check = { pending, note: null, duplicate: null, onBack: () => {} };
   await renderInRouter(
-    <RecipeForm initial={draft} units={[gram]} tags={[]} storage={memory()} isImport importCheck={check} importedImageUrl="https://recipes.example/tart.jpg" />
+    <RecipeForm
+      initial={draft}
+      units={[gram]}
+      tags={[]}
+      storage={memory()}
+      isImport
+      importCheck={check}
+      initialPicture={{ url: SOURCE, download: Promise.resolve(new File(["jpeg"], "tart.jpg", { type: "image/jpeg" })) }}
+    />
   );
   await screen.findByTestId("import-check");
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(screen.queryByText("Unsaved changes")).not.toBeInTheDocument();
   await userEvent.setup().type(screen.getByRole("textbox", { name: /^Name/ }), "!");
   expect((await screen.findAllByText("Unsaved changes")).length).toBeGreaterThan(0);
+});
+
+test.each(["replace", "remove"])("a late download cannot undo a photo choice on Check: %s", async (action) => {
+  const user = userEvent.setup();
+  const { draft, pending } = opened();
+  const check = { pending, note: null, duplicate: null, onBack: vi.fn() };
+  const onContinue = vi.fn();
+  const remote = Promise.withResolvers<File>();
+  const picked = new File(["mine"], "picked.jpg", { type: "image/jpeg" });
+  await renderInRouter(
+    <RecipeForm
+      initial={draft}
+      units={[gram]}
+      tags={[]}
+      storage={memory()}
+      isImport
+      importCheck={check}
+      initialPicture={{ url: SOURCE, download: remote.promise }}
+      continueWith={{ label: "Continue", onContinue, onBack: check.onBack }}
+    />
+  );
+  if (action === "remove") await user.click(screen.getByRole("button", { name: "Remove image" }));
+  else await user.upload(document.querySelector<HTMLInputElement>('input[type="file"]')!, picked);
+  remote.resolve(new File(["remote"], "original.jpg", { type: "image/jpeg" }));
+  await user.click(screen.getAllByRole("button", { name: "Continue" })[0]!);
+  await waitFor(() => expect(onContinue).toHaveBeenCalledOnce());
+  expect(onContinue.mock.calls[0]![1]).toBe(action === "remove" ? null : picked);
 });

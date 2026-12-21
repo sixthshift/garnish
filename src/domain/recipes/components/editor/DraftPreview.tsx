@@ -10,6 +10,7 @@ import { formatIngredient, inflectIngredient, yieldLine } from "../../ingredient
 import { alternativeText, type Ingredient, type Part, type Step } from "../../recipe";
 import { StatIcon } from "../recipe/StatIcon";
 import { timeStats } from "../recipe/timeStats";
+import type { RecipePicture } from "./importedImage";
 
 export type DraftPreviewProps = {
   draft: RecipeDraft;
@@ -18,18 +19,29 @@ export type DraftPreviewProps = {
 };
 
 /** The picture as the form has it, as an address an `<img>` can show; a picked file's is let go when it changes. */
-export function usePictureUrl(file: File | null, stored: string | null, imported: string | null | undefined): string | null {
-  const [fileUrl, setFileUrl] = useState<string | null>(null);
+export function usePictureUrl(picture: RecipePicture, stored: string | null): string | null {
+  const [preview, setPreview] = useState<{ picture: RecipePicture; url: string } | null>(null);
   useEffect(() => {
-    if (file === null || typeof URL.createObjectURL !== "function") {
-      setFileUrl(null);
+    if (!picture || typeof URL.createObjectURL !== "function") {
+      setPreview(null);
       return;
     }
-    const url = URL.createObjectURL(file);
-    setFileUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-  return fileUrl ?? recipeImageUrl(stored) ?? (imported || null);
+    let stale = false;
+    let url: string | undefined;
+    const show = (file: File | null) => {
+      if (stale || !file) return;
+      url = URL.createObjectURL(file);
+      setPreview({ picture, url });
+    };
+    if ("download" in picture) void picture.download.then(show);
+    else show(picture);
+    return () => {
+      stale = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [picture]);
+  if (preview?.picture === picture) return preview.url;
+  return recipeImageUrl(stored) ?? (picture && "url" in picture ? picture.url : null);
 }
 
 /**

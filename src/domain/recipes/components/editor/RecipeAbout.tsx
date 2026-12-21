@@ -29,8 +29,8 @@ export type RecipeAboutProps = {
   saving: boolean;
   /** True when editing a stored recipe; a new one autofocuses the name. */
   existing: boolean;
-  /** An image an import found, shown until the fetched file replaces it. */
-  importedImageUrl?: string | null;
+  /** The editor and the phone preview share this image. */
+  previewUrl?: string | null;
   units: readonly Unit[];
   /** The tags that already exist, so a typed name resolves to the stored one. */
   knownTags: readonly Tag[];
@@ -42,12 +42,11 @@ export type RecipeAboutProps = {
 };
 
 /** The photo, edge to edge where the page's is, its buttons on it. */
-export function PhotoField({ draft, saving, importedImageUrl, onPatch, onFile, className }: RecipeAboutProps & { className?: string }) {
+export function PhotoField({ saving, previewUrl, onPatch, onFile, className }: RecipeAboutProps & { className?: string }) {
   return (
     <ImageUpload
       variant="hero"
-      image={draft.image}
-      previewUrl={importedImageUrl}
+      previewUrl={previewUrl}
       disabled={saving}
       className={className}
       onSelect={(chosen) => onFile(chosen)}

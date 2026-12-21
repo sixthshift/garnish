@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { RecipeDraft } from "../../../draft";
 import { RecipeTabs } from "../../mobile/RecipeTabs";
-import { DraftPreview, usePictureUrl } from "../DraftPreview";
+import { DraftPreview } from "../DraftPreview";
 import { ImportCheckCard, type ImportCheckProps, type ImportCheckState } from "../ImportCheck";
 import { NotesEditor } from "../NotesEditor";
 import { IngredientsColumn, MethodColumn } from "../PartsColumns";
@@ -13,7 +13,6 @@ export type PhoneEditorProps = {
   /** The fields' shared props: the draft, its errors, the patches. */
   about: RecipeAboutProps;
   initial: RecipeDraft;
-  file: File | null;
   importCheck?: ImportCheckProps;
   check: ImportCheckState | null;
   /** Showing the recipe as it will be saved rather than the fields (the save bar's Preview). */
@@ -33,10 +32,9 @@ const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
  * bar's Preview swaps the fields for the recipe as it will be saved, keeping
  * them mounted so a half-typed box keeps its words.
  */
-export function PhoneEditor({ about, initial, file, importCheck, check, preview }: PhoneEditorProps) {
-  const { draft, units, errors, saving, onChange, importedImageUrl } = about;
+export function PhoneEditor({ about, initial, importCheck, check, preview }: PhoneEditorProps) {
+  const { draft, units, errors, saving, onChange, previewUrl } = about;
   const [tab, setTab] = useState("ingredients");
-  const image = usePictureUrl(file, draft.image, importedImageUrl);
   const ingredients = draft.parts.reduce((n, part) => n + part.ingredients.length, 0);
   const steps = draft.parts.reduce((n, part) => n + part.steps.length, 0);
 
@@ -80,7 +78,7 @@ export function PhoneEditor({ about, initial, file, importCheck, check, preview 
           <SourceField {...about} />
         </div>
       </div>
-      {preview && <DraftPreview draft={draft} image={image} />}
+      {preview && <DraftPreview draft={draft} image={previewUrl ?? null} />}
     </>
   );
 

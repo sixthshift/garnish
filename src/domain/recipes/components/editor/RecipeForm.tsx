@@ -10,8 +10,10 @@ import type { Tag, Unit } from "../../reference";
 import { SCROLL_COLUMN } from "../desktop/scrollColumn";
 import { DiscardImportDialog } from "./DiscardImport";
 import { DraftNotice } from "./DraftNotice";
+import { usePictureUrl } from "./DraftPreview";
 import { EditorColumns } from "./desktop/EditorColumns";
 import { ImportCheckCard, ImportCheckContext, type ImportCheckProps, PastedTextContext } from "./ImportCheck";
+import type { RecipePicture } from "./importedImage";
 import { PhoneEditor } from "./mobile/PhoneEditor";
 import { IngredientsColumn, MethodColumn } from "./PartsColumns";
 import { AboutColumn, type RecipeAboutProps } from "./RecipeAbout";
@@ -23,7 +25,7 @@ import { useRecipeForm } from "./useRecipeForm";
 export type ContinueWith = {
   label: string;
   /** The draft as checked, a picture picked here, and the lines Check still asks about, for a return from Style. */
-  onContinue: (draft: RecipeDraft, file: File | null, pending: PendingLines) => void;
+  onContinue: (draft: RecipeDraft, picture: RecipePicture, pending: PendingLines) => void;
   onBack: () => void;
 };
 
@@ -34,9 +36,8 @@ export type RecipeFormProps = {
   /**
    * The stored recipe being edited. Absent for a new recipe. `servings`, when
    * the edit link carried one, is only used to send Cancel back to the same
-   * scale on the view page.
+   * scale on the view page. The loaded timestamp protects against overwriting a newer edit.
    */
-  /** The recipe being edited; `updatedAt` is the stamp it was loaded with, so a save never overwrites a newer one. */
   existing?: { id: string; slug: string; servings?: number; updatedAt?: string };
   /** Override the detected online state (tests). Writes are refused offline; nothing is queued. */
   online?: boolean;
@@ -45,13 +46,8 @@ export type RecipeFormProps = {
    * `localStorage`; tests pass an in-memory one.
    */
   storage?: RemovableStorage;
-  /**
-   * An image an import found, as a remote URL. Shown straight away and
-   * fetched once through `fetchImage`, so it joins the same upload path a
-   * picked file does. A failure is silent: the recipe is worth more than its
-   * picture, and the field is right there to try again with.
-   */
-  importedImageUrl?: string | null;
+  /** The import's picture or the choice made on a previous visit to Check. */
+  initialPicture?: RecipePicture;
   /**
    * Hand the checked draft back instead of saving it: the import's "Edit
    * details", which returns to the Style stage, where Save lives. `label`
@@ -83,7 +79,7 @@ export function RecipeForm({
   tags: knownTags,
   existing,
   online,
-  importedImageUrl,
+  initialPicture,
   storage,
   continueWith,
   isImport = false,
@@ -92,7 +88,7 @@ export function RecipeForm({
   above,
 }: RecipeFormProps) {
   const phone = useLayout() === "mobile";
-  const form = useRecipeForm({ initial, existing, online, importedImageUrl, storage, continueWith, isImport, importCheck });
+  const form = useRecipeForm({ initial, existing, online, initialPicture, storage, continueWith, isImport, importCheck });
   const { draft, errors, saving, dirty, json, blocker } = form;
   const back = continueWith?.onBack ?? importCheck?.onBack;
   const cancelLink = back ? (
@@ -105,17 +101,18 @@ export function RecipeForm({
   const saveLabel = continueWith?.label ?? (existing ? "Save changes" : importCheck ? "Save recipe" : "Create recipe");
 
   const [preview, setPreview] = useState(false);
+  const image = usePictureUrl(form.picture, draft.image);
   const about: RecipeAboutProps = {
     draft,
     errors,
     saving,
     existing: existing !== undefined,
-    importedImageUrl,
+    previewUrl: image,
     units,
     knownTags,
     onPatch: form.patch,
     onChange: form.setDraft,
-    onFile: form.setFile,
+    onFile: form.setPicture,
   };
   const notices = form.pending !== null && <DraftNotice text={form.pending.text} onResume={form.resumePending} onDiscard={form.discardPending} />;
   const toolbar = (
@@ -140,7 +137,7 @@ export function RecipeForm({
     <>
       {toolbar}
       {notices}
-      {jsonView || <PhoneEditor about={about} initial={initial} file={form.file} importCheck={importCheck} check={form.check} preview={preview} />}
+      {jsonView || <PhoneEditor about={about} initial={initial} importCheck={importCheck} check={form.check} preview={preview} />}
       <SaveBar
         label={saveLabel}
         busyLabel="Saving…"

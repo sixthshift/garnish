@@ -95,7 +95,7 @@ const found: ImportedRecipe = {
 const sourceProps = { units: [], onChoose: () => {}, onDraft: () => {}, loadFoods: async () => [], load: async () => found };
 
 test("Back from the Style stage asks before it drops the import", async () => {
-  const stage = await renderStage(<ImportStyle draft={draft} imageUrl={null} file={null} onBack={() => {}} onCancel={() => {}} />);
+  const stage = await renderStage(<ImportStyle draft={draft} picture={null} onBack={() => {}} onCancel={() => {}} />);
   await backAsksThenLeaves(stage, () => screen.getByRole("button", { name: "Back" }));
 });
 

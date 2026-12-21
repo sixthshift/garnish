@@ -3,15 +3,13 @@ import { Message } from "@sixthshift/design-system/message";
 import { toast } from "@sixthshift/design-system/overlay";
 import { useMemo, useState } from "react";
 import { createRecipe } from "../../../../api/rpc/recipes";
-import { messageFrom } from "../../../../lib/errors";
-import { uploadRecipeImage } from "../../../../lib/images";
 import { useMutate } from "../../../../lib/mutate";
 import { useBackStack } from "../../../../lib/useBackStack";
 import { createRestyledRecipe, restyleDraft } from "../../../../server/ai/restyle";
 import { type RecipeDraft, validateDraft } from "../../draft";
 import type { RestyledPart } from "../../style";
 import { DiscardImportDialog, useImportGuard } from "../editor/DiscardImport";
-import { imageFromUrl } from "../editor/importedImage";
+import { type RecipePicture, savePicture } from "../editor/importedImage";
 import { saveNotice } from "../editor/recipeFormText";
 import { StyleSpace } from "../style/StyleSpace";
 import { forSaving } from "../style/styleSession";
@@ -19,10 +17,7 @@ import { forSaving } from "../style/styleSession";
 export type ImportStyleProps = {
   /** The import as Check left it. */
   draft: RecipeDraft;
-  /** The page's picture, when the import found one. */
-  imageUrl: string | null;
-  /** A picture picked on Check, which wins over `imageUrl`. */
-  file: File | null;
+  picture: RecipePicture;
   /** Back to Check, with the draft as it was handed on. */
   onBack: () => void;
   /**
@@ -40,7 +35,7 @@ export type ImportStyleProps = {
  * Save creates it: restyled, with the author's words kept for Restore, or as
  * the author wrote it when nothing was taken.
  */
-export function ImportStyle({ draft, imageUrl, file, onBack, onCancel }: ImportStyleProps) {
+export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStyleProps) {
   const { returnTo } = useBackStack();
   const mutate = useMutate();
   const checked = useMemo(() => validateDraft(draft), [draft]);
@@ -80,22 +75,14 @@ export function ImportStyle({ draft, imageUrl, file, onBack, onCancel }: ImportS
   const doc = checked.data;
 
   const save = async (parts: RestyledPart[] | null) => {
-    // A failed picture does not fail the save: the recipe is stored either way and the notice says so.
-    const image: { error: string | null } = { error: null };
-    const saved = await mutate(async () => {
+    const { slug, imageError } = await mutate(async () => {
       const recipe = parts === null ? await createRecipe({ data: doc }) : await createRestyledRecipe({ data: { doc, parts: forSaving(parts) } });
-      try {
-        const picture = file ?? (imageUrl ? await imageFromUrl(imageUrl) : null);
-        if (picture) await uploadRecipeImage(recipe.id, picture);
-      } catch (cause) {
-        image.error = messageFrom(cause);
-      }
-      return recipe;
+      return { slug: recipe.slug, imageError: await savePicture(recipe.id, picture) };
     });
-    toast(saveNotice({ existing: false, imageError: image.error }));
+    toast(saveNotice({ existing: false, imageError }));
     guard.release();
     // The import's card becomes the recipe (decisions.md row 273): Back leaves it for where the import began.
-    await returnTo({ to: "/recipes/$slug", params: { slug: saved.slug } });
+    await returnTo({ to: "/recipes/$slug", params: { slug } });
   };
 
   return (
