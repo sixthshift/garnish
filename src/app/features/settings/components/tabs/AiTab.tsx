@@ -7,25 +7,12 @@ import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { chooseAiModel, testAiConnection } from "../../../../../api/rpc/ai";
 import { toastError } from "../../../../../lib/toast";
-import {
-  AI_USE_LABELS,
-  type AiStatus,
-  type AiUse,
-  type ConnectionCheck,
-  type OfferedModel,
-  offeredNames,
-  type StatusModel,
-} from "../../../../../server/ai/client";
+import { AI_USE_LABELS, type AiStatus, type AiUse, type ConnectionCheck, type OfferedModel, type StatusModel } from "../../../../../server/ai/client";
 import { useSaved } from "../Saved";
 import { SettingRow, SettingsColumn, SettingsPanel } from "../SettingsPanel";
 
 /** The choice's value for "no model selected": the feature is off until one is. */
 const NOT_SELECTED = "__none__";
-
-/** An offered model as the dropdown names it: with the full id it stands for, when that differs. Pure. */
-export function offeredLabel(offer: OfferedModel): string {
-  return offer.resolvesTo !== undefined && offer.resolvesTo !== offer.name ? `${offer.name} · ${offer.resolvesTo}` : offer.name;
-}
 
 /**
  * The dropdown's options for one use: Not selected, the model selected now
@@ -34,11 +21,11 @@ export function offeredLabel(offer: OfferedModel): string {
  */
 export function modelOptions(row: StatusModel, offered: readonly OfferedModel[] | null): { value: string; label: string }[] {
   const list = offered ?? [];
-  const names = offeredNames(list);
+  const names = list.map((offer) => offer.name);
   return [
     { value: NOT_SELECTED, label: "Not selected" },
     ...(row.model !== null && !names.includes(row.model) ? [{ value: row.model, label: row.model }] : []),
-    ...list.map((offer) => ({ value: offer.name, label: offeredLabel(offer) })),
+    ...list.map((offer) => ({ value: offer.name, label: offer.name })),
   ];
 }
 
@@ -85,14 +72,9 @@ export function connectedTitle(result: Connected): string {
   return result.models.every((row) => row.listed) ? "Connected" : "Connected, but a model is not listed";
 }
 
-/**
- * What a successful check proved, in words. A check that could not prove the
- * credential says the first question will, rather than claiming it works. Pure.
- */
-export function connectedMessage(result: Connected, credential: "key" | "token"): string {
-  const proved = result.credentialProved
-    ? `The ${credential} works`
-    : `The provider starts and picked up the ${credential}; the ${credential} itself is proved by the first import`;
+/** What a successful check proved, in words: the key, and whether each model selected is offered. Pure. */
+export function connectedMessage(result: Connected): string {
+  const proved = "The key works";
   if (result.models.length === 0) return `${proved}. Select a model for each feature below.`;
   return result.models.every((row) => row.listed)
     ? `${proved}, and every model selected is offered.`
@@ -194,7 +176,7 @@ export function AiTab({ status }: { status: AiStatus }) {
       )}
       {result?.ok && (
         <Message intent={result.models.every((row) => row.listed) ? "success" : "warning"} size="sm" title={connectedTitle(result)}>
-          {connectedMessage(result, "key")}
+          {connectedMessage(result)}
         </Message>
       )}
 

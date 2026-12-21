@@ -50,28 +50,15 @@ export type AiRequest = { prompt: string; schema: object; schemaName: string; mo
 /** One configured model and whether the provider lists it. */
 export type CheckedModel = { use: AiUse; model: string; listed: boolean };
 
-/**
- * A model the provider offers, by the name Settings › AI lists, and the full
- * id that name stands for when the provider says (Claude Code's `sonnet` is
- * `claude-sonnet-5`).
- */
-export type OfferedModel = { name: string; resolvesTo?: string };
-
-/** Every name an offered list answers to: each name, and each full id. Pure. */
-export function offeredNames(offered: readonly OfferedModel[]): string[] {
-  return offered.flatMap((model) => (model.resolvesTo && model.resolvesTo !== model.name ? [model.name, model.resolvesTo] : [model.name]));
-}
+/** A model the provider offers, by the name Settings › AI lists. */
+export type OfferedModel = { name: string };
 
 /**
  * Settings' "Test connection": the models each use asks, every model the
- * provider offers, or why the provider could not be reached.
- * `credentialProved` says whether the check itself proved the key or token, or
- * only that the provider starts and offers models — in which case the first
- * question is what proves it.
+ * provider offers, or why the provider could not be reached. The model list is
+ * behind the key, so a check that succeeds has proved it.
  */
-export type ConnectionCheck =
-  | { ok: true; baseUrl: string; credentialProved: boolean; models: CheckedModel[]; offered: OfferedModel[] }
-  | { ok: false; baseUrl: string; message: string };
+export type ConnectionCheck = { ok: true; baseUrl: string; models: CheckedModel[]; offered: OfferedModel[] } | { ok: false; baseUrl: string; message: string };
 
 /**
  * The providers there are, as `AI_PROVIDER` names them: `api`, any

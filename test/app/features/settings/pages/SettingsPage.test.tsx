@@ -254,18 +254,18 @@ describe("AiTab render", () => {
   });
 
   test("a dropdown offers Not selected, then the provider's models, and no default; a selected model it does not list stays", () => {
-    const offered = [{ name: "gemini-flash-latest" }, { name: "sonnet", resolvesTo: "claude-sonnet-5" }];
+    const offered = [{ name: "gemini-flash-latest" }, { name: "gpt-5-mini" }];
     const row = { use: "restyle" as const, model: "gemini-flash-latest" };
     expect(modelOptions(row, offered)).toEqual([
       { value: "__none__", label: "Not selected" },
       { value: "gemini-flash-latest", label: "gemini-flash-latest" },
-      { value: "sonnet", label: "sonnet · claude-sonnet-5" },
+      { value: "gpt-5-mini", label: "gpt-5-mini" },
     ]);
     expect(modelOptions({ ...row, model: "retired-model" }, offered).map((option) => option.value)).toEqual([
       "__none__",
       "retired-model",
       "gemini-flash-latest",
-      "sonnet",
+      "gpt-5-mini",
     ]);
     // Before the list arrives, the model selected is still an option, so the dropdown shows it.
     expect(modelOptions(row, null).map((option) => option.value)).toEqual(["__none__", "gemini-flash-latest"]);
@@ -293,17 +293,13 @@ describe("AiTab render", () => {
     expect(html).toMatch(/<button[^>]*disabled/);
   });
 
-  test("a check that proved the key says it works; one that could not says the first import will", () => {
+  test("a check that succeeded says the key works, and whether every model selected is offered", () => {
     const models = [{ use: "import" as const, model: "haiku", listed: true }];
-    expect(connectedMessage({ ok: true, baseUrl: "x", credentialProved: true, models, offered: [] }, "key")).toBe(
-      "The key works, and every model selected is offered."
+    expect(connectedMessage({ ok: true, baseUrl: "x", models, offered: [] })).toBe("The key works, and every model selected is offered.");
+    expect(connectedMessage({ ok: true, baseUrl: "x", models: [{ ...models[0]!, listed: false }], offered: [] })).toMatch(
+      /^The key works\. A model marked Not listed/
     );
-    const unproved = connectedMessage({ ok: true, baseUrl: "x", credentialProved: false, models, offered: [] }, "token");
-    expect(unproved).toMatch(/picked up the token; the token itself is proved by the first import/);
-    expect(unproved).not.toMatch(/token works/);
-    expect(connectedTitle({ ok: true, baseUrl: "x", credentialProved: false, models: [{ ...models[0]!, listed: false }], offered: [] })).toBe(
-      "Connected, but a model is not listed"
-    );
+    expect(connectedTitle({ ok: true, baseUrl: "x", models: [{ ...models[0]!, listed: false }], offered: [] })).toBe("Connected, but a model is not listed");
   });
 
   test("with no provider it says Not set and why, shows no credential row and no models, and the test is disabled", () => {

@@ -227,7 +227,6 @@ describe("check", () => {
     expect(result).toEqual({
       ok: true,
       baseUrl: "http://llm.lan/v1",
-      credentialProved: true,
       models: [
         { use: "import", model: "m", listed: true },
         { use: "restyle", model: "m", listed: true },

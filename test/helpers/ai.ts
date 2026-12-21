@@ -7,7 +7,7 @@ export type FakeAi = AiClient & { calls: AiRequest[] };
 /** Answers every question with `answer` (or what it returns), recording each request. Configured, with one model for every use. */
 export function fakeAi(answer: string | ((request: AiRequest) => Promise<string>), model = "fake-model"): FakeAi {
   const calls: AiRequest[] = [];
-  const check: ConnectionCheck = { ok: true, baseUrl: "fake://", credentialProved: true, models: [], offered: [] };
+  const check: ConnectionCheck = { ok: true, baseUrl: "fake://", models: [], offered: [] };
   return {
     calls,
     configured: () => true,

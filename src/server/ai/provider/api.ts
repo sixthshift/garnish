@@ -157,7 +157,7 @@ export function apiProvider(fetcher: Fetcher = (url, init) => fetch(url, init)):
       // Named as a model variable would name them, once each, in order.
       const offered = [...new Set(ids.map(modelName))].sort().map((name) => ({ name }));
       // The list is behind the key, so an answer proves it.
-      return { ok: true, baseUrl, credentialProved: true, models: checkModels(ids), offered };
+      return { ok: true, baseUrl, models: checkModels(ids), offered };
     },
 
     // One POST to `${AI_BASE_URL}/chat/completions`, with the deadline enforced by `AbortSignal.timeout` rather than by hope.
