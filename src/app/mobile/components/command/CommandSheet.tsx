@@ -1,8 +1,7 @@
 import { Button } from "@sixthshift/design-system/button";
 import { TextInput } from "@sixthshift/design-system/text-input";
-import { useId, useRef } from "react";
+import { useRef } from "react";
 import { Modal, ModalBody, ModalHeader } from "../../../../components/ui/Modal";
-import { nextSearchIndex } from "../../../../lib/search";
 import { CommandList } from "../../../components/command/CommandList";
 import { useCommands } from "../../../components/command/useCommands";
 
@@ -17,20 +16,8 @@ import { useCommands } from "../../../components/command/useCommands";
  * while the options arrive under it.
  */
 export function CommandSheet({ onClose, today: fixedToday }: { onClose: () => void; today?: string }) {
-  const { today, query, setQuery, options, active, setSelected, run, examples } = useCommands({ onClose, today: fixedToday });
-  const listId = useId();
+  const { inputProps, listProps, setQuery, examples } = useCommands({ onClose, today: fixedToday });
   const input = useRef<HTMLInputElement>(null);
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    const next = nextSearchIndex(active, options.length, event.key);
-    if (next !== null) {
-      event.preventDefault();
-      setSelected(next);
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      void run(options[active]);
-    }
-  };
 
   return (
     // No close button, as the mockup's sheet has none: the sheet's focus
@@ -41,22 +28,7 @@ export function CommandSheet({ onClose, today: fixedToday }: { onClose: () => vo
     <Modal size="md" align="top" className="narrow:h-[92dvh]" onOpenChange={(open) => !open && onClose()}>
       <ModalHeader className="pb-3">Plan, add or find</ModalHeader>
       <div className="flex flex-col gap-3 px-6 pb-2">
-        <TextInput
-          ref={input}
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={listId}
-          aria-activedescendant={options.length > 0 ? `${listId}-${active}` : undefined}
-          aria-label="Search, plan or add"
-          placeholder="“ragu tue”, “milk”, “settings”…"
-          autoComplete="off"
-          spellCheck={false}
-          enterKeyHint="go"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={onKeyDown}
-          className="h-12 text-base"
-        />
+        <TextInput ref={input} {...inputProps} placeholder="“ragu tue”, “milk”, “settings”…" enterKeyHint="go" className="h-12 text-base" />
         <fieldset aria-label="Examples" className="flex flex-wrap gap-1.5">
           {examples.map((example) => (
             <Button
@@ -76,17 +48,7 @@ export function CommandSheet({ onClose, today: fixedToday }: { onClose: () => vo
       </div>
       {/* Clear of the home indicator, as the plan's add sheet is. */}
       <ModalBody className="flex flex-col gap-2 px-4">
-        <CommandList
-          id={listId}
-          options={options}
-          active={active}
-          query={query}
-          today={today}
-          onHover={setSelected}
-          onChoose={(option) => void run(option)}
-          itemClassName="min-h-12 text-base"
-          wrap
-        />
+        <CommandList {...listProps} itemClassName="min-h-12 text-base" wrap />
         <p className="px-2.5 text-sm text-fg-subtle">
           End with a day to plan it. Anything else goes on the shopping list, or start with “jot” to put it in the notebook.
         </p>

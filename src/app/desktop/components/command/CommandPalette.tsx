@@ -1,6 +1,5 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Modal } from "../../../../components/ui/Modal";
-import { nextSearchIndex } from "../../../../lib/search";
 import { CommandList } from "../../../components/command/CommandList";
 import { useCommands } from "../../../components/command/useCommands";
 import { Kbd, SearchIcon } from "./Kbd";
@@ -14,8 +13,8 @@ import { Kbd, SearchIcon } from "./Kbd";
  * the arrows move the highlight, Enter does it, Esc (the Modal's) closes it.
  */
 export function CommandPalette({ onClose, today: fixedToday }: { onClose: () => void; today?: string }) {
-  const { today, query, setQuery, options, active, setSelected, run } = useCommands({ onClose, today: fixedToday });
-  const listId = useId();
+  const { inputProps, listProps } = useCommands({ onClose, today: fixedToday });
+  const { id: listId, active } = listProps;
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => input.current?.focus(), []);
@@ -23,17 +22,6 @@ export function CommandPalette({ onClose, today: fixedToday }: { onClose: () => 
   useEffect(() => {
     document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: "nearest" });
   }, [listId, active]);
-
-  const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    const next = nextSearchIndex(active, options.length, event.key);
-    if (next !== null) {
-      event.preventDefault();
-      setSelected(next);
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      void run(options[active]);
-    }
-  };
 
   return (
     <Modal
@@ -48,31 +36,13 @@ export function CommandPalette({ onClose, today: fixedToday }: { onClose: () => 
         </span>
         <input
           ref={input}
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={listId}
-          aria-activedescendant={options.length > 0 ? `${listId}-${active}` : undefined}
-          aria-label="Search, plan or add"
+          {...inputProps}
           placeholder="Try “ragu tue”, “milk” or “plan”"
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={onKeyDown}
           className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-fg-subtle focus-visible:ring-0 focus-visible:ring-offset-0"
         />
         <Kbd>Esc</Kbd>
       </div>
-      <CommandList
-        id={listId}
-        options={options}
-        active={active}
-        query={query}
-        today={today}
-        onHover={setSelected}
-        onChoose={(option) => void run(option)}
-        className="max-h-[27.5rem] overflow-y-auto p-2"
-      />
+      <CommandList {...listProps} className="max-h-[27.5rem] overflow-y-auto p-2" />
       <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-border-normal bg-bg-subtle px-4 py-2.5 text-xs text-fg-subtle">
         <span>
           <Kbd>↑</Kbd> <Kbd>↓</Kbd> choose

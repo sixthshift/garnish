@@ -1,13 +1,13 @@
 import { toast } from "@sixthshift/design-system/overlay";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { addPlanEntry, listPlanWeek } from "../../../api/rpc/plan";
 import { listRecipes } from "../../../api/rpc/recipes";
 import { addShoppingItems } from "../../../api/rpc/shopping";
 import { newNote, notebookQueue, sendNotebookChange } from "../../../domain/notebook/components/notebookQueue";
 import { dayName, nextMonday, type PlanDay, todayIso, weekMonday } from "../../../domain/plan/plan";
 import { useMutate } from "../../../lib/mutate";
-import { clampSelection } from "../../../lib/search";
+import { clampSelection, nextSearchIndex } from "../../../lib/search";
 import { toastError } from "../../../lib/toast";
 import { useBackStack } from "../../../lib/useBackStack";
 import { navItems } from "../layout/Nav";
@@ -135,5 +135,28 @@ export function useCommands({ onClose, today: fixedToday }: { onClose: () => voi
     }
   };
 
-  return { today, query, setQuery, options, active, setSelected, run, examples };
+  const listId = useId();
+  const inputProps = {
+    role: "combobox",
+    "aria-expanded": true,
+    "aria-controls": listId,
+    "aria-activedescendant": options.length > 0 ? `${listId}-${active}` : undefined,
+    "aria-label": "Search, plan or add",
+    autoComplete: "off",
+    spellCheck: false,
+    value: query,
+    onChange: (event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.target.value),
+    onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+      const next = nextSearchIndex(active, options.length, event.key);
+      if (next !== null) {
+        event.preventDefault();
+        setSelected(next);
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        void run(options[active]);
+      }
+    },
+  };
+  const listProps = { id: listId, options, active, query, today, onHover: setSelected, onChoose: (option: CommandOption) => void run(option) };
+  return { inputProps, listProps, setQuery, examples };
 }
