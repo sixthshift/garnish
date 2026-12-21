@@ -24,13 +24,13 @@ const food = (name: string, pluralName: string | null = null): FoodRow => ({
   skipShopping: false,
   conversions: [],
 });
-const units = DEFAULT_UNITS.map((unit) => ({ ...unit, id: crypto.randomUUID() }));
+const units = DEFAULT_UNITS.map((unit) => ({ name: unit.name, pluralName: unit.pluralName ?? null, abbreviation: unit.abbreviation ?? "" }));
 const vocabulary = { units, foods: [food("soy sauce"), food("sesame oil"), food("rice"), food("egg", "eggs"), food("pea", "peas")] };
 
 /** A model that records each question and answers nothing usable: a road that reaches it has asked one question too many. */
 function recordingModel(): Ports["model"] & { calls: ModelRequest[] } {
   const calls: ModelRequest[] = [];
-  const run = (async (request: ModelRequest) => {
+  const run = (async (request: ModelRequest): Promise<string> => {
     calls.push(request);
     throw new Error("the model was asked");
   }) as Ports["model"] & { calls: ModelRequest[] };
