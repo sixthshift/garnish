@@ -48,19 +48,17 @@ The household's restyle prompt is meant to need no edits, and the facts check is
 
 ## Choosing the provider and the model
 
-`AI_PROVIDER` decides how Garnish reaches a model, and nothing else does. It has two values and no default: `api`, for any model API that speaks the OpenAI request format, and `claude-code`, for Claude Code on a Claude subscription. Each reads only its own variables, so an environment holding both a key and a token is not ambiguous. Unset, or set to anything else, there is no AI, and Settings › AI says why. There is no default because a deployment should say in one deliberate line which AI it uses and where its recipes go.
+`AI_PROVIDER` decides how Garnish reaches a model, and nothing else does. It has one value and no default: `api`, for any model API that speaks the OpenAI request format, reached with `AI_API_KEY` at `AI_BASE_URL`. Unset, or set to anything else, there is no AI, and Settings › AI says why. A Claude subscription can't be used directly; Claude is reachable through a gateway that speaks the OpenAI format. There is no default because a deployment should say in one deliberate line which AI it uses and where its recipes go.
 
 The server reads these variables on every call, so a change to the server process's own environment applies to the next question. A container's environment is fixed when Docker creates the container, so after editing `.env` or `docker-compose.yml`, run `docker compose up -d` ([Turn on AI](../guides/turn-on-ai.md) has the steps).
 
 Each use has its own model, chosen in Settings › AI from the list the connection check found, and nowhere else. Each starts on **Not selected**, because Garnish can't know which of an unknown provider's models answer well. Asked with no model selected, a use stops before anything is sent, with *No Restyle model is selected. Choose one in Settings › AI.* The model choices, like the provider and its credential, are server settings: a backup leaves them out, and a restore keeps them. Sorting an import, reading a paste and saying what a dish is all use the **Recipe import** model.
 
-The `claude-code` provider runs an agent, so Garnish locks it down. Claude Code can read files and run commands, and the text it is asked about comes from web pages nobody in the household wrote. Each question runs one session with no tools, no settings or instruction files read from anywhere, no MCP servers, thinking off, nothing saved, and an empty working folder of its own.
-
-The connection test, **Test connection** in Settings › AI, spends nothing. For `api`, Garnish asks for the provider's model list, which sits behind the key, so an answer proves the key, the address and which models exist. For `claude-code`, it starts a session and asks for the account and models without sending a prompt. That proves the binary starts and found the token, but not that the token is good. The first real question proves that.
+The connection test, **Test connection** in Settings › AI, spends nothing. Garnish asks for the provider's model list, which sits behind the key, so an answer proves the key, the address and which models exist.
 
 ## When does a screen offer a model?
 
-Each time a screen that could offer a model-backed action opens, it asks the server whether a provider is chosen and has its key or token. That question doesn't look at the model choices, so with a provider and no model selected, the action is offered and then says which model to choose.
+Each time a screen that could offer a model-backed action opens, it asks the server whether a provider is chosen and has its key. That question doesn't look at the model choices, so with a provider and no model selected, the action is offered and then says which model to choose.
 
 | Screen | With a provider | Without |
 |---|---|---|

@@ -7,10 +7,9 @@ The model layer: the client, the providers and their variables, the uses with th
 - **The client.** `AiClient` (`src/server/ai/client.ts`): `configured()`, `model(use)`, `status()`, `check()`, `ask({ prompt, schema, schemaName, model, timeoutMs })`. A use never learns the provider. Failures are `AiError` of kind `unavailable`, `timeout`, `failed` or `malformed`, whose message is what the screen shows. The server's client is the default export of `src/server/ai/provider/index.ts`, wrapped in `withDiagnostics`: a stdout line per answer with provider, model, schema name, seconds and answer length; failures to `diagnostic_event`; never the prompt or the answer.
 - **`AI_PROVIDER`**, no default.
   - `api` (`provider/api.ts`) reads `AI_API_KEY` and `AI_BASE_URL`, which defaults to Gemini's OpenAI-compatible endpoint (`DEFAULT_AI_BASE_URL`). One `chat/completions` POST per question: the prompt as one user turn, strict `json_schema`, `temperature: 0`.
-  - `claude-code` (`provider/claudeCode.ts`) reads `CLAUDE_CODE_OAUTH_TOKEN` (and `CLAUDE_CODE_EXECUTABLE`, set in the image). One Agent SDK session per question, locked down by `lockedSettings`: no tools, settings sources or MCP servers, `persistSession: false`, thinking off, its own working and config folders under the OS temp folder.
-  - Each provider reads only its own variables. Unset or any other value is `noProvider`: never configured, with the reason shown in Settings › AI.
+  - Unset or any other value is `noProvider`: never configured, with the reason shown in Settings › AI. `claude-code`, removed in December 2026, has its own reason, naming what to set instead (`providerChoice`).
 - **Read per call.** `serverClient` reads the variables on every call, so a change to the process's environment needs no restart. A container's environment is fixed when the container is created: after editing `.env` or `docker-compose.yml`, run `docker compose up -d`.
-- **The connection check** sends no prompt and spends no tokens; 10 s (`CHECK_TIMEOUT_MS`, `CLAUDE_CODE_CHECK_TIMEOUT_MS`). `api` lists `${AI_BASE_URL}/models`, which proves the key. `claude-code` asks a session for its account and models, which proves the binary starts and picked up the token, not that the token is valid (`credentialProved: false`).
+- **The connection check** sends no prompt and spends no tokens; 10 s (`CHECK_TIMEOUT_MS`). It lists `${AI_BASE_URL}/models`, which sits behind the key, so a success proves the key.
 
 ## Uses
 

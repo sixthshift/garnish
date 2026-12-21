@@ -122,7 +122,7 @@ bun run restore garnish-backup-20261007-091500.zip
 
 ## AI while developing
 
-`bun run dev` loads `.env`, so the AI is configured there exactly as [AI configuration](../reference/configuration.md#ai) describes for a deployment: `AI_PROVIDER` and that provider's variables. With `AI_PROVIDER=claude-code`, the `claude` binary is the one the Agent SDK installed in `node_modules`. The image instead copies it to `/usr/local/bin/claude` and names it with `CLAUDE_CODE_EXECUTABLE`, which can point anywhere else too.
+`bun run dev` loads `.env`, so the AI is configured there exactly as [AI configuration](../reference/configuration.md#ai) describes for a deployment: `AI_PROVIDER=api`, `AI_API_KEY` and, for anything but Gemini, `AI_BASE_URL`. A `.env` still saying `AI_PROVIDER=claude-code` turns the AI off, and Settings › AI says what to set instead.
 
 ### Trying the AI on real recipes
 

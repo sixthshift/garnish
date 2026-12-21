@@ -28,7 +28,7 @@ The release commit is marked `[skip ci]` so that it doesn't start the workflow a
 
 ## The image holds the built program and two helpers
 
-The image is built in two stages. The first installs the dependencies and builds the app. The second starts from Bun's slim Debian image and copies in only the built program, plus two programs the app may call: the `claude` binary, for the Claude Code AI provider, and a headless Chromium, which the import uses for a recipe page that refuses a plain download or draws its recipe with JavaScript. The database migrations are compiled into the built program, so the image needs no source tree.
+The image is built in two stages. The first installs the dependencies and builds the app. The second starts from Bun's slim Debian image and copies in only the built program, plus one program the app may call: a headless Chromium, which the import uses for a recipe page that refuses a plain download or draws its recipe with JavaScript. The database migrations are compiled into the built program, so the image needs no source tree.
 
 The build records the commit it came from beside the version number, and Settings, every error screen and the health check show both. A build of a fix that hasn't been released yet carries the same version number as the last release, so the number alone can't say whether the fix is in what's running. The commit can. The image is built without the repository's history, so the workflow passes the commit in. It is the commit that was pushed, one step before the release commit the tag points at, with the same code.
 

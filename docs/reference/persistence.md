@@ -54,8 +54,8 @@ Everything Docker is in `docker/`. The compose file there is the canonical way t
 
 `docker/Dockerfile`, built with the repository root as context. `test/docker/dockerfile.test.ts` holds its contract.
 
-- Build stage, `oven/bun:1.4.2`: `bun install --frozen-lockfile`, then copies the `claude` binary from `@anthropic-ai/claude-agent-sdk-linux-*` (glibc, not musl) to `/usr/local/bin/claude`, then `bun run build`. `GARNISH_COMMIT` is an `ARG`/`ENV` declared after the install, so a new commit keeps the install layer cached.
-- Runtime stage, `oven/bun:1.4.2-slim`: `.output/`, `/usr/local/bin/claude`, and `chromium-headless-shell` from apt (about 200 MB). The Bun version must match `.devcontainer/Dockerfile` and be 1.4 or newer.
+- Build stage, `oven/bun:1.4.2`: `bun install --frozen-lockfile`, then `bun run build`. `GARNISH_COMMIT` is an `ARG`/`ENV` declared after the install, so a new commit keeps the install layer cached.
+- Runtime stage, `oven/bun:1.4.2-slim`: `.output/` and `chromium-headless-shell` from apt (about 200 MB). The Bun version must match `.devcontainer/Dockerfile` and be 1.4 or newer.
 - `VOLUME /data`, `EXPOSE 9988`, `CMD ["bun", "run", ".output/server/index.mjs"]`. Runs as root.
 - `HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3`, fetching `/api/health` with Bun itself, since the slim image has no curl. Docker marks the container unhealthy but doesn't restart it.
 - `docker/Dockerfile.dockerignore`, which BuildKit reads because it's named after the Dockerfile, leaves out `node_modules`, `.output`, `data`, `.git`, `test`, `docs`, `src/db/dev`, `.nitro`, `.tanstack`, `.vite`, `.devcontainer`, `*.db` files and their sidecars, `docker` and `.github`.

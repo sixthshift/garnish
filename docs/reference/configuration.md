@@ -13,7 +13,7 @@ Compose's variables choose the image and the data folder. Docker Compose reads t
 The two compose files differ:
 
 - The [installation example](../getting-started/install.md) passes only `DATA_DIR`. Add any other variable to its `environment:` section yourself.
-- The repository's `docker/docker-compose.yml` already passes `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `CLAUDE_CODE_OAUTH_TOKEN`, `PUSH_CONTACT` and `GARNISH_PUBLIC_URL` through from your shell or `.env`. With that file, set them in `.env` alone.
+- The repository's `docker/docker-compose.yml` already passes `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `PUSH_CONTACT` and `GARNISH_PUBLIC_URL` through from your shell or `.env`. With that file, set them in `.env` alone.
 
 To keep a key out of `docker-compose.yml`, put it in `.env` as `AI_API_KEY=your-key` and write `AI_API_KEY: ${AI_API_KEY}` under `environment:`. Compose fills it in.
 
@@ -24,15 +24,12 @@ All of these go under `environment:` in `docker-compose.yml`, or in `.env` when 
 | Variable | Default | What it does |
 |---|---|---|
 | `DATA_DIR` | `/data` in the image, `./data` outside it | Where the database, `images/` and `backups/` live inside the container. Leave it at `/data`, which the volume maps to the data folder. |
-| `AI_PROVIDER` | unset: no AI | `api` or `claude-code`. Any other value turns the AI off, and Settings › AI says why. See [AI](#ai). |
+| `AI_PROVIDER` | unset: no AI | `api`, the only provider. Any other value turns the AI off, and Settings › AI says why. `claude-code`, no longer offered, gets its own message saying what to set instead. See [AI](#ai). |
 | `AI_API_KEY` | unset | The key for `AI_PROVIDER=api`. Without it, the AI is off. |
 | `AI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai`, Google Gemini's OpenAI-compatible address | The model API's address for `AI_PROVIDER=api`. |
-| `CLAUDE_CODE_OAUTH_TOKEN` | unset | The token for `AI_PROVIDER=claude-code`, printed by `claude setup-token`. |
 | `GARNISH_PUBLIC_URL` | unset: each request's own address | Pins the MCP connector to one https origin, such as `https://garnish.example.com`. Once set, every MCP client has to use that address, including clients at home. See [MCP](#mcp). |
 | `CHROMIUM_PATH` | `/usr/bin/chromium-headless-shell`, which the image has | The headless browser an import falls back to when a site refuses a plain fetch. A path where no browser exists turns the fallback off. |
 | `PUSH_CONTACT` | `https://github.com/sixthshift/garnish` | The `mailto:` or `https:` address that phone push services see for timer alerts. |
-
-Each AI provider reads only its own variables, so both sets can be present and `AI_PROVIDER` alone decides.
 
 ## Set by the image
 
@@ -45,7 +42,6 @@ Each AI provider reads only its own variables, so both sets can be present and `
 | `HOST` | `0.0.0.0` | Listens on every network the container has, not only its own loopback. |
 | `NODE_ENV` | `production` | Marks a production server. `bun run dev:seed`, which wipes the database, refuses to run under it. |
 | `BUN_JSC_useJIT` | `0` | Turns off Bun's just-in-time compiler, which roughly halves the server's memory ([why](../design/shipping.md#the-jit-is-off)). |
-| `CLAUDE_CODE_EXECUTABLE` | `/usr/local/bin/claude` | Where the `claude-code` provider finds the Claude Code program the image carries. |
 | `CHROMIUM_PATH` | `/usr/bin/chromium-headless-shell` | As above. |
 
 ## Compose's variables
@@ -59,9 +55,9 @@ These go in your shell or in `.env` beside `docker-compose.yml`, never under `en
 
 ## AI
 
-`AI_PROVIDER` has no default. `api` reaches any model API that accepts OpenAI-style chat requests, using `AI_API_KEY` and `AI_BASE_URL`. `claude-code` uses a Claude subscription through Claude Code, using `CLAUDE_CODE_OAUTH_TOKEN`. The model for each use is chosen in Settings › AI, not by a variable.
+`AI_PROVIDER` has no default. `api`, its one value, reaches any model API that accepts OpenAI-style chat requests, using `AI_API_KEY` and `AI_BASE_URL`. A Claude subscription can't be used directly: to use Claude, set `AI_BASE_URL` to an OpenAI-compatible gateway that offers it, with that gateway's key. The model for each use is chosen in Settings › AI, not by a variable.
 
-Choosing a provider, setting it up and checking that it answers are in [Turn on AI](../guides/turn-on-ai.md), which also lists what each use sends to the provider. Timeouts and the details of each provider are in the [AI reference](ai.md).
+Choosing a provider, setting it up and checking that it answers are in [Turn on AI](../guides/turn-on-ai.md), which also lists what each use sends to the provider. Timeouts and the provider's details are in the [AI reference](ai.md).
 
 ## MCP
 
