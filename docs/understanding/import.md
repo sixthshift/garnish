@@ -110,7 +110,7 @@ Every way in ends on the same Check, except two that save with nobody reviewing:
 
 ### Paste the recipe
 
-If the pasted text is a page's HTML (someone used view-source on a site that blocks the fetch), it goes through the same rules as a fetched page. With a model, the sort and the check then run on the server straight away. Plain prose can only be read by a model, with no anchor: it is asked to copy lines verbatim and never invent a line, a time or a quantity, but there is nothing to check its answer against. Check, where every line is in front of the household, is the safeguard. With no model, prose isn't sent anywhere. Check opens on an empty recipe with the pasted text in the ingredient box.
+If the pasted text is a page's HTML (someone used view-source on a site that blocks the fetch), it is read exactly as a fetched page is: the same rules, the page's own groups, the model's sort with its check, **Skip**, and the same note on Check when the sort doesn't land. Markup the rules can make nothing of is read by the model, with no anchor. Plain prose can only be read by a model, with no anchor: it is asked to copy lines verbatim and never invent a line, a time or a quantity, but there is nothing to check its answer against. Check, where every line is in front of the household, is the safeguard. With no model, prose isn't sent anywhere. Check opens on an empty recipe with the pasted text in the ingredient box.
 
 ### A file from Mealie or Tandoor
 
