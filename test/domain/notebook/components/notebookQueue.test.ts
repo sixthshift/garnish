@@ -2,8 +2,9 @@
 // order, kept when the network is not there, and a change made while a flush
 // runs is not lost.
 import { describe, expect, test, vi } from "vitest";
-import { createNotebookQueue, NOTEBOOK_QUEUE_KEY } from "../../../../src/domain/notebook/components/notebookQueue";
+import { createNotebookQueue, NOTEBOOK_GENERATION_KEY, NOTEBOOK_QUEUE_KEY } from "../../../../src/domain/notebook/components/notebookQueue";
 import type { NotebookChange } from "../../../../src/domain/notebook/notebook";
+import { createOutbox, OUTBOX_GENERATION_KEY } from "../../../../src/lib/outbox";
 
 function memoryStorage() {
   const map = new Map<string, string>();
@@ -113,5 +114,116 @@ describe("createNotebookQueue", () => {
     const queue = createNotebookQueue(broken);
     queue.push(save("a", "one"));
     expect(queue.list()).toEqual([save("a", "one")]);
+  });
+});
+
+describe("a restore since the queue was made (decisions.md row 244)", () => {
+  /** A queue over `storage` that last saw generation `seen`, holding one change. */
+  function madeUnder(seen: number, storage = memoryStorage(), currentGeneration?: () => Promise<number>) {
+    storage.setItem(NOTEBOOK_GENERATION_KEY, String(seen));
+    const queue = createNotebookQueue(storage, { currentGeneration });
+    queue.push(save("a", "edited before the restore"));
+    return { storage, queue };
+  }
+
+  test("adopting a new generation empties the queue and its storage, and says it dropped something", () => {
+    const { storage, queue } = madeUnder(3);
+    expect(queue.adopt(4)).toBe(true);
+    expect(queue.list()).toEqual([]);
+    expect(storage.map.has(NOTEBOOK_QUEUE_KEY)).toBe(false);
+    expect(storage.map.get(NOTEBOOK_GENERATION_KEY)).toBe("4");
+  });
+
+  test("the same generation keeps the queue", () => {
+    const { queue } = madeUnder(3);
+    expect(queue.adopt(3)).toBe(false);
+    expect(queue.list()).toEqual([save("a", "edited before the restore")]);
+  });
+
+  test("with no generation seen yet, the queue is kept and the number stored", () => {
+    const storage = memoryStorage();
+    const queue = createNotebookQueue(storage);
+    queue.push(save("a", "one"));
+    expect(queue.adopt(7)).toBe(false);
+    expect(queue.list()).toEqual([save("a", "one")]);
+    expect(storage.map.get(NOTEBOOK_GENERATION_KEY)).toBe("7");
+  });
+
+  test("the shopping outbox and the notebook keep their own record, so one adopting never hides a restore from the other", () => {
+    const storage = memoryStorage();
+    storage.setItem(NOTEBOOK_GENERATION_KEY, "1");
+    storage.setItem(OUTBOX_GENERATION_KEY, "1");
+    createOutbox(storage).adopt(2);
+    expect(storage.map.get(NOTEBOOK_GENERATION_KEY)).toBe("1");
+    const queue = createNotebookQueue(storage);
+    queue.push(save("a", "one"));
+    expect(queue.adopt(2)).toBe(true);
+
+    storage.setItem(OUTBOX_GENERATION_KEY, "2");
+    createNotebookQueue(storage).adopt(3);
+    expect(storage.map.get(OUTBOX_GENERATION_KEY)).toBe("2");
+  });
+
+  test("a flush when the server reports a new generation sends nothing, drops the queue and re-reads", async () => {
+    const { storage, queue } = madeUnder(0, memoryStorage(), async () => 1);
+    const send = vi.fn(async () => {});
+    const settle = vi.fn(async () => {});
+    const result = await queue.flush(send, settle);
+    expect(send).not.toHaveBeenCalled();
+    expect(result.restored).toBe(true);
+    expect(queue.list()).toEqual([]);
+    expect(storage.map.has(NOTEBOOK_QUEUE_KEY)).toBe(false);
+    expect(settle).toHaveBeenCalledOnce();
+  });
+
+  test("a flush under the same generation sends as ever", async () => {
+    const { queue } = madeUnder(1, memoryStorage(), async () => 1);
+    const send = vi.fn(async () => {});
+    const result = await queue.flush(send);
+    expect(send).toHaveBeenCalledOnce();
+    expect(result.restored).toBeUndefined();
+  });
+
+  test("when the generation cannot be read, nothing is sent and the queue is kept", async () => {
+    const { queue } = madeUnder(0, memoryStorage(), async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    const send = vi.fn(async () => {});
+    const result = await queue.flush(send);
+    expect(send).not.toHaveBeenCalled();
+    expect(result.error).toBeInstanceOf(TypeError);
+    expect(queue.list()).toEqual([save("a", "edited before the restore")]);
+  });
+
+  test("after a drop, a new change is kept, sent, and survives a reload", async () => {
+    const { storage, queue } = madeUnder(0, memoryStorage(), async () => 1);
+    await queue.flush(async () => {});
+    queue.push(save("b", "after the restore"));
+    expect(createNotebookQueue(storage).list()).toEqual([save("b", "after the restore")]);
+    const sent: string[] = [];
+    await queue.flush(async (change) => void sent.push(change.id));
+    expect(sent).toEqual(["b"]);
+  });
+
+  test("catchUp reads the server's generation and adopts it, and says when it cannot", async () => {
+    const { queue } = madeUnder(0, memoryStorage(), async () => 1);
+    expect(await queue.catchUp()).toBe(true);
+    expect(queue.list()).toEqual([]);
+    const offline = createNotebookQueue(memoryStorage(), {
+      currentGeneration: async () => {
+        throw new TypeError("Failed to fetch");
+      },
+    });
+    expect(await offline.catchUp()).toBeUndefined();
+  });
+
+  test("clear empties memory and storage, and tells its readers", () => {
+    const { storage, queue } = madeUnder(0);
+    const listener = vi.fn();
+    queue.subscribe(listener);
+    queue.clear();
+    expect(queue.list()).toEqual([]);
+    expect(storage.map.has(NOTEBOOK_QUEUE_KEY)).toBe(false);
+    expect(listener).toHaveBeenCalledOnce();
   });
 });

@@ -3,6 +3,7 @@ import { Message } from "@sixthshift/design-system/message";
 import { toast } from "@sixthshift/design-system/overlay";
 import { useRouter } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { notebookQueue } from "../../../../../domain/notebook/components/notebookQueue";
 import { formatDateStamp } from "../../../../../lib/dates";
 import { saveFile } from "../../../../../lib/download";
 import { writeOutbox } from "../../../../../lib/outbox";
@@ -12,13 +13,22 @@ import { LibraryImport } from "../LibraryImport";
 import { RestoreSheet } from "../RestoreSheet";
 import { SettingRow, SettingsColumn, SettingsPanel } from "../SettingsPanel";
 
-/** Forget this device's queued shopping writes: after a restore they name lines that may no longer exist. */
+/**
+ * Forget this device's queued shopping and notebook writes: after a restore
+ * they name lines and notes that may no longer exist. Silently, since this
+ * device chose the restore. The notebook's queue lives in memory as well, so
+ * it is cleared through the queue, then told the new generation, so a note
+ * jotted next is not taken for one from before the restore.
+ */
 function clearOutbox(): void {
   try {
     if (typeof window !== "undefined") writeOutbox(window.localStorage, []);
   } catch {
     // No storage, nothing queued.
   }
+  const notebook = notebookQueue();
+  notebook.clear();
+  void notebook.catchUp();
 }
 
 /** What the page says when a backup left photos out: their files were gone from the server. Pure. */

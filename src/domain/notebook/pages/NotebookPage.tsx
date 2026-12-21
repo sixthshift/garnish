@@ -19,12 +19,12 @@ const route = getRouteApi("/notebook");
  * A deleted note can be brought back from the toast.
  */
 export function NotebookPage() {
-  const { notes: read } = route.useLoaderData();
+  const { notes: read, generation } = route.useLoaderData();
   const router = useRouter();
   const online = useOnline();
   const layout = useLayout();
   const onFlushed = useCallback(() => router.invalidate(), [router]);
-  const { pending, waiting, push } = useNotebookQueue({ online, onFlushed });
+  const { pending, waiting, push } = useNotebookQueue({ online, onFlushed, generation });
   const notes = useMemo(() => applyChanges(read ?? [], pending), [read, pending]);
   const [editing, setEditing] = useState<Note | null>(null);
 

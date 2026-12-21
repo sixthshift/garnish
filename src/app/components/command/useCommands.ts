@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { addPlanEntry, listPlanWeek } from "../../../api/rpc/plan";
 import { listRecipes } from "../../../api/rpc/recipes";
 import { addShoppingItems } from "../../../api/rpc/shopping";
-import { newNote, notebookQueue, sendNotebookChange } from "../../../domain/notebook/components/notebookQueue";
+import { newNote, notebookQueue, notebookRestoredToast, sendNotebookChange } from "../../../domain/notebook/components/notebookQueue";
 import { dayName, nextMonday, type PlanDay, todayIso, weekMonday } from "../../../domain/plan/plan";
 import { useMutate } from "../../../lib/mutate";
 import { clampSelection, nextSearchIndex } from "../../../lib/search";
@@ -127,6 +127,8 @@ export function useCommands({ onClose, today: fixedToday }: { onClose: () => voi
       case "jot": {
         // Through the notebook's queue, as the page writes (row 262): kept on this device and sent when it can be.
         const queue = notebookQueue();
+        // Changes waiting from before a restore go first, so the note just typed is not dropped with them; offline, it is queued as ever.
+        if (await queue.catchUp()) notebookRestoredToast();
         queue.push(newNote(option.text));
         toast({ intent: "success", title: `Added “${option.text}” to the notebook` });
         await queue.flush(sendNotebookChange, () => router.invalidate());

@@ -1,6 +1,7 @@
 import { createRoute } from "@tanstack/react-router";
+import { restoreGeneration } from "../../../api/rpc/backup";
 import { listFoodPacks } from "../../../api/rpc/foods";
-import { listShoppingItems, shoppingGeneration } from "../../../api/rpc/shopping";
+import { listShoppingItems } from "../../../api/rpc/shopping";
 import { listUnits } from "../../../api/rpc/units";
 import { lazyPage } from "../../../lib/lazyPage";
 import { Route as rootRoute } from "../../../routes/root";
@@ -25,7 +26,7 @@ export const shoppingRoute = createRoute({
       listShoppingItems(),
       listFoodPacks(),
       listUnits({ data: {} }),
-      shoppingGeneration().then(
+      restoreGeneration().then(
         (read) => read.generation,
         () => null
       ),

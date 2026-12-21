@@ -232,6 +232,26 @@ export type Outbox = {
   adopt: (generation: number) => boolean;
 };
 
+/**
+ * Record `generation` as the restore generation a device queue under `key`
+ * has seen, and say whether it last saw a different one: a restore since, so
+ * whatever it holds was made against replaced data. Nothing seen yet is a
+ * first visit, or a queue from before generations were kept, and is not a
+ * restore. With no storage the queue does not outlive the page, so nothing is
+ * remembered either. Shared by the shopping outbox and the notebook's queue,
+ * each under its own key, so one adopting never hides a restore from the other.
+ */
+export function restoredSince(storage: RemovableStorage | undefined, key: string, generation: number): boolean {
+  let seen: string | null = null;
+  try {
+    seen = storage?.getItem(key) ?? null;
+    storage?.setItem(key, String(generation));
+  } catch {
+    // No storage: see above.
+  }
+  return seen !== null && seen !== String(generation);
+}
+
 /** The key the restore generation the queue was made under lives beside it. */
 export const OUTBOX_GENERATION_KEY = "garnish.outbox.generation";
 
@@ -262,15 +282,7 @@ export function createOutbox(
     },
     clear: () => void save([]),
     adopt(generation) {
-      let seen: string | null = null;
-      try {
-        seen = storage?.getItem(OUTBOX_GENERATION_KEY) ?? null;
-        storage?.setItem(OUTBOX_GENERATION_KEY, String(generation));
-      } catch {
-        // No storage: the queue does not outlive the page either.
-      }
-      // Nothing seen yet is a first visit, or a queue from before generations were kept: kept.
-      if (seen === null || seen === String(generation)) return false;
+      if (!restoredSince(storage, OUTBOX_GENERATION_KEY, generation)) return false;
       const dropped = memory.length > 0;
       save([]);
       return dropped;

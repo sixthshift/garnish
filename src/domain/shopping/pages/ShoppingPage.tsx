@@ -1,7 +1,8 @@
 import { toast } from "@sixthshift/design-system/overlay";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { addShoppingItems, clearTickedShoppingItems, removeShoppingItem, shoppingGeneration, tickShoppingItem } from "../../../api/rpc/shopping";
+import { restoreGeneration } from "../../../api/rpc/backup";
+import { addShoppingItems, clearTickedShoppingItems, removeShoppingItem, tickShoppingItem } from "../../../api/rpc/shopping";
 import { randomUuid } from "../../../lib/id";
 import { useMutate } from "../../../lib/mutate";
 import { applyOutbox, isPermanentRefusal } from "../../../lib/outbox";
@@ -13,7 +14,7 @@ import { sendOutboxEntry } from "../components/shoppingListActions";
 
 const route = getRouteApi("/shopping");
 
-const currentRestoreGeneration = async (): Promise<number> => (await shoppingGeneration()).generation;
+const currentRestoreGeneration = async (): Promise<number> => (await restoreGeneration()).generation;
 
 /**
  * The route's own wiring. Reads are the loader's; writes are server-first as
