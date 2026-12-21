@@ -64,7 +64,7 @@ function unmatchedLines(recipe: McpRecipe): { id: string; text: string }[] {
 /**
  * Start garnish's restyle of a recipe without waiting for it, and say so: the
  * answer's word on the house style. A restyle takes minutes, longer than an
- * assistant's call should wait (decisions.md row 255).
+ * assistant's call should wait.
  */
 function startStyling(id: string, ai: AiClient): string {
   const refused = cannotStyle(ai);
@@ -429,6 +429,9 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
         if (!current) return fail(`No recipe has the id or slug "${id}". Use search_recipes to find it.`);
         try {
           const { doc, report } = documentFromMcp(input, vocabulary(), current);
+          // No expected version: an assistant's edit is an adjustment made along the
+          // way, built over the recipe as it stands, and the latest one stands. Parts
+          // sent replace every part, so they can undo an app edit made since get_recipe.
           const stored = recipes.ref(current.id).replace(parseDocument(doc));
           if (!stored) return fail("The recipe was deleted while it was being changed.");
           releaseImages(recipeImageRefs(current));

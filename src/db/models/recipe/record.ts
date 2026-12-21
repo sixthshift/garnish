@@ -168,7 +168,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
       const partId = partIds[position]!;
       // The linker reads the label and the supporting line with the text: a row
       // named only in a step's label is still a row that step uses. Its own
-      // part's rows first, then the rest of the recipe's (decisions.md row 228).
+      // part's rows first, then the rest of the recipe's.
       const linked = suggestLinks(
         {
           ingredients: laidOut[position]!,
@@ -217,7 +217,10 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      *
      * With `expectedUpdatedAt` — the stamp of the copy the caller edited — a
      * recipe saved since then is not overwritten: a `Conflict` is thrown and
-     * nothing changes.
+     * nothing changes. Writers that adjust the recipe as it stands rather than
+     * saving a copy opened earlier pass none: the cook review and the MCP
+     * connector, whose edits are adjustments made along the way, so the latest
+     * one stands.
      */
     replace(doc: ParsedRecipeInput, expectedUpdatedAt?: string): Recipe | null {
       const current = rowById(id);

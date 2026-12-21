@@ -30,8 +30,7 @@ export function offeredLabel(offer: OfferedModel): string {
 /**
  * The dropdown's options for one use: Not selected, the model selected now
  * when the list does not name it — so the choice still shows what is in use —
- * and every model the provider offers. There is no default (decisions.md row
- * 217): garnish cannot know which of a provider's models can answer. Pure.
+ * and every model the provider offers. There is no default: garnish cannot know which of a provider's models can answer. Pure.
  */
 export function modelOptions(row: StatusModel, offered: readonly OfferedModel[] | null): { value: string; label: string }[] {
   const list = offered ?? [];
@@ -44,8 +43,7 @@ export function modelOptions(row: StatusModel, offered: readonly OfferedModel[] 
 }
 
 /**
- * One use's model, chosen here from the models the provider offers
- * (decisions.md row 217). The list comes from the connection check the
+ * One use's model, chosen here from the models the provider offers. The list comes from the connection check the
  * tab runs on opening — no tokens — so until it answers, or when it fails, the
  * dropdown shows the model selected and cannot be opened. A choice writes
  * straight through; Not selected clears it, and the feature says so when used.
@@ -105,8 +103,7 @@ export function connectedMessage(result: Connected, credential: "key" | "token")
  * The AI tab, in the order it is set up: the provider, which the server's
  * environment sets and this only shows; the connection, checked as the tab
  * opens — the provider's model list, so no tokens — and again on Test; and
- * each use's model, chosen here from that list — the one place a model is set
- * (decisions.md row 217).
+ * each use's model, chosen here from that list — the one place a model is set.
  */
 export function AiTab({ status }: { status: AiStatus }) {
   const [busy, setBusy] = useState(false);
@@ -136,10 +133,10 @@ export function AiTab({ status }: { status: AiStatus }) {
     <SettingsColumn>
       <SettingsPanel
         title="Provider"
-        lead="Set on the server with environment variables: AI_PROVIDER says how the model is reached — api, with an API key, or claude-code, on a Claude subscription — and that provider reads its own. Without one, pasting a recipe to import is hidden and restyle and the cooking assistant are unavailable; everything else works, planning the week included."
+        lead="Set on the server with environment variables: AI_PROVIDER says how the model is reached — api, with an API key, or claude-code, on a Claude subscription — and that provider reads its own. Without one, an import is read by rules alone, pasted prose is sorted by hand on Check, and restyle and the cooking assistant are unavailable; everything else works, planning the week included."
         foot={
           status.isDefaultProvider
-            ? "Gemini's free tier may train on what is sent to it — for an import, only the text you pasted. Set AI_BASE_URL to a paid provider or a model on the LAN to avoid that."
+            ? "Gemini's free tier may train on what is sent to it — for an import, text only: the recipe's words and the household's tag names, never pictures or the page's code. Set AI_BASE_URL to a paid provider or a model on the LAN to avoid that."
             : undefined
         }
       >
