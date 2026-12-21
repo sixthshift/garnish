@@ -351,3 +351,55 @@ body:has(#garnish-handbook) .sidebar-nav a[href="#/README"] {
     margin: 0;
   }
 }
+
+/* On a phone a table reads as cards, one a row, with no sideways scroll: each cell on its own line, the first
+   (the name looked up) in bold, and the header row above them as a one-line legend of the columns in order.
+   The home page's two-column table keeps its own layout. */
+@media (max-width: 768px) {
+  .markdown-section table:not(#garnish-handbook ~ table) {
+    display: block;
+    overflow-x: visible;
+    background: transparent;
+    border: none;
+  }
+  .markdown-section table:not(#garnish-handbook ~ table) :is(thead, tbody, tr) {
+    display: block;
+  }
+  .markdown-section table:not(#garnish-handbook ~ table) thead tr {
+    padding: 0 0.25rem 0.4rem;
+    color: var(--quiet);
+    font-size: 0.82rem;
+  }
+  .markdown-section table:not(#garnish-handbook ~ table) th {
+    display: inline;
+    padding: 0;
+    min-width: 0;
+    background: transparent;
+  }
+  .markdown-section table:not(#garnish-handbook ~ table) th + th::before {
+    content: " · ";
+    font-weight: 400;
+  }
+  .markdown-section table:not(#garnish-handbook ~ table) tbody tr {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    margin-bottom: 0.6rem;
+    padding: 0.6rem 0.85rem;
+  }
+  .markdown-section table:not(#garnish-handbook ~ table) td,
+  #decisions ~ table td:is(:first-child, :nth-child(2)) {
+    display: block;
+    min-width: 0;
+    padding: 0.2rem 0;
+    border-top: none;
+  }
+  .markdown-section table:not(#garnish-handbook ~ table) td:first-child {
+    font-weight: 600;
+  }
+  .markdown-section table:not(#garnish-handbook ~ table) td + td {
+    border-top: 1px dashed var(--line);
+    padding-top: 0.35rem;
+    margin-top: 0.2rem;
+  }
+}
