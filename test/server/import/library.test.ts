@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import foods from "../../../src/db/models/food/repo";
 import recipes from "../../../src/db/models/recipe/repo";
+import units from "../../../src/db/models/unit/repo";
 import { type FileRecipe, IMPORT_FIELD, Importer } from "../../../src/domain/recipes/import";
 import { handleImportLibrary } from "../../../src/server/api/importFile";
 import { checkLibrary, childrenFirst, importLibrary } from "../../../src/server/import/library";
@@ -56,13 +57,18 @@ test("a second run adds nothing: what is here is left alone", async () => {
   const found = await read("backup.zip", await mealieBackup());
   await importLibrary(found);
   const before = foods.list().length;
+  const unitsBefore = units.list().length;
+  const recipesBefore = recipes.query().length;
 
   expect(checkLibrary(found)).toMatchObject({ recipes: 2, alreadyHere: 2 });
   const again = await importLibrary(found);
   expect(again.imported).toEqual([]);
   expect(again.skipped.map((recipe) => recipe.name)).toEqual(["Lemon tart", "Pancakes"]);
   expect(again.foodsCreated).toBe(0);
+  expect(again.unitsCreated).toBe(0);
   expect(foods.list()).toHaveLength(before);
+  expect(units.list()).toHaveLength(unitsBefore);
+  expect(recipes.query()).toHaveLength(recipesBefore);
 });
 
 test("a nested Tandoor recipe is saved first, and the parent's row is the food that is that recipe", async () => {
