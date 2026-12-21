@@ -10,7 +10,7 @@ import { Page, PageHeader } from "../../../components/Page";
 import { weekAddedMessage } from "../../../lib/shopping";
 import { browserStorage } from "../../../lib/storage";
 import { toastError } from "../../../lib/toast";
-import { useBackStack } from "../../../lib/useBackStack";
+import { onPlainClick, useBackStack } from "../../../lib/useBackStack";
 import { useLayout } from "../../../lib/useLayout";
 import { NightPanel } from "../components/fill/desktop/NightPanel";
 import { breakdown, costText, keptNights, type ReasonView, sessionEntries } from "../components/fill/fill";
@@ -116,12 +116,15 @@ export function PlanFillPage() {
 
   const nightOff = async (index: number, off: boolean) => {
     if (!off) return void swap(index);
+    const before = week;
     const chosen = week.chosen.map((id, i) => (i === index ? null : id));
     setWeek({ ...week, chosen });
     setBusy(true);
     try {
       show(await judgePlanWeek({ data: { monday, today, nights: keptNights(dates, chosen) } }), chosen);
     } catch (error) {
+      // Put back as it was: the night's breakdown is the old week's, and must not sit under the new choice.
+      setWeek(before);
       toastError("Couldn't judge the week again", error);
     } finally {
       setBusy(false);
@@ -145,7 +148,12 @@ export function PlanFillPage() {
     let live = true;
     listNightChoices({ data: { monday, today, nights: keptNights(dates, week.chosen), date: dates[shown]! } })
       .then((list) => live && setChoices({ key: choicesKey, list }))
-      .catch(() => live && setChoices({ key: choicesKey, list: [] }));
+      .catch((error) => {
+        if (!live) return;
+        // Said, not hidden: an empty list would read as "nothing else fits".
+        toastError("Couldn't load the other choices for this night", error);
+        setChoices({ key: choicesKey, list: [] });
+      });
     return () => {
       live = false;
     };
@@ -154,6 +162,7 @@ export function PlanFillPage() {
   // Put a recipe from the list on the night shown, and judge the week again with it there.
   const pick = async (index: number, recipeId: string) => {
     setComparing(false);
+    const before = { week, skips };
     const chosen = week.chosen.map((id, i) => (i === index ? recipeId : id));
     setWeek({ ...week, chosen });
     setSkips({ ...skips, [dates[index]!]: [] });
@@ -161,6 +170,9 @@ export function PlanFillPage() {
     try {
       show(await judgePlanWeek({ data: { monday, today, nights: keptNights(dates, chosen) } }), chosen);
     } catch (error) {
+      // Put back as it was: the night's breakdown is the old week's, and must not sit under the new choice.
+      setWeek(before.week);
+      setSkips(before.skips);
       toastError("Couldn't judge the week again", error);
     } finally {
       setBusy(false);
@@ -201,7 +213,7 @@ export function PlanFillPage() {
         title="Plan the week"
         actions={
           <Button asChild variant="ghost" intent="neutral" size="sm">
-            <Link to="/plan" search={{ week: monday }}>
+            <Link to="/plan" search={{ week: monday }} onClick={onPlainClick(() => void returnTo({ to: "/plan", search: { week: monday } }, { exact: true }))}>
               Cancel
             </Link>
           </Button>

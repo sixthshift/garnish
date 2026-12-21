@@ -280,3 +280,16 @@ test("planning on its own: the switch saves with this device's time zone, the da
   await user.click(screen.getAllByRole("button", { name: "Plan now" }).at(-1)!);
   await waitFor(() => expect(rpc.planNextWeekNow).toHaveBeenCalledOnce());
 });
+
+// Row 271: the page stays usable behind a sheet, so Save writes the rule's settings alone, never the switch it read when it opened.
+test("a rule's sheet saves its settings alone: a switch flipped behind it is not undone", async () => {
+  const user = userEvent.setup();
+  await renderInRouter(<PlannerTab rules={DEFAULT_PLAN_RULES} recipes={[]} />);
+  await user.click(screen.getByRole("button", { name: /^Edit Not two weeks running/ }));
+  const sheet = await screen.findByRole("dialog");
+  await user.click(within(sheet).getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledOnce());
+  const { data } = (rpc.updatePlanRule.mock.calls[0] as unknown as [{ data: Record<string, unknown> }])[0];
+  expect(data.type).toBe("recent");
+  expect(data).not.toHaveProperty("enabled");
+});

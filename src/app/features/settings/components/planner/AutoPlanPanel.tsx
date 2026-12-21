@@ -5,7 +5,7 @@ import { Select } from "@sixthshift/design-system/select";
 import { Switch } from "@sixthshift/design-system/switch";
 import { TimePicker } from "@sixthshift/design-system/time-picker";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { planNextWeekNow, updateAutoPlan } from "../../../../../api/rpc/planner";
 import { todayIso } from "../../../../../domain/plan/plan";
 import { type AutoPlan, WEEKDAY_NAMES } from "../../../../../domain/plan/planner";
@@ -36,26 +36,41 @@ export function AutoPlanPanel({ auto }: { auto: AutoPlan }) {
   const saved = useSaved();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  // The setting as it stands now: a save a beat after typing must not write back a day changed in that beat.
+  const latest = useRef(auto);
+  latest.current = auto;
   // The time while it is typed: each segment typed reports a whole time, so it is saved a beat after the last.
   const [time, setTime] = useState<ISOTime | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the typed time alone is the trigger; `save` reads the rest as it stands.
+  // A typed time not yet saved, so leaving the tab inside the beat still saves it.
+  const pending = useRef<ISOTime | null>(null);
+  const saveTime = (typed: ISOTime) => {
+    pending.current = null;
+    if (typed === isoTime(latest.current.hour, latest.current.minute)) return;
+    const [hour, minute] = typed.split(":").map(Number) as [number, number];
+    void save({ hour, minute });
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the typed time alone is the trigger; `saveTime` reads the rest as it stands.
   useEffect(() => {
     if (time === null) return;
+    pending.current = time;
     const handle = setTimeout(() => {
       setTime(null);
-      if (time === isoTime(auto.hour, auto.minute)) return;
-      const [hour, minute] = time.split(":").map(Number) as [number, number];
-      void save({ hour, minute });
+      saveTime(time);
     }, TYPING_MS);
     return () => clearTimeout(handle);
   }, [time]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: once, on leaving.
+  useEffect(() => () => void (pending.current !== null && saveTime(pending.current)), []);
 
   const save = async (patch: Partial<AutoPlan>) => {
     setBusy(true);
     try {
+      const now = latest.current;
       await mutate(() =>
-        updateAutoPlan({ data: { enabled: auto.enabled, weekday: auto.weekday, hour: auto.hour, minute: auto.minute, ...patch, timeZone: deviceTimeZone() } })
+        updateAutoPlan({ data: { enabled: now.enabled, weekday: now.weekday, hour: now.hour, minute: now.minute, ...patch, timeZone: deviceTimeZone() } })
       );
+      // Until the page reloads the setting, the next save builds on this one.
+      latest.current = { ...now, ...patch };
       saved();
     } catch (error) {
       toastError("Could not save when to plan", error);

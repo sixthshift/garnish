@@ -84,8 +84,8 @@ export function LimitSheet({ open, index, ...props }: LimitSheetContentProps & {
   const title = props.limit === null ? "Add a limit" : "Edit the limit";
   return (
     <Sheet open={open} onOpenChange={(next) => !next && props.onCancel()} size="sm" closable aria-label={title}>
-      {/* Keyed on what it edits, so another limit pressed while it is open starts afresh. */}
-      <LimitSheetContent key={index ?? "new"} {...props} />
+      {/* Keyed on the limit as it stands, so another limit pressed, or this one changed behind it, starts afresh (row 271). */}
+      <LimitSheetContent key={`${index ?? "new"}:${JSON.stringify(props.limit)}`} {...props} />
     </Sheet>
   );
 }

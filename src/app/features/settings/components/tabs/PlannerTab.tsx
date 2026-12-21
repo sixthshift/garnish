@@ -60,7 +60,8 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
   const mutate = useMutate();
   const saved = useSaved();
   const [day, setDay] = useState<number | null>(null);
-  const [editing, setEditing] = useState<EditableRule | null>(null);
+  // The rule being edited, by type: the sheet reads it as it stands now, not as it was when Edit was pressed (row 271).
+  const [editingType, setEditingType] = useState<EditableRule["type"] | null>(null);
   const [addingRhythm, setAddingRhythm] = useState(false);
   // A limit being edited, by its place in the list; null for a new one.
   const [limitAt, setLimitAt] = useState<{ index: number | null } | null>(null);
@@ -150,7 +151,14 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
               <RuleControls
                 edit={
                   isEditable(r) && (
-                    <Button type="button" variant="outline" intent="neutral" size="sm" aria-label={`Edit ${RULE_NAMES[r.type]}`} onClick={() => setEditing(r)}>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      intent="neutral"
+                      size="sm"
+                      aria-label={`Edit ${RULE_NAMES[r.type]}`}
+                      onClick={() => setEditingType(r.type)}
+                    >
                       Edit
                     </Button>
                   )
@@ -297,7 +305,7 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
                 intent="neutral"
                 size="sm"
                 aria-label={`Edit ${RULE_NAMES.leftovers}`}
-                onClick={() => setEditing(leftovers)}
+                onClick={() => setEditingType("leftovers")}
               >
                 Edit
               </Button>
@@ -431,13 +439,18 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
           onSave={(next) => void saveDay(day, next)}
         />
       )}
-      {editing !== null && (
+      {editingType !== null && (
         <RuleSheet
           open
-          rule={editing}
+          rule={rule(editingType)}
           busy={busy}
-          onCancel={() => setEditing(null)}
-          onSave={(next) => void write(next, "Could not save the rule").then((ok) => ok && setEditing(null))}
+          onCancel={() => setEditingType(null)}
+          // Its settings alone: the switch stays the row's, so a switch flipped behind the open sheet is not undone.
+          onSave={(next) =>
+            void write({ type: next.type, params: next.params } as Parameters<typeof write>[0], "Could not save the rule").then(
+              (ok) => ok && setEditingType(null)
+            )
+          }
         />
       )}
       {limitAt !== null && (
@@ -457,7 +470,11 @@ export function PlannerTab({ rules, recipes, autoPlan = DEFAULT_AUTO_PLAN }: Pla
                   ).then((ok) => ok && setLimitAt(null))
           }
           onSave={(limit) => {
-            const next = limitAt.index === null ? [...limits, limit] : limits.map((l, i) => (i === limitAt.index ? limit : l));
+            // A limit's points and switch are its row's: kept as they stand now, not as the sheet first read them.
+            const next =
+              limitAt.index === null
+                ? [...limits, limit]
+                : limits.map((l, i) => (i === limitAt.index ? { ...limit, points: l.points, enabled: l.enabled } : l));
             void saveLimits(next).then((ok) => ok && setLimitAt(null));
           }}
         />
