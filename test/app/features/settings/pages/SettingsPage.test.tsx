@@ -310,7 +310,7 @@ describe("AiTab render", () => {
     expect(html).toMatch(/data-testid="ai-provider-status"[^>]*>Not set</);
     expect(html).toContain("No AI provider is set.");
     expect(html).not.toContain("ai-key-status");
-    expect(html).not.toContain("AI_BASE_URL");
+    expect(html).not.toContain(">Endpoint<");
     expect(html).not.toContain(">Models<");
     expect(html).toMatch(/<button[^>]*disabled/);
   });

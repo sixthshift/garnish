@@ -115,7 +115,7 @@ export function AiTab({ status }: { status: AiStatus }) {
     <SettingsColumn>
       <SettingsPanel
         title="Provider"
-        lead="Set on the server with environment variables: AI_PROVIDER says how the model is reached — api, with an API key, or claude-code, on a Claude subscription — and that provider reads its own. Without one, an import is read by rules alone, pasted prose is sorted by hand on Check, and restyle and the cooking assistant are unavailable; everything else works, planning the week included."
+        lead="Set on the server with environment variables: AI_PROVIDER=api reaches any OpenAI-compatible model API with an API key, at the endpoint AI_BASE_URL names. Without one, an import is read by rules alone, pasted prose is sorted by hand on Check, and restyle and the cooking assistant are unavailable; everything else works, planning the week included."
         foot={
           status.isDefaultProvider
             ? "Gemini's free tier may train on what is sent to it — for an import, text only: the recipe's words and the household's tag names, never pictures or the page's code. Set AI_BASE_URL to a paid provider or a model on the LAN to avoid that."
@@ -148,7 +148,7 @@ export function AiTab({ status }: { status: AiStatus }) {
             )}
           </SettingRow>
         )}
-        {status.provider === "api" && (
+        {status.provider !== null && (
           <SettingRow label="Endpoint" description={<code>AI_BASE_URL</code>}>
             <code className="truncate text-sm">{status.baseUrl}</code>
           </SettingRow>
