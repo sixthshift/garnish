@@ -62,7 +62,7 @@ test("a page's HTML with no model is still read", async () => {
 });
 
 test("on Check the pasted text is in the first part's ingredient box", async () => {
-  const check = { pending: {}, note: PASTE_NOTE, duplicate: null, suggestedTags: [], onBack: () => {}, pastedText: TEXT };
+  const check = { pending: {}, note: PASTE_NOTE, duplicate: null, onBack: () => {}, pastedText: TEXT };
   await renderInRouter(<RecipeForm initial={emptyDraft()} units={[]} tags={[]} isImport importCheck={check} />);
   expect(screen.getByRole("textbox", { name: "New ingredients" })).toHaveValue(TEXT);
   expect(screen.getByTestId("sort-note")).toHaveTextContent(PASTE_NOTE);

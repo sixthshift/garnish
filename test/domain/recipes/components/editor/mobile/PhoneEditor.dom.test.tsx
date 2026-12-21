@@ -72,7 +72,7 @@ async function renderCheck(sourceText?: string) {
     { units: [gram], foods: [flour] }
   );
   const { draft, pending } = importDraft({ scraped, sourceUrl: "https://recipes.example/lemon-tart", rows });
-  const check = { pending, note: null, duplicate: null, suggestedTags: [], onBack: () => {}, sourceText };
+  const check = { pending, note: null, duplicate: null, onBack: () => {}, sourceText };
   await renderInRouter(<RecipeForm initial={draft} units={[gram]} tags={[]} storage={memory()} isImport importCheck={check} />);
   return draft;
 }

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { facetsSchema, noFacets } from "../../recipe";
-import { facetsFromWords, mergeFacets } from "./facets";
 import { tidyParts } from "./parts";
 import type { ScrapedPart, ScrapedRecipe } from "./types";
 
@@ -41,16 +40,15 @@ export const ScrapedRecipeSchema = z.object({
 });
 
 /**
- * An anchor as the review hands it back: the model's shape plus the facets the
- * rules read. The model is never asked for facets (its JSON Schema has no
- * place for them), but the page said them, and a read the check accepts
- * should keep them.
+ * An anchor as the review hands it back: the model's shape plus any facets it
+ * carried. The read is never asked for facets (its JSON Schema has no place
+ * for them; `describe.ts` asks), so an accepted read keeps the anchor's.
  */
 export const AnchorSchema = ScrapedRecipeSchema.extend({ facets: facetsSchema.optional() });
 
 /**
  * A parsed answer as a `ScrapedRecipe`: blank lines dropped, part names tidied
- * out of their headings' punctuation, its tags read for the layers, and at
+ * out of their headings' punctuation, and at
  * least one part, because the main body is what every reader downstream
  * expects to find. Pure.
  */
@@ -70,9 +68,10 @@ export function normaliseScraped(parsed: z.output<typeof AnchorSchema>): Scraped
     ...parsed,
     name: parsed.name.trim(),
     tags,
-    // The model's road to the layers is its tags: the words the text gave, or
-    // the anchor's own, copied. Whatever facets came in (an anchor's) stay.
-    facets: mergeFacets(parsed.facets ?? noFacets(), facetsFromWords(tags)),
+    // A page's words are not read for the layers (decisions.md row 275): the
+    // model is asked what the recipe is separately, so only facets an anchor
+    // carried stay.
+    facets: parsed.facets ?? noFacets(),
     parts,
   };
 }

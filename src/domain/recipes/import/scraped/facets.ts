@@ -1,14 +1,15 @@
 import { FACET_LAYERS, type FacetLayer, type Facets, facetsSchema, noFacets } from "../../recipe";
 
 /**
- * What a source's free words say about the recipe's layers (decisions.md row
- * 209): a page's `recipeCategory`, `recipeCuisine`, `keywords` and
- * `suitableForDiet`, a Mealie recipe's categories and tags. A word is matched
- * whole, after case, accents and punctuation are set aside, against a short
- * table of the words sources actually use; anything else says nothing. The
- * table is small on purpose: a word that could mean two things ("Asian",
- * "baked", "eggs" on a cake) is left out rather than guessed, because a
- * facet the household did not say is worse than none.
+ * What another app's export says about the recipe's layers (decisions.md rows
+ * 209, 275): a Mealie recipe's categories and tags, a Tandoor recipe's
+ * keywords. Those are the household's own words from that app, so they are
+ * read; a web page's labels are not (the model is asked what a page's recipe
+ * is, or the household says). A word is matched whole, after case, accents
+ * and punctuation are set aside, against a short table of the words those apps'
+ * households use; anything else says nothing. The table is small on purpose: a
+ * word that could mean two things ("Asian", "baked") is left out rather than
+ * guessed, because a facet the household did not say is worse than none.
  */
 
 type Hit = readonly [FacetLayer, string];
@@ -132,11 +133,4 @@ export function facetsFromWords(words: Iterable<string>): Facets {
     }
   }
   return facetsSchema.parse(said);
-}
-
-/** Every value any of `sets` says, once each, in each layer's own order. Pure. */
-export function mergeFacets(...sets: readonly Facets[]): Facets {
-  const merged = noFacets() as Record<FacetLayer, string[]>;
-  for (const facets of sets) for (const layer of FACET_LAYERS) merged[layer].push(...facets[layer]);
-  return facetsSchema.parse(merged);
 }

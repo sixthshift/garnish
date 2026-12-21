@@ -86,7 +86,6 @@ async function renderCheck(options: { onContinue?: (...args: unknown[]) => void 
     pending,
     note: null,
     duplicate: { name: "Lemon tart", slug: "lemon-tart", by: "url" as const },
-    suggestedTags: ["French"],
     onBack: vi.fn(),
   };
   const continueWith = options.onContinue ? { label: "Continue", onContinue: options.onContinue, onBack: check.onBack } : undefined;
@@ -106,7 +105,7 @@ test("says where the recipe came from, what is linked, and what is already here"
   expect(screen.getAllByText("New food: quince paste").length).toBeGreaterThan(0);
 });
 
-test("Add, Keep as text and a tag from the page, and only Save makes anything", async () => {
+test("Add and Keep as text, and only Save makes anything", async () => {
   const user = userEvent.setup();
   await renderCheck();
 
@@ -115,7 +114,6 @@ test("Add, Keep as text and a tag from the page, and only Save makes anything", 
   await user.click(screen.getByRole("button", { name: "Keep ingredient 3 as text" }));
   expect(status()).toHaveTextContent("2 linked");
   expect(screen.queryByRole("button", { name: "Add all as new foods" })).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Add the tag French" }));
 
   // Nothing has been added to the library: a placeholder is only a name until Save.
   expect(rpc.findOrCreateFood).not.toHaveBeenCalled();
@@ -130,7 +128,6 @@ test("Add, Keep as text and a tag from the page, and only Save makes anything", 
   expect(quince!.unit?.id).toBe(gram.id);
   expect(quince!.food?.name).toBe("quince paste");
   expect(verjuice).toMatchObject({ food: null, originalText: "2 tbsp verjuice" });
-  expect(saved().tags?.map((tag) => tag.name)).toEqual(["French"]);
   expect(saved().sourceUrl).toBe(SOURCE);
 });
 
@@ -166,7 +163,7 @@ test("with a model, Continue hands on the draft and the lines still asked about"
 
 test("the page's own picture, fetched on arrival, is not an unsaved change", async () => {
   const { draft, pending } = opened();
-  const check = { pending, note: null, duplicate: null, suggestedTags: [], onBack: () => {} };
+  const check = { pending, note: null, duplicate: null, onBack: () => {} };
   await renderInRouter(
     <RecipeForm initial={draft} units={[gram]} tags={[]} storage={memory()} isImport importCheck={check} importedImageUrl="https://recipes.example/tart.jpg" />
   );

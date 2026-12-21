@@ -409,25 +409,11 @@ describe('import({ kind: "text" })', () => {
   // M49.5: the model is never asked for facets, so an accepted answer keeps
   // the anchor's (a diet the page stated has no tag to come back through) and
   // adds what its own tags say.
-  test("an accepted answer keeps the anchor's facets and reads its own tags", async () => {
-    const sorted = {
-      ...FIXTURE,
-      tags: ["baking", "Dessert"],
-      parts: [
-        { name: "", ingredients: ["1 cup plain flour"], steps: [] },
-        { name: "To finish", ingredients: ["125 g butter"], steps: ["Rub the butter in.", "Bake."] },
-      ],
-    };
-    const anchor = { ...ANCHOR, facets: { ...ANCHOR.facets, diet: ["vegetarian" as const] } };
-    const imported = await reading(fakeModel(JSON.stringify(sorted))).import({ kind: "text", text: "# To finish\nBake.", anchor });
-    expect(imported.check?.ok).toBe(true);
-    expect(imported.recipe.facets).toEqual({ ...noFacets(), course: ["dessert", "baking"], diet: ["vegetarian"] });
-  });
-
-  test("an unanchored answer's tags are read for the layers", async () => {
+  // Row 275: a read's words are no longer read for the layers; `describe` asks what the recipe is.
+  test("an unanchored answer's tags are the text's labels and say nothing of the layers", async () => {
     const imported = await reading(fakeModel(JSON.stringify({ ...FIXTURE, tags: ["Breakfast", "Gluten free", "quick"] }))).import({ kind: "text", text: "x" });
     expect(imported.recipe.tags).toEqual(["Breakfast", "Gluten free", "quick"]);
-    expect(imported.recipe.facets).toEqual({ ...noFacets(), meal: ["breakfast"], diet: ["gluten-free"] });
+    expect(imported.recipe.facets).toEqual(noFacets());
   });
 
   // M37.1: the anchor's parts came off the page's step sections and carry no
@@ -587,5 +573,34 @@ describe('import({ kind: "file" })', () => {
 
   test("an empty file is refused", async () => {
     await expect(reading(noModel).import({ kind: "file", file: { name: "x.json", bytes: new Uint8Array() } })).rejects.toThrow("That file is empty");
+  });
+});
+
+describe("describe (row 275)", () => {
+  const known = ["Quick", "Curry", "Weeknight"];
+  const answer = (value: object) =>
+    JSON.stringify({ course: [], meal: [], cuisine: [], diet: [], mainIngredient: [], method: [], season: [], tags: [], ...value });
+
+  test("asks the model what the recipe is and keeps what is on the lists", async () => {
+    const asked: ModelRequest[] = [];
+    const model: Ports["model"] = async (request) => {
+      asked.push(request);
+      return answer({ course: ["main"], cuisine: ["thai"], mainIngredient: ["chicken"], tags: [{ tag: "curry", quote: "Anzac" }] });
+    };
+    const said = await reading(model).describe(ANCHOR, known);
+    expect(said).toEqual({ facets: { ...noFacets(), course: ["main"], cuisine: ["thai"], mainIngredient: ["chicken"] }, tags: ["Curry"] });
+    expect(asked).toHaveLength(1);
+    expect(asked[0]!.schemaName).toBe("description");
+    expect(asked[0]!.prompt).toContain("1 cup plain flour");
+  });
+
+  test("no model is an ImportError the caller turns into empty layers", async () => {
+    await expect(reading(() => Promise.reject(new ImportError("unavailable", "No model is configured."))).describe(ANCHOR, known)).rejects.toMatchObject({
+      kind: "unavailable",
+    });
+  });
+
+  test("a model that cannot be reached is a failed ImportError", async () => {
+    await expect(reading(() => Promise.reject(new Error("socket closed"))).describe(ANCHOR, known)).rejects.toMatchObject({ kind: "failed" });
   });
 });

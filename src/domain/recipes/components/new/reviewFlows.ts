@@ -1,7 +1,8 @@
 import { foodForRecipe } from "../../../../api/rpc/foods";
 import { getRecipe, recipeByName } from "../../../../api/rpc/recipes";
-import { type IngredientReview, importDraft, type PendingLines, type RecipeDraft, tagSuggestions, tickedTags } from "../../draft";
-import { type FileRecipe, type ImportedRecipe, type MealieRecipe, review } from "../../import";
+import { type IngredientReview, importDraft, type PendingLines, type RecipeDraft } from "../../draft";
+import { type Description, type FileRecipe, type ImportedRecipe, type MealieRecipe, review } from "../../import";
+import { noFacets } from "../../recipe";
 import type { FoodRow, Tag, Unit } from "../../reference";
 import type { DuplicateBy } from "./importSummary";
 
@@ -55,10 +56,6 @@ export type ImportedCheck = {
   note: string | null;
   /** A recipe already here from the same address or under the same name. */
   duplicate: { name: string; slug: string; by: DuplicateBy } | null;
-  /** The source's new tags, offered on Check and added only when chosen (decisions.md row 171). */
-  suggestedTags: string[];
-  /** The source's tags left out, named so a vanished keyword is not a mystery (decisions.md row 171). */
-  leftOutTags: string[];
   /** Plain text pasted with no model to read it, for the household to sort on Check. */
   pastedText?: string;
   /** What the read was made from, as text, for a desktop's Check to show beside the editor; absent for a file. */
@@ -71,6 +68,8 @@ export type ReadToCheck = {
   rowSteps: number[] | null;
   subRecipes: readonly string[];
   tags?: readonly Tag[];
+  /** What the model said the recipe is; null when there was no model or it could not say, and nothing is set (decisions.md row 275). */
+  description?: Description | null;
   /** The food standing for a recipe already here under `name`; `foodForRecipeNamed` unless a test overrides it. */
   linkSubRecipeFood?: (name: string) => Promise<FoodRow | null>;
 };
@@ -78,12 +77,17 @@ export type ReadToCheck = {
 /**
  * A read as the draft Check opens on (decisions.md row 203). Nothing is
  * created: a food, unit or tag the library lacks is a placeholder the save
- * makes by name. The source's tags the household already has come on; new
- * ones are offered. A Tandoor export's nested recipe links to its food when
- * that recipe is already here.
+ * makes by name. Another app's export keeps its own tags and layers, which are
+ * the household's; a page's recipe takes the model's description already set,
+ * for the household to take off what is wrong, or with none, nothing at all
+ * (decisions.md row 275). A Tandoor export's nested recipe links to its food
+ * when that recipe is already here.
  */
-export async function checkFromRead({ imported, rows, rowSteps, subRecipes, tags = [], linkSubRecipeFood }: ReadToCheck) {
-  const suggestions = tagSuggestions(imported.recipe.tags, imported.recipe.name, tags, imported.from === "mealie" || imported.from === "tandoor");
+export async function checkFromRead({ imported, rows, rowSteps, subRecipes, tags = [], description = null, linkSubRecipeFood }: ReadToCheck) {
+  const own = imported.from === "mealie" || imported.from === "tandoor";
+  const said = own
+    ? { tags: imported.recipe.tags, facets: imported.recipe.facets }
+    : { tags: description?.tags ?? [], facets: description?.facets ?? noFacets() };
   const linked = new Map<string, FoodRow>();
   const creates = new Set(rows.flatMap((row) => (row.food.kind === "create" ? [row.food.name.toLowerCase()] : [])));
   for (const name of subRecipes) {
@@ -93,7 +97,7 @@ export async function checkFromRead({ imported, rows, rowSteps, subRecipes, tags
   }
   const mealie = imported.from === "mealie" ? (imported.recipe as MealieRecipe) : null;
   const { draft, pending } = importDraft({
-    scraped: { ...imported.recipe, tags: tickedTags(suggestions) },
+    scraped: { ...imported.recipe, ...said },
     sourceUrl: imported.url,
     rows,
     knownTags: tags,
@@ -102,5 +106,5 @@ export async function checkFromRead({ imported, rows, rowSteps, subRecipes, tags
     notes: mealie?.notes,
     rating: mealie?.rating ?? null,
   });
-  return { draft, pending, suggestedTags: suggestions.suggested.filter((tag) => !tag.ticked).map((tag) => tag.name), leftOutTags: suggestions.leftOut };
+  return { draft, pending };
 }

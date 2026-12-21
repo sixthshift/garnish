@@ -1,6 +1,6 @@
+import { noFacets } from "../../recipe";
 import { tagNamesFrom } from "../../reference";
 import type { JsonLdNode } from "../page/jsonLd";
-import { facetsFromWords } from "./facets";
 import { tidyParts } from "./parts";
 import { field, list, text } from "./text";
 import type { ScrapedPart, ScrapedRecipe } from "./types";
@@ -44,12 +44,11 @@ export function parseKeywords(value: unknown): string[] {
   return tagNamesFrom(list(value).map((entry) => (typeof entry === "object" && entry !== null ? text((entry as JsonLdNode).name) : text(entry))));
 }
 
-/** A free-text field as its words: a string, a list, or a node by its name or `@id` (`suitableForDiet` is often `{"@id": "https://schema.org/VeganDiet"}`). Pure. */
-function wordsOf(value: unknown): string[] {
+/** `suitableForDiet` as words: a string, a list, or a node by its name or `@id`, a schema.org address by its last segment ("https://schema.org/VeganDiet" is "VeganDiet"). Pure. */
+function dietWords(value: unknown): string[] {
   return list(value).map((entry) => {
-    if (typeof entry !== "object" || entry === null) return text(entry);
-    const node = entry as JsonLdNode;
-    return text(node.name) || text(node["@id"]);
+    const word = typeof entry !== "object" || entry === null ? text(entry) : text((entry as JsonLdNode).name) || text((entry as JsonLdNode)["@id"]);
+    return word.replace(/^(?:https?:\/\/)?(?:www\.)?schema\.org\//i, "");
   });
 }
 
@@ -149,13 +148,14 @@ export function scrapedFromSchema(node: JsonLdNode): ScrapedRecipe {
     // and putting the page's total here makes the total it shows correct. Only
     // as a fallback, so a page that states both is taken at its word.
     cookMinutes: durationToMinutes(field(node, "cookTime", "performTime")) ?? durationToMinutes(node.totalTime),
-    // Category and cuisine first: "Dinner" and "Chinese" are the shelves a
-    // household keeps; keywords are mostly search phrases, which the review
-    // sorts out (decisions.md row 171). parseKeywords keeps each once.
-    tags: parseKeywords([...list(node.recipeCategory), ...list(node.recipeCuisine), ...list(node.keywords)]),
-    // The same words again, and the diet the page states, as the layers they
-    // name (decisions.md row 209). The tags above stay as they were.
-    facets: facetsFromWords([node.recipeCategory, node.recipeCuisine, node.keywords, node.suitableForDiet].flatMap(wordsOf)),
+    // The site's own labels, category and cuisine first, then its keywords and
+    // the diet it states. They are never the recipe's tags (decisions.md row
+    // 275): the model is shown them as the site's hint when it is asked what
+    // the recipe is. parseKeywords keeps each once.
+    tags: parseKeywords([...list(node.recipeCategory), ...list(node.recipeCuisine), ...list(node.keywords), ...dietWords(node.suitableForDiet)]),
+    // Nothing is guessed from those words (decisions.md row 275): the model
+    // says what the recipe is, or the household does.
+    facets: noFacets(),
     parts,
   };
 }

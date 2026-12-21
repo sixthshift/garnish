@@ -100,7 +100,7 @@ test("Back from the Style stage asks before it drops the import", async () => {
 });
 
 test("Back from Check asks before it drops the import", async () => {
-  const check = { pending: {}, note: null, duplicate: null, suggestedTags: [], onBack: () => {} };
+  const check = { pending: {}, note: null, duplicate: null, onBack: () => {} };
   const stage = await renderStage(<RecipeForm initial={draft} units={[]} tags={[]} storage={memory()} isImport importCheck={check} />);
   await backAsksThenLeaves(stage, () => screen.getByTestId("import-check"));
 });

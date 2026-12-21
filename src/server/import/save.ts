@@ -6,11 +6,11 @@ import foods from "../../db/models/food/repo";
 import recipes from "../../db/models/recipe/repo";
 import tags from "../../db/models/tag/repo";
 import units from "../../db/models/unit/repo";
-import { draftFromScraped, tagSuggestions, tickedTags, validateDraft } from "../../domain/recipes/draft";
+import { draftFromScraped, knownTagNames, validateDraft } from "../../domain/recipes/draft";
 import { review, type ScrapedRecipe } from "../../domain/recipes/import";
 import { pendingCreations, type ReviewRow, rowCommit, singularFood } from "../../domain/recipes/ingredient";
 import type { Recipe } from "../../domain/recipes/recipe";
-import type { FoodRow, Unit } from "../../domain/recipes/reference";
+import { type FoodRow, tagNamesFrom, type Unit } from "../../domain/recipes/reference";
 import { sniffImage } from "../../lib/imageFile";
 import { dataUrlFile } from "../../lib/images";
 import { imageDir, storeImage } from "../core/images";
@@ -50,7 +50,7 @@ export type ReadToSave = {
   sourceUrl: string;
   /** The read's rows, in part order, as `reviewRows` or an export's reader gave them; their proposals are taken here. */
   rows: ReviewRow<Unit, FoodRow>[];
-  /** Whether the tags came from another app's export, where every one is the household's own and is kept. */
+  /** Whether the tags came from another app's export, where every one is the household's own and is kept; otherwise only those the household already has are. */
   ownTags: boolean;
   /** Whether the source named each row's food itself (another app's export), so a food not here is made whatever the line looks like. */
   namedFoods?: boolean;
@@ -109,7 +109,8 @@ export function saveRead(read: ReadToSave, vocabulary: SaveVocabulary): SaveRepo
   }
 
   const known = tags.list();
-  const tagNames = tickedTags(tagSuggestions(read.scraped.tags, read.scraped.name, known, read.ownTags));
+  // Another app's export carries the household's own tags, all kept; anything else may name only tags the household has (decisions.md row 275).
+  const tagNames = read.ownTags ? tagNamesFrom(read.scraped.tags) : knownTagNames(read.scraped.tags, known);
   const draft = draftFromScraped({
     scraped: { ...read.scraped, tags: tagNames },
     sourceUrl: read.sourceUrl,

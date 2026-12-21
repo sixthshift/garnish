@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
-import { importFromPage, importFromText, importFromUrl } from "../../../../api/rpc/import";
+import { describeImport, importFromPage, importFromText, importFromUrl } from "../../../../api/rpc/import";
 import { messageFrom } from "../../../../lib/errors";
 import { emptyDraft, type IngredientReview } from "../../draft";
 import {
+  DESCRIBE_NOTE,
+  type Description,
   type FileRecipe,
   type ImportedRecipe,
   looksLikeHtml,
@@ -13,6 +15,7 @@ import {
   withPlacedSteps as placedSteps,
   postImportFile,
   review,
+  type ScrapedRecipe,
   shouldReadWithModel,
   sortedRead,
 } from "../../import";
@@ -24,8 +27,8 @@ import type { RecipeSourceProps } from "./RecipeSource";
 import { checkFromRead, reviewOfUpload } from "./reviewFlows";
 import { useSentPage } from "./useSentPage";
 
-/** What the reader waits on: a page got and read, the model's sort into parts, the ingredients matched to the household's foods. */
-export type ImportPhase = "get" | "sort" | "match";
+/** What the reader waits on: a page got and read, the model's sort into parts, its reading of what the recipe is, the ingredients matched to the household's foods. */
+export type ImportPhase = "get" | "sort" | "describe" | "match";
 
 /** What a read has found so far, shown while the rest of it runs: the recipe card fills in from its lines. */
 export type ImportPreview = {
@@ -71,11 +74,13 @@ type ReadExtras = {
   note?: string | null;
   /** What the read was made from, when it was not a page's readable text: the text pasted. */
   sourceText?: string;
+  /** The model's reading of what the recipe is, already asked for beside the sort; null when it could not say. */
+  describing?: Promise<Description | null>;
 };
 
 export function useRecipeSource(props: RecipeSourceProps) {
   const { units, tags, source, onChoose, onDraft, findDuplicate, findDuplicateByName, loadFoods, load, loadPage, loadFile, linkSubRecipeFood } = props;
-  const { aiAvailable = false, loadText, initialUrl = null } = props;
+  const { aiAvailable = false, loadText, loadDescription, initialUrl = null } = props;
   const [url, setUrl] = useState(initialUrl ?? "");
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -102,8 +107,21 @@ export function useRecipeSource(props: RecipeSourceProps) {
 
   const fetchFoods = loadFoods ?? (() => listFoods({ data: {} }));
 
+  /** What the model says the recipe is, or null when it could not say: Check then opens with nothing set, and a note. */
+  const describe = (recipe: ScrapedRecipe): Promise<Description | null> =>
+    (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe } })).catch(() => null);
+
   /** A read, whole, to Check: the draft, what it still asks about, and the duplicate, if any. */
   const toCheck = async (found: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras) => {
+    // A page's or a paste's recipe is described by the model (decisions.md row 275); another app's export says its own, and a stub has nothing to describe.
+    const describes = aiAvailable && (found.from === "schema" || found.from === "ai");
+    let description: Description | null = null;
+    if (describes) {
+      setProgress((now) => now && { ...now, phase: "describe", found: previewOf(found) });
+      description = await (extras.describing ?? describe(found.recipe));
+    }
+    // An upload's wait has no recipe card to fill in.
+    setProgress((now) => now && { ...now, phase: "match", found: extras.rows ? now.found : previewOf(found) });
     const rows = extras.rows ?? reviewRows(review.ingredientLines(found.recipe), { units, foods });
     const check = await checkFromRead({
       imported: found,
@@ -111,8 +129,12 @@ export function useRecipeSource(props: RecipeSourceProps) {
       rowSteps: extras.rowSteps ?? null,
       subRecipes: extras.subRecipes ?? [],
       tags,
+      description,
       linkSubRecipeFood,
     });
+    const notes = [extras.note ?? (found.from === "stub" ? STUB_NOTE : null), describes && description === null ? DESCRIBE_NOTE : null].filter(
+      (line): line is string => line !== null
+    );
     const lookup = extras.by === "url" ? findDuplicate?.(found.url) : findDuplicateByName?.(found.recipe.name);
     const duplicate = (await lookup) ?? null;
     const sourceText = extras.sourceText ?? found.pageText;
@@ -121,7 +143,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
       ...(sourceText.trim() !== "" && { sourceText }),
       imageUrl: found.recipe.image,
       // A page with no recipe on it gave a title and a picture and nothing else: Check says so.
-      note: extras.note ?? (found.from === "stub" ? STUB_NOTE : null),
+      note: notes.length > 0 ? notes.join(" ") : null,
       duplicate: duplicate === null ? null : { ...duplicate, by: extras.by },
     });
   };
@@ -176,6 +198,8 @@ export function useRecipeSource(props: RecipeSourceProps) {
       const found = withPlacedSteps(fetched, foods);
       let shown = found;
       let note: string | null = null;
+      // What it is needs the page's lines, not their parts: asked beside the sort, not after it.
+      const describing = aiAvailable && found.from === "schema" ? describe(found.recipe) : undefined;
       if (shouldReadWithModel(found, aiAvailable)) {
         setProgress((now) => now && { ...now, phase: "sort", found: previewOf(found) });
         setSorting(true);
@@ -191,8 +215,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
           note = sorted.note;
         }
       }
-      setProgress((now) => now && { ...now, phase: "match", found: previewOf(shown) });
-      await toCheck(shown, foods, { by: "url", note });
+      await toCheck(shown, foods, { by: "url", note, describing });
     });
   };
 
@@ -225,8 +248,6 @@ export function useRecipeSource(props: RecipeSourceProps) {
         pending: {},
         note: PASTE_NOTE,
         duplicate: null,
-        suggestedTags: [],
-        leftOutTags: [],
         pastedText: text.trim(),
         sourceText: text.trim(),
       });
@@ -235,7 +256,6 @@ export function useRecipeSource(props: RecipeSourceProps) {
     await guarded("text", async (current) => {
       const [found, foods] = await Promise.all([loadText ? loadText(text) : importFromText({ data: { text, sourceUrl: pasteFrom ?? "" } }), fetchFoods()]);
       if (!current()) return;
-      setProgress((now) => now && { ...now, phase: "match", found: previewOf(found) });
       // Prose pasted is itself what was read; a page's markup is shown as its readable text, as an address's is.
       await toCheck(found, foods, { by: "name", sourceText: looksLikeHtml(text.trim()) ? found.pageText : text.trim() });
     });

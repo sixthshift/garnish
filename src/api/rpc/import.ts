@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { AnchorSchema, ImportError, type ImportedRecipe } from "../../domain/recipes/import";
+import tags from "../../db/models/tag/repo";
+import { AnchorSchema, ImportError, type ImportedRecipe, normaliseScraped } from "../../domain/recipes/import";
 import diagnostics, { type DiagnosticReport } from "../../server/core/diagnostics";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { importer } from "../../server/import/importer";
@@ -111,3 +112,20 @@ export const importFromText = createServerFn({ method: "POST" })
     if (refused) diagnostics.record(refused);
     return result;
   });
+
+export const DescribeImportInput = z.object({ recipe: AnchorSchema });
+
+/**
+ * What a read recipe is, as the import's model says (decisions.md row 275):
+ * its facets from the fixed lists, and the household's own tags that fit.
+ * Throws when there is no model or it could not answer; Check then opens with
+ * every layer empty and says so.
+ */
+export const describeImport = createServerFn({ method: "POST" })
+  .validator(DescribeImportInput)
+  .handler(async ({ data }) =>
+    importer.describe(
+      normaliseScraped(data.recipe),
+      tags.list().map((tag) => tag.name)
+    )
+  );

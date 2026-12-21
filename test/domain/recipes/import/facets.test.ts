@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { facetsFromWords, mergeFacets, wordKey } from "../../../../src/domain/recipes/import/scraped/facets";
+import { facetsFromWords, wordKey } from "../../../../src/domain/recipes/import/scraped/facets";
 import { type FacetLayer, type Facets, noFacets } from "../../../../src/domain/recipes/recipe";
 
 /** One value on one layer, and nothing else. */
@@ -187,19 +187,11 @@ describe("facetsFromWords (M49.5)", () => {
   });
 });
 
-describe("wordKey and mergeFacets", () => {
+describe("wordKey", () => {
   test("a word's key", () => {
     expect(wordKey("Entrée")).toBe("entree");
     expect(wordKey("https://schema.org/GlutenFreeDiet")).toBe("glutenfreediet");
     expect(wordKey(" Gluten-Free ")).toBe("gluten free");
-  });
-
-  test("merging keeps every value once, in the list's order", () => {
-    expect(mergeFacets({ ...noFacets(), course: ["side"] }, { ...noFacets(), course: ["main", "side"], diet: ["vegan"] })).toEqual({
-      ...noFacets(),
-      course: ["main", "side"],
-      diet: ["vegan"],
-    });
   });
 });
 

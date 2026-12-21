@@ -247,7 +247,7 @@ The shopping list groups lines by their food's aisle in that order, with lines w
 
 Tags follow one naming rule wherever they come in (`tagName`, row 170): spaces collapsed, a leading `#` dropped, the first letter capitalised and the rest left as typed. Two names are the same tag when they match ignoring case (`tagKey`). `findOrCreate("#one  pot")` and `findOrCreate("One Pot")` both gave the tag **One pot**, slug `one-pot`.
 
-New tags are not made by an import without a person (row 171). An import offers a page's new tags unticked, and an unattended import takes only the ticked ones, so a dal page whose keywords were "vego, curry" was saved with no tags at all. Tags are made when a recipe is saved with them, from the editor's tag picker (row 172), and the Tags tab has no Add.
+An import never makes a tag (row 275). A page's keywords are not tags; with a model, an import sets only those of the household's own tags that the recipe's words say, and without one it sets none, so a dal page whose keywords were "vego, curry" is saved with no tags at all. Tags are made when a recipe is saved with them, from the editor's tag picker (row 172), and the Tags tab has no Add.
 
 Merging tags (`mergeTag`) gives every recipe carrying the source tag the target tag as well (a recipe that already had both is left with one) and deletes the source. A dal tagged both *Vego* and *Vegetarian*, merged Vego into Vegetarian, ended with `["Vegetarian"]`. Renaming a tag onto a name another tag already has asks to merge into it instead of failing (`renameClash` in `TagsTab.tsx`, row 174).
 

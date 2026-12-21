@@ -1,4 +1,4 @@
-import type { FileRecipe, ImportedRecipe, ModelReader } from "../../import";
+import type { Description, FileRecipe, ImportedRecipe, ModelReader, ScrapedRecipe } from "../../import";
 import type { FoodRow, Tag, Unit } from "../../reference";
 import { DISCARD_PASTE, useImportGuard } from "../editor/DiscardImport";
 import { BrowserSource } from "./BrowserSource";
@@ -45,6 +45,8 @@ export type RecipeSourceProps = {
    * a `schema` result and absent for a paste or a stub.
    */
   loadText?: ModelReader;
+  /** Override the model's reading of what the recipe is (tests); otherwise `describeImport` does it (decisions.md row 275). */
+  loadDescription?: (recipe: ScrapedRecipe) => Promise<Description>;
   /**
    * The food standing for a recipe already here under `name`, for a
    * Tandoor export's nested recipes; null when no such recipe is here yet.

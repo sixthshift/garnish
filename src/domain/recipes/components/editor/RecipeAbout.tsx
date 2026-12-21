@@ -34,10 +34,6 @@ export type RecipeAboutProps = {
   units: readonly Unit[];
   /** The tags that already exist, so a typed name resolves to the stored one. */
   knownTags: readonly Tag[];
-  /** An import's new tags, offered as one-press additions (decisions.md row 171). */
-  suggestedTags?: readonly string[];
-  /** An import's tags left out, named. */
-  leftOutTags?: readonly string[];
   onPatch: (fields: Partial<RecipeDraft>) => void;
   /** The whole draft replaced: the notes' list edits. */
   onChange: (draft: RecipeDraft) => void;
@@ -240,20 +236,12 @@ export function DescriptionField({ draft, errors, saving, onPatch }: RecipeAbout
   );
 }
 
-export function TagsField({ draft, saving, knownTags, suggestedTags, leftOutTags, onPatch }: RecipeAboutProps) {
+export function TagsField({ draft, saving, knownTags, onPatch }: RecipeAboutProps) {
   const tagsId = useId();
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={tagsId}>Tags</Label>
-      <TagField
-        id={tagsId}
-        value={draft.tags}
-        known={knownTags}
-        suggested={suggestedTags}
-        leftOut={leftOutTags}
-        disabled={saving}
-        onChange={(tags) => onPatch({ tags })}
-      />
+      <TagField id={tagsId} value={draft.tags} known={knownTags} disabled={saving} onChange={(tags) => onPatch({ tags })} />
     </div>
   );
 }

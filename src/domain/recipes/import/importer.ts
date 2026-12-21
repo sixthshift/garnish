@@ -1,12 +1,12 @@
 import type { z } from "zod";
 import { checkAgainstAnchor } from "./check";
+import { DESCRIBE_TIMEOUT_MS, type Description, describeJsonSchema, describePrompt, parseDescription } from "./describe";
 import { ImportError } from "./errors";
 import { extractRecipe } from "./extract";
 import { houseLines } from "./houseLines";
 import { aiPrompt, anchorJson, MAX_AI_TEXT, parseAiAnswer, SCRAPED_JSON_SCHEMA } from "./model";
 import { looksLikeHtml, readableText } from "./page/text";
 import type { ImportedRecipe } from "./result";
-import { mergeFacets } from "./scraped/facets";
 import { type AnchorSchema, normaliseScraped } from "./scraped/schema";
 import type { ScrapedRecipe } from "./scraped/types";
 import type { ImportFile } from "./sources/file";
@@ -108,6 +108,29 @@ export class Importer {
       case "file":
         return readExport(source.file);
     }
+  }
+
+  /**
+   * What the recipe is, as the model reads it whole (decisions.md row 275):
+   * its facets from the fixed lists, and those of the household's tags
+   * (`knownTags`, by name) that fit. Throws `ImportError` when there is no
+   * model or its answer is not one; the caller then leaves every layer empty
+   * for the household to set, and says so.
+   */
+  async describe(recipe: ScrapedRecipe, knownTags: readonly string[]): Promise<Description> {
+    let content: string;
+    try {
+      content = await this.ports.model({
+        prompt: describePrompt(recipe, knownTags),
+        schema: describeJsonSchema(),
+        schemaName: "description",
+        timeoutMs: DESCRIBE_TIMEOUT_MS,
+      });
+    } catch (cause) {
+      if (cause instanceof ImportError) throw cause;
+      throw new ImportError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
+    }
+    return parseDescription(content, knownTags, recipe);
   }
 
   /**
@@ -276,8 +299,7 @@ export class Importer {
     // structure goes and the page's own content stays, as `from: "schema"`, with
     // the answer kept under `rejected` so the review can still offer it.
     const check = checkAgainstAnchor(answer, anchor);
-    // An accepted answer keeps what the page said of its layers (a `suitableForDiet` has no tag to come back through).
-    if (check.ok) return { from: "ai", url: sourceUrl, recipe: { ...answer, facets: mergeFacets(anchor.facets, answer.facets) }, pageText, check };
+    if (check.ok) return { from: "ai", url: sourceUrl, recipe: answer, pageText, check };
     return { from: "schema", url: sourceUrl, recipe: anchor, pageText, check, rejected: answer };
   }
 }

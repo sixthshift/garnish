@@ -59,7 +59,7 @@ test("an ingredient line reads back as the page shows it and opens into its fiel
 const SOURCE = ["# Fried rice", "Posted on Tuesday", "▢ 2 eggs", "▢ 1 tbsp soy sauce", "Fry the rice.", "Comments (12)"].join("\n");
 
 async function renderCheck() {
-  const check = { pending: {}, note: null, duplicate: null, suggestedTags: [], onBack: vi.fn(), sourceText: SOURCE };
+  const check = { pending: {}, note: null, duplicate: null, onBack: vi.fn(), sourceText: SOURCE };
   await renderInRouter(<RecipeForm initial={draft()} units={[]} tags={[]} storage={memory()} isImport importCheck={check} />);
 }
 

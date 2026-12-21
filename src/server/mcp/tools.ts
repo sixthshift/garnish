@@ -282,10 +282,14 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
       {
         title: "Import a recipe from a web page",
         description:
-          "Read the recipe on a web page and save it, as garnish's own import does: the page's own recipe data and picture, sorted into parts by garnish's model when one is set up, ingredients matched to the household's foods. Use it rather than create_recipe for any recipe that is on a page. When every line matched a food, garnish then puts it in the house style itself, in the background; when some did not, the answer lists them as unmatched: settle them with match_ingredients, and garnish styles it then. A recipe already imported from the same address is not saved twice; its id is answered instead.",
+          "Read the recipe on a web page and save it, as garnish's own import does: the page's own recipe data and picture, sorted into parts by garnish's model when one is set up, ingredients matched to the household's foods. That model also sets the recipe's facets (every layer but week) and those of the household's tags the recipe's words say; facets sent here replace the layers sent. Use it rather than create_recipe for any recipe that is on a page. When every line matched a food, garnish then puts it in the house style itself, in the background; when some did not, the answer lists them as unmatched: settle them with match_ingredients, and garnish styles it then. A recipe already imported from the same address is not saved twice; its id is answered instead.",
         inputSchema: {
           url: z.string().trim().min(1).describe("The recipe page's address, http or https"),
-          facets: facetsInputSchema.optional().describe("What the recipe is, by the layers whose answer is plain from the page; never week"),
+          facets: facetsInputSchema
+            .optional()
+            .describe(
+              "What the recipe is, by the layers whose answer is plain from the page; never week. Each layer sent replaces garnish's own reading of it"
+            ),
         },
         annotations: IMPORT,
       },

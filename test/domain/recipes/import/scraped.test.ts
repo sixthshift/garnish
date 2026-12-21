@@ -256,7 +256,7 @@ describe("scrapedFromSchema", () => {
       prepMinutes: 20,
       cookMinutes: 15,
       tags: ["Biscuits", "Baking"],
-      facets: { ...noFacets(), course: ["baking"] },
+      facets: noFacets(),
       parts: [{ name: "", ingredients: ["1 cup plain flour", "125 g butter"], steps: ["Heat the oven to 180C.", "Mix and bake."] }],
     });
   });
@@ -280,7 +280,8 @@ describe("scrapedFromSchema", () => {
     ]);
   });
 
-  test("category, cuisine and diet map onto the layers, and the tags stay as they were (M49.5)", () => {
+  // Row 275: a page's labels are the model's hint, never its facets or its tags.
+  test("category, cuisine, keywords and diet are the site's labels, and say nothing of the layers", () => {
     const read = scrapedFromSchema({
       "@type": "Recipe",
       name: "Pad see ew",
@@ -289,19 +290,17 @@ describe("scrapedFromSchema", () => {
       suitableForDiet: "https://schema.org/VegetarianDiet",
       keywords: "easy, weeknight, wok",
     });
-    expect(read.tags).toEqual(parseKeywords(["Main Course", "Thai", "easy, weeknight, wok"]));
-    expect(read.facets).toEqual({ ...noFacets(), course: ["main"], cuisine: ["thai"], diet: ["vegetarian"] });
+    expect(read.tags).toEqual(parseKeywords(["Main Course", "Thai", "easy, weeknight, wok", "VegetarianDiet"]));
+    expect(read.facets).toEqual(noFacets());
   });
 
-  test("a diet given as a node, and a keyword that names a layer, map too", () => {
+  test("a diet given as a node is read by its address's last segment", () => {
     const read = scrapedFromSchema({
       "@type": "Recipe",
       name: "x",
       suitableForDiet: [{ "@id": "https://schema.org/VeganDiet" }, "https://schema.org/LowLactoseDiet"],
-      keywords: ["slow cooker", "Asian"],
     });
-    expect(read.facets).toEqual({ ...noFacets(), diet: ["vegan"], method: ["slow-cooker"] });
-    expect(read.tags).toEqual(["Slow cooker", "Asian"]);
+    expect(read.tags).toEqual(["VeganDiet", "LowLactoseDiet"]);
   });
 
   test("a node with nothing but a name comes back empty rather than missing", () => {
@@ -464,8 +463,8 @@ describe("ScrapedRecipeSchema and normaliseScraped (M34.5)", () => {
   });
 });
 
-// decisions.md row 171: the shelves a household keeps are the category and the
-// cuisine, so they are read beside the keywords, not only when keywords are missing.
+// decisions.md row 275: the site's labels, shown to the model as a hint, lead with the
+// category and the cuisine and are read beside the keywords, not only when keywords are missing.
 test("tags take the category and cuisine first, then the keywords, each once", () => {
   const recipe = scrapedFromSchema({
     "@type": "Recipe",

@@ -43,9 +43,18 @@ describe("previewOf", () => {
 });
 
 describe("ImportWait", () => {
-  test("a page names the sort only when a model is there to do it", () => {
-    expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable />))).toContain("Getting the page Sorting it into parts Matching your foods");
+  test("a page names the sort and working out what it is only when a model is there to do them", () => {
+    expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable />))).toContain(
+      "Getting the page Sorting it into parts Working out what it is Matching your foods"
+    );
     expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable={false} />))).toContain("Getting the page Matching your foods");
+  });
+
+  test("a paste is worked out too; a file, which says what it is itself, is not", () => {
+    expect(text(renderToString(<ImportWait progress={progress({ from: "text" })} aiAvailable />))).toContain(
+      "Reading your text Working out what it is Matching your foods"
+    );
+    expect(text(renderToString(<ImportWait progress={progress({ from: "file" })} aiAvailable />))).toContain("Reading the file Matching your foods");
   });
 
   test("a paste and a file name their own first step", () => {

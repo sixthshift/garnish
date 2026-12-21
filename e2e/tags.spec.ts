@@ -1,6 +1,7 @@
-// A page's tags are offered on Check, not taken (decisions.md rows 170, 171,
-// 203): a new tag is made only when it is added, the household's own comes on
-// under its own spelling, and keywords that repeat the name are left out.
+// A page's labels are never its tags or its facets (decisions.md rows 170,
+// 275): with no model, which is how these specs run, Check opens with no tag
+// and no layer set, for the household to set; the editor finds the
+// household's tags as they are typed and makes one only when asked.
 import type { Page } from "@playwright/test";
 import { expect, test, unique } from "./fixtures";
 
@@ -32,30 +33,14 @@ async function save(p: Page, name: string) {
   await expect(p.getByRole("heading", { level: 1, name })).toBeVisible();
 }
 
-test("a new tag is made only when added, and the next import finds it on", async ({ page: p, open }) => {
-  // A cuisine no other spec or run has, so it is new here; the page spells it
-  // in lower case and the tag rule gives it a capital.
-  const cuisine = unique("cuisine").replace(" ", "");
-  const made = `C${cuisine.slice(1)}`;
-  const first = unique("Chicken Fried Rice");
-
-  await check(p, open, page({ name: first, cuisine, keywords: "easy, chicken fried rice, fried rice recipe" }));
-  await expect(p.getByRole("button", { name: "Add the tag Easy" })).toBeVisible();
-  await expect(p.getByTestId("tags-left-out")).toContainText("Fried rice recipe");
-  await p.getByRole("button", { name: `Add the tag ${made}` }).click();
-  await expect(p.getByRole("list", { name: "Recipe tags" })).toContainText(made);
-  await save(p, first);
-
-  await expect(p.getByRole("main").getByRole("link", { name: made })).toBeVisible();
+test("with no model, a page's cuisine and keywords set no tag and no layer", async ({ page: p, open }) => {
+  const name = unique("Chicken Fried Rice");
+  await check(p, open, page({ name, cuisine: "Chinese", keywords: "easy, dinner, fried rice recipe" }));
+  await expect(p.getByRole("list", { name: "Recipe tags" })).toHaveCount(0);
+  await expect(p.getByRole("button", { name: /^Add the tag/ })).toHaveCount(0);
+  await save(p, name);
   await expect(p.getByRole("main").getByRole("link", { name: "Easy" })).toHaveCount(0);
-
-  // Another site, shouting the same cuisine: the household's tag, already on, not a new one.
-  const second = unique("Egg Fried Rice");
-  await check(p, open, page({ name: second, cuisine: made.toUpperCase(), keywords: "egg fried rice" }));
-  await expect(p.getByRole("list", { name: "Recipe tags" })).toContainText(made);
-  await expect(p.getByRole("button", { name: `Add the tag ${made}` })).toHaveCount(0);
-  await save(p, second);
-  await expect(p.getByRole("main").getByRole("link", { name: made })).toBeVisible();
+  await expect(p.getByTestId("facet-chips")).toHaveCount(0);
 });
 
 test("the editor finds the household's tags as you type, and creates one only when asked", async ({ page: p, open }) => {

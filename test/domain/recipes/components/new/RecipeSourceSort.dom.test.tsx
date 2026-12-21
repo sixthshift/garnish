@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { RecipeSource } from "../../../../../src/domain/recipes/components/new/RecipeSource";
 import type { ImportedCheck } from "../../../../../src/domain/recipes/components/new/reviewFlows";
-import type { ImportedRecipe, ScrapedRecipe } from "../../../../../src/domain/recipes/import";
+import { DESCRIBE_NOTE, type Description, type ImportedRecipe, type ScrapedRecipe } from "../../../../../src/domain/recipes/import";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
 
@@ -53,7 +53,14 @@ function slowModel() {
   return { loadText, answer: (result: ImportedRecipe) => answer(result), fail: (cause: Error) => fail(cause) };
 }
 
-function props(loadText: (text: string) => Promise<ImportedRecipe>, onDraft: (check: ImportedCheck) => void = () => {}) {
+/** What the model says the tart is (row 275): asked beside the sort, from the page's own lines. */
+const TART: Description = { facets: { ...noFacets(), course: ["dessert"], method: ["oven"] }, tags: ["Baking"] };
+
+function props(
+  loadText: (text: string) => Promise<ImportedRecipe>,
+  onDraft: (check: ImportedCheck) => void = () => {},
+  loadDescription: (recipe: ScrapedRecipe) => Promise<Description> = async () => TART
+) {
   return {
     units: [],
     source: "url" as const,
@@ -64,6 +71,7 @@ function props(loadText: (text: string) => Promise<ImportedRecipe>, onDraft: (ch
     loadFoods: async () => [],
     load: async () => found,
     loadText,
+    loadDescription,
   };
 }
 
@@ -173,4 +181,34 @@ test("a recipe card's groups with every step placed need no sort: Check opens at
     ["Pastry", ["Rub the flour in."]],
     ["Filling", ["Bake the sugar filling."]],
   ]);
+});
+
+// Row 275: what it is, asked of the page's own lines beside the sort, lands on Check already set.
+test("the model's reading of what it is comes on, set, with the sorted recipe", async () => {
+  const model = slowModel();
+  const onDraft = vi.fn();
+  const loadDescription = vi.fn(async () => TART);
+  await renderInRouter(<RecipeSource {...props(model.loadText, onDraft, loadDescription)} />);
+  await waitFor(() => expect(model.loadText).toHaveBeenCalledTimes(1));
+  // Asked at once, beside the sort, of the page's own reading.
+  expect(loadDescription).toHaveBeenCalledWith(rulesRecipe);
+  model.answer(sorted);
+  await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
+  const check = onDraft.mock.calls[0]![0] as ImportedCheck;
+  expect(check.draft.facets).toEqual(TART.facets);
+  expect(check.draft.tags.map((tag) => tag.name)).toEqual(["Baking"]);
+  expect(check.note).toBeNull();
+});
+
+test("a model that cannot say what it is opens Check with nothing set, and says so", async () => {
+  const model = slowModel();
+  const onDraft = vi.fn();
+  await renderInRouter(<RecipeSource {...props(model.loadText, onDraft, () => Promise.reject(new Error("timed out")))} />);
+  await waitFor(() => expect(model.loadText).toHaveBeenCalledTimes(1));
+  model.answer(sorted);
+  await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
+  const check = onDraft.mock.calls[0]![0] as ImportedCheck;
+  expect(check.draft.facets).toEqual(noFacets());
+  expect(check.draft.tags).toEqual([]);
+  expect(check.note).toBe(DESCRIBE_NOTE);
 });

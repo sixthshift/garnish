@@ -113,8 +113,6 @@ export function RecipeForm({
     importedImageUrl,
     units,
     knownTags,
-    suggestedTags: importCheck?.suggestedTags,
-    leftOutTags: importCheck?.leftOutTags,
     onPatch: form.patch,
     onChange: form.setDraft,
     onFile: form.setFile,

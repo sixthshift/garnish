@@ -22,6 +22,7 @@ function stepsFor(from: ImportProgress["from"], aiAvailable: boolean): { phase: 
   return [
     { phase: "get", label: first },
     ...(from === "page" && aiAvailable ? [{ phase: "sort" as const, label: "Sorting it into parts" }] : []),
+    ...(from !== "file" && aiAvailable ? [{ phase: "describe" as const, label: "Working out what it is" }] : []),
     { phase: "match", label: "Matching your foods" },
   ];
 }

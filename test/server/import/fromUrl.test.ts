@@ -6,8 +6,10 @@ import { expect, test } from "vitest";
 import foods from "../../../src/db/models/food/repo";
 import recipes from "../../../src/db/models/recipe/repo";
 import styleRules from "../../../src/db/models/style/repo";
+import tags from "../../../src/db/models/tag/repo";
 import units from "../../../src/db/models/unit/repo";
-import { ImportError, Importer, type PageResponse } from "../../../src/domain/recipes/import";
+import { DESCRIBE_NOTE, ImportError, Importer, type PageResponse, type Ports } from "../../../src/domain/recipes/import";
+import { noFacets } from "../../../src/domain/recipes/recipe";
 import type { AiClient } from "../../../src/server/ai/client";
 import { styling } from "../../../src/server/ai/houseStyle";
 import { importFromUrl } from "../../../src/server/import/fromUrl";
@@ -117,6 +119,66 @@ test("with a model, a page with no recipe data is read by it and saved", async (
   if (result.status !== "imported") return;
   expect(result.readBy).toBe("ai");
   expect(recipes.getById(result.recipe.id)!.parts.flatMap((part) => part.ingredients)).toHaveLength(3);
+});
+
+// Row 275: with a model, what the recipe is comes from it; with none, nothing is guessed from the page.
+test("with a model, its reading of what the recipe is is saved: its layers, and the household's tags its words say", async () => {
+  tags.findOrCreate("Barbecue");
+  tags.findOrCreate("Kids");
+  const asked: string[] = [];
+  const model: Ports["model"] = async (request) => {
+    asked.push(request.schemaName);
+    if (request.schemaName !== "description") throw new ImportError("failed", "only the description is answered here");
+    return JSON.stringify({
+      course: ["main"],
+      meal: ["dinner"],
+      cuisine: ["chinese", "western"],
+      diet: [],
+      mainIngredient: ["pork"],
+      method: ["oven"],
+      season: [],
+      tags: [
+        { tag: "Kids", quote: "kids love it" },
+        { tag: "barbecue", quote: "Char siu" },
+      ],
+    });
+  };
+  const importer = new Importer({ fetchPage: page(SCHEMA_PAGE), model });
+  const result = await importFromUrl(URL_, { importer, modelAvailable: true });
+
+  expect(result.status).toBe("imported");
+  if (result.status !== "imported") return;
+  expect(asked).toContain("description");
+  const stored = recipes.getById(result.recipe.id)!;
+  expect(stored.facets).toEqual({ ...noFacets(), course: ["main"], meal: ["dinner"], cuisine: ["chinese"], mainIngredient: ["pork"], method: ["oven"] });
+  // "Kids" is the household's, but nothing in the recipe says it.
+  expect(stored.tags.map((tag) => tag.name)).toEqual(["Barbecue"]);
+});
+
+test("a model that cannot say what it is leaves every layer and tag empty, and says so", async () => {
+  const importer = new Importer({ fetchPage: page(SCHEMA_PAGE), model: async () => "not json" });
+  const result = await importFromUrl(URL_, { importer, modelAvailable: true });
+  expect(result.status).toBe("imported");
+  if (result.status !== "imported") return;
+  expect(result.note).toContain(DESCRIBE_NOTE);
+  expect(recipes.getById(result.recipe.id)!.facets).toEqual(noFacets());
+});
+
+test("with no model, a page's category, cuisine and keywords set no layer and no tag", async () => {
+  tags.findOrCreate("Chinese");
+  const html = SCHEMA_PAGE.replace(
+    '"@type":"Recipe",',
+    '"@type":"Recipe","recipeCategory":"Main Course","recipeCuisine":"Chinese","keywords":"easy, char siu recipe",'
+  );
+  expect(html).not.toBe(SCHEMA_PAGE);
+  const importer = new Importer({ fetchPage: page(html), model: noModel });
+  const result = await importFromUrl(URL_, { importer, modelAvailable: false });
+  expect(result.status).toBe("imported");
+  if (result.status !== "imported") return;
+  const stored = recipes.getById(result.recipe.id)!;
+  expect(stored.facets).toEqual(noFacets());
+  expect(stored.tags).toEqual([]);
+  expect(result.note).toBeNull();
 });
 
 test("a page that cannot be got throws the importer's error, and nothing is saved", async () => {
