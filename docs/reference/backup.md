@@ -102,9 +102,10 @@ A backup leaves these out, and a restore leaves them as they are unless the tabl
 | The models chosen in Settings › AI | `ai_setting` | Kept |
 | Diagnostics | `diagnostic_event` | Kept |
 | How many restores this database has had | `restore_generation` | Increased by one |
+| When a planner rule was last changed | `plan_rule.updated_at` | Stamped with the time of the restore |
 | Migration and seed bookkeeping | `migration`, `seed_batch` | Kept |
 
-The library's articles ship as code and are never in the database. A food's link to a library entry is backed up, as its `library` field.
+`test/app/features/settings/model/backup/columns.test.ts` holds this list and fails on a table or column in neither it nor the format. The library's articles ship as code and are never in the database. A food's link to a library entry is backed up, as its `library` field.
 
 ## Checking and restoring
 
