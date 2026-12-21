@@ -70,6 +70,24 @@ The section, its pages, the tab bar's place and a first batch of content (Meat �
 - [ ] **M53.9 At a glance for every lesson** (decisions.md row 237). Braising's `glance` rows are the pattern; each lesson's figures taken from its own text, none added.
 - [ ] **M53.7 From where you are.** An ingredient line opens its food's entry; In season on Home; the sprig's search finds entries.
 
+## Parked
+
+Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
+
+### Remove the Claude Code provider (reverses decisions.md row 163)
+
+Garnish would reach a model only with an API key (`AI_PROVIDER=api`), so a Claude subscription can no longer be used directly. Claude itself stays reachable through any OpenAI-compatible gateway with a key (OpenRouter, for one). What goes: `src/server/ai/provider/claudeCode.ts` (about 240 lines), its 245 lines of tests, three packages, the 230 MB Claude Code binary in the image, two environment variables and a few provider branches in Settings › AI. The shape stays: `AiClient` and the `provider/` folder are kept (row 162), so the import, the restyle and the cooking assistant are untouched.
+
+One choice to make first: **does `AI_PROVIDER` stay?** Recommended: yes, still required and `api` its only value. Every deployment already sets it, nothing breaks, and a second provider could come back without a variable changing meaning. `claude-code` is then refused with a message naming the change ("claude-code is no longer offered; set AI_PROVIDER=api with AI_API_KEY"). The alternative, AI on whenever `AI_API_KEY` is set, is simpler to configure but undoes row 163's "no default" and changes how every deployment is read.
+
+- [ ] **P1.1 The provider goes.** Delete `provider/claudeCode.ts` and `test/server/ai/provider/claudeCode.test.ts`. In `provider/index.ts`, `providerNamed` returns `apiProvider()` and `providerChoice` refuses `claude-code` in its own words; `AiProviderName` and `AI_PROVIDERS` in `client.ts` become `api` alone. The comments in `client.ts`, `provider/index.ts` and `restyle.ts` (the Node-only SDK note) say one provider. Fix `test/server/ai/provider/index.test.ts`. Check: `grep -rn "claudeCode\|claude-code\|CLAUDE_CODE" src test` finds only the refusal and its test.
+- [ ] **P1.2 What only Claude Code needed.** In `client.ts`: `ConnectionCheck.credentialProved` (always true for a key, so the check no longer proves less than it says) and `OfferedModel.resolvesTo` (Claude Code's `sonnet` → `claude-sonnet-5`), with `offeredNames` if only they used it. Then their readers: `api.ts`, `test/helpers/ai.ts`, `api.test.ts`, `SettingsPage.test.tsx`. Check: tsc.
+- [ ] **P1.3 Settings › AI.** `AiTab.tsx`: the credential row is always "API key", the base URL row always shown, `connectedMessage` loses its "proved by the first import" branch, and the Provider lead no longer offers `claude-code`. Check: the Settings tests, then the tab seen in both layouts on dev.
+- [ ] **P1.4 The packages and the image.** `bun remove @anthropic-ai/claude-agent-sdk ai-sdk-provider-claude-code ai` (`ai` is imported by nothing else; confirm with `grep -rn 'from "ai"' src` first). `docker/Dockerfile`: drop the step that copies the binary to `/usr/local/bin/claude` and the `CLAUDE_CODE_EXECUTABLE` it sets; `docker/docker-compose.yml`: drop `CLAUDE_CODE_OAUTH_TOKEN` and the comment's mention. Update `test/docker/dockerfile.test.ts`. Check: `docker build` passes and the image is about 230 MB smaller.
+- [ ] **P1.5 The docs.** decisions.md: a new row reversing 163, and 163 removed; 162 and 12 repointed where they mention a second provider or `setup-token`. README (the variables table and "On a Claude subscription"), `docs/features/ai.md` (the diagram, providers, the check, errors, layout, glossary), `docs/reference/ai.md`, `docs/features/shipping.md`, `docs/reference/persistence.md`, `docs/development.md` (the `.env` paragraph), and CLAUDE.md's AI constraint. Check: `grep -rn "claude-code\|CLAUDE_CODE\|Agent SDK" README.md docs CLAUDE.md` finds only the new decision row.
+
+Before P1.1: if production runs `AI_PROVIDER=claude-code`, switch it to `api` with a key and pick each feature's model again in Settings › AI, since a model named `haiku` or `sonnet` means nothing to another provider.
+
 ## Blocked
 
 _(none)_
