@@ -5,7 +5,7 @@ import { listRecipes, recipeFacetCounts, recipeShelfCounts } from "../../../api/
 import { listTagUsage } from "../../../api/rpc/tags";
 import { lazyPage } from "../../../lib/lazyPage";
 import { type FacetCount, facetsFromSearch } from "../components/facets/facetSearch";
-import type { RecipeSummary, ShelfCounts } from "../recipe";
+import { type RecipeSummary, type ShelfCounts, sortDirSchema, sortKeySchema, tagMatchSchema } from "../recipe";
 import type { FoodSummary, TagUsage } from "../reference";
 import { recipes } from "./recipes";
 
@@ -19,7 +19,7 @@ export const RecipeListSearch = z.object({
   // `tag` is the single slug the recipe view's tag chips link to; `tags` is the filter bar's list.
   tag: text,
   tags: list,
-  match: z.enum(["any", "all"]).optional().catch(undefined),
+  match: tagMatchSchema.optional().catch(undefined),
   foods: list,
   favourite: z.boolean().optional().catch(undefined),
   /** The ones never made, or unset for everything. `rotation` and `weekend` are an old link's, which `beforeLoad` sends on to the week facet (row 219). */
@@ -34,8 +34,8 @@ export const RecipeListSearch = z.object({
   mainIngredient: list,
   method: list,
   season: list,
-  sort: z.enum(["name", "created", "updated", "lastMade", "rating", "random"]).optional().catch(undefined),
-  dir: z.enum(["asc", "desc"]).optional().catch(undefined),
+  sort: sortKeySchema.optional().catch(undefined),
+  dir: sortDirSchema.optional().catch(undefined),
   seed: text,
 });
 

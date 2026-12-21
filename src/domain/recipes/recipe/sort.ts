@@ -1,5 +1,9 @@
-export type SortKey = "name" | "created" | "updated" | "lastMade" | "rating" | "random";
-export type SortDir = "asc" | "desc";
+import { z } from "zod";
+
+export const sortKeySchema = z.enum(["name", "created", "updated", "lastMade", "rating", "random"]);
+export const sortDirSchema = z.enum(["asc", "desc"]);
+export type SortKey = z.infer<typeof sortKeySchema>;
+export type SortDir = z.infer<typeof sortDirSchema>;
 
 /** Ascending reads naturally for names; every other key defaults to newest/highest first. Pure. */
 export function defaultDir(key: SortKey): SortDir {

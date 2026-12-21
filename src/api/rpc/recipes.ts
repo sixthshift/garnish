@@ -1,7 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import recipes, { type RecipeQuery } from "../../db/models/recipe/repo";
-import { duplicateInput, facetsSchema, type RecipeSummary, recipeInputSchema, scaleRecipe } from "../../domain/recipes/recipe";
+import {
+  duplicateInput,
+  facetsSchema,
+  type RecipeSummary,
+  recipeInputSchema,
+  scaleRecipe,
+  selectedTags,
+  sortDirSchema,
+  sortKeySchema,
+  tagMatchSchema,
+} from "../../domain/recipes/recipe";
 import { deleteRecipeAndPhotos } from "../../server/core/deleteRecipe";
 import { NotFound, required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
@@ -24,7 +34,7 @@ export const ListRecipesInput = z
     /** Tag slugs; combined with `tag`, de-duplicated. */
     tags: z.array(z.string()).optional(),
     /** How `tags` combine: any of them (default) or all of them. */
-    match: z.enum(["any", "all"]).optional(),
+    match: tagMatchSchema.optional(),
     /** Food ids; only recipes with an ingredient using one of these foods. */
     foods: z.array(z.uuid()).optional(),
     /** Only favourited recipes when true. */
@@ -34,9 +44,9 @@ export const ListRecipesInput = z
     /** Only recipes never made when true. */
     neverMade: z.boolean().optional(),
     /** Sort key. Unset keeps the original newest-first order. */
-    sort: z.enum(["name", "created", "updated", "lastMade", "rating", "random"]).optional(),
+    sort: sortKeySchema.optional(),
     /** Sort direction. Unset defaults per key; ignored for `sort: "random"`. */
-    dir: z.enum(["asc", "desc"]).optional(),
+    dir: sortDirSchema.optional(),
     /** Shuffle seed for `sort: "random"`, so paging stays stable across requests using the same seed. */
     seed: z.string().optional(),
   })
@@ -45,7 +55,7 @@ export const ListRecipesInput = z
       by: "filter",
       ...rest,
       q: q?.trim() || undefined,
-      tags: [...new Set([tag, ...(tags ?? [])].map((t) => t?.trim()).filter((t): t is string => Boolean(t)))],
+      tags: selectedTags(tag, tags),
       foods: foods && [...new Set(foods)],
     })
   );

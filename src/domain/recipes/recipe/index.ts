@@ -29,7 +29,7 @@ export {
   WEEK_PARTS,
 } from "./facets";
 export type { TagMatch } from "./filters";
-export { selectedTags } from "./filters";
+export { selectedTags, tagMatchSchema } from "./filters";
 export { daysSinceMade, sinceMade } from "./made";
 export { mergeIngredients } from "./mergeIngredients";
 export type { Alternative, Ingredient, ParsedRecipeInput, Part, Recipe, RecipeInput, RecipeNote, Step, TimelineEvent, TimelineEventInput } from "./recipe";
@@ -43,7 +43,7 @@ export {
 } from "./recipe";
 export { nextServings, scaledForServings, scaleRecipe } from "./scale";
 export type { SortDir, SortKey } from "./sort";
-export { resolveSort, SORT_OPTIONS } from "./sort";
+export { resolveSort, SORT_OPTIONS, sortDirSchema, sortKeySchema } from "./sort";
 export { type IngredientLike, ingredientsInStep, rowsElsewhere, suggestLinks } from "./stepIngredients";
 export type { SubRecipe } from "./subRecipe";
 export { subRecipeHint, subRecipeMap, subRecipeScale } from "./subRecipe";

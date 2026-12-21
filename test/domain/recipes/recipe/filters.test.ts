@@ -13,6 +13,10 @@ describe("selectedTags", () => {
     expect(selectedTags("weeknight", ["weeknight", "pasta"])).toEqual(["weeknight", "pasta"]);
   });
 
+  test("trims slugs before removing duplicates", () => {
+    expect(selectedTags(" pasta ", ["pasta", " quick "])).toEqual(["pasta", "quick"]);
+  });
+
   test("drops blank values", () => {
     expect(selectedTags("  ", [])).toEqual([]);
     expect(selectedTags(undefined, ["", "  ", "pasta"])).toEqual(["pasta"]);
