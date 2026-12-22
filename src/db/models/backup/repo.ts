@@ -222,7 +222,8 @@ export function backupRepository(db: Database) {
             aliases: row.aliases,
             aisleId: row.aisleId,
             recipeId: row.recipeId,
-            skipShopping: row.skipShopping,
+            checkIn: row.checkIn,
+            lastGotAt: row.lastGotAt,
             conversions: (conversions.get(row.id) ?? []).map((c) => ({
               id: c.id,
               unitId: c.unitId,
@@ -356,8 +357,11 @@ export function backupRepository(db: Database) {
         for (const row of body.aisles) tx.insert(aisle).values(row).run();
         for (const { standardUnitId: _, ...row } of body.units) tx.insert(unit).values(row).run();
         for (const row of body.tags) tx.insert(tag).values(row).run();
-        for (const { conversions, packs, library, recipeId: _, ...row } of body.foods) {
-          tx.insert(food).values(row).run();
+        for (const { conversions, packs, library, recipeId: _, skipShopping, ...row } of body.foods) {
+          // On hand, as a backup from before check-ins said it, is the `never` check-in.
+          tx.insert(food)
+            .values({ ...row, checkIn: row.checkIn ?? (skipShopping ? "never" : null) })
+            .run();
           if (library) tx.insert(foodLibrary).values({ foodId: row.id, entry: library.entry }).run();
           for (const p of packs)
             tx.insert(foodPack)

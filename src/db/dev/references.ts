@@ -47,7 +47,8 @@ export function foodRef(name: string): Food {
     aliases: [],
     aisle: { id: NEW, name: known.aisle, position: STARTER_AISLES.indexOf(known.aisle) },
     recipeId: null,
-    skipShopping: known.skipShopping ?? false,
+    checkIn: known.onHand ? "never" : null,
+    lastGotAt: null,
     conversions: [],
   };
 }

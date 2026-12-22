@@ -160,7 +160,7 @@ export function recipeRepository(db: Database) {
       aliases: ref.aliases,
       aisleId: resolveAisle(ref.aisle),
       recipeId: ref.recipeId && rowById(ref.recipeId) ? ref.recipeId : null,
-      skipShopping: ref.skipShopping,
+      checkIn: ref.checkIn,
     }).id;
   }
 

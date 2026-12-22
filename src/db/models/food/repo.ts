@@ -125,7 +125,8 @@ export function foodRepository(db: Database) {
           aliases: input.aliases ?? [],
           aisleId: input.aisleId ?? null,
           recipeId: input.recipeId ?? null,
-          skipShopping: input.skipShopping ?? false,
+          checkIn: input.checkIn ?? null,
+          lastGotAt: input.lastGotAt ?? null,
         })
         .run();
       if (input.conversions?.length) writeConversions(id, input.conversions);

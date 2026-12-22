@@ -15,7 +15,17 @@ import { choiceOf } from "./foodLink";
 import { saveFood } from "./saveFood";
 
 /** A food not saved yet: what Add food opens the sheet on. The empty id is how a save knows to create. */
-export const NEW_FOOD: FoodRow = { id: "", name: "", pluralName: null, aliases: [], aisleId: null, recipeId: null, skipShopping: false, conversions: [] };
+export const NEW_FOOD: FoodRow = {
+  id: "",
+  name: "",
+  pluralName: null,
+  aliases: [],
+  aisleId: null,
+  recipeId: null,
+  checkIn: null,
+  lastGotAt: null,
+  conversions: [],
+};
 
 /** Effect line for the Foods delete confirm, Mealie's own wording for the food side of the FK. */
 const FOOD_DELETE_EFFECT = "they will keep the ingredient without a food.";

@@ -125,7 +125,8 @@ export const finishCooking = createServerFn({ method: "POST" })
             aliases: row.aliases,
             aisle: null,
             recipeId: row.recipeId,
-            skipShopping: row.skipShopping,
+            checkIn: row.checkIn,
+            lastGotAt: row.lastGotAt,
             conversions: [],
           };
         },

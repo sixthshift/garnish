@@ -52,7 +52,8 @@ const food = (id: string, name: string, pluralName: string | null = null): FoodR
   aliases: [],
   aisleId: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 });
 const teaspoon: Unit = {

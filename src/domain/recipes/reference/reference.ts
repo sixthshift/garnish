@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type CheckIn, checkInSchema } from "./checkIn";
 
 /** A row id. */
 export const Id = z.string().min(1);
@@ -30,7 +31,7 @@ const FoodFields = z.object({
   aliases: z.array(z.string()),
   aisleId: Id.nullable(),
   recipeId: Id.nullable(),
-  skipShopping: z.boolean(),
+  checkIn: checkInSchema.nullable(),
   conversions: z.array(FoodConversionInput),
 });
 export const FoodCreate = FoodFields.partial().extend({ name: Name });
@@ -137,7 +138,10 @@ export const foodSchema = z.object({
   aliases: z.array(z.string()).default([]),
   aisle: aisleSchema.nullable().default(null),
   recipeId: id.nullable().default(null), // sub-recipe hook, behaviour deferred
-  skipShopping: z.boolean().default(false),
+  /** How long the shopping list assumes the food is in the house after it was last got (checkIn.ts); null for a food it lists every time. */
+  checkIn: checkInSchema.nullable().default(null),
+  /** When the food was last ticked off the list, or said to be in the house; null until it is. */
+  lastGotAt: z.iso.datetime().nullable().default(null),
   conversions: z.array(foodConversionSchema).default([]),
 });
 
@@ -181,7 +185,8 @@ export type FoodRow = {
   aliases: string[];
   aisleId: string | null;
   recipeId: string | null;
-  skipShopping: boolean;
+  checkIn: CheckIn | null;
+  lastGotAt: string | null;
   /** "1 cup of flour is 125 g". Empty for most foods. */
   conversions: FoodConversion[];
 };

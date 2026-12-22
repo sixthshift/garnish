@@ -138,7 +138,8 @@ const foodRef = (id: string, name: string, over: Record<string, unknown> = {}) =
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   ...over,
 });
 
@@ -151,7 +152,7 @@ test("addPlanWeekToShopping adds a week's two recipes, each stamped with its day
         name: "",
         ingredients: [
           { quantity: 200, food: foodRef("11111111-1111-4111-8111-111111111111", "flour") },
-          { quantity: 1, food: foodRef("22222222-2222-4222-8222-222222222222", "garlic", { skipShopping: true }) },
+          { quantity: 1, food: foodRef("22222222-2222-4222-8222-222222222222", "garlic", { checkIn: "never", lastGotAt: null }) },
         ],
         steps: [],
       },

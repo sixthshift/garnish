@@ -272,7 +272,8 @@ const flour = {
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 const garlic = {
@@ -282,7 +283,8 @@ const garlic = {
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: true,
+  checkIn: "never",
+  lastGotAt: null,
   conversions: [],
 };
 const butter = {
@@ -292,7 +294,8 @@ const butter = {
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 

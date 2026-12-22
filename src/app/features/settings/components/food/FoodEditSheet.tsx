@@ -9,7 +9,7 @@ import { SaveFooter } from "../../../../../components/ui/EditSheet";
 import { Sheet } from "../../../../../components/ui/Sheet";
 import type { Food } from "../../../../../db/models/food/repo";
 import type { Unit } from "../../../../../db/models/unit/repo";
-import type { Aisle, FoodConversionInput, FoodPack, FoodPackInput } from "../../../../../domain/recipes/reference";
+import type { Aisle, CheckIn, FoodConversionInput, FoodPack, FoodPackInput } from "../../../../../domain/recipes/reference";
 import { picker } from "../../../../../lib/ui/picker";
 import { ConversionRows } from "./ConversionRows";
 import { aliasesText, type ConversionDraft, conversionDraft, type PackDraft, packDraft, parseAliases, parseConversions, parsePacks } from "./foodEditDraft";
@@ -29,7 +29,7 @@ export type FoodPatch = {
   aisleId: string | null;
   /** The recipe this food is made by, or null for an ordinary food. */
   recipeId: string | null;
-  skipShopping: boolean;
+  checkIn: CheckIn | null;
   /** Replaces the food's conversions wholesale. */
   conversions: FoodConversionInput[];
   /** Replaces the sizes the food is sold in wholesale. */
@@ -71,7 +71,7 @@ export function FoodEditSheetContent({
   const [name, setName] = useState(food.name);
   const [pluralName, setPluralName] = useState(food.pluralName ?? "");
   const [aliases, setAliases] = useState(() => aliasesText(food.aliases));
-  const [skipShopping, setSkipShopping] = useState(food.skipShopping);
+  const [checkIn, setCheckIn] = useState(food.checkIn);
   const [aisleId, setAisleId] = useState(food.aisleId);
   const [conversions, setConversions] = useState<ConversionDraft[]>(() => food.conversions.map(conversionDraft));
   const [sizes, setSizes] = useState<PackDraft[]>(() => packs.map(packDraft));
@@ -105,7 +105,7 @@ export function FoodEditSheetContent({
       aliases: parseAliases(aliases),
       aisleId,
       recipeId,
-      skipShopping,
+      checkIn,
       conversions: parsed.conversions,
       packs: parsedSizes.packs,
       ...(library && link && !sameChoice(library, link) ? { library: link } : {}),
@@ -186,7 +186,7 @@ export function FoodEditSheetContent({
             <Textarea value={aliases} disabled={busy} onChange={(event) => setAliases(event.target.value)} />
           </FormField>
           <div className="flex flex-col gap-1">
-            <Checkbox label="On hand" checked={skipShopping} disabled={busy} onCheckedChange={setSkipShopping} />
+            <Checkbox label="On hand" checked={checkIn === "never"} disabled={busy} onCheckedChange={(checked) => setCheckIn(checked ? "never" : null)} />
             <Muted as="p" className="ml-6 text-sm">
               Always in the cupboard: it goes on the shopping list already ticked.
             </Muted>

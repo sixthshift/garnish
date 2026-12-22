@@ -24,7 +24,7 @@ const gram = {
   standardUnitId: null,
 };
 const millilitre = { ...gram, id: crypto.randomUUID(), name: "millilitre", pluralName: "millilitres", abbreviation: "ml" };
-const butter = { id: crypto.randomUUID(), name: "butter", pluralName: null, aliases: [], aisle: null, recipeId: null, skipShopping: false };
+const butter = { id: crypto.randomUUID(), name: "butter", pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null };
 const flour = { ...butter, id: crypto.randomUUID(), name: "flour" };
 const weeknight = { id: crypto.randomUUID(), name: "Weeknight", slug: "weeknight" };
 const baking = { id: crypto.randomUUID(), name: "Baking", slug: "baking" };

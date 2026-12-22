@@ -41,7 +41,8 @@ const food = (name: string): Food => ({
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 });
 const chicken = food("chicken thigh");

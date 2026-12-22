@@ -299,12 +299,13 @@ test("defaults: description, note, original_text, aliases and flags", () => {
     original_text: "",
     fixed: 0,
   });
-  expect(db.query<Record<string, unknown>, []>("SELECT plural_name, aliases, aisle_id, recipe_id, skip_shopping FROM food").get()).toEqual({
+  expect(db.query<Record<string, unknown>, []>("SELECT plural_name, aliases, aisle_id, recipe_id, check_in, last_got_at FROM food").get()).toEqual({
     plural_name: null,
     aliases: "[]",
     aisle_id: null,
     recipe_id: null,
-    skip_shopping: 0,
+    check_in: null,
+    last_got_at: null,
   });
   expect(db.query<Record<string, unknown>, []>("SELECT abbreviation, use_abbreviation, fraction, standard_quantity, standard_unit_id FROM unit").get()).toEqual(
     {

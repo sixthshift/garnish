@@ -19,7 +19,17 @@ vi.mock("../../../../../src/api/rpc/foods", () => ({
 }));
 vi.mock("../../../../../src/api/rpc/aisles", () => ({ findOrCreateAisle: vi.fn() }));
 
-const food = (id: string, name: string) => ({ id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, skipShopping: false, conversions: [] });
+const food = (id: string, name: string) => ({
+  id,
+  name,
+  pluralName: null,
+  aliases: [],
+  aisleId: null,
+  recipeId: null,
+  checkIn: null,
+  lastGotAt: null,
+  conversions: [],
+});
 
 const data: SettingsData = {
   aisles: [{ id: "aisle-1", name: "Pantry", position: 0 }],

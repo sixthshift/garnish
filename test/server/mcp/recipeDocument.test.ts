@@ -22,7 +22,8 @@ const food = (id: string, name: string, pluralName: string | null = null, aliase
   aliases,
   aisleId: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 });
 

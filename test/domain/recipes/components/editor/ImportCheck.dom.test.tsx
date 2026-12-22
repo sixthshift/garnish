@@ -51,7 +51,8 @@ const flour: FoodRow = {
   aliases: [],
   aisleId: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 const SOURCE = "https://recipes.example/lemon-tart";

@@ -28,7 +28,7 @@ const pantry: Aisle = { id: "aisle-pantry", name: "Pantry", position: 0 };
 const dairy: Aisle = { id: "aisle-dairy", name: "Dairy", position: 1 };
 
 function food(id: string, name: string, extra: Partial<FoodRow> = {}): FoodRow {
-  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, skipShopping: false, conversions: [], ...extra };
+  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, conversions: [], ...extra };
 }
 
 const foods = [

@@ -17,7 +17,8 @@ const flour = {
   aliases: [],
   aisleId: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 const butter = {
@@ -27,7 +28,8 @@ const butter = {
   aliases: [],
   aisleId: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 

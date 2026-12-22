@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MEALS, PLAN_RULE_TYPES } from "../../../../../domain/plan/planner";
 import { facetsSchema, noFacets } from "../../../../../domain/recipes/recipe";
+import { checkInSchema } from "../../../../../domain/recipes/reference";
 import { imageContentType } from "../../../../../lib/imageFile";
 
 // The backup's `garnish.json`, as docs/reference/backup.md draws
@@ -106,6 +107,11 @@ export const backupAlternativeSchema = z.object({
     .min(1, "an alternative needs something to put in"),
 });
 
+/**
+ * A food as a backup carries it. `skipShopping` is how a backup written before
+ * check-ins said "on hand": a restore reads it as the `never` check-in
+ * (src/db/models/backup/repo.ts) and nothing writes it again.
+ */
 export const backupFoodSchema = z.object({
   id,
   name: nonEmpty,
@@ -113,7 +119,9 @@ export const backupFoodSchema = z.object({
   aliases: z.array(z.string()).default([]),
   aisleId: id.nullable().default(null),
   recipeId: id.nullable().default(null),
-  skipShopping: z.boolean().default(false),
+  checkIn: checkInSchema.nullable().default(null),
+  lastGotAt: z.iso.datetime().nullable().default(null),
+  skipShopping: z.boolean().optional(),
   conversions: z.array(backupConversionSchema).default([]),
   packs: z.array(backupPackSchema).default([]),
   /**

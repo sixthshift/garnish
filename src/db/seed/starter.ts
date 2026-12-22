@@ -86,7 +86,7 @@ export function seedStarterFoods(db: Database, foodsList: readonly StarterFood[]
       pluralName: plural,
       aliases: free,
       aisleId: aisleIds.get(input.aisle) ?? null,
-      skipShopping: input.skipShopping ?? false,
+      checkIn: input.onHand ? "never" : null,
     });
     madeFoods.push(food);
     claim(food);

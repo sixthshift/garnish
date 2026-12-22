@@ -48,7 +48,7 @@ describe.each([
   });
 
   test("the household's staples are on hand, and nothing else", () => {
-    expect(STARTER_FOODS.filter((food) => food.skipShopping).map((food) => food.name)).toEqual([
+    expect(STARTER_FOODS.filter((food) => food.onHand).map((food) => food.name)).toEqual([
       "olive oil",
       "extra virgin olive oil",
       "vegetable oil",
@@ -139,8 +139,8 @@ describe("seeding", () => {
     const lemonJuice = repo.getByName("lemon juice")!;
     expect(lemonJuice.aisleId).toBe(aisles.find((aisle) => aisle.name === "Fruit & veg")!.id);
     expect(repo.getByName("spring onion")).toMatchObject({ pluralName: "spring onions", aliases: expect.arrayContaining(["scallion", "green onion"]) });
-    expect(repo.getByName("water")).toMatchObject({ skipShopping: true });
-    expect(repo.getByName("flat-leaf parsley")).toMatchObject({ pluralName: null, skipShopping: false });
+    expect(repo.getByName("water")).toMatchObject({ checkIn: "never", lastGotAt: null });
+    expect(repo.getByName("flat-leaf parsley")).toMatchObject({ pluralName: null, checkIn: null, lastGotAt: null });
   });
 
   test("the batch goes in once: a second start adds nothing, and a deleted or renamed food stays as the household left it", () => {

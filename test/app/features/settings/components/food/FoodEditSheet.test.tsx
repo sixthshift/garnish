@@ -31,7 +31,8 @@ const butter: Food = {
   aliases: ["unsalted butter", "salted butter"],
   aisleId: dairy.id,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 

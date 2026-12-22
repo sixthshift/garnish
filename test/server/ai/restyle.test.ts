@@ -55,7 +55,8 @@ const food = (id: string, name: string, pluralName: string | null = null) => ({
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
 });
 
 /** Two parts, so the pairing has something to get wrong: a main body and a named one. */

@@ -194,7 +194,8 @@ describe("foodReference and unitReference", () => {
       aliases: ["plain flour"],
       aisleId: "aisle-1",
       recipeId: null,
-      skipShopping: false,
+      checkIn: null,
+      lastGotAt: null,
       conversions: [],
     });
     expect(ref).toEqual({
@@ -204,14 +205,15 @@ describe("foodReference and unitReference", () => {
       aliases: ["plain flour"],
       aisle: null,
       recipeId: null,
-      skipShopping: false,
+      checkIn: null,
+      lastGotAt: null,
       conversions: [],
     });
   });
 
   test("a name alone becomes a new reference with defaults and a client uuid", () => {
     const ref = foodReference({ name: "  yeast " });
-    expect(ref).toMatchObject({ name: "yeast", pluralName: null, aliases: [], aisle: null, recipeId: null, skipShopping: false, conversions: [] });
+    expect(ref).toMatchObject({ name: "yeast", pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null, conversions: [] });
     expect(ref.id).toMatch(UUID);
     const unit = unitReference(" handful ");
     expect(unit).toMatchObject({
@@ -357,7 +359,8 @@ const flourRow = {
   aliases: [],
   aisleId: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 

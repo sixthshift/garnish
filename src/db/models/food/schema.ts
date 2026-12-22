@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import { check, index, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import type { CheckIn } from "../../../domain/recipes/reference";
 import { aisle } from "../aisle/schema";
 import { recipe } from "../recipe/schema";
 import { unit } from "../unit/schema";
@@ -15,9 +16,16 @@ export const food = sqliteTable(
     aisleId: text("aisle_id").references(() => aisle.id, { onDelete: "set null" }),
     /** The recipe that makes this food: a row using it is a sub-recipe (docs/understanding/scaling.md). */
     recipeId: text("recipe_id").references(() => recipe.id, { onDelete: "set null" }),
-    skipShopping: integer("skip_shopping", { mode: "boolean" }).notNull().default(false),
+    /** How long the list assumes the food is in the house after `lastGotAt` (src/domain/recipes/reference/checkIn.ts); NULL lists it every time. */
+    checkIn: text("check_in").$type<CheckIn>(),
+    /** When the food was last ticked off the shopping list or said to be in the house; NULL until it is. */
+    lastGotAt: text("last_got_at"),
   },
-  (t) => [index("food_aisle_id").on(t.aisleId), index("food_recipe_id").on(t.recipeId), check("skip_shopping_flag", sql`${t.skipShopping} IN (0, 1)`)]
+  (t) => [
+    index("food_aisle_id").on(t.aisleId),
+    index("food_recipe_id").on(t.recipeId),
+    check("food_check_in", sql`${t.checkIn} IN ('2w', '1m', '3m', '6m', 'never')`),
+  ]
 );
 
 /**

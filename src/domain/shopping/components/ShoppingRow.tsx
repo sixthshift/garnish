@@ -80,7 +80,7 @@ export function ShoppingRow({
 }) {
   const food = item.food;
   // On hand is ticked and not bought, so there is nothing to round.
-  const packs = sizes === undefined || food?.skipShopping ? null : packsFor(item, sizes);
+  const packs = sizes === undefined || food?.checkIn === "never" ? null : packsFor(item, sizes);
   // Packs that only say the line again ("1 can → 1 can") are left off.
   const plan = packs !== null && packsRepeatNeed(packs, item) ? null : packs;
   const swipesToTrolley = trolley && !item.ticked;

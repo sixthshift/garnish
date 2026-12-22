@@ -36,7 +36,7 @@ export type FoodDetailsProps = {
   /** How many recipes use it, from the page's loader, shown before the list arrives. */
   usage: number;
   /** Save these fields of the food at once, as the grid's cells do. */
-  onPatch: (patch: Partial<Pick<FoodRow, "aliases" | "aisleId" | "skipShopping">>) => void;
+  onPatch: (patch: Partial<Pick<FoodRow, "aliases" | "aisleId" | "checkIn">>) => void;
   onClose: () => void;
   /** Open the full editor (the sheet), for the sizes, conversions, plural and recipe. */
   onEdit: () => void;
@@ -121,7 +121,7 @@ export function FoodDetails({ food, aisles, units, packs, link, recipes, usage, 
       </Field>
 
       <div className="flex flex-col gap-1">
-        <Checkbox label="On hand" checked={food.skipShopping} onCheckedChange={(checked) => onPatch({ skipShopping: checked === true })} />
+        <Checkbox label="On hand" checked={food.checkIn === "never"} onCheckedChange={(checked) => onPatch({ checkIn: checked === true ? "never" : null })} />
         <Muted as="p" className="ml-6 text-sm">
           Goes on the shopping list already ticked.
         </Muted>

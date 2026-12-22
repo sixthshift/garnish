@@ -11,7 +11,8 @@ const food = (name: string, pluralName: string | null = null) => ({
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 });
 

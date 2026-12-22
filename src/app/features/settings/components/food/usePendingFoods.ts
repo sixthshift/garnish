@@ -5,7 +5,7 @@ import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 
 /** A quick edit to one of a food's own fields: the grid's cells, the phone's sheet. */
-export type FoodPatch = Partial<Pick<FoodRow, "name" | "aliases" | "aisleId" | "skipShopping">>;
+export type FoodPatch = Partial<Pick<FoodRow, "name" | "aliases" | "aisleId" | "checkIn">>;
 
 /**
  * The foods with every edit saved but not yet brought back by the reload laid

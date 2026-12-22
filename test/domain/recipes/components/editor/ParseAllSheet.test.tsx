@@ -42,7 +42,8 @@ const flour: FoodRow = {
   aliases: [],
   aisleId: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 const foods = [flour];

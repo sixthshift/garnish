@@ -184,6 +184,31 @@ describe("the round trip", () => {
     expect(storedMax(b.db)).toEqual({ quantity: 200, quantityMax: null });
   });
 
+  test("a food's check-in and when it was last got travel with it, and a backup from before check-ins restores on hand as never", async () => {
+    const images = [`images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`];
+    const zipOf = (json: unknown) =>
+      writeZip([{ name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(json)) }, ...images.map((name) => ({ name, bytes: PNG_BYTES }))]);
+    const stored = (db: Database) => db.query("SELECT check_in AS checkIn, last_got_at AS lastGotAt FROM food WHERE id = ?").get(IDS.butter);
+
+    const checked = sampleBackup();
+    checked.foods[0]!.checkIn = "3m";
+    checked.foods[0]!.lastGotAt = "2026-11-02T08:00:00.000Z";
+    const a = dataDir();
+    expect((await restoreBackup(backupRepository(a.db), a.dir, await zipOf(checked), LATER)).ok).toBe(true);
+    expect(stored(a.db)).toEqual({ checkIn: "3m", lastGotAt: "2026-11-02T08:00:00.000Z" });
+    const again = await unpack((await takeBackup(backupRepository(a.db), a.dir, LATER)).bytes);
+    expect(again.json.foods[0]).toMatchObject({ checkIn: "3m", lastGotAt: "2026-11-02T08:00:00.000Z" });
+    expect(again.json.foods[0]).not.toHaveProperty("skipShopping");
+
+    const older = sampleBackup() as unknown as { foods: Record<string, unknown>[] };
+    delete older.foods[0]!.checkIn;
+    delete older.foods[0]!.lastGotAt;
+    older.foods[0]!.skipShopping = true;
+    const b = dataDir();
+    expect((await restoreBackup(backupRepository(b.db), b.dir, await zipOf(older), LATER)).ok).toBe(true);
+    expect(stored(b.db)).toEqual({ checkIn: "never", lastGotAt: null });
+  });
+
   test("a household made through the repositories comes back as it was, lastMade included", async () => {
     const a = dataDir();
     const sample = seedSample(a.db).recipes;

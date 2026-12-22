@@ -1,3 +1,5 @@
+export type { CheckedIn, CheckIn } from "./checkIn";
+export { assumedAt, CHECK_IN_LABELS, CHECK_INS, checkInSchema, nextCheckIn } from "./checkIn";
 export { convert } from "./convert";
 export type { Aisle, Food, FoodConversion, FoodPack, FoodRow, FoodSummary, Tag, TagUsage, Unit } from "./reference";
 export {

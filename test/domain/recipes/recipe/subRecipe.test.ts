@@ -64,7 +64,8 @@ const pastry = (conversions: Food["conversions"] = []): Food => ({
   aliases: [],
   aisle: null,
   recipeId: CHILD_ID,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions,
 });
 

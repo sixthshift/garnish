@@ -10,7 +10,7 @@ import { callServerFn, useTempDataDir } from "../../helpers/server";
 useTempDataDir();
 
 const missing = "99999999-9999-4999-8999-999999999999";
-const food = (name: string) => ({ id: crypto.randomUUID(), name, pluralName: null, aliases: [], aisle: null, recipeId: null, skipShopping: false });
+const food = (name: string) => ({ id: crypto.randomUUID(), name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null });
 
 function doc(overrides: Partial<RecipeInput> = {}): RecipeInput {
   return {

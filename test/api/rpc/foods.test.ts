@@ -14,8 +14,8 @@ const MISSING = "00000000-0000-4000-8000-000000000000";
 
 test("create applies defaults; list is by name and filters on q", async () => {
   const butter = await callServerFn(createFood, { name: " Butter " });
-  expect(butter).toMatchObject({ name: "Butter", pluralName: null, aliases: [], aisleId: null, recipeId: null, skipShopping: false });
-  await callServerFn(createFood, { name: "peanut butter", aliases: ["pb"], skipShopping: true });
+  expect(butter).toMatchObject({ name: "Butter", pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null });
+  await callServerFn(createFood, { name: "peanut butter", aliases: ["pb"], checkIn: "never" });
   await callServerFn(createFood, { name: "salt" });
 
   expect((await callServerFn(listFoods, {})).map((f) => f.name)).toEqual(["Butter", "peanut butter", "salt"]);
@@ -26,8 +26,8 @@ test("create applies defaults; list is by name and filters on q", async () => {
 test("update merges a patch and keeps untouched fields", async () => {
   const dairy = await callServerFn(createAisle, { name: "Dairy" });
   const food = await callServerFn(createFood, { name: "milk", pluralName: "milks" });
-  const updated = await callServerFn(updateFood, { id: food.id, aisleId: dairy.id, skipShopping: true });
-  expect(updated).toEqual({ ...food, aisleId: dairy.id, skipShopping: true });
+  const updated = await callServerFn(updateFood, { id: food.id, aisleId: dairy.id, checkIn: "never" });
+  expect(updated).toEqual({ ...food, aisleId: dairy.id, checkIn: "never", lastGotAt: null });
   expect(await callServerFn(updateFood, { id: food.id, name: "Full cream milk" })).toMatchObject({ name: "Full cream milk", pluralName: "milks" });
 });
 

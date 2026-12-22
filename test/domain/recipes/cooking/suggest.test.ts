@@ -21,7 +21,7 @@ const recipe = {
           id: CELERY,
           quantity: 1,
           unit: null,
-          food: { id: uid(60), name: "celery", pluralName: null, aliases: [], aisle: null, recipeId: null, skipShopping: false, conversions: [] },
+          food: { id: uid(60), name: "celery", pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null, conversions: [] },
           note: "",
           originalText: "",
           fixed: false,

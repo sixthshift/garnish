@@ -58,7 +58,8 @@ const butter = {
   aliases: ["unsalted butter"],
   aisle: dairy,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 const spaghetti = {
@@ -68,7 +69,8 @@ const spaghetti = {
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 const weeknight = { id: ids.weeknight, name: "Weeknight", slug: "weeknight" };

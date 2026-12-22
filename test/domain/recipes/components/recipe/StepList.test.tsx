@@ -23,7 +23,8 @@ const food = (name: string, pluralName: string | null = null): Food => ({
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 });
 

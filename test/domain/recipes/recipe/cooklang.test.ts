@@ -31,7 +31,7 @@ function unit(name: string, over: Partial<Unit> = {}): Unit {
 }
 
 function food(name: string, over: Partial<Food> = {}): Food {
-  return { id: "f", name, pluralName: null, aliases: [], aisle: null, recipeId: null, skipShopping: false, conversions: [], ...over };
+  return { id: "f", name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null, conversions: [], ...over };
 }
 
 function ingredient(id: string, over: Partial<Ingredient> = {}): Ingredient {

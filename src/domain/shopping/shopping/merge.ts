@@ -101,7 +101,7 @@ interface DraftLine {
  * fixed (Cooklang's `=`) only means the amount does not scale with the
  * servings, and three lasagnes that each want "1 tbsp butter, for the dish"
  * still want 3 tbsp of butter, as Cooklang's own shopping list sums them; a ticked line is never merged into, except by an
- * on-hand food (`skipShopping`), which prefers an unticked line, then joins
+ * on-hand food (the `never` check-in), which prefers an unticked line, then joins
  * its ticked one, and otherwise starts a new line already ticked: on the list
  * to see, not to buy. A convertible unit lands in the stored line's own unit,
  * and between two new lines the metric one wins. Pure; `items` is not mutated.
@@ -113,13 +113,13 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
 
   function existingTarget(food: Food, unit: Unit | null) {
     const matches = (item: ShoppingItem) => item.food !== null && item.food.id === food.id && unitsConvertible(item.unit, unit, food);
-    return items.find((item) => !item.ticked && matches(item)) ?? (food.skipShopping ? items.find(matches) : undefined);
+    return items.find((item) => !item.ticked && matches(item)) ?? (food.checkIn === "never" ? items.find(matches) : undefined);
   }
 
   for (const addition of additions) {
     const { quantity, unit, food, originalText, source } = addition;
 
-    const ticked = food?.skipShopping ?? false; // on hand already: listed, but ticked off
+    const ticked = food?.checkIn === "never"; // on hand already: listed, but ticked off
 
     if (food === null) {
       // Free text, or an ingredient the parser found no food for: its own new

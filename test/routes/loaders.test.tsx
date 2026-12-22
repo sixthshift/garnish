@@ -817,7 +817,7 @@ describe("/settings", () => {
 
   test("each food row opens its sheet and has one actions menu, and no dialog is open by default", async () => {
     await callServerFn(createFood, { name: "Butter" });
-    await callServerFn(createFood, { name: "Salt", skipShopping: true, aliases: ["sea salt"] });
+    await callServerFn(createFood, { name: "Salt", checkIn: "never", aliases: ["sea salt"] });
     const html = await renderRoute("/settings?section=foods");
     expect(html).toContain('aria-label="Actions for Butter"');
     expect(html).toContain('aria-label="Actions for Salt"');

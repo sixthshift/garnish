@@ -88,7 +88,7 @@ export function FoodsList({ foods, usage, packs = [], links = [], aisles, units,
   const actions = useFoodActions({ foods, packs, links, aisles, units, recipes });
   // A tap's change shows at once, before the reload brings it back saved.
   const { shown: withPending, save: saveFood } = usePendingFoods(foods);
-  const shown = useMemo(() => withPending.filter((food) => !onHandOnly || food.skipShopping), [withPending, onHandOnly]);
+  const shown = useMemo(() => withPending.filter((food) => !onHandOnly || food.checkIn === "never"), [withPending, onHandOnly]);
   const items = useMemo(() => foodListItems(shown.filter((food) => foodMatches(food, query))), [shown, query]);
   const firstOf = useMemo(() => {
     const at = new Map<string, number>();
@@ -281,8 +281,8 @@ function FoodLine({
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate font-medium text-fg-strong">{food.name}</span>
             <span className="truncate text-sm text-fg-subtle">
-              {food.skipShopping && <span className="font-medium text-fg-brand">on hand{aliases !== "" && " · "}</span>}
-              {aliases !== "" ? aliases : !food.skipShopping && "—"}
+              {food.checkIn === "never" && <span className="font-medium text-fg-brand">on hand{aliases !== "" && " · "}</span>}
+              {aliases !== "" ? aliases : food.checkIn !== "never" && "—"}
             </span>
           </span>
           {aisle !== null && (

@@ -54,8 +54,8 @@ export type StarterFood = {
   plural?: string;
   aliases?: readonly string[];
   aisle: StarterAisle;
-  /** On hand: added to a shopping list already ticked, since the household always has it. */
-  skipShopping?: true;
+  /** Always in the house: its check-in is `never`, so the shopping list assumes it and never lists it to buy. */
+  onHand?: true;
 };
 
 const produce = (name: string, plural?: string, aliases?: readonly string[]): StarterFood => ({ name, plural, aliases, aisle: "Fruit & veg" });
@@ -74,7 +74,7 @@ const international = aisle("International");
 const drinks = aisle("Drinks");
 const freezer = aisle("Freezer");
 /** A staple the household always has: it reaches a shopping list already ticked. */
-const onHand = (food: StarterFood): StarterFood => ({ ...food, skipShopping: true });
+const onHand = (food: StarterFood): StarterFood => ({ ...food, onHand: true });
 
 export const STARTER_FOODS: readonly StarterFood[] = [
   // ── Fruit & veg: the onion family
@@ -1408,7 +1408,7 @@ export const STARTER_FOODS: readonly StarterFood[] = [
       "salt and white pepper",
     ],
     aisle: "Spices",
-    skipShopping: true,
+    onHand: true,
   },
   onHand(
     spice("black pepper", undefined, [
@@ -1718,6 +1718,6 @@ export const STARTER_FOODS: readonly StarterFood[] = [
       "just-boiled water",
     ],
     aisle: "Pantry",
-    skipShopping: true,
+    onHand: true,
   },
 ];

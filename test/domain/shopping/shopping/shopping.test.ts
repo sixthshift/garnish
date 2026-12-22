@@ -129,7 +129,8 @@ const flour = {
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 const butter = {
@@ -139,7 +140,8 @@ const butter = {
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 const garlic = {
@@ -149,7 +151,8 @@ const garlic = {
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: true,
+  checkIn: "never" as const,
+  lastGotAt: null,
   conversions: [],
 };
 const bayLeaf = {
@@ -159,7 +162,8 @@ const bayLeaf = {
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 
@@ -407,7 +411,8 @@ const pastry = {
   aliases: [],
   aisle: null,
   recipeId: CHILD_ID,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 };
 
@@ -460,7 +465,7 @@ describe("subRecipeAdditions", () => {
     const additions = subRecipeAdditions(pastryRow(), sweetPastry, childDoc(2), parentSource);
 
     expect(additions).toHaveLength(2); // flour, and salt, which mergeIntoList ticks
-    expect(additions[1]!.food?.skipShopping).toBe(true);
+    expect(additions[1]!.food?.checkIn).toBe("never");
     expect(additions[0]).toMatchObject({
       quantity: 100,
       unit: gram,

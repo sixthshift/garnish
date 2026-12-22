@@ -11,7 +11,8 @@ const food = (name: string) => ({
   aliases: [],
   aisle: null,
   recipeId: null,
-  skipShopping: false,
+  checkIn: null,
+  lastGotAt: null,
   conversions: [],
 });
 const BEEF = uid(1);

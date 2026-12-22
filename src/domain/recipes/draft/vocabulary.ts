@@ -95,11 +95,22 @@ export function foodReference(source: FoodRow | { name: string }): Food {
       aliases: source.aliases,
       aisle: null,
       recipeId: source.recipeId,
-      skipShopping: source.skipShopping,
+      checkIn: source.checkIn,
+      lastGotAt: source.lastGotAt,
       conversions: [],
     };
   }
-  return { id: randomUuid(), name: source.name.trim(), pluralName: null, aliases: [], aisle: null, recipeId: null, skipShopping: false, conversions: [] };
+  return {
+    id: randomUuid(),
+    name: source.name.trim(),
+    pluralName: null,
+    aliases: [],
+    aisle: null,
+    recipeId: null,
+    checkIn: null,
+    lastGotAt: null,
+    conversions: [],
+  };
 }
 
 /** A new unit reference by name, defaults for the rest; the repository find-or-creates it on save. Pure apart from the random id. */

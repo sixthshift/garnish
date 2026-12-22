@@ -43,7 +43,7 @@ const produce = { id: "11111111-aaaa-4aaa-8aaa-111111111111", name: "Produce", p
 const dairy = { id: "22222222-aaaa-4aaa-8aaa-222222222222", name: "Dairy", position: 0 };
 
 function food(id: string, name: string, aisle: typeof produce | null) {
-  return { id, name, pluralName: null, aliases: [], aisle, recipeId: null, skipShopping: false };
+  return { id, name, pluralName: null, aliases: [], aisle, recipeId: null, checkIn: null, lastGotAt: null };
 }
 
 const lemons = food("cccccccc-cccc-4ccc-8ccc-cccccccccccc", "lemon", produce);

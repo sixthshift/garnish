@@ -24,13 +24,14 @@ test("create applies defaults and list returns by name", () => {
     aliases: [],
     aisleId: null,
     recipeId: null,
-    skipShopping: false,
+    checkIn: null,
+    lastGotAt: null,
     conversions: [],
   });
 
   const dairy = aisleRepository(db).create({ name: "Dairy" });
-  const apple = repo.create({ name: " Apple ", pluralName: "apples", aliases: ["granny smith"], aisleId: dairy.id, skipShopping: true });
-  expect(apple).toMatchObject({ name: "Apple", pluralName: "apples", aliases: ["granny smith"], aisleId: dairy.id, skipShopping: true });
+  const apple = repo.create({ name: " Apple ", pluralName: "apples", aliases: ["granny smith"], aisleId: dairy.id, checkIn: "never", lastGotAt: null });
+  expect(apple).toMatchObject({ name: "Apple", pluralName: "apples", aliases: ["granny smith"], aisleId: dairy.id, checkIn: "never", lastGotAt: null });
 
   expect(repo.list().map((f) => f.name)).toEqual(["Apple", "butter"]);
   expect(repo.get(apple.id)).toEqual(apple);

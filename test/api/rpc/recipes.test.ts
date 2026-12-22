@@ -35,7 +35,7 @@ const ids = {
   missing: "99999999-9999-4999-8999-999999999999",
 };
 
-const food = (id: string, name: string) => ({ id, name, pluralName: null, aliases: [], aisle: null, recipeId: null, skipShopping: false });
+const food = (id: string, name: string) => ({ id, name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null });
 const weeknight = { id: ids.weeknight, name: "Weeknight", slug: "weeknight" };
 
 /** Two servings: 200 g flour scales, one bay leaf is fixed, salt has no amount. */

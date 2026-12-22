@@ -86,7 +86,7 @@ export function FoodsGrid({
 
   const columns = useMemo(() => gridColumns(aisles, usage), [aisles, usage]);
   const visible = useMemo(
-    () => sortItems(filterItems(onHandOnly ? shown.filter((food) => food.skipShopping) : shown, columns, query), columns, sort),
+    () => sortItems(filterItems(onHandOnly ? shown.filter((food) => food.checkIn === "never") : shown, columns, query), columns, sort),
     [shown, onHandOnly, columns, query, sort]
   );
   const visibleKeys = visible.map((food) => food.id);
@@ -255,7 +255,7 @@ export function FoodsGrid({
                         "name",
                         <span className="flex items-center gap-2">
                           {food.name}
-                          {food.skipShopping && (
+                          {food.checkIn === "never" && (
                             <Badge variant="soft" intent="brand" size="sm">
                               on hand
                             </Badge>

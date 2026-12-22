@@ -157,7 +157,8 @@ test("a recipe card's groups with every step placed need no sort: Check opens at
       aliases: [],
       aisleId: null,
       recipeId: null,
-      skipShopping: false,
+      checkIn: null,
+      lastGotAt: null,
       conversions: [],
     },
     {
@@ -167,7 +168,8 @@ test("a recipe card's groups with every step placed need no sort: Check opens at
       aliases: [],
       aisleId: null,
       recipeId: null,
-      skipShopping: false,
+      checkIn: null,
+      lastGotAt: null,
       conversions: [],
     },
   ];

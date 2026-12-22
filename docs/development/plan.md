@@ -112,37 +112,57 @@ The section, its pages, the tab bar's place and a first batch of content (Meat �
 - [ ] **M53.9 At a glance for every lesson**. Braising's `glance` rows are the pattern; each lesson's figures taken from its own text, none added.
 - [ ] **M53.7 From where you are.** An ingredient line opens its food's entry; In season on Home; the sprig's search finds entries.
 
+## M55 Check-ins
+
+Designed with Jason, 2026-12-18 to 22; first drafted as "The Pantry". Told to build on 2026-12-22.
+
+**The problem.** The shopping list shows every food a planned recipe uses. Some are bought for one recipe and used up: chicken, most vegetables. Others come in a pack that covers many recipes: spices, sauces, oils, rice, pasta, tins, salt. The list treats both the same, so a jar of cumin bought a month ago appears every time a recipe uses it. The aim is a shopping list worth reading. Knowing what is in the house is not the aim, and neither is preventing running out in the middle of cooking.
+
+**The model (agreed).** After a food is got, garnish assumes it is in the house for a while, then checks in.
+
+- **Each food has a check-in length**: how long after it was last got garnish goes on assuming it is there. A food with no length is always listed, as today (fresh food); *never* is a food always assumed.
+- **garnish stores two facts a food**: the check-in length and the date it was last got. The next check-in date is worked out from them, never stored, so changing the length moves the date at once.
+- **Ticking a line off the shopping list sets the date**, whether it was ticked in the shop or at home because it was already in the cupboard.
+- **The list leaves a food out until its check-in date.** After that it returns as an ordinary line, and only when a planned recipe needs it. There is no question, card or notification: the returning line is the check-in. Ticking it restarts the clock.
+- **Running out early** is the household adding the food to the list by hand.
+- **It is set in one place, Settings › Foods.** A food's row shows its length and its next check-in date ("Cumin · check in after 6 months · next 14 June"), *due* once the date has passed, and no date for *never* or for a food with no length. A food never ticked off has no date and is listed as today; its row says the clock starts when it is next bought.
+- **"I have this now"** on a food's row sets the date to today without a shopping trip, for the first weeks when the cupboard is full and garnish has no dates.
+- **On hand becomes a length.** `food.skip_shopping` becomes *never*; the twelve seeded on-hand foods take it.
+
+**Settled on 2026-12-22.**
+
+- **A short set of lengths, not a free number**: 2 weeks, 1 month, 3 months, 6 months, never. To be tried; the set can change once it has been lived with.
+- **No defaults.** A food has a length only when the household gives it one. A food with none stays as it is today, listed whenever a recipe needs it, so *unset* is the "every time" case and needs no choice of its own. A default from the food's aisle was offered and turned down.
+- **What was left out is still shown, minimally for now**: one quiet line under the list, "Assumed in the house: cumin, soy sauce, rice", each one tap from being pulled back. How to present it properly belongs to the shopping list's redesign.
+- **A note on a line that has returned**, "last bought 7 months ago", so it reads as a prompt to look in the cupboard and not as the old clutter.
+
+**Parked apart.** Whether the planner's "Shared fresh food" rule (`src/domain/plan/planner/rules/liked.ts`) should ignore foods with a length. Jason: a separate thing, and more complicated than it seems. Check-ins change nothing in the planner.
+
+**Known limits.** No amounts: 500 g of rice needed and a handful left is invisible to garnish. A calendar is wrong when the household cooks in phases (three weeks of stir-fries empties the soy sauce early); running out early is the case the household notices itself, so it is left to the manual add.
+
+**What was rejected.**
+
+- *Counting quantities* (deducting each recipe's use from a pack): "oil for frying", "salt to taste" and cooking off-recipe make the count drift within weeks, after which the household checks the cupboard anyway.
+- *A Pantry of its own* (2026-12-18 to 20): a second Shopping tab, three states a food (have it, running low, worth checking), a "Still got these?" card and a threshold counting recipes cooked that tuned itself. More accurate than a calendar, but a screen, a vocabulary and a learning rule the household could not see into. Dropped on 2026-12-22 for the two facts above; any of it could return on top of them.
+- *A second place to set the length*, on the shopping list line's menu: one place to look was preferred to fixing it on the spot.
+
+**Design constraints.** [scope.md](../design/philosophy.md#wont-do)'s Never "Inventory or pantry tracking" and [philosophy.md](../design/philosophy.md)'s "Inventory. Grocy exists." are reworded to stock or quantity tracking: garnish keeps a date and a length, never amounts. Keep pack leftovers out of inventory. Mealie stops at an on-hand flag (principle 9): explain in Design why garnish goes further. The length and the date are the household's, so a backup carries them (principle 4). The shopping list's own redesign comes after this and is a separate piece of work.
+
+**How it is built.** The shopping list is stored lines, not worked out as it is drawn, so "left out" is a line that arrives *assumed*: stored with its amount and its dishes, drawn only as a name in the "Assumed in the house" line, and an ordinary line to buy from the moment it is pulled back. It is today's on-hand path (arrive ticked) with the row taken out of the trolley. The date is a timestamp, so no time zone decides which day a food was got. A tick that was a slip must not hide a food for six months: the line remembers the food's date from before its tick, and an untick puts it back.
+
+- [x] **M55.1 A food's two facts.** Migration 049: `food.check_in` (`2w`, `1m`, `3m`, `6m`, `never`, or NULL) and `food.last_got_at`; `skip_shopping = 1` becomes `never` and the column goes. `Food`/`FoodRow` carry `checkIn` and `lastGotAt` in place of `skipShopping`; `src/domain/recipes/reference/checkIn.ts` holds the lengths, `nextCheckIn` and `assumedAt`, with tests. The food repository, the seed, the dev references and the backup follow (a backup written before this still restores: its `skipShopping: true` reads as `never`). Everything that read `skipShopping` reads `checkIn === "never"` for now, so behaviour is unchanged. Check: tsc, the db and backup tests.
+- [ ] **M55.2 The list leaves it out.** Migration 050: `shopping_item.assumed` and `shopping_item.got_before`. `mergeIntoList` takes the moment it runs and treats a food as on hand when `assumedAt` says so; a line it starts for one is `assumed`. `shopping.tick` stamps the food's `last_got_at` on a tick and restores it on an untick, and either clears `assumed`; `clearTicked` counts only what was in the trolley. Check: the merge and repository tests, the dates driven by an injected clock.
+- [ ] **M55.3 The list's screens.** Both layouts count and draw only the lines that are not assumed, and show one line, "Assumed in the house: …", each name a button that pulls its line back (an untick, so it queues offline like one). An unticked line whose food has a length and a date says "last bought 7 months ago". The recipe page's add sheet says "in the house" where it said "on hand". Check: the page tests, a `.dom.test.tsx` that presses a name.
+- [ ] **M55.4 Settings › Foods.** "Check in after" (No check-in, 2 weeks, 1 month, 3 months, 6 months, Never) replaces the On hand box, on both layouts; the row and the details say the length and "next 14 June", "due" or "starts when next bought"; "I have this now" sets the date. The On hand filter becomes one for foods with a check-in. Check: the Settings tests in both layouts, `e2e/foods.spec.ts`.
+- [ ] **M55.5 The handbook.** `docs/understanding/shopping.md` (the on-hand section becomes check-ins, the worked lists redone), `docs/reference/plan-and-shop.md`, `data-model.md`, `backup.md`, `persistence.md`, `docs/understanding/vocabulary.md`, `docs/design/recipes.md` (why garnish goes further than Mealie's flag) and `docs/design/philosophy.md` (inventory reworded to stock and quantity tracking). An e2e spec: a food with a length ticked off, the recipe added again, the food in the assumed line, pulled back. Check: the docs tests and the full gate.
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
 
-### The Pantry (a design in progress, with Jason, 2026-12-18 to 20)
+### Use up what a pack leaves over (an idea, related to check-ins)
 
-Not ready to build: one question below is open, and no milestones are written yet.
-
-**The problem.** Some ingredients are bought for one recipe and used up: chicken, most vegetables. Others come in a pack that covers many recipes: spices, sauces, oils, rice, pasta, tins, salt. The shopping list treats both the same, so a jar of cumin bought a month ago appears every time a recipe uses it. These foods do run out, but at rates too uneven to predict from a calendar or a steady rate. The Pantry is about deciding when they belong on the list. Running out in the middle of cooking is not the problem being solved.
-
-**What was rejected.** Short, medium and long-term tiers by shelf life: how long a food keeps does not decide how it is bought (butter keeps for weeks but is bought for the stock; onions turn over fast but are kept in anyway). Counting quantities (deducting each recipe's use from a pack): "oil for frying", "salt to taste" and cooking off-recipe make the count drift within weeks, after which the household checks the cupboard anyway. An expiry or restock interval per food: a household cooks in phases, so a calendar is wrong as often as right.
-
-**The design so far.**
-
-- **The Pantry is the household's slow-use foods.** Each has a state, never an amount: *have it* (the default), *running low* (the household said so) or *worth checking* (garnish is unsure), and the date it was last bought.
-- **Where it lives.** Shopping gets two tabs, **List | Pantry**, on both layouts (the phone's tab bar is full). The Pantry tab shows a count of the foods that need the household (low plus worth checking). When there are any, a **"Still got these?" card** at the top of the List answers them in place, *Got it* or *Buy*, and disappears when nothing needs answering.
-- **The Pantry tab.** Running low and worth checking first, in full (the card is for the moment the list is opened, the tab for when someone goes looking), then the rest grouped as a cupboard is (Spices, Sauces and condiments, Oils and vinegars, Grains and pasta, Tins, Baking), each row with when it was last bought and how many recipes have used it since: "Soy sauce · bought 6 weeks ago · in 9 recipes since". A row is marked *low*, *bought* or *still got it* from there.
-- **Running low** is said from the Pantry, or while cooking: on the ingredient during the Cooking state, or in the review at Finish. Nobody has to remember it at the shop.
-- **Worth checking asks rather than predicts.** garnish counts the recipes cooked with a food since it was last bought; past a threshold the food is worth checking. The threshold is the food's own and tunes itself: *still got it* raises it (cumin learns to ask rarely), marking it low before being asked lowers it (soy sauce learns to ask sooner). A wrong guess costs one tap. A food added to the Pantry starts its count from the day it is added, so garnish does not ask about everything at once.
-- **Never ask** is a switch on any Pantry food: no question, ever. Water and ice have it; salt may, if the household would rather say low itself.
-- **Bought** is ticking the food's line off in the shop (or *Buy* then the tick); it resets the food to *have it*.
-- **Membership is the household's, set in two places**: the Pantry tab's *Add* (a picker listing the foods the household's recipes use from the Pantry, Spices and Condiments aisles, most used first) and *Keep in the pantry* on a shopping list line's menu, the moment the clutter is noticed. Settings › Foods stays the dictionary and only shows an "in the pantry" mark, linking to the Pantry. On hand (`food.skip_shopping`) becomes *in the Pantry*: the twelve seeded on-hand foods move in, water and ice with *never ask*.
-- **The planner** ignores Pantry foods when it rewards a shared food (the "Shared fresh food" rule, `src/domain/plan/planner/rules/liked.ts`): sharing cumin means nothing. That is the one link to the planner idea below.
-
-**Open: does a Pantry food reach the list at all unless it is low?** Recommended: no. A Pantry food goes on the list only when it is *running low* or answered *Buy*, even if nothing planned uses it; below the list one quiet line keeps the reminder without a row each, "Also from the pantry: cumin, fish sauce, salt", leaving out the *never ask* foods. The alternative is the current behaviour, every Pantry food a recipe needs arriving ticked, which is the clutter this started from.
-
-**Design constraints to revisit.** [scope.md](../design/philosophy.md#wont-do)'s Never "Inventory or pantry tracking" and [philosophy.md](../design/philosophy.md)'s "Inventory. Grocy exists." are reworded to stock or quantity tracking: the Pantry keeps state and dates, never amounts. Whether on-hand foods still arrive ticked remains open. Keep pack leftovers out of inventory. Mealie stops at an on-hand flag (principle 9): explain in Design why garnish goes further. New stored state (membership, never ask, state, last bought, the count and its threshold) is the household's, so a backup carries it (principle 4).
-
-### Use up what a pack leaves over (an idea, related to the Pantry)
-
-A planner feature of its own, not part of the Pantry. The "Shared fresh food" rule gives a recipe its points for sharing any uncommon food with another night. It would rather reward a recipe for **using up what another night's pack leaves over while it still keeps**: the leftover worked out from pack sizes as the list already does (300 ml cream needed, 1 × 600 ml, 300 ml over), more points the more of it is used, none once the nights are further apart than the food keeps once open, and none for Pantry foods. How long a food keeps could start from its aisle (Produce about 3 days, Dairy and Meat about 5) with a per-food override. Planning arithmetic over one week, so nothing is carried between weeks and it is not inventory. Not designed further.
+A planner feature of its own, not part of check-ins. The "Shared fresh food" rule gives a recipe its points for sharing any uncommon food with another night. It would rather reward a recipe for **using up what another night's pack leaves over while it still keeps**: the leftover worked out from pack sizes as the list already does (300 ml cream needed, 1 × 600 ml, 300 ml over), more points the more of it is used, none once the nights are further apart than the food keeps once open, and none for foods with a check-in length. How long a food keeps could start from its aisle (Produce about 3 days, Dairy and Meat about 5) with a per-food override. Planning arithmetic over one week, so nothing is carried between weeks and it is not inventory. Not designed further.
 
 ## Blocked
 
@@ -204,4 +224,5 @@ date        task   result  commit   model  notes
 2026-12-21  P3.7   done    (this)   opus   e2e/first-recipe.spec.ts follows the page on a phone: + New (other specs have made recipes, so the page's own branch for a collection with some), Start from scratch, name and Serves 2, the three lines with button mushroom read and Leave as text offered, Confirm, the method under its tab, Create recipe, reload, + twice to 500 g, 40 g and 2 cloves, Reset, Start cooking with step one Now, step two's 5-minute timer with its Pause, step three's 1 minute. Every label the page names matched; the page needed no change
 2026-12-21  P3.8   done    (this)   opus   test/docs/frontendReference.test.ts: the routes table's params against each route's exported search schema, both ways (enum values and the prose word beforeLoad allowed; a row with params and no schema fails); the storage table's keys against every garnish key literal in src code (comments stripped; files, push tags, window messages and a Symbol's name listed as not storage), both ways, with <placeholder> and ${…} as prefixes. Renaming garnish.viewMode in prefs.ts failed it. Both tables now name the test. adaptive.md's page by page left unchecked (the task named frontend.md's two). e2e not rerun: tests and docs only
 2026-12-21  P3.9   done    (this)   opus   handbook.css only, Docsify untouched: below 768px a table is a stack of cards, a row each, every cell on its own line (the first bold), the header row a one-line legend of the columns in order; the home page's table keeps its layout. At 375px every table on reference/backup.md and reference/frontend.md went from overflowing (up to 633 px in 333) to none, page overflow 0; screenshots show every column. Pure CSS cannot label each cell with its header, hence the legend. e2e not rerun: docs only
+2026-12-22  M55.1  done    (this)   fable  049 adds food.check_in and last_got_at and drops skip_shopping (on hand → never; DROP COLUMN works since the CHECK was the column's own); reference/checkIn.ts (CHECK_INS, nextCheckIn in UTC calendar months held to the month's last day, assumedAt); the backup writes checkIn and lastGotAt and a restore reads an older skipShopping: true as never, in the repository so the schema stays a plain object; the seed says onHand; every reader asks checkIn === "never", so nothing behaves differently yet
 ```

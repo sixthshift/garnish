@@ -49,7 +49,8 @@ function namedFood(name: string, like: Food | null, fallbackId: string): Food {
     aliases: [],
     aisle: null,
     recipeId: null,
-    skipShopping: false,
+    checkIn: null,
+    lastGotAt: null,
     conversions: [],
   };
 }

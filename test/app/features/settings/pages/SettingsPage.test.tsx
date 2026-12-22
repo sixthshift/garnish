@@ -48,7 +48,7 @@ function summary(id: string, name: string): RecipeSummary {
 }
 
 function food(id: string, name: string): FoodRow {
-  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, skipShopping: false, conversions: [] };
+  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, conversions: [] };
 }
 
 function unit(id: string, name: string): Unit {
