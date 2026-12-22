@@ -38,4 +38,10 @@ Whether quantities can be added sometimes depends on the food. A cup of flour an
 
 A planned dinner remembers that its ingredients went onto the list. A shopping line is a poor place to remember this because it can combine several dinners and disappear when someone clears the trolley. Two nights serving the same pie are two purchases, while pressing **Add this week** twice should buy each dinner once.
 
-A food marked on hand still appears ticked so the cook can untick it when it runs out. The household never has to account for the 200 g left in a pack.
+A list that names the cumin every time a recipe uses it stops being read, so a food can have a check-in: after it is got, the list assumes it is in the house for a length the household chose, then lists it again. Mealie stops at an on-hand flag, which is the same idea with one length, forever. Garnish adds the lengths because a jar of spice does run out, and a flag that never lapses leaves the household to remember when.
+
+A check-in is a date and a length, never an amount. Counting what each recipe takes from a pack was turned down: "oil for frying", "salt to taste" and cooking off-recipe make the count drift within weeks, after which the household looks in the cupboard anyway. The household never has to account for the 200 g left in a pack. A length is wrong when the household cooks in phases, and the cost was accepted: a food that returns early costs one tick, and a food that runs out early is the case the household notices without help.
+
+The check-in is the line coming back, with when the food was last bought. An earlier design asked instead, with a card of questions and a count of recipes cooked that tuned itself. It was more accurate and harder to predict, and it was dropped for a rule the household can read off the food's row.
+
+What the list leaves out is still stored as a line, with its amount and its dishes, and drawn only as a name under the list. The household can pull it back whole, and the list stays a record of what the recipes asked for.

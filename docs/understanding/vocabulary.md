@@ -10,7 +10,7 @@ A food is the thing itself, as the household calls it: "spring onion", "plain fl
 
 - its plural and its other names (aliases), such as "scallion" for spring onion. An alias is matched exactly, so a countable alias lists both numbers: "green onion" and "green onions".
 - its aisle on the shopping list
-- whether it is on hand, so it goes onto the shopping list already ticked
+- its check-in, if it has one: how long after it was last got the shopping list goes on assuming it is in the house ([How the shopping list adds up](shopping.md#why-arent-olive-oil-and-salt-on-the-list))
 - the recipe that makes it, if any, which turns a line using it into a sub-recipe link ([Scaling, sub-recipes and choices](scaling.md))
 - its conversions, measuring facts about this food only, such as "1 cup of plain flour is 125 g"
 - the sizes it is sold in, which the shopping list rounds a line up to

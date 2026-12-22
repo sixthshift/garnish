@@ -6,7 +6,7 @@ Why does the list say "6½ cloves garlic" on one line but put the onions on two?
 
 A beef ragù written for 4 is added from its page at 6 servings, then a French onion soup written for 4 is added at 4. Both want onions, garlic, beef stock and olive oil. The amounts below are worked out by hand for a fresh database with Garnish's starter foods, units, aisles and pack sizes; no test runs this pair.
 
-The recipe page's **Add to shopping list** sheet lists every row at the servings the page shows, each ticked, so the cook can untick what's already in the cupboard. At 6 servings the ragù sends 3 onions, 4½ cloves of garlic, 750 g beef mince, 3 cans of tomatoes, 3 tbsp olive oil, 450 ml beef stock, and salt and pepper. The list is empty, so all seven become new lines and the toast says "7 items added".
+The recipe page's **Add to shopping list** sheet lists every row at the servings the page shows, each ticked, so the cook can untick what's already in the cupboard. A food the list will leave out is marked "in the house". At 6 servings the ragù sends 3 onions, 4½ cloves of garlic, 750 g beef mince, 3 cans of tomatoes, 3 tbsp olive oil, 450 ml beef stock, and salt and pepper. The list is empty, so all seven become new lines and the toast says "7 items added".
 
 The soup then sends 50 g butter, 1 kg onions, 2 cloves of garlic, 1 l beef stock, 1 tbsp olive oil and half a baguette. The toast says "6 items added": three lines topped up and three new. It counts lines touched, not rows sent. The list is now:
 
@@ -25,9 +25,8 @@ Pantry
   [ ] 3 cans canned tomatoes              Beef ragù
   [ ] 1.45 l beef stock → 1 × 1 l + 1 × 500 ml
                                           Beef ragù 450 ml · French onion soup 1 l
-In the trolley
-  [x] 4 tbsp olive oil                    Beef ragù 3 tbsp · French onion soup 1 tbsp
-  [x] salt and pepper                     Beef ragù
+
+Assumed in the house: olive oil, salt and pepper
 ```
 
 ## Why are the onions on two lines?
@@ -43,7 +42,7 @@ An addition joins a line only when all of these hold:
 
 The garlic joined because both recipes counted cloves. The stock joined across units: 1 l converts to 1000 ml and lands in the existing line's unit, so the line holds 1450 ml. Each dish keeps its own share in its own words, "450 ml" and "1 l". When two new lines meet in the same batch, the metric unit wins.
 
-A ticked line is in the trolley, so it isn't topped up. Garlic added after the first lot was ticked starts a fresh line to buy. A recipe added twice from its page tops everything up twice, because nothing checks for that. A planned week is different, as [below](#what-happens-when-a-whole-week-goes-on-the-list) explains.
+A ticked line is in the trolley, so it isn't topped up, with [one exception](#why-arent-olive-oil-and-salt-on-the-list). Garlic added after the first lot was ticked starts a fresh line to buy. A recipe added twice from its page tops everything up twice, because nothing checks for that. A planned week is different, as [below](#what-happens-when-a-whole-week-goes-on-the-list) explains.
 
 A fixed amount, one marked not to scale with servings, still adds up like any other. Three lasagnes that each want 1 tbsp butter for the dish want 3 tbsp.
 
@@ -54,17 +53,31 @@ The list stores exact amounts and rounds only what it shows ([Each fact has one 
 - A count with no unit is bought whole, so it rounds up. The half baguette is stored as 0.5 and reads "1 baguette", and the soup's share under it still says ½.
 - An amount that reaches a thousand of its unit is said in the larger unit, when that unit's standard link is exactly 1000. 1450 ml reads "1.45 l". That's the only step it takes: 750 ml never becomes cups.
 
-The arrow is a pack count, worked out each time the list is drawn from the sizes a food is sold in (its **Sold in** field in Settings › Foods). Garnish picks the packs that leave least over, then the fewest. Stock comes in 500 ml and 1 l. For 1450 ml, one of each leaves 50 ml over in two packs, and three 500 ml cartons leave the same 50 ml in three. A line gets no arrow when its food has no sizes (the baguette), when no size converts to its unit, or when the arrow would only repeat the line. The tomatoes are sold as "1 can", so "3 cans → 3 cans" is left off. An on-hand food gets no arrow either.
+The arrow is a pack count, worked out each time the list is drawn from the sizes a food is sold in (its **Sold in** field in Settings › Foods). Garnish picks the packs that leave least over, then the fewest. Stock comes in 500 ml and 1 l. For 1450 ml, one of each leaves 50 ml over in two packs, and three 500 ml cartons leave the same 50 ml in three. A line gets no arrow when its food has no sizes (the baguette), when no size converts to its unit, or when the arrow would only repeat the line. The tomatoes are sold as "1 can", so "3 cans → 3 cans" is left off. A food assumed to be in the house is not a line, so it has no arrow until it is pulled back.
 
 Because the line keeps the exact need, rounding never affects what merges.
 
-## Why are olive oil and salt already ticked?
+## Why aren't olive oil and salt on the list?
 
-They're **on hand**: foods the household always has. Garnish starts with a dozen staples marked this way, among them salt, pepper, olive oil, sugar and water ([the full list](../reference/plan-and-shop.md#shopping-list)). Any food can be ticked **On hand** in Settings › Foods.
+Because Garnish assumes they're in the house. A jar of cumin covers months of recipes, and a list that names it every time a recipe uses it stops being read. So a food can be given a **check-in**: how long after it was last got the list goes on assuming it's there.
 
-An on-hand food still goes on the list, already in the trolley, so the household can untick it the week it runs out. It's the one exception to the ticked-line rule. If an unticked line of the food is on the list, it joins that. Otherwise it joins the food's ticked line, and if there's neither, it starts a new ticked line. That's why the soup's tablespoon of olive oil joined the ragù's ticked line.
+A check-in is set on the food, in **Settings › Foods**: 2 weeks, 1 month, 3 months, 6 months or Never. A food with none is listed every time, which is right for fresh food. Garnish starts with a dozen staples set to Never, among them salt, pepper, olive oil, sugar and water ([the full list](../reference/plan-and-shop.md#shopping-list)), and sets nothing else: a check-in is the household's to give.
 
-**Clear the trolley** removes on-hand lines along with everything else ticked. The next recipe that uses olive oil puts a fresh ticked line back.
+The clock starts when the food is got. Ticking its line off the list is getting it, whether that was in the shop or at home because it was in the cupboard already. Settings › Foods also has **I have this now**, for a cupboard that was full before Garnish knew any dates. The food's row there says where it stands: "check in after 6 months · next 14 June".
+
+Until that date, a recipe that needs the food still sends it to the list, and the list leaves it out. It's named in one line under the list, **Assumed in the house**, with nothing to tick and no place in the count. From that date it arrives as an ordinary line again, with a note: "last bought 7 months ago". That line is the check-in. Nothing asks and nothing notifies. If the jar is still half full, tick the line and the six months start again.
+
+Garnish knows a date and never an amount, so it can't see that the jar is nearly empty. Tapping a name in the assumed line pulls it onto the list as a line to buy, with the amount and the dishes it was for. A food that runs out with no recipe asking for it is typed into the box like anything else.
+
+A food with no check-in that was never ticked is listed as before, so a new check-in hides nothing until the food is next got.
+
+An assumed food joins lines the way an ordinary one doesn't. If an unticked line of the food is on the list, it joins that. Otherwise it joins the food's ticked line, assumed or in the trolley, and if there is neither it starts a new assumed line. That's why the soup's tablespoon of olive oil joined the ragù's assumed one.
+
+**Clear the trolley** removes the assumed lines along with everything ticked, and counts only what was in the trolley. The next recipe that uses olive oil names it under the list again.
+
+### What if a line was ticked by mistake?
+
+Untick it. The food's date goes back to what it was before the tick, so a slip of the thumb doesn't hide the food for six months.
 
 ## In what order is the list?
 
@@ -82,7 +95,7 @@ Each dish under a line is a copy of the recipe's name, with the servings and amo
 
 Each meal goes on the list once. Garnish stamps a planned entry when its ingredients go on the list and skips it next time. The stamp is on the plan entry, not the list, because the list forgets a meal once its ticked lines are cleared. Pressed again for the same week, the button says "Nothing added: this week's meals were added before" and offers **Add again**, which adds every meal once more. A meal planned since the last press is added on its own, and the toast says how many meals were already on the list.
 
-Continuing the example: in the shop, the cook ticks the onions, the garlic and the butter, then clears the trolley. Five lines go, including the two on-hand ones. Then the ragù is planned for Monday 14 December at 2 servings, and the week is added. Seven lines are touched:
+Continuing the example: in the shop, the cook ticks the onions, the garlic and the butter, then clears the trolley. Three lines leave the trolley, and the two assumed ones go with them. Then the ragù is planned for Monday 14 December at 2 servings, and the week is added. Seven lines are touched:
 
 ```
 Fruit & veg
@@ -96,7 +109,7 @@ Pantry
   [ ] 1.6 l beef stock → 2 × 1 l          Beef ragù 450 ml · French onion soup 1 l · Beef ragù Mon 150 ml
 ```
 
-The garlic and the counted onion are new lines because the earlier ones were cleared. The baguette line, and the olive oil and the salt and pepper back in the trolley, are left out of this view.
+The garlic and the counted onion are new lines because the earlier ones were cleared. The baguette line is left out of this view, and so are the olive oil and the salt and pepper, named under the list again.
 
 ## What works without a signal?
 
@@ -122,9 +135,11 @@ They're dropped, with a notice, because they name lines the restore replaced. [H
 |---|---|
 | The same food on two lines | The units don't convert (a count and a weight, or cups and grams without a food conversion), one has no amount, or the first line was already ticked. |
 | A food under **Other** | The food has no aisle (set one in Settings › Foods), the line was typed, or the recipe row matched no food. |
-| No pack arrow | The food has no sizes, no size converts to the line's unit, the arrow would repeat the line, or the food is on hand. |
+| No pack arrow | The food has no sizes, no size converts to the line's unit, or the arrow would repeat the line. |
 | Everything doubled | The same recipe was added twice from its page. Only a planned week is added once per meal. |
-| Olive oil disappeared | Clear the trolley removes on-hand lines too, since they're ticked. |
+| A food a recipe needs isn't on the list | It has a check-in that hasn't come round: look under the list, in **Assumed in the house**, and tap its name to buy it. |
+| A spice is back on the list | Its check-in came round. The line says when it was last bought. Tick it if there's plenty. |
+| The assumed line disappeared | Clear the trolley removes assumed lines too. The next recipe that needs them names them again. |
 | A dish under a line isn't a link | Its recipe has been deleted. The copied name stays. |
 
 An assistant connected over [MCP](mcp.md) can read, add to, tick and remove from the same list. Its additions go through the same merge. When it adds one recipe, it never swaps a sub-recipe row for the child's ingredients. When it adds a planned week, it does.

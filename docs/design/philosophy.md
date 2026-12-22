@@ -40,7 +40,7 @@ These choices shape the [architecture](architecture.md).
 A proposal to change these limits needs to explain which household need has changed.
 
 - Accounts, several households on one server, or a public instance. Nothing in Garnish can tell people apart.
-- Inventory: tracking how much of a food is in the cupboard, or what a pack leaves over.
+- Inventory: tracking how much of a food is in the cupboard, or what a pack leaves over. A food's check-in is not that: it keeps when the food was last got and how long to assume it is there, never an amount ([From a recipe to the shopping list](recipes.md)).
 - A native app. Garnish is a phone-first web app that can be installed, that keeps the screen on while a recipe is open and rings timers with the screen off.
 - Features copied from other apps only to match them.
 - Sub-recipes nested more than one level deep, or a parent recipe pinned against later edits to its child.

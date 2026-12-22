@@ -18,9 +18,9 @@ One list for the household: no owner, no list table, no list id. Tables `shoppin
 4. Else into a new line of the same batch with the same food and a convertible unit. Between two new lines, the metric unit wins.
 5. Else a new line.
 
-A ticked line is never merged into, except by an on-hand food (`food.skip_shopping`): it joins an unticked line of its food if there is one, otherwise its food's ticked line, and otherwise starts a new ticked line. The seeded units' standard links join g and kg, ml and l, and tsp, tbsp and cup through ml. A range is bought at its upper bound.
+A ticked line is never merged into, except by a food assumed to be in the house when the merge runs (`assumedAt`): it joins an unticked line of its food if there is one, otherwise its food's ticked line, and otherwise starts a new line that is ticked and `assumed`. The seeded units' standard links join g and kg, ml and l, and tsp, tbsp and cup through ml. A range is bought at its upper bound.
 
-**Where the merge runs.** Always on the server. The repository's `addMerged` reads the list, merges and writes in one transaction. The recipe page's sheet sends additions by ids (`addToShoppingList` in `src/lib/shopping.ts` → `addMergedShoppingItems` → `addMergedInputs`, each food and unit read afresh). The plan and MCP call `addMerged` directly. The answer counts lines touched (new plus topped up, on-hand included), not rows sent. `mergeMany` applies several merges in one transaction, skipping a line that has gone.
+**Where the merge runs.** Always on the server. The repository's `addMerged` reads the list, merges and writes in one transaction. The recipe page's sheet sends additions by ids (`addToShoppingList` in `src/lib/shopping.ts` → `addMergedShoppingItems` → `addMergedInputs`, each food and unit read afresh). The plan and MCP call `addMerged` directly. The answer counts lines touched (new plus topped up, assumed included), not rows sent. `mergeMany` applies several merges in one transaction, skipping a line that has gone.
 
 **How a line reads** (`shoppingAmount`, `shoppingItemLabel` in `groups.ts`, display only):
 
@@ -30,9 +30,22 @@ A ticked line is never merged into, except by an on-hand food (`food.skip_shoppi
 
 **Packs**: `food_pack (id, food_id, quantity, unit_id)` (`026_food_pack.sql`), one row per size, `unit_id` NULL for "each". Read beside the foods (`listFoodPacks`), not on the food document. Edited as **Sold in** in Settings › Foods. `packsFor` (`packs.ts`, pure) converts each size to the line's unit, drops a size it can't reach, and picks least over, then fewest packs. With the starter sizes, 600 ml of beef stock (500 ml and 1 l) is 1 × 1 l, and 1450 ml is 1 × 1 l + 1 × 500 ml. No arrow when `packsRepeatNeed` (it would repeat the line) or for an on-hand food. Starter sizes: `STARTER_PACKS`, `src/db/seed/packs.ts`.
 
-**Layout.** Grouped by the food's `aisle`, in `aisle.position` order. Lines with no aisle, and every typed line, go last under Other. Ticked lines go to the trolley. Under each line, the dishes it is for (`mealsOf`): "Lemon tart Mon 200 g · Roast chicken Wed 150 g", each a link while the recipe exists. The same recipe from its page and from a plan day is two dishes. A row doesn't open. It is removed with a trash icon on hover (mouse) or a swipe left onto Delete (touch). Starter aisles, in order: `STARTER_AISLES` in `src/db/seed/foods.ts`.
+**Layout.** Grouped by the food's `aisle`, in `aisle.position` order. Lines with no aisle, and every typed line, go last under Other. Ticked lines go to the trolley, except assumed ones, which are named in one line under the list and counted nowhere. Under each line, the dishes it is for (`mealsOf`): "Lemon tart Mon 200 g · Roast chicken Wed 150 g", each a link while the recipe exists. The same recipe from its page and from a plan day is two dishes. A row doesn't open. It is removed with a trash icon on hover (mouse) or a swipe left onto Delete (touch). Starter aisles, in order: `STARTER_AISLES` in `src/db/seed/foods.ts`.
 
-**On hand.** `food.skip_shopping`, shown as **On hand** in Settings › Foods. Starter foods marked on hand (`onHand` or `skipShopping: true` in `src/db/seed/foods.ts`): water, salt, black pepper, white pepper, salt and pepper, white sugar, caster sugar, olive oil, extra virgin olive oil, vegetable oil, canola oil, ice.
+**Check-ins.** `food.check_in` and `food.last_got_at`, set in Settings › Foods and nowhere else (`CheckInField`), logic in `src/domain/recipes/reference/checkIn.ts`.
+
+| Check-in | Stored | The list assumes the food is in the house |
+|---|---|---|
+| No check-in | NULL | never: it is listed whenever a recipe needs it |
+| 2 weeks | `2w` | for 14 days after it was last got |
+| 1 month, 3 months, 6 months | `1m`, `3m`, `6m` | for that many calendar months, in UTC, held to the month's last day (31 August and six months is 28 February) |
+| Never | `never` | always |
+
+A food with a length and no `last_got_at` is not assumed: the clock starts at its first tick. `last_got_at` is set by a tick on a line of the food (`shopping.tick`, once a line), and by **I have this now**. An untick restores the date from the line's `got_before` once no other line of the food holds one. Removing a ticked line and clearing the trolley leave the date alone. Either a tick or an untick ends a line's `assumed`.
+
+A line still to buy whose food has a length and a date says "last bought today", "yesterday", "N days ago" (under 14 days), "N weeks ago" (under 61 days) or "N months ago" (`lastBoughtNote`). **Clear the trolley** deletes assumed lines with the ticked ones and its count leaves them out.
+
+Starter foods set to Never (`onHand: true` in `src/db/seed/foods.ts`): water, salt, black pepper, white pepper, salt and pepper, white sugar, caster sugar, olive oil, extra virgin olive oil, vegetable oil, canola oil, ice. No other food starts with a check-in.
 
 **Typed lines** (the box, MCP `lines`) are stored as text, never parsed.
 

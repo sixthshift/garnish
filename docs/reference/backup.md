@@ -51,7 +51,7 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
   units:  { id, name, pluralName, abbreviation, useAbbreviation, fraction, portion,
             standardQuantity, standardUnitId }[],               // standardUnitId → units
   tags:   { id, name, slug }[],
-  foods:  { id, name, pluralName, aliases: string[], aisleId, recipeId, skipShopping,
+  foods:  { id, name, pluralName, aliases: string[], aisleId, recipeId, checkIn, lastGotAt,
             conversions: { id, unitId, quantity, toUnitId, toQuantity }[],
             packs: { id, quantity, unitId }[],
             library: { entry } | null }[],                      // aisleId → aisles, recipeId → recipes
@@ -76,7 +76,8 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
   timeline: { id, recipeId, occurredOn, message, image, servings, createdAt }[],
   plan:     { id, date, position, meal, recipeId, text, servings, choices, addedToListAt }[],
                                                                 // meal: breakfast | lunch | dinner | null
-  shopping: { id, position, quantity, unitId, foodId, text, ticked, createdAt, updatedAt,
+  shopping: { id, position, quantity, unitId, foodId, text, ticked, assumed, gotBefore,
+              createdAt, updatedAt,
               sources: { id, recipeId, recipeName, partName, servings, quantity, unitId, planDate }[] }[],
 
   styleRules: { id, position, text, enabled, createdAt, updatedAt }[],   // the house style
@@ -85,7 +86,7 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
 }
 ```
 
-Every list and every field added after the first version has a default, so an older file restores with it empty. An older file's `plannerRules` and `aiModels` are read past and not restored. Derived values are left out: a recipe's `lastMade` is set from the restored timeline, and usage counts are worked out again. The schema is `backupSchema` in `src/app/features/settings/model/backup/schema.ts`.
+Every list and every field added after the first version has a default, so an older file restores with it empty. An older file's `plannerRules` and `aiModels` are read past and not restored. An older file's `skipShopping: true` on a food, which is how on hand was written before check-ins, is restored as the `never` check-in. Derived values are left out: a recipe's `lastMade` is set from the restored timeline, and usage counts are worked out again. The schema is `backupSchema` in `src/app/features/settings/model/backup/schema.ts`.
 
 ## What a backup leaves out
 
