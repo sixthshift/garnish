@@ -1,5 +1,6 @@
 import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { cn } from "@sixthshift/design-system/utils";
+import { FoodThumb } from "../../../components/FoodThumb";
 import { entryAmount, entryLabel, entryName, type ShoppingEntry } from "../shopping";
 import type { RowActions, Sizes } from "./rowActions";
 
@@ -78,6 +79,7 @@ export function TrolleyRows({
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 self-stretch text-left"
               onClick={out}
             >
+              <FoodThumb image={entry.food?.image} className={big ? "size-10" : "size-8"} />
               <span className="min-w-0 flex-1 leading-snug">{entryName(entry)}</span>
               <span className="shrink-0 text-fg-subtle text-sm tabular-nums">{entryAmount(entry, sizes.get(entry.key) ?? [], units)}</span>
             </button>

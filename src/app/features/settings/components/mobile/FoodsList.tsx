@@ -8,6 +8,7 @@ import { Toggle } from "@sixthshift/design-system/toggle";
 import { cn } from "@sixthshift/design-system/utils";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { type PointerEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { FoodThumb } from "../../../../../components/FoodThumb";
 import { PlusIcon } from "../../../../../components/ui/icons";
 import { Menu } from "../../../../../components/ui/Menu";
 import { SwipeRow } from "../../../../../components/ui/SwipeRow";
@@ -16,7 +17,6 @@ import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
 import { useMutate } from "../../../../../lib/mutate";
 import { checkInSummary } from "../food/CheckInField";
-import { FoodThumb } from "../food/FoodThumb";
 import { NEW_FOOD, useFoodActions } from "../food/useFoodActions";
 import { usePendingFoods } from "../food/usePendingFoods";
 import { FoodSheet, type FoodSheetPatch } from "./FoodSheet";
@@ -281,7 +281,7 @@ function FoodLine({
     <SwipeRow left={{ label: "Delete", tone: "stop", onSwipe: onDelete }} className="border-b border-border-subtle">
       <div className="flex items-center gap-1 bg-bg-subtle">
         <button type="button" onClick={onOpen} className="flex min-h-16 min-w-0 flex-1 items-center gap-2.5 py-2 pl-1 text-left">
-          <FoodThumb image={food.image} className="size-11" />
+          <FoodThumb image={food.image} gap className="size-11" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate font-medium text-fg-strong">{food.name}</span>
             <span className="truncate text-sm text-fg-subtle">

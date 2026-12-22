@@ -9,6 +9,7 @@ import { Toggle } from "@sixthshift/design-system/toggle";
 import { cn } from "@sixthshift/design-system/utils";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { updateFood } from "../../../../../api/rpc/foods";
+import { FoodThumb } from "../../../../../components/FoodThumb";
 import { Menu } from "../../../../../components/ui/Menu";
 import { useWindowTableRows } from "../../../../../components/ui/useWindowTableRows";
 import type { FoodLink } from "../../../../../domain/library/library";
@@ -18,7 +19,6 @@ import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 import { type DataTableColumn, filterItems, headerChecked, nextSort, type SortState, sortItems, toggleAll, toggleKey } from "../../../../../lib/ui/dataTable";
 import { checkInStatus } from "../food/CheckInField";
-import { FoodThumb } from "../food/FoodThumb";
 import { NEW_FOOD, useFoodActions } from "../food/useFoodActions";
 import { usePendingFoods } from "../food/usePendingFoods";
 import { aisleOptions, FoodDetails, NO_AISLE } from "./FoodDetails";
@@ -259,7 +259,7 @@ export function FoodsGrid({
                       <Checkbox aria-label={`Select ${food.name}`} checked={isSelected} onCheckedChange={() => setSelected(toggleKey(selected, food.id))} />
                     </td>
                     <td className="w-14 py-1 pl-2">
-                      <FoodThumb image={food.image} className="size-10" />
+                      <FoodThumb image={food.image} gap className="size-10" />
                     </td>
                     <td className="min-w-40 py-1 font-medium wrap-anywhere">{cell("name", food.name, food.name)}</td>
                     <td className="py-1 text-fg-subtle">

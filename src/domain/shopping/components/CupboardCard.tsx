@@ -1,6 +1,7 @@
 import { Button } from "@sixthshift/design-system/button";
 import { cn } from "@sixthshift/design-system/utils";
 import { useState } from "react";
+import { FoodThumb } from "../../../components/FoodThumb";
 import { Chevron } from "../../../components/ui/icons";
 import { entryName, lastBoughtNote, type ShoppingEntry, type ShoppingState } from "../shopping";
 import { ListCard } from "./ListCard";
@@ -42,6 +43,7 @@ export function CupboardCard({
             key={entry.key}
             className={cn("flex items-center gap-3 border-border-subtle border-b last:border-b-0", big ? "min-h-12 text-[1.0625rem]" : "min-h-9.5")}
           >
+            <FoodThumb image={entry.food?.image} className={big ? "size-10" : "size-8"} />
             <span className="flex min-w-0 flex-1 flex-col py-1 leading-snug">
               {name}
               {note !== null && <span className="text-fg-subtle text-sm">{note}</span>}

@@ -2,6 +2,7 @@ import { Button } from "@sixthshift/design-system/button";
 import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { cn } from "@sixthshift/design-system/utils";
 import { useId, useState } from "react";
+import { FoodThumb } from "../../../components/FoodThumb";
 import { RecipeLink } from "../../../components/recipe/RecipeLink";
 import { Chevron } from "../../../components/ui/icons";
 import { SwipeRow } from "../../../components/ui/SwipeRow";
@@ -58,10 +59,11 @@ export function ShoppingRow({
           tabIndex={-1}
           aria-hidden="true"
           disabled={busy}
-          className={cn("min-w-0 flex-1 cursor-pointer self-stretch py-1.5 text-left leading-snug", big && "text-[1.0625rem]")}
+          className={cn("flex min-w-0 flex-1 cursor-pointer items-center self-stretch py-1 text-left leading-snug", big ? "gap-3 text-[1.0625rem]" : "gap-2.5")}
           onClick={() => onTick(ids, true)}
         >
-          {name}
+          <FoodThumb image={entry.food?.image} className={big ? "size-10" : "size-8"} />
+          <span className="min-w-0 flex-1">{name}</span>
         </button>
       </div>
       <button

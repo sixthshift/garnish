@@ -52,6 +52,22 @@ describe.each([
     expect(props.onRemove).toHaveBeenCalledWith([items.lemons.id]);
   });
 
+  test("a row has its food's picture, small, and one with none keeps the space", async () => {
+    const image = "11111111-aaaa-4aaa-8aaa-111111111111.webp";
+    const of = (name: string, extra = {}) => food(name, { image, aisle: produce, ...extra });
+    await mount({}, {
+      a: line({ food: of("galangal"), quantity: 1 }),
+      b: line({ text: "Batteries" }),
+      c: line({ food: of("cumin", { checkIn: "6m" }) }),
+      d: line({ food: of("milk"), ticked: true }),
+    } as unknown as ReturnType<typeof list>);
+    const row = (name: string) => within(screen.getByText(name).closest("li")!);
+    expect(row("Galangal").getByTestId("food-thumb").getAttribute("src")).toBe(`/api/images/foods/${image}`);
+    expect(row("Batteries").getByTestId("food-thumb-none")).toBeTruthy();
+    expect(within(screen.getByTestId("shopping-cupboard")).getByTestId("food-thumb")).toBeTruthy();
+    if (width >= 1024) expect(within(screen.getByTestId("shopping-trolley")).getByTestId("food-thumb")).toBeTruthy();
+  });
+
   test("behind a food's amount is what it looks like, and a food with no picture has none", async () => {
     const items = { ...list(), galangal: line({ food: food("galangal", { image: "11111111-aaaa-4aaa-8aaa-111111111111.webp" }), quantity: 1 }) };
     const { user } = await mount({}, items);
