@@ -798,7 +798,7 @@ describe("/settings", () => {
     expect(html).toContain("data-back-to-settings");
     expect(html).toContain(">Foods</h1>");
     expect(html).toContain('aria-label="Search foods"');
-    expect(html).toContain(">On hand<");
+    expect(html).toContain(">Check-ins<");
     expect(html).toContain(`${foods.length} foods`);
     expect(html).toMatch(/data-letter="A"[^>]*>A</);
     expect(html).toContain('aria-label="Jump to a letter"');
@@ -822,7 +822,7 @@ describe("/settings", () => {
     expect(html).toContain('aria-label="Actions for Butter"');
     expect(html).toContain('aria-label="Actions for Salt"');
     // A staple says so under its name, beside its aliases.
-    expect(html).toMatch(/on hand(<!-- -->)? · <\/span>sea salt/);
+    expect(html).toMatch(/always in the house<\/span>(<!-- -->)? · (<!-- -->)?sea salt/);
     // The edit sheet, delete confirm and merge dialog all start closed.
     expect(html).not.toContain("Merge into");
     expect(html).not.toContain("Always in the cupboard");

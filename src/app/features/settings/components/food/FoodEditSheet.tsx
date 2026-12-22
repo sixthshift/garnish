@@ -1,6 +1,4 @@
-import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { FormField } from "@sixthshift/design-system/form-field";
-import { Muted } from "@sixthshift/design-system/muted";
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
@@ -9,7 +7,7 @@ import { SaveFooter } from "../../../../../components/ui/EditSheet";
 import { Sheet } from "../../../../../components/ui/Sheet";
 import type { Food } from "../../../../../db/models/food/repo";
 import type { Unit } from "../../../../../db/models/unit/repo";
-import type { Aisle, CheckIn, FoodConversionInput, FoodPack, FoodPackInput } from "../../../../../domain/recipes/reference";
+import type { Aisle, FoodConversionInput, FoodPack, FoodPackInput } from "../../../../../domain/recipes/reference";
 import { picker } from "../../../../../lib/ui/picker";
 import { ConversionRows } from "./ConversionRows";
 import { aliasesText, type ConversionDraft, conversionDraft, type PackDraft, packDraft, parseAliases, parseConversions, parsePacks } from "./foodEditDraft";
@@ -29,7 +27,6 @@ export type FoodPatch = {
   aisleId: string | null;
   /** The recipe this food is made by, or null for an ordinary food. */
   recipeId: string | null;
-  checkIn: CheckIn | null;
   /** Replaces the food's conversions wholesale. */
   conversions: FoodConversionInput[];
   /** Replaces the sizes the food is sold in wholesale. */
@@ -71,7 +68,6 @@ export function FoodEditSheetContent({
   const [name, setName] = useState(food.name);
   const [pluralName, setPluralName] = useState(food.pluralName ?? "");
   const [aliases, setAliases] = useState(() => aliasesText(food.aliases));
-  const [checkIn, setCheckIn] = useState(food.checkIn);
   const [aisleId, setAisleId] = useState(food.aisleId);
   const [conversions, setConversions] = useState<ConversionDraft[]>(() => food.conversions.map(conversionDraft));
   const [sizes, setSizes] = useState<PackDraft[]>(() => packs.map(packDraft));
@@ -105,7 +101,6 @@ export function FoodEditSheetContent({
       aliases: parseAliases(aliases),
       aisleId,
       recipeId,
-      checkIn,
       conversions: parsed.conversions,
       packs: parsedSizes.packs,
       ...(library && link && !sameChoice(library, link) ? { library: link } : {}),
@@ -185,12 +180,6 @@ export function FoodEditSheetContent({
           <FormField label="Aliases" description="One per line.">
             <Textarea value={aliases} disabled={busy} onChange={(event) => setAliases(event.target.value)} />
           </FormField>
-          <div className="flex flex-col gap-1">
-            <Checkbox label="On hand" checked={checkIn === "never"} disabled={busy} onCheckedChange={(checked) => setCheckIn(checked ? "never" : null)} />
-            <Muted as="p" className="ml-6 text-sm">
-              Always in the cupboard: it goes on the shopping list already ticked.
-            </Muted>
-          </div>
           <PackRows packs={sizes} units={units} busy={busy} onChange={setSizes} />
           <ConversionRows conversions={conversions} units={units} busy={busy} onChange={setConversions} />
         </form>

@@ -178,3 +178,31 @@ test("a tap opens the food's sheet: its names, its aisle as chips that save on a
   // The row under the sheet says so too.
   await waitFor(() => expect(screen.getByRole("button", { name: /^flour/, hidden: true }).textContent).toContain("wheat flour"));
 });
+
+test("the sheet sets how long the list assumes a food is in the house, and says it is in the house now", async () => {
+  const user = userEvent.setup();
+  await renderInRouter(<Live initial={foods} />);
+  await user.click(screen.getByRole("button", { name: /^flour/ }));
+  const sheet = await screen.findByRole("dialog", { name: "flour" });
+  const checkIn = within(sheet).getByRole("group", { name: "Check in after" });
+  expect(within(checkIn).getByRole("button", { name: "No check-in" }).getAttribute("aria-pressed")).toBe("true");
+  expect(within(sheet).queryByRole("button", { name: "I have this now" })).toBeNull();
+
+  await user.click(within(checkIn).getByRole("button", { name: "6 months" }));
+  expect(rpc.updateFood).toHaveBeenLastCalledWith({ data: { id: "food-flour", checkIn: "6m" } });
+  await waitFor(() => expect(within(sheet).getByTestId("food-check-in-status").textContent).toBe("Starts when it is next ticked off the shopping list."));
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: /^flour/, hidden: true }).textContent).toContain("check in after 6 months · starts when next bought")
+  );
+
+  await user.click(within(sheet).getByRole("button", { name: "I have this now" }));
+  const sent = rpc.updateFood.mock.lastCall![0].data as { id: string; lastGotAt?: string };
+  expect(sent.id).toBe("food-flour");
+  expect(Math.abs(Date.now() - new Date(sent.lastGotAt!).getTime())).toBeLessThan(60_000);
+  await waitFor(() => expect(within(sheet).getByTestId("food-check-in-status").textContent).toMatch(/^Left off the shopping list until \d+ \w+/));
+
+  // Never is the old on hand; the filter keeps the foods with any check-in.
+  await user.click(within(checkIn).getByRole("button", { name: "Never" }));
+  expect(rpc.updateFood).toHaveBeenLastCalledWith({ data: { id: "food-flour", checkIn: "never" } });
+  await waitFor(() => expect(screen.getByRole("button", { name: /^flour/, hidden: true }).textContent).toContain("always in the house"));
+});

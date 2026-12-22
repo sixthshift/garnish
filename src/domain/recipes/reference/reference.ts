@@ -32,6 +32,8 @@ const FoodFields = z.object({
   aisleId: Id.nullable(),
   recipeId: Id.nullable(),
   checkIn: checkInSchema.nullable(),
+  /** When the food was last got: set from Settings › Foods' "I have this now"; a tick on the shopping list sets it server-side. */
+  lastGotAt: z.iso.datetime().nullable(),
   conversions: z.array(FoodConversionInput),
 });
 export const FoodCreate = FoodFields.partial().extend({ name: Name });

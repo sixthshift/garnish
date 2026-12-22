@@ -131,6 +131,22 @@ describe("the details pane", () => {
     expect(screen.queryByRole("region", { name: "flour" })).toBeNull();
   });
 
+  test("the pane sets the food's check-in, and its row says so", async () => {
+    const user = userEvent.setup();
+    await grid();
+    await user.click(screen.getByRole("button", { name: "Edit aisle: flour" }));
+    const pane = await screen.findByRole("region", { name: "flour" });
+
+    // Held unanswered, as a slow network would: the row and the pane show the change before the reload.
+    rpc.updateFood.mockReturnValueOnce(new Promise(() => {}));
+    await user.click(within(within(pane).getByRole("group", { name: "Check in after" })).getByRole("button", { name: "3 months" }));
+    expect(rpc.updateFood).toHaveBeenLastCalledWith({ data: { id: "food-flour", checkIn: "3m" } });
+    await waitFor(() => expect(screen.getByTestId("food-check-in-badge").textContent).toBe("check in after 3 months · starts when next bought"));
+
+    await user.click(within(pane).getByRole("button", { name: "I have this now" }));
+    expect(Object.keys(rpc.updateFood.mock.lastCall![0].data)).toEqual(["id", "lastGotAt"]);
+  });
+
   test("a name added in the pane joins the aliases", async () => {
     const user = userEvent.setup();
     await grid();

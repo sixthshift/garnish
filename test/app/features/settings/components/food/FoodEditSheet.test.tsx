@@ -135,7 +135,8 @@ describe("FoodEditSheetContent render", () => {
     expect(html).toContain('value="Butter"');
     expect(html).toContain('value="Dairy"');
     expect(html).toContain("unsalted butter\nsalted butter");
-    expect(html).toContain("On hand");
+    // The check-in is set in one place, the food's own sheet, and not here too.
+    expect(html).not.toContain("Check in after");
     expect(html).toContain(">Save<");
     expect(html).toContain(">Cancel<");
   });

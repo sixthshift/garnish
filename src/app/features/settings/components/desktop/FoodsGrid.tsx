@@ -18,6 +18,7 @@ import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recip
 import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 import { type DataTableColumn, filterItems, headerChecked, nextSort, type SortState, sortItems, toggleAll, toggleKey } from "../../../../../lib/ui/dataTable";
+import { checkInSummary } from "../food/CheckInField";
 import { NEW_FOOD, useFoodActions } from "../food/useFoodActions";
 import { usePendingFoods } from "../food/usePendingFoods";
 import { aisleOptions, FoodDetails, NO_AISLE } from "./FoodDetails";
@@ -59,7 +60,9 @@ export function FoodsGrid({
 }) {
   const mutate = useMutate();
   const [query, setQuery] = useState("");
-  const [onHandOnly, setOnHandOnly] = useState(false);
+  const [checkedInOnly, setCheckedInOnly] = useState(false);
+  // The moment the grid was opened: what each food's check-in is measured against.
+  const [now] = useState(() => new Date());
   const [sort, setSort] = useState<SortState>({ key: "name", dir: "asc" });
   const [selected, setSelected] = useState<readonly string[]>([]);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -86,8 +89,8 @@ export function FoodsGrid({
 
   const columns = useMemo(() => gridColumns(aisles, usage), [aisles, usage]);
   const visible = useMemo(
-    () => sortItems(filterItems(onHandOnly ? shown.filter((food) => food.checkIn === "never") : shown, columns, query), columns, sort),
-    [shown, onHandOnly, columns, query, sort]
+    () => sortItems(filterItems(checkedInOnly ? shown.filter((food) => food.checkIn !== null) : shown, columns, query), columns, sort),
+    [shown, checkedInOnly, columns, query, sort]
   );
   const visibleKeys = visible.map((food) => food.id);
   const selectedFoods = shown.filter((food) => selected.includes(food.id));
@@ -161,8 +164,8 @@ export function FoodsGrid({
           <Muted as="p" className="flex-1 text-sm" data-table-count>
             {visible.length === foods.length ? `${foods.length} foods` : `${visible.length} of ${foods.length} foods`}
           </Muted>
-          <Toggle type="button" variant="outline" intent="neutral" size="sm" pressed={onHandOnly} onPressedChange={setOnHandOnly}>
-            On hand
+          <Toggle type="button" variant="outline" intent="neutral" size="sm" pressed={checkedInOnly} onPressedChange={setCheckedInOnly}>
+            Check-ins
           </Toggle>
           <Button type="button" variant="solid" intent="brand" size="sm" onClick={() => actions.edit(NEW_FOOD)}>
             Add food
@@ -255,9 +258,9 @@ export function FoodsGrid({
                         "name",
                         <span className="flex items-center gap-2">
                           {food.name}
-                          {food.checkIn === "never" && (
-                            <Badge variant="soft" intent="brand" size="sm">
-                              on hand
+                          {food.checkIn !== null && (
+                            <Badge variant="soft" intent="brand" size="sm" data-testid="food-check-in-badge">
+                              {checkInSummary(food, now)}
                             </Badge>
                           )}
                         </span>,

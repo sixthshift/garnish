@@ -1,6 +1,5 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Card } from "@sixthshift/design-system/card";
-import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { Muted } from "@sixthshift/design-system/muted";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Select } from "@sixthshift/design-system/select";
@@ -11,6 +10,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
+import { CheckInField } from "../food/CheckInField";
 import { FoodLibraryLink } from "../food/FoodLibraryLink";
 import { useFoodUsage } from "../food/useFoodUsage";
 import { conversionsText, packsText, parseAliasList } from "./foodGrid";
@@ -36,7 +36,7 @@ export type FoodDetailsProps = {
   /** How many recipes use it, from the page's loader, shown before the list arrives. */
   usage: number;
   /** Save these fields of the food at once, as the grid's cells do. */
-  onPatch: (patch: Partial<Pick<FoodRow, "aliases" | "aisleId" | "checkIn">>) => void;
+  onPatch: (patch: Partial<Pick<FoodRow, "aliases" | "aisleId" | "checkIn" | "lastGotAt">>) => void;
   onClose: () => void;
   /** Open the full editor (the sheet), for the sizes, conversions, plural and recipe. */
   onEdit: () => void;
@@ -47,7 +47,7 @@ export type FoodDetailsProps = {
 /**
  * A desktop's food details pane, beside the foods grid:
  * what a food is called, where it shops and what uses it, at a glance, with
- * the quick fields (aliases, aisle, on hand) changed in place. The rarer ones
+ * the quick fields (aliases, aisle, check-in) changed in place. The rarer ones
  * (sizes, conversions, plural, made by a recipe) are shown here and changed in
  * the sheet, which already edits them well, rather than built twice.
  */
@@ -120,12 +120,9 @@ export function FoodDetails({ food, aisles, units, packs, link, recipes, usage, 
         />
       </Field>
 
-      <div className="flex flex-col gap-1">
-        <Checkbox label="On hand" checked={food.checkIn === "never"} onCheckedChange={(checked) => onPatch({ checkIn: checked === true ? "never" : null })} />
-        <Muted as="p" className="ml-6 text-sm">
-          Goes on the shopping list already ticked.
-        </Muted>
-      </div>
+      <Field label="Check in after">
+        <CheckInField food={food} onChange={(checkIn) => onPatch({ checkIn })} onGot={() => onPatch({ lastGotAt: new Date().toISOString() })} />
+      </Field>
 
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
         <Fact term="Plural">{food.pluralName ?? "—"}</Fact>

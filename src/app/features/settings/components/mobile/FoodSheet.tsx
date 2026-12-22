@@ -11,11 +11,12 @@ import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodRow } from "../../../../../domain/recipes/reference";
 import { recipeImageUrl } from "../../../../../lib/images";
+import { CheckInField } from "../food/CheckInField";
 import { FoodLibraryLink } from "../food/FoodLibraryLink";
 import { useFoodUsage } from "../food/useFoodUsage";
 
 /** What a tap in the sheet saves at once. */
-export type FoodSheetPatch = Partial<Pick<FoodRow, "aliases" | "aisleId">>;
+export type FoodSheetPatch = Partial<Pick<FoodRow, "aliases" | "aisleId" | "checkIn" | "lastGotAt">>;
 
 export type FoodSheetProps = {
   food: FoodRow;
@@ -26,7 +27,7 @@ export type FoodSheetProps = {
   usage: number;
   onPatch: (patch: FoodSheetPatch) => void;
   onClose: () => void;
-  /** The full editor, for the plural, sizes, conversions, on hand and the recipe that makes it. */
+  /** The full editor, for the plural, sizes, conversions and the recipe that makes it. */
   onEditAll: () => void;
   onMerge: () => void;
   onDelete: () => void;
@@ -42,7 +43,7 @@ export function withAlias(aliases: readonly string[], name: string): string[] {
 /**
  * A food on a phone (the mockup's food sheet): what it
  * is also called, as chips that come off with their × and a name to add; its
- * aisle, a chip grid that saves on a tap; the recipes that use it as photos;
+ * aisle, a chip grid that saves on a tap; its check-in; the recipes that use it as photos;
  * and Merge and Delete. The rarer fields stay in the full editor, one press
  * away, rather than built twice.
  */
@@ -115,6 +116,10 @@ export function FoodSheet({ food, link, aisles, usage, onPatch, onClose, onEditA
               );
             })}
           </fieldset>
+        </Field>
+
+        <Field label="Check in after">
+          <CheckInField food={food} onChange={(checkIn) => onPatch({ checkIn })} onGot={() => onPatch({ lastGotAt: new Date().toISOString() })} />
         </Field>
 
         <Field label={count === 1 ? "Used in 1 recipe" : `Used in ${count} recipes`}>

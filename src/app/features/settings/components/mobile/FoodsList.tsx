@@ -15,6 +15,7 @@ import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
 import { useMutate } from "../../../../../lib/mutate";
+import { checkInSummary } from "../food/CheckInField";
 import { NEW_FOOD, useFoodActions } from "../food/useFoodActions";
 import { usePendingFoods } from "../food/usePendingFoods";
 import { FoodSheet, type FoodSheetPatch } from "./FoodSheet";
@@ -83,12 +84,12 @@ export type FoodsListProps = {
 export function FoodsList({ foods, usage, packs = [], links = [], aisles, units, recipes }: FoodsListProps) {
   const _mutate = useMutate();
   const [query, setQuery] = useState("");
-  const [onHandOnly, setOnHandOnly] = useState(false);
+  const [checkedInOnly, setCheckedInOnly] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const actions = useFoodActions({ foods, packs, links, aisles, units, recipes });
   // A tap's change shows at once, before the reload brings it back saved.
   const { shown: withPending, save: saveFood } = usePendingFoods(foods);
-  const shown = useMemo(() => withPending.filter((food) => !onHandOnly || food.checkIn === "never"), [withPending, onHandOnly]);
+  const shown = useMemo(() => withPending.filter((food) => !checkedInOnly || food.checkIn !== null), [withPending, checkedInOnly]);
   const items = useMemo(() => foodListItems(shown.filter((food) => foodMatches(food, query))), [shown, query]);
   const firstOf = useMemo(() => {
     const at = new Map<string, number>();
@@ -152,8 +153,8 @@ export function FoodsList({ foods, usage, packs = [], links = [], aisles, units,
         <Heading as="h1" className="flex-1">
           Foods
         </Heading>
-        <Toggle type="button" variant="outline" intent="neutral" size="sm" pressed={onHandOnly} onPressedChange={setOnHandOnly}>
-          On hand
+        <Toggle type="button" variant="outline" intent="neutral" size="sm" pressed={checkedInOnly} onPressedChange={setCheckedInOnly}>
+          Check-ins
         </Toggle>
         <Button
           type="button"
@@ -274,6 +275,7 @@ function FoodLine({
   onDelete: () => void;
 }) {
   const aliases = food.aliases.join(", ");
+  const checkIn = checkInSummary(food, new Date());
   return (
     <SwipeRow left={{ label: "Delete", tone: "stop", onSwipe: onDelete }} className="border-b border-border-subtle">
       <div className="flex items-center gap-1 bg-bg-subtle">
@@ -281,8 +283,9 @@ function FoodLine({
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate font-medium text-fg-strong">{food.name}</span>
             <span className="truncate text-sm text-fg-subtle">
-              {food.checkIn === "never" && <span className="font-medium text-fg-brand">on hand{aliases !== "" && " · "}</span>}
-              {aliases !== "" ? aliases : food.checkIn !== "never" && "—"}
+              {checkIn !== "" && <span className="font-medium text-fg-brand">{checkIn}</span>}
+              {checkIn !== "" && aliases !== "" && " · "}
+              {aliases !== "" ? aliases : checkIn === "" && "—"}
             </span>
           </span>
           {aisle !== null && (

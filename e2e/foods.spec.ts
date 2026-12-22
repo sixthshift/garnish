@@ -21,7 +21,7 @@ test("Settings › Foods jumps through every food by its letter while drawing on
   await expect(page.locator('[data-letter="A"]')).toBeInViewport();
 });
 
-test("Settings › Foods: add a food, find it by an alias, tap its row to edit it, and filter to what is on hand", async ({ page, open }) => {
+test("Settings › Foods: add a food, find it by an alias, tap its row to set its check-in, and filter to the foods that have one", async ({ page, open }) => {
   const name = unique("Yuzu kosho").toLowerCase();
   // A word only the alias has, so the search below can match nothing but the alias.
   const token = `kp${name.split(" ").at(-1)?.split("").reverse().join("")}`;
@@ -39,20 +39,31 @@ test("Settings › Foods: add a food, find it by an alias, tap its row to edit i
   const row = page.getByRole("button", { name: new RegExp(`^${name}`) });
   await expect(row).toContainText(alias);
 
-  // A tap on the row opens the food's sheet; the full editor is a press away.
+  // A tap on the row opens the food's sheet, where its check-in is set: how long the list assumes it is in the house.
   await row.click();
   const food = page.getByRole("dialog", { name });
+  const checkIn = food.getByRole("group", { name: "Check in after" });
+  await checkIn.getByRole("button", { name: "6 months" }).click();
+  await expect(checkIn.getByRole("button", { name: "6 months" })).toHaveAttribute("aria-pressed", "true");
+  await expect(food.getByText("Starts when it is next ticked off the shopping list.")).toBeVisible();
+  await food.getByRole("button", { name: "I have this now" }).click();
+  await expect(food.getByText(/^Left off the shopping list until \d+ \w+\.$/)).toBeVisible();
+  // The full editor is a press away, and has no check-in of its own.
   await food.getByRole("button", { name: "Edit all fields" }).click();
   const editor = page.getByRole("dialog", { name: `Edit ${name}` });
-  await editor.getByRole("checkbox", { name: "On hand" }).click();
-  await editor.getByRole("button", { name: "Save" }).click();
+  await expect(editor.getByRole("textbox", { name: "Name" })).toHaveValue(name);
+  await expect(editor.getByText("Check in after")).toHaveCount(0);
+  await editor.getByRole("button", { name: "Cancel" }).click();
   await expect(editor).toBeHidden();
-  await expect(row).toContainText("on hand");
+  await expect(row).toContainText(/check in after 6 months · next \d+ \w+/);
 
-  await page.getByRole("textbox", { name: "Search foods" }).fill("");
-  await page.getByRole("button", { name: "On hand" }).click();
+  // The filter keeps the foods with a check-in. Searched for by name, since the list draws a screenful at a time.
+  await page.getByRole("button", { name: "Check-ins" }).click();
   await expect(page.getByRole("button", { name: new RegExp(`^${name}`) })).toBeVisible();
+  await page.getByRole("textbox", { name: "Search foods" }).fill("almond meal");
   await expect(page.getByRole("button", { name: /^almond meal/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Check-ins" }).click();
+  await expect(page.getByRole("button", { name: /^almond meal/ })).toBeVisible();
 });
 
 test("Settings › Foods: a food no name finds is linked to its library entry by hand, and the link opens the entry", async ({ page, open }) => {
