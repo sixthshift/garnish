@@ -50,7 +50,7 @@ test("Foods: a cell edits in place, a row opens its details, and the bar deletes
   await expect(row).not.toContainText("never saved");
 
   // A click opens the details beside the grid; a name added there shows in the row.
-  await row.locator("td").nth(7).click();
+  await row.getByTestId("food-check-in-cell").click();
   const pane = page.getByRole("region", { name: renamed });
   await expect(pane).toBeVisible();
   await expect(pane.getByRole("heading", { name: "Used in 0 recipes" })).toBeVisible();

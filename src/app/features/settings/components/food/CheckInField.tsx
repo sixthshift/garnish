@@ -10,7 +10,7 @@ const NONE = "none";
 const OPTIONS = [{ value: NONE, label: "No check-in" }, ...CHECK_INS.map((value) => ({ value, label: CHECK_IN_LABELS[value] }))];
 
 /**
- * A food's check-in in a few words, for its row in the foods list: "check in
+ * A food's check-in in a few words, for its row in the phone's foods list: "check in
  * after 6 months · next 14 June", "· due" once the date has passed, "· starts
  * when next bought" before it has one, "always in the house" for never. Empty
  * for a food with no check-in, which the list shows every time. Pure.
@@ -22,6 +22,18 @@ export function checkInSummary(food: CheckedIn, now: Date): string {
   const next = nextCheckIn(food);
   if (next === null) return `${after} · starts when next bought`;
   return assumedAt(food, now) ? `${after} · next ${formatDayMonth(next.toISOString())}` : `${after} · due`;
+}
+
+/**
+ * Where a food's check-in stands, for the grid's column, which says the length
+ * beside it: "next 14 June", "due", or "not started" before the food has been
+ * got. Empty with no check-in, and for never, which has nothing to wait for. Pure.
+ */
+export function checkInStatus(food: CheckedIn, now: Date): string {
+  if (food.checkIn === null || food.checkIn === "never") return "";
+  const next = nextCheckIn(food);
+  if (next === null) return "not started";
+  return assumedAt(food, now) ? `next ${formatDayMonth(next.toISOString())}` : "due";
 }
 
 /** What the length chosen means for the shopping list, said under the chips. Pure. */

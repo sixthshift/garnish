@@ -131,6 +131,24 @@ describe("the details pane", () => {
     expect(screen.queryByRole("region", { name: "flour" })).toBeNull();
   });
 
+  test("the check-in has a column of its own, which sorts by length with the foods that have none last", async () => {
+    const user = userEvent.setup();
+    const dated = [
+      food("food-salt", "salt", { checkIn: "never" }),
+      food("food-egg", "egg"),
+      food("food-cumin", "cumin", { checkIn: "6m", lastGotAt: "2020-01-01T00:00:00.000Z" }),
+      food("food-oats", "oats", { checkIn: "1m" }),
+    ];
+    await renderInRouter(<FoodsGrid foods={dated} usage={{}} aisles={[]} units={[]} recipes={[]} />);
+    const cells = () => screen.getAllByTestId("food-check-in-cell").map((cell) => cell.textContent);
+    expect(cells()).toEqual(["6 months · due", "—", "1 month · not started", "Never"]);
+    // The name's cell is the name alone.
+    expect(screen.getByRole("button", { name: "Edit name: cumin" }).textContent).toBe("cumin");
+
+    await user.click(within(screen.getByRole("columnheader", { name: /Check in after/ })).getByRole("button"));
+    expect(cells()).toEqual(["1 month · not started", "6 months · due", "Never", "—"]);
+  });
+
   test("the pane sets the food's check-in, and its row says so", async () => {
     const user = userEvent.setup();
     await grid();
@@ -141,7 +159,7 @@ describe("the details pane", () => {
     rpc.updateFood.mockReturnValueOnce(new Promise(() => {}));
     await user.click(within(within(pane).getByRole("group", { name: "Check in after" })).getByRole("button", { name: "3 months" }));
     expect(rpc.updateFood).toHaveBeenLastCalledWith({ data: { id: "food-flour", checkIn: "3m" } });
-    await waitFor(() => expect(screen.getByTestId("food-check-in-badge").textContent).toBe("check in after 3 months · starts when next bought"));
+    await waitFor(() => expect(screen.getAllByTestId("food-check-in-cell").map((cell) => cell.textContent)).toContain("3 months · not started"));
 
     await user.click(within(pane).getByRole("button", { name: "I have this now" }));
     expect(Object.keys(rpc.updateFood.mock.lastCall![0].data)).toEqual(["id", "lastGotAt"]);

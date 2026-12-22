@@ -1,4 +1,3 @@
-import { Badge } from "@sixthshift/design-system/badge";
 import { Button } from "@sixthshift/design-system/button";
 import { Card } from "@sixthshift/design-system/card";
 import { Checkbox } from "@sixthshift/design-system/checkbox";
@@ -14,11 +13,11 @@ import { Menu } from "../../../../../components/ui/Menu";
 import { useWindowTableRows } from "../../../../../components/ui/useWindowTableRows";
 import type { FoodLink } from "../../../../../domain/library/library";
 import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
-import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
+import { type Aisle, CHECK_IN_LABELS, CHECK_INS, type FoodPack, type FoodRow, type Unit } from "../../../../../domain/recipes/reference";
 import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 import { type DataTableColumn, filterItems, headerChecked, nextSort, type SortState, sortItems, toggleAll, toggleKey } from "../../../../../lib/ui/dataTable";
-import { checkInSummary } from "../food/CheckInField";
+import { checkInStatus } from "../food/CheckInField";
 import { NEW_FOOD, useFoodActions } from "../food/useFoodActions";
 import { usePendingFoods } from "../food/usePendingFoods";
 import { aisleOptions, FoodDetails, NO_AISLE } from "./FoodDetails";
@@ -128,7 +127,7 @@ export function FoodsGrid({
   }, [refocus]);
 
   // A virtual list over the page's own scroll, as every table's.
-  const columnCount = 9;
+  const columnCount = 10;
   const {
     body,
     rows: rowsDrawn,
@@ -187,6 +186,7 @@ export function FoodsGrid({
                 {header("name", "Name")}
                 {header("aliases", "Also called")}
                 {header("aisle", "Aisle")}
+                {header("checkIn", "Check in after")}
                 <th scope="col" className={cn(HEAD, WIDE)}>
                   Plural
                 </th>
@@ -224,6 +224,7 @@ export function FoodsGrid({
                   />
                 );
                 const aisle = aisles.find((candidate) => candidate.id === food.aisleId)?.name ?? null;
+                const status = checkInStatus(food, now);
                 const isOpen = food.id === openId;
                 const isSelected = selected.includes(food.id);
                 return [
@@ -253,22 +254,14 @@ export function FoodsGrid({
                     <td className="w-10 py-1.5 pl-4" data-no-open>
                       <Checkbox aria-label={`Select ${food.name}`} checked={isSelected} onCheckedChange={() => setSelected(toggleKey(selected, food.id))} />
                     </td>
-                    <td className="min-w-40 py-1 font-medium wrap-anywhere">
-                      {cell(
-                        "name",
-                        <span className="flex items-center gap-2">
-                          {food.name}
-                          {food.checkIn !== null && (
-                            <Badge variant="soft" intent="brand" size="sm" data-testid="food-check-in-badge">
-                              {checkInSummary(food, now)}
-                            </Badge>
-                          )}
-                        </span>,
-                        food.name
-                      )}
-                    </td>
+                    <td className="min-w-40 py-1 font-medium wrap-anywhere">{cell("name", food.name, food.name)}</td>
                     <td className="py-1 text-fg-subtle">{cell("aliases", food.aliases.join(", ") || "—", food.aliases.join(", "))}</td>
                     <td className="py-1 whitespace-nowrap">{cell("aisle", aisle ?? <Muted as="span">—</Muted>, aisle ?? "")}</td>
+                    {/* Read here and set in the details, which a click on the row opens. */}
+                    <td className="px-2 py-1.5 whitespace-nowrap" data-testid="food-check-in-cell">
+                      {food.checkIn === null ? <Muted as="span">—</Muted> : CHECK_IN_LABELS[food.checkIn]}
+                      {status !== "" && <span className={status === "due" ? "font-medium text-fg-brand" : "text-fg-subtle"}>{` · ${status}`}</span>}
+                    </td>
                     <td className={cn("px-2 py-1.5 text-fg-subtle", WIDE)}>{food.pluralName ?? "—"}</td>
                     <td className={cn("px-2 py-1.5 text-fg-subtle", WIDE)}>
                       {packsText(
@@ -530,6 +523,8 @@ function gridColumns(aisles: readonly Aisle[], usage: Readonly<Record<string, nu
     { key: "name", header: "Name", value: (food) => food.name, search: (food) => [food.name, food.pluralName ?? ""].join(" ") },
     { key: "aliases", header: "Also called", value: (food) => food.aliases.join(", ") },
     { key: "aisle", header: "Aisle", value: (food) => aisles.find((aisle) => aisle.id === food.aisleId)?.name ?? null },
+    // By length, shortest first; a food with none sorts as any blank does.
+    { key: "checkIn", header: "Check in after", value: (food) => (food.checkIn === null ? null : CHECK_INS.indexOf(food.checkIn)), searchable: false },
     { key: "recipes", header: "Recipes", value: (food) => usage[food.id] ?? 0, searchable: false },
   ];
 }
