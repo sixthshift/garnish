@@ -203,3 +203,10 @@ test("ticked rows get a bar: its Delete asks first, naming how many", async () =
   await user.click(within(bar).getByRole("button", { name: "Clear" }));
   expect(screen.queryByRole("region", { name: "Selected foods" })).toBeNull();
 });
+
+test("each row starts with the food's picture, and one with none keeps the space", async () => {
+  const some = [food("food-basil", "basil", { image: "b.webp" }), food("food-vegemite", "vegemite")];
+  await renderInRouter(<FoodsGrid foods={some} usage={{}} aisles={[]} units={[]} recipes={[]} />);
+  expect(screen.getAllByTestId("food-thumb").map((img) => img.getAttribute("src"))).toEqual(["/api/images/foods/b.webp"]);
+  expect(screen.getAllByTestId("food-thumb-none")).toHaveLength(1);
+});

@@ -206,3 +206,10 @@ test("the sheet sets how long the list assumes a food is in the house, and says 
   expect(rpc.updateFood).toHaveBeenLastCalledWith({ data: { id: "food-flour", checkIn: "never" } });
   await waitFor(() => expect(screen.getByRole("button", { name: /^flour/, hidden: true }).textContent).toContain("always in the house"));
 });
+
+test("each row starts with the food's picture, and one with none keeps the space", async () => {
+  const some = [food("food-basil", "basil", { image: "b.webp" }), food("food-vegemite", "vegemite")];
+  await renderInRouter(<FoodsList foods={some} usage={{}} aisles={[]} units={[]} recipes={[]} />);
+  expect(screen.getAllByTestId("food-thumb").map((img) => img.getAttribute("src"))).toEqual(["/api/images/foods/b.webp"]);
+  expect(screen.getAllByTestId("food-thumb-none")).toHaveLength(1);
+});

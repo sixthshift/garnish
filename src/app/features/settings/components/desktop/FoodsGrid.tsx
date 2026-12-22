@@ -18,6 +18,7 @@ import { useMutate } from "../../../../../lib/mutate";
 import { toastError } from "../../../../../lib/toast";
 import { type DataTableColumn, filterItems, headerChecked, nextSort, type SortState, sortItems, toggleAll, toggleKey } from "../../../../../lib/ui/dataTable";
 import { checkInStatus } from "../food/CheckInField";
+import { FoodThumb } from "../food/FoodThumb";
 import { NEW_FOOD, useFoodActions } from "../food/useFoodActions";
 import { usePendingFoods } from "../food/usePendingFoods";
 import { aisleOptions, FoodDetails, NO_AISLE } from "./FoodDetails";
@@ -127,7 +128,7 @@ export function FoodsGrid({
   }, [refocus]);
 
   // A virtual list over the page's own scroll, as every table's.
-  const columnCount = 10;
+  const columnCount = 11;
   const {
     body,
     rows: rowsDrawn,
@@ -182,6 +183,9 @@ export function FoodsGrid({
                     checked={headerChecked(selected, visibleKeys)}
                     onCheckedChange={() => setSelected(toggleAll(selected, visibleKeys))}
                   />
+                </th>
+                <th scope="col" className={cn(HEAD, "w-14")}>
+                  <span className="sr-only">Picture</span>
                 </th>
                 {header("name", "Name")}
                 {header("aliases", "Also called")}
@@ -254,8 +258,14 @@ export function FoodsGrid({
                     <td className="w-10 py-1.5 pl-4" data-no-open>
                       <Checkbox aria-label={`Select ${food.name}`} checked={isSelected} onCheckedChange={() => setSelected(toggleKey(selected, food.id))} />
                     </td>
+                    <td className="w-14 py-1 pl-2">
+                      <FoodThumb image={food.image} className="size-10" />
+                    </td>
                     <td className="min-w-40 py-1 font-medium wrap-anywhere">{cell("name", food.name, food.name)}</td>
-                    <td className="py-1 text-fg-subtle">{cell("aliases", food.aliases.join(", ") || "—", food.aliases.join(", "))}</td>
+                    <td className="py-1 text-fg-subtle">
+                      {/* Three lines at most, so one food of many names does not fill the screen; the details have them all. */}
+                      {cell("aliases", <span className="line-clamp-3">{food.aliases.join(", ") || "—"}</span>, food.aliases.join(", "))}
+                    </td>
                     <td className="py-1 whitespace-nowrap">{cell("aisle", aisle ?? <Muted as="span">—</Muted>, aisle ?? "")}</td>
                     {/* Read here and set in the details, which a click on the row opens. */}
                     <td className="px-2 py-1.5 whitespace-nowrap" data-testid="food-check-in-cell">
