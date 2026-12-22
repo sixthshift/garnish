@@ -34,7 +34,7 @@ function added(itemId: string, text: string, ticked = false): OutboxEntry {
 }
 /** A stored line, hand-typed, with only what the outbox reads varying: id, ticked, position. */
 function line(id: string, ticked: boolean, position: number): ShoppingItem {
-  return { id, ticked, assumed: false, position, text: id, quantity: null, unit: null, food: null, createdAt: at, updatedAt: at, sources: [] };
+  return { id, ticked, assumed: false, wanted: false, position, text: id, quantity: null, unit: null, food: null, createdAt: at, updatedAt: at, sources: [] };
 }
 
 /** A `localStorage` stand-in; `fail` makes every access throw, as a full or locked-down one does. */
@@ -135,7 +135,12 @@ describe("applyOutbox", () => {
   const items = [line("a", false, 0), line("b", true, 1), line("c", false, 2)];
 
   test("a pending tick and untick show on the rendered list", () => {
-    expect(applyOutbox(items, [entry("a", "tick"), entry("b", "untick")])).toEqual([{ ...items[0], ticked: true }, { ...items[1], ticked: false }, items[2]]);
+    // An untick makes a line one to buy, as the server's does; both carry when they were made, which orders the trolley.
+    expect(applyOutbox(items, [entry("a", "tick"), entry("b", "untick")])).toMatchObject([
+      { id: "a", ticked: true, wanted: false },
+      { id: "b", ticked: false, wanted: true },
+      items[2]!,
+    ]);
   });
 
   test("a pending line joins the foot of the list as a hand-typed row, ticked as queued", () => {

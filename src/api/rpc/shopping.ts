@@ -23,6 +23,10 @@ export const AddMergedShoppingItemsInput = z.object({ additions: z.array(shoppin
 
 export const TickShoppingItemInput = z.object({ id: Id, ticked: z.boolean() });
 
+export const HaveShoppingItemsInput = z.object({ ids: z.array(Id) });
+
+export const TakeMealsOffInput = z.object({ keys: z.array(z.string().min(1)) });
+
 /** The whole list in position order; the page groups it by aisle. */
 export const listShoppingItems = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
@@ -61,6 +65,18 @@ export const tickShoppingItem = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(TickShoppingItemInput)
   .handler(async ({ data }) => required(shopping.tick(data.id, data.ticked), "shopping item", data.id));
+
+/** "I have these" in the cupboard card: their foods' check-ins start again and the lines are left out. Returns how many. */
+export const haveShoppingItems = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(HaveShoppingItemsInput)
+  .handler(async ({ data }) => ({ left: shopping.have(data.ids) }));
+
+/** Take meals off the list, by key (`mealKey`). Returns what came off, as the additions `addMergedShoppingItems` puts back. */
+export const takeMealsOffShopping = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(TakeMealsOffInput)
+  .handler(async ({ data }) => ({ removed: shopping.takeOffMeals(data.keys) }));
 
 /** Delete one line and its sources. Returns the id, as the timeline delete does. */
 export const removeShoppingItem = createServerFn({ method: "POST" })

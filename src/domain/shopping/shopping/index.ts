@@ -1,11 +1,12 @@
 export { additionsFor, additionsForWithSubRecipes, ingredientText, shoppingGroups } from "./additions";
-export type { ShoppingListMeal, ShoppingMeal } from "./groups";
-export { groupByAisle, mealKeysOf, mealsOf, shoppingItemLabel, shoppingMeals } from "./groups";
+export type { AisleSlice, DaySlice, EntryMeal, MealSlice, ShoppingEntry, ShoppingState } from "./entries";
+export { byAisle, byDay, byMeal, entryAmount, entryLabel, entryMeals, entryName, pastMeals, probablyInCupboard, shoppingState } from "./entries";
+export { mealKey, quantityWithout, shoppingItemLabel } from "./groups";
 export { lastBoughtNote } from "./lastBought";
 export type { ShoppingAddition, ShoppingListMerge, ShoppingMergePlan } from "./merge";
 export { additionInput, mergeIntoList } from "./merge";
 export type { PackSize } from "./packs";
-export { packsFor, packsLabel, packsRepeatNeed, sizesByFood } from "./packs";
+export { sizesByFood } from "./packs";
 export type {
   ParsedShoppingAdditionInput,
   ParsedShoppingItemInput,

@@ -23,7 +23,10 @@ export function PackRows({ packs, units, busy, onChange: setPacks }: PackRowsPro
 
   return (
     <div className="flex flex-col gap-2">
-      <FormField label="Sold in" description="The sizes the shop sells — butter in 250 g, eggs in 6 and 12. The shopping list rounds up to whole packs.">
+      <FormField
+        label="Sold in"
+        description="The sizes the shop sells — butter in 250 g, eggs in 6 and 12. The shopping list rounds up to whole packs. Give a size a name to be told that instead: 10 cloves, called head, is “3 heads”."
+      >
         <div className="flex flex-col gap-2">
           {packs.length === 0 ? (
             <Muted>No sizes.</Muted>
@@ -44,6 +47,14 @@ export function PackRows({ packs, units, busy, onChange: setPacks }: PackRowsPro
                   value={row.unitId}
                   disabled={busy}
                   onValueChange={(value) => patchPack(row.key, { unitId: value })}
+                />
+                <TextInput
+                  className="w-32"
+                  value={row.name}
+                  disabled={busy}
+                  placeholder="called"
+                  aria-label={`Size ${index + 1} name`}
+                  onChange={(event) => patchPack(row.key, { name: event.target.value })}
                 />
                 <Button
                   type="button"

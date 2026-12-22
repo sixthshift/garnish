@@ -1,10 +1,13 @@
 import type { Database } from "bun:sqlite";
 import { and, asc, eq, inArray, isNotNull, max, ne, sql } from "drizzle-orm";
 import {
+  mealKey,
   mergeIntoList,
   type ParsedShoppingAdditionInput,
   type ParsedShoppingItemInput,
+  quantityWithout,
   type ShoppingAddition,
+  type ShoppingAdditionInput,
   type ShoppingItem,
   type ShoppingItemSourceInput,
   shoppingItemInputSchema,
@@ -90,6 +93,7 @@ export function shoppingRepository(db: Database) {
       text: row.text,
       ticked: row.ticked,
       assumed: row.assumed,
+      wanted: row.wanted,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       sources: sourcesByItem.get(row.id) ?? [],
@@ -184,6 +188,37 @@ export function shoppingRepository(db: Database) {
     });
   }
 
+  type Line = typeof shoppingItem.$inferSelect;
+
+  /** What the food's other lines hold of its date from before their ticks: "3 onions" and "1 kg onions" are one food got once. */
+  function otherStamps(tx: Executor, line: Line): (string | null)[] {
+    if (line.foodId === null) return [];
+    return tx
+      .select({ gotBefore: shoppingItem.gotBefore })
+      .from(shoppingItem)
+      .where(and(eq(shoppingItem.foodId, line.foodId), ne(shoppingItem.id, line.id), isNotNull(shoppingItem.gotBefore)))
+      .all()
+      .map((other) => other.gotBefore);
+  }
+
+  /** Say the line's food was got at `now`, once a line. Returns what the line keeps so it can be undone: the date before, '' for none, null with no food. */
+  function stampGot(tx: Executor, line: Line, now: Date): string | null {
+    if (line.foodId === null || line.gotBefore !== null) return line.gotBefore;
+    const current = tx.select({ lastGotAt: food.lastGotAt }).from(food).where(eq(food.id, line.foodId)).get();
+    tx.update(food).set({ lastGotAt: now.toISOString() }).where(eq(food.id, line.foodId)).run();
+    return otherStamps(tx, line)[0] ?? current?.lastGotAt ?? "";
+  }
+
+  /** Undo the line's stamp. The last of the food's stamps undone puts the food back as it was before the first. */
+  function unstampGot(tx: Executor, line: Line): null {
+    if (line.foodId !== null && line.gotBefore !== null && otherStamps(tx, line).length === 0)
+      tx.update(food)
+        .set({ lastGotAt: line.gotBefore === "" ? null : line.gotBefore })
+        .where(eq(food.id, line.foodId))
+        .run();
+    return null;
+  }
+
   const repo = {
     list,
     get,
@@ -253,40 +288,94 @@ export function shoppingRepository(db: Database) {
      * `lastGotAt` with `now`, which is what its check-in counts from, and the
      * line keeps what the food said before (`gotBefore`), so an untick, the
      * tick having been a slip, puts it back. Either way the line stops being
-     * `assumed`: a tick puts it in the trolley, an untick pulls it back to buy.
+     * `assumed`: a tick puts it in the trolley, and an untick makes it one to
+     * buy (`wanted`), wherever it was before.
      */
     tick(id: string, ticked: boolean, now: Date = new Date()): ShoppingItem | null {
       const done = dz.transaction((tx) => {
         const line = tx.select().from(shoppingItem).where(eq(shoppingItem.id, id)).get();
         if (!line) return false;
-        // Other lines of the food whose ticks stamped it too: "3 onions" and "1 kg onions" are one food got once.
-        const others =
-          line.foodId === null
-            ? []
-            : tx
-                .select({ gotBefore: shoppingItem.gotBefore })
-                .from(shoppingItem)
-                .where(and(eq(shoppingItem.foodId, line.foodId), ne(shoppingItem.id, id), isNotNull(shoppingItem.gotBefore)))
-                .all();
-        let gotBefore = line.gotBefore;
-        if (ticked && line.foodId !== null && gotBefore === null) {
-          const current = tx.select({ lastGotAt: food.lastGotAt }).from(food).where(eq(food.id, line.foodId)).get();
-          gotBefore = others[0]?.gotBefore ?? current?.lastGotAt ?? "";
-          tx.update(food).set({ lastGotAt: now.toISOString() }).where(eq(food.id, line.foodId)).run();
-        }
-        if (!ticked) {
-          // The last of the food's stamping ticks undone: the food is as it was before the first.
-          if (line.foodId !== null && gotBefore !== null && others.length === 0)
-            tx.update(food)
-              .set({ lastGotAt: gotBefore === "" ? null : gotBefore })
-              .where(eq(food.id, line.foodId))
-              .run();
-          gotBefore = null;
-        }
-        tx.update(shoppingItem).set({ ticked, assumed: false, gotBefore, updatedAt: nowUtc }).where(eq(shoppingItem.id, id)).run();
+        const gotBefore = ticked ? stampGot(tx, line, now) : unstampGot(tx, line);
+        tx.update(shoppingItem)
+          .set({ ticked, assumed: false, wanted: !ticked || line.wanted, gotBefore, updatedAt: nowUtc })
+          .where(eq(shoppingItem.id, id))
+          .run();
         return true;
       });
       return done ? get(id) : null;
+    },
+
+    /**
+     * "I have these", from the cupboard card: each line's food was got as of
+     * `now`, so its check-in starts again, and the line is left out of the
+     * list as any assumed one is. An untick (`tick`) undoes it, the food's
+     * date included. A line that has gone, or has no food, is skipped.
+     * Returns how many lines it left out.
+     */
+    have(ids: readonly string[], now: Date = new Date()): number {
+      return dz.transaction((tx) => {
+        let left = 0;
+        for (const id of ids) {
+          const line = tx.select().from(shoppingItem).where(eq(shoppingItem.id, id)).get();
+          if (!line || line.foodId === null) continue;
+          const gotBefore = stampGot(tx, line, now);
+          tx.update(shoppingItem).set({ ticked: true, assumed: true, wanted: false, gotBefore, updatedAt: nowUtc }).where(eq(shoppingItem.id, id)).run();
+          left += 1;
+        }
+        return left;
+      });
+    },
+
+    /**
+     * Take these meals (`mealKey`) off the list: a plan that changed, or
+     * dinners whose day has gone. Each line gives up what they asked for, and
+     * a line nothing else asked for goes. What is in the trolley is bought, so
+     * it stays, and only forgets which meal it was for. Returns what came off
+     * the lines still to buy, as the additions that put it back.
+     */
+    takeOffMeals(keys: readonly string[]): ShoppingAdditionInput[] {
+      const off = new Set(keys);
+      return dz.transaction((tx) => {
+        const removed: ShoppingAdditionInput[] = [];
+        for (const item of list()) {
+          const gone = item.sources.filter((source) => off.has(mealKey(source)));
+          if (gone.length === 0) continue;
+          const drop = () =>
+            tx
+              .delete(shoppingItemSource)
+              .where(
+                inArray(
+                  shoppingItemSource.id,
+                  gone.map((source) => source.id)
+                )
+              )
+              .run();
+          if (item.ticked && !item.assumed) {
+            drop();
+            continue;
+          }
+          for (const source of gone) {
+            const { recipeId, recipeName, partName, servings, planDate } = source;
+            removed.push({
+              quantity: source.quantity,
+              unitId: (source.unit ?? item.unit)?.id ?? null,
+              foodId: item.food?.id ?? null,
+              originalText: item.text,
+              source: { recipeId, recipeName, partName, servings, planDate },
+            });
+          }
+          if (gone.length === item.sources.length) {
+            tx.delete(shoppingItem).where(eq(shoppingItem.id, item.id)).run();
+            continue;
+          }
+          drop();
+          tx.update(shoppingItem)
+            .set({ quantity: quantityWithout(item, gone), updatedAt: nowUtc })
+            .where(eq(shoppingItem.id, item.id))
+            .run();
+        }
+        return removed;
+      });
     },
 
     /** True when a row was deleted. Its sources cascade with it. */

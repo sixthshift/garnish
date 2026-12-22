@@ -7,6 +7,7 @@ import { lazyPage } from "../../../lib/lazyPage";
 import { Route as rootRoute } from "../../../routes/root";
 import { nextMonday, todayIso, weekMonday } from "../../plan/plan";
 import { RecipeListSearch } from "../../recipes/routes/recipesIndex";
+import { shoppingState } from "../../shopping/shopping";
 import type { HomeData } from "../home";
 
 export const homeRoute = createRoute({
@@ -37,7 +38,7 @@ export const homeRoute = createRoute({
       monday,
       days,
       nextDays,
-      toBuy: items === null ? null : items.filter((item) => !item.ticked).length,
+      toBuy: items === null ? null : shoppingState(items).buy.length,
       items,
       recipes,
       suggested: suggestion?.nights.length ?? 0,

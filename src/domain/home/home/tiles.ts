@@ -1,9 +1,10 @@
 import { daysSinceMade, fitsWeek, type RecipeSummary, sinceMade } from "../../recipes/recipe";
-import type { ShoppingItem } from "../../shopping/shopping";
+import { type ShoppingItem, shoppingState } from "../../shopping/shopping";
 
-/** What the list holds and how much of it is ticked, for a progress ring. */
+/** How much of the shop is in the trolley, for a progress ring: things to buy, as the list counts them, so not what is probably in the cupboard. */
 export function listProgress(items: readonly ShoppingItem[]): { ticked: number; total: number } {
-  return { ticked: items.filter((item) => item.ticked).length, total: items.length };
+  const { buy, trolley } = shoppingState(items);
+  return { ticked: trolley.length, total: trolley.length + buy.length };
 }
 
 /** A weeknight recipe made more recently than this is not one you haven't made "in a while". */

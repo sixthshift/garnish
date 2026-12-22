@@ -225,13 +225,13 @@ describe("made by a recipe", () => {
 });
 
 describe("Sold in", () => {
-  const packRow = (over: Partial<PackDraft> = {}): PackDraft => ({ key: "k", quantity: "250", unitId: gram.id, ...over });
+  const packRow = (over: Partial<PackDraft> = {}): PackDraft => ({ key: "k", quantity: "250", unitId: gram.id, name: "", ...over });
 
   test("parsePacks: a size per row, 'each' as a null unit, blank rows dropped", () => {
-    expect(parsePacks([packRow(), packRow({ key: "e", quantity: "6", unitId: EACH }), blankPack()])).toEqual({
+    expect(parsePacks([packRow(), packRow({ key: "e", quantity: "6", unitId: EACH, name: " tray " }), blankPack()])).toEqual({
       packs: [
-        { quantity: 250, unitId: gram.id },
-        { quantity: 6, unitId: null },
+        { quantity: 250, unitId: gram.id, name: "" },
+        { quantity: 6, unitId: null, name: "tray" },
       ],
       error: null,
     });
@@ -245,14 +245,14 @@ describe("Sold in", () => {
   });
 
   test("packDraft holds a stored size as the editor does, 'each' for a null unit", () => {
-    expect(packDraft({ id: "p", foodId: "f1", quantity: 6, unitId: null })).toEqual({ key: "p", quantity: "6", unitId: EACH });
+    expect(packDraft({ id: "p", foodId: "f1", quantity: 6, unitId: null, name: "tray" })).toEqual({ key: "p", quantity: "6", unitId: EACH, name: "tray" });
   });
 
   test("the sheet lists the food's sizes and offers Add size", () => {
     const html = renderToString(
       <FoodEditSheetContent
         food={butter}
-        packs={[{ id: "p1", foodId: butter.id, quantity: 250, unitId: gram.id }]}
+        packs={[{ id: "p1", foodId: butter.id, quantity: 250, unitId: gram.id, name: "" }]}
         aisles={[dairy]}
         units={[cup, gram]}
         onSave={() => {}}

@@ -27,12 +27,15 @@ export const shoppingItem = sqliteTable(
     assumed: integer("assumed", { mode: "boolean" }).notNull().default(false),
     /** A tick's undo: the food's `last_got_at` before this line's tick stamped it, '' for none; NULL when the tick stamped nothing. */
     gotBefore: text("got_before"),
+    /** The household said to buy it: a food with a check-in then leaves the cupboard card for its aisle. */
+    wanted: integer("wanted", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [
     index("shopping_item_food_id").on(t.foodId),
     index("shopping_item_unit_id").on(t.unitId),
     check("ticked_flag", sql`${t.ticked} IN (0, 1)`),
     check("assumed_flag", sql`${t.assumed} IN (0, 1)`),
+    check("wanted_flag", sql`${t.wanted} IN (0, 1)`),
   ]
 );
 

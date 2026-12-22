@@ -1,192 +1,209 @@
-// Shopping on a phone, in the shop: the meals as chips
-// that narrow the list to one dish, big rows that a tap, the box or a swipe
-// right put in the trolley, and the trolley as a bar at the foot that opens a
-// sheet of what is in it, to take a line back out or clear it. The DOM
-// window is a phone's (390 wide), so this is the phone's list.
+// The shopping list, pressed: a phone's in the shop, then a desktop's. One
+// food is one row, its amount opens who asked, and the slices, the cupboard and
+// the trolley all work on the same lines.
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ShoppingListView } from "../../../../src/domain/shopping/components/ShoppingListView";
-import { type ShoppingItem, shoppingItemSchema } from "../../../../src/domain/shopping/shopping";
 import { renderInRouter } from "../../../helpers/dom";
+import { resizeTo } from "../../../helpers/layout";
+import { asked, food, line, listProps } from "../../../helpers/shoppingList";
 
-const stamp = "2026-01-01T00:00:00.000Z";
-const uuid = (prefix: string, n: number) => `${prefix}-9999-4999-8999-${String(n).padStart(12, "0")}`;
-const dish = (n: number, recipeName: string, planDate: string) => ({ id: uuid("5a5a5a5a", n), recipeName, planDate });
+const produce = { id: "11111111-aaaa-4aaa-8aaa-111111111111", name: "Fruit & veg", position: 0 };
+const tart = (day = "2026-12-23") => asked("Lemon tart", day, 2);
+const roast = (day = "2026-12-24") => asked("Roast chicken", day, 1, { recipeSlug: "roast-chicken" });
 
-function item(n: number, text: string, sources: ReturnType<typeof dish>[], ticked = false): ShoppingItem {
-  return shoppingItemSchema.parse({ id: uuid("99999999", n), position: n, createdAt: stamp, updatedAt: stamp, text, ticked, sources });
+const list = () => ({
+  lemons: line({ food: food("lemon", { pluralName: "lemons", aisle: produce }), quantity: 3, sources: [tart(), roast()] }),
+  chicken: line({ text: "Chicken", sources: [roast()] }),
+  batteries: line({ text: "Batteries" }),
+  milk: line({ text: "Milk", ticked: true }),
+  cumin: line({ food: food("cumin", { checkIn: "6m", lastGotAt: "2026-05-20T00:00:00.000Z" }), quantity: 1, sources: [roast()] }),
+  soy: line({ food: food("soy sauce", { checkIn: "3m" }), quantity: 1 }),
+  salt: line({ food: food("salt", { checkIn: "never" }), ticked: true, assumed: true }),
+});
+
+async function mount(more: Partial<Parameters<typeof ShoppingListView>[0]> = {}, items = list()) {
+  const props = { ...listProps(Object.values(items)), ...more };
+  await renderInRouter(<ShoppingListView {...props} />);
+  return { items, props, user: userEvent.setup() };
 }
 
-const list = [
-  item(1, "Butter", [dish(1, "Lemon tart", "2026-10-26"), dish(2, "Roast chicken", "2026-10-28")]),
-  item(2, "Lemons", [dish(3, "Lemon tart", "2026-10-26")]),
-  item(3, "Chicken", [dish(4, "Roast chicken", "2026-10-28")]),
-  item(4, "Batteries", []),
-  item(5, "Milk", [], true),
-];
+const cards = () => screen.getAllByRole("region").map((card) => card.getAttribute("aria-label"));
+const slice = (name: string) => screen.getByRole("button", { name });
 
-/** The page's wiring, with the writes kept here: a tick comes back as the list ticked. */
-function Harness({ onTick, onClearTicked, offline }: { onTick: (id: string, ticked: boolean) => void; onClearTicked: () => void; offline: boolean }) {
-  const [items, setItems] = useState(list);
-  return (
-    <ShoppingListView
-      items={items}
-      offline={offline}
-      onAdd={() => {}}
-      onRemove={() => {}}
-      onClearTicked={() => {
-        onClearTicked();
-        setItems((current) => current.filter((line) => !line.ticked));
-      }}
-      onTick={(id, ticked) => {
-        onTick(id, ticked);
-        setItems((current) => current.map((line) => (line.id === id ? { ...line, ticked } : line)));
-      }}
-    />
-  );
-}
+describe.each([
+  ["a phone", 390],
+  ["a desktop", 1440],
+])("%s", (_name, width) => {
+  beforeEach(() => resizeTo(width));
+  afterEach(() => resizeTo(390));
 
-async function mount({ offline = false } = {}) {
-  const onTick = vi.fn();
-  const onClearTicked = vi.fn();
-  await renderInRouter(<Harness onTick={onTick} onClearTicked={onClearTicked} offline={offline} />);
-  return { onTick, onClearTicked };
-}
+  test("one line a food: its name, its amount, and behind that who asked, with a way off the list", async () => {
+    const { items, props, user } = await mount();
+    expect(screen.getByTestId("shopping-left").textContent).toBe("3 to buy");
+    const row = within(screen.getByRole("region", { name: "Fruit & veg" })).getByTestId("shopping-row");
+    expect(row.textContent).toBe("Lemons3");
 
-afterEach(() => vi.useRealTimers());
+    await user.click(within(row).getByRole("button", { name: "3, more about Lemons" }));
+    expect(within(row).getByTestId("shopping-detail").textContent).toContain("Lemon tart Wed 23 Dec2");
+    expect(within(row).getByRole("link", { name: "Roast chicken" }).getAttribute("href")).toContain("roast-chicken");
+    await user.click(within(row).getByRole("button", { name: "Remove from the list" }));
+    expect(props.onRemove).toHaveBeenCalledWith([items.lemons.id]);
+  });
 
-/** The lines still in the aisles, by their boxes' names. */
-const inAisles = () =>
-  within(screen.getByTestId("shopping-groups"))
-    .getAllByRole("checkbox")
-    .map((box) => box.getAttribute("aria-label"));
+  test("the box and the name each put it in the trolley", async () => {
+    const { items, props, user } = await mount();
+    await user.click(screen.getByRole("checkbox", { name: "3 lemons" }));
+    expect(props.onTick).toHaveBeenLastCalledWith([items.lemons.id], true);
+    await user.click(screen.getByText("Batteries"));
+    expect(props.onTick).toHaveBeenLastCalledWith([items.batteries.id], true);
+  });
 
-test("the header says how far along the trip is, and there is no Aisles/Meals toggle", async () => {
-  await mount();
-  expect(screen.getByTestId("shopping-progress-label").textContent).toBe("1 of 5");
-  expect(screen.getByRole("progressbar", { name: "In the trolley" })).toHaveAttribute("aria-valuetext", "1 of 5");
-  expect(screen.queryByRole("radio", { name: "Meals" })).toBeNull();
+  test("two lines of one food are ticked together", async () => {
+    const parsley = food("parsley");
+    const items = { ...list(), a: line({ food: parsley, quantity: 2 }), b: line({ food: parsley }) };
+    const { props, user } = await mount({}, items);
+    await user.click(screen.getByRole("checkbox", { name: "2 parsley + parsley" }));
+    expect(props.onTick).toHaveBeenCalledWith([items.a.id, items.b.id], true);
+  });
+
+  test("Meal and Day gather the same things into other cards", async () => {
+    const { user } = await mount();
+    expect(slice("Aisle").getAttribute("aria-pressed")).toBe("true");
+    await user.click(slice("Meal"));
+    expect(cards().filter((name) => name !== "Check the cupboard")).toEqual(["Lemon tart", "Roast chicken", "Not for a meal"]);
+    expect(within(screen.getByRole("region", { name: "Lemon tart" })).getByTestId("shopping-row").textContent).toBe("Lemons2");
+    await user.click(slice("Day"));
+    expect(cards().filter((name) => name !== "Check the cupboard")).toEqual(["Tomorrow", "Thursday 24 December", "Any time"]);
+  });
+
+  test("a meal can come off the list, from its own card", async () => {
+    const { props, user } = await mount();
+    await user.click(slice("Meal"));
+    await user.click(within(screen.getByRole("region", { name: "Lemon tart" })).getByRole("button", { name: "Take this meal off the list" }));
+    expect(props.onTakeOffMeals).toHaveBeenCalledWith(["name:Lemon tart@2026-12-23"]);
+  });
+
+  test("meals that have passed are offered off together, and only when there are some", async () => {
+    const past = line({ text: "Fish", sources: [asked("Pie", "2026-12-20")] });
+    const { props, user } = await mount({}, { ...list(), past } as ReturnType<typeof list>);
+    expect(screen.getByTestId("shopping-past").textContent).toContain("1 of these 3 meals has passed");
+    await user.click(screen.getByRole("button", { name: "Take it off" }));
+    expect(props.onTakeOffMeals).toHaveBeenCalledWith(["name:Pie@2026-12-20"]);
+  });
+
+  test("a meal taken off is named, and a press puts it back", async () => {
+    const { props, user } = await mount({ takenOff: [{ key: "k", name: "Pie", date: "2026-12-20", additions: [] }] });
+    expect(screen.queryByTestId("shopping-taken-off")).toBeNull();
+    await user.click(slice("Meal"));
+    await user.click(screen.getByRole("button", { name: "Sun 20 Dec, Pie" }));
+    expect(props.onPutBack).toHaveBeenCalledWith("k");
+  });
+
+  test("the cupboard: out of one makes it a line to buy, one button has the rest, and what was left off opens", async () => {
+    const { items, props, user } = await mount();
+    const cupboard = within(screen.getByTestId("shopping-cupboard"));
+    expect(cupboard.getByText("2 you probably have")).toBeTruthy();
+    expect(cupboard.getByText("last bought 7 months ago")).toBeTruthy();
+    await user.click(cupboard.getByRole("button", { name: "I have all of these" }));
+    expect(props.onHave).toHaveBeenCalledWith([items.cumin.id, items.soy.id]);
+    await user.click(cupboard.getByRole("button", { name: "I'm out of soy sauce" }));
+    expect(props.onTick).toHaveBeenCalledWith([items.soy.id], false);
+    expect(cupboard.getByRole("button", { name: "I have the rest" })).toBeTruthy();
+
+    expect(cupboard.queryByText("Salt")).toBeNull();
+    await user.click(cupboard.getByRole("button", { name: "1 left off, because you have it" }));
+    await user.click(cupboard.getByRole("button", { name: "I'm out of salt" }));
+    expect(props.onTick).toHaveBeenLastCalledWith([items.salt.id], false);
+  });
+
+  test("offline, what the queue cannot name waits: the cupboard's button and taking a meal off", async () => {
+    const { user } = await mount({ offline: true });
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "I have all of these" }).disabled).toBe(true);
+    await user.click(slice("Meal"));
+    expect(screen.getAllByRole<HTMLButtonElement>("button", { name: "Take this meal off the list" }).every((button) => button.disabled)).toBe(true);
+    expect(screen.getAllByRole<HTMLButtonElement>("checkbox")[0]!.disabled).toBe(false);
+  });
+
+  test("a list of nothing but what was left off is empty, and still names it", async () => {
+    const { salt } = list();
+    await mount({}, { salt } as ReturnType<typeof list>);
+    expect(screen.getByTestId("shopping-empty")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Check the cupboard" }).textContent).toContain("All checked");
+  });
 });
 
-test("a meal chip narrows the list to that dish's lines, All undoes it, and each line keeps its dishes", async () => {
-  const user = userEvent.setup();
-  await mount();
-  const chips = screen.getByRole("group", { name: "Meals" });
-  expect(within(chips).getByRole("button", { name: "All · 4" })).toHaveAttribute("aria-pressed", "true");
-  expect(inAisles()).toEqual(["Butter", "Lemons", "Chicken", "Batteries"]);
+describe("a phone's own", () => {
+  test("the next dinner is open and the rest fold; each opens without closing another", async () => {
+    const { user } = await mount();
+    await user.click(slice("Meal"));
+    const roastHead = screen.getByRole("button", { name: /^Roast chicken/ });
+    expect(screen.getByRole("button", { name: /^Lemon tart/ }).getAttribute("aria-expanded")).toBe("true");
+    expect(roastHead.getAttribute("aria-expanded")).toBe("false");
+    await user.click(roastHead);
+    expect(roastHead.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("button", { name: /^Lemon tart/ }).getAttribute("aria-expanded")).toBe("true");
+    await user.click(roastHead);
+    expect(roastHead.getAttribute("aria-expanded")).toBe("false");
+  });
 
-  const chicken = within(chips).getByRole("button", { name: "Roast chicken, Wed: 2 to buy" });
-  await user.click(chicken);
-  expect(chicken).toHaveAttribute("aria-pressed", "true");
-  expect(inAisles()).toEqual(["Butter", "Chicken"]);
-  // A shared line still says both dishes it is for.
-  expect(within(screen.getByRole("checkbox", { name: "Butter" }).closest("li")!).getByTestId("shopping-meals").textContent).toBe(
-    "Lemon tart Mon · Roast chicken Wed"
-  );
+  test("a swipe right puts a line in the trolley, and is not also a tap", async () => {
+    const { items, props } = await mount();
+    vi.useFakeTimers();
+    try {
+      const row = screen.getByText("Batteries");
+      const at = (clientX: number) => ({ clientX, clientY: 20, pointerId: 1, pointerType: "touch" });
+      fireEvent.pointerDown(row, at(20));
+      fireEvent.pointerMove(row, at(60));
+      fireEvent.pointerMove(row, at(160));
+      fireEvent.pointerUp(row, at(160));
+      fireEvent.click(row);
+      act(() => vi.advanceTimersByTime(400));
+      expect(props.onTick).toHaveBeenCalledExactlyOnceWith([items.batteries.id], true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
-  await user.click(within(chips).getByRole("button", { name: "All · 4" }));
-  expect(inAisles()).toEqual(["Butter", "Lemons", "Chicken", "Batteries"]);
+  test("the bar says how far along, and opens the trolley, where a press takes a thing back out", async () => {
+    const { items, props, user } = await mount();
+    const bar = screen.getByRole("button", { name: "1 in the trolley" });
+    expect(bar.textContent).toBe("In the trolley1 of 4");
+    await user.click(bar);
+    const sheet = within(screen.getByRole("dialog", { name: "In the trolley" }));
+    await user.click(sheet.getByRole("checkbox", { name: "Milk" }));
+    expect(props.onTick).toHaveBeenCalledWith([items.milk.id], false);
+  });
 
-  // Pressing the chosen chip again lets it go too.
-  await user.click(chicken);
-  await user.click(chicken);
-  expect(within(chips).getByRole("button", { name: "All · 4" })).toHaveAttribute("aria-pressed", "true");
+  test("offline, the trolley still opens, but clearing it is refused", async () => {
+    const { user } = await mount({ offline: true });
+    await user.click(screen.getByRole("button", { name: "1 in the trolley" }));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Clear the trolley" }).disabled).toBe(true);
+  });
 });
 
-test("a meal all in the trolley says so", async () => {
-  const user = userEvent.setup();
-  await mount();
-  await user.click(screen.getByRole("button", { name: "Roast chicken, Wed: 2 to buy" }));
-  await user.click(screen.getByRole("checkbox", { name: "Butter" }));
-  await user.click(screen.getByRole("checkbox", { name: "Chicken" }));
-  expect(screen.queryByTestId("shopping-groups")).toBeNull();
-  expect(screen.getByRole("status")).toHaveTextContent("All of Roast chicken is in the trolley.");
-  expect(screen.getByRole("button", { name: "Roast chicken, Wed: 0 to buy" })).toHaveAttribute("aria-pressed", "true");
-});
+describe("a desktop's own", () => {
+  beforeEach(() => resizeTo(1440));
+  afterEach(() => resizeTo(390));
 
-test("a swipe right puts a line in the trolley, and is not also a tap", async () => {
-  vi.useFakeTimers();
-  const { onTick } = await mount();
-  const row = screen.getByText("Lemons");
-  const at = (x: number) => ({ pointerType: "touch", pointerId: 1, clientX: x, clientY: 10 });
-  fireEvent.pointerDown(row, at(100));
-  fireEvent.pointerMove(row, at(120));
-  fireEvent.pointerMove(row, at(240));
-  // The green under the row says what letting go will do.
-  expect(screen.getByText("In the trolley")).toBeInTheDocument();
-  fireEvent.pointerUp(row, at(240));
-  fireEvent.click(row);
-  act(() => vi.advanceTimersByTime(200));
-  expect(onTick).toHaveBeenCalledTimes(1);
-  expect(onTick).toHaveBeenCalledWith(uuid("99999999", 2), true);
-  expect(screen.queryByRole("checkbox", { name: "Lemons" })).toBeNull();
-  expect(screen.getByRole("button", { name: /2 in the trolley/ })).toBeInTheDocument();
-});
+  test("the trolley stands beside the cards, takes a thing back out, and asks before it is cleared", async () => {
+    const { items, props, user } = await mount();
+    const trolley = within(screen.getByRole("complementary", { name: "In the trolley" }));
+    expect(trolley.getByTestId("shopping-progress-label").textContent).toBe("1 of 4");
+    await user.click(trolley.getByRole("checkbox", { name: "Milk" }));
+    expect(props.onTick).toHaveBeenCalledWith([items.milk.id], false);
+    await user.click(trolley.getByRole("button", { name: "Clear the trolley" }));
+    expect(props.onClearTicked).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(props.onClearTicked).toHaveBeenCalledOnce();
+  });
 
-test("a swipe left still opens the row's own Delete, rather than ticking it", async () => {
-  const { onTick } = await mount();
-  const body = screen.getByRole("checkbox", { name: "Lemons" }).closest<HTMLElement>("[data-testid=shopping-row-body]")!;
-  const at = (x: number) => ({ pointerType: "touch", pointerId: 1, clientX: x, clientY: 10 });
-  fireEvent.pointerDown(body, at(200));
-  fireEvent.pointerMove(body, at(150));
-  fireEvent.pointerMove(body, at(100));
-  fireEvent.pointerUp(body, at(100));
-  expect(body.style.transform).toBe("translateX(-88px)");
-  expect(onTick).not.toHaveBeenCalled();
-});
-
-test("a tap on the line, or its box, puts it in the trolley", async () => {
-  const user = userEvent.setup();
-  const { onTick } = await mount();
-  await user.click(screen.getByText("Batteries"));
-  expect(onTick).toHaveBeenLastCalledWith(uuid("99999999", 4), true);
-  await user.click(screen.getByRole("checkbox", { name: "Chicken" }));
-  expect(onTick).toHaveBeenLastCalledWith(uuid("99999999", 3), true);
-  expect(inAisles()).toEqual(["Butter", "Lemons"]);
-});
-
-test("the trolley bar opens a sheet of what is in it; a tap takes a line back out, and the last one out closes it", async () => {
-  const user = userEvent.setup();
-  const { onTick } = await mount();
-  await user.click(screen.getByRole("checkbox", { name: "Lemons" }));
-  await user.click(screen.getByRole("button", { name: /2 in the trolley/ }));
-
-  const sheet = screen.getByRole("dialog", { name: "In the trolley" });
-  expect(
-    within(sheet)
-      .getAllByRole("checkbox")
-      .map((box) => [box.getAttribute("aria-label"), box.getAttribute("aria-checked")])
-  ).toEqual([
-    ["Lemons", "true"],
-    ["Milk", "true"],
-  ]);
-
-  await user.click(within(sheet).getByText("Lemons"));
-  expect(onTick).toHaveBeenLastCalledWith(uuid("99999999", 2), false);
-  expect(within(sheet).queryByRole("checkbox", { name: "Lemons" })).toBeNull();
-  expect(within(sheet).getByText("In the trolley · 1")).toBeInTheDocument();
-
-  await user.click(within(sheet).getByRole("checkbox", { name: "Milk" }));
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(screen.queryByRole("button", { name: /in the trolley/ })).toBeNull();
-});
-
-test("Clear the trolley asks first, then clears it", async () => {
-  const user = userEvent.setup();
-  const { onClearTicked } = await mount();
-  await user.click(screen.getByRole("button", { name: /1 in the trolley/ }));
-  await user.click(screen.getByRole("button", { name: "Clear the trolley" }));
-  expect(onClearTicked).not.toHaveBeenCalled();
-  await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Clear" }));
-  expect(onClearTicked).toHaveBeenCalledOnce();
-  expect(screen.queryByRole("button", { name: /in the trolley/ })).toBeNull();
-});
-
-test("offline, the trolley still opens, but clearing it is refused", async () => {
-  const user = userEvent.setup();
-  await mount({ offline: true });
-  await user.click(screen.getByRole("button", { name: /1 in the trolley/ }));
-  expect(screen.getByRole("button", { name: "Clear the trolley" })).toBeDisabled();
+  test("every dinner is open, with nothing to fold", async () => {
+    const { user } = await mount();
+    await user.click(slice("Meal"));
+    expect(screen.queryByRole("button", { name: /^Roast chicken/ })).toBeNull();
+    expect(within(screen.getByRole("region", { name: "Roast chicken" })).getAllByTestId("shopping-row")).toHaveLength(2);
+    expect(screen.getByRole("region", { name: "Roast chicken" }).textContent).toContain("Check the cupboard for cumin.");
+  });
 });

@@ -8,6 +8,7 @@ import { expect, test, vi } from "vitest";
 import { ShoppingListView } from "../../../../src/domain/shopping/components/ShoppingListView";
 import { type ShoppingItem, shoppingItemSchema } from "../../../../src/domain/shopping/shopping";
 import { renderInRouter } from "../../../helpers/dom";
+import { listProps } from "../../../helpers/shoppingList";
 
 const stamp = "2026-01-01T00:00:00.000Z";
 function item(n: number, text: string, ticked: boolean): ShoppingItem {
@@ -21,10 +22,9 @@ function item(n: number, text: string, ticked: boolean): ShoppingItem {
   });
 }
 const items = [item(1, "Milk", true), item(2, "Eggs", true), item(3, "Bread", false)];
-const noop = () => {};
 
 async function mount(onClearTicked: () => void) {
-  await renderInRouter(<ShoppingListView items={items} onAdd={noop} onTick={noop} onRemove={noop} onClearTicked={onClearTicked} />);
+  await renderInRouter(<ShoppingListView {...listProps(items)} onClearTicked={onClearTicked} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /2 in the trolley/ }));
   await user.click(screen.getByRole("button", { name: "Clear the trolley" }));

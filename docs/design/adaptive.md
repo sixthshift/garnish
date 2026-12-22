@@ -24,24 +24,22 @@ What only one layout has lives in a `mobile/` or `desktop/` folder beside the pa
 
 The shopping list shows the split most clearly, because the two layouts are designed for different jobs. A phone's is for walking round the shop, and a desktop's is for reading the whole list at once.
 
-Everything up to the drawing is shared. `/shopping` has one route and one loader, which reads the lines, the foods' pack sizes and the units. `ShoppingPage` sets up the writes (tick, remove, add, clear) and the offline queue, and hands everything to `ShoppingListView`. That is the only place that asks about the layout, and it is one line:
+Everything up to the drawing is shared. `/shopping` has one route and one loader, which reads the lines, the foods' pack sizes and the units. `ShoppingPage` sets up the writes (tick, remove, add, clear, have, take a meal off) and the offline queue, and hands everything to `ShoppingListView`. That is the only place that asks about the layout, and it is one line:
 
 ```tsx
-return useLayout() === "desktop" ? <ShoppingStoreWalk {...props} /> : <ShoppingList {...props} />;
+return useLayout() === "desktop" ? <ShoppingDesk {...props} /> : <ShoppingList {...props} />;
 ```
 
-Both take exactly the same props, so neither can need data the other lacks. Both are built from the same shared parts (`ShoppingRow`, `AddItemForm`, `ClearTickedDialog`) and the shopping module's pure functions.
+Both take exactly the same props, so neither can need data the other lacks. Both are built from the same shared parts (`SliceCards`, `ShoppingRow`, `CupboardCard`, `ClearTickedDialog`) and the shopping module's pure functions.
 
 Take a list with a lemon for a lemon tart, butter for a roast chicken, and the butter already ticked.
 
-| | A phone (`components/mobile/ShoppingList`) | A desktop (`components/desktop/ShoppingStoreWalk`) |
+| | A phone (`components/mobile/ShoppingList`) | A desktop (`components/desktop/ShoppingDesk`) |
 |---|---|---|
 | The page | One column read top to bottom (`Page width="focus"`) | Laid out to whatever width it has (`Page width="full"`) |
-| The aisles | One under another, each aisle's name held at the top while you scroll it | Newspaper columns about 250px wide |
-| The ticked butter | Gone from the aisles. A bar at the foot says one line is in the trolley and opens a sheet of them | In a trolley column beside the aisles, from 85rem. Narrower than that, a button opens it above the aisles |
-| The two dishes | Chips at the top: **All**, **Lemon tart**, **Roast chicken**. Pressing one narrows the list to that dish's lines | A meals key beside the aisles. Pointing at a dish lights its lines and leaves the others in place, and pressing it keeps them lit |
-
-The 85rem trolley column is a choice inside the desktop layout, with its own media query. It has nothing to do with the line.
+| The aisles, a card each | One under another, each aisle's name held at the top while you scroll it | Newspaper columns about 17rem wide, no card broken across two |
+| The ticked butter | Gone from the aisles. A bar at the foot says how far along the shop is and opens a sheet of what is in the trolley | In the trolley beside the cards |
+| The two dishes, in **Meal** | The next dinner is open and the other folds to its name | Both open, side by side |
 
 ## What does a resize keep?
 

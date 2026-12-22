@@ -1,7 +1,6 @@
-// Shopping on a phone, in the shop: the meals as chips
-// that narrow the list to one dish, big rows that a tap or a swipe right puts
-// in the trolley, a swipe left onto the row's own Delete, and the trolley as a
-// bar at the foot that opens a sheet to take a line back out or clear it.
+// Shopping on a phone, in the shop: cards by aisle, meal or day, big rows that
+// a tap or a swipe right puts in the trolley, and the trolley as a bar at the
+// foot that opens a sheet to take a thing back out or clear it.
 import type { Browser, Locator, Page } from "@playwright/test";
 import { createRecipe, expect, test, unique } from "./fixtures";
 
@@ -40,7 +39,7 @@ async function swipe(page: Page, row: Locator, dx: number) {
   await cdp.detach();
 }
 
-test("a meal chip narrows the list to its dish, a swipe right puts a line in the trolley, and the trolley gives it back", async ({ page, open, browser }) => {
+test("a dish's card holds its food, a swipe right puts a line in the trolley, and the trolley gives it back", async ({ page, open, browser }) => {
   const name = unique("Shop Stew");
   // Foods no other spec lists, so these lines are this spec's own.
   await listRecipe(browser, { name, ingredients: ["2 turnips", "1 celeriac"] });
@@ -48,26 +47,25 @@ test("a meal chip narrows the list to its dish, a swipe right puts a line in the
   await open("/shopping");
   await expect(page.getByRole("heading", { level: 1, name: "Shopping" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await expect(page.getByRole("radio", { name: "Meals" })).toHaveCount(0);
-  await expect(page.getByRole("progressbar", { name: "In the trolley" })).toBeVisible();
-
-  const meals = page.getByRole("group", { name: "Meals" });
-  await meals.getByRole("button", { name: `${name}: 2 to buy` }).click();
-  const list = page.getByTestId("shopping-groups");
-  await expect(list.getByRole("listitem")).toHaveCount(2);
 
   // The aisle's name holds at the top of the screen while its lines go under it.
   const heading = page.getByRole("region", { name: "Fruit & veg" }).getByRole("heading", { level: 2 });
-  expect(await heading.evaluate((el) => getComputedStyle(el.parentElement!).position)).toBe("sticky");
+  expect(await heading.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+
+  await page.getByRole("button", { name: "Meal", exact: true }).click();
+  const card = page.getByRole("region", { name });
+  const head = card.getByRole("button", { name: new RegExp(`^${name}`) });
+  if ((await head.getAttribute("aria-expanded")) === "false") await head.click();
+  await expect(head).toContainText("2 to buy");
 
   // A swipe right: the turnips go in the trolley.
-  await swipe(page, list.getByRole("listitem").filter({ hasText: "turnips" }), 200);
-  await expect(list.getByRole("checkbox", { name: "2 turnips" })).toHaveCount(0);
-  await expect(meals.getByRole("button", { name: `${name}: 1 to buy` })).toBeVisible();
+  await swipe(page, card.getByTestId("shopping-row").filter({ hasText: "Turnips" }), 200);
+  await expect(card.getByRole("checkbox", { name: "2 turnips" })).toHaveCount(0);
+  await expect(head).toContainText("1 to buy");
 
-  // A tap on the line: the celeriac too, and the dish is all in the trolley.
-  await page.getByText("1 celeriac", { exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: `All of ${name} is in the trolley.` })).toBeVisible();
+  // A tap on the name: the celeriac too, and the dish is all bought.
+  await card.getByText("Celeriac", { exact: true }).click();
+  await expect(head).toContainText("all bought");
 
   // Stored, not just drawn: after a cold reload both are in the trolley's sheet.
   await page.reload({ waitUntil: "networkidle" });
@@ -77,22 +75,20 @@ test("a meal chip narrows the list to its dish, a swipe right puts a line in the
   await expect(sheet.getByRole("checkbox", { name: "1 celeriac" })).toBeChecked();
 
   // A tap in the sheet takes a line back out, onto the list.
-  await sheet.getByText("2 turnips", { exact: true }).click();
+  await sheet.getByText("Turnips", { exact: true }).click();
   await expect(sheet.getByRole("checkbox", { name: "2 turnips" })).toHaveCount(0);
   await sheet.getByRole("button", { name: "Close" }).click();
   await expect(page.getByTestId("shopping-groups").getByRole("checkbox", { name: "2 turnips" })).not.toBeChecked();
 });
 
-test("a swipe left opens the row's Delete, which removes the line", async ({ page, open }) => {
+test("a line comes off the list from behind its amount", async ({ page, open }) => {
   await open("/shopping");
   const line = unique("Shop matches");
   await page.getByRole("textbox", { name: "Add an item" }).fill(line);
   await page.getByRole("textbox", { name: "Add an item" }).press("Enter");
-  const row = page.getByTestId("shopping-groups").getByRole("listitem").filter({ hasText: line });
-  await expect(row).toBeVisible();
-
-  await swipe(page, row.getByTestId("shopping-row-body"), -150);
-  await row.getByRole("button", { name: `Remove ${line}` }).click();
+  const row = page.getByTestId("shopping-groups").getByTestId("shopping-row").filter({ hasText: line });
+  await row.getByRole("button", { name: `More about ${line}` }).click();
+  await row.getByRole("button", { name: "Remove from the list" }).click();
   await expect(row).toHaveCount(0);
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByText(line)).toHaveCount(0);

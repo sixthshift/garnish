@@ -158,6 +158,8 @@ The list stores exact amounts and rounds only when drawing ([Each fact has one h
 
 - The merge rule is `mergeIntoList` in `src/domain/shopping/shopping/merge.ts`, and how a line reads is `shoppingAmount` in `groups.ts`. Both are pinned by `test/domain/shopping/shopping/shopping.test.ts`.
 - Packs are `packsFor` in `packs.ts`, pinned by `packs.test.ts` beside it.
+- What the page draws, one entry a food in one place, and its slices are `entries.ts`, pinned by `entries.test.ts`. `ShoppingList.dom.test.tsx` presses both layouts.
+- **I'm out**, **I have all of these** and taking a meal off are `tick`, `have` and `takeOffMeals` in `src/db/models/shopping/repo.ts`, pinned by `test/db/shopping.test.ts`. A tick stamps the food's date and an untick has to put it back.
 - The offline queue is `src/lib/outbox.ts`. `test/lib/outbox.test.ts` covers coalescing, refusals and the restore generation, and `e2e/phone-shopping.spec.ts` ticks a line offline and checks it lands.
 - A planned week is `addWeekToShopping` in `src/server/plan/shopping.ts`. `test/api/rpc/plan.test.ts` checks that each meal goes on once and that **Add again** adds them all.
 

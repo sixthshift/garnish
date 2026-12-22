@@ -96,6 +96,7 @@ export function pendingItem(entry: Extract<OutboxEntry, { kind: "add" }>, positi
     text: entry.text,
     ticked: entry.ticked,
     assumed: false,
+    wanted: false,
     createdAt: entry.at,
     updatedAt: entry.at,
     sources: [],
@@ -109,12 +110,15 @@ export function pendingItem(entry: Extract<OutboxEntry, { kind: "add" }>, positi
  * entry for a line that is no longer there is simply ignored. Pure.
  */
 export function applyOutbox(items: readonly ShoppingItem[], queue: readonly OutboxEntry[]): ShoppingItem[] {
-  const pending = new Map(queue.map((entry) => [entry.itemId, entry.kind]));
+  const pending = new Map(queue.map((entry) => [entry.itemId, entry]));
   const result: ShoppingItem[] = [];
   for (const item of items) {
-    const kind = pending.get(item.id);
+    const entry = pending.get(item.id);
+    const kind = entry?.kind;
     if (kind === "remove") continue;
-    if (kind === "tick" || kind === "untick") result.push({ ...item, ticked: kind === "tick", assumed: false });
+    // As the server's own tick will: when it happened too, since the trolley shows its newest first.
+    if (entry !== undefined && (kind === "tick" || kind === "untick"))
+      result.push({ ...item, ticked: kind === "tick", assumed: false, wanted: kind === "untick" || item.wanted, updatedAt: entry.at });
     else result.push(item);
   }
   const after = items.reduce((top, item) => Math.max(top, item.position + 1), 0);

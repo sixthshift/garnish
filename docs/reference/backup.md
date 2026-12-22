@@ -53,7 +53,7 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
   tags:   { id, name, slug }[],
   foods:  { id, name, pluralName, aliases: string[], aisleId, recipeId, checkIn, lastGotAt,
             conversions: { id, unitId, quantity, toUnitId, toQuantity }[],
-            packs: { id, quantity, unitId }[],
+            packs: { id, quantity, unitId, name }[],
             library: { entry } | null }[],                      // aisleId → aisles, recipeId → recipes
 
   recipes: {
@@ -76,7 +76,7 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
   timeline: { id, recipeId, occurredOn, message, image, servings, createdAt }[],
   plan:     { id, date, position, meal, recipeId, text, servings, choices, addedToListAt }[],
                                                                 // meal: breakfast | lunch | dinner | null
-  shopping: { id, position, quantity, unitId, foodId, text, ticked, assumed, gotBefore,
+  shopping: { id, position, quantity, unitId, foodId, text, ticked, assumed, gotBefore, wanted,
               createdAt, updatedAt,
               sources: { id, recipeId, recipeName, partName, servings, quantity, unitId, planDate }[] }[],
 

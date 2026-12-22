@@ -27,7 +27,7 @@ cook_session        id, recipe_id, servings?, choices?, adjustments, notes, mess
 
 food                id, name, plural_name?, aliases, aisle_id?, recipe_id?, check_in?, last_got_at?
 food_conversion     id, food_id, unit_id, quantity, to_unit_id, to_quantity
-food_pack           id, food_id, quantity, unit_id?
+food_pack           id, food_id, quantity, unit_id?, name
 food_library        food_id, entry?
 unit                id, name, plural_name?, abbreviation, use_abbreviation, fraction,
                     standard_quantity?, standard_unit_id?, portion
@@ -35,7 +35,7 @@ aisle               id, name, position
 tag                 id, name, slug
 
 shopping_item       id, position, food_id?, unit_id?, quantity?, text, ticked, created_at, updated_at,
-                    assumed, got_before?
+                    assumed, got_before?, wanted
 shopping_item_source id, item_id, recipe_id?, recipe_name, part_name, servings?, quantity?,
                     unit_id?, plan_date?
 meal_plan_entry     id, date, position, recipe_id?, text, servings?, meal?, choices (JSON),
@@ -97,7 +97,8 @@ The document the API reads and writes (`src/domain/recipes/recipe/recipe.ts`: `r
 - `favourite` is a 0/1 flag on the recipe, not a tag.
 - `timeline_event` is one logged cook: `occurred_on` is a calendar date (`YYYY-MM-DD`), `message` a comment, `image` an optional photo file name. Creating or deleting an event sets `recipe.last_made` to midnight UTC of the latest `occurred_on`, or null. Events are listed by `occurred_on DESC, created_at DESC`.
 - `food.check_in` is how long the shopping list assumes the food is in the house after `food.last_got_at`: `2w`, `1m`, `3m`, `6m`, `never`, or NULL for a food listed every time. `never` is what Mealie's `onHand` says. `last_got_at` is a UTC timestamp, set by a tick on the shopping list or by **I have this now**; the next check-in is worked out from the two and stored nowhere.
-- `shopping_item.assumed` marks a ticked line the list leaves out because its food is assumed to be in the house. `shopping_item.got_before` is a tick's undo: the food's `last_got_at` from before the tick, `''` for none, NULL when the tick stamped nothing.
+- `shopping_item.assumed` marks a ticked line the list leaves out because its food is assumed to be in the house. `shopping_item.got_before` is a tick's undo: the food's `last_got_at` from before the tick, `''` for none, NULL when the tick stamped nothing. `shopping_item.wanted` says the household is out of it, so a food with a check-in is one to buy rather than one to look in the cupboard for.
+- `food_pack.name` is what a shop calls a size, singular ("head", "bunch"). Empty says it by its amount.
 
 ### Facets
 

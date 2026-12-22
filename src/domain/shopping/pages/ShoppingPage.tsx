@@ -2,15 +2,25 @@ import { toast } from "@sixthshift/design-system/overlay";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { restoreGeneration } from "../../../api/rpc/backup";
-import { addShoppingItems, clearTickedShoppingItems, removeShoppingItem, tickShoppingItem } from "../../../api/rpc/shopping";
+import {
+  addMergedShoppingItems,
+  addShoppingItems,
+  clearTickedShoppingItems,
+  haveShoppingItems,
+  removeShoppingItem,
+  takeMealsOffShopping,
+  tickShoppingItem,
+} from "../../../api/rpc/shopping";
 import { randomUuid } from "../../../lib/id";
 import { useMutate } from "../../../lib/mutate";
 import { applyOutbox, isPermanentRefusal } from "../../../lib/outbox";
 import { toastError } from "../../../lib/toast";
 import { useOnline } from "../../../lib/useOnline";
 import { useOutbox } from "../../../lib/useOutbox";
+import type { TakenOffMeal } from "../components/MealsOff";
 import { ShoppingListView } from "../components/ShoppingListView";
 import { sendOutboxEntry } from "../components/shoppingListActions";
+import { mealKey } from "../shopping";
 
 const route = getRouteApi("/shopping");
 
@@ -30,6 +40,8 @@ export function ShoppingPage() {
   const router = useRouter();
   const online = useOnline();
   const [busy, setBusy] = useState(false);
+  // Kept for this visit: what came off with each meal, so it can be put back.
+  const [takenOff, setTakenOff] = useState<readonly TakenOffMeal[]>([]);
   const { queue, push, add } = useOutbox({
     send: sendOutboxEntry,
     online,
@@ -84,6 +96,34 @@ export function ShoppingPage() {
     );
   };
 
+  /** One write a line, in order: two lines of one food share its date, so they do not race. */
+  const eachOf = async (ids: readonly string[], run: (id: string) => Promise<unknown>) => {
+    for (const id of ids) await run(id);
+  };
+
+  const takeOff = (keys: readonly string[]) =>
+    void write("Couldn't take that off the list", async () => {
+      const { removed } = await takeMealsOffShopping({ data: { keys: [...keys] } });
+      const off = new Map<string, TakenOffMeal>();
+      for (const addition of removed) {
+        const { recipeId = null, recipeName = "", planDate = null } = addition.source;
+        const key = mealKey({ recipeId, recipeName, planDate });
+        const meal = off.get(key) ?? { key, name: recipeName, date: planDate, additions: [] };
+        meal.additions.push(addition);
+        off.set(key, meal);
+      }
+      setTakenOff((current) => [...current.filter((meal) => !off.has(meal.key)), ...off.values()].sort((a, b) => (a.date ?? "9").localeCompare(b.date ?? "9")));
+    });
+
+  const putBack = (key: string) => {
+    const meal = takenOff.find((candidate) => candidate.key === key);
+    if (meal === undefined) return;
+    void write(`Couldn't put ${meal.name} back`, async () => {
+      await addMergedShoppingItems({ data: { additions: meal.additions } });
+      setTakenOff((current) => current.filter((candidate) => candidate.key !== key));
+    });
+  };
+
   return (
     <ShoppingListView
       items={applyOutbox(items, queue)}
@@ -93,18 +133,26 @@ export function ShoppingPage() {
       pending={queue.length}
       offline={!online}
       onAdd={addLine}
-      onTick={(id, ticked) =>
+      onTick={(ids, ticked) =>
         queued(
-          () => push(id, ticked ? "tick" : "untick"),
-          () => tickShoppingItem({ data: { id, ticked } })
+          () => {
+            for (const id of ids) push(id, ticked ? "tick" : "untick");
+          },
+          () => eachOf(ids, (id) => tickShoppingItem({ data: { id, ticked } }))
         )
       }
-      onRemove={(id) =>
+      onRemove={(ids) =>
         queued(
-          () => push(id, "remove"),
-          () => removeShoppingItem({ data: { id } })
+          () => {
+            for (const id of ids) push(id, "remove");
+          },
+          () => eachOf(ids, (id) => removeShoppingItem({ data: { id } }))
         )
       }
+      onHave={(ids) => void write("Couldn't save that", () => haveShoppingItems({ data: { ids: [...ids] } }))}
+      onTakeOffMeals={takeOff}
+      takenOff={takenOff}
+      onPutBack={putBack}
       onClearTicked={() =>
         void write("Couldn't clear the ticked items", async () => {
           const { removed } = await clearTickedShoppingItems();

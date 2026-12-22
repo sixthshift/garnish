@@ -28,9 +28,22 @@ A ticked line is never merged into, except by a food assumed to be in the house 
 - An amount of 1000 or more steps up one unit, only to a unit whose standard link is exactly 1000 of it ("1500 g" reads "1.5 kg"; 750 ml never becomes cups).
 - MCP `get_shopping_list` words lines the same way.
 
-**Packs**: `food_pack (id, food_id, quantity, unit_id)` (`026_food_pack.sql`), one row per size, `unit_id` NULL for "each". Read beside the foods (`listFoodPacks`), not on the food document. Edited as **Sold in** in Settings › Foods. `packsFor` (`packs.ts`, pure) converts each size to the line's unit, drops a size it can't reach, and picks least over, then fewest packs. With the starter sizes, 600 ml of beef stock (500 ml and 1 l) is 1 × 1 l, and 1450 ml is 1 × 1 l + 1 × 500 ml. No arrow when `packsRepeatNeed` (it would repeat the line) or for an on-hand food. Starter sizes: `STARTER_PACKS`, `src/db/seed/packs.ts`.
+**Packs**: `food_pack (id, food_id, quantity, unit_id, name)` (`026_food_pack.sql`, `052_food_pack_name.sql`), one row per size, `unit_id` NULL for "each", `name` what a shop calls it, singular, or empty. Read beside the foods (`listFoodPacks`), not on the food document. Edited as **Sold in** in Settings › Foods. `packsFor` (`packs.ts`, pure) converts each size to the line's unit, drops a size it can't reach, and picks least over, then fewest packs. With the starter sizes, 600 ml of beef stock (500 ml and 1 l) is 1 l, and 1450 ml is 1 l + 500 ml. A named size is counted by its name, "3 heads". Starter sizes: `STARTER_PACKS` in `src/db/seed/packs.ts`, and the named ones, `STARTER_PACK_NAMES` in `src/db/seed/packNames.ts`.
 
-**Layout.** Grouped by the food's `aisle`, in `aisle.position` order. Lines with no aisle, and every typed line, go last under Other. Ticked lines go to the trolley, except assumed ones, which are named in one line under the list and counted nowhere. Under each line, the dishes it is for (`mealsOf`): "Lemon tart Mon 200 g · Roast chicken Wed 150 g", each a link while the recipe exists. The same recipe from its page and from a plan day is two dishes. A row doesn't open. It is removed with a trash icon on hover (mouse) or a swipe left onto Delete (touch). Starter aisles, in order: `STARTER_AISLES` in `src/db/seed/foods.ts`.
+**What the page draws** (`entries.ts`, pure). `shoppingState` puts every line in one place, gathered by food into entries:
+
+| Place | Lines |
+|---|---|
+| To buy | Unticked, except those probably in the cupboard |
+| Check the cupboard | Unticked, not `wanted`, and the food has a length (`probablyInCupboard`). Never is not a length |
+| Left off | `assumed` |
+| In the trolley | Ticked and not `assumed`, latest first |
+
+An entry's amount (`entryAmount`) is its packs, or the amount rounded up: g and ml to the next 10 under 100 and the next 50 above, a count to a whole. Lines that come to the same named size are added before rounding, and amounts that don't add up are joined with "+". Behind the amount are the dishes that asked (`entryMeals`), each a link while the recipe exists, and **Remove from the list**. The same recipe from its page and from a plan day is two dishes.
+
+**Slices.** Aisle (`byAisle`): the food's `aisle` in `aisle.position` order, no aisle and typed lines last under Other. Meal (`byMeal`): each dish with its own share, by day, then Not for a meal. Day (`byDay`): each entry once under its first plan day, days gone first as "For meals that have passed", no day last as "Any time". The page opens on Aisle. Starter aisles, in order: `STARTER_AISLES` in `src/db/seed/foods.ts`.
+
+**Taking meals off** (`takeOffMeals`). By `mealKey`, the recipe and its plan day. Each line to buy or left off loses that dish's sources and their share of the amount (`quantityWithout`; unchanged when the share has no way to the line's unit), and goes when no source is left. A line in the trolley only loses the sources. What came off is returned as additions, which **Taken off** sends back through the merge. The plan entry keeps its added stamp. The page offers it for every dish whose day is before the device's today with a line still to get.
 
 **Check-ins.** `food.check_in` and `food.last_got_at`, set in Settings › Foods and nowhere else (`CheckInField`), logic in `src/domain/recipes/reference/checkIn.ts`.
 
@@ -41,9 +54,9 @@ A ticked line is never merged into, except by a food assumed to be in the house 
 | 1 month, 3 months, 6 months | `1m`, `3m`, `6m` | for that many calendar months, in UTC, held to the month's last day (31 August and six months is 28 February) |
 | Never | `never` | always |
 
-A food with a length and no `last_got_at` is not assumed: the clock starts at its first tick. `last_got_at` is set by a tick on a line of the food (`shopping.tick`, once a line), and by **I have this now**. An untick restores the date from the line's `got_before` once no other line of the food holds one. Removing a ticked line and clearing the trolley leave the date alone. Either a tick or an untick ends a line's `assumed`.
+A food with a length and no `last_got_at` is not assumed: the clock starts at its first tick. `last_got_at` is set by a tick on a line of the food (`shopping.tick`, once a line), and by **I have this now**. An untick restores the date from the line's `got_before` once no other line of the food holds one. **I have all of these** (`shopping.have`) sets it for every line in the cupboard, and leaves them off. Removing a ticked line and clearing the trolley leave the date alone. Either a tick or an untick ends a line's `assumed`, and an untick makes it `wanted`: one to buy, not one to check the cupboard for. **I'm out** is an untick.
 
-A line still to buy whose food has a length and a date says "last bought today", "yesterday", "N days ago" (under 14 days), "N weeks ago" (under 61 days) or "N months ago" (`lastBoughtNote`). **Clear the trolley** deletes assumed lines with the ticked ones and its count leaves them out.
+A line to buy, behind its amount, or in the cupboard, whose food has a length and a date says "last bought today", "yesterday", "N days ago" (under 14 days), "N weeks ago" (under 61 days) or "N months ago" (`lastBoughtNote`). **Clear the trolley** deletes assumed lines with the ticked ones and its count leaves them out.
 
 Starter foods set to Never (`onHand: true` in `src/db/seed/foods.ts`): water, salt, black pepper, white pepper, salt and pepper, white sugar, caster sugar, olive oil, extra virgin olive oil, vegetable oil, canola oil, ice. About 150 more start with a length, set by `src/db/seed/checkIns.ts`: 6 months for spices, dried herbs, vinegars, stock cubes and small baking things such as baking powder and vanilla extract; 3 months for sauces, mustards, jams, brown and icing sugar; 1 month for oats, couscous, quinoa and mayonnaise. Every other food starts with none.
 

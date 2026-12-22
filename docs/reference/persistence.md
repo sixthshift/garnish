@@ -34,6 +34,7 @@ Where Garnish keeps its data, how the database is built and seeded, and what the
 | `starter-foods-2` | `src/db/seed/foodPlurals.ts` | Corrects the first batch's plurals, each only where the food is still as that batch left it. `correctedStarterFoods()` is the list a new database ends up with |
 | `starter-packs-1` | `src/db/seed/packs.ts` | Pack sizes for some starter foods, only for a food still named as seeded and with no sizes of its own |
 | `starter-check-ins-1` | `src/db/seed/checkIns.ts` | A check-in for the starter foods where one pack plainly covers many recipes, only for a food still named as seeded and with no check-in of its own |
+| `starter-packs-2` | `src/db/seed/packNames.ts` | Sizes a shop has a word for (a head of garlic, a bunch of mint), only for a food still named as seeded and with no sizes of its own |
 
 - Starter food names are the Australian shelf's (caster sugar, capsicum, coriander, prawn), and aliases carry the US and UK words, other spellings and plurals. A compound is a food of its own whenever its head is one (lemon juice beside lemon), because the matcher keeps the longest name a line starts with. How a line is read against them is [Ingredient lines](recipes.md#ingredient-lines).
 - Locale: metric, en-AU spelling. Imperial units are available, never the default.

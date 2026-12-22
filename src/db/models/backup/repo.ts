@@ -231,7 +231,7 @@ export function backupRepository(db: Database) {
               toUnitId: c.toUnitId,
               toQuantity: c.toQuantity,
             })),
-            packs: (packs.get(row.id) ?? []).map((p) => ({ id: p.id, quantity: p.quantity, unitId: p.unitId })),
+            packs: (packs.get(row.id) ?? []).map((p) => ({ id: p.id, quantity: p.quantity, unitId: p.unitId, name: p.name })),
             library: links.get(row.id) ?? null,
           })),
         recipes: readRecipes(),
@@ -280,6 +280,7 @@ export function backupRepository(db: Database) {
             ticked: row.ticked,
             assumed: row.assumed,
             gotBefore: row.gotBefore,
+            wanted: row.wanted,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
             sources: (sources.get(row.id) ?? []).map((s) => ({

@@ -6,7 +6,7 @@ import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { tickShoppingItem } from "../../../../api/rpc/shopping";
 import { ShoppingEmpty } from "../../../../components/shopping/ShoppingEmpty";
-import { groupByAisle, type ShoppingItem, shoppingItemLabel } from "../../../shopping/shopping";
+import { byAisle, entryLabel, type ShoppingItem, shoppingState } from "../../../shopping/shopping";
 import { listProgress } from "../../home";
 import { ProgressRing } from "../ProgressRing";
 import { Tile } from "./Tile";
@@ -48,26 +48,23 @@ export function ShoppingTile({ items }: { items: readonly ShoppingItem[] | null 
   const shown = items.map((item) => (item.id in ticks ? { ...item, ticked: ticks[item.id] ?? item.ticked } : item));
   const { ticked, total } = listProgress(shown);
   const left = total - ticked;
-  // Unticked as the loader read them, so a line ticked here stays put (struck) until the reload takes it away.
-  const next = groupByAisle(items)
-    .filter((group) => !group.ticked)
-    .flatMap((group) =>
-      group.items.map((item) => ({ item: shown.find((line) => line.id === item.id) ?? item, aisle: group.aisle === null ? null : group.name }))
-    )
+  // To buy as the loader read them, so one ticked here stays put (struck) until the reload takes it away.
+  const next = byAisle(shoppingState(items).buy)
+    .flatMap((aisle) => aisle.entries.map((entry) => ({ entry, aisle: aisle.name })))
     .slice(0, SHOWN);
 
-  const forget = (id: string) =>
-    setTicks((current) => {
-      const { [id]: _, ...rest } = current;
-      return rest;
-    });
-  const tick = async (id: string, value: boolean) => {
-    setTicks((current) => ({ ...current, [id]: value }));
+  const forget = (ids: readonly string[]) => setTicks((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
+  const tick = async (ids: readonly string[], value: boolean) => {
+    setTicks((current) => ({ ...current, ...Object.fromEntries(ids.map((id) => [id, value])) }));
     // Saved, the reloaded list now says so; not saved, the box goes back. Either way the tile's own word is dropped.
-    await tickShoppingItem({ data: { id, ticked: value } })
-      .then(() => router.invalidate())
-      .catch(() => {})
-      .finally(() => forget(id));
+    try {
+      for (const id of ids) await tickShoppingItem({ data: { id, ticked: value } });
+      await router.invalidate();
+    } catch {
+      // The box goes back, which says it.
+    } finally {
+      forget(ids);
+    }
   };
 
   return (
@@ -82,12 +79,14 @@ export function ShoppingTile({ items }: { items: readonly ShoppingItem[] | null 
         </div>
       </div>
       <ul className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        {next.map(({ item, aisle }) => {
-          const label = shoppingItemLabel(item);
+        {next.map(({ entry, aisle }) => {
+          const label = entryLabel(entry);
+          const ids = entry.items.map((item) => item.id);
+          const isTicked = ids.every((id) => ticks[id] ?? false);
           return (
-            <li key={item.id} className="flex items-center gap-2.5 border-b border-border-subtle py-1.5 last:border-b-0">
-              <Checkbox checked={item.ticked} aria-label={label} onCheckedChange={(value) => void tick(item.id, value)} />
-              <span className={cn("min-w-0 flex-1 truncate", item.ticked && "text-fg-subtle line-through")}>{label}</span>
+            <li key={entry.key} className="flex items-center gap-2.5 border-b border-border-subtle py-1.5 last:border-b-0">
+              <Checkbox checked={isTicked} aria-label={label} onCheckedChange={(value) => void tick(ids, value)} />
+              <span className={cn("min-w-0 flex-1 truncate", isTicked && "text-fg-subtle line-through")}>{label}</span>
               {aisle !== null && <span className="shrink-0 text-xs text-fg-subtle">{aisle}</span>}
             </li>
           );

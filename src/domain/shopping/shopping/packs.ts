@@ -1,6 +1,7 @@
 // What to take off the shelf for a line: the line keeps
 // the amount the recipes need, and this rounds it up to whole packs of the
-// sizes its food is sold in, for the aisle view's "400 g butter → 2 × 250 g".
+// sizes its food is sold in: 400 g of butter is "2 × 250 g", 24 cloves of
+// garlic "3 heads".
 
 import { formatAmount } from "../../recipes/ingredient";
 import { convert, type Food, type FoodPack, type Unit } from "../../recipes/reference";
@@ -9,6 +10,8 @@ import { convert, type Food, type FoodPack, type Unit } from "../../recipes/refe
 export interface PackSize {
   quantity: number;
   unit: Unit | null;
+  /** What a shop calls it, singular: "head", "bunch"; empty or absent says it by its amount. */
+  name?: string;
 }
 
 /** How many of one size to take. */
@@ -98,31 +101,25 @@ function counted(pack: PackSize): boolean {
   return pack.quantity === 1 && (pack.unit === null || !pack.unit.useAbbreviation);
 }
 
-/**
- * The packs as the row says them: "2 × 250 g", "1 × 600 ml + 1 × 300 ml",
- * "2 × 1 kg". A counted size is said as a count, "2 cans" or "1". Pure.
- */
-export function packsLabel(plan: PackPlan): string {
-  return plan.packs
-    .map((pack) =>
-      counted(pack)
-        ? pack.unit === null
-          ? String(pack.count)
-          : formatAmount(pack.count, pack.unit)
-        : `${pack.count} × ${formatAmount(pack.quantity, pack.unit)}`
-    )
-    .join(" + ");
+/** More than one of a size's name: "heads", "bunches", "boxes". Pure. */
+function plural(name: string): string {
+  return /(s|x|ch|sh)$/.test(name) ? `${name}es` : `${name}s`;
 }
 
 /**
- * Whether the packs only say the line again: one size, in the line's own
- * unit, with nothing over — "1 can → 1 can", "280 g → 1 × 280 g". The row
- * leaves the arrow off then; "500 g → 2 × 250 g" still says which pack. Pure.
+ * The packs as the row says them: "2 × 250 g", "600 ml + 300 ml", "250 g" for
+ * one. A size with a name is counted by it, "3 heads", and so is a counted
+ * one, "2 cans" or "1". Pure.
  */
-export function packsRepeatNeed(plan: PackPlan, need: Pick<PackNeed, "unit">): boolean {
-  if (plan.packs.length !== 1 || plan.over > 0) return false;
-  const [pack] = plan.packs as [PackCount];
-  return (pack.unit?.id ?? null) === (need.unit?.id ?? null) && (pack.count === 1 || counted(pack));
+export function packsLabel(plan: PackPlan): string {
+  return plan.packs
+    .map((pack) => {
+      if (pack.name) return `${pack.count} ${pack.count === 1 ? pack.name : plural(pack.name)}`;
+      if (counted(pack)) return pack.unit === null ? String(pack.count) : formatAmount(pack.count, pack.unit);
+      const size = formatAmount(pack.quantity, pack.unit);
+      return pack.count === 1 ? size : `${pack.count} × ${size}`;
+    })
+    .join(" + ");
 }
 
 /** Every food's sizes with their units resolved, by food id: what the list reads per line. A size in an unknown unit is dropped. Pure. */
@@ -132,7 +129,7 @@ export function sizesByFood(packs: readonly FoodPack[], units: readonly Unit[]):
   for (const pack of packs) {
     const unit = pack.unitId === null ? null : (unitsById.get(pack.unitId) ?? undefined);
     if (unit === undefined) continue;
-    byFood.set(pack.foodId, [...(byFood.get(pack.foodId) ?? []), { quantity: pack.quantity, unit }]);
+    byFood.set(pack.foodId, [...(byFood.get(pack.foodId) ?? []), { quantity: pack.quantity, unit, name: pack.name }]);
   }
   return byFood;
 }

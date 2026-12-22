@@ -40,7 +40,7 @@ test("a planned week becomes a shopping list sorted into aisles", async ({ page,
   await expect(trolley.getByRole("checkbox", { name: "1 onion" })).toBeChecked();
 });
 
-test("the list shows each planned dish its own share of a line they share, and a meal chip narrows it to one dish", async ({ page, open }) => {
+test("the list shows each planned dish its own share of a food they share, and one tick is for both", async ({ page, open }) => {
   const dal = unique("Meal Dal");
   const soup = unique("Meal Soup");
   await createRecipe(page, open, { name: dal, servings: 4, ingredients: ["200 g red lentils", "1 onion"], steps: ["Simmer."] });
@@ -65,29 +65,30 @@ test("the list shows each planned dish its own share of a line they share, and a
   await expect(page.getByRole("status").filter({ hasText: "items added" })).toBeVisible();
 
   await open("/shopping");
-  // By aisle, the lentil line says under it which dishes it is for, each a link with its own share.
-  const lentils = page.getByRole("region", { name: "Pantry" }).getByRole("listitem").filter({ hasText: "red lentils" });
-  await expect(lentils.getByRole("link", { name: `${dal} Mon 200 g` })).toBeVisible();
-  await expect(lentils.getByRole("link", { name: `${soup} Tue 100 g` })).toBeVisible();
+  // By aisle, the lentils are one line, and behind its amount is each dish that asked, a link with its own share.
+  const lentils = page.getByRole("region", { name: "Pantry" }).getByTestId("shopping-row").filter({ hasText: "Red lentils" });
+  await lentils.getByRole("button", { name: /more about Red lentils/ }).click();
+  await expect(lentils.getByRole("listitem").filter({ hasText: dal })).toContainText("200 g");
+  await expect(lentils.getByRole("listitem").filter({ hasText: soup })).toContainText("100 g");
+  await expect(lentils.getByRole("link", { name: dal })).toBeVisible();
 
-  // A phone's meal chip narrows the list to one dish's lines: the soup's carrot and
-  // the shared lentils, still saying each dish's share, and not the dal's onion.
-  const meals = page.getByRole("group", { name: "Meals" });
-  await meals.getByRole("button", { name: `${soup}, Tue: 2 to buy` }).click();
-  const list = page.getByTestId("shopping-groups");
-  await expect(list.getByRole("listitem").filter({ hasText: soup })).toHaveCount(2);
-  await expect(list.getByRole("listitem").filter({ hasText: "carrot" })).toBeVisible();
-  await expect(lentils.getByRole("link", { name: `${dal} Mon 200 g` })).toBeVisible();
-  await expect(list.getByRole("listitem").filter({ hasText: dal }).filter({ hasNotText: soup })).toHaveCount(0);
+  // By meal, the soup's card has its own share, and not the dal's onion.
+  await page.getByRole("button", { name: "Meal", exact: true }).click();
+  const cardOf = async (name: string) => {
+    const card = page.getByRole("region", { name });
+    const head = card.getByRole("button", { name: new RegExp(`^${name}`) });
+    if ((await head.getAttribute("aria-expanded")) === "false") await head.click();
+    return { card, head };
+  };
+  const ofSoup = await cardOf(soup);
+  const ofDal = await cardOf(dal);
+  await expect(ofSoup.card.getByTestId("shopping-row")).toHaveCount(2);
+  await expect(ofSoup.card.getByTestId("shopping-row").filter({ hasText: "Red lentils" })).toContainText("100 g");
 
-  // Ticking the shared line ticks it for both dishes: each chip counts one fewer to buy.
-  await lentils.getByRole("checkbox").click();
-  await expect(meals.getByRole("button", { name: `${soup}, Tue: 1 to buy` })).toBeVisible();
-  await expect(meals.getByRole("button", { name: `${dal}, Mon: 1 to buy` })).toBeVisible();
-
-  // All brings the dal's lines back.
-  await meals.getByRole("button", { name: /^All · / }).click();
-  await expect(list.getByRole("listitem").filter({ hasText: dal })).toHaveCount(1);
+  // Ticking the shared food ticks it for both.
+  await ofSoup.card.getByRole("checkbox", { name: /red lentils/ }).click();
+  await expect(ofSoup.head).toContainText("1 to buy");
+  await expect(ofDal.head).toContainText("1 to buy");
 });
 
 test("a line is rounded up to the sizes its food is sold in, and its dish links back to the recipe", async ({ page, open }) => {
@@ -111,11 +112,12 @@ test("a line is rounded up to the sizes its food is sold in, and its dish links 
   await open("/shopping");
   const butter = page
     .getByRole("region", { name: "Dairy & eggs" })
-    .getByRole("listitem")
-    .filter({ hasText: /butter → \d+ × (250|500) g/ });
+    .getByTestId("shopping-row")
+    .filter({ hasText: /^Butter(\d+ × )?(250|500) g/ });
   await expect(butter).toBeVisible();
 
-  // The dish under the line is a link to its recipe.
+  // Behind its amount, the dish is a link to its recipe.
+  await butter.getByRole("button", { name: /more about Butter/ }).click();
   await butter.getByRole("link", { name: new RegExp(`^${name}`) }).click();
   await expect(page).toHaveURL(/\/recipes\/pack-bake-/);
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();

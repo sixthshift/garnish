@@ -38,6 +38,8 @@ export const shoppingItemSchema = z.object({
   ticked: z.boolean().default(false),
   /** Ticked because the food is assumed to be in the house, not because it is in the trolley: named under the list, not drawn as a line. */
   assumed: z.boolean().default(false),
+  /** The household said to buy it: a food with a check-in then leaves the cupboard card for its aisle. */
+  wanted: z.boolean().default(false),
   createdAt: timestamp,
   updatedAt: timestamp,
   sources: z.array(shoppingItemSourceSchema).default([]),

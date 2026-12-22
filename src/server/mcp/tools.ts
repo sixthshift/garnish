@@ -13,7 +13,7 @@ import { isoDate, MEALS, planEntryInputSchema, weekMonday } from "../../domain/p
 import type { Importer } from "../../domain/recipes/import";
 import { singularFood } from "../../domain/recipes/ingredient";
 import { choiceRows, type Recipe, type RecipeSummary, rowChoices, scaledForServings, withChoices } from "../../domain/recipes/recipe";
-import { recipeAdditions, shoppingItemInputSchema, shoppingItemLabel } from "../../domain/shopping/shopping";
+import { probablyInCupboard, recipeAdditions, shoppingItemInputSchema, shoppingItemLabel } from "../../domain/shopping/shopping";
 import { VERSION } from "../../lib/version";
 import type { AiClient } from "../ai/client";
 import { cannotStyle, styleInBackground } from "../ai/houseStyle";
@@ -226,14 +226,20 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
       {
         title: "Read the shopping list",
         description:
-          "Every line on the shopping list, ticked or not. A line with assumed: true is not to buy: the household is assumed to have the food already.",
+          "Every line on the shopping list, ticked or not. A line with assumed: true is not to buy: the household is assumed to have the food already. A line with maybe_in_cupboard: true is probably in the house too; ask before counting it as something to buy.",
         inputSchema: {},
         annotations: READ,
       },
       async () => {
         const known = units.list();
         return ok({
-          items: shopping.list().map((item) => ({ id: item.id, text: shoppingItemLabel(item, known), ticked: item.ticked, assumed: item.assumed })),
+          items: shopping.list().map((item) => ({
+            id: item.id,
+            text: shoppingItemLabel(item, known),
+            ticked: item.ticked,
+            assumed: item.assumed,
+            maybe_in_cupboard: probablyInCupboard(item),
+          })),
         });
       }
     );

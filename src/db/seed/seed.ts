@@ -6,6 +6,7 @@ import { seedBatchRepository } from "../models/seed/repo";
 import { type StyleRule, styleRuleRepository } from "../models/style/repo";
 import { type Unit, unitRepository } from "../models/unit/repo";
 import { seedStarterCheckIns } from "./checkIns";
+import { seedStarterPackNames } from "./packNames";
 import { seedStarterPacks } from "./packs";
 import { seedFoodPlurals, seedStarterFoods } from "./starter";
 import { seedStatements } from "./statements";
@@ -50,6 +51,8 @@ export type SeedResult = {
   packedFoods: string[];
   /** Starter foods the check-ins batch gave a check-in (`checkIns.ts`), by name. */
   checkInFoods: string[];
+  /** Starter foods the named sizes batch gave a head, a bunch or a jar (`packNames.ts`), by name. */
+  namedPackFoods: string[];
   styleRules: StyleRule[];
   rewordedStyleRules: StyleRule[];
   retiredStyleRules: StyleRule[];
@@ -78,6 +81,7 @@ export function seed(db: Database): SeedResult {
     const correctedFoods = seedFoodPlurals(db);
     const packedFoods = seedStarterPacks(db);
     const checkInFoods = seedStarterCheckIns(db);
+    const namedPackFoods = seedStarterPackNames(db);
     const style = seedStatements(styleRepo, DEFAULT_STYLE_RULES);
 
     return {
@@ -88,6 +92,7 @@ export function seed(db: Database): SeedResult {
       correctedFoods,
       packedFoods,
       checkInFoods,
+      namedPackFoods,
       styleRules: style.made,
       rewordedStyleRules: style.reworded,
       retiredStyleRules: style.retired,

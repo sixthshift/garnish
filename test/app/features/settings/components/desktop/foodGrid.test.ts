@@ -25,13 +25,14 @@ test("sizes read smallest first, in the unit's short name, or each", () => {
   expect(
     packsText(
       [
-        { id: "p1", foodId: "f", quantity: 500, unitId: "u-g" },
-        { id: "p2", foodId: "f", quantity: 250, unitId: "u-g" },
-        { id: "p3", foodId: "f", quantity: 6, unitId: null },
+        { id: "p1", foodId: "f", quantity: 500, unitId: "u-g", name: "" },
+        { id: "p2", foodId: "f", quantity: 250, unitId: "u-g", name: "" },
+        { id: "p3", foodId: "f", quantity: 6, unitId: null, name: "" },
       ],
       units
     )
   ).toBe("6 each, 250 g, 500 g");
+  expect(packsText([{ id: "p4", foodId: "f", quantity: 250, unitId: "u-g", name: "block" }], units)).toBe("block (250 g)");
   expect(packsText([], units)).toBe("");
 });
 

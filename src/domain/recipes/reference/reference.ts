@@ -42,8 +42,8 @@ export type FoodCreate = z.infer<typeof FoodCreate>;
 export type FoodUpdate = z.infer<typeof FoodUpdate>;
 
 /** "Butter comes in 250 g" as it is written: no id, the food is the parent. A null unit is "each". */
-export const FoodPackInput = z.object({ quantity: z.number().positive(), unitId: Id.nullable() });
-export type FoodPackInput = z.infer<typeof FoodPackInput>;
+export const FoodPackInput = z.object({ quantity: z.number().positive(), unitId: Id.nullable(), name: z.string().trim().default("") });
+export type FoodPackInput = z.input<typeof FoodPackInput>;
 
 /** This food's sizes, replaced wholesale. */
 export const FoodPacks = z.object({ id: Id, packs: z.array(FoodPackInput) });
@@ -157,6 +157,8 @@ export const foodPackSchema = z.object({
   foodId: id,
   quantity: z.number().positive(),
   unitId: id.nullable(),
+  /** What a shop calls this size ("head", "bunch"); empty says it by its amount. */
+  name: z.string().default(""),
 });
 
 export const tagSchema = z.object({

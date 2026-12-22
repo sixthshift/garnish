@@ -72,17 +72,17 @@ export function parseConversions(rows: readonly ConversionDraft[]): { conversion
 /** The unit Select's value for a size counted in the food itself. */
 export const EACH = "each";
 
-/** One size as it is being typed. `unitId` is "" until chosen, `EACH` for the food itself. */
-export type PackDraft = { key: string; quantity: string; unitId: string };
+/** One size as it is being typed. `unitId` is "" until chosen, `EACH` for the food itself; `name` is what a shop calls it, or "". */
+export type PackDraft = { key: string; quantity: string; unitId: string; name: string };
 
 /** A stored size as the editor holds it. Pure. */
 export function packDraft(pack: FoodPack): PackDraft {
-  return { key: pack.id, quantity: String(pack.quantity), unitId: pack.unitId ?? EACH };
+  return { key: pack.id, quantity: String(pack.quantity), unitId: pack.unitId ?? EACH, name: pack.name };
 }
 
 /** A blank row, ready to type into. Not pure — it mints a key. */
 export function blankPack(): PackDraft {
-  return { key: crypto.randomUUID(), quantity: "", unitId: "" };
+  return { key: crypto.randomUUID(), quantity: "", unitId: "", name: "" };
 }
 
 /**
@@ -102,7 +102,7 @@ export function parsePacks(rows: readonly PackDraft[]): { packs: FoodPackInput[]
     const key = `${quantity} ${row.unitId}`;
     if (seen.has(key)) return { packs: [], error: "The same size is listed twice." };
     seen.add(key);
-    packs.push({ quantity, unitId: row.unitId === EACH ? null : row.unitId });
+    packs.push({ quantity, unitId: row.unitId === EACH ? null : row.unitId, name: row.name.trim() });
   }
   return { packs, error: null };
 }

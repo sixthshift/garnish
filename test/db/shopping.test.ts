@@ -15,7 +15,13 @@ import { recipeRepository } from "../../src/db/models/recipe/repo";
 import { type ShoppingRepository, shoppingRepository } from "../../src/db/models/shopping/repo";
 import { unitRepository } from "../../src/db/models/unit/repo";
 import { type RecipeInput, recipeInputSchema } from "../../src/domain/recipes/recipe";
-import { type ShoppingItemInput, shoppingItemInputSchema, shoppingItemLabel, shoppingItemSchema } from "../../src/domain/shopping/shopping";
+import {
+  type ShoppingItemInput,
+  shoppingAdditionInputSchema,
+  shoppingItemInputSchema,
+  shoppingItemLabel,
+  shoppingItemSchema,
+} from "../../src/domain/shopping/shopping";
 import { migratedDb } from "../helpers/db";
 
 let db: Database;
@@ -358,4 +364,66 @@ test("a never food is always left out, as on hand was", () => {
   const { cuminFor } = seedCumin("never");
   repo.addMerged([cuminFor("Dal")], BOUGHT);
   expect(repo.list()).toMatchObject([{ ticked: true, assumed: true }]);
+});
+
+test("I have these: the food's check-in starts again and the line is left out; an untick undoes both and makes it one to buy", () => {
+  const { lastGot, cuminFor } = seedCumin();
+  repo.addMerged([cuminFor("Dal")], BOUGHT);
+  const cumin = repo.list()[0]!;
+  expect(cumin).toMatchObject({ ticked: false, wanted: false });
+  const [typed] = repo.addMany([parse({ text: "Batteries" })]);
+
+  expect(repo.have([cumin.id, typed!.id, "11111111-1111-4111-8111-111111111111"], BOUGHT)).toBe(1);
+  expect(repo.get(cumin.id)).toMatchObject({ ticked: true, assumed: true });
+  expect(repo.get(typed!.id)).toMatchObject({ ticked: false });
+  expect(lastGot()).toBe(BOUGHT.toISOString());
+
+  expect(repo.tick(cumin.id, false)).toMatchObject({ ticked: false, assumed: false, wanted: true });
+  expect(lastGot()).toBeNull();
+});
+
+test("a food the household is out of stays wanted while more recipes ask for it", () => {
+  const { cuminFor } = seedCumin();
+  repo.addMerged([cuminFor("Dal")], BOUGHT);
+  repo.tick(repo.list()[0]!.id, false);
+  repo.addMerged([cuminFor("Chilli")], BOUGHT);
+  expect(repo.list()).toMatchObject([{ quantity: 4, wanted: true }]);
+});
+
+// --- Meals off the list ------------------------------------------------------
+
+const on = (planDate: string, quantity: number | null, recipeName = "Dal") => ({ recipeName, planDate, quantity });
+
+test("a meal taken off gives up its share, a line only it asked for goes, and what came off puts it back", () => {
+  const { food, unit } = seedFlour();
+  repo.addMany([
+    parse({ foodId: food.id, unitId: unit.id, quantity: 500, sources: [on("2026-12-20", 300), on("2026-12-24", 200)] }),
+    parse({ text: "a rind, if you have one", sources: [on("2026-12-20", null)] }),
+    parse({ text: "Batteries" }),
+  ]);
+  const before = repo.list().map((item) => [item.text, item.quantity]);
+
+  const removed = repo.takeOffMeals(["name:Dal@2026-12-20"]);
+  expect(repo.list().map((item) => [item.food?.name ?? item.text, item.quantity, item.sources.map((source) => source.planDate)])).toEqual([
+    ["Plain flour", 200, ["2026-12-24"]],
+    ["Batteries", null, []],
+  ]);
+  expect(removed).toHaveLength(2);
+
+  repo.addMergedInputs(removed.map((addition) => shoppingAdditionInputSchema.parse(addition)));
+  expect(
+    repo
+      .list()
+      .map((item) => [item.text, item.quantity])
+      .sort()
+  ).toEqual(before.sort());
+  expect(repo.takeOffMeals(["name:Nothing@2026-12-20"])).toEqual([]);
+});
+
+test("what is in the trolley is bought: a meal taken off leaves it there and only stops naming it", () => {
+  const { food, unit } = seedFlour();
+  const [flour] = repo.addMany([parse({ foodId: food.id, unitId: unit.id, quantity: 300, sources: [on("2026-12-20", 300)] })]);
+  repo.tick(flour!.id, true);
+  expect(repo.takeOffMeals(["name:Dal@2026-12-20"])).toEqual([]);
+  expect(repo.get(flour!.id)).toMatchObject({ quantity: 300, ticked: true, sources: [] });
 });

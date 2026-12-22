@@ -234,7 +234,7 @@ export function foodRepository(db: Database) {
         tx.delete(foodPack).where(eq(foodPack.foodId, id)).run();
         if (next.length > 0)
           tx.insert(foodPack)
-            .values(next.map((pack) => ({ id: crypto.randomUUID(), foodId: id, quantity: pack.quantity, unitId: pack.unitId })))
+            .values(next.map((pack) => ({ id: crypto.randomUUID(), foodId: id, quantity: pack.quantity, unitId: pack.unitId, name: pack.name ?? "" })))
             .run();
       });
       return packsOf(id);

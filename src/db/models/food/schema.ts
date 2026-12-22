@@ -75,6 +75,8 @@ export const foodPack = sqliteTable(
       .references(() => food.id, { onDelete: "cascade" }),
     quantity: real("quantity").notNull(),
     unitId: text("unit_id").references(() => unit.id, { onDelete: "cascade" }),
+    /** What a shop calls this size, singular: "head", "bunch", "jar". Empty says it by its amount. */
+    name: text("name").notNull().default(""),
   },
   (t) => [index("food_pack_food_id").on(t.foodId), index("food_pack_unit_id").on(t.unitId), check("pack_quantity_positive", sql`${t.quantity} > 0`)]
 );

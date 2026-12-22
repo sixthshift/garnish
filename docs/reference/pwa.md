@@ -85,7 +85,7 @@ Code in `src/lib/outbox.ts` (the queue) and `src/lib/useOutbox.ts` (the hook the
 | `localStorage` key | `garnish.outbox.shopping` (`OUTBOX_KEY`), a JSON array; removed when empty |
 | Restore generation seen | `garnish.outbox.generation` (`OUTBOX_GENERATION_KEY`) |
 | What goes in | A tick, untick, remove or typed line made while the flag says offline, or one whose send failed and wasn't refused for good |
-| Not queued | Clear the trolley (disabled offline), adding a recipe or a week, a line added from **Plan, add or find**. Every other write waits for a connection |
+| Not queued | Clear the trolley, taking a meal off the list and **I have all of these** (all disabled offline), adding a recipe or a week, a line added from **Plan, add or find**. Every other write waits for a connection |
 | Entry | `{ id, itemId, kind, at }`, `kind` one of `tick`, `untick`, `remove`, `add`; an `add` also carries `text` and `ticked`, under an id made on the device |
 | Coalescing (`enqueue`) | A tick or untick replaces any tick or untick queued for the same line. A remove replaces everything queued for the line, and nothing more is queued for it after. A tick or untick on a queued `add` is folded into the add; a remove drops the add |
 | Shown at once | `applyOutbox` draws the last read with the queue applied; a queued `add` shows at the foot of the list |
