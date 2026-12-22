@@ -132,7 +132,7 @@ Designed with Jason, 2026-12-18 to 22; first drafted as "The Pantry". Told to bu
 **Settled on 2026-12-22.**
 
 - **A short set of lengths, not a free number**: 2 weeks, 1 month, 3 months, 6 months, never. To be tried; the set can change once it has been lived with.
-- **No defaults.** A food has a length only when the household gives it one. A food with none stays as it is today, listed whenever a recipe needs it, so *unset* is the "every time" case and needs no choice of its own. A default from the food's aisle was offered and turned down.
+- **No defaults.** A food has a length only when the household gives it one. A food with none stays as it is today, listed whenever a recipe needs it, so *unset* is the "every time" case and needs no choice of its own. A default from the food's aisle was offered and turned down. Changed later that day, once it was in use: the starter foods where one pack plainly covers many recipes come with a length (`src/db/seed/checkIns.ts`), and the doubtful ones (butter, garlic, rice, flour, curry pastes, saffron, vanilla beans) stay unset.
 - **What was left out is still shown, minimally for now**: one quiet line under the list, "Assumed in the house: cumin, soy sauce, rice", each one tap from being pulled back. How to present it properly belongs to the shopping list's redesign.
 - **A note on a line that has returned**, "last bought 7 months ago", so it reads as a prompt to look in the cupboard and not as the old clutter.
 

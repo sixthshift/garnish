@@ -73,7 +73,7 @@ const spice = aisle("Spices");
 const international = aisle("International");
 const drinks = aisle("Drinks");
 const freezer = aisle("Freezer");
-/** A staple the household always has: it reaches a shopping list already ticked. */
+/** A staple the household always has: the shopping list assumes it. */
 const onHand = (food: StarterFood): StarterFood => ({ ...food, onHand: true });
 
 export const STARTER_FOODS: readonly StarterFood[] = [

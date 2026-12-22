@@ -45,7 +45,7 @@ A food with a length and no `last_got_at` is not assumed: the clock starts at it
 
 A line still to buy whose food has a length and a date says "last bought today", "yesterday", "N days ago" (under 14 days), "N weeks ago" (under 61 days) or "N months ago" (`lastBoughtNote`). **Clear the trolley** deletes assumed lines with the ticked ones and its count leaves them out.
 
-Starter foods set to Never (`onHand: true` in `src/db/seed/foods.ts`): water, salt, black pepper, white pepper, salt and pepper, white sugar, caster sugar, olive oil, extra virgin olive oil, vegetable oil, canola oil, ice. No other food starts with a check-in.
+Starter foods set to Never (`onHand: true` in `src/db/seed/foods.ts`): water, salt, black pepper, white pepper, salt and pepper, white sugar, caster sugar, olive oil, extra virgin olive oil, vegetable oil, canola oil, ice. About 150 more start with a length, set by `src/db/seed/checkIns.ts`: 6 months for spices, dried herbs, vinegars, stock cubes and small baking things such as baking powder and vanilla extract; 3 months for sauces, mustards, jams, brown and icing sugar; 1 month for oats, couscous, quinoa and mayonnaise. Every other food starts with none.
 
 **Typed lines** (the box, MCP `lines`) are stored as text, never parsed.
 

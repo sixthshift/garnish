@@ -61,7 +61,7 @@ Because the line keeps the exact need, rounding never affects what merges.
 
 Because Garnish assumes they're in the house. A jar of cumin covers months of recipes, and a list that names it every time a recipe uses it stops being read. So a food can be given a **check-in**: how long after it was last got the list goes on assuming it's there.
 
-A check-in is set on the food, in **Settings › Foods**: 2 weeks, 1 month, 3 months, 6 months or Never. A food with none is listed every time, which is right for fresh food. Garnish starts with a dozen staples set to Never, among them salt, pepper, olive oil, sugar and water ([the full list](../reference/plan-and-shop.md#shopping-list)), and sets nothing else: a check-in is the household's to give.
+A check-in is set on the food, in **Settings › Foods**: 2 weeks, 1 month, 3 months, 6 months or Never. A food with none is listed every time, which is right for fresh food. Garnish starts with a dozen staples set to Never, among them salt, pepper, olive oil, sugar and water ([the full list](../reference/plan-and-shop.md#shopping-list)), and gives a length to the foods where one jar plainly covers many recipes: 6 months for spices, 3 for sauces. The rest have none, including those that could go either way, such as butter, rice and flour. Change any of them in Settings › Foods.
 
 The clock starts when the food is got. Ticking its line off the list is getting it, whether that was in the shop or at home because it was in the cupboard already. Settings › Foods also has **I have this now**, for a cupboard that was full before Garnish knew any dates. The food's row there says where it stands: "check in after 6 months · next 14 June".
 
