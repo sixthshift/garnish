@@ -223,10 +223,18 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
 
     server.registerTool(
       "get_shopping_list",
-      { title: "Read the shopping list", description: "Every line on the shopping list, ticked or not.", inputSchema: {}, annotations: READ },
+      {
+        title: "Read the shopping list",
+        description:
+          "Every line on the shopping list, ticked or not. A line with assumed: true is not to buy: the household is assumed to have the food already.",
+        inputSchema: {},
+        annotations: READ,
+      },
       async () => {
         const known = units.list();
-        return ok({ items: shopping.list().map((item) => ({ id: item.id, text: shoppingItemLabel(item, known), ticked: item.ticked })) });
+        return ok({
+          items: shopping.list().map((item) => ({ id: item.id, text: shoppingItemLabel(item, known), ticked: item.ticked, assumed: item.assumed })),
+        });
       }
     );
 

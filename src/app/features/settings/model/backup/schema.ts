@@ -237,6 +237,9 @@ export const backupShoppingItemSchema = z.object({
   foodId: id.nullable().default(null),
   text,
   ticked: z.boolean().default(false),
+  assumed: z.boolean().default(false),
+  /** A tick's undo: the food's `lastGotAt` before this line's tick, '' for none; null when the tick stamped nothing. */
+  gotBefore: z.string().nullable().default(null),
   createdAt: timestamp,
   updatedAt: timestamp,
   sources: z.array(backupShoppingSourceSchema).default([]),

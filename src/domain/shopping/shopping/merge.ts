@@ -1,6 +1,6 @@
-// The list's merge rule: by food and unit (or a convertible unit) into an unticked line, fixed amounts too; an on-hand food arrives ticked; food-less additions never combine.
+// The list's merge rule: by food and unit (or a convertible unit) into an unticked line, fixed amounts too; a food assumed to be in the house arrives ticked and left out; food-less additions never combine.
 
-import { convert, type Food, type Unit } from "../../recipes/reference";
+import { assumedAt, convert, type Food, type Unit } from "../../recipes/reference";
 import type { ShoppingAdditionInput, ShoppingItem, ShoppingItemInput, ShoppingItemSourceInput } from "./schema";
 
 /**
@@ -100,26 +100,28 @@ interface DraftLine {
  * never merges ("salt, to taste" has nothing to add up). A `fixed` one does:
  * fixed (Cooklang's `=`) only means the amount does not scale with the
  * servings, and three lasagnes that each want "1 tbsp butter, for the dish"
- * still want 3 tbsp of butter, as Cooklang's own shopping list sums them; a ticked line is never merged into, except by an
- * on-hand food (the `never` check-in), which prefers an unticked line, then joins
- * its ticked one, and otherwise starts a new line already ticked: on the list
- * to see, not to buy. A convertible unit lands in the stored line's own unit,
+ * still want 3 tbsp of butter, as Cooklang's own shopping list sums them; a ticked line is never merged into, except by a
+ * food assumed to be in the house at `now` (`assumedAt`: its check-in has not
+ * come round, or never does), which prefers an unticked line, then joins its
+ * ticked one, and otherwise starts a new line ticked and `assumed`: kept with
+ * its amount and its dishes, and left out of the list until the household
+ * pulls it back. A convertible unit lands in the stored line's own unit,
  * and between two new lines the metric one wins. Pure; `items` is not mutated.
  */
-export function mergeIntoList(items: readonly ShoppingItem[], additions: readonly ShoppingAddition[]): ShoppingMergePlan {
+export function mergeIntoList(items: readonly ShoppingItem[], additions: readonly ShoppingAddition[], now: Date): ShoppingMergePlan {
   const merges = new Map<string, ShoppingListMerge>();
   const newLines: DraftLine[] = [];
   const plannedAdditions: ShoppingItemInput[] = [];
 
   function existingTarget(food: Food, unit: Unit | null) {
     const matches = (item: ShoppingItem) => item.food !== null && item.food.id === food.id && unitsConvertible(item.unit, unit, food);
-    return items.find((item) => !item.ticked && matches(item)) ?? (food.checkIn === "never" ? items.find(matches) : undefined);
+    return items.find((item) => !item.ticked && matches(item)) ?? (assumedAt(food, now) ? items.find(matches) : undefined);
   }
 
   for (const addition of additions) {
     const { quantity, unit, food, originalText, source } = addition;
 
-    const ticked = food?.checkIn === "never"; // on hand already: listed, but ticked off
+    const assumed = food !== null && assumedAt(food, now); // in the house already: kept, ticked, and left out of the list // on hand already: listed, but ticked off
 
     if (food === null) {
       // Free text, or an ingredient the parser found no food for: its own new
@@ -164,7 +166,8 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
           unitId: unit?.id ?? null,
           foodId: food.id,
           text: "",
-          ticked,
+          ticked: assumed,
+          assumed,
           sources: [sourceInput(source, quantity, unit)],
         };
         newLines.push({ input: created, unit });
@@ -195,7 +198,8 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
       unitId: unit?.id ?? null,
       foodId: food.id,
       text: "",
-      ticked,
+      ticked: assumed,
+      assumed,
       sources: [sourceInput(source, quantity, unit)],
     });
   }

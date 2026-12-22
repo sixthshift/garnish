@@ -23,8 +23,17 @@ export const shoppingItem = sqliteTable(
     ticked: integer("ticked", { mode: "boolean" }).notNull().default(false),
     createdAt: text("created_at").notNull().default(nowUtc),
     updatedAt: text("updated_at").notNull().default(nowUtc),
+    /** Ticked because its food is assumed to be in the house, not because it is in the trolley: left out of the list until pulled back. */
+    assumed: integer("assumed", { mode: "boolean" }).notNull().default(false),
+    /** A tick's undo: the food's `last_got_at` before this line's tick stamped it, '' for none; NULL when the tick stamped nothing. */
+    gotBefore: text("got_before"),
   },
-  (t) => [index("shopping_item_food_id").on(t.foodId), index("shopping_item_unit_id").on(t.unitId), check("ticked_flag", sql`${t.ticked} IN (0, 1)`)]
+  (t) => [
+    index("shopping_item_food_id").on(t.foodId),
+    index("shopping_item_unit_id").on(t.unitId),
+    check("ticked_flag", sql`${t.ticked} IN (0, 1)`),
+    check("assumed_flag", sql`${t.assumed} IN (0, 1)`),
+  ]
 );
 
 /**

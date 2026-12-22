@@ -20,7 +20,12 @@ import {
   TICKED_GROUP,
   UNASSIGNED_GROUP,
 } from "../../../../src/domain/shopping/shopping/groups";
-import { mergeIntoList, type ShoppingAddition, type ShoppingAdditionSource } from "../../../../src/domain/shopping/shopping/merge";
+import { mergeIntoList as mergeAt, type ShoppingAddition, type ShoppingAdditionSource } from "../../../../src/domain/shopping/shopping/merge";
+
+/** The moment every merge here runs at, unless a test about check-ins says another. */
+const NOW = new Date("2026-12-22T00:00:00.000Z");
+const mergeIntoList = (items: Parameters<typeof mergeAt>[0], additions: Parameters<typeof mergeAt>[1], now: Date = NOW) => mergeAt(items, additions, now);
+
 import { type ShoppingItem, shoppingItemInputSchema, shoppingItemSchema, shoppingItemSourceSchema } from "../../../../src/domain/shopping/shopping/schema";
 import { amountToBuy, recipeAdditions, subRecipeAdditions } from "../../../../src/domain/shopping/shopping/subRecipe";
 
@@ -34,6 +39,7 @@ test("an input line fills in every default around its food", () => {
     foodId: id,
     text: "",
     ticked: false,
+    assumed: false,
     sources: [],
   });
 });
@@ -236,6 +242,7 @@ describe("mergeIntoList", () => {
         foodId: garlic.id,
         text: "",
         ticked: true,
+        assumed: true,
         sources: [{ recipeId: null, recipeName: "Lemon tart", partName: "", servings: 4, quantity: 2, unitId: null, planDate: null }],
       },
     ]);
@@ -249,6 +256,24 @@ describe("mergeIntoList", () => {
     const plan = mergeIntoList([tickedGarlic, toBuy], [addition({ quantity: 2, food: garlic })]);
     expect(plan.merges).toMatchObject([{ id: toBuy.id, quantity: 3 }]);
     expect(plan.additions).toEqual([]);
+  });
+
+  test("a food with a check-in is left out until it comes round, and is a line to buy from then on", () => {
+    const cumin = { ...garlic, id: "abababab-abab-4bab-8bab-abababababab", name: "cumin", checkIn: "6m" as const, lastGotAt: "2026-10-01T00:00:00.000Z" };
+    const added = [addition({ quantity: 2, food: cumin })];
+
+    expect(mergeIntoList([], added, new Date("2027-03-31T23:59:59.000Z")).additions).toMatchObject([{ foodId: cumin.id, ticked: true, assumed: true }]);
+    expect(mergeIntoList([], added, new Date("2027-04-01T00:00:00.000Z")).additions).toMatchObject([{ foodId: cumin.id, ticked: false, assumed: false }]);
+  });
+
+  test("a food given a length but not got since is listed: the clock starts at its first tick", () => {
+    const cumin = { ...garlic, id: "abababab-abab-4bab-8bab-abababababab", name: "cumin", checkIn: "6m" as const, lastGotAt: null };
+    expect(mergeIntoList([], [addition({ quantity: 2, food: cumin })]).additions).toMatchObject([{ ticked: false, assumed: false }]);
+  });
+
+  test("a food with no length is listed however lately it was got", () => {
+    const onion = { ...garlic, id: "cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd", name: "onion", checkIn: null, lastGotAt: NOW.toISOString() };
+    expect(mergeIntoList([], [addition({ quantity: 2, food: onion })]).additions).toMatchObject([{ ticked: false, assumed: false }]);
   });
 
   test("a text-only ingredient (no food) becomes a free-text line with its originalText", () => {

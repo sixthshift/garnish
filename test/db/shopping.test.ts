@@ -243,3 +243,119 @@ test("005 applies to an existing database migrated only as far as 004", async ()
   expect(after).toEqual(["shopping_item", "shopping_item_source"]);
   existing.close();
 });
+
+// --- Check-ins ---------------------------------------------------------------
+
+const BOUGHT = new Date("2026-10-01T03:00:00.000Z");
+
+function seedCumin(checkIn: "6m" | "never" | null = "6m") {
+  const food = foodRepository(db).create({ name: "cumin", checkIn });
+  const unit = unitRepository(db).create({ name: "teaspoon", abbreviation: "tsp" });
+  const lastGot = () => foodRepository(db).get(food.id)!.lastGotAt;
+  const cuminFor = (recipeName: string) => ({
+    quantity: 2,
+    unit,
+    food: foodRepository(db).get(food.id) as never,
+    originalText: "",
+    fixed: false,
+    source: { recipeId: null, recipeName, partName: "", servings: 4 },
+  });
+  return { food, unit, lastGot, cuminFor };
+}
+
+test("ticking a line stamps when its food was last got, and the next add leaves the food out until its check-in", () => {
+  const { food, lastGot, cuminFor } = seedCumin();
+  repo.addMerged([cuminFor("Dal")], BOUGHT);
+  const [line] = repo.list();
+  expect(line).toMatchObject({ ticked: false, assumed: false });
+
+  repo.tick(line!.id, true, BOUGHT);
+  expect(lastGot()).toBe(BOUGHT.toISOString());
+  expect(repo.clearTicked()).toBe(1);
+
+  // Five months on: still assumed. It is kept, ticked, with its amount and its dish, and is not a line to buy.
+  repo.addMerged([cuminFor("Chilli")], new Date("2027-03-01T00:00:00.000Z"));
+  expect(repo.list()).toMatchObject([{ food: { id: food.id }, quantity: 2, ticked: true, assumed: true, sources: [{ recipeName: "Chilli" }] }]);
+  // An assumed line was never in the trolley, so clearing it counts nothing.
+  expect(repo.clearTicked()).toBe(0);
+  expect(lastGot()).toBe(BOUGHT.toISOString());
+
+  // Six months on: the check-in has come round, and it is a line to buy again.
+  repo.addMerged([cuminFor("Tagine")], new Date("2027-04-01T03:00:00.000Z"));
+  expect(repo.list()).toMatchObject([{ ticked: false, assumed: false }]);
+});
+
+test("pulling an assumed line back makes it a line to buy and leaves the food's date alone", () => {
+  const { lastGot, cuminFor } = seedCumin();
+  const first = repo.addMerged([cuminFor("Dal")], BOUGHT);
+  expect(first).toBe(1);
+  repo.tick(repo.list()[0]!.id, true, BOUGHT);
+  repo.clearTicked();
+  repo.addMerged([cuminFor("Chilli")], new Date("2026-11-01T00:00:00.000Z"));
+  const assumed = repo.list()[0]!;
+  expect(assumed.assumed).toBe(true);
+
+  expect(repo.tick(assumed.id, false, new Date("2026-11-01T00:05:00.000Z"))).toMatchObject({ ticked: false, assumed: false });
+  expect(lastGot()).toBe(BOUGHT.toISOString());
+
+  // Bought after all: the clock restarts from this tick.
+  const again = new Date("2026-11-02T00:00:00.000Z");
+  expect(repo.tick(assumed.id, true, again)).toMatchObject({ ticked: true, assumed: false });
+  expect(lastGot()).toBe(again.toISOString());
+});
+
+test("an untick puts the food's date back as it was, so a tick that was a slip hides nothing", () => {
+  const { lastGot, cuminFor } = seedCumin();
+  repo.addMerged([cuminFor("Dal")], BOUGHT);
+  const line = repo.list()[0]!;
+
+  repo.tick(line.id, true, BOUGHT);
+  repo.tick(line.id, false, BOUGHT);
+  expect(lastGot()).toBeNull();
+
+  // And back to an earlier date, not to nothing, when the food had one.
+  repo.tick(line.id, true, BOUGHT);
+  repo.clearTicked();
+  const due = new Date("2027-05-01T00:00:00.000Z");
+  repo.addMerged([cuminFor("Chilli")], due);
+  const next = repo.list()[0]!;
+  repo.tick(next.id, true, due);
+  expect(lastGot()).toBe(due.toISOString());
+  repo.tick(next.id, false, due);
+  expect(lastGot()).toBe(BOUGHT.toISOString());
+});
+
+test("two lines of one food are one food got once: the date goes back only when the last tick is undone", () => {
+  const { food, unit, lastGot } = seedCumin(null);
+  const [counted, weighed] = repo.addMany([parse({ foodId: food.id, quantity: 3 }), parse({ foodId: food.id, quantity: 500, unitId: unit.id })]);
+
+  repo.tick(counted!.id, true, BOUGHT);
+  const later = new Date("2026-10-01T03:10:00.000Z");
+  repo.tick(weighed!.id, true, later);
+  expect(lastGot()).toBe(later.toISOString());
+
+  repo.tick(counted!.id, false, later);
+  expect(lastGot()).toBe(later.toISOString());
+  repo.tick(weighed!.id, false, later);
+  expect(lastGot()).toBeNull();
+});
+
+test("a tick sent twice stamps once, and a hand-typed line stamps nothing", () => {
+  const { lastGot, cuminFor } = seedCumin();
+  repo.addMerged([cuminFor("Dal")], BOUGHT);
+  const line = repo.list()[0]!;
+  repo.tick(line.id, true, BOUGHT);
+  repo.tick(line.id, true, new Date("2026-10-03T00:00:00.000Z"));
+  expect(lastGot()).toBe(BOUGHT.toISOString());
+  repo.tick(line.id, false, BOUGHT);
+  expect(lastGot()).toBeNull();
+
+  const [typed] = repo.addMany([parse({ text: "Batteries" })]);
+  expect(repo.tick(typed!.id, true, BOUGHT)).toMatchObject({ ticked: true, assumed: false });
+});
+
+test("a never food is always left out, as on hand was", () => {
+  const { cuminFor } = seedCumin("never");
+  repo.addMerged([cuminFor("Dal")], BOUGHT);
+  expect(repo.list()).toMatchObject([{ ticked: true, assumed: true }]);
+});

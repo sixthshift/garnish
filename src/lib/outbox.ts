@@ -95,6 +95,7 @@ export function pendingItem(entry: Extract<OutboxEntry, { kind: "add" }>, positi
     food: null,
     text: entry.text,
     ticked: entry.ticked,
+    assumed: false,
     createdAt: entry.at,
     updatedAt: entry.at,
     sources: [],
@@ -113,7 +114,7 @@ export function applyOutbox(items: readonly ShoppingItem[], queue: readonly Outb
   for (const item of items) {
     const kind = pending.get(item.id);
     if (kind === "remove") continue;
-    if (kind === "tick" || kind === "untick") result.push({ ...item, ticked: kind === "tick" });
+    if (kind === "tick" || kind === "untick") result.push({ ...item, ticked: kind === "tick", assumed: false });
     else result.push(item);
   }
   const after = items.reduce((top, item) => Math.max(top, item.position + 1), 0);

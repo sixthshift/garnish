@@ -34,7 +34,7 @@ function added(itemId: string, text: string, ticked = false): OutboxEntry {
 }
 /** A stored line, hand-typed, with only what the outbox reads varying: id, ticked, position. */
 function line(id: string, ticked: boolean, position: number): ShoppingItem {
-  return { id, ticked, position, text: id, quantity: null, unit: null, food: null, createdAt: at, updatedAt: at, sources: [] };
+  return { id, ticked, assumed: false, position, text: id, quantity: null, unit: null, food: null, createdAt: at, updatedAt: at, sources: [] };
 }
 
 /** A `localStorage` stand-in; `fail` makes every access throw, as a full or locked-down one does. */

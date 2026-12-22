@@ -185,6 +185,8 @@ export function sampleBackup(): Backup {
         foodId: IDS.butter,
         text: "",
         ticked: false,
+        assumed: false,
+        gotBefore: null,
         createdAt: at,
         updatedAt: at,
         sources: [

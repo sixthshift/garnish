@@ -36,6 +36,8 @@ export const shoppingItemSchema = z.object({
   food: foodSchema.nullable().default(null),
   text, // the whole line when there is no food; '' on a food line
   ticked: z.boolean().default(false),
+  /** Ticked because the food is assumed to be in the house, not because it is in the trolley: named under the list, not drawn as a line. */
+  assumed: z.boolean().default(false),
   createdAt: timestamp,
   updatedAt: timestamp,
   sources: z.array(shoppingItemSourceSchema).default([]),
@@ -64,6 +66,7 @@ export const shoppingItemInputSchema = z
     foodId: id.nullable().default(null),
     text,
     ticked: z.boolean().default(false),
+    assumed: z.boolean().default(false),
     sources: z.array(shoppingItemSourceInputSchema).default([]),
   })
   .refine((item) => item.foodId !== null || item.text.trim() !== "", {

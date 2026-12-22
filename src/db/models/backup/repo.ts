@@ -278,6 +278,8 @@ export function backupRepository(db: Database) {
             foodId: row.foodId,
             text: row.text,
             ticked: row.ticked,
+            assumed: row.assumed,
+            gotBefore: row.gotBefore,
             createdAt: row.createdAt,
             updatedAt: row.updatedAt,
             sources: (sources.get(row.id) ?? []).map((s) => ({

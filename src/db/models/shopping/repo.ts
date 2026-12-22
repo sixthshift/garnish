@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { asc, eq, inArray, max, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, max, ne, sql } from "drizzle-orm";
 import {
   mergeIntoList,
   type ParsedShoppingAdditionInput,
@@ -15,6 +15,7 @@ import { type Executor, orm } from "../../connection/client";
 import { aisleRepository } from "../aisle/repo";
 import { nowUtc } from "../columns";
 import { foodRepository } from "../food/repo";
+import { food } from "../food/schema";
 import { recipe } from "../recipe/schema";
 import { referenceReader } from "../references";
 import { unitRepository } from "../unit/repo";
@@ -88,6 +89,7 @@ export function shoppingRepository(db: Database) {
       food: refs.food(row.foodId),
       text: row.text,
       ticked: row.ticked,
+      assumed: row.assumed,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       sources: sourcesByItem.get(row.id) ?? [],
@@ -132,6 +134,7 @@ export function shoppingRepository(db: Database) {
           quantity: item.quantity,
           text: item.text,
           ticked: item.ticked,
+          assumed: item.assumed,
         })
         .run();
       insertSources(tx, ids[index]!, item.sources);
@@ -221,12 +224,13 @@ export function shoppingRepository(db: Database) {
      * list is read, the merge worked out and every line written in one
      * transaction, so a tick or an add from another device cannot land
      * between the read and the write and be overwritten. Returns how many
-     * lines it touched, not how many rows came in.
+     * lines it touched, not how many rows came in. `now` decides which foods
+     * are still assumed to be in the house.
      */
-    addMerged(additions: readonly ShoppingAddition[]): number {
+    addMerged(additions: readonly ShoppingAddition[], now: Date = new Date()): number {
       if (additions.length === 0) return 0;
       return dz.transaction((tx) => {
-        const plan = mergeIntoList(list(), additions);
+        const plan = mergeIntoList(list(), additions, now);
         // The plan is the write shape before defaults, as a POST body would arrive.
         if (plan.additions.length > 0)
           insertLines(
@@ -239,21 +243,63 @@ export function shoppingRepository(db: Database) {
     },
 
     /** `addMerged` for additions sent by ids (`shoppingAdditionInputSchema`): each food and unit read as it is now, then merged. */
-    addMergedInputs(inputs: readonly ParsedShoppingAdditionInput[]): number {
-      return repo.addMerged(resolveAdditions(inputs));
+    addMergedInputs(inputs: readonly ParsedShoppingAdditionInput[], now: Date = new Date()): number {
+      return repo.addMerged(resolveAdditions(inputs), now);
     },
 
-    /** Tick or untick a line — the supermarket's only write. Null when `id` is unknown. */
-    tick(id: string, ticked: boolean): ShoppingItem | null {
-      const changed = dz.update(shoppingItem).set({ ticked, updatedAt: nowUtc }).where(eq(shoppingItem.id, id)).returning({ id: shoppingItem.id }).all();
-      return changed.length > 0 ? get(id) : null;
+    /**
+     * Tick or untick a line — the supermarket's only write. Null when `id` is
+     * unknown. A tick is the household getting the food: it stamps the food's
+     * `lastGotAt` with `now`, which is what its check-in counts from, and the
+     * line keeps what the food said before (`gotBefore`), so an untick, the
+     * tick having been a slip, puts it back. Either way the line stops being
+     * `assumed`: a tick puts it in the trolley, an untick pulls it back to buy.
+     */
+    tick(id: string, ticked: boolean, now: Date = new Date()): ShoppingItem | null {
+      const done = dz.transaction((tx) => {
+        const line = tx.select().from(shoppingItem).where(eq(shoppingItem.id, id)).get();
+        if (!line) return false;
+        // Other lines of the food whose ticks stamped it too: "3 onions" and "1 kg onions" are one food got once.
+        const others =
+          line.foodId === null
+            ? []
+            : tx
+                .select({ gotBefore: shoppingItem.gotBefore })
+                .from(shoppingItem)
+                .where(and(eq(shoppingItem.foodId, line.foodId), ne(shoppingItem.id, id), isNotNull(shoppingItem.gotBefore)))
+                .all();
+        let gotBefore = line.gotBefore;
+        if (ticked && line.foodId !== null && gotBefore === null) {
+          const current = tx.select({ lastGotAt: food.lastGotAt }).from(food).where(eq(food.id, line.foodId)).get();
+          gotBefore = others[0]?.gotBefore ?? current?.lastGotAt ?? "";
+          tx.update(food).set({ lastGotAt: now.toISOString() }).where(eq(food.id, line.foodId)).run();
+        }
+        if (!ticked) {
+          // The last of the food's stamping ticks undone: the food is as it was before the first.
+          if (line.foodId !== null && gotBefore !== null && others.length === 0)
+            tx.update(food)
+              .set({ lastGotAt: gotBefore === "" ? null : gotBefore })
+              .where(eq(food.id, line.foodId))
+              .run();
+          gotBefore = null;
+        }
+        tx.update(shoppingItem).set({ ticked, assumed: false, gotBefore, updatedAt: nowUtc }).where(eq(shoppingItem.id, id)).run();
+        return true;
+      });
+      return done ? get(id) : null;
     },
 
     /** True when a row was deleted. Its sources cascade with it. */
     remove: (id: string): boolean => dz.delete(shoppingItem).where(eq(shoppingItem.id, id)).returning({ id: shoppingItem.id }).all().length > 0,
 
-    /** Delete every ticked line. Returns how many went. */
-    clearTicked: (): number => dz.delete(shoppingItem).where(eq(shoppingItem.ticked, true)).returning({ id: shoppingItem.id }).all().length,
+    /** Delete every ticked line, the assumed ones with them. Returns how many left the trolley: an assumed line was never in it. */
+    clearTicked: (): number =>
+      dz
+        .delete(shoppingItem)
+        .where(eq(shoppingItem.ticked, true))
+        .returning({ assumed: shoppingItem.assumed })
+        .all()
+        .filter((line) => !line.assumed).length,
   };
   return repo;
 }
