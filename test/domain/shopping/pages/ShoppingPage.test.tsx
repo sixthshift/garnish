@@ -11,7 +11,9 @@ import { describe, expect, test, vi } from "vitest";
 import { findOrCreateAisle } from "../../../../src/api/rpc/aisles";
 import { createFood } from "../../../../src/api/rpc/foods";
 import { addShoppingItems, listShoppingItems } from "../../../../src/api/rpc/shopping";
+import { ShoppingStoreWalk } from "../../../../src/domain/shopping/components/desktop/ShoppingStoreWalk";
 import { ShoppingListView } from "../../../../src/domain/shopping/components/ShoppingListView";
+import { ShoppingRow } from "../../../../src/domain/shopping/components/ShoppingRow";
 import { sendOutboxEntry } from "../../../../src/domain/shopping/components/shoppingListActions";
 import { type ShoppingItem, shoppingItemSchema } from "../../../../src/domain/shopping/shopping";
 import { applyOutbox, createOutbox, readOutbox } from "../../../../src/lib/outbox";
@@ -68,6 +70,34 @@ const noop = () => {};
 function render(items: ShoppingItem[]) {
   return renderToString(<ShoppingListView items={items} onAdd={noop} onTick={noop} onRemove={noop} onClearTicked={noop} />);
 }
+
+describe("check-ins", () => {
+  const cumin = { ...food("abababab-abab-4bab-8bab-abababababab", "cumin", produce), checkIn: "6m", lastGotAt: "2026-05-20T00:00:00.000Z" };
+
+  test("a line to buy whose food has a check-in says when it was last bought", () => {
+    const html = renderToString(
+      <ul>
+        <ShoppingRow item={item({ quantity: 2, food: cumin })} onTick={noop} onRemove={noop} busy={false} now={new Date("2026-12-22T00:00:00.000Z")} />
+      </ul>
+    );
+    expect(textOf(html, "shopping-last-bought")).toBe("last bought 7 months ago");
+  });
+
+  test("a desktop names the assumed foods under the aisles and leaves them out of its count and its trolley", () => {
+    const html = renderToString(
+      <ShoppingStoreWalk
+        items={[item({ quantity: 3, food: lemons }), item({ quantity: 2, food: cumin, ticked: true, assumed: true })]}
+        onAdd={noop}
+        onTick={noop}
+        onRemove={noop}
+        onClearTicked={noop}
+      />
+    );
+    expect(textOf(html, "shopping-assumed")).toBe("Assumed in the house: cumin. Tap one to put it on the list.");
+    expect(html).toContain("0 of 1");
+    expect(elementHtml(html, "shopping-trolley")).not.toContain("cumin");
+  });
+});
 
 describe("grouping", () => {
   test("a heading per aisle in position order, unassigned last", () => {

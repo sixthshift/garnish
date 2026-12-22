@@ -14,6 +14,7 @@ import { pendingLabel } from "../../../../lib/outbox";
 import { dayParts } from "../../../plan/plan";
 import { groupByAisle, mealKeysOf, mealsOf, type ShoppingItem, type ShoppingListMeal, shoppingItemLabel, shoppingMeals, sizesByFood } from "../../shopping";
 import { AddItemForm } from "../AddItemForm";
+import { AssumedLine } from "../AssumedLine";
 import { ClearTickedDialog } from "../ClearTickedDialog";
 import type { ShoppingListViewProps } from "../ShoppingListView";
 import { ShoppingRow } from "../ShoppingRow";
@@ -44,7 +45,7 @@ const trolleyColumnNow = () => mediaMatches(TROLLEY_COLUMN_MEDIA);
  * narrowing, since here the whole walk is in view.
  */
 export function ShoppingStoreWalk({
-  items,
+  items: all,
   packs = [],
   units = [],
   onAdd,
@@ -55,6 +56,9 @@ export function ShoppingStoreWalk({
   pending = 0,
   offline = false,
 }: ShoppingListViewProps) {
+  // What the list left out is named under the aisles, and is no part of the trip: not counted, not in the trolley.
+  const assumed = all.filter((item) => item.assumed);
+  const items = all.filter((item) => !item.assumed);
   const sizes = sizesByFood(packs, units);
   const [confirming, setConfirming] = useState(false);
   const trolleyColumn = useSyncExternalStore(followTrolley, trolleyColumnNow, () => true);
@@ -159,7 +163,10 @@ export function ShoppingStoreWalk({
       </div>
 
       {items.length === 0 ? (
-        <ShoppingEmpty primary />
+        <>
+          <ShoppingEmpty primary />
+          <AssumedLine items={assumed} onPullBack={(id) => onTick(id, false)} busy={busy} />
+        </>
       ) : (
         <div
           className={cn(
@@ -215,6 +222,7 @@ export function ShoppingStoreWalk({
                 ))}
               </div>
             )}
+            <AssumedLine items={assumed} onPullBack={(id) => onTick(id, false)} busy={busy} />
           </div>
           {trolleyColumn && trolley}
           {meals.length > 0 && (

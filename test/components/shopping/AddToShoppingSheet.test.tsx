@@ -187,11 +187,11 @@ describe("AddToShoppingSheetContent render", () => {
   const render = (recipe: Recipe, busy = false) =>
     renderToString(<AddToShoppingSheetContent recipe={recipe} busy={busy} onAdd={() => {}} onCancel={() => {}} />);
 
-  test("lists every ingredient, ticked to include, and marks the on-hand one", () => {
+  test("lists every ingredient, ticked to include, and marks the one assumed to be in the house", () => {
     const html = render(recipeWith([part("", [flour(), freeText(), salt()])]));
     expect(html).toContain("Add Lemon tart");
     expect(html.match(/data-testid="shopping-sheet-row"/g)).toHaveLength(3);
-    expect(html.match(/>on hand</g)).toHaveLength(1);
+    expect(html.match(/>in the house</g)).toHaveLength(1);
     expect(html).toContain('data-included="true"');
     expect(html).not.toContain('data-included="false"');
     expect(html).toContain("a splash of vanilla");

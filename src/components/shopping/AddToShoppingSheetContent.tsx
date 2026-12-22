@@ -6,6 +6,7 @@ import { useState } from "react";
 import { getRecipe } from "../../api/rpc/recipes";
 import { formatIngredient, yieldLine } from "../../domain/recipes/ingredient";
 import { type Ingredient, type Recipe, type SubRecipe, subRecipeScale } from "../../domain/recipes/recipe";
+import { assumedAt } from "../../domain/recipes/reference";
 import { additionsForWithSubRecipes, ingredientText, type ShoppingAddition, shoppingGroups } from "../../domain/shopping/shopping";
 import { toastError } from "../../lib/toast";
 import { useSubRecipes } from "../recipe/SubRecipes";
@@ -35,6 +36,8 @@ export function AddToShoppingSheetContent({ recipe, onAdd, onCancel, busy = fals
   // Excluded rather than included: every row starts ticked, so the empty set is
   // the default state and nothing has to be seeded from the recipe.
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
+  // The moment the sheet opened: which foods the list will leave out as assumed to be in the house.
+  const [now] = useState(() => new Date());
   // Rows with "Add <child>'s ingredients instead" selected, and the
   // already-scaled child documents fetched for them, keyed by the row's own
   // ingredient id (a child can be linked from more than one row, each at its
@@ -118,7 +121,7 @@ export function AddToShoppingSheetContent({ recipe, onAdd, onCancel, busy = fals
                           <button type="button" disabled={busyAdding} className="flex-1 text-left" onClick={() => toggle(ingredient.id)}>
                             {label}
                           </button>
-                          {ingredient.food?.checkIn === "never" && <span className="mt-0.5 text-xs text-fg-subtle">on hand</span>}
+                          {ingredient.food && assumedAt(ingredient.food, now) && <span className="mt-0.5 text-xs text-fg-subtle">in the house</span>}
                         </div>
                         {child !== null && (
                           <Button

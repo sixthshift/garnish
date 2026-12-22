@@ -6,7 +6,7 @@ import { RecipeLink } from "../../../components/recipe/RecipeLink";
 import { TrashIcon } from "../../../components/ui/icons";
 import { SwipeRow } from "../../../components/ui/SwipeRow";
 import { dayParts } from "../../plan/plan";
-import { type PackSize, packsFor, packsLabel, packsRepeatNeed, type ShoppingItem, type ShoppingMeal, shoppingItemLabel } from "../shopping";
+import { lastBoughtNote, type PackSize, packsFor, packsLabel, packsRepeatNeed, type ShoppingItem, type ShoppingMeal, shoppingItemLabel } from "../shopping";
 
 /** How far a row slides left to show Delete behind it. */
 export const DELETE_WIDTH = 88;
@@ -51,6 +51,7 @@ export function ShoppingRow({
   onTick,
   onRemove,
   busy,
+  now = new Date(),
   className,
   surface = "bg-bg-subtle",
   big = false,
@@ -69,6 +70,8 @@ export function ShoppingRow({
   onTick: (id: string, ticked: boolean) => void;
   onRemove: (id: string) => void;
   busy: boolean;
+  /** The moment the row is drawn at, for "last bought 7 months ago"; a test passes its own. */
+  now?: Date;
   /** The row's own classes: the desktop's walk dims a row, or slides it out to the trolley. */
   className?: string;
   /** The row's background, which must match what it sits on so the Delete behind it never shows: the page's, unless it sits on a panel or is lit. */
@@ -78,9 +81,9 @@ export function ShoppingRow({
   /** A swipe right ticks it into the trolley: a phone's unticked row. The box is still the way in for a keyboard or a screen reader. */
   trolley?: boolean;
 }) {
-  const food = item.food;
-  // On hand is ticked and not bought, so there is nothing to round.
-  const packs = sizes === undefined || food?.checkIn === "never" ? null : packsFor(item, sizes);
+  const packs = sizes === undefined ? null : packsFor(item, sizes);
+  // A food with a check-in, back on the list: when it was last bought, so the cupboard gets a look first.
+  const lastBought = lastBoughtNote(item, now);
   // Packs that only say the line again ("1 can → 1 can") are left off.
   const plan = packs !== null && packsRepeatNeed(packs, item) ? null : packs;
   const swipesToTrolley = trolley && !item.ticked;
@@ -178,6 +181,11 @@ export function ShoppingRow({
             {label}
             {plan !== null && <span className="text-fg-subtle" data-testid="shopping-packs">{` → ${packsLabel(plan)}`}</span>}
           </button>
+          {lastBought !== null && (
+            <span className={cn("text-fg-subtle", big ? "mt-0.5 text-[0.8125rem]" : "text-sm")} data-testid="shopping-last-bought">
+              {lastBought}
+            </span>
+          )}
           {meals.length > 0 && (
             <span className={cn("text-fg-subtle", big ? "mt-0.5 text-[0.8125rem]" : "text-sm")} data-testid="shopping-meals">
               {meals.map((meal, index) => (

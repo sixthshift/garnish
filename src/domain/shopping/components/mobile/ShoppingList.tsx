@@ -8,6 +8,7 @@ import { ShoppingEmpty } from "../../../../components/shopping/ShoppingEmpty";
 import { pendingLabel } from "../../../../lib/outbox";
 import { groupByAisle, mealKeysOf, mealsOf, shoppingItemLabel, shoppingMeals, sizesByFood } from "../../shopping";
 import { AddItemForm } from "../AddItemForm";
+import { AssumedLine } from "../AssumedLine";
 import { ClearTickedDialog } from "../ClearTickedDialog";
 import type { ShoppingListViewProps } from "../ShoppingListView";
 import { ShoppingRow } from "../ShoppingRow";
@@ -23,7 +24,7 @@ import { TrolleySheet } from "./TrolleySheet";
  * what is in it.
  */
 export function ShoppingList({
-  items,
+  items: all,
   packs = [],
   units = [],
   onAdd,
@@ -34,6 +35,9 @@ export function ShoppingList({
   pending = 0,
   offline = false,
 }: ShoppingListViewProps) {
+  // What the list left out is named under it, and is no part of the trip: not counted, not in the trolley.
+  const assumed = all.filter((item) => item.assumed);
+  const items = all.filter((item) => !item.assumed);
   const sizes = sizesByFood(packs, units);
   const [confirming, setConfirming] = useState(false);
   const [trolleyOpen, setTrolleyOpen] = useState(false);
@@ -76,7 +80,10 @@ export function ShoppingList({
       <AddItemForm onAdd={onAdd} busy={busy} />
 
       {items.length === 0 ? (
-        <ShoppingEmpty primary />
+        <>
+          <ShoppingEmpty primary />
+          <AssumedLine items={assumed} onPullBack={(id) => onTick(id, false)} busy={busy} />
+        </>
       ) : (
         <>
           {meals.length > 0 && <MealChips meals={meals} left={unticked} chosen={meal?.key ?? null} onChoose={setChosen} />}
@@ -117,6 +124,8 @@ export function ShoppingList({
               </Muted>
             </div>
           )}
+
+          <AssumedLine items={assumed} onPullBack={(id) => onTick(id, false)} busy={busy} />
 
           {ticked.length > 0 && (
             // Above the tab bar, in reach of the thumb, wherever the list is scrolled to.

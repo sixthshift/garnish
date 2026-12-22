@@ -12,7 +12,7 @@ export function ingredientText(ingredient: Ingredient): string {
   return original === "" ? formatIngredient(ingredient).trim() : original;
 }
 
-/** False for a row that can never reach the list: no food and nothing to name. An on-hand food still can; it arrives ticked. Pure. */
+/** False for a row that can never reach the list: no food and nothing to name. A food assumed to be in the house still can; it arrives left out. Pure. */
 export function buyable(ingredient: Ingredient): boolean {
   return ingredient.food !== null || ingredientText(ingredient) !== "";
 }
