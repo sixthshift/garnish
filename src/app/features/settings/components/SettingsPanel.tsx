@@ -9,10 +9,25 @@ import type { ReactNode } from "react";
  * right. The card holds the settings themselves, never prose (design-language
  * rule 2); anything explanatory goes in `lead` above it or `foot` below it.
  */
-export function SettingsPanel({ title, lead, foot, children }: { title: string; lead?: ReactNode; foot?: ReactNode; children: ReactNode }) {
+export function SettingsPanel({
+  title,
+  untitled = false,
+  lead,
+  foot,
+  children,
+}: {
+  title: string;
+  /** The page's own heading has just said it: kept for a screen reader, not shown twice. */
+  untitled?: boolean;
+  lead?: ReactNode;
+  foot?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="flex flex-col gap-2" aria-label={title}>
-      <SectionTitle as="h2">{title}</SectionTitle>
+      <SectionTitle as="h2" className={untitled ? "sr-only" : undefined}>
+        {title}
+      </SectionTitle>
       {lead && (
         <Muted as="p" className="text-sm">
           {lead}

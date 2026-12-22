@@ -141,7 +141,7 @@ test("an empty day's + opens the add sheet for that day, and a recipe picked the
 test("the shopping card rings what is in the trolley, says what is left, and starts the list", async () => {
   await renderHome();
   const card = screen.getByRole("region", { name: "2 to buy" });
-  expect(within(card).getByRole("img", { name: "1 of 3 ticked" })).toBeInTheDocument();
+  expect(within(card).getByRole("img", { name: "1 of 3 in the trolley" })).toBeInTheDocument();
   expect(within(card).getByText("1 already in the trolley")).toBeInTheDocument();
   expect(within(card).getByRole("link", { name: "Start" })).toHaveAttribute("href", "/shopping");
 });

@@ -10,6 +10,7 @@ import { cn } from "@sixthshift/design-system/utils";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { updateFood } from "../../../../../api/rpc/foods";
 import { FoodThumb } from "../../../../../components/FoodThumb";
+import { SortArrow } from "../../../../../components/ui/DataTable";
 import { Menu } from "../../../../../components/ui/Menu";
 import { useWindowTableRows } from "../../../../../components/ui/useWindowTableRows";
 import type { FoodLink } from "../../../../../domain/library/library";
@@ -148,7 +149,7 @@ export function FoodsGrid({
       <th scope="col" className={cn(HEAD, className)} aria-sort={sorted === null ? "none" : sorted === "asc" ? "ascending" : "descending"}>
         <button type="button" className="inline-flex cursor-pointer items-center gap-1" onClick={() => setSort(nextSort(sort, key))}>
           {label}
-          {sorted !== null && <span aria-hidden="true">{sorted === "asc" ? "↑" : "↓"}</span>}
+          <SortArrow direction={sorted} />
         </button>
       </th>
     );
@@ -282,7 +283,7 @@ export function FoodsGrid({
                     <td className={cn("px-2 py-1.5 text-fg-subtle", WIDE)}>{conversionsText(food.conversions, units) || "—"}</td>
                     <td className="px-2 py-1.5 text-right tabular-nums">{usage[food.id] ?? 0}</td>
                     <td className="py-1 pr-3 text-right" data-no-open>
-                      <Menu label={`Actions for ${food.name}`} iconOnly ghost className="inline-block">
+                      <Menu label={`Actions for ${food.name}`} iconOnly className="inline-block">
                         <Menu.Item onSelect={() => setOpenId(food.id)}>Details</Menu.Item>
                         <Menu.Item onSelect={() => actions.edit(food)}>Edit all fields</Menu.Item>
                         <Menu.Item onSelect={() => actions.merge(food)}>Merge</Menu.Item>
@@ -347,7 +348,7 @@ export function FoodsGrid({
 }
 
 /** The header cells: quiet, and stuck under the top bar as the page scrolls past them. */
-const HEAD = "sticky top-[var(--top-bar)] z-10 border-b border-border-normal bg-bg-subtle px-2 py-2 text-xs font-medium text-fg-subtle whitespace-nowrap";
+const HEAD = "sticky top-[var(--top-bar)] z-10 border-b border-border-normal bg-bg-normal px-2 py-2 text-sm font-medium whitespace-nowrap";
 
 /** A column only a wide screen has room for. */
 const WIDE = "hidden desktop:2xl:table-cell";

@@ -148,7 +148,7 @@ export function CookingAssistant({ recipeId, session, servings, nowStepId, compa
           <div
             key={turn.id}
             className={cn(
-              "max-w-[88%] rounded-2xl px-3 py-2 text-sm leading-relaxed",
+              "max-w-[88%] rounded-xl px-3 py-2 text-sm leading-relaxed",
               turn.role === "cook" ? "self-end rounded-br-sm bg-bg-brand text-fg-on-brand" : "self-start rounded-bl-sm bg-bg-subtle text-fg-normal"
             )}
             data-testid={turn.role === "cook" ? "cook-turn" : "assistant-turn"}
@@ -183,9 +183,9 @@ export function CookingAssistant({ recipeId, session, servings, nowStepId, compa
         ))}
         {pending !== null && (
           <>
-            <p className="max-w-[88%] self-end rounded-2xl rounded-br-sm bg-bg-brand px-3 py-2 text-sm text-fg-on-brand opacity-70">{pending}</p>
+            <p className="max-w-[88%] self-end rounded-xl rounded-br-sm bg-bg-brand px-3 py-2 text-sm text-fg-on-brand opacity-70">{pending}</p>
             {/* The reply on its way, in the bubble it will arrive in: three dots taking turns (styles.css); the word for a screen reader. */}
-            <p className="flex items-center gap-1 self-start rounded-2xl rounded-bl-sm bg-bg-subtle px-3.5 py-3" data-testid="assistant-thinking">
+            <p className="flex items-center gap-1 self-start rounded-xl rounded-bl-sm bg-bg-subtle px-3.5 py-3" data-testid="assistant-thinking">
               <span className="sr-only">Thinking…</span>
               {[0, 1, 2].map((i) => (
                 <span key={i} className="typing-dot size-1.5 rounded-full bg-fg-subtle" style={{ "--i": i } as CSSProperties} aria-hidden="true" />

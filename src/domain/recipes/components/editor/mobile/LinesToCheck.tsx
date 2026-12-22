@@ -27,7 +27,7 @@ export function LinesToCheck({ draft, check }: { draft: RecipeDraft; check: Impo
 
   return (
     <section
-      className="flex flex-col gap-2 rounded-2xl border border-[var(--color-border-warning)] bg-bg-warning-subtle px-4 py-3.5"
+      className="flex flex-col gap-2 rounded-xl border border-[var(--color-border-warning)] bg-bg-warning-subtle px-4 py-3.5"
       aria-label="Lines to check"
       data-testid="lines-to-check"
     >

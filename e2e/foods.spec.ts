@@ -55,7 +55,7 @@ test("Settings › Foods: add a food, find it by an alias, tap its row to set it
   await expect(editor.getByText("Check in after")).toHaveCount(0);
   await editor.getByRole("button", { name: "Cancel" }).click();
   await expect(editor).toBeHidden();
-  await expect(row).toContainText(/check in after 6 months · next \d+ \w+/);
+  await expect(row).toContainText(/check-in 6 months · next \d+ \w+/);
 
   // The filter keeps the foods with a check-in. Searched for by name, since the list draws a screenful at a time.
   await page.getByRole("button", { name: "Check-ins" }).click();

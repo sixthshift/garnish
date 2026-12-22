@@ -4,7 +4,7 @@ import { ThemeToggle } from "./ThemeToggle";
 export function Appearance() {
   return (
     <SettingsColumn>
-      <SettingsPanel title="Appearance">
+      <SettingsPanel title="Appearance" untitled>
         <SettingRow label="Theme" description="System follows the device's light or dark setting.">
           <ThemeToggle />
         </SettingRow>

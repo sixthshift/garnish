@@ -12,7 +12,7 @@ export function Tile({ id, title, action, className, children }: { id: string; t
   return (
     <section
       aria-labelledby={id}
-      className={cn("relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-border-subtle bg-bg-normal p-4", className)}
+      className={cn("relative flex min-w-0 flex-col gap-3 overflow-hidden rounded-xl border border-border-subtle bg-bg-normal p-4", className)}
     >
       {title !== undefined && (
         <div className="flex items-baseline justify-between gap-3">

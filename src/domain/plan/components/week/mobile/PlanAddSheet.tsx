@@ -98,7 +98,7 @@ export function PlanAddSheet({
         />
         {!searching && recipes !== undefined && (
           <Tabs items={items} value={tab} onValueChange={(value) => setTab(value as ShelfTab)}>
-            <Tabs.List className="sticky top-0 z-10 bg-bg-normal" />
+            <Tabs.List className="sticky top-0 z-10 shrink-0 gap-0.5 rounded-xl bg-bg-subtle-pressed p-0.5 [&>button]:flex-1 [&>button]:rounded-[0.625rem]" />
             <Tabs.Panels />
           </Tabs>
         )}
@@ -126,7 +126,7 @@ function AddTile({ recipe, day, busy, added, onAdd }: { recipe: RecipeSummary; d
           <span
             aria-hidden="true"
             className={cn(
-              "flex aspect-square w-full items-center justify-center rounded-2xl bg-bg-subtle text-3xl text-fg-subtle",
+              "flex aspect-square w-full items-center justify-center rounded-xl bg-bg-subtle text-3xl text-fg-subtle",
               added && "ring-[3px] ring-border-brand ring-inset"
             )}
           >
@@ -138,7 +138,7 @@ function AddTile({ recipe, day, busy, added, onAdd }: { recipe: RecipeSummary; d
             alt=""
             loading="lazy"
             className={cn(
-              "aspect-square w-full rounded-2xl object-cover transition-transform group-active:scale-95 motion-reduce:transition-none",
+              "aspect-square w-full rounded-xl object-cover transition-transform group-active:scale-95 motion-reduce:transition-none",
               added && "opacity-85 outline-[3px] outline-border-brand -outline-offset-[3px] outline-solid"
             )}
           />

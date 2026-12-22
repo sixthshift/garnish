@@ -5,8 +5,10 @@ import { cn } from "@sixthshift/design-system/utils";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { tickShoppingItem } from "../../../../api/rpc/shopping";
+import { FoodThumb } from "../../../../components/FoodThumb";
 import { ShoppingEmpty } from "../../../../components/shopping/ShoppingEmpty";
-import { byAisle, entryLabel, type ShoppingItem, shoppingState } from "../../../shopping/shopping";
+import type { FoodPack, Unit } from "../../../recipes/reference";
+import { byAisle, entryAmount, entryLabel, entryName, type ShoppingItem, shoppingState, sizesByFood } from "../../../shopping/shopping";
 import { listProgress } from "../../home";
 import { ProgressRing } from "../ProgressRing";
 import { Tile } from "./Tile";
@@ -22,7 +24,15 @@ const SHOWN = 8;
  * be saved the box goes back. Queuing a tick made offline is the list page's
  * job, where the shopping happens.
  */
-export function ShoppingTile({ items }: { items: readonly ShoppingItem[] | null }) {
+export function ShoppingTile({
+  items,
+  packs = [],
+  units = [],
+}: {
+  items: readonly ShoppingItem[] | null;
+  packs?: readonly FoodPack[];
+  units?: readonly Unit[];
+}) {
   const router = useRouter();
   // Ticks made here that the loader has not caught up with yet.
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
@@ -50,8 +60,10 @@ export function ShoppingTile({ items }: { items: readonly ShoppingItem[] | null 
   const left = total - ticked;
   // To buy as the loader read them, so one ticked here stays put (struck) until the reload takes it away.
   const next = byAisle(shoppingState(items).buy)
-    .flatMap((aisle) => aisle.entries.map((entry) => ({ entry, aisle: aisle.name })))
+    .flatMap((aisle) => aisle.entries)
     .slice(0, SHOWN);
+
+  const sizes = sizesByFood(packs, units);
 
   const forget = (ids: readonly string[]) => setTicks((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
   const tick = async (ids: readonly string[], value: boolean) => {
@@ -73,21 +85,22 @@ export function ShoppingTile({ items }: { items: readonly ShoppingItem[] | null 
         <ProgressRing ticked={ticked} total={total} />
         <div className="flex min-w-0 flex-col">
           <h2 id="to-buy" className="font-display text-xl font-semibold text-fg-strong">
-            {total === 0 ? "Nothing on the list" : left === 0 ? "All ticked" : `${left} to buy`}
+            {total === 0 ? "Nothing on the list" : left === 0 ? "All in the trolley" : `${left} to buy`}
           </h2>
-          {total > 0 && <Muted as="p">{ticked} ticked</Muted>}
+          {total > 0 && <Muted as="p">{ticked} in the trolley</Muted>}
         </div>
       </div>
       <ul className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        {next.map(({ entry, aisle }) => {
-          const label = entryLabel(entry);
+        {next.map((entry) => {
+          const label = entryLabel(entry, units);
           const ids = entry.items.map((item) => item.id);
           const isTicked = ids.every((id) => ticks[id] ?? false);
           return (
             <li key={entry.key} className="flex items-center gap-2.5 border-b border-border-subtle py-1.5 last:border-b-0">
               <Checkbox checked={isTicked} aria-label={label} onCheckedChange={(value) => void tick(ids, value)} />
-              <span className={cn("min-w-0 flex-1 truncate", isTicked && "text-fg-subtle line-through")}>{label}</span>
-              {aisle !== null && <span className="shrink-0 text-xs text-fg-subtle">{aisle}</span>}
+              <FoodThumb image={entry.food?.image} className="size-7" />
+              <span className={cn("min-w-0 flex-1 truncate", isTicked && "text-fg-subtle line-through")}>{entryName(entry)}</span>
+              <span className="shrink-0 text-fg-subtle text-sm tabular-nums">{entryAmount(entry, sizes.get(entry.key) ?? [], units)}</span>
             </li>
           );
         })}

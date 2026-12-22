@@ -43,7 +43,7 @@ export function ShoppingList(props: ShoppingLayoutProps) {
           )}
           {!nothing && (
             <Muted as="p" data-testid="shopping-left">
-              <span className="font-semibold text-fg-normal">{left}</span> to buy
+              {left} to buy
             </Muted>
           )}
         </div>

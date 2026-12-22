@@ -114,7 +114,7 @@ export function BackupTab() {
 
   return (
     <SettingsColumn>
-      <SettingsPanel title="Backup" foot="Export is per recipe: Download JSON and Download Cooklang are on the recipe page's menu.">
+      <SettingsPanel title="Backup" untitled foot="Export is per recipe: Download JSON and Download Cooklang are on the recipe page's menu.">
         <SettingRow
           label="Back up"
           description="Every recipe and its photos, the cook history, the meal plan, the shopping list and both guides, as one .zip saved to this device."

@@ -73,7 +73,7 @@ test("the list shows each planned dish its own share of a food they share, and o
   await expect(lentils.getByRole("link", { name: dal })).toBeVisible();
 
   // By meal, the soup's card has its own share, and not the dal's onion.
-  await page.getByRole("button", { name: "Meal", exact: true }).click();
+  await page.getByRole("radio", { name: "Meal", exact: true }).click();
   const cardOf = async (name: string) => {
     const card = page.getByRole("region", { name });
     const head = card.getByRole("button", { name: new RegExp(`^${name}`) });

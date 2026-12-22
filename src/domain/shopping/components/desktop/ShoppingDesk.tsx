@@ -30,20 +30,18 @@ export function ShoppingDesk(props: ShoppingLayoutProps) {
 
   return (
     <Page width="full" className="gap-4">
-      <div className="flex items-end justify-between gap-6" data-page-header="">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2" data-page-header="">
         <Heading as="h1">Shopping</Heading>
-        <div className="flex items-center gap-3 pb-1">
-          {pending > 0 && (
-            <Badge intent="warning" data-testid="shopping-pending">
-              {pendingLabel(pending)}
-            </Badge>
-          )}
-          {!nothing && (
-            <Muted as="p" data-testid="shopping-left">
-              <span className="font-semibold text-fg-normal">{left}</span> to buy
-            </Muted>
-          )}
-        </div>
+        {!nothing && (
+          <Muted as="p" data-testid="shopping-left">
+            {left} to buy
+          </Muted>
+        )}
+        {pending > 0 && (
+          <Badge intent="warning" data-testid="shopping-pending">
+            {pendingLabel(pending)}
+          </Badge>
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-4">

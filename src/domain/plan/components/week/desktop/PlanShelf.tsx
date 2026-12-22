@@ -101,7 +101,7 @@ export function PlanShelf({
       {!searching && recipes !== undefined && (
         <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-1" data-testid="plan-shelf">
           <Tabs items={items} value={tab} onValueChange={(value) => setTab(value as ShelfTab)}>
-            <Tabs.List className="sticky top-0 z-10 bg-bg-normal" />
+            <Tabs.List className="sticky top-0 z-10 shrink-0 gap-0.5 rounded-xl bg-bg-subtle-pressed p-0.5 [&>button]:flex-1 [&>button]:rounded-[0.625rem]" />
             <Tabs.Panels />
           </Tabs>
         </div>

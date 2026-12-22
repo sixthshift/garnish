@@ -49,7 +49,7 @@ export async function handleRestore(request: Request, now: Date = new Date()): P
   const file = form.get(BACKUP_FIELD);
   if (!(file instanceof Blob)) return refused([`Missing file field "${BACKUP_FIELD}"`]);
   if (file.size === 0) return refused(["That file is empty"]);
-  if (file.size > MAX_BACKUP_BYTES) return refused(["That file is too large to be a garnish backup"]);
+  if (file.size > MAX_BACKUP_BYTES) return refused(["That file is too large to be a Garnish backup"]);
   const bytes = new Uint8Array(await file.arrayBuffer());
 
   if (new URL(request.url).searchParams.get("check") === "1") {

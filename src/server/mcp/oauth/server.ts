@@ -325,7 +325,7 @@ export function oauthServer(ports: OauthPorts) {
         },
         now
       );
-      if (!stored) return again("garnish is busy. Try again in a minute.", 503);
+      if (!stored) return again("Garnish is busy. Try again in a minute.", 503);
       // Spend the pairing code; if another Allow spent it first, this one gets nothing.
       if (ports.repo.replacePairingCode(pairing) === null) {
         codes.take(code, now);
@@ -406,7 +406,7 @@ export function oauthServer(ports: OauthPorts) {
       const site = ports.settings(request);
       const metadata = `${site.issuer}/.well-known/oauth-protected-resource${MCP_PATH}`;
       const status = error === "insufficient_scope" ? 403 : 401;
-      return json({ error: error ?? "unauthorized", error_description: "garnish needs an access token. Connect it from your MCP client." }, status, {
+      return json({ error: error ?? "unauthorized", error_description: "Garnish needs an access token. Connect it from your MCP client." }, status, {
         "www-authenticate": `Bearer resource_metadata="${metadata}", scope="${SCOPES.join(" ")}"${error ? `, error="${error}"` : ""}`,
       });
     },

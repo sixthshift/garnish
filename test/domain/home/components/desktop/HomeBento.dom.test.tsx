@@ -94,7 +94,7 @@ test("the page is the day's tiles: the week, tonight, the list, next week, the r
   expect(within(tonight).getByRole("link", { name: "Open the recipe" })).toHaveAttribute("data-opens", "panel");
 
   const shopping = screen.getByRole("region", { name: "2 to buy" });
-  expect(within(shopping).getByRole("img", { name: "1 of 3 ticked" })).toBeInTheDocument();
+  expect(within(shopping).getByRole("img", { name: "1 of 3 in the trolley" })).toBeInTheDocument();
   expect(
     within(shopping)
       .getAllByRole("checkbox")

@@ -15,7 +15,7 @@ import { Photo, PLACEHOLDER } from "../Photo";
  */
 export function WeekRibbon({ days, today }: { days: readonly PlanDay[]; today: string }) {
   return (
-    <section aria-label="This week" className="col-span-full row-span-2 min-w-0 rounded-2xl border border-border-subtle bg-bg-normal p-3">
+    <section aria-label="This week" className="col-span-full row-span-2 min-w-0 rounded-xl border border-border-subtle bg-bg-normal p-3">
       <ul className="grid h-full grid-cols-7 gap-2.5">
         {days.map((day) => {
           const isToday = day.date === today;

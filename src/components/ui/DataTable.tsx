@@ -260,7 +260,8 @@ export function DataTable<T>({
   );
 }
 
-function SortArrow({ direction }: { direction: SortDirection | null }) {
+/** Which way a column is sorted, beside its name; nothing when it is not. */
+export function SortArrow({ direction }: { direction: SortDirection | null }) {
   if (direction === null) return null;
   return (
     <svg

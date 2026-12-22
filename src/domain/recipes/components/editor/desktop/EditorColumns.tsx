@@ -1,5 +1,5 @@
-import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Segmented } from "../../../../../components/ui/Segmented";
 import { indexSource, linkSource, type RecipeDraft } from "../../../draft";
 import { SCROLL_COLUMN } from "../../desktop/scrollColumn";
 import { SourceView } from "./SourceView";
@@ -72,20 +72,14 @@ export function EditorColumns({ about, ingredients, method, draft, initial, sour
       <div className={`${SCROLL_COLUMN} border-r border-border-subtle px-6 pt-6 pb-16`}>{ingredients}</div>
       <div className={`${SCROLL_COLUMN} flex flex-col gap-4 px-8 pt-6 pb-16`}>
         {lines !== null && (
-          <ToggleGroup
-            type="single"
-            appearance="segmented"
-            variant="outline"
-            size="sm"
-            aria-label="Method or what the import read"
+          <Segmented
+            label="Method or what the import read"
             options={[
               { value: "method", label: "Method" },
               { value: "source", label: "What the import read" },
             ]}
             value={view}
-            onValueChange={(value) => {
-              if (value === "method" || value === "source") setView(value);
-            }}
+            onChange={setView}
             className="self-start"
           />
         )}

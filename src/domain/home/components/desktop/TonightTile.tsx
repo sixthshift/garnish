@@ -22,7 +22,7 @@ const SPAN = "col-span-2 row-span-4";
 export function TonightTile({ entry, totalTime, primary }: { entry: PlanEntry | null; totalTime: number | null; primary: boolean }) {
   if (entry === null) {
     return (
-      <section aria-labelledby="tonight" className={cn(SPAN, "flex flex-col justify-center gap-3 rounded-2xl border border-border-subtle bg-bg-normal p-7")}>
+      <section aria-labelledby="tonight" className={cn(SPAN, "flex flex-col justify-center gap-3 rounded-xl border border-border-subtle bg-bg-normal p-7")}>
         <SectionTitle as="h2" id="tonight">
           Tonight
         </SectionTitle>
@@ -43,11 +43,7 @@ export function TonightTile({ entry, totalTime, primary }: { entry: PlanEntry | 
   return (
     <section
       aria-labelledby="tonight"
-      className={cn(
-        SPAN,
-        "relative flex flex-col justify-end overflow-hidden rounded-2xl",
-        onPhoto ? "text-white" : "border border-border-subtle bg-bg-normal"
-      )}
+      className={cn(SPAN, "relative flex flex-col justify-end overflow-hidden rounded-xl", onPhoto ? "text-white" : "border border-border-subtle bg-bg-normal")}
     >
       {onPhoto && (
         <>

@@ -1,10 +1,10 @@
 import { Card } from "@sixthshift/design-system/card";
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { SectionTitle } from "@sixthshift/design-system/section-title";
-import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { Link } from "@tanstack/react-router";
 import { Fragment } from "react";
 import { Page } from "../../../../components/Page";
+import { Segmented } from "../../../../components/ui/Segmented";
 import { type AnyEntry, library, monthName, monthOf } from "../../library";
 import { BeginHere, ChapterTiles, LIBRARY_LINE, LIBRARY_TITLE } from "../Contents";
 
@@ -69,18 +69,7 @@ export function DesktopLibrary({
       className={view === "az" ? "w-[min(36rem,100%)]" : "w-full"}
     />
   );
-  const toggle = (
-    <ToggleGroup
-      type="single"
-      appearance="segmented"
-      variant="outline"
-      size="sm"
-      aria-label="Read the library by"
-      options={views}
-      value={view}
-      onValueChange={(next: string) => next && onView(next === "az" ? "az" : "contents")}
-    />
-  );
+  const toggle = <Segmented label="Read the library by" options={views} value={view} onChange={onView} />;
 
   return (
     <Page width="full" className="mx-auto max-w-[75rem] gap-8 desktop:px-10">

@@ -10,18 +10,16 @@ const NONE = "none";
 const OPTIONS = [{ value: NONE, label: "No check-in" }, ...CHECK_INS.map((value) => ({ value, label: CHECK_IN_LABELS[value] }))];
 
 /**
- * A food's check-in in a few words, for its row in the phone's foods list: "check in
- * after 6 months · next 14 June", "· due" once the date has passed, "· starts
- * when next bought" before it has one, "always in the house" for never. Empty
+ * A food's check-in in a few words, for its row in the phone's foods list: "check-in
+ * 6 months · next 14 June", with the status the grid's column has (`checkInStatus`), "always in the house" for never. Empty
  * for a food with no check-in, which the list shows every time. Pure.
  */
 export function checkInSummary(food: CheckedIn, now: Date): string {
   if (food.checkIn === null) return "";
   if (food.checkIn === "never") return "always in the house";
-  const after = `check in after ${CHECK_IN_LABELS[food.checkIn].toLowerCase()}`;
-  const next = nextCheckIn(food);
-  if (next === null) return `${after} · starts when next bought`;
-  return assumedAt(food, now) ? `${after} · next ${formatDayMonth(next.toISOString())}` : `${after} · due`;
+  const length = `check-in ${CHECK_IN_LABELS[food.checkIn].toLowerCase()}`;
+  // Before the food has been got there is no date to say, and the row is short of room.
+  return nextCheckIn(food) === null ? length : `${length} · ${checkInStatus(food, now)}`;
 }
 
 /**

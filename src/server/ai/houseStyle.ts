@@ -27,7 +27,7 @@ function enabledRules(): string[] {
 
 /** Why a recipe cannot be styled before a model is asked; null when it can. */
 export function cannotStyle(ai: AiClient): string | null {
-  if (!ai.configured()) return "garnish has no model set up, so it is kept as its author wrote it.";
+  if (!ai.configured()) return "Garnish has no model set up, so it is kept as its author wrote it.";
   if (enabledRules().length === 0) return "The household has no house style statements turned on.";
   return null;
 }

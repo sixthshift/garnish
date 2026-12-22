@@ -111,7 +111,7 @@ test.describe("on a desktop", () => {
     const note = notes(page).filter({ hasText: text });
     await expect(note).toBeVisible();
     const box = (await page.getByRole("textbox", { name: "New note" }).boundingBox())!;
-    const card = (await note.boundingBox())!;
-    expect(card.x).toBeGreaterThan(box.x + box.width);
+    // Asked again until it answers: the saved note takes the place of the one drawn while it was sent, and has no box in between.
+    await expect.poll(async () => (await note.boundingBox())?.x ?? 0).toBeGreaterThan(box.x + box.width);
   });
 });

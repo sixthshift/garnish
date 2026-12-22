@@ -86,7 +86,7 @@ ${boxes}
 </fieldset>
 <label class="field" for="pairingCode">Pairing code</label>
 <input id="pairingCode" class="code" name="pairingCode" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus aria-describedby="pairingHint">
-<p class="hint" id="pairingHint">In garnish, under Settings › MCP. It changes once this connection is allowed.</p>
+<p class="hint" id="pairingHint">In Garnish, under Settings › MCP. It changes once this connection is allowed.</p>
 <div class="actions">
 <button type="submit" name="decision" value="deny" formnovalidate>Deny</button>
 <button type="submit" name="decision" value="allow">Allow</button>
@@ -97,5 +97,5 @@ ${boxes}
 
 /** A request the consent page cannot honour, and cannot send back to the client either (an unknown client or address). */
 export function problemPage(message: string): string {
-  return page("Cannot connect", `<h1>Cannot connect to garnish</h1>\n<p>${escapeHtml(message)}</p>`);
+  return page("Cannot connect", `<h1>Cannot connect to Garnish</h1>\n<p>${escapeHtml(message)}</p>`);
 }

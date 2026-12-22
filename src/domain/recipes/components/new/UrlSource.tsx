@@ -34,7 +34,7 @@ export function UrlSource({ url, busy, error, onUrlChange, onFetch, onBack, onPa
             )}
             {onBookmark && (
               <Button type="button" variant="outline" intent="neutral" size="sm" disabled={busy} onClick={onBookmark}>
-                <span aria-hidden="true">🌿</span> Send it from your browser
+                Send it from your browser
               </Button>
             )}
           </span>

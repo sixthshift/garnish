@@ -1,5 +1,5 @@
 import { useTheme as usePaintedTheme } from "@sixthshift/design-system/hooks";
-import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
+import { Segmented } from "../../../../components/ui/Segmented";
 import { prefs, useTheme as useThemePref } from "../../../../lib/prefs";
 import { useSaved } from "./Saved";
 
@@ -16,18 +16,7 @@ export function ThemeToggle() {
     saved();
   };
 
-  return (
-    <ToggleGroup
-      type="single"
-      appearance="segmented"
-      variant="outline"
-      size="sm"
-      aria-label="Theme"
-      options={themeOptions}
-      value={theme}
-      onValueChange={choose}
-    />
-  );
+  return <Segmented label="Theme" options={themeOptions} value={theme} onChange={choose} />;
 }
 
 export const themeOptions = [

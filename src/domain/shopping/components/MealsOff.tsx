@@ -9,7 +9,10 @@ export type TakenOffMeal = { key: string; name: string; date: string | null; add
 export function PastMeals({ count, total, onTakeOff, disabled }: { count: number; total: number; onTakeOff: () => void; disabled: boolean }) {
   if (count === 0) return null;
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl bg-bg-brand-subtle px-4 py-2.5 text-fg-normal text-sm" data-testid="shopping-past">
+    <div
+      className="flex items-center justify-between gap-3 rounded-xl border border-border-normal px-4 py-2 text-fg-normal text-sm"
+      data-testid="shopping-past"
+    >
       <p>
         {count === total
           ? count === 1

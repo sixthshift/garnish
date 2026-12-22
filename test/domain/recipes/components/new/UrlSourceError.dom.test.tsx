@@ -29,7 +29,7 @@ test("the error offers paste, then the bookmark, in that order", async () => {
   await failedRead(true);
   const error = screen.getByTestId("import-error");
   const labels = Array.from(error.querySelectorAll("button")).map((button) => button.textContent?.trim());
-  expect(labels).toEqual(["Paste it instead", "🌿 Send it from your browser"]);
+  expect(labels).toEqual(["Paste it instead", "Send it from your browser"]);
 });
 
 test("Paste it instead opens the paste", async () => {

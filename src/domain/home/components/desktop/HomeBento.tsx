@@ -21,7 +21,7 @@ const RECENT_LIMIT = 3;
  * left out (nothing to try, next week already being planned) leaves no hole.
  * The week runs across the top; Tonight is the largest tile.
  */
-export function HomeBento({ today, monday, days, nextDays, toBuy, items, recipes, suggested = 0 }: HomeData) {
+export function HomeBento({ today, monday, days, nextDays, toBuy, items, packs, units, recipes, suggested = 0 }: HomeData) {
   const { title, tonight, recipe, planNow, next } = homeToday({ today, monday, days, nextDays, recipes });
   const planned = nightsPlanned(days);
   const summary = [title.date, `${planned} of 7 nights planned`, toBuy === null ? null : toBuy === 1 ? "1 thing to buy" : `${toBuy} things to buy`].filter(
@@ -37,7 +37,7 @@ export function HomeBento({ today, monday, days, nextDays, toBuy, items, recipes
       <div className="grid grid-flow-dense auto-rows-[118px] grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-4">
         <WeekRibbon days={days} today={today} />
         <TonightTile entry={tonight} totalTime={recipe?.totalTime ?? null} primary={!planNow && suggested === 0} />
-        <ShoppingTile items={items} />
+        <ShoppingTile items={items} packs={packs} units={units} />
         {planNow || suggested > 0 ? <PlanNextWeekTile monday={next} suggested={suggested} /> : <NextWeekTile monday={next} days={nextDays} />}
         <HaventMadeTile recipes={longestSinceMade(recipes, today, A_WHILE_LIMIT)} today={today} />
         <ToTryTile recipes={toTry(recipes, TO_TRY_LIMIT)} />

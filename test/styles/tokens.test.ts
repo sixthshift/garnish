@@ -68,6 +68,15 @@ function walkTsxFiles(dir: string): string[] {
   return found;
 }
 
+test("no corner is past the theme's scale: rounded-2xl is not a class here, and paints a square", () => {
+  const files = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? files(join(dir, entry.name)) : /\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : []
+    );
+  const past = files(join(root, "src")).filter((file) => /\brounded(?:-[a-z]{1,2})?-[2-9]xl\b/.test(readFileSync(file, "utf8")));
+  expect(past.map((file) => relative(root, file))).toEqual([]);
+});
+
 describe("tokenNames", () => {
   test("extracts --color-bg/fg/border- declarations without the --color- prefix", () => {
     const css = `:root {

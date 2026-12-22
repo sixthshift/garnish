@@ -30,7 +30,7 @@ async function mount(more: Partial<Parameters<typeof ShoppingListView>[0]> = {},
 }
 
 const cards = () => screen.getAllByRole("region").map((card) => card.getAttribute("aria-label"));
-const slice = (name: string) => screen.getByRole("button", { name });
+const slice = (name: string) => screen.getByRole("radio", { name });
 
 describe.each([
   ["a phone", 390],
@@ -95,7 +95,7 @@ describe.each([
 
   test("Meal and Day gather the same things into other cards", async () => {
     const { user } = await mount();
-    expect(slice("Aisle").getAttribute("aria-pressed")).toBe("true");
+    expect(slice("Aisle").getAttribute("aria-checked")).toBe("true");
     await user.click(slice("Meal"));
     expect(cards().filter((name) => name !== "Check the cupboard")).toEqual(["Lemon tart", "Roast chicken", "Not for a meal"]);
     expect(within(screen.getByRole("region", { name: "Lemon tart" })).getByTestId("shopping-row").textContent).toBe("Lemons2");

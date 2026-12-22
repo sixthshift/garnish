@@ -266,13 +266,25 @@ h1 {
 
   /* The selected Tab. The library fills it `--bg-brand-pressed`: dark teal in
      light and a bright cyan pill in dark, brand as emphasis on a control that
-     is not the page's action. It takes the one selected look every toggle and
-     the nav use (rule 5): the neutral solid fill, a selected ToggleGroup item's
-     since 0.13. The library's hovered cells point back at these, so hover
-     holds. */
+     is not the page's action. A tab says which view is up, so it takes the
+     switch's look (rule 5): raised on the list's tinted track. The library's
+     hovered cells point back at these, so hover holds. */
   .tabs-trigger[data-selected="true"] {
-    --tabs-trigger-bg: var(--bg-strong);
-    --tabs-trigger-fg: var(--fg-on-strong);
+    --tabs-trigger-bg: var(--bg-normal);
+    --tabs-trigger-fg: var(--fg-strong);
+  }
+
+  /* The chosen side of a switch (`Segmented`): raised on its track, as the
+     selected Tab above, not the solid fill of a filter or a place. */
+  .segmented .toggle-group-item[data-state="on"]:is([data-variant="ghost"]) {
+    --toggle-group-item-bg: var(--bg-normal);
+    --toggle-group-item-bg-hovered: var(--bg-normal);
+    --toggle-group-item-bg-pressed: var(--bg-normal);
+    --toggle-group-item-fg: var(--fg-strong);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+  .segmented .toggle-group-item[data-state="off"]:is([data-variant="ghost"]) {
+    --toggle-group-item-fg: var(--fg-subtle);
   }
 
   /* A pressed outline or ghost Toggle. The library still gives it the tint's

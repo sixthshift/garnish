@@ -100,7 +100,7 @@ export function AutoPlanPanel({ auto }: { auto: AutoPlan }) {
   return (
     <SettingsPanel
       title="Plan automatically"
-      lead="Once a week, garnish plans next week's empty nights by these rules and lets you know. Nothing goes on the plan until you add it in Plan the week."
+      lead="Once a week, Garnish plans next week's empty nights by these rules and lets you know. Nothing goes on the plan until you add it in Plan the week."
     >
       <SettingRow label="Plan next week on its own" description="A notification goes to every device with alerts on.">
         <Switch checked={auto.enabled} aria-label="Plan next week on its own" disabled={busy} onCheckedChange={(enabled) => void save({ enabled })} />

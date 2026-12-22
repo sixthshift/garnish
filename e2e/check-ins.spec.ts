@@ -78,5 +78,5 @@ test("a food whose check-in is due waits in the cupboard card, and having it lea
   // Stored: its clock has started.
   await open("/settings?section=foods");
   await page.getByRole("textbox", { name: "Search foods" }).fill(spice);
-  await expect(page.getByRole("button", { name: new RegExp(`^${spice}`) })).toContainText(/check in after 6 months · next \d+ \w+/);
+  await expect(page.getByRole("button", { name: new RegExp(`^${spice}`) })).toContainText(/check-in 6 months · next \d+ \w+/);
 });

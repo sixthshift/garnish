@@ -47,7 +47,7 @@ export function NextWeekTile({ monday, days }: { monday: string; days: readonly 
  */
 export function PlanNextWeekTile({ monday, suggested = 0 }: { monday: string; suggested?: number }) {
   return (
-    <section aria-labelledby="plan-now" className="row-span-2 flex min-w-0 flex-col justify-between gap-3 rounded-2xl bg-bg-brand p-5 text-fg-on-brand">
+    <section aria-labelledby="plan-now" className="row-span-2 flex min-w-0 flex-col justify-between gap-3 rounded-xl bg-bg-brand p-5 text-fg-on-brand">
       <div className="flex flex-col gap-1">
         <h2 id="plan-now" className="font-display text-xl font-semibold">
           {suggested > 0 ? "Next week is suggested" : "Next week isn't planned yet"}

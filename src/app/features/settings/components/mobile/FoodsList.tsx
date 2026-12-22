@@ -3,13 +3,12 @@ import { Button } from "@sixthshift/design-system/button";
 import { Heading } from "@sixthshift/design-system/heading";
 import { Muted } from "@sixthshift/design-system/muted";
 import { toast } from "@sixthshift/design-system/overlay";
-import { TextInput } from "@sixthshift/design-system/text-input";
+import { SearchInput } from "@sixthshift/design-system/search-input";
 import { Toggle } from "@sixthshift/design-system/toggle";
 import { cn } from "@sixthshift/design-system/utils";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { type PointerEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FoodThumb } from "../../../../../components/FoodThumb";
-import { PlusIcon } from "../../../../../components/ui/icons";
 import { Menu } from "../../../../../components/ui/Menu";
 import { SwipeRow } from "../../../../../components/ui/SwipeRow";
 import type { FoodLink } from "../../../../../domain/library/library";
@@ -157,26 +156,18 @@ export function FoodsList({ foods, usage, packs = [], links = [], aisles, units,
         <Toggle type="button" variant="outline" intent="neutral" size="sm" pressed={checkedInOnly} onPressedChange={setCheckedInOnly}>
           Check-ins
         </Toggle>
-        <Button
-          type="button"
-          variant="outline"
-          intent="neutral"
-          size="lg"
-          iconOnly
-          className="rounded-full"
-          aria-label="Add food"
-          onClick={() => actions.edit(NEW_FOOD)}
-        >
-          <PlusIcon />
+        <Button type="button" variant="solid" intent="brand" size="sm" aria-label="Add food" onClick={() => actions.edit(NEW_FOOD)}>
+          <span aria-hidden="true">+</span> Add
         </Button>
       </div>
 
       <div ref={bar} className="sticky top-0 z-content-sticky -mx-4 bg-bg-subtle px-4 pt-1.5 pb-2">
-        <TextInput
+        <SearchInput
           aria-label="Search foods"
           placeholder="Search foods and their other names"
+          clearLabel="Clear search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onValueChange={setQuery}
         />
         {held !== undefined && (
           <div aria-hidden="true" className="absolute inset-x-0 top-full bg-bg-subtle px-5 pt-2 pb-1 text-sm font-bold text-fg-brand" data-held-letter>
@@ -285,7 +276,7 @@ function FoodLine({
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate font-medium text-fg-strong">{food.name}</span>
             <span className="truncate text-sm text-fg-subtle">
-              {checkIn !== "" && <span className="font-medium text-fg-brand">{checkIn}</span>}
+              {checkIn !== "" && <span className="text-fg-normal">{checkIn}</span>}
               {checkIn !== "" && aliases !== "" && " · "}
               {aliases !== "" ? aliases : checkIn === "" && "—"}
             </span>

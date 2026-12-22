@@ -52,7 +52,7 @@ test("a dish's card holds its food, a swipe right puts a line in the trolley, an
   const heading = page.getByRole("region", { name: "Fruit & veg" }).getByRole("heading", { level: 2 });
   expect(await heading.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
 
-  await page.getByRole("button", { name: "Meal", exact: true }).click();
+  await page.getByRole("radio", { name: "Meal", exact: true }).click();
   const card = page.getByRole("region", { name });
   const head = card.getByRole("button", { name: new RegExp(`^${name}`) });
   if ((await head.getAttribute("aria-expanded")) === "false") await head.click();

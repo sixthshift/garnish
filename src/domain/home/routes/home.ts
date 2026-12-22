@@ -1,8 +1,10 @@
 import { createRoute, redirect } from "@tanstack/react-router";
+import { listFoodPacks } from "../../../api/rpc/foods";
 import { listPlanWeek } from "../../../api/rpc/plan";
 import { getPlanSuggestion } from "../../../api/rpc/planner";
 import { listRecipes } from "../../../api/rpc/recipes";
 import { listShoppingItems } from "../../../api/rpc/shopping";
+import { listUnits } from "../../../api/rpc/units";
 import { lazyPage } from "../../../lib/lazyPage";
 import { Route as rootRoute } from "../../../routes/root";
 import { nextMonday, todayIso, weekMonday } from "../../plan/plan";
@@ -25,13 +27,15 @@ export const homeRoute = createRoute({
   loader: async (): Promise<HomeData> => {
     const today = todayIso();
     const monday = weekMonday(undefined, today);
-    const [days, nextDays, items, recipes, suggestion] = await Promise.all([
+    const [days, nextDays, items, recipes, suggestion, packs, units] = await Promise.all([
       listPlanWeek({ data: { monday } }),
       listPlanWeek({ data: { monday: nextMonday(monday) } }),
       listShoppingItems().catch(() => null),
       listRecipes({ data: { sort: "created", dir: "desc" } }),
       // A week planned on its own, waiting to be added; Home still draws without it.
       getPlanSuggestion({ data: { monday: nextMonday(monday), today } }).catch(() => null),
+      listFoodPacks().catch(() => []),
+      listUnits({ data: {} }).catch(() => []),
     ]);
     return {
       today,
@@ -40,6 +44,8 @@ export const homeRoute = createRoute({
       nextDays,
       toBuy: items === null ? null : shoppingState(items).buy.length,
       items,
+      packs,
+      units,
       recipes,
       suggested: suggestion?.nights.length ?? 0,
     };

@@ -1,20 +1,15 @@
-import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { GridIcon, ListIcon } from "../../../../components/ui/icons";
-import { useViewMode, type ViewMode } from "../../../../lib/prefs";
+import { Segmented } from "../../../../components/ui/Segmented";
+import { useViewMode } from "../../../../lib/prefs";
 
 export function ViewModeToggle() {
   const [mode, setMode] = useViewMode();
   return (
-    <ToggleGroup
-      type="single"
-      appearance="separate"
-      variant="outline"
-      intent="neutral"
-      size="sm"
+    <Segmented
+      label="View"
       iconOnly
-      aria-label="View"
       value={mode}
-      onValueChange={(value) => setMode(value as ViewMode)}
+      onChange={setMode}
       options={[
         { value: "grid", label: <GridIcon />, ariaLabel: "Grid view" },
         { value: "list", label: <ListIcon />, ariaLabel: "List view" },

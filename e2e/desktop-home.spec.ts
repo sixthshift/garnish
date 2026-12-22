@@ -38,12 +38,12 @@ test("a line ticked from the shopping tile is ticked on the list", async ({ page
   await expect(page.getByRole("checkbox", { name: line })).toBeVisible();
 
   await open("/");
-  const ring = page.getByRole("img", { name: /of \d+ ticked$/ });
+  const ring = page.getByRole("img", { name: /of \d+ in the trolley$/ });
   const [ticked, total] = ((await ring.getAttribute("aria-label")) ?? "").match(/\d+/g)?.map(Number) ?? [];
   const first = page.locator("section").filter({ has: ring }).getByRole("checkbox").first();
   const label = (await first.getAttribute("aria-label")) ?? "";
   await first.click();
-  await expect(page.getByRole("img", { name: `${(ticked ?? 0) + 1} of ${total} ticked` })).toBeVisible();
+  await expect(page.getByRole("img", { name: `${(ticked ?? 0) + 1} of ${total} in the trolley` })).toBeVisible();
 
   await open("/shopping");
   // A desktop's list keeps what is ticked in the trolley.

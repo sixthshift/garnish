@@ -130,7 +130,7 @@ export function SourceChooser({ onChoose, onReadUrl, disabled, aiAvailable = fal
           <div className="flex flex-wrap items-center gap-x-1 text-sm">
             <Muted as="span">Site blocks the import?</Muted>
             <Button type="button" variant="ghost" intent="neutral" size="sm" disabled={disabled} data-source="browser" onClick={() => onChoose("browser")}>
-              <span aria-hidden="true">🌿</span> Send it from your browser
+              Send it from your browser
               {chevron}
             </Button>
           </div>

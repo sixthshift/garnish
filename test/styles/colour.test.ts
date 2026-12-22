@@ -65,8 +65,8 @@ test("a neutral soft Badge is filled one step past the page, once, in the theme"
   expect(src("app/features/settings/pages/SettingsPage.tsx")).not.toContain("--badge-bg");
 });
 
-test("the selected Tab and a pressed Toggle take the neutral solid fill, in the theme", () => {
-  expect(theme).toMatch(/\.tabs-trigger\[data-selected="true"\] \{\s*--tabs-trigger-bg: var\(--bg-strong\);\s*--tabs-trigger-fg: var\(--fg-on-strong\);/);
+test("the selected Tab is raised on its track as a switch is, and a pressed Toggle takes the neutral solid fill, in the theme", () => {
+  expect(theme).toMatch(/\.tabs-trigger\[data-selected="true"\] \{\s*--tabs-trigger-bg: var\(--bg-normal\);\s*--tabs-trigger-fg: var\(--fg-strong\);/);
   expect(theme).toMatch(/\.toggle\[data-state="on"\]:is\(\[data-variant="outline"\], \[data-variant="ghost"\]\) \{\s*--toggle-bg: var\(--intent-solid-bg\);/);
 });
 
@@ -77,6 +77,7 @@ test("the Style space's chosen version takes the neutral solid fill on its headi
   expect(compare).not.toContain('"solid"');
 });
 
-test("every segmented toggle is outline, so selected reads one way", () => {
-  expect(src("app/features/settings/components/ThemeToggle.tsx")).toMatch(/appearance="segmented"\s+variant="outline"/);
+test("every switch between views is the one Segmented, so the chosen side reads one way", () => {
+  const joined = tsxFiles().filter((file) => /appearance="segmented"/.test(src(file)));
+  expect(joined).toEqual([]);
 });

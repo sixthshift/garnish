@@ -69,8 +69,8 @@ function unmatchedLines(recipe: McpRecipe): { id: string; text: string }[] {
 function startStyling(id: string, ai: AiClient): string {
   const refused = cannotStyle(ai);
   if (refused !== null) return `Not put in the house style: ${refused}`;
-  if (styleInBackground(id, ai) === "running") return "garnish is already putting it in the house style.";
-  return "garnish is putting it in the house style now, in the background; it takes a minute or two. The author's version is kept, and the recipe's Style page goes back to it. If the rewrite would lose anything the recipe says, it is kept as it is.";
+  if (styleInBackground(id, ai) === "running") return "Garnish is already putting it in the house style.";
+  return "Garnish is putting it in the house style now, in the background; it takes a minute or two. The author's version is kept, and the recipe's Style page goes back to it. If the rewrite would lose anything the recipe says, it is kept as it is.";
 }
 
 /**

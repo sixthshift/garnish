@@ -191,9 +191,7 @@ test("the sheet sets how long the list assumes a food is in the house, and says 
   await user.click(within(checkIn).getByRole("button", { name: "6 months" }));
   expect(rpc.updateFood).toHaveBeenLastCalledWith({ data: { id: "food-flour", checkIn: "6m" } });
   await waitFor(() => expect(within(sheet).getByTestId("food-check-in-status").textContent).toBe("Starts when it is next ticked off the shopping list."));
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: /^flour/, hidden: true }).textContent).toContain("check in after 6 months · starts when next bought")
-  );
+  await waitFor(() => expect(screen.getByRole("button", { name: /^flour/, hidden: true }).textContent).toContain("check-in 6 months"));
 
   await user.click(within(sheet).getByRole("button", { name: "I have this now" }));
   const sent = rpc.updateFood.mock.lastCall![0].data as { id: string; lastGotAt?: string };
