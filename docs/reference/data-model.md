@@ -25,7 +25,7 @@ timeline_event      id, recipe_id, occurred_on, message, image?, servings?, crea
 cook_session        id, recipe_id, servings?, choices?, adjustments, notes, messages,
                     started_at, updated_at
 
-food                id, name, plural_name?, aliases, aisle_id?, recipe_id?, check_in?, last_got_at?
+food                id, name, plural_name?, aliases, aisle_id?, recipe_id?, check_in?, last_got_at?, image?
 food_conversion     id, food_id, unit_id, quantity, to_unit_id, to_quantity
 food_pack           id, food_id, quantity, unit_id?, name
 food_library        food_id, entry?
@@ -98,6 +98,7 @@ The document the API reads and writes (`src/domain/recipes/recipe/recipe.ts`: `r
 - `timeline_event` is one logged cook: `occurred_on` is a calendar date (`YYYY-MM-DD`), `message` a comment, `image` an optional photo file name. Creating or deleting an event sets `recipe.last_made` to midnight UTC of the latest `occurred_on`, or null. Events are listed by `occurred_on DESC, created_at DESC`.
 - `food.check_in` is how long the shopping list assumes the food is in the house after `food.last_got_at`: `2w`, `1m`, `3m`, `6m`, `never`, or NULL for a food listed every time. `never` is what Mealie's `onHand` says. `last_got_at` is a UTC timestamp, set by a tick on the shopping list or by **I have this now**; the next check-in is worked out from the two and stored nowhere.
 - `shopping_item.assumed` marks a ticked line the list leaves out because its food is assumed to be in the house. `shopping_item.got_before` is a tick's undo: the food's `last_got_at` from before the tick, `''` for none, NULL when the tick stamped nothing. `shopping_item.wanted` says the household is out of it, so a food with a check-in is one to buy rather than one to look in the cupboard for.
+- `food.image` is a file name under `images/foods/`, as `recipe.image` is under `images/`. The starter foods' pictures are copied there under each food's own id, so a household's photo replaces one the same way.
 - `food_pack.name` is what a shop calls a size, singular ("head", "bunch"). Empty says it by its amount.
 
 ### Facets

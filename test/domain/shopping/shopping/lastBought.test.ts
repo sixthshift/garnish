@@ -11,6 +11,7 @@ const food = (checkIn: "6m" | "never" | null, lastGotAt: string | null) => ({
   recipeId: null,
   checkIn,
   lastGotAt,
+  image: null,
   conversions: [],
 });
 const note = (lastGotAt: string | null, checkIn: "6m" | "never" | null = "6m", ticked = false) =>

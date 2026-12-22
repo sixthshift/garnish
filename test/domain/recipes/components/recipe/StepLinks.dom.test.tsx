@@ -15,7 +15,7 @@ const row = (id: string, name: string): Ingredient => ({
   quantity: 1,
   quantityMax: null,
   unit: null,
-  food: { id: `food-${id}`, name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null, conversions: [] },
+  food: { id: `food-${id}`, name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] },
   note: "",
   originalText: "",
   fixed: false,

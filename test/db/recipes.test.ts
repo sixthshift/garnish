@@ -60,6 +60,7 @@ const butter = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const spaghetti = {
@@ -71,6 +72,7 @@ const spaghetti = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const weeknight = { id: ids.weeknight, name: "Weeknight", slug: "weeknight" };

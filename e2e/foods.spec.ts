@@ -126,3 +126,16 @@ test("Settings › Foods: a rename onto another food's name offers the merge, an
   await page.goBack();
   await expect.poll(() => page.url()).not.toBe(url);
 });
+
+test("Settings › Foods: a starter food has a picture, which loads, and can be taken off", async ({ page, open }) => {
+  await open("/settings?section=foods");
+  await page.getByRole("textbox", { name: "Search foods" }).fill("galangal");
+  await page.getByRole("button", { name: /^galangal/ }).click();
+  const sheet = page.getByRole("dialog", { name: "galangal" });
+  const picture = sheet.getByRole("img", { name: "galangal" });
+  await expect(picture).toBeVisible();
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(384);
+  await sheet.getByRole("button", { name: "Remove picture" }).click();
+  await expect(picture).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: "Add a picture" })).toBeVisible();
+});

@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { RecipeLink } from "../../../components/recipe/RecipeLink";
 import { Chevron } from "../../../components/ui/icons";
 import { SwipeRow } from "../../../components/ui/SwipeRow";
+import { foodImageUrl } from "../../../lib/images";
 import { dayLabel } from "../../plan/plan";
 import { entryLabel, entryMeals, entryName, lastBoughtNote, type ShoppingEntry } from "../shopping";
 import type { RowActions } from "./rowActions";
@@ -12,7 +13,7 @@ import type { RowActions } from "./rowActions";
 /**
  * One thing to pick up: a box, its name and how much, on one line. The name
  * ticks it as the box does, and on a phone so does a swipe right; the amount
- * opens what is behind it, the dishes that asked and how much each wants, and
+ * opens what is behind it: what the food looks like, the dishes that asked and how much each wants, and
  * the way to take it off the list. In a dinner's card the amount is that
  * dinner's own share, and what is behind it says what to buy in all.
  */
@@ -39,6 +40,7 @@ export function ShoppingRow({
   const name = entryName(entry);
   const meals = entryMeals(entry, units);
   const lastBought = lastBoughtNote(entry.items[0]!, now);
+  const picture = foodImageUrl(entry.food?.image);
 
   const row = (
     <div className={cn("flex items-stretch bg-bg-normal", big ? "min-h-12" : "min-h-10")}>
@@ -86,6 +88,15 @@ export function ShoppingRow({
       {big ? <SwipeRow right={{ label: "In the trolley", tone: "go", onSwipe: () => onTick(ids, true) }}>{row}</SwipeRow> : row}
       {open && (
         <div id={detail} className={cn("flex flex-col gap-2 pb-3 text-sm", big ? "pl-9.5" : "pl-7")} data-testid="shopping-detail">
+          {picture !== null && (
+            // What to look for on the shelf. White behind it in dark too: the pictures are cut out on white.
+            <img
+              src={picture}
+              alt={entry.food?.name ?? ""}
+              className="size-36 rounded-xl border border-border-subtle bg-white object-cover"
+              data-testid="shopping-picture"
+            />
+          )}
           {meals.length > 0 && (
             <ul className="flex flex-col gap-1">
               {meals.map((meal) => (

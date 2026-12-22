@@ -26,6 +26,7 @@ test("create applies defaults and list returns by name", () => {
     recipeId: null,
     checkIn: null,
     lastGotAt: null,
+    image: null,
     conversions: [],
   });
 

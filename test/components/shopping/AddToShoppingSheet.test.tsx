@@ -18,6 +18,7 @@ const food = (name: string, onHand = false, recipeId: string | null = null): Foo
   recipeId,
   checkIn: onHand ? "never" : null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 });
 

@@ -33,6 +33,7 @@ const butter: Food = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 

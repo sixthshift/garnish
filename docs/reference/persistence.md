@@ -6,7 +6,7 @@ Where Garnish keeps its data, how the database is built and seeded, and what the
 
 ### Data directory
 
-- `DATA_DIR` (default `./data`, `/data` in the image) holds `garnish.db` with its `-wal` and `-shm` sidecars, `images/` (with `images/steps/` and `images/timeline/`) and `backups/`. The server creates `DATA_DIR` on its start if it's missing. `images/` and `backups/` are created on first write.
+- `DATA_DIR` (default `./data`, `/data` in the image) holds `garnish.db` with its `-wal` and `-shm` sidecars, `images/` (with `images/steps/`, `images/timeline/` and `images/foods/`) and `backups/`. The server creates `DATA_DIR` on its start if it's missing. `images/` and `backups/` are created on first write.
 - The database is the only store. A backup and a restore move all of it. An export moves one recipe ([Backup and restore](backup.md)).
 - `bun run backup` writes `DATA_DIR/backups/garnish-backup-YYYYMMDD-HHmmss.zip` (UTC). `bun run restore <zip>` replaces the household with one, first keeping the database as `backups/garnish-pre-restore-YYYYMMDD-HHmmss.db` (a `VACUUM INTO` copy). The files Garnish writes into `backups/` itself are pruned to fixed counts, and the household's own never are ([Backup and restore](backup.md)).
 
@@ -35,6 +35,7 @@ Where Garnish keeps its data, how the database is built and seeded, and what the
 | `starter-packs-1` | `src/db/seed/packs.ts` | Pack sizes for some starter foods, only for a food still named as seeded and with no sizes of its own |
 | `starter-check-ins-1` | `src/db/seed/checkIns.ts` | A check-in for the starter foods where one pack plainly covers many recipes, only for a food still named as seeded and with no check-in of its own |
 | `starter-packs-2` | `src/db/seed/packNames.ts` | Sizes a shop has a word for (a head of garlic, a bunch of mint), only for a food still named as seeded and with no sizes of its own |
+| `starter-food-pictures-1` | `src/db/seed/starterPictures.ts`, `foodPictures.ts`, `pictures/` | A picture for 621 starter foods, copied to `images/foods/`, only for a food still named as seeded and with none of its own. Run after `seed()`, since it needs the data directory. The build copies the files to `.output/server/food-pictures`, where the image finds them. If they're missing the server still starts, records a Diagnostics warning, and tries again next time |
 
 - Starter food names are the Australian shelf's (caster sugar, capsicum, coriander, prawn), and aliases carry the US and UK words, other spellings and plurals. A compound is a food of its own whenever its head is one (lemon juice beside lemon), because the matcher keeps the longest name a line starts with. How a line is read against them is [Ingredient lines](recipes.md#ingredient-lines).
 - Locale: metric, en-AU spelling. Imperial units are available, never the default.

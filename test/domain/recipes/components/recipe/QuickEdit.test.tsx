@@ -37,6 +37,7 @@ const flour = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const sugar = {
@@ -48,6 +49,7 @@ const sugar = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 

@@ -4,12 +4,13 @@ import type { ImageKind } from "../../../app/features/settings/model/backup";
 import { lazy } from "../../../lib/lazy";
 import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
+import { food } from "../food/schema";
 import { recipe, step } from "../recipe/schema";
 import { timelineEvent } from "../timeline/schema";
 
 /**
  * Which rows name a stored image. A photo file is owned by no one table: a
- * recipe, a step or a cook-log entry points at it by name, and a file goes
+ * recipe, a step, a food or a cook-log entry points at it by name, and a file goes
  * from the disk only once nothing points at it any more. No tables of its own.
  */
 export function imageRepository(db: Database) {
@@ -23,6 +24,8 @@ export function imageRepository(db: Database) {
           return dz.select({ id: recipe.id }).from(recipe).where(eq(recipe.image, file)).limit(1).all().length > 0;
         case "step":
           return dz.select({ id: step.id }).from(step).where(eq(step.image, file)).limit(1).all().length > 0;
+        case "food":
+          return dz.select({ id: food.id }).from(food).where(eq(food.image, file)).limit(1).all().length > 0;
         case "timeline":
           return dz.select({ id: timelineEvent.id }).from(timelineEvent).where(eq(timelineEvent.image, file)).limit(1).all().length > 0;
       }

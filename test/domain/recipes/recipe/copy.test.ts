@@ -13,6 +13,7 @@ const food = (name: string, pluralName: string | null = null) => ({
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 });
 

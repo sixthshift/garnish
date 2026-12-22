@@ -35,6 +35,7 @@ const flour = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const vanilla = {
@@ -46,6 +47,7 @@ const vanilla = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const salt = {
@@ -57,6 +59,7 @@ const salt = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 

@@ -34,6 +34,8 @@ const FoodFields = z.object({
   checkIn: checkInSchema.nullable(),
   /** When the food was last got: set from Settings › Foods' "I have this now"; a tick on the shopping list sets it server-side. */
   lastGotAt: z.iso.datetime().nullable(),
+  /** Null takes the picture off; putting one on is an upload (`/api/foods/:id/image`). */
+  image: z.null(),
   conversions: z.array(FoodConversionInput),
 });
 export const FoodCreate = FoodFields.partial().extend({ name: Name });
@@ -144,6 +146,8 @@ export const foodSchema = z.object({
   checkIn: checkInSchema.nullable().default(null),
   /** When the food was last ticked off the list, or said to be in the house; null until it is. */
   lastGotAt: z.iso.datetime().nullable().default(null),
+  /** What the food looks like: a stored file name, served from `/api/images/foods/`. */
+  image: z.string().nullable().default(null),
   conversions: z.array(foodConversionSchema).default([]),
 });
 
@@ -191,6 +195,7 @@ export type FoodRow = {
   recipeId: string | null;
   checkIn: CheckIn | null;
   lastGotAt: string | null;
+  image: string | null;
   /** "1 cup of flour is 125 g". Empty for most foods. */
   conversions: FoodConversion[];
 };

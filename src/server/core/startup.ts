@@ -3,6 +3,8 @@
 // Tried at load and again on a later request when it failed (`createBooter`), so a failure is not
 // sticky; the health route reports it.
 import backups from "../../db/models/backup/repo";
+import { giveStarterPictures } from "../../db/seed/starterPictures";
+import { messageFrom } from "../../lib/errors";
 import { generationOfSnapshot, sweepRestores } from "../backup/restore";
 import { autoPlanner } from "../plan/autoPlanner";
 import { alarms } from "../push/alarms";
@@ -28,6 +30,12 @@ export const startup = createBooter(() => {
             : "A restore was interrupted before it replaced the data: the photos from before it were put back",
       detail: { ...swept },
     });
+  }
+  // After the restore is put right, since it moves `images/`. A missing picture never stops the server.
+  try {
+    giveStarterPictures(getDb(), dataDir);
+  } catch (error) {
+    diagnostics.record({ source: "server", level: "warning", name: "food-pictures", message: `The starter foods have no pictures: ${messageFrom(error)}` });
   }
   // Timer alarms set before a restart still fire.
   alarms.arm();

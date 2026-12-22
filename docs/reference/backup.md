@@ -51,7 +51,7 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
   units:  { id, name, pluralName, abbreviation, useAbbreviation, fraction, portion,
             standardQuantity, standardUnitId }[],               // standardUnitId → units
   tags:   { id, name, slug }[],
-  foods:  { id, name, pluralName, aliases: string[], aisleId, recipeId, checkIn, lastGotAt,
+  foods:  { id, name, pluralName, aliases: string[], aisleId, recipeId, checkIn, lastGotAt, image,
             conversions: { id, unitId, quantity, toUnitId, toQuantity }[],
             packs: { id, quantity, unitId, name }[],
             library: { entry } | null }[],                      // aisleId → aisles, recipeId → recipes

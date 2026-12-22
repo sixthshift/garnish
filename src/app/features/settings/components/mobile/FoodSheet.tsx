@@ -13,6 +13,7 @@ import type { Aisle, FoodRow } from "../../../../../domain/recipes/reference";
 import { recipeImageUrl } from "../../../../../lib/images";
 import { CheckInField } from "../food/CheckInField";
 import { FoodLibraryLink } from "../food/FoodLibraryLink";
+import { FoodPicture } from "../food/FoodPicture";
 import { useFoodUsage } from "../food/useFoodUsage";
 
 /** What a tap in the sheet saves at once. */
@@ -63,6 +64,8 @@ export function FoodSheet({ food, link, aisles, usage, onPatch, onClose, onEditA
     <Modal size="md" closable onOpenChange={(open) => !open && onClose()}>
       <ModalHeader>{food.name}</ModalHeader>
       <ModalBody className="flex flex-col gap-5">
+        <FoodPicture food={food} />
+
         <Field label="Also called">
           <div className="flex flex-wrap items-center gap-1.5" data-testid="food-aliases">
             {food.aliases.map((alias) => (

@@ -2,6 +2,7 @@ import { ensureDataDir } from "../../server/core/boot";
 import { databasePath, openDatabase } from "../connection/open";
 import { migrate } from "../migrations/migrate";
 import { seed } from "../seed/seed";
+import { giveStarterPictures } from "../seed/starterPictures";
 import { applyDevData } from "./apply";
 import { wipeDataDir } from "./wipe";
 
@@ -31,6 +32,8 @@ if (import.meta.main) {
     // The production seed, on purpose: dev looks at the reference data a real install has.
     const { units, foods } = seed(db);
     console.log(`${path}: migrated, seeded ${units.length} units and ${foods.length} starter foods`);
+
+    console.log(`${path}: gave ${giveStarterPictures(db, dir)} starter foods a picture`);
 
     const { created, images, planned } = await applyDevData(db);
     console.log(`${path}: created ${created} recipes (${images} photos) and ${planned} plan entries around today`);

@@ -31,6 +31,7 @@ const flour: FoodRow = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 

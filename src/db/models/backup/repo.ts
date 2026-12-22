@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { asc, count, eq, isNotNull, max, sql } from "drizzle-orm";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { Backup, BackupCounts, BackupRecipe } from "../../../app/features/settings/model/backup";
-import { backupFileName, imageFileOf, imagePath } from "../../../app/features/settings/model/backup";
+import { backupFileName, type ImageKind, imageFileOf, imagePath } from "../../../app/features/settings/model/backup";
 import { lazy } from "../../../lib/lazy";
 import { uniqueBackupPath } from "../../../server/core/backups";
 import { getDb } from "../../../server/core/db";
@@ -120,7 +120,7 @@ export function backupRepository(db: Database) {
   }
 
   /** The stored file name a backup path names; the schema has already held it to its folder. */
-  const fileOf = (kind: "recipe" | "step" | "timeline", path: string | null): string | null => (path === null ? null : imageFileOf(kind, path));
+  const fileOf = (kind: ImageKind, path: string | null): string | null => (path === null ? null : imageFileOf(kind, path));
 
   /**
    * Empty every household table. Children first, so no cascade is relied on.
@@ -224,6 +224,7 @@ export function backupRepository(db: Database) {
             recipeId: row.recipeId,
             checkIn: row.checkIn,
             lastGotAt: row.lastGotAt,
+            image: imagePath("food", row.image),
             conversions: (conversions.get(row.id) ?? []).map((c) => ({
               id: c.id,
               unitId: c.unitId,
@@ -327,7 +328,8 @@ export function backupRepository(db: Database) {
       const images =
         (dz.select({ n: count() }).from(recipe).where(isNotNull(recipe.image)).get()?.n ?? 0) +
         (dz.select({ n: count() }).from(step).where(isNotNull(step.image)).get()?.n ?? 0) +
-        (dz.select({ n: count() }).from(timelineEvent).where(isNotNull(timelineEvent.image)).get()?.n ?? 0);
+        (dz.select({ n: count() }).from(timelineEvent).where(isNotNull(timelineEvent.image)).get()?.n ?? 0) +
+        (dz.select({ n: count() }).from(food).where(isNotNull(food.image)).get()?.n ?? 0);
       return {
         recipes: rows(recipe),
         foods: rows(food),
@@ -363,7 +365,7 @@ export function backupRepository(db: Database) {
         for (const { conversions, packs, library, recipeId: _, skipShopping, ...row } of body.foods) {
           // On hand, as a backup from before check-ins said it, is the `never` check-in.
           tx.insert(food)
-            .values({ ...row, checkIn: row.checkIn ?? (skipShopping ? "never" : null) })
+            .values({ ...row, image: fileOf("food", row.image), checkIn: row.checkIn ?? (skipShopping ? "never" : null) })
             .run();
           if (library) tx.insert(foodLibrary).values({ foodId: row.id, entry: library.entry }).run();
           for (const p of packs)

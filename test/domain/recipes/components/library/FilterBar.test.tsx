@@ -19,6 +19,7 @@ const flour = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const butter = {
@@ -30,6 +31,7 @@ const butter = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 

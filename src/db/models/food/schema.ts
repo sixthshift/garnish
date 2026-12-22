@@ -20,6 +20,8 @@ export const food = sqliteTable(
     checkIn: text("check_in").$type<CheckIn>(),
     /** When the food was last ticked off the shopping list or said to be in the house; NULL until it is. */
     lastGotAt: text("last_got_at"),
+    /** File name under `data/images/foods/`, or NULL for a food with no picture. */
+    image: text("image"),
   },
   (t) => [
     index("food_aisle_id").on(t.aisleId),

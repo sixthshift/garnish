@@ -29,6 +29,7 @@ const food = (n: number, name: string): Food => ({
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 });
 const unit = (n: number, name: string): Unit => ({

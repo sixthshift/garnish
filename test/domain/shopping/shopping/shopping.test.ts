@@ -129,6 +129,7 @@ const flour = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const butter = {
@@ -140,6 +141,7 @@ const butter = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const garlic = {
@@ -151,6 +153,7 @@ const garlic = {
   recipeId: null,
   checkIn: "never" as const,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const bayLeaf = {
@@ -162,6 +165,7 @@ const bayLeaf = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 
@@ -430,6 +434,7 @@ const pastry = {
   recipeId: CHILD_ID,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 

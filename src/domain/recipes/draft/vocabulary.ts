@@ -97,6 +97,7 @@ export function foodReference(source: FoodRow | { name: string }): Food {
       recipeId: source.recipeId,
       checkIn: source.checkIn,
       lastGotAt: source.lastGotAt,
+      image: source.image,
       conversions: [],
     };
   }
@@ -109,6 +110,7 @@ export function foodReference(source: FoodRow | { name: string }): Food {
     recipeId: null,
     checkIn: null,
     lastGotAt: null,
+    image: null,
     conversions: [],
   };
 }

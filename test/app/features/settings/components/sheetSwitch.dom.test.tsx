@@ -33,6 +33,7 @@ const food = (id: string, name: string): FoodRow => ({
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 });
 

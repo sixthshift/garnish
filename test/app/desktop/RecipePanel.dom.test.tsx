@@ -21,6 +21,7 @@ const flourFood = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 const flour = { id: "ing-flour", quantity: 200, quantityMax: null, unit: null, food: flourFood, note: "", originalText: "", fixed: false, alternatives: [] };

@@ -5,6 +5,7 @@ import { FoodCreate, FoodMerge, FoodPacks, FoodUpdate, IdInput, ListQuery, Recip
 import { foodNameOf } from "../../lib/names";
 import { required } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
+import { releaseImages } from "../../server/core/imageRefs";
 
 export const listFoods = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
@@ -29,7 +30,12 @@ export const createFood = createServerFn({ method: "POST" })
 export const updateFood = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(FoodUpdate)
-  .handler(async ({ data: { id, ...patch } }) => required(foods.update(id, patch), "food", id));
+  .handler(async ({ data: { id, ...patch } }) => {
+    const before = foods.get(id)?.image ?? null;
+    const food = required(foods.update(id, patch), "food", id);
+    if (before !== null && food.image === null) releaseImages([{ kind: "food", file: before }]);
+    return food;
+  });
 
 /** Every size every food is sold in: what the shopping list rounds a line up to. */
 export const listFoodPacks = createServerFn({ method: "GET" })
@@ -49,6 +55,7 @@ export const deleteFood = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const food = required(foods.get(data.id), "food", data.id);
     foods.remove(data.id);
+    if (food.image !== null) releaseImages([{ kind: "food", file: food.image }]);
     return food;
   });
 
@@ -84,7 +91,10 @@ export const mergeFood = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(FoodMerge)
   .handler(async ({ data: { sourceId, targetId } }) => {
-    required(foods.get(sourceId), "food", sourceId);
+    const source = required(foods.get(sourceId), "food", sourceId);
     required(foods.get(targetId), "food", targetId);
-    return required(foods.merge(sourceId, targetId), "food", targetId);
+    const merged = required(foods.merge(sourceId, targetId), "food", targetId);
+    // Kept when the target took it over: a file goes only once no row names it.
+    if (source.image !== null) releaseImages([{ kind: "food", file: source.image }]);
+    return merged;
   });

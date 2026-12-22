@@ -49,6 +49,7 @@ export function foodRef(name: string): Food {
     recipeId: null,
     checkIn: known.onHand ? "never" : null,
     lastGotAt: null,
+    image: null,
     conversions: [],
   };
 }

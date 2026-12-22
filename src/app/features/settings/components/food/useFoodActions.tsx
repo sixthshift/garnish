@@ -24,6 +24,7 @@ export const NEW_FOOD: FoodRow = {
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 };
 

@@ -54,6 +54,7 @@ const food = (id: string, name: string, pluralName: string | null = null): FoodR
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 });
 const teaspoon: Unit = {

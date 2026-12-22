@@ -127,6 +127,7 @@ export function foodRepository(db: Database) {
           recipeId: input.recipeId ?? null,
           checkIn: input.checkIn ?? null,
           lastGotAt: input.lastGotAt ?? null,
+          image: input.image ?? null,
         })
         .run();
       if (input.conversions?.length) writeConversions(id, input.conversions);
@@ -214,6 +215,9 @@ export function foodRepository(db: Database) {
       });
       return get(id);
     },
+
+    /** Point the food at a stored picture. False when `id` is unknown. */
+    setImage: (id: string, image: string): boolean => dz.update(food).set({ image }).where(eq(food.id, id)).returning({ id: food.id }).all().length > 0,
 
     /** This food's conversions, replaced wholesale. Null when `id` is unknown. */
     setConversions(id: string, next: readonly FoodConversionInput[]): Food | null {
@@ -320,7 +324,11 @@ export function foodRepository(db: Database) {
             )
             .run();
         tx.delete(food).where(eq(food.id, sourceId)).run();
-        tx.update(food).set({ aliases }).where(eq(food.id, targetId)).run();
+        // A food with no picture takes the one its duplicate had.
+        tx.update(food)
+          .set({ aliases, image: target.image ?? source.image })
+          .where(eq(food.id, targetId))
+          .run();
       });
       return get(targetId);
     },

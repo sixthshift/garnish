@@ -28,6 +28,7 @@ const food = (id: string, name: string) => ({
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 });
 

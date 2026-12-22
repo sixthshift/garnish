@@ -69,6 +69,7 @@ export function sampleBackup(): Backup {
         recipeId: null,
         checkIn: null,
         lastGotAt: null,
+        image: null,
         conversions: [{ id: IDS.conversion, unitId: IDS.kilogram, quantity: 1, toUnitId: IDS.gram, toQuantity: 1000 }],
         packs: [{ id: IDS.pack, quantity: 250, unitId: IDS.gram, name: "block" }],
         // Linked to the library by hand.
@@ -83,6 +84,7 @@ export function sampleBackup(): Backup {
         recipeId: IDS.recipe,
         checkIn: null,
         lastGotAt: null,
+        image: null,
         conversions: [],
         packs: [],
         // Kept out of the library by hand.

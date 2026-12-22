@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { ImageKind } from "../../app/features/settings/model/backup";
+import foods from "../../db/models/food/repo";
 import images from "../../db/models/image/repo";
 import recipes from "../../db/models/recipe/repo";
 import timeline from "../../db/models/timeline/repo";
@@ -130,8 +131,18 @@ export function handleUploadTimelineImage(request: Request, eventId: string): Pr
   });
 }
 
+/** POST /api/foods/:id/image — a food's picture. */
+export function handleUploadFoodImage(request: Request, foodId: string): Promise<Response> {
+  return upload(request, "food", foodId, {
+    what: `food ${foodId}`,
+    exists: () => Boolean(foods.get(foodId)),
+    current: () => foods.get(foodId)?.image ?? null,
+    setImage: (image) => foods.setImage(foodId, image),
+  });
+}
+
 /**
- * GET /api/images/[steps/|timeline/]:file — a stored `kind` image. 400 when
+ * GET /api/images/[steps/|timeline/|foods/]:file — a stored `kind` image. 400 when
  * the name is not one this server writes (so `..` and separators never reach
  * the filesystem), 404 when the file is absent. A replaced image keeps its
  * URL, so the browser revalidates every time; the ETag (size and modified

@@ -12,6 +12,7 @@ import type { RecipeSummary } from "../../../../../domain/recipes/recipe";
 import type { Aisle, FoodPack, FoodRow, Unit } from "../../../../../domain/recipes/reference";
 import { CheckInField } from "../food/CheckInField";
 import { FoodLibraryLink } from "../food/FoodLibraryLink";
+import { FoodPicture } from "../food/FoodPicture";
 import { useFoodUsage } from "../food/useFoodUsage";
 import { conversionsText, packsText, parseAliasList } from "./foodGrid";
 
@@ -79,6 +80,8 @@ export function FoodDetails({ food, aisles, units, packs, link, recipes, usage, 
           ×
         </Button>
       </div>
+
+      <FoodPicture key={food.id} food={food} />
 
       <Field label="Also called">
         <div className="flex flex-wrap items-center gap-1.5" data-testid="food-aliases">

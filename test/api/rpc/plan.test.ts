@@ -140,6 +140,7 @@ const foodRef = (id: string, name: string, over: Record<string, unknown> = {}) =
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   ...over,
 });
 

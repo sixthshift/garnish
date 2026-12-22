@@ -52,6 +52,15 @@ describe.each([
     expect(props.onRemove).toHaveBeenCalledWith([items.lemons.id]);
   });
 
+  test("behind a food's amount is what it looks like, and a food with no picture has none", async () => {
+    const items = { ...list(), galangal: line({ food: food("galangal", { image: "11111111-aaaa-4aaa-8aaa-111111111111.webp" }), quantity: 1 }) };
+    const { user } = await mount({}, items);
+    await user.click(screen.getByRole("button", { name: /more about Lemons/ }));
+    expect(screen.queryByTestId("shopping-picture")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /more about Galangal/ }));
+    expect(screen.getByRole("img", { name: "galangal" }).getAttribute("src")).toBe("/api/images/foods/11111111-aaaa-4aaa-8aaa-111111111111.webp");
+  });
+
   test("the box and the name each put it in the trolley", async () => {
     const { items, props, user } = await mount();
     await user.click(screen.getByRole("checkbox", { name: "3 lemons" }));

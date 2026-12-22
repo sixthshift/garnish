@@ -7,7 +7,7 @@ import type { Food } from "../../../../../src/db/models/food/repo";
 import { mergeTargets } from "../../../../../src/lib/lists";
 
 function food(id: string, name: string): Food {
-  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, conversions: [] };
+  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] };
 }
 
 const butter = food("f1", "Butter");

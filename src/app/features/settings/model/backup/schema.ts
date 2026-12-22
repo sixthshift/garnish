@@ -30,7 +30,7 @@ const position = z.number().int().nonnegative();
 // --- Images -----------------------------------------------------------------
 
 /** Where each kind of image sits, in the zip and under `DATA_DIR/images/` alike. */
-export const IMAGE_FOLDERS = { recipe: "images/", step: "images/steps/", timeline: "images/timeline/" } as const;
+export const IMAGE_FOLDERS = { recipe: "images/", step: "images/steps/", timeline: "images/timeline/", food: "images/foods/" } as const;
 export type ImageKind = keyof typeof IMAGE_FOLDERS;
 
 /** A stored file name as its path in the backup. Null stays null. Pure. */
@@ -122,6 +122,7 @@ export const backupFoodSchema = z.object({
   recipeId: id.nullable().default(null),
   checkIn: checkInSchema.nullable().default(null),
   lastGotAt: z.iso.datetime().nullable().default(null),
+  image: image("food"),
   skipShopping: z.boolean().optional(),
   conversions: z.array(backupConversionSchema).default([]),
   packs: z.array(backupPackSchema).default([]),
@@ -336,6 +337,7 @@ export function imagePathsOf(backup: Backup): string[] {
     for (const part of recipe.parts) for (const step of part.steps) if (step.image) paths.push(step.image);
   }
   for (const event of backup.timeline) if (event.image) paths.push(event.image);
+  for (const food of backup.foods) if (food.image) paths.push(food.image);
   return paths;
 }
 

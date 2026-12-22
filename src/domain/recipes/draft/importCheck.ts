@@ -25,7 +25,7 @@ export type PendingLines = Readonly<Record<string, IngredientReview>>;
  * apart from its id.
  */
 export function placeholderFood(name: string): FoodRow {
-  return { id: randomUuid(), ...singularFood(name), aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, conversions: [] };
+  return { id: randomUuid(), ...singularFood(name), aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] };
 }
 
 /**

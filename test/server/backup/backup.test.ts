@@ -209,6 +209,32 @@ describe("the round trip", () => {
     expect(stored(b.db)).toEqual({ checkIn: "never", lastGotAt: null });
   });
 
+  test("a food's picture travels with it, and a backup from before pictures restores the food with none", async () => {
+    const a = await sampleHousehold();
+    const image = `${IDS.butter}.webp`;
+    a.db.run("UPDATE food SET image = ? WHERE id = ?", [image, IDS.butter]);
+    await put(a.dir, `images/foods/${image}`, PNG_BYTES);
+    const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
+    const { json, files } = await unpack(backup.bytes);
+    expect(json.foods.find((food) => food.id === IDS.butter)?.image).toBe(`images/foods/${image}`);
+    expect(files.has(`images/foods/${image}`)).toBe(true);
+
+    const b = dataDir();
+    expect((await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, LATER)).ok).toBe(true);
+    const stored = (db: Database) => db.query("SELECT image FROM food WHERE id = ?").get(IDS.butter);
+    expect(stored(b.db)).toEqual({ image });
+    expect(existsSync(join(b.dir, "images/foods", image))).toBe(true);
+
+    for (const food of json.foods as unknown as Record<string, unknown>[]) delete food.image;
+    const older = await writeZip([
+      { name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(json)) },
+      ...[...files].filter(([name]) => name.startsWith("images/")).map(([name, bytes]) => ({ name, bytes })),
+    ]);
+    const c = dataDir();
+    expect((await restoreBackup(backupRepository(c.db), c.dir, older, LATER)).ok).toBe(true);
+    expect(stored(c.db)).toEqual({ image: null });
+  });
+
   test("a household made through the repositories comes back as it was, lastMade included", async () => {
     const a = dataDir();
     const sample = seedSample(a.db).recipes;

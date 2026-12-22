@@ -13,6 +13,7 @@ const food = (name: string) => ({
   recipeId: null,
   checkIn: null,
   lastGotAt: null,
+  image: null,
   conversions: [],
 });
 const BEEF = uid(1);

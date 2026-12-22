@@ -6,7 +6,7 @@ import { dataDir } from "./boot";
 
 /**
  * Where `kind`'s images sit under the data directory, laid out as a backup
- * lays them out: `images/`, `images/steps/`, `images/timeline/`. Imports no
+ * lays them out: `images/`, `images/steps/`, `images/timeline/`, `images/foods/`. Imports no
  * database, so the plain-bun scripts (the dev seed) can use it too.
  */
 export function imageDir(kind: ImageKind, root: string = dataDir()): string {

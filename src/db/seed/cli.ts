@@ -2,6 +2,7 @@ import { ensureDataDir } from "../../server/core/boot";
 import { databasePath, openDatabase } from "../connection/open";
 import { migrate } from "../migrations/migrate";
 import { seed } from "./seed";
+import { giveStarterPictures } from "./starterPictures";
 
 /** CLI arguments after the script name. Pure. There are none, so any argument throws rather than being silently ignored. */
 export function parseSeedArgs(argv: readonly string[]): void {
@@ -35,6 +36,8 @@ if (import.meta.main) {
     if (packedFoods.length > 0) console.log(`${path}: gave ${packedFoods.length} starter foods the sizes they are sold in`);
     if (checkInFoods.length > 0) console.log(`${path}: gave ${checkInFoods.length} starter foods a check-in`);
     if (namedPackFoods.length > 0) console.log(`${path}: gave ${namedPackFoods.length} starter foods the sizes a shop has a word for`);
+    const pictures = giveStarterPictures(db, dir);
+    if (pictures > 0) console.log(`${path}: gave ${pictures} starter foods a picture`);
     console.log(rules.length === 0 ? `${path}: house style already seeded` : `${path}: seeded ${rules.length} house style statements`);
     if (reworded.length > 0) console.log(`${path}: reworded ${reworded.length} house style statements in place`);
     if (retired.length > 0) console.log(`${path}: removed ${retired.length} house style statements now said by another`);
