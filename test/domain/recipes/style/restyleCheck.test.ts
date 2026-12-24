@@ -16,10 +16,10 @@ const ORIGINAL: OriginalPart = {
   steps: [{ text: "Heat the oven to 180°C." }, { text: "Melt 125 g of butter with 2 tbsp golden syrup." }, { text: "Add the onions and bake for 20 minutes." }],
 };
 
-/** The three steps as one: statement (2) of the style guide, and it must pass. */
+/** The three steps as one, which must pass. */
 const MERGED: RestyledPart = restyledPart("", ["Heat the oven to 180C. Melt 125g butter with 2 tbsp golden syrup, add the onion and bake 20 min."], 4);
 
-/** The same content as six micro-steps: statement (1), and it must pass too. */
+/** The same content as five micro-steps, which must pass too. */
 const SPLIT: RestyledPart = restyledPart(
   "",
   ["Heat the oven to 180°C.", "Melt 125 g butter.", "Stir in 2 tbsp golden syrup.", "Add the onions.", "Bake for 20 minutes."],

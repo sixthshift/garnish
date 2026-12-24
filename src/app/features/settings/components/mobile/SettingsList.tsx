@@ -41,7 +41,6 @@ const TILE: Record<SettingsSectionId, ReactNode> = {
     </>
   ),
   tags: <path d="M9.5 4 7.5 20M16.5 4l-2 16M4.5 9h16M3.5 15h16" />,
-  style: <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" />,
   planner: (
     <>
       <rect x="4" y="5.5" width="16" height="15" rx="2" />

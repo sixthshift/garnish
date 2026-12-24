@@ -23,7 +23,6 @@ import type { recipeEdit as EditRoute } from "../../src/domain/recipes/routes/ed
 import type { recipeNew as NewRoute } from "../../src/domain/recipes/routes/new";
 import type { RecipeViewData, recipeIndex as ViewRoute } from "../../src/domain/recipes/routes/recipeIndex";
 import type { recipesIndex as IndexRoute, RecipeListData } from "../../src/domain/recipes/routes/recipesIndex";
-import type { StyleRule } from "../../src/domain/recipes/style";
 import { searchParam } from "../../src/lib/search";
 import type { AiStatus } from "../../src/server/ai/client";
 import { elementHtml, renderRoute, testRouter } from "../helpers/routes";
@@ -770,7 +769,6 @@ describe("/settings", () => {
       ["units", "Units"],
       ["aisles", "Aisles"],
       ["tags", "Tags"],
-      ["style", "Style"],
       ["planner", "Planner"],
       ["backup", "Backup"],
       ["ai", "AI"],
@@ -781,8 +779,7 @@ describe("/settings", () => {
     ]) {
       expect(html).toMatch(new RegExp(`href="/settings\\?section=${value}"[^>]*>[\\s\\S]*?>${label}</span>`));
     }
-    // The style guide's row counts the statements that are on; the library's, what it holds. The planner's has none: a count of its rules said nothing.
-    expect(html).toMatch(/>Style<\/span><span[^>]*>15</);
+    // The library's rows count what they hold. The planner's has none: a count of its rules said nothing.
     expect(html).toMatch(/>Planner<\/span><span class="text-fg-subtle"><svg/);
     expect(html).toMatch(new RegExp(`>Foods</span><span[^>]*>${foods.length}<`));
     // Home is the way out; no place is drawn until one is opened.
@@ -813,6 +810,8 @@ describe("/settings", () => {
     expect(units).toContain('aria-label="Search units"');
     expect(units).toMatch(/<a(?=[^>]*href="\/settings")[^>]*data-back-to-settings/);
     expect(SettingsSearch.parse({ section: "nowhere" })).toEqual({ section: undefined });
+    // The style's place is gone: an old link to it is the list.
+    expect(SettingsSearch.parse({ section: "style" })).toEqual({ section: undefined });
   });
 
   test("each food row opens its sheet and has one actions menu, and no dialog is open by default", async () => {
@@ -867,7 +866,6 @@ describe("loader data types match the domain schemas", () => {
       foodLinks: FoodLink[];
       tags: TagUsage[];
       recipes: RecipeSummary[];
-      styleRules: StyleRule[];
       planRules: StoredPlanRule[];
       autoPlan: AutoPlan;
       ai: AiStatus;

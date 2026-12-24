@@ -1,14 +1,14 @@
 import { Database } from "bun:sqlite";
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { BACKUP_JSON, type Backup, type BackupCounts, checkBackup, countsOf, imagePathsOf } from "../../app/features/settings/model/backup";
+import { BACKUP_JSON, type Backup, type BackupCounts, checkBackup, countsOf, imagePathsOf, unusedStatements } from "../../app/features/settings/model/backup";
 import type { BackupRepository } from "../../db/models/backup/repo";
 import { isZip, readZip } from "../../lib/zip";
 import { pruneBackups } from "../core/backups";
 import { backupsDir } from "../core/boot";
 
-/** A backup read and checked, with its image files by path; or every reason it cannot be restored. */
-export type ReadBackup = { ok: true; backup: Backup; images: Map<string, Uint8Array> } | { ok: false; problems: string[] };
+/** A backup read and checked, with its image files by path and how many house style statements it carries that nothing reads; or every reason it cannot be restored. */
+export type ReadBackup = { ok: true; backup: Backup; images: Map<string, Uint8Array>; unusedStatements: number } | { ok: false; problems: string[] };
 
 /** What a restore answers: what it put back and where the database it replaced was kept. */
 export type Restored = { ok: true; counts: BackupCounts; createdAt: string; snapshot: string } | { ok: false; problems: string[] };
@@ -45,7 +45,7 @@ export async function readBackup(bytes: Uint8Array): Promise<ReadBackup> {
     if (image) images.set(path, image);
     else problems.push(`${path} is named in ${BACKUP_JSON} but is not in the zip`);
   }
-  return problems.length > 0 ? { ok: false, problems } : { ok: true, backup: checked.backup, images };
+  return problems.length > 0 ? { ok: false, problems } : { ok: true, backup: checked.backup, images, unusedStatements: unusedStatements(parsed) };
 }
 
 /** Where a backup's images are staged before they replace `images/`. */

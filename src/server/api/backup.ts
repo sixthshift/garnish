@@ -55,7 +55,12 @@ export async function handleRestore(request: Request, now: Date = new Date()): P
   if (new URL(request.url).searchParams.get("check") === "1") {
     const read = await readBackup(bytes);
     if (!read.ok) return refused(read.problems);
-    return Response.json({ createdAt: read.backup.garnish.createdAt, backup: countsOf(read.backup), current: backups.counts() } satisfies RestoreCheck);
+    return Response.json({
+      createdAt: read.backup.garnish.createdAt,
+      backup: countsOf(read.backup),
+      current: backups.counts(),
+      unusedStatements: read.unusedStatements,
+    } satisfies RestoreCheck);
   }
 
   const restored = await restoreBackup(backups, dataDir(), bytes, now);

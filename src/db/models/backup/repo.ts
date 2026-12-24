@@ -21,7 +21,6 @@ import { selectFacets, writeFacets } from "../recipe/facets";
 import { alternative, alternativeItem, ingredient, part, recipe, recipeFacet, recipeNote, recipeTag, step, stepIngredient } from "../recipe/schema";
 import { insertStep } from "../recipe/steps";
 import { shoppingItem, shoppingItemSource } from "../shopping/schema";
-import { styleRule } from "../style/schema";
 import { tag } from "../tag/schema";
 import { lastMadeFrom } from "../timeline/repo";
 import { timelineEvent } from "../timeline/schema";
@@ -161,7 +160,6 @@ export function backupRepository(db: Database) {
       unit,
       aisle,
       tag,
-      styleRule,
       planRule,
     ])
       tx.delete(table).run();
@@ -187,14 +185,6 @@ export function backupRepository(db: Database) {
           .map((row) => [row.foodId, { entry: row.entry }])
       );
       const sources = groupBy(dz.select().from(shoppingItemSource).orderBy(asc(shoppingItemSource.id)).all(), (row) => row.itemId);
-      const rule = (row: typeof styleRule.$inferSelect) => ({
-        id: row.id,
-        position: row.position,
-        text: row.text,
-        enabled: row.enabled,
-        createdAt: row.createdAt,
-        updatedAt: row.updatedAt,
-      });
 
       return {
         aisles: dz.select().from(aisle).orderBy(asc(aisle.position), asc(aisle.name), asc(aisle.id)).all(),
@@ -300,7 +290,6 @@ export function backupRepository(db: Database) {
               planDate: s.planDate,
             })),
           })),
-        styleRules: dz.select().from(styleRule).orderBy(asc(styleRule.position), asc(styleRule.id)).all().map(rule),
         notebook: dz
           .select({ id: notebookNote.id, text: notebookNote.text, createdAt: notebookNote.createdAt, updatedAt: notebookNote.updatedAt })
           .from(notebookNote)
@@ -344,7 +333,6 @@ export function backupRepository(db: Database) {
         timeline: rows(timelineEvent),
         plan: rows(mealPlanEntry),
         shopping: rows(shoppingItem),
-        styleRules: rows(styleRule),
         planRules: rows(planRule),
         notebook: rows(notebookNote),
         images,
@@ -464,7 +452,6 @@ export function backupRepository(db: Database) {
               .values({ ...source, itemId: row.id })
               .run();
         }
-        for (const row of body.styleRules) tx.insert(styleRule).values(row).run();
         for (const row of body.notebook) tx.insert(notebookNote).values(row).run();
         for (const row of body.planRules)
           tx.insert(planRule)

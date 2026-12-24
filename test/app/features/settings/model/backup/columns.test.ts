@@ -22,7 +22,6 @@ import {
   backupPlanEntrySchema,
   backupPlanRuleSchema,
   backupRecipeSchema,
-  backupRuleSchema,
   backupShoppingItemSchema,
   backupShoppingSourceSchema,
   backupStepSchema,
@@ -93,7 +92,6 @@ const HELD: Record<string, Placement> = {
   meal_plan_entry: { schema: backupPlanEntrySchema },
   shopping_item: { schema: backupShoppingItemSchema },
   shopping_item_source: { schema: backupShoppingSourceSchema, carried: { item_id: NESTED } },
-  style_rule: { schema: backupRuleSchema },
   notebook_note: { schema: backupNoteSchema },
   plan_rule: { schema: backupPlanRuleSchema, leftOut: { updated_at: "when a rule was last changed: stamped afresh by the restore" } },
 };

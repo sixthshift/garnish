@@ -41,7 +41,6 @@ const data: SettingsData = {
   foodLinks: [],
   tags: [],
   recipes: [],
-  styleRules: [],
   planRules: [...DEFAULT_PLAN_RULES],
   autoPlan: DEFAULT_AUTO_PLAN,
   ai: { provider: null, problem: null, credential: "", configured: false, baseUrl: "", isDefaultProvider: true, models: [] },
@@ -70,6 +69,12 @@ test("the list groups the places, each with its tile and count, and opens one at
   const library = screen.getByRole("region", { name: "Library" });
   const links = within(library).getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual(["Foods3", "Units0", "Aisles1", "Tags0"]);
+  // The house style is code: there is no Style to open.
+  expect(
+    within(screen.getByRole("region", { name: "Cooking" }))
+      .getAllByRole("link")
+      .map((link) => link.textContent)
+  ).toEqual(["Planner"]);
   // Each tile is a line icon, hidden from a screen reader as decoration.
   for (const link of links) expect(link.querySelector('[aria-hidden="true"] > svg')).not.toBeNull();
 

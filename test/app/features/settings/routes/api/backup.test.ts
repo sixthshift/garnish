@@ -18,10 +18,10 @@ useTempDataDir();
 
 const IMAGES = [`images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`];
 
-/** The sample backup as a zip, with its three images. */
-const sampleZip = () =>
+/** The sample backup as a zip, with its three images, and anything else its JSON is to carry. */
+const sampleZip = (extra: object = {}) =>
   writeZip([
-    { name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(sampleBackup())), compress: true },
+    { name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify({ ...sampleBackup(), ...extra })), compress: true },
     ...IMAGES.map((name) => ({ name, bytes: PNG_BYTES })),
   ]);
 
@@ -73,7 +73,24 @@ test("?check=1 answers what the backup holds beside what is here, and writes not
   expect(body.backup).toMatchObject({ recipes: 1, timeline: 1, plan: 1, shopping: 1, images: 3 });
   expect(body.current.recipes).toBe(0);
   expect(body.current.units).toBeGreaterThan(0);
+  expect(body.unusedStatements).toBe(0);
   expect(backups.read()).toEqual(before);
+});
+
+test("a backup from when the house style was statements: the check counts them, the restore ignores them", async () => {
+  const at = "2026-10-07T09:15:00.000Z";
+  const zip = await sampleZip({
+    styleRules: [{ id: "40000000-0000-4000-8000-000000000001", position: 0, text: "Metric only.", enabled: true, createdAt: at, updatedAt: at }],
+  });
+  const checked = (await (await handleRestore(upload(zip, "?check=1"))).json()) as RestoreCheck;
+  expect(checked.unusedStatements).toBe(1);
+  expect(checked.backup).not.toHaveProperty("styleRules");
+
+  const res = await handleRestore(upload(zip));
+  expect(res.status).toBe(200);
+  expect(((await res.json()) as RestoreDone).counts).not.toHaveProperty("styleRules");
+  const { garnish: _, ...expected } = sampleBackup();
+  expect(backups.read()).toEqual(expected);
 });
 
 test("a refused file answers every problem and writes nothing", async () => {

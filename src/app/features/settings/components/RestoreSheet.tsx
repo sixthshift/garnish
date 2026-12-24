@@ -6,7 +6,7 @@ import { Sheet } from "../../../../components/ui/Sheet";
 import { formatDateStamp } from "../../../../lib/dates";
 import type { BackupCounts, RestoreCheck } from "../model/backup";
 
-const COUNTED: { key: keyof BackupCounts | "guides"; one: string; many: string }[] = [
+const COUNTED: { key: keyof BackupCounts; one: string; many: string }[] = [
   { key: "recipes", one: "recipe", many: "recipes" },
   { key: "timeline", one: "cook", many: "cooks" },
   { key: "plan", one: "plan entry", many: "plan entries" },
@@ -15,12 +15,9 @@ const COUNTED: { key: keyof BackupCounts | "guides"; one: string; many: string }
   { key: "units", one: "unit", many: "units" },
   { key: "aisles", one: "aisle", many: "aisles" },
   { key: "tags", one: "tag", many: "tags" },
-  { key: "guides", one: "guide statement", many: "guide statements" },
   { key: "notebook", one: "note", many: "notes" },
   { key: "images", one: "photo", many: "photos" },
 ];
-
-const countOf = (counts: BackupCounts, key: keyof BackupCounts | "guides") => (key === "guides" ? counts.styleRules : counts[key]);
 
 /**
  * What a restore replaces, one line per kind of thing: "142 recipes become
@@ -28,8 +25,8 @@ const countOf = (counts: BackupCounts, key: keyof BackupCounts | "guides") => (k
  */
 export function replacementLines(current: BackupCounts, backup: BackupCounts): string[] {
   return COUNTED.flatMap(({ key, one, many }) => {
-    const now = countOf(current, key);
-    const then = countOf(backup, key);
+    const now = current[key];
+    const then = backup[key];
     if (now === 0 && then === 0) return [];
     return [`${now} ${now === 1 ? one : many} ${now === 1 ? "becomes" : "become"} ${then}`];
   });
@@ -65,6 +62,12 @@ export function RestoreSheetContent({ check, busy = false, onRestore, onCancel }
               <li key={line}>{line}</li>
             ))}
           </ul>
+          {check.unusedStatements > 0 && (
+            <Muted as="p" className="text-sm">
+              This backup also holds {check.unusedStatements === 1 ? "a house style statement" : `${check.unusedStatements} house style statements`}. The house
+              style is built into Garnish now, so they are not restored. Your recipes are not affected.
+            </Muted>
+          )}
           <Muted as="p" className="text-sm">
             The database as it is now is kept in <code>backups/</code> first, so a wrong file can be undone.
           </Muted>

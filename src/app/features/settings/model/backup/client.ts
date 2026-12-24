@@ -19,8 +19,12 @@ export const MISSING_IMAGES_FILE = "missing-images.txt";
 /** Where a backup is posted to be checked (`?check=1`) or restored. */
 export const RESTORE_URL = "/api/restore";
 
-/** What the backup holds beside what the database holds now. Nothing has been written. */
-export type RestoreCheck = { createdAt: string; backup: BackupCounts; current: BackupCounts };
+/**
+ * What the backup holds beside what the database holds now, and how many house
+ * style statements it carries that a restore leaves out (`unusedStatements`).
+ * Nothing has been written.
+ */
+export type RestoreCheck = { createdAt: string; backup: BackupCounts; current: BackupCounts; unusedStatements: number };
 /** What was put back, and the file name the old database was kept under in `backups/`. */
 export type RestoreDone = { createdAt: string; counts: BackupCounts; snapshot: string };
 

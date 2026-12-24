@@ -3,14 +3,11 @@ import { orm } from "../connection/client";
 import type { Aisle } from "../models/aisle/repo";
 import type { Food } from "../models/food/repo";
 import { seedBatchRepository } from "../models/seed/repo";
-import { type StyleRule, styleRuleRepository } from "../models/style/repo";
 import { type Unit, unitRepository } from "../models/unit/repo";
 import { seedStarterCheckIns } from "./checkIns";
 import { seedStarterPackNames } from "./packNames";
 import { seedStarterPacks } from "./packs";
 import { seedFoodPlurals, seedStarterFoods } from "./starter";
-import { seedStatements } from "./statements";
-import { DEFAULT_STYLE_RULES } from "./style";
 import { DEFAULT_UNITS } from "./units";
 
 /** The batch name `seed_batch` records for the default units. */
@@ -53,9 +50,6 @@ export type SeedResult = {
   checkInFoods: string[];
   /** Starter foods the named sizes batch gave a head, a bunch or a jar (`packNames.ts`), by name. */
   namedPackFoods: string[];
-  styleRules: StyleRule[];
-  rewordedStyleRules: StyleRule[];
-  retiredStyleRules: StyleRule[];
 };
 
 /**
@@ -63,17 +57,14 @@ export type SeedResult = {
  * (`seedDefaultUnits`, once, so a unit the household removes stays removed), the starter aisles and foods if this database has
  * never had them (`starter.ts`, once per database rather than on every start,
  * so a food the household deletes stays deleted), then the plurals batch
- * that corrects them, once likewise (`foodPlurals.ts`), and any statement of the
- * house style that is not already there, through the `seedStatements` helper,
- * which owns the match-by-text and `was` logic and is documented there. Runs in one transaction. Returns only the rows created,
- * reworded or retired on this run, so the CLI and the tests can say what a run
- * actually did.
+ * that corrects them, once likewise (`foodPlurals.ts`). Runs in one
+ * transaction. Returns only the rows created or changed on this run, so the
+ * CLI and the tests can say what a run actually did.
  *
  * The planner's rules are not seeded: a rule with no row is its default
  * (`043_plan_rule.sql`).
  */
 export function seed(db: Database): SeedResult {
-  const styleRepo = styleRuleRepository(db);
   return orm(db).transaction((): SeedResult => {
     const madeUnits = seedDefaultUnits(db);
 
@@ -82,7 +73,6 @@ export function seed(db: Database): SeedResult {
     const packedFoods = seedStarterPacks(db);
     const checkInFoods = seedStarterCheckIns(db);
     const namedPackFoods = seedStarterPackNames(db);
-    const style = seedStatements(styleRepo, DEFAULT_STYLE_RULES);
 
     return {
       units: madeUnits,
@@ -93,9 +83,6 @@ export function seed(db: Database): SeedResult {
       packedFoods,
       checkInFoods,
       namedPackFoods,
-      styleRules: style.made,
-      rewordedStyleRules: style.reworded,
-      retiredStyleRules: style.retired,
     };
   });
 }

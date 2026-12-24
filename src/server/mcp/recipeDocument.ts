@@ -141,6 +141,9 @@ export type McpRecipe = {
   facets: Facets;
   rating: number | null;
   lastMade: string | null;
+  /** The special gear it needs, and how it keeps. Read only: neither is a field a write takes, so a write leaves both as they are. */
+  equipment: string[];
+  keeping: string[];
   parts: {
     id: string;
     name: string;
@@ -168,6 +171,8 @@ export function recipeForMcp(doc: Recipe): McpRecipe {
     facets: doc.facets,
     rating: doc.rating,
     lastMade: doc.lastMade,
+    equipment: doc.equipment,
+    keeping: doc.keeping,
     parts: doc.parts.map((part) => ({
       id: part.id,
       name: part.name,

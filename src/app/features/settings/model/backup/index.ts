@@ -26,4 +26,5 @@ export {
   imagePath,
   imagePathsOf,
   preMigrationFileName,
+  unusedStatements,
 } from "./schema";

@@ -319,7 +319,7 @@ function printedLines(actions: readonly ActionWords[]): string[] {
 
 /**
  * How the form is filled: the whole of what the model is told but for the
- * recipe. It is code and not the household's statements, because each rule
+ * recipe. It is code and not a setting, because each rule
  * here is one the printer, the parser or the check depends on.
  *
  * What the printer does comes first, since every rule about the boxes follows

@@ -25,7 +25,6 @@ export const IDS = {
   entry: "20000000-0000-4000-8000-000000000001",
   item: "30000000-0000-4000-8000-000000000001",
   source: "31000000-0000-4000-8000-000000000001",
-  styleRule: "40000000-0000-4000-8000-000000000001",
   notebookNote: "60000000-0000-4000-8000-000000000001",
 } as const;
 
@@ -216,7 +215,6 @@ export function sampleBackup(): Backup {
         ],
       },
     ],
-    styleRules: [{ id: IDS.styleRule, position: 0, text: "Metric only.", enabled: true, createdAt: at, updatedAt: at }],
     notebook: [{ id: IDS.notebookNote, text: "Find a hong shao rou recipe\nhttps://thewoksoflife.com", createdAt: at, updatedAt: at }],
     planRules: [{ type: "cap", position: 3, params: { layer: "cuisine", max: 3 }, enabled: true }],
   };
@@ -231,7 +229,6 @@ const counts = (over: Partial<BackupCounts> = {}): BackupCounts => ({
   timeline: 0,
   plan: 0,
   shopping: 0,
-  styleRules: 0,
   notebook: 0,
   planRules: 0,
   images: 0,
@@ -241,6 +238,7 @@ const counts = (over: Partial<BackupCounts> = {}): BackupCounts => ({
 /** What the restore check answers for a household of 142 recipes and a backup of 138, for the confirm sheet's tests. */
 export const RESTORE_CHECK: RestoreCheck = {
   createdAt: "2026-10-07T09:15:00.000Z",
-  current: counts({ recipes: 142, timeline: 38, plan: 7, units: 30, styleRules: 9, notebook: 4, images: 1 }),
-  backup: counts({ recipes: 138, timeline: 35, shopping: 12, units: 30, styleRules: 9, images: 40 }),
+  current: counts({ recipes: 142, timeline: 38, plan: 7, units: 30, notebook: 4, images: 1 }),
+  backup: counts({ recipes: 138, timeline: 35, shopping: 12, units: 30, images: 40 }),
+  unusedStatements: 0,
 };

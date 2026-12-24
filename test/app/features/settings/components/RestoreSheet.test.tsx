@@ -6,14 +6,13 @@ import { RestoreSheetContent, replacementLines } from "../../../../../src/app/fe
 import { RESTORE_CHECK as CHECK } from "../../../../helpers/backup";
 
 describe("replacementLines", () => {
-  test("one line per kind, empty kinds left out, the guides as one", () => {
+  test("one line per kind, empty kinds left out", () => {
     expect(replacementLines(CHECK.current, CHECK.backup)).toEqual([
       "142 recipes become 138",
       "38 cooks become 35",
       "7 plan entries become 0",
       "0 list lines become 12",
       "30 units become 30",
-      "9 guide statements become 9",
       "4 notes become 0",
       "1 photo becomes 40",
     ]);
@@ -32,6 +31,16 @@ describe("RestoreSheetContent", () => {
 
   test("says a cooking session in progress ends, since a restore ends it", () => {
     expect(html).toContain("Any cooking in progress ends");
+  });
+
+  test("a backup from when the house style was statements says they are left out; any other says nothing of them", () => {
+    const old = (unusedStatements: number) =>
+      renderToString(<RestoreSheetContent check={{ ...CHECK, unusedStatements }} onRestore={() => {}} onCancel={() => {}} />).replaceAll("<!-- -->", "");
+    expect(old(15)).toContain(
+      "This backup also holds 15 house style statements. The house style is built into Garnish now, so they are not restored. Your recipes are not affected."
+    );
+    expect(old(1)).toContain("This backup also holds a house style statement.");
+    expect(html).not.toContain("statement");
   });
 
   test("Restore is disabled until the box is ticked", () => {

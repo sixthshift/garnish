@@ -283,7 +283,7 @@ describe("a metric and imperial pair is one quantity written twice", () => {
     steps: [{ text: "Heat the oven to 350°F (180°C) and bake for 20 minutes." }],
   };
 
-  test("dropping the imperial half passes: the metric statement asks for exactly that", () => {
+  test("dropping the imperial half passes: the house style keeps metric alone", () => {
     const check = checkPart(original, restyledPart("", ["Heat the oven to 180°C and bake for 20 minutes."], 1));
     expect(check.missingFacts).toEqual([]);
     expect(check.ok).toBe(true);

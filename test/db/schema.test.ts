@@ -126,7 +126,6 @@ test("the migrations create every table in reference/data-model.md", () => {
     "shopping_item_source",
     "step",
     "step_ingredient",
-    "style_rule",
     "tag",
     "timeline_event",
     "timer_alarm",

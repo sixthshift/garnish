@@ -9,7 +9,6 @@ import mcp from "../../../src/db/models/mcp/repo";
 import plan from "../../../src/db/models/plan/repo";
 import recipes from "../../../src/db/models/recipe/repo";
 import shopping from "../../../src/db/models/shopping/repo";
-import styleRules from "../../../src/db/models/style/repo";
 import units from "../../../src/db/models/unit/repo";
 import { planEntryInputSchema } from "../../../src/domain/plan/plan";
 import { recipeInputSchema } from "../../../src/domain/recipes/recipe";
@@ -68,14 +67,40 @@ test("a read-only connection sees only the read tools", async () => {
   await client.close();
 });
 
-test("a read connection can read the house style: the statements that are on, in order", async () => {
-  for (const rule of styleRules.list()) styleRules.remove(rule.id);
-  styleRules.create({ text: "Give every step a heading." });
-  styleRules.create({ text: "A statement that is off.", enabled: false });
-  styleRules.create({ text: "Cue first, time after." });
-  const client = await connect(grantToken("read"));
-  expect(await call(client, "get_house_style")).toEqual({ statements: ["Give every step a heading.", "Cue first, time after."] });
-  expect(client.getInstructions()).toContain("get_house_style");
+test("an assistant is told to write plain steps and leave the form to garnish, and is offered no statements to follow", async () => {
+  const client = await connect(grantToken("read write delete"));
+  const { tools } = await client.listTools();
+  const instructions = client.getInstructions()!;
+  expect(instructions).toContain("write the method as plain steps; garnish lays it out in the household's form after saving");
+  // Every tool the instructions name is one it has.
+  const names = tools.map((tool) => tool.name);
+  expect(names).not.toContain("get_house_style");
+  for (const [name] of instructions.matchAll(/\b(?:get|list|search|create|update|delete|import|match|style|add)_[a-z_]+\b/g)) expect(names).toContain(name);
+  expect(JSON.stringify(tools) + instructions).not.toMatch(/get_house_style|statement/);
+  await client.close();
+});
+
+test("get_recipe gives the gear and the keeping, and a write that says nothing of them leaves them", async () => {
+  const { id } = recipes.create(
+    recipeInputSchema.parse({
+      name: "Sourdough",
+      equipment: ["a Dutch oven with a lid"],
+      keeping: ["Three days in a paper bag."],
+      parts: [{ steps: [{ text: "Bake for 40 minutes." }] }],
+    })
+  );
+  const lists = { equipment: ["a Dutch oven with a lid"], keeping: ["Three days in a paper bag."] };
+  const client = await connect(grantToken("read write"));
+  const read = await call(client, "get_recipe", { recipe: id });
+  expect(read).toMatchObject(lists);
+  expect((await client.listTools()).tools.find((tool) => tool.name === "get_recipe")?.description).toMatch(/\(equipment\).*\(keeping/);
+
+  expect((await call(client, "update_recipe", { id, description: "Slow." })).recipe).toMatchObject({ description: "Slow.", ...lists });
+  // Read only: sent, they are not a field a write takes.
+  const parts = [{ id: read.parts[0].id, steps: ["Bake for 45 minutes."] }];
+  expect((await call(client, "update_recipe", { id, parts, equipment: [], keeping: ["A week."] })).recipe).toMatchObject(lists);
+  expect(recipes.getById(id)).toMatchObject(lists);
+  expect((await call(client, "create_recipe", { name: "Toast", parts: [{}] })).recipe).toMatchObject({ equipment: [], keeping: [] });
   await client.close();
 });
 

@@ -56,7 +56,6 @@ export function referenceProblems(backup: Backup): string[] {
   const entries = table("plan entry");
   const items = table("shopping item");
   const sources = table("shopping source");
-  const styleRules = table("style rule");
   const notebookNotes = table("notebook note");
   const planRules = table("planner rule type");
 
@@ -105,9 +104,6 @@ export function referenceProblems(backup: Backup): string[] {
     item.sources.forEach((source, j) => {
       sources.add(source.id, `shopping[${i}].sources[${j}]`);
     });
-  });
-  backup.styleRules.forEach((row, i) => {
-    styleRules.add(row.id, `styleRules[${i}]`);
   });
   backup.notebook.forEach((row, i) => {
     notebookNotes.add(row.id, `notebook[${i}]`);

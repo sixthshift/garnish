@@ -140,7 +140,7 @@ const FACT = new RegExp(String.raw`(${NUMBER})(?:\s*(-|–|—|to|x|×)\s*(${NUM
 
 /**
  * A number that is a pointer, not a fact: "(Note 4)", "see note 2", "step 5",
- * "Step 3 above". The house style's no-chatter statement removes these on
+ * "Step 3 above". The house style leaves these out on
  * purpose, and the check must not then report the recipe as having lost a
  * quantity. Matched before the facts are read and blanked out of the text.
  */
@@ -164,7 +164,7 @@ const ASIDE_WORDS = 4;
 /**
  * An aside is a parenthetical that reads as a remark — four words or more —
  * whose numbers carry no unit: "(I use 2 wooden spoons)", "(Note 5 for slow
- * cooker and pressure cooker)". The no-chatter statement drops these on
+ * cooker and pressure cooker)". The house style drops these on
  * purpose, so their numbers are not facts. A short bracket is a quantity the
  * author tucked away — "(2 cloves)", "(about 3)", "(or 6)" — and a bracket
  * with a unit or a degree sign — "(3 - 5 minutes in total)", "(180°C)" — is
@@ -270,7 +270,7 @@ export function sentenceWithFact(prose: readonly string[], fact: string): string
 /**
  * The imperial facts that are one half of a conversion pair: an imperial figure
  * written in the same step as a metric one it could be, as "800g / 28oz" and
- * "Heat the oven to 350°F (180°C)" both are. The metric statement drops these on
+ * "Heat the oven to 350°F (180°C)" both are. The house style drops these on
  * purpose, and the figure is not a second quantity but the first said again, so
  * the check must not report the recipe as having lost one.
  *

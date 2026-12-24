@@ -97,6 +97,7 @@ describe("taking a backup", () => {
     expect({ ...json, garnish: null }).toEqual({ ...sampleBackup(), garnish: null });
     expect([...files.keys()]).toEqual([BACKUP_JSON, `images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`]);
     expect(files.get(`images/steps/${IDS.step}.png`)).toEqual(new Uint8Array([...PNG_BYTES, 1]));
+    expect(json).not.toHaveProperty("styleRules");
     expect(taken.counts).toMatchObject({ recipes: 1, images: 3 });
     expect(taken.missingImages).toEqual([]);
   });

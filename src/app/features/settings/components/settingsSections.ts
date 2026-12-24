@@ -4,19 +4,6 @@
  * address and Back returns to the list; a desktop's
  * menu opens at the one named.
  */
-export const SETTINGS_SECTIONS = [
-  "foods",
-  "units",
-  "aisles",
-  "tags",
-  "style",
-  "planner",
-  "backup",
-  "ai",
-  "mcp",
-  "appearance",
-  "alerts",
-  "diagnostics",
-] as const;
+export const SETTINGS_SECTIONS = ["foods", "units", "aisles", "tags", "planner", "backup", "ai", "mcp", "appearance", "alerts", "diagnostics"] as const;
 
 export type SettingsSectionId = (typeof SETTINGS_SECTIONS)[number];

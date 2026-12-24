@@ -4,11 +4,10 @@
 // dialogs staying closed) lives in test/routes/loaders.test.tsx alongside the
 // other routes.
 //
-// Aisles, Tags and Style are not the default tab, so their tabs are rendered
+// Aisles and Tags are not the default tab, so their tabs are rendered
 // directly here instead: AislesTab's drag list and rename/delete triggers,
 // TagsTab's table (counts, tag-chip links, row actions, closed-by-default
-// dialogs) and its rename clash check, and StyleTab's
-// statement rows — switch, editable text, note, reorder and add (M37.2).
+// dialogs) and its rename clash check.
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
@@ -19,14 +18,12 @@ import { AiTab, connectedMessage, connectedTitle, modelOptions } from "../../../
 import { BackupTab } from "../../../../../src/app/features/settings/components/tabs/BackupTab";
 import { connectionDescription, McpTab, maskedCode } from "../../../../../src/app/features/settings/components/tabs/McpTab";
 import { PlannerTab } from "../../../../../src/app/features/settings/components/tabs/PlannerTab";
-import { StyleTab } from "../../../../../src/app/features/settings/components/tabs/StyleTab";
 import { renameClash, TagsTab } from "../../../../../src/app/features/settings/components/tabs/TagsTab";
 import { Version } from "../../../../../src/app/features/settings/components/Version";
 import { DEFAULT_PLAN_RULES } from "../../../../../src/domain/plan/planner";
 import type { RecipeSummary } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import type { Aisle, FoodRow, TagUsage, Unit } from "../../../../../src/domain/recipes/reference";
-import type { StyleRule } from "../../../../../src/domain/recipes/style";
 import { buildLabel } from "../../../../../src/lib/version";
 
 function summary(id: string, name: string): RecipeSummary {
@@ -313,57 +310,6 @@ describe("AiTab render", () => {
     expect(html).not.toContain(">Endpoint<");
     expect(html).not.toContain(">Models<");
     expect(html).toMatch(/<button[^>]*disabled/);
-  });
-});
-
-function styleRule(id: string, text: string, enabled: boolean, position: number): StyleRule {
-  return { id, position, text, enabled, createdAt: "2026-09-14T00:00:00.000Z", updatedAt: "2026-09-14T00:00:00.000Z" };
-}
-
-describe("StyleTab render", () => {
-  const RULES = [
-    styleRule("s1", "One action per step: split a paragraph that does several things.", true, 0),
-    styleRule("s2", "Prefer metric: where a step gives both, keep only metric.", false, 1),
-  ];
-
-  test("lists the statements in order, each with a switch showing its default and its text in an editable field", () => {
-    const html = renderToString(<StyleTab rules={RULES} />);
-    expect(html).toContain("One action per step");
-    expect(html).toContain("Prefer metric");
-    expect(html).toContain('role="switch"');
-    expect(html.match(/role="switch"/g)?.length).toBe(2);
-    expect(html).toContain('aria-checked="true"');
-    expect(html).toContain('aria-checked="false"');
-    expect(html).toContain('aria-label="Statement: One action per step: split a paragraph that does several things."');
-  });
-
-  test("no statement prints a caveat: none needs one any more", () => {
-    const html = renderToString(<StyleTab rules={RULES} />);
-    expect(html).not.toContain("data-statement-note");
-  });
-
-  test("every row can be moved and removed, and there is an add box at the foot", () => {
-    const html = renderToString(<StyleTab rules={RULES} />);
-    expect(html).toContain('aria-label="Move statement 1 down"');
-    expect(html).toContain('aria-label="Move statement 2 up"');
-    expect(html).toContain('aria-label="Drag statement 1"');
-    expect(html).toContain('aria-label="Remove statement 2"');
-    expect(html).toContain('aria-label="New statement"');
-    expect(html).toContain(">Add<");
-  });
-
-  test("on a narrow list the move and remove buttons take a line over the statement, after its number; the switch stays beside the text", () => {
-    const html = renderToString(<StyleTab rules={RULES} />);
-    expect(html).toContain('data-narrow="above"');
-    expect(html).toMatch(/aria-hidden="true">statement 1</);
-    // The switch is still named for its own statement.
-    expect(html).toContain('aria-label="Use &quot;Prefer metric: where a step gives both, keep only metric.&quot; by default"');
-  });
-
-  test("an empty guide says so instead of an empty list, and still offers the add box", () => {
-    const html = renderToString(<StyleTab rules={[]} />);
-    expect(html).toContain("No statements yet.");
-    expect(html).toContain('aria-label="New statement"');
   });
 });
 

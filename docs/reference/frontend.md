@@ -21,7 +21,7 @@ Each section's routes are in its `routes/` folder, put together in `src/routes/t
 | `/library` | The Library's contents | `q`, `view` (`az`) |
 | `/library/chapters/$chapter`, `/library/sources/$work`, `/library/$slug` | A chapter, a source, an entry | — |
 | `/notebook` | The notebook | — |
-| `/settings` | Settings | `section`: `foods`, `units`, `aisles`, `tags`, `style`, `planner`, `backup`, `ai`, `mcp`, `appearance`, `alerts`, `diagnostics` |
+| `/settings` | Settings | `section`: `foods`, `units`, `aisles`, `tags`, `planner`, `backup`, `ai`, `mcp`, `appearance`, `alerts`, `diagnostics` |
 | any | The root | `panel`: a desktop's side panel, `{ slug, choices?, servings? }` (`src/app/model/panel.ts`) |
 
 `test/docs/frontendReference.test.ts` fails when a route validates a parameter this table doesn't name, or the table names one the route doesn't validate.

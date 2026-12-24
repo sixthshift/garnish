@@ -13,7 +13,6 @@ export function describeCounts(counts: BackupCounts): string {
     plural(counts.units, "unit"),
     plural(counts.aisles, "aisle"),
     plural(counts.tags, "tag"),
-    plural(counts.styleRules, "guide statement"),
     plural(counts.notebook, "note"),
     plural(counts.images, "image"),
   ].join(", ");

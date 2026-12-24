@@ -11,6 +11,7 @@ import {
   imagePath,
   imagePathsOf,
   preMigrationFileName,
+  unusedStatements,
 } from "../../../../../../src/app/features/settings/model/backup";
 import { IDS, sampleBackup } from "../../../../../helpers/backup";
 
@@ -32,7 +33,6 @@ test("a backup with one row of every kind passes", () => {
     timeline: 1,
     plan: 1,
     shopping: 1,
-    styleRules: 1,
     planRules: 1,
     notebook: 1,
     images: 3,
@@ -42,6 +42,15 @@ test("a backup with one row of every kind passes", () => {
 test("it round-trips through JSON unchanged", () => {
   const result = checkBackup(JSON.parse(JSON.stringify(sampleBackup())));
   expect(result.ok && result.backup).toEqual(sampleBackup());
+});
+
+test("the house style statements of an older backup are read past, whatever they hold, and only counted", () => {
+  const older = { ...sampleBackup(), styleRules: [{ id: "not-an-id", text: "" }, { text: "Metric only." }] };
+  const result = checkBackup(older);
+  expect(result.ok && result.backup).toEqual(sampleBackup());
+  expect(unusedStatements(older)).toBe(2);
+  expect(unusedStatements(sampleBackup())).toBe(0);
+  expect(unusedStatements({ styleRules: "x" })).toBe(0);
 });
 
 describe("what is not a backup", () => {

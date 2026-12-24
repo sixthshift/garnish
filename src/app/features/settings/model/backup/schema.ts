@@ -258,15 +258,6 @@ export const backupShoppingItemSchema = z.object({
   sources: z.array(backupShoppingSourceSchema).default([]),
 });
 
-export const backupRuleSchema = z.object({
-  id,
-  position,
-  text: nonEmpty,
-  enabled: z.boolean().default(true),
-  createdAt: timestamp,
-  updatedAt: timestamp,
-});
-
 /** A note in the notebook. */
 export const backupNoteSchema = z.object({
   id,
@@ -310,7 +301,8 @@ export const backupSchema = z.object({
   timeline: z.array(backupTimelineEventSchema).default([]),
   plan: z.array(backupPlanEntrySchema).default([]),
   shopping: z.array(backupShoppingItemSchema).default([]),
-  styleRules: z.array(backupRuleSchema).default([]),
+  // `styleRules`, the house style's statements, went when the method became a form that code prints: an older
+  // backup's are not read, only counted for the restore sheet (`unusedStatements`).
   // `plannerRules`, the planner guide's statements, went with the model's planner: an older backup's are not read.
   // `aiModels`, the models chosen in Settings › AI, are server settings, not the household's data: an older
   // backup's are not read, and a restore keeps this server's choices.
@@ -333,11 +325,16 @@ export type BackupCounts = {
   timeline: number;
   plan: number;
   shopping: number;
-  styleRules: number;
   planRules: number;
   notebook: number;
   images: number;
 };
+
+/** How many house style statements a backup's JSON carries, from when garnish had them: a restore leaves them out, and the sheet says so. Pure. */
+export function unusedStatements(json: unknown): number {
+  const rows = (json as { styleRules?: unknown } | null)?.styleRules;
+  return Array.isArray(rows) ? rows.length : 0;
+}
 
 /** Every image path a backup names, in list order. Pure. */
 export function imagePathsOf(backup: Backup): string[] {
@@ -362,7 +359,6 @@ export function countsOf(backup: Backup): BackupCounts {
     timeline: backup.timeline.length,
     plan: backup.plan.length,
     shopping: backup.shopping.length,
-    styleRules: backup.styleRules.length,
     planRules: backup.planRules.length,
     notebook: backup.notebook.length,
     images: imagePathsOf(backup).length,

@@ -13,7 +13,6 @@ import { BackupTab } from "../components/tabs/BackupTab";
 import { DiagnosticsTab, recentCount } from "../components/tabs/DiagnosticsTab";
 import { McpTab } from "../components/tabs/McpTab";
 import { PlannerTab } from "../components/tabs/PlannerTab";
-import { StyleTab } from "../components/tabs/StyleTab";
 import { TagsTab } from "../components/tabs/TagsTab";
 import { UnitsTab } from "../components/tabs/UnitsTab";
 import { Version } from "../components/Version";
@@ -24,7 +23,7 @@ const route = getRouteApi("/settings");
 type Place = { label: string; sections: (SettingsGroup["sections"][number] & { value: SettingsSectionId; count?: number })[] };
 
 export function SettingsPage() {
-  const { aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, styleRules, planRules, autoPlan, ai, mcp, diagnostics } = route.useLoaderData();
+  const { aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, planRules, autoPlan, ai, mcp, diagnostics } = route.useLoaderData();
   const { section } = route.useSearch();
   const navigate = route.useNavigate();
   const recent = recentCount(diagnostics, new Date());
@@ -56,7 +55,6 @@ export function SettingsPage() {
     {
       label: "Cooking",
       sections: [
-        { value: at("style"), label: "Style", badge: styleRules.filter((rule) => rule.enabled).length, content: <StyleTab rules={styleRules} /> },
         {
           value: at("planner"),
           label: "Planner",
