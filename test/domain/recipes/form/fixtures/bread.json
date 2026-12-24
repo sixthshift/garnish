@@ -1,0 +1,345 @@
+[
+  {
+    "part": "",
+    "title": "Mix the dough",
+    "actions": [
+      {
+        "say": "The night before you want bread, whisk the flours, the salt and the yeast together in your biggest bowl",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000400000001",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000400000002",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000400000004",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000400000005",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "tip",
+            "text": "I usually do this around 8pm while the kids are getting ready for bed."
+          }
+        ]
+      },
+      {
+        "say": "Pour the water into the flour mixture and mix with a wet hand or a dough whisk",
+        "heat": "",
+        "during": "",
+        "until": "until there's no dry flour left",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000400000003",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "expect",
+            "text": "It will look like a shaggy mess, and that is exactly right."
+          },
+          {
+            "kind": "warning",
+            "text": "Do not knead the dough."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Rise the dough",
+    "actions": [
+      {
+        "say": "Cover the bowl with a plate or a shower cap and leave the dough on the bench",
+        "heat": "",
+        "during": "",
+        "until": "until the dough has doubled, with lots of bubbles on the surface, and jiggles like jelly when you shake the bowl",
+        "time": "12 to 18 hours",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "expect",
+            "text": "In summer it will be ready closer to 12 hours; in winter mine sometimes takes the full 18."
+          },
+          {
+            "kind": "tip",
+            "text": "If your kitchen is under 18C, pop the dough in the oven with just the light on."
+          }
+        ]
+      },
+      {
+        "say": "Wet your hand, grab one side of the dough, stretch it up and fold it over the middle",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "optional, about an hour into the rise",
+        "repeat": "4 times total, turning the bowl a quarter turn each time",
+        "wait": "none",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "tip",
+            "text": "This set of stretch and folds is optional but worth it."
+          },
+          {
+            "kind": "tip",
+            "text": "If you remember, do another set 30 minutes later. If you forget, the bread will still be good."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Shape the loaf",
+    "actions": [
+      {
+        "say": "Tip the dough out onto a well floured bench",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000400000001",
+            "portion": "extra for dusting"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "With floured hands, fold the edges of the dough into the centre, working your way around",
+        "heat": "",
+        "during": "",
+        "until": "until you have a rough ball",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000400000001",
+            "portion": "extra for dusting"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Flip the ball over so the seam is underneath, then cup your hands around it and drag it towards you a few times to tighten the surface",
+        "heat": "",
+        "during": "",
+        "until": "until the surface is taut",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "warning",
+            "text": "Do not tear the skin."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Prove the loaf",
+    "actions": [
+      {
+        "say": "Dust a banneton, or a bowl lined with a clean tea towel, REALLY generously with the rice flour and put the dough in seam side UP",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000400000006",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Cover the dough and let it prove",
+        "heat": "",
+        "during": "",
+        "until": "until puffy",
+        "time": "1 to 2 hours",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "expect",
+            "text": "To check it is ready, poke it gently with a floured finger. If the dent springs back slowly and only halfway, it is ready."
+          },
+          {
+            "kind": "recovery",
+            "text": "If the dent springs straight back, the dough needs longer. If it does not spring back at all, it is overproved: get it in the oven now; it will be a bit flat but still tasty."
+          },
+          {
+            "kind": "alternative",
+            "text": "You can instead prove the shaped loaf in the fridge overnight (8-16 hours) and bake it straight from cold, which gives a more sour flavour and is easier to score."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Heat the oven and pot",
+    "actions": [
+      {
+        "say": "Put your Dutch oven, with its lid on, into the oven and heat it",
+        "heat": "240C / 220C fan / 465F",
+        "during": "",
+        "until": "",
+        "time": "at least 45 minutes before baking",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "expect",
+            "text": "The pot needs to be screaming hot."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Bake with the lid on",
+    "actions": [
+      {
+        "say": "Carefully take the pot out of the oven",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "warning",
+            "text": "Use oven gloves; I have the scars to prove it."
+          }
+        ]
+      },
+      {
+        "say": "Turn the dough out onto a sheet of baking paper, slash the top about 1cm deep with a sharp knife or razor, and lower it into the pot using the paper as a sling",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": []
+      },
+      {
+        "say": "Put the lid on and return the pot to the oven",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "30 minutes",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Finish baking uncovered",
+    "actions": [
+      {
+        "say": "Take the lid off, turn the oven down and bake the loaf",
+        "heat": "220C / 200C fan",
+        "during": "",
+        "until": "until deep golden brown",
+        "time": "another 15-20 minutes",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "expect",
+            "text": "The crust should be darker than you think."
+          },
+          {
+            "kind": "expect",
+            "text": "The loaf should sound hollow when you tap the bottom, or read 96-98C inside if you have a thermometer."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Cool the loaf",
+    "actions": [
+      {
+        "say": "Cool the loaf on a wire rack before slicing",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "at least 1 hour",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "reason",
+            "text": "The loaf is still cooking inside and will be gummy if you cut it early."
+          },
+          {
+            "kind": "storage",
+            "text": "Keeps 2 days cut side down on a board, or slice and freeze for up to 3 months."
+          }
+        ]
+      }
+    ]
+  }
+]

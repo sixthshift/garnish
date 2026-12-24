@@ -1,0 +1,285 @@
+[
+  {
+    "part": "",
+    "title": "Get ready",
+    "actions": [
+      {
+        "say": "Set the measured butter and cream right next to the stove",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000003",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000004",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "reason",
+            "text": "Once the sugar turns you have about 10 seconds, so there is no time to go looking for things."
+          },
+          {
+            "kind": "tip",
+            "text": "Use a medium heavy-based saucepan with high sides and a light coloured base if you have one so you can see the colour."
+          },
+          {
+            "kind": "expect",
+            "text": "The caramel will bubble up to 3 times its volume when the cream goes in."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Dissolve the sugar",
+    "actions": [
+      {
+        "say": "Put the sugar and the water in the pan and stir gently",
+        "heat": "medium-low",
+        "during": "",
+        "until": "just until the sugar has dissolved",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000001",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000002",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "warning",
+            "text": "STOP STIRRING once the sugar has dissolved. From here on only swirl the pan."
+          },
+          {
+            "kind": "reason",
+            "text": "Stirring makes it crystallise."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Boil to amber",
+    "actions": [
+      {
+        "say": "Boil the syrup without stirring",
+        "heat": "medium-high",
+        "during": "",
+        "until": "until it starts to colour at the edges",
+        "time": "6-8 minutes",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "recovery",
+            "text": "If you see crystals forming on the sides, brush them down with a wet pastry brush."
+          },
+          {
+            "kind": "expect",
+            "text": "It will bubble away clear for what feels like forever before it starts to colour."
+          }
+        ]
+      },
+      {
+        "say": "Swirl the pan gently to even out the colour and watch it like a hawk",
+        "heat": "",
+        "during": "",
+        "until": "until it is a deep amber, the colour of an old copper coin (about 175C / 350F on a sugar thermometer if you want to be precise)",
+        "time": "another 2 to 3 minutes",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "expect",
+            "text": "Pale gold means the sauce will just taste sweet."
+          },
+          {
+            "kind": "warning",
+            "text": "Do not let it go too dark and smoking. It will be bitter and there is no fixing that, so start again."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Add the butter and cream",
+    "actions": [
+      {
+        "say": "Immediately take the pan off the heat and add the butter all at once to the caramel",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000003",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "warning",
+            "text": "Stand back. It spits and the steam is seriously hot."
+          }
+        ]
+      },
+      {
+        "say": "Whisk the butter into the caramel",
+        "heat": "",
+        "during": "",
+        "until": "until it is all melted in",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000003",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Slowly pour in the cream while whisking",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000004",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "expect",
+            "text": "It will bubble up furiously, that's normal."
+          },
+          {
+            "kind": "recovery",
+            "text": "If it seizes into a lump don't panic: put it back over low heat and whisk until smooth."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Simmer and season",
+    "actions": [
+      {
+        "say": "Return the pan to the stove and simmer the sauce",
+        "heat": "low",
+        "during": "whisking",
+        "until": "",
+        "time": "1 minute for a pouring sauce, or 2-3 minutes for a thicker sauce that sets fudgy in the fridge",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": []
+      },
+      {
+        "say": "Off the heat, stir the salt and the vanilla into the sauce",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000005",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000006",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Taste the sauce and add more salt if you like",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000300000005",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "warning",
+            "text": "Taste CAREFULLY: let it cool on the spoon first."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Jar and cool",
+    "actions": [
+      {
+        "say": "Pour the sauce into a clean jar and cool",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "expect",
+            "text": "It thickens a lot as it cools. Makes about 1 1/2 cups."
+          },
+          {
+            "kind": "storage",
+            "text": "Keeps in the fridge for 3 weeks; warm gently in the microwave in 15 second bursts to loosen."
+          }
+        ]
+      }
+    ]
+  }
+]

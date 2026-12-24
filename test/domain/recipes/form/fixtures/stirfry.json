@@ -1,0 +1,401 @@
+[
+  {
+    "part": "Marinated beef",
+    "title": "Marinate the beef",
+    "actions": [
+      {
+        "say": "In a medium bowl, mix the beef, the water, the cornstarch, the baking soda, the oil and the oyster sauce well",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000001",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000002",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000003",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000004",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000005",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000006",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Set the beef aside",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "30 minutes to 1 hour",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "Sauce base",
+    "title": "Mix the sauce base",
+    "actions": [
+      {
+        "say": "In a separate bowl, combine the soy sauce, the sugar, the sesame oil and the white pepper",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000007",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000008",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000009",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000010",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Set the sauce base aside",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Sear the beef",
+    "actions": [
+      {
+        "say": "Add 1 tbsp of the oil to coat the wok and heat it",
+        "heat": "",
+        "during": "",
+        "until": "until just smoking",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000011",
+            "portion": "1 tbsp"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Spread the beef around the wok and sear",
+        "heat": "",
+        "during": "",
+        "until": "until 80% done",
+        "time": "1 minute",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [],
+        "notes": []
+      },
+      {
+        "say": "Remove the beef from the wok and set it aside",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Fry the aromatics and ketchup",
+    "actions": [
+      {
+        "say": "Heat another 1 tbsp of the oil in the wok",
+        "heat": "medium",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000011",
+            "portion": "1 tbsp"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Add the ginger slices and let them caramelize",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "10 seconds",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000012",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Turn the heat up, add the garlic, the shallot and the white parts of the scallion, and toss",
+        "heat": "high",
+        "during": "",
+        "until": "",
+        "time": "10 seconds",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000013",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000014",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000015",
+            "portion": "the white parts"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Add the ketchup and fry",
+        "heat": "",
+        "during": "",
+        "until": "until fragrant",
+        "time": "30 seconds",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000016",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Sear the tomatoes",
+    "actions": [
+      {
+        "say": "Add the tomato wedges to the wok, spread them around in an even layer and let them sear",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "15 seconds",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000017",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Add the Shaoxing wine and stir-fry the mixture",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "another 10 seconds",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000018",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Push everything to one side of the wok",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Bubble the sauce",
+    "actions": [
+      {
+        "say": "Add the sauce base to the cleared space of the wok and stir to meld the flavors together",
+        "heat": "",
+        "during": "",
+        "until": "until bubbling",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Return the beef",
+    "actions": [
+      {
+        "say": "Add the beef, along with any beef juices, back to the wok and stir-fry everything",
+        "heat": "high",
+        "during": "",
+        "until": "until mixed well and sizzling",
+        "time": "about 20 seconds",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "warning",
+            "text": "Do not overcook the tomatoes, or they will disintegrate into the sauce."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Thicken the sauce",
+    "actions": [
+      {
+        "say": "Toss in the remaining scallion greens",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000015",
+            "portion": "the green parts"
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Add the cornstarch slurry a little at a time",
+        "heat": "",
+        "during": "",
+        "until": "until the sauce is thickened to your liking",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000100000019",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Let the sauce cook after adding the last bit of the cornstarch slurry",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "15 seconds",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "reason",
+            "text": "This ensures the starch is cooked."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "To serve",
+    "title": "Serve",
+    "actions": [
+      {
+        "say": "Plate and serve immediately with steamed rice",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": []
+      }
+    ]
+  }
+]

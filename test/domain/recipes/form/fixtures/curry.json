@@ -1,0 +1,440 @@
+[
+  {
+    "part": "",
+    "title": "Season the chicken",
+    "actions": [
+      {
+        "say": "Season the chicken with freshly ground black pepper",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000007",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000008",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "tip",
+            "text": "If you will use homemade curry roux, you can lightly season the chicken with kosher salt as well."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Heat the oil and add the onion",
+    "actions": [
+      {
+        "say": "Heat the oil in a large pot",
+        "heat": "medium",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000009",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Add the onions",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000001",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Sauté the onions",
+        "heat": "",
+        "during": "stirring occasionally",
+        "until": "until they become translucent and tender",
+        "time": "about 5 minutes",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000001",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "warning",
+            "text": "Do not stir the onions too often."
+          },
+          {
+            "kind": "reason",
+            "text": "Stirred too often, they won't develop a golden color."
+          },
+          {
+            "kind": "reason",
+            "text": "Cooked onions add amazing flavor, so don't skip this step."
+          },
+          {
+            "kind": "tip",
+            "text": "If you have extra time, definitely sauté the onions an additional 5 minutes to add more color and flavor."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Add the garlic and ginger",
+    "actions": [
+      {
+        "say": "Add the garlic and the ginger and mix well together",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000005",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000004",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Cook the chicken",
+    "actions": [
+      {
+        "say": "Add the chicken and cook",
+        "heat": "",
+        "during": "stirring frequently",
+        "until": "until no longer pink on the outside",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000007",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "recovery",
+            "text": "If the onion is getting too brown, reduce the heat to medium-low temporarily."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Add the stock, apple and seasonings",
+    "actions": [
+      {
+        "say": "Add the chicken stock",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000010",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "substitution",
+            "text": "To reduce the sodium, you can substitute with water only or use half stock and half water, if you prefer."
+          },
+          {
+            "kind": "tip",
+            "text": "If you're using the author's homemade curry roux, you don't need to worry about sodium, as it does not contain salt."
+          }
+        ]
+      },
+      {
+        "say": "Add the apple, the honey, the soy sauce and the ketchup",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000006",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000011",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000012",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000013",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "tip",
+            "text": "Any condiment of choice can be added."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Add the vegetables",
+    "actions": [
+      {
+        "say": "Add the carrots and the potatoes",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000002",
+            "portion": ""
+          },
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000003",
+            "portion": ""
+          }
+        ],
+        "notes": [
+          {
+            "kind": "alternative",
+            "text": "If using russet potatoes, add them later, in the last 15–20 minutes of cooking."
+          },
+          {
+            "kind": "expect",
+            "text": "The broth should barely cover the ingredients. Do not worry, as too much liquid here is not wanted, and additional liquid will be released from the chicken thigh and vegetables."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Simmer the curry",
+    "actions": [
+      {
+        "say": "Simmer the curry",
+        "heat": "medium-low",
+        "during": "covered, stirring occasionally",
+        "until": "",
+        "time": "15 minutes",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "alternative",
+            "text": "Simmer uncovered instead if the ingredients are completely submerged in the broth."
+          }
+        ]
+      },
+      {
+        "say": "Once boiling, skim the scum and foam from the surface of the broth using a fine-mesh strainer",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": []
+      },
+      {
+        "say": "Continue to cook the curry",
+        "heat": "",
+        "during": "covered",
+        "until": "until a wooden skewer goes through the carrots and potatoes easily",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "hands-off",
+        "uses": [],
+        "notes": []
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Stir in the curry roux",
+    "actions": [
+      {
+        "say": "Turn off the heat",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": []
+      },
+      {
+        "say": "Put 1–2 cubes of the curry roux in a ladleful of cooking liquid, slowly let them dissolve with a spoon or chopsticks, and stir into the pot to incorporate",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "with the rest of the cubes, 2 cubes at a time",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000014",
+            "portion": "1–2 cubes at a time"
+          }
+        ],
+        "notes": [
+          {
+            "kind": "tip",
+            "text": "A full-sized box of store-bought curry roux is typically for 8–12 servings. Take care, as some brands offer a smaller box, which is 4 servings."
+          },
+          {
+            "kind": "tip",
+            "text": "With homemade curry roux, about 6–7 cubes are typically used for 8 servings, about 80% of the curry roux mixture if it has not solidified yet."
+          }
+        ]
+      },
+      {
+        "say": "Simmer the curry",
+        "heat": "medium-low",
+        "during": "uncovered, stirring frequently",
+        "until": "until the curry becomes thick",
+        "time": "about 5–10 minutes",
+        "when": "",
+        "repeat": "",
+        "wait": "active",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "recovery",
+            "text": "If your curry is too thick, you can add water to thin the sauce."
+          },
+          {
+            "kind": "warning",
+            "text": "When you stir, make sure that no roux or food is stuck to the bottom of the pot; otherwise, it may burn."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "",
+    "title": "Taste and adjust",
+    "actions": [
+      {
+        "say": "Taste the curry now and add salt to your liking",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "if using unsalted homemade curry roux",
+        "repeat": "",
+        "wait": "none",
+        "uses": [],
+        "notes": [
+          {
+            "kind": "tip",
+            "text": "Adding 2–4 tsp Diamond Crystal kosher salt is recommended, but this will vary based on the brand of chicken stock and condiments used."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "part": "To serve",
+    "title": "Serve the curry",
+    "actions": [
+      {
+        "say": "Serve the curry with the steamed Japanese short-grain rice on the side",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000015",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      },
+      {
+        "say": "Garnish with the fukujinzuke (Japanese red pickled vegetables)",
+        "heat": "",
+        "during": "",
+        "until": "",
+        "time": "",
+        "when": "if you like",
+        "repeat": "",
+        "wait": "none",
+        "uses": [
+          {
+            "ingredientId": "00000000-0000-4000-8000-000200000016",
+            "portion": ""
+          }
+        ],
+        "notes": []
+      }
+    ]
+  }
+]
