@@ -1,5 +1,5 @@
 // The server's client: the one provider over the connection saved in
-// Settings › AI, read from the database on every call. Nothing is asked of a
+// Settings › AI model, read from the database on every call. Nothing is asked of a
 // model here.
 import { describe, expect, test } from "vitest";
 import aiSettings from "../../../../src/db/models/ai/repo";
@@ -16,10 +16,10 @@ describe("the server's client", () => {
   test("with nothing saved the AI is off: not configured, the check fails and a question is unavailable, each saying where to set it up", async () => {
     expect(serverAi.configured()).toBe(false);
     expect(serverAi.status()).toMatchObject({ configured: false, baseUrl: "", keyEnding: null });
-    expect(await serverAi.check()).toEqual({ ok: false, baseUrl: "", message: expect.stringContaining("Settings › AI") });
+    expect(await serverAi.check()).toEqual({ ok: false, baseUrl: "", message: expect.stringContaining("Settings › AI model") });
     const caught = await serverAi.ask({ prompt: "P", schema: {}, schemaName: "s", model: "m", timeoutMs: 1 }).catch((cause: unknown) => cause);
     expect(caught).toBeInstanceOf(AiError);
-    expect(caught).toMatchObject({ kind: "unavailable", message: expect.stringContaining("Settings › AI") });
+    expect(caught).toMatchObject({ kind: "unavailable", message: expect.stringContaining("Settings › AI model") });
   });
 
   test("the environment sets nothing: the variables an older garnish read are ignored", () => {

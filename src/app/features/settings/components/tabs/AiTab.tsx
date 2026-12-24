@@ -1,104 +1,55 @@
 import { Badge } from "@sixthshift/design-system/badge";
 import { Button } from "@sixthshift/design-system/button";
-import { Message } from "@sixthshift/design-system/message";
-import { Select } from "@sixthshift/design-system/select";
+import { Card } from "@sixthshift/design-system/card";
+import { Muted } from "@sixthshift/design-system/muted";
+import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { chooseAiModel, removeAiConnection, saveAiConnection, testAiConnection } from "../../../../../api/rpc/ai";
+import { removeAiConnection, saveAiConnection, testAiConnection } from "../../../../../api/rpc/ai";
 import { ConfirmDialog } from "../../../../../components/ui/ConfirmDialog";
 import { messageFrom } from "../../../../../lib/errors";
 import { toastError } from "../../../../../lib/toast";
-import { AI_USE_LABELS, type AiStatus, type AiUse, type ConnectionCheck, type OfferedModel, type StatusModel } from "../../../../../server/ai/client";
-import { AiConnectionSheet } from "../AiConnectionSheet";
+import type { AiStatus, ConnectionCheck } from "../../../../../server/ai/client";
+import { ModelsPanel } from "../ai/ModelsPanel";
+import { GEMINI_CAVEAT, ProviderForm } from "../ai/ProviderForm";
 import { useSaved } from "../Saved";
 import { SettingRow, SettingsColumn, SettingsPanel } from "../SettingsPanel";
 
-/** The choice's value for "no model selected": the feature is off until one is. */
-const NOT_SELECTED = "__none__";
+/** What AI adds, and what is lost without it: the page's first words while it is off. */
+const INTRO =
+  "With a model, Garnish sorts an imported recipe into parts, reads a recipe out of pasted text, puts a method in your house style and answers questions while you cook. Everything else works without one, planning the week included.";
 
-/**
- * The dropdown's options for one use: Not selected, the model selected now
- * when the list does not name it — so the choice still shows what is in use —
- * and every model the provider offers. There is no default: garnish cannot know which of a provider's models can answer. Pure.
- */
-export function modelOptions(row: StatusModel, offered: readonly OfferedModel[] | null): { value: string; label: string }[] {
-  const list = offered ?? [];
-  const names = list.map((offer) => offer.name);
-  return [
-    { value: NOT_SELECTED, label: "Not selected" },
-    ...(row.model !== null && !names.includes(row.model) ? [{ value: row.model, label: row.model }] : []),
-    ...list.map((offer) => ({ value: offer.name, label: offer.name })),
-  ];
-}
-
-/**
- * One use's model, chosen here from the models the provider offers. The list comes from the connection check the
- * tab runs on opening — no tokens — so until it answers, or when it fails, the
- * dropdown shows the model selected and cannot be opened. A choice writes
- * straight through; Not selected clears it, and the feature says so when used.
- */
-export function ModelChoice({ row, offered }: { row: StatusModel; offered: readonly OfferedModel[] | null }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const saved = useSaved();
-
-  const choose = async (value: string) => {
-    setBusy(true);
-    try {
-      await chooseAiModel({ data: { use: row.use, model: value === NOT_SELECTED ? null : value } });
-      await router.invalidate();
-      saved();
-    } catch (error) {
-      toastError("Could not choose that model", error);
-    } finally {
-      setBusy(false);
-    }
+/** The connection row's badge and its line of words, from the last check; `checking` while one is out. Pure. */
+export function connectionState(result: ConnectionCheck | null, checking: boolean): { badge: string; intent: "neutral" | "success" | "danger"; line: string } {
+  if (checking || result === null) {
+    return {
+      badge: checking ? "Checking…" : "Not checked",
+      intent: "neutral",
+      line: "Asks the provider which models it offers, not for an answer, so it uses no tokens.",
+    };
+  }
+  if (!result.ok) return { badge: "Not connected", intent: "danger", line: result.message };
+  const count = result.offered.length;
+  return {
+    badge: "Connected",
+    intent: "success",
+    line: `The provider answered and offers ${count} ${count === 1 ? "model" : "models"}. The check uses no tokens.`,
   };
-
-  return (
-    <Select
-      aria-label={`${AI_USE_LABELS[row.use]} model`}
-      options={modelOptions(row, offered)}
-      value={row.model ?? NOT_SELECTED}
-      searchable={(offered?.length ?? 0) > 8}
-      disabled={busy || offered === null}
-      onValueChange={(value) => void choose(value)}
-    />
-  );
 }
-
-type Connected = Extract<ConnectionCheck, { ok: true }>;
-
-/** The success message's title: whether every model is listed. Pure. */
-export function connectedTitle(result: Connected): string {
-  return result.models.every((row) => row.listed) ? "Connected" : "Connected, but a model is not listed";
-}
-
-/** What a successful check proved, in words: the key, and whether each model selected is offered. Pure. */
-export function connectedMessage(result: Connected): string {
-  const proved = "The key works";
-  if (result.models.length === 0) return `${proved}. Select a model for each feature below.`;
-  return result.models.every((row) => row.listed)
-    ? `${proved}, and every model selected is offered.`
-    : `${proved}. A model marked Not listed may be misspelt, or may be an alias the provider accepts without listing it.`;
-}
-
-/** The free tier's caveat, shown while the endpoint is Gemini's. */
-const GEMINI_CAVEAT =
-  "Gemini's free tier may train on what is sent to it — for an import, text only: the recipe's words and the household's tag names, never pictures or the page's code. Change the endpoint to a paid provider or a model on the LAN to avoid that.";
 
 /**
- * The AI tab, in the order it is set up: the provider — its endpoint and key,
- * saved here and nowhere else; the connection, checked as the tab opens — the
- * provider's model list, so no tokens — and again on Test; and each use's
- * model, chosen here from that list. With no provider saved, only the first is
- * drawn. The key is typed here and never shown back: only its last four
- * characters come from the server.
+ * The AI page, as one place in two states. Off, it is the provider's form, in
+ * the page. On, it reads top to bottom as it was set up: the provider — its
+ * endpoint, its key and whether it answers, checked as the page opens and
+ * again on Check again — then the models, then turning it off. Change puts the
+ * form back where the provider's rows are, so a provider is typed where it is
+ * shown. Connect saves only a provider that answers. The key is never shown
+ * back: only its last four characters come from the server.
  */
 export function AiTab({ status }: { status: AiStatus }) {
   const router = useRouter();
   const saved = useSaved();
-  const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<ConnectionCheck | null>(null);
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -106,17 +57,17 @@ export function AiTab({ status }: { status: AiStatus }) {
   const [problem, setProblem] = useState<string | null>(null);
 
   const run = async () => {
-    setBusy(true);
+    setChecking(true);
     try {
       setResult(await testAiConnection());
     } catch (error) {
       setResult({ ok: false, baseUrl: status.baseUrl, message: messageFrom(error) });
     } finally {
-      setBusy(false);
+      setChecking(false);
     }
   };
 
-  // The dropdowns need the provider's list, so the check runs once as the tab opens.
+  // The dropdowns need the provider's list, so the check runs once as the page opens.
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per opening, not on every status change
   useEffect(() => {
     if (status.configured) void run();
@@ -126,12 +77,16 @@ export function AiTab({ status }: { status: AiStatus }) {
     setSaving(true);
     setProblem(null);
     try {
-      await saveAiConnection({ data: connection });
+      const { check } = await saveAiConnection({ data: connection });
+      if (!check.ok) {
+        setProblem(check.message);
+        return;
+      }
+      // The check that let the save through is the page's too: the dropdowns get this provider's models.
+      setResult(check);
       setEditing(false);
       await router.invalidate();
       saved();
-      // The new key and endpoint are proved at once, and the dropdowns get the new provider's models.
-      await run();
     } catch (error) {
       setProblem(messageFrom(error));
     } finally {
@@ -147,120 +102,96 @@ export function AiTab({ status }: { status: AiStatus }) {
       setResult(null);
       await router.invalidate();
     } catch (error) {
-      toastError("Could not remove the provider", error);
+      toastError("Could not turn the AI off", error);
     } finally {
       setSaving(false);
     }
   };
 
-  const listed = (use: AiUse) => (result?.ok ? result.models.find((row) => row.use === use)?.listed : undefined);
-  const offered = result?.ok ? result.offered : null;
+  const connection = connectionState(result, checking);
 
   return (
     <SettingsColumn>
-      <SettingsPanel
-        title="Provider"
-        lead="Any model API that accepts OpenAI-style chat requests, reached with an API key. Without one, an import is read by rules alone, pasted prose is sorted by hand on Check, and restyle and the cooking assistant are unavailable; everything else works, planning the week included."
-        foot={status.isDefaultProvider ? GEMINI_CAVEAT : undefined}
-      >
-        {status.configured ? (
-          <>
-            <SettingRow label="Endpoint">
-              <code className="truncate text-sm">{status.baseUrl}</code>
-            </SettingRow>
-            <SettingRow label="API key" description="Kept on this server and never shown.">
-              {/* A fixed-length mask: the key never leaves the server, and neither does its length. */}
-              <code className="text-sm text-fg-subtle" data-testid="ai-key-status">
-                <span aria-hidden="true" className="text-[0.625rem] tracking-widest">
-                  ●●●●●●●●
-                </span>
-                {status.keyEnding !== null && <span aria-hidden="true">{status.keyEnding}</span>}
-                <span className="sr-only">{status.keyEnding === null ? "Set" : `Set, ending in ${status.keyEnding}`}</span>
-              </code>
-            </SettingRow>
-            <SettingRow label="Change provider" description="A new endpoint or a new key. The key is typed again either way.">
-              <Button type="button" variant="outline" intent="neutral" size="sm" onClick={() => setEditing(true)}>
-                Change
-              </Button>
-              <Button type="button" variant="outline" intent="neutral" size="sm" onClick={() => setRemoving(true)}>
-                Remove
-              </Button>
-            </SettingRow>
-          </>
-        ) : (
-          <SettingRow label="No provider" description="Add a provider's API key to turn the AI on.">
-            <Button type="button" variant="solid" intent="brand" size="sm" onClick={() => setEditing(true)}>
-              Set up
+      {!status.configured || editing ? (
+        <section className="flex flex-col gap-2" aria-label="Provider">
+          <SectionTitle as="h2">Provider</SectionTitle>
+          {!status.configured && (
+            <Muted as="p" className="text-sm">
+              {INTRO}
+            </Muted>
+          )}
+          <Card variant="elevated" size="sm">
+            <ProviderForm
+              baseUrl={status.baseUrl}
+              busy={saving}
+              problem={problem}
+              onSave={(next) => void save(next)}
+              onCancel={
+                status.configured
+                  ? () => {
+                      setEditing(false);
+                      setProblem(null);
+                    }
+                  : undefined
+              }
+            />
+          </Card>
+        </section>
+      ) : (
+        <SettingsPanel title="Provider" foot={status.isDefaultProvider ? GEMINI_CAVEAT : undefined}>
+          <SettingRow label="Endpoint" description={status.isDefaultProvider ? "Google Gemini" : undefined}>
+            <code className="truncate text-sm">{status.baseUrl}</code>
+            <Button type="button" variant="outline" intent="neutral" size="sm" onClick={() => setEditing(true)}>
+              Change
             </Button>
           </SettingRow>
-        )}
-      </SettingsPanel>
-
-      {status.configured && (
-        <SettingsPanel title="Connection">
-          <SettingRow label="Test connection" description="Asks the provider which models it offers, not for an answer, so it uses no tokens.">
-            <Button type="button" variant="outline" intent="neutral" size="sm" loading={busy} onClick={() => void run()}>
-              {result === null ? "Test" : "Test again"}
+          <SettingRow label="API key" description="Kept on this server and never shown. Change asks for it again.">
+            {/* A fixed-length mask: the key never leaves the server, and neither does its length. */}
+            <code className="text-sm text-fg-subtle" data-testid="ai-key-status">
+              <span aria-hidden="true" className="text-[0.625rem] tracking-widest">
+                ●●●●●●●●
+              </span>
+              {status.keyEnding !== null && <span aria-hidden="true">{status.keyEnding}</span>}
+              <span className="sr-only">{status.keyEnding === null ? "Set" : `Set, ending in ${status.keyEnding}`}</span>
+            </code>
+          </SettingRow>
+          <SettingRow label="Connection" description={<span role="status">{connection.line}</span>}>
+            <Badge variant="soft" intent={connection.intent}>
+              {connection.badge}
+            </Badge>
+            <Button type="button" variant="outline" intent="neutral" size="sm" loading={checking} onClick={() => void run()}>
+              Check again
             </Button>
           </SettingRow>
         </SettingsPanel>
       )}
 
-      {result && !result.ok && (
-        <Message intent="danger" size="sm" title="Could not connect">
-          {result.message}
-        </Message>
-      )}
-      {result?.ok && (
-        <Message intent={result.models.every((row) => row.listed) ? "success" : "warning"} size="sm" title={connectedTitle(result)}>
-          {connectedMessage(result)}
-        </Message>
-      )}
+      {status.configured && <ModelsPanel models={status.models} result={result} />}
 
       {status.configured && (
-        <SettingsPanel
-          title="Models"
-          lead="Each feature's model, chosen from the ones the provider offers. A feature with none selected is off until one is. A change applies to the next question."
-        >
-          {status.models.map((row) => (
-            <SettingRow key={row.use} label={AI_USE_LABELS[row.use]}>
-              <ModelChoice row={row} offered={offered} />
-              {listed(row.use) === false && (
-                <Badge variant="soft" intent="warning">
-                  Not listed
-                </Badge>
-              )}
-            </SettingRow>
-          ))}
+        <SettingsPanel title="Turn off">
+          <SettingRow
+            label="Turn off AI"
+            description="Deletes the key from this server. Model-backed actions leave the screens; recipes and the models chosen here are kept."
+          >
+            <Button type="button" variant="outline" intent="neutral" size="sm" onClick={() => setRemoving(true)}>
+              Turn off
+            </Button>
+          </SettingRow>
         </SettingsPanel>
-      )}
-
-      {editing && (
-        <AiConnectionSheet
-          open
-          baseUrl={status.baseUrl}
-          busy={saving}
-          problem={problem}
-          onCancel={() => {
-            if (saving) return;
-            setEditing(false);
-            setProblem(null);
-          }}
-          onSave={(connection) => void save(connection)}
-        />
       )}
 
       {removing && (
         <ConfirmDialog
-          title="Remove the provider?"
-          aria-label="Remove the provider"
-          confirmLabel="Remove"
+          title="Turn off AI?"
+          aria-label="Turn off AI"
+          confirmLabel="Turn off"
           busy={saving}
-          busyLabel="Removing…"
+          busyLabel="Turning off…"
           onCancel={() => !saving && setRemoving(false)}
           onConfirm={() => void remove()}
         >
-          The key is deleted from this server and the AI is off until a provider is set up again. Recipes, and the models chosen below, are not touched.
+          The key is deleted from this server and the AI is off until a provider is connected again. Recipes, and the models chosen here, are not touched.
         </ConfirmDialog>
       )}
     </SettingsColumn>

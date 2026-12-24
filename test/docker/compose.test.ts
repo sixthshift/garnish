@@ -69,7 +69,7 @@ describe("compose file", () => {
     expect(envValue(garnish.environment, "DATA_DIR")).toBe("/data");
   });
 
-  test("passes no AI variable: the provider, its key and each feature's model are set in Settings › AI", () => {
+  test("passes no AI variable: the provider, its key and each feature's model are set in Settings › AI model", () => {
     for (const name of [
       "AI_PROVIDER",
       "AI_API_KEY",

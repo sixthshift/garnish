@@ -14,7 +14,7 @@ Every row keeps the id the database gave it, and everything that refers to anoth
 
 If a photo's file has gone missing from the server, the backup records no photo for that row, lists it in `missing-images.txt` inside the zip, and Settings shows a warning. The backup is still a whole backup of everything else.
 
-Some things stay out because they belong to the server or to a device rather than to the household. A restore leaves most of them alone: connected assistants, the AI provider's key and the models chosen in Settings › AI, phones with timer alerts on, Diagnostics and the **Plan automatically** setting all stay as they were. Two are emptied instead. A cook in progress and a suggested week not yet added are dropped, because each refers to recipes that the restore may have removed or changed. A restyled recipe is backed up with its steps as they stand, not the author's version kept beside them, so after a restore it has no original to offer back. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
+Some things stay out because they belong to the server or to a device rather than to the household. A restore leaves most of them alone: connected assistants, the AI provider's key and the models chosen in Settings › AI model, phones with timer alerts on, Diagnostics and the **Plan automatically** setting all stay as they were. Two are emptied instead. A cook in progress and a suggested week not yet added are dropped, because each refers to recipes that the restore may have removed or changed. A restyled recipe is backed up with its steps as they stand, not the author's version kept beside them, so after a restore it has no original to offer back. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
 
 The file describes recipes, foods and plans rather than the database's tables, so a backup taken before an update still restores after it. Something added to the format since an older backup was made restores empty. Something Garnish no longer has is left behind: an older backup may hold the household's house style statements, and the confirm sheet says they are not restored because the house style is now built in. Recipes in such a backup restore as they were, with every step in words. Garnish refuses a backup made by a newer version than its own, and says so.
 
@@ -52,7 +52,7 @@ Throwing everything away keeps the result easy to predict: after a restore the h
 
 A cook in progress ends. If someone had been cooking the lemon tart when you pressed **Restore**, its session is deleted with everything else, and its notes and adjustments are lost. The confirm sheet says so before you press **Restore**.
 
-A connected assistant stays connected, Settings › MCP shows the same pairing code, and phones with timer alerts keep them, because those belong to the server.
+A connected assistant stays connected, Settings › Assistants shows the same pairing code, and phones with timer alerts keep them, because those belong to the server.
 
 ## Is a recipe an assistant deletes covered by a backup?
 

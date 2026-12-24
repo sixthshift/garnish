@@ -308,7 +308,7 @@ export function oauthServer(ports: OauthPorts) {
       const pairing = ports.repo.pairingCode();
       if (!samePairingCode(form.pairingCode ?? "", pairing)) {
         pairingFailures.take("pairing", now);
-        return again("That code is not right. It is in garnish, under Settings › MCP.", 401);
+        return again("That code is not right. It is in garnish, under Settings › Assistants.", 401);
       }
 
       if (client.kind === "metadata") ports.repo.saveMetadataClient({ id: client.id, name: client.name, redirectUris: client.redirectUris });
@@ -329,7 +329,7 @@ export function oauthServer(ports: OauthPorts) {
       // Spend the pairing code; if another Allow spent it first, this one gets nothing.
       if (ports.repo.replacePairingCode(pairing) === null) {
         codes.take(code, now);
-        return again("That code was just used. Use the new one in Settings › MCP.", 409);
+        return again("That code was just used. Use the new one in Settings › Assistants.", 409);
       }
       return backTo(params.redirectUri, { code, state: params.state }, site.issuer);
     },

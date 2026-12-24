@@ -9,7 +9,7 @@ import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questio
 import { partsWithSteps, promptParts, restylePrompt } from "./restylePrompt";
 
 if (import.meta.main) {
-  // The provider and the Restyle model are the ones saved in Settings › AI.
+  // The provider and the Restyle model are the ones saved in Settings › AI model.
   const settings = await labAiSettings();
   const flags = parseLabFlags(process.argv.slice(2), settings.model("restyle"));
   // The lab writes nothing: read-only, so it cannot touch the live database it reads.

@@ -1,6 +1,6 @@
 // The providers: one file per way of reaching a model, each an `AiClient`
 // (../client.ts). There is one, `api`, and it reads the connection saved in
-// Settings › AI (`ai_connection`) on every call: with none saved the AI is
+// Settings › AI model (`ai_connection`) on every call: with none saved the AI is
 // off, and every question and check says so. This index is the one place that
 // wires it; everything else imports the default export and asks it:
 // `import ai from "…/ai/provider"; ai.ask(…)`. Tests and the labs bring their
@@ -49,8 +49,8 @@ export function withDiagnostics(
   };
 }
 
-// Each use's model is the one chosen in Settings › AI.
+// Each use's model is the one chosen in Settings › AI model.
 readChosenModels((use) => aiSettings.model(use));
 
-/** The server's client: the one provider over the connection saved in Settings › AI. */
+/** The server's client: the one provider over the connection saved in Settings › AI model. */
 export default withDiagnostics(apiProvider(() => aiSettings.connection()));

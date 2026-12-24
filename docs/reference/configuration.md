@@ -1,6 +1,6 @@
 # Configuration
 
-Every variable Garnish or its Compose file reads: what it changes, its default and where to set it. Garnish runs with only `DATA_DIR`, which the installation example already sets. A public address for the MCP connector is the usual reason to add more. The AI has no variable: its provider and key are set in Settings › AI.
+Every variable Garnish or its Compose file reads: what it changes, its default and where to set it. Garnish runs with only `DATA_DIR`, which the installation example already sets. A public address for the MCP connector is the usual reason to add more. The AI has no variable: its provider and key are set in Settings › AI model.
 
 ## Where variables go
 
@@ -50,9 +50,9 @@ These go in your shell or in `.env` beside `docker-compose.yml`, never under `en
 
 ## AI
 
-No variable configures the AI. The provider's endpoint and API key are entered in Settings › AI and kept in the database (`ai_connection`), and the model for each use is chosen there too. Garnish reaches any model API that accepts OpenAI-style chat requests. An empty endpoint is Google Gemini's OpenAI-compatible address, `https://generativelanguage.googleapis.com/v1beta/openai`. A Claude subscription can't be used directly: to use Claude, enter the endpoint of an OpenAI-compatible gateway that offers it, with that gateway's key.
+No variable configures the AI. The provider's endpoint and API key are entered in Settings › AI model and kept in the database (`ai_connection`), and the model for each use is chosen there too. Garnish reaches any model API that accepts OpenAI-style chat requests. An empty endpoint is Google Gemini's OpenAI-compatible address, `https://generativelanguage.googleapis.com/v1beta/openai`. A Claude subscription can't be used directly: to use Claude, enter the endpoint of an OpenAI-compatible gateway that offers it, with that gateway's key.
 
-`AI_PROVIDER`, `AI_API_KEY` and `AI_BASE_URL`, which earlier versions read, are ignored. Remove them from `.env` and `docker-compose.yml` after entering the key in Settings › AI.
+`AI_PROVIDER`, `AI_API_KEY` and `AI_BASE_URL`, which earlier versions read, are ignored. Remove them from `.env` and `docker-compose.yml` after entering the key in Settings › AI model.
 
 Choosing a provider, setting it up and checking that it answers are in [Turn on AI](../guides/turn-on-ai.md), which also lists what each use sends to the provider. Timeouts and the provider's details are in the [AI reference](ai.md).
 
@@ -60,8 +60,8 @@ Choosing a provider, setting it up and checking that it answers are in [Turn on 
 
 The connector needs no variable. It builds its addresses from each request: the `Host` or `X-Forwarded-Host` header, and https when `X-Forwarded-Proto: https` says so. A request through a tunnel is answered with the tunnel's address, and one on your network with the address it used.
 
-`GARNISH_PUBLIC_URL` replaces that with one fixed origin. Set it only when your tunnel doesn't send `X-Forwarded-Proto: https`. It must be an https origin with nothing after the host (http is accepted only for `localhost` and `127.0.0.1`). A value that fails is ignored, and Settings › MCP shows a warning, **GARNISH_PUBLIC_URL is not used**, with the reason.
+`GARNISH_PUBLIC_URL` replaces that with one fixed origin. Set it only when your tunnel doesn't send `X-Forwarded-Proto: https`. It must be an https origin with nothing after the host (http is accepted only for `localhost` and `127.0.0.1`). A value that fails is ignored, and Settings › Assistants shows a warning, **GARNISH_PUBLIC_URL is not used**, with the reason.
 
-Once it is set, Garnish answers every client as that address, and Settings › MCP shows that address. A client at home pointed at `http://192.168.1.20:9988/api/mcp` can't sign in: the client itself may stop with a message that the protected resource doesn't match the address it expected, or Garnish refuses it with `invalid_target`. Give every client the public address. To keep the LAN address working for clients at home, leave the variable unset and make the tunnel send the header.
+Once it is set, Garnish answers every client as that address, and Settings › Assistants shows that address. A client at home pointed at `http://192.168.1.20:9988/api/mcp` can't sign in: the client itself may stop with a message that the protected resource doesn't match the address it expected, or Garnish refuses it with `invalid_target`. Give every client the public address. To keep the LAN address working for clients at home, leave the variable unset and make the tunnel send the header.
 
 Setting up the tunnel, connecting an assistant and disconnecting it are in [Connect an assistant](../guides/connect-an-assistant.md).

@@ -17,7 +17,7 @@ const importerOver = (fetcher: Fetcher) =>
     apiProvider(() => connection, fetcher)
   );
 
-/** The connection as if saved in Settings › AI; null is none. Each test starts with none. */
+/** The connection as if saved in Settings › AI model; null is none. Each test starts with none. */
 let connection: AiConnection | null = null;
 beforeEach(() => {
   connection = null;
@@ -80,7 +80,7 @@ describe("createImporter", () => {
       .catch((cause: unknown) => cause);
     expect(caught).toBeInstanceOf(ImportError);
     expect((caught as ImportError).kind).toBe("unavailable");
-    expect((caught as Error).message).toBe("No Recipe import model is selected. Choose one in Settings › AI.");
+    expect((caught as Error).message).toBe("No Recipe import model is selected. Choose one in Settings › AI model.");
     expect(fetcher.calls).toEqual([]);
   });
 

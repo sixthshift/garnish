@@ -67,7 +67,7 @@ So press **Start cooking** while you're still on the home network, and avoid rel
 
 ## What does the assistant change?
 
-With a model set up for cooking (Settings › AI), the phone's bar offers **Ask**, and the desktop has the assistant in a third column. Without one, the page offers **Note** instead: a box for things to remember, and a list of what has been noted and changed so far.
+With a model set up for cooking (Settings › AI model), the phone's bar offers **Ask**, and the desktop has the assistant in a third column. Without one, the page offers **Note** instead: a box for things to remember, and a list of what has been noted and changed so far.
 
 Suppose that during step 2 you ask, "Can you halve the chilli? The kids are eating." The page sends the question with what only it knows: the servings on screen, what's ticked, the step marked **Now** and how long each running timer has left. The server builds the recipe as the page shows it and asks the model once, with a 30-second limit. What the model is told, and how its answer is checked, is in [AI](ai.md).
 

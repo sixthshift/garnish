@@ -84,12 +84,12 @@ function InstantSetting() {
 
 test("a setting that saves at once says Saved beside the section's heading, quietly, rather than in a toast", async () => {
   const user = userEvent.setup();
-  const withSetting: SettingsGroup[] = [{ label: "Data", sections: [{ value: "ai", label: "AI", content: <InstantSetting /> }] }];
+  const withSetting: SettingsGroup[] = [{ label: "Connections", sections: [{ value: "ai", label: "AI model", content: <InstantSetting /> }] }];
   await renderInRouter(<Menu groups={withSetting} />);
 
   const status = screen.getByRole("status");
   expect(status.textContent).toBe("");
   await user.click(screen.getByRole("button", { name: "Change it" }));
   expect(status.textContent).toBe("Saved");
-  expect(status.closest("section")?.querySelector("h2")?.textContent).toBe("AI");
+  expect(status.closest("section")?.querySelector("h2")?.textContent).toBe("AI model");
 });

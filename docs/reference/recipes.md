@@ -265,7 +265,7 @@ A failed check is recorded as a warning in `diagnostic_event` (`refusedCheckRepo
 |---|---|
 | `--part` | Tries one part, by name |
 | `--backup` | Reads the recipe from a backup file, loaded into memory, not the database |
-| `--model` | Asks these models in turn, not the Restyle model chosen in Settings › AI |
+| `--model` | Asks these models in turn, not the Restyle model chosen in Settings › AI model |
 | `--prompt` | Prints the prompt and the answer's JSON Schema first |
 | `--no-ask` | Stops after printing them. Implies `--prompt` |
 | `--answer` | Reads a model's answer from a file, and asks no model. Not with `--model` or `--no-ask` |

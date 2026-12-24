@@ -5,7 +5,7 @@ An AI assistant such as Claude can search the household's recipes, add new ones,
 - An assistant you use on the web or the phone, such as Claude, calls Garnish from its maker's servers, not from your device. It needs a public https address, which means a tunnel. Start at [Set up the tunnel](#set-up-the-tunnel).
 - A client running on a computer at home, such as Claude Code, can use Garnish's address on your network and needs no tunnel. Go to [Connect from your own network](#connect-from-your-own-network).
 
-Either way you'll need a pairing code from **Settings › MCP**, which only a device on your home network can open. Have one to hand when you connect.
+Either way you'll need a pairing code from **Settings › Assistants**, which only a device on your home network can open. Have one to hand when you connect.
 
 ## Set up the tunnel
 
@@ -51,30 +51,30 @@ Before you start, you need Garnish running at home, a tunnel service with a publ
 
    If the address inside `resource_metadata` starts with `http://` or names your home address, the tunnel isn't telling Garnish it's https. Set `GARNISH_PUBLIC_URL` (step 4). Any other answer, such as a 404 or the tunnel's error page, means `/api/mcp` isn't forwarded.
 
-4. Only if step 3 named the wrong address: add `GARNISH_PUBLIC_URL: https://garnish.example.com` under `environment:` in `docker-compose.yml` and run `docker compose up -d`. Repeat step 3. From then on, every client must use the public address, including Claude Code at home, because a client given the home address can no longer sign in ([Configuration › MCP](../reference/configuration.md#mcp)). If the variable can't be used, Settings › MCP shows **GARNISH_PUBLIC_URL is not used** and the reason.
+4. Only if step 3 named the wrong address: add `GARNISH_PUBLIC_URL: https://garnish.example.com` under `environment:` in `docker-compose.yml` and run `docker compose up -d`. Repeat step 3. From then on, every client must use the public address, including Claude Code at home, because a client given the home address can no longer sign in ([Configuration › MCP](../reference/configuration.md#mcp)). If the variable can't be used, Settings › Assistants shows **GARNISH_PUBLIC_URL is not used** and the reason.
 
 ## Connect an assistant on the web or the phone
 
 1. Add Garnish to the assistant as a remote MCP server. In Claude, for example, that's Settings › Connectors › Add custom connector. Name it `Garnish` and give it `https://garnish.example.com/api/mcp`, your tunnel's address with `/api/mcp` on the end. Choose Streamable HTTP if you're asked.
 2. Connect. Your browser opens a Garnish page headed `<the assistant's name> wants to use garnish`. If the page instead says **Cannot connect to garnish**, it names the problem. Most often the assistant was set up for a different address, so remove the connector and add it again.
 3. Choose what it may do. Under **It may** are three boxes: read, change, and delete (the one that begins **Delete recipes**). The boxes the assistant asked for start ticked, which is usually all three. Untick the delete box unless you want the assistant to delete recipes and remove shopping lines and plan entries. [What the assistant can do](#what-the-assistant-can-do) says what each box risks. A box the assistant didn't ask for starts unticked, and ticking it grants nothing.
-4. On a device at home, open **Settings › MCP** and press **Show** or **Copy** beside **Pairing code**. Type it into the consent page. Letter case and dashes don't matter.
-5. Press **Allow**. The browser returns to the assistant, which reports the connector as connected. In Settings › MCP, under **Connected**, the assistant's name appears with a line such as `Connected <date>, not used yet. May read, write.` The pairing code has changed. The one you typed won't work again, so the next connection needs the new one.
+4. On a device at home, open **Settings › Assistants** and press **Show** or **Copy** beside **Pairing code**. Type it into the consent page. Letter case and dashes don't matter.
+5. Press **Allow**. The browser returns to the assistant, which reports the connector as connected. In Settings › Assistants, under **Connected**, the assistant's name appears with a line such as `Connected <date>, not used yet. May read, write.` The pairing code has changed. The one you typed won't work again, so the next connection needs the new one.
 
 If the consent page shows a message above the boxes instead:
 
 | Message | What to do |
 |---|---|
-| `That code is not right. It is in garnish, under Settings › MCP.` | Check the code in Settings › MCP and type it again. |
+| `That code is not right. It is in garnish, under Settings › Assistants.` | Check the code in Settings › Assistants and type it again. |
 | `Too many wrong codes. Wait a minute and try again.` | Ten wrong codes in a minute, from anyone, pause the check. Wait, then type the right code. If the message keeps coming back, someone else is still typing codes: switch the tunnel off for a while. |
-| `That code was just used. Use the new one in Settings › MCP.` | Another connection was allowed at the same moment. Use the code Settings shows now. |
+| `That code was just used. Use the new one in Settings › Assistants.` | Another connection was allowed at the same moment. Use the code Settings shows now. |
 | `Tick at least one thing it may do, or press Deny.` | Tick a box, then **Allow** again. The code isn't spent. |
 
-To check the connection, ask the assistant something only Garnish knows, such as *"Which of my recipes use chicken thighs?"* It should answer from your recipes, and Settings › MCP should now say `last used` with today's date.
+To check the connection, ask the assistant something only Garnish knows, such as *"Which of my recipes use chicken thighs?"* It should answer from your recipes, and Settings › Assistants should now say `last used` with today's date.
 
 ## Connect from your own network
 
-A desktop client at home, such as Claude Code, can use the address Settings › MCP shows under **Address** when you open it at home, such as `http://192.168.1.20:9988/api/mcp`. If `GARNISH_PUBLIC_URL` is set, Settings shows the public address instead, and that's the one to use.
+A desktop client at home, such as Claude Code, can use the address Settings › Assistants shows under **Address** when you open it at home, such as `http://192.168.1.20:9988/api/mcp`. If `GARNISH_PUBLIC_URL` is set, Settings shows the public address instead, and that's the one to use.
 
 ```bash
 claude mcp add --transport http garnish http://192.168.1.20:9988/api/mcp
@@ -102,7 +102,7 @@ With write, an assistant can also ask Garnish to import a recipe from an address
 
 ## Disconnect
 
-In **Settings › MCP**, under **Connected**, press **Disconnect** beside the assistant, then **Disconnect** again in the dialog. Its next request is refused, and the row disappears. To come back, it has to connect again with a new pairing code.
+In **Settings › Assistants**, under **Connected**, press **Disconnect** beside the assistant, then **Disconnect** again in the dialog. Its next request is refused, and the row disappears. To come back, it has to connect again with a new pairing code.
 
 Removing the connector in the assistant's own settings may not tell Garnish. If the row is still under **Connected** afterwards, press **Disconnect** there too.
 
@@ -114,7 +114,7 @@ The assistant holds a refresh token that lasts 30 days and is replaced each time
 
 | What you see | Likely cause | What to do |
 |---|---|---|
-| The assistant asks you to connect again | About 30 days unused, someone pressed **Disconnect**, or Garnish saw an old refresh token used again and cut the connection as stolen | Connect again with the code Settings › MCP shows now. Disconnect the old row. |
+| The assistant asks you to connect again | About 30 days unused, someone pressed **Disconnect**, or Garnish saw an old refresh token used again and cut the connection as stolen | Connect again with the code Settings › Assistants shows now. Disconnect the old row. |
 | It can't reach Garnish at all | The tunnel is down, or `/api/mcp` isn't forwarded | Repeat the `curl` check in [Set up the tunnel](#set-up-the-tunnel). |
 | Sign-in fails with `invalid_target`, or a message that the protected resource doesn't match | `GARNISH_PUBLIC_URL` is set and the client was given another address | Give the client the public address. |
 | It has no delete tools | The delete box was unticked | Connect again with it ticked, then disconnect the old row. |

@@ -63,11 +63,11 @@ export function SettingsPage() {
       ],
     },
     {
-      label: "Data",
+      label: "Connections",
       sections: [
-        { value: at("backup"), label: "Backup", content: <BackupTab /> },
-        { value: at("ai"), label: "AI", content: <AiTab status={ai} /> },
-        { value: at("mcp"), label: "MCP", badge: mcp.connections.length > 0 ? mcp.connections.length : undefined, content: <McpTab status={mcp} /> },
+        // What Garnish asks, then what asks Garnish.
+        { value: at("ai"), label: "AI model", content: <AiTab status={ai} /> },
+        { value: at("mcp"), label: "Assistants", badge: mcp.connections.length > 0 ? mcp.connections.length : undefined, content: <McpTab status={mcp} /> },
       ],
     },
     {
@@ -75,6 +75,7 @@ export function SettingsPage() {
       sections: [
         { value: at("appearance"), label: "Appearance", content: <Appearance /> },
         { value: at("alerts"), label: "Alerts", content: <TimerAlerts /> },
+        { value: at("backup"), label: "Backup", content: <BackupTab /> },
         // The count is the last week's problems, so a quiet row means nothing went wrong lately.
         { value: at("diagnostics"), label: "Diagnostics", badge: recent > 0 ? recent : undefined, content: <DiagnosticsTab events={diagnostics} /> },
       ],

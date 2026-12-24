@@ -6,7 +6,7 @@ The model layer: the client, the provider and its saved connection, the uses wit
 
 - **The client.** `AiClient` (`src/server/ai/client.ts`): `configured()`, `model(use)`, `status()`, `check()`, `ask({ prompt, schema, schemaName, model, timeoutMs })`. A use never learns the provider. Failures are `AiError` of kind `unavailable`, `timeout`, `failed` or `malformed`, whose message is what the screen shows. Every use asks through `askModel`, which makes anything thrown that isn't an `AiError` a `failed` one. The server's client is the default export of `src/server/ai/provider/index.ts`, wrapped in `withDiagnostics`: a stdout line per answer with endpoint, model, schema name, seconds and answer length; failures to `diagnostic_event`; never the prompt or the answer.
 - **The provider.** There is one, `apiProvider` (`provider/api.ts`): one `chat/completions` POST per question, with the prompt as one user turn, strict `json_schema` and `temperature: 0`. No environment variable is read.
-- **The connection** (`ai_connection`, one row or none; `connection`, `connect` and `disconnect` in `src/db/models/ai/repo.ts`): `base_url` and `api_key`, saved by Settings › AI through `saveAiConnection` and deleted by `removeAiConnection` (`src/api/rpc/ai.ts`). No row means no AI: `configured()` is false, and `check` and `ask` answer `unavailable`, "No model provider is set up. Add its key in Settings › AI to use this."
+- **The connection** (`ai_connection`, one row or none; `connection`, `connect` and `disconnect` in `src/db/models/ai/repo.ts`): `base_url` and `api_key`, saved by Settings › AI model through `saveAiConnection` and deleted by `removeAiConnection` (`src/api/rpc/ai.ts`). A save runs the connection check over what was typed and writes the row only when it passes, so a failed save leaves the row as it was. No row means no AI: `configured()` is false, and `check` and `ask` answer `unavailable`, "No model provider is set up. Add its key in Settings › AI model to use this."
   - **The endpoint** is tidied by `endpointUrl`: trimmed, trailing slashes dropped, and Gemini's OpenAI-compatible address (`DEFAULT_AI_BASE_URL`) when empty. Anything but an `http:` or `https:` address is refused. At most 500 characters.
   - **The key** is stored as typed, trimmed, at most 500 characters, and is required on every save, including one that changes only the endpoint. No server function returns it. `status()` carries `keyEnding`, its last four characters, or null for a key shorter than 12 (`KEY_ENDING_FROM`).
   - A backup leaves `ai_connection` out, and a restore keeps this server's ([backup reference](backup.md#what-a-backup-leaves-out)).
@@ -15,7 +15,7 @@ The model layer: the client, the provider and its saved connection, the uses wit
 
 ## Uses
 
-Each use has a model chosen in Settings › AI from the check's list and nowhere else, with no default (`ai_setting`, a row per use). With none selected, `requireModel` throws `unavailable` naming the use: "No *Use* model is selected. Choose one in Settings › AI." A backup leaves the choices out, and a restore keeps them. The planner asks no model.
+Each use has a model chosen in Settings › AI model from the check's list and nowhere else, with no default (`ai_setting`, a row per use). The page's one **Model** choice writes the same model to every use (`chooseAiModel` with `use: "all"`); **A model for each feature** writes one. With none selected, `requireModel` throws `unavailable` naming the use: "No *Use* model is selected. Choose one in Settings › AI model." A backup leaves the choices out, and a restore keeps them. The planner asks no model.
 
 | Use (`AiUse`, label) | Asks | Schema name | Timeout | Checked by |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ Answers are read by `readJsonAnswer` (`src/lib/ai.ts`): code fence stripped, `JS
 
 ## The gate
 
-`aiAvailable()` (`src/api/rpc/ai.ts`) answers `{ available }` from `ai.configured()`: a connection is saved in Settings › AI. The model choices are not consulted. Route loaders ask it on every load of the new-recipe page, the recipe page, the Style page and the cook review.
+`aiAvailable()` (`src/api/rpc/ai.ts`) answers `{ available }` from `ai.configured()`: a connection is saved in Settings › AI model. The model choices are not consulted. Route loaders ask it on every load of the new-recipe page, the recipe page, the Style page and the cook review.
 
 ## What a question sends
 

@@ -1,4 +1,4 @@
-// A use's model: the one selected in Settings › AI, or none — no default.
+// A use's model: the one selected in Settings › AI model, or none — no default.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
@@ -25,7 +25,7 @@ function chosen() {
 test("the model selected, or none: there is no default to fall back on", () => {
   const settings = chosen();
   expect(modelFor("cook")).toBeNull();
-  expect(() => requireModel("cook")).toThrow("No Cooking assistant model is selected. Choose one in Settings › AI.");
+  expect(() => requireModel("cook")).toThrow("No Cooking assistant model is selected. Choose one in Settings › AI model.");
   settings.choose("cook", "chosen-here");
   expect(modelFor("cook")).toBe("chosen-here");
   expect(requireModel("cook")).toBe("chosen-here");

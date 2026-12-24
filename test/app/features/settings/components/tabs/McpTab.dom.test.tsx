@@ -1,4 +1,4 @@
-// Settings › MCP's pairing code, pressed: hidden until Show, hidden again by Hide, and Regenerate asks the server for a new one.
+// Settings › Assistants's pairing code, pressed: hidden until Show, hidden again by Hide, and Regenerate asks the server for a new one.
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";

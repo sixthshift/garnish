@@ -1,7 +1,7 @@
 // The one provider: any model API reached with a key, over the
 // OpenAI-compatible request format every such API speaks:
 // one `chat/completions` POST per question, to the endpoint and with the key
-// saved in Settings › AI, where each use's model is chosen too. Gemini's free
+// saved in Settings › AI model, where each use's model is chosen too. Gemini's free
 // tier when the endpoint is left empty; another endpoint and a choice of models
 // move it to Mistral, Groq, OpenRouter or an Ollama on the LAN.
 //
@@ -75,15 +75,15 @@ export function chatRequestBody(prompt: string, model: string, schema: object, s
 
 /** What a non-2xx means, in the words the screen shows. Pure. */
 export function httpFailureMessage(status: number): string {
-  if (status === 401 || status === 403) return "The model provider rejected the API key. Check the key in Settings › AI.";
-  if (status === 404) return "The model provider does not know that model. Settings › AI shows each feature's model.";
+  if (status === 401 || status === 403) return "The model provider rejected the API key. Check the key in Settings › AI model.";
+  if (status === 404) return "The model provider does not know that model. Settings › AI model shows each feature's model.";
   if (status === 429) return "The model provider is rate-limited right now. Try again in a minute.";
   if (status === 503) return "The model provider is overloaded right now. Try again in a minute.";
   return `The model provider answered ${status}, so nothing was read.`;
 }
 
 /**
- * A provider's id for a model, as Settings › AI lists it. Gemini's
+ * A provider's id for a model, as Settings › AI model lists it. Gemini's
  * compatible endpoint lists `models/gemini-…` but is asked for `gemini-…`. Pure.
  */
 export function modelName(id: string): string {
@@ -122,11 +122,11 @@ type ChatCompletion = { choices?: { message?: { content?: unknown } }[] };
 /** The list envelope, read defensively. */
 type ModelList = { data?: { id?: unknown }[] };
 
-const NO_KEY = "No model provider is set up. Add its key in Settings › AI to use this.";
+const NO_KEY = "No model provider is set up. Add its key in Settings › AI model to use this.";
 
 /**
  * The provider: an `AiClient` over a model API's OpenAI-compatible endpoint.
- * `connection` reads the one saved in Settings › AI, on every call, so a key
+ * `connection` reads the one saved in Settings › AI model, on every call, so a key
  * saved there applies to the next question; null is no AI. The fetch is a
  * parameter so the request, the error mapping and the check can all be tested
  * without a provider; by default the global one, looked up per call rather
@@ -167,17 +167,17 @@ export function apiProvider(connection: () => AiConnection | null, fetcher: Fetc
         return fail(`The model provider could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
       }
       // A 404 here is the address, not the model: nothing named a model yet.
-      if (response.status === 404) return fail("The model provider has no model list at that address. Check the endpoint in Settings › AI.");
+      if (response.status === 404) return fail("The model provider has no model list at that address. Check the endpoint in Settings › AI model.");
       if (!response.ok) return fail(await failureWithReason(response));
 
       let list: ModelList;
       try {
         list = (await response.json()) as ModelList;
       } catch {
-        return fail("The model provider answered, but not with JSON. Check the endpoint in Settings › AI.");
+        return fail("The model provider answered, but not with JSON. Check the endpoint in Settings › AI model.");
       }
       const ids = (list.data ?? []).flatMap((entry) => (typeof entry.id === "string" ? [entry.id] : []));
-      // Named as Settings › AI lists them, once each, in order.
+      // Named as Settings › AI model lists them, once each, in order.
       const offered = [...new Set(ids.map(modelName))].sort().map((name) => ({ name }));
       // The list is behind the key, so an answer proves it.
       return { ok: true, baseUrl, models: checkModels(ids), offered };

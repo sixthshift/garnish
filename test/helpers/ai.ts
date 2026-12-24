@@ -29,7 +29,7 @@ export function fakeAi(answer: string | ((request: AiRequest) => Promise<string>
 }
 
 /**
- * A provider as if set up in Settings › AI, for a test of the server's own
+ * A provider as if set up in Settings › AI model, for a test of the server's own
  * client: saved in the test's database (`useTempDataDir`), so it goes with it.
  * No endpoint is Gemini's, which no test reaches: each stubs `fetch`.
  */
@@ -38,7 +38,7 @@ export function connectAi(apiKey = "k", baseUrl = "https://generativelanguage.go
 }
 
 /**
- * Models as if selected in Settings › AI, for the tests of one file: set a
+ * Models as if selected in Settings › AI model, for the tests of one file: set a
  * use's entry to select its model, delete it for none. Put back to `initial`
  * before each test, and the server's reader put back after.
  */

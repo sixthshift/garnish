@@ -4,7 +4,7 @@
 // the import, the restyle, the cooking assistant — hold an `AiClient` and never learn
 // what is behind it. A provider is one implementation of it, one file per way
 // of reaching a model under provider/ — today api.ts alone — and the folder's
-// index gives it the connection saved in Settings › AI.
+// index gives it the connection saved in Settings › AI model.
 
 /** How long a call is given before the request is aborted. A recipe answers in seconds; a minute is the outer bound. */
 export const AI_TIMEOUT_MS = 60_000;
@@ -30,7 +30,7 @@ export type AiUse = "import" | "restyle" | "cook";
 
 export const AI_USES = ["import", "restyle", "cook"] as const satisfies readonly AiUse[];
 
-/** Each use as Settings › AI names it. */
+/** Each use as Settings › AI model names it. */
 export const AI_USE_LABELS: Record<AiUse, string> = {
   import: "Recipe import",
   restyle: "Restyle",
@@ -50,7 +50,7 @@ export type AiRequest = { prompt: string; schema: object; schemaName: string; mo
 /** One configured model and whether the provider lists it. */
 export type CheckedModel = { use: AiUse; model: string; listed: boolean };
 
-/** A model the provider offers, by the name Settings › AI lists. */
+/** A model the provider offers, by the name Settings › AI model lists. */
 export type OfferedModel = { name: string };
 
 /**
@@ -76,13 +76,13 @@ export type AiStatus = {
 
 /**
  * What the app asks a model through, whichever provider implements it.
- * The connection is read from Settings › AI at call time, so a key saved there
+ * The connection is read from Settings › AI model at call time, so a key saved there
  * applies to the next question.
  */
 export interface AiClient {
   /** Whether a model can be asked at all: the gate for every feature that asks one. */
   configured(): boolean;
-  /** The model a use asks: the one selected in Settings › AI. Throws an `AiError` of kind unavailable, naming the use, when none is. */
+  /** The model a use asks: the one selected in Settings › AI model. Throws an `AiError` of kind unavailable, naming the use, when none is. */
   model(use: AiUse): string;
   /** What Settings shows. */
   status(): AiStatus;
@@ -118,7 +118,7 @@ export function readChosenModels(reader: (use: AiUse) => string | null): (use: A
 }
 
 /**
- * A use's model: the one selected in Settings › AI, or null when none is. There is no default: garnish cannot know which of
+ * A use's model: the one selected in Settings › AI model, or null when none is. There is no default: garnish cannot know which of
  * an unknown provider's models can answer, so it never guesses. A reader that
  * throws (no database yet) is no selection.
  */
@@ -136,7 +136,7 @@ export function modelFor(use: AiUse): string | null {
 /** A use's model, or an `AiError` saying which to select: what a provider's `model` is. */
 export function requireModel(use: AiUse): string {
   const model = modelFor(use);
-  if (model === null) throw new AiError("unavailable", `No ${AI_USE_LABELS[use]} model is selected. Choose one in Settings › AI.`);
+  if (model === null) throw new AiError("unavailable", `No ${AI_USE_LABELS[use]} model is selected. Choose one in Settings › AI model.`);
   return model;
 }
 

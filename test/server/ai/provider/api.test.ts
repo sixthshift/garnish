@@ -49,7 +49,7 @@ const completion = (content: string): unknown => ({ choices: [{ message: { role:
 
 const chosen = useChosenModels();
 
-/** The connection as if saved in Settings › AI; null is none. Each test starts with none. */
+/** The connection as if saved in Settings › AI model; null is none. Each test starts with none. */
 let connection: AiConnection | null = null;
 beforeEach(() => {
   connection = null;
@@ -66,7 +66,7 @@ describe("the configuration", () => {
     const ai = apiProvider(() => connection);
     expect(ai.configured()).toBe(true);
     expect(ai.status()).toMatchObject({ configured: true, baseUrl: DEFAULT_AI_BASE_URL, isDefaultProvider: true });
-    expect(() => ai.model("import")).toThrow("No Recipe import model is selected. Choose one in Settings › AI.");
+    expect(() => ai.model("import")).toThrow("No Recipe import model is selected. Choose one in Settings › AI model.");
     expect(ai.status().models).toEqual([
       { use: "import", model: null },
       { use: "restyle", model: null },
@@ -207,7 +207,7 @@ describe("stripFence", () => {
 });
 
 describe("the model names", () => {
-  test("Gemini's models/ prefix is not part of the name Settings › AI lists", () => {
+  test("Gemini's models/ prefix is not part of the name Settings › AI model lists", () => {
     expect(modelName("models/gemini-flash-lite-latest")).toBe("gemini-flash-lite-latest");
     expect(modelName("gpt-4o-mini")).toBe("gpt-4o-mini");
   });
@@ -252,7 +252,7 @@ describe("check", () => {
     });
   });
 
-  test("lists what the provider offers by the name Settings › AI lists, once each, sorted", async () => {
+  test("lists what the provider offers by the name Settings › AI model lists, once each, sorted", async () => {
     configure("k");
     const gemini = { data: [{ id: "models/gemini-pro-latest" }, { id: "models/gemini-flash-lite-latest" }, { id: "gemini-flash-lite-latest" }] };
     const result = await apiProvider(() => connection, fakeFetch(200, gemini)).check();
@@ -262,7 +262,7 @@ describe("check", () => {
   test("a rejected key says so", async () => {
     configure("bad");
     const result = await apiProvider(() => connection, fakeFetch(401, {})).check();
-    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("Check the key in Settings › AI") });
+    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("Check the key in Settings › AI model") });
   });
 
   test("a refusal carries the provider's own reason, since Gemini answers a bad key with 400", async () => {
@@ -279,7 +279,7 @@ describe("check", () => {
   test("a 404 is the address, not the model", async () => {
     configure("k");
     const result = await apiProvider(() => connection, fakeFetch(404, {})).check();
-    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("Check the endpoint in Settings › AI") });
+    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("Check the endpoint in Settings › AI model") });
   });
 
   test("an unreachable host and a non-JSON answer both fail without throwing", async () => {

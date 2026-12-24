@@ -40,7 +40,7 @@ function fakeModel(content: string): Ports["model"] & { calls: ModelRequest[] } 
   return run;
 }
 
-/** No model configured: what the real port throws when no provider is set up in Settings › AI. */
+/** No model configured: what the real port throws when no provider is set up in Settings › AI model. */
 const noModel: Ports["model"] = () => Promise.reject(new ImportError("unavailable", "No model is configured here."));
 
 /** A page fetch that must not be reached: the text and file paths never fetch. */

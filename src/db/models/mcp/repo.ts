@@ -12,7 +12,7 @@ export type OauthToken = typeof oauthToken.$inferSelect;
 /** A token as the server checks it: the row, its grant, and the client the grant was given to. */
 export type HeldToken = OauthToken & { grant: OauthGrant; client: OauthClient };
 
-/** One connection as Settings › MCP lists it. */
+/** One connection as Settings › Assistants lists it. */
 export type Connection = {
   id: string;
   clientId: string;

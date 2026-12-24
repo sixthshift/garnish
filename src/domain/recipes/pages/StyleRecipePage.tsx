@@ -104,7 +104,7 @@ export function StyleRecipePage() {
       )}
       {!aiAvailable ? (
         <Message intent="neutral" title="No model is configured" data-testid="style-unavailable">
-          Restyling needs a model. Add a provider's key in Settings › AI, then come back.
+          Restyling needs a model. Add a provider's key in Settings › AI model, then come back.
         </Message>
       ) : (
         <StyleSpace

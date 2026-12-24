@@ -114,7 +114,7 @@ If Garnish was updated after the recipe was added and before it was deleted, the
    ```
 
 4. Garnish updates the copy as it did the original database. That writes one more `garnish-pre-migrate-` file, so the oldest of them is deleted. Open the recipe and use **Download JSON** or **Download Cooklang** from its ⋯ menu. Its photo may show as missing: deleting a recipe deletes its photo files, and these copies hold no photos.
-5. [Restore](#restore) the backup from step 1. The household is back as it was, still without the recipe, and its photos are back too. The server's settings are not: a restore keeps the ones the database has, and the database is now the old copy. Open **Settings › AI** and **Settings › MCP**. If the copy is from before you entered the AI key or connected an assistant, enter the key again ([Turn on AI](turn-on-ai.md)) and [connect the assistant again](connect-an-assistant.md).
+5. [Restore](#restore) the backup from step 1. The household is back as it was, still without the recipe, and its photos are back too. The server's settings are not: a restore keeps the ones the database has, and the database is now the old copy. Open **Settings › AI model** and **Settings › Assistants**. If the copy is from before you entered the AI key or connected an assistant, enter the key again ([Turn on AI](turn-on-ai.md)) and [connect the assistant again](connect-an-assistant.md).
 6. Add the recipe again by hand from the file you downloaded.
 
 ## Move Garnish to another computer
@@ -159,7 +159,7 @@ A phone that has seen the restore takes the undo as another restore, and wipes w
    docker compose start garnish
    ```
 
-4. Open Garnish and check that the recipes are the ones you had before the restore, with their photos. The copy also holds the server's settings as they were then, so an AI key entered or an assistant connected since the restore is gone. Check **Settings › AI** and **Settings › MCP**.
+4. Open Garnish and check that the recipes are the ones you had before the restore, with their photos. The copy also holds the server's settings as they were then, so an AI key entered or an assistant connected since the restore is gone. Check **Settings › AI model** and **Settings › Assistants**.
 
 ## A restore was interrupted
 

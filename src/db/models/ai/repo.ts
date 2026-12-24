@@ -12,7 +12,7 @@ export type ChosenUse = (typeof aiSetting.$inferSelect)["use"];
 export type AiConnection = { baseUrl: string; apiKey: string };
 
 /**
- * What Settings › AI holds: the connection to a model provider
+ * What Settings › AI model holds: the connection to a model provider
  * (057_ai_connection.sql), one row or none, and the model chosen for each use
  * (033_ai_setting.sql, 034_ai_setting_uses.sql).
  */

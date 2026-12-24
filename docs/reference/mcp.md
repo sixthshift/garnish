@@ -20,7 +20,7 @@ A request to `/api/mcp` without a good token gets `401` with `www-authenticate: 
 
 ## Addresses
 
-The issuer, and every address in the metadata, is the origin the request reached (`requestOrigin`, `src/server/mcp/config.ts`): the `Host` or `X-Forwarded-Host` header, with https when `X-Forwarded-Proto` says so. `GARNISH_PUBLIC_URL` pins it instead, for every request, wherever it came from. It must be an https origin with no path (http is allowed only for `localhost` or `127.0.0.1`). A value that fails is ignored, and Settings › MCP shows why. Settings › MCP shows the address the browser opened Garnish at, or `GARNISH_PUBLIC_URL` when set. Tokens are bound to `<origin>/api/mcp` (RFC 8707), so a token from one address is refused at another.
+The issuer, and every address in the metadata, is the origin the request reached (`requestOrigin`, `src/server/mcp/config.ts`): the `Host` or `X-Forwarded-Host` header, with https when `X-Forwarded-Proto` says so. `GARNISH_PUBLIC_URL` pins it instead, for every request, wherever it came from. It must be an https origin with no path (http is allowed only for `localhost` or `127.0.0.1`). A value that fails is ignored, and Settings › Assistants shows why. Settings › Assistants shows the address the browser opened Garnish at, or `GARNISH_PUBLIC_URL` when set. Tokens are bound to `<origin>/api/mcp` (RFC 8707), so a token from one address is refused at another.
 
 With `GARNISH_PUBLIC_URL` set, a client given any other address, such as the LAN's, can't sign in. The protected-resource metadata names the pinned resource, so an MCP SDK client stops on the mismatch, and a client that sends its own address as `resource` gets `invalid_target` from `/api/oauth/authorize` (`readAuthorize`, `src/server/mcp/oauth/server.ts`).
 
@@ -43,7 +43,7 @@ Plain server-rendered HTML (`consentPage.ts`), since the tunnel doesn't carry th
 
 The page shows all three boxes, and each scope the client asked for starts ticked. A request naming no scope asks for all three, so the delete box starts ticked unless the client named only other scopes. Only ticked boxes among the requested scopes are granted: ticking a box the client didn't ask for grants nothing.
 
-**The pairing code** (`mcp_pairing`, one row; made in `src/db/models/mcp/repo.ts`): twelve characters of Crockford base32 in groups of four, `K7QF-M2XP-9RTD`, 60 bits, made the first time it is asked for. Read in any case, dashes optional, O as 0, I and L as 1, compared in constant time. Every Allow replaces it with a conditional update on the code just checked, so two Allows can't both spend it. Settings › MCP shows it hidden, with **Show**, **Copy** and **Regenerate**, and reads it again when the page comes back into view. Regenerating doesn't disconnect anyone.
+**The pairing code** (`mcp_pairing`, one row; made in `src/db/models/mcp/repo.ts`): twelve characters of Crockford base32 in groups of four, `K7QF-M2XP-9RTD`, 60 bits, made the first time it is asked for. Read in any case, dashes optional, O as 0, I and L as 1, compared in constant time. Every Allow replaces it with a conditional update on the code just checked, so two Allows can't both spend it. Settings › Assistants shows it hidden, with **Show**, **Copy** and **Regenerate**, and reads it again when the page comes back into view. Regenerating doesn't disconnect anyone.
 
 ## Secrets
 
@@ -56,9 +56,9 @@ All stored as SHA-256 hashes, never as themselves. Lifetimes are in `src/server/
 | `grt_` | Refresh token | 30 days, replaced on each use | `oauth_token` |
 | `gcs_` | Client secret, for a client that asks for one | No expiry | `oauth_client` |
 
-A refresh issues a new refresh token with a fresh 30 days, so a client that refreshes at least once every 30 days stays connected. A refresh token left unused for 30 days expires: the refresh answers `invalid_grant`, and the client has to go through the consent page again with a new pairing code. Its grant row stays, and Settings › MCP keeps listing it until **Disconnect**. Expired tokens are deleted the next time any tokens are issued.
+A refresh issues a new refresh token with a fresh 30 days, so a client that refreshes at least once every 30 days stays connected. A refresh token left unused for 30 days expires: the refresh answers `invalid_grant`, and the client has to go through the consent page again with a new pairing code. Its grant row stays, and Settings › Assistants keeps listing it until **Disconnect**. Expired tokens are deleted the next time any tokens are issued.
 
-A spent refresh token presented again within 30 seconds (`REFRESH_GRACE_SECONDS`) gets a fresh pair. After that it revokes the whole grant. A grant (`oauth_grant`) is one Allow. **Disconnect** in Settings › MCP deletes it, and its tokens go with it. Each authenticated request notes the time on its grant, which Settings shows as last used.
+A spent refresh token presented again within 30 seconds (`REFRESH_GRACE_SECONDS`) gets a fresh pair. After that it revokes the whole grant. A grant (`oauth_grant`) is one Allow. **Disconnect** in Settings › Assistants deletes it, and its tokens go with it. Each authenticated request notes the time on its grant, which Settings shows as last used.
 
 None of these tables, nor `mcp_pairing`, is in a backup, and a restore leaves them as they are ([backup reference](backup.md#what-a-backup-leaves-out)).
 

@@ -47,7 +47,7 @@ vi.mock("../../src/api/rpc/planner", local);
 vi.mock("../../src/api/rpc/ai", local);
 vi.mock("../../src/api/rpc/diagnostics", local);
 vi.mock("../../src/api/rpc/mcp", local);
-// Run locally there is no request in flight; Settings › MCP builds its address from one, so it gets the LAN's.
+// Run locally there is no request in flight; Settings › Assistants builds its address from one, so it gets the LAN's.
 vi.mock("@tanstack/react-start/server", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getRequest: () => new Request("http://192.168.1.5:9988/settings"),
@@ -756,7 +756,7 @@ describe("/settings", () => {
     const foods = await callServerFn(listFoods, {});
     const html = await renderRoute("/settings");
     expect(html).toContain(">Settings</h1>");
-    for (const group of ["Library", "Cooking", "Data", "App"]) expect(html).toContain(`>${group}</h2>`);
+    for (const group of ["Library", "Cooking", "Connections", "App"]) expect(html).toContain(`>${group}</h2>`);
     for (const [value, label] of [
       ["foods", "Foods"],
       ["units", "Units"],
@@ -764,8 +764,8 @@ describe("/settings", () => {
       ["tags", "Tags"],
       ["planner", "Planner"],
       ["backup", "Backup"],
-      ["ai", "AI"],
-      ["mcp", "MCP"],
+      ["ai", "AI model"],
+      ["mcp", "Assistants"],
       ["appearance", "Appearance"],
       ["alerts", "Alerts"],
       ["diagnostics", "Diagnostics"],

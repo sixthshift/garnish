@@ -122,16 +122,16 @@ bun run restore garnish-backup-20261007-091500.zip
 
 ## AI while developing
 
-The AI is set up in the running app, as in a deployment: open Settings › AI, press **Set up** and enter an endpoint and a key ([Turn on AI](../guides/turn-on-ai.md)). They are saved in the development database under `DATA_DIR`. No variable in `.env` is read for it.
+The AI is set up in the running app, as in a deployment: open Settings › AI model, enter an endpoint and a key and press **Connect** ([Turn on AI](../guides/turn-on-ai.md)). They are saved in the development database under `DATA_DIR`. No variable in `.env` is read for it.
 
 ### Trying the AI on real recipes
 
-The labs ask the provider saved in Settings › AI, which they read from the database under `DATA_DIR` (`labAiSettings`), and `--model` names models of that provider.
+The labs ask the provider saved in Settings › AI model, which they read from the database under `DATA_DIR` (`labAiSettings`), and `--model` names models of that provider.
 
 To see how a model fills a real recipe's form without writing anything, use `bun run restyle`. It starts from the author's steps even if the recipe was restyled already, and opens the database read-only, so it can't change it even beside the running app:
 
 ```bash
-bun run restyle "Slow Cooked Shredded Beef Ragu Pasta"              # on the Restyle model chosen in Settings › AI
+bun run restyle "Slow Cooked Shredded Beef Ragu Pasta"              # on the Restyle model chosen in Settings › AI model
 bun run restyle beef-ragu --part "Full recipe" --model gemini-flash-lite-latest,gemini-3.6-flash
 bun run restyle "Beef Tomato Stir-fry" --backup garnish-backup-20261007-091500.zip   # a recipe from a backup file, loaded into memory
 bun run restyle beef-ragu --prompt                                   # print what the model is sent too
@@ -217,7 +217,7 @@ The steps follow an existing optional field, the prep time (`prep_minutes` in th
 
 How each AI use works today is in [What Garnish asks a model to do](../understanding/ai.md).
 
-1. Name the use. Add it to `AiUse`, `AI_USES` and `AI_USE_LABELS` in `src/server/ai/client.ts`, to `src/db/models/ai/schema.ts`, and to the `use` check of `ai_setting` with a migration that widens it, as `034_ai_setting_uses.sql` did. Settings › AI then shows its dropdown, starting on Not selected, since there's no default.
+1. Name the use. Add it to `AiUse`, `AI_USES` and `AI_USE_LABELS` in `src/server/ai/client.ts`, to `src/db/models/ai/schema.ts`, and to the `use` check of `ai_setting` with a migration that widens it, as `034_ai_setting_uses.sql` did. Settings › AI model then shows its dropdown, starting on Not selected, since there's no default.
 2. Write the prompt and the answer's shape in the domain, as pure functions. A prompt builder, a JSON Schema written out by hand (every property named and required, `additionalProperties: false`), and a zod twin that a test holds it to. The instructions are code, not a setting, because the parser and the check depend on them.
 3. Read the answer through `readJsonAnswer` (`src/lib/ai.ts`), then check it against what Garnish already holds: ids that exist, rows placed once, facts kept. Decide whether a bad part drops that line or the whole answer, as the import's anchor check does, and throw `AiError("malformed", …)` with a sentence the screen can show.
 4. Ask in `src/server/ai/<use>.ts`. `run<Use>(input, { ai = serverAi, model = ai.model("<use>") })`: one `ai.ask` with a timeout, with anything that isn't an `AiError` turned into `failed`. Return a proposal and write nothing. The write is a separate server function that goes through the editor's or the repository's own schema once the household accepts.
@@ -281,10 +281,10 @@ To go all the way through with a real client:
 ```bash
 claude mcp add --transport http garnish-local http://localhost:9988/api/mcp
 # then, in Claude Code: /mcp → garnish-local → Authenticate
-# a browser opens the consent page; the pairing code is in Settings › MCP
+# a browser opens the consent page; the pairing code is in Settings › Assistants
 ```
 
-Or use the MCP Inspector, which shows every message: `bunx @modelcontextprotocol/inspector`, transport "Streamable HTTP", the same address. A connection made this way is listed in Settings › MCP like any other. Disconnect it there when you're done.
+Or use the MCP Inspector, which shows every message: `bunx @modelcontextprotocol/inspector`, transport "Streamable HTTP", the same address. A connection made this way is listed in Settings › Assistants like any other. Disconnect it there when you're done.
 
 ### Adding a tool
 

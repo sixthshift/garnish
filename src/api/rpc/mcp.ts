@@ -5,7 +5,7 @@ import { IdInput } from "../../domain/recipes/reference";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { MCP_PATH, publicOrigin, requestOrigin } from "../../server/mcp/config";
 
-/** Settings › MCP: the address to give a client, the pairing code, and who is connected. */
+/** Settings › Assistants: the address to give a client, the pairing code, and who is connected. */
 export type McpStatus = {
   /** The address to give a client: GARNISH_PUBLIC_URL's when set, else the one this browser reached garnish at. */
   url: string;
@@ -17,7 +17,7 @@ export type McpStatus = {
 };
 
 /**
- * Settings › MCP's view of the door. The address is the one the browser asked
+ * Settings › Assistants's view of the door. The address is the one the browser asked
  * at — which, since the tunnel carries only the connector's paths, is the
  * LAN's — unless GARNISH_PUBLIC_URL names the public one. Read each time, so
  * setting the variable needs no restart.

@@ -7,7 +7,7 @@ import { createRecipe, expect, test, unique } from "./fixtures";
 test("Settings is one grouped list: a place opens as its own screen, and ‹ Settings and Back return to it", async ({ page, open }) => {
   await open("/settings");
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
-  for (const group of ["Library", "Cooking", "Data", "App"]) await expect(page.getByRole("heading", { level: 2, name: group })).toBeVisible();
+  for (const group of ["Library", "Cooking", "Connections", "App"]) await expect(page.getByRole("heading", { level: 2, name: group })).toBeVisible();
 
   await page.getByRole("link", { name: /^Units/ }).click();
   await expect(page).toHaveURL(/\/settings\?section=units$/);

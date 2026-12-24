@@ -42,7 +42,7 @@ When it has recovered, `docker compose ps` shows **healthy** and `/api/health` a
 
 4. Check that it has come back. `docker compose ps` should show **healthy**, and the foot of **Settings** shows the version you're now running. What changed is on the [releases page](https://github.com/sixthshift/garnish/releases).
 
-If you used AI on version 1.13.3 or earlier, it is off after this update until you enter the provider's key in **Settings › AI** ([Turn on AI](turn-on-ai.md), step 2). The key used to come from `.env`, which is no longer read. No message says so: imports go back to rules alone, and **Restyle steps** disappears from a recipe's menu.
+If you used AI on version 1.13.3 or earlier, it is off after this update until you enter the provider's key in **Settings › AI model** ([Turn on AI](turn-on-ai.md), step 2). The key used to come from `.env`, which is no longer read. No message says so: imports go back to rules alone, and **Restyle steps** disappears from a recipe's menu.
 
 Garnish is unavailable for a few seconds while the container is replaced. Your recipes and photos are untouched. The new version opens the database on its first request, usually Docker's own health check within half a minute, so **healthy** can take that long to appear. If the new version changes the database, Garnish first copies it to `backups/garnish-pre-migrate-<from>-to-<to>-<time>.db` and keeps the five most recent copies. A phone left open on the old version reloads itself the next time it opens a screen it hasn't loaded yet.
 
@@ -93,7 +93,7 @@ If you set `GARNISH_DATA_DIR`, copy that folder instead. Garnish writes its file
    ```
 
 6. Check that `docker compose ps` shows **healthy** and that Settings shows the older version.
-7. Open **Settings › AI** and **Settings › MCP**. The copy holds the server's settings as they were when it was taken, as well as the household's data. An AI key entered since is gone, and so is an assistant connected since, which has to [connect again](connect-an-assistant.md).
+7. Open **Settings › AI model** and **Settings › Assistants**. The copy holds the server's settings as they were when it was taken, as well as the household's data. An AI key entered since is gone, and so is an assistant connected since, which has to [connect again](connect-an-assistant.md).
 
 If the message says no copy was found, no copy old enough is left. Garnish keeps only the five most recent. Start the older version on an empty database by moving the database aside, then restore a backup you took with that version. Stop Garnish and check with `docker compose ps` that it has stopped, as in step 4, then:
 
@@ -106,4 +106,4 @@ Then open **Settings › Backup** and [restore](backup.md#restore) that backup. 
 
 ## The assistant connector stopped working
 
-An assistant that goes about 30 days without using Garnish has to connect again with a new pairing code from **Settings › MCP**, and so does one that someone disconnected there. If it can't reach Garnish at all, check the tunnel. [If the assistant stops working](connect-an-assistant.md#if-the-assistant-stops-working) covers each case.
+An assistant that goes about 30 days without using Garnish has to connect again with a new pairing code from **Settings › Assistants**, and so does one that someone disconnected there. If it can't reach Garnish at all, check the tunnel. [If the assistant stops working](connect-an-assistant.md#if-the-assistant-stops-working) covers each case.

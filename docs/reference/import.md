@@ -15,7 +15,7 @@ Entry points, limits, what each stage keeps or refuses, error messages and where
 
 `/recipes/new` takes `?source=url|manual|file|paste|browser|page`, `?url=`, and `?text=`/`?title=` from a share.
 
-`new Importer(ports).import(source)` (`src/domain/recipes/import/importer.ts`) writes nothing. Its ports are `fetchPage` (`src/server/import/fetch.ts`), optional `renderPage` (`render.ts`) and `model` (`createModelPort` in `src/server/import/importer.ts`, asking the Recipe import model chosen in Settings › AI). The server holds one instance, `importer`.
+`new Importer(ports).import(source)` (`src/domain/recipes/import/importer.ts`) writes nothing. Its ports are `fetchPage` (`src/server/import/fetch.ts`), optional `renderPage` (`render.ts`) and `model` (`createModelPort` in `src/server/import/importer.ts`, asking the Recipe import model chosen in Settings › AI model). The server holds one instance, `importer`.
 
 ## Limits
 

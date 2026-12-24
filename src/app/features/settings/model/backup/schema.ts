@@ -304,7 +304,7 @@ export const backupSchema = z.object({
   // `styleRules`, the house style's statements, went when the method became a form that code prints: an older
   // backup's are not read, only counted for the restore sheet (`unusedStatements`).
   // `plannerRules`, the planner guide's statements, went with the model's planner: an older backup's are not read.
-  // `aiModels`, the models chosen in Settings › AI, are server settings, not the household's data: an older
+  // `aiModels`, the models chosen in Settings › AI model, are server settings, not the household's data: an older
   // backup's are not read, and a restore keeps this server's choices.
   // The notebook; absent from older backups, which restore it empty.
   notebook: z.array(backupNoteSchema).default([]),

@@ -13,7 +13,7 @@ export const aiSetting = sqliteTable(
   (t) => [check("ai_setting_use", sql`${t.use} IN ('import', 'restyle', 'cook')`)]
 );
 
-/** Where a model is reached and with what key (057_ai_connection.sql): one row, set in Settings › AI, or none when there is no AI. */
+/** Where a model is reached and with what key (057_ai_connection.sql): one row, set in Settings › AI model, or none when there is no AI. */
 export const aiConnection = sqliteTable(
   "ai_connection",
   {

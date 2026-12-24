@@ -86,7 +86,7 @@ ${boxes}
 </fieldset>
 <label class="field" for="pairingCode">Pairing code</label>
 <input id="pairingCode" class="code" name="pairingCode" type="text" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus aria-describedby="pairingHint">
-<p class="hint" id="pairingHint">In Garnish, under Settings › MCP. It changes once this connection is allowed.</p>
+<p class="hint" id="pairingHint">In Garnish, under Settings › Assistants. It changes once this connection is allowed.</p>
 <div class="actions">
 <button type="submit" name="decision" value="deny" formnovalidate>Deny</button>
 <button type="submit" name="decision" value="allow">Allow</button>

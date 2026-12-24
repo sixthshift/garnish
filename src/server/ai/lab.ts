@@ -20,11 +20,11 @@ export async function openLabDb(usage: string, { readonly = false }: { readonly?
   return readonly ? openDatabaseReadOnly(path) : openDatabase(path);
 }
 
-/** What Settings › AI holds, as a lab reads it: the provider's connection and each use's model. */
+/** What Settings › AI model holds, as a lab reads it: the provider's connection and each use's model. */
 export type LabAiSettings = { connection: AiConnection | null; model: (use: AiUse) => string | null };
 
 /**
- * The provider and the models saved in Settings › AI, read once from the
+ * The provider and the models saved in Settings › AI model, read once from the
  * household's database, opened read-only. A lab runs under plain Bun, where
  * the app's own handle cannot open, so it reads them here and builds its own
  * client. With no database there are none of either: a lab over a backup and

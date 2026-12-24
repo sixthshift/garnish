@@ -18,7 +18,7 @@ Most proposals that don't fit fail one of two questions. Would Garnish have to k
 
 Garnish has no sign-in screen and doesn't check where a request comes from, so anyone who can reach the app can change or delete anything in it. Where it can be reached is up to how the household serves it. [Run Garnish at home](../getting-started/install.md) keeps it on the home network, with no port forwarding.
 
-The [MCP connector](../understanding/mcp.md), which lets an assistant work with the recipes, is the one exception, and only if the household chooses. Assistants on the web and on phones call it from their makers' servers, so for those it needs a public https address. The household sets up a tunnel that forwards only the connector's paths: `/.well-known/oauth-*`, `/api/oauth/*` and `/api/mcp` ([Configuration › MCP](../reference/configuration.md#mcp)). The app's pages and Settings stay on the home network. An assistant gets in through OAuth with a pairing code that only someone who can open **Settings › MCP** can read, and the code changes every time a connection is allowed. What a connection lets in is a client, never a person. Without a tunnel, only an assistant running on the home network, such as Claude Code, can connect.
+The [MCP connector](../understanding/mcp.md), which lets an assistant work with the recipes, is the one exception, and only if the household chooses. Assistants on the web and on phones call it from their makers' servers, so for those it needs a public https address. The household sets up a tunnel that forwards only the connector's paths: `/.well-known/oauth-*`, `/api/oauth/*` and `/api/mcp` ([Configuration › MCP](../reference/configuration.md#mcp)). The app's pages and Settings stay on the home network. An assistant gets in through OAuth with a pairing code that only someone who can open **Settings › Assistants** can read, and the code changes every time a connection is allowed. What a connection lets in is a client, never a person. Without a tunnel, only an assistant running on the home network, such as Claude Code, can connect.
 
 ## Why build another recipe manager?
 
@@ -32,7 +32,7 @@ These choices shape the [architecture](architecture.md).
 
 - SQLite holds the recipes. You can download a recipe as Cooklang, but editing the downloaded file leaves the household's copy unchanged.
 - There are no accounts and no users. The MCP connector doesn't change that, because it lets in a client, never a person.
-- AI is optional. The provider and each use's model are chosen in **Settings › AI**, and every answer is validated into the same documents the editor saves.
+- AI is optional. The provider and each use's model are chosen in **Settings › AI model**, and every answer is validated into the same documents the editor saves.
 - Garnish runs in one Docker container with one volume.
 
 ## Won't do

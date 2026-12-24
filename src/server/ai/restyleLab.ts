@@ -30,7 +30,7 @@ export type LabFlags = {
 export const LAB_USAGE =
   "Usage: bun run restyle <recipe> [--part <name>] [--backup <file.zip>] [--model <a,b> | --answer <file.json> [--revision]] [--prompt [--no-ask]]";
 
-/** The CLI's arguments. `selected` is what `--model` falls back to: the Restyle model selected in Settings › AI, or null when none is. Unknown flags throw so a typo does not run a blank test. Pure. */
+/** The CLI's arguments. `selected` is what `--model` falls back to: the Restyle model selected in Settings › AI model, or null when none is. Unknown flags throw so a typo does not run a blank test. Pure. */
 export function parseLabFlags(argv: readonly string[], selected: string | null): LabFlags {
   const flags: LabFlags = {
     recipe: "",
@@ -73,7 +73,7 @@ export function parseLabFlags(argv: readonly string[], selected: string | null):
     throw new Error(`--answer is read in place of a model, so not with --model or --no-ask. ${LAB_USAGE}`);
   if (flags.showRevision && flags.answerFile === null) throw new Error(`--revision is over an answer, so it needs --answer. ${LAB_USAGE}`);
   if (flags.ask && flags.answerFile === null && flags.models.length === 0)
-    throw new Error(`No Restyle model is selected in Settings › AI. Select one there, or pass --model. ${LAB_USAGE}`);
+    throw new Error(`No Restyle model is selected in Settings › AI model. Select one there, or pass --model. ${LAB_USAGE}`);
   return flags;
 }
 

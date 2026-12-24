@@ -143,7 +143,7 @@ describe("the round trip", () => {
     expect(readdirSync(b.dir).filter((name) => name.startsWith("images."))).toEqual([]);
   });
 
-  test("the models chosen in Settings › AI stay out of it, and a restore keeps this server's, even from a backup that named some", async () => {
+  test("the models chosen in Settings › AI model stay out of it, and a restore keeps this server's, even from a backup that named some", async () => {
     const a = await sampleHousehold();
     a.db.run("INSERT INTO ai_setting (use, model) VALUES ('cook', 'chosen-there')");
     const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);

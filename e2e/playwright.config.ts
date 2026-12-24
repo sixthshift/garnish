@@ -19,7 +19,7 @@ export const DATA_DIR = join(tmpdir(), "garnish-e2e");
 
 // The same build served a second time, over its own database: the specs of
 // what a model does go there (`MODEL_BASE_URL`) and set a provider up in its
-// Settings › AI, so the rest, on the first, see the app without one. The model
+// Settings › AI model, so the rest, on the first, see the app without one. The model
 // is a fake the spec serves on `MODEL_PORT`.
 const MODEL_APP_PORT = 9983;
 const MODEL_DATA_DIR = join(tmpdir(), "garnish-e2e-model");

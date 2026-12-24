@@ -1,6 +1,6 @@
 # The MCP connector
 
-You're out, and on your phone you ask an assistant such as Claude: *"Add this recipe: https://example.com/char-siu"*. The request that reaches Garnish doesn't come from your phone. It comes from the assistant maker's servers, which is why the MCP connector is the one part of Garnish that has to be reachable from the internet. Garnish has no accounts, so what lets an assistant in is a pairing code that only someone at home, able to open Settings › MCP, can read.
+You're out, and on your phone you ask an assistant such as Claude: *"Add this recipe: https://example.com/char-siu"*. The request that reaches Garnish doesn't come from your phone. It comes from the assistant maker's servers, which is why the MCP connector is the one part of Garnish that has to be reachable from the internet. Garnish has no accounts, so what lets an assistant in is a pairing code that only someone at home, able to open Settings › Assistants, can read.
 
 MCP (the Model Context Protocol) is the standard way for an assistant to call another program's functions, which it calls tools. Garnish offers its recipes, shopping list and meal plan as tools at `/api/mcp`. Any assistant that speaks MCP and can sign in with OAuth connects the same way. This page follows one that runs on its maker's servers.
 
@@ -17,7 +17,7 @@ Garnish runs at home, and a tunnel gives it the public address `https://garnish.
  Your browser, once, for the ──────┘                                         /api/oauth/*    the sign-in
  consent page                                                                /.well-known/*  the signposts
 
- You, at home ── home network only ──▶ the app itself, Settings › MCP, the pairing code
+ You, at home ── home network only ──▶ the app itself, Settings › Assistants, the pairing code
 ```
 
 The tunnel is the household's, not Garnish's. Garnish answers whatever reaches it, and it can't tell whether a request came through the tunnel. The drawing holds only if the tunnel forwards the connector's paths and nothing else. A tunnel that forwards everything works exactly the same for the assistant, while putting Settings, the pairing code and the whole-household download at `/api/backup.zip` on the internet with no sign-in. [Connect an assistant](../guides/connect-an-assistant.md#set-up-the-tunnel) has the paths to forward and a check to run from outside.
@@ -54,7 +54,7 @@ Each token is bound to the address it was issued at. The token the assistant hol
 
 ## Why is a pairing code enough?
 
-Without accounts, "are you the household?" becomes "can you read Settings › MCP?". With the tunnel forwarding only the connector's paths, only someone on the home network can. The code is twelve characters such as `K7QF-M2XP-9RTD`, which is 60 random bits. Garnish makes it the first time anything asks for it, so there is nothing to set up. It reads forgivingly: any case, dashes optional, and O, I and L taken as 0, 1 and 1.
+Without accounts, "are you the household?" becomes "can you read Settings › Assistants?". With the tunnel forwarding only the connector's paths, only someone on the home network can. The code is twelve characters such as `K7QF-M2XP-9RTD`, which is 60 random bits. Garnish makes it the first time anything asks for it, so there is nothing to set up. It reads forgivingly: any case, dashes optional, and O, I and L taken as 0, 1 and 1.
 
 Every **Allow** replaces it. Once you've typed the code to connect the assistant, that code is spent, and the next connection needs the one Settings shows now. **Regenerate** in Settings replaces it too. Neither disconnects anyone. If two consent pages are allowed with the same code at the same moment, exactly one succeeds, and the other is told the code was just used.
 
@@ -68,9 +68,9 @@ A box you leave unticked takes its tools away entirely. For every request, Garni
 
 The one-time code passes through your browser on its way back to the assistant, where it could leak into a log or the browser's history. PKCE (Proof Key for Code Exchange) protects that moment. Before opening the consent page, the assistant invented a random secret and sent only a scrambled form of it. To trade the code for tokens, it must show the secret itself. Someone who copied the code from the redirect doesn't have the secret, and the code expires within two minutes and works once.
 
-Trading the code creates a grant, Garnish's record that this client was let in with these scopes, and two tokens under it. The access token goes with every request and expires after an hour. The refresh token gets a new pair without asking you again. It lasts 30 days and is replaced every time it's used, so a connection in regular use stays connected. One left unused for about 30 days lapses: the refresh token expires, the client is refused, and reconnecting needs a fresh pairing code, read at home. The lapsed grant stays listed in Settings › MCP until someone presses **Disconnect**. Garnish stores only a fingerprint of each token, never the token itself, so a copy of the database holds no usable token.
+Trading the code creates a grant, Garnish's record that this client was let in with these scopes, and two tokens under it. The access token goes with every request and expires after an hour. The refresh token gets a new pair without asking you again. It lasts 30 days and is replaced every time it's used, so a connection in regular use stays connected. One left unused for about 30 days lapses: the refresh token expires, the client is refused, and reconnecting needs a fresh pairing code, read at home. The lapsed grant stays listed in Settings › Assistants until someone presses **Disconnect**. Garnish stores only a fingerprint of each token, never the token itself, so a copy of the database holds no usable token.
 
-If a refresh token that was already replaced turns up again, Garnish allows it for 30 seconds, as a client retrying after a dropped connection. After that it treats the token as stolen, because only a copy could still be presenting it. It deletes the whole grant, so the thief and the real client are both disconnected and you connect again. **Disconnect** in Settings › MCP deletes the grant the same way. So does a client that revokes its own token, as a client may when you remove the connector from it.
+If a refresh token that was already replaced turns up again, Garnish allows it for 30 seconds, as a client retrying after a dropped connection. After that it treats the token as stolen, because only a copy could still be presenting it. It deletes the whole grant, so the thief and the real client are both disconnected and you connect again. **Disconnect** in Settings › Assistants deletes the grant the same way. So does a client that revokes its own token, as a client may when you remove the connector from it.
 
 ## What happens when you ask for the char siu?
 

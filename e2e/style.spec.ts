@@ -69,23 +69,26 @@ test.afterAll(async () => {
 });
 
 /**
- * The household sets the provider up in Settings › AI — the spec's fake model
- * and a made-up key — and chooses the model that restyles. Saving again, when
- * another test already has, shows Change in place of Set up.
+ * The household sets the provider up in Settings › AI model — the spec's fake
+ * model and a made-up key, typed in the page — and chooses the one model every
+ * feature asks. When another test already has, Change puts the form back.
  */
 async function setUpTheModel(page: Page, open: (path: string) => Promise<void>) {
   await open("/settings?section=ai");
-  await page.getByRole("button", { name: /^(Set up|Change)$/ }).click();
+  await expect(page.getByRole("heading", { name: "Provider" })).toBeVisible();
+  const change = page.getByRole("button", { name: "Change", exact: true });
+  if (await change.isVisible()) await change.click();
+  await page.getByRole("radio", { name: "On my network" }).click();
   await page.getByRole("textbox", { name: "Endpoint" }).fill(`http://127.0.0.1:${MODEL_PORT}`);
   await page.getByLabel("API key").fill("a-made-up-key-7k3q");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Connect", exact: true }).click();
   // The key is never shown back: only that one is set, and how it ends.
   await expect(page.getByText("Set, ending in 7k3q")).toBeAttached();
   await expect(page.getByText("a-made-up-key")).toHaveCount(0);
   await expect(page.getByText("Connected", { exact: true })).toBeVisible();
-  await page.getByRole("combobox", { name: "Restyle model" }).click();
+  await page.getByRole("combobox", { name: "Model for every feature" }).click();
   await page.getByRole("option", { name: "fake" }).click();
-  await expect(page.getByRole("combobox", { name: "Restyle model" })).toContainText("fake");
+  await expect(page.getByRole("combobox", { name: "Model for every feature" })).toContainText("fake");
 }
 
 test("a Style page whose recipe was changed elsewhere is refused, and run again over the recipe as it is now", async ({ page, open, context }) => {

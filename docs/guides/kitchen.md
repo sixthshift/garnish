@@ -40,8 +40,8 @@ On a computer, the same places run along the top, with Settings at the end. Pres
 |---|---|
 | Library | **Foods**, **Units**, **Aisles** and **Tags**: the words Garnish matches ingredient lines against, and the aisle each food is shopped from. |
 | Cooking | **Planner**, the rules that plan the week. |
-| Data | **Backup**, to download or restore the whole household. **AI**, which stays off until you [set up a provider](turn-on-ai.md) there. **MCP**, the pairing code and the list of connected assistants; see [Connect an assistant](connect-an-assistant.md). |
-| App | **Appearance**. **Alerts**, timer alerts for this device. **Diagnostics**, what has gone wrong lately ([troubleshooting](maintenance.md)). |
+| Connections | **AI model**, the model Garnish asks, which stays off until you [connect a provider](turn-on-ai.md) there. **Assistants**, the pairing code and the list of assistants that may ask Garnish; see [Connect an assistant](connect-an-assistant.md). |
+| App | **Appearance**. **Alerts**, timer alerts for this device. **Backup**, to download or restore the whole household. **Diagnostics**, what has gone wrong lately ([troubleshooting](maintenance.md)). |
 
 ## Before you lose the connection
 

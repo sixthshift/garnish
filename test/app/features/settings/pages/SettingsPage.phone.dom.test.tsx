@@ -65,7 +65,7 @@ test("the list groups the places, each with its tile and count, and opens one at
   const user = userEvent.setup();
   const router = await settings();
   expect(screen.getByRole("heading", { level: 1, name: "Settings" })).toBeTruthy();
-  expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Library", "Cooking", "Data", "App"]);
+  expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Library", "Cooking", "Connections", "App"]);
   const library = screen.getByRole("region", { name: "Library" });
   const links = within(library).getAllByRole("link");
   expect(links.map((link) => link.textContent)).toEqual(["Foods3", "Units0", "Aisles1", "Tags0"]);

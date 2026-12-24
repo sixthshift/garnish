@@ -168,7 +168,7 @@ What each screen holds that the walkthroughs don't list, copied from each sectio
 
 ### Settings
 
-- Four groups, chosen by `section`: Library (Foods, Units, Aisles, Tags), Cooking (Planner), Data (Backup, AI, MCP), App (Appearance, Alerts, Diagnostics), as `SettingsMenu` on a desktop and `SettingsList` on a phone (`src/app/features/settings/pages/SettingsPage.tsx`).
+- Four groups, chosen by `section`: Library (Foods, Units, Aisles, Tags), Cooking (Planner), Connections (AI model, Assistants), App (Appearance, Alerts, Backup, Diagnostics), as `SettingsMenu` on a desktop and `SettingsList` on a phone (`src/app/features/settings/pages/SettingsPage.tsx`).
 - Units and Tags are the local `DataTable`: search, sortable columns, an edit sheet, and a delete confirm listing the recipes it touches. Foods and Units merge into a target; Aisles reorder by drag. Tags show how many recipes carry each, select for a bulk delete, and offer to merge when renamed onto another tag's name.
 - Backup downloads `/api/backup.zip`. A restore checks the file on the server first, and only one that passes opens the restore sheet, which holds **Restore** until "I understand this replaces everything" is ticked. What a restore does to each device's queues is in [Backup › After a restore](backup.md#after-a-restore).
 
