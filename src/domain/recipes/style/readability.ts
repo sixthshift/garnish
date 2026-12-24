@@ -1,12 +1,16 @@
 // What a rewrite can get wrong while losing nothing: the same instruction said twice, a step with nothing to do, an
-// ingredient note pasted into a sentence, imperial units and words from another kitchen. Reported, never failed:
-// the household is shown each one beside the house style's version and decides.
+// ingredient note pasted into a sentence, imperial units and words from another kitchen, and, where a step is a form,
+// a thing put in a box it does not belong in. Reported, never failed: the household is shown each one beside the house
+// style's version and decides.
 
-import type { OriginalPart, RestyledPart } from "./restyleCheck";
+import { stepLines } from "../form";
+import { contentWordsOf } from "./conservation";
+import { factsOf } from "./facts";
+import type { OriginalPart, RestyledAction, RestyledLists, RestyledPart, RestyledStep } from "./restyleCheck";
 
 /** One thing that reads wrong in a rewrite, and the words it is about. */
 export type ReadingIssue = {
-  kind: "repeated" | "idle" | "fragment" | "imperial" | "word" | "heading" | "prep";
+  kind: "repeated" | "idle" | "fragment" | "imperial" | "word" | "heading" | "prep" | "boxes" | "use" | "empty" | "stray";
   /** The rewrite's own words the issue is about, as they read there. */
   item: string;
   /** What to tell the household, one sentence. */
@@ -15,6 +19,9 @@ export type ReadingIssue = {
 
 /** How long a run of words has to be before saying it twice counts: long enough that "1 tbsp of the vegetable oil in" does not. */
 const RUN = 7;
+
+/** How many of a run's words have to say something: "of the vegetable oil in the wok" is seven words and three things, and a method says it wherever it is true. */
+const SAYING = 4;
 
 /** A supporting line that gives another way of doing the step: written out whole, as the house style asks, so it repeats the step's words by design. */
 const ALTERNATIVE = /^(?:alternatively|or\b|instead\b|to (?:bake|cook|make) (?:it|them) (?:in|on))|\b(?:can instead|instead of)\b/i;
@@ -40,26 +47,35 @@ function runsByText(texts: readonly string[]): Map<string, Set<number>> {
 }
 
 /**
- * Each step's text and its supporting line as separate texts: an instruction
- * said in both is said twice. A supporting line that is another way of doing
- * the step is left out, since it repeats the step on purpose.
+ * What a step says, a text for each thing said: a form's clauses and notes one
+ * by one, without the heats, cues and times the printer adds, since a curry
+ * may simmer over medium-low heat twice; or a step in words as its text and
+ * its supporting line. An instruction in two
+ * of them is said twice. Another way of doing the step is left out, since it
+ * repeats the step on purpose.
  */
-function stepTexts(parts: readonly { steps: readonly { text: string; summary?: string }[] }[]): string[] {
+function stepTexts(parts: readonly { steps: readonly { text: string; summary?: string; actions?: RestyledAction[] | null }[] }[]): string[] {
   return parts
-    .flatMap((part) => part.steps.flatMap((step) => [step.text, ALTERNATIVE.test((step.summary ?? "").trim()) ? "" : (step.summary ?? "")]))
+    .flatMap((part) =>
+      part.steps.flatMap((step) => {
+        if (step.actions) return step.actions.flatMap(({ say, notes }) => [say, ...notes.flatMap((note) => (note.kind === "alternative" ? [] : [note.text]))]);
+        return [step.text, ALTERNATIVE.test((step.summary ?? "").trim()) ? "" : (step.summary ?? "")];
+      })
+    )
     .filter((text) => text.trim() !== "");
 }
 
 /**
- * The runs of words the rewrite says in two places — two steps, or a step and
- * its own supporting line — that the author did not already say twice. One
- * finding for each pair of places, however long the shared run. Pure.
+ * The runs of words the rewrite says in two places — two lines or steps, a
+ * step and its own supporting line, a step and the recipe's `keeping` — that
+ * the author did not already say twice. One finding for each pair of places,
+ * however long the shared run. Pure.
  */
-export function repeatedRuns(original: readonly OriginalPart[], restyled: readonly RestyledPart[]): string[] {
+export function repeatedRuns(original: readonly OriginalPart[], restyled: readonly RestyledPart[], keeping: readonly string[] = []): string[] {
   const authorRepeats = new Set([...runsByText(stepTexts(original))].filter(([, at]) => at.size > 1).map(([run]) => run));
   const pairs = new Map<string, string>();
-  for (const [run, at] of runsByText(stepTexts(restyled))) {
-    if (at.size < 2 || authorRepeats.has(run)) continue;
+  for (const [run, at] of runsByText([...stepTexts(restyled), ...keeping])) {
+    if (at.size < 2 || authorRepeats.has(run) || contentWordsOf([run]).length < SAYING) continue;
     const key = [...at].slice(0, 2).join(":");
     if (!pairs.has(key)) pairs.set(key, run);
   }
@@ -69,12 +85,19 @@ export function repeatedRuns(original: readonly OriginalPart[], restyled: readon
 /** A step that only puts something aside, or only waits, with no time and no cue: nothing for the cook to do there. */
 const IDLE = /^(?:set|leave|keep|put|let)\b[^.]*?\b(?:aside|rest|stand|sit)\b[^.]*?\.?$/i;
 
-/** Steps whose whole text is an idle instruction, with no number and no "until". Pure. */
+const isIdle = (text: string) => IDLE.test(text) && !/\d|\b(?:until|overnight)\b/i.test(text);
+
+/**
+ * Steps whose whole text is an idle instruction, with no number and no
+ * "until": of a form, one whose every action is, as its lines read. Pure.
+ */
 export function idleSteps(restyled: readonly RestyledPart[]): string[] {
   return restyled
     .flatMap((part) => part.steps)
-    .map((step) => step.text.trim())
-    .filter((text) => IDLE.test(text) && !/\d|\buntil\b/i.test(text));
+    .flatMap((step) => {
+      const said = step.actions ? stepLines(step.actions).flatMap((line) => (line.kind === "action" ? [line.text] : [])) : [step.text.trim()];
+      return said.length > 0 && said.every(isIdle) ? [said.join(" ")] : [];
+    });
 }
 
 /**
@@ -112,9 +135,9 @@ function escapeRegExp(text: string): string {
 const IMPERIAL =
   /(?<![\w½¼¾⅓⅔.])[\d½¼¾⅓⅔][\d./½¼¾⅓⅔]*(?:\s*(?:to|-|–)\s*[\d½¼¾⅓⅔][\d./½¼¾⅓⅔]*)?[\s-]*(?:inch(?:es)?|in\.|"|qt\.?|quarts?|oz\.?|ounces?|lbs?\.?|pounds?|pints?|gallons?|fl\.?\s?oz)(?=\W|$)|\b\d+\s*°\s*F\b/gi;
 
-/** The imperial measures the rewrite's steps and notes still carry. Pure. */
-export function imperialMeasures(restyled: readonly RestyledPart[]): string[] {
-  const texts = restyled.flatMap((part) => [...part.steps.flatMap((step) => [step.title, step.text, step.summary]), ...part.notes]);
+/** The imperial measures the rewrite's steps and notes, and its `listed` lines, still carry. Pure. */
+export function imperialMeasures(restyled: readonly RestyledPart[], listed: readonly string[] = []): string[] {
+  const texts = [...restyled.flatMap((part) => [...part.steps.flatMap((step) => [step.title, step.text, step.summary]), ...part.notes]), ...listed];
   return [...new Set(texts.flatMap((text) => text.match(IMPERIAL) ?? []).map((measure) => measure.trim()))];
 }
 
@@ -136,11 +159,19 @@ const OTHER_WORDS: readonly [RegExp, string][] = [
   [/\bground (?:beef|pork|chicken|lamb|turkey)\b/i, "mince"],
 ];
 
-/** The other kitchen's words the rewrite's steps still use, each with the household's word for it. Pure. */
-export function otherKitchenWords(restyled: readonly RestyledPart[]): { word: string; ours: string }[] {
-  const prose = restyled.flatMap((part) => part.steps.flatMap((step) => [step.title, step.text, step.summary])).join("\n");
+/**
+ * The other kitchen's words the rewrite's steps, and its `listed` lines, still
+ * use, each with the household's word for it. A word in the name of one of the
+ * recipe's own `foods` is the household's, whatever this list says: a step is
+ * told to call an ingredient by that name. Pure.
+ */
+export function otherKitchenWords(
+  restyled: readonly RestyledPart[],
+  { listed = [], foods = [] }: { listed?: readonly string[]; foods?: readonly string[] } = {}
+): { word: string; ours: string }[] {
+  const prose = [...restyled.flatMap((part) => part.steps.flatMap((step) => [step.title, step.text, step.summary])), ...listed].join("\n");
   return OTHER_WORDS.flatMap(([pattern, ours]) => {
-    const match = prose.match(pattern);
+    const match = foods.some((food) => pattern.test(food)) ? null : prose.match(pattern);
     return match ? [{ word: match[0], ours }] : [];
   });
 }
@@ -170,21 +201,87 @@ export function latePrepStep(restyled: readonly RestyledPart[]): { title: string
   return at > 0 ? { title: steps[at]!.title.trim(), n: at + 1 } : null;
 }
 
+/** Whether `text` has the words of `phrase`, one after another. */
+function saysRun(text: string, phrase: string): boolean {
+  const run = wordsOf(phrase).join(" ");
+  return run !== "" && ` ${wordsOf(text).join(" ")} `.includes(` ${run} `);
+}
+
+/** Whether `text` has every number of `phrase`, each with its unit; false where `phrase` has none with a unit. */
+function saysNumbers(text: string, phrase: string): boolean {
+  const wanted = factsOf([phrase]).filter((fact) => /[a-z]$/.test(fact));
+  const said = factsOf([text]);
+  return wanted.length > 0 && wanted.every((fact) => said.includes(fact));
+}
+
+/** Whether a clause already says the stove's heat: "over high heat", "turn the heat to high", but not "in a medium bowl". */
+function saysHeat(say: string, heat: string): boolean {
+  const word = escapeRegExp(heat.trim().replace(/ heat$/i, ""));
+  if (word === "") return false;
+  return new RegExp(String.raw`\b${word}\s+(?:heat|flame)\b|\b(?:heat|flame)\s+(?:(?:up|down|back)\s+)*to\s+${word}\b`, "i").test(say);
+}
+
+/** What an action's `say` holds that one of its own boxes holds too, by the name the household would give it; null when nothing is. */
+function boxInSay({ say, heat, during, until, time }: RestyledAction): "heat" | "cue" | "time" | "meanwhile" | null {
+  if (saysHeat(say, heat) || saysNumbers(say, heat)) return "heat";
+  if (saysRun(say, until)) return "cue";
+  if (saysNumbers(say, time) || saysRun(say, time)) return "time";
+  if (saysRun(say, during)) return "meanwhile";
+  return null;
+}
+
+const formedSteps = (restyled: readonly RestyledPart[]) =>
+  restyled.flatMap((part) => part.steps).flatMap((step) => (step.actions ? [{ ...step, actions: step.actions }] : []));
+
+/** The actions that say their own heat, cue, time or meanwhile in the clause as well as in its box, so that it prints twice. Pure. */
+export function boxedTwice(restyled: readonly RestyledPart[]): { say: string; box: string }[] {
+  return formedSteps(restyled).flatMap((step) =>
+    step.actions.flatMap((action) => {
+      const box = boxInSay(action);
+      return box === null ? [] : [{ say: action.say, box }];
+    })
+  );
+}
+
+/** The ingredient numbers, from 1, that an action uses and the recipe, of `count` rows, does not have. Pure. */
+export function unknownUses(count: number, restyled: readonly RestyledPart[]): number[] {
+  const used = formedSteps(restyled).flatMap((step) => step.actions.flatMap((action) => action.uses.map((use) => use.row)));
+  return [...new Set(used.filter((row) => row < 0 || row >= count))].map((row) => row + 1);
+}
+
+/** The steps a form gave no actions, by label. Pure. */
+export function emptySteps(restyled: readonly RestyledPart[]): string[] {
+  return formedSteps(restyled).flatMap((step) => (step.actions.length === 0 ? [step.title.trim()] : []));
+}
+
+/** The prep step's actions that use no ingredient: heating an oven or lining a tray is the start of a cooking step. Pure. */
+export function strayPrep(restyled: readonly RestyledPart[]): string[] {
+  const isPrep = (step: RestyledStep) => PREP_STEP.test(step.title.trim());
+  return formedSteps(restyled).flatMap((step) => (isPrep(step) ? step.actions.flatMap((action) => (action.uses.length === 0 ? [action.say] : [])) : []));
+}
+
 /**
  * Everything that reads wrong in a rewrite, each worded for the household.
  * The check over what the rewrite kept is `checkRestyle`; this is the one
  * over how it reads. Pure.
  */
-export function readingIssues(original: readonly OriginalPart[], restyled: readonly RestyledPart[]): ReadingIssue[] {
+export function readingIssues(
+  original: readonly OriginalPart[],
+  restyled: readonly RestyledPart[],
+  { equipment, keeping }: RestyledLists = { equipment: [], keeping: [] }
+): ReadingIssue[] {
+  const rows = original.flatMap((part) => part.ingredients);
+  const foods = rows.flatMap((row) => (row.food ? [row.food.name, row.food.pluralName ?? ""] : []));
+  const listed = [...equipment, ...keeping];
   return [
-    ...repeatedRuns(original, restyled).map((item) => ({ kind: "repeated" as const, item, message: `“${item}…” is said twice.` })),
+    ...repeatedRuns(original, restyled, keeping).map((item) => ({ kind: "repeated" as const, item, message: `“${item}…” is said twice.` })),
     ...idleSteps(restyled).map((item) => ({ kind: "idle" as const, item, message: `“${item}” is a step with nothing to do.` })),
     ...noteFragments(original, restyled).map((item) => ({
       kind: "fragment" as const,
       item,
       message: `“${item}” reads as a list note pasted into a sentence.`,
     })),
-    ...imperialMeasures(restyled).map((item) => ({ kind: "imperial" as const, item, message: `“${item}” is still imperial.` })),
+    ...imperialMeasures(restyled, listed).map((item) => ({ kind: "imperial" as const, item, message: `“${item}” is still imperial.` })),
     ...[latePrepStep(restyled)].flatMap((late) =>
       late === null
         ? []
@@ -195,6 +292,22 @@ export function readingIssues(original: readonly OriginalPart[], restyled: reado
       item,
       message: `“${item}” only sorts the list: its lines belong in the parts that use them.`,
     })),
-    ...otherKitchenWords(restyled).map(({ word, ours }) => ({ kind: "word" as const, item: word, message: `“${word}” is not the household's word: ${ours}.` })),
+    ...otherKitchenWords(restyled, { listed, foods }).map(({ word, ours }) => ({
+      kind: "word" as const,
+      item: word,
+      message: `“${word}” is not the household's word: ${ours}.`,
+    })),
+    ...emptySteps(restyled).map((item) => ({ kind: "empty" as const, item, message: `The step “${item}” says nothing to do.` })),
+    ...boxedTwice(restyled).map(({ say, box }) => ({
+      kind: "boxes" as const,
+      item: say,
+      message: `“${say}” already says ${box === "meanwhile" ? "what goes on meanwhile" : `its ${box}`}, so it is printed twice.`,
+    })),
+    ...strayPrep(restyled).map((item) => ({ kind: "stray" as const, item, message: `“${item}” is in the prep step but prepares no ingredient.` })),
+    ...unknownUses(rows.length, restyled).map((n) => ({
+      kind: "use" as const,
+      item: String(n),
+      message: `A step uses ingredient ${n}, which the recipe does not have.`,
+    })),
   ];
 }

@@ -2,7 +2,7 @@
 // rather than borrowing `recipe/durations.ts`: that one finds what a timer can
 // count (seconds to hours, with offsets), this one needs only how long a wait
 // is at least and at most, and must know "overnight" and days, which no timer should offer.
-import type { StepAction } from "./action";
+import type { ActionWords } from "./action";
 import { amountOf, NUMBER } from "./numbers";
 import { clause, sentence, uncapitalise } from "./print";
 import { tidy } from "./tidy";
@@ -71,8 +71,8 @@ export function mostMinutes(time: string): number {
  * recipe's, across its parts in order; one still in its author's words has
  * null actions and says nothing here. Pure.
  */
-export function startAhead(steps: readonly { actions: readonly StepAction[] | null }[]): string | null {
-  let longest: { action: StepAction; minutes: number } | undefined;
+export function startAhead(steps: readonly { actions: readonly ActionWords[] | null }[]): string | null {
+  let longest: { action: ActionWords; minutes: number } | undefined;
   for (const action of steps.flatMap((step) => step.actions ?? [])) {
     if (action.wait !== "hands-off" || mostMinutes(action.time) < LONG) continue;
     const minutes = leastMinutes(action.time);

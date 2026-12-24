@@ -49,6 +49,7 @@ describe("an action's line", () => {
     ["LOW", "on LOW"],
     ["HIGH pressure", "on HIGH pressure"],
     ["off the heat", "off the heat"],
+    ["to 180C / 350F", "to 180°C"],
   ])("heat %s is '%s'", (heat, phrase) => {
     expect(line({ heat })).toBe(`Cook the onions ${phrase}.`);
   });

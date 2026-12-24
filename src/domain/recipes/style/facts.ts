@@ -68,6 +68,16 @@ const UNIT_WORDS: ReadonlyMap<string, string> = new Map([
   ["tsp", "tsp"],
   ["cups", "cup"],
   ["cup", "cup"],
+  ["millimetres", "mm"],
+  ["millimetre", "mm"],
+  ["millimeters", "mm"],
+  ["millimeter", "mm"],
+  ["mm", "mm"],
+  ["centimetres", "cm"],
+  ["centimetre", "cm"],
+  ["centimeters", "cm"],
+  ["centimeter", "cm"],
+  ["cm", "cm"],
   ["celsius", "c"],
   ["c", "c"],
   ["fahrenheit", "f"],
@@ -101,13 +111,14 @@ const GLYPHS = [...GLYPH_FRACTIONS.keys()].join("");
  * One fact: a number, optionally the upper half of a range, optionally a unit.
  * The number is an ASCII fraction, a decimal (with thousands separators), a
  * whole number or a glyph; the range separator is a dash or "to"; the unit is a
- * degree sign, a word, or both, and is only kept when `UNIT_WORDS` knows it.
+ * degree sign, a word, or both, joined by a hyphen or not ("2-inch"), and is
+ * only kept when `UNIT_WORDS` knows it.
  */
 // A mixed number ("2 1/2", "2½") is one fact, so it is tried before its whole
 // and fractional halves could be taken separately; a rewrite that turns
 // "2 1/2 hrs" into "2½ hours" has kept the fact, not dropped one and added one.
 const NUMBER = String.raw`\d+\s+\d+\s*/\s*\d+|\d+\s*[${GLYPHS}]|\d+\s*/\s*\d+|\d+(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|[${GLYPHS}]`;
-const FACT = new RegExp(String.raw`(${NUMBER})(?:\s*(?:-|–|—|to)\s*(${NUMBER}))?\s*(?:°\s*)?([a-z]+\.?)?`, "giu");
+const FACT = new RegExp(String.raw`(${NUMBER})(?:\s*(?:-|–|—|to)\s*(${NUMBER}))?(?:-(?=[a-z])|\s*(?:°\s*)?)([a-z]+\.?)?`, "giu");
 
 /**
  * A number that is a pointer, not a fact: "(Note 4)", "see note 2", "step 5",
@@ -203,7 +214,7 @@ export function factSpans(prose: readonly string[]): Map<string, string> {
     for (const match of withoutReferences.matchAll(FACT)) {
       const unit = normaliseUnit(match[3]);
       // A word that is not a unit is prose that happened to follow the number: it is not part of the fact.
-      const span = (unit === null && match[3] !== undefined ? match[0].slice(0, match[0].length - match[3].length) : match[0]).trim().replace(/\.$/u, "");
+      const span = (unit === null && match[3] !== undefined ? match[0].slice(0, match[0].length - match[3].length) : match[0]).trim().replace(/[.-]$/u, "");
       for (const raw of match[2] === undefined ? [match[1]!] : [match[1]!, match[2]]) {
         const token = normaliseNumber(raw) + (unit ?? "");
         if (!spans.has(token)) spans.set(token, span);
@@ -258,6 +269,38 @@ export function pairedImperial(prose: readonly string[]): Set<string> {
     }
   }
   return paired;
+}
+
+/**
+ * The bare numbers that are an amount said again without its unit: "leave for
+ * 12 to 18 hours… in winter it takes the full 18". Each is mapped to the facts
+ * it stands for in the same step ("18h"), so a rewrite that says "18 hours"
+ * has kept it. Only a number with no word after it, wherever it is written:
+ * "4 pieces" beside "4 minutes" is a count of its own. Pure.
+ */
+export function elidedUnits(prose: readonly string[]): Map<string, Set<string>> {
+  const elided = new Map<string, Set<string>>();
+  const counts = new Set<string>();
+  for (const text of prose) {
+    const bare = new Set<string>();
+    const measured = new Map<string, Set<string>>();
+    for (const match of withoutAsides(text.replace(ENUMERATOR, "")).replace(REFERENCE, " ").matchAll(FACT)) {
+      const unit = normaliseUnit(match[3]);
+      for (const raw of match[2] === undefined ? [match[1]!] : [match[1]!, match[2]]) {
+        const number = normaliseNumber(raw);
+        if (unit !== null) measured.set(number, (measured.get(number) ?? new Set()).add(number + unit));
+        else if (match[3] === undefined) bare.add(number);
+        else counts.add(number);
+      }
+    }
+    for (const number of bare) {
+      const said = measured.get(number);
+      if (said === undefined) counts.add(number);
+      else elided.set(number, new Set([...(elided.get(number) ?? []), ...said]));
+    }
+  }
+  for (const number of counts) elided.delete(number);
+  return elided;
 }
 
 /** Whether `name` appears in `text` as a whole word, case insensitively. Pure. */

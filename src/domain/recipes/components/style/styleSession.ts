@@ -7,6 +7,7 @@ import {
   type OriginalPart,
   type PartRestyleCheck,
   type RestyleCheck,
+  type RestyledLists,
   type RestyledPart,
   type RestyledStep,
   rowsInPlace,
@@ -17,7 +18,16 @@ import {
  * `restyleSteps` and `restyleDraft` return it, and each time the rewrite was
  * sent back with what the checks found and whether that revision was taken.
  */
-export type StyleAnswer = { parts: RestyledPart[]; check: RestyleCheck; revisions?: readonly { problems: readonly string[]; taken: boolean }[] };
+export type StyleAnswer = {
+  parts: RestyledPart[];
+  check: RestyleCheck;
+  revisions?: readonly { problems: readonly string[]; taken: boolean }[];
+} & Partial<RestyledLists>;
+
+/** The answer's equipment and keeping, saved with the rewrite. Pure. */
+export function listsOf({ equipment = [], keeping = [] }: StyleAnswer): RestyledLists {
+  return { equipment, keeping };
+}
 
 /** Which version of the recipe the household is saving. */
 export type Choice = "rewrite" | "original";
@@ -143,10 +153,10 @@ function asRestyled(step: OriginalPart["steps"][number]): RestyledStep {
   return { title: step.title ?? "", text: step.text, summary: step.summary ?? "" };
 }
 
-/** A rewritten step with its retyped text, if it was retyped. */
+/** A rewritten step with its retyped text, if it was retyped; it is in words then, and no longer a form. */
 function edited(step: RestyledStep, choices: StyleChoices, key: string): RestyledStep {
   const text = choices.edits[key];
-  return text === undefined ? { ...step } : { ...step, text };
+  return text === undefined ? { ...step } : { ...step, text, actions: null };
 }
 
 /**
@@ -182,8 +192,8 @@ export function changesAnything(original: readonly OriginalPart[], assembled: re
  * The same check the restyle ran, over what will actually be saved, so a
  * step retyped here is checked too.
  */
-export function checkChoices(original: readonly OriginalPart[], assembled: readonly RestyledPart[]): RestyleCheck {
-  return checkRestyle(original, assembled);
+export function checkChoices(original: readonly OriginalPart[], assembled: readonly RestyledPart[], lists?: RestyledLists): RestyleCheck {
+  return checkRestyle(original, assembled, lists);
 }
 
 /** A part's heading: its name, or "Method" for the unnamed main body. */
@@ -191,7 +201,11 @@ export function partHeading(name: string): string {
   return name.trim() === "" ? "Method" : name.trim();
 }
 
-/** The assembled parts as the save calls take them: plain copies, since the answer's lists are read-only. */
-export function forSaving(parts: readonly RestyledPart[]): { name: string; rows: number[]; notes: string[]; steps: RestyledStep[] }[] {
-  return parts.map((part) => ({ name: part.name, rows: [...part.rows], notes: [...part.notes], steps: part.steps.map((step) => ({ ...step })) }));
+/** The assembled parts, and the rewrite's equipment and keeping, as the save calls take them: plain copies, since the answer's lists are read-only. */
+export function forSaving(parts: readonly RestyledPart[], { equipment, keeping }: RestyledLists = { equipment: [], keeping: [] }) {
+  return {
+    parts: parts.map((part) => ({ name: part.name, rows: [...part.rows], notes: [...part.notes], steps: part.steps.map((step) => ({ ...step })) })),
+    equipment: [...equipment],
+    keeping: [...keeping],
+  };
 }

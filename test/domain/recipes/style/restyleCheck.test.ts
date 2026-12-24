@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { factsOf, foodsMentioned } from "../../../../src/domain/recipes/style/facts";
 import { checkPart, checkRestyle, type OriginalPart, type RestyledPart } from "../../../../src/domain/recipes/style/restyleCheck";
-import { restyledPart } from "../../../helpers/restyle";
+import { formedStep, restyledAction, restyledPart } from "../../../helpers/restyle";
 
 function food(name: string, pluralName: string | null = null) {
   return { food: { name, pluralName }, originalText: name };
@@ -42,6 +42,8 @@ describe("factsOf", () => {
     ["a range gives both ends with the unit", "Bake 5-7 minutes.", ["5min", "7min"]],
     ["a written range gives both ends", "Bake 5 to 7 minutes.", ["5min", "7min"]],
     ["a number with a word that is not a unit stands alone", "Cut into 4 pieces.", ["4"]],
+    ["a hyphen before the unit", "Cut into 2-inch or 5cm pieces, for a 30-minute bake.", ["2in", "5cm", "30min"]],
+    ["a hyphen before a word that is no unit", "Make 2-ply strips.", ["2"]],
     ["a repeated number is a repeated fact", "Add 2 tbsp, then 2 tbsp more.", ["2tbsp", "2tbsp"]],
     ["no numbers is no facts", "Season to taste.", []],
   ];
@@ -171,4 +173,57 @@ test("a number the author repeated in a step's title and body survives being sai
   };
   const restyled = restyledPart("", ["Cover the pot and cook for 2 - 2 1/2 hours, checking first at 2 hours."]);
   expect(checkPart(original, restyled).ok).toBe(true);
+});
+
+describe("a form's print", () => {
+  const step = (text: string): OriginalPart => ({ name: "", ingredients: [food("beef")], steps: [{ text }] });
+
+  test("a figure printed in metric alone has lost nothing, and one the author gave only in inches has", () => {
+    const cut = (say: string) => [{ name: "", rows: [0], notes: [""], steps: [formedStep("Cut", restyledAction(say))] }];
+    expect(checkRestyle([step("Cut the beef into 2-inch/5cm pieces.")], cut("Cut the beef into 2-inch/5cm pieces")).missingFacts).toEqual([]);
+    expect(checkRestyle([step("Cut the beef into 2-inch pieces.")], cut("Cut the beef into pieces")).missingFacts).toEqual(["2-inch"]);
+  });
+
+  test("a time the author said again without its unit is kept by the time in full, and a count is not", () => {
+    const rise = "Leave for 12 to 18 hours. In winter mine takes the full 18.";
+    const said = (text: string) => [restyledPart("", [text], [0])];
+    expect(checkRestyle([step(rise)], said("Leave, 12 to 18 hours.")).missingFacts).toEqual([]);
+    expect(checkRestyle([step(rise)], said("Leave, 12 hours.")).missingFacts).toEqual(["12 to 18 hours", "18"]);
+    expect(checkRestyle([step("Cut into 4 pieces and fry for 4 minutes.")], said("Cut up and fry, 4 minutes.")).missingFacts).toEqual(["4"]);
+  });
+
+  test("a cue that turns the author's having into has is not invented", () => {
+    const parts = [{ name: "", rows: [0], notes: [""], steps: [formedStep("Brown", restyledAction("Fry the beef", { until: "until it has browned" }))] }];
+    expect(checkRestyle([step("Fry the beef. You want it to have browned.")], parts).addedConditions).toEqual([]);
+  });
+});
+
+describe("the recipe's own lists", () => {
+  const sauce: OriginalPart = {
+    name: "Sauce",
+    ingredients: [food("rice")],
+    steps: [{ text: "Simmer the rice for 10 minutes. Once cold, freeze the rice for up to 3 months." }],
+  };
+  const kept = (text = "Simmer the rice for 10 minutes.") => [MERGED, restyledPart("Sauce", [text], [4])];
+  const lists = (keeping: string[], equipment: string[] = []) => ({ equipment, keeping });
+
+  test("what moved into the keeping counts for every part", () => {
+    expect(checkRestyle([ORIGINAL, sauce], kept())).toMatchObject({ ok: false, missingFacts: ["3"], missingConditions: ["once cold, freeze the rice for up"] });
+    expect(checkRestyle([ORIGINAL, sauce], kept(), lists(["Once cold, the rice can be frozen for up to 3 months."]))).toMatchObject({
+      ok: true,
+      rebuilt: false,
+      addedNumbers: [],
+      addedConditions: [],
+    });
+  });
+
+  test("a condition they invent is found once, and fails", () => {
+    const check = checkRestyle([ORIGINAL, sauce], kept(), lists(["Freeze up to 3 months once cold.", "Keeps for 5 days unless reheated."]));
+    expect(check).toMatchObject({ ok: false, addedConditions: ["unless reheated"], addedNumbers: ["5"] });
+  });
+
+  test("equipment named for a food does not stand for the food", () => {
+    const freeze = ["Once cold, freeze for up to 3 months."];
+    expect(checkRestyle([ORIGINAL, sauce], kept("Simmer for 10 minutes."), lists(freeze, ["a rice cooker"])).missingFoods).toEqual(["rice"]);
+  });
 });

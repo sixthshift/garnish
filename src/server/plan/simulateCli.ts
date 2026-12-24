@@ -4,16 +4,12 @@
 // database read-only, a backup file, or a made-up library; writes nothing.
 
 import { z } from "zod";
-import { openDatabase } from "../../db/connection/open";
-import { migrate } from "../../db/migrations/migrate";
-import { backupRepository } from "../../db/models/backup/repo";
 import { planRepository } from "../../db/models/plan/repo";
 import { recipeRepository } from "../../db/models/recipe/repo";
 import { timelineRepository } from "../../db/models/timeline/repo";
 import { nextMonday, todayIso, weekMonday } from "../../domain/plan/plan";
 import { DEFAULT_PLAN_RULES, planRuleSchema, type SimulationInput, type StoredPlanRule, simulate, simulationLines } from "../../domain/plan/planner";
-import { openLabDb } from "../ai/lab";
-import { readBackup } from "../backup/restore";
+import { openLabBackup, openLabDb } from "../ai/lab";
 import { planInputFrom } from "./planInput";
 import { syntheticLibrary } from "./syntheticLibrary";
 
@@ -82,15 +78,8 @@ async function inputFrom(flags: SimulateFlags, start: string, rules: StoredPlanR
   if (flags.synthetic !== null) {
     return { input: { recipes: syntheticLibrary(flags.synthetic), entries: [], cooks: [], rules }, source: `${flags.synthetic} made-up recipes` };
   }
-  const db = flags.backup !== null ? openDatabase(":memory:") : await openLabDb(USAGE, { readonly: true });
+  const db = flags.backup !== null ? await openLabBackup(flags.backup) : await openLabDb(USAGE, { readonly: true });
   try {
-    if (flags.backup !== null) {
-      migrate(db);
-      const read = await readBackup(new Uint8Array(await Bun.file(flags.backup).arrayBuffer()));
-      if (!read.ok) throw new Error(`That backup could not be read: ${read.problems.join("; ")}`);
-      const { garnish: _garnish, ...body } = read.backup;
-      backupRepository(db).replace(body);
-    }
     const repos = { plan: planRepository(db), recipes: recipeRepository(db), timeline: timelineRepository(db) };
     const { monday: _m, today: _t, ...input } = planInputFrom(repos, start, todayIso(), rules);
     return { input, source: flags.backup ?? "the live database" };

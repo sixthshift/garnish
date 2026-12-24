@@ -13,6 +13,7 @@ import {
   checkChoices,
   initialChoices,
   isRebuilt,
+  listsOf,
   type StyleAnswer,
   type StyleChoices,
   styleOriginal,
@@ -89,7 +90,7 @@ export function useStyleSpace({ parts, run, loadRules }: UseStyleSpaceOptions) {
   // The two versions side by side: the author's, and the rewrite as it would be saved, retyped steps and all.
   const author = useMemo(() => asWritten(original), [original]);
   const rewrite = answer && choices ? assemble(original, answer, { ...choices, recipe: "rewrite" }) : null;
-  const saveCheck = assembled && choices?.recipe === "rewrite" ? checkChoices(original, assembled) : null;
+  const saveCheck = assembled && choices?.recipe === "rewrite" ? checkChoices(original, assembled, answer ? listsOf(answer) : undefined) : null;
 
   /** Run again from the top: the wait counts from now. */
   const again = () => {
@@ -117,7 +118,7 @@ export function useStyleSpace({ parts, run, loadRules }: UseStyleSpaceOptions) {
     /** How many times the rewrite was sent back with what the checks found and the revision taken; 0 when never. */
     revised: answer?.revisions?.filter((revision) => revision.taken).length ?? 0,
     /** What the checks found in the rewrite as it now stands. */
-    findings: answer ? answerFindings(original, answer, rewrite ? checkChoices(original, rewrite) : answer.check) : [],
+    findings: answer ? answerFindings(original, answer, rewrite ? checkChoices(original, rewrite, listsOf(answer)) : answer.check) : [],
     /** Whether the rewrite says anything the author's recipe does not. */
     changed: rewrite !== null && changesAnything(original, rewrite),
     rules,

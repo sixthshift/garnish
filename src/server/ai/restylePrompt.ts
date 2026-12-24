@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type ActionWords, printStep, stepActionSchema, stepLines, tidy } from "../../domain/recipes/form";
 import { formatIngredient } from "../../domain/recipes/ingredient";
 import type { ParsedRecipeInput } from "../../domain/recipes/recipe";
 import {
@@ -6,6 +7,7 @@ import {
   proseOfOriginal,
   type ReadingIssue,
   type RestyleCheck,
+  type RestyledLists,
   type RestyledPart,
   rowsInPlace,
   sentenceWithFact,
@@ -19,13 +21,14 @@ import { AiError } from "./client";
  * wants every property named, every one required, and no extras. An
  * ingredient is answered by its number and a note, never by its words: the
  * model may move a line to another part and say how it is prepared, but has
- * nothing to rewrite its amount, unit or food with.
+ * nothing to rewrite its amount, unit or food with. A step is a label and its
+ * actions, in the order the printer reads their boxes.
  * `test/server/ai/restyle.test.ts` holds it to the zod schema.
  */
 export const RESTYLE_JSON_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["parts"],
+  required: ["parts", "equipment", "keeping"],
   properties: {
     parts: {
       type: "array",
@@ -49,26 +52,72 @@ export const RESTYLE_JSON_SCHEMA = {
             items: {
               type: "object",
               additionalProperties: false,
-              required: ["title", "text", "summary"],
+              required: ["title", "actions"],
               properties: {
                 title: { type: "string" },
-                text: { type: "string" },
-                summary: { type: "string" },
+                actions: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    additionalProperties: false,
+                    required: ["say", "heat", "during", "until", "time", "when", "repeat", "wait", "uses", "notes"],
+                    properties: {
+                      say: { type: "string" },
+                      heat: { type: "string" },
+                      during: { type: "string" },
+                      until: { type: "string" },
+                      time: { type: "string" },
+                      when: { type: "string" },
+                      repeat: { type: "string" },
+                      wait: { type: "string", enum: ["none", "active", "hands-off"] },
+                      uses: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          additionalProperties: false,
+                          required: ["line", "portion"],
+                          properties: { line: { type: "integer" }, portion: { type: "string" } },
+                        },
+                      },
+                      notes: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          additionalProperties: false,
+                          required: ["kind", "text"],
+                          properties: {
+                            kind: { type: "string", enum: ["warning", "reason", "expect", "recovery", "tip", "substitution", "alternative", "storage"] },
+                            text: { type: "string" },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
               },
             },
           },
         },
       },
     },
+    equipment: { type: "array", items: { type: "string" } },
+    keeping: { type: "array", items: { type: "string" } },
   },
 } as const;
 
-/** One step as the model answers it: all three fields required, "" for the two it chose not to write. */
-export const RestyledStepSchema = z.object({
-  title: z.string().default(""),
-  text: z.string().default(""),
-  summary: z.string().default(""),
+const storedNotes = stepActionSchema.shape.notes.unwrap();
+
+/** One action as the model answers it: the stored action, its ingredients by line number. A note left empty says nothing and is dropped. */
+export const AnsweredActionSchema = stepActionSchema.extend({
+  uses: z.array(z.object({ line: z.number().int(), portion: z.string().default("") })).default([]),
+  notes: z.preprocess(
+    (notes) => (Array.isArray(notes) ? notes.filter((note) => typeof note?.text !== "string" || note.text.trim() !== "") : notes),
+    storedNotes.default([])
+  ),
 });
+
+/** One step as the model answers it: its label and its actions. */
+export const AnsweredStepSchema = z.object({ title: z.string().default(""), actions: z.array(AnsweredActionSchema).default([]) });
 
 /** One ingredient line as the model answers it: its number in the prompt, from 1 through the whole recipe, and its note. */
 export const AnsweredLineSchema = z.object({ line: z.number().int(), note: z.string().default("") });
@@ -77,13 +126,20 @@ export const AnsweredLineSchema = z.object({ line: z.number().int(), note: z.str
 export const AnsweredPartSchema = z.object({
   name: z.string().default(""),
   ingredients: z.array(AnsweredLineSchema).default([]),
-  steps: z.array(RestyledStepSchema).default([]),
+  steps: z.array(AnsweredStepSchema).default([]),
 });
 
+/** The recipe's own lines, tidied as the printer tidies a step, a blank one dropped. */
+const answeredLines = z
+  .array(z.string().trim())
+  .default([])
+  .transform((lines) => lines.filter((line) => line !== "").map(tidy));
+
 /** The whole answer. Nothing else is read off it, so nothing else is declared. */
-export const RestyleAnswerSchema = z.object({ parts: z.array(AnsweredPartSchema).default([]) });
+export const RestyleAnswerSchema = z.object({ parts: z.array(AnsweredPartSchema).default([]), equipment: answeredLines, keeping: answeredLines });
 
 export type AnsweredPart = z.infer<typeof AnsweredPartSchema>;
+export type RestyleAnswer = z.infer<typeof RestyleAnswerSchema>;
 
 /** A part the restyle can read: a saved one, or one of an unsaved draft's, whose rows have no ids yet. */
 export type StylablePart = ParsedRecipeInput["parts"][number];
@@ -92,15 +148,14 @@ export type StylablePart = ParsedRecipeInput["parts"][number];
 export type PromptPart = { name: string; ingredients: string[]; steps: { title: string; text: string; summary: string }[] };
 
 /**
- * The marker after an ingredient line that names its food: what a step is told
- * to call the ingredient.
+ * The marker after an ingredient line that names its food: what an action is
+ * told to call the ingredient.
  *
  * Lower cased, because the model copies the marker verbatim into the middle of
  * a sentence and a library of Title Case foods then reads as "melt Unsalted
- * Butter". Saying so in the statement did not hold on either model; the marker
- * is the one place it can be made true rather than asked for. Nothing is lost:
- * the step linker matches case-insensitively, and lower case is what a recipe
- * writes mid-sentence anyway. Pure.
+ * Butter". Asking for the sentence's own case did not hold on either model; the
+ * marker is the one place it can be made true rather than asked for, and lower
+ * case is what a recipe writes mid-sentence anyway. Pure.
  */
 export function foodMarker(name: string): string {
   return `(food: ${name.trim().toLowerCase()})`;
@@ -112,9 +167,7 @@ export function foodMarker(name: string): string {
  * raw `originalText`, because the list the model reads should be the list the
  * household reads. A row that formats to nothing falls back to its raw line so
  * no ingredient goes unmentioned. A row with a food carries `(food: …)` after
- * it: the name a step calls the ingredient by (statement "call an ingredient
- * by its food name"), which is also the name the step linker matches on, so a
- * rewrite that obeys links better than the author's steps did. Pure.
+ * it: the name an action calls the ingredient by. Pure.
  */
 export function promptParts(parts: readonly StylablePart[]): PromptPart[] {
   return parts.map((part) => ({
@@ -141,7 +194,11 @@ export function partsWithSteps<P extends { steps: readonly unknown[] }>(parts: r
  * the parts still tends to leave out a part with nothing to rewrite, and the
  * row is the author's either way, so leaving it out costs nothing it must
  * not. A line named twice, or one the recipe does not have, is a broken
- * answer: `malformed`, and nothing is changed. Pure.
+ * answer: `malformed`, and nothing is changed. An action's `uses` are turned
+ * into rows the same way, but one the recipe does not have is left for the
+ * check to report, since no line depends on it. A note is tidied as the
+ * printer tidies a step ("¼-inch/6mm" is "6 mm"). Each step also carries the
+ * words its actions print, which is what the check and the screens read. Pure.
  */
 export function placeLines(original: readonly StylablePart[], answered: readonly AnsweredPart[]): RestyledPart[] {
   const inPlace = rowsInPlace(original);
@@ -157,9 +214,14 @@ export function placeLines(original: readonly StylablePart[], answered: readonly
       if (seen.has(row)) throw new AiError("malformed", `The model put ingredient ${line} in twice, so nothing was changed.`);
       seen.add(row);
       rows.push(row);
-      notes.push(note);
+      notes.push(tidy(note));
     }
-    return { name: part.name, rows, notes, steps: part.steps };
+    const steps = part.steps.map(({ title, actions }) => ({
+      title,
+      ...printStep(actions),
+      actions: actions.map(({ uses, ...action }) => ({ ...action, uses: uses.map(({ line, portion }) => ({ row: line - 1, portion })) })),
+    }));
+    return { name: part.name, rows, notes, steps };
   });
   const fold = (name: string) => name.trim().toLowerCase();
   original.forEach((part, p) => {
@@ -183,84 +245,163 @@ export function placeLines(original: readonly StylablePart[], answered: readonly
 }
 
 /**
- * The line that is not a style statement and never becomes one: what the recipe
- * tells you is the recipe's, whatever the household's voice. It leads the
- * prompt because a model reads the top of it best, and the conservation check
- * enforces it afterwards regardless.
+ * The rule above every other: what the recipe tells you is the recipe's. It
+ * leads the prompt because a model reads the top of it best, and the
+ * conservation check enforces it afterwards regardless.
  *
  * It says the whole rule rather than the numbers alone because the numbers were
  * never what went missing: the lab found a rewrite that kept every quantity and
- * still turned "add sugar if the sauce is sour" into "add sugar". And it lives
- * here rather than among the statements because a guide half made of guards
- * asks for nothing — written as statements, the same words returned the recipe
- * unchanged on both models.
+ * still turned "add sugar if the sauce is sour" into "add sugar".
  */
 export const FIXED_RESTYLE_LINE =
-  "Temperatures, times and quantities keep their values: never converted, rounded or dropped, though how a number is written may follow the house style. Nothing else the recipe tells you may be lost either: every instruction, condition, cue, warning, shortcut, storage note and description of how to do something must still be there afterwards, including any in brackets at the end of a step. Reword, reorder and regroup freely; do not drop.";
+  "Temperatures, times and quantities keep their values: never converted, rounded or dropped. Nothing else the recipe tells you may be lost either: every instruction, condition, cue, warning, shortcut, storage note and description of how to do something must still be there afterwards, including any in brackets at the end of a step. Reword and regroup freely; do not drop.";
 
 /** How a part is headed in the prompt. The unnamed part is the main body and says so. Pure. */
 function partHeading(name: string): string {
   return name.trim() === "" ? 'PART "" (the recipe\'s main body)' : `PART "${name}"`;
 }
 
+/** One of the example's actions: the boxes it fills, the rest empty. */
+const exampleAction = (filled: Partial<z.infer<typeof AnsweredActionSchema>> & { say: string }) => ({
+  say: filled.say,
+  heat: filled.heat ?? "",
+  during: filled.during ?? "",
+  until: filled.until ?? "",
+  time: filled.time ?? "",
+  when: filled.when ?? "",
+  repeat: filled.repeat ?? "",
+  wait: filled.wait ?? "none",
+  uses: filled.uses ?? [],
+  notes: filled.notes ?? [],
+});
+
 /**
- * What the model is asked. The fixed line first, then the ticked statements
- * numbered — numbered because that is how the guide is written and because a
- * numbered list is what a small model follows, and because a test can then
- * assert that statement (7) reached the prompt — then the recipe part by part.
+ * The prompt's one worked step: an author's paragraph with something for most
+ * boxes in it, and the actions it becomes. What it prints is printed here by
+ * the real printer, so the example cannot drift from the page.
+ */
+export const EXAMPLE = {
+  author:
+    "Heat 2 tbsp of the corn oil in a large skillet over moderately high heat (any neutral oil is fine). Fry spoonfuls of the batter, 4 at a time, for 2-3 mins each side or until golden, then drain on paper towel. DON'T crowd the pan or they'll steam! I like to keep mine warm in a low oven while I fry the rest.",
+  step: {
+    title: "Fry the fritters",
+    actions: [
+      exampleAction({
+        say: "Heat 2 tbsp of the corn oil in a large frying pan",
+        heat: "medium-high",
+        uses: [{ line: 6, portion: "2 tbsp" }],
+        notes: [{ kind: "substitution", text: "Any neutral oil can be used in place of the corn oil." }],
+      }),
+      exampleAction({
+        say: "Fry spoonfuls of the batter",
+        until: "until golden",
+        time: "2-3 mins each side",
+        repeat: "4 at a time, draining each batch on paper towel",
+        wait: "active",
+        notes: [
+          { kind: "tip", text: "The cooked fritters can be kept warm in a low oven while the rest are fried." },
+          { kind: "warning", text: "Do not crowd the pan, or the fritters will steam." },
+        ],
+      }),
+    ],
+  },
+};
+
+/** What a step prints, as the page draws it: a line an action, its notes under it. Pure. */
+function printedLines(actions: readonly ActionWords[]): string[] {
+  return stepLines(actions).map((line) => (line.kind === "action" ? `- ${line.text}` : `    ${line.text}`));
+}
+
+/**
+ * How the form is filled: the whole of what the model is told but for the
+ * recipe. It is code and not the household's statements, because each rule
+ * here is one the printer, the parser or the check depends on.
  *
- * The rules after the statements are about the shape of the answer rather than
- * its voice: the parts as the house style lays them out — the recipe's own,
- * unchanged, when no statement says otherwise — each ingredient line placed
- * once by its number with its note, and the steps rewritten. They are separate
- * from the statements on purpose, because the statements are the household's
- * and change in Settings, while these are the contract the parser and the check
- * depend on. They also anchor the rewrite to the author's step boundaries: a
- * frame that lets steps be merged or split is read as an invitation to
- * atomise, so splitting and merging are left to the statements alone.
+ * What the printer does comes first, since every rule about the boxes follows
+ * from it: a model that knows its clause will be joined to a heat and a time
+ * leaves them out of the clause. Then the boxes, one worked step, how the
+ * recipe is laid out, and the words. A rule is said once, with a short example
+ * from a dish the household is unlikely to be sending, since a small model
+ * copies its examples.
+ */
+export const FORM_INSTRUCTIONS = [
+  "HOW THE FORM IS PRINTED",
+  "A program, not a person, writes the page from your form. It prints each action as one line, joining the boxes in this fixed order and skipping the empty ones:",
+  "    [when], say [over the heat], [during], [until] [, time] [, repeat].",
+  "The program cannot fix grammar, move words or notice a gap. What you leave out is lost, and a thing you put in two boxes is printed twice. So each thing goes in the one box it belongs in, and nowhere else.",
+  '- Nothing invented. A box the author did not fill is "". Never supply a heat, a cue, a time, a reason or advice the author did not give, however sensible.',
+  '- Nothing dropped. Every instruction, number, cue, condition, warning, reason, tip, substitution and alternative goes in some box. Only words that tell a cook nothing may go: greetings, encouragement, the author\'s life and blog, a bare pointer such as "(Note 3)".',
+  '- Copy every number, time, temperature and measure exactly as the author wrote it, in both systems where the author gave both ("5cm/2 inch", "200C / 400F"). The program tidies how they are written.',
+  "",
+  "THE BOXES OF AN ACTION",
+  'An action is one thing the cook does, with its own heat, cue and time. "Add the ginger and cook 10 seconds. Turn the heat to high, add the garlic and toss for 10 seconds" is two actions.',
+  '- `say`: the one thing done, as an instruction that starts with its verb, with full articles ("Add the garlic to the pan", not "Add garlic to pan"). What it is done to, where and how belong inside it, in natural order. Never put the heat, what goes on meanwhile, the cue or the time in it: they have their own boxes. The cue is printed straight after `say`, so end on the verb it belongs to: "Spread the onions over the base and fry", then "until browned". Keep the author\'s technique words (sauté, deglaze, fold, blanch).',
+  '- `heat`: the heat this action cooks at, only where it is set or changes, never carried forward to later actions. For a stove, one of: low, medium-low, medium, medium-high, high (the nearest of these to the author\'s own word). Otherwise the author\'s temperature or appliance setting ("180°C fan", "LOW"). "Turn the heat up to high and add the garlic" is `say` "Add the garlic", `heat` "high".',
+  '    Heating an oven, or only turning a heat up or down, is an action whose `say` holds the setting, with `heat` "": "Heat the oven to 180°C fan", "Reduce the heat to low". Keep the fan or conventional setting the author gave, and do not work out the other.',
+  '- `during`: what goes on while it cooks or waits: "covered", "stirring occasionally".',
+  '- `until`: the cue that says it is done, beginning with "until": "until golden".',
+  '- `time`: the bare time: "5 minutes", "at least 2 hours, up to 3 days". Where the author gives a time or a cue ("for 5 minutes or until golden"), fill both boxes.',
+  '- `when`: the condition for doing this action at all ("if using dried beans"), or the wait it is done alongside ("while the rice cooks").',
+  '- `repeat`: a phrase that reads after a comma, for an action done in rounds. What finishes each round is inside it: "in 2 batches, removing each batch to a plate".',
+  '- `wait`: "none" while the cook is working. "active" when they wait but must watch or stir. "hands-off" when they can walk away: marinating, soaking, chilling, resting, proving, a long covered simmer or roast. The page warns the cook to start ahead from the longest hands-off wait, so a wait of hours must be its own action with its `time`.',
+  '- `uses`: every ingredient line the action touches, by its number, with `portion` "" for all of it or the part used ("1 tbsp", "half", "the white parts", "the rest"). A thing made earlier (the sauce, the dough) is not an ingredient line; an action on it alone has no `uses`.',
+  "- `notes`: what the author says about this action that is not itself something to do. Each is one or more whole, plain sentences that make sense read alone, on the action it is about. The kinds:",
+  "    reason (why it is done, or why a time is a range), expect (what will happen, or how it will look), recovery (what to do if it goes wrong), tip, substitution (another ingredient), alternative (another way of doing it), storage.",
+  '    warning: what the cook must not do, or must do for safety, written as an instruction that carries its own reason: "Do not lift the lid, or the rice will cook unevenly." Write an action\'s other notes before its warnings.',
+  '    An option the author offers ("if you prefer", "you can also", "optional") is a note that keeps its condition, never an instruction: "If you prefer a thinner soup, add a little water."',
+  "    Another whole way of doing a step (on the barbecue, in a slow cooker) is one alternative note on the first action it replaces, written out in full and saying when it applies.",
+  "",
+  "EXAMPLE",
+  `The author wrote: "${EXAMPLE.author}" In that recipe the corn oil is line #6, and the batter was made in an earlier step.`,
+  "The step:",
+  JSON.stringify(EXAMPLE.step),
+  "It prints:",
+  ...printedLines(EXAMPLE.step.actions),
+  "",
+  "PARTS, LINES AND STEPS",
+  '- A part is a thing made on its own and joined in later (a marinade, a sauce mixed ahead), named with a short noun in sentence case: "Marinade". The dish itself is the part named "", and a recipe made in one go is that part alone. What is only for serving goes in a last part, "To serve". A heading that only sorts the list ("For the rest of the dish", "Extras") is not a part: its lines join the part that uses them. Parts come in the order the cook makes them, so a marinade comes before the dish.',
+  '- Put every ingredient line in exactly one part, by its number, in the order that part\'s steps use them. Its `note` is how it is prepared, as the words that follow the food: "finely diced", "at room temperature", "optional". Keep everything the line\'s own note says, add the preparation the method gives, and write "" for nothing. No brackets, no leading comma, and never a quantity, unit or food of its own: the line already has them.',
+  '- A step is one stage of the cooking, and a stage ends at a wait. It runs until the cook has to wait for a time or a cue; what has nothing to wait for (heating the oil, seasoning, tasting, setting something aside) joins the step it leads into or finishes. Fragments of one stage ("Add the onion." "Stir." "Cook 5 minutes.") are one step, and short waits may share a step where one label covers them. A marinade\'s wait ends the step that mixes it; a rest or a chill is a step of its own. Keep the author\'s order.',
+  '- `title` is the step\'s label: a short verb phrase for what the stage achieves ("Sear the beef", "Simmer the soup"), so that the labels alone read as an outline of the recipe. Every step has one.',
+  '- The recipe\'s first step, in whichever part comes first, is "Prepare the ingredients", when anything has to be cut, peeled, grated, soaked or brought to room temperature before the cooking. It has one action for each ingredient that has something done to it ("Peel the carrots and cut them into wedges"), taken from the method and from the ingredient lines, with a tip about that ingredient as a note on its action. An ingredient with nothing to prepare gets no action, and heating an oven or lining a tray belongs to the cooking. The cooking steps then name the food alone: "Add the carrots".',
+  "",
+  "EQUIPMENT AND KEEPING",
+  '- `equipment`: the special gear the author names that a kitchen might not have, one entry each, with the author\'s alternatives: "a wok", "a Dutch oven with a lid", "a sugar thermometer", "a slow cooker", "a banneton, or a bowl lined with a tea towel". Not bowls, spoons, knives, ordinary pans or a stove. [] when there is none.',
+  "- `keeping`: how to store it, how long it keeps, how to reheat it, what can be made ahead, and how much it makes: each a short whole sentence. Take these out of the steps, so they are said once; a step that only stores the food becomes `keeping`. [] when the author says none of this.",
+  "",
+  "WORDS",
+  '- Call an ingredient by the name marked `(food: …)` after its line, even where the author\'s method uses another: a line marked (food: tomato sauce) is "the tomato sauce" though the author writes "ketchup". Write it in the sentence\'s own case, with a capital only for a proper name (Parmesan, Dijon). A line with no mark goes by its plain name, in the Australian word for it: spring onion (not scallion), cornflour (not cornstarch), bicarbonate of soda (not baking soda), coriander (not cilantro), tomato sauce (not ketchup), plain flour (not all-purpose), icing sugar (not powdered), beef mince (not ground beef). Name each ingredient, never "the remaining ingredients".',
+  '- Give a quantity in `say` only where the action uses part of a line: "1 tbsp of the oil", then "the remaining oil".',
+  '- Write to nobody and from nobody: no "I", "my" or "you\'ll love", no encouragement, no exclamation marks, no capitals for shouting. A personal aside that carries a tip becomes the tip: "(I use 2 wooden spoons)" is "Two wooden spoons make the tossing easier."',
+  '- Australian spelling and kitchen words: frying pan (not skillet), baking tray (not baking sheet), baking paper (not parchment), the grill (not the broiler), stick blender (not immersion blender), muslin (not cheesecloth), packet (not package), and "heat the oven", not "preheat".',
+  "",
+  "BEFORE YOU WRITE",
+  "Read the recipe as a cook would: what the dish is, what each of the author's steps is for, every wait and when it has to start, and everything easy to lose (asides in brackets, alternatives, warnings, tips, serving notes).",
+  "BEFORE YOU ANSWER",
+  "Read each action back as it will print, and the whole against the original, as an editor who did not write it. Fix a line that is not one good sentence; a heat, cue or time said both in `say` and in its box; anything of the author's that is missing; anything the author never said; the same thing said in two places, though the prep step may repeat an ingredient's note.",
+].join("\n");
+
+const OPENING =
+  "Below is one recipe as its author wrote it. Sort it into the form described here, and answer with JSON matching the schema. A cook following the form must get the author's result: the same dish, the same stages in the same order, the same cues, waits and warnings.";
+
+/** A recipe as the prompts show it: its parts, and the equipment and keeping it already has. */
+export type PromptRecipe = { parts: readonly PromptPart[] } & Partial<RestyledLists>;
+
+/**
+ * What the model is asked: the task, the fixed line, how the form is filled,
+ * then the recipe part by part. The recipe comes last, so that everything
+ * before it is the same for every recipe.
  *
  * Ingredient lines are numbered through the whole recipe (#1, #2, …) rather
  * than per part, because a line may move to another part and the number is
- * how the answer says which line it moved.
- * Pure.
+ * how the answer says which line it moved. Pure.
  */
-export function restylePrompt({ rules, parts }: { rules: readonly string[]; parts: readonly PromptPart[] }): string {
-  const lines: string[] = [
-    "Rewrite this recipe's method in the house style below, and answer with JSON matching the schema. The rewrite must do exactly what the author's method does, in the household's voice: the same dish, the same stages in the same order, the same cues, waits and warnings, so that a cook following it gets the author's result.",
-    FIXED_RESTYLE_LINE,
-    "",
-    "HOUSE STYLE:",
-  ];
-  if (rules.length === 0) lines.push("(no statements are ticked: leave the steps as they are)");
-  else for (const [index, rule] of rules.entries()) lines.push(`${index + 1}. ${rule}`);
-
-  lines.push(
-    "",
-    "Before you write, read the original as a cook would: what the dish is, what each of the author's steps is for, every wait and when it has to start, and everything easy to lose (asides in brackets, alternatives, warnings, tips, serving notes). That is the intent the rewrite has to keep.",
-    "Before you answer, read your rewrite back against the original and against each house style statement, as an editor who did not write it, and fix what you find: a step that no longer does what the author's did, or does something the author never asked; anything from the original that is missing; an instruction said twice (in two steps, or in a step and its own supporting line), though the prep step may repeat what an ingredient's note says; a step with nothing to do in it; words that do not read as a sentence, such as an ingredient note pasted in after a food (\"the water, hot\"); a statement not applied everywhere it applies, such as an imperial measure left beside its metric one, a word from another kitchen, or a step without a label.",
-    "",
-    "Rules for the answer:",
-    "- Answer with the recipe's parts as the house style lays them out. Where no statement asks for a different layout, answer with the same parts, in the same order, with their names copied exactly as given below.",
-    '- Where a statement lays the recipe out by what is made, decide the parts before writing any step, and do not keep the author\'s headings out of habit: a heading that only sorts the list ("For the rest of the dish", "For the marinade") becomes the thing it makes ("Marinade") or joins the main part. Each part holds the lines and the steps that make its thing. Parts come in the order the cook makes them: a part whose result a later step uses (a marinade, a sauce mixed ahead) comes before that step\'s part, and "To serve" comes last. A step that prepares the ingredients stays the recipe\'s first step, in whichever part comes first.',
-    "- Each ingredient line has a number (#1, #2, …) through the whole recipe. Put every line in exactly one part, by its number, in the order that part lists them. A part may hold lines and no steps, or steps and no lines.",
-    '- Each step is three fields. `text` is the instruction. `title` is a short label, or "" for no label. `summary` is what the step says that is not an instruction on the main path — why a time is a range, what to expect, what to do if it goes wrong — in as many sentences as it takes, or "" for none.',
-    '- Each entry of a part\'s `ingredients` is `line`, the line\'s number, and `note`, saying how that ingredient is prepared ("finely diced", "at room temperature") or "" for nothing. Never change a quantity, a unit or a food: you are not given them to rewrite, only the note.',
-    "- Split or merge steps only where a house style statement asks for it; otherwise keep the author's step boundaries. Everything the original said must still be said, in one of these fields.",
-    '- Keep every number, temperature and time with its value and its unit. Do not convert between metric and imperial, do not round, and do not drop one; writing it differently ("2 - 2 1/2 hrs" as "2–2½ hours") is allowed.',
-    "- Keep every ingredient the original steps named, called by the food name marked `(food: …)` after its ingredient line, never by the whole line.",
-    "- Do not invent an ingredient, a step, a time or a quantity, and do not add advice the recipe does not give.",
-    "- Steps carry no numbering of their own: one entry per step, plain sentences.",
-    "- Answer with the JSON only.",
-    "",
-    "RECIPE:"
-  );
-
-  lines.push(...recipeLines(parts));
-  return lines.join("\n");
+export function restylePrompt(recipe: PromptRecipe): string {
+  return [OPENING, FIXED_RESTYLE_LINE, "", FORM_INSTRUCTIONS, "", "Answer with the JSON only.", "", "RECIPE:", ...recipeLines(recipe)].join("\n");
 }
 
-/** The recipe as the prompts show it: part by part, its ingredient lines numbered through the recipe, its steps numbered within the part. Pure. */
-function recipeLines(parts: readonly PromptPart[]): string[] {
+/** The recipe as the prompts show it: part by part, its ingredient lines numbered through the recipe, its steps numbered within the part, then the equipment and keeping it already has. Pure. */
+function recipeLines({ parts, equipment = [], keeping = [] }: PromptRecipe): string[] {
   const lines: string[] = [];
   let line = 0;
   for (const part of parts) {
@@ -271,16 +412,18 @@ function recipeLines(parts: readonly PromptPart[]): string[] {
     if (part.steps.length === 0) lines.push("(none)");
     else for (const [index, step] of part.steps.entries()) lines.push(`${index + 1}. ${promptStep(step)}`);
   }
+  if (equipment.length > 0) lines.push("", "EQUIPMENT (already noted):", ...equipment.map((item) => `- ${item}`));
+  if (keeping.length > 0) lines.push("", "KEEPING (already noted):", ...keeping.map((item) => `- ${item}`));
   return lines;
 }
 
 /**
- * What the checks found in a rewrite, said as what to do about it: the list
- * the revision is asked to work through. What the rewrite lost or invented —
- * a lost number quoted in the author's sentence, since "0.5tsp" alone was put
- * back as "salt, ½ teaspoon" — then what reads wrong. An imperial measure is left out: the fixed line
- * forbids converting one, so it is the import's to convert, not the
- * revision's, and asking would only pull the two rules against each other.
+ * What the checks found in a form, said as what to do about it: the list the
+ * revision is asked to work through. What the form lost or invented — a lost
+ * number quoted in the author's sentence, since "0.5tsp" alone was put back as
+ * "salt, ½ teaspoon" — then what reads wrong. An imperial measure is left out:
+ * the fixed line forbids converting one, so it is the import's to convert, not
+ * the revision's, and asking would only pull the two rules against each other.
  * Pure.
  */
 export function revisionProblems(check: RestyleCheck, original: readonly OriginalPart[]): string[] {
@@ -288,65 +431,58 @@ export function revisionProblems(check: RestyleCheck, original: readonly Origina
   const lostFact = (fact: string) => {
     const sentence = sentenceWithFact(prose, fact);
     return sentence === null
-      ? `The original's “${fact}” is not in the rewrite. Put it back where the author had it.`
-      : `A number from the original's “${sentence}” is not in the rewrite. Put it back, as the author wrote it, where it belongs.`;
+      ? `The original's “${fact}” is not in the form. Put it back where the author had it.`
+      : `A number from the original's “${sentence}” is not in the form. Put it back, as the author wrote it, in the box it belongs in.`;
   };
   const reading: Record<ReadingIssue["kind"], string> = {
-    repeated: "Say it once, where it belongs.",
-    idle: "Fold it into the step it belongs to.",
+    repeated: "Say it once, on the action it belongs to.",
+    idle: "Join it to the step it leads into or finishes.",
     fragment: "Write it as a sentence; the note belongs on the ingredient's line.",
     imperial: "",
     word: "Use the household's word.",
     prep: "Make it the recipe's first step, in whichever part comes first.",
     heading:
-      "Lay the recipe out by what is made, as the house style says: a part for each thing made on its own and joined in later (a marinade, a sauce), named with a short noun, the rest in the unnamed main part, and each part's lines in the order its steps use them.",
+      "Lay the recipe out by what is made: a part for each thing made on its own and joined in later (a marinade, a sauce), named with a short noun, the rest in the unnamed main part, and each part's lines in the order its steps use them.",
+    boxes: "Take it out of `say` and leave it in its own box.",
+    use: "Name the line by its number in the recipe, or leave it out.",
+    empty: "Give it its actions, or join it to the step it belongs to.",
+    stray: "Move it to the cooking step it leads into, or name the ingredient line it prepares in `uses`.",
   };
   return [
     ...check.missingFacts.map(lostFact),
-    ...check.missingFoods.map((food) => `The rewrite no longer names ${food} in the method. Name it where the author did.`),
-    ...check.missingConditions.map((phrase) => `“${phrase}” is in the original but not in the rewrite. Put it back.`),
-    ...check.addedConditions.map((phrase) => `The rewrite adds “${phrase}”, which the original never says. Take it out.`),
-    ...(check.rowMismatch ? ["The rewrite does not place every ingredient line exactly once. Place each line once."] : []),
+    ...check.missingFoods.map((food) => `No action names ${food} any more. Name it where the author did.`),
+    ...check.missingConditions.map((phrase) => `“${phrase}” is in the original but not in the form. Put it back.`),
+    ...check.addedConditions.map((phrase) => `The form adds “${phrase}”, which the original never says. Take it out.`),
+    ...(check.rowMismatch ? ["The form does not place every ingredient line exactly once. Place each line once."] : []),
     ...check.issues.filter((issue) => issue.kind !== "imperial").map((issue) => `${issue.message} ${reading[issue.kind]}`),
   ];
 }
 
 /**
  * The second look, asked only when the checks found something in the first
- * rewrite: the original, the house style, the rewrite as the model answered
+ * form: how the form is filled, the original, the form as the model answered
  * it, and the problems, with the instruction to fix those and leave the rest
- * alone. A fresh call reads the rewrite as something written, which the first
+ * alone. A fresh call reads the form as something written, which the first
  * call, writing front to back, never does; and the list is what the checks
  * found rather than what the model thinks of its own work, which on the lab's
  * recipes was praise. Pure.
  */
-export function revisePrompt({
-  rules,
-  parts,
-  rewrite,
-  problems,
-}: {
-  rules: readonly string[];
-  parts: readonly PromptPart[];
-  rewrite: readonly AnsweredPart[];
-  problems: readonly string[];
-}): string {
+export function revisePrompt({ recipe, answer, problems }: { recipe: PromptRecipe; answer: RestyleAnswer; problems: readonly string[] }): string {
   return [
-    "Below are a recipe, a household's house style, and a rewrite of the recipe's method in that style. An editor has checked the rewrite against the original and found the problems listed. Answer with the corrected rewrite as JSON matching the schema, in the same shape as the rewrite below.",
-    "Fix every problem on the list. Change nothing else: keep the rewrite's parts, labels and wording wherever no problem touches them. The fix must keep the author's intent — the same stages, cues, waits and warnings — and the house style.",
+    "Below are a recipe as its author wrote it, how a form is filled from a recipe, and the form as it was filled from this one. An editor has checked the form against the original and found the problems listed. Answer with the corrected form as JSON matching the schema, in the same shape.",
+    "Fix every problem on the list. Change nothing else: keep the form's parts, labels, actions and wording wherever no problem touches them. The fix must keep the author's intent: the same stages, cues, waits and warnings.",
     FIXED_RESTYLE_LINE,
     "",
     "PROBLEMS:",
     ...problems.map((problem) => `- ${problem}`),
     "",
-    "HOUSE STYLE:",
-    ...(rules.length === 0 ? ["(no statements are ticked)"] : rules.map((rule, index) => `${index + 1}. ${rule}`)),
+    FORM_INSTRUCTIONS,
     "",
     "THE ORIGINAL RECIPE:",
-    ...recipeLines(parts),
+    ...recipeLines(recipe),
     "",
-    "THE REWRITE (ingredient lines by their number above):",
-    JSON.stringify({ parts: rewrite }),
+    "THE FORM (ingredient lines by their number above):",
+    JSON.stringify(answer),
     "",
     "Answer with the JSON only.",
   ].join("\n");
@@ -364,12 +500,12 @@ function promptStep(step: PromptPart["steps"][number]): string {
 }
 
 /**
- * The parts out of the message content: JSON, because the request asked for
+ * The form out of the message content: JSON, because the request asked for
  * it, with a fence stripped for a model that fences anyway. Throws
  * `AiError("malformed", …)` for anything that is not an answer. Pure.
  */
-export function parseRestyleAnswer(content: string): AnsweredPart[] {
-  const read = readJsonAnswer(content, RestyleAnswerSchema, "restyle format", "nothing was changed");
+export function parseRestyleAnswer(content: string): RestyleAnswer {
+  const read = readJsonAnswer(content, RestyleAnswerSchema, "form", "nothing was changed");
   if (!read.ok) throw new AiError("malformed", read.message);
-  return read.value.parts;
+  return read.value;
 }

@@ -1,4 +1,4 @@
-export type { ActionNote, StepAction } from "./action";
+export type { ActionNote, ActionWords, StepAction } from "./action";
 export { stepActionSchema } from "./action";
 export type { StepLine } from "./print";
 export { printStep, stepLines } from "./print";

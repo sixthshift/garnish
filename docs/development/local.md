@@ -128,15 +128,25 @@ bun run restore garnish-backup-20261007-091500.zip
 
 The labs ask whichever provider `AI_PROVIDER` names, and `--model` names models of that provider.
 
-To try the house style on a real recipe without writing anything, use `bun run restyle`. It starts from the author's steps even if the recipe was restyled already, and opens the database read-only, so it can't change it even beside the running app:
+To see how a model fills a real recipe's form without writing anything, use `bun run restyle`. It starts from the author's steps even if the recipe was restyled already, and opens the database read-only, so it can't change it even beside the running app:
 
 ```bash
-bun run restyle "Slow Cooked Shredded Beef Ragu Pasta"              # the guide's enabled statements, on the Restyle model chosen in Settings › AI
+bun run restyle "Slow Cooked Shredded Beef Ragu Pasta"              # on the Restyle model chosen in Settings › AI
 bun run restyle beef-ragu --part "Full recipe" --model gemini-flash-lite-latest,gemini-3.6-flash
-bun run restyle beef-ragu --rules my-statements.txt --prompt         # one statement per line; print the prompt too
+bun run restyle "Beef Tomato Stir-fry" --backup garnish-backup-20261007-091500.zip   # a recipe from a backup file, loaded into memory
+bun run restyle beef-ragu --prompt                                   # print what the model is sent too
 ```
 
-Each model's rewrite is printed with the facts check's verdict and the step count before and after. A statement or prompt change should read well on two models before it's kept.
+Each model's form is printed as the page draws it, each step's lines with their notes under them, with the check's verdict and the part and step counts before and after. A prompt change should read well on two models before it's kept.
+
+With no key here, a model can be asked by hand. `--no-ask` prints the prompt and the answer's JSON Schema, which are everything the model is sent, and stops. Give both to any model, save its reply to a file, and `--answer` runs that file through the same parse, check and print as a model's answer:
+
+```bash
+bun run restyle beef-ragu --prompt --no-ask > question.txt
+bun run restyle beef-ragu --answer reply.json
+```
+
+An answer from a file isn't sent back for revision. The report lists what it would have been asked to fix.
 
 To judge the planner's rules without the app, run them week after week, each planned week taken as eaten. Nothing is written:
 

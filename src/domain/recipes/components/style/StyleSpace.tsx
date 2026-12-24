@@ -8,10 +8,10 @@ import { cn } from "@sixthshift/design-system/utils";
 import { type ReactNode, useState } from "react";
 import { messageFrom } from "../../../../lib/errors";
 import { scrollClearance } from "../../../../lib/ui/scrollClearance";
-import type { RestyledPart, StyleRule } from "../../style";
+import type { RestyledLists, RestyledPart, StyleRule } from "../../style";
 import { RecipeVersion, StyleCompare } from "./StyleCompare";
 import { StyleWait } from "./StyleWait";
-import { allRows, type Choice, type StyleAnswer } from "./styleSession";
+import { allRows, type Choice, listsOf, type StyleAnswer } from "./styleSession";
 import { type StyleSourcePart, useStyleSpace } from "./useStyleSpace";
 
 export type StyleSpaceProps = {
@@ -21,10 +21,11 @@ export type StyleSpaceProps = {
   run: (ruleIds: string[]) => Promise<StyleAnswer>;
   /**
    * Write the result: the parts as chosen, or null when every choice is the
-   * author's and there is nothing to restyle. A throw is shown under the
+   * author's and there is nothing to restyle, and the rewrite's equipment and
+   * keeping with it. A throw is shown under the
    * buttons and the space stays as it was.
    */
-  onSave: (parts: RestyledPart[] | null) => Promise<void>;
+  onSave: (parts: RestyledPart[] | null, lists?: RestyledLists) => Promise<void>;
   /** The primary button for each version, so it says which one Save keeps: "Save in house style", "Save as written". */
   saveLabels: Record<Choice, string>;
   /** The buttons before Save: Back, Cancel. */
@@ -70,7 +71,8 @@ export function StyleSpace({ parts, run, onSave, saveLabels, secondary, skipLabe
     setSaving(true);
     setSaveError(null);
     try {
-      await onSave(asWritten ? null : style.toSave);
+      if (asWritten || style.toSave === null || answer === null) await onSave(null);
+      else await onSave(style.toSave, listsOf(answer));
     } catch (cause) {
       setSaveError(messageFrom(cause));
       setSaving(false);

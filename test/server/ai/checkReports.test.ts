@@ -24,12 +24,12 @@ const passing: RestyleCheck = {
 const okPart = { ...passing, name: "", ok: true };
 
 test("a restyle whose check passed is not reported", () => {
-  expect(refusedCheckReport("Cookies", "sonnet", { parts: [], check: passing })).toBeNull();
+  expect(refusedCheckReport("Cookies", "sonnet", { parts: [], equipment: [], keeping: [], check: passing })).toBeNull();
 });
 
 test("a flagged restyle is a warning naming the recipe and model, with only the failing parts' reports", () => {
   const badPart = { ...okPart, name: "Topping", ok: false, missingFacts: ["325°F"] };
-  const result: RestyleResult = { parts: [], check: { ...passing, ok: false, missingFacts: ["325°F"], parts: [okPart, badPart] } };
+  const result: RestyleResult = { parts: [], equipment: [], keeping: [], check: { ...passing, ok: false, missingFacts: ["325°F"], parts: [okPart, badPart] } };
   expect(refusedCheckReport("Chewy Chocolate Chip Cookies", "sonnet", result)).toEqual({
     source: "ai",
     level: "warning",

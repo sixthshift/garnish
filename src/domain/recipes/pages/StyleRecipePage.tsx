@@ -11,7 +11,7 @@ import { useBackStack } from "../../../lib/useBackStack";
 import { applyRestyle, restoreSteps, restyleSteps } from "../../../server/ai/restyle";
 import { StyleSpace } from "../components/style/StyleSpace";
 import { forSaving } from "../components/style/styleSession";
-import type { RestyledPart } from "../style";
+import type { RestyledLists, RestyledPart } from "../style";
 
 const route = getRouteApi("/recipes/$slug/style");
 
@@ -29,12 +29,12 @@ export function StyleRecipePage() {
   // Done or left, the restyle's card gives way to the recipe.
   const back = () => returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug } });
 
-  const save = async (parts: RestyledPart[] | null) => {
+  const save = async (parts: RestyledPart[] | null, lists?: RestyledLists) => {
     if (parts === null) {
       await back();
       return;
     }
-    await mutate(() => applyRestyle({ data: { id: recipe.id, parts: forSaving(parts) } }));
+    await mutate(() => applyRestyle({ data: { id: recipe.id, ...forSaving(parts, lists) } }));
     toast({ intent: "success", title: "Steps restyled" });
     await back();
   };

@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { type Facets, type ParsedRecipeInput, printedWords, type Recipe, type SubRecipe, suggestLinks } from "../../../domain/recipes/recipe";
-import { placesEveryRow } from "../../../domain/recipes/style";
+import { placesEveryRow, type RestyledLists, type RestyledPart } from "../../../domain/recipes/style";
 import { Conflict } from "../../../server/core/errors";
 import type { Db, Executor } from "../../connection/client";
 import { nowUtc } from "../columns";
@@ -91,7 +91,8 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
    * quantities, alternatives and shopping history stay theirs.
    *
    * The links are made again: a step row is deleted, so its `step_ingredient`
-   * rows cascade away, and `suggestLinks` runs over each part's new steps with
+   * rows cascade away. A step with actions links the rows they use, in order.
+   * For one in words, `suggestLinks` runs over each part's new steps with
    * the whole recipe's rows — the same matcher the editor and the importer use, which is the
    * best available answer for a sentence nobody has linked by hand. A step
    * the layout keeps word for word keeps its row instead: its id, its photo,
@@ -205,7 +206,8 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
           },
           foodByIngredient
         );
-        const links = kept?.links?.filter((ingredientId) => foodByIngredient.has(ingredientId)) ?? s.ingredientIds;
+        const used = written.actions && [...new Set(written.actions.flatMap((action) => action.uses.map((use) => use.ingredientId)))];
+        const links = (kept?.links ?? used ?? s.ingredientIds).filter((ingredientId) => foodByIngredient.has(ingredientId));
         links.forEach((ingredientId, i) => {
           tx.insert(stepIngredient).values({ stepId, ingredientId, position: i }).run();
         });
@@ -275,15 +277,16 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      * holding the rows it names — by their place in the recipe's rows read
      * part by part from 0 — with a note each, and its steps. Every row must be
      * named exactly once; anything else is a broken answer and throws rather
-     * than guessing where a row was meant to go. Null when the id is unknown.
+     * than guessing where a row was meant to go. A step's actions name the rows
+     * they use the same way, and a use of a row there is not is dropped. The
+     * recipe's equipment and keeping become `lists`'; without them they stay.
+     * Null when the id is unknown.
      *
      * The first restyle keeps the recipe as it stands in `source_parts`; a
      * later one leaves what is there, so "the original" stays the author's
      * rather than becoming the last rewrite.
      */
-    restyle(
-      parts: readonly { name: string; rows: readonly number[]; notes: readonly string[]; steps: readonly { title: string; text: string; summary: string }[] }[]
-    ): Recipe | null {
+    restyle(parts: readonly RestyledPart[], lists?: RestyledLists): Recipe | null {
       const current = rowById(id);
       if (!current) return null;
       dz.transaction((tx) => {
@@ -300,9 +303,23 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         layOut(
           tx,
           before,
-          parts.map((p) => ({ name: p.name, rows: p.rows.map((row) => rows[row]!.id), notes: [...p.notes], steps: p.steps.map((s) => ({ ...s })) }))
+          parts.map((p) => ({
+            name: p.name,
+            rows: p.rows.map((row) => rows[row]!.id),
+            notes: [...p.notes],
+            steps: p.steps.map(({ actions, ...words }) => ({
+              ...words,
+              actions: actions?.map((action) => ({
+                ...action,
+                uses: action.uses.flatMap(({ row, portion }) => (rows[row] ? [{ ingredientId: rows[row].id, portion }] : [])),
+              })),
+            })),
+          }))
         );
-        tx.update(recipe).set({ restyledAt: nowUtc, updatedAt: nowUtc }).where(eq(recipe.id, id)).run();
+        tx.update(recipe)
+          .set({ ...(lists && { equipment: [...lists.equipment], keeping: [...lists.keeping] }), restyledAt: nowUtc, updatedAt: nowUtc })
+          .where(eq(recipe.id, id))
+          .run();
       });
       return getById(id);
     },
@@ -323,8 +340,9 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      * starts from the original again. A row the recipe no longer has is
      * skipped; a part added since, under a new name and holding only new rows,
      * stays as it is at the end; and any other row added since goes to the
-     * author's part of its part's name, or to the last. Null when the id is
-     * unknown; harmless when nothing was restyled.
+     * author's part of its part's name, or to the last. The equipment and
+     * keeping go with the form they came from. Null when the id is unknown;
+     * harmless when nothing was restyled.
      */
     restore(): Recipe | null {
       const current = rowById(id);
@@ -357,7 +375,10 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
           }
           layOut(tx, before, layout);
         }
-        tx.update(recipe).set({ sourceParts: null, restyledAt: null, updatedAt: nowUtc }).where(eq(recipe.id, id)).run();
+        tx.update(recipe)
+          .set({ ...(kept !== null && { equipment: [], keeping: [] }), sourceParts: null, restyledAt: null, updatedAt: nowUtc })
+          .where(eq(recipe.id, id))
+          .run();
       });
       return getById(id);
     },

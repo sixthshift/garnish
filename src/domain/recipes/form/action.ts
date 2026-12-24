@@ -40,3 +40,5 @@ export const stepActionSchema = z.object({
 });
 /** One action of a step. A step's form is `StepAction[]`. */
 export type StepAction = z.infer<typeof stepActionSchema>;
+/** What the printer reads of an action: all but which rows it uses, which a restyle not saved yet names another way. */
+export type ActionWords = Omit<StepAction, "uses">;

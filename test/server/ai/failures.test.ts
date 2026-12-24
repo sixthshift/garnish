@@ -78,7 +78,7 @@ describe.each(failing)("with $name", ({ kind, ai }) => {
   });
 
   test("the restyle fails with that kind, so its screen shows the message and Try again", async () => {
-    await expect(runRestyle(stylable, [], { ai: ai(), model: "m" })).rejects.toMatchObject({ kind });
+    await expect(runRestyle(stylable, { ai: ai(), model: "m" })).rejects.toMatchObject({ kind });
   });
 
   test("the cooking assistant fails with that kind, so the chat shows the message", async () => {

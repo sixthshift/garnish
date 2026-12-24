@@ -5,15 +5,17 @@ import {
   assemble,
   changesAnything,
   checkChoices,
+  forSaving,
   initialChoices,
   isRebuilt,
+  listsOf,
   type StyleAnswer,
   type StyleChoices,
   stepKey,
   styleOriginal,
 } from "../../../../../src/domain/recipes/components/style/styleSession";
 import { checkRestyle, type OriginalPart, type RestyledPart } from "../../../../../src/domain/recipes/style";
-import { restyledStep } from "../../../../helpers/restyle";
+import { formedStep, restyledAction, restyledStep } from "../../../../helpers/restyle";
 
 const garlic = {
   quantity: 3,
@@ -128,6 +130,25 @@ describe("what is saved", () => {
     expect(checkChoices(original(), assemble(original(), answer, initialChoices())).missingConditions).toEqual(["until fragrant"]);
     const fixed: StyleChoices = { ...initialChoices(), edits: { [stepKey(0, 1)]: "Add the garlic and cook for 1 or 2 minutes, until fragrant." } };
     expect(checkChoices(original(), assemble(original(), answer, fixed)).ok).toBe(true);
+  });
+});
+
+describe("a rewrite that is a form", () => {
+  const from = styleOriginal([{ name: "", ingredients: [garlic], steps: [{ text: "Fry the garlic for 2 minutes. Keeps for 4 days." }] }]);
+  const parts = [{ name: "", rows: [0], notes: [""], steps: [formedStep("Fry the garlic", restyledAction("Fry the garlic", { time: "2 minutes" }))] }];
+  const lists = { equipment: ["a wok"], keeping: ["Keeps for 4 days."] };
+  const answer: StyleAnswer = { parts, ...lists, check: checkRestyle(from, parts, lists) };
+
+  test("is saved with its actions, equipment and keeping, which count in the check", () => {
+    const assembled = assemble(from, answer, initialChoices());
+    expect(checkChoices(from, assembled, listsOf(answer)).ok).toBe(true);
+    expect(checkChoices(from, assembled).missingFacts).toEqual(["4"]);
+    expect(forSaving(assembled, listsOf(answer))).toEqual({ parts, ...lists });
+  });
+
+  test("a step retyped by hand is in words, and is no longer a form", () => {
+    const [part] = assemble(from, answer, { ...initialChoices(), edits: { [stepKey(0, 0)]: "Fry the garlic, 2 minutes." } });
+    expect(part!.steps[0]).toMatchObject({ title: "Fry the garlic", text: "Fry the garlic, 2 minutes.", actions: null });
   });
 });
 

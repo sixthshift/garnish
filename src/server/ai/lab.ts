@@ -1,7 +1,10 @@
-// What the two labs (`bun run restyle`, `bun run propose`) share: the live database, a rules file, and a timed run per model.
+// What the labs (`bun run restyle`, `bun run plan:simulate`) share: the live database, a backup in its place, and a timed run per model.
 
 import type { Database } from "bun:sqlite";
 import { databasePath, openDatabase, openDatabaseReadOnly } from "../../db/connection/open";
+import { migrate } from "../../db/migrations/migrate";
+import { backupRepository } from "../../db/models/backup/repo";
+import { readBackup } from "../backup/restore";
 import { ensureDataDir } from "../core/boot";
 
 /**
@@ -15,12 +18,15 @@ export async function openLabDb(usage: string, { readonly = false }: { readonly?
   return readonly ? openDatabaseReadOnly(path) : openDatabase(path);
 }
 
-/** The statements from a `--rules` file: one per line, blank lines and `#` comments dropped. Pure. */
-export function rulesFromText(text: string): string[] {
-  return text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line !== "" && !line.startsWith("#"));
+/** A backup file as a database in memory, so a lab can read the household's real recipes and touch nothing. */
+export async function openLabBackup(file: string): Promise<Database> {
+  const read = await readBackup(new Uint8Array(await Bun.file(file).arrayBuffer()));
+  if (!read.ok) throw new Error(`That backup could not be read: ${read.problems.join("; ")}`);
+  const { garnish: _garnish, ...body } = read.backup;
+  const db = openDatabase(":memory:");
+  migrate(db);
+  backupRepository(db).replace(body);
+  return db;
 }
 
 /**

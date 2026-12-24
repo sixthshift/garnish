@@ -14,7 +14,7 @@ export function StepWords({ step, className }: { step: RestyledStep; className?:
   return (
     <div className={cn("flex flex-col gap-1", className)}>
       {step.title.trim() !== "" && <span className="font-semibold">{step.title}</span>}
-      <span className="leading-relaxed">{step.text}</span>
+      <span className="whitespace-pre-line leading-relaxed">{step.text}</span>
       {step.summary.trim() !== "" && <span className="text-sm leading-relaxed text-fg-subtle">{step.summary}</span>}
     </div>
   );

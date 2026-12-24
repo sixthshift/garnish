@@ -145,7 +145,7 @@ export function addedConditions(original: readonly Condition[], restyled: readon
  * saying something, so its going is worth reporting even when it was right.
  */
 const FREE_WORDS = new Set(
-  `a an and the of to in on at by for with from as is are be been was were will would can could may might must shall should do does did done
+  `a an and the of to in on at by for with from as is are be been was were will would can could may might must shall should do does did done has have had
    it its they them their this that these those there here you your yours we our us i my me he she him her his hers
    then now next also so but or if when while until once unless otherwise than too very just about into onto over under up down out off
    some any all each every both more most other another such no nor not only own same s t don t s ll ve re d m

@@ -7,7 +7,7 @@ import { printStep } from "../../src/domain/recipes/form";
 import { noFacets, type RecipeInput, recipeInputSchema, recipeSchema, recipeSummarySchema } from "../../src/domain/recipes/recipe";
 import { action } from "../domain/recipes/form/fixtures";
 import { migratedDb } from "../helpers/db";
-import { restyledPart } from "../helpers/restyle";
+import { formedStep, restyledAction, restyledPart } from "../helpers/restyle";
 
 let db: Database;
 let repo: RecipeRepository;
@@ -1137,6 +1137,69 @@ test("a restyle keeps a form it left word for word, with its photo and links; a 
   expect(restored.parts[0]!.steps).toEqual([{ ...pasta!, image: `${ids.step1}.jpg` }]);
   expect(restored.parts[1]!.steps[0]).toEqual({ ...sauce!, image: `${ids.step2}.jpg` });
   expect(stepRow(ids.step1)).toEqual({ text: "", summary: "", actions: boil });
+});
+
+test("a restyle that answers a form stores it: the rows its actions use, by id and as links, and the equipment and keeping", () => {
+  const created = repo.create(recipeInputSchema.parse(fullDoc));
+  const after = repo.ref(created.id).restyle(
+    [
+      {
+        name: "Pasta",
+        rows: [0, 1],
+        notes: ["", ""],
+        steps: [
+          formedStep(
+            "Cook the pasta",
+            // The words name the spaghetti alone; the links are what the actions use, the butter of another part too.
+            restyledAction("Boil the spaghetti", {
+              uses: [
+                { row: 2, portion: "half" },
+                { row: 0, portion: "" },
+              ],
+            }),
+            restyledAction("Drain the spaghetti", {
+              uses: [
+                { row: 0, portion: "" },
+                { row: 7, portion: "" },
+              ],
+            })
+          ),
+          formedStep("Rest", restyledAction("Let the spaghetti stand", { time: "1 minute" })),
+        ],
+      },
+      { name: "Sauce", rows: [2], notes: ["cold"], steps: [] },
+      { name: "", rows: [], notes: [], steps: [] },
+    ],
+    { equipment: ["a large pot"], keeping: ["The pasta keeps for a day."] }
+  )!;
+
+  const [cook, rest] = after.parts[0]!.steps;
+  expect(cook!.actions!.map((step) => step.uses)).toEqual([
+    [
+      { ingredientId: ids.ing3, portion: "half" },
+      { ingredientId: ids.ing1, portion: "" },
+    ],
+    // Row 7 is not one of the recipe's three.
+    [{ ingredientId: ids.ing1, portion: "" }],
+  ]);
+  expect(cook!.ingredientIds).toEqual([ids.ing3, ids.ing1]);
+  // An action that uses nothing links nothing, whatever its words name.
+  expect(rest!.ingredientIds).toEqual([]);
+  expect(stepRow(cook!.id)).toMatchObject({ text: "", summary: "" });
+  expect(after).toMatchObject({ equipment: ["a large pot"], keeping: ["The pasta keeps for a day."] });
+
+  const restored = repo.ref(created.id).restore()!;
+  expect(restored).toMatchObject({ equipment: [], keeping: [], restyledAt: null });
+  expect(restored.parts.map((part) => part.steps.map((step) => [step.text, step.actions]))).toEqual([
+    [["Boil the pasta.", null]],
+    [["Melt the butter.", null]],
+    [["Toss together and serve.", null]],
+  ]);
+});
+
+test("a restore of a recipe nobody restyled leaves its equipment and keeping", () => {
+  const created = createForm();
+  expect(repo.ref(created.id).restore()).toMatchObject({ equipment: ["a large pot"], keeping: ["Two days in the fridge"] });
 });
 
 test("a part with a form, added after a restyle, keeps it through a restore", () => {

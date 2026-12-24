@@ -5,11 +5,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { databasePath, openDatabase } from "../../../src/db/connection/open";
-import type { Recipe } from "../../../src/domain/recipes/recipe";
-import { failureLine, openLabDb, rulesFromText } from "../../../src/server/ai/lab";
-import type { RestyleResult } from "../../../src/server/ai/restyle";
-import { authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, reportLines } from "../../../src/server/ai/restyleLab";
-import { restyledPart } from "../../helpers/restyle";
+import { migrate } from "../../../src/db/migrations/migrate";
+import { backupRepository } from "../../../src/db/models/backup/repo";
+import { recipeRepository } from "../../../src/db/models/recipe/repo";
+import { type Recipe, recipeInputSchema } from "../../../src/domain/recipes/recipe";
+import { failureLine, openLabBackup, openLabDb } from "../../../src/server/ai/lab";
+import { type RestyleResult, runRestyle } from "../../../src/server/ai/restyle";
+import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines } from "../../../src/server/ai/restyleLab";
+import { RESTYLE_JSON_SCHEMA } from "../../../src/server/ai/restylePrompt";
+import { takeBackup } from "../../../src/server/backup/take";
+import { formedStep, restyledAction, restyledPart } from "../../helpers/restyle";
 
 const step = (id: string, text: string) => ({ id, text, ingredientIds: [], image: null });
 const row = (id: string, note = "") => ({ id, quantity: null, unit: null, food: null, note, originalText: id, fixed: false, alternatives: [] });
@@ -23,18 +28,37 @@ const recipe = {
 } as unknown as Recipe;
 
 describe("parseLabFlags", () => {
-  test("a recipe alone runs the default model on the whole recipe with the guide", () => {
-    expect(parseLabFlags(["ragu"], "lite")).toEqual({ recipe: "ragu", part: null, models: ["lite"], rulesFile: null, showPrompt: false });
+  test("a recipe alone asks the default model for the whole recipe, from the live database", () => {
+    expect(parseLabFlags(["ragu"], "lite")).toEqual({
+      recipe: "ragu",
+      part: null,
+      models: ["lite"],
+      backup: null,
+      answerFile: null,
+      showPrompt: false,
+      ask: true,
+    });
   });
 
   test("reads every flag, and splits the model list", () => {
-    expect(parseLabFlags(["--model", "a, b,", "ragu", "--part", "To Serve", "--rules", "r.txt", "--prompt"], "lite")).toEqual({
+    expect(parseLabFlags(["--model", "a, b,", "ragu", "--part", "To Serve", "--backup", "b.zip", "--prompt"], "lite")).toEqual({
       recipe: "ragu",
       part: "To Serve",
       models: ["a", "b"],
-      rulesFile: "r.txt",
+      backup: "b.zip",
+      answerFile: null,
       showPrompt: true,
+      ask: true,
     });
+  });
+
+  test("--no-ask stops at the prompt, and --answer reads a file, so neither needs a model selected", () => {
+    expect(parseLabFlags(["ragu", "--prompt", "--no-ask"], null)).toMatchObject({ showPrompt: true, ask: false, models: [] });
+    expect(parseLabFlags(["ragu", "--no-ask"], null).showPrompt).toBe(true);
+    expect(parseLabFlags(["ragu", "--answer", "a.json"], null)).toMatchObject({ answerFile: "a.json", ask: true });
+    expect(() => parseLabFlags(["ragu"], null)).toThrow(/No Restyle model is selected/);
+    expect(() => parseLabFlags(["ragu", "--answer", "a.json", "--model", "a"], null)).toThrow(/in place of a model/);
+    expect(() => parseLabFlags(["ragu", "--answer", "a.json", "--no-ask"], null)).toThrow(/in place of a model/);
   });
 
   test("refuses an unknown flag, a flag without a value, two recipes, and no recipe", () => {
@@ -73,13 +97,48 @@ describe("onlyPart", () => {
   });
 });
 
-test("rulesFromText is one statement per line, blanks and comments dropped", () => {
-  expect(rulesFromText("# mine\nOne stage per step.\n\n  Plain words.  \n")).toEqual(["One stage per step.", "Plain words."]);
+describe("the round trip by hand", () => {
+  const answer = JSON.stringify({
+    parts: [
+      { name: "Full recipe", ingredients: [{ line: 1, note: "patted dry" }], steps: [{ title: "Sear", actions: [{ say: "Pat the beef dry and sear" }] }] },
+    ],
+    equipment: [],
+    keeping: [],
+  });
+  const words = (text: string) => ({ ...step("s1", text), title: "", summary: "", actions: null });
+  const beef = { ...recipe, parts: [{ ...recipe.parts[1]!, steps: [words("Pat beef dry."), words("Sear beef.")] }] } as Recipe;
+
+  test("the question is the prompt and the schema, whole", () => {
+    expect(questionLines("Sort it.")).toEqual([
+      "===== PROMPT =====",
+      "Sort it.",
+      "===== JSON SCHEMA OF THE ANSWER =====",
+      JSON.stringify(RESTYLE_JSON_SCHEMA),
+      "===== END =====",
+    ]);
+  });
+
+  test("an answer from a file goes through the pass a model's does", async () => {
+    const result = await runRestyle(beef, { ai: answeredFrom(answer) });
+    expect(result.check.ok).toBe(true);
+    expect(result.parts[0]!.steps[0]!.text).toBe("- Pat the beef dry and sear.");
+    await expect(runRestyle(beef, { ai: answeredFrom("Sure!") })).rejects.toMatchObject({ kind: "malformed" });
+  });
+
+  test("one the check flags is reported with what it would be sent back with, and nothing is asked again", async () => {
+    const timed = { parts: [{ ...recipe.parts[1]!, steps: [words("Sear the beef for 3 minutes.")] }] };
+    const result = await runRestyle(timed, { ai: answeredFrom(answer) });
+    expect(result.revisions).toEqual([
+      { problems: [expect.stringContaining("Sear the beef for 3 minutes.")], taken: false, failed: "the answer came from a file." },
+    ]);
+  });
 });
 
 describe("the report", () => {
   const result: RestyleResult = {
     parts: [restyledPart("", []), restyledPart("Full recipe", ["Pat beef dry and sear."], [0]), restyledPart("To Serve", ["Boil the pasta."], [1])],
+    equipment: [],
+    keeping: [],
     check: {
       rebuilt: false,
       ok: false,
@@ -121,6 +180,51 @@ describe("the report", () => {
     ]);
   });
 
+  test("a form is shown as it prints: the banner, the equipment, each step's lines with their notes under them, and the keeping", () => {
+    const formed: RestyleResult = {
+      parts: [
+        {
+          name: "Full recipe",
+          rows: [0],
+          notes: [""],
+          steps: [
+            formedStep(
+              "Braise the beef",
+              restyledAction("Cover the pot and braise", {
+                heat: "low",
+                time: "3 hours",
+                wait: "hands-off",
+                notes: [
+                  { kind: "tip", text: "It can be left longer." },
+                  { kind: "warning", text: "Do not lift the lid." },
+                ],
+              }),
+              restyledAction("Shred the beef")
+            ),
+          ],
+        },
+      ],
+      equipment: ["a Dutch oven, or a casserole", "a trivet"],
+      keeping: ["The ragu keeps for 3 days."],
+      check: { ...result.check, ok: true, missingFacts: [], missingConditions: [], addedNumbers: [], droppedWords: [], issues: [] },
+    };
+    expect(reportLines("lite", 1, recipe, formed).slice(2)).toEqual([
+      "",
+      "Start ahead: cover the pot and braise, 3 hours.",
+      "You'll need: a Dutch oven, or a casserole; a trivet",
+      "",
+      "--- Full recipe  1 line, 1 step",
+      "1. Braise the beef",
+      "   - Cover the pot and braise over low heat, 3 hours.",
+      "       tip: It can be left longer.",
+      "       warning: Do not lift the lid.",
+      "   - Shred the beef.",
+      "",
+      "--- Keeping",
+      "- The ragu keeps for 3 days.",
+    ]);
+  });
+
   test("a passing check is one line before the counts", () => {
     const ok = {
       ...result,
@@ -134,6 +238,28 @@ describe("the report", () => {
   test("a failure is one line with the message", () => {
     expect(failureLine("lite", 60, new Error("The model took too long to answer."))).toBe("## lite  60.0s  FAILED: The model took too long to answer.");
     expect(failureLine("lite", 0.5, "boom")).toBe("## lite  0.5s  FAILED: boom");
+  });
+});
+
+describe("openLabBackup", () => {
+  test("a backup is read into memory, its recipes there to try", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "garnish-lab-"));
+    const source = openDatabase(":memory:");
+    try {
+      migrate(source);
+      recipeRepository(source).create(recipeInputSchema.parse({ name: "Ragu", parts: [{ steps: [{ text: "Sear the beef." }] }] }));
+      const { bytes } = await takeBackup(backupRepository(source), dir);
+      const file = join(dir, "backup.zip");
+      await Bun.write(file, bytes);
+      const db = await openLabBackup(file);
+      expect(recipeRepository(db).get("ragu")!.parts[0]!.steps[0]!.text).toBe("Sear the beef.");
+      db.close();
+      await Bun.write(file, "not a backup");
+      await expect(openLabBackup(file)).rejects.toThrow(/could not be read/);
+    } finally {
+      source.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

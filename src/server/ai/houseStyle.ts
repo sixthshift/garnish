@@ -1,10 +1,9 @@
 // A saved recipe put in the house style with nobody to look at it first: the MCP connector's import, where the
-// household's restyle prompt is trusted to need no edits. Its facts check is the safety net: a rewrite that loses
+// restyle is trusted to need no edits. Its facts check is the safety net: a rewrite that loses
 // or changes something the recipe says is not written, and the author's version stays. It runs in the background,
 // since a restyle can take minutes and an assistant's call should not wait on it.
 
 import recipes from "../../db/models/recipe/repo";
-import styleRules from "../../db/models/style/repo";
 import type { Recipe } from "../../domain/recipes/recipe";
 import diagnostics from "../core/diagnostics";
 import { recipeImageRefs, releaseImages } from "../core/imageRefs";
@@ -17,24 +16,14 @@ export type HouseStyled = { styled: true; recipe: Recipe } | { styled: false; re
 /** How many of a check's findings a refusal names, so the sentence stays readable. */
 const NAMED = 3;
 
-/** The enabled house-style statements' texts, in the guide's order. */
-function enabledRules(): string[] {
-  return styleRules
-    .list()
-    .filter((rule) => rule.enabled)
-    .map((rule) => rule.text);
-}
-
 /** Why a recipe cannot be styled before a model is asked; null when it can. */
 export function cannotStyle(ai: AiClient): string | null {
   if (!ai.configured()) return "Garnish has no model set up, so it is kept as its author wrote it.";
-  if (enabledRules().length === 0) return "The household has no house style statements turned on.";
   return null;
 }
 
 /**
- * Rewrite a saved recipe with the house style's enabled statements and, when
- * the facts check passes and nobody saved the recipe meanwhile, write it as an
+ * Fill a saved recipe's form and, when the facts check passes and nobody saved the recipe meanwhile, write it as an
  * accepted restyle would be: the author's parts kept to go back to, the steps
  * linked again, the recipe stamped as restyled. A rewrite the check flags is
  * not written. Never throws: the answer says why a recipe was left as it was.
@@ -47,7 +36,7 @@ export async function styleSaved(id: string, ai: AiClient): Promise<HouseStyled>
 
   let result: Awaited<ReturnType<typeof runRestyle>>;
   try {
-    result = await runRestyle(recipe, enabledRules(), { ai, author: authorOriginal(recipe, recipes.ref(id).authorParts()) });
+    result = await runRestyle(recipe, { ai, author: authorOriginal(recipe, recipes.ref(id).authorParts()) });
   } catch (cause) {
     return { styled: false, reason: `The restyle could not be run: ${cause instanceof Error ? cause.message : String(cause)}` };
   }
@@ -64,7 +53,7 @@ export async function styleSaved(id: string, ai: AiClient): Promise<HouseStyled>
   const now = recipes.getById(id);
   if (!now) return { styled: false, reason: "The recipe was deleted while it was being styled." };
   if (now.updatedAt !== recipe.updatedAt) return { styled: false, reason: "The recipe was changed while it was being styled, so the change was kept." };
-  const stored = recipes.ref(id).restyle(result.parts);
+  const stored = recipes.ref(id).restyle(result.parts, result);
   if (!stored) return { styled: false, reason: "The recipe was deleted while it was being styled." };
   releaseImages(recipeImageRefs(recipe));
   return { styled: true, recipe: stored };

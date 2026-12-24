@@ -2,7 +2,12 @@
 // fields per step: a part the pass answered is `{ name, rows, notes, steps }`,
 // where most steps carry no label and no supporting line and most rows carry
 // no note.
-import type { RestyledPart, RestyledStep } from "../../src/domain/recipes/style";
+
+import { printStep } from "../../src/domain/recipes/form";
+import type { RestyledAction, RestyledPart, RestyledStep } from "../../src/domain/recipes/style";
+import { restyledActionSchema } from "../../src/domain/recipes/style";
+import type { AnsweredPart } from "../../src/server/ai/restylePrompt";
+import { AnsweredActionSchema } from "../../src/server/ai/restylePrompt";
 
 /** One step of an answer: the text, with no label and no supporting line unless given. */
 export function restyledStep(text: string, extra: Partial<RestyledStep> = {}): RestyledStep {
@@ -18,4 +23,28 @@ export function restyledStep(text: string, extra: Partial<RestyledStep> = {}): R
 export function restyledPart(name: string, steps: readonly string[], rows: number | readonly number[] = 0): RestyledPart {
   const places = typeof rows === "number" ? Array.from({ length: rows }, (_, i) => i) : [...rows];
   return { name, rows: places, notes: places.map(() => ""), steps: steps.map((text) => restyledStep(text)) };
+}
+
+/** One action as a restyle answers it, its rows by place from 0: the clause, and what a test cares about beside it. */
+export function restyledAction(say: string, boxes: Record<string, unknown> = {}): RestyledAction {
+  return restyledActionSchema.parse({ say, ...boxes });
+}
+
+/** A step as a form, with the words it prints. */
+export function formedStep(title: string, ...actions: RestyledAction[]): RestyledStep {
+  return { title, ...printStep(actions), actions };
+}
+
+/** One action as the model writes it, every box there and its ingredients by line number from 1. */
+export function answeredAction(say: string, boxes: Record<string, unknown> = {}) {
+  return AnsweredActionSchema.parse({ say, ...boxes });
+}
+
+/** A part as the model writes it: each line by its number and its note, and the steps, each a label and its actions. */
+export function answeredPart(name: string, lines: readonly [number, string][], ...steps: [string, ...ReturnType<typeof answeredAction>[]][]): AnsweredPart {
+  return {
+    name,
+    ingredients: lines.map(([line, note]) => ({ line, note })),
+    steps: steps.map(([title, ...actions]) => ({ title, actions })),
+  };
 }

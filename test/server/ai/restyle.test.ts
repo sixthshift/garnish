@@ -6,10 +6,10 @@
 import { isNotFound } from "@tanstack/react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRecipe, getRecipe, listRecipes } from "../../../src/api/rpc/recipes";
-import { listStyleRules } from "../../../src/api/rpc/style";
 import recipes from "../../../src/db/models/recipe/repo";
+import { printStep, stepActionSchema } from "../../../src/domain/recipes/form";
 import type { Recipe, RecipeInput } from "../../../src/domain/recipes/recipe";
-import type { RestyledPart } from "../../../src/domain/recipes/style";
+import { checkRestyle, type RestyledPart } from "../../../src/domain/recipes/style";
 import { AI_TIMEOUT_MS, AiError } from "../../../src/server/ai/client";
 import { apiProvider } from "../../../src/server/ai/provider/api";
 import {
@@ -24,19 +24,26 @@ import {
   runRestyle,
 } from "../../../src/server/ai/restyle";
 import {
+  AnsweredActionSchema,
   AnsweredLineSchema,
+  type AnsweredPart,
   AnsweredPartSchema,
+  AnsweredStepSchema,
+  EXAMPLE,
   FIXED_RESTYLE_LINE,
+  FORM_INSTRUCTIONS,
   foodMarker,
   parseRestyleAnswer,
   partsWithSteps,
   placeLines,
   promptParts,
   RESTYLE_JSON_SCHEMA,
+  RestyleAnswerSchema,
   restylePrompt,
+  revisionProblems,
 } from "../../../src/server/ai/restylePrompt";
 import { fakeAi, useChosenModels } from "../../helpers/ai";
-import { restyledPart, restyledStep } from "../../helpers/restyle";
+import { answeredAction as act, answeredPart, formedStep, restyledAction } from "../../helpers/restyle";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
 const chosen = useChosenModels({ restyle: "test-model" });
@@ -100,27 +107,54 @@ function fakeFetch(status: number, body: unknown) {
   return Object.assign(fetcher, { calls });
 }
 
-/** Parts as the model writes them: each line by its number from 1 with its note. */
-function answer(parts: readonly RestyledPart[]) {
-  return {
-    parts: parts.map((part) => ({
-      name: part.name,
-      ingredients: part.rows.map((row, i) => ({ line: row + 1, note: part.notes[i] ?? "" })),
-      steps: part.steps,
-    })),
-  };
-}
+/** A model's whole answer as the JSON it sends. */
+const answer = (parts: readonly AnsweredPart[], lists: { equipment?: string[]; keeping?: string[] } = {}) =>
+  JSON.stringify({ parts, equipment: [], keeping: [], ...lists });
 
-/** The rewrite a model would give if it did everything right: same parts, same names, every fact kept. */
-const GOOD = {
-  parts: [
-    { ...restyledPart("", ["Heat the oven to 180°C and melt the butter.", "Bake for 15 minutes, until golden."], [0, 1]), notes: ["", "a pinch of salt"] },
-    restyledPart("Golden syrup mixture", ["Warm the golden syrup for 2 minutes."], [2]),
-  ],
-};
+/** The syrup's part filled in right. */
+const SYRUP = answeredPart(
+  "Golden syrup mixture",
+  [[3, ""]],
+  ["Warm the syrup", act("Warm the golden syrup", { time: "2 minutes", uses: [{ line: 3, portion: "" }] })]
+);
+const BODY_LINES: [number, string][] = [
+  [1, ""],
+  [2, "a pinch of salt"],
+];
+const MELT = act("Melt the butter", { uses: [{ line: 1, portion: "" }] });
+
+/** The form a model would fill if it did everything right: same parts, same names, every fact kept. */
+const GOOD = [
+  answeredPart(
+    "",
+    BODY_LINES,
+    ["Melt the butter", act("Heat the oven to 180°C"), MELT],
+    ["Bake the biscuits", act("Bake", { until: "until golden", time: "15 minutes", wait: "hands-off" })]
+  ),
+  SYRUP,
+];
 
 /** GOOD as the model's JSON. */
-const GOOD_JSON = JSON.stringify(answer(GOOD.parts));
+const GOOD_JSON = answer(GOOD);
+
+/** GOOD placed: what the pass hands back, and what a save takes. */
+const GOOD_PARTS: RestyledPart[] = [
+  {
+    name: "",
+    rows: [0, 1],
+    notes: ["", "a pinch of salt"],
+    steps: [
+      formedStep("Melt the butter", restyledAction("Heat the oven to 180°C"), restyledAction("Melt the butter", { uses: [{ row: 0, portion: "" }] })),
+      formedStep("Bake the biscuits", restyledAction("Bake", { until: "until golden", time: "15 minutes", wait: "hands-off" })),
+    ],
+  },
+  {
+    name: "Golden syrup mixture",
+    rows: [2],
+    notes: [""],
+    steps: [formedStep("Warm the syrup", restyledAction("Warm the golden syrup", { time: "2 minutes", uses: [{ row: 2, portion: "" }] }))],
+  },
+];
 
 afterEach(() => {
   delete process.env.AI_PROVIDER;
@@ -136,45 +170,92 @@ describe("the prompt", () => {
     { name: "Topping", ingredients: ["2 tbsp golden syrup"], steps: [promptStep("Warm the syrup.")] },
   ];
 
-  test("opens with the fixed line, which is not one of the statements", () => {
-    const prompt = restylePrompt({ rules: ["Imperative voice."], parts });
+  test("opens with the task and the fixed line, and ends with the recipe", () => {
+    const prompt = restylePrompt({ parts });
     expect(prompt.split("\n")[1]).toBe(FIXED_RESTYLE_LINE);
     expect(FIXED_RESTYLE_LINE).toMatch(/never converted, rounded or dropped/);
-    expect(prompt.indexOf(FIXED_RESTYLE_LINE)).toBeLessThan(prompt.indexOf("Imperative voice."));
+    expect(prompt.indexOf(FORM_INSTRUCTIONS)).toBeGreaterThan(prompt.indexOf(FIXED_RESTYLE_LINE));
+    expect(prompt.indexOf("RECIPE:")).toBeGreaterThan(prompt.indexOf(FORM_INSTRUCTIONS));
   });
 
-  test("asks for the original read for its intent before writing, and the rewrite read back against it and the house style before answering", () => {
-    const prompt = restylePrompt({ rules: ["Imperative voice."], parts });
-    expect(prompt).toMatch(/exactly what the author's method does/);
-    expect(prompt).toMatch(/read the original as a cook would/);
-    expect(prompt).toMatch(/read your rewrite back against the original and against each house style statement, as an editor who did not write it/);
-    expect(prompt).toContain("the water, hot");
-    expect(prompt.indexOf("as an editor")).toBeLessThan(prompt.indexOf("RECIPE:"));
+  // Each is a decision about how a recipe reads. A small model does what it is told and no more, so a phrase edited out of the prompt is a decision dropped.
+  test.each<[string, RegExp]>([
+    ["a program prints the form, in a fixed order", /\[when\], say \[over the heat\], \[during\], \[until\] \[, time\] \[, repeat\]/],
+    ["the printer cannot mend grammar", /cannot fix grammar, move words/],
+    ["a thing in two boxes is printed twice", /in two boxes is printed twice/],
+    ["the actions are read back as they print", /Read each action back as it will print/],
+    ["nothing invented", /Nothing invented\. A box the author did not fill is ""/],
+    ["nothing dropped", /Nothing dropped\. Every instruction, number, cue, condition, warning, reason, tip, substitution and alternative/],
+    ["numbers as the author wrote them", /Copy every number, time, temperature and measure exactly as the author wrote it/],
+    ["parts by what is made", /A part is a thing made on its own and joined in later \(a marinade, a sauce mixed ahead\)/],
+    ["the dish itself unnamed", /The dish itself is the part named ""/],
+    ["To serve last", /goes in a last part, "To serve"/],
+    ["a sorting heading is no part", /"For the rest of the dish", "Extras"\) is not a part/],
+    ["each line placed once", /Put every ingredient line in exactly one part, by its number/],
+    ["a note is the preparation, never the amount", /`note` is how it is prepared.*never a quantity, unit or food/],
+    ["a stage ends at a wait", /a stage ends at a wait/],
+    ["fragments are one step", /Fragments of one stage .* are one step/],
+    ["the author's order", /Keep the author's order/],
+    ["labels read as an outline", /the labels alone read as an outline/],
+    ["the prep step comes first", /first step, in whichever part comes first, is "Prepare the ingredients"/],
+    ["one prep action an ingredient", /one action for each ingredient that has something done to it/],
+    ["no prep action for nothing", /An ingredient with nothing to prepare gets no action/],
+    ["then the food alone", /The cooking steps then name the food alone/],
+    ["say is one imperative clause with articles", /`say`: the one thing done, as an instruction that starts with its verb, with full articles/],
+    ["say holds no other box", /Never put the heat, what goes on meanwhile, the cue or the time in it/],
+    ["technique words kept", /Keep the author's technique words/],
+    ["foods by their marker", /Call an ingredient by the name marked `\(food: …\)` after its line, even where the author's method uses another/],
+    ["in the sentence's own case", /in the sentence's own case/],
+    ["quantities only for a portion", /Give a quantity in `say` only where the action uses part of a line/],
+    ["impersonal", /no "I", "my".*no encouragement, no exclamation marks/],
+    ["an aside becomes the tip", /A personal aside that carries a tip becomes the tip/],
+    ["the five heats", /low, medium-low, medium, medium-high, high/],
+    ["heat only where it is set", /only where it is set or changes/],
+    ["the oven's setting is in say", /Heating an oven.*is an action whose `say` holds the setting, with `heat` ""/],
+    ["the author's oven setting alone", /Keep the fan or conventional setting the author gave, and do not work out the other/],
+    ["until begins with until", /beginning with "until"/],
+    ["the bare time", /`time`: the bare time/],
+    ["when is a condition", /`when`: the condition for doing this action at all/],
+    ["repeat reads after a comma, its finish inside", /`repeat`: a phrase that reads after a comma.*What finishes each round is inside it/],
+    ["the three waits", /"none" while the cook is working\. "active" when they wait but must watch or stir\. "hands-off" when they can walk away/],
+    ["the banner needs the wait", /start ahead from the longest hands-off wait/],
+    ["uses by line and portion", /`uses`: every ingredient line the action touches, by its number, with `portion`/],
+    ["a warning carries its reason", /warning: .*written as an instruction that carries its own reason/],
+    ["notes before warnings", /other notes before its warnings/],
+    ["notes stand alone, on their action", /make sense read alone, on the action it is about/],
+    ["an option is a note", /An option the author offers .* is a note .*never an instruction/],
+    [
+      "another whole way is one alternative",
+      /Another whole way of doing a step .* is one alternative note on the first action it replaces, written out in full/,
+    ],
+    ["special equipment only", /special gear the author names.*Not bowls, spoons/],
+    ["keeping, said once", /how much it makes: each a short whole sentence\. Take these out of the steps, so they are said once/],
+    ["a storing step becomes keeping", /a step that only stores the food becomes `keeping`/],
+    [
+      "the Australian kitchen words",
+      /frying pan \(not skillet\).*baking tray.*baking paper.*the grill.*stick blender.*muslin.*packet.*"heat the oven", not "preheat"/,
+    ],
+    ["read as an editor who did not write it", /as an editor who did not write it/],
+  ])("tells the model: %s", (_decision, phrase) => {
+    expect(FORM_INSTRUCTIONS).toMatch(phrase);
   });
 
-  test("where the house style lays the recipe out by what is made, asks for the parts decided first, sorting headings turned into what they make, and parts in the order they are made", () => {
-    const prompt = restylePrompt({ rules: [], parts });
-    expect(prompt).toMatch(/decide the parts before writing any step, and do not keep the author's headings out of habit/);
-    expect(prompt).toContain('"For the rest of the dish"');
-    expect(prompt).toMatch(
-      /a part whose result a later step uses \(a marinade, a sauce mixed ahead\) comes before that step's part, and "To serve" comes last/
+  test("its worked step is an answer the parser takes, and is shown with what the printer makes of it", () => {
+    expect(AnsweredStepSchema.parse(EXAMPLE.step)).toEqual(EXAMPLE.step);
+    expect(FORM_INSTRUCTIONS).toContain(JSON.stringify(EXAMPLE.step));
+    for (const line of printStep(AnsweredStepSchema.parse(EXAMPLE.step).actions.map((action) => ({ ...action, notes: [] }))).text.split("\n"))
+      expect(FORM_INSTRUCTIONS).toContain(`\n${line}\n`);
+  });
+
+  test("the equipment and keeping a recipe already has are shown, so a second run does not lose them", () => {
+    expect(restylePrompt({ parts, equipment: ["a wok"], keeping: ["Keeps for 3 days."] })).toMatch(
+      /EQUIPMENT \(already noted\):\n- a wok\n\nKEEPING \(already noted\):\n- Keeps for 3 days\.$/
     );
-  });
-
-  test("lists the ticked statements numbered, in the order given", () => {
-    const prompt = restylePrompt({ rules: ["One action per step.", "Imperative voice.", "No chatter."], parts });
-    expect(prompt).toContain("1. One action per step.");
-    expect(prompt).toContain("2. Imperative voice.");
-    expect(prompt).toContain("3. No chatter.");
-  });
-
-  test("with nothing ticked it says so rather than leaving an empty list", () => {
-    const prompt = restylePrompt({ rules: [], parts });
-    expect(prompt).toMatch(/no statements are ticked/i);
+    expect(restylePrompt({ parts })).not.toContain("already noted");
   });
 
   test("carries each part's name, its ingredient lines and its steps, in order", () => {
-    const prompt = restylePrompt({ rules: [], parts });
+    const prompt = restylePrompt({ parts });
     expect(prompt).toContain("(the recipe's main body)");
     expect(prompt).toContain('PART "Topping"');
     // Lines are numbered through the whole recipe, so a line can be moved by its number.
@@ -185,18 +266,8 @@ describe("the prompt", () => {
     expect(prompt.indexOf("125 g butter")).toBeLessThan(prompt.indexOf("2 tbsp golden syrup"));
   });
 
-  test("asks for the parts as the house style lays them out — the recipe's own unless a statement says otherwise — each line once, as JSON", () => {
-    const prompt = restylePrompt({ rules: [], parts });
-    expect(prompt).toMatch(/as the house style lays them out/);
-    expect(prompt).toMatch(/Where no statement asks for a different layout, answer with the same parts, in the same order/);
-    expect(prompt).toMatch(/Put every line in exactly one part, by its number/);
-    expect(prompt).toMatch(/Each step is three fields/);
-    expect(prompt).toMatch(/Never change a quantity, a unit or a food/);
-    expect(prompt).toMatch(/Answer with the JSON only/);
-  });
-
   test("a part with no ingredients or no steps says so", () => {
-    const prompt = restylePrompt({ rules: [], parts: [{ name: "Empty", ingredients: [], steps: [] }] });
+    const prompt = restylePrompt({ parts: [{ name: "Empty", ingredients: [], steps: [] }] });
     expect(prompt).toContain("INGREDIENTS:\n(none)");
     expect(prompt).toContain("STEPS:\n(none)");
   });
@@ -235,13 +306,6 @@ describe("the prompt", () => {
     ]);
     expect(lines).toEqual([{ name: "", ingredients: ["125 butter (food: butter)", "a pinch of salt"], steps: [{ title: "", text: "Melt.", summary: "" }] }]);
   });
-
-  test("anchors the rewrite to the author's step boundaries and to the marked food names", () => {
-    const prompt = restylePrompt({ rules: ["Plain words."], parts });
-    expect(prompt).toMatch(/keep the author's step boundaries/);
-    expect(prompt).not.toMatch(/may be merged or split/);
-    expect(prompt).toMatch(/food name marked `\(food: …\)`/);
-  });
 });
 
 describe("placing the lines", () => {
@@ -268,7 +332,7 @@ describe("placing the lines", () => {
   const answered = (name: string, lines: [number, string][], ...texts: string[]) => ({
     name,
     ingredients: lines.map(([line, note]) => ({ line, note })),
-    steps: texts.map((text) => ({ title: "", text, summary: "" })),
+    steps: texts.map((text) => ({ title: "", actions: [act(text)] })),
   });
 
   test("partsWithSteps names the parts with something to rewrite", () => {
@@ -320,8 +384,8 @@ describe("placing the lines", () => {
     const placed = placeLines([body, sauce, topping], [answered("Sauce", [[3, "cold"]], "Simmer."), answered("Topping", [], "Melt.")]);
     expect(placed).toEqual([
       { name: "", rows: [0, 1], notes: ["", "sifted"], steps: [] },
-      { name: "Sauce", rows: [2], notes: ["cold"], steps: [{ title: "", text: "Simmer.", summary: "" }] },
-      { name: "Topping", rows: [], notes: [], steps: [{ title: "", text: "Melt.", summary: "" }] },
+      { name: "Sauce", rows: [2], notes: ["cold"], steps: [formedStep("", restyledAction("Simmer."))] },
+      { name: "Topping", rows: [], notes: [], steps: [formedStep("", restyledAction("Melt."))] },
     ]);
     const partly = placeLines(
       [body, sauce, topping],
@@ -351,11 +415,43 @@ describe("placing the lines", () => {
     expect(malformed([answered("", [[0, ""]])]).kind).toBe("malformed");
   });
 
+  test("a step carries the words its actions print, its uses as rows, and a note is tidied as a step is", () => {
+    const [placed] = placeLines(
+      [body],
+      [
+        answeredPart(
+          "",
+          [
+            [1, "cut into 5cm / 2 inch pieces"],
+            [2, ""],
+          ],
+          ["Fry", act("Fry the shallot", { heat: "high", time: "2 mins", uses: [{ line: 2, portion: "half" }] })]
+        ),
+      ]
+    );
+    expect(placed!.notes).toEqual(["cut into 5 cm pieces", ""]);
+    expect(placed!.steps).toEqual([
+      {
+        title: "Fry",
+        text: "- Fry the shallot over high heat, 2 minutes.",
+        summary: "",
+        actions: [restyledAction("Fry the shallot", { heat: "high", time: "2 mins", uses: [{ row: 1, portion: "half" }] })],
+      },
+    ]);
+  });
+
+  test("an action using a line the recipe does not have is not malformed: the check reports it", () => {
+    const parts = placeLines([body], [answeredPart("", [], ["Fry", act("Fry the shallot", { uses: [{ line: 9, portion: "" }] })])]);
+    const check = checkRestyle([body], parts);
+    expect(check.issues.map((issue) => issue.message)).toEqual(["A step uses ingredient 9, which the recipe does not have."]);
+    expect(revisionProblems(check, [body])[0]).toContain("Name the line by its number in the recipe");
+  });
+
   test("a recipe with no steps at all is its own answer, and the model is not called", async () => {
     const input = doc();
     const recipe = await callServerFn(createRecipe, { ...input, parts: input.parts.map((part) => ({ ...part, steps: [] })) });
     const ai = fakeAi("never read");
-    const { parts, check } = await runRestyle(recipe, ["Plain words."], { ai });
+    const { parts, check } = await runRestyle(recipe, { ai });
     expect(ai.calls).toEqual([]);
     // An untouched part answers with its own rows and notes, so the check sees it lining up.
     expect(parts).toEqual([
@@ -371,8 +467,8 @@ describe("placing the lines", () => {
       ...input,
       parts: [{ ...input.parts[0]!, steps: [] }, input.parts[1]!, { name: "Topping", ingredients: [], steps: [{ text: "Melt the butter." }] }],
     });
-    const ai = fakeAi(JSON.stringify(answer([GOOD.parts[1]!, restyledPart("Topping", ["Melt the butter slowly."], [])])));
-    const { parts, check } = await runRestyle(recipe, ["Plain words."], { ai });
+    const ai = fakeAi(answer([SYRUP, answeredPart("Topping", [], ["Melt the butter", act("Melt the butter slowly")])]));
+    const { parts, check } = await runRestyle(recipe, { ai });
     // The stepless main body is still sent, so the model reads the ingredients it holds.
     expect(ai.calls[0]!.prompt).toContain('PART "" (the recipe\'s main body)');
     expect(ai.calls[0]!.prompt).toContain("a pinch of salt");
@@ -396,10 +492,13 @@ describe("placing the lines", () => {
   test("notes answered on a stepless main body are written, and its original notes kept", async () => {
     const input = doc();
     const recipe = await callServerFn(createRecipe, { ...input, parts: [{ ...input.parts[0]!, steps: [] }, input.parts[1]!] });
-    const body = { name: "", rows: [0, 1], notes: ["sifted", "a pinch of salt"], steps: [] };
-    const ai = fakeAi(JSON.stringify(answer([body, GOOD.parts[1]!])));
-    const { parts } = await runRestyle(recipe, ["Plain words."], { ai });
-    expect(parts[0]).toEqual(body);
+    const body = answeredPart("", [
+      [1, "sifted"],
+      [2, "a pinch of salt"],
+    ]);
+    const ai = fakeAi(answer([body, SYRUP]));
+    const { parts } = await runRestyle(recipe, { ai });
+    expect(parts[0]).toEqual({ name: "", rows: [0, 1], notes: ["sifted", "a pinch of salt"], steps: [] });
 
     const written = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(parts) });
     expect(written.parts[0]!.ingredients.map((row) => row.note)).toEqual(["sifted", "a pinch of salt"]);
@@ -414,30 +513,62 @@ function plain(parts: readonly RestyledPart[]) {
 }
 
 describe("the answer's schema", () => {
+  const actionNoteSchema = stepActionSchema.shape.notes.unwrap().element;
+  /** Every object of a JSON Schema with the zod object that reads it: the same names, all required, no extras. */
+  const held = (schema: { properties: object; required: readonly string[]; additionalProperties: boolean }, zod: { shape: object }) => {
+    const names = Object.keys(zod.shape).sort();
+    expect(Object.keys(schema.properties).sort()).toEqual(names);
+    expect([...schema.required].sort()).toEqual(names);
+    expect(schema.additionalProperties).toBe(false);
+  };
+
   test("the JSON Schema names exactly the fields the zod schema does, and requires all of them", () => {
-    const zodKeys = Object.keys(AnsweredPartSchema.shape).sort();
-    const item = RESTYLE_JSON_SCHEMA.properties.parts.items;
-    expect(Object.keys(item.properties).sort()).toEqual(zodKeys);
-    expect([...item.required].sort()).toEqual(zodKeys);
-    expect(item.additionalProperties).toBe(false);
-    const line = item.properties.ingredients.items;
-    expect(Object.keys(line.properties).sort()).toEqual(Object.keys(AnsweredLineSchema.shape).sort());
-    expect([...line.required].sort()).toEqual(Object.keys(AnsweredLineSchema.shape).sort());
-    expect(RESTYLE_JSON_SCHEMA.additionalProperties).toBe(false);
-    expect([...RESTYLE_JSON_SCHEMA.required]).toEqual(["parts"]);
+    const part = RESTYLE_JSON_SCHEMA.properties.parts.items;
+    const step = part.properties.steps.items;
+    const action = step.properties.actions.items;
+    held(RESTYLE_JSON_SCHEMA, RestyleAnswerSchema);
+    held(part, AnsweredPartSchema);
+    held(part.properties.ingredients.items, AnsweredLineSchema);
+    held(step, AnsweredStepSchema);
+    held(action, AnsweredActionSchema);
+    held(action.properties.uses.items, AnsweredActionSchema.shape.uses.unwrap().element);
+    held(action.properties.notes.items, actionNoteSchema);
+    expect([...action.properties.wait.enum]).toEqual(stepActionSchema.shape.wait.unwrap().options);
+    expect([...action.properties.notes.items.properties.kind.enum]).toEqual(actionNoteSchema.shape.kind.options);
+  });
+
+  const malformed = (content: string) => {
+    try {
+      parseRestyleAnswer(content);
+    } catch (cause) {
+      return cause as AiError;
+    }
+    throw new Error("expected a malformed answer");
+  };
+
+  test("an action with nothing to say, or a note of a kind there is not, is malformed", () => {
+    const parts = (action: object) => JSON.stringify({ parts: [{ name: "", ingredients: [], steps: [{ title: "", actions: [action] }] }] });
+    expect(malformed(parts({ heat: "low" })).kind).toBe("malformed");
+    expect(malformed(parts({ say: " " })).message).toMatch(/parts\.0\.steps\.0\.actions\.0\.say.*Nothing was changed/);
+    expect(malformed(parts({ say: "Stir", notes: [{ kind: "joke", text: "Ha." }] })).kind).toBe("malformed");
+  });
+
+  test("an empty note, and an empty line of equipment or keeping, says nothing and is dropped; the rest is tidied", () => {
+    const read = parseRestyleAnswer(
+      JSON.stringify({
+        parts: [{ name: "", ingredients: [], steps: [{ title: "", actions: [{ say: "Stir", notes: [{ kind: "tip", text: " " }] }] }] }],
+        equipment: ["a wok", ""],
+        keeping: [" ", "Makes about 1 1/2 cups."],
+      })
+    );
+    expect(read.parts[0]!.steps[0]!.actions[0]!.notes).toEqual([]);
+    expect(read.equipment).toEqual(["a wok"]);
+    expect(read.keeping).toEqual(["Makes about 1½ cups."]);
   });
 
   test("a fenced answer is read, and prose is malformed", () => {
-    expect(parseRestyleAnswer(`\`\`\`json\n${GOOD_JSON}\n\`\`\``)).toHaveLength(2);
-    const caught = (() => {
-      try {
-        parseRestyleAnswer("Sure! Here is your recipe.");
-      } catch (cause) {
-        return cause;
-      }
-    })();
-    expect(caught).toBeInstanceOf(AiError);
-    expect((caught as AiError).kind).toBe("malformed");
+    expect(parseRestyleAnswer(`\`\`\`json\n${GOOD_JSON}\n\`\`\``).parts).toHaveLength(2);
+    expect(malformed("Sure! Here is your recipe.")).toBeInstanceOf(AiError);
   });
 });
 
@@ -456,7 +587,7 @@ describe("the model", () => {
     chosen.import = "import-model";
     chosen.restyle = "big-model";
     const fetcher = fakeFetch(200, completion(GOOD_JSON));
-    await runRestyle(await saved(), [], { ai: apiProvider(fetcher) });
+    await runRestyle(await saved(), { ai: apiProvider(fetcher) });
     const body = JSON.parse(String(fetcher.calls[0]!.init?.body)) as Record<string, unknown>;
     expect(body.model).toBe("big-model");
     expect(body.response_format).toEqual({
@@ -470,15 +601,16 @@ describe("runRestyle", () => {
   test("an answer that keeps every fact passes the check, and nothing is written", async () => {
     const recipe = await saved();
     const ai = fakeAi(GOOD_JSON);
-    const { parts, check } = await runRestyle(recipe, ["One action per step."], { ai });
+    const { parts, check } = await runRestyle(recipe, { ai });
 
     expect(check.ok).toBe(true);
     expect(check.missingFacts).toEqual([]);
     expect(check.missingFoods).toEqual([]);
     expect(parts.map((part) => part.name)).toEqual(["", "Golden syrup mixture"]);
-    expect(parts[0]!.steps).toEqual(GOOD.parts[0]!.steps);
-    // The rules and the recipe both reached the prompt.
-    expect(ai.calls[0]!.prompt).toContain("1. One action per step.");
+    expect(parts).toEqual(GOOD_PARTS);
+    expect(parts[0]!.steps[1]!.text).toBe("- Bake until golden, 15 minutes.");
+    // The instructions and the recipe both reached the prompt.
+    expect(ai.calls[0]!.prompt).toContain(FORM_INSTRUCTIONS);
     expect(ai.calls[0]!.prompt).toContain("Heat the oven to 180°C.");
     // A rewrite the checks find nothing in is not sent back.
     expect(ai.calls).toHaveLength(1);
@@ -490,40 +622,40 @@ describe("runRestyle", () => {
   describe("a rewrite the checks find something in is sent back, while each revision is better, up to three times", () => {
     const dropped = () =>
       answer([
-        restyledPart("", ["Heat the oven and melt the butter.", "Bake until golden."], [0, 1]),
-        restyledPart("Golden syrup mixture", ["Warm the golden syrup for 2 minutes."], [2]),
+        answeredPart("", BODY_LINES, ["Melt the butter", act("Heat the oven"), MELT], ["Bake the biscuits", act("Bake", { until: "until golden" })]),
+        SYRUP,
       ]);
 
-    test("with what it lost, the original, the house style and the rewrite; a better revision is taken", async () => {
+    test("with what it lost, the instructions, the original and the form; a better revision is taken", async () => {
       const recipe = await saved();
-      const ai = fakeAi(async (request) => (request.schemaName === "restyle" ? JSON.stringify(dropped()) : GOOD_JSON));
-      const result = await runRestyle(recipe, ["One action per step."], { ai });
+      const ai = fakeAi(async (request) => (request.schemaName === "restyle" ? dropped() : GOOD_JSON));
+      const result = await runRestyle(recipe, { ai });
       expect(ai.calls.map((call) => call.schemaName)).toEqual(["restyle", "restyle-revise"]);
       const revise = ai.calls[1]!.prompt;
       expect(revise).toContain(
-        "- A number from the original's “Heat the oven to 180°C.” is not in the rewrite. Put it back, as the author wrote it, where it belongs."
+        "- A number from the original's “Heat the oven to 180°C.” is not in the form. Put it back, as the author wrote it, in the box it belongs in."
       );
-      expect(revise).toContain("1. One action per step.");
+      expect(revise).toContain(FORM_INSTRUCTIONS);
       expect(revise).toContain("Heat the oven to 180°C.");
-      expect(revise).toContain("Bake until golden.");
+      expect(revise).toContain(`THE FORM (ingredient lines by their number above):\n${dropped()}`);
       expect(revise).toMatch(/Change nothing else/);
       expect(result.check.ok).toBe(true);
-      expect(result.parts[0]!.steps).toEqual(GOOD.parts[0]!.steps);
+      expect(result.parts).toEqual(GOOD_PARTS);
       expect(result.revisions).toEqual([{ problems: expect.arrayContaining([expect.stringContaining("Bake for 15 minutes until golden.")]), taken: true }]);
     });
 
     test("a revision that is no better, or that fails, leaves the first rewrite standing", async () => {
       const recipe = await saved();
-      const same = await runRestyle(recipe, [], { ai: fakeAi(JSON.stringify(dropped())) });
+      const same = await runRestyle(recipe, { ai: fakeAi(dropped()) });
       expect(same.check.missingFacts).toEqual(["180°C", "15 minutes"]);
       expect(same.revisions).toEqual([{ problems: expect.any(Array), taken: false }]);
 
       const failing = fakeAi(async (request) => {
-        if (request.schemaName === "restyle") return JSON.stringify(dropped());
+        if (request.schemaName === "restyle") return dropped();
         throw new Error("The model took too long to answer.");
       });
-      const failed = await runRestyle(recipe, [], { ai: failing });
-      expect(failed.parts[0]!.steps.map((step) => step.text)).toEqual(["Heat the oven and melt the butter.", "Bake until golden."]);
+      const failed = await runRestyle(recipe, { ai: failing });
+      expect(failed.parts[0]!.steps.map((step) => step.text)).toEqual(["- Heat the oven.\n- Melt the butter.", "- Bake until golden."]);
       expect(failed.revisions?.map((revision) => revision.taken)).toEqual([false]);
       expect(failed.revisions?.[0]?.failed).toContain("took too long");
     });
@@ -531,35 +663,35 @@ describe("runRestyle", () => {
     test("a better revision that still has something is sent back again, with what is left", async () => {
       const recipe = await saved();
       const half = answer([
-        restyledPart("", ["Heat the oven to 180°C and melt the butter.", "Bake until golden."], [0, 1]),
-        restyledPart("Golden syrup mixture", ["Warm the golden syrup for 2 minutes."], [2]),
+        answeredPart("", BODY_LINES, ["Melt the butter", act("Heat the oven to 180°C"), MELT], ["Bake the biscuits", act("Bake", { until: "until golden" })]),
+        SYRUP,
       ]);
-      const replies = [dropped(), half, GOOD];
-      const ai = fakeAi(async () => JSON.stringify(replies.shift()));
-      const result = await runRestyle(recipe, [], { ai });
+      const replies = [dropped(), half, GOOD_JSON];
+      const ai = fakeAi(async () => replies.shift()!);
+      const result = await runRestyle(recipe, { ai });
       expect(ai.calls.map((call) => call.schemaName)).toEqual(["restyle", "restyle-revise", "restyle-revise"]);
       // The second time round, only what the first revision left: the bake time, not the oven.
       expect(ai.calls[2]!.prompt).toContain("Bake for 15 minutes until golden.");
       expect(ai.calls[2]!.prompt).not.toContain("A number from the original's “Heat the oven to 180°C.”");
-      expect(ai.calls[2]!.prompt).toContain("Heat the oven to 180°C and melt the butter.");
+      expect(ai.calls[2]!.prompt).toContain(half);
       expect(result.check.ok).toBe(true);
       expect(result.revisions?.map((revision) => revision.taken)).toEqual([true, true]);
     });
 
     test("does not start a revision that the time left could not hold, and says so", async () => {
       const recipe = await saved();
-      const ai = fakeAi(JSON.stringify(dropped()));
+      const ai = fakeAi(dropped());
       // The first call took almost all of the three minutes.
       const clock = [0, RESTYLE_BUDGET_MS - 10_000];
-      const result = await runRestyle(recipe, [], { ai, now: () => clock.shift() ?? RESTYLE_BUDGET_MS });
+      const result = await runRestyle(recipe, { ai, now: () => clock.shift() ?? RESTYLE_BUDGET_MS });
       expect(ai.calls).toHaveLength(1);
       expect(result.revisions).toEqual([{ problems: expect.any(Array), taken: false, failed: "No time left to send it back again." }]);
     });
 
     test("gives a revision longer than the first call, but never past the time left", async () => {
       const recipe = await saved();
-      const ai = fakeAi(async (request) => (request.schemaName === "restyle" ? JSON.stringify(dropped()) : GOOD_JSON));
-      await runRestyle(recipe, [], { ai, now: () => 0 });
+      const ai = fakeAi(async (request) => (request.schemaName === "restyle" ? dropped() : GOOD_JSON));
+      await runRestyle(recipe, { ai, now: () => 0 });
       expect(ai.calls.map((call) => call.timeoutMs)).toEqual([AI_TIMEOUT_MS, REVISE_TIMEOUT_MS]);
       expect(REVISE_TIMEOUT_MS).toBeGreaterThan(AI_TIMEOUT_MS);
     });
@@ -569,14 +701,17 @@ describe("runRestyle", () => {
       const idle = (n: number) =>
         answer([
           {
-            ...GOOD.parts[0]!,
-            steps: [...GOOD.parts[0]!.steps, ...["tray", "bowl", "pan", "spoon"].slice(0, n).map((thing) => restyledStep(`Set the ${thing} aside.`))],
+            ...GOOD[0]!,
+            steps: [
+              ...GOOD[0]!.steps,
+              ...["tray", "bowl", "pan", "spoon"].slice(0, n).map((thing) => ({ title: "", actions: [act(`Set the ${thing} aside`)] })),
+            ],
           },
-          GOOD.parts[1]!,
+          SYRUP,
         ]);
-      const replies = [idle(4), idle(3), idle(2), idle(1), GOOD];
-      const ai = fakeAi(async () => JSON.stringify(replies.shift()));
-      const result = await runRestyle(recipe, [], { ai });
+      const replies = [idle(4), idle(3), idle(2), idle(1), GOOD_JSON];
+      const ai = fakeAi(async () => replies.shift()!);
+      const result = await runRestyle(recipe, { ai });
       expect(ai.calls).toHaveLength(1 + MAX_REVISIONS);
       expect(MAX_REVISIONS).toBe(3);
       expect(result.revisions?.map((revision) => revision.taken)).toEqual([true, true, true]);
@@ -586,13 +721,11 @@ describe("runRestyle", () => {
 
   test("a dropped number is reported rather than thrown", async () => {
     const recipe = await saved();
-    const dropped = {
-      parts: [
-        restyledPart("", ["Heat the oven and melt the butter.", "Bake until golden."], [0, 1]),
-        restyledPart("Golden syrup mixture", ["Warm the golden syrup for 2 minutes."], [2]),
-      ],
-    };
-    const { parts, check } = await runRestyle(recipe, [], { ai: fakeAi(JSON.stringify(answer(dropped.parts))) });
+    const dropped = [
+      answeredPart("", BODY_LINES, ["Melt the butter", act("Heat the oven"), MELT], ["Bake the biscuits", act("Bake", { until: "until golden" })]),
+      SYRUP,
+    ];
+    const { parts, check } = await runRestyle(recipe, { ai: fakeAi(answer(dropped)) });
     expect(parts).toHaveLength(2);
     expect(check.ok).toBe(false);
     expect(check.missingFacts).toEqual(["180°C", "15 minutes"]);
@@ -601,8 +734,8 @@ describe("runRestyle", () => {
 
   test("a part the answer leaves out comes back with its lines, and the check reports the steps it lost", async () => {
     const recipe = await saved();
-    const short = answer([restyledPart("", ["Heat the oven to 180°C and bake for 15 minutes."], [0, 1])]);
-    const { parts, check } = await runRestyle(recipe, [], { ai: fakeAi(JSON.stringify(short)) });
+    const short = answer([answeredPart("", BODY_LINES, ["Bake the biscuits", act("Heat the oven to 180°C"), act("Bake", { time: "15 minutes" })])]);
+    const { parts, check } = await runRestyle(recipe, { ai: fakeAi(short) });
     expect(parts.map((part) => [part.name, part.rows])).toEqual([
       ["", [0, 1]],
       ["Golden syrup mixture", [2]],
@@ -613,16 +746,41 @@ describe("runRestyle", () => {
 
   test("a renamed part lays the recipe out afresh and is checked whole; a recased one keeps the layout", async () => {
     const recipe = await saved();
-    const renamed = answer([GOOD.parts[0]!, { ...GOOD.parts[1]!, name: "Syrup" }]);
-    const result = await runRestyle(recipe, [], { ai: fakeAi(JSON.stringify(renamed)) });
+    const renamed = answer([GOOD[0]!, { ...SYRUP, name: "Syrup" }]);
+    const result = await runRestyle(recipe, { ai: fakeAi(renamed) });
     expect(result.check.rebuilt).toBe(true);
     expect(result.check.ok).toBe(true);
     expect(result.check.parts).toHaveLength(1);
 
-    const recased = answer([GOOD.parts[0]!, { ...GOOD.parts[1]!, name: "  GOLDEN SYRUP MIXTURE " }]);
-    const { check } = await runRestyle(recipe, [], { ai: fakeAi(JSON.stringify(recased)) });
+    const recased = answer([GOOD[0]!, { ...SYRUP, name: "  GOLDEN SYRUP MIXTURE " }]);
+    const { check } = await runRestyle(recipe, { ai: fakeAi(recased) });
     expect(check.rebuilt).toBe(false);
     expect(check.ok).toBe(true);
+  });
+
+  test("the equipment and the keeping come back with the form, and what the steps said there is not lost", async () => {
+    const input = doc();
+    input.parts[0]!.steps!.push({ text: "Cool on a rack. Keeps in a tin for 2 weeks." });
+    const recipe = await callServerFn(createRecipe, input);
+    const [body, syrup] = GOOD;
+    const parts = [{ ...body!, steps: [...body!.steps, { title: "Cool the biscuits", actions: [act("Cool the biscuits on a rack")] }] }, syrup!];
+
+    const lost = await runRestyle(recipe, { ai: fakeAi(answer(parts)) });
+    expect(lost.check.missingFacts).toEqual(["2"]);
+
+    const kept = await runRestyle(recipe, {
+      ai: fakeAi(answer(parts, { equipment: ["a biscuit tin"], keeping: ["The biscuits keep in a tin for 2 weeks."] })),
+    });
+    expect(kept.check.ok).toBe(true);
+    expect(kept).toMatchObject({ equipment: ["a biscuit tin"], keeping: ["The biscuits keep in a tin for 2 weeks."] });
+  });
+
+  test("a recipe's own equipment and keeping reach the prompt, and an answer that loses one is flagged", async () => {
+    const recipe = await callServerFn(createRecipe, { ...doc(), equipment: ["a biscuit tin"], keeping: ["Keeps for 14 days."] });
+    const ai = fakeAi(GOOD_JSON);
+    const { check } = await runRestyle(recipe, { ai });
+    expect(ai.calls[0]!.prompt).toContain("- Keeps for 14 days.");
+    expect(check.missingFacts).toEqual(["14"]);
   });
 
   test("the runner's own failures come through untouched", async () => {
@@ -630,7 +788,7 @@ describe("runRestyle", () => {
     const boom = fakeAi(async () => {
       throw new AiError("timeout", "The model took too long to answer.");
     });
-    const caught = await runRestyle(recipe, [], { ai: boom }).catch((cause: unknown) => cause);
+    const caught = await runRestyle(recipe, { ai: boom }).catch((cause: unknown) => cause);
     expect((caught as AiError).kind).toBe("timeout");
   });
 });
@@ -639,13 +797,15 @@ describe("applyRestyle and restoreSteps", () => {
   test("writes the accepted steps, keeps the author's, links them again and stamps the recipe", async () => {
     const recipe = await saved();
 
-    const after = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD.parts) });
+    const after = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD_PARTS), equipment: ["a biscuit tin"], keeping: ["Keeps for 14 days."] });
 
-    expect(after.parts.map((part) => part.steps.map((step) => step.text))).toEqual(GOOD.parts.map((part) => part.steps.map((step) => step.text)));
+    expect(after).toMatchObject({ equipment: ["a biscuit tin"], keeping: ["Keeps for 14 days."] });
+    expect(after.parts.map((part) => part.steps.map((step) => step.text))).toEqual(GOOD_PARTS.map((part) => part.steps.map((step) => step.text)));
     expect(after.restyledAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
-    // The step card's rows: the merged first step names the butter, so it links it.
+    // The step card's rows: the first step's second action uses the butter, and the action keeps it by id.
     const butter = after.parts[0]!.ingredients[0]!.id;
     expect(after.parts[0]!.steps[0]!.ingredientIds).toEqual([butter]);
+    expect(after.parts[0]!.steps[0]!.actions![1]!.uses).toEqual([{ ingredientId: butter, portion: "" }]);
     expect(after.parts[1]!.steps[0]!.ingredientIds).toEqual([after.parts[1]!.ingredients[0]!.id]);
     // Everything but the steps is untouched.
     expect(after.parts.map((part) => part.ingredients)).toEqual(recipe.parts.map((part) => part.ingredients));
@@ -653,12 +813,22 @@ describe("applyRestyle and restoreSteps", () => {
     // And the original comes back, stamp and all.
     const restored = await callServerFn(restoreSteps, { id: recipe.id });
     expect(restored.parts.map((part) => part.steps.map((step) => step.text))).toEqual(recipe.parts.map((part) => part.steps.map((step) => step.text)));
-    expect(restored.restyledAt).toBeNull();
+    expect(restored).toMatchObject({ restyledAt: null, equipment: [], keeping: [] });
+    expect(restored.parts.flatMap((part) => part.steps.map((step) => step.actions))).toEqual([null, null, null, null]);
+  });
+
+  test("a step retyped on the Style page is saved in words, and the others stay forms", async () => {
+    const recipe = await saved();
+    const parts = plain(GOOD_PARTS);
+    parts[0]!.steps[1] = { ...parts[0]!.steps[1]!, text: "Bake for 15 minutes, until golden." };
+    const after = await callServerFn(applyRestyle, { id: recipe.id, parts });
+    expect(after.parts[0]!.steps[1]).toMatchObject({ text: "Bake for 15 minutes, until golden.", actions: null });
+    expect(after.parts[0]!.steps[0]!.actions).toHaveLength(2);
   });
 
   test("parts that do not hold every row exactly once are refused", async () => {
     const recipe = await saved();
-    const caught = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD.parts.slice(0, 1)) }).catch((cause: unknown) => cause);
+    const caught = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD_PARTS.slice(0, 1)) }).catch((cause: unknown) => cause);
     expect(caught).toBeInstanceOf(Error);
     expect(String(caught)).toContain("exactly once");
     expect((await callServerFn(getRecipe, { slug: recipe.slug }))!.restyledAt).toBeNull();
@@ -672,39 +842,34 @@ describe("applyRestyle and restoreSteps", () => {
 });
 
 describe("restyleSteps", () => {
-  test("takes a recipe id and rule ids, and answers with the parts and the check", async () => {
+  test("takes a recipe id, and answers with the form and the check, whatever statements were ticked", async () => {
     const recipe = await saved();
-    const rules = await callServerFn(listStyleRules);
     process.env.AI_PROVIDER = "api";
     process.env.AI_API_KEY = "secret";
     const fetcher = fakeFetch(200, completion(GOOD_JSON));
     vi.stubGlobal("fetch", fetcher);
 
-    const result = await callServerFn(restyleSteps, { id: recipe.id, ruleIds: [rules[1]!.id, rules[0]!.id] });
+    const result = await callServerFn(restyleSteps, { id: recipe.id, ruleIds: ["a-statement"] });
     expect(result.check.ok).toBe(true);
     expect(result.parts.map((part) => part.name)).toEqual(["", "Golden syrup mixture"]);
 
-    // The ticked statements went in the guide's order, not the caller's, and
-    // only those two did.
     const prompt = String(JSON.parse(String(fetcher.calls[0]!.init?.body)).messages[0].content);
-    expect(prompt).toContain(`1. ${rules[0]!.text}`);
-    expect(prompt).toContain(`2. ${rules[1]!.text}`);
-    expect(prompt).not.toContain(rules[2]!.text);
+    expect(prompt).toBe(restylePrompt({ parts: promptParts(recipe.parts) }));
   });
 
   test("a recipe restyled before is checked against the author's words, not the last rewrite", async () => {
     const recipe = await saved();
     // A first restyle that lost the baking time: what the recipe now says.
     const lossy = [
-      { ...restyledPart("", ["Heat the oven to 180°C and melt the butter.", "Bake until golden."], [0, 1]), notes: ["", "a pinch of salt"] },
-      restyledPart("Golden syrup mixture", ["Warm the golden syrup for 2 minutes."], [2]),
+      answeredPart("", BODY_LINES, ["Melt the butter", act("Heat the oven to 180°C"), MELT], ["Bake the biscuits", act("Bake", { until: "until golden" })]),
+      SYRUP,
     ];
-    await callServerFn(applyRestyle, { id: recipe.id, parts: plain(lossy) });
+    await callServerFn(applyRestyle, { id: recipe.id, parts: plain(placeLines(recipe.parts, lossy)) });
 
     // A second run that answers the recipe as it stands has not lost anything from it, but has from the author's.
     process.env.AI_PROVIDER = "api";
     process.env.AI_API_KEY = "secret";
-    vi.stubGlobal("fetch", fakeFetch(200, completion(JSON.stringify(answer(lossy)))));
+    vi.stubGlobal("fetch", fakeFetch(200, completion(answer(lossy))));
     const result = await callServerFn(restyleSteps, { id: recipe.id, ruleIds: [] });
     expect(result.check.ok).toBe(false);
     expect(result.check.missingFacts).toContain("15 minutes");
@@ -715,7 +880,7 @@ describe("restyleSteps", () => {
   test("restoring the author's steps needs no model", async () => {
     expect(process.env.AI_PROVIDER).toBeUndefined();
     const recipe = await saved();
-    await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD.parts) });
+    await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD_PARTS) });
     const restored = await callServerFn(restoreSteps, { id: recipe.id });
     expect(restored.restyledAt).toBeNull();
     expect(restored.parts[0]!.steps.map((step) => step.text)).toEqual(recipe.parts[0]!.steps.map((step) => step.text));
@@ -739,7 +904,7 @@ describe("the food marker", () => {
 
 describe("before the recipe is saved", () => {
   /** The accepted answer as `applyRestyle` takes it. */
-  const accepted = () => plain(GOOD.parts);
+  const accepted = () => plain(GOOD_PARTS);
 
   test("restyleDraft rewrites a document that has no id, and writes nothing", async () => {
     process.env.AI_PROVIDER = "api";
@@ -748,14 +913,14 @@ describe("before the recipe is saved", () => {
 
     const result = await callServerFn(restyleDraft, { doc: doc(), ruleIds: [] });
     expect(result.check.ok).toBe(true);
-    expect(result.parts.map((part) => part.steps.map((step) => step.text))).toEqual(GOOD.parts.map((part) => part.steps.map((step) => step.text)));
+    expect(result.parts.map((part) => part.steps.map((step) => step.text))).toEqual(GOOD_PARTS.map((part) => part.steps.map((step) => step.text)));
     expect(await callServerFn(listRecipes, {})).toEqual([]);
   });
 
   test("createRestyledRecipe saves the styled steps and keeps the author's, so Restore brings them back", async () => {
     const created = await callServerFn(createRestyledRecipe, { doc: doc(), parts: accepted() });
     expect(created.restyledAt).not.toBeNull();
-    expect(created.parts.map((part) => part.steps.map((step) => step.text))).toEqual(GOOD.parts.map((part) => part.steps.map((step) => step.text)));
+    expect(created.parts.map((part) => part.steps.map((step) => step.text))).toEqual(GOOD_PARTS.map((part) => part.steps.map((step) => step.text)));
 
     const restored = await callServerFn(restoreSteps, { id: created.id });
     expect(restored.parts.map((part) => part.steps.map((step) => step.text))).toEqual(doc().parts.map((part) => (part.steps ?? []).map((step) => step.text)));

@@ -1,6 +1,8 @@
 // What reads wrong in a rewrite though nothing was lost, each from the Chicken & Soft Tofu Casserole's first rewrite.
 import { describe, expect, test } from "vitest";
 import {
+  boxedTwice,
+  emptySteps,
   idleSteps,
   imperialMeasures,
   latePrepStep,
@@ -9,9 +11,12 @@ import {
   readingIssues,
   repeatedRuns,
   sortingHeadings,
+  strayPrep,
+  unknownUses,
 } from "../../../../src/domain/recipes/style/readability";
 import type { OriginalPart, RestyledPart } from "../../../../src/domain/recipes/style/restyleCheck";
-import { restyledStep } from "../../../helpers/restyle";
+import { restyledAction as act, formedStep, restyledStep } from "../../../helpers/restyle";
+import { FORMS } from "../form/fixtures";
 
 const water = { food: { name: "water", pluralName: null }, originalText: "2 cups water, hot, to soak the mushrooms", note: "hot" };
 const mushrooms = { food: { name: "dried shiitake mushroom", pluralName: "dried shiitake mushrooms" }, originalText: "4 dried shiitake mushrooms", note: "" };
@@ -146,4 +151,80 @@ test("a prep step that is not the recipe's first step, wherever its part is", ()
     ])
   ).toBeNull();
   expect(latePrepStep([{ ...main, steps: main.steps.slice(1) }])).toBeNull();
+});
+
+describe("a form", () => {
+  test("an instruction said in two lines is found, a phrase of the kitchen's own is not, nor another way of doing a step", () => {
+    const parts = rewrite([
+      formedStep("Heat", act("Heat 1 tbsp of the neutral oil in the wok"), act("Swirl it to coat")),
+      formedStep("Heat again", act("Heat another tablespoon of the neutral oil in the wok")),
+    ]);
+    expect(repeatedRuns(original, parts)).toEqual([]);
+
+    const bake = act("Bake the pumpkin loaf on the middle shelf of the oven", {
+      notes: [{ kind: "alternative", text: "To use a barbecue, bake the pumpkin loaf on the middle shelf of the oven rack." }],
+    });
+    expect(repeatedRuns(original, rewrite([formedStep("Bake", bake)]))).toEqual([]);
+    const told = { ...bake, notes: [{ kind: "tip" as const, text: "Bake the pumpkin loaf on the middle shelf." }] };
+    expect(repeatedRuns(original, rewrite([formedStep("Bake", told)]))).toEqual(["bake the pumpkin loaf on the middle"]);
+  });
+
+  test("a storage note left in a step as well as in the keeping is said twice", () => {
+    const parts = rewrite([
+      formedStep("Cool", act("Cool the loaf", { notes: [{ kind: "storage", text: "The cooled loaf keeps in a sealed tin for 3 days." }] })),
+    ]);
+    expect(repeatedRuns(original, parts, ["The cooled loaf keeps in a sealed tin for 3 days."])).toEqual(["the cooled loaf keeps in a sealed"]);
+    expect(repeatedRuns(original, parts)).toEqual([]);
+  });
+
+  test("a step whose every action only sets something aside has nothing to do", () => {
+    const aside = act("Set the tofu aside");
+    expect(idleSteps(rewrite([formedStep("Set aside", aside), formedStep("Fry", act("Fry the tofu"), aside)]))).toEqual(["Set the tofu aside."]);
+    expect(idleSteps(rewrite([formedStep("Marinate", act("Set the tofu aside", { time: "overnight" }))]))).toEqual([]);
+  });
+
+  test.each<[string, Record<string, string>, string | null]>([
+    ["Sear the beef over high heat", { heat: "high" }, "heat"],
+    ["Turn the heat up to high", { heat: "high" }, "heat"],
+    ["Heat the oven to 180°C", { heat: "180C" }, "heat"],
+    ["Heat the oil in a medium pan", { heat: "medium" }, null],
+    ["Fry the onions until golden", { until: "until golden" }, "cue"],
+    ["Fry the golden onions", { until: "until golden" }, null],
+    ["Simmer for 5 mins", { time: "5 minutes" }, "time"],
+    ["Leave the dough overnight", { time: "overnight" }, "time"],
+    ["Cut the dough into 5 pieces", { time: "5 minutes" }, null],
+    ["Simmer, stirring occasionally", { during: "stirring occasionally" }, "meanwhile"],
+  ])("“%s” with %o says its own box: %s", (say, boxes, box) => {
+    expect(boxedTwice(rewrite([formedStep("", act(say, boxes))]))).toEqual(box === null ? [] : [{ say, box }]);
+  });
+
+  test("a step with no actions, a prep action about no ingredient, and a use of a line there is not", () => {
+    const parts = rewrite([
+      formedStep("Prepare the ingredients", act("Slice the mushrooms", { uses: [{ row: 0 }] }), act("Heat the oven to 180°C")),
+      formedStep("Rest"),
+      formedStep("Fry", act("Fry the mushrooms", { uses: [{ row: 0 }, { row: 2 }, { row: -1 }] })),
+    ]);
+    expect(strayPrep(parts)).toEqual(["Heat the oven to 180°C"]);
+    expect(emptySteps(parts)).toEqual(["Rest"]);
+    expect(unknownUses(2, parts)).toEqual([3, 0]);
+    expect(readingIssues(original, parts).map((issue) => issue.message)).toEqual([
+      "The step “Rest” says nothing to do.",
+      "“Heat the oven to 180°C” is in the prep step but prepares no ingredient.",
+      "A step uses ingredient 3, which the recipe does not have.",
+      "A step uses ingredient 0, which the recipe does not have.",
+    ]);
+  });
+
+  test("a word in the name of one of the recipe's foods is the household's; the equipment and keeping are read too", () => {
+    const parts = rewrite([formedStep("", act("Mix the cornstarch with the water"))]);
+    expect(otherKitchenWords(parts)).toEqual([{ word: "cornstarch", ours: "cornflour" }]);
+    expect(otherKitchenWords(parts, { foods: ["Cornstarch"], listed: ["a cast-iron skillet"] })).toEqual([{ word: "skillet", ours: "frying pan" }]);
+    expect(imperialMeasures(parts, ["a 9-inch tin"])).toEqual(["9-inch"]);
+  });
+
+  // The forms two stand-in models filled, which Jason has read as they print: only the words of another kitchen are left in them.
+  test.each(Object.entries(FORMS))("the %s form as it was filled reads clean but for its words", (_name, steps) => {
+    const parts = rewrite(steps.map(({ title, actions }) => formedStep(title, ...actions.map((action) => ({ ...action, uses: [{ row: 0, portion: "" }] })))));
+    expect(readingIssues(original, parts).filter((issue) => issue.kind !== "word")).toEqual([]);
+  });
 });

@@ -1,7 +1,9 @@
 // A restyle may change words but not what they tell you: every number token, food mention and condition in an original part must survive into the restyled one, and no condition may be invented; added numbers and dropped words are listed, never failed.
 
+import { z } from "zod";
+import { stepActionSchema } from "../form";
 import { addedConditions, conditionsOf, contentWordsOf, droppedWords, missingConditions } from "./conservation";
-import { factSpans, factsOf, foodsMentioned, pairedImperial } from "./facts";
+import { elidedUnits, factSpans, factsOf, foodsMentioned, pairedImperial } from "./facts";
 import { type ReadingIssue, readingIssues } from "./readability";
 
 /** A part as this check reads it: enough of the saved `Part` and the editor's `DraftPart` to serve both. */
@@ -17,8 +19,28 @@ export type OriginalPart = {
   steps: readonly { title?: string; text: string; summary?: string }[];
 };
 
-/** A step as the restyle answers it: the label, the instruction, and the supporting line. */
-export type RestyledStep = { title: string; text: string; summary: string };
+/**
+ * An action as the restyle answers it. Its `uses` name ingredient rows as a
+ * part's `rows` do, by their place in the recipe, since a recipe not saved yet
+ * has no row ids; the save turns them into ids. A row the recipe lacks is let
+ * through here, to be reported (`readingIssues`), and dropped by the save.
+ */
+export const restyledActionSchema = stepActionSchema.omit({ uses: true }).extend({
+  uses: z.array(z.object({ row: z.number().int(), portion: z.string().default("") })).default([]),
+});
+export type RestyledAction = z.infer<typeof restyledActionSchema>;
+
+/**
+ * A step as the restyle answers it: the label and the actions, with the text
+ * and supporting line they print. A step with no `actions` is in words: the
+ * author's own, or one retyped by hand.
+ */
+export type RestyledStep = { title: string; text: string; summary: string; actions?: RestyledAction[] | null };
+
+/** What the restyle says of the recipe as a whole: the special gear it needs, and how it keeps, a line each. */
+export type RestyledLists = { equipment: readonly string[]; keeping: readonly string[] };
+
+const NO_LISTS: RestyledLists = { equipment: [], keeping: [] };
 
 /**
  * A part as the restyle answers it. `rows` are the ingredient rows it holds, in
@@ -179,18 +201,21 @@ export type RestyleCheck = {
  * each side wrote it (`factSpans`): two tokens read from one range ("5–7
  * minutes") are one finding. An imperial figure written beside its metric
  * twin is not counted as missing: it is the same quantity said twice, and the
- * metric statement drops it on purpose.
+ * printer drops it on purpose. Nor is a number said again without its unit
+ * (`elidedUnits`) that the rewrite says with it.
  */
 function factDiff(original: readonly string[], restyled: readonly string[]): { missing: string[]; added: string[] } {
   const had = new Set(factsOf(original));
   const has = new Set(factsOf(restyled));
   const paired = pairedImperial(original);
+  const elided = elidedUnits(original);
+  const saidInFull = (fact: string) => [...(elided.get(fact) ?? [])].some((full) => has.has(full));
   const spoken = (tokens: string[], prose: readonly string[]) => {
     const spans = factSpans(prose);
     return [...new Set(tokens.map((token) => spans.get(token) ?? token))];
   };
   const missing = spoken(
-    [...had].filter((fact) => !has.has(fact) && !paired.has(fact)),
+    [...had].filter((fact) => !has.has(fact) && !paired.has(fact) && !saidInFull(fact)),
     original
   );
   const added = spoken(
@@ -210,23 +235,32 @@ export function recipeWords(parts: readonly OriginalPart[]): Set<string> {
  * are still named, and its ingredient rows still line up. Both sides are read
  * as the whole part rather than as its step text, so content the rewrite moved
  * between a step's label, its supporting line and an ingredient's note is
- * conserved rather than reported lost. Pure.
+ * conserved rather than reported lost. What moved into the recipe's `lists`
+ * is conserved too; what they add is `checkRestyle`'s to find, once. Pure.
  */
-export function checkPart(original: OriginalPart, restyled: RestyledPart, known: ReadonlySet<string> = recipeWords([original])): PartRestyleCheck {
+export function checkPart(
+  original: OriginalPart,
+  restyled: RestyledPart,
+  known: ReadonlySet<string> = recipeWords([original]),
+  lists: RestyledLists = NO_LISTS
+): PartRestyleCheck {
   const before = proseOfOriginal(original);
   const after = proseOfRestyled(restyled);
+  const said = [...after, ...lists.equipment, ...lists.keeping];
   // The rows join the facts alone. They cannot change, so they are the same on
   // both sides — but the foods check asks whether the *method* still names an
   // ingredient, and every row names its own food, so reading them there would
   // pass every rewrite.
   const lines = linesOf(original);
-  const { missing, added } = factDiff([...before, ...lines], [...after, ...lines]);
+  const { missing } = factDiff([...before, ...lines], [...said, ...lines]);
+  const { added } = factDiff([...before, ...lines], [...after, ...lines]);
   const required = foodsMentioned(before, original.ingredients);
-  const kept = foodsMentioned(after, original.ingredients);
+  // Not the equipment: "a rice cooker" does not name the rice.
+  const kept = foodsMentioned([...after, ...lists.keeping], original.ingredients);
   const missingFoods = required.filter((name) => !kept.includes(name));
-  const lostConditions = missingConditions(conditionsOf(before), conditionsOf(after)).filter((phrase) => !movedToOptional(phrase, restyled));
+  const lostConditions = missingConditions(conditionsOf(before), conditionsOf(said)).filter((phrase) => !movedToOptional(phrase, restyled));
   const invented = addedConditions(conditionsOf(before), conditionsOf(after), known);
-  const lostWords = droppedWords(contentWordsOf(before), contentWordsOf(after));
+  const lostWords = droppedWords(contentWordsOf(before), contentWordsOf(said));
   const rowMismatch = restyled.notes.length !== original.ingredients.length;
 
   return {
@@ -262,17 +296,31 @@ function wholeRestyled(count: number, restyled: readonly RestyledPart[]): Restyl
  * about; one that rebuilt the parts is checked as one recipe, since what a
  * part said may now be said in another. Either way an answer that loses a row,
  * names one twice or names one the recipe does not have fails, as a row
- * mismatch. Pure.
+ * mismatch. The recipe's `lists` belong to no part: what they carry counts for
+ * every part, and what they invent is reported on the first. Pure.
  */
-export function checkRestyle(original: readonly OriginalPart[], restyled: readonly RestyledPart[]): RestyleCheck {
+export function checkRestyle(original: readonly OriginalPart[], restyled: readonly RestyledPart[], lists: RestyledLists = NO_LISTS): RestyleCheck {
   // A cue the rewrite moved from one part into another is the author's, not invented.
   const known = recipeWords(original);
   const count = original.reduce((sum, part) => sum + part.ingredients.length, 0);
   const rebuilt = !keepsLayout(original, restyled);
   const parts = rebuilt
-    ? [checkPart(wholeOriginal(original), wholeRestyled(count, restyled), known)]
-    : original.map((part, index) => checkPart(part, restyled[index]!, known));
+    ? [checkPart(wholeOriginal(original), wholeRestyled(count, restyled), known, lists)]
+    : original.map((part, index) => checkPart(part, restyled[index]!, known, lists));
   if (!placesEveryRow(count, restyled)) parts[0] = { ...parts[0]!, ok: false, rowMismatch: true };
+  const whole = wholeOriginal(original);
+  const before = proseOfOriginal(whole);
+  const listed = [...lists.equipment, ...lists.keeping];
+  const listedNumbers = factDiff([...before, ...linesOf(whole)], listed).added;
+  const listedConditions = addedConditions(conditionsOf(before), conditionsOf(listed), known);
+  const first = parts[0];
+  if (first !== undefined && listedNumbers.length + listedConditions.length > 0)
+    parts[0] = {
+      ...first,
+      ok: first.ok && listedConditions.length === 0,
+      addedNumbers: [...first.addedNumbers, ...listedNumbers],
+      addedConditions: [...first.addedConditions, ...listedConditions],
+    };
   return {
     rebuilt,
     ok: parts.every((part) => part.ok),
@@ -283,7 +331,7 @@ export function checkRestyle(original: readonly OriginalPart[], restyled: readon
     addedNumbers: parts.flatMap((part) => part.addedNumbers),
     droppedWords: parts.flatMap((part) => part.droppedWords),
     rowMismatch: parts.some((part) => part.rowMismatch),
-    issues: readingIssues(original, restyled),
+    issues: readingIssues(original, restyled, lists),
     parts,
   };
 }
