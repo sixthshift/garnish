@@ -6,7 +6,7 @@ A food can appear in dozens of recipes. If the household merges two spellings, e
 
 Ask who would have to recreate the information. The household owns its recipes, photos, notes and corrections to the vocabulary. A deleted starter food should stay deleted, which is why starter data is applied once. The field guide ships with the application. A correction to which article a food opens belongs to the household even though the article itself ships with Garnish.
 
-A backup carries the household's data, not the server's settings: the AI models chosen, a connected assistant, timer alerts, the planning schedule and Diagnostics stay as they are through a restore ([the list](../reference/backup.md#what-a-backup-leaves-out)).
+A backup carries the household's data, not the server's settings: the AI provider's key and the models chosen, a connected assistant, timer alerts, the planning schedule and Diagnostics stay as they are through a restore ([the list](../reference/backup.md#what-a-backup-leaves-out)).
 
 A restore replaces the collection. A restore that merged the file into what was there would leave a database matching neither the backup nor what the household had. An [export](../understanding/backup.md#why-cant-garnish-read-its-own-export-back) solves a smaller problem. It lets someone take a recipe elsewhere without taking the household with it. Garnish never reads an export back, so the line stays clear: a restore replaces the household's data, and an import only adds.
 

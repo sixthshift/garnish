@@ -175,7 +175,7 @@ Some changes touch several places at once, and the order matters: each step leav
 1. Write the SQL. Run `ls src/db/migrations` and add a file numbered one past the highest, such as `NNN_what_it_does.sql`. Write it by hand, or change the domain's `schema.ts` first and run `bun run db:generate`, which writes drizzle-kit's SQL into `.drizzle/` for you to read and copy. Don't apply generated SQL as it stands: Drizzle can't write the `COLLATE NOCASE` the name columns rely on.
 2. Mirror it in TypeScript. The table goes in its domain's `src/db/models/<domain>/schema.ts`. A new domain gets a new folder, with a `repo.ts` exporting `<domain>Repository(db)` by name and `lazy(getDb, …)` as its default. `test/db/drift.test.ts` fails until the SQL and `schema.ts` agree, column by column.
 3. List the table. `test/db/schema.test.ts` lists every table, and so does the [data model](../reference/data-model.md#tables).
-4. Decide whether it's the household's. Rows the household made (recipes, plans, lists, settings) travel in a backup and are replaced by a restore. Add them to the backup's format (`src/app/features/settings/model/backup/schema.ts`), to what a backup reads and a restore writes (`src/db/models/backup/repo.ts`), and to the tables its `clear()` empties, children first. Rows the server keeps for itself, such as the migration record or the MCP connector's clients and tokens, don't travel. [Backup and restore](../reference/backup.md) says which is which. A new column on a table that already travels needs the same decision, and nothing will remind you: see [Adding a field to a recipe](#adding-a-field-to-a-recipe).
+4. Decide whether it's the household's. Rows the household made (recipes, plans, lists, the planner's rules) travel in a backup and are replaced by a restore. Add them to the backup's format (`src/app/features/settings/model/backup/schema.ts`), to what a backup reads and a restore writes (`src/db/models/backup/repo.ts`), and to the tables its `clear()` empties, children first. Rows the server keeps for itself, such as the migration record, the AI provider's key or the MCP connector's clients and tokens, don't travel. [Backup and restore](../reference/backup.md) says which is which. `test/app/features/settings/model/backup/columns.test.ts` fails until every new table and column is placed in the format or left out with a reason. A new column on a table that already travels needs more than that: see [Adding a field to a recipe](#adding-a-field-to-a-recipe).
 5. Run it. `bun run dev` migrates on the first request, and `bun run migrate` applies what's pending. A migration already applied is never run again, so while you're still writing one, start from a clean database with `bun run dev:seed`.
 6. Run the gate.
 
@@ -183,7 +183,7 @@ The server bundles the SQL at build time, so a new file needs nothing else to sh
 
 ### Adding a field to a recipe
 
-Suppose the household wants to record how hard a recipe is to make. That is a new column on `recipe`, and it reaches further than a new table does. The backup lists a recipe's fields one at a time: in its format, in what a backup reads, and in what a restore writes. A field missing from those lists is left out of every backup, and a restore gives every recipe the default instead. Nothing fails when that happens. `test/db/drift.test.ts` compares the migrations with `schema.ts` and nothing else, and the backup round trip compares one backup's JSON with the next one's, so a field the backup never reads passes both ([Checks by feature › Backup and restore](checks.md#backup-and-restore) has the gap). [The household's data outlives the app](../design/principles.md), so settle the backup before the field ships.
+Suppose the household wants to record how hard a recipe is to make. That is a new column on `recipe`, and it reaches further than a new table does. The backup lists a recipe's fields one at a time: in its format, in what a backup reads, and in what a restore writes. A field missing from those lists is left out of every backup, and a restore gives every recipe the default instead. `test/app/features/settings/model/backup/columns.test.ts` fails until the column is in the backup's format or left out with a reason. It doesn't check the other two lists. A field in the format that `read()` or `replace()` never touches still passes, unless the sample backup gives it a value that isn't the default ([Checks by feature › Backup and restore](checks.md#backup-and-restore)). [The household's data outlives the app](../design/principles.md), so settle the backup before the field ships.
 
 The steps follow an existing optional field, the prep time (`prep_minutes` in the database, `prepTime` in the document), through the code. `grep -rn prepTime src` lists every place it goes. TypeScript finds some of the places for you but not all: a field with a `.default()` is optional in the write shape (`RecipeInput`), so whatever builds a document compiles without it and quietly writes the default.
 
@@ -225,6 +225,15 @@ How each AI use works today is in [What Garnish asks a model to do](../understan
 6. Test it with `fakeAi` and `useChosenModels({ <use>: "test-model" })`: the prompt it builds, what it asks (`fake.calls`), what a good answer becomes, and each bad answer's message. Never a real provider.
 7. If the prompt needs tuning against real recipes, give it a lab beside `restyleLab.ts`, over `lab.ts`'s `openLabDb` and `eachModel`, as a `package.json` script that writes nothing.
 8. Document it. A line under Uses in [reference › AI](../reference/ai.md), the comparison in [What Garnish asks a model to do](../understanding/ai.md), [AI configuration](../reference/configuration.md#ai) if the household will see it, and why in [Design](../design/README.md).
+
+### Adding a variable
+
+First ask whether it should be a variable at all. A value the household may want to change belongs in the database with a control in Settings, as the AI provider's endpoint and key are. A variable suits what only the person running the server can know, such as the connector's public address.
+
+1. Read it through an injected default, `env = process.env`, as `dataDir` in `src/server/core/boot.ts` does, so a test passes its own.
+2. Pass it through in `docker/docker-compose.yml` as `${NAME:-}`. `test/docker/compose.test.ts` holds that file.
+3. List it in [Configuration](../reference/configuration.md#garnishs-variables) with its default and what it changes.
+4. If a developer's own value could change a test's result, clear it in `vitest.env.ts`, as `GARNISH_PUBLIC_URL` is.
 
 ### Adding an import reader
 

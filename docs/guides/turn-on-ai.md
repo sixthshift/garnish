@@ -23,21 +23,24 @@ A provider is any service that accepts OpenAI-style chat requests. Garnish needs
 
 A Claude subscription on its own can't be used: Garnish needs an API key.
 
+For a model server on the same computer as Garnish, use that computer's network address, not `localhost`. Garnish runs inside a Docker container, where `localhost` means the container itself.
+
 ## 2. Enter the endpoint and the key
 
 Open **Settings › AI** and press **Set up**. Fill in **Endpoint** and **API key** from the table, and press **Save**.
 
 The key is kept in Garnish's database, on the server. Garnish never shows it again: **API key** shows a row of dots and the key's last four characters, so you can tell one key from another. A key shorter than twelve characters shows the dots alone.
 
-Anyone who can open Garnish on your network can change the provider, because Garnish has no accounts. They can't read the key back. To change either the endpoint or the key later, press **Change**: the key has to be typed again each time, so nobody can point the stored key at another address.
+Anyone who can open Garnish on your network can change the provider, because Garnish has no accounts. They can't read the key back. To change either the endpoint or the key later, press **Change**: the key has to be typed again each time, so nobody can point the stored key at another address. The models you chose are kept through a change. After moving to a different provider they name models it doesn't have, so choose each feature's model again in step 4.
 
-If an earlier version of Garnish read `AI_PROVIDER`, `AI_API_KEY` and `AI_BASE_URL` from your `.env` or `docker-compose.yml`, those variables are no longer read. Enter the key here once, then delete the three lines. The models you chose are kept.
+If an earlier version of Garnish read `AI_PROVIDER`, `AI_API_KEY` and `AI_BASE_URL` from your `.env` or `docker-compose.yml`, those variables are no longer read. Enter the key here once. The models you chose are kept. Delete the three lines once you're sure you won't [roll back](maintenance.md#rolling-back): the older version still needs them.
+
 
 ## 3. Check the connection
 
 Garnish tests the connection as soon as you save and each time the tab opens, without spending anything. **Test again** repeats it.
 
-A success reads **Connected** and `The key works`. The test asks the provider for its list of models, which proves the key and the address.
+A success reads **Connected** and `The key works`. The test asks the provider for its list of models. That proves the address, and it proves the key when the provider keeps its list behind the key, as Gemini does. A server that ignores keys, such as Ollama, answers whatever you typed, and some gateways show their list to anyone. For those, step 5 is the proof.
 
 If it fails:
 
@@ -51,7 +54,7 @@ If it fails:
 
 Under **Models** in Settings › AI, each feature has a dropdown: **Recipe import**, **Restyle** and **Cooking assistant**. Each starts on **Not selected**, and a feature with no model stays off until you choose one, because Garnish can't know which of your provider's models answer well. Recipe import covers sorting, reading a paste and saying what a dish is.
 
-The dropdowns list the models the connection test found. A choice applies to the next question, with no restart. A model marked **Not listed** isn't in the provider's list: it may be misspelt, or an alias the provider accepts without listing it. The choices are kept in the database, as the provider's endpoint and key are. A backup leaves all of them out, so a backup file never holds your key, and a restore keeps the ones this server has.
+The dropdowns list the models the connection test found. A choice applies to the next question, with no restart. A model marked **Not listed** isn't in the provider's list: it may be left over from another provider, misspelt, or an alias the provider accepts without listing it. The choices are kept in the database, as the provider's endpoint and key are. A backup leaves all of them out, so a backup file never holds your key, and a restore keeps the ones this server has.
 
 ## 5. Check that it answers
 

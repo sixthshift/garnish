@@ -28,7 +28,7 @@ The instructions are the same for every recipe and are part of Garnish. There is
 
 At the stove, for four people, the cook asks: *They're going grey, not golden. What now?* The model replies in a sentence or two and may offer up to three adjustments, such as "cook in two batches" or "butter → 100 g". Each adjustment must name a line or step the recipe really has and a real amount, or it is dropped. The cook taps one to use it tonight. An amount given at tonight's four servings is kept at the recipe's own two, so 100 g is stored as 50 g. At **Finish**, the review lists what to keep in the recipe, and only what the cook keeps is written. [Cooking from a recipe](cooking.md) covers the cooking session.
 
-Each of these is one question with a fixed answer format. The next sections are about what all four share.
+Each of these is one question with a fixed answer format. The next sections are about what all five share.
 
 ## What does Garnish check, and who has the last word?
 
@@ -56,7 +56,7 @@ The key is kept in the database and never shown again. Settings shows a row of d
 
 Each use has its own model, chosen in Settings › AI from the list the connection check found, and nowhere else. Each starts on **Not selected**, because Garnish can't know which of an unknown provider's models answer well. Asked with no model selected, a use stops before anything is sent, with *No Restyle model is selected. Choose one in Settings › AI.* The model choices, like the provider's endpoint and key, are this server's settings and not the household's recipes: a backup leaves them out, so a backup file never carries the key, and a restore keeps them. Sorting an import, reading a paste and saying what a dish is all use the **Recipe import** model.
 
-The connection test, **Test connection** in Settings › AI, spends nothing. Garnish asks for the provider's model list, which sits behind the key, so an answer proves the key, the address and which models exist.
+The connection test, **Test connection** in Settings › AI, spends nothing. Garnish asks for the provider's model list. An answer proves the address and which models exist. It proves the key only when the provider keeps its list behind the key, as Gemini does. A server that ignores keys, such as Ollama, answers whatever was typed.
 
 ## When does a screen offer a model?
 
@@ -97,13 +97,13 @@ An assistant's import through the [MCP connector](mcp.md) runs steps 1 to 3, sav
 
 ### Where it goes
 
-With the default `api` endpoint, that goes to Google Gemini, whose free tier may train on what it is sent. Any other provider's terms decide what it may do with what it's sent. A model on the household's own network keeps the question at home. Neither the prompt nor the answer is logged. Each call leaves a line on the server's output with the provider, model, use and seconds, and a failure is recorded in Settings › Diagnostics.
+With the endpoint left empty, that goes to Google Gemini, whose free tier may train on what it is sent. Any other provider's terms decide what it may do with what it's sent. A model on the household's own network keeps the question at home. Neither the prompt nor the answer is logged. Each call leaves a line on the server's output with the endpoint, model, use and seconds, and a failure is recorded in Settings › Diagnostics.
 
 Exact limits on what each question may carry are in the [AI reference](../reference/ai.md#what-a-question-sends).
 
 ## When the model fails
 
-Every failure is one of four kinds, with a sentence the screen shows: `unavailable` (no provider, no credential, or no model selected for this use), `timeout`, `failed` (bad key, rate limit, unknown model) and `malformed` (it answered, but not with something usable). What a failure means depends on the use:
+Every failure is one of four kinds, with a sentence the screen shows: `unavailable` (no provider set up, or no model selected for this use), `timeout`, `failed` (bad key, rate limit, unknown model) and `malformed` (it answered, but not with something usable). What a failure means depends on the use:
 
 | Use | On a failure |
 |---|---|

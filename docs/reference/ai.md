@@ -11,7 +11,7 @@ The model layer: the client, the provider and its saved connection, the uses wit
   - **The key** is stored as typed, trimmed, at most 500 characters, and is required on every save, including one that changes only the endpoint. No server function returns it. `status()` carries `keyEnding`, its last four characters, or null for a key shorter than 12 (`KEY_ENDING_FROM`).
   - A backup leaves `ai_connection` out, and a restore keeps this server's ([backup reference](backup.md#what-a-backup-leaves-out)).
 - **Read per call.** The provider reads the row on every call, so a save applies to the next question with no restart.
-- **The connection check** sends no prompt and spends no tokens; 10 s (`CHECK_TIMEOUT_MS`). It lists `{endpoint}/models`, which sits behind the key, so a success proves the key.
+- **The connection check** sends no prompt and spends no tokens; 10 s (`CHECK_TIMEOUT_MS`). It lists `{endpoint}/models` with the key as a bearer token. A 2xx is a success, so it proves the key only for a provider that refuses the list without one.
 
 ## Uses
 
@@ -33,7 +33,7 @@ Answers are read by `readJsonAnswer` (`src/lib/ai.ts`): code fence stripped, `JS
 
 ## The gate
 
-`aiAvailable()` (`src/api/rpc/ai.ts`) answers `{ available }` from `ai.configured()`: a provider is chosen and has its key or token. The model choices are not consulted. Route loaders ask it on every load of the new-recipe page, the recipe page, the Style page and the cook review.
+`aiAvailable()` (`src/api/rpc/ai.ts`) answers `{ available }` from `ai.configured()`: a connection is saved in Settings › AI. The model choices are not consulted. Route loaders ask it on every load of the new-recipe page, the recipe page, the Style page and the cook review.
 
 ## What a question sends
 

@@ -20,7 +20,7 @@ From the command line, this does the same:
 curl -fo garnish-backup.zip http://localhost:9988/api/backup.zip
 ```
 
-The backup holds everything the household made: recipes and their photos, foods, units, aisles and tags, the cook log, the meal plan, the shopping list, the notebook and the planner's rules. It leaves out the server's settings, which a restore keeps, and work in progress: the AI provider's key and the models chosen, assistants connected through MCP, timer alerts, a cook in progress, a suggested week not yet added, and Diagnostics. A restyled recipe is backed up with its steps as they stand, so after a restore it no longer offers its original steps back. A backup taken when Garnish still had house style statements restores without them, and the confirm sheet says so. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
+The backup holds everything the household made: recipes and their photos, foods, units, aisles and tags, the cook log, the meal plan, the shopping list, the notebook and the planner's rules. It leaves out the server's settings, which a restore keeps: the AI provider's key and the models chosen, assistants connected through MCP, timer alerts and Diagnostics. It also leaves out work in progress, which a restore empties: a cook in progress and a suggested week not yet added. A restyled recipe is backed up with its steps as they stand, so after a restore it no longer offers its original steps back. A backup taken when Garnish still had house style statements restores without them, and the confirm sheet says so. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
 
 If a photo's file has gone missing from the data folder, the backup leaves that photo out and carries on. Settings says **Backed up, but … missing**, and `missing-images.txt` inside the zip lists them.
 
@@ -114,8 +114,17 @@ If Garnish was updated after the recipe was added and before it was deleted, the
    ```
 
 4. Garnish updates the copy as it did the original database. That writes one more `garnish-pre-migrate-` file, so the oldest of them is deleted. Open the recipe and use **Download JSON** or **Download Cooklang** from its ⋯ menu. Its photo may show as missing: deleting a recipe deletes its photo files, and these copies hold no photos.
-5. [Restore](#restore) the backup from step 1. The household is back as it was, still without the recipe, and its photos are back too.
+5. [Restore](#restore) the backup from step 1. The household is back as it was, still without the recipe, and its photos are back too. The server's settings are not: a restore keeps the ones the database has, and the database is now the old copy. Open **Settings › AI** and **Settings › MCP**. If the copy is from before you entered the AI key or connected an assistant, enter the key again ([Turn on AI](turn-on-ai.md)) and [connect the assistant again](connect-an-assistant.md).
 6. Add the recipe again by hand from the file you downloaded.
+
+## Move Garnish to another computer
+
+There are two ways, and they carry different things.
+
+- **Copy the data folder.** Stop Garnish first (`docker compose stop garnish`), copy the whole folder to the new computer, and start Garnish there over it. Everything comes with it, the server's settings included: the AI key, the chosen models and the connected assistants.
+- **Restore a backup into a new installation.** [Install Garnish](../getting-started/install.md) on the new computer, then [restore](#restore) a backup from the old one. The household's data arrives. The server's settings don't, because a backup leaves them out and the new server has none: set up AI again ([Turn on AI](turn-on-ai.md)), [connect each assistant again](connect-an-assistant.md) and turn timer alerts back on on each phone.
+
+Either way, phones and assistants have to be pointed at the new computer's address.
 
 ## Undo a restore
 
@@ -150,7 +159,7 @@ A phone that has seen the restore takes the undo as another restore, and wipes w
    docker compose start garnish
    ```
 
-4. Open Garnish and check that the recipes are the ones you had before the restore, with their photos.
+4. Open Garnish and check that the recipes are the ones you had before the restore, with their photos. The copy also holds the server's settings as they were then, so an AI key entered or an assistant connected since the restore is gone. Check **Settings › AI** and **Settings › MCP**.
 
 ## A restore was interrupted
 

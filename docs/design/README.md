@@ -11,6 +11,7 @@ Two pages apply to every proposal. [Intent](philosophy.md) describes the househo
 | [Changing the recipe model or shopping arithmetic](recipes.md) | A cook can edit a sauce once, scale it for dinner and still see how much each dish needs at the shop. |
 | [Changing how dinners compete for a place](planning.md) | The household can explain a choice and change the weight of a rule. |
 | [Giving a model or an assistant more discretion](import.md) | The author's words survive a failed guess. A guess about one recipe can't silently redefine a shared unit. |
+| [Changing where the AI is set up or how its key is kept](import.md#the-provider) | The household sets the provider up on the screen where it chooses models, and the key can't be read back or sent to another address. |
 | [Keeping more data on a device, or changing what a backup carries](household-data.md) | A phone can finish a shopping trip without undoing a restore at home. |
 | [Changing how the notebook saves away from home](runtime.md#the-notebooks-queue) | A note written with no connection reaches the household, and a restore isn't undone by a phone. |
 | [Changing Back, or how the recipe list keeps its filters](navigation.md) | A cook can leave a task without retracing every tap, and Back returns to the list as it was left. |

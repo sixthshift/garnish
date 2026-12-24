@@ -42,7 +42,7 @@ Deletes of reference rows (`deleteUnit`, `deleteFood`, `deleteTag`, `deleteAisle
 | `import.ts` | `importFromUrl({ url })`, `importFromPage({ html, url })`, `importFromText({ text, sourceUrl?, anchor? })`, `describeImport({ recipe })` | Nothing is written. [Import](import.md). |
 | `src/server/import/imageFetch.ts` | `fetchImage({ url })` | The picture an import found, fetched server-side through the private-address fence, the sniffing and the 20 MB cap ([Import](import.md#addresses-the-server-fetches)). |
 | `library.ts` | `listFoodLinks()`, `setFoodLink({ foodId, link })`, `savePracticeRecipe({ slug, index })` | `link` is `{ by: "entry", entry }`, `{ by: "none" }` or `{ by: "names" }`; answers every food link. `savePracticeRecipe` saves a lesson's recipe as an unattended import does, with `/library/<slug>` as its source; saving it again under the same name answers the first. |
-| `ai.ts` | `aiAvailable()`, `getAiStatus()`, `testAiConnection()`, `chooseAiModel` | `aiAvailable` is the gate for every model-backed feature: a configured provider, not the model chosen ([AI](ai.md)). |
+| `ai.ts` | `aiAvailable()`, `getAiStatus()`, `testAiConnection()`, `chooseAiModel`, `saveAiConnection`, `removeAiConnection()` | `aiAvailable` is the gate for every model-backed feature: a saved connection, not the model chosen. `saveAiConnection({ baseUrl, apiKey })` needs the key every time, and nothing here returns it ([AI](ai.md)). |
 | `mcp.ts` | `getMcpStatus()`, `disconnectClient`, `regeneratePairingCode()` | Settings › MCP ([MCP](mcp.md)). |
 | `diagnostics.ts` | `listDiagnostics()` (newest 200), `clearDiagnostics()`, `reportClientError` | Settings › Diagnostics. |
 | `ping.ts` | `ping({ echo })` | |
