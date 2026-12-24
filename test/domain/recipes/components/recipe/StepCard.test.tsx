@@ -8,12 +8,14 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
 import { QuickEditProvider } from "../../../../../src/domain/recipes/components/recipe/QuickEditContext";
 import { linkedIngredients, StepCard, stepDurations } from "../../../../../src/domain/recipes/components/recipe/StepCard";
+import { printStep } from "../../../../../src/domain/recipes/form";
 import type { Ingredient, Recipe, Step } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import type { Food } from "../../../../../src/domain/recipes/reference";
 import type { StorageLike } from "../../../../../src/lib/storage";
 import { setIngredientTicked, setStepTicked } from "../../../../../src/lib/ticks";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
+import { action } from "../../form/fixtures";
 
 const RECIPE_ID = "11111111-1111-4111-8111-111111111111";
 const STEP_ID = "33333333-3333-4333-8333-333333333333";
@@ -334,5 +336,50 @@ describe("the label and the supporting line", () => {
 
   test("whitespace is not a label", () => {
     expect(renderToString(<StepCard recipeId={RECIPE_ID} step={titled("   ", "  ")} position={1} />)).not.toContain('data-testid="step-title"');
+  });
+});
+
+describe("a step with a form", () => {
+  const actions = [
+    action({ say: "Boil the syrup", until: "it colours", time: "6 to 8 minutes", notes: [{ kind: "warning", text: "Do not stir." }] }),
+    action({ say: "Rest the **caramel**", time: "10 minutes", wait: "hands-off", notes: [{ kind: "tip", text: "It thickens as it cools." }] }),
+  ];
+  const formed: Step = { ...step(""), title: "Make the caramel", actions, ...printStep(actions) };
+  const render = (s: Step) => renderToString(<StepCard recipeId={RECIPE_ID} step={s} position={1} />);
+
+  test("draws a line an action, and a warning in the warning treatment with a mark and a word, not colour alone", () => {
+    withStorage(fakeStorage());
+    const html = render(formed);
+    expect(html.match(/data-line="action"/g)).toHaveLength(2);
+    const warnings = [...html.matchAll(/<li class="([^"]*)" data-line="warning">(.*?)<\/li>/g)];
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]![1]).toContain("text-fg-warning");
+    expect(warnings[0]![2]).toMatch(/<svg.*Warning: .*Do not stir\./);
+    expect(html).toMatch(/<strong[^>]*>caramel<\/strong>/);
+    expect(html).not.toContain("- Boil");
+    expect(html).toMatch(/data-testid="step-summary".*It thickens as it cools\./);
+  });
+
+  test("its timers are those of the printed text: the same step in words has the same chips", () => {
+    withStorage(fakeStorage());
+    const chips = (html: string) => html.slice(html.indexOf('data-testid="step-timers"'));
+    expect(chips(render(formed))).toBe(chips(render({ ...formed, actions: null })));
+    expect(render(formed).match(/data-testid="timer-chip"/g)).toHaveLength(2);
+  });
+
+  test("done, it is one line: its first action, with no bullet and no warning", () => {
+    const storage = fakeStorage();
+    setStepTicked(storage, RECIPE_ID, STEP_ID, true);
+    withStorage(storage);
+    const html = render(formed);
+    expect(html).toMatch(/<p class="line-clamp-1"[^>]*>Boil the syrup until it colours, 6–8 minutes\.<\/p>/);
+    expect(html).not.toContain("data-line=");
+  });
+
+  test("a step in words is its markdown, bold and bullets as written, and no line is a warning", () => {
+    withStorage(fakeStorage());
+    const html = render(step("- Boil it.\n- **Do not stir.**"));
+    expect(html).toContain('<ul class="list-disc pl-5"><li>Boil it.</li><li><strong class="font-semibold">Do not stir.</strong></li></ul>');
+    expect(html).not.toContain("data-line=");
   });
 });

@@ -1,4 +1,4 @@
-import { cook, type DevRecipe, fixedId, ing, item, step, tag, unit } from "../build";
+import { act, cook, type DevRecipe, fixedId, formStep, ing, item, step, tag, unit } from "../build";
 
 const LAMB = {
   recipe: fixedId("slow-roasted-lamb-shoulder-with-lemon-potatoes"),
@@ -51,6 +51,7 @@ const input: DevRecipe["input"] = {
     season: ["autumn", "winter"],
   },
   tags: [tag("Entertaining"), tag("Sunday")],
+  equipment: ["2 roasting tins", "foil"],
   notes: [
     {
       title: "Timing",
@@ -83,20 +84,28 @@ const input: DevRecipe["input"] = {
         ing(LAMB.water, 250, "millilitre", "water"),
       ],
       steps: [
-        step(
-          LAMB.season,
-          "Season the lamb",
-          "Preheat the oven to 160°C fan (180°C conventional). Cut deep slits all over the lamb shoulder and push a piece of garlic into each. Rub with the olive oil, dried oregano, sea salt flakes and plenty of black pepper.",
-          "Season the lamb the night before if you can, and bring it out of the fridge an hour before roasting.",
-          [LAMB.shoulder, LAMB.garlic, LAMB.oil, LAMB.oregano, LAMB.salt, LAMB.pepper]
-        ),
-        step(
-          LAMB.roast,
-          "Roast low and slow",
-          "Scatter the onion and rosemary over the base of a roasting tin and sit the lamb on top. Pour the white wine and water around it, cover tightly with foil and roast until the meat pulls away from the bone with a spoon, 4–4½ hours.",
-          "Check at the halfway mark and add a splash of water if the tin is dry, or the onions burn. Wrapped tightly, the shoulder steams in its own juices, which is what makes it so tender.",
-          [LAMB.onion, LAMB.rosemary, LAMB.shoulder, LAMB.wine, LAMB.water]
-        ),
+        formStep(LAMB.season, "Season the lamb", [
+          act("Preheat the oven to 160°C fan (180°C conventional)"),
+          act("Cut deep slits all over the lamb shoulder and push a piece of garlic into each", { uses: [LAMB.shoulder, LAMB.garlic] }),
+          act("Rub the lamb with the olive oil, dried oregano, sea salt flakes and plenty of black pepper", {
+            uses: [LAMB.oil, LAMB.oregano, LAMB.salt, LAMB.pepper],
+            notes: [{ kind: "tip", text: "Season the lamb the night before if you can, and bring it out of the fridge an hour before roasting." }],
+          }),
+        ]),
+        formStep(LAMB.roast, "Roast low and slow", [
+          act("Scatter the onion and rosemary over the base of a roasting tin and sit the lamb on top", { uses: [LAMB.onion, LAMB.rosemary] }),
+          act("Pour the white wine and water around the lamb", { uses: [LAMB.wine, LAMB.water] }),
+          act("Cover the tin tightly with foil and roast the lamb", {
+            until: "the meat pulls away from the bone with a spoon",
+            time: "4 to 4½ hours",
+            wait: "hands-off",
+            notes: [
+              { kind: "warning", text: "Check at the halfway mark and add a splash of water if the tin is dry, or the onions burn." },
+              { kind: "reason", text: "Wrapped tightly, the shoulder steams in its own juices, which is what makes it so tender." },
+            ],
+          }),
+        ]),
+        // Left in words on purpose: a method may mix the two.
         step(
           LAMB.rest,
           "Brown and rest",
@@ -118,13 +127,19 @@ const input: DevRecipe["input"] = {
         ing(LAMB.potSalt, 1, "teaspoon", "salt"),
       ],
       steps: [
-        step(
-          LAMB.potRoast,
-          "Roast the potatoes",
-          "For the last 1½ hours of the lamb, toss the potato with the lemon juice, chicken stock, olive oil, dried oregano, garlic and salt in a second roasting tin in one layer. Roast on the shelf below the lamb, turning once, until tender and most of the liquid is absorbed, about 1¼ hours.",
-          "The potatoes will look swamped at first; the liquid is what makes them soft inside.",
-          [LAMB.potato, LAMB.lemonJuice, LAMB.stock, LAMB.potOil, LAMB.potOregano, LAMB.potGarlic, LAMB.potSalt]
-        ),
+        formStep(LAMB.potRoast, "Roast the potatoes", [
+          act("Toss the potato with the lemon juice, chicken stock, olive oil, dried oregano, garlic and salt in a second roasting tin", {
+            when: "For the last 1½ hours of the lamb",
+            uses: [LAMB.potato, LAMB.lemonJuice, LAMB.stock, LAMB.potOil, LAMB.potOregano, LAMB.potGarlic, LAMB.potSalt],
+          }),
+          act("Roast the potatoes in one layer on the shelf below the lamb", {
+            during: "turning once",
+            until: "tender and most of the liquid is absorbed",
+            time: "about 1¼ hours",
+            wait: "hands-off",
+            notes: [{ kind: "expect", text: "The potatoes will look swamped at first; the liquid is what makes them soft inside." }],
+          }),
+        ]),
         step(
           LAMB.crisp,
           "Crisp the edges",

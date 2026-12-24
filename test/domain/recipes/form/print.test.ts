@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { printStep } from "../../../../src/domain/recipes/form";
+import { printStep, stepLines } from "../../../../src/domain/recipes/form";
 import { parseMarkdown } from "../../../../src/lib/markdown";
 import { action, FORMS } from "./fixtures";
 
@@ -70,6 +70,26 @@ describe("a step", () => {
     ]);
     expect(printed.text).toBe("- Cook the onions.\n- **Do not let them burn.**\n- Add the stock.");
     expect(printed.summary).toBe("It keeps them sweet. Water works too.");
+  });
+});
+
+describe("stepLines", () => {
+  test("each line with its kind, unmarked, the warning after its own action", () => {
+    const actions = [
+      action({
+        notes: [
+          { kind: "warning", text: "do not let them **burn**" },
+          { kind: "tip", text: "Water works." },
+        ],
+      }),
+      action({ say: "Add the stock" }),
+    ];
+    expect(stepLines(actions)).toEqual([
+      { kind: "action", text: "Cook the onions." },
+      { kind: "warning", text: "Do not let them burn." },
+      { kind: "action", text: "Add the stock." },
+    ]);
+    expect(stepLines([])).toEqual([]);
   });
 });
 

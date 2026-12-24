@@ -3,12 +3,14 @@ import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { TagChip } from "@sixthshift/design-system/tag-chip";
 import { cn } from "@sixthshift/design-system/utils";
 import { useEffect, useMemo, useState } from "react";
-import { Markdown } from "../../../../components/ui/Markdown";
 import { recipeImageUrl, stepImageUrl } from "../../../../lib/images";
 import { previewRecipe, type RecipeDraft } from "../../draft";
 import { formatIngredient, inflectIngredient, yieldLine } from "../../ingredient";
 import { alternativeText, type Ingredient, type Part, type Step } from "../../recipe";
+import { Keeping } from "../recipe/Keeping";
+import { MethodLead } from "../recipe/MethodLead";
 import { StatIcon } from "../recipe/StatIcon";
+import { StepWords } from "../recipe/StepWords";
 import { timeStats } from "../recipe/timeStats";
 import type { RecipePicture } from "./importedImage";
 
@@ -50,7 +52,7 @@ export function usePictureUrl(picture: RecipePicture, stored: string | null): st
  * as the draft changes: the picture, the
  * name, the times and servings, then the ingredients beside the method, as
  * the recipe page lays them out, with its formatting (`inflectIngredient`,
- * `timeStats`, `Markdown`). It is a picture of the recipe and nothing in it
+ * `timeStats`, `StepWords`). It is a picture of the recipe and nothing in it
  * does anything: the page's own rows tick and start timers, which would
  * write to this device and the server for a recipe that does not exist yet,
  * so the preview draws its lines rather than borrowing those.
@@ -127,9 +129,11 @@ export function DraftPreview({ draft, image }: DraftPreviewProps) {
             </section>
             <section className="flex flex-col gap-4" aria-label="Method">
               <SectionTitle as="h3">Method</SectionTitle>
+              <MethodLead recipe={recipe} />
               {recipe.parts.map((part) => (
                 <PreviewSteps key={part.id} part={part} ingredients={recipe.parts.flatMap((each) => each.ingredients)} />
               ))}
+              <Keeping lines={recipe.keeping} plain />
             </section>
           </div>
         )}
@@ -234,7 +238,7 @@ function PreviewStep({ step, position, ingredients }: { step: Step; position: nu
           </Muted>
         )}
         {photo !== null && <img src={photo} alt="" className="max-h-48 w-full rounded-md object-cover" />}
-        {step.text.trim() !== "" && <Markdown source={step.text} className="max-w-[65ch]" />}
+        {step.text.trim() !== "" && <StepWords step={step} className="max-w-[65ch]" />}
         {step.summary.trim() !== "" && (
           <Muted as="p" className="text-sm">
             {step.summary}

@@ -86,11 +86,11 @@ export function adjustedIngredient(ingredient: Ingredient, adjustment: Adjustmen
   };
 }
 
-/** One step as tonight has it. A tip joins the step's supporting line. */
+/** One step as tonight has it. New words are the step's words, so the form that printed the old ones goes. A tip joins the step's supporting line. */
 export function adjustedStep(step: Step, adjustments: readonly Adjustment[]): Step {
   let next = step;
   for (const adjustment of adjustments) {
-    if (adjustment.kind === "step" && adjustment.stepId === step.id) next = { ...next, text: adjustment.text };
+    if (adjustment.kind === "step" && adjustment.stepId === step.id) next = { ...next, text: adjustment.text, actions: null };
     if (adjustment.kind === "tip" && adjustment.stepId === step.id)
       next = { ...next, summary: [next.summary.trim(), adjustment.tip].filter(Boolean).join(" ") };
   }

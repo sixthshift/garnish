@@ -6,11 +6,13 @@ import { stepImageUrl } from "../../../../lib/images";
 import { chipTimerId } from "../../../../lib/timers";
 import { useStepTick } from "../../../../lib/useTicks";
 import { useTimers } from "../../../../lib/useTimers";
+import { stepLines } from "../../form";
 import { durationsIn, type Ingredient, type Step } from "../../recipe";
 import { timerAgainNote, useCooking } from "../cooking/CookingContext";
 import { TonightMark } from "../cooking/TonightMark";
 import { IngredientRow } from "./IngredientRow";
 import { LIT, useStepLink } from "./StepLinks";
+import { StepWords } from "./StepWords";
 import { TimerChip } from "./TimerChip";
 import { useQuickEditStep } from "./useQuickEdit";
 
@@ -41,6 +43,12 @@ export function StepCard({ recipeId, step, position, ingredients = [], partId }:
   // tick; that is exactly when a running chip has to repaint.
   const { start, pause, resume, find } = useTimers(recipeId);
   const rows = useMemo(() => linkedIngredients(step, ingredients), [step, ingredients]);
+  // What a timer calls the step: its words, without the bullets a form prints.
+  const words = step.actions
+    ? stepLines(step.actions)
+        .map((line) => line.text)
+        .join(" ")
+    : step.text;
   const durations = useMemo(() => stepDurations(step.text), [step.text]);
   // The step's photo, above its text. A ticked step
   // collapses to one line, so its photo goes with the rest of the detail.
@@ -118,7 +126,7 @@ export function StepCard({ recipeId, step, position, ingredients = [], partId }:
                     {label}
                   </span>
                 )}
-                <Markdown source={step.text} className={cn(done && "line-clamp-1")} />
+                <StepWords step={step} collapsed={done} />
                 {mark !== undefined && !done && <TonightMark mark={mark} />}
               </button>
               {/* The supporting line is not an instruction — recovery, reassurance,
@@ -147,8 +155,8 @@ export function StepCard({ recipeId, step, position, ingredients = [], partId }:
                     // The strip and the notification at zero name the step, not the duration.
                     onStart={(seconds, matched) => {
                       // Run again once done, while cooking: evidence the step's time is short, kept for the review.
-                      if (timer?.done) cooking?.noteTimer?.(timerAgainNote(position, duration.text, step.text));
-                      start({ id, label: step.text.trim() || matched, seconds });
+                      if (timer?.done) cooking?.noteTimer?.(timerAgainNote(position, duration.text, words));
+                      start({ id, label: words.trim() || matched, seconds });
                     }}
                     onPause={() => pause(id)}
                     onResume={() => resume(id)}

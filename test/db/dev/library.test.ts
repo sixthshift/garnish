@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { expect, test } from "vitest";
 import { DEV_PHOTOS_DIR } from "../../../src/db/dev/apply";
 import { DEV_LIBRARY, DEV_PLAN } from "../../../src/db/dev/library";
-import { recipeInputSchema } from "../../../src/domain/recipes/recipe";
+import { startAhead } from "../../../src/domain/recipes/form";
+import { printedWords, recipeInputSchema } from "../../../src/domain/recipes/recipe";
 import { slugify } from "../../../src/lib/names";
 
 const parsed = DEV_LIBRARY.map((r) => ({ dev: r, doc: recipeInputSchema.parse(r.input) }));
@@ -19,7 +20,8 @@ test("twenty valid recipes with distinct names, slugs and ids", () => {
 
 test("every step reads as the house style wants", () => {
   for (const { doc } of parsed) {
-    const steps = doc.parts.flatMap((p) => p.steps);
+    // As read: a step kept as a form is what its actions print.
+    const steps = doc.parts.flatMap((p) => p.steps).map(printedWords);
     for (const step of steps) {
       expect(step.title, `${doc.name}: ${step.text}`).not.toBe("");
       expect(`${step.text} ${step.summary}`, `${doc.name}: ${step.title}`).not.toMatch(/\d-\d| - |\bhrs\b|\bmins\b|°F/);
@@ -71,6 +73,25 @@ test("between them they use every feature a recipe has", () => {
   expect(alternatives.some((a) => a.basisQuantity !== null && a.items.length > 1)).toBe(true);
   expect(parsed.some(({ doc }) => doc.yieldUnit !== null)).toBe(true);
   expect(parsed.some(({ dev }) => (dev.stepImages?.length ?? 0) > 0)).toBe(true);
+});
+
+test("some recipes are kept as a form, a step or two of them still in words, with a wait to start ahead of and a warning", () => {
+  const formed = parsed.map(({ doc }) => doc).filter((doc) => doc.parts.some((p) => p.steps.some((s) => s.actions !== null)));
+  expect(formed.length).toBeGreaterThanOrEqual(2);
+  for (const doc of formed) {
+    const steps = doc.parts.flatMap((p) => p.steps);
+    expect(startAhead(steps), doc.name).not.toBeNull();
+    expect(
+      steps.some((s) => s.actions === null && s.text !== ""),
+      doc.name
+    ).toBe(true);
+    expect(
+      steps.flatMap((s) => s.actions ?? []).some((a) => a.notes.some((note) => note.kind === "warning")),
+      doc.name
+    ).toBe(true);
+    expect(doc.equipment, doc.name).not.toEqual([]);
+  }
+  expect(formed.some((doc) => doc.keeping.length > 0)).toBe(true);
 });
 
 test("every photo the library names is on disk, and credited", () => {

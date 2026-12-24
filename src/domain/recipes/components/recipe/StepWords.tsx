@@ -1,0 +1,43 @@
+import { cn } from "@sixthshift/design-system/utils";
+import { WarningIcon } from "../../../../components/ui/icons";
+import { InlineMarkdown, Markdown } from "../../../../components/ui/Markdown";
+import { stepLines } from "../../form";
+import type { Step } from "../../recipe";
+
+/**
+ * What a step says to do, on the page and in the editor's preview. A step with
+ * a form is drawn from its actions, a line each, so a warning is known for one
+ * rather than guessed from bold; a step in words is its markdown. `collapsed`
+ * is one line of it, for a step that is done.
+ */
+export function StepWords({ step, collapsed = false, className }: { step: Pick<Step, "text" | "actions">; collapsed?: boolean; className?: string }) {
+  const lines = stepLines(step.actions ?? []);
+  if (lines.length === 0) return <Markdown source={step.text} className={cn(className, collapsed && "line-clamp-1")} />;
+  if (collapsed) {
+    return (
+      <p className={cn(className, "line-clamp-1")} data-testid="step-lines">
+        <InlineMarkdown source={lines[0]!.text} />
+      </p>
+    );
+  }
+  return (
+    <ul className={cn("flex list-disc flex-col gap-1.5 pl-5", className)} data-testid="step-lines">
+      {lines.map((line, index) =>
+        line.kind === "warning" ? (
+          // The mark stands where the bullet would, so the line is a warning without its colour too.
+          // biome-ignore lint/suspicious/noArrayIndexKey: printed lines are positional and carry no id; all are drawn again when the actions change.
+          <li key={index} className="relative list-none font-medium text-fg-warning" data-line="warning">
+            <WarningIcon size={14} className="absolute top-[0.3em] -left-5" />
+            <span className="sr-only">Warning: </span>
+            <InlineMarkdown source={line.text} />
+          </li>
+        ) : (
+          // biome-ignore lint/suspicious/noArrayIndexKey: as above.
+          <li key={index} data-line="action">
+            <InlineMarkdown source={line.text} />
+          </li>
+        )
+      )}
+    </ul>
+  );
+}

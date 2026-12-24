@@ -18,6 +18,7 @@ import {
 } from "../../../../src/domain/recipes/cooking";
 import type { Recipe } from "../../../../src/domain/recipes/recipe";
 import type { Food, Unit } from "../../../../src/domain/recipes/reference";
+import { action } from "../form/fixtures";
 
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const food = (n: number, name: string): Food => ({
@@ -93,6 +94,15 @@ describe("tonight on the page", () => {
     expect(tonight.parts[0]!.steps[1]!.text).toBe("Slow cook 3 hrs.");
     expect(tonight.parts[0]!.steps[0]!.summary).toBe("Sear in two batches.");
     expect(recipe.parts[0]!.ingredients[0]!.food!.name).toBe("celery");
+  });
+
+  test("a step with a form is in tonight's words once they change, and keeps its form under a tip", () => {
+    const recipe = ragu();
+    const steps = recipe.parts[0]!.steps.map((step) => ({ ...step, actions: [action({ say: step.text })] }));
+    const formed = { ...recipe, parts: [{ ...recipe.parts[0]!, steps }] };
+    const [sear, slow] = withAdjustments(formed, [longer, tip]).parts[0]!.steps;
+    expect(slow).toMatchObject({ text: "Slow cook 3 hrs.", actions: null });
+    expect(sear).toMatchObject({ summary: "Sear in two batches.", actions: steps[0]!.actions });
   });
 
   test("a swap with a unit draws it; a left-out line is unchanged and marked", () => {

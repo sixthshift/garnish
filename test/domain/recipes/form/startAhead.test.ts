@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { startAhead } from "../../../../src/domain/recipes/form";
-import { leastMinutes } from "../../../../src/domain/recipes/form/startAhead";
+import { leastMinutes, mostMinutes } from "../../../../src/domain/recipes/form/startAhead";
 import { action, FORMS } from "./fixtures";
 
 describe("leastMinutes", () => {
@@ -25,6 +25,25 @@ describe("leastMinutes", () => {
   });
 });
 
+describe("mostMinutes", () => {
+  test.each([
+    ["12 to 18 hours", 1080],
+    ["30 minutes to 1 hour", 60],
+    ["45 to 60 minutes", 60],
+    ["1 to 1 1/2 hours", 90],
+    ["two to three hours", 180],
+    ["half an hour to an hour", 60],
+    ["at least 2 hours, up to 3 days", 4320],
+    ["1 hr 30 mins", 90],
+    ["an hour or so", 60],
+    ["overnight", 480],
+    ["30 minutes", 30],
+    ["", 0],
+  ])("%s is %i", (time, minutes) => {
+    expect(mostMinutes(time)).toBe(minutes);
+  });
+});
+
 describe("startAhead", () => {
   const wait = (time: string, fields = {}) => action({ say: "Chill the dough", wait: "hands-off", time, ...fields });
 
@@ -35,9 +54,19 @@ describe("startAhead", () => {
     expect(startAhead(FORMS.caramel)).toBeNull(); // it cools, but the author gave no time
   });
 
-  test("30 minutes is long enough, 29 is not", () => {
-    expect(startAhead([{ actions: [wait("30 minutes")] }])).toBe("Start ahead: chill the dough, 30 minutes.");
-    expect(startAhead([{ actions: [wait("29 minutes")] }])).toBeNull();
+  test("a wait that may take an hour is long enough, one that cannot is not", () => {
+    expect(startAhead([{ actions: [wait("1 hour")] }])).toBe("Start ahead: chill the dough, 1 hour.");
+    expect(startAhead([{ actions: [wait("30 minutes to 1 hour")] }])).toBe("Start ahead: chill the dough, 30 minutes to 1 hour.");
+    expect(startAhead([{ actions: [wait("45 to 60 minutes")] }])).toBe("Start ahead: chill the dough, 45–60 minutes.");
+    expect(startAhead([{ actions: [wait("30 minutes")] }])).toBeNull();
+    expect(startAhead([{ actions: [wait("45 to 55 minutes")] }])).toBeNull();
+  });
+
+  test("the longest is the one that asks for most at the least, and a limit alone asks for nothing", () => {
+    expect(startAhead([{ actions: [wait("30 minutes to 3 hours"), wait("1 to 2 hours", { say: "Prove the loaf" })] }])).toBe(
+      "Start ahead: prove the loaf, 1–2 hours."
+    );
+    expect(startAhead([{ actions: [wait("up to 3 days")] }])).toBeNull();
   });
 
   test("only a wait the cook can walk away from counts", () => {

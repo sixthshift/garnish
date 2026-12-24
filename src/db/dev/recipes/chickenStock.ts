@@ -1,4 +1,4 @@
-import { cook, type DevRecipe, fixedId, ing, step, tag, unit } from "../build";
+import { act, cook, type DevRecipe, fixedId, formStep, ing, step, tag, unit } from "../build";
 
 const STOCK = {
   recipe: fixedId("chicken-stock"),
@@ -31,6 +31,8 @@ const input: DevRecipe["input"] = {
   favourite: false,
   facets: { course: ["stock"], diet: ["gluten-free", "dairy-free"], mainIngredient: ["chicken"], method: ["stovetop", "pressure-cooker"] },
   tags: [tag("Basics"), tag("Freezer")],
+  equipment: ["a large stockpot", "a fine sieve"],
+  keeping: ["Makes about 2 litres.", "Keeps 4 days in the fridge or 6 months frozen."],
   notes: [
     {
       title: "Why wings",
@@ -51,13 +53,17 @@ const input: DevRecipe["input"] = {
         ing(STOCK.water, 3, "litre", "water", { note: "cold" }),
       ],
       steps: [
-        step(
-          STOCK.blanch,
-          "Blanch the wings",
-          "Put the chicken wings in a large stockpot, cover with cold water and bring to the boil. Drain, then rinse the wings and the pot.",
-          "Blanching lifts off the grey scum that clouds a stock. Skip it if clarity does not matter, and skim more often instead.",
-          [STOCK.wings]
-        ),
+        formStep(STOCK.blanch, "Blanch the wings", [
+          act("Put the chicken wings in the stockpot and cover them with cold water", { uses: [STOCK.wings] }),
+          act("Bring the water to the boil"),
+          act("Drain the wings, then rinse them and the pot", {
+            notes: [
+              { kind: "reason", text: "Blanching lifts off the grey scum that clouds a stock." },
+              { kind: "alternative", text: "Skip it if clarity does not matter, and skim more often instead." },
+            ],
+          }),
+        ]),
+        // Left in words on purpose: a method may mix the two.
         step(
           STOCK.start,
           "Start the stock",
@@ -65,20 +71,30 @@ const input: DevRecipe["input"] = {
           "Cold water and a slow start draw more out of the bones than a fast boil.",
           [STOCK.wings, STOCK.onion, STOCK.carrot, STOCK.celery, STOCK.peppercorns, STOCK.bay, STOCK.thyme, STOCK.water]
         ),
-        step(
-          STOCK.simmer,
-          "Simmer gently",
-          "Simmer uncovered, skimming now and then, until the stock tastes rich and the meat falls from the wings, 3–4 hours. Top up with boiling water if the wings poke out.",
-          "Keep it below a boil: bubbles that break hard emulsify the fat and turn the stock cloudy. In a pressure cooker, 1½ hours at high pressure does the same work.",
-          []
-        ),
-        step(
-          STOCK.strain,
-          "Strain and chill",
-          "Strain the stock through a fine sieve into a large bowl and discard the solids. Cool, refrigerate overnight, then lift off the fat.",
-          "It sets to a jelly when cold; that is the gelatine, and the sign of a good stock. Keeps 4 days in the fridge or 6 months frozen.",
-          []
-        ),
+        formStep(STOCK.simmer, "Simmer gently", [
+          act("Simmer the stock", {
+            heat: "low",
+            during: "uncovered, skimming now and then",
+            until: "it tastes rich and the meat falls from the wings",
+            time: "3 to 4 hours",
+            wait: "active",
+            notes: [
+              { kind: "warning", text: "Do not let it boil: bubbles that break hard emulsify the fat and turn the stock cloudy." },
+              { kind: "alternative", text: "In a pressure cooker, 1½ hours at high pressure does the same work." },
+            ],
+          }),
+          act("top up with boiling water", { when: "If the wings poke out" }),
+        ]),
+        formStep(STOCK.strain, "Strain and chill", [
+          act("Strain the stock through the sieve into a large bowl and discard the solids"),
+          act("Cool the stock"),
+          act("Refrigerate the stock", {
+            time: "overnight",
+            wait: "hands-off",
+            notes: [{ kind: "expect", text: "It sets to a jelly when cold; that is the gelatine, and the sign of a good stock." }],
+          }),
+          act("Lift off the fat"),
+        ]),
       ],
     },
   ],

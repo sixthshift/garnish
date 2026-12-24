@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import type { stepActionSchema } from "../../domain/recipes/form";
 import type { alternativeSchema, ingredientInputSchema, RecipeInput } from "../../domain/recipes/recipe";
 import { foodRef, unitRef } from "./references";
 
@@ -85,6 +86,19 @@ export function item(foodName: string, quantity: number | null = null, unitName:
 /** A labelled step with its supporting line ('' for none) and the rows of its own part it uses. */
 export function step(id: string, title: string, text: string, summary: string, ingredientIds: string[] = []) {
   return { id, title, text, summary, ingredientIds, image: null };
+}
+
+type Act = z.input<typeof stepActionSchema>;
+
+/** One action of a step's form: the clause, and only the fields the recipe says. `uses` names whole rows. */
+export function act(say: string, { uses = [], ...fields }: Omit<Partial<Act>, "say" | "uses"> & { uses?: string[] } = {}): Act {
+  return { say, ...fields, uses: uses.map((ingredientId) => ({ ingredientId })) };
+}
+
+/** A labelled step kept as a form (`src/domain/recipes/form/`): its words are printed from the actions, and it links the rows they use. */
+export function formStep(id: string, title: string, actions: Act[]) {
+  const ingredientIds = [...new Set(actions.flatMap((action) => (action.uses ?? []).map((use) => use.ingredientId)))];
+  return { id, title, text: "", summary: "", ingredientIds, image: null, actions };
 }
 
 /** A "made this", `daysAgo` days before the seed runs. */

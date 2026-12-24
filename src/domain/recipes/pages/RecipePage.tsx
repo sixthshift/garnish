@@ -29,7 +29,9 @@ import { CookBar } from "../components/mobile/CookBar";
 import { PhoneRecipe } from "../components/mobile/PhoneRecipe";
 import { IngredientList, PartIngredients } from "../components/recipe/IngredientList";
 import { IngredientModeToggle } from "../components/recipe/IngredientModeToggle";
+import { Keeping } from "../components/recipe/Keeping";
 import { MadeThisButton } from "../components/recipe/MadeThisButton";
+import { MethodLead } from "../components/recipe/MethodLead";
 import { PartSteps } from "../components/recipe/PartSteps";
 import { IngredientsToolbar, QuickEditProvider } from "../components/recipe/QuickEditContext";
 import { RecipeActions } from "../components/recipe/RecipeActions";
@@ -187,7 +189,16 @@ export function RecipePage() {
 
   // Every row of the recipe: a step may link another part's.
   const rows = recipe.parts.flatMap((part) => part.ingredients);
-  const steps = recipe.parts.map((part) => <PartSteps key={part.id} part={part} recipeId={recipe.id} ingredients={rows} />);
+  // The method, read or cooked from: what to know first, the steps, and how it keeps.
+  const method = (
+    <>
+      <MethodLead recipe={recipe} />
+      {recipe.parts.map((part) => (
+        <PartSteps key={part.id} part={part} recipeId={recipe.id} ingredients={rows} />
+      ))}
+      <Keeping lines={recipe.keeping} />
+    </>
+  );
 
   // Notes after the method: a cook opens the page for what to get out and
   // what to do, and "Make ahead" or "Why it works" is read once that is in
@@ -255,7 +266,7 @@ export function RecipePage() {
         method={
           <>
             {stale}
-            {steps}
+            {method}
             {notes}
           </>
         }
@@ -285,7 +296,7 @@ export function RecipePage() {
         method={
           <>
             {stale}
-            {steps}
+            {method}
           </>
         }
         after={notes}
@@ -315,7 +326,7 @@ export function RecipePage() {
         ingredients={ingredients}
         method={
           <>
-            {steps}
+            {method}
             {madeThis}
           </>
         }
@@ -340,7 +351,7 @@ export function RecipePage() {
         ingredients={ingredients}
         method={
           <>
-            {steps}
+            {method}
             {madeThis}
           </>
         }

@@ -3,7 +3,7 @@
 import { cn } from "@sixthshift/design-system/utils";
 import { Fragment } from "react";
 import type { Block, Inline } from "../../lib/markdown";
-import { parseMarkdown } from "../../lib/markdown";
+import { parseInline, parseMarkdown } from "../../lib/markdown";
 
 function InlineNodes({ nodes }: { nodes: Inline[] }) {
   return (
@@ -25,6 +25,11 @@ function InlineNodes({ nodes }: { nodes: Inline[] }) {
       })}
     </>
   );
+}
+
+/** One line of `source`: its bold and italics alone, for a caller that lays out the lines itself. */
+export function InlineMarkdown({ source }: { source: string }) {
+  return <InlineNodes nodes={parseInline(source)} />;
 }
 
 function BlockNode({ block }: { block: Block }) {

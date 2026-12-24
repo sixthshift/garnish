@@ -60,21 +60,26 @@ function printAction(action: StepAction): string {
   return sentence(line);
 }
 
+/** One line of a step: an action, or a warning about the action before it. */
+export type StepLine = { kind: "action" | "warning"; text: string };
+
+/** The step's lines in order, one an action and each warning a line of its own after the action it is about. Pure. */
+export function stepLines(actions: readonly StepAction[]): StepLine[] {
+  return actions.flatMap((action) => [
+    { kind: "action" as const, text: printAction(action) },
+    ...action.notes
+      .filter((note) => note.kind === "warning")
+      // A warning is emphasised throughout, so bold of its own would end it early.
+      .map((note) => ({ kind: "warning" as const, text: sentence(note.text.replaceAll("**", "")) })),
+  ]);
+}
+
 /**
- * The step's text and supporting line. The text is a bullet list, one line an
- * action, each warning a bold line of its own after the action it is about;
- * the supporting line is every other note, in order. Pure.
+ * The step's text and supporting line. The text is `stepLines` as a bullet
+ * list, a warning in bold; the supporting line is every other note, in order. Pure.
  */
 export function printStep(actions: readonly StepAction[]): { text: string; summary: string } {
-  const lines: string[] = [];
-  const support: string[] = [];
-  for (const action of actions) {
-    lines.push(`- ${printAction(action)}`);
-    for (const note of action.notes) {
-      // A warning is bold throughout, so bold of its own would end it early.
-      if (note.kind === "warning") lines.push(`- **${sentence(note.text.replaceAll("**", ""))}**`);
-      else support.push(sentence(note.text));
-    }
-  }
-  return { text: lines.join("\n"), summary: support.join(" ") };
+  const lines = stepLines(actions).map(({ kind, text }) => (kind === "warning" ? `- **${text}**` : `- ${text}`));
+  const support = actions.flatMap((action) => action.notes).filter((note) => note.kind !== "warning");
+  return { text: lines.join("\n"), summary: support.map((note) => sentence(note.text)).join(" ") };
 }
