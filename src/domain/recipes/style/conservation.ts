@@ -2,11 +2,24 @@
 
 /**
  * A condition as the check reads it: the marker it is compared on, the
- * author's words for the report to show, the clause that is its own, and what
- * it was said in. `brief` is one from a summary of the method the author gives
- * in full as well.
+ * author's words for the report to show, the clause that is its own, and the
+ * sentence it was said in, with what stands `before` the marker in it and what
+ * comes `after` the clause, and the sentence `earlier` and the text `later`.
+ * `setOff` is a clause a comma ends. `brief` is one from a summary of the
+ * method the author gives in full as well.
  */
-export type Condition = { marker: string; phrase: string; clause: string; sentence: string; brief: boolean };
+export type Condition = {
+  marker: string;
+  phrase: string;
+  clause: string;
+  sentence: string;
+  before: string;
+  after: string;
+  earlier: string;
+  later: string;
+  setOff: boolean;
+  brief: boolean;
+};
 
 /**
  * The words that open a clause deciding whether, or how long, something is
@@ -32,7 +45,7 @@ const PHRASE_WORDS = 6;
 const MARKER = new RegExp(String.raw`(?<![\p{L}])(${MARKERS.join("|")})(?![\p{L}])`, "giu");
 
 /** A text's sentences, a line of a list being one. */
-function sentencesOf(text: string): string[] {
+export function sentencesOf(text: string): string[] {
   return text.split(/(?<=[.!?])\s+|\n+/u).filter((sentence) => sentence.trim() !== "");
 }
 
@@ -48,20 +61,28 @@ const SET_OFF = /(?:^[\s\-*]*|[,;:(–—]\s*)$/u;
  */
 export function conditionsOf(prose: readonly string[], brief = false): Condition[] {
   const found: Condition[] = [];
-  for (const text of prose) {
+  for (const [t, text] of prose.entries()) {
     const sentences = sentencesOf(text);
     for (const [s, sentence] of sentences.entries()) {
       for (const match of sentence.matchAll(MARKER)) {
         const marker = match[1]!.toLowerCase().replace(/\s+/gu, " ");
-        const rest = sentence.slice(match.index + match[0].length).split(/[.;:)]/u)[0]!;
+        const following = sentence.slice(match.index + match[0].length);
+        const rest = following.split(/[.;:)]/u)[0]!;
+        const ended = following.search(/[,;:)]|\bthen\b/iu);
+        // "Stir. Otherwise, it may burn" is about the sentence before.
+        const before = marker === "otherwise" && match.index === 0 ? (sentences[s - 1] ?? "") : sentence.slice(0, match.index);
         const clause = rest.trim().split(/\s+/u).slice(0, PHRASE_WORDS).join(" ");
         const setOff = marker !== "otherwise" && SET_OFF.test(sentence.slice(0, match.index));
         found.push({
           marker,
           phrase: clause === "" ? marker : `${marker} ${clause}`,
           clause: (setOff ? rest.split(",")[0]! : rest).trim(),
-          // "Stir. Otherwise, it may burn" is about the sentence before.
-          sentence: marker === "otherwise" && match.index === 0 && s > 0 ? `${sentences[s - 1]} ${sentence}` : sentence,
+          sentence,
+          before,
+          after: ended === -1 ? "" : following.slice(ended),
+          earlier: sentences[s - 1] ?? "",
+          later: [...sentences.slice(s + 1), ...prose.slice(t + 1)].join("\n"),
+          setOff,
           brief,
         });
       }
@@ -103,8 +124,36 @@ function claimed(from: readonly Condition[], to: readonly Condition[], fits: (fr
   return { froms, tos };
 }
 
-/** The markers that name a moment, any of which says what another does when the clause is the same: "once thickened" is "until it thickens". Never "if", which is whether and not when. */
-const MOMENTS: ReadonlySet<string> = new Set(["until", "or until", "once", "when", "as soon as"]);
+/** The markers that say when to start, any of which says what another does over the same clause: "once thickened" is "when it thickens". Never "if", which is whether and not when. */
+const STARTS: ReadonlySet<string> = new Set(["once", "when", "as soon as"]);
+
+/** Words an instruction may open with before the one that says what to do. */
+const LEADING = new Set("abbreviated keep make sure remember continue careful carefully please".split(" "));
+
+/** The words of an instruction, the first being what is done: "gently stir the custard" is stir and custard. */
+function instructionWords(text: string): string[] {
+  return contentWordsOf([text])
+    .filter((word) => !LEADING.has(word.text) && !/ly$|[’'](?:t|re|ll|ve)$/u.test(word.text))
+    .map((word) => word.key);
+}
+
+const keysOf = (text: string) => new Set(contentWordsOf([text]).map((word) => word.key));
+
+/** The instruction a condition hangs on: "cover the pasta" of "once the water boils, cover the pasta" and of "cover the pasta once the water boils". */
+const instructionOf = ({ setOff, before, after }: Condition) => (setOff && instructionWords(after).length > 0 ? after : before);
+
+/**
+ * Whether an "until" says a start: "toss until it thickens. Serve." for "once
+ * thickened, serve". "Until" says when to stop, so it carries a start only when
+ * what was to start is said after it, and is not what it stops: "cover the
+ * pasta until the water boils" is not "cover the pasta once the water boils".
+ * A start never carries an "until".
+ */
+function startsAfter(original: Condition, until: Condition): boolean {
+  const [action] = instructionWords(instructionOf(original));
+  if (action === undefined || until.marker !== "until" || !STARTS.has(original.marker)) return false;
+  return !keysOf(until.before).has(action) && keysOf(`${until.after}\n${until.later}`).has(action);
+}
 
 /** Whether `text` has every content word of `clause`, which has some. */
 function saysAll(text: string, clause: string): boolean {
@@ -116,34 +165,77 @@ function saysAll(text: string, clause: string): boolean {
 /** Whether a rewritten condition carries an original one by its marker, as any wording of it does. */
 const marks = (original: Condition, rewritten: Condition) => answers(original.marker, rewritten.marker);
 
-/** Whether a rewritten condition says an original one: the same marker or another word for the same moment, over every content word of the clause. An "or until" is a second stopping point, so it says no other. */
+/** Whether a rewritten condition says an original one: the same marker, another word for the same start, or an until that ends at it (`startsAfter`), over every content word of the clause. */
 function says(original: Condition, rewritten: Condition): boolean {
-  const moment = MOMENTS.has(original.marker) && MOMENTS.has(rewritten.marker) && rewritten.marker !== "or until";
-  return (marks(original, rewritten) || moment) && saysAll(rewritten.clause, original.clause);
+  const start = STARTS.has(original.marker) && STARTS.has(rewritten.marker);
+  return (marks(original, rewritten) || start || startsAfter(original, rewritten)) && saysAll(rewritten.clause, original.clause);
+}
+
+/** What a condition is about: the things its instruction is done to, cut before where and how ("fry the eggplant | in a wok"). Its sentence's, else the sentence before's. */
+function subjectOf(condition: Condition): Set<string> {
+  const things = (text: string) => instructionWords(text.replace(/(?<=\p{L}\s+)(?:in|on|over|with|into|to|at|for)\b.*/iu, "")).slice(1);
+  const own = things(condition.before.trim() === "" ? condition.after : condition.before);
+  return new Set(own.length > 0 ? own : things(condition.earlier));
+}
+
+/**
+ * Whether the author's full method says a condition of the summary: the same
+ * clause at any moment, since both are the author's own, about the same thing.
+ * "Fry the onion until soft" does not say the summary's "fry eggplant until soft".
+ */
+function saidInFull(brief: Condition, full: Condition): boolean {
+  const moment = (marker: string) => STARTS.has(marker) || marker === "until" || marker === "or until";
+  if (brief.marker !== full.marker && !(moment(brief.marker) && moment(full.marker))) return false;
+  const subject = subjectOf(brief);
+  const about = keysOf([full.before, full.setOff ? full.after : "", subjectOf(full).size === 0 ? full.earlier : ""].join(" "));
+  return saysAll(full.clause, brief.clause) && (subject.size === 0 || [...subject].some((word) => about.has(word)));
 }
 
 /** "If you're using the paste" and "if using the paste", with what is used. */
 const USING = /^(?:you(?:[’']re| are|[’']ll| will)?\s+)?(?:use|using)\s+(.+)$/iu;
 
+/** "With the paste, add the salt": what is used, opening its sentence and set off, and what is done then. */
+const GIVEN = /^[\s\-*]*(?:with|for)\s+([^,;:]+),\s*(.+)$/iu;
+
+/** Whether an instruction says not to. */
+export const NEGATED = /\b(?:not|never|no|avoid|without)\b|n[’']t\b/iu;
+
+/** Whether `said` gives the author's instruction: what is done, more than half of its words, and to do it or not to as the author has it. */
+function sameInstruction(original: string, said: string): boolean {
+  const wanted = instructionWords(original);
+  const has = keysOf(said);
+  return (
+    wanted.length > 0 &&
+    has.has(wanted[0]!) &&
+    wanted.filter((word) => has.has(word)).length * 2 > wanted.length &&
+    NEGATED.test(original) === NEGATED.test(said)
+  );
+}
+
 /**
  * Whether a sentence of the rewrite says a condition with a joining word that
- * is no marker: "otherwise, it may burn" as "or it may burn", and "if you're
- * using the paste, …" as "with the paste, …". Every content word of the clause
- * must follow that word, and the sentence must be about the same thing: it has
- * at least half of the other content words of the author's.
+ * is no marker, over the same instruction (`sameInstruction`).
+ *
+ * "Otherwise, it may burn" may be "or it may burn" or "as it may burn", with
+ * every content word of the clause after that word and the instruction before it. "If you're using the
+ * paste, …" may be "With the paste, …" or "For the paste, …" where that still
+ * reads as a condition: it opens the sentence, a comma ends it, and it names
+ * what is used and nothing else. "Fill a bowl with the beans" is an instruction.
  */
-function saidPlainly({ marker, clause, sentence }: Condition, said: readonly string[]): boolean {
+function saidPlainly(condition: Condition, said: readonly string[]): boolean {
+  const { marker, clause } = condition;
+  const sentences = said.flatMap(sentencesOf);
+  if (marker === "otherwise")
+    return sentences.some((sentence) =>
+      [...sentence.matchAll(/\b(?:or|as|because)\b(?! until\b)/giu)].some(
+        (join) => saysAll(sentence.slice(join.index), clause) && sameInstruction(condition.before, sentence.slice(0, join.index))
+      )
+    );
   const used = marker === "if" ? USING.exec(clause)?.[1] : undefined;
-  if (marker !== "otherwise" && used === undefined) return false;
-  const wanted = used ?? clause;
-  const joined = used === undefined ? /\bor\b(?! until\b)(.*)/iu : /\b(?:with|for)\b([^,;]*)/iu;
-  const own = new Set(contentWordsOf([clause]).map((word) => word.key));
-  const others = contentWordsOf([sentence]).filter((word) => !own.has(word.key) && word.key !== marker);
-  return said.flatMap(sentencesOf).some((candidate) => {
-    const after = joined.exec(candidate)?.[1];
-    if (after === undefined || !saysAll(after, wanted)) return false;
-    const has = new Set(contentWordsOf([candidate]).map((word) => word.key));
-    return others.filter((word) => has.has(word.key)).length * 2 >= others.length;
+  if (used === undefined) return false;
+  return sentences.some((sentence) => {
+    const [, given, then] = GIVEN.exec(sentence) ?? [];
+    return given !== undefined && saysAll(given, used) && saysAll(used, given) && sameInstruction(instructionOf(condition), then!);
   });
 }
 
@@ -162,8 +254,9 @@ function saidPlainly({ marker, clause, sentence }: Condition, said: readonly str
  * One left over may still be there under another marker for the same moment,
  * itself unclaimed (`says`), or with a joining word that is no marker, in
  * `said`, the rewrite's prose (`saidPlainly`). A `brief` one, from the author's
- * summary of the method, may be said by a condition that the full method's has
- * claimed: the author said it twice, and the form says it once. Where the
+ * summary of the method, is kept where the full method says it of the same
+ * thing (`saidInFull`) and that was kept: the author said it twice, and the form
+ * says it once. Where the
  * summary alone says it, it claims the words that are its own first, so that
  * they cannot stand for a cue the method lost. Pure.
  */
@@ -186,9 +279,40 @@ export function missingConditions(original: readonly Condition[], restyled: read
     claim(conditions, marks);
     claim(conditions, says);
   }
+  const kept = (condition: Condition) => carried.has(condition) || saidPlainly(condition, said);
   return original.flatMap((condition) => {
-    const kept = carried.has(condition) || saidPlainly(condition, said) || (condition.brief && restyled.some((rewritten) => says(condition, rewritten)));
-    return kept ? [] : [condition.phrase];
+    const twice = condition.brief && full.some((other) => saidInFull(condition, other) && kept(other));
+    return kept(condition) || twice ? [] : [condition.phrase];
+  });
+}
+
+/** "Do not boil the custard", with what not to do. */
+const PROHIBITS = /^[\s\-*]*((?:please\s+)?(?:do not|don[’']t|never)\s+([^,;:(–—]+))/iu;
+
+/**
+ * The author's "do not"s the rewrite turned into a "do", as the author wrote
+ * them: "do not boil the custard" is lost to "boil the custard". Only a plain
+ * reversal, the same thing done to all the same things and nowhere forbidden,
+ * and only where the author never says to do it as well: a "do not" merely left
+ * out is not found. Pure.
+ */
+export function reversedInstructions(original: readonly string[], restyled: readonly string[]): string[] {
+  const before = original.flatMap(sentencesOf);
+  const after = restyled.flatMap(sentencesOf);
+  return before.flatMap((sentence) => {
+    const [, phrase, forbidden] = PROHIBITS.exec(sentence) ?? [];
+    const words = instructionWords(forbidden ?? "");
+    if (phrase === undefined || words.length < 2) return [];
+    const tells = (said: string) => !NEGATED.test(said) && instructionWords(said)[0] === words[0] && words.every((word) => keysOf(said).has(word));
+    const forbids = (said: string) => NEGATED.test(said) && keysOf(said).has(words[0]!);
+    return after.some(tells) && !after.some(forbids) && !before.some(tells)
+      ? [
+          phrase
+            .trim()
+            .replace(/[.!]+$/u, "")
+            .toLowerCase(),
+        ]
+      : [];
   });
 }
 
@@ -288,6 +412,8 @@ function fold(word: string): string {
   else if (stem.length > STEM && stem.endsWith("s") && !NOT_PLURAL.test(stem)) stem = stem.slice(0, -1);
   if (stem.length > STEM + 3 && stem.endsWith("ing")) stem = stem.slice(0, -3);
   else if (stem.length > STEM + 2 && stem.endsWith("ed")) stem = stem.slice(0, -2);
+  // "stirring" and "chopped" double the last letter; "grilled" and "tossed" never lost one.
+  if (stem.length < word.length) stem = stem.replace(/([bdgkmnprt])\1$/u, "$1");
   // A silent e goes last so the stem of "marbled" answers "marble", which
   // stripping "ed" alone leaves as "marbl".
   if (stem.length > STEM && stem.endsWith("e")) stem = stem.slice(0, -1);

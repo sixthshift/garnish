@@ -15,7 +15,7 @@ import { choiceRows, type Recipe, type RecipeSummary, rowChoices, type Step, sca
 import { probablyInCupboard, recipeAdditions, shoppingItemInputSchema, shoppingItemLabel } from "../../domain/shopping/shopping";
 import { VERSION } from "../../lib/version";
 import type { AiClient } from "../ai/client";
-import { cannotStyle, refilling, styleInBackground } from "../ai/houseStyle";
+import { cannotStyle, styleInBackground, underWay } from "../ai/houseStyle";
 import ai from "../ai/provider";
 import { deleteRecipeAndPhotos } from "../core/deleteRecipe";
 import { recipeImageRefs, releaseImages } from "../core/imageRefs";
@@ -68,8 +68,8 @@ const SETTLE_FIRST = "Not put in the house style yet: settle the unmatched lines
  * answer's word on the house style. A restyle takes minutes, longer than an
  * assistant's call should wait.
  */
-function startStyling(id: string, ai: AiClient): string {
-  const refused = cannotStyle(ai);
+function startStyling({ id, parts }: Pick<Recipe, "id" | "parts">, ai: AiClient): string {
+  const refused = cannotStyle(ai, { parts });
   if (refused !== null) return `Not put in the house style: ${refused}`;
   if (styleInBackground(id, ai) === "running") return "Garnish is already putting it in the house style.";
   return "Garnish is putting it in the house style now, in the background; it takes a minute or two. The author's version is kept, and the recipe's Style page goes back to it. If the rewrite would lose anything the recipe says, it is kept as it is.";
@@ -91,9 +91,21 @@ function putInWords(before: Recipe, after: Recipe): boolean {
 
 /** Start filling an edited recipe's form again, and say so: the answer's word on what became of the assistant's wording. */
 function startRefilling(id: string, ai: AiClient): string {
-  if (cannotStyle(ai) !== null) return "Not put in the house style again: garnish has no model set up, so the steps you changed stay in your words.";
+  if (!ai.configured()) return "Not put in the house style again: garnish has no model set up, so the steps you changed stay in your words.";
   styleInBackground(id, ai, { edited: true });
   return "Garnish is putting the recipe in the house style again now, in the background; it takes a minute or two. Until then each step you changed reads in your words, and if the rewrite would lose anything the recipe now says, it is left as you saved it.";
+}
+
+/**
+ * The answer's word on the house style after a write to `after`, or null when
+ * there is nothing to say: a recipe put in words, or changed while it was being
+ * filled, is filled again, and one still being styled says so, since that
+ * carries on over the write.
+ */
+function styleAfter(before: Recipe, after: Recipe, ai: AiClient): string | null {
+  const now = underWay(after.id);
+  if (now === "refilling" || putInWords(before, after)) return startRefilling(after.id, ai);
+  return now === "styling" ? startStyling(after, ai) : null;
 }
 
 /**
@@ -297,7 +309,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
           return ok({
             recipe: answer,
             ...report,
-            ...(unmatched.length > 0 ? { unmatched, style: SETTLE_FIRST } : { style: startStyling(stored.id, deps.ai) }),
+            ...(unmatched.length > 0 ? { unmatched, style: SETTLE_FIRST } : { style: startStyling(stored, deps.ai) }),
           });
         } catch (error) {
           return fail(`The recipe was not saved: ${reason(error)}`);
@@ -357,7 +369,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
             unmatched,
             style: SETTLE_FIRST,
           });
-        return ok({ recipe: recipeForMcp(imported), ...answer, style: startStyling(imported.id, deps.ai) });
+        return ok({ recipe: recipeForMcp(imported), ...answer, style: startStyling(imported, deps.ai) });
       }
     );
 
@@ -417,8 +429,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
           const unmatched = unmatchedLines(answer);
           // The last unmatched line of a recipe not yet styled finishes the import: garnish styles it.
           const finishes = unmatched.length === 0 && recipes.ref(stored.id).authorParts() === null;
-          // A refill under way is over the lines as they were before this save, and will be dropped.
-          const style = refilling(stored.id) ? startRefilling(stored.id, deps.ai) : finishes ? startStyling(stored.id, deps.ai) : null;
+          const style = styleAfter(current, stored, deps.ai) ?? (finishes ? startStyling(stored, deps.ai) : null);
           return ok({ recipe: answer, createdFoods, unmatched, ...(style !== null && { style }) });
         } catch (error) {
           return fail(`The lines were not changed: ${reason(error)}`);
@@ -438,9 +449,9 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
       async ({ recipe: key }) => {
         const current = findRecipe(key);
         if (!current) return fail(`No recipe has the id or slug "${key}". Use search_recipes to find it.`);
-        const refused = cannotStyle(deps.ai);
+        const refused = cannotStyle(deps.ai, current);
         if (refused !== null) return fail(`Not put in the house style: ${refused}`);
-        return ok({ recipe: { id: current.id, slug: current.slug, name: current.name }, style: startStyling(current.id, deps.ai) });
+        return ok({ recipe: { id: current.id, slug: current.slug, name: current.name }, style: startStyling(current, deps.ai) });
       }
     );
 
@@ -464,9 +475,8 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
           const stored = recipes.ref(current.id).replace(parseDocument(doc));
           if (!stored) return fail("The recipe was deleted while it was being changed.");
           releaseImages(recipeImageRefs(current));
-          // This save drops a refill already under way over the last edit, so it is asked for again even when the words did not change this time.
-          const refill = putInWords(current, stored) || refilling(stored.id);
-          return ok({ recipe: recipeForMcp(stored), ...report, ...(refill && { style: startRefilling(stored.id, deps.ai) }) });
+          const style = styleAfter(current, stored, deps.ai);
+          return ok({ recipe: recipeForMcp(stored), ...report, ...(style !== null && { style }) });
         } catch (error) {
           return fail(`The recipe was not changed: ${reason(error)}`);
         }

@@ -165,6 +165,11 @@ export function householdWords(texts: readonly string[]): string[] {
   return OTHER_WORDS.flatMap(([pattern, ours]) => (pattern.test(prose) ? [ours] : []));
 }
 
+/** `text` with the household's word in place of each of another kitchen's. Pure. */
+export function inHouseholdWords(text: string): string {
+  return OTHER_WORDS.reduce((said, [pattern, ours]) => said.replace(new RegExp(pattern, "gi"), ours), text);
+}
+
 /**
  * The other kitchen's words the rewrite's steps, and its `listed` lines, still
  * use, each with the household's word for it. A word in the name of one of the

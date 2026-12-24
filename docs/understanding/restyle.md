@@ -97,6 +97,7 @@ While the house style is chosen, each step has **Edit**. The household opens ste
 Save rearranges the recipe's existing ingredient lines and replaces its steps, its equipment and its keeping lines. It never changes a line's amount, unit or food:
 
 - It refuses any layout that doesn't place every one of the recipe's lines exactly once, and changes nothing.
+- It refuses to save over a recipe that was saved since the restyle read it, and says "This recipe changed elsewhere — reload". The page stays as it was, with **Run it again** to start from the recipe as it is now. Any step you had edited there starts over.
 - On the first restyle only, it copies the recipe as it stood, with its parts, lines, notes, steps, equipment and keeping, into the recipe's kept original. A later restyle never overwrites that copy, so "the original" always means the version from before the first restyle.
 - The lines keep their ids, so their amounts, alternatives and shopping history are untouched.
 - Each step links the ingredient lines the model said it uses.
@@ -134,19 +135,19 @@ A step in words stays that way until the recipe is restyled. Restyling puts the 
 
 A recipe already restyled can be restyled again. The Style page then heads the left version **As it is now**. The model is shown the steps as they stand, but the check still holds the answer to the author's kept original. That catches a second form that drops something the author said, even if the first had kept it.
 
-It also means your own edits look wrong to it. If you took a step out on purpose, the check reports what that step said as missing. If you added "until golden" and the author never said golden, it reports a cue that was made up. Read those findings as your edits. A line you added to **Equipment** or **Keeping** has the opposite problem: the model is shown it, but the check doesn't hold the answer to it, so look for it before you save.
+It also means your own edits look wrong to it. If you took a step out on purpose, the check reports what that step said as missing. If you added "until golden" and the author never said golden, it reports a cue that was made up. Read those findings as your edits. The exception is **Equipment** and **Keeping**. The check holds the answer to the lines there now as well as the author's, so one you added can't disappear without a finding.
 
 ## When the restyle isn't on the Style page
 
 An import with a model has a Style stage between Check and Save, using the same side-by-side screen over a recipe not yet saved. **Skip, save as written** is there while the model works. Saving the house style creates the author's recipe first and applies the form over it, so Restore has the original from the start. If applying it fails, the new recipe is removed.
 
-An assistant through the [MCP connector](mcp.md) never writes the house style itself. It imports a recipe or writes one in plain steps, and once every line has a food, Garnish fills the form in the background, so the assistant's call doesn't wait. Nobody compares the versions, so the check decides: a form it flags isn't saved, and one it passes is saved with the earlier version kept, so Restore works. If someone saved the recipe while the model worked, that save wins and the form is dropped. An assistant can start the same background pass on any saved recipe with `style_recipe`. A form that isn't saved for any reason is noted in **Settings › Diagnostics**.
+An assistant through the [MCP connector](mcp.md) never writes the house style itself. It imports a recipe or writes one in plain steps, and once every line has a food, Garnish fills the form in the background, so the assistant's call doesn't wait. Nobody compares the versions, so the check decides: a form it flags isn't saved, and one it passes is saved with the earlier version kept, so Restore works. If someone changed the ingredients or the method while the model worked, the change wins, the form is dropped, and Garnish fills it again from the recipe as it now stands. A rating, a photo or a tag changes nothing the model read, so the form is still saved. Restoring or restyling the recipe yourself in the meantime ends the pass. An assistant can start the same background pass on any saved recipe with `style_recipe`. A form that isn't saved for any reason is noted in **Settings › Diagnostics**.
 
 When an assistant changes the words of a step in a recipe that is in the house style, the change is saved first, in the assistant's words. Garnish then fills the form again in the background. This time the check holds it to the recipe with the change in it, not to the author's version, because the author never said what the assistant was asked to add. If that form fails the check, the step stays in the assistant's words. Restore still goes back to the author.
 
 ## What the check can't see
 
-The check reads words and numbers, not meaning. It can't see a cue built from words the recipe already uses elsewhere, a step moved into the wrong order, or an instruction reworded into a different one that keeps the same numbers, foods and conditions. The side-by-side cards are there for those. An ingredient note that loses words is caught only if those words were a number, a food or a condition.
+The check reads words and numbers, not meaning. It can't see a cue built from words the recipe already uses elsewhere, a step moved into the wrong order, a "do not" or a warning left out when it had no number, food or condition in it, two times swapped between two steps, or an instruction reworded into a different one that keeps the same numbers, foods and conditions. The side-by-side cards are there for those. An ingredient note that loses words is caught only if those words were a number, a food or a condition.
 
 It also errs the other way. A condition the model reworded inside a note can be reported as lost, or as made up, though a person would read the two as the same. Compare the finding with the card before you act on it.
 

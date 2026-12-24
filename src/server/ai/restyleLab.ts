@@ -163,6 +163,7 @@ export function reportLines(model: string, seconds: number, before: Recipe, resu
   if (check.missingFoods.length > 0) lines.push(`   no longer mentions: ${check.missingFoods.join(", ")}`);
   if (check.missingConditions.length > 0) lines.push(`   lost conditions: ${check.missingConditions.map((phrase) => `"${phrase}"`).join(", ")}`);
   if (check.addedConditions.length > 0) lines.push(`   invented conditions: ${check.addedConditions.map((phrase) => `"${phrase}"`).join(", ")}`);
+  if (check.missingLines.length > 0) lines.push(`   lost from its lists: ${check.missingLines.map((line) => `"${line}"`).join(", ")}`);
   if (check.rowMismatch) lines.push("   the answer does not place every ingredient line exactly once");
   if (check.addedNumbers.length > 0) lines.push(`   added numbers: ${check.addedNumbers.join(", ")}`);
   if (check.droppedWords.length > 0) lines.push(`   dropped words: ${check.droppedWords.join(" ")}`);

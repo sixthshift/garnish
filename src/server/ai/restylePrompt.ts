@@ -417,8 +417,8 @@ function recipeLines({ parts, equipment = [], keeping = [] }: PromptRecipe): str
     if (part.steps.length === 0) lines.push("(none)");
     else for (const [index, step] of part.steps.entries()) lines.push(`${index + 1}. ${promptStep(step)}`);
   }
-  if (equipment.length > 0) lines.push("", "EQUIPMENT (already noted):", ...equipment.map((item) => `- ${item}`));
-  if (keeping.length > 0) lines.push("", "KEEPING (already noted):", ...keeping.map((item) => `- ${item}`));
+  if (equipment.length > 0) lines.push("", "EQUIPMENT (already noted, every line stays):", ...equipment.map((item) => `- ${item}`));
+  if (keeping.length > 0) lines.push("", "KEEPING (already noted, every line stays):", ...keeping.map((item) => `- ${item}`));
   return lines;
 }
 
@@ -462,6 +462,7 @@ export function revisionProblems(check: RestyleCheck, original: readonly Origina
     ...check.missingFoods.map((food) => `No action names ${food} any more. Name it where the author did.`),
     ...check.missingConditions.map((phrase) => `“${phrase}” is in the original but not in the form. Put it back.`),
     ...check.addedConditions.map((phrase) => `The form adds “${phrase}”, which the original never says. Take it out.`),
+    ...check.missingLines.map((line) => `The recipe already lists “${line}” under equipment or keeping, and the form does not. Put it back in that list.`),
     ...(check.rowMismatch ? ["The form does not place every ingredient line exactly once. Place each line once."] : []),
     ...check.issues.filter((issue) => issue.kind !== "imperial").map((issue) => `${issue.message} ${reading[issue.kind]}`),
   ];

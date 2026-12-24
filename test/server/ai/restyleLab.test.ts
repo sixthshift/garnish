@@ -175,6 +175,7 @@ describe("the report", () => {
       addedNumbers: ["1tbsp"],
       droppedWords: ["pooled", "juices"],
       rowMismatch: false,
+      missingLines: [],
       issues: [{ kind: "imperial", item: "2 inch", message: "“2 inch” is still imperial." }],
       parts: [],
     },

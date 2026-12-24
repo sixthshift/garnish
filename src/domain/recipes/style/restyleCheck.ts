@@ -2,9 +2,19 @@
 
 import { z } from "zod";
 import { stepActionSchema } from "../form";
-import { addedConditions, type Condition, conditionsOf, contentWordsOf, droppedWords, missingConditions } from "./conservation";
+import {
+  addedConditions,
+  type Condition,
+  conditionsOf,
+  contentWordsOf,
+  droppedWords,
+  missingConditions,
+  NEGATED,
+  reversedInstructions,
+  sentencesOf,
+} from "./conservation";
 import { elidedUnits, factSpans, factsOf, foodsMentioned, namedInShort, pairedImperial } from "./facts";
-import { householdWords, type ReadingIssue, readingIssues } from "./readability";
+import { householdWords, inHouseholdWords, type ReadingIssue, readingIssues } from "./readability";
 
 /** A part as this check reads it: enough of the saved `Part` and the editor's `DraftPart` to serve both. */
 export type OriginalPart = {
@@ -208,6 +218,12 @@ export type RestyleCheck = {
   addedNumbers: string[];
   droppedWords: string[];
   rowMismatch: boolean;
+  /**
+   * The equipment and keeping lines held to that the answer's lists no longer
+   * say, as the household has them. A gate: a restyle writes both lists afresh,
+   * and "a mandoline" has no number, food or condition for another check to miss.
+   */
+  missingLines: string[];
   /** What reads wrong though nothing was lost (`readingIssues`). Reported, never failed. */
   issues: ReadingIssue[];
   parts: PartRestyleCheck[];
@@ -220,14 +236,13 @@ export type RestyleCheck = {
  * minutes") are one finding. An imperial figure written beside its metric
  * twin is not counted as missing: it is the same quantity said twice, and the
  * printer drops it on purpose. Nor is a number said again without its unit
- * (`elidedUnits`) that the rewrite says with it. `whole` is the original's
- * texts as an author pairs figures in them, where that is not `original`: a
- * line and its note are one text.
+ * (`elidedUnits`) that the rewrite says with it. `measured` is each ingredient
+ * line with its note, which are one text to an author pairing figures.
  */
-function factDiff(original: readonly string[], restyled: readonly string[], whole = original): { missing: string[]; added: string[] } {
+function factDiff(original: readonly string[], restyled: readonly string[], measured: readonly string[] = []): { missing: string[]; added: string[] } {
   const had = new Set(factsOf(original));
   const has = new Set(factsOf(restyled));
-  const paired = pairedImperial(whole);
+  const paired = new Set([...pairedImperial(original), ...pairedImperial(measured, { line: true })]);
   const elided = elidedUnits(original);
   const saidInFull = (fact: string) => [...(elided.get(fact) ?? [])].some((full) => has.has(full));
   const spoken = (tokens: string[], prose: readonly string[]) => {
@@ -274,7 +289,7 @@ export function checkPart(
   // pass every rewrite.
   const lines = linesOf(original);
   const noted = original.ingredients.map((row) => `${row.line ?? row.originalText ?? ""}, ${row.note ?? ""}`);
-  const { missing } = factDiff([...before, ...lines], [...said, ...lines], [...before, ...noted]);
+  const { missing } = factDiff([...before, ...lines], [...said, ...lines], noted);
   const { added } = factDiff([...before, ...lines], [...after, ...lines]);
   const required = foodsMentioned(before, original.ingredients);
   // Not the equipment: "a rice cooker" does not name the rice.
@@ -282,7 +297,10 @@ export function checkPart(
   const kept = foodsMentioned(naming, original.ingredients);
   const missingFoods = required.filter((name) => !kept.includes(name) && !namedInShort(naming, name, original.ingredients));
   const conditions = conditionsOfPart(original);
-  const lostConditions = missingConditions(conditions, conditionsOf(said), said).filter((phrase) => !movedToOptional(phrase, restyled));
+  const lostConditions = [
+    ...missingConditions(conditions, conditionsOf(said), said).filter((phrase) => !movedToOptional(phrase, restyled)),
+    ...reversedInstructions(before, said),
+  ];
   const steps = original.steps.map((step) => step.text);
   const invented = addedConditions(conditions, conditionsOf(after), known, steps);
   const lostWords = droppedWords(contentWordsOf(before), contentWordsOf(said));
@@ -299,6 +317,38 @@ export function checkPart(
     droppedWords: lostWords,
     rowMismatch,
   };
+}
+
+/** Words that say a line is about keeping or yield at all, which it says by being in the list. */
+const LISTED = /^(?:keeps?|stores?|lasts?|makes?|needs?)$/u;
+
+/**
+ * The `held` lines that `lists` no longer say. A line may be reworded, split or
+ * joined, or moved between the two lists, but each word of it that means
+ * something, each number and each condition is still there, and a "do not" is
+ * still one. The steps are not looked at: what the household listed stays
+ * listed. Pure.
+ */
+function missingLines(held: readonly string[], lists: RestyledLists): string[] {
+  const said = [...lists.equipment, ...lists.keeping];
+  const sentences = said.flatMap((line) => sentencesOf(line).flatMap((sentence) => sentence.split(";")));
+  const words = (texts: readonly string[]) =>
+    contentWordsOf(texts)
+      .filter((word) => !LISTED.test(word.text))
+      .map((word) => word.key);
+  const all = new Set(words(said));
+  const says = (line: string) =>
+    line.split(/;|(?<=[.!?])\s+/u).every((clause) => {
+      const wanted = words([clause]);
+      const kept = wanted.every((word) => all.has(word));
+      return kept && (!NEGATED.test(clause) || sentences.some((sentence) => NEGATED.test(sentence) && words([sentence]).some((word) => wanted.includes(word))));
+    });
+  return held.filter(
+    (line) =>
+      !(says(line) || says(inHouseholdWords(line))) ||
+      factDiff([line], said).missing.length > 0 ||
+      missingConditions(conditionsOf([line]), conditionsOf(said), said).length > 0
+  );
 }
 
 /** The recipe as one part: every row and every step, in order. What a rebuilt answer is checked against. Pure. */
@@ -323,11 +373,17 @@ function wholeRestyled(count: number, restyled: readonly RestyledPart[]): Restyl
  * part said may now be said in another. Either way an answer that loses a row,
  * names one twice or names one the recipe does not have fails, as a row
  * mismatch. The recipe's `lists` belong to no part: what they carry counts for
- * every part, and what they invent is reported on the first. Pure.
+ * every part, and what they invent is reported on the first. They are held to
+ * `held`, the equipment and keeping lines the recipe already had. Pure.
  */
-export function checkRestyle(original: readonly OriginalPart[], restyled: readonly RestyledPart[], lists: RestyledLists = NO_LISTS): RestyleCheck {
-  // A cue the rewrite moved from one part into another is the author's, not invented.
-  const known = recipeWords(original);
+export function checkRestyle(
+  original: readonly OriginalPart[],
+  restyled: readonly RestyledPart[],
+  lists: RestyledLists = NO_LISTS,
+  held: readonly string[] = []
+): RestyleCheck {
+  // A cue the rewrite moved from one part into another, or from a line the recipe already had, is the recipe's, not invented.
+  const known = new Set([...recipeWords(original), ...contentWordsOf([...held, ...householdWords(held)]).map((word) => word.key)]);
   const count = original.reduce((sum, part) => sum + part.ingredients.length, 0);
   const rebuilt = !keepsLayout(original, restyled);
   const parts = rebuilt
@@ -335,7 +391,8 @@ export function checkRestyle(original: readonly OriginalPart[], restyled: readon
     : original.map((part, index) => checkPart(part, restyled[index]!, known, lists));
   if (!placesEveryRow(count, restyled)) parts[0] = { ...parts[0]!, ok: false, rowMismatch: true };
   const whole = wholeOriginal(original);
-  const before = proseOfOriginal(whole);
+  const before = [...proseOfOriginal(whole), ...held];
+  const lostLines = missingLines(held, lists);
   const listed = [...lists.equipment, ...lists.keeping];
   const listedNumbers = factDiff([...before, ...linesOf(whole)], listed).added;
   const listedConditions = addedConditions(conditionsOf(before), conditionsOf(listed), known);
@@ -349,7 +406,7 @@ export function checkRestyle(original: readonly OriginalPart[], restyled: readon
     };
   return {
     rebuilt,
-    ok: parts.every((part) => part.ok),
+    ok: parts.every((part) => part.ok) && lostLines.length === 0,
     missingFacts: parts.flatMap((part) => part.missingFacts),
     missingFoods: parts.flatMap((part) => part.missingFoods),
     missingConditions: parts.flatMap((part) => part.missingConditions),
@@ -357,6 +414,7 @@ export function checkRestyle(original: readonly OriginalPart[], restyled: readon
     addedNumbers: parts.flatMap((part) => part.addedNumbers),
     droppedWords: parts.flatMap((part) => part.droppedWords),
     rowMismatch: parts.some((part) => part.rowMismatch),
+    missingLines: lostLines,
     issues: readingIssues(original, restyled, lists),
     parts,
   };

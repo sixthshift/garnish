@@ -25,7 +25,7 @@ Each use has a model chosen in Settings › AI from the check's list and nowhere
 
 The timeouts are defined beside their use: `src/domain/recipes/import/importer.ts` and `describe.ts`, `src/server/ai/restyle.ts`, `src/server/ai/cooking.ts` and `src/server/ai/client.ts`.
 
-The import reaches the model through its `model` port (`createModelPort`, `src/server/import/importer.ts`). The connector's background restyle is `styleSaved` / `styleInBackground` in `src/server/ai/houseStyle.ts`, for a recipe an assistant imports, creates or rewords, and for `style_recipe` ([In the background](recipes.md#in-the-background)). It writes only when the check passes and the recipe's `updatedAt` hasn't changed since it started; otherwise it records why in Diagnostics.
+The import reaches the model through its `model` port (`createModelPort`, `src/server/import/importer.ts`). The connector's background restyle is `styleSaved` / `styleInBackground` in `src/server/ai/houseStyle.ts`, for a recipe an assistant imports, creates or rewords, and for `style_recipe` ([In the background](recipes.md#in-the-background)). It writes only when the check passes and the recipe's method hasn't changed since it started; if it has, it runs again over the change. Anything else that stops it is recorded in Diagnostics.
 
 Answers are read by `readJsonAnswer` (`src/lib/ai.ts`): code fence stripped, `JSON.parse`, then zod.
 

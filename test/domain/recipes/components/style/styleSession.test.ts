@@ -136,7 +136,11 @@ describe("a rewrite that is a form", () => {
     const assembled = assemble(from, answer, {});
     expect(checkChoices(answer, assembled).ok).toBe(true);
     expect(checkChoices(answer, { ...assembled, keeping: [] }).missingFacts).toEqual(["4"]);
-    expect(forSaving(assembled)).toEqual({ parts, ...lists });
+    // Without the words this page printed: a newer server may print others, and would take them for someone's own.
+    const saved = forSaving(assembled);
+    expect(saved).toEqual({ parts: [{ ...parts[0]!, steps: [{ ...fry, text: "", summary: "" }] }], ...lists });
+    const retyped = { title: "Fry", text: "Fry it.", summary: "", actions: null };
+    expect(forSaving({ ...assembled, parts: [{ ...parts[0]!, steps: [retyped] }] }).parts[0]!.steps).toEqual([retyped]);
   });
 
   const edit = (step: RestyledStep) => assemble(from, answer, { [stepKey(0, 0)]: step });

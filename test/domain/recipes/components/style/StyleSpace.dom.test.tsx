@@ -126,6 +126,33 @@ test("a run that fails shows why, keeps the author's steps on screen with Save a
   await waitFor(() => expect(screen.getByTestId("style-compare")).toBeInTheDocument());
 });
 
+test("a Save refused because the recipe changed elsewhere says so, keeps the answer, and can be run again", async () => {
+  const run = vi.fn(async () => styleAnswer({ parts }, rewrite));
+  const onSave = vi.fn(async (_restyled: RestyledRecipe | null) => {}).mockRejectedValueOnce(new Error("This recipe changed elsewhere — reload"));
+  const user = userEvent.setup();
+  render(<StyleSpace recipe={{ parts }} run={run} onSave={onSave} saveLabels={LABELS} />);
+  await screen.findByTestId("style-compare");
+  await user.click(screen.getByTestId("style-save"));
+
+  const footer = screen.getByTestId("style-footer");
+  await waitFor(() => expect(footer).toHaveTextContent("This recipe changed elsewhere — reload Nothing was saved."));
+  expect(screen.getByTestId("style-compare")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Run it again" }));
+  await waitFor(() => expect(run).toHaveBeenCalledTimes(2));
+  expect(footer).not.toHaveTextContent("changed elsewhere");
+  await user.click(await screen.findByTestId("style-save"));
+  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2));
+});
+
+test("any other failed Save offers no new run", async () => {
+  const user = userEvent.setup();
+  const onSave = async () => Promise.reject(new Error("The server could not be reached."));
+  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer({ parts }, rewrite)} onSave={onSave} saveLabels={LABELS} />);
+  await user.click(await screen.findByTestId("style-save"));
+  expect(await screen.findByText("The server could not be reached.")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Run it again" })).not.toBeInTheDocument();
+});
+
 test("a rewrite that changes nothing shows the recipe once, with Save as written", async () => {
   const same: RestyledPart[] = [{ name: "", rows: [0], notes: ["(smashed and sliced)"], steps: parts[0]!.steps.map((step) => restyledStep(step.text)) }];
   render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer({ parts }, same)} onSave={async () => {}} saveLabels={LABELS} />);

@@ -3,7 +3,14 @@
 // the ones the lab found on a real ragu, where every number survived and the
 // method still changed.
 import { describe, expect, test } from "vitest";
-import { addedConditions, conditionsOf, contentWordsOf, droppedWords, missingConditions } from "../../../../src/domain/recipes/style/conservation";
+import {
+  addedConditions,
+  conditionsOf,
+  contentWordsOf,
+  droppedWords,
+  missingConditions,
+  reversedInstructions,
+} from "../../../../src/domain/recipes/style/conservation";
 import { factsOf } from "../../../../src/domain/recipes/style/facts";
 import { checkPart, checkRestyle, type OriginalPart, type RestyledPart, recipeWords } from "../../../../src/domain/recipes/style/restyleCheck";
 import { formedStep, restyledAction, restyledPart } from "../../../helpers/restyle";
@@ -73,11 +80,22 @@ describe("a condition said another way", () => {
   const lost = (before: string[], after: string[]) => missingConditions(conditionsOf(before), conditionsOf(after), after);
 
   test("another word for the same moment carries it, over every word of the clause", () => {
-    expect(lost(["Once thickened, serve."], ["Toss until it thickens, 45 seconds."])).toEqual([]);
+    expect(lost(["Once thickened, serve."], ["Toss until it thickens, 45 seconds.", "Serve."])).toEqual([]);
     expect(lost(["When the pasta is ready, drain it."], ["Drain it as soon as the pasta is ready."])).toEqual([]);
     expect(lost(["Once thickened, serve."], ["Toss until it bubbles, 45 seconds."])).toEqual(["once thickened, serve"]);
     // A clause that is not set off runs through its commas.
     expect(lost(["Fry when soft, golden."], ["Fry until soft."])).toEqual(["when soft, golden"]);
+  });
+
+  test("until says when to stop, so it carries a start only where what starts is said after it, and a start never carries it", () => {
+    expect(lost(["Cover the pasta once the water boils."], ["Cover the pasta until the water boils."])).toEqual(["once the water boils"]);
+    expect(lost(["Once the water boils, cover the pasta."], ["Cover the pasta until the water boils."])).toHaveLength(1);
+    expect(lost(["Cover the pasta once the water boils."], ["Heat until the water boils, then cover the pasta."])).toEqual([]);
+    expect(lost(["Stir the milk when it starts to simmer."], ["Stir the milk until it starts to simmer."])).toEqual(["when it starts to simmer"]);
+    expect(lost(["Stir the milk when it starts to simmer."], ["Once it starts to simmer, stir the milk."])).toEqual([]);
+    expect(lost(["Keep the lid on until the water is absorbed."], ["Put the lid on once the water is absorbed."])).toEqual(["until the water is absorbed"]);
+    // What was to be done once it thickened is gone.
+    expect(lost(["Once thickened, serve."], ["Toss until it thickens, 45 seconds."])).toEqual(["once thickened, serve"]);
   });
 
   test("a moment does not carry an if, and carries one condition only", () => {
@@ -91,6 +109,14 @@ describe("a condition said another way", () => {
     expect(lost([stir], ["When you stir, make sure no roux is stuck to the bottom of the pot."])).toEqual(["otherwise , it may burn"]);
     expect(lost([stir], ["When you stir, scrape the pot.", "Toss the garlic, or it will burn."])).toEqual(["otherwise , it may burn"]);
     expect(lost(["Stir the roux often. Otherwise, it may burn."], ["Stir the roux often, or it may burn."])).toEqual([]);
+    expect(lost([stir], ["Make sure no roux is stuck to the bottom of the pot when stirring, as it may burn."])).toEqual([]);
+  });
+
+  test("an otherwise hangs on its own instruction, not on another or on its opposite", () => {
+    const custard = "Stir the custard. Otherwise it will burn.";
+    expect(lost([custard], ["Stir the custard, or it will burn."])).toEqual([]);
+    expect(lost([custard], ["Leave the custard, or it will burn."])).toEqual(["otherwise it will burn"]);
+    expect(lost([custard], ["Do not stir the custard, or it will burn."])).toEqual(["otherwise it will burn"]);
   });
 
   test("if using is carried by with, about the same thing", () => {
@@ -98,6 +124,13 @@ describe("a condition said another way", () => {
     expect(lost([salt], ["With homemade curry roux, the sodium is not a worry, as the roux does not contain salt."])).toEqual([]);
     expect(lost([salt], ["The sodium is not a worry, as the curry roux does not contain salt."])).toHaveLength(1);
     expect(lost([salt], ["Serve with homemade curry roux on the side."])).toHaveLength(1);
+    const beans = "If using dried beans, soak them overnight.";
+    expect(lost([beans], ["With dried beans, soak overnight."])).toEqual([]);
+    expect(lost([beans], ["For dried beans, soak them overnight."])).toEqual([]);
+    // In the middle of an instruction, or with something else in it, it is no longer a condition.
+    expect(lost([beans], ["Fill a bowl with dried beans and soak them, overnight."])).toHaveLength(1);
+    expect(lost([beans], ["With the dried beans and the salt, soak overnight."])).toHaveLength(1);
+    expect(lost([beans], ["With dried beans, do not soak them overnight."])).toHaveLength(1);
     // Only a condition about what is used: any other "if" is lost when its if is.
     expect(lost(["If the sauce is sour, add sugar."], ["With the sauce sour, add sugar."])).toEqual(["if the sauce is sour, add sugar"]);
   });
@@ -124,10 +157,37 @@ describe("a method the author sums up as well as giving it", () => {
     ]);
   });
 
+  test("the method says a summary's cue only of the same thing", () => {
+    const brief = "ABBREVIATED - Fry eggplant until soft. Simmer.";
+    expect(
+      lost([part("", brief, "Fry the onion until soft. Add the eggplant and simmer.")], "Fry the onion until soft.", "Add the eggplant and simmer.")
+    ).toEqual(["until soft"]);
+    const both = "Fry the onion until soft. Add the eggplant and fry until soft.";
+    expect(lost([part("", brief, both)], "Fry the onion until soft.", "Add the eggplant and fry until soft.")).toEqual([]);
+  });
+
   test("two steps of a method that share a cue each need theirs", () => {
     expect(lost([part("", "Fry the onion until golden.", "Fry the chicken until golden.")], "Fry the onion, then the chicken until golden.")).toEqual([
       "until golden",
     ]);
+  });
+});
+
+describe("a do not turned into a do", () => {
+  const reversed = (before: string, ...after: string[]) => reversedInstructions([before], after);
+
+  test("is lost, and one reworded, or that the author says both ways, is not", () => {
+    expect(reversed("Do not boil the custard.", "Boil the custard.")).toEqual(["do not boil the custard"]);
+    expect(reversed("Don't cover the pot, or it boils over.", "Cover the pot.")).toEqual(["don't cover the pot"]);
+    expect(reversed("Do not boil the custard.", "Heat the custard without letting it boil.")).toEqual([]);
+    expect(reversed("Do not boil the custard.", "Boil the kettle.", "Heat the custard.")).toEqual([]);
+    expect(reversed("Stir the onions. Don't stir the onions too often.", "Stir the onions now and then, not too often.")).toEqual([]);
+    expect(reversed("Fry the onions. Never fry the onions from cold.", "Fry the onions.")).toEqual([]);
+  });
+
+  test("fails the part", () => {
+    const original: OriginalPart = { name: "", ingredients: [], steps: [{ text: "Do not boil the custard." }] };
+    expect(checkPart(original, restyledPart("", ["Boil the custard."])).ok).toBe(false);
   });
 });
 
@@ -204,6 +264,8 @@ describe("contentWordsOf", () => {
     ["an -ies plural folds", "berries berry", true],
     ["an -ing folds to its stem", "seasoning season", true],
     ["an -ed folds to its stem", "marbled marble", true],
+    ["a doubled last letter folds with its -ing", "stirring stir", true],
+    ["a double letter of the word's own stays", "grilling grill", true],
     ["a word that merely ends in s does not fold", "gas ga", false],
   ];
   for (const [name, pair, same] of folds) {
@@ -298,6 +360,20 @@ describe("a metric and imperial pair is one quantity written twice", () => {
   test("an imperial figure with no metric twin in its step is a quantity of its own", () => {
     const lone: OriginalPart = { name: "", ingredients: [], steps: [{ text: "Preheat to 425F." }] };
     expect(checkPart(lone, restyledPart("", ["Preheat the oven."])).missingFacts).toEqual(["425F"]);
+  });
+
+  test("an imperial figure goes only with a metric one that agrees with it beside it", () => {
+    const missing = (before: string, after: string) =>
+      checkPart({ name: "", ingredients: [], steps: [{ text: before }] }, restyledPart("", [after])).missingFacts;
+    expect(missing("Cut into 2-inch cubes and lay them 1 cm apart.", "Cut into cubes and lay them 1 cm apart.")).toEqual(["2-inch"]);
+    expect(missing("Cut into 2-inch cubes and lay them 5 cm apart.", "Cut into cubes and lay them 5 cm apart.")).toEqual(["2-inch"]);
+    expect(missing("Melt 2 oz of butter, then add 100 g of flour.", "Melt the butter, then add 100 g of flour.")).toEqual(["2 oz"]);
+    expect(missing("Roast at 180°C to an inside temperature of 130°F.", "Roast at 180°C.")).toEqual(["130°F"]);
+    expect(missing("Cut into cubes, 2 inches (5 cm) thick.", "Cut into cubes, 5 cm thick.")).toEqual([]);
+    expect(missing("Trim 2 lb of beef (900 g).", "Trim 900 g of beef.")).toEqual([]);
+    expect(missing("Trim 2 lb 4 oz/1kg beef.", "Trim 1 kg beef.")).toEqual([]);
+    expect(missing("Heat to 180°C (160°C fan) / 350°F.", "Heat to 180°C (160°C fan).")).toEqual([]);
+    expect(missing("Add 8 fl oz (240 ml) of milk.", "Add 240 ml of milk.")).toEqual([]);
   });
 
   test("grams beside ounces pair the same way", () => {

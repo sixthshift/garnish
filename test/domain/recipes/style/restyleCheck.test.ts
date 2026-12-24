@@ -217,6 +217,14 @@ test("a food is named by the main part of its name, where no other line has that
   expect(missing(whisk(food("egg")), "Whisk the butter.")).toEqual([]);
   expect(missing(whisk(food("egg")), "Whisk the egg.")).toEqual(["unsalted butter"]);
   expect(missing(whisk(food("peanut butter")), "Whisk the butter.")).toEqual(["unsalted butter"]);
+  // The word must be the food, not part of another thing's name, and not the food taken away.
+  const rinse = (name: string, text: string): OriginalPart => ({ name: "", ingredients: [food(name)], steps: [{ text }] });
+  const rice = rinse("brown rice", "Rinse the brown rice and tip it in the rice cooker.");
+  expect(missing(rice, "Fill the rice cooker with water.")).toEqual(["brown rice"]);
+  expect(missing(rice, "Rinse the rice and tip it in the rice cooker.")).toEqual([]);
+  expect(missing(rinse("plain flour", "Sift the plain flour."), "Knead on a flour-dusted bench.")).toEqual(["plain flour"]);
+  expect(missing(rinse("black pepper", "Season with black pepper."), "Add the capsicum with the pepper removed.")).toEqual(["black pepper"]);
+  expect(missing(rinse("white sugar", "Add the white sugar."), "Stir until the sugar dissolves.")).toEqual([]);
   // Only the words that say which kind may go: "the sauce" is no name for soy sauce.
   const soy: OriginalPart = { name: "", ingredients: [food("soy sauce")], steps: [{ text: "Add the soy sauce." }] };
   expect(missing(soy, "Stir the sauce.")).toEqual(["soy sauce"]);
@@ -236,6 +244,9 @@ describe("a form's print", () => {
     const said = (text: string) => [restyledPart("", [text], [0])];
     expect(checkRestyle([step(rise)], said("Leave, 12 to 18 hours.")).missingFacts).toEqual([]);
     expect(checkRestyle([step(rise)], said("Leave, 12 hours.")).missingFacts).toEqual(["12 to 18 hours", "18"]);
+    // The same digits in one step are not one number said twice.
+    expect(checkRestyle([step("Divide it into 8. Bake for 8 minutes.")], said("Divide it. Bake, 8 minutes.")).missingFacts).toEqual(["8"]);
+    expect(checkRestyle([step("Shape it into 4, then fry 4 minutes each side.")], said("Shape it. Fry, 4 minutes each side.")).missingFacts).toEqual(["4"]);
     expect(checkRestyle([step("Cut into 4 pieces and fry for 4 minutes.")], said("Cut up and fry, 4 minutes.")).missingFacts).toEqual(["4"]);
   });
 
@@ -267,6 +278,20 @@ describe("the recipe's own lists", () => {
   test("a condition they invent is found once, and fails", () => {
     const check = checkRestyle([ORIGINAL, sauce], kept(), lists(["Freeze up to 3 months once cold.", "Keeps for 5 days unless reheated."]));
     expect(check).toMatchObject({ ok: false, addedConditions: ["unless reheated"], addedNumbers: ["5"] });
+  });
+
+  test("a line the recipe already had stays on them, reworded or not, and is found when it goes", () => {
+    const held = ["a mandoline", "Do not refreeze; keeps 3 days in the fridge.", "Makes 24."];
+    const missing = (keeping: string[], equipment: string[] = []) => checkRestyle([ORIGINAL, sauce], kept(), lists(keeping, equipment), held).missingLines;
+    expect(checkRestyle([ORIGINAL], [MERGED], lists([]), held)).toMatchObject({ ok: false, missingLines: held });
+    expect(checkRestyle([ORIGINAL], [MERGED], lists(held)).ok).toBe(true);
+    expect(missing(["Store in the fridge up to 3 days.", "Do not refreeze.", "24 biscuits."], ["mandoline"])).toEqual([]);
+    // Each half of a line, its number and its "do not" are held.
+    expect(missing(["Keeps 3 days in the fridge.", "Makes 24."], ["a mandoline"])).toEqual([held[1]]);
+    expect(missing(["Refreeze; keeps 3 days in the fridge.", "Makes 24."], ["a mandoline"])).toEqual([held[1]]);
+    expect(missing([held[1]!.replace("3", "5"), "Makes 24."], ["a mandoline"])).toEqual([held[1]]);
+    const sheet = checkRestyle([ORIGINAL], [MERGED], lists([], ["a baking tray"]), ["a baking sheet"]);
+    expect(sheet.missingLines).toEqual([]);
   });
 
   test("equipment named for a food does not stand for the food", () => {

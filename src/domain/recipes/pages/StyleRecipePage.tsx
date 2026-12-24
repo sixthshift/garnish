@@ -2,8 +2,8 @@ import { Button } from "@sixthshift/design-system/button";
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
 import { toast } from "@sixthshift/design-system/overlay";
-import { getRouteApi, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import { Page, PageHeader } from "../../../components/Page";
 import { useMutate } from "../../../lib/mutate";
 import { toastError } from "../../../lib/toast";
@@ -23,18 +23,33 @@ const route = getRouteApi("/recipes/$slug/style");
 export function StyleRecipePage() {
   const { recipe, aiAvailable } = route.useLoaderData();
   const mutate = useMutate();
+  const router = useRouter();
+  /** The `updatedAt` of the recipe the answer on screen was made from, which Save sends so a recipe changed since is refused. */
+  const madeFrom = useRef(recipe.updatedAt);
   const [confirmingRestore, setConfirmingRestore] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const { returnTo } = useBackStack();
   // Done or left, the restyle's card gives way to the recipe.
   const back = () => returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug } });
 
+  const run = async () => {
+    const from = router.state.location.pathname;
+    const answer = await restyleSteps({ data: { id: recipe.id } });
+    madeFrom.current = answer.updatedAt;
+    // The answer names the recipe's lines by place, so it is shown over the recipe it read and never over an older copy;
+    // a recipe renamed since is at another address, gone to only if this page is still the one open.
+    if (router.state.location.pathname !== from) return answer;
+    if (answer.slug !== recipe.slug) await router.navigate({ to: "/recipes/$slug/style", params: { slug: answer.slug }, replace: true });
+    else if (answer.updatedAt !== recipe.updatedAt) await router.invalidate();
+    return answer;
+  };
+
   const save = async (restyled: RestyledRecipe | null) => {
     if (restyled === null) {
       await back();
       return;
     }
-    await mutate(() => applyRestyle({ data: { id: recipe.id, ...forSaving(restyled) } }));
+    await mutate(() => applyRestyle({ data: { id: recipe.id, expectedUpdatedAt: madeFrom.current, ...forSaving(restyled) } }));
     toast({ intent: "success", title: "Steps restyled" });
     await back();
   };
@@ -95,7 +110,7 @@ export function StyleRecipePage() {
         <StyleSpace
           key={recipe.id}
           recipe={recipe}
-          run={() => restyleSteps({ data: { id: recipe.id } })}
+          run={run}
           onSave={save}
           saveLabels={{ rewrite: "Save in house style", original: recipe.restyledAt === null ? "Keep as written" : "Keep as it is" }}
           currentLabel={recipe.restyledAt === null ? "As written" : "As it is now"}

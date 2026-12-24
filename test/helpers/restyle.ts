@@ -61,6 +61,7 @@ export function styleAnswer(recipe: StyleSource, parts: RestyledPart[], extra: P
       steps,
     })),
     places: null,
+    lines: [...(recipe.equipment ?? []), ...(recipe.keeping ?? [])],
   };
   const { revisions, equipment = [], keeping = [] } = extra;
   const restyled = { parts, equipment, keeping };

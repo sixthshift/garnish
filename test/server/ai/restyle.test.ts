@@ -5,7 +5,7 @@
 
 import { isNotFound } from "@tanstack/react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { createRecipe, getRecipe, listRecipes } from "../../../src/api/rpc/recipes";
+import { createRecipe, getRecipe, listRecipes, updateRecipe } from "../../../src/api/rpc/recipes";
 import recipes from "../../../src/db/models/recipe/repo";
 import { printStep, stepActionSchema } from "../../../src/domain/recipes/form";
 import type { Recipe, RecipeInput } from "../../../src/domain/recipes/recipe";
@@ -258,7 +258,7 @@ describe("the prompt", () => {
 
   test("the equipment and keeping a recipe already has are shown, so a second run does not lose them", () => {
     expect(restylePrompt({ parts, equipment: ["a wok"], keeping: ["Keeps for 3 days."] })).toMatch(
-      /EQUIPMENT \(already noted\):\n- a wok\n\nKEEPING \(already noted\):\n- Keeps for 3 days\.$/
+      /EQUIPMENT \(already noted, every line stays\):\n- a wok\n\nKEEPING \(already noted, every line stays\):\n- Keeps for 3 days\.$/
     );
     expect(restylePrompt({ parts })).not.toContain("already noted");
   });
@@ -524,7 +524,7 @@ describe("placing the lines", () => {
     expect(check.rebuilt).toBe(false);
     expect(check.parts).toHaveLength(3);
 
-    const written = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(parts) });
+    const written = await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts: plain(parts) });
     expect(written.restyledAt).not.toBeNull();
     expect(written.parts.map((part) => part.id)).toEqual(recipe.parts.map((part) => part.id));
     expect(
@@ -546,7 +546,7 @@ describe("placing the lines", () => {
     const { parts } = await runRestyle(recipe, { ai });
     expect(parts[0]).toEqual({ name: "", rows: [0, 1], notes: ["sifted", "a pinch of salt"], steps: [] });
 
-    const written = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(parts) });
+    const written = await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts: plain(parts) });
     expect(written.parts[0]!.ingredients.map((row) => row.note)).toEqual(["sifted", "a pinch of salt"]);
     const restored = await callServerFn(restoreSteps, { id: recipe.id });
     expect(restored.parts[0]!.ingredients.map((row) => row.note)).toEqual(recipe.parts[0]!.ingredients.map((row) => row.note));
@@ -839,7 +839,9 @@ describe("runRestyle", () => {
     const ai = fakeAi(GOOD_JSON);
     const { check } = await runRestyle(recipe, { ai });
     expect(ai.calls[0]!.prompt).toContain("- Keeps for 14 days.");
-    expect(check.missingFacts).toEqual(["14"]);
+    expect(check).toMatchObject({ ok: false, missingLines: ["a biscuit tin", "Keeps for 14 days."] });
+    // It is sent back with the line.
+    expect(ai.calls[1]!.prompt).toContain("already lists “Keeps for 14 days.” under equipment or keeping");
   });
 
   test("the runner's own failures come through untouched", async () => {
@@ -856,7 +858,13 @@ describe("applyRestyle and restoreSteps", () => {
   test("writes the accepted steps, keeps the author's, links them again and stamps the recipe", async () => {
     const recipe = await saved();
 
-    const after = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD_PARTS), equipment: ["a biscuit tin"], keeping: ["Keeps for 14 days."] });
+    const after = await callServerFn(applyRestyle, {
+      id: recipe.id,
+      expectedUpdatedAt: recipe.updatedAt,
+      parts: plain(GOOD_PARTS),
+      equipment: ["a biscuit tin"],
+      keeping: ["Keeps for 14 days."],
+    });
 
     expect(after).toMatchObject({ equipment: ["a biscuit tin"], keeping: ["Keeps for 14 days."] });
     expect(after.parts.map((part) => part.steps.map((step) => step.text))).toEqual(GOOD_PARTS.map((part) => part.steps.map((step) => step.text)));
@@ -880,14 +888,47 @@ describe("applyRestyle and restoreSteps", () => {
     const recipe = await saved();
     const parts = plain(GOOD_PARTS);
     parts[0]!.steps[1] = { ...parts[0]!.steps[1]!, text: "Bake for 15 minutes, until golden." };
-    const after = await callServerFn(applyRestyle, { id: recipe.id, parts });
+    const after = await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts });
     expect(after.parts[0]!.steps[1]).toMatchObject({ text: "Bake for 15 minutes, until golden.", actions: null });
     expect(after.parts[0]!.steps[0]!.actions).toHaveLength(2);
   });
 
+  test("a restyle of a recipe saved since is refused, so no note lands on another ingredient", async () => {
+    const recipe = await saved();
+    const parts = plain(GOOD_PARTS);
+    parts[0]!.notes = ["cubed", "a pinch of salt"];
+    const [body, syrup] = recipe.parts;
+    const swapped = await callServerFn(updateRecipe, {
+      id: recipe.id,
+      doc: { ...recipe, parts: [{ ...body!, ingredients: [...body!.ingredients].reverse() }, syrup!] },
+    });
+    const stale = callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts });
+    await expect(stale).rejects.toThrow("This recipe changed elsewhere — reload");
+    expect(recipes.getById(recipe.id)).toEqual(swapped);
+    expect(recipes.ref(recipe.id).authorParts()).toBeNull();
+  });
+
+  test("a form sent without its words is saved as one, printed, with its photo and its links", async () => {
+    const recipe = await saved();
+    const wordless = plain(GOOD_PARTS).map((part) => ({ ...part, steps: part.steps.map((step) => ({ ...step, text: "", summary: "" })) }));
+    const after = await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts: wordless });
+    expect(after.parts.map((part) => part.steps.map((step) => step.text))).toEqual(GOOD_PARTS.map((part) => part.steps.map((step) => step.text)));
+    expect(after.parts.flatMap((part) => part.steps).every((step) => step.actions !== null)).toBe(true);
+
+    // The same form again is the same steps, so their photos and ids stay with them.
+    recipes.ref(recipe.id).setStepImage(after.parts[0]!.steps[1]!.id, "tray.webp");
+    const again = recipes.ref(recipe.id).restyle(wordless)!;
+    expect(again.parts[0]!.steps.map((step) => [step.id, step.image])).toEqual([
+      [after.parts[0]!.steps[0]!.id, null],
+      [after.parts[0]!.steps[1]!.id, "tray.webp"],
+    ]);
+  });
+
   test("parts that do not hold every row exactly once are refused", async () => {
     const recipe = await saved();
-    const caught = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD_PARTS.slice(0, 1)) }).catch((cause: unknown) => cause);
+    const caught = await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts: plain(GOOD_PARTS.slice(0, 1)) }).catch(
+      (cause: unknown) => cause
+    );
     expect(caught).toBeInstanceOf(Error);
     expect(String(caught)).toContain("exactly once");
     expect((await callServerFn(getRecipe, { slug: recipe.slug }))!.restyledAt).toBeNull();
@@ -895,7 +936,7 @@ describe("applyRestyle and restoreSteps", () => {
 
   test("an unknown recipe is not found, either way", async () => {
     const id = "00000000-0000-4000-8000-000000000000";
-    expect(isNotFound(await callServerFn(applyRestyle, { id, parts: [] }).catch((cause: unknown) => cause))).toBe(true);
+    expect(isNotFound(await callServerFn(applyRestyle, { id, expectedUpdatedAt: "", parts: [] }).catch((cause: unknown) => cause))).toBe(true);
     expect(isNotFound(await callServerFn(restoreSteps, { id }).catch((cause: unknown) => cause))).toBe(true);
   });
 });
@@ -930,7 +971,7 @@ describe("restyleSteps", () => {
       answeredPart("", BODY_LINES, ["Melt the butter", act("Heat the oven to 180°C"), MELT], ["Bake the biscuits", act("Bake", { until: "until golden" })]),
       SYRUP,
     ];
-    await callServerFn(applyRestyle, { id: recipe.id, parts: plain(placeLines(recipe.parts, lossy)) });
+    await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts: plain(placeLines(recipe.parts, lossy)) });
 
     // A second run that answers the recipe as it stands has not lost anything from it, but has from the author's.
     process.env.AI_PROVIDER = "api";
@@ -945,7 +986,13 @@ describe("restyleSteps", () => {
 
   test("a recipe already in the form is restyled from what it prints, and Restore still brings back the author's first steps", async () => {
     const recipe = await saved();
-    const first = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD_PARTS), equipment: ["a biscuit tin"], keeping: [] });
+    const first = await callServerFn(applyRestyle, {
+      id: recipe.id,
+      expectedUpdatedAt: recipe.updatedAt,
+      parts: plain(GOOD_PARTS),
+      equipment: ["a biscuit tin"],
+      keeping: [],
+    });
     process.env.AI_PROVIDER = "api";
     process.env.AI_API_KEY = "secret";
     const again = [
@@ -960,7 +1007,13 @@ describe("restyleSteps", () => {
     expect(prompt).toBe(restylePrompt({ parts: promptParts(first.parts), equipment: ["a biscuit tin"], keeping: [] }));
     expect(prompt).toContain(first.parts[0]!.steps[0]!.text);
 
-    const second = await callServerFn(applyRestyle, { id: recipe.id, parts: plain(result.parts), equipment: [], keeping: ["Makes 24."] });
+    const second = await callServerFn(applyRestyle, {
+      id: recipe.id,
+      expectedUpdatedAt: result.updatedAt,
+      parts: plain(result.parts),
+      equipment: [],
+      keeping: ["Makes 24."],
+    });
     expect(second.parts[0]!.steps.map((step) => step.title)).toEqual(["Make the dough", "Bake the biscuits"]);
     expect(second.parts[0]!.steps.every((step) => step.actions !== null)).toBe(true);
     expect(second).toMatchObject({ equipment: [], keeping: ["Makes 24."] });
@@ -970,10 +1023,27 @@ describe("restyleSteps", () => {
     expect(restored).toMatchObject({ restyledAt: null, equipment: [], keeping: [] });
   });
 
+  test("a line added to the lists since the first restyle, and one the author had, are held to in the second", async () => {
+    const recipe = await callServerFn(createRecipe, { ...doc(), keeping: ["Makes 24."] });
+    const first = await callServerFn(applyRestyle, {
+      id: recipe.id,
+      expectedUpdatedAt: recipe.updatedAt,
+      parts: plain(GOOD_PARTS),
+      equipment: [],
+      keeping: ["Makes 24."],
+    });
+    await callServerFn(updateRecipe, { id: recipe.id, doc: { ...first, equipment: ["a mandoline"], keeping: ["Do not refreeze."] } });
+    process.env.AI_PROVIDER = "api";
+    process.env.AI_API_KEY = "secret";
+    vi.stubGlobal("fetch", fakeFetch(200, completion(GOOD_JSON)));
+    const result = await callServerFn(restyleSteps, { id: recipe.id });
+    expect(result.check).toMatchObject({ ok: false, missingLines: ["a mandoline", "Do not refreeze.", "Makes 24."] });
+  });
+
   test("restoring the author's steps needs no model", async () => {
     expect(process.env.AI_PROVIDER).toBeUndefined();
     const recipe = await saved();
-    await callServerFn(applyRestyle, { id: recipe.id, parts: plain(GOOD_PARTS) });
+    await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts: plain(GOOD_PARTS) });
     const restored = await callServerFn(restoreSteps, { id: recipe.id });
     expect(restored.restyledAt).toBeNull();
     expect(restored.parts[0]!.steps.map((step) => step.text)).toEqual(recipe.parts[0]!.steps.map((step) => step.text));

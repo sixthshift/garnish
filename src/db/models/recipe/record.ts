@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
-import { type Facets, type ParsedRecipeInput, printedWords, type Recipe, type SubRecipe, suggestLinks } from "../../../domain/recipes/recipe";
+import { type Facets, type ParsedRecipeInput, printedWords, type Recipe, type SubRecipe, storedWords, suggestLinks } from "../../../domain/recipes/recipe";
 import { placesEveryRow, type RestyledLists, type RestyledPart } from "../../../domain/recipes/style";
 import { Conflict } from "../../../server/core/errors";
 import type { Db, Executor } from "../../connection/client";
@@ -280,16 +280,19 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      * than guessing where a row was meant to go. A step's actions name the rows
      * they use the same way, and a use of a row there is not is dropped. The
      * recipe's equipment and keeping become `lists`'; without them they stay.
-     * Null when the id is unknown.
+     * With `expectedUpdatedAt`, the stamp of the copy the parts were made from, a
+     * recipe saved since is refused as `replace` refuses one, since its rows may
+     * have moved. Null when the id is unknown.
      *
      * The first restyle keeps the recipe as it stands in `source_parts`, and
      * its equipment and keeping in `source_lists`; a later one leaves what is
      * there, so "the original" stays the author's rather than becoming the
      * last rewrite.
      */
-    restyle(parts: readonly RestyledPart[], lists?: RestyledLists): Recipe | null {
+    restyle(parts: readonly RestyledPart[], lists?: RestyledLists, expectedUpdatedAt?: string): Recipe | null {
       const current = rowById(id);
       if (!current) return null;
+      if (expectedUpdatedAt !== undefined && current.updatedAt !== expectedUpdatedAt) throw new Conflict();
       dz.transaction((tx) => {
         const before = snapshot(tx);
         const { rows } = before;
@@ -313,13 +316,15 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
             name: p.name,
             rows: p.rows.map((row) => rows[row]!.id),
             notes: [...p.notes],
-            steps: p.steps.map(({ actions, ...words }) => ({
-              ...words,
-              actions: actions?.map((action) => ({
+            steps: p.steps.map(({ actions, ...words }) => {
+              const form = actions?.map((action) => ({
                 ...action,
                 uses: action.uses.flatMap(({ row, portion }) => (rows[row] ? [{ ingredientId: rows[row].id, portion }] : [])),
-              })),
-            })),
+              }));
+              // Read as it will be stored and printed, since a caller sends '' for a form's words.
+              const step = printedWords({ ...words, ...storedWords({ ...words, actions: form ?? null }) });
+              return { ...step, actions: step.actions ?? undefined };
+            }),
           }))
         );
         tx.update(recipe)
@@ -337,6 +342,11 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      */
     authorParts(): SourcePart[] | null {
       return keptParts(rowById(id));
+    },
+
+    /** The equipment and keeping the author's recipe had, or null when nothing is kept. */
+    authorLists(): RestyledLists | null {
+      return rowById(id)?.sourceLists ?? null;
     },
 
     /**

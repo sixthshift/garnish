@@ -73,12 +73,14 @@ export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStylePro
       </>
     );
   }
-  // What a restyle reads is the words, which a draft leaves out of a step in the form.
+  // What a restyle reads is the words, which a draft leaves out of a step in the form. A save sends the draft's own, so that
+  // the server prints them.
   const doc = { ...checked.data, parts: checked.data.parts.map((part) => ({ ...part, steps: part.steps.map(printedWords) })) };
 
   const save = async (restyled: RestyledRecipe | null) => {
     const { slug, imageError } = await mutate(async () => {
-      const recipe = restyled === null ? await createRecipe({ data: doc }) : await createRestyledRecipe({ data: { doc, ...forSaving(restyled) } });
+      const recipe =
+        restyled === null ? await createRecipe({ data: checked.data }) : await createRestyledRecipe({ data: { doc: checked.data, ...forSaving(restyled) } });
       return { slug: recipe.slug, imageError: await savePicture(recipe.id, picture) };
     });
     toast(saveNotice({ existing: false, imageError }));

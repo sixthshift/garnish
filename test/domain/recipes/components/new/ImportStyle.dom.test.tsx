@@ -101,6 +101,6 @@ test("the house style is saved over the author's recipe with its actions, equipm
   await waitFor(() => expect(model.createRestyledRecipe).toHaveBeenCalledOnce());
   const { data } = model.createRestyledRecipe.mock.calls[0]![0];
   expect(data.doc.parts[0].steps[0].text).toBe("Toast the peanuts.");
-  expect(data).toMatchObject({ parts: [{ steps: [toast] }], equipment: ["a wok"], keeping: ["Serves 4."] });
+  expect(data).toMatchObject({ parts: [{ steps: [{ ...toast, text: "", summary: "" }] }], equipment: ["a wok"], keeping: ["Serves 4."] });
   expect(rpc.createRecipe).not.toHaveBeenCalled();
 });

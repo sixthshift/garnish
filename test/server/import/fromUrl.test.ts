@@ -8,7 +8,7 @@ import recipes from "../../../src/db/models/recipe/repo";
 import tags from "../../../src/db/models/tag/repo";
 import units from "../../../src/db/models/unit/repo";
 import { DESCRIBE_NOTE, ImportError, Importer, type PageResponse, type Ports } from "../../../src/domain/recipes/import";
-import { noFacets } from "../../../src/domain/recipes/recipe";
+import { noFacets, recipeInputSchema } from "../../../src/domain/recipes/recipe";
 import type { AiClient } from "../../../src/server/ai/client";
 import { styling } from "../../../src/server/ai/houseStyle";
 import { importFromUrl } from "../../../src/server/import/fromUrl";
@@ -292,21 +292,26 @@ test("a rewrite that loses a fact is not saved", async () => {
   expect(recipes.ref(stored.id).authorParts()).toBeNull();
 });
 
-test("a recipe saved while it is being styled keeps the save, and the rewrite is dropped", async () => {
-  let answer: (text: string) => void = () => {};
-  const ai = fakeAi(() => new Promise<string>((resolve) => (answer = resolve)));
+test("a recipe whose method is changed while it is being styled keeps the change, and the rewrite is dropped for one over it", async () => {
+  const answers: ((text: string) => void)[] = [];
+  const ai = fakeAi(() => new Promise<string>((resolve) => answers.push(resolve)));
   const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }), ai);
   const body = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
 
   await new Promise((resolve) => setTimeout(resolve, 20));
-  await client.callTool({ name: "update_recipe", arguments: { id: body.recipe.id, description: "Changed by hand." } });
-  answer(CHAR_SIU_STYLED);
-  const result = await styling(body.recipe.id);
+  const before = recipes.getById(body.recipe.id)!;
+  const steps = before.parts[0]!.steps.map((step, i) => (i === 1 ? { ...step, text: "Roast at 220°C, basting with the maltose." } : step));
+  recipes.ref(before.id).replace(recipeInputSchema.parse({ ...before, parts: [{ ...before.parts[0]!, steps }] }));
+  answers[0]!(CHAR_SIU_STYLED);
+  // The rewrite says 200°C, which the recipe no longer does: it is asked for again over the recipe as changed.
+  await expect.poll(() => answers.length).toBe(2);
+  expect(recipes.getById(before.id)!.parts[0]!.steps[1]!.text).toContain("220°C");
+  expect(ai.calls[1]!.prompt).toContain("220°C");
+  answers[1]!(CHAR_SIU_STYLED.replace("200°C", "220°C"));
 
-  expect(result?.styled === false && result.reason).toContain("changed while it was being styled");
-  const stored = recipes.getById(body.recipe.id)!;
-  expect(stored.description).toBe("Changed by hand.");
-  expect(stored.parts[0]!.steps[0]!.title).toBe("");
+  expect((await styling(before.id))?.styled).toBe(true);
+  expect(recipes.getById(before.id)!.parts[0]!.steps[1]!.text).toContain("220°C");
+  expect(ai.calls).toHaveLength(2);
 });
 
 test("with no model set up, the import is saved as its author wrote it and says so", async () => {

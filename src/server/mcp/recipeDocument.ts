@@ -215,10 +215,12 @@ export type WriteReport = {
  * and has not changed keeps its row whole — its food, its links, its photo,
  * its form — and anything new or changed is parsed afresh. A step sent without
  * its id is known by its words, so leaving an id out costs an unchanged step
- * nothing. New foods are made only for a
+ * nothing; so is an ingredient line, or by its food where its part has one line
+ * of it (`matchedRows`). New foods are made only for a
  * short unmatched name (MAX_NEW_FOOD_WORDS); a longer one stays a text line.
  * Steps with no links get them from `suggestLinks`, as an import's do; one in
- * the form keeps the links its actions made.
+ * the form keeps the links its actions made, and one that lost some with a line
+ * gone from the recipe gets what its words say of the lines that are new.
  * `facets` merges by layer: a layer sent replaces that layer, one left out
  * keeps `current`'s (none on a create). Pure
  * apart from the random ids it gives new rows.
@@ -246,10 +248,55 @@ export function documentFromMcp(
     return same;
   }
 
-  function ingredientFrom(entry: z.output<typeof partInputSchema>["ingredients"][number]): Ingredient {
-    const line = typeof entry === "string" ? entry : entry.text;
+  type SentPart = z.output<typeof partInputSchema>;
+  type SentLine = SentPart["ingredients"][number];
+  const lineOf = (entry: SentLine) => (typeof entry === "string" ? entry : entry.text);
+
+  /**
+   * The row of `current` each line sent without an id is: the one that reads
+   * the same, in its own part before another's, else the only one of its food
+   * in its part, where the part is sent only one more line of that food. A
+   * row's id is what the steps' links and the actions' uses name, so a line
+   * known again keeps them all.
+   */
+  function matchedRows(sent: readonly SentPart[]): Map<SentLine[], (Ingredient | undefined)[]> {
+    const named = (entry: SentLine) => typeof entry !== "string" && entry.id !== undefined && currentIngredients.has(entry.id);
+    const placed = new Set(sent.flatMap((part) => part.ingredients.flatMap((entry) => (named(entry) ? [(entry as { id: string }).id] : []))));
+    const fold = (name: string) => name.trim().toLowerCase();
+    const parts = sent.map((part) => ({
+      lines: part.ingredients,
+      rows: part.ingredients.map((): Ingredient | undefined => undefined),
+      own: (current?.parts.find((p) => p.id === part.id) ?? current?.parts.find((p) => fold(p.name) === fold(part.name)))?.ingredients ?? [],
+    }));
+    const claim = (find: (line: SentLine, part: (typeof parts)[number]) => Ingredient | undefined) => {
+      for (const part of parts)
+        part.lines.forEach((entry, i) => {
+          if (named(entry) || part.rows[i] !== undefined) return;
+          const row = find(entry, part);
+          if (row === undefined) return;
+          placed.add(row.id);
+          part.rows[i] = row;
+        });
+    };
+    const reads = (rows: Iterable<Ingredient>, entry: SentLine) => [...rows].find((row) => !placed.has(row.id) && formatIngredient(row) === lineOf(entry));
+    claim((entry, { own }) => reads(own, entry));
+    claim((entry) => reads(currentIngredients.values(), entry));
+    const foodOf = (entry: SentLine) =>
+      typeof entry !== "string" && entry.food !== undefined ? namedFood(entry.food).id : parseIngredient(lineOf(entry), vocabulary).food?.id;
+    claim((entry, { own, lines, rows }) => {
+      const food = foodOf(entry);
+      if (food === undefined) return undefined;
+      const left = own.filter((row) => !placed.has(row.id) && row.food?.id === food);
+      const asked = lines.filter((line, i) => !named(line) && rows[i] === undefined && foodOf(line) === food);
+      return left.length === 1 && asked.length === 1 ? left[0] : undefined;
+    });
+    return new Map(parts.map((part) => [part.lines, part.rows]));
+  }
+
+  function ingredientFrom(entry: SentLine, match: Ingredient | undefined): Ingredient {
+    const line = lineOf(entry);
     const named = typeof entry === "string" || entry.food === undefined ? null : namedFood(entry.food);
-    const keep = typeof entry === "string" || !entry.id ? undefined : currentIngredients.get(entry.id);
+    const keep = (typeof entry === "string" || !entry.id ? undefined : currentIngredients.get(entry.id)) ?? match;
     if (keep && formatIngredient(keep) === line && (named === null || keep.food?.id === named.id)) return keep;
 
     const parsed = named === null ? parseIngredient(line, vocabulary) : readAs(line, named);
@@ -314,8 +361,9 @@ export function documentFromMcp(
    * anywhere in the recipe, and the matcher looks at the step's own part
    * first and then the rest.
    */
-  function partsFrom(sent: readonly z.output<typeof partInputSchema>[]) {
-    const lines = sent.map((part) => part.ingredients.map(ingredientFrom));
+  function partsFrom(sent: readonly SentPart[]) {
+    const matched = matchedRows(sent);
+    const lines = sent.map((part) => part.ingredients.map((entry, i) => ingredientFrom(entry, matched.get(part.ingredients)?.[i])));
     const kept = new Set(lines.flat().map((row) => row.id));
     return sent.map((part, index) =>
       partFrom(
@@ -330,7 +378,7 @@ export function documentFromMcp(
     );
   }
 
-  function partFrom(part: z.output<typeof partInputSchema>, ingredients: Ingredient[], kept: ReadonlySet<string>, elsewhere: Ingredient[]) {
+  function partFrom(part: SentPart, ingredients: Ingredient[], kept: ReadonlySet<string>, elsewhere: Ingredient[]) {
     const steps = part.steps.map((entry) => {
       const fields = typeof entry === "string" ? { text: entry } : entry;
       const before = stepBefore(fields);
@@ -347,11 +395,19 @@ export function documentFromMcp(
       };
     });
     const linked = suggestLinks({ ingredients, steps }, elsewhere);
+    const read = suggestLinks({ ingredients, steps: steps.map((step) => ({ ...step, ingredientIds: [] })) }, elsewhere);
+    /** A step in the form as its links now stand: the ones it kept, and, if a line it had is gone, the new lines its words name, or any line if it kept none. */
+    const relinked = (step: (typeof steps)[number], i: number) => {
+      const lost = (currentSteps.get(step.id)?.ingredientIds ?? []).some((id) => !kept.has(id));
+      if (!lost) return step;
+      const found = read[i]!.ingredientIds.filter((id) => step.ingredientIds.length === 0 || !currentIngredients.has(id));
+      return { ...step, ingredientIds: [...new Set([...step.ingredientIds, ...found])] };
+    };
     return {
       id: part.id && current?.parts.some((p) => p.id === part.id) ? part.id : undefined,
       name: part.name.trim(),
       ingredients,
-      steps: steps.map((step, i) => (storedWords(step).actions ? step : linked[i]!)),
+      steps: steps.map((step, i) => (storedWords(step).actions ? relinked(step, i) : linked[i]!)),
     };
   }
 

@@ -52,19 +52,19 @@ function checkedParts(parts: readonly StylablePart[]): OriginalPart[] {
 export type StylableRecipe = { parts: readonly StylablePart[] } & Partial<RestyledLists>;
 
 /**
- * The recipe as the check reads it: its parts, with what its own equipment and
- * keeping say read at the end of its last step, since a restyle writes both
- * lists afresh and must not lose a line the household had there. Pure.
+ * What a rewrite of `recipe` is held to: the author's parts where there are
+ * any, else its own, and every equipment and keeping line of either. A restyle
+ * writes both lists afresh, and one the household added since the first is in
+ * the recipe alone. Pure.
  */
-function checkedRecipe({ parts, equipment = [], keeping = [] }: StylableRecipe): OriginalPart[] {
-  const checked = checkedParts(parts);
-  const last = checked.at(-1);
-  const listed = [...equipment, ...keeping].map((text) => ({ text }));
-  return last === undefined || listed.length === 0 ? checked : [...checked.slice(0, -1), { ...last, steps: [...last.steps, ...listed] }];
+function heldToOf(recipe: StylableRecipe, author: AuthorOriginal | null): HeldTo {
+  const listed = [recipe, author?.lists].flatMap((lists) => [...(lists?.equipment ?? []), ...(lists?.keeping ?? [])]);
+  const lines = [...new Set(listed.map((line) => line.trim()).filter((line) => line !== ""))];
+  return { parts: checkedParts((author ?? recipe).parts), places: author?.places ?? null, lines };
 }
 
-/** The author's recipe a restyled one is held to, and where each row stands in it. */
-type AuthorOriginal = { parts: StylablePart[]; places: number[] };
+/** The author's recipe a restyled one is held to: its parts, where each row stands in them, and its equipment and keeping, null when it kept none. */
+type AuthorOriginal = { parts: StylablePart[]; places: number[]; lists: RestyledLists | null };
 
 /**
  * What a rewrite is checked against when the recipe was restyled before: the
@@ -75,7 +75,11 @@ type AuthorOriginal = { parts: StylablePart[]; places: number[] };
  * names). So a second restyle is held to the author's words, not to
  * the last rewrite's. Null when there is nothing kept. Pure.
  */
-export function authorOriginal(recipe: { parts: readonly StylablePart[] }, kept: readonly SourcePart[] | null): AuthorOriginal | null {
+export function authorOriginal(
+  recipe: { parts: readonly StylablePart[] },
+  kept: readonly SourcePart[] | null,
+  lists: RestyledLists | null = null
+): AuthorOriginal | null {
   if (kept === null || kept.length === 0) return null;
   const current = recipe.parts.flatMap((part) => part.ingredients);
   const byId = new Map(current.flatMap((row) => (row.id === undefined ? [] : [[row.id, row] as const])));
@@ -94,7 +98,7 @@ export function authorOriginal(recipe: { parts: readonly StylablePart[] }, kept:
   parts[parts.length - 1]!.ingredients.push(...added);
   // A saved recipe's rows all have ids, which is what a restyle is run on.
   const at = new Map(parts.flatMap((part) => part.ingredients).map((row, i) => [row.id, i] as const));
-  return { parts, places: current.map((row) => at.get(row.id) ?? -1) };
+  return { parts, places: current.map((row) => at.get(row.id) ?? -1), lists };
 }
 
 /** How many times a rewrite the checks still find something in is sent back. */
@@ -140,7 +144,12 @@ export type RestyleAnswered = RestyleResult & { heldTo: HeldTo };
  */
 export function checkWeight(check: RestyleCheck): number {
   const changed =
-    check.missingFacts.length + check.missingFoods.length + check.missingConditions.length + check.addedConditions.length + (check.rowMismatch ? 1 : 0);
+    check.missingFacts.length +
+    check.missingFoods.length +
+    check.missingConditions.length +
+    check.addedConditions.length +
+    check.missingLines.length +
+    (check.rowMismatch ? 1 : 0);
   return changed * 100 + check.issues.filter((issue) => issue.kind !== "imperial").length;
 }
 
@@ -166,8 +175,8 @@ export async function runRestyle(
   const { ai, model = ai.model("restyle"), now = Date.now, author = null } = options;
   const started = now();
   const { equipment = [], keeping = [] } = recipe;
-  const original = checkedRecipe(author ?? recipe);
-  const heldTo: HeldTo = { parts: original, places: author?.places ?? null };
+  const heldTo = heldToOf(recipe, author);
+  const original = heldTo.parts;
   const checked = (form: RestyledRecipe) => ({ ...form, check: checkHeld(heldTo, form), heldTo });
   if (partsWithSteps(recipe.parts).length === 0) {
     // A recipe with no steps at all has nothing to rewrite: the answer is the recipe, and the model is not called.
@@ -241,19 +250,21 @@ export const RestyleStepsInput = z.object({
 /**
  * Fill a recipe's form. Nothing is written: the caller gets the form and the check and decides what to keep. A recipe
  * restyled before is checked against the author's recipe (`source_parts`),
- * not the last rewrite.
+ * not the last rewrite. The answer carries the `updatedAt` of the recipe it was
+ * made from, which `applyRestyle` takes back, and its slug, since a rename
+ * moves the page.
  */
 export const restyleSteps = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(RestyleStepsInput)
-  .handler(async ({ data }): Promise<RestyleAnswered> => {
+  .handler(async ({ data }): Promise<RestyleAnswered & Pick<Recipe, "slug" | "updatedAt">> => {
     const recipe = required(recipes.getById(data.id), "recipe", data.id);
-    const author = authorOriginal(recipe, recipes.ref(data.id).authorParts());
+    const author = authorOriginal(recipe, recipes.ref(data.id).authorParts(), recipes.ref(data.id).authorLists());
     const result = await runRestyle(recipe, { ai: serverAi, author });
     // Inside the handler, as every use of serverAi and diagnostics here is, so the client build drops both.
     const flagged = refusedCheckReport(recipe.name, serverAi.model("restyle"), result);
     if (flagged) diagnostics.record(flagged);
-    return result;
+    return { ...result, slug: recipe.slug, updatedAt: recipe.updatedAt };
   });
 
 export const RestyleDraftInput = z.object({
@@ -279,6 +290,13 @@ export const ApplyRestyleInput = z.object({
   /** The recipe's id, as `restyleSteps` takes it. */
   id: z.string().min(1),
   /**
+   * The `updatedAt` `restyleSteps` answered with. The parts name the recipe's
+   * rows by place, so over a recipe saved since they could put a note on
+   * another ingredient: the save is refused with "This recipe changed
+   * elsewhere — reload".
+   */
+  expectedUpdatedAt: z.string(),
+  /**
    * The parts as the household accepted them, in the order they are to have:
    * the answer of `restyleSteps`, possibly with steps retyped on the Style
    * page, or the author's own layout. They replace the recipe's parts.
@@ -295,7 +313,7 @@ export const ApplyRestyleInput = z.object({
         rows: z.array(z.number().int().min(0)).default([]),
         /** One note per entry of `rows`. */
         notes: z.array(z.string()).default([]),
-        /** Each step's words, and the actions that print them; a step whose words were retyped is saved in words (`storedWords`). */
+        /** Each step's words, or the actions that print them with '' for the words; words sent beside actions that print others were retyped, and win (`storedWords`). */
         steps: z
           .array(
             z.object({
@@ -319,14 +337,14 @@ export const ApplyRestyleInput = z.object({
  * author left them in `source_parts` before replacing them, so the author's
  * layout and words are kept whatever happens afterwards; a new step is linked
  * to the ingredients its actions use, and the recipe is stamped as
- * restyled.
+ * restyled. Refused when the recipe was saved since the restyle read it.
  */
 export const applyRestyle = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(ApplyRestyleInput)
   .handler(async ({ data }): Promise<Recipe> => {
     const before = recipes.getById(data.id);
-    const stored = required(recipes.ref(data.id).restyle(data.parts, data), "recipe", data.id);
+    const stored = required(recipes.ref(data.id).restyle(data.parts, data, data.expectedUpdatedAt), "recipe", data.id);
     releaseImages(recipeImageRefs(before));
     return stored;
   });

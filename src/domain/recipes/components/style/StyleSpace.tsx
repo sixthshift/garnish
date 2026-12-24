@@ -6,6 +6,7 @@ import { cn } from "@sixthshift/design-system/utils";
 import { type ReactNode, useState } from "react";
 import { messageFrom } from "../../../../lib/errors";
 import { scrollClearance } from "../../../../lib/ui/scrollClearance";
+import { RECIPE_CHANGED } from "../../../../server/core/errors";
 import type { RestyledRecipe } from "../../restyle";
 import { RecipeVersion, StyleCompare } from "./StyleCompare";
 import { StyleWait } from "./StyleWait";
@@ -20,7 +21,8 @@ export type StyleSpaceProps = {
   /**
    * Write the result: the recipe in the house style, or null when it is kept
    * as written and there is nothing to restyle. A throw is shown under the
-   * buttons and the space stays as it was.
+   * buttons and the space stays as it was; for a recipe saved elsewhere since
+   * the run read it (`RECIPE_CHANGED`), with a way to run it again.
    */
   onSave: (restyled: RestyledRecipe | null) => Promise<void>;
   /** The primary button for each version, so it says which one Save keeps: "Save in house style", "Save as written". */
@@ -38,10 +40,11 @@ export function saveWarning(check: {
   missingConditions: readonly string[];
   missingFacts: readonly string[];
   missingFoods: readonly string[];
+  missingLines?: readonly string[];
   addedConditions?: readonly string[];
 }): string | null {
   const quote = (items: readonly string[]) => items.map((item) => `“${item}”`).join(", ");
-  const lost = [...check.missingConditions, ...check.missingFacts, ...check.missingFoods];
+  const lost = [...check.missingConditions, ...check.missingFacts, ...check.missingFoods, ...(check.missingLines ?? [])];
   const added = check.addedConditions ?? [];
   const clauses = [lost.length > 0 ? `drops ${quote(lost)}` : "", added.length > 0 ? `adds ${quote(added)}` : ""].filter((clause) => clause !== "");
   if (clauses.length === 0) return null;
@@ -153,6 +156,26 @@ export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As
         {saveError !== null && (
           <Message intent="danger" size="sm">
             {saveError}
+            {saveError === RECIPE_CHANGED && (
+              <>
+                {" "}
+                Nothing was saved. Running it again reads the recipe as it is now, and any step you edited here starts over.
+                <div className="mt-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    intent="neutral"
+                    onClick={() => {
+                      setSaveError(null);
+                      style.runAgain();
+                    }}
+                  >
+                    Run it again
+                  </Button>
+                </div>
+              </>
+            )}
           </Message>
         )}
         <div className="flex flex-wrap items-center gap-2">

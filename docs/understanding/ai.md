@@ -113,6 +113,6 @@ Every failure is one of four kinds, with a sentence the screen shows: `unavailab
 | Restyle, through the connector | The recipe stays as it was, and Diagnostics records why |
 | Cooking assistant | The chat shows the message; the review falls back to the adjustments taken |
 
-No failure leaves a recipe half-written. A screen writes only what a person accepts, and the connector's background restyle writes only a form that passed its check, and only if nobody saved the recipe meanwhile.
+No failure leaves a recipe half-written. A screen writes only what a person accepts, and the connector's background restyle writes only a form that passed its check, and only over the method it read: if someone changed that meanwhile, the change stays and Garnish starts again from it.
 
 [Checks for contributors](../development/checks.md#ai)

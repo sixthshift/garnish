@@ -18,6 +18,7 @@ const passing: RestyleCheck = {
   addedNumbers: [],
   droppedWords: [],
   rowMismatch: false,
+  missingLines: [],
   issues: [],
   parts: [],
 };

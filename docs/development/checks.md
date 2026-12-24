@@ -104,9 +104,9 @@ A third holds the form itself: a step has its words or its actions, never both. 
 - `test/domain/recipes/style/`: the check, rule by rule (`restyleCheck.test.ts`, `conservation.test.ts`, `readability.test.ts`). `test/server/ai/restyleReplies.test.ts` runs it over two stand-in models' answers, so a rule changed for one case is seen against a whole recipe.
 - `test/server/ai/restyle.test.ts`: the prompt, revisions, the save and the restore, against a real database with a fake model.
 - `test/db/recipes.test.ts`: the repository's restyle and restore, including the refusal and which steps keep their photos.
-- `test/server/import/fromUrl.test.ts`: an assistant's import styled in the background, a flagged rewrite not saved, and a save made meanwhile winning.
-- `test/server/mcp/refill.test.ts`: an assistant's reworded step saved in its words, then the form filled again.
-- `test/domain/recipes/pages/RecipePage.form.test.tsx`: the page and the editor's preview drawing a form. `e2e/recipe-form.spec.ts` and `e2e/style.spec.ts` do it in a browser, the second from an import with a fake model to Restore.
+- `test/server/import/fromUrl.test.ts`: an assistant's import styled in the background, a flagged rewrite not saved, and a change made meanwhile winning.
+- `test/server/mcp/refill.test.ts`: an assistant's reworded step saved in its words, then the form filled again; and the background pass running again, or not, after each kind of save made while it runs.
+- `test/domain/recipes/pages/RecipePage.form.test.tsx`: the page and the editor's preview drawing a form. `e2e/recipe-form.spec.ts` and `e2e/style.spec.ts` do it in a browser, the second from an import with a fake model to Restore, and a Save refused because the recipe changed elsewhere.
 
 No test shows that a real model fills the form well, and the household's provider hasn't been tried ([what was tried](../design/recipes.md#what-was-tried)).
 

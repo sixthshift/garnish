@@ -7,7 +7,11 @@ const oil = { food: { name: "oil", pluralName: null }, line: "2 tbsp oil", note:
 const garlic = { food: { name: "garlic", pluralName: null }, line: "3 cloves garlic", note: "crushed" };
 
 /** The author had the garlic first; the recipe as it stands has the oil first. */
-const heldTo: HeldTo = { parts: [{ name: "", ingredients: [garlic, oil], steps: [{ text: "Fry the garlic in the oil for 2 minutes." }] }], places: [1, 0] };
+const heldTo: HeldTo = {
+  parts: [{ name: "", ingredients: [garlic, oil], steps: [{ text: "Fry the garlic in the oil for 2 minutes." }] }],
+  places: [1, 0],
+  lines: [],
+};
 const fry = formedStep("Fry the garlic", restyledAction("Fry the garlic in the oil", { time: "2 minutes", uses: [{ row: 1 }, { row: 0 }] }));
 
 test("each row, placed or used, is read as the author's own", () => {

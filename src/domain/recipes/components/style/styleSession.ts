@@ -74,7 +74,7 @@ export function asWritten({ parts, equipment = [], keeping = [] }: StyleSource):
 }
 
 /** One thing the check found, worded for the step or part it is shown on. */
-export type Finding = { kind: "condition" | "added" | "fact" | "food" | "rows" | "reading"; item: string; message: string };
+export type Finding = { kind: "condition" | "added" | "fact" | "food" | "line" | "rows" | "reading"; item: string; message: string };
 
 /** The key of step `step` of part `part` in `StepEdits`. */
 export function stepKey(part: number, step: number): string {
@@ -108,6 +108,8 @@ export function findingMessage(kind: Finding["kind"], item: string): string {
       return `The original’s “${item}” is not in the rewrite.`;
     case "food":
       return `The rewrite no longer names ${item}.`;
+    case "line":
+      return `The rewrite drops “${item}” from what the recipe needs or how it keeps.`;
     case "rows":
       return "The rewrite’s notes do not line up with this part’s ingredients.";
     case "reading":
@@ -121,7 +123,8 @@ export function findingMessage(kind: Finding["kind"], item: string): string {
  */
 export function findingsOf(check: RestyleCheck): Finding[] {
   const reading = check.issues.map((issue) => ({ kind: "reading" as const, item: issue.message, message: issue.message }));
-  return [...check.parts.flatMap(checkFindings), ...reading];
+  const lines = check.missingLines.map((item) => ({ kind: "line" as const, item, message: findingMessage("line", item) }));
+  return [...check.parts.flatMap(checkFindings), ...lines, ...reading];
 }
 
 function checkFindings(check: PartRestyleCheck): Finding[] {
@@ -189,10 +192,19 @@ export function partHeading(name: string): string {
   return name.trim() === "" ? "Method" : name.trim();
 }
 
-/** An assembled recipe as `applyRestyle` and `createRestyledRecipe` take it: plain copies, since the answer's lists are read-only. Pure. */
+/**
+ * An assembled recipe as `applyRestyle` and `createRestyledRecipe` take it: plain
+ * copies, since the answer's lists are read-only. A step in the form is sent without words, as the editor sends one, so that a
+ * page left open while the printer changed is not taken for someone retyping every step. Pure.
+ */
 export function forSaving({ parts, equipment, keeping }: RestyledRecipe) {
   return {
-    parts: parts.map((part) => ({ name: part.name, rows: [...part.rows], notes: [...part.notes], steps: part.steps.map((step) => ({ ...step })) })),
+    parts: parts.map((part) => ({
+      name: part.name,
+      rows: [...part.rows],
+      notes: [...part.notes],
+      steps: part.steps.map((step) => (step.actions?.length ? { ...step, text: "", summary: "" } : { ...step })),
+    })),
     equipment: [...equipment],
     keeping: [...keeping],
   };

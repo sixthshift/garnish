@@ -2,6 +2,7 @@
 // one way. No rule converts a figure or changes its value, and a figure given
 // in two systems loses its imperial half only when the two agree. Where a
 // pattern could be ordinary prose the rule leaves it alone.
+import { sameMeasure } from "./measures";
 import { ANY_NUMBER, amountOf, NUMBER } from "./numbers";
 
 const FRACTIONS: Record<string, string> = {
@@ -53,22 +54,14 @@ const NEXT_SPAN = `${ANY_NUMBER}(?:–${ANY_NUMBER})?`;
 const celsius = (span: string) => String.raw`(${span})\s*(?:°|º|degrees)?\s*C\b(\s+fan\b)?`;
 const fahrenheit = (span: string) => String.raw`(${span})\s*(?:°|º|degrees)?\s*F\b`;
 
-const METRIC: Record<string, { kind: string; size: number }> = {
-  mm: { kind: "length", size: 1 },
-  cm: { kind: "length", size: 10 },
-  g: { kind: "weight", size: 1 },
-  kg: { kind: "weight", size: 1000 },
-  ml: { kind: "volume", size: 1 },
-  l: { kind: "volume", size: 1000 },
-};
 const metricAmount = (span: string) => String.raw`(${span})\s*-?(mm|cm|kg|g|ml|l)\b`;
 const imperialAmount = (span: string) => String.raw`(${span})[\s-]*(inch(?:es)?\b|in\b|["″]|fl\.? ?oz\b|oz\b|ounces?\b|lbs?\b|pounds?\b)`;
 
-/** An imperial unit in the metric one of its kind: millimetres, millilitres or grams. */
-function imperial(unit: string): { kind: string; size: number } {
-  if (/^(?:in|["″])/i.test(unit)) return { kind: "length", size: 25.4 };
-  if (/^fl/i.test(unit)) return { kind: "volume", size: 29.57 };
-  return { kind: "weight", size: /^o/i.test(unit) ? 28.35 : 453.6 };
+/** An imperial unit as `sameMeasure` names it. */
+function imperial(unit: string): string {
+  if (/^(?:in|["″])/i.test(unit)) return "in";
+  if (/^fl/i.test(unit)) return "fl";
+  return /^o/i.test(unit) ? "oz" : "lb";
 }
 
 /** Whether both ends of two spans agree. A span against a single figure does not. */
@@ -78,13 +71,10 @@ function agree(a: string, b: string, near: (a: number, b: number) => boolean): b
   return left.length === right.length && left.every((value, i) => near(value, right[i]!));
 }
 
-const sameHeat = (c: string, f: string) => agree(c, f, (inC, inF) => Math.abs(inC - ((inF - 32) * 5) / 9) <= 10);
+const sameHeat = (c: string, f: string) => agree(c, f, (inC, inF) => sameMeasure(inC, "c", inF, "f"));
 
 function sameAmount(metric: string, metricUnit: string, other: string, otherUnit: string): boolean {
-  const to = METRIC[metricUnit.toLowerCase()]!;
-  const from = imperial(otherUnit);
-  // A recipe rounds: an ounce is written 25 g or 30 g, a pound 450 g or 500 g.
-  return to.kind === from.kind && agree(metric, other, (m, i) => Math.abs((m * to.size) / (i * from.size) - 1) <= 0.2);
+  return agree(metric, other, (m, i) => sameMeasure(m, metricUnit.toLowerCase(), i, imperial(otherUnit)));
 }
 
 /** `first` beside `second`, as an author writes one figure two ways: "a/b", "a or b", "a (b)". */
@@ -139,8 +129,12 @@ function measures(text: string): string {
     .replace(/(\d)(mm|cm|kg|g|ml)\b/g, "$1 $2");
 }
 
-/** The abbreviation's full stop goes only where the sentence plainly carries on. */
-const DOT = String.raw`(?:\.(?=\s+[a-z(]|,))?`;
+/** An abbreviation's full stop, if it has one. */
+const DOT = String.raw`(\.)?`;
+/** What follows a full stop that ended no sentence: a small letter, or a bracket that opens with one or a figure, or a comma. */
+const CARRIES_ON = /^(?:\s+(?:\p{Ll}|\([\p{Ll}\d])|,)/u;
+/** The full stop an abbreviation had, dropped only where the sentence plainly carries on. */
+const stop = (dot: string | undefined, rest: string) => (dot === undefined || CARRIES_ON.test(rest) ? "" : dot);
 const SPOON = new RegExp(
   String.raw`(${NUMBER}(?:–\S+?)?[\s-]*(?:(?:heaped|heaping|level|rounded|scant)\s+)?)(tablespoons?|tbsps?|teaspoons?|tsps?)\b${DOT}`,
   "gi"
@@ -150,11 +144,13 @@ const SHORT_TIME = new RegExp(String.raw`(${NUMBER}(?:–([^\s–a-z-]+))?)([\s-
 /** Spoons are "tbsp" and "tsp" after a number; minutes and hours are spelled out. "Drop tablespoons of batter" is left. Pure. */
 function units(text: string): string {
   return text
-    .replace(SPOON, (_match, amount: string, spoon: string) => amount + (/^ta?b/i.test(spoon) ? "tbsp" : "tsp"))
-    .replace(SHORT_TIME, (_match, amount: string, high: string | undefined, gap: string, unit: string) => {
+    .replace(SPOON, (match, amount: string, spoon: string, dot: string | undefined, at: number, whole: string) => {
+      return amount + (/^ta?b/i.test(spoon) ? "tbsp" : "tsp") + stop(dot, whole.slice(at + match.length));
+    })
+    .replace(SHORT_TIME, (match, amount: string, high: string | undefined, gap: string, unit: string, dot: string | undefined, at: number, whole: string) => {
       const word = /^m/i.test(unit) ? "minute" : "hour";
       const one = gap.includes("-") || amountOf(high ?? amount) <= 1;
-      return `${amount}${gap || " "}${word}${one ? "" : "s"}`;
+      return `${amount}${gap || " "}${word}${one ? "" : "s"}${stop(dot, whole.slice(at + match.length))}`;
     })
     .replace(/\bmins\b/g, "minutes")
     .replace(/\bhrs\b/g, "hours");
@@ -166,7 +162,14 @@ const SETTINGS = new Set(["LOW", "HIGH", "WARM"]);
 const LONG_ACRONYMS = new Set(["EVOO", "RSPCA"]);
 /** The short words authors shout. Any other of two or three letters is taken for an acronym (BBQ, MSG, AP). */
 const SHORT_WORDS = new Set(
-  "ALL AND ANY ARE AS AT BE BUT BY CAN DID DO DRY FOR HAS GET HOT IF IN IS IT LET MAY NO NOT NOW OF OFF ON ONE OR OUT SO THE TO TOO TWO UP USE VERY WET YES YOU".split(
+  "ADD ALL AND ANY ARE AS AT BE BUT BY CAN DID DO DRY FOR HAS GET HOT IF IN IS IT LET MAY NO NOT NOW OF OFF ON ONE OR OUT SO THE TO TOO TWO UP USE VERY WET YES YOU".split(
+    " "
+  )
+);
+
+/** The longer words authors shout. Any other alone in capitals is taken for a name (KEWPIE mayo) and left. */
+const SHOUTED = new Set(
+  "AFTER AGAIN ALWAYS ALSO BEFORE BOIL CAREFUL CAREFULLY COLD COMPLETELY CONSTANTLY COVER DON'T DOESN'T CAN'T WON'T ENTIRELY EVERY EXTRA FULLY GENTLY GENEROUSLY HEAT IMMEDIATELY JUST KEEP LEAVE LESS LIGHTLY MEDIUM MORE MUCH MUST NEVER ONLY QUICKLY REALLY REST SLOWLY STIR STOP THAT THEN THICK THIN THIS UNTIL WAIT WELL WHILE WITH WITHOUT".split(
     " "
   )
 );
@@ -175,16 +178,25 @@ const WORD = String.raw`\p{Lu}(?:[\p{Lu}'’-]*\p{Lu})?`;
 const CAPITALS = new RegExp(String.raw`(?<![\p{L}\p{N}])${WORD}(?:\s+${WORD})*(?![\p{L}\p{N}])`, "gu");
 
 const isShouted = (word: string) => (word.length > 3 ? !LONG_ACRONYMS.has(word) : SHORT_WORDS.has(word));
+const isKnown = (word: string) => SHORT_WORDS.has(word) || SHOUTED.has(word.replace("’", "'"));
 
-/** "STOP STIRRING" is "Stop stirring" at the start of a sentence and "stop stirring" inside one. Pure. */
+/**
+ * "STOP STIRRING" is "Stop stirring" at the start of a sentence and "stop
+ * stirring" inside one. A run of capitals is shouting where one of its words is
+ * one authors shout, or where it is three words or more; any other may be a
+ * name. A dial's setting is kept but beside MEDIUM, which no dial has. Pure.
+ */
 function shouting(text: string): string {
   return text.replace(CAPITALS, (run, offset: number) => {
+    const pieces = run.split(/[\s-]+/);
+    if (!pieces.some(isKnown) && run.trim().split(/\s+/).length < 3) return run;
+    const stove = pieces.includes("MEDIUM");
     let shouted = false;
     const words = run.split(/(\s+)/).map((word) => {
-      if (SETTINGS.has(word)) return word;
+      if (SETTINGS.has(word) && !stove) return word;
       const quiet = word
         .split("-")
-        .map((piece) => (isShouted(piece) ? piece.toLowerCase() : piece))
+        .map((piece) => (isShouted(piece) || (stove && SETTINGS.has(piece)) ? piece.toLowerCase() : piece))
         .join("-");
       if (quiet !== word) shouted = true;
       return quiet;

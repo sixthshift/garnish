@@ -148,8 +148,8 @@ The step's label is not part of the comparison. `storedWords` decides on every w
 | Ranges | "3 to 5", "3-5" → "3–5" | A second number that isn't larger; after "from", "ratio", "step", "stage", "day", "part" or "note" |
 | Temperatures | "175C / 350F" → "175°C"; "240C / 220C fan" → "240°C (220°C fan)" | A pair more than 10°C apart; °F alone; "2 C" |
 | Measures | "¼-inch/6mm" → "6 mm"; "28oz / 800g" → "800 g" | A pair more than 20% apart; imperial alone |
-| Units | "2 tablespoons" → "2 tbsp"; "5 mins" → "5 minutes" | "tablespoons" with no number before it |
-| Shouting | "DON'T STIR" → "Don't stir" | LOW, HIGH and WARM; EVOO and RSPCA; two or three letters that aren't in the list of common words |
+| Units | "2 tablespoons" → "2 tbsp"; "5 mins" → "5 minutes" | "tablespoons" with no number before it. An abbreviation's full stop goes only where the sentence carries on: "10 mins. Then" → "10 minutes. Then" |
+| Shouting | "DON'T STIR" → "Don't stir" | LOW, HIGH and WARM, but beside MEDIUM; EVOO and RSPCA; two or three letters that aren't in the list of common words; one or two words in capitals with none in the lists of words authors shout, which may be a name (KEWPIE mayo) |
 | Exclamation marks | "Stir!" → "Stir." | |
 
 No rule converts a figure.
@@ -166,40 +166,42 @@ No rule converts a figure.
 
 ### The check
 
-`checkHeld` (`restyle/held.ts`) over `checkRestyle` and its helpers in `style/` (`restyleCheck.ts`, `facts.ts`, `conservation.ts`, `readability.ts`). The server runs it on the answer and the Style page on what Save would write. It reads the print, not the boxes. Both sides count each part's step labels, text and supporting lines and every ingredient note. Equipment and keeping count for every part. It goes part by part when the form keeps the parts and their lines in order (`keepsLayout`), and over the whole recipe as one when it doesn't (`rebuilt: true`). The ingredient lines join the facts on both sides but not the foods check.
+`checkHeld` (`restyle/held.ts`) over `checkRestyle` and its helpers in `style/` (`restyleCheck.ts`, `facts.ts`, `conservation.ts`, `readability.ts`). The server runs it on the answer and the Style page on what Save would write. It reads the print, not the boxes. Both sides count each part's step labels, text and supporting lines and every ingredient note. The form's equipment and keeping count for every part. It goes part by part when the form keeps the parts and their lines in order (`keepsLayout`), and over the whole recipe as one when it doesn't (`rebuilt: true`). The ingredient lines join the facts on both sides but not the foods check.
 
 What it holds the form to:
 
 | Run | Held to |
 |---|---|
-| A first restyle | The recipe as it stands, its equipment and keeping included |
-| A recipe restyled before, on the Style page or by `style_recipe` | The author's version in `source_parts` (`authorOriginal`), with a line added since counted at the end of the author's last part. Equipment and keeping added since are not held |
+| A first restyle | The recipe as it stands |
+| A recipe restyled before, on the Style page or by `style_recipe` | The author's version in `source_parts` (`authorOriginal`), with a line added since counted at the end of the author's last part. |
 | A background pass after an assistant's edit, or over a recipe partly in words | The recipe as it stands |
 
 | Fails the check (`ok: false`) | |
 |---|---|
 | `missingFacts` | A number with its unit in the original is nowhere in the form, an ingredient note's included. Compared in a normal form (`160c`), reported in the words its side wrote, the first time (`factSpans`: "160°C"). Both ends of one range are one finding |
 | `missingFoods` | A food the original method named, by name or plural, isn't named. Equipment doesn't count as naming one |
-| `missingConditions` | A clause opened by as soon as, or until, in case, otherwise, unless, until, while, once, when or if has no match. Clauses are paired by that word, most alike first |
+| `missingConditions` | A clause opened by as soon as, or until, in case, otherwise, unless, until, while, once, when or if has no match. Clauses are paired by that word, most alike first. Also a plain "do not" the form tells the cook to do ("Do not boil the custard" printed as "Boil the custard"), unless the author says both (`reversedInstructions`) |
 | `addedConditions` | A condition with a word the author's recipe never uses |
+| `missingLines` | An equipment or keeping line the recipe has now, or the author's version had, isn't in the form's own two lists. It may be reworded, split or moved between them, but each of its content words, numbers and conditions, and a "do not", must still be there. Saying it in a step doesn't count |
 | `rowMismatch` | A line isn't placed exactly once with a note (`placesEveryRow`) |
 
 Forgiven on purpose:
 
 | In the original | In the form | Why it passes |
 |---|---|---|
-| An imperial figure beside its metric twin in one step | Metric only | One quantity said twice |
+| An imperial figure with a metric one that agrees with it (`sameMeasure`: within 10°C, or a fifth) right beside it, or anywhere in one ingredient's line and note | Metric only | One quantity said twice. "2-inch cubes, 1 cm apart" is two |
 | 0.5, 0.25, 0.33 and the like | ½, ¼, ⅓ | One amount |
-| "12 to 18 hours… the full 18" | "18 hours" | The unit was left off the second time |
+| "12 to 18 hours… the full 18" | "18 hours" | The unit was left off the second time, and "the full", "the whole" or "the entire" says it is the same number |
 | A step's own leading number; "(Note 5)"; "step 3" | Nothing | A pointer, not a fact |
 | An aside in brackets of four words or more with no unit, "(I use 2 wooden spoons)" | Nothing | Not part of the method. A bracketed time or temperature is still a fact |
-| "Unsalted butter" | "the butter" | The rest of the name says only which kind, and no other line has the word |
+| "Unsalted butter" | "the butter" | The rest of the name says only which kind, and no other line has the word. It has to be the food itself: "the rice cooker" names no rice, and "the pepper removed" no pepper |
 | "or until" | "until" | The time beside it is the other stopping point |
-| "once thickened" | "until it thickens" | Until, or until, once, when and as soon as name one moment, where every content word of the clause is there |
-| "otherwise it may burn" | "or it may burn" | In a sentence about the same thing |
-| "if using the paste" | "with the paste", "for the paste" | In a sentence about the same thing |
+| "once thickened" | "when it thickens", "as soon as it thickens" | All three say when to start, where every content word of the clause is there |
+| "Once thickened, serve" | "Toss until it thickens. Serve" | Until says when to stop, so it carries a start only when what starts is said after it. "Cover the pasta until the water boils" is not "Cover the pasta once the water boils", and a start never carries an until |
+| "otherwise it may burn" | "or it may burn", "as it may burn" | After the same instruction: what is done, more than half of its words, and to do it or not to as the author has it |
+| "if using the paste" | "With the paste, …", "For the paste, …" | It opens the sentence, a comma ends it, it names nothing else, and the same instruction follows. "Fill a bowl with the beans" is no condition |
 | "(if using)" | "optional" in an ingredient note | It belongs to the line |
-| A cue in a step headed ABBREVIATED and again in the method | Once | The author said it twice |
+| A cue in a step headed ABBREVIATED and again in the method | Once | The author said it twice, where both are about the same thing: "fry the onion until soft" doesn't say "fry eggplant until soft" |
 | "Also…" or "Meanwhile…" after a timed wait | "while the beef marinates" | The author ordered the overlap |
 
 | Reported, never fails | |
@@ -230,6 +232,8 @@ A failed check is recorded as a warning in `diagnostic_event` (`refusedCheckRepo
 - Both versions are drawn with the recipe page's own `MethodLead`, `StepWords` and `Keeping`.
 - While the house style is chosen, each step has **Edit**: `StepFormEditor` for a form, a text box for a step in words. Save is refused while a line is empty: "Step 2, line 1: say what to do, or remove the line."
 - Save reads **Save in house style**. For the other version it reads **Save as written** on an import, **Keep as written** on a saved recipe, or **Keep as it is** on one restyled before. A form that changes nothing, or a run that failed, shows the recipe once.
+- `restyleSteps` answers with the `updatedAt` of the recipe it read, and `applyRestyle` takes it back as `expectedUpdatedAt`. A recipe saved since is refused with "This recipe changed elsewhere — reload" and **Run it again**, because the form names ingredient lines by place. The import has no such check: it creates the recipe in the same request.
+- Save sends a step in the form without its words, so a page left open across an update that changed the print still saves the form.
 - A failed run reads **Couldn't put this in your house style**, with the reason and **Try again**.
 - A saved recipe saves through `applyRestyle`. An import saves through `createRestyledRecipe`, which creates the author's recipe and applies the form over it, removing the new recipe if applying fails.
 - Without a model, the recipe menu has no **Restyle steps**. A restyled recipe's menu shows **Restore original steps** instead, leading to the same page.
@@ -246,8 +250,11 @@ A failed check is recorded as a warning in `diagnostic_event` (`refusedCheckRepo
 
 `styleSaved` and `styleInBackground` (`src/server/ai/houseStyle.ts`), for a recipe an assistant imports, creates or edits, and for `style_recipe`.
 
-- A form the check flags isn't written, and a save made meanwhile wins. Either is recorded in Diagnostics.
-- One pass runs at a time for a recipe. One asked for over a recipe saved since the running pass read it runs once more when that ends. A pass that fails is not tried again.
+- A form the check flags isn't written, and is recorded in Diagnostics, as is any other reason a recipe was left as it was.
+- A change made meanwhile to what the pass reads (the parts, lines, steps, equipment or keeping: `methodOf`) wins. The form is dropped, and the pass runs once more over the recipe as it then stands, held to that, once for each time it finds a change. A change to anything else, such as a rating, a photo, tags or the name, leaves the pass good.
+- A recipe restyled or restored on the Style page meanwhile is left as the household put it.
+- A recipe with no steps is not styled: no stamp, and nothing kept as the original.
+- One pass runs at a time for a recipe. A pass that fails is not tried again.
 - What starts one is in [reference › MCP](mcp.md#per-tool).
 
 ### The lab

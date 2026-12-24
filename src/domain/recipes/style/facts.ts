@@ -1,5 +1,6 @@
 // The facts a restyle must keep: numbers with their units, normalised so "180C" and "180 °C" are one, and the foods the original steps mention. A unitless number inside a bracketed remark of four words or more is an aside, not a fact.
 
+import { sameMeasure } from "../form";
 import type { OriginalPart } from "./restyleCheck";
 
 /** Every vulgar fraction glyph a page or an editor can emit, as the ASCII fraction it stands for. */
@@ -115,13 +116,7 @@ const DECIMAL_FRACTIONS: ReadonlyMap<string, string> = new Map([
   ["0.88", "7/8"],
 ]);
 
-/** The imperial units, each with the metric ones it is written beside. */
-const PAIRS: ReadonlyMap<string, readonly string[]> = new Map([
-  ["f", ["c"]],
-  ["oz", ["g", "kg", "ml", "l"]],
-  ["lb", ["g", "kg"]],
-  ["in", ["cm", "mm"]],
-]);
+const IMPERIAL_UNITS: ReadonlySet<string> = new Set(["f", "oz", "lb", "in", "fl"]);
 
 const GLYPHS = [...GLYPH_FRACTIONS.keys()].join("");
 
@@ -205,21 +200,29 @@ function normaliseUnit(raw: string | undefined): string | null {
   return UNIT_WORDS.get(raw.toLowerCase().replace(/\.$/, "")) ?? null;
 }
 
-/** One figure as it is read: the number, or both of a range's or a size's, each with the unit it carries; the word after it that is no unit; and the author's spelling. */
-type Figure = { numbers: { number: string; unit: string }[]; word: boolean; span: string };
+/** One figure as it is read: the number, or both of a range's or a size's, each with the unit it carries; whether the author says it is one given before ("the full 18"); the author's spelling; and what stands between it and the figure before. */
+type Figure = { numbers: { number: string; unit: string }[]; again: boolean; span: string; gap: string };
+
+/** The words that say a number is one already given. */
+const AGAIN = /\b(?:full|whole|entire)\s+$/iu;
 
 /** Every figure of one text, in the order it was read, but the ones that are no fact: an enumerator, a pointer, an aside. */
 function figuresOf(text: string): Figure[] {
   const read = withoutAsides(text.replace(ENUMERATOR, "")).replace(REFERENCE, " ");
+  let end = 0;
   return [...read.matchAll(FACT)].map((match) => {
     const [whole, low, join, high, after] = match;
     const unit = normaliseUnit(after) ?? "";
     // "2 x 400g" is two tins, not a size: only a length is given to both of its sides.
     const counted = /^[x×]$/iu.test(join ?? "") && !LENGTHS.has(unit);
     const word = unit === "" && after !== undefined;
+    const gap = read.slice(end, match.index);
+    // The word that is no unit is not the figure's, so it stands before the next one.
+    end = match.index + whole.length - (word ? after.length : 0);
     return {
       numbers: [{ number: normaliseNumber(low!), unit: counted ? "" : unit }, ...(high === undefined ? [] : [{ number: normaliseNumber(high), unit }])],
-      word,
+      again: !word && AGAIN.test(gap),
+      gap,
       // A word that is not a unit is prose that happened to follow the number: it is not part of the fact.
       span: (word ? whole.slice(0, whole.length - after.length) : whole).trim().replace(/[.-]$/u, ""),
     };
@@ -267,22 +270,79 @@ export function sentenceWithFact(prose: readonly string[], fact: string): string
   return null;
 }
 
+/** The value of a number as `normaliseNumber` writes it: "1 1/2" is 1.5. */
+function amountOf(number: string): number {
+  return number.split(" ").reduce((sum, piece) => {
+    const [top, bottom] = piece.split("/");
+    return sum + Number(top) / Number(bottom ?? 1);
+  }, 0);
+}
+
+/** One amount as an author measures it: its ends' values in one unit, the facts it is read as, and the figures it runs over. */
+type Measure = { from: number; to: number; unit: string; values: number[]; facts: string[] };
+
+/** Each figure that carries a unit, "2 lb 4 oz" being one amount in ounces. */
+function measuresOf(figures: readonly Figure[]): Measure[] {
+  const facts = (figure: Figure) => figure.numbers.map(({ number, unit }) => number + unit);
+  const found: Measure[] = [];
+  figures.forEach((figure, i) => {
+    const unit = figure.numbers.at(-1)!.unit;
+    const values = figure.numbers.map(({ number }) => amountOf(number));
+    const pounds = found.at(-1);
+    if (unit === "oz" && pounds?.unit === "lb" && pounds.to === i - 1 && pounds.values.length === 1 && values.length === 1 && figure.gap.trim() === "")
+      found[found.length - 1] = {
+        from: i - 1,
+        to: i,
+        unit,
+        values: [pounds.values[0]! * 16 + values[0]!],
+        facts: [...pounds.facts, ...facts(figure)],
+      };
+    else if (unit !== "") found.push({ from: i, to: i, unit, values, facts: facts(figure) });
+  });
+  return found;
+}
+
+/** Whether a metric amount is an imperial one said again, each end of a range against its own. An "oz" beside millilitres is a fluid one. */
+function agrees(metric: Measure, imperial: Measure): boolean {
+  const units = imperial.unit === "oz" ? ["oz", "fl"] : [imperial.unit];
+  return (
+    metric.values.length === imperial.values.length &&
+    units.some((unit) => metric.values.every((value, i) => sameMeasure(value, metric.unit, imperial.values[i]!, unit)))
+  );
+}
+
+/** What may stand between a figure and the same one in the other system: punctuation but a full stop, and words that qualify a figure. */
+const JOINS = /^(?:[\s,/()~=–—-]|\b(?:or|about|approx|approximately|around|roughly|fan|forced|conventional|gas|mark|thick|long|wide|high|deep)\b)*$/iu;
+/** "2 lb of beef (900 g)": a few words, and then the figure opens a bracket. */
+const BRACKETED = /^(?:\s*[\p{L}-]+){1,4}\s*\((?:\s*(?:about|approx|around|or))?\s*$/iu;
+
 /**
  * The imperial facts that are one half of a conversion pair: an imperial figure
- * written in the same step as a metric one it could be, as "800g / 28oz" and
- * "Heat the oven to 350°F (180°C)" both are. The house style drops these on
+ * with the metric one that agrees with it standing beside it, as "800g / 28oz"
+ * and "Heat the oven to 350°F (180°C)" both have. The house style drops these on
  * purpose, and the figure is not a second quantity but the first said again, so
- * the check must not report the recipe as having lost one.
+ * the check must not report the recipe as having lost one. "2-inch cubes, 1 cm
+ * apart" is two measures, and so is one that merely agrees further on.
  *
- * Within one string rather than across the recipe, because a recipe that gives
- * grams in one step and ounces in another is giving two quantities. Pure.
+ * In an ingredient's line (`line`), which measures one thing, the two may stand
+ * anywhere in it: "100 g pork mince, 3.5 oz". Pure.
  */
-export function pairedImperial(prose: readonly string[]): Set<string> {
+export function pairedImperial(prose: readonly string[], { line = false } = {}): Set<string> {
   const paired = new Set<string>();
   for (const text of prose) {
-    const found = figuresOf(text).flatMap((figure) => figure.numbers);
-    const units = new Set(found.map((fact) => fact.unit));
-    for (const { number, unit } of found) if (PAIRS.get(unit)?.some((name) => units.has(name))) paired.add(number + unit);
+    const figures = figuresOf(text);
+    const measures = measuresOf(figures);
+    const beside = (a: Measure, b: Measure) => {
+      const [first, second] = a.from < b.from ? [a, b] : [b, a];
+      const between = figures
+        .slice(first.to + 1, second.from + 1)
+        .map((figure) => figure.gap)
+        .join(" ");
+      return JOINS.test(between) || BRACKETED.test(between);
+    };
+    const metric = measures.filter(({ unit }) => !IMPERIAL_UNITS.has(unit));
+    for (const imperial of measures.filter(({ unit }) => IMPERIAL_UNITS.has(unit)))
+      if (metric.some((twin) => agrees(twin, imperial) && (line || beside(twin, imperial)))) for (const fact of imperial.facts) paired.add(fact);
   }
   return paired;
 }
@@ -291,8 +351,8 @@ export function pairedImperial(prose: readonly string[]): Set<string> {
  * The bare numbers that are an amount said again without its unit: "leave for
  * 12 to 18 hours… in winter it takes the full 18". Each is mapped to the facts
  * it stands for in the same step ("18h"), so a rewrite that says "18 hours"
- * has kept it. Only a number with no word after it, wherever it is written:
- * "4 pieces" beside "4 minutes" is a count of its own. Pure.
+ * has kept it. Only where the author says it is the same one, "the full 18":
+ * in "divide into 8, bake for 8 minutes" the first 8 is a count of its own. Pure.
  */
 export function elidedUnits(prose: readonly string[]): Map<string, Set<string>> {
   const elided = new Map<string, Set<string>>();
@@ -300,11 +360,11 @@ export function elidedUnits(prose: readonly string[]): Map<string, Set<string>> 
   for (const text of prose) {
     const bare = new Set<string>();
     const measured = new Map<string, Set<string>>();
-    for (const { numbers, word } of figuresOf(text)) {
+    for (const { numbers, again } of figuresOf(text)) {
       for (const { number, unit } of numbers) {
         if (unit !== "") measured.set(number, (measured.get(number) ?? new Set()).add(number + unit));
-        else if (word) counts.add(number);
-        else bare.add(number);
+        else if (again) bare.add(number);
+        else counts.add(number);
       }
     }
     for (const number of bare) {
@@ -319,9 +379,12 @@ export function elidedUnits(prose: readonly string[]): Map<string, Set<string>> 
 
 /** Whether `name` appears in `text` as a whole word, case insensitively. Pure. */
 function mentions(text: string, name: string): boolean {
+  return name.trim() !== "" && wholeWord(name).test(text);
+}
+
+function wholeWord(name: string, flags = "iu"): RegExp {
   const escaped = name.trim().replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-  if (escaped === "") return false;
-  return new RegExp(String.raw`(?<![\p{L}\p{N}])${escaped}(?![\p{L}\p{N}])`, "iu").test(text);
+  return new RegExp(String.raw`(?<![\p{L}\p{N}])${escaped}(?![\p{L}\p{N}])`, flags);
 }
 
 /**
@@ -349,6 +412,20 @@ const KINDS = new Set(
   )
 );
 
+/**
+ * What may follow a food's short name for it to be the food, and not a word in
+ * another thing's name ("the rice cooker", "a flour-dusted bench") or a food
+ * taken away ("the pepper removed"): the clause's end, a figure, a joining
+ * word, an adverb, or what a food does in the pan.
+ */
+const AFTER_FOOD =
+  /^(?:$|[^\p{L}\p{N}\s-]|-(?!\p{L})|\s+(?:$|[^\p{L}]|\p{L}+ly\b|(?:a|again|all|an|and|around|as|aside|at|back|before|but|by|down|each|evenly|for|from|has|have|if|in|into|is|are|it|just|nor|of|off|on|once|onto|or|out|over|per|plus|so|that|the|then|through|till|to|together|under|until|up|was|well|when|which|while|with|within|dissolves?|melts?|foams?|bubbles?|browns?|softens?|thickens?)\b))/iu;
+
+/** Whether `text` says `name` as the food itself (`AFTER_FOOD`). */
+function namesFood(text: string, name: string): boolean {
+  return [...text.matchAll(wholeWord(name, "giu"))].some((match) => AFTER_FOOD.test(text.slice(match.index + match[0].length)));
+}
+
 /** A food's name without the words that say which kind it is: "unsalted butter" is "butter". The name itself where that is all it has. */
 function shortName(name: string): string {
   const words = name.trim().split(/\s+/u);
@@ -358,7 +435,8 @@ function shortName(name: string): string {
 
 /**
  * Whether `steps` still name a food by the main part of its name, "the butter"
- * for the line marked unsalted butter. Only where no line of another food has
+ * for the line marked unsalted butter, said as the food itself
+ * (`AFTER_FOOD`). Only where no line of another food has
  * that word: beside brown sugar, "the sugar" does not name the white. Pure.
  */
 export function namedInShort(steps: readonly string[], name: string, ingredients: OriginalPart["ingredients"]): boolean {
@@ -366,5 +444,5 @@ export function namedInShort(steps: readonly string[], name: string, ingredients
   const short = [...new Set(names.filter((each) => each.trim() !== "").map(shortName))];
   const others = ingredients.filter((row) => row.food?.name !== name).map((row) => `${row.food?.name ?? ""} ${row.line ?? row.originalText ?? ""}`);
   const text = steps.join("\n");
-  return !short.some((word) => others.some((line) => mentions(line, word))) && short.some((word) => mentions(text, word));
+  return !short.some((word) => others.some((line) => mentions(line, word))) && short.some((word) => namesFood(text, word));
 }

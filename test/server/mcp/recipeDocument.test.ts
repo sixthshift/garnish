@@ -290,6 +290,83 @@ test("a step in the form keeps the links its actions made, none included", () =>
   db.close();
 });
 
+/** A two-part recipe in the form: the first step's two actions use a row each, the second part's step uses its own and the first part's. */
+function formed() {
+  const db = migratedDb();
+  const made = recipeRepository(db);
+  const row = (n: number) => `00000000-0000-4000-8000-0000000000f${n}`;
+  const use = (n: number, portion = "") => ({ ingredientId: row(n), portion });
+  const stored = made.create(
+    recipeInputSchema.parse({
+      name: "Salad",
+      parts: [
+        {
+          name: "",
+          ingredients: [
+            { id: row(1), quantity: 1, food: food(row(4), "onion", "onions"), note: "diced" },
+            { id: row(2), quantity: 2, food: food(row(5), "carrot", "carrots") },
+          ],
+          steps: [
+            {
+              title: "Prep",
+              ingredientIds: [row(1), row(2)],
+              actions: [action({ say: "Dice the onion", uses: [use(1, "half")] }), action({ say: "Grate the carrot", uses: [use(2)] })],
+            },
+          ],
+        },
+        {
+          name: "Dressing",
+          ingredients: [{ id: row(3), quantity: 1, food: food(row(6), "lemon", "lemons") }],
+          steps: [{ title: "Dress", ingredientIds: [row(3), row(1)], actions: [action({ say: "Squeeze the lemon over the onion", uses: [use(3), use(1)] })] }],
+        },
+      ],
+    })
+  );
+  const foods = stored.parts.flatMap((part) => part.ingredients.map((line) => ({ ...food(line.food!.id, line.food!.name, line.food!.pluralName) })));
+  const known = { ...vocabulary, foods: [...foods, food(row(7), "beetroot")] };
+  /** The recipe after an assistant sends back every step word for word and these lines, as plain text. */
+  const send = (...lines: string[][]) => {
+    const parts = recipeForMcp(stored).parts.map((part, p) => ({ name: part.name, ingredients: lines[p]!, steps: part.steps.map((step) => step.text) }));
+    const { doc } = documentFromMcp(updateRecipeSchema.parse({ parts }), known, stored);
+    return made.ref(stored.id).replace(parseDocument(doc))!;
+  };
+  return { stored, send, row };
+}
+
+test("lines sent back without their ids are the rows they were, so a form keeps its links and what each action uses", () => {
+  const { stored, send } = formed();
+  const lines = recipeForMcp(stored).parts.map((part) => part.ingredients.map((line) => line.text));
+  const after = send(...lines);
+  expect(after.parts.map((part) => [part.ingredients, part.steps])).toEqual(stored.parts.map((part) => [part.ingredients, part.steps]));
+  // In another order, and one moved to the other part.
+  const moved = send([lines[0]![1]!], [lines[1]![0]!, lines[0]![0]!]);
+  expect(moved.parts[1]!.ingredients[1]!.id).toBe(stored.parts[0]!.ingredients[0]!.id);
+  expect(moved.parts.flatMap((part) => part.steps)).toEqual(stored.parts.flatMap((part) => part.steps));
+});
+
+test("a line with a new amount is its part's only line of that food, and two of one food are told apart by no guess", () => {
+  const { stored, send, row } = formed();
+  const more = send(["3 onions, diced", "2 carrots"], ["1 lemon"]);
+  expect(more.parts[0]!.ingredients[0]).toMatchObject({ id: row(1), quantity: 3 });
+  expect(more.parts[0]!.steps).toEqual(stored.parts[0]!.steps);
+  const two = send(["3 onions", "4 onions", "2 carrots"], ["1 lemon"]);
+  expect(two.parts[0]!.ingredients.map((line) => line.id)).not.toContain(row(1));
+});
+
+test("a form step whose lines are gone is linked by its words again, and never left with none it could have", () => {
+  const { stored, send, row } = formed();
+  const other = send(["3 onions", "4 onions", "1 beetroot"], ["1 lemon"]);
+  const [first] = other.parts[0]!.steps;
+  expect(first!.actions).toHaveLength(2);
+  const onion = other.parts[0]!.ingredients[0]!.id;
+  expect(first!.ingredientIds).toEqual([onion]);
+  // The step that kept the lemon keeps it, and finds the new onion by its words.
+  const [dress] = other.parts[1]!.steps;
+  expect(dress!.ingredientIds).toEqual([row(3), onion]);
+  expect(dress!.actions![0]!.uses).toEqual([{ ingredientId: row(3), portion: "" }]);
+  expect(stored.parts[1]!.steps[0]!.text).toBe(dress!.text);
+});
+
 test("parseDocument says what is wrong", () => {
   expect(() => parseDocument({ name: "", parts: [] })).toThrow(/parts/);
 });

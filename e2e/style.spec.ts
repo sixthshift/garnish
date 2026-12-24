@@ -4,7 +4,7 @@
 // so nothing leaves the machine and no real model is asked.
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { expect, test, unique } from "./fixtures";
+import { createRecipe, expect, test, unique } from "./fixtures";
 import { MODEL_BASE_URL, MODEL_PORT } from "./playwright.config";
 
 test.use({ baseURL: MODEL_BASE_URL });
@@ -65,6 +65,35 @@ test.afterAll(async () => {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test("a Style page whose recipe was changed elsewhere is refused, and run again over the recipe as it is now", async ({ page, open, context }) => {
+  await open("/settings?section=ai");
+  await page.getByRole("combobox", { name: "Restyle model" }).click();
+  await page.getByRole("option", { name: "fake" }).click();
+
+  const name = unique("Changed loaf");
+  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g plain flour"], steps: [PROVE, BAKE] });
+  const recipe = new URL(page.url()).pathname;
+
+  await page.getByRole("button", { name: "Recipe actions" }).click();
+  await page.getByRole("menuitem", { name: "Restyle steps" }).click();
+  await expect(page.getByRole("region", { name: "In your house style" })).toBeVisible();
+
+  // Someone else saves the recipe while this page is open.
+  const other = await context.newPage();
+  await other.goto(`${recipe}/edit`);
+  await other.getByRole("textbox", { name: "Name", exact: true }).fill(`${name} again`);
+  await other.getByRole("button", { name: /^Save/ }).click();
+  await expect(other.getByRole("heading", { level: 1, name: `${name} again` })).toBeVisible();
+  await other.close();
+
+  await page.getByRole("button", { name: "Save in house style" }).click();
+  await expect(page.getByText("This recipe changed elsewhere — reload")).toBeVisible();
+  await page.getByRole("button", { name: "Run it again" }).click();
+  await expect(page.getByRole("region", { name: "In your house style" })).toBeVisible();
+  await page.getByRole("button", { name: "Save in house style" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `${name} again` })).toBeVisible();
 });
 
 test("an import is saved in the house style, drawn as a form, and restored to the author's steps", async ({ page, open }) => {
