@@ -51,6 +51,8 @@ export const recipe = sqliteTable(
     // 054_step_actions.sql: the special gear it needs and how long it keeps, a line each.
     equipment: text("equipment", { mode: "json" }).$type<string[]>().notNull().default([]),
     keeping: text("keeping", { mode: "json" }).$type<string[]>().notNull().default([]),
+    /** 055_source_lists.sql: `equipment` and `keeping` as they stood before a restyle wrote them, kept and cleared with `sourceParts`. */
+    sourceLists: text("source_lists", { mode: "json" }).$type<{ equipment: string[]; keeping: string[] }>(),
   },
   (t) => [
     index("recipe_yield_unit_id").on(t.yieldUnitId),

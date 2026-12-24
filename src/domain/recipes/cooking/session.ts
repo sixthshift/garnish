@@ -27,8 +27,8 @@ const tipFields = { kind: z.literal("tip"), stepId: id, tip: words, summary: wor
  * One change for tonight, from the small set that maps onto the recipe
  * document: the same line at another amount; another food in the line's place
  * (by name, with an amount and unit only when they change too); the line left
- * out; a step's words rewritten; a tip on a step (the house style's supporting
- * line). Amounts are at the recipe's stored servings, so a change applies
+ * out; a step's words rewritten; a tip on a step (a note in its form, or in
+ * the supporting line of a step in words). Amounts are at the recipe's stored servings, so a change applies
  * whatever the page is scaled to. `summary` is what the chip and the review
  * call it ("Celery → 1 more carrot").
  */

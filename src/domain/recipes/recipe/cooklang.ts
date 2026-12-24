@@ -1,3 +1,4 @@
+import { stepLines } from "../form";
 import type { Food, Unit } from "../reference";
 import { durationsIn } from "./durations";
 import type { Ingredient, Part, Recipe, Step } from "./recipe";
@@ -142,14 +143,28 @@ function cooklangName(text: string): string {
 }
 
 /**
+ * What a step says to do, and what else it says. A step in the form says its
+ * actions, as sentences rather than a list, and then its warnings and notes a
+ * line each, a warning named as one since the format has no mark for it.
+ */
+function cooklangWords(step: Step): { text: string; summary: string } {
+  if (!step.actions) return step;
+  const lines = stepLines(step.actions).map((line) => ({ ...line, text: line.text.replaceAll("**", "") }));
+  const said = lines.filter((line) => line.kind === "action").map((line) => line.text);
+  const notes = lines.flatMap((line) => (line.kind === "action" ? [] : [line.kind === "warning" ? `Warning: ${line.text}` : line.text]));
+  return { text: said.join(" "), summary: notes.join("\n") };
+}
+
+/**
  * One step: its title before its text (`Soften the onions: Heat the oil…`),
  * since Cooklang has no step title, and its summary after it as a note.
  */
 function cooklangStep(step: Step, ingredients: ReadonlyMap<string, Ingredient>): string {
-  const text = cooklangStepText(step, ingredients);
+  const words = cooklangWords(step);
+  const text = cooklangStepText({ text: words.text, ingredientIds: step.ingredientIds }, ingredients);
   const title = step.title.trim();
   const line = title === "" ? text : text === "" ? title : `${title}: ${text}`;
-  const summary = step.summary.trim();
+  const summary = words.summary.trim();
   if (summary === "") return line;
   return line === "" ? noteLines(summary) : `${line}\n\n${noteLines(summary)}`;
 }
@@ -199,6 +214,21 @@ function cooklangMetadata(recipe: Pick<Recipe, "name" | "description" | "recipeS
   return lines;
 }
 
+/** The special gear as cookware on a line of its own, `#Dutch oven{}`: no step says which of them it uses. "" when there is none. */
+function cooklangEquipment(equipment: readonly string[]): string {
+  return equipment
+    .map((item) => cooklangName(item).replace(/^an? /i, ""))
+    .filter((name) => name !== "")
+    .map((name) => `#${name}{}`)
+    .join(" ");
+}
+
+/** How it keeps, a note a line: `> Keeping: Three days in the fridge.` "" when nothing is said. */
+function cooklangKeeping(keeping: readonly string[]): string {
+  const said = keeping.filter((line) => line.trim() !== "").map((line) => `Keeping: ${line.trim()}`);
+  return said.length === 0 ? "" : noteLines(said.join("\n"));
+}
+
 /** The recipe's notes as Cooklang notes at the foot: `> Title: text`. "" when it has none. */
 function cooklangNotes(recipe: Pick<Recipe, "notes">): string {
   return recipe.notes
@@ -212,8 +242,8 @@ function cooklangNotes(recipe: Pick<Recipe, "notes">): string {
 }
 
 /**
- * A recipe as a `.cook` file: the metadata block, then each part in order,
- * then the notes. Export only: garnish never reads the format back. Pure.
+ * A recipe as a `.cook` file: the metadata block, the special gear, each part
+ * in order, how it keeps, then the notes. Export only: garnish never reads the format back. Pure.
  * Ends with a trailing newline, as a text file does.
  */
 export function toCooklang(recipe: Recipe): string {
@@ -224,5 +254,5 @@ export function toCooklang(recipe: Recipe): string {
     .map((part) => cooklangPart(part, ingredients, linked))
     .filter((section) => section !== "")
     .join("\n\n");
-  return `${[metadata, body, cooklangNotes(recipe)].filter((section) => section !== "").join("\n\n")}\n`;
+  return `${[metadata, cooklangEquipment(recipe.equipment), body, cooklangKeeping(recipe.keeping), cooklangNotes(recipe)].filter((section) => section !== "").join("\n\n")}\n`;
 }

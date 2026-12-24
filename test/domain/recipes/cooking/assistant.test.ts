@@ -1,7 +1,9 @@
 // The cooking assistant's prompt and the check on its answer.
 import { describe, expect, test } from "vitest";
 import { AssistantError, assistantPrompt, offerToAdjustment, parseAssistantAnswer, recipeForPrompt } from "../../../../src/domain/recipes/cooking";
+import { printStep } from "../../../../src/domain/recipes/form";
 import type { Recipe } from "../../../../src/domain/recipes/recipe";
+import { action } from "../form/fixtures";
 
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const food = (name: string) => ({
@@ -65,6 +67,17 @@ const recipe = {
 const context = { servings: 2, tickedIngredientIds: [BEEF], doneStepIds: [SEAR], nowStepId: SLOW, timers: [{ label: "Slow cook", remaining: "0:24" }] };
 
 describe("the prompt", () => {
+  test("a step in the form reads as sentences, its notes as its tip", () => {
+    const actions = [
+      action({ say: "Sear the beef", heat: "high", notes: [{ kind: "warning", text: "Do not crowd the pan" }] }),
+      action({ say: "Set the beef aside", notes: [{ kind: "reason", text: "It finishes in the sauce" }] }),
+    ];
+    const [part] = recipe.parts;
+    const formed = { ...recipe, parts: [{ ...part!, steps: [{ ...part!.steps[0]!, actions, ...printStep(actions) }] }] };
+    const text = recipeForPrompt(formed, context);
+    expect(text).toContain(`1. [${SEAR}] Sear the beef over high heat. Do not crowd the pan. Set the beef aside. [tip: It finishes in the sauce.] (done)`);
+  });
+
   test("shows each line and step by id, with what is got out, done and being cooked", () => {
     const text = recipeForPrompt(recipe, context);
     expect(text).toContain("Recipe: Ragu (cooking for 2)");

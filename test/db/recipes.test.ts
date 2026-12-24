@@ -1202,6 +1202,31 @@ test("a restore of a recipe nobody restyled leaves its equipment and keeping", (
   expect(repo.ref(created.id).restore()).toMatchObject({ equipment: ["a large pot"], keeping: ["Two days in the fridge"] });
 });
 
+test("a restore puts back the equipment and keeping typed before the first restyle, whatever a later one wrote", () => {
+  const typed = { equipment: ["a large pot"], keeping: ["Two days in the fridge"] };
+  const created = repo.create(recipeInputSchema.parse({ ...fullDoc, ...typed }));
+  repo.ref(created.id).restyle(restyled, { equipment: ["a stockpot"], keeping: [] });
+  const again = repo.ref(created.id).restyle(restyled, { equipment: [], keeping: ["Keeps for a day."] })!;
+  expect(again).toMatchObject({ equipment: [], keeping: ["Keeps for a day."] });
+
+  expect(repo.ref(created.id).restore()).toMatchObject(typed);
+  expect(db.query("SELECT source_parts, source_lists FROM recipe").get()).toEqual({ source_parts: null, source_lists: null });
+});
+
+test("a recipe restyled before its lists were kept has them left alone by a restore, and kept by its next restyle", () => {
+  const created = repo.create(recipeInputSchema.parse(fullDoc));
+  const before = repo.ref(created.id).restyle(restyled)!;
+  db.run("UPDATE recipe SET source_lists = NULL");
+  repo.ref(created.id).replace(recipeInputSchema.parse({ ...before, equipment: ["a large pot"] }));
+  repo.ref(created.id).restyle(restyled, { equipment: ["a stockpot"], keeping: [] });
+  expect(repo.ref(created.id).restore()).toMatchObject({ equipment: ["a large pot"], keeping: [] });
+
+  const other = repo.create(recipeInputSchema.parse({ name: "Toast", equipment: ["a grill"], parts: [{ steps: [{ text: "Toast." }] }] }));
+  repo.ref(other.id).restyle([restyledPart("", ["Toast the bread."])]);
+  db.run("UPDATE recipe SET source_lists = NULL");
+  expect(repo.ref(other.id).restore()).toMatchObject({ equipment: ["a grill"] });
+});
+
 test("a part with a form, added after a restyle, keeps it through a restore", () => {
   const created = repo.create(recipeInputSchema.parse(fullDoc));
   const after = repo.ref(created.id).restyle(restyled)!;

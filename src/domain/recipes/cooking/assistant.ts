@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { stripFence } from "../../../lib/ai";
+import { stepProse } from "../form";
 import { formatIngredient } from "../ingredient";
 import type { Recipe } from "../recipe";
 import { fitsRecipe } from "./adjust";
@@ -51,7 +52,9 @@ export function recipeForPrompt(recipe: Recipe, context: CookingContext): string
       part.steps.forEach((step, index) => {
         const mark = step.id === context.nowStepId ? " ← cooking now" : done.has(step.id) ? " (done)" : "";
         const tip = step.summary.trim() === "" ? "" : ` [tip: ${step.summary.trim()}]`;
-        lines.push(`${index + 1}. [${step.id}] ${step.text.trim()}${tip}${mark}`);
+        // A form's lines as sentences, so a rewrite offered for one is sentences too.
+        const says = step.actions ? stepProse(step.actions) : step.text.trim();
+        lines.push(`${index + 1}. [${step.id}] ${says}${tip}${mark}`);
       });
     }
   }

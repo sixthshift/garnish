@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { stepLines, stepProse } from "../form";
 import { formatIngredient } from "../ingredient";
-import type { Ingredient, Recipe } from "../recipe";
+import type { Ingredient, Recipe, Step } from "../recipe";
 import type { Food, Unit } from "../reference";
 import { adjustedIngredient, adjustedStep } from "./adjust";
 import { type Adjustment, adjustmentSchema, type CookSession } from "./session";
@@ -42,10 +43,10 @@ function findIngredient(recipe: Recipe, id: string): { ingredient: Ingredient; p
   return null;
 }
 
-function findStep(recipe: Recipe, id: string): { position: number; partName: string; text: string; summary: string } | null {
+function findStep(recipe: Recipe, id: string): { position: number; partName: string; step: Step } | null {
   for (const part of recipe.parts) {
     const index = part.steps.findIndex((step) => step.id === id);
-    if (index >= 0) return { position: index + 1, partName: part.name, text: part.steps[index]!.text, summary: part.steps[index]!.summary };
+    if (index >= 0) return { position: index + 1, partName: part.name, step: part.steps[index]! };
   }
   return null;
 }
@@ -71,10 +72,16 @@ export function viewSuggestion(recipe: Recipe, adjustment: Adjustment, servings:
     if (adjustment.kind === "leave-out") return { label: label + where(found.partName), before, after: "Left out" };
     return { label: label + where(found.partName), before, after: formatIngredient(scale(adjustedIngredient(found.ingredient, adjustment))) };
   }
-  const step = findStep(recipe, adjustment.stepId);
-  if (step === null) return null;
-  if (adjustment.kind === "tip") return { label: `Step ${step.position} · tip${where(step.partName)}`, before: null, after: adjustment.tip };
-  return { label: `Step ${step.position} · method${where(step.partName)}`, before: step.text, after: adjustment.text };
+  const found = findStep(recipe, adjustment.stepId);
+  if (found === null) return null;
+  const { step, position } = found;
+  const place = where(found.partName);
+  if (adjustment.kind === "tip") {
+    // In a form the tip is its last line, worded as the page prints it.
+    const kept = adjustedStep(step, [adjustment]).actions;
+    return { label: `Step ${position} · tip${place}`, before: null, after: kept ? stepLines(kept).at(-1)!.text : adjustment.tip };
+  }
+  return { label: `Step ${position} · method${place}`, before: step.actions ? stepProse(step.actions) : step.text, after: adjustment.text };
 }
 
 /** The suggestions left as tonight's, as the words the cook log's comment opens with. Empty when there are none. */

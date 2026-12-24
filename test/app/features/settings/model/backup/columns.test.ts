@@ -66,6 +66,7 @@ const HELD: Record<string, Placement> = {
       last_made: "derived again from the timeline on restore",
       restyled_at: "a restyled recipe's original is not backed up (reference/backup.md)",
       source_parts: "a restyled recipe's original is not backed up (reference/backup.md)",
+      source_lists: "a restyled recipe's original is not backed up (reference/backup.md)",
     },
   },
   recipe_facet: { schema: null, carried: { recipe_id: NESTED, layer: "recipes[].facets", value: "recipes[].facets" } },

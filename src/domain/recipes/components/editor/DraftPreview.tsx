@@ -10,7 +10,7 @@ import { alternativeText, type Ingredient, type Part, type Step } from "../../re
 import { Keeping } from "../recipe/Keeping";
 import { MethodLead } from "../recipe/MethodLead";
 import { StatIcon } from "../recipe/StatIcon";
-import { StepWords, supportBelow } from "../recipe/StepWords";
+import { StepWords } from "../recipe/StepWords";
 import { timeStats } from "../recipe/timeStats";
 import type { RecipePicture } from "./importedImage";
 
@@ -225,7 +225,7 @@ function PreviewSteps({ part, ingredients }: { part: Part; ingredients: Ingredie
 function PreviewStep({ step, position, ingredients }: { step: Step; position: number; ingredients: Ingredient[] }) {
   const linked = step.ingredientIds.flatMap((id) => ingredients.filter((row) => row.id === id));
   const photo = stepImageUrl(step.image);
-  const support = supportBelow(step);
+  const support = step.actions ? "" : step.summary.trim();
   return (
     <li className="flex gap-3" data-testid="preview-step">
       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-bg-subtle text-xs font-semibold text-fg-subtle tabular-nums">

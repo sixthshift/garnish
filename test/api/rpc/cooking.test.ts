@@ -3,7 +3,9 @@ import { isNotFound } from "@tanstack/react-router";
 import { expect, test } from "vitest";
 import { adjustCooking, discardCooking, finishCooking, getCooking, noteCooking, startCooking, unadjustCooking } from "../../../src/api/rpc/cooking";
 import { createRecipe, deleteRecipe } from "../../../src/api/rpc/recipes";
+import type { fitsRecipe } from "../../../src/domain/recipes/cooking";
 import type { RecipeInput } from "../../../src/domain/recipes/recipe";
+import { action } from "../../domain/recipes/form/fixtures";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
 useTempDataDir();
@@ -94,6 +96,22 @@ test("finishCooking writes what was kept, leaves what was tonight's, and ends th
   expect(line.food!.name).toBe("beef");
   expect(line.alternatives.map((alt) => alt.items[0]!.food.name)).toEqual(["lamb shoulder"]);
   expect(await callServerFn(getCooking, { recipeId: recipe.id })).toBeNull();
+});
+
+test("finishCooking keeps a tip in a step's form as a note, and saves a rewritten step in the cook's words", async () => {
+  const actions = [action({ say: "Brown the beef" }), action({ say: "Simmer the beef", heat: "low", time: "2 hours" })];
+  const recipe = await callServerFn(createRecipe, { name: "Ragu", parts: [{ name: "", steps: [{ actions }, { actions }] }] } as RecipeInput);
+  const [first, second] = recipe.parts[0]!.steps;
+  await callServerFn(startCooking, { recipeId: recipe.id, servings: null, choices: null });
+  const take = (adjustment: Parameters<typeof fitsRecipe>[1]) => callServerFn(adjustCooking, { recipeId: recipe.id, adjustment });
+  await take({ kind: "tip", stepId: first!.id, tip: "Use the wide pan.", summary: "Wide pan" });
+  const { adjustments } = await take({ kind: "step", stepId: second!.id, text: "Simmer for 3 hours.", summary: "3 hours" });
+
+  const stored = await callServerFn(finishCooking, { recipeId: recipe.id, kept: adjustments.map((adjustment) => ({ adjustment, decision: "keep" as const })) });
+  const [tipped, rewritten] = stored.parts[0]!.steps;
+  expect(tipped!.actions).toEqual([actions[0], { ...actions[1], notes: [{ kind: "tip", text: "Use the wide pan." }] }]);
+  expect(tipped!.summary).toBe("Use the wide pan.");
+  expect(rewritten).toMatchObject({ text: "Simmer for 3 hours.", summary: "", actions: null });
 });
 
 test("finishCooking with nothing kept leaves the recipe as it was", async () => {

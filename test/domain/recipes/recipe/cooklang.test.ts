@@ -7,11 +7,13 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { seedSample } from "../../../../src/db/dev/sample";
 import { recipeRepository } from "../../../../src/db/models/recipe/repo";
+import { printStep } from "../../../../src/domain/recipes/form";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
 import { cooklangStepText, toCooklang } from "../../../../src/domain/recipes/recipe/cooklang";
 import type { Ingredient, Recipe } from "../../../../src/domain/recipes/recipe/recipe";
 import type { Food, Unit } from "../../../../src/domain/recipes/reference";
 import { migratedDb } from "../../../helpers/db";
+import { action } from "../form/fixtures";
 
 const FIXTURES = join(import.meta.dirname, "..", "..", "..", "fixtures", "cooklang");
 
@@ -207,6 +209,39 @@ describe("toCooklang", () => {
       ],
     };
     expect(toCooklang(doc)).toBe(">> title: Test recipe\n\nMake the dough: Mix it.\n\n> It will be sticky.\n");
+  });
+
+  test("a step in the form is its actions as sentences, with its warnings and notes a note line each; the gear and the keeping have their own", () => {
+    const actions = [
+      action({ say: "Sear the chuck beef", heat: "high", time: "5 minutes", notes: [{ kind: "warning", text: "Do not crowd it for 2 minutes" }] }),
+      action({ say: "Set the **beef** aside", notes: [{ kind: "tip", text: "Keep the juices" }] }),
+    ];
+    const beef = ingredient("i1", { quantity: 1, unit: unit("kilogram", { abbreviation: "kg", useAbbreviation: true }), food: food("chuck beef") });
+    const doc: Recipe = {
+      ...base,
+      recipeServings: 0,
+      equipment: ["a Dutch oven", "Sugar thermometer", " "],
+      keeping: ["Three days in the fridge.", "Freezes well."],
+      notes: [{ id: "n1", title: "", text: "Doubles well." }],
+      parts: [
+        {
+          id: "p1",
+          name: "",
+          ingredients: [beef],
+          steps: [{ id: "s1", title: "Sear", ingredientIds: ["i1"], image: null, actions, ...printStep(actions) }],
+        },
+      ],
+    };
+    expect(toCooklang(doc)).toBe(
+      [
+        ">> title: Test recipe",
+        "#Dutch oven{} #Sugar thermometer{}",
+        "Sear: Sear the @chuck beef{1%kg} over high heat, ~{5%minutes}. Set the beef aside.",
+        "> Warning: Do not crowd it for 2 minutes.\n> Keep the juices.",
+        "> Keeping: Three days in the fridge.\n> Keeping: Freezes well.",
+        "> Doubles well.\n",
+      ].join("\n\n")
+    );
   });
 
   test("the recipe's notes come last, as notes", () => {

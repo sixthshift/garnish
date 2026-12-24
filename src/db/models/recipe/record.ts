@@ -282,9 +282,10 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      * recipe's equipment and keeping become `lists`'; without them they stay.
      * Null when the id is unknown.
      *
-     * The first restyle keeps the recipe as it stands in `source_parts`; a
-     * later one leaves what is there, so "the original" stays the author's
-     * rather than becoming the last rewrite.
+     * The first restyle keeps the recipe as it stands in `source_parts`, and
+     * its equipment and keeping in `source_lists`; a later one leaves what is
+     * there, so "the original" stays the author's rather than becoming the
+     * last rewrite.
      */
     restyle(parts: readonly RestyledPart[], lists?: RestyledLists): Recipe | null {
       const current = rowById(id);
@@ -298,6 +299,11 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         if (current.sourceParts === null)
           tx.update(recipe)
             .set({ sourceParts: withSteps(currentLayout(before), (s) => (s.actions ? { ...s, text: "", summary: "" } : s)) })
+            .where(eq(recipe.id, id))
+            .run();
+        if (current.sourceLists === null)
+          tx.update(recipe)
+            .set({ sourceLists: { equipment: current.equipment, keeping: current.keeping } })
             .where(eq(recipe.id, id))
             .run();
         layOut(
@@ -341,8 +347,9 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      * skipped; a part added since, under a new name and holding only new rows,
      * stays as it is at the end; and any other row added since goes to the
      * author's part of its part's name, or to the last. The equipment and
-     * keeping go with the form they came from. Null when the id is unknown;
-     * harmless when nothing was restyled.
+     * keeping go back to what they were before the restyle, and stay as they
+     * are for a recipe restyled before they were kept. Null when the id is
+     * unknown; harmless when nothing was restyled.
      */
     restore(): Recipe | null {
       const current = rowById(id);
@@ -376,7 +383,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
           layOut(tx, before, layout);
         }
         tx.update(recipe)
-          .set({ ...(kept !== null && { equipment: [], keeping: [] }), sourceParts: null, restyledAt: null, updatedAt: nowUtc })
+          .set({ ...current.sourceLists, sourceParts: null, sourceLists: null, restyledAt: null, updatedAt: nowUtc })
           .where(eq(recipe.id, id))
           .run();
       });

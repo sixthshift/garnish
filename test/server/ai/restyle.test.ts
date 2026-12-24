@@ -317,6 +317,43 @@ describe("the prompt", () => {
   });
 });
 
+test("a line garnish could not read is shown with its note, so a restyle that returns the note keeps it", async () => {
+  const line = "1 handful of whatever greens are in the fridge";
+  const created = await callServerFn(createRecipe, {
+    name: "Greens",
+    parts: [
+      {
+        ingredients: [
+          { originalText: line, note: "packed" },
+          { originalText: `${line}, chopped`, note: "chopped" },
+        ],
+        steps: [{ text: "Wilt the greens." }],
+      },
+    ],
+  } as RecipeInput);
+  const ai = fakeAi(
+    JSON.stringify({
+      parts: [
+        answeredPart(
+          "",
+          [
+            [1, "packed"],
+            [2, "chopped"],
+          ],
+          ["Wilt the greens", act("Wilt the greens")]
+        ),
+      ],
+      equipment: [],
+      keeping: [],
+    })
+  );
+  const { parts, equipment, keeping } = await runRestyle(created, { ai });
+  // Said once where the line already says it.
+  expect(ai.calls[0]!.prompt).toContain(`#1 ${line}, packed\n#2 ${line}, chopped\n`);
+  const stored = recipes.ref(created.id).restyle(parts, { equipment, keeping })!;
+  expect(stored.parts[0]!.ingredients.map((row) => row.note)).toEqual(["packed", "chopped"]);
+});
+
 describe("placing the lines", () => {
   const part = (name: string, lines: string[], ...texts: string[]) => ({
     id: name,

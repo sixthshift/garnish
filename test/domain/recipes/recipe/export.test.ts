@@ -2,9 +2,12 @@
 // serves it, everything else about the document is left alone, and the
 // download is named for the day it was taken.
 import { expect, test } from "vitest";
+import { draftFromJson } from "../../../../src/domain/recipes/draft";
+import { printStep } from "../../../../src/domain/recipes/form";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
 import { exportedRecipe, imageUrl } from "../../../../src/domain/recipes/recipe/export";
 import type { Recipe } from "../../../../src/domain/recipes/recipe/recipe";
+import { action } from "../form/fixtures";
 
 const recipe: Recipe = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -51,4 +54,22 @@ test("exportedRecipe rewrites the image and nothing else", () => {
 
 test("a recipe with no image exports a null image", () => {
   expect(exportedRecipe({ ...recipe, image: null }).image).toBeNull();
+});
+
+test("a step in the form is exported as its actions alone, and comes back through the JSON view with them", () => {
+  const actions = [action({ say: "Bake the tart", heat: "180°C", notes: [{ kind: "tip", text: "Turn it once" }] })];
+  const step = { id: "33333333-3333-4333-8333-333333333333", title: "Bake", ingredientIds: [], image: null };
+  const steps = [
+    { ...step, actions, ...printStep(actions) },
+    { ...step, id: "44444444-4444-4444-8444-444444444444", text: "Serve cold.", summary: "Or warm.", actions: null },
+  ];
+  const out = exportedRecipe({ ...recipe, equipment: ["a tart tin"], keeping: ["Two days"], parts: [{ ...recipe.parts[0]!, steps }] });
+  // No words of this build's printer to disagree with a later one's.
+  expect(out.parts[0]!.steps).toMatchObject([
+    { title: "Bake", text: "", summary: "", actions },
+    { text: "Serve cold.", summary: "Or warm.", actions: null },
+  ]);
+
+  const back = draftFromJson(JSON.stringify(out));
+  expect(back).toMatchObject({ ok: true, draft: { equipment: ["a tart tin"], keeping: ["Two days"], parts: [{ steps: out.parts[0]!.steps }] } });
 });

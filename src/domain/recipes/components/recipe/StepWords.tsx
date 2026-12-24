@@ -1,18 +1,23 @@
 import { cn } from "@sixthshift/design-system/utils";
 import { WarningIcon } from "../../../../components/ui/icons";
 import { InlineMarkdown, Markdown } from "../../../../components/ui/Markdown";
-import { type ActionWords, printStep, stepLines } from "../../form";
-
-/** A step's words, and its actions where it has a form: a saved step, or one a restyle proposes. */
-type Worded = { text: string; summary: string; actions?: readonly ActionWords[] | null };
+import { type ActionWords, stepLines } from "../../form";
 
 /**
  * What a step says to do, on the page and in the editor's preview and the Style page. A step with
  * a form is drawn from its actions, a line each with its notes under it, so a
- * warning is known for one rather than guessed from bold; a step in words is
- * its markdown. `collapsed` is one line of it, for a step that is done.
+ * warning is known for one rather than guessed from bold, and its supporting
+ * line has nothing left to say; a step in words is its markdown. `collapsed` is one line of it, for a step that is done.
  */
-export function StepWords({ step, collapsed = false, className }: { step: Pick<Worded, "text" | "actions">; collapsed?: boolean; className?: string }) {
+export function StepWords({
+  step,
+  collapsed = false,
+  className,
+}: {
+  step: { text: string; actions?: readonly ActionWords[] | null };
+  collapsed?: boolean;
+  className?: string;
+}) {
   const lines = stepLines(step.actions ?? []);
   if (lines.length === 0) return <Markdown source={step.text} className={cn(className, collapsed && "line-clamp-1")} />;
   if (collapsed) {
@@ -50,15 +55,4 @@ export function StepWords({ step, collapsed = false, className }: { step: Pick<W
       })}
     </ul>
   );
-}
-
-/**
- * The supporting line still to draw below `StepWords`, '' for none. A step in
- * words has its own. A step with a form has shown its notes under their
- * actions, so only what was added after them is left: a tip taken tonight,
- * which joins the supporting line (`adjustedStep`). Pure.
- */
-export function supportBelow({ summary, actions }: Pick<Worded, "summary" | "actions">): string {
-  const shown = printStep(actions ?? []).summary;
-  return (summary.startsWith(shown) ? summary.slice(shown.length) : summary).trim();
 }

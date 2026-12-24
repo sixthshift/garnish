@@ -166,7 +166,10 @@ export function foodMarker(name: string): string {
  * the recipe page formats them (`formatIngredient`) rather than sent as the
  * raw `originalText`, because the list the model reads should be the list the
  * household reads. A row that formats to nothing falls back to its raw line so
- * no ingredient goes unmentioned. A row with a food carries `(food: …)` after
+ * no ingredient goes unmentioned. A row garnish could not read shows its raw
+ * line, which leaves out the note it is stored with, so the note is put after
+ * it: the answer writes every note afresh, and one it was never shown is one it
+ * would blank. A row with a food carries `(food: …)` after
  * it: the name an action calls the ingredient by. Pure.
  */
 export function promptParts(parts: readonly StylablePart[]): PromptPart[] {
@@ -174,7 +177,9 @@ export function promptParts(parts: readonly StylablePart[]): PromptPart[] {
     name: part.name,
     ingredients: part.ingredients.map((row) => {
       const formatted = formatIngredient(row).trim();
-      const line = formatted === "" ? row.originalText.trim() : formatted;
+      const read = formatted === "" ? row.originalText.trim() : formatted;
+      const note = row.note.trim();
+      const line = read.toLowerCase().includes(note.toLowerCase()) ? read : `${read}, ${note}`;
       return row.food ? `${line} ${foodMarker(row.food.name)}` : line;
     }),
     steps: part.steps.map((step) => ({ title: step.title, text: step.text, summary: step.summary })),

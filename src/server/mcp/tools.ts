@@ -12,11 +12,11 @@ import units from "../../db/models/unit/repo";
 import { isoDate, MEALS, planEntryInputSchema, weekMonday } from "../../domain/plan/plan";
 import type { Importer } from "../../domain/recipes/import";
 import { singularFood } from "../../domain/recipes/ingredient";
-import { choiceRows, type Recipe, type RecipeSummary, rowChoices, scaledForServings, withChoices } from "../../domain/recipes/recipe";
+import { choiceRows, type Recipe, type RecipeSummary, rowChoices, type Step, scaledForServings, withChoices } from "../../domain/recipes/recipe";
 import { probablyInCupboard, recipeAdditions, shoppingItemInputSchema, shoppingItemLabel } from "../../domain/shopping/shopping";
 import { VERSION } from "../../lib/version";
 import type { AiClient } from "../ai/client";
-import { cannotStyle, styleInBackground } from "../ai/houseStyle";
+import { cannotStyle, refilling, styleInBackground } from "../ai/houseStyle";
 import ai from "../ai/provider";
 import { deleteRecipeAndPhotos } from "../core/deleteRecipe";
 import { recipeImageRefs, releaseImages } from "../core/imageRefs";
@@ -48,7 +48,7 @@ const fail = (message: string): CallToolResult => ({ isError: true, content: [{ 
 
 const vocabulary = (): Vocabulary => ({ units: units.list(), foods: foods.list(), tags: tags.list() });
 
-/** What the connector's import uses: the server's importer, whether its model is set up, and the model that styles. Injected by tests. */
+/** What the connector's import and restyles use: the server's importer, whether its model is set up, and the model that styles. Injected by tests. */
 export type McpDeps = { importer: Importer; modelAvailable: () => boolean; ai: AiClient };
 
 const serverImport: McpDeps = { importer, modelAvailable: () => ai.configured(), ai };
@@ -61,6 +61,9 @@ function unmatchedLines(recipe: McpRecipe): { id: string; text: string }[] {
   return recipe.parts.flatMap((part) => part.ingredients.filter((row) => row.food === null).map((row) => ({ id: row.id, text: row.text })));
 }
 
+/** The answer's word on the house style for a new recipe with lines still to settle. */
+const SETTLE_FIRST = "Not put in the house style yet: settle the unmatched lines with match_ingredients, and garnish styles it once none is left.";
+
 /**
  * Start garnish's restyle of a recipe without waiting for it, and say so: the
  * answer's word on the house style. A restyle takes minutes, longer than an
@@ -71,6 +74,27 @@ function startStyling(id: string, ai: AiClient): string {
   if (refused !== null) return `Not put in the house style: ${refused}`;
   if (styleInBackground(id, ai) === "running") return "Garnish is already putting it in the house style.";
   return "Garnish is putting it in the house style now, in the background; it takes a minute or two. The author's version is kept, and the recipe's Style page goes back to it. If the rewrite would lose anything the recipe says, it is kept as it is.";
+}
+
+/**
+ * Whether an edit left a recipe that was in the form with a step in words that
+ * was not there before: one it reworded, or one it added. A step already in
+ * words, because the household wants it so or a cook rewrote it, is not a
+ * reason to fill the form again. Pure.
+ */
+function putInWords(before: Recipe, after: Recipe): boolean {
+  const steps = (recipe: Recipe) => recipe.parts.flatMap((part) => part.steps);
+  const words = (step: Step) => JSON.stringify([step.id, step.text, step.summary]);
+  if (steps(before).every((step) => step.actions === null)) return false;
+  const already = new Set(steps(before).flatMap((step) => (step.actions === null ? [words(step)] : [])));
+  return steps(after).some((step) => step.actions === null && step.text.trim() !== "" && !already.has(words(step)));
+}
+
+/** Start filling an edited recipe's form again, and say so: the answer's word on what became of the assistant's wording. */
+function startRefilling(id: string, ai: AiClient): string {
+  if (cannotStyle(ai) !== null) return "Not put in the house style again: garnish has no model set up, so the steps you changed stay in your words.";
+  styleInBackground(id, ai, { edited: true });
+  return "Garnish is putting the recipe in the house style again now, in the background; it takes a minute or two. Until then each step you changed reads in your words, and if the rewrite would lose anything the recipe now says, it is left as you saved it.";
 }
 
 /**
@@ -165,7 +189,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
       {
         title: "Read a recipe",
         description:
-          "One recipe whole: its parts, each ingredient as a line with the food it was matched to, its steps with the ingredient ids they use, and its notes.",
+          "One recipe whole: its parts, each ingredient as a line with the food it was matched to, its steps with the ingredient ids they use, and its notes. A step garnish has put in the house style reads as a list, one action a line, a warning in bold.",
         inputSchema: { recipe: z.string().describe("The recipe's id or slug, from search_recipes") },
         annotations: READ,
       },
@@ -277,7 +301,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
       {
         title: "Create a recipe",
         description:
-          "Add a new recipe. Ingredients are lines as a person types them; garnish parses them against its foods and units. Answers the stored recipe and any foods it had to create.",
+          "Add a new recipe. Ingredients are lines as a person types them; garnish parses them against its foods and units. Answers the stored recipe and any foods it had to create. When every line matched a food, garnish then puts the recipe in the house style itself, in the background, keeping what you wrote as the version to go back to; when some did not, the answer lists them as unmatched: settle them with match_ingredients, and garnish styles it then.",
         inputSchema: createRecipeSchema.shape,
         annotations: WRITE,
       },
@@ -285,7 +309,15 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
         try {
           const { doc, report } = documentFromMcp(input, vocabulary(), null);
           const stored = recipes.create(parseDocument(doc));
-          return ok({ recipe: recipeForMcp(stored), ...report });
+          const answer = recipeForMcp(stored);
+          // A recipe with no steps has no method to put in the form.
+          if (answer.parts.every((part) => part.steps.length === 0)) return ok({ recipe: answer, ...report });
+          const unmatched = unmatchedLines(answer);
+          return ok({
+            recipe: answer,
+            ...report,
+            ...(unmatched.length > 0 ? { unmatched, style: SETTLE_FIRST } : { style: startStyling(stored.id, deps.ai) }),
+          });
         } catch (error) {
           return fail(`The recipe was not saved: ${reason(error)}`);
         }
@@ -342,7 +374,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
             recipe: recipeForMcp(imported),
             ...answer,
             unmatched,
-            style: "Not put in the house style yet: settle the unmatched lines with match_ingredients, and garnish styles it once none is left.",
+            style: SETTLE_FIRST,
           });
         return ok({ recipe: recipeForMcp(imported), ...answer, style: startStyling(imported.id, deps.ai) });
       }
@@ -403,8 +435,10 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
           const answer = recipeForMcp(stored);
           const unmatched = unmatchedLines(answer);
           // The last unmatched line of a recipe not yet styled finishes the import: garnish styles it.
-          const style = unmatched.length === 0 && recipes.ref(stored.id).authorParts() === null ? { style: startStyling(stored.id, deps.ai) } : {};
-          return ok({ recipe: answer, createdFoods, unmatched, ...style });
+          const finishes = unmatched.length === 0 && recipes.ref(stored.id).authorParts() === null;
+          // A refill under way is over the lines as they were before this save, and will be dropped.
+          const style = refilling(stored.id) ? startRefilling(stored.id, deps.ai) : finishes ? startStyling(stored.id, deps.ai) : null;
+          return ok({ recipe: answer, createdFoods, unmatched, ...(style !== null && { style }) });
         } catch (error) {
           return fail(`The lines were not changed: ${reason(error)}`);
         }
@@ -416,7 +450,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
       {
         title: "Put a recipe in the house style",
         description:
-          "Put a recipe in the household's house style with garnish's own model and prompt, as the recipe's Style page does. It runs in the background and the answer comes at once; the rewrite is saved a minute or two later if garnish's check finds nothing lost or changed, with the author's version kept to go back to. An import is styled by itself once its lines are matched; use this for one left with lines that name no food, or for a recipe already here. Never rewrite the steps yourself.",
+          "Put a recipe in the household's house style with garnish's own model and prompt, as the recipe's Style page does. It runs in the background and the answer comes at once; the rewrite is saved a minute or two later if garnish's check finds nothing lost or changed, with the author's version kept to go back to. An import, and a recipe you create, is styled by itself once its lines are matched, and a recipe already in the house style is styled again by itself when you change a step's words; use this for one left with lines that name no food, or for a recipe already here. Never rewrite the steps yourself to put them in the style.",
         inputSchema: { recipe: z.string().describe("The recipe's id or slug") },
         annotations: { ...WRITE, openWorldHint: true },
       },
@@ -434,7 +468,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
       {
         title: "Change a recipe",
         description:
-          "Change an existing recipe. Only the fields sent change, and within facets only the layers sent. Sending parts replaces every part, so read the recipe with get_recipe first and send the whole list back, keeping the ids of ingredients and steps that stay.",
+          "Change an existing recipe. Only the fields sent change, and within facets only the layers sent. Sending parts replaces every part, so read the recipe with get_recipe first and send the whole list back, keeping the ids of ingredients and steps that stay, and the text and summary of each step you are not changing exactly as they were read. A step you change is saved in your words; if garnish had put the recipe in the house style, it does so again in the background, checked against the recipe with your change in it.",
         inputSchema: { id: z.string().describe("The recipe's id or slug"), ...updateRecipeSchema.shape },
         annotations: { ...WRITE, idempotentHint: true },
       },
@@ -449,7 +483,9 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
           const stored = recipes.ref(current.id).replace(parseDocument(doc));
           if (!stored) return fail("The recipe was deleted while it was being changed.");
           releaseImages(recipeImageRefs(current));
-          return ok({ recipe: recipeForMcp(stored), ...report });
+          // This save drops a refill already under way over the last edit, so it is asked for again even when the words did not change this time.
+          const refill = putInWords(current, stored) || refilling(stored.id);
+          return ok({ recipe: recipeForMcp(stored), ...report, ...(refill && { style: startRefilling(stored.id, deps.ai) }) });
         } catch (error) {
           return fail(`The recipe was not changed: ${reason(error)}`);
         }

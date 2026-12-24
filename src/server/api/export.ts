@@ -7,7 +7,7 @@ const notFound = (error: string): Response => Response.json({ error }, { status:
 
 /**
  * GET /api/recipes/:slug.json — one recipe's document as the editor saves it,
- * with `image` as a URL. 404 for an unknown slug.
+ * with `image` as a URL and a step in the form as its actions. 404 for an unknown slug.
  */
 export async function handleRecipeJson(slug: string): Promise<Response> {
   const wanted = slug.trim();

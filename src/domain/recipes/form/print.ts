@@ -76,6 +76,14 @@ export function stepLines(actions: readonly ActionWords[]): StepLine[] {
   ]);
 }
 
+/** What the step says to do as one paragraph, with no list marks or bold: a timer's name, a prompt, a line of a review. Pure. */
+export function stepProse(actions: readonly ActionWords[]): string {
+  return stepLines(actions)
+    .filter((line) => line.kind !== "note")
+    .map((line) => line.text.replaceAll("**", ""))
+    .join(" ");
+}
+
 /**
  * The step's text and supporting line, for a reader of words alone. The text is
  * the actions and warnings as a bullet list, a warning in bold; the supporting

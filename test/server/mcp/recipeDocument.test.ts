@@ -262,8 +262,31 @@ test("a step's form survives an update that leaves its text alone, and goes with
   expect(kept.parts[0]!.steps.map((step) => step.actions)).toEqual([actions, null]);
   expect(kept).toMatchObject({ equipment: ["a grill pan"], keeping: ["A day"] });
 
+  // Sent without ids, each step is known by its words: the form, its photo and its label stay.
+  recipes.ref(id).setStepImage(read.id, "photo.jpg");
+  const unnamed = update((part) => ({ steps: ["Serve warm.", part.steps[0]!.text, { text: part.steps[1]!.text }] }));
+  expect(unnamed.parts[0]!.steps.map((step) => step.actions)).toEqual([null, actions, null]);
+  expect(unnamed.parts[0]!.steps[1]).toMatchObject({ id: read.id, image: "photo.jpg" });
+  // The same words twice are one step kept and one new.
+  const twice = update((part) => ({ steps: [part.steps[1]!.text, part.steps[1]!.text] }));
+  expect(twice.parts[0]!.steps.map((step) => step.actions)).toEqual([actions, null]);
+
   const changed = update((part) => ({ id: part.id, steps: [{ id: part.steps[0]!.id, text: "Char the onions until black." }] }));
   expect(changed.parts[0]!.steps[0]).toMatchObject({ text: "Char the onions until black.", actions: null });
+  db.close();
+});
+
+test("a step in the form keeps the links its actions made, none included", () => {
+  const db = migratedDb();
+  const recipes = recipeRepository(db);
+  const onions = { id: crypto.randomUUID(), quantity: 2, food: { id: ONION.id, name: ONION.name } };
+  const { id } = recipes.create(
+    recipeInputSchema.parse({ name: "Onions", parts: [{ ingredients: [onions], steps: [{ actions: [action({ say: "Rest the spring onion" })] }] }] })
+  );
+  const current = recipes.getById(id)!;
+  const [part] = recipeForMcp(current).parts;
+  const sent = updateRecipeSchema.parse({ parts: [{ ...part, steps: part!.steps.map(({ id: stepId, text }) => ({ id: stepId, text })) }] });
+  expect(documentFromMcp(sent, vocabulary, current).doc.parts[0]!.steps![0]!.ingredientIds).toEqual([]);
   db.close();
 });
 

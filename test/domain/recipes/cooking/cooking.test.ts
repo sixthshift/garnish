@@ -16,7 +16,8 @@ import {
   withAdjustment,
   withAdjustments,
 } from "../../../../src/domain/recipes/cooking";
-import type { Recipe } from "../../../../src/domain/recipes/recipe";
+import { printStep } from "../../../../src/domain/recipes/form";
+import { type Recipe, storedWords } from "../../../../src/domain/recipes/recipe";
 import type { Food, Unit } from "../../../../src/domain/recipes/reference";
 import { action } from "../form/fixtures";
 
@@ -102,7 +103,8 @@ describe("tonight on the page", () => {
     const formed = { ...recipe, parts: [{ ...recipe.parts[0]!, steps }] };
     const [sear, slow] = withAdjustments(formed, [longer, tip]).parts[0]!.steps;
     expect(slow).toMatchObject({ text: "Slow cook 3 hrs.", actions: null });
-    expect(sear).toMatchObject({ summary: "Sear in two batches.", actions: steps[0]!.actions });
+    const tipped = [{ ...steps[0]!.actions[0]!, notes: [{ kind: "tip", text: "Sear in two batches." }] }];
+    expect(sear).toMatchObject({ actions: tipped, text: "- Sear to brown.", summary: "Sear in two batches." });
   });
 
   test("a swap with a unit draws it; a left-out line is unchanged and marked", () => {
@@ -153,6 +155,32 @@ describe("the review", () => {
     expect(viewSuggestion(ragu(), { ...swap, ingredientId: uid(999) }, null)).toBeNull();
   });
 
+  test("viewSuggestion reads a form as sentences, and words a tip as it will print", () => {
+    const actions = [
+      action({
+        say: "Slow cook the beef",
+        heat: "low",
+        time: "2 hours",
+        notes: [
+          { kind: "warning", text: "Do not lift the lid" },
+          { kind: "tip", text: "Turn it once" },
+        ],
+      }),
+    ];
+    const recipe = ragu();
+    recipe.parts[0]!.steps[1] = { ...recipe.parts[0]!.steps[1]!, actions, ...printStep(actions) };
+    expect(viewSuggestion(recipe, longer, null)).toEqual({
+      label: "Step 2 · method",
+      before: "Slow cook the beef over low heat, 2 hours. Do not lift the lid.",
+      after: "Slow cook 3 hrs.",
+    });
+    expect(viewSuggestion(recipe, { ...tip, stepId: SLOW, tip: "skim the fat" }, null)).toEqual({
+      label: "Step 2 · tip",
+      before: null,
+      after: "Skim the fat.",
+    });
+  });
+
   test("onceNote opens the comment with what was only tonight's", () => {
     expect(
       onceNote([
@@ -184,6 +212,26 @@ describe("the review", () => {
     expect(part.steps[0]!.summary).toBe("Sear in two batches.");
     expect(part.ingredients[1]!.quantity).toBe(800);
     expect(part.ingredients[0]!.food!.name).toBe("celery");
+  });
+
+  test("a tip kept for a form is a note on its last action, and the save keeps the form; new words drop it", () => {
+    const actions = [action({ say: "Sear the beef" }), action({ say: "Rest the beef", notes: [{ kind: "reason", text: "It relaxes." }] })];
+    const recipe = ragu();
+    recipe.parts[0]!.steps = recipe.parts[0]!.steps.map((step) => ({ ...step, actions, ...printStep(actions) }));
+    const kept = keptRecipe(
+      recipe,
+      [
+        { adjustment: tip, decision: "keep" },
+        { adjustment: longer, decision: "keep" },
+      ],
+      resolve
+    );
+    const [sear, slow] = kept.parts[0]!.steps;
+    const tipped = [actions[0]!, { ...actions[1]!, notes: [...actions[1]!.notes, { kind: "tip", text: "Sear in two batches." }] }];
+    expect(storedWords(sear!)).toEqual({ text: "", summary: "", actions: tipped });
+    // The page tonight and the recipe afterwards are one reading.
+    expect(withAdjustments(recipe, [tip, longer]).parts[0]!.steps).toEqual(kept.parts[0]!.steps);
+    expect(storedWords(slow!)).toEqual({ text: "Slow cook 3 hrs.", summary: "It relaxes.", actions: null });
   });
 
   test("a kept swap takes the resolved food; an unknown unit goes to the front of the note", () => {

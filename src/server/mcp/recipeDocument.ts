@@ -24,6 +24,8 @@ import {
   rowChoices,
   rowsElsewhere,
   SEASONS,
+  type Step,
+  storedWords,
   suggestLinks,
   WEEK_PARTS,
 } from "../../domain/recipes/recipe";
@@ -59,7 +61,7 @@ const stepInput = z.union([
   z.object({
     id: z.uuid().optional().describe("Keep an existing step (and its photo): its id from get_recipe"),
     title: z.string().optional().describe('A short heading naming what the step achieves: "Soften the onions"'),
-    text: text.min(1),
+    text: text.min(1).describe("What to do. For a step that stays as it is, its text word for word as get_recipe gives it, list marks included"),
     summary: z.string().optional().describe("Why, what to expect, or what to do if it goes wrong; not an instruction"),
   }),
 ]);
@@ -205,10 +207,13 @@ export type WriteReport = {
  * The model's recipe as garnish's write document, over `current` when it is an
  * edit. A field left out keeps `current`'s value; `parts`, when given,
  * replaces every part. An ingredient or step that names an id from `current`
- * and has not changed keeps its row whole — its food, its links, its photo —
- * and anything new or changed is parsed afresh. New foods are made only for a
+ * and has not changed keeps its row whole — its food, its links, its photo,
+ * its form — and anything new or changed is parsed afresh. A step sent without
+ * its id is known by its words, so leaving an id out costs an unchanged step
+ * nothing. New foods are made only for a
  * short unmatched name (MAX_NEW_FOOD_WORDS); a longer one stays a text line.
- * Steps with no links get them from `suggestLinks`, as an import's do.
+ * Steps with no links get them from `suggestLinks`, as an import's do; one in
+ * the form keeps the links its actions made.
  * `facets` merges by layer: a layer sent replaces that layer, one left out
  * keeps `current`'s (none on a create). Pure
  * apart from the random ids it gives new rows.
@@ -223,6 +228,18 @@ export function documentFromMcp(
   const made = new Map<string, ReturnType<typeof foodReference>>();
   const currentIngredients = new Map(current?.parts.flatMap((part) => part.ingredients.map((row) => [row.id, row] as const)) ?? []);
   const currentSteps = new Map(current?.parts.flatMap((part) => part.steps.map((row) => [row.id, row] as const)) ?? []);
+
+  /** The steps of `current` this write has already placed: those it names by id, then each found by its words. */
+  const placedSteps = new Set(input.parts?.flatMap((part) => part.steps.flatMap((entry) => (typeof entry === "string" || !entry.id ? [] : [entry.id]))));
+
+  /** The step of `current` that `entry` is: the one it names, else the first still unplaced that says the same. */
+  function stepBefore(entry: { id?: string; text: string }): Step | undefined {
+    const named = entry.id === undefined ? undefined : currentSteps.get(entry.id);
+    if (named) return named;
+    const same = [...currentSteps.values()].find((step) => !placedSteps.has(step.id) && step.text === entry.text);
+    if (same) placedSteps.add(same.id);
+    return same;
+  }
 
   function ingredientFrom(entry: z.output<typeof partInputSchema>["ingredients"][number]): Ingredient {
     const line = typeof entry === "string" ? entry : entry.text;
@@ -311,7 +328,7 @@ export function documentFromMcp(
   function partFrom(part: z.output<typeof partInputSchema>, ingredients: Ingredient[], kept: ReadonlySet<string>, elsewhere: Ingredient[]) {
     const steps = part.steps.map((entry) => {
       const fields = typeof entry === "string" ? { text: entry } : entry;
-      const before = "id" in fields && fields.id ? currentSteps.get(fields.id) : undefined;
+      const before = stepBefore(fields);
       const unchanged = before !== undefined && before.text === fields.text;
       return {
         id: before?.id ?? crypto.randomUUID(),
@@ -324,11 +341,12 @@ export function documentFromMcp(
         actions: before?.actions ?? null,
       };
     });
+    const linked = suggestLinks({ ingredients, steps }, elsewhere);
     return {
       id: part.id && current?.parts.some((p) => p.id === part.id) ? part.id : undefined,
       name: part.name.trim(),
       ingredients,
-      steps: suggestLinks({ ingredients, steps }, elsewhere),
+      steps: steps.map((step, i) => (storedWords(step).actions ? step : linked[i]!)),
     };
   }
 

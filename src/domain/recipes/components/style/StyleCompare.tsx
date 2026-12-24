@@ -13,7 +13,7 @@ import type { RestyledPart, RestyledStep } from "../../style";
 import { StepFormEditor } from "../form/StepFormEditor";
 import { Keeping } from "../recipe/Keeping";
 import { MethodLead } from "../recipe/MethodLead";
-import { StepWords, supportBelow } from "../recipe/StepWords";
+import { StepWords } from "../recipe/StepWords";
 import { type Choice, type Finding, partHeading, stepKey } from "./styleSession";
 
 /**
@@ -60,7 +60,7 @@ function Step(props: {
   onDone: () => void;
 }) {
   const { n, step, editable, editing } = props;
-  const support = supportBelow(step);
+  const support = step.actions ? "" : step.summary.trim();
   // A line left empty is not drawn; Save says so.
   const drawn = step.actions ? { ...step, actions: printable(step.actions) } : step;
   return (

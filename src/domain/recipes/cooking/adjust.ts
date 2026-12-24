@@ -1,3 +1,4 @@
+import { printStep, type StepAction } from "../form";
 import type { Ingredient, Recipe, Step } from "../recipe";
 import type { Food, Unit } from "../reference";
 import type { Adjustment, AdjustmentInput } from "./session";
@@ -86,13 +87,24 @@ export function adjustedIngredient(ingredient: Ingredient, adjustment: Adjustmen
   };
 }
 
-/** One step as tonight has it. New words are the step's words, so the form that printed the old ones goes. A tip joins the step's supporting line. */
+/** The actions with `tip` as a note on the last of them, which is where a word about the step as a whole reads. */
+const withTip = (actions: readonly StepAction[], tip: string): StepAction[] =>
+  actions.map((action, i) => (i === actions.length - 1 ? { ...action, notes: [...action.notes, { kind: "tip", text: tip }] } : action));
+
+/**
+ * One step as tonight has it, and as keeping the change saves it. New words
+ * are the step's words, so the form that printed the old ones goes. A tip is a
+ * note in a step's form, and joins the supporting line of a step in words.
+ */
 export function adjustedStep(step: Step, adjustments: readonly Adjustment[]): Step {
   let next = step;
   for (const adjustment of adjustments) {
     if (adjustment.kind === "step" && adjustment.stepId === step.id) next = { ...next, text: adjustment.text, actions: null };
-    if (adjustment.kind === "tip" && adjustment.stepId === step.id)
-      next = { ...next, summary: [next.summary.trim(), adjustment.tip].filter(Boolean).join(" ") };
+    if (adjustment.kind !== "tip" || adjustment.stepId !== step.id) continue;
+    if (next.actions && next.actions.length > 0) {
+      const actions = withTip(next.actions, adjustment.tip);
+      next = { ...next, actions, ...printStep(actions) };
+    } else next = { ...next, summary: [next.summary.trim(), adjustment.tip].filter(Boolean).join(" ") };
   }
   return next;
 }
