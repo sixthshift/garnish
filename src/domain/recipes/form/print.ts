@@ -1,7 +1,7 @@
 // A step printed from its actions. The order and the joining words are fixed
 // here, so every recipe reads the same and a change to the look is a change to
 // this file.
-import { HEATS, type StepAction } from "./action";
+import { type ActionNote, HEATS, type StepAction } from "./action";
 import { tidy } from "./tidy";
 
 /** A field ready to be joined into a line: on one line, with no punctuation of its own at the end. */
@@ -60,26 +60,31 @@ function printAction(action: StepAction): string {
   return sentence(line);
 }
 
-/** One line of a step: an action, or a warning about the action before it. */
-export type StepLine = { kind: "action" | "warning"; text: string };
+/** One line of a step: an action, or a warning or another note about the action before it. `note` is which kind of note. */
+export type StepLine = { kind: "action" | "warning"; text: string } | { kind: "note"; note: Exclude<ActionNote["kind"], "warning">; text: string };
 
-/** The step's lines in order, one an action and each warning a line of its own after the action it is about. Pure. */
+/** The step's lines in order: each action, then its notes a line each, as they were written. Pure. */
 export function stepLines(actions: readonly StepAction[]): StepLine[] {
   return actions.flatMap((action) => [
     { kind: "action" as const, text: printAction(action) },
-    ...action.notes
-      .filter((note) => note.kind === "warning")
-      // A warning is emphasised throughout, so bold of its own would end it early.
-      .map((note) => ({ kind: "warning" as const, text: sentence(note.text.replaceAll("**", "")) })),
+    ...action.notes.map(({ kind, text }) =>
+      kind === "warning"
+        ? // A warning is emphasised throughout, so bold of its own would end it early.
+          { kind, text: sentence(text.replaceAll("**", "")) }
+        : { kind: "note" as const, note: kind, text: sentence(text) }
+    ),
   ]);
 }
 
 /**
- * The step's text and supporting line. The text is `stepLines` as a bullet
- * list, a warning in bold; the supporting line is every other note, in order. Pure.
+ * The step's text and supporting line, for a reader of words alone. The text is
+ * the actions and warnings as a bullet list, a warning in bold; the supporting
+ * line is every other note, in order. They stay apart because a timer is found
+ * in the text, and "every peek adds 20 minutes" is not one. Pure.
  */
 export function printStep(actions: readonly StepAction[]): { text: string; summary: string } {
-  const lines = stepLines(actions).map(({ kind, text }) => (kind === "warning" ? `- **${text}**` : `- ${text}`));
-  const support = actions.flatMap((action) => action.notes).filter((note) => note.kind !== "warning");
-  return { text: lines.join("\n"), summary: support.map((note) => sentence(note.text)).join(" ") };
+  const lines = stepLines(actions);
+  const instructions = lines.filter((line) => line.kind !== "note").map(({ kind, text }) => (kind === "warning" ? `- **${text}**` : `- ${text}`));
+  const support = lines.filter((line) => line.kind === "note").map((line) => line.text);
+  return { text: instructions.join("\n"), summary: support.join(" ") };
 }

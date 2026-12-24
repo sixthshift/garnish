@@ -8,6 +8,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
 import { QuickEditProvider } from "../../../../../src/domain/recipes/components/recipe/QuickEditContext";
 import { linkedIngredients, StepCard, stepDurations } from "../../../../../src/domain/recipes/components/recipe/StepCard";
+import { withAdjustments } from "../../../../../src/domain/recipes/cooking";
 import { printStep } from "../../../../../src/domain/recipes/form";
 import type { Ingredient, Recipe, Step } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
@@ -357,7 +358,28 @@ describe("a step with a form", () => {
     expect(warnings[0]![2]).toMatch(/<svg.*Warning: .*Do not stir\./);
     expect(html).toMatch(/<strong[^>]*>caramel<\/strong>/);
     expect(html).not.toContain("- Boil");
-    expect(html).toMatch(/data-testid="step-summary".*It thickens as it cools\./);
+  });
+
+  test("a tip is quiet, under its own action with no bullet, and not again at the bottom", () => {
+    withStorage(fakeStorage());
+    const [boil, rest] = actions;
+    const tipped = [{ ...boil!, notes: [...boil!.notes, { kind: "tip" as const, text: "Swirl the pan instead." }] }, rest!];
+    const html = render({ ...formed, actions: tipped, ...printStep(tipped) });
+    expect([...html.matchAll(/data-line="(\w+)"/g)].map((match) => match[1])).toEqual(["action", "warning", "note", "action", "note"]);
+    const notes = [...html.matchAll(/<li class="([^"]*)" data-line="note">(.*?)<\/li>/g)];
+    expect(notes.map((note) => note[2])).toEqual(["Swirl the pan instead.", "It thickens as it cools."]);
+    expect(notes[0]![1]).toMatch(/list-none.*text-sm text-fg-subtle/);
+    expect(html).not.toContain('data-testid="step-summary"');
+  });
+
+  test("a tip taken tonight is not in the form, so it alone stands at the bottom", () => {
+    withStorage(fakeStorage());
+    const recipe = { parts: [{ ingredients: [], steps: [formed] }] } as unknown as Recipe;
+    const tip = { id: uuid(), kind: "tip" as const, stepId: STEP_ID, tip: "Use the small pan.", summary: "Small pan" };
+    const tonight = withAdjustments(recipe, [tip]).parts[0]!.steps[0]!;
+    const html = render(tonight);
+    expect(html).toMatch(/data-testid="step-summary"><div[^>]*><p[^>]*>Use the small pan\.<\/p>/);
+    expect(html.split("It thickens as it cools.")).toHaveLength(2);
   });
 
   test("its timers are those of the printed text: the same step in words has the same chips", () => {

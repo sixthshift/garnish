@@ -47,7 +47,18 @@ const LOAF: RecipeInput = {
       steps: [
         {
           title: "Bake",
-          actions: [{ say: "Bake the loaf", time: "30 minutes", wait: "hands-off", notes: [{ kind: "warning", text: "The pot is very hot." }] }],
+          actions: [
+            {
+              say: "Bake the loaf",
+              time: "30 minutes",
+              wait: "hands-off",
+              notes: [
+                { kind: "warning", text: "The pot is very hot." },
+                { kind: "tip", text: "Every peek adds 20 minutes." },
+              ],
+            },
+            { say: "Cool the loaf" },
+          ],
         },
       ],
     },
@@ -69,6 +80,8 @@ const METHOD = [
   ">Dough<",
   "Shape it gently.",
   "The pot is very hot.",
+  "Every peek adds 20 minutes.",
+  "Cool the loaf.",
   'data-testid="keeping"',
 ];
 
@@ -81,6 +94,7 @@ describe.each(["mobile", "desktop"] as const)("on a %s", (layout) => {
     expect(count(html, "Start ahead:")).toBe(1);
     expect(elementHtml(html, "equipment")).toContain("a Dutch oven, baking paper");
     expect(count(method, 'data-line="warning"')).toBe(1);
+    expect(count(method, "Every peek adds 20 minutes.")).toBe(1);
     const keeping = elementHtml(html, "keeping");
     expect(keeping).toMatch(/<h2[^>]*>Keeping<\/h2>/);
     expect(keeping).toContain("<li>Makes 1 loaf.</li><li>Keeps 3 days in a tin.</li>");
@@ -118,10 +132,11 @@ test("equipment alone draws its line and no banner, and a 30 minute wait is no b
   expect(html).toContain('data-testid="equipment"');
 });
 
-test("the editor's preview shows the same: the lead, the warning's line and Keeping", async () => {
+test("the editor's preview shows the same: the lead, the warning's line, the tip under its own and Keeping", async () => {
   const recipe = await callServerFn(createRecipe, LOAF);
   const html = renderToString(<DraftPreview draft={draftFromRecipe(recipe)} image={null} />);
   expectInOrder(html, METHOD);
   expect(html).toContain('data-line="warning"');
+  expect(count(html, "Every peek adds 20 minutes.")).toBe(1);
   expect(elementHtml(html, "keeping")).toMatch(/<h3[^>]*>Keeping<\/h3>/);
 });

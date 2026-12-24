@@ -11,7 +11,7 @@ const text = z.string().default("");
 export const HEATS = ["low", "medium-low", "medium", "medium-high", "high"] as const;
 
 export const actionNoteSchema = z.object({
-  /** A `warning` is printed as a line of the step; every other kind goes to the supporting line. */
+  /** Drawn under its action. In words alone, a `warning` is a line of the step and every other kind goes to the supporting line. */
   kind: z.enum(["warning", "reason", "expect", "recovery", "tip", "substitution", "alternative", "storage"]),
   text: nonEmpty,
 });

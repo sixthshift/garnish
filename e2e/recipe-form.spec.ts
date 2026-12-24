@@ -21,7 +21,20 @@ async function createLoaf(page: Page, open: (path: string) => Promise<void>, nam
           steps: [
             { title: "Prove", actions: [{ say: "Leave the dough on the bench", time: "12 to 18 hours", wait: "hands-off" }] },
             { title: "Shape", text: "Shape it gently." },
-            { title: "Bake", actions: [{ say: "Bake the loaf", time: "30 minutes", notes: [{ kind: "warning", text: "The pot is very hot." }] }] },
+            {
+              title: "Bake",
+              actions: [
+                {
+                  say: "Bake the loaf",
+                  time: "30 minutes",
+                  notes: [
+                    { kind: "warning", text: "The pot is very hot." },
+                    { kind: "tip", text: "Every peek adds 20 minutes." },
+                  ],
+                },
+                { say: "Cool the loaf" },
+              ],
+            },
           ],
         },
       ],
@@ -37,7 +50,16 @@ async function expectForm(page: Page) {
   await expect(page.getByText("You'll need: a Dutch oven, baking paper")).toBeVisible();
   await expect(page.getByText("Shape it gently.")).toBeVisible();
   await expect(page.getByText("Warning: The pot is very hot.")).toBeVisible();
+  // The tip is under its own action, once, and its minutes are no timer.
+  await expect(page.getByTestId("step-lines").last().getByRole("listitem")).toHaveText([
+    "Bake the loaf, 30 minutes.",
+    "Warning: The pot is very hot.",
+    "Every peek adds 20 minutes.",
+    "Cool the loaf.",
+  ]);
+  await expect(page.getByText("Every peek adds 20 minutes.")).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Start a timer for 30 minutes" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start a timer for 20 minutes" })).toHaveCount(0);
   const keeping = page.getByRole("region", { name: "Keeping" });
   await expect(keeping.getByRole("heading", { name: "Keeping" })).toBeVisible();
   await expect(keeping).toContainText("Keeps 3 days in a tin.");

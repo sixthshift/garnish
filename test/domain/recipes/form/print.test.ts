@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { printStep, stepLines } from "../../../../src/domain/recipes/form";
+import { durationsIn } from "../../../../src/domain/recipes/recipe";
 import { parseMarkdown } from "../../../../src/lib/markdown";
 import { action, FORMS } from "./fixtures";
 
@@ -71,23 +72,36 @@ describe("a step", () => {
     expect(printed.text).toBe("- Cook the onions.\n- **Do not let them burn.**\n- Add the stock.");
     expect(printed.summary).toBe("It keeps them sweet. Water works too.");
   });
+
+  test("the text keeps to actions and warnings, so a tip's minutes are in the supporting line and never a timer", () => {
+    const printed = printStep([
+      action({ say: "Bake the loaf", time: "30 minutes", notes: [{ kind: "tip", text: "every peek adds 20 minutes" }] }),
+      action({ say: "Cool it" }),
+    ]);
+    expect(printed).toEqual({ text: "- Bake the loaf, 30 minutes.\n- Cool it.", summary: "Every peek adds 20 minutes." });
+    expect(durationsIn(printed.text).map((duration) => duration.text)).toEqual(["30 minutes"]);
+  });
 });
 
 describe("stepLines", () => {
-  test("each line with its kind, unmarked, the warning after its own action", () => {
+  test("each line with its kind, unmarked, an action's notes after it in the order they were written", () => {
     const actions = [
       action({
         notes: [
+          { kind: "tip", text: "Shallots work" },
           { kind: "warning", text: "do not let them **burn**" },
-          { kind: "tip", text: "Water works." },
+          { kind: "recovery", text: "If they catch, add water." },
         ],
       }),
-      action({ say: "Add the stock" }),
+      action({ say: "Add the stock", notes: [{ kind: "reason", text: "it lifts the browning" }] }),
     ];
     expect(stepLines(actions)).toEqual([
       { kind: "action", text: "Cook the onions." },
+      { kind: "note", note: "tip", text: "Shallots work." },
       { kind: "warning", text: "Do not let them burn." },
+      { kind: "note", note: "recovery", text: "If they catch, add water." },
       { kind: "action", text: "Add the stock." },
+      { kind: "note", note: "reason", text: "It lifts the browning." },
     ]);
     expect(stepLines([])).toEqual([]);
   });

@@ -12,7 +12,7 @@ import { timerAgainNote, useCooking } from "../cooking/CookingContext";
 import { TonightMark } from "../cooking/TonightMark";
 import { IngredientRow } from "./IngredientRow";
 import { LIT, useStepLink } from "./StepLinks";
-import { StepWords } from "./StepWords";
+import { StepWords, supportBelow } from "./StepWords";
 import { TimerChip } from "./TimerChip";
 import { useQuickEditStep } from "./useQuickEdit";
 
@@ -43,9 +43,10 @@ export function StepCard({ recipeId, step, position, ingredients = [], partId }:
   // tick; that is exactly when a running chip has to repaint.
   const { start, pause, resume, find } = useTimers(recipeId);
   const rows = useMemo(() => linkedIngredients(step, ingredients), [step, ingredients]);
-  // What a timer calls the step: its words, without the bullets a form prints.
+  // What a timer calls the step: its words, without the bullets a form prints or the notes.
   const words = step.actions
     ? stepLines(step.actions)
+        .filter((line) => line.kind !== "note")
         .map((line) => line.text)
         .join(" ")
     : step.text;
@@ -54,7 +55,7 @@ export function StepCard({ recipeId, step, position, ingredients = [], partId }:
   // collapses to one line, so its photo goes with the rest of the detail.
   const photo = stepImageUrl(step.image);
   const label = step.title.trim();
-  const support = step.summary.trim();
+  const support = supportBelow(step);
   // A ticked step collapses to one line, so its rows go with the rest of the detail.
   const showRows = rows.length > 0 && !done;
   // The rows sit above the text at every width, so every step's text starts

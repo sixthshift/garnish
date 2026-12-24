@@ -12,6 +12,7 @@ const LAMB = {
   onion: fixedId("slow-roasted-lamb-shoulder-with-lemon-potatoes-onion"),
   wine: fixedId("slow-roasted-lamb-shoulder-with-lemon-potatoes-wine"),
   water: fixedId("slow-roasted-lamb-shoulder-with-lemon-potatoes-water"),
+  prepare: fixedId("slow-roasted-lamb-shoulder-with-lemon-potatoes-step-prepare"),
   season: fixedId("slow-roasted-lamb-shoulder-with-lemon-potatoes-step-season"),
   roast: fixedId("slow-roasted-lamb-shoulder-with-lemon-potatoes-step-roast"),
   rest: fixedId("slow-roasted-lamb-shoulder-with-lemon-potatoes-step-rest"),
@@ -84,6 +85,18 @@ const input: DevRecipe["input"] = {
         ing(LAMB.water, 250, "millilitre", "water"),
       ],
       steps: [
+        formStep(LAMB.prepare, "Prepare the ingredients", [
+          act("Pat the lamb shoulder dry", { uses: [LAMB.shoulder] }),
+          act("Halve the garlic cloves", {
+            uses: [LAMB.garlic],
+            notes: [{ kind: "tip", text: "Halves are big enough to push in deep; slivers work their way out and burn." }],
+          }),
+          act("Slice the onion thickly", {
+            uses: [LAMB.onion],
+            notes: [{ kind: "reason", text: "Thin slices burn under the lamb long before it is done." }],
+          }),
+          act("Rinse the rosemary and shake it dry", { uses: [LAMB.rosemary] }),
+        ]),
         formStep(LAMB.season, "Season the lamb", [
           act("Preheat the oven to 160°C fan (180°C conventional)"),
           act("Cut deep slits all over the lamb shoulder and push a piece of garlic into each", { uses: [LAMB.shoulder, LAMB.garlic] }),
