@@ -46,6 +46,7 @@ plan_auto           id (always 1), enabled, weekday, hour, minute, time_zone, la
 plan_suggestion     monday, nights, lines, created_at
 notebook_note       id, text, created_at, updated_at
 ai_setting          use, model, updated_at
+ai_connection       id (always 1), base_url, api_key, updated_at
 
 diagnostic_event    id, occurred_at, source, level, name, message, detail?, version
 push_vapid          id, public_key, private_key, created_at

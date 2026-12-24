@@ -1,15 +1,17 @@
 # AI
 
-The model layer: the client, the providers and their variables, the uses with their models and timeouts, the gate that decides whether a screen offers a model, and the limits on what a question carries. [What Garnish asks a model to do](../understanding/ai.md) explains how each answer is checked, and [Turn on AI](../guides/turn-on-ai.md) sets a provider up.
+The model layer: the client, the provider and its saved connection, the uses with their models and timeouts, the gate that decides whether a screen offers a model, and the limits on what a question carries. [What Garnish asks a model to do](../understanding/ai.md) explains how each answer is checked, and [Turn on AI](../guides/turn-on-ai.md) sets a provider up.
 
 ## Client and providers
 
-- **The client.** `AiClient` (`src/server/ai/client.ts`): `configured()`, `model(use)`, `status()`, `check()`, `ask({ prompt, schema, schemaName, model, timeoutMs })`. A use never learns the provider. Failures are `AiError` of kind `unavailable`, `timeout`, `failed` or `malformed`, whose message is what the screen shows. Every use asks through `askModel`, which makes anything thrown that isn't an `AiError` a `failed` one. The server's client is the default export of `src/server/ai/provider/index.ts`, wrapped in `withDiagnostics`: a stdout line per answer with provider, model, schema name, seconds and answer length; failures to `diagnostic_event`; never the prompt or the answer.
-- **`AI_PROVIDER`**, no default.
-  - `api` (`provider/api.ts`) reads `AI_API_KEY` and `AI_BASE_URL`, which defaults to Gemini's OpenAI-compatible endpoint (`DEFAULT_AI_BASE_URL`). One `chat/completions` POST per question: the prompt as one user turn, strict `json_schema`, `temperature: 0`.
-  - Unset or any other value is `noProvider`: never configured, with the reason shown in Settings › AI. `claude-code`, removed in December 2026, has its own reason, naming what to set instead (`providerChoice`).
-- **Read per call.** `serverClient` reads the variables on every call, so a change to the process's environment needs no restart. A container's environment is fixed when the container is created: after editing `.env` or `docker-compose.yml`, run `docker compose up -d`.
-- **The connection check** sends no prompt and spends no tokens; 10 s (`CHECK_TIMEOUT_MS`). It lists `${AI_BASE_URL}/models`, which sits behind the key, so a success proves the key.
+- **The client.** `AiClient` (`src/server/ai/client.ts`): `configured()`, `model(use)`, `status()`, `check()`, `ask({ prompt, schema, schemaName, model, timeoutMs })`. A use never learns the provider. Failures are `AiError` of kind `unavailable`, `timeout`, `failed` or `malformed`, whose message is what the screen shows. Every use asks through `askModel`, which makes anything thrown that isn't an `AiError` a `failed` one. The server's client is the default export of `src/server/ai/provider/index.ts`, wrapped in `withDiagnostics`: a stdout line per answer with endpoint, model, schema name, seconds and answer length; failures to `diagnostic_event`; never the prompt or the answer.
+- **The provider.** There is one, `apiProvider` (`provider/api.ts`): one `chat/completions` POST per question, with the prompt as one user turn, strict `json_schema` and `temperature: 0`. No environment variable is read.
+- **The connection** (`ai_connection`, one row or none; `connection`, `connect` and `disconnect` in `src/db/models/ai/repo.ts`): `base_url` and `api_key`, saved by Settings › AI through `saveAiConnection` and deleted by `removeAiConnection` (`src/api/rpc/ai.ts`). No row means no AI: `configured()` is false, and `check` and `ask` answer `unavailable`, "No model provider is set up. Add its key in Settings › AI to use this."
+  - **The endpoint** is tidied by `endpointUrl`: trimmed, trailing slashes dropped, and Gemini's OpenAI-compatible address (`DEFAULT_AI_BASE_URL`) when empty. Anything but an `http:` or `https:` address is refused. At most 500 characters.
+  - **The key** is stored as typed, trimmed, at most 500 characters, and is required on every save, including one that changes only the endpoint. No server function returns it. `status()` carries `keyEnding`, its last four characters, or null for a key shorter than 12 (`KEY_ENDING_FROM`).
+  - A backup leaves `ai_connection` out, and a restore keeps this server's ([backup reference](backup.md#what-a-backup-leaves-out)).
+- **Read per call.** The provider reads the row on every call, so a save applies to the next question with no restart.
+- **The connection check** sends no prompt and spends no tokens; 10 s (`CHECK_TIMEOUT_MS`). It lists `{endpoint}/models`, which sits behind the key, so a success proves the key.
 
 ## Uses
 

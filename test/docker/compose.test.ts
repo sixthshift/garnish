@@ -1,7 +1,7 @@
 // docker/docker-compose.yml is text, so its contract is asserted here: one
 // `garnish` service pulling the published image, on port 9988 with the host
 // data folder (GARNISH_DATA_DIR, default ./data) bind-mounted at
-// DATA_DIR=/data plus the AI variables. Docker itself is not run under vitest.
+// DATA_DIR=/data and no AI variable. Docker itself is not run under vitest.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -69,15 +69,18 @@ describe("compose file", () => {
     expect(envValue(garnish.environment, "DATA_DIR")).toBe("/data");
   });
 
-  test("passes the three AI variables through from the host, defaulting to empty", () => {
-    expect(envValue(garnish.environment, "AI_PROVIDER")).toBe("${AI_PROVIDER:-}");
-    expect(envValue(garnish.environment, "CLAUDE_CODE_OAUTH_TOKEN")).toBeUndefined();
-    expect(envValue(garnish.environment, "AI_API_KEY")).toBe("${AI_API_KEY:-}");
-    expect(envValue(garnish.environment, "AI_BASE_URL")).toBe("${AI_BASE_URL:-}");
-  });
-
-  test("names no model: each feature's is chosen in Settings › AI", () => {
-    for (const name of ["AI_MODEL", "AI_IMPORT_MODEL", "AI_RESTYLE_MODEL", "AI_PLANNER_MODEL", "AI_COOK_MODEL"])
+  test("passes no AI variable: the provider, its key and each feature's model are set in Settings › AI", () => {
+    for (const name of [
+      "AI_PROVIDER",
+      "AI_API_KEY",
+      "AI_BASE_URL",
+      "CLAUDE_CODE_OAUTH_TOKEN",
+      "AI_MODEL",
+      "AI_IMPORT_MODEL",
+      "AI_RESTYLE_MODEL",
+      "AI_PLANNER_MODEL",
+      "AI_COOK_MODEL",
+    ])
       expect(envValue(garnish.environment, name)).toBeUndefined();
   });
 

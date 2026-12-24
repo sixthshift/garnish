@@ -4,6 +4,7 @@
 // so nothing leaves the machine and no real model is asked.
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import type { Page } from "@playwright/test";
 import { createRecipe, expect, test, unique } from "./fixtures";
 import { MODEL_BASE_URL, MODEL_PORT } from "./playwright.config";
 
@@ -67,10 +68,28 @@ test.afterAll(async () => {
   }
 });
 
-test("a Style page whose recipe was changed elsewhere is refused, and run again over the recipe as it is now", async ({ page, open, context }) => {
+/**
+ * The household sets the provider up in Settings › AI — the spec's fake model
+ * and a made-up key — and chooses the model that restyles. Saving again, when
+ * another test already has, shows Change in place of Set up.
+ */
+async function setUpTheModel(page: Page, open: (path: string) => Promise<void>) {
   await open("/settings?section=ai");
+  await page.getByRole("button", { name: /^(Set up|Change)$/ }).click();
+  await page.getByRole("textbox", { name: "Endpoint" }).fill(`http://127.0.0.1:${MODEL_PORT}`);
+  await page.getByLabel("API key").fill("a-made-up-key-7k3q");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // The key is never shown back: only that one is set, and how it ends.
+  await expect(page.getByText("Set, ending in 7k3q")).toBeAttached();
+  await expect(page.getByText("a-made-up-key")).toHaveCount(0);
+  await expect(page.getByText("Connected", { exact: true })).toBeVisible();
   await page.getByRole("combobox", { name: "Restyle model" }).click();
   await page.getByRole("option", { name: "fake" }).click();
+  await expect(page.getByRole("combobox", { name: "Restyle model" })).toContainText("fake");
+}
+
+test("a Style page whose recipe was changed elsewhere is refused, and run again over the recipe as it is now", async ({ page, open, context }) => {
+  await setUpTheModel(page, open);
 
   const name = unique("Changed loaf");
   await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g plain flour"], steps: [PROVE, BAKE] });
@@ -97,11 +116,7 @@ test("a Style page whose recipe was changed elsewhere is refused, and run again 
 });
 
 test("an import is saved in the house style, drawn as a form, and restored to the author's steps", async ({ page, open }) => {
-  // The household chooses the model that restyles, once.
-  await open("/settings?section=ai");
-  await page.getByRole("combobox", { name: "Restyle model" }).click();
-  await page.getByRole("option", { name: "fake" }).click();
-  await expect(page.getByRole("combobox", { name: "Restyle model" })).toContainText("fake");
+  await setUpTheModel(page, open);
 
   const name = unique("Slow loaf");
   await open("/recipes/new");

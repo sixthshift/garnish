@@ -20,7 +20,7 @@ function fake(answer: string | Error): AiClient & { asked: AiRequest[] } {
     asked,
     configured: () => true,
     model: (use) => `model-for-${use}`,
-    status: () => ({ provider: "api", problem: null, credential: "", configured: true, baseUrl: "", isDefaultProvider: false, models: [] }),
+    status: () => ({ configured: true, baseUrl: "", keyEnding: null, isDefaultProvider: false, models: [] }),
     check: async () => ({ ok: false, baseUrl: "", message: "" }),
     ask: async (request) => {
       asked.push(request);

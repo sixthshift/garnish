@@ -4,7 +4,7 @@
 // the import, the restyle, the cooking assistant — hold an `AiClient` and never learn
 // what is behind it. A provider is one implementation of it, one file per way
 // of reaching a model under provider/ — today api.ts alone — and the folder's
-// index reads `AI_PROVIDER` to say whether this server uses one.
+// index gives it the connection saved in Settings › AI.
 
 /** How long a call is given before the request is aborted. A recipe answers in seconds; a minute is the outer bound. */
 export const AI_TIMEOUT_MS = 60_000;
@@ -61,33 +61,23 @@ export type OfferedModel = { name: string };
 export type ConnectionCheck = { ok: true; baseUrl: string; models: CheckedModel[]; offered: OfferedModel[] } | { ok: false; baseUrl: string; message: string };
 
 /**
- * The providers there are, as `AI_PROVIDER` names them: `api`, any
- * OpenAI-compatible model API reached with a key (`AI_API_KEY`, `AI_BASE_URL`).
- */
-export type AiProviderName = "api";
-
-export const AI_PROVIDERS: readonly AiProviderName[] = ["api"];
-
-/**
- * What Settings shows of the configuration: which provider, the variable its
- * credential is read from and whether it is set — never the credential — where
- * it is reached, and the model each use asks. With no provider chosen,
- * `provider` is null and `problem` says why.
+ * What Settings shows of the configuration: whether a connection is saved,
+ * where it reaches, the end of its key — never the key — and the model each
+ * use asks. With none saved, `baseUrl` is empty and `keyEnding` null.
  */
 export type AiStatus = {
-  provider: AiProviderName | null;
-  problem: string | null;
-  credential: string;
   configured: boolean;
   baseUrl: string;
+  /** The key's last four characters, to tell one key from another; null with no key, or one too short to show any of. */
+  keyEnding: string | null;
   isDefaultProvider: boolean;
   models: StatusModel[];
 };
 
 /**
  * What the app asks a model through, whichever provider implements it.
- * Everything is read from the environment at call time, so a key can be added
- * without restarting the app.
+ * The connection is read from Settings › AI at call time, so a key saved there
+ * applies to the next question.
  */
 export interface AiClient {
   /** Whether a model can be asked at all: the gate for every feature that asks one. */

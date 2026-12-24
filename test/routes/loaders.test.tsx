@@ -25,6 +25,7 @@ import type { RecipeViewData, recipeIndex as ViewRoute } from "../../src/domain/
 import type { recipesIndex as IndexRoute, RecipeListData } from "../../src/domain/recipes/routes/recipesIndex";
 import { searchParam } from "../../src/lib/search";
 import type { AiStatus } from "../../src/server/ai/client";
+import { connectAi } from "../helpers/ai";
 import { elementHtml, renderRoute, testRouter } from "../helpers/routes";
 import { callServerFn, useTempDataDir } from "../helpers/server";
 
@@ -498,7 +499,6 @@ describe("/recipes/$slug/style", () => {
   const tart = { name: "Lemon tart", parts: [{ name: "", ingredients: [], steps: [{ text: "Blind bake the case until golden." }] }] };
 
   test("without a model it says what is missing, and offers no restyle", async () => {
-    delete process.env.AI_API_KEY;
     await callServerFn(createRecipe, tart);
     const html = await renderRoute("/recipes/lemon-tart/style");
     expect(html).toContain("Lemon tart");
@@ -508,7 +508,6 @@ describe("/recipes/$slug/style", () => {
   });
 
   test("without a model a restyled recipe still offers to restore the author's steps", async () => {
-    delete process.env.AI_API_KEY;
     const created = await callServerFn(createRecipe, tart);
     recipes.ref(created.id).restyle([{ name: "", rows: [], notes: [], steps: [{ title: "", text: "Bake the case blind until golden.", summary: "" }] }]);
     const html = await renderRoute("/recipes/lemon-tart/style");
@@ -518,20 +517,14 @@ describe("/recipes/$slug/style", () => {
   });
 
   test("with a model it opens the Style space on its loading screen over the recipe's steps, and Restore only once restyled", async () => {
-    process.env.AI_PROVIDER = "api";
-    process.env.AI_API_KEY = "secret";
-    try {
-      await callServerFn(createRecipe, tart);
-      const html = await renderRoute("/recipes/lemon-tart/style");
-      expect(html).toContain('data-testid="style-space"');
-      // The run starts on arrival: the loading screen says what it does with the recipe's steps, which come back with the answer.
-      expect(html).toContain('data-testid="style-wait"');
-      expect(html).toContain("The step is sorted into one action a line");
-      expect(html).not.toContain('data-testid="style-restore"');
-    } finally {
-      delete process.env.AI_PROVIDER;
-      delete process.env.AI_API_KEY;
-    }
+    connectAi("secret");
+    await callServerFn(createRecipe, tart);
+    const html = await renderRoute("/recipes/lemon-tart/style");
+    expect(html).toContain('data-testid="style-space"');
+    // The run starts on arrival: the loading screen says what it does with the recipe's steps, which come back with the answer.
+    expect(html).toContain('data-testid="style-wait"');
+    expect(html).toContain("The step is sorted into one action a line");
+    expect(html).not.toContain('data-testid="style-restore"');
   });
 
   test("a missing slug renders the not-found view", async () => {

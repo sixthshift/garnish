@@ -43,7 +43,7 @@ const data: SettingsData = {
   recipes: [],
   planRules: [...DEFAULT_PLAN_RULES],
   autoPlan: DEFAULT_AUTO_PLAN,
-  ai: { provider: null, problem: null, credential: "", configured: false, baseUrl: "", isDefaultProvider: true, models: [] },
+  ai: { configured: false, baseUrl: "", keyEnding: null, isDefaultProvider: false, models: [] },
   mcp: { url: "http://garnish.local/mcp", problem: null, pairingCode: "ABCD-1234", connections: [] },
   diagnostics: [],
 };

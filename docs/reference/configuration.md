@@ -1,6 +1,6 @@
 # Configuration
 
-Every variable Garnish or its Compose file reads: what it changes, its default and where to set it. Garnish runs with only `DATA_DIR`, which the installation example already sets. The AI and a public address for the MCP connector are the usual reasons to add more.
+Every variable Garnish or its Compose file reads: what it changes, its default and where to set it. Garnish runs with only `DATA_DIR`, which the installation example already sets. A public address for the MCP connector is the usual reason to add more. The AI has no variable: its provider and key are set in Settings › AI.
 
 ## Where variables go
 
@@ -13,9 +13,7 @@ Compose's variables choose the image and the data folder. Docker Compose reads t
 The two compose files differ:
 
 - The [installation example](../getting-started/install.md) passes only `DATA_DIR`. Add any other variable to its `environment:` section yourself.
-- The repository's `docker/docker-compose.yml` already passes `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `PUSH_CONTACT` and `GARNISH_PUBLIC_URL` through from your shell or `.env`. With that file, set them in `.env` alone.
-
-To keep a key out of `docker-compose.yml`, put it in `.env` as `AI_API_KEY=your-key` and write `AI_API_KEY: ${AI_API_KEY}` under `environment:`. Compose fills it in.
+- The repository's `docker/docker-compose.yml` already passes `PUSH_CONTACT` and `GARNISH_PUBLIC_URL` through from your shell or `.env`. With that file, set them in `.env` alone.
 
 ## Garnish's variables
 
@@ -24,9 +22,6 @@ All of these go under `environment:` in `docker-compose.yml`, or in `.env` when 
 | Variable | Default | What it does |
 |---|---|---|
 | `DATA_DIR` | `/data` in the image, `./data` outside it | Where the database, `images/` and `backups/` live inside the container. Leave it at `/data`, which the volume maps to the data folder. |
-| `AI_PROVIDER` | unset: no AI | `api`, the only provider. Any other value turns the AI off, and Settings › AI says why. `claude-code`, no longer offered, gets its own message saying what to set instead. See [AI](#ai). |
-| `AI_API_KEY` | unset | The key for `AI_PROVIDER=api`. Without it, the AI is off. |
-| `AI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai`, Google Gemini's OpenAI-compatible address | The model API's address for `AI_PROVIDER=api`. |
 | `GARNISH_PUBLIC_URL` | unset: each request's own address | Pins the MCP connector to one https origin, such as `https://garnish.example.com`. Once set, every MCP client has to use that address, including clients at home. See [MCP](#mcp). |
 | `CHROMIUM_PATH` | `/usr/bin/chromium-headless-shell`, which the image has | The headless browser an import falls back to when a site refuses a plain fetch. A path where no browser exists turns the fallback off. |
 | `PUSH_CONTACT` | `https://github.com/sixthshift/garnish` | The `mailto:` or `https:` address that phone push services see for timer alerts. |
@@ -55,7 +50,9 @@ These go in your shell or in `.env` beside `docker-compose.yml`, never under `en
 
 ## AI
 
-`AI_PROVIDER` has no default. `api`, its one value, reaches any model API that accepts OpenAI-style chat requests, using `AI_API_KEY` and `AI_BASE_URL`. A Claude subscription can't be used directly: to use Claude, set `AI_BASE_URL` to an OpenAI-compatible gateway that offers it, with that gateway's key. The model for each use is chosen in Settings › AI, not by a variable.
+No variable configures the AI. The provider's endpoint and API key are entered in Settings › AI and kept in the database (`ai_connection`), and the model for each use is chosen there too. Garnish reaches any model API that accepts OpenAI-style chat requests. An empty endpoint is Google Gemini's OpenAI-compatible address, `https://generativelanguage.googleapis.com/v1beta/openai`. A Claude subscription can't be used directly: to use Claude, enter the endpoint of an OpenAI-compatible gateway that offers it, with that gateway's key.
+
+`AI_PROVIDER`, `AI_API_KEY` and `AI_BASE_URL`, which earlier versions read, are ignored. Remove them from `.env` and `docker-compose.yml` after entering the key in Settings › AI.
 
 Choosing a provider, setting it up and checking that it answers are in [Turn on AI](../guides/turn-on-ai.md), which also lists what each use sends to the provider. Timeouts and the provider's details are in the [AI reference](ai.md).
 

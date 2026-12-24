@@ -122,11 +122,11 @@ bun run restore garnish-backup-20261007-091500.zip
 
 ## AI while developing
 
-`bun run dev` loads `.env`, so the AI is configured there exactly as [AI configuration](../reference/configuration.md#ai) describes for a deployment: `AI_PROVIDER=api`, `AI_API_KEY` and, for anything but Gemini, `AI_BASE_URL`. A `.env` still saying `AI_PROVIDER=claude-code` turns the AI off, and Settings › AI says what to set instead.
+The AI is set up in the running app, as in a deployment: open Settings › AI, press **Set up** and enter an endpoint and a key ([Turn on AI](../guides/turn-on-ai.md)). They are saved in the development database under `DATA_DIR`. No variable in `.env` is read for it.
 
 ### Trying the AI on real recipes
 
-The labs ask whichever provider `AI_PROVIDER` names, and `--model` names models of that provider.
+The labs ask the provider saved in Settings › AI, which they read from the database under `DATA_DIR` (`labAiSettings`), and `--model` names models of that provider.
 
 To see how a model fills a real recipe's form without writing anything, use `bun run restyle`. It starts from the author's steps even if the recipe was restyled already, and opens the database read-only, so it can't change it even beside the running app:
 

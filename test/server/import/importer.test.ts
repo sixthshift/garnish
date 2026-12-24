@@ -2,7 +2,8 @@
 // ports, driven end to end with one fake `fetch` standing in for both the page
 // and the model provider. The provider's failures arrive as the importer's own
 // `ImportError` kinds, which is what the import screen shows.
-import { afterEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
+import type { AiConnection } from "../../../src/db/models/ai/repo";
 import { ImportError } from "../../../src/domain/recipes/import";
 import type { Fetcher } from "../../../src/server/ai/client";
 import { apiProvider } from "../../../src/server/ai/provider/api";
@@ -10,17 +11,18 @@ import { createImporter } from "../../../src/server/import/importer";
 import { fakeAi, useChosenModels } from "../../helpers/ai";
 
 /** The importer with one fake `fetch` behind both its ports: the page and the model. */
-const importerOver = (fetcher: Fetcher) => createImporter(fetcher, apiProvider(fetcher));
+const importerOver = (fetcher: Fetcher) =>
+  createImporter(
+    fetcher,
+    apiProvider(() => connection, fetcher)
+  );
 
-const KEYS = ["AI_API_KEY", "AI_BASE_URL"] as const;
-const chosen = useChosenModels({ import: "test-model" });
-const saved = Object.fromEntries(KEYS.map((key) => [key, process.env[key]]));
-afterEach(() => {
-  for (const key of KEYS) {
-    if (saved[key] === undefined) delete process.env[key];
-    else process.env[key] = saved[key];
-  }
+/** The connection as if saved in Settings › AI; null is none. Each test starts with none. */
+let connection: AiConnection | null = null;
+beforeEach(() => {
+  connection = null;
 });
+const chosen = useChosenModels({ import: "test-model" });
 
 const answer = JSON.stringify({ name: "Anzac biscuits", parts: [{ name: "", ingredients: ["1 cup plain flour"], steps: ["Mix."] }] });
 
@@ -51,8 +53,7 @@ describe("createImporter", () => {
   });
 
   test("a paste goes through the model, over the configured endpoint", async () => {
-    process.env.AI_API_KEY = "k";
-    process.env.AI_BASE_URL = "https://provider.test/v1";
+    connection = { apiKey: "k", baseUrl: "https://provider.test/v1" };
     const fetcher = fakeFetch(["", 500], [completion(answer), 200]);
     const found = await importerOver(fetcher).import({ kind: "text", text: "Anzac biscuits\n1 cup plain flour" });
     expect(found.from).toBe("ai");
@@ -61,7 +62,7 @@ describe("createImporter", () => {
   });
 
   test("the provider's failures keep their kind as ImportErrors", async () => {
-    process.env.AI_API_KEY = "k";
+    connection = { apiKey: "k", baseUrl: "https://provider.test/v1" };
     const caught = await importerOver(fakeFetch(["", 500], ["{}", 429]))
       .import({ kind: "text", text: "text" })
       .catch((cause: unknown) => cause);
@@ -71,7 +72,7 @@ describe("createImporter", () => {
   });
 
   test("a key but no import model selected is unavailable, says where to choose one, and sends nothing", async () => {
-    process.env.AI_API_KEY = "k";
+    connection = { apiKey: "k", baseUrl: "https://provider.test/v1" };
     delete chosen.import;
     const fetcher = fakeFetch(["", 500], [completion(answer), 200]);
     const caught = await importerOver(fetcher)
@@ -84,7 +85,6 @@ describe("createImporter", () => {
   });
 
   test("no key configured is unavailable rather than a crash, and nothing is sent", async () => {
-    delete process.env.AI_API_KEY;
     const fetcher = fakeFetch(["", 500], [completion(answer), 200]);
     const caught = await importerOver(fetcher)
       .import({ kind: "text", text: "text" })

@@ -166,6 +166,22 @@ describe("the round trip", () => {
     expect(b.db.query("SELECT use, model FROM ai_setting").all()).toEqual([{ use: "restyle", model: "chosen-here" }]);
   });
 
+  test("the provider's key and endpoint stay out of a backup, and a restore keeps this server's", async () => {
+    const a = await sampleHousehold();
+    a.db.run("INSERT INTO ai_connection (id, base_url, api_key) VALUES (1, 'https://there.test/v1', 'secret-key-there')");
+    const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
+    const { json, files } = await unpack(backup.bytes);
+    expect(JSON.stringify(json)).not.toContain("secret-key-there");
+    expect(JSON.stringify(json)).not.toContain("there.test");
+    for (const bytes of files.values()) expect(new TextDecoder().decode(bytes)).not.toContain("secret-key-there");
+
+    const b = dataDir();
+    seedSample(b.db);
+    b.db.run("INSERT INTO ai_connection (id, base_url, api_key) VALUES (1, 'https://here.test/v1', 'secret-key-here')");
+    await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, LATER);
+    expect(b.db.query("SELECT base_url, api_key FROM ai_connection").all()).toEqual([{ base_url: "https://here.test/v1", api_key: "secret-key-here" }]);
+  });
+
   test("an amount's range travels with it, and a backup from before ranges restores every row as one amount", async () => {
     const images = [`images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`];
     const zipOf = (json: unknown) =>

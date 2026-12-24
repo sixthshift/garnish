@@ -54,7 +54,7 @@ A generated file is held to its source by a test: `test/domain/library/library/i
 
 A component whose test only reads what it renders stays in the `node` project and renders with `renderToString`. No DOM is the point: a component that touches `window` while rendering fails here, as it would on the server.
 
-A model is never called. `fakeAi` (`test/helpers/ai.ts`) answers from a fixture and records what it was asked; the import's pipeline takes its page fetch and its model as ports, so the whole `Importer` runs with two fakes. `vitest.env.ts` clears every AI variable (and `GARNISH_PUBLIC_URL`) before each file, so a developer's `.env` cannot make a test ask a real model.
+A model is never called. `fakeAi` (`test/helpers/ai.ts`) answers from a fixture and records what it was asked; the import's pipeline takes its page fetch and its model as ports, so the whole `Importer` runs with two fakes. The provider's key lives in the database, so `vitest.env.ts` points `DATA_DIR` at an empty folder before each file (and clears `GARNISH_PUBLIC_URL`): a test that forgets `useTempDataDir` gets an empty database, never the developer's own with a real key in it. A test of the server's own client saves a made-up provider with `connectAi` (`test/helpers/ai.ts`) and stubs `fetch`.
 
 ## Integration
 
@@ -98,9 +98,9 @@ The connector is tested in vitest alone, from the pure pieces up to a client con
 
 ## E2E
 
-`e2e/playwright.config.ts` builds the app, starts `.output/server/index.mjs` on port 9989 over an empty `DATA_DIR` (`$TMPDIR/garnish-e2e`, left in place after a run so a failure's database can be opened), and drives it in Chromium as a Pixel 7. The server is started with `--no-env-file` and no `AI_PROVIDER`, so the specs see the app without a model whatever the developer's `.env` says. It never reuses a running server.
+`e2e/playwright.config.ts` builds the app, starts `.output/server/index.mjs` on port 9989 over an empty `DATA_DIR` (`$TMPDIR/garnish-e2e`, left in place after a run so a failure's database can be opened), and drives it in Chromium as a Pixel 7. The server is started with `--no-env-file`, and its database starts empty, so the specs see the app without a model whatever the developer's `.env` and database hold. It never reuses a running server.
 
-A second server runs the same build on port 9983 over its own empty `DATA_DIR` (`$TMPDIR/garnish-e2e-model`), with `AI_PROVIDER=api`, a made-up key and `AI_BASE_URL` pointing at port 9984. Nothing listens on 9984 until a spec starts a fake model there, which answers with whatever the spec gives it. A spec that needs a model sets `test.use({ baseURL: MODEL_BASE_URL })` and listens on `MODEL_PORT`, both from `playwright.config.ts`. `style.spec.ts` is the one that does. Both ports, and 9989, have to be free.
+A second server runs the same build on port 9983 over its own empty `DATA_DIR` (`$TMPDIR/garnish-e2e-model`), for the specs that need a model. Such a spec sets `test.use({ baseURL: MODEL_BASE_URL })`, starts a fake model on `MODEL_PORT` (9984; both names are from `playwright.config.ts`) that answers with whatever the spec gives it, and enters that address and a made-up key in Settings › AI, as `setUpTheModel` in `style.spec.ts` does. The provider lives in the second server's database, so the first server never has one. `style.spec.ts` is the one that does. Both ports, and 9989, have to be free.
 
 Every spec imports from `e2e/fixtures.ts`, not `@playwright/test`:
 

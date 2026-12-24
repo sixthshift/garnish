@@ -1,16 +1,17 @@
-// `AI_PROVIDER=api`: any model API reached with a key, over the
+// The one provider: any model API reached with a key, over the
 // OpenAI-compatible request format every such API speaks:
-// one `chat/completions` POST per question, configured by `AI_API_KEY` and
-// `AI_BASE_URL`, with each use's model chosen in Settings › AI. Gemini's free
-// tier by default; a base URL and a choice of models move it to Mistral, Groq,
-// OpenRouter or an Ollama on the LAN.
+// one `chat/completions` POST per question, to the endpoint and with the key
+// saved in Settings › AI, where each use's model is chosen too. Gemini's free
+// tier when the endpoint is left empty; another endpoint and a choice of models
+// move it to Mistral, Groq, OpenRouter or an Ollama on the LAN.
 //
-// Its connection check asks for the model list — `GET ${AI_BASE_URL}/models`,
+// Its connection check asks for the model list — `GET {endpoint}/models`,
 // which every OpenAI-compatible server answers and none bills as a generation —
 // so the key, the address and the model names are all proved without spending
 // a token. What it cannot prove is that the model will answer a prompt well;
 // the first import does that.
 
+import type { AiConnection } from "../../../db/models/ai/repo";
 import {
   AI_USES,
   type AiClient,
@@ -25,17 +26,38 @@ import {
   requireModel,
 } from "../client";
 
-/** Gemini's OpenAI-compatible endpoint: the free tier, so a key is the whole of the server's setup. */
+/** Gemini's OpenAI-compatible endpoint: the free tier, so a key is the whole of the setup. */
 export const DEFAULT_AI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
 
 /** A model list answers in a second; ten is generous and still short enough to wait for on a button. */
 export const CHECK_TIMEOUT_MS = 10_000;
 
-/** Where, and with what key. Read on every call so a key can be added without restarting the app. */
-export function apiSettings(): { apiKey: string; baseUrl: string } {
-  const apiKey = (process.env.AI_API_KEY ?? "").trim();
-  const baseUrl = (process.env.AI_BASE_URL ?? "").trim().replace(/\/+$/, "") || DEFAULT_AI_BASE_URL;
-  return { apiKey, baseUrl };
+/**
+ * An endpoint as it is saved: trimmed, without a trailing slash, Gemini's when
+ * left empty. Throws, in words Settings shows, for anything that is not an
+ * http or https address. Pure.
+ */
+export function endpointUrl(typed: string): string {
+  const trimmed = typed.trim().replace(/\/+$/, "");
+  if (trimmed === "") return DEFAULT_AI_BASE_URL;
+  let url: URL | null = null;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    url = null;
+  }
+  if (url === null || (url.protocol !== "http:" && url.protocol !== "https:")) {
+    throw new Error("The endpoint must be an http or https address, such as https://api.groq.com/openai/v1.");
+  }
+  return trimmed;
+}
+
+/** The fewest characters a key has before Settings shows its last four: a short key would be mostly given away by them. */
+const KEY_ENDING_FROM = 12;
+
+/** The end of a key, to tell one from another in Settings; null for a key too short to show any of. Pure. */
+export function keyEnding(apiKey: string): string | null {
+  return apiKey.length >= KEY_ENDING_FROM ? apiKey.slice(-4) : null;
 }
 
 /**
@@ -53,15 +75,15 @@ export function chatRequestBody(prompt: string, model: string, schema: object, s
 
 /** What a non-2xx means, in the words the screen shows. Pure. */
 export function httpFailureMessage(status: number): string {
-  if (status === 401 || status === 403) return "The model provider rejected the API key. Check AI_API_KEY.";
-  if (status === 404) return "The model provider does not know that model. Settings › AI shows each feature's model and the variable that sets it.";
+  if (status === 401 || status === 403) return "The model provider rejected the API key. Check the key in Settings › AI.";
+  if (status === 404) return "The model provider does not know that model. Settings › AI shows each feature's model.";
   if (status === 429) return "The model provider is rate-limited right now. Try again in a minute.";
   if (status === 503) return "The model provider is overloaded right now. Try again in a minute.";
   return `The model provider answered ${status}, so nothing was read.`;
 }
 
 /**
- * A provider's id for a model, as a model variable would name it. Gemini's
+ * A provider's id for a model, as Settings › AI lists it. Gemini's
  * compatible endpoint lists `models/gemini-…` but is asked for `gemini-…`. Pure.
  */
 export function modelName(id: string): string {
@@ -100,37 +122,38 @@ type ChatCompletion = { choices?: { message?: { content?: unknown } }[] };
 /** The list envelope, read defensively. */
 type ModelList = { data?: { id?: unknown }[] };
 
-const NO_KEY = "No model is configured here. Set AI_API_KEY to use this.";
+const NO_KEY = "No model provider is set up. Add its key in Settings › AI to use this.";
 
 /**
- * The provider: an `AiClient` over a model API's OpenAI-compatible endpoint. The fetch is a parameter so the request, the error mapping and
- * the check can all be tested without a provider; by default the global one,
- * looked up per call rather than captured, as the server's provider outlives
- * any stub of it.
+ * The provider: an `AiClient` over a model API's OpenAI-compatible endpoint.
+ * `connection` reads the one saved in Settings › AI, on every call, so a key
+ * saved there applies to the next question; null is no AI. The fetch is a
+ * parameter so the request, the error mapping and the check can all be tested
+ * without a provider; by default the global one, looked up per call rather
+ * than captured, as the server's provider outlives any stub of it.
  */
-export function apiProvider(fetcher: Fetcher = (url, init) => fetch(url, init)): AiClient {
+export function apiProvider(connection: () => AiConnection | null, fetcher: Fetcher = (url, init) => fetch(url, init)): AiClient {
   return {
-    configured: () => apiSettings().apiKey !== "",
+    configured: () => connection() !== null,
 
     model: requireModel,
 
     status(): AiStatus {
-      const { apiKey, baseUrl } = apiSettings();
+      const saved = connection();
       return {
-        provider: "api",
-        problem: null,
-        credential: "AI_API_KEY",
-        configured: apiKey !== "",
-        baseUrl,
-        isDefaultProvider: baseUrl === DEFAULT_AI_BASE_URL,
+        configured: saved !== null,
+        baseUrl: saved?.baseUrl ?? "",
+        keyEnding: saved === null ? null : keyEnding(saved.apiKey),
+        isDefaultProvider: saved?.baseUrl === DEFAULT_AI_BASE_URL,
         models: AI_USES.map((use) => ({ use, model: modelFor(use) })),
       };
     },
 
     async check(): Promise<ConnectionCheck> {
-      const { apiKey, baseUrl } = apiSettings();
+      const saved = connection();
+      if (saved === null) return { ok: false, baseUrl: "", message: NO_KEY };
+      const { apiKey, baseUrl } = saved;
       const fail = (message: string): ConnectionCheck => ({ ok: false, baseUrl, message });
-      if (apiKey === "") return fail(NO_KEY);
 
       let response: Response;
       try {
@@ -144,26 +167,27 @@ export function apiProvider(fetcher: Fetcher = (url, init) => fetch(url, init)):
         return fail(`The model provider could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
       }
       // A 404 here is the address, not the model: nothing named a model yet.
-      if (response.status === 404) return fail("The model provider has no model list at that address. Check AI_BASE_URL.");
+      if (response.status === 404) return fail("The model provider has no model list at that address. Check the endpoint in Settings › AI.");
       if (!response.ok) return fail(await failureWithReason(response));
 
       let list: ModelList;
       try {
         list = (await response.json()) as ModelList;
       } catch {
-        return fail("The model provider answered, but not with JSON. Check AI_BASE_URL.");
+        return fail("The model provider answered, but not with JSON. Check the endpoint in Settings › AI.");
       }
       const ids = (list.data ?? []).flatMap((entry) => (typeof entry.id === "string" ? [entry.id] : []));
-      // Named as a model variable would name them, once each, in order.
+      // Named as Settings › AI lists them, once each, in order.
       const offered = [...new Set(ids.map(modelName))].sort().map((name) => ({ name }));
       // The list is behind the key, so an answer proves it.
       return { ok: true, baseUrl, models: checkModels(ids), offered };
     },
 
-    // One POST to `${AI_BASE_URL}/chat/completions`, with the deadline enforced by `AbortSignal.timeout` rather than by hope.
+    // One POST to `{endpoint}/chat/completions`, with the deadline enforced by `AbortSignal.timeout` rather than by hope.
     async ask({ prompt, schema, schemaName, model, timeoutMs }: AiRequest): Promise<string> {
-      const { apiKey, baseUrl } = apiSettings();
-      if (apiKey === "") throw new AiError("unavailable", NO_KEY);
+      const saved = connection();
+      if (saved === null) throw new AiError("unavailable", NO_KEY);
+      const { apiKey, baseUrl } = saved;
 
       let response: Response;
       try {

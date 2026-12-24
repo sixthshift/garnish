@@ -102,6 +102,7 @@ A backup leaves these out, and a restore leaves them as they are unless the tabl
 | MCP clients, grants, token hashes and the pairing code | `oauth_client`, `oauth_grant`, `oauth_token`, `mcp_pairing` | Kept; a connected assistant stays connected |
 | Timer alerts: subscriptions, the push key pair, pending alarms | `push_subscription`, `push_vapid`, `timer_alarm` | Kept |
 | The models chosen in Settings › AI | `ai_setting` | Kept |
+| The AI provider's endpoint and API key | `ai_connection` | Kept. The key is a secret, so a backup file never holds it |
 | Diagnostics | `diagnostic_event` | Kept |
 | How many restores this database has had | `restore_generation` | Increased by one |
 | When a planner rule was last changed | `plan_rule.updated_at` | Stamped with the time of the restore |

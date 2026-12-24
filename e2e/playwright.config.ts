@@ -17,9 +17,10 @@ const PORT = 9989;
 // there to open afterwards.
 export const DATA_DIR = join(tmpdir(), "garnish-e2e");
 
-// The same build served a second time, over its own database, with a model set
-// up: the specs of what a model does go there (`MODEL_BASE_URL`), and the rest
-// see the app without one. The model is a fake the spec serves on `MODEL_PORT`.
+// The same build served a second time, over its own database: the specs of
+// what a model does go there (`MODEL_BASE_URL`) and set a provider up in its
+// Settings › AI, so the rest, on the first, see the app without one. The model
+// is a fake the spec serves on `MODEL_PORT`.
 const MODEL_APP_PORT = 9983;
 const MODEL_DATA_DIR = join(tmpdir(), "garnish-e2e-model");
 export const MODEL_BASE_URL = `http://localhost:${MODEL_APP_PORT}`;
@@ -43,16 +44,16 @@ export default defineConfig({
   // Started in turn, each once the one before answers, so the second finds the first's build.
   webServer: [
     {
-      // --no-env-file: Bun would otherwise load the developer's .env, and with a
-      // real AI_PROVIDER in it the import and plan pages would take their model
-      // paths and ask a real model (vitest.env.ts guards the unit suite the same way).
+      // --no-env-file: Bun would otherwise load the developer's .env, and the
+      // specs would run under the developer's settings. No real model can be
+      // asked either way: the provider's key is in the database, and this one starts empty.
       command: `rm -rf ${DATA_DIR} && mkdir -p ${DATA_DIR} && bun run build && bun --no-env-file run .output/server/index.mjs`,
       cwd: "..",
       url: `http://localhost:${PORT}/api/health`,
       // Never another server: one already running has a database these specs did not make.
       reuseExistingServer: false,
       timeout: 120_000,
-      env: { PORT: String(PORT), DATA_DIR, AI_PROVIDER: "" },
+      env: { PORT: String(PORT), DATA_DIR },
       stdout: "ignore",
       stderr: "pipe",
     },
@@ -62,7 +63,7 @@ export default defineConfig({
       url: `${MODEL_BASE_URL}/api/health`,
       reuseExistingServer: false,
       timeout: 30_000,
-      env: { PORT: String(MODEL_APP_PORT), DATA_DIR: MODEL_DATA_DIR, AI_PROVIDER: "api", AI_API_KEY: "fake", AI_BASE_URL: `http://127.0.0.1:${MODEL_PORT}` },
+      env: { PORT: String(MODEL_APP_PORT), DATA_DIR: MODEL_DATA_DIR },
       stdout: "ignore",
       stderr: "pipe",
     },

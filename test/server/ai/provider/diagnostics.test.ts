@@ -31,11 +31,13 @@ function clock() {
   };
 }
 
-test("an answer is passed back and noted with the provider, model, what was asked and how long it took", async () => {
+test("an answer is passed back and noted with the endpoint, model, what was asked and how long it took", async () => {
   const { log, notes, failures } = recorder();
   const ai = withDiagnostics(fakeAi('{"parts":[]}'), log, clock());
   await expect(ai.ask(request)).resolves.toBe('{"parts":[]}');
-  expect(notes).toEqual([{ source: "ai", name: "restyle", message: "Answered", provider: "api", model: "sonnet", asked: "restyle", seconds: 2.5, chars: 12 }]);
+  expect(notes).toEqual([
+    { source: "ai", name: "restyle", message: "Answered", endpoint: "fake://", model: "sonnet", asked: "restyle", seconds: 2.5, chars: 12 },
+  ]);
   expect(failures).toEqual([]);
 });
 
@@ -48,7 +50,7 @@ test("a failure is recorded with the same fields and thrown on unchanged", async
     clock()
   );
   await expect(ai.ask(request)).rejects.toBe(error);
-  expect(failures).toEqual([{ source: "ai", name: "restyle", error, extra: { provider: "api", model: "sonnet", asked: "restyle", seconds: 2.5 } }]);
+  expect(failures).toEqual([{ source: "ai", name: "restyle", error, extra: { endpoint: "fake://", model: "sonnet", asked: "restyle", seconds: 2.5 } }]);
   expect(notes).toEqual([]);
 });
 

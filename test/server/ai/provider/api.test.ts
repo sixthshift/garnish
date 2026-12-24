@@ -4,16 +4,18 @@
 // not a test — so every case drives `apiProvider` with a fake `fetch`. What
 // is asked of the model is the import's and the restyle's business, tested
 // beside them.
-import { afterEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
+import type { AiConnection } from "../../../../src/db/models/ai/repo";
 import { stripFence } from "../../../../src/lib/ai";
 import { AI_TIMEOUT_MS, AiError, type Fetcher } from "../../../../src/server/ai/client";
 import {
   apiProvider,
-  apiSettings,
   chatRequestBody,
   checkModels,
   DEFAULT_AI_BASE_URL,
+  endpointUrl,
   httpFailureMessage,
+  keyEnding,
   modelName,
   providerReason,
 } from "../../../../src/server/ai/provider/api";
@@ -24,7 +26,7 @@ const SCHEMA = { type: "object", additionalProperties: false, required: ["a"], p
 
 /** One question of the import's model, as the importer asks it. */
 function ask(fetcher: Fetcher, timeoutMs: number): Promise<string> {
-  const ai = apiProvider(fetcher);
+  const ai = apiProvider(() => connection, fetcher);
   chosen.import ??= "some-model";
   return ai.ask({ prompt: "PROMPT", schema: SCHEMA, schemaName: "test", model: ai.model("import"), timeoutMs });
 }
@@ -45,24 +47,25 @@ function fakeFetch(status: number, body: unknown): Fetcher & { calls: { url: str
 /** The chat completion envelope a provider sends back. */
 const completion = (content: string): unknown => ({ choices: [{ message: { role: "assistant", content } }] });
 
-const KEYS = ["AI_API_KEY", "AI_BASE_URL"] as const;
 const chosen = useChosenModels();
-const saved = Object.fromEntries(KEYS.map((key) => [key, process.env[key]]));
 
-afterEach(() => {
-  for (const key of KEYS) {
-    if (saved[key] === undefined) delete process.env[key];
-    else process.env[key] = saved[key];
-  }
+/** The connection as if saved in Settings › AI; null is none. Each test starts with none. */
+let connection: AiConnection | null = null;
+beforeEach(() => {
+  connection = null;
 });
 
+/** Save a connection: a key, at Gemini's endpoint unless another is given. */
+function configure(apiKey: string, baseUrl = DEFAULT_AI_BASE_URL) {
+  connection = { apiKey, baseUrl };
+}
+
 describe("the configuration", () => {
-  test("a key is the whole of the server's setup; the base URL defaults to Gemini's free tier, and no model is guessed", () => {
-    delete process.env.AI_BASE_URL;
-    process.env.AI_API_KEY = "k";
-    const ai = apiProvider();
+  test("a key is the whole of the setup; an empty endpoint is Gemini's free tier, and no model is guessed", () => {
+    configure("k", endpointUrl(""));
+    const ai = apiProvider(() => connection);
     expect(ai.configured()).toBe(true);
-    expect(apiSettings()).toEqual({ apiKey: "k", baseUrl: DEFAULT_AI_BASE_URL });
+    expect(ai.status()).toMatchObject({ configured: true, baseUrl: DEFAULT_AI_BASE_URL, isDefaultProvider: true });
     expect(() => ai.model("import")).toThrow("No Recipe import model is selected. Choose one in Settings › AI.");
     expect(ai.status().models).toEqual([
       { use: "import", model: null },
@@ -76,19 +79,40 @@ describe("the configuration", () => {
     chosen.import = "import-model";
     chosen.cook = "cook-model";
     delete chosen.restyle;
-    const ai = apiProvider();
+    const ai = apiProvider(() => connection);
     expect([ai.model("import"), ai.model("cook")]).toEqual(["import-model", "cook-model"]);
     expect(() => ai.model("restyle")).toThrow(/No Restyle model is selected/);
   });
 
-  test("an unset or blank key is not configured, and a trailing slash on the base URL is dropped", () => {
-    delete process.env.AI_API_KEY;
-    expect(apiProvider().configured()).toBe(false);
-    process.env.AI_API_KEY = "   ";
-    expect(apiProvider().configured()).toBe(false);
-    process.env.AI_API_KEY = "k";
-    process.env.AI_BASE_URL = "http://ollama.lan:11434/v1/";
-    expect(apiSettings()).toEqual({ apiKey: "k", baseUrl: "http://ollama.lan:11434/v1" });
+  test("with no connection saved it is not configured, and the status holds nothing", () => {
+    const ai = apiProvider(() => connection);
+    expect(ai.configured()).toBe(false);
+    expect(ai.status()).toMatchObject({ configured: false, baseUrl: "", keyEnding: null, isDefaultProvider: false });
+  });
+
+  test("the connection is read on every call, so a key saved in Settings applies to the next question", () => {
+    const ai = apiProvider(() => connection);
+    expect(ai.configured()).toBe(false);
+    configure("k");
+    expect(ai.configured()).toBe(true);
+  });
+
+  test("an endpoint is trimmed and loses its trailing slash; anything but an http or https address is refused", () => {
+    expect(endpointUrl(" http://ollama.lan:11434/v1/ ")).toBe("http://ollama.lan:11434/v1");
+    expect(endpointUrl("https://api.groq.com/openai/v1")).toBe("https://api.groq.com/openai/v1");
+    expect(endpointUrl("   ")).toBe(DEFAULT_AI_BASE_URL);
+    for (const typed of ["api.groq.com/openai/v1", "ftp://files.lan/v1", "file:///etc/passwd", "not an address"]) {
+      expect(() => endpointUrl(typed), typed).toThrow(/must be an http or https address/);
+    }
+  });
+
+  test("the status carries the last four characters of a long key and nothing of a short one, never the key", () => {
+    expect(keyEnding("AIzaSyD-abcdefghij4f2a")).toBe("4f2a");
+    expect(keyEnding("ollama")).toBeNull();
+    configure("AIzaSyD-abcdefghij4f2a");
+    const status = apiProvider(() => connection).status();
+    expect(status.keyEnding).toBe("4f2a");
+    expect(JSON.stringify(status)).not.toContain("AIzaSyD");
   });
 });
 
@@ -108,8 +132,7 @@ describe("the request", () => {
 
 describe("ask", () => {
   test("POSTs to the configured endpoint with the key, and returns the message content", async () => {
-    process.env.AI_API_KEY = "secret";
-    process.env.AI_BASE_URL = "https://provider.test/v1";
+    configure("secret", "https://provider.test/v1");
     chosen.import = "some-model";
     const fetcher = fakeFetch(200, completion(answer));
     const content = await ask(fetcher, AI_TIMEOUT_MS);
@@ -124,7 +147,6 @@ describe("ask", () => {
   });
 
   test("no key is unavailable, and nothing is sent", async () => {
-    delete process.env.AI_API_KEY;
     const fetcher = fakeFetch(200, completion(answer));
     const caught = await ask(fetcher, 1000).catch((cause: unknown) => cause);
     expect(caught).toBeInstanceOf(AiError);
@@ -133,7 +155,7 @@ describe("ask", () => {
   });
 
   test("401, 403, 429 and any other non-2xx are failures that say which", async () => {
-    process.env.AI_API_KEY = "k";
+    configure("k");
     for (const [status, pattern] of [
       [401, /rejected the API key/i],
       [403, /rejected the API key/i],
@@ -151,7 +173,7 @@ describe("ask", () => {
   });
 
   test("an aborted request is the deadline", async () => {
-    process.env.AI_API_KEY = "k";
+    configure("k");
     const fetcher: Fetcher = () => Promise.reject(new DOMException("The operation timed out.", "TimeoutError"));
     const caught = await ask(fetcher, 1).catch((cause: unknown) => cause);
     expect((caught as AiError).kind).toBe("timeout");
@@ -159,7 +181,7 @@ describe("ask", () => {
   });
 
   test("a network error is a failure naming what happened", async () => {
-    process.env.AI_API_KEY = "k";
+    configure("k");
     const fetcher: Fetcher = () => Promise.reject(new TypeError("connection refused"));
     const caught = await ask(fetcher, 1000).catch((cause: unknown) => cause);
     expect((caught as AiError).kind).toBe("failed");
@@ -167,7 +189,7 @@ describe("ask", () => {
   });
 
   test("an envelope with no message content is malformed", async () => {
-    process.env.AI_API_KEY = "k";
+    configure("k");
     for (const body of [{ choices: [] }, { choices: [{ message: {} }] }, { choices: [{ message: { content: "" } }] }, "not json"]) {
       const caught = await ask(fakeFetch(200, body), 1000).catch((cause: unknown) => cause);
       expect(caught, JSON.stringify(body)).toBeInstanceOf(AiError);
@@ -184,13 +206,8 @@ describe("stripFence", () => {
   });
 });
 
-function configure(env: Partial<Record<(typeof KEYS)[number], string>>) {
-  for (const key of KEYS) delete process.env[key];
-  Object.assign(process.env, env);
-}
-
 describe("the model names", () => {
-  test("Gemini's models/ prefix is not part of the name a model variable uses", () => {
+  test("Gemini's models/ prefix is not part of the name Settings › AI lists", () => {
     expect(modelName("models/gemini-flash-lite-latest")).toBe("gemini-flash-lite-latest");
     expect(modelName("gpt-4o-mini")).toBe("gpt-4o-mini");
   });
@@ -207,18 +224,17 @@ describe("the model names", () => {
 
 describe("check", () => {
   test("without a key nothing is fetched", async () => {
-    configure({});
     const fetcher = fakeFetch(200, { data: [] });
-    const result = await apiProvider(fetcher).check();
+    const result = await apiProvider(() => connection, fetcher).check();
     expect(result.ok).toBe(false);
     expect(fetcher.calls).toHaveLength(0);
   });
 
   test("a GET of the model list with the key, never a completion", async () => {
-    configure({ AI_API_KEY: "k", AI_BASE_URL: "http://llm.lan/v1/" });
+    configure("k", "http://llm.lan/v1");
     Object.assign(chosen, { import: "m", restyle: "m", cook: "p" });
     const fetcher = fakeFetch(200, { data: [{ id: "m" }, { id: "p" }] });
-    const result = await apiProvider(fetcher).check();
+    const result = await apiProvider(() => connection, fetcher).check();
     expect(fetcher.calls).toHaveLength(1);
     expect(fetcher.calls[0]?.url).toBe("http://llm.lan/v1/models");
     expect(fetcher.calls[0]?.init?.method).toBeUndefined();
@@ -236,23 +252,23 @@ describe("check", () => {
     });
   });
 
-  test("lists what the provider offers by the name a model variable uses, once each, sorted", async () => {
-    configure({ AI_API_KEY: "k" });
+  test("lists what the provider offers by the name Settings › AI lists, once each, sorted", async () => {
+    configure("k");
     const gemini = { data: [{ id: "models/gemini-pro-latest" }, { id: "models/gemini-flash-lite-latest" }, { id: "gemini-flash-lite-latest" }] };
-    const result = await apiProvider(fakeFetch(200, gemini)).check();
+    const result = await apiProvider(() => connection, fakeFetch(200, gemini)).check();
     expect(result).toMatchObject({ ok: true, offered: [{ name: "gemini-flash-lite-latest" }, { name: "gemini-pro-latest" }] });
   });
 
   test("a rejected key says so", async () => {
-    configure({ AI_API_KEY: "bad" });
-    const result = await apiProvider(fakeFetch(401, {})).check();
-    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("AI_API_KEY") });
+    configure("bad");
+    const result = await apiProvider(() => connection, fakeFetch(401, {})).check();
+    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("Check the key in Settings › AI") });
   });
 
   test("a refusal carries the provider's own reason, since Gemini answers a bad key with 400", async () => {
-    configure({ AI_API_KEY: "bad" });
+    configure("bad");
     const gemini = [{ error: { code: 400, message: "API key not valid. Please pass a valid API key.", status: "INVALID_ARGUMENT" } }];
-    expect(await apiProvider(fakeFetch(400, gemini)).check()).toMatchObject({
+    expect(await apiProvider(() => connection, fakeFetch(400, gemini)).check()).toMatchObject({
       ok: false,
       message: "The model provider answered 400: API key not valid. Please pass a valid API key.",
     });
@@ -261,15 +277,18 @@ describe("check", () => {
   });
 
   test("a 404 is the address, not the model", async () => {
-    configure({ AI_API_KEY: "k" });
-    const result = await apiProvider(fakeFetch(404, {})).check();
-    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("AI_BASE_URL") });
+    configure("k");
+    const result = await apiProvider(() => connection, fakeFetch(404, {})).check();
+    expect(result).toMatchObject({ ok: false, message: expect.stringContaining("Check the endpoint in Settings › AI") });
   });
 
   test("an unreachable host and a non-JSON answer both fail without throwing", async () => {
-    configure({ AI_API_KEY: "k" });
+    configure("k");
     const refused: Fetcher = () => Promise.reject(new TypeError("connection refused"));
-    expect(await apiProvider(refused).check()).toMatchObject({ ok: false, message: expect.stringContaining("connection refused") });
-    expect(await apiProvider(fakeFetch(200, "<html>")).check()).toMatchObject({ ok: false, message: expect.stringContaining("not with JSON") });
+    expect(await apiProvider(() => connection, refused).check()).toMatchObject({ ok: false, message: expect.stringContaining("connection refused") });
+    expect(await apiProvider(() => connection, fakeFetch(200, "<html>")).check()).toMatchObject({
+      ok: false,
+      message: expect.stringContaining("not with JSON"),
+    });
   });
 });

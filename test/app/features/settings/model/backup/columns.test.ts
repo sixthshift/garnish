@@ -109,6 +109,7 @@ const LEFT_OUT = [
   "push_vapid",
   "timer_alarm",
   "ai_setting",
+  "ai_connection",
   "diagnostic_event",
   "restore_generation",
   "migration",

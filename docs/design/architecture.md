@@ -64,7 +64,7 @@ The OAuth server is Garnish's own, as plain request-to-response handlers, becaus
 
 **Garnish to recipe sites.** `fetch.ts` gets the page, `render.ts` opens it in headless Chromium when that fails, and `imageFetch.ts` gets the picture. Nothing changes until the recipe is saved. A picture that can't be fetched is left out. Only the picture fetch refuses private and home-network addresses. A change to either should keep [One household, one door](principles.md) in view: every page and address an import reads is untrusted.
 
-**Garnish to the AI provider.** `AiClient` in `src/server/ai/` talks to whichever provider `AI_PROVIDER` names. The answer changes nothing directly: it is validated into the same documents the editor saves. A failure is one of four kinds (unavailable, timeout, failed or malformed), and the screen falls back to the rules or says why. Tests use `fakeAi` and never a real model.
+**Garnish to the AI provider.** `AiClient` in `src/server/ai/` talks to the provider whose endpoint and key are saved in Settings › AI. The answer changes nothing directly: it is validated into the same documents the editor saves. A failure is one of four kinds (unavailable, timeout, failed or malformed), and the screen falls back to the rules or says why. Tests use `fakeAi` and never a real model.
 
 **Garnish to push services.** `src/server/push/` sends a timer alert or "Next week is planned" to each device with alerts on. It forgets a device that the push service says is gone, and drops unsent an alert more than an hour late.
 

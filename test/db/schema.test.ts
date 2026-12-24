@@ -92,6 +92,7 @@ function seedRecipe() {
 
 test("the migrations create every table in reference/data-model.md", () => {
   expect(tables()).toEqual([
+    "ai_connection",
     "ai_setting",
     "aisle",
     "alternative",

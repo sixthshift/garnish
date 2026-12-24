@@ -3,19 +3,20 @@ import { z } from "zod";
 import aiSettings from "../../db/models/ai/repo";
 import { AI_USES } from "../../server/ai/client";
 import ai from "../../server/ai/provider";
+import { endpointUrl } from "../../server/ai/provider/api";
 import { notFoundMiddleware } from "../../server/core/fn";
 
 /**
  * Whether a model is configured: the one gate for every feature that asks one —
  * the import's paste and Style stage, the restyle, the cooking assistant. One
- * key is the whole of the setup. Read on the server every time rather than
- * cached: giving the container a key should not need the app restarted.
+ * key, saved in Settings › AI, is the whole of the setup. Read on the server
+ * every time rather than cached, so a key saved there applies at once.
  */
 export const aiAvailable = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
   .handler(() => ({ available: ai.configured() }));
 
-/** The AI tab's configuration: which provider and models, and whether a key is set — never the key. Read each time, as `aiAvailable` is. */
+/** The AI tab's configuration: the endpoint, the models, and the end of the key — never the key. Read each time, as `aiAvailable` is. */
 export const getAiStatus = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
   .handler(() => ai.status());
@@ -40,5 +41,33 @@ export const chooseAiModel = createServerFn({ method: "POST" })
   .validator(ChooseAiModelInput)
   .handler(({ data }) => {
     aiSettings.choose(data.use, data.model);
+    return ai.status();
+  });
+
+export const SaveAiConnectionInput = z.object({
+  baseUrl: z.string().trim().max(500),
+  apiKey: z.string().trim().min(1, "Enter the provider's API key.").max(500),
+});
+
+/**
+ * Save where a model is reached and its key, from Settings › AI, the one
+ * place they are set. An empty endpoint is Gemini's. The key is always asked
+ * for, even to change the endpoint alone: the app has no login, so a save that
+ * kept the stored key would let anyone on the network send it to an address of
+ * their choosing. Returns the status as it now stands, which never holds the key.
+ */
+export const saveAiConnection = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .validator(SaveAiConnectionInput)
+  .handler(({ data }) => {
+    aiSettings.connect({ baseUrl: endpointUrl(data.baseUrl), apiKey: data.apiKey });
+    return ai.status();
+  });
+
+/** Forget the connection: the AI is off until another is saved. The chosen models stay. */
+export const removeAiConnection = createServerFn({ method: "POST" })
+  .middleware([notFoundMiddleware])
+  .handler(() => {
+    aiSettings.disconnect();
     return ai.status();
   });

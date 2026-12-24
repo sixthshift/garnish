@@ -1,91 +1,54 @@
-// Choosing the provider: `AI_PROVIDER` routes, with no default, and each
-// provider reads only its own credential. Nothing is asked of a model here.
-import { afterEach, describe, expect, test } from "vitest";
+// The server's client: the one provider over the connection saved in
+// Settings › AI, read from the database on every call. Nothing is asked of a
+// model here.
+import { describe, expect, test } from "vitest";
+import aiSettings from "../../../../src/db/models/ai/repo";
 import { AiError } from "../../../../src/server/ai/client";
-import serverAi, { noProvider, providerChoice } from "../../../../src/server/ai/provider";
+import serverAi from "../../../../src/server/ai/provider";
+import { DEFAULT_AI_BASE_URL } from "../../../../src/server/ai/provider/api";
+import { connectAi } from "../../../helpers/ai";
 import { useTempDataDir } from "../../../helpers/server";
 
-const KEYS = ["AI_PROVIDER", "AI_API_KEY"] as const;
-const saved = Object.fromEntries(KEYS.map((key) => [key, process.env[key]]));
-
-afterEach(() => {
-  for (const key of KEYS) {
-    if (saved[key] === undefined) delete process.env[key];
-    else process.env[key] = saved[key];
-  }
-});
-
-function configure(env: Partial<Record<(typeof KEYS)[number], string>>) {
-  for (const key of KEYS) delete process.env[key];
-  Object.assign(process.env, env);
-}
-
-describe("providerChoice", () => {
-  test("names a provider only by its exact name", () => {
-    expect(providerChoice("api")).toEqual({ name: "api" });
-    expect(providerChoice(" api ")).toEqual({ name: "api" });
-  });
-
-  test("claude-code, no longer offered, is refused by name with what to set instead", () => {
-    const problem = (providerChoice("claude-code") as { problem: string }).problem;
-    expect(problem).toMatch(/claude-code, which is no longer offered/);
-    expect(problem).toMatch(/AI_PROVIDER=api with AI_API_KEY/);
-  });
-
-  test("unset is no provider, and says which to set", () => {
-    // Unset in the environment (a `.env` loaded into the test run may set it), and set but blank.
-    configure({});
-    for (const value of [undefined, "", "  "]) {
-      const choice = providerChoice(value);
-      expect(choice, String(value)).toHaveProperty("problem");
-      expect((choice as { problem: string }).problem).toMatch(/AI_PROVIDER to api \(with AI_API_KEY\)/);
-    }
-  });
-
-  test("anything else is no provider either, naming what was set", () => {
-    for (const value of ["openai", "claude_code", "API"]) {
-      expect((providerChoice(value) as { problem: string }).problem, value).toContain(`AI_PROVIDER is "${value}"`);
-    }
-  });
-});
-
-describe("noProvider", () => {
-  test("is never configured; its check fails and its questions are unavailable, each saying why", async () => {
-    const ai = noProvider("Because.");
-    expect(ai.configured()).toBe(false);
-    expect(ai.status()).toMatchObject({ provider: null, problem: "Because.", configured: false, models: [] });
-    expect(await ai.check()).toEqual({ ok: false, baseUrl: "", message: "Because." });
-    const caught = await ai.ask({ prompt: "P", schema: {}, schemaName: "s", model: "m", timeoutMs: 1 }).catch((cause: unknown) => cause);
-    expect(caught).toBeInstanceOf(AiError);
-    expect(caught).toMatchObject({ kind: "unavailable", message: "Because." });
-  });
-});
-
 describe("the server's client", () => {
-  // Model choices live in the database: a fresh one has none, whatever the developer's own has.
+  // The connection and the model choices live in the database: a fresh one has none, whatever the developer's own has.
   useTempDataDir();
 
-  test("a key without AI_PROVIDER is not configured: the key does not choose", () => {
-    configure({ AI_API_KEY: "k" });
+  test("with nothing saved the AI is off: not configured, the check fails and a question is unavailable, each saying where to set it up", async () => {
     expect(serverAi.configured()).toBe(false);
-    expect(serverAi.status()).toMatchObject({ provider: null, problem: expect.stringContaining("No AI provider is set") });
+    expect(serverAi.status()).toMatchObject({ configured: false, baseUrl: "", keyEnding: null });
+    expect(await serverAi.check()).toEqual({ ok: false, baseUrl: "", message: expect.stringContaining("Settings › AI") });
+    const caught = await serverAi.ask({ prompt: "P", schema: {}, schemaName: "s", model: "m", timeoutMs: 1 }).catch((cause: unknown) => cause);
+    expect(caught).toBeInstanceOf(AiError);
+    expect(caught).toMatchObject({ kind: "unavailable", message: expect.stringContaining("Settings › AI") });
   });
 
-  test("AI_PROVIDER=api reads the key; claude-code is off even with a key set", () => {
-    configure({ AI_PROVIDER: "api", AI_API_KEY: "k" });
-    expect(serverAi.status()).toMatchObject({ provider: "api", credential: "AI_API_KEY", configured: true });
+  test("the environment sets nothing: the variables an older garnish read are ignored", () => {
+    Object.assign(process.env, { AI_PROVIDER: "api", AI_API_KEY: "k", AI_BASE_URL: "https://provider.test/v1" });
+    try {
+      expect(serverAi.configured()).toBe(false);
+    } finally {
+      for (const name of ["AI_PROVIDER", "AI_API_KEY", "AI_BASE_URL"]) delete process.env[name];
+    }
+  });
+
+  test("a saved connection is read on the next call, and so is its removal", () => {
+    connectAi("a-key-long-enough-9z8y");
+    expect(serverAi.configured()).toBe(true);
+    expect(serverAi.status()).toMatchObject({ configured: true, baseUrl: DEFAULT_AI_BASE_URL, keyEnding: "9z8y", isDefaultProvider: true });
     expect(() => serverAi.model("import")).toThrow(/No Recipe import model is selected/);
 
-    configure({ AI_PROVIDER: "claude-code", AI_API_KEY: "k" });
+    aiSettings.connect({ baseUrl: "http://ollama.lan:11434/v1", apiKey: "ollama" });
+    expect(serverAi.status()).toMatchObject({ baseUrl: "http://ollama.lan:11434/v1", keyEnding: null, isDefaultProvider: false });
+
+    aiSettings.disconnect();
     expect(serverAi.configured()).toBe(false);
-    expect(serverAi.status()).toMatchObject({ provider: null, problem: expect.stringContaining("no longer offered") });
   });
 
-  test("AI_PROVIDER is read on every call", () => {
-    configure({ AI_PROVIDER: "api", AI_API_KEY: "k" });
-    expect(serverAi.configured()).toBe(true);
-    process.env.AI_PROVIDER = "nonsense";
-    expect(serverAi.configured()).toBe(false);
-    expect(serverAi.status().problem).toContain('"nonsense"');
+  test("removing the connection keeps the models chosen", () => {
+    connectAi();
+    aiSettings.choose("cook", "chat-model");
+    aiSettings.disconnect();
+    expect(aiSettings.connection()).toBeNull();
+    expect(aiSettings.model("cook")).toBe("chat-model");
   });
 });

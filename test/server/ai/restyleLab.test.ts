@@ -6,10 +6,11 @@ import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { databasePath, openDatabase } from "../../../src/db/connection/open";
 import { migrate } from "../../../src/db/migrations/migrate";
+import aiSettings from "../../../src/db/models/ai/repo";
 import { backupRepository } from "../../../src/db/models/backup/repo";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { type Recipe, recipeInputSchema } from "../../../src/domain/recipes/recipe";
-import { failureLine, openLabBackup, openLabDb } from "../../../src/server/ai/lab";
+import { failureLine, labAiSettings, openLabBackup, openLabDb } from "../../../src/server/ai/lab";
 import { type RestyleResult, runRestyle } from "../../../src/server/ai/restyle";
 import {
   answeredFrom,
@@ -25,6 +26,7 @@ import { RESTYLE_JSON_SCHEMA } from "../../../src/server/ai/restylePrompt";
 import { takeBackup } from "../../../src/server/backup/take";
 import { fakeAi } from "../../helpers/ai";
 import { formedStep, restyledAction, restyledPart } from "../../helpers/restyle";
+import { useTempDataDir } from "../../helpers/server";
 
 const step = (id: string, text: string) => ({ id, text, ingredientIds: [], image: null });
 const row = (id: string, note = "") => ({ id, quantity: null, unit: null, food: null, note, originalText: id, fixed: false, alternatives: [] });
@@ -310,5 +312,21 @@ describe("openLabDb", () => {
       else process.env.DATA_DIR = before;
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("labAiSettings", () => {
+  useTempDataDir();
+
+  test("reads the provider and each use's model from the household's database, and none of either when nothing is saved", async () => {
+    // The app's handle makes the database the lab then opens read-only.
+    expect(aiSettings.connection()).toBeNull();
+    expect(await labAiSettings()).toMatchObject({ connection: null });
+
+    aiSettings.connect({ baseUrl: "http://ollama.lan:11434/v1", apiKey: "ollama" });
+    aiSettings.choose("restyle", "big-model");
+    const settings = await labAiSettings();
+    expect(settings.connection).toEqual({ baseUrl: "http://ollama.lan:11434/v1", apiKey: "ollama" });
+    expect([settings.model("restyle"), settings.model("cook")]).toEqual(["big-model", null]);
   });
 });

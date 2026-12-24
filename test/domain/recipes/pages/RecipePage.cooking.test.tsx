@@ -8,6 +8,7 @@ import cookingRepo from "../../../../src/db/models/cooking/repo";
 import { firstUndoneStep } from "../../../../src/domain/recipes/components/cooking/CookingContext";
 import { startingComment } from "../../../../src/domain/recipes/pages/ReviewPage";
 import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
+import { connectAi } from "../../../helpers/ai";
 import { elementHtml, renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
 
@@ -24,8 +25,6 @@ vi.mock("../../../../src/api/rpc/ai", local);
 useTempDataDir();
 afterEach(() => {
   delete (globalThis as { window?: unknown }).window;
-  delete process.env.AI_PROVIDER;
-  delete process.env.AI_API_KEY;
 });
 
 async function seedRagu() {
@@ -112,8 +111,7 @@ test("the review's comment opens with tonight's one-offs, then what the cook not
 });
 
 test.each(["mobile", "desktop"] as const)("with a model, a %s asks: the chat and its offers, taken or not", async (layout) => {
-  process.env.AI_PROVIDER = "api";
-  process.env.AI_API_KEY = "k";
+  connectAi();
   const recipe = await seedRagu();
   const session = cookingRepo.get(recipe.id)!;
   const taken = session.adjustments.find((adjustment) => adjustment.kind === "step")!;

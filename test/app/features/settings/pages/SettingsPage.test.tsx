@@ -220,11 +220,9 @@ describe("McpTab render", () => {
 
 describe("AiTab render", () => {
   const status = {
-    provider: "api" as const,
-    problem: null,
-    credential: "AI_API_KEY",
     configured: true,
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    keyEnding: "4f2a",
     isDefaultProvider: true,
     models: [
       { use: "import" as const, model: null },
@@ -274,20 +272,20 @@ describe("AiTab render", () => {
     expect(html).toContain("Not selected");
   });
 
-  test("shows the provider as rows, naming each variable, and never the key", () => {
+  test("shows the endpoint and the end of the key, with Change and Remove, and names no environment variable", () => {
     const html = renderToString(<AiTab status={status} />);
-    for (const name of ["AI_API_KEY", "AI_BASE_URL", "AI_PROVIDER"]) expect(html).toContain(name);
-    expect(html).toMatch(/data-testid="ai-key-status"[^>]*>.*●●●●.*>Set</);
-    expect(html).not.toContain("Not set");
+    expect(html).toContain("https://generativelanguage.googleapis.com/v1beta/openai");
+    expect(html).toMatch(/data-testid="ai-key-status"[^>]*>.*●●●●.*4f2a.*Set, ending in.*4f2a/);
+    for (const label of [">Change<", ">Remove<", "Test"]) expect(html).toContain(label);
+    expect(html).not.toMatch(/AI_(PROVIDER|API_KEY|BASE_URL)/);
     expect(html).toMatch(/may train on what is sent/);
-    expect(html).toContain("Test");
   });
 
-  test("without a key it says so, drops the free-tier caveat for another provider, and the test is disabled", () => {
-    const html = renderToString(<AiTab status={{ ...status, configured: false, isDefaultProvider: false, baseUrl: "http://llm.lan/v1" }} />);
-    expect(html).toMatch(/data-testid="ai-key-status"[^>]*>Not set</);
+  test("a key too short to show any of reads Set alone, and another provider drops the free-tier caveat", () => {
+    const html = renderToString(<AiTab status={{ ...status, keyEnding: null, isDefaultProvider: false, baseUrl: "http://llm.lan/v1" }} />);
+    expect(html).toMatch(/data-testid="ai-key-status"[^>]*>.*●●●●.*>Set</);
+    expect(html).not.toContain("ending in");
     expect(html).not.toMatch(/may train on what is sent/);
-    expect(html).toMatch(/<button[^>]*disabled/);
   });
 
   test("a check that succeeded says the key works, and whether every model selected is offered", () => {
@@ -299,17 +297,12 @@ describe("AiTab render", () => {
     expect(connectedTitle({ ok: true, baseUrl: "x", models: [{ ...models[0]!, listed: false }], offered: [] })).toBe("Connected, but a model is not listed");
   });
 
-  test("with no provider it says Not set and why, shows no credential row and no models, and the test is disabled", () => {
-    const problem = "No AI provider is set. Set AI_PROVIDER to api (with AI_API_KEY) to use this.";
-    const html = renderToString(
-      <AiTab status={{ provider: null, problem, credential: "", configured: false, baseUrl: "", isDefaultProvider: false, models: [] }} />
-    );
-    expect(html).toMatch(/data-testid="ai-provider-status"[^>]*>Not set</);
-    expect(html).toContain("No AI provider is set.");
+  test("with no provider it offers Set up, and shows no endpoint, key, test or models", () => {
+    const html = renderToString(<AiTab status={{ configured: false, baseUrl: "", keyEnding: null, isDefaultProvider: false, models: status.models }} />);
+    expect(html).toContain(">Set up<");
+    expect(html).toContain("Add a provider&#x27;s API key to turn the AI on.");
     expect(html).not.toContain("ai-key-status");
-    expect(html).not.toContain(">Endpoint<");
-    expect(html).not.toContain(">Models<");
-    expect(html).toMatch(/<button[^>]*disabled/);
+    for (const absent of [">Endpoint<", ">Models<", "Test connection", ">Change<", ">Remove<"]) expect(html).not.toContain(absent);
   });
 });
 

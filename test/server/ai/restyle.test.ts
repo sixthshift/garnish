@@ -6,6 +6,7 @@
 import { isNotFound } from "@tanstack/react-router";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRecipe, getRecipe, listRecipes, updateRecipe } from "../../../src/api/rpc/recipes";
+import aiSettings from "../../../src/db/models/ai/repo";
 import recipes from "../../../src/db/models/recipe/repo";
 import { printStep, stepActionSchema } from "../../../src/domain/recipes/form";
 import type { Recipe, RecipeInput } from "../../../src/domain/recipes/recipe";
@@ -42,7 +43,7 @@ import {
   restylePrompt,
   revisionProblems,
 } from "../../../src/server/ai/restylePrompt";
-import { fakeAi, useChosenModels } from "../../helpers/ai";
+import { connectAi, fakeAi, useChosenModels } from "../../helpers/ai";
 import { answeredAction as act, answeredPart, formedStep, restyledAction } from "../../helpers/restyle";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
@@ -157,9 +158,6 @@ const GOOD_PARTS: RestyledPart[] = [
 ];
 
 afterEach(() => {
-  delete process.env.AI_PROVIDER;
-  delete process.env.AI_API_KEY;
-  delete process.env.AI_BASE_URL;
   vi.unstubAllGlobals();
 });
 
@@ -622,18 +620,17 @@ describe("the model", () => {
   test("the model chosen for this pass is asked, and the import's is not", () => {
     chosen.import = "import-model";
     delete chosen.restyle;
-    expect(() => apiProvider().model("restyle")).toThrow(/No Restyle model is selected/);
+    expect(() => apiProvider(() => null).model("restyle")).toThrow(/No Restyle model is selected/);
     chosen.restyle = "big-model";
-    expect(apiProvider().model("restyle")).toBe("big-model");
+    expect(apiProvider(() => null).model("restyle")).toBe("big-model");
   });
 
   test("the request asks for the restyle schema and the restyle model", async () => {
-    process.env.AI_API_KEY = "secret";
-    process.env.AI_BASE_URL = "https://provider.test/v1";
+    const connection = { apiKey: "secret", baseUrl: "https://provider.test/v1" };
     chosen.import = "import-model";
     chosen.restyle = "big-model";
     const fetcher = fakeFetch(200, completion(GOOD_JSON));
-    await runRestyle(await saved(), { ai: apiProvider(fetcher) });
+    await runRestyle(await saved(), { ai: apiProvider(() => connection, fetcher) });
     const body = JSON.parse(String(fetcher.calls[0]!.init?.body)) as Record<string, unknown>;
     expect(body.model).toBe("big-model");
     expect(body.response_format).toEqual({
@@ -944,8 +941,7 @@ describe("applyRestyle and restoreSteps", () => {
 describe("restyleSteps", () => {
   test("takes a recipe id, and answers with the form, the check and what it was held to", async () => {
     const recipe = await saved();
-    process.env.AI_PROVIDER = "api";
-    process.env.AI_API_KEY = "secret";
+    connectAi("secret");
     const fetcher = fakeFetch(200, completion(GOOD_JSON));
     vi.stubGlobal("fetch", fetcher);
 
@@ -974,8 +970,7 @@ describe("restyleSteps", () => {
     await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts: plain(placeLines(recipe.parts, lossy)) });
 
     // A second run that answers the recipe as it stands has not lost anything from it, but has from the author's.
-    process.env.AI_PROVIDER = "api";
-    process.env.AI_API_KEY = "secret";
+    connectAi("secret");
     vi.stubGlobal("fetch", fakeFetch(200, completion(answer(lossy))));
     const result = await callServerFn(restyleSteps, { id: recipe.id });
     expect(result.check.ok).toBe(false);
@@ -993,8 +988,7 @@ describe("restyleSteps", () => {
       equipment: ["a biscuit tin"],
       keeping: [],
     });
-    process.env.AI_PROVIDER = "api";
-    process.env.AI_API_KEY = "secret";
+    connectAi("secret");
     const again = [
       answeredPart("", BODY_LINES, ["Make the dough", act("Heat the oven to 180°C"), MELT], ["Bake the biscuits", act("Bake", { time: "15 minutes" })]),
       SYRUP,
@@ -1033,15 +1027,14 @@ describe("restyleSteps", () => {
       keeping: ["Makes 24."],
     });
     await callServerFn(updateRecipe, { id: recipe.id, doc: { ...first, equipment: ["a mandoline"], keeping: ["Do not refreeze."] } });
-    process.env.AI_PROVIDER = "api";
-    process.env.AI_API_KEY = "secret";
+    connectAi("secret");
     vi.stubGlobal("fetch", fakeFetch(200, completion(GOOD_JSON)));
     const result = await callServerFn(restyleSteps, { id: recipe.id });
     expect(result.check).toMatchObject({ ok: false, missingLines: ["a mandoline", "Do not refreeze.", "Makes 24."] });
   });
 
   test("restoring the author's steps needs no model", async () => {
-    expect(process.env.AI_PROVIDER).toBeUndefined();
+    expect(aiSettings.connection()).toBeNull();
     const recipe = await saved();
     await callServerFn(applyRestyle, { id: recipe.id, expectedUpdatedAt: recipe.updatedAt, parts: plain(GOOD_PARTS) });
     const restored = await callServerFn(restoreSteps, { id: recipe.id });
@@ -1067,8 +1060,7 @@ describe("before the recipe is saved", () => {
   const accepted = () => plain(GOOD_PARTS);
 
   test("restyleDraft rewrites a document that has no id, and writes nothing", async () => {
-    process.env.AI_PROVIDER = "api";
-    process.env.AI_API_KEY = "secret";
+    connectAi("secret");
     vi.stubGlobal("fetch", fakeFetch(200, completion(GOOD_JSON)));
 
     const result = await callServerFn(restyleDraft, { doc: doc() });

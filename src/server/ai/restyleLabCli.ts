@@ -2,15 +2,16 @@
 
 import { recipeRepository } from "../../db/models/recipe/repo";
 import type { Recipe } from "../../domain/recipes/recipe";
-import { modelFor } from "./client";
-import { eachModel, openLabBackup, openLabDb } from "./lab";
-import ai from "./provider";
+import { eachModel, labAiSettings, openLabBackup, openLabDb } from "./lab";
+import { apiProvider } from "./provider/api";
 import { runRestyle } from "./restyle";
 import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines, revisionQuestion } from "./restyleLab";
 import { partsWithSteps, promptParts, restylePrompt } from "./restylePrompt";
 
 if (import.meta.main) {
-  const flags = parseLabFlags(process.argv.slice(2), modelFor("restyle"));
+  // The provider and the Restyle model are the ones saved in Settings › AI.
+  const settings = await labAiSettings();
+  const flags = parseLabFlags(process.argv.slice(2), settings.model("restyle"));
   // The lab writes nothing: read-only, so it cannot touch the live database it reads.
   const db = flags.backup === null ? await openLabDb(LAB_USAGE, { readonly: true }) : await openLabBackup(flags.backup);
   try {
@@ -27,7 +28,7 @@ if (import.meta.main) {
       const revision = await revisionQuestion(recipe, await Bun.file(flags.answerFile).text());
       console.log(revision === null ? "The checks find nothing to send back." : questionLines(revision).join("\n"));
     } else if (flags.ask) {
-      const client = flags.answerFile === null ? ai : answeredFrom(await Bun.file(flags.answerFile).text());
+      const client = flags.answerFile === null ? apiProvider(() => settings.connection) : answeredFrom(await Bun.file(flags.answerFile).text());
       const lines = await eachModel(
         flags.answerFile === null ? flags.models : [flags.answerFile],
         (model) => runRestyle(recipe, { ai: client, model }),

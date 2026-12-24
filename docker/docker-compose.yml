@@ -6,7 +6,7 @@
 # docs/getting-started/install.md; updating, rolling back and backups are
 # docs/guides/maintenance.md and docs/guides/backup.md. No `version` key: Compose
 # v2 ignores it. test/docker/compose.test.ts asserts the image, service name,
-# port, volume, DATA_DIR and the AI variables.
+# port, volume, DATA_DIR and that no AI variable is passed.
 services:
   garnish:
     image: ${GARNISH_IMAGE:-ghcr.io/sixthshift/garnish:latest}
@@ -17,13 +17,7 @@ services:
       - ${GARNISH_DATA_DIR:-./data}:/data
     environment:
       DATA_DIR: /data
-      # The AI. Passed through from the host,
-      # and empty when the host has not set them. AI_PROVIDER says which and is
-      # required: api, the one provider, reads AI_API_KEY and AI_BASE_URL. Unset, the paste
-      # option is hidden and every other import path works as it always did.
-      AI_PROVIDER: ${AI_PROVIDER:-}
-      AI_API_KEY: ${AI_API_KEY:-}
-      AI_BASE_URL: ${AI_BASE_URL:-}
+      # The AI has no variable: its provider and key are set in Settings › AI.
       # Timer alerts need nothing set; this is the
       # optional contact the push services see, a mailto: or https: URL.
       PUSH_CONTACT: ${PUSH_CONTACT:-}

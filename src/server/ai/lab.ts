@@ -3,9 +3,11 @@
 import type { Database } from "bun:sqlite";
 import { databasePath, openDatabase, openDatabaseReadOnly } from "../../db/connection/open";
 import { migrate } from "../../db/migrations/migrate";
+import { type AiConnection, aiSettingRepository } from "../../db/models/ai/repo";
 import { backupRepository } from "../../db/models/backup/repo";
 import { readBackup } from "../backup/restore";
 import { ensureDataDir } from "../core/boot";
+import { AI_USES, type AiUse } from "./client";
 
 /**
  * The household's database, which must already exist: an empty one would
@@ -16,6 +18,33 @@ export async function openLabDb(usage: string, { readonly = false }: { readonly?
   const path = databasePath(ensureDataDir());
   if (!(await Bun.file(path).exists())) throw new Error(`No database at ${path}. Start the app or run \`bun run seed\` first. ${usage}`);
   return readonly ? openDatabaseReadOnly(path) : openDatabase(path);
+}
+
+/** What Settings › AI holds, as a lab reads it: the provider's connection and each use's model. */
+export type LabAiSettings = { connection: AiConnection | null; model: (use: AiUse) => string | null };
+
+/**
+ * The provider and the models saved in Settings › AI, read once from the
+ * household's database, opened read-only. A lab runs under plain Bun, where
+ * the app's own handle cannot open, so it reads them here and builds its own
+ * client. With no database there are none of either: a lab over a backup and
+ * an answer file needs neither.
+ */
+export async function labAiSettings(): Promise<LabAiSettings> {
+  const path = databasePath(ensureDataDir());
+  if (!(await Bun.file(path).exists())) return { connection: null, model: () => null };
+  const db = openDatabaseReadOnly(path);
+  try {
+    const settings = aiSettingRepository(db);
+    const models = new Map(AI_USES.map((use) => [use, settings.model(use)]));
+    return { connection: settings.connection(), model: (use) => models.get(use) ?? null };
+  } catch (cause) {
+    throw new Error(
+      `The database at ${path} could not be read for its AI settings. Start the app once, so it is migrated. (${cause instanceof Error ? cause.message : String(cause)})`
+    );
+  } finally {
+    db.close();
+  }
 }
 
 /** A backup file as a database in memory, so a lab can read the household's real recipes and touch nothing. */

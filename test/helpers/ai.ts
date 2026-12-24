@@ -1,5 +1,6 @@
 // An AI client that answers from a fixture, for the features' tests: the model is never called.
 import { afterEach, beforeEach } from "vitest";
+import aiSettings from "../../src/db/models/ai/repo";
 import { type AiClient, type AiRequest, type AiUse, type ConnectionCheck, readChosenModels } from "../../src/server/ai/client";
 
 export type FakeAi = AiClient & { calls: AiRequest[] };
@@ -13,11 +14,9 @@ export function fakeAi(answer: string | ((request: AiRequest) => Promise<string>
     configured: () => true,
     model: () => model,
     status: () => ({
-      provider: "api",
-      problem: null,
-      credential: "AI_API_KEY",
       configured: true,
       baseUrl: "fake://",
+      keyEnding: null,
       isDefaultProvider: false,
       models: [],
     }),
@@ -27,6 +26,15 @@ export function fakeAi(answer: string | ((request: AiRequest) => Promise<string>
       return typeof answer === "string" ? answer : answer(request);
     },
   };
+}
+
+/**
+ * A provider as if set up in Settings › AI, for a test of the server's own
+ * client: saved in the test's database (`useTempDataDir`), so it goes with it.
+ * No endpoint is Gemini's, which no test reaches: each stubs `fetch`.
+ */
+export function connectAi(apiKey = "k", baseUrl = "https://generativelanguage.googleapis.com/v1beta/openai"): void {
+  aiSettings.connect({ apiKey, baseUrl });
 }
 
 /**

@@ -32,7 +32,7 @@ These choices shape the [architecture](architecture.md).
 
 - SQLite holds the recipes. You can download a recipe as Cooklang, but editing the downloaded file leaves the household's copy unchanged.
 - There are no accounts and no users. The MCP connector doesn't change that, because it lets in a client, never a person.
-- AI is optional. The server's environment chooses the provider, each use's model is chosen in **Settings › AI**, and every answer is validated into the same documents the editor saves.
+- AI is optional. The provider and each use's model are chosen in **Settings › AI**, and every answer is validated into the same documents the editor saves.
 - Garnish runs in one Docker container with one volume.
 
 ## Won't do
