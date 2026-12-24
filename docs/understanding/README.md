@@ -10,7 +10,7 @@ Follow a recipe from the page you found it on to a meal on the calendar and a sh
 | Why does "2 cloves of garlic" show as "2 cloves garlic", and how do I fix a line read as the wrong food? | [How Garnish reads an ingredient line](ingredients.md): the line is stored as an amount, a unit, a food and a note, and written out again from those. |
 | What changes when I cook for six instead of four? | [Scaling, sub-recipes and choices](scaling.md): every amount is multiplied as the page is drawn, except the fixed ones. |
 | What happens to my recipes if I rename or merge a food? | [Foods, units, aisles and tags](vocabulary.md): each line points at the food, so the change reaches every recipe that uses it. |
-| Can a rewrite lose a step or an amount? | [House style and restyle](restyle.md): Garnish checks the rewrite against the original, and you choose between the two side by side. |
+| Can a restyle lose a step or an amount? | [House style and restyle](restyle.md): Garnish checks the result against the original, and you choose between the two side by side. |
 | Did the import get the recipe right? | [Importing a recipe](import.md): how a page is read, what a model may change, and what to check before saving. |
 | Will my filters survive opening a recipe? | [Finding a recipe](search.md): everything you choose on Recipes lives in the page's address. |
 | Why does fish keep landing on Friday? | [How Garnish plans a week](planning.md): the planner weighs the cost of missing fish Friday against the rest of the week. |

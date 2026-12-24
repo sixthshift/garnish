@@ -24,7 +24,7 @@ Where Garnish keeps its data, how the database is built and seeded, and what the
 
 ### Seed data
 
-- `seed()` runs on every start, dev or production, and via `bun run seed`. `src/db/seed/` holds only what every database gets: the data (`units.ts`, `foods.ts`, `foodPlurals.ts`, `packs.ts`, the house style guide) apart from the inserting (`seed.ts`, `starter.ts`) and the CLI (`cli.ts`). Recipes are never seed data.
+- `seed()` runs on every start, dev or production, and via `bun run seed`. `src/db/seed/` holds only what every database gets: the data (`units.ts`, `foods.ts`, `foodPlurals.ts`, `packs.ts`, `checkIns.ts`) apart from the inserting (`seed.ts`, `starter.ts`) and the CLI (`cli.ts`). Recipes are never seed data.
 - Each batch is applied once per database and recorded in `seed_batch`, so a seeded row the household deletes, merges or renames stays as they left it. A later addition to a list is a new batch with a new name.
 
 | Batch | Source | What it does |
@@ -44,7 +44,7 @@ Where Garnish keeps its data, how the database is built and seeded, and what the
 
 - Dev data never ships. `docker/Dockerfile.dockerignore` excludes `src/db/dev` from the build context.
 - `bun run dev:seed` wipes `DATA_DIR`'s database, its WAL sidecars and `images/` (`wipe.ts`; `backups/` is left alone), migrates and runs the same `seed()` the server runs, then writes the dev library. Deleting the file rather than the rows takes the schema with it, so a migration edited in place is applied again. It refuses to run under `NODE_ENV=production`.
-- The dev library (`src/db/dev/library.ts`, one file a recipe in `src/db/dev/recipes/`) is twenty hand-written recipes in the house style, with real, freely licensed photos credited in `src/db/dev/images/CREDITS.md`. Ages, cook-log dates and a week of plan entries count from the day it runs.
+- The dev library (`src/db/dev/library.ts`, one file a recipe in `src/db/dev/recipes/`) is twenty hand-written recipes, with real, freely licensed photos credited in `src/db/dev/images/CREDITS.md`. Two of them, Chicken Stock and the slow-roasted lamb, have steps in the house style's form (`formStep`, `act`); the lamb mixes both kinds. The rest are in words. Ages, cook-log dates and a week of plan entries count from the day it runs.
 - `bun run dev:sample` adds three demo recipes, idempotent by slug, wiping nothing.
 - Dev data defines no units, aisles or foods of its own. It names the seed's through `src/db/dev/references.ts`, which throws for a name the seed doesn't have.
 - `bun run dev` leaves the database alone, so recipes added in dev survive a restart.

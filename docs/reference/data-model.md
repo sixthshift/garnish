@@ -10,14 +10,15 @@ The tables, as the migrations build them (`?` is nullable; every `id` is the pri
 recipe              id, slug, name, description, image?, rating?, last_made?, favourite,
                     servings, yield_quantity, yield_unit_id?, yield_text,
                     prep_minutes?, cook_minutes?, source_url?, created_at, updated_at,
-                    restyled_at?, source_parts? (JSON)
+                    restyled_at?, source_parts? (JSON), equipment (JSON), keeping (JSON),
+                    source_lists? (JSON)
 recipe_note         id, recipe_id, position, title, text
 recipe_tag          recipe_id, tag_id
 recipe_facet        recipe_id, layer, value
 part                id, recipe_id, position, name
 ingredient          id, part_id, position, quantity?, unit_id?, food_id?,
                     note, original_text, fixed, quantity_max?
-step                id, part_id, position, title, text, summary, image?
+step                id, part_id, position, title, text, summary, image?, actions? (JSON)
 step_ingredient     step_id, ingredient_id, position
 alternative         id, ingredient_id, position, basis_quantity?, basis_unit_id?, note, plan_picks
 alternative_item    id, alternative_id, position, food_id, quantity?, unit_id?
@@ -44,7 +45,6 @@ plan_rule           type, position, params, enabled, updated_at
 plan_auto           id (always 1), enabled, weekday, hour, minute, time_zone, last_monday?, updated_at
 plan_suggestion     monday, nights, lines, created_at
 notebook_note       id, text, created_at, updated_at
-style_rule          id, position, text, enabled, created_at, updated_at
 ai_setting          use, model, updated_at
 
 diagnostic_event    id, occurred_at, source, level, name, message, detail?, version
@@ -82,7 +82,9 @@ The document the API reads and writes (`src/domain/recipes/recipe/recipe.ts`: `r
 - Array order carries `position`, so the document has no position fields.
 - Foreign keys come back as nested objects (`unit`, `food`, `yieldUnit`, `tags`). Writes use only the nested `id`, and a write may omit an id, which the server then makes.
 - The read shape adds the slug and `createdAt`, `updatedAt` and `restyledAt`, which only the server sets.
-- Steps exist only inside `parts`. The document has no recipe-level `steps` array. A step carries `ingredientIds`, the ingredients it uses in link order.
+- Steps exist only inside `parts`. The document has no recipe-level `steps` array. A step carries `ingredientIds`, the ingredients it uses in link order, and `actions`, its form ([the fields](recipes.md#an-action)), null for a step in words.
+- A read fills a form step's `text` and `summary` with what its actions print. A write with those words, or with both `''`, keeps the actions. Any other words replace them ([Words or a form](recipes.md#words-or-a-form)).
+- `equipment` and `keeping` are lists of plain lines, `[]` when nothing is said.
 
 ### Recipe rows
 
@@ -91,6 +93,8 @@ The document the API reads and writes (`src/domain/recipes/recipe/recipe.ts`: `r
 - The unnamed part (`name = ''`) is the recipe's main body, printed without a heading.
 - Steps link ingredients many to many, **across the whole recipe**. A link naming a row outside the recipe, or a repeat, is dropped on save rather than failing it, so the repository writes every part's rows before any step. The matcher (`suggestLinks`) tries the step's own part first, so a food listed in two parts goes to the step's own row. A link carries the whole row: splitting one amount across steps takes two rows.
 - `quantity` null means no amount ("salt, to taste"). `fixed` true means the amount doesn't scale (one egg for the egg wash), written with Cooklang's leading `=`. `quantity_max` is a range's upper bound, above `quantity` (a `CHECK` refuses one that doesn't rise); null is a single amount. It scales with `quantity`, and the shopping list and a sub-recipe's servings take it.
+- `step.actions` is the step in the house style, NULL for one in words. A step with actions stores `''` in `text` and `summary`. An action's `uses` names ingredient rows by id inside the JSON, so the database doesn't enforce it: a use of a row the recipe lacks is dropped on save.
+- `recipe.equipment` and `recipe.keeping` are JSON lists of strings, `[]` by default. `source_parts` and `source_lists` keep the recipe's parts, and those two lists, as they stood before its first restyle. Both are NULL until then and after a restore of the original ([The save and the restore](recipes.md#the-save-and-the-restore)).
 - `food_id` and `unit_id` are nullable, so a line that is only text still saves. `original_text` is always kept.
 - `servings` and `yield_quantity` are numbers and scale. `yield_text` is for display. `yield_unit_id` lets a parent recipe ask for "150 ml of this".
 - A whole-recipe save (`ref(id).replace`) with `expectedUpdatedAt` is refused with "This recipe changed elsewhere — reload" when the stored `updated_at` differs. Without `expectedUpdatedAt` it replaces whatever is stored: every MCP write (`update_recipe`, `match_ingredients`, the layers sent with `import_recipe`) and the review after cooking call it that way. It never writes `last_made`.

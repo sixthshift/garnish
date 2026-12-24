@@ -1,12 +1,12 @@
 # Turn on AI
 
-With a model, Garnish can sort an imported recipe into parts and say what kind of dish it is, read a recipe out of pasted text, rewrite a method in the house style, and answer questions while you cook. Without one, everything else works, planning the week included.
+With a model, Garnish can sort an imported recipe into parts and say what kind of dish it is, read a recipe out of pasted text, put a method in the house style, and answer questions while you cook. Without one, everything else works, planning the week included.
 
 Turning it on takes two decisions: how Garnish reaches a model (the provider, set on the server), then which model each feature uses (chosen in Settings). You'll need a terminal on the computer running Garnish, in the folder that holds `docker-compose.yml`, and an API key from a model provider.
 
 ## What the provider is sent
 
-Read this before choosing. Whichever provider you choose receives the household's recipes with each question, as text only: never a picture, a page's code or the page's address. Importing a web page sends the page's words, the recipe Garnish read from them and the names of all the household's tags, and styling it sends the recipe with the house style. A cooking question sends tonight's recipe, timers and conversation. [An import, step by step](../understanding/ai.md#an-import-step-by-step) shows what goes at each step.
+Read this before choosing. Whichever provider you choose receives the household's recipes with each question, as text only: never a picture, a page's code or the page's address. Importing a web page sends the page's words, the recipe Garnish read from them and the names of all the household's tags, and styling it sends the recipe's lines and steps. A cooking question sends tonight's recipe, timers and conversation. [An import, step by step](../understanding/ai.md#an-import-step-by-step) shows what goes at each step.
 
 Garnish logs neither the question nor the answer. Check your provider's terms for what it may do with what it's sent. Google's Gemini free tier, the default for an API key, may use it for training.
 
@@ -78,13 +78,13 @@ If it fails:
 
 Under **Models** in Settings › AI, each feature has a dropdown: **Recipe import**, **Restyle** and **Cooking assistant**. Each starts on **Not selected**, and a feature with no model stays off until you choose one, because Garnish can't know which of your provider's models answer well. Recipe import covers sorting, reading a paste and saying what a dish is.
 
-The dropdowns list the models the connection test found. A choice applies to the next question, with no restart. A model marked **Not listed** isn't in the provider's list: it may be misspelt, or an alias the provider accepts without listing it. The choices are kept in the database and travel in backups.
+The dropdowns list the models the connection test found. A choice applies to the next question, with no restart. A model marked **Not listed** isn't in the provider's list: it may be misspelt, or an alias the provider accepts without listing it. The choices are kept in the database. A backup leaves them out, and a restore keeps the ones this server has.
 
 ## 6. Check that it answers
 
-Open any recipe, choose **Restyle steps** from its ⋯ menu, and wait. When the model has answered, the Style page shows the steps rewritten in the house style, or says `The house style changes nothing here.` Either proves the provider, the key and the Restyle model work. Leave the page without saving and the recipe stays as it was.
+Open any recipe with a method, choose **Restyle steps** from its ⋯ menu, and wait. A long recipe on a slow model can take a few minutes. When the model has answered, the Style page shows the recipe as it is beside the same recipe in your house style, or says `The house style changes nothing here.` Either proves the provider, the key and the Restyle model work. Leave the page without saving and the recipe stays as it was.
 
-If it shows **Couldn't rewrite this in your house style**, the message beneath says why. `No Restyle model is selected. Choose one in Settings › AI.` means step 5 isn't done for that feature. A failed answer from the provider is also recorded in **Settings › Diagnostics**.
+If it shows **Couldn't put this in your house style**, the message beneath says why. `No Restyle model is selected. Choose one in Settings › AI.` means step 5 isn't done for that feature. A failed answer from the provider is also recorded in **Settings › Diagnostics**.
 
 To turn the AI off again, remove `AI_PROVIDER` or leave it empty, and run `docker compose up -d`. Model-backed actions disappear from the screens, and nothing else changes.
 

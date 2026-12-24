@@ -88,8 +88,8 @@ A connection made at the home address works only there, and one made through the
 
 | Box on the consent page | Settings calls it | Lets it |
 |---|---|---|
-| Read recipes, foods, the shopping list and the meal plan | read | Search and read recipes, foods, units, tags and the house style; read the shopping list and the meal plan |
-| Add and change recipes, the shopping list and the meal plan | write | Create, import, change and restyle recipes; add to the shopping list and the meal plan; tick shopping lines |
+| Read recipes, foods, the shopping list and the meal plan | read | Search and read recipes, foods, units and tags; read the shopping list and the meal plan |
+| Add and change recipes, the shopping list and the meal plan | write | Create, import and change recipes, and have Garnish restyle them; add to the shopping list and the meal plan; tick shopping lines |
 | Delete recipes, and remove lines from the shopping list and the meal plan | delete | Delete recipes; remove shopping lines and plan entries |
 
 The assistant can't see a tool for a box you left unticked. The full list of tools is in the [MCP reference](../reference/mcp.md#tools).

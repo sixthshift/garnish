@@ -15,7 +15,7 @@ The rules have no recorded order. When two of them pull against each other in a 
 9. **Borrow before inventing.** When unsure, do what Mealie does. Diverge where it falls short for this household, and record why. Never add a feature only because another app has it. See [Intent](philosophy.md).
 10. **Test where the failure would show.** Use the lowest layer that can see it: a function, the pieces together, or the built app in a browser. Never call a real model from a test. See [Testing](../development/testing.md).
 
-In the first rule, "the rest" is whatever an unattended save can't check. A line Garnish can't read plainly stays as the author's text instead of becoming a new food or unit, and a house-style rewrite that fails the facts check (the check that every number, food and condition in the original survives) is dropped, so the method stays as the author wrote it.
+In the first rule, "the rest" is whatever an unattended save can't check. A line Garnish can't read plainly stays as the author's text instead of becoming a new food or unit, and a restyle that fails the facts check (the check that every number, food and condition in the original survives) is dropped, so the method stays as it was.
 
 ## Applying the principles
 

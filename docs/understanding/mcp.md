@@ -86,7 +86,9 @@ The answer ends one of four ways:
 - Already here: the same address a second time saves nothing and names the recipe that's there.
 - No recipe on the page: an error telling the assistant to write the recipe with `create_recipe` and record the page as its source.
 
-Once every line has a food, Garnish starts rewriting the method in the house style in the background, with the household's own restyle prompt, and answers at once, because a rewrite can take minutes. It saves the rewrite only if the facts check finds nothing lost and nobody saved the recipe in the meantime, and it keeps the author's version to go back to ([House style and restyle](restyle.md)). The recipe in the answer is still the author's.
+Once every line has a food, Garnish starts putting the method in the house style in the background, with its own model, and answers at once, because that can take minutes. It saves the result only if the facts check finds nothing lost or made up and nobody saved the recipe in the meantime, and it keeps the author's version to go back to ([House style and restyle](restyle.md)). The recipe in the answer is still the author's.
+
+A recipe the assistant writes itself with `create_recipe` goes the same way. The assistant writes plain steps, Garnish puts them in the house style once every line has a food, and the assistant's own words are the version **Restore original steps** goes back to. With no model set up, a recipe stays as it was imported or written, and the answer says so.
 
 When Garnish refuses something, it says why in a sentence the assistant can act on, such as `No recipe has the id or slug "x". Use search_recipes to find it.`
 
@@ -94,13 +96,23 @@ When Garnish refuses something, it says why in a sentence the assistant can act 
 
 Each ingredient in a Garnish recipe points at one of the household's foods and units. If an assistant had to choose those itself, it would invent near-duplicate foods, "scallions" beside your "spring onion". So an assistant writes an ingredient as a line of text, as a person types it, `"2 cloves garlic, crushed"`, and Garnish reads it with the same ingredient reader the editor uses, against the household's own units and foods ([How Garnish reads an ingredient line](ingredients.md)). When that reading would pick the wrong food, the assistant can name the food, but only one the household already has.
 
-To change a recipe, the assistant reads it first and sends back what it changed. Only the fields it sends change. If it sends the parts, its list replaces every part: any ingredient or step it sends back unchanged keeps its food, its step links and its photo, and anything new or changed is read afresh. What it sends goes through the same checks as the editor's save, so an assistant can't save anything the editor couldn't.
+To change a recipe, the assistant reads it first and sends back what it changed. Only the fields it sends change. If it sends the parts, its list replaces every part: any ingredient or step it sends back unchanged keeps its food, its step links and its photo, and anything new or changed is read afresh. A step sent back without its id is recognised by its words. What it sends goes through the same checks as the editor's save, so an assistant can't save anything the editor couldn't.
 
 An assistant's changes are adjustments made along the way, in the course of a conversation, so the latest one stands. Its save isn't refused when someone saved the same recipe in the app meanwhile, as the editor's would be. Most of its changes touch only what they name: settling a line's food, or a field such as the title. Sending back the parts is the exception, because its list replaces every part. So if you fix a step in the app while the assistant is rewriting the ingredients, and it then sends the parts back, your fix is lost.
 
+### What happens when an assistant changes a step?
+
+You ask the assistant to make the char siu's oven step say to baste twice. The recipe is in the house style, so the assistant reads that step as a list, one action a line, and sends back a changed sentence.
+
+Garnish saves the assistant's sentence at once, and that step loses its lines and is in words. The other steps came back exactly as they were read, so they keep theirs. Garnish then puts the whole recipe in the house style again in the background. The check holds the result to the recipe with the basting in it, not to the page it was imported from, which never mentioned basting. A minute or two later the step is back in lines. If the result would lose anything, or there is no model, the step stays in the assistant's words. **Restore original steps** still goes back to the imported page, without the basting.
+
+This happens only when the change leaves a step in words that wasn't before. Renaming the recipe, or changing a recipe that was never in the house style, starts nothing. A second change made while Garnish is working isn't lost: it works through the recipe once more as it then stands. A pass that fails isn't tried again.
+
+An assistant can read a recipe's equipment and keeping lines but can't change them. They are edited in Garnish. Ask how long the char siu keeps and it can answer, even after the house style has moved that out of the steps.
+
 ## What is the assistant told?
 
-An assistant knows Garnish only through two texts: the instructions it gets when it connects, and each tool's description. The instructions say how a recipe is built from parts, that an ingredient is one typed line, to use the household's own food names, to follow the house style before writing a recipe itself, never to guess an id, to set a recipe's weeknight or weekend label only when asked, to confirm with you before deleting, and to let Garnish restyle an import rather than rewriting its steps. Each tool also says whether it only reads, can destroy something, or reaches outside Garnish, which an assistant may use to decide when to ask you first.
+An assistant knows Garnish only through two texts: the instructions it gets when it connects, and each tool's description. The instructions say how a recipe is built from parts, that an ingredient is one typed line, to use the household's own food names, to write a method as plain steps and leave the house style to Garnish, to send a step it isn't changing back exactly as it read it, never to guess an id, to set a recipe's weeknight or weekend label only when asked, and to confirm with you before deleting. Each tool also says whether it only reads, can destroy something, or reaches outside Garnish, which an assistant may use to decide when to ask you first.
 
 These are instructions, not locks. An assistant can still ignore them, and what stops a mistake is what Garnish itself checks: the scopes, the ingredient reader and the editor's validation.
 
@@ -108,7 +120,7 @@ These are instructions, not locks. An assistant can still ignore them, and what 
 
 Three things stand in the way. Delete is a separate box on the consent page, though it starts ticked if the client asks for it. The instructions tell the assistant to confirm with you first. And before a recipe is deleted, Garnish saves a backup of the whole household to `backups/` in the data folder, but at most one every ten minutes. A recipe added or edited after that backup and deleted within the ten minutes is in it only as it was before the change, or not at all ([Backup, restore and export](backup.md#is-a-recipe-an-assistant-deletes-covered-by-a-backup) explains the gap and what restoring one costs). Removing a shopping line or a plan entry takes no backup.
 
-A recipe an assistant writes with `create_recipe` or `update_recipe` gets no facts check and keeps no original, so it has no **Restore original steps**.
+What an assistant writes is saved before anything checks it against a source. If it left something out of a recipe it typed up from a page, Garnish has nothing to compare with. The facts check compares the house style's version with what the assistant wrote. A change made with `update_recipe` also keeps no copy of the recipe as it was before the change, so there is no undo for it.
 
 ## What could someone on the internet try?
 

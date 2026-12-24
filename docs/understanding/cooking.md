@@ -16,7 +16,7 @@ The chilli is for four:
 
 ## Where does a timer come from?
 
-Timers aren't stored with a recipe. As Garnish draws each step, it looks for durations in the text and puts a button under the step for each one. Step 1 gets **5-6 minutes**, which starts the lower figure, step 2 gets **3 minutes**, and step 3 gets **20 minutes**. It also reads "1 hour 30 minutes", "1½ hours" and "10 to 15 mins". It ignores a bare "m", because "cook 3 m" is as likely to mean metres. A step with no time written in it gets no button, and a step that gives the same length twice gets one.
+Timers aren't stored with a recipe. As Garnish draws each step, it looks for durations in the text and puts a button under the step for each one. Step 1 gets **5-6 minutes**, which starts the lower figure, step 2 gets **3 minutes**, and step 3 gets **20 minutes**. It also reads "1 hour 30 minutes", "1½ hours" and "10 to 15 mins". It ignores a bare "m", because "cook 3 m" is as likely to mean metres. A step with no time written in it gets no button, and a step that gives the same length twice gets one. In a step in the house style, the times in its lines and warnings get buttons. A time in a tip or another note doesn't, because it is rarely one to count down.
 
 Pressing **20 minutes** writes the timer into the tab's storage. What's stored is the moment it ends, not a count, and once a second, while any timer runs, the page compares the clock with that moment and redraws. That's why a page the phone put to sleep shows the right time as soon as it wakes. Pausing keeps the time left and drops the end time. Pressing the button again acts on the same timer: a running one pauses, a paused one resumes, and only a finished one starts again, so a stray tap never throws away time. A timer is named after the step and the words it came from, so after a reload the same button finds its timer.
 
@@ -78,6 +78,8 @@ Two other things go into the session as notes for the review. One is anything yo
 ## What does Finish keep?
 
 **Finish** opens **How did it go?** The top half logs the cook, as **Made this** does: the rating, the date, the servings and an optional comment and photo. How that log is kept is in [The cook log and photos](timeline.md). Below it is one card for each change from tonight, showing before and after. Each card offers **Keep in recipe** or **Just this time**, and a swap can also become an alternative on its line.
+
+Where a kept change goes depends on the step. In a step in the house style, a tip becomes a note under the step's last line, tonight and in the recipe. New words for the step replace its lines, so the step is in words from then on, and any tips and other notes it had move to its supporting line. A warning was one of the lines, so it stays only if the new words say it. In a step in words, a tip joins the supporting line and new words replace the text. A step that lost its lines this way gets them back when the recipe is restyled ([House style and restyle](restyle.md#when-a-step-goes-back-to-words)).
 
 Each card starts with a sensible choice. A new amount, new step words or a tip start as Keep in recipe. A swap or a left-out line starts as Just this time, because that usually means something was missing from the cupboard. The halved chilli would start as Keep. If you set it to Just this time because it was only for the kids, the comment box then starts with "Just this time: Chilli → 1." and any notes, ready to edit.
 

@@ -1,6 +1,6 @@
 # What Garnish asks a model to do
 
-When a household has set up a model, Garnish asks it five kinds of question: how an imported recipe's lines fall into parts, what the recipe is when it arrives as pasted prose or a page with no recipe data, what kind of dish an imported recipe is, how the method reads in the household's house style, and, at the stove, what to do now. Garnish checks every answer against what it already holds before anything uses it. On the screens, a person then sees the result and decides what to keep. Through the MCP connector nobody is there to look, so an import and its house-style rewrite are saved without review if they pass Garnish's checks. With no model set up, Garnish asks none of them, and everything else works.
+When a household has set up a model, Garnish asks it five kinds of question: how an imported recipe's lines fall into parts, what the recipe is when it arrives as pasted prose or a page with no recipe data, what kind of dish an imported recipe is, how the method sorts into the house style's form, and, at the stove, what to do now. Garnish checks every answer against what it already holds before anything uses it. On the screens, a person then sees the result and decides what to keep. Through the MCP connector nobody is there to look, so an import and its house style are saved without review if they pass Garnish's checks. With no model set up, Garnish asks none of them, and everything else works.
 
 ## One recipe through every use
 
@@ -20,7 +20,9 @@ If it came from a page with hidden recipe data, the model is asked only to sort 
 
 ### Restyling it
 
-The model rewrites the method in the house style. Step 1's chatter goes: *Melt the butter in a large frying pan over a medium-high heat.* Then Garnish checks the rewrite against the original. Every number, every food the steps named and every condition such as "until golden" must still be there, and nothing may be added that the author never said. If the rewrite dropped "8 minutes" and "until golden", Garnish sends it back with exactly those two problems listed. A revision replaces the first rewrite only if the check finds less wrong with it. The Style page shows both versions side by side, and the household chooses. [House style and restyle](restyle.md) covers the house style and the Style page.
+The model sorts the method into boxes: what to do, the heat, the cue, the time. For step 1 it answers "Melt the butter in a large frying pan" and "medium-high", and Garnish prints *Melt the butter in a large frying pan over medium-high heat.* The chatter has no box, so it goes. Then Garnish checks the print against the original. Every number, every food the steps named and every condition such as "until golden" must still be there, and no condition may be added that the author never gave. If the form dropped "8 minutes" and "until golden", Garnish sends it back with exactly those two problems listed. A revision replaces the first form only if the check finds less wrong with it.
+
+The instructions are the same for every recipe and are part of Garnish. There is no wording to set. The Style page shows both versions side by side, and the household chooses. [House style and restyle](restyle.md) covers the house style and the Style page.
 
 ### Cooking it
 
@@ -37,14 +39,14 @@ A model is asked to answer in a fixed format: JSON, a plain text layout for data
 | Sorting an imported page | The page's own lines and steps, word for word | The sort is thrown away; the page's reading stays | A person reviews it on Check, or the connector saves it |
 | Reading pasted prose, or a page with no recipe data | Nothing but the format | — | A person reviews it on Check, or the connector saves it |
 | Saying what the dish is | Each layer's fixed list; the household's tags; a quote from the recipe for each tag | That value or tag is dropped | A person reviews it on Check, or the connector saves it |
-| Restyling | The original's numbers, foods and conditions | Sent back up to three times, then shown with the findings marked | A person chooses on the Style page, or, through the connector, a rewrite that passes is saved and one that fails is not |
+| Restyling | The original's numbers, foods and conditions | Sent back up to three times, then shown with the findings marked | A person chooses on the Style page, or, through the connector, a form that passes is saved and one that fails is not |
 | The cooking assistant | The recipe's own lines and steps | That adjustment is dropped | The cook chooses what to keep at Finish |
 
 So the rule is: Garnish checks every answer, a person reviews it on the screens, and the connector saves it unreviewed if it passes.
 
 Two things the connector saves have weaker checks than the rest. An import's facets and tags pass the checks in the table: each value is on its layer's list, and each tag is one the household has, backed by a quote the recipe contains. Nothing checks that they're right, so a vegetarian label on a dish with fish sauce would be saved. And the model's reading of a page that had no recipe data has only the format check, because there is nothing to compare it with.
 
-The household's restyle prompt is meant to need no edits, and the facts check is the safety net for the background rewrite. A rewrite that the check flags isn't written, and the author's version is kept for the Style page's **Restore original steps**.
+The facts check is the safety net for a restyle nobody looks at. Garnish runs one for a recipe an assistant imports or creates, and again when an assistant changes a step's words in a recipe already in the house style. A form the check flags isn't saved, and the recipe stays as it was. One that passes is saved with the first version kept for the Style page's **Restore original steps**.
 
 ## Choosing the provider and the model
 
@@ -69,7 +71,7 @@ Each time a screen that could offer a model-backed action opens, it asks the ser
 
 ## What leaves the server?
 
-Every question is text: words go out, and a structured answer comes back. Garnish never sends a picture, a page's code or the page's address. The only address that can travel is the picture's, as text inside the recipe Garnish read, so that an accepted answer keeps it. Each question carries only the recipe in hand and, where the question needs them, the household's tag names or house style.
+Every question is text: words go out, and a structured answer comes back. Garnish never sends a picture, a page's code or the page's address. The only address that can travel is the picture's, as text inside the recipe Garnish read, so that an accepted answer keeps it. Each question carries only the recipe in hand and, where the question needs them, the household's tag names.
 
 ### An import, step by step
 
@@ -81,7 +83,7 @@ Suppose someone imports a char siu recipe from a food blog, with a model set up.
 | 2. Sorting into parts | Asked only when the page's own recipe card didn't already put every line and step in a part. The model sorts the lines into parts such as *Marinade* and *To serve*. Its answer must contain exactly the lines Garnish read, or it is thrown away. | The page's words with the code stripped out, and the recipe Garnish read, as the lines the model must keep. At most 40,000 characters together. |
 | 3. Saying what the dish is | Asked at the same time as step 2. | The recipe as read (name, description, times, every line and step), the page's own labels as a hint, and the names of all the household's tags. |
 | 4. Check | A person looks over the recipe and its parts, and decides on each unknown food or unit. | Nothing |
-| 5. Style | The method is rewritten in the house style, side by side with the author's words. **Skip, save as written** sends nothing. | The recipe's lines and steps, and the house style's enabled statements. |
+| 5. Style | The method is put in the house style, side by side with the author's words. It starts on arrival, so pressing **Skip, save as written** doesn't unsend it. | The recipe's lines and steps. |
 | 6. Save | The recipe and its picture are stored. | Nothing |
 
 Pasting works the same way with less to go on. Pasted page source is read like a fetched page, so steps 2 and 3 send what they would for that page. Pasted prose goes to the model as it is, with nothing to check the answer against, and then the recipe as read goes to step 3. With no model set up, nothing is sent at any step, and Check opens on what the rules read, or on the pasted text to sort by hand.
@@ -90,7 +92,7 @@ An assistant's import through the [MCP connector](mcp.md) runs steps 1 to 3, sav
 
 ### The other uses
 
-- Restyling a saved recipe: the recipe's lines and steps, and the house style's enabled statements.
+- Restyling a saved recipe: the recipe's lines and steps, its equipment and its keeping lines. A form sent back for revision carries the same, with the form and what the check found.
 - The cooking assistant: the recipe as cooked tonight, what has been ticked and adjusted, the running timers and the last twelve turns of the conversation.
 
 ### Where it goes
@@ -108,9 +110,9 @@ Every failure is one of four kinds, with a sentence the screen shows: `unavailab
 | Sorting or describing a page | Check opens on the rules' reading, with a one-line note |
 | Reading pasted prose | The paste screen says why; nothing is written |
 | Restyle | The message shows, the steps stay as written, and **Try again** is offered |
-| Restyle, through the connector | The recipe stays as its author wrote it, and Diagnostics records why |
+| Restyle, through the connector | The recipe stays as it was, and Diagnostics records why |
 | Cooking assistant | The chat shows the message; the review falls back to the adjustments taken |
 
-No failure leaves a recipe half-written. A screen writes only what a person accepts, and the connector's background rewrite writes only a rewrite that passed its check, and only if nobody saved the recipe meanwhile.
+No failure leaves a recipe half-written. A screen writes only what a person accepts, and the connector's background restyle writes only a form that passed its check, and only if nobody saved the recipe meanwhile.
 
 [Checks for contributors](../development/checks.md#ai)

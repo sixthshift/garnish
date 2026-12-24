@@ -19,13 +19,13 @@ Each use has a model chosen in Settings › AI from the check's list and nowhere
 |---|---|---|---|---|
 | `import`, Recipe import | Sort a page's lines into parts (with an anchor), or read a recipe out of text (without) | `recipe` | 60 s, `READ_TIMEOUT_MS` | `checkAgainstAnchor`; an unanchored read is only validated |
 | `import`, Recipe import | What the recipe is: facets and the household's tags (`describe.ts`) | `description` | 45 s, `DESCRIBE_TIMEOUT_MS` | `parseDescription`: lists, household tags, quotes |
-| `restyle`, Restyle | The method in the house style, and revisions | `restyle`, `restyle-revise` | 60 s (`AI_TIMEOUT_MS`); revisions 90 s (`REVISE_TIMEOUT_MS`), up to 3 (`MAX_REVISIONS`), 180 s in all (`RESTYLE_BUDGET_MS`) | `checkRestyle` (`src/domain/recipes/style/`) |
+| `restyle`, Restyle | The method as the house style's form, and revisions | `restyle`, `restyle-revise` | 180 s a call (`RESTYLE_TIMEOUT_MS`), up to 3 revisions (`MAX_REVISIONS`), 360 s in all (`RESTYLE_BUDGET_MS`). A revision gets the time left, and isn't started with under 60 s | `checkHeld` (`src/domain/recipes/restyle/`) over `checkRestyle` (`style/`) |
 | `cook`, Cooking assistant | A reply, a note and up to three adjustments | `cooking_answer` | 30 s, `ASSISTANT_TIMEOUT_MS` | `offerToAdjustment` (`src/domain/recipes/cooking/assistant.ts`) over `fitsRecipe` (`adjust.ts`) |
 | `cook`, Cooking assistant | Suggested changes at the review | `cooking_suggestions` | 60 s, `AI_TIMEOUT_MS` | falls back to the adjustments taken |
 
 The timeouts are defined beside their use: `src/domain/recipes/import/importer.ts` and `describe.ts`, `src/server/ai/restyle.ts`, `src/server/ai/cooking.ts` and `src/server/ai/client.ts`.
 
-The import reaches the model through its `model` port (`createModelPort`, `src/server/import/importer.ts`). The connector's background restyle is `styleSaved` / `styleInBackground` in `src/server/ai/houseStyle.ts`. It writes only when the check passes and the recipe's `updatedAt` hasn't changed since it started; otherwise it records why in Diagnostics.
+The import reaches the model through its `model` port (`createModelPort`, `src/server/import/importer.ts`). The connector's background restyle is `styleSaved` / `styleInBackground` in `src/server/ai/houseStyle.ts`, for a recipe an assistant imports, creates or rewords, and for `style_recipe` ([In the background](recipes.md#in-the-background)). It writes only when the check passes and the recipe's `updatedAt` hasn't changed since it started; otherwise it records why in Diagnostics.
 
 Answers are read by `readJsonAnswer` (`src/lib/ai.ts`): code fence stripped, `JSON.parse`, then zod.
 
@@ -41,7 +41,7 @@ What each use sends is listed in [What leaves the server](../understanding/ai.md
 |---|---|---|
 | Sort or read | The page's readable text plus the anchor JSON (the rules' reading), or the pasted text: 40,000 characters together (`MAX_AI_TEXT`, `src/domain/recipes/import/model.ts`) | Nothing is sent, and the read fails with "That is too much text to read in one go. Paste one recipe at a time." A sort then falls back to the rules' reading with `SORT_NOTE` |
 | Describe | The recipe as sent plus every household tag name: `MAX_AI_TEXT` (`describeFits`) | Nothing is sent, and the import goes on as a failed description |
-| Restyle | Each part's lines and steps, and the enabled house-style statements | No cap |
+| Restyle | One fixed prompt (`FORM_INSTRUCTIONS`), then each part's lines and steps, the equipment and the keeping. A revision adds the form and the findings | No cap |
 | Cooking assistant | The last 12 turns of the conversation (`HISTORY_TURNS`, `src/domain/recipes/cooking/assistant.ts`), with the ids of lines and steps | Older turns are left out |
 
 Tests never call a model. How they stand in for one is in [Checks by feature › AI](../development/checks.md#ai).

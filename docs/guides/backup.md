@@ -20,7 +20,7 @@ From the command line, this does the same:
 curl -fo garnish-backup.zip http://localhost:9988/api/backup.zip
 ```
 
-The backup holds everything the household made: recipes and their photos, foods, units, aisles and tags, the cook log, the meal plan, the shopping list, the notebook, the house style and the planner's rules. It leaves out the server's settings, which a restore keeps, and work in progress: the AI models chosen, assistants connected through MCP, timer alerts, a cook in progress, a suggested week not yet added, and Diagnostics. A restyled recipe is backed up with its current steps only, so after a restore it no longer offers its original steps back. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
+The backup holds everything the household made: recipes and their photos, foods, units, aisles and tags, the cook log, the meal plan, the shopping list, the notebook and the planner's rules. It leaves out the server's settings, which a restore keeps, and work in progress: the AI models chosen, assistants connected through MCP, timer alerts, a cook in progress, a suggested week not yet added, and Diagnostics. A restyled recipe is backed up with its steps as they stand, so after a restore it no longer offers its original steps back. A backup taken when Garnish still had house style statements restores without them, and the confirm sheet says so. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
 
 If a photo's file has gone missing from the data folder, the backup leaves that photo out and carries on. Settings says **Backed up, but … missing**, and `missing-images.txt` inside the zip lists them.
 

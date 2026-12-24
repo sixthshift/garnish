@@ -15,7 +15,7 @@ Exact names, limits, defaults, formats and messages, one subject a page, for loo
 | Page | Look up |
 |---|---|
 | [Data model](data-model.md) | Tables and columns, including facets; how an amount is scaled and shown; the seeded units |
-| [Ingredient lines and house style](recipes.md) | What the parser reads, the rule for making a food unattended, the house-style statements and checks |
+| [Ingredient lines and house style](recipes.md) | What the parser reads, the rule for making a food unattended, a step's form and how it prints, the restyle's check |
 | [Import](import.md) | Entry points, stages, limits, the address fences, error messages |
 
 ## Planning, shopping, the notebook and the library

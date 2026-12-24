@@ -137,9 +137,10 @@ What each screen holds that the walkthroughs don't list, copied from each sectio
 ### The recipe page
 
 - Ingredient rows follow Mealie: quantity, unit, the food in bold, a dimmed note, a `fixed` marker, and a tick box. The Structured/Summary switch shows per-part blocks or one merged list (`mergeIngredients`, `src/domain/recipes/recipe/mergeIngredients.ts`).
-- Step text renders through a safe markdown subset (`src/lib/markdown.ts`: paragraphs, bold, italics, lists, no raw HTML). A step's duration chips come from `durationsIn`: a range starts at its lower bound, a bare "m" is not minutes, "1 hour 30 minutes" is one duration, ½ ¼ ¾ are read, and chips are deduplicated by length (`stepDurations`).
+- A step in the house style is drawn from its actions (`StepWords`), a line each with its notes under it. `MethodLead` draws **Start ahead** and **You'll need** above the method, and `Keeping` the section after it ([the print](recipes.md#the-print)).
+- A step in words renders through a safe markdown subset (`src/lib/markdown.ts`: paragraphs, bold, italics, lists, no raw HTML). A step's duration chips come from `durationsIn`: a range starts at its lower bound, a bare "m" is not minutes, "1 hour 30 minutes" is one duration, ½ ¼ ¾ are read, and chips are deduplicated by length (`stepDurations`).
 - The menu holds Duplicate, Make this a food, Plan, Fix a line, Restyle steps ("Restore original steps" when no model is set up and the recipe was restyled), Copy link, Copy ingredients, Copy as Cooklang, Download JSON, Download Cooklang (from `/api/recipes/<slug>.json` and `.cook`), Print and Delete. Print is a `@media print` block in `styles.css`.
-- Quick edits (Edit step: label, text, supporting line; the ingredient pencil) send the whole document through `updateRecipe` after `validateDraft` (`saveQuickEdit`). They're the only place a step's label and supporting line are typed by hand.
+- Quick edits (Edit step; the ingredient pencil) send the whole document through `updateRecipe` after `validateDraft` (`saveQuickEdit`). For a step in words, Edit step has the label, text and supporting line, and is the only place the label and supporting line are typed by hand. For a step in the house style it has `StepFormEditor`.
 - The page holds a screen wake lock, cooking or not.
 
 ### Made this and cooking
@@ -156,6 +157,9 @@ What each screen holds that the walkthroughs don't list, copied from each sectio
 - The order is the recipe page's. Rating and last made aren't in the form; they belong to the recipe page and the cook log.
 - A recipe with one unnamed part shows its two lists bare, with no name field, card, heading or reorder handle. **Add part** gives every part its chrome. An empty part shows "No ingredients of its own" or "No steps of its own".
 - Unit and food fields autocomplete with find-or-create. Enter in either takes the typed name as a new reference when the list is closed. Enter on an ingredient row's last field, and ⌘ or Ctrl+Enter in a step, add a row from the last row and move to the next from any earlier one (`src/lib/rowKeys.ts`).
+- A step in the house style is `StepFormEditor` (`src/domain/recipes/components/form/`), shared with Edit step and the Style page: its label, its lines drawn as the page draws them, **Add line** and **Edit as plain text**. A line opens `ActionFields`: **What to do**, **Heat** (a box and the five stove words), **Until**, **For how long**, **Notes** (**Add warning**, **Add tip or note**), and under **More**, **Meanwhile**, **Only if / while**, **Repeat** and **Waiting**. Each line has moves, **Add line below**, **Remove line** and, in the editor only, **Split step here**. Removing the last line leaves an empty step in words.
+- **Equipment** and **Keeping** are lists of one box a line (`LinesEditor`), before the first part's steps and after the last part's. A blank line isn't saved.
+- **Split by paragraph** and **Split all** are for steps in words. Merging a step in words with one in the house style asks first, since the result is in words (`MergeAsWords`).
 - Row actions are in one ⋮ per row, list actions once in the section header. A part where nothing has resolved to a food heads its list with **Parse all**.
 - The photo field takes a file only. The photo uploads after the save (`POST /api/recipes/:id/image`); a failure turns the toast into a warning and doesn't undo the save.
 - **Edit as JSON** swaps the form for the document, applied through `recipeInputSchema`.
@@ -164,7 +168,7 @@ What each screen holds that the walkthroughs don't list, copied from each sectio
 
 ### Settings
 
-- Four groups, chosen by `section`: Library (Foods, Units, Aisles, Tags), Cooking (Style, Planner), Data (Backup, AI, MCP), App (Appearance, Alerts, Diagnostics), as `SettingsMenu` on a desktop and `SettingsList` on a phone (`src/app/features/settings/pages/SettingsPage.tsx`).
+- Four groups, chosen by `section`: Library (Foods, Units, Aisles, Tags), Cooking (Planner), Data (Backup, AI, MCP), App (Appearance, Alerts, Diagnostics), as `SettingsMenu` on a desktop and `SettingsList` on a phone (`src/app/features/settings/pages/SettingsPage.tsx`).
 - Units and Tags are the local `DataTable`: search, sortable columns, an edit sheet, and a delete confirm listing the recipes it touches. Foods and Units merge into a target; Aisles reorder by drag. Tags show how many recipes carry each, select for a bulk delete, and offer to merge when renamed onto another tag's name.
 - Backup downloads `/api/backup.zip`. A restore checks the file on the server first, and only one that passes opens the restore sheet, which holds **Restore** until "I understand this replaces everything" is ticked. What a restore does to each device's queues is in [Backup › After a restore](backup.md#after-a-restore).
 

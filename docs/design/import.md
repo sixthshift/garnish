@@ -20,9 +20,9 @@ A person reviewing an import can spot that “large” isn't a unit. An unattend
 
 An assistant can find a page and ask for it to be imported. Garnish reads the page itself so the same checks apply whichever assistant found it. The [architecture walkthrough](architecture.md#following-an-assistants-import) shows which requests cross the home network boundary.
 
-## Rewriting is a different promise
+## Restyling is a different promise
 
-A rewrite can deliberately change wording and regroup steps. An exact text comparison would reject the work the cook asked for. Instead, Garnish checks facts that must survive the rewrite. Dropping “if the sauce is too thick” can change the dish even if every quantity survives. The [house style walkthrough](../understanding/restyle.md) covers the limits of those checks and how the cook compares versions.
+A restyle deliberately changes wording and regroups steps, sorting the author's sentences into a form that Garnish prints. An exact text comparison would reject the work the cook asked for. Instead, Garnish checks facts that must survive it. Dropping “if the sauce is too thick” can change the dish even if every quantity survives. The [house style walkthrough](../understanding/restyle.md) covers the limits of those checks and how the cook compares versions.
 
 The server operator chooses which provider can receive a request. There is one kind: any model API that accepts OpenAI-style requests, reached with a key. Garnish once also offered a Claude subscription through Claude Code. It was removed in December 2026. It added a 230 MB program to the image, and that program was an agent that could read files and run commands, so every question had to lock it down. Its connection test couldn't prove the token without spending usage. Claude stays reachable through any OpenAI-compatible gateway that takes a key. `AI_PROVIDER` is still required, with `api` its only value, so every deployment says in one line which AI it uses, and a second provider could return without the variable changing meaning.
 

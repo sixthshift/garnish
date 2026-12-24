@@ -11,14 +11,15 @@ Every ingredient line and step also carries a hidden id, a label that stays with
 A recipe is a name, a few facts (servings, times, a source address, a photo) and an ordered list of parts. Each part owns its own ingredient lines and its own steps. Most recipes have one part with no name, which is simply the recipe. A schnitzel with a mushroom sauce has the unnamed main body and a part called "Mushroom sauce", so the main body doesn't need an invented heading such as "To assemble".
 
 ```
-Recipe: name, servings, times, source, photo, facets, tags, notes
+Recipe: name, servings, times, source, photo, facets, tags, notes, equipment, keeping
 └── parts (at least one; the part named '' is the main body)
     ├── ingredient lines: amount, unit, food, note, the line as typed
-    └── steps: label, text, supporting line, photo, the lines it uses
+    └── steps: label, words or lines, photo, the ingredient lines it uses
 ```
 
 - An ingredient line keeps the text as it was typed beside what Garnish read from it. A line with no food is a text-only line: it shows its typed text, and it doesn't scale or merge on the shopping list.
-- A step has its instruction, an optional short label ("Make the sauce") and an optional supporting line for what isn't an instruction: why, what to expect, what to do if it goes wrong.
+- A step has an optional short label ("Make the sauce") and what to do, held one of two ways. A step in words has its text and an optional supporting line for what isn't an instruction: why, what to expect, what to do if it goes wrong. A step in the house style has a list of lines, one for each thing done, with the heat, the cue, the time and any warning or tip in boxes of their own. Steps you type are in words. A restyle turns them into lines ([House style and restyle](restyle.md)).
+- Equipment is the special gear the recipe needs, and keeping is how it stores, how long it keeps and how much it makes. The page shows them as **You'll need** above the method and **Keeping** after it.
 - A step's links say which ingredient lines it uses. They put "200 g button mushrooms" beside the step that fries them. A step can link a line from any part, so a "Prepare the ingredients" step in the main body can link the garlic listed under the sauce. The part a line belongs to still decides where it is listed and bought.
 - Facets say what the recipe is, in eight layers of fixed values: course, meal, week, cuisine, diet, main ingredient, method and season. Tags are free labels for whatever fits no facet.
 - Photos are files on disk. The recipe holds only the file name.
@@ -54,8 +55,9 @@ They type three steps into the main body and one into the sauce, then press **Su
 
 The editor changes the draft in the browser, and each change keeps the links sensible before anything is saved:
 
-- **Merge** joins two steps' text with a blank line, keeps the first step's id, and links everything either step linked.
-- **Split** makes one step per paragraph. The first keeps the step's id and links, and the rest start with none, because Garnish can't know which half uses what.
+- **Merge with next** keeps the first step's id and links everything either step linked. Two steps in words join their text with a blank line, and two in the house style join their lines. One of each makes a step in words, so the editor asks first.
+- **Split by paragraph**, for a step in words, makes one step per paragraph. The first keeps the links, and the rest start with none, because Garnish can't know which half uses what. The step's label, supporting line and photo are lost, so note them before you split.
+- **Split step here**, on a line of a step in the house style, starts a new step at that line. The first step keeps its id, label and photo. Each link goes with the lines that use it.
 - Moving a line to another part keeps its links, since a step may link any part's lines.
 - Deleting a line removes it from every step's links, in every part.
 - Removing a part removes its lines and steps, and any other part's links to those lines. The editor asks first when the part holds anything, and the last part can't be removed.
@@ -72,7 +74,7 @@ The recipe's address, its slug, comes from the name: accents removed, lower case
 
 ## What survives an edit?
 
-Later, the household opens the sauce step's **Edit step** on the recipe page and gives it the label "Make the sauce" and the supporting line "If it splits, whisk in a splash of hot water." That sheet is the only place a label or supporting line is typed by hand. The full editor carries them but has no box for them, because they usually come from an import or a restyle.
+Later, the household opens the sauce step's **Edit step** on the recipe page and gives it the label "Make the sauce" and the supporting line "If it splits, whisk in a splash of hot water." For a step in words, that sheet is the only place a label or supporting line is typed by hand. The full editor carries them but has no box for them. A step in the house style is edited as its lines in both places, label included ([Editing a step in the house style](restyle.md#editing-a-step-in-the-house-style)).
 
 Saving the sheet doesn't send one step. It takes the whole recipe the page already holds, swaps in the changed step, checks the whole recipe and sends it, exactly as the editor would. The server deletes every part, with its lines, steps and links, and writes them all again from what it received. Because the recipe it received carried every id, the step comes back under the same id with its two links, and the other three steps come back unchanged.
 
@@ -96,7 +98,7 @@ The draft lives only in that browser. It isn't on the server, it isn't in a back
 
 ## Duplicate, copy and download
 
-**Duplicate** in the recipe's ⋯ menu stores a whole new recipe named "… (copy)", with new ids throughout. Its steps keep their labels, supporting lines and links, re-pointed at the copy's own lines. Each photo file is copied under the copy's own name, so replacing a photo on one recipe never affects the other. The copy isn't a favourite and has no last-made date.
+**Duplicate** in the recipe's ⋯ menu stores a whole new recipe named "… (copy)", with new ids throughout. Its steps keep their labels, their words or lines, and their links, re-pointed at the copy's own ingredient lines. The equipment and keeping are copied too. A kept original isn't, so a copy has nothing to restore. Each photo file is copied under the copy's own name, so replacing a photo on one recipe never affects the other. The copy isn't a favourite and has no last-made date.
 
 **Copy link**, **Copy ingredients** and **Copy as Cooklang** write text to the clipboard and change nothing. **Download JSON** and **Download Cooklang** save the recipe's export. Garnish never reads Cooklang back in. [Back up and restore](../guides/backup.md#one-recipe) explains what an exported file is for.
 
@@ -107,7 +109,7 @@ Every other writer goes through the same checks and the same whole-recipe write:
 - the MCP connector's `create_recipe`, `update_recipe` and `match_ingredients` ([The MCP connector](mcp.md))
 - an import with nobody reviewing it, such as an assistant's `import_recipe` ([Importing a recipe](import.md))
 - the review after cooking, which writes the changes the cook kept ([Cooking from a recipe](cooking.md))
-- a restyle, which rearranges the existing lines and rewrites the steps rather than replacing the recipe ([House style and restyle](restyle.md))
+- a restyle, which rearranges the existing ingredient lines and replaces the steps, the equipment and the keeping lines, not the whole recipe ([House style and restyle](restyle.md))
 
 The favourite heart, the stars, the facets on the recipe page and a new photo each change one field on their own, without sending the recipe.
 

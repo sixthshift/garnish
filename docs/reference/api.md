@@ -10,7 +10,7 @@ Most chains carry `notFoundMiddleware` (`src/server/core/fn.ts`), which rethrows
 
 Reads go through route loaders, which call server functions directly; a few components also call one (`subRecipesOf`, `recipeBySource`, `hasPushSubscription`). TanStack Query is not used. The only client copy of what a loader read is the in-memory page memory used offline ([PWA › Offline](pwa.md#offline)). Mutations go through `src/lib/mutate.ts`: call the server function, then `router.invalidate()` so every active loader runs again.
 
-Deletes of reference rows (`deleteUnit`, `deleteFood`, `deleteTag`, `deleteAisle`, `deleteStyleRule`) return the removed row, and `deleteRecipe` returns the document. `deleteTimelineEvent`, `removePlanEntry` and `removeShoppingItem` return `{ id }`; `deleteNote` returns `{ deleted }`; `clearTickedShoppingItems` returns `{ removed }`.
+Deletes of reference rows (`deleteUnit`, `deleteFood`, `deleteTag`, `deleteAisle`) return the removed row, and `deleteRecipe` returns the document. `deleteTimelineEvent`, `removePlanEntry` and `removeShoppingItem` return `{ id }`; `deleteNote` returns `{ deleted }`; `clearTickedShoppingItems` returns `{ removed }`.
 
 ### recipes
 
@@ -23,7 +23,7 @@ Deletes of reference rows (`deleteUnit`, `deleteFood`, `deleteTag`, `deleteAisle
 - Writes: one transaction, the whole recipe replaced, `id`, `created_at` and `last_made` kept (only the cook log writes `last_made`). `updateRecipe` keeps the slug unless the name changes (Mealie). A slug is `slugify` (`src/lib/names.ts`: accents stripped, lower case, other runs to `-`), a clash suffixed `-2`, `-3`…, empty is `untitled`. A unit or food is resolved by id, then by name (NOCASE), else created; a tag by id, else found or created by name; a write never modifies an existing reference row. Every child id sent is kept, and an id-less child gets a fresh UUID; `createRecipe` also honours a sent top-level `id`.
 - Conflict: given `expectedUpdatedAt`, `updateRecipe` refuses a recipe saved since with `Conflict`, "This recipe changed elsewhere — reload". The editor and quick edits send it; the MCP connector and `finishCooking` don't.
 - Photos in a document: a photo name in a created or updated document must be a bare `<uuid>.<ext>` present in its folder, unless the recipe already has it (`checkRecipeImages`, `src/server/core/imageRefs.ts`). A photo a save lets go of is deleted after the commit once no row names it.
-- `duplicateRecipe` names the copy "… (copy)" with new ids, `favourite` false and `lastMade` null, keeps each step's title, summary, photo and links, and copies the photo files under the copy's ids. `deleteRecipe` deletes the recipe's, its steps' and its cook log's photo files once nothing names them. `setFavourite` and `setFacets` leave `updated_at` alone; `setRating` touches it.
+- `duplicateRecipe` names the copy "… (copy)" with new ids, `favourite` false and `lastMade` null, keeps each step's title, words or actions, photo and links, and the equipment and keeping, and copies the photo files under the copy's ids. `deleteRecipe` deletes the recipe's, its steps' and its cook log's photo files once nothing names them. `setFavourite` and `setFacets` leave `updated_at` alone; `setRating` touches it.
 
 ### Other resources
 
@@ -39,7 +39,6 @@ Deletes of reference rows (`deleteUnit`, `deleteFood`, `deleteTag`, `deleteAisle
 | `cooking.ts` | `getCooking`, `startCooking`, `adjustCooking`, `unadjustCooking`, `noteCooking`, `discardCooking`, `finishCooking` | One session per recipe. `finishCooking` writes the kept changes through the editor's validation and ends the session. |
 | `cookingAssistant.ts` | `askCooking`, `suggestCooking` | [AI](ai.md). |
 | `src/server/ai/restyle.ts` | `restyleSteps`, `restyleDraft`, `applyRestyle`, `createRestyledRecipe`, `restoreSteps` | [House style](recipes.md#house-style). |
-| `style.ts` | `listStyleRules`, `createStyleRule`, `updateStyleRule`, `deleteStyleRule`, `reorderStyleRules` | The house style's statements. |
 | `import.ts` | `importFromUrl({ url })`, `importFromPage({ html, url })`, `importFromText({ text, sourceUrl?, anchor? })`, `describeImport({ recipe })` | Nothing is written. [Import](import.md). |
 | `src/server/import/imageFetch.ts` | `fetchImage({ url })` | The picture an import found, fetched server-side through the private-address fence, the sniffing and the 20 MB cap ([Import](import.md#addresses-the-server-fetches)). |
 | `library.ts` | `listFoodLinks()`, `setFoodLink({ foodId, link })`, `savePracticeRecipe({ slug, index })` | `link` is `{ by: "entry", entry }`, `{ by: "none" }` or `{ by: "names" }`; answers every food link. `savePracticeRecipe` saves a lesson's recipe as an unattended import does, with `/library/<slug>` as its source; saving it again under the same name answers the first. |
@@ -69,7 +68,7 @@ Only for callers outside the app. Field names follow Mealie where the concept ex
 | Route | Does |
 |---|---|
 | `GET /api/health` | `{ "ok": true, "version", "commit" }`, the build's (`src/lib/version.ts`). While the server can't start (the database won't open or migrate): 503 `{ ok: false, version, commit, error, failures, at }`. The Docker healthcheck probes it. |
-| `GET /api/recipes/:slug.json` | One recipe's document as the editor saves it, `image` as its `/api/images/` URL. 404 for an unknown slug. |
+| `GET /api/recipes/:slug.json` | One recipe's document as the editor saves it, `image` as its `/api/images/` URL and a step in the house style as its `actions`, its `text` and `summary` `''`. 404 for an unknown slug. |
 | `GET /api/recipes/:slug.cook` | The recipe as Cooklang (`toCooklang`, `src/domain/recipes/recipe/cooklang.ts`), `text/plain; charset=utf-8`. 404 for an unknown slug. |
 | `POST /api/recipes/:id/image`, `GET /api/images/:file` | A recipe's photo: multipart field `image`; answers `{ image: "<id>.<ext>" }`. See [Images](#images). |
 | `POST /api/timeline/:id/image`, `GET /api/images/timeline/:file` | The same pair for a logged cook's photo, under `images/timeline/`. |

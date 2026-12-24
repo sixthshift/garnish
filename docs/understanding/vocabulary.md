@@ -67,6 +67,25 @@ Deleting a unit leaves the lines that used it without a unit, with the typed tex
 
 Settings › Units has no **Add**. A new unit arrives only through a recipe, when a person accepts one in the editor or on an import's Check. A save nobody reviews never makes one: `2 large onions, diced` is saved as `2 onions, large, diced`.
 
+## What are the parts of a step called?
+
+Foods and units are the household's words. The words on a method are Garnish's, and they mean the same thing on every recipe:
+
+| Word | What it means |
+|---|---|
+| **House style** | The one way Garnish prints a method: a line for each thing done, with the heat, the cue and the time in the same order every time. It is built in, and there is nothing to set. |
+| **Restyle** | Putting a recipe in the house style. A model does it, Garnish checks it, and you choose whether to save it. |
+| **Label** | The short heading of a step, "Sear the beef". |
+| **Line** | One thing the cook does, in a step in the house style. In the code it is an action. |
+| **Warning** | A note about what not to do, or what to do to stay safe. It has a line of its own with a mark. |
+| **Note** | Anything else worth knowing about a line: a tip, why, what to expect, what to do if it goes wrong, what to use instead, another way, or how to store it. It sits under its line. |
+| **Supporting line** | The same kind of thing for a step in words, in one place at the foot of the step. |
+| **Start ahead** | The banner above the method, from the longest wait of an hour or more that you can walk away from. |
+| **You'll need** | Special gear a kitchen might not have. The editor calls the list **Equipment**. |
+| **Keeping** | After the last step: how it stores, how long it keeps, how it reheats and how much it makes. |
+
+[House style and restyle](restyle.md) shows them on one recipe.
+
 ## How does Garnish convert between units?
 
 Some questions need two units related: does "1 cup flour" merge with "300 g flour" on the shopping list, how many servings of a sub-recipe make "3 cups", how much milk replaces a cup of cream. To answer, Garnish builds a small map for that one food from its own conversions, both ways, plus the standard links of the two units in question, then looks for the shortest route. With "1 cup = 125 g" on plain flour:

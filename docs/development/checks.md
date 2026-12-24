@@ -95,14 +95,22 @@ Limits, error messages and where each stage lives in the code are in [reference 
 
 [Walkthrough](../understanding/restyle.md)
 
-Two boundaries matter. The model must never be handed an amount, unit or food to rewrite, and the save must refuse a layout that doesn't place every line once. Those two together are why a restyle can't change a quantity ([A recipe keeps what its author said](../design/principles.md)). Unattended rewrites, from the connector, are saved only if they pass the check ([The household decides](../design/principles.md)).
+Two boundaries matter. The model must never have a box to rewrite an ingredient line's amount, unit or food in, and the save must refuse a layout that doesn't place every line once. Those two together are why a restyle can't change a quantity ([A recipe keeps what its author said](../design/principles.md)). A restyle nobody looks at, from the connector, is saved only if it passes the check ([The household decides](../design/principles.md)).
 
-- `test/domain/recipes/style/`: the check, rule by rule (`restyleCheck.test.ts`, `conservation.test.ts`, `readability.test.ts`).
+A third holds the form itself: a step has its words or its actions, never both. Every write of a step goes through `insertStep` (`src/db/models/recipe/steps.ts`). A new writer that skips it, or that sends a form step's words changed by so much as a space it didn't mean, costs the step its form. [What a change has to know](../design/recipes.md#what-a-change-has-to-know) has the reasons.
+
+- `test/domain/recipes/form/`: the print, `tidy` and **Start ahead**, over four real recipes' forms in `fixtures/`. A change to the look starts here.
+- `test/domain/recipes/recipe/recipe.test.ts` and `test/domain/recipes/draft/actions.test.ts`: when words win over a form, and editing a form.
+- `test/domain/recipes/style/`: the check, rule by rule (`restyleCheck.test.ts`, `conservation.test.ts`, `readability.test.ts`). `test/server/ai/restyleReplies.test.ts` runs it over two stand-in models' answers, so a rule changed for one case is seen against a whole recipe.
 - `test/server/ai/restyle.test.ts`: the prompt, revisions, the save and the restore, against a real database with a fake model.
 - `test/db/recipes.test.ts`: the repository's restyle and restore, including the refusal and which steps keep their photos.
 - `test/server/import/fromUrl.test.ts`: an assistant's import styled in the background, a flagged rewrite not saved, and a save made meanwhile winning.
+- `test/server/mcp/refill.test.ts`: an assistant's reworded step saved in its words, then the form filled again.
+- `test/domain/recipes/pages/RecipePage.form.test.tsx`: the page and the editor's preview drawing a form. `e2e/recipe-form.spec.ts` and `e2e/style.spec.ts` do it in a browser, the second from an import with a fake model to Restore.
 
-The check is in `src/domain/recipes/style/`, the pass and its server functions in `src/server/ai/restyle.ts` and `restylePrompt.ts`, the background pass for an assistant's import in `src/server/ai/houseStyle.ts`, the write in `src/db/models/recipe/record.ts`, and the Style page in `src/domain/recipes/components/style/`. The seeded statements are `src/db/seed/style.ts`.
+No test shows that a real model fills the form well, and the household's provider hasn't been tried ([what was tried](../design/recipes.md#what-was-tried)).
+
+The form and its print are in `src/domain/recipes/form/`, the check in `src/domain/recipes/style/` and `restyle/`, the pass and its server functions in `src/server/ai/restyle.ts` and `restylePrompt.ts`, the connector's background pass in `src/server/ai/houseStyle.ts`, the write in `src/db/models/recipe/record.ts`, the Style page in `src/domain/recipes/components/style/`, and the editor of a form in `src/domain/recipes/components/form/`.
 
 ## AI
 
@@ -110,7 +118,7 @@ The check is in `src/domain/recipes/style/`, the pass and its server functions i
 
 - Prompts, answer schemas and checks are pure functions in the domain (`src/domain/recipes/import/`, `src/domain/recipes/style/`, `src/domain/recipes/cooking/`). `src/server/ai/` is where a question is asked, through one `AiClient` (`client.ts`). A use never learns the provider, so a new provider is one file in `src/server/ai/provider/` that touches no use. [Adding an AI use](local.md#adding-an-ai-use) has the steps.
 - A use must work with no model, and every answer must be checked before it is used ([Rules first, models second](../design/principles.md)). Anything that writes a model's answer with nobody looking must pass a check first ([The household decides](../design/principles.md)). For the connector, `test/server/import/fromUrl.test.ts` holds both: it fails if a page is saved with no model and no recipe data, if a rewrite that loses a fact is saved, or if a rewrite replaces a save made while it ran. The screens' review is the check elsewhere, and no single test covers every use.
-- Tests never call a model ([Test where the failure would show](../design/principles.md)). `fakeAi` and `useChosenModels` in `test/helpers/ai.ts` stand in for one. `vitest.env.ts` deletes the AI variables before the tests run, so a developer's `.env` can't give a test a real provider, and the e2e server starts with `AI_PROVIDER` empty. The providers are tested through injected ports in `test/server/ai/provider/`, and each use in `test/server/ai/`.
+- Tests never call a model ([Test where the failure would show](../design/principles.md)). `fakeAi` and `useChosenModels` in `test/helpers/ai.ts` stand in for one. `vitest.env.ts` deletes the AI variables before the tests run, so a developer's `.env` can't give a test a real provider, and the e2e server starts with `AI_PROVIDER` empty. A second e2e server has one, a fake the spec serves itself ([Testing › E2E](testing.md#e2e)). The providers are tested through injected ports in `test/server/ai/provider/`, and each use in `test/server/ai/`.
 - Whether a prompt works on real models is a separate question, answered by the labs against the live database, read-only. `bun run restyle` tries the house style on one or more models ([Trying the AI on real recipes](local.md#trying-the-ai-on-real-recipes)).
 
 Names, timeouts and what each question carries are in the [AI reference](../reference/ai.md). Setting up a provider is [Turn on AI](../guides/turn-on-ai.md).
@@ -121,7 +129,7 @@ Names, timeouts and what each question carries are in the [AI reference](../refe
 
 The connector must stay stateless: each request builds its server from the token's scopes, and nothing but the database outlives it. Only `/.well-known/oauth-*`, `/api/oauth/*` and `/api/mcp` are meant to face the internet, so a new route under them is public too ([One household, one door](../design/principles.md)). Nothing in it may be particular to one assistant: no "Claude" in a tool, the instructions or a file name. A model writes names and ingredient lines, never an id it didn't read.
 
-The OAuth server is plain functions over injected ports (its addresses for a request, the repository, the clock and the document fetch), so `test/server/mcp/oauth/server.test.ts` runs the whole flow with a fake clock and no HTTP server. It fails if a token works at another address, if an unticked scope is granted, if **Allow** doesn't spend the pairing code, or if a spent refresh token still works after 30 seconds. `test/server/mcp/connect.test.ts` connects a real MCP client from a bare 401 and expects exactly 20 tools for a full grant, and `test/server/mcp/endpoint.test.ts` checks that a read-only grant doesn't see `create_recipe` or `delete_recipe`, and what each tool does.
+The OAuth server is plain functions over injected ports (its addresses for a request, the repository, the clock and the document fetch), so `test/server/mcp/oauth/server.test.ts` runs the whole flow with a fake clock and no HTTP server. It fails if a token works at another address, if an unticked scope is granted, if **Allow** doesn't spend the pairing code, or if a spent refresh token still works after 30 seconds. `test/server/mcp/connect.test.ts` connects a real MCP client from a bare 401 and expects exactly 19 tools for a full grant, and `test/server/mcp/endpoint.test.ts` checks that a read-only grant doesn't see `create_recipe` or `delete_recipe`, and what each tool does.
 
 Some rules have no test. Nothing checks that the server keeps no session between requests, or that the consent page starts with the requested boxes ticked. Nothing can check what the tunnel forwards.
 

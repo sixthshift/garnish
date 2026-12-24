@@ -8,15 +8,15 @@ Exporting one recipe is a different thing. An export is a readable copy of a sin
 
 ## What goes into the file?
 
-Everything the household made: recipes with their photos and step photos, foods, units, aisles and tags, the cook log and its photos, the meal plan, the shopping list, the notebook, the house style, the planner's rules and the models chosen in Settings › AI.
+Everything the household made: recipes with their photos and step photos, foods, units, aisles and tags, the cook log and its photos, the meal plan, the shopping list, the notebook and the planner's rules. A recipe goes in whole, a step in the house style with its lines, heats, times and notes, and the recipe's equipment and keeping with it.
 
 Every row keeps the id the database gave it, and everything that refers to another row refers to it by that id. That is how a restore puts every link back exactly. The Anzac biscuits' photo, the cook logged against them and Saturday's plan entry for them all point at the recipe again afterwards. Values Garnish can work out again aren't stored. A recipe's last-made date isn't in the file; the restore works it out from the cook log.
 
 If a photo's file has gone missing from the server, the backup records no photo for that row, lists it in `missing-images.txt` inside the zip, and Settings shows a warning. The backup is still a whole backup of everything else.
 
-Some things stay out because they belong to the server or to a device rather than to the household. A restore leaves most of them alone: connected assistants, phones with timer alerts on, Diagnostics and the **Plan automatically** setting all stay as they were. Two are emptied instead. A cook in progress and a suggested week not yet added are dropped, because each refers to recipes that the restore may have removed or changed. A restyled recipe is backed up with its current steps only, so after a restore it has no original to offer back. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
+Some things stay out because they belong to the server or to a device rather than to the household. A restore leaves most of them alone: connected assistants, the models chosen in Settings › AI, phones with timer alerts on, Diagnostics and the **Plan automatically** setting all stay as they were. Two are emptied instead. A cook in progress and a suggested week not yet added are dropped, because each refers to recipes that the restore may have removed or changed. A restyled recipe is backed up with its steps as they stand, not the author's version kept beside them, so after a restore it has no original to offer back. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
 
-The file describes recipes, foods and plans rather than the database's tables, so a backup taken before an update still restores after it. Something added to the format since an older backup was made restores empty. Garnish refuses a backup made by a newer version than its own, and says so.
+The file describes recipes, foods and plans rather than the database's tables, so a backup taken before an update still restores after it. Something added to the format since an older backup was made restores empty. Something Garnish no longer has is left behind: an older backup may hold the household's house style statements, and the confirm sheet says they are not restored because the house style is now built in. Recipes in such a backup restore as they were, with every step in words. Garnish refuses a backup made by a newer version than its own, and says so.
 
 ## What happens when you choose a file?
 
@@ -66,9 +66,9 @@ Restoring one of these backups also rewinds everything else to that moment. The 
 
 An export is a copy for reading or sharing elsewhere. The recipe's ⋯ menu offers JSON and Cooklang. Neither is a restore format, and the household's way back is a backup.
 
-The JSON export is the recipe as the editor saves it. Each ingredient carries its whole unit and food, so the file stands on its own. The photo appears as the address that serves it, not the image itself.
+The JSON export is the recipe as the editor saves it. Each ingredient carries its whole unit and food, so the file stands on its own. A step in the house style is there as its boxes, with no sentences beside them, so this isn't the copy to read. Use the Cooklang file for that. The photo appears as the address that serves it, not the image itself.
 
-The Cooklang file is the smaller copy. Garnish borrows ideas from Cooklang but doesn't store recipes in its format, so this is a way out, not a way in. Cooklang writes each ingredient inside the step that uses it, so Garnish writes it where the step names its food. An ingredient's preparation note, its alternatives, the photo, rating, favourite, facets and yield have nowhere to go and are left out. Use the JSON when the whole recipe matters. The [reference](../reference/backup.md#export) lists exactly what each format writes.
+The Cooklang file is the smaller copy. Garnish borrows ideas from Cooklang but doesn't store recipes in its format, so this is a way out, not a way in. Cooklang writes each ingredient inside the step that uses it, so Garnish writes it where the step names its food. A step in the house style becomes sentences, with its warnings and notes on lines of their own after it. An ingredient's preparation note, its alternatives, the photo, rating, favourite, facets and yield have nowhere to go and are left out. Use the JSON when the whole recipe matters. The [reference](../reference/backup.md#export) lists exactly what each format writes.
 
 Bringing recipes in from Mealie or Tandoor is an [import](import.md), which adds and never removes.
 

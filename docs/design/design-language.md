@@ -17,7 +17,7 @@ Base holds chrome, elevated holds data. The test: remove it, and if the page sti
 | Chrome (base) | Data (elevated) |
 |---|---|
 | Page title, section labels, row counts | Ingredient list, step cards, notes |
-| Search box, filter chips, sort and view toggles | Reference tables, style statements, aisles |
+| Search box, filter chips, sort and view toggles | Reference tables, aisles |
 | Nav, week arrows, scale stepper | The plan's week, import source options, the editor's fields |
 
 
@@ -59,7 +59,7 @@ The recipe page while cooked from is fullscreen and draws its own header line.
 - A switch between views of one thing is quieter: a tinted track with the chosen side raised on it (`Segmented`, `src/components/ui/`). It is the shopping list by aisle, meal or day, the library's contents or A to Z, the recipes as a grid or a list, a recipe's ingredients or method, the theme, and the design system's `Tabs`. A solid block there outweighed the content it switched.
 - Danger for the confirmation step, not for the affordance that opens it. A red delete glyph on every row of an eight-row list makes delete the loudest thing on the page, so row removal is `intent="neutral"`. An affordance that destroys saved data at once and cannot be undone asks first (Clear ticked, a cook-log entry's Delete). One that only touches a draft, or whose result is redone in a tap or two (a step in the editor, a plan entry, a shopping line), is neutral and asks nothing. A red item *inside* a ⋯ menu is fine only when it then opens a confirm: the menu already hid it behind one press. Red is otherwise the confirm's alone.
 - Warm earth neutrals carry all other hierarchy.
-- Two illustrations, one exception: the pot an import simmers in while it waits (`SimmerPot`) and the card a restyle rewrites line by line (`PenCard`) are drawn, not chrome. The pot's flames, their glow, a carrot's coin and a sparkle or two on each are amber. Nothing else takes amber but a warning.
+- Two illustrations, one exception: the pot an import simmers in while it waits (`SimmerPot`) and the card written line by line while a restyle runs (`PenCard`) are drawn, not chrome. The pot's flames, their glow, a carrot's coin and a sparkle or two on each are amber. Nothing else takes amber but a warning.
 - The Library's drawings are one set and take no amber. The engraver's line is in the theme's subtle ink, with the theme's neutral steps under it, deeper the longer a cut cooks, and the engraving's numbers keyed beside it in the app's type. The entry being read is brand subtle, as genuine state, the one colour in them. Why they are traced rather than drawn in code is in [The library › Why the drawings are traced](library.md#why-the-drawings-are-traced).
 
 When two axes could say the same thing, use the quieter one: typography and whitespace before depth, depth before colour.

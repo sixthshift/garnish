@@ -92,7 +92,7 @@ Check is the recipe editor itself, opened on the import. Each ingredient line is
 - A line with no food read from it is listed as kept as written.
 - A new food or unit is only a name in the draft until Save, so a cancelled import leaves nothing behind.
 
-Check also warns, without blocking, when a recipe from the same address is already here. It fetches the page's picture through the server, and the readable text sits beside the editor on a desktop. With a model, **Continue** goes to **Style**, where the method is rewritten in the house style and where Save is ([House style and restyle](restyle.md)). Without a model, Check has the Save button.
+Check also warns, without blocking, when a recipe from the same address is already here. It fetches the page's picture through the server, and the readable text sits beside the editor on a desktop. With a model, **Continue** goes to **Style**, where the method is put in the house style and where Save is ([House style and restyle](restyle.md)). Without a model, Check has the Save button.
 
 ### A line that came in wrong
 
@@ -118,7 +118,7 @@ If the pasted text is a page's HTML (someone used view-source on a site that blo
 
 ### An assistant, through the MCP connector
 
-`import_recipe` runs the screen's sequence up to Check: the fetch, the browser, the rules, the page's own groups, the model's sort and the model's description. Layers the assistant sends with the address replace the model's. Then, with nobody to answer Check's questions, it saves. No unit is ever made, and a food is made only for a line that reads plainly ([how that is decided](ingredients.md#what-if-a-word-isnt-a-unit-or-a-food)). Anything else is kept as its own text. A page imported before, from the same address, is not saved again. The lines Garnish couldn't tie to a food go back to the assistant to settle, and Garnish then rewrites the method in the house style in the background. That rewrite is written without anyone looking, if it passes the same facts check the Style page uses. A page with only a stub isn't saved without a model. With a model, the model reads the page's text and that reading is saved, with no anchor to check it against. [The MCP connector](mcp.md) covers the connector.
+`import_recipe` runs the screen's sequence up to Check: the fetch, the browser, the rules, the page's own groups, the model's sort and the model's description. Layers the assistant sends with the address replace the model's. Then, with nobody to answer Check's questions, it saves. No unit is ever made, and a food is made only for a line that reads plainly ([how that is decided](ingredients.md#what-if-a-word-isnt-a-unit-or-a-food)). Anything else is kept as its own text. A page imported before, from the same address, is not saved again. The lines Garnish couldn't tie to a food go back to the assistant to settle, and Garnish then puts the method in the house style in the background. That is saved without anyone looking, if it passes the same facts check the Style page uses. A page with only a stub isn't saved without a model. With a model, the model reads the page's text and that reading is saved, with no anchor to check it against. [The MCP connector](mcp.md) covers the connector.
 
 ## Can an import reach the household's own network?
 

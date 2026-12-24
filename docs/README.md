@@ -45,7 +45,7 @@ Then [find your way around](guides/kitchen.md): every everyday task, and where t
 
 ## Add AI or an assistant
 
-[Turn on AI](guides/turn-on-ai.md) to sort imported recipes, rewrite methods in your house style and ask questions while you cook. [Connect an assistant](guides/connect-an-assistant.md) such as Claude to read and change your recipes, plan and list. An assistant on the web or a phone needs a tunnel that puts the connector, and only the connector, on the internet. It is the one part of Garnish that faces the internet.
+[Turn on AI](guides/turn-on-ai.md) to sort imported recipes, put methods in your house style and ask questions while you cook. [Connect an assistant](guides/connect-an-assistant.md) such as Claude to read and change your recipes, plan and list. An assistant on the web or a phone needs a tunnel that puts the connector, and only the connector, on the internet. It is the one part of Garnish that faces the internet.
 
 ## Why does Garnish do that?
 

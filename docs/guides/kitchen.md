@@ -29,6 +29,8 @@ On a computer, the same places run along the top, with Settings at the end. Pres
 | Learn a technique | **Library** | Sixteen chapters you can read as lessons. A lesson's practice recipe can be added with **Save to my recipes**. |
 | Keep a dish off a night | **Settings › Planner › Your week**, then press the day | **Kind of night** keeps off a recipe marked for the other kind: set the night to **A weeknight** and mark the dish **Weekend** in its editor. **Asks for** lets on only recipes that say they belong there (Friday is fish). **Plan a dinner** turned off leaves the night alone. To see which rule put a dish on a night, press that night in **Plan the week** to open its breakdown. |
 | Change a saved recipe | The pencil on the recipe | **Fix a line** in the ⋯ menu corrects one ingredient or step without opening the whole editor. |
+| Make a recipe's method read like the others | **Restyle steps** in the recipe's ⋯ menu, with [AI set up](turn-on-ai.md) | Each step becomes a short list, one thing to do a line, with warnings and tips under them. You see both versions and choose. **Restore original steps** goes back ([how it works](../understanding/restyle.md)). |
+| Note how long a dish keeps, or the gear it needs | The pencil on the recipe, then **Add keeping** or **Add equipment** in **Method** | They show as **Keeping** after the last step and **You'll need** above the first. |
 | Copy, share or print a recipe | The recipe's ⋯ menu | **Duplicate**, **Copy link**, **Copy ingredients**, **Copy as Cooklang**, **Download JSON**, **Download Cooklang** and **Print**. A downloaded copy is yours to keep. Editing it doesn't change the recipe in Garnish. |
 | Delete a recipe | **Delete** in the recipe's ⋯ menu | It can't be undone, except by [restoring a backup](backup.md#restore), which also puts everything else back as it was then. |
 
@@ -37,7 +39,7 @@ On a computer, the same places run along the top, with Settings at the end. Pres
 | Group | What's there |
 |---|---|
 | Library | **Foods**, **Units**, **Aisles** and **Tags**: the words Garnish matches ingredient lines against, and the aisle each food is shopped from. |
-| Cooking | **Style**, the house style a model follows when it rewrites a method. **Planner**, the rules that plan the week. |
+| Cooking | **Planner**, the rules that plan the week. |
 | Data | **Backup**, to download or restore the whole household. **AI**, which stays off until the server is [given a provider](../reference/configuration.md#ai). **MCP**, the pairing code and the list of connected assistants; see [Connect an assistant](connect-an-assistant.md). |
 | App | **Appearance**. **Alerts**, timer alerts for this device. **Diagnostics**, what has gone wrong lately ([troubleshooting](maintenance.md)). |
 
