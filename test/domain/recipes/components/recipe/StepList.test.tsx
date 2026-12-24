@@ -41,7 +41,15 @@ const ingredient = (quantity: number | null, f: Food): Ingredient => ({
   alternatives: [],
 });
 
-const step = (text: string, ingredientIds: string[] = [], id = STEP_ID): Step => ({ id, text, title: "", summary: "", ingredientIds, image: null });
+const step = (text: string, ingredientIds: string[] = [], id = STEP_ID): Step => ({
+  id,
+  text,
+  title: "",
+  summary: "",
+  ingredientIds,
+  image: null,
+  actions: null,
+});
 
 function withStorage(storage: StorageLike) {
   (globalThis as { window?: unknown }).window = { sessionStorage: storage };

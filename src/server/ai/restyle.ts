@@ -65,7 +65,7 @@ export function authorOriginal(
       placed.add(rowId);
       return [{ ...row, note: entry.notes[i] ?? row.note }];
     }),
-    steps: entry.steps.map((step) => ({ ...step, ingredientIds: [], image: null })),
+    steps: entry.steps.map((step) => ({ ...step, actions: step.actions ?? null, ingredientIds: [], image: null })),
   }));
   const added = current.filter((row) => row.id === undefined || !placed.has(row.id));
   parts[parts.length - 1]!.ingredients.push(...added);

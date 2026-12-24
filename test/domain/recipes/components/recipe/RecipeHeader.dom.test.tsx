@@ -19,6 +19,8 @@ const unrated: Recipe = {
   lastMade: null,
   favourite: false,
   facets: noFacets(),
+  equipment: [],
+  keeping: [],
   recipeServings: 4,
   recipeYieldQuantity: 0,
   yieldUnit: null,

@@ -46,7 +46,15 @@ const ingredient = (quantity: number | null, f: Food): Ingredient => ({
   alternatives: [],
 });
 
-const step = (text: string, ingredientIds: string[] = [], id = STEP_ID): Step => ({ id, text, title: "", summary: "", ingredientIds, image: null });
+const step = (text: string, ingredientIds: string[] = [], id = STEP_ID): Step => ({
+  id,
+  text,
+  title: "",
+  summary: "",
+  ingredientIds,
+  image: null,
+  actions: null,
+});
 
 /** An in-memory sessionStorage, so the tick hooks read what a test seeds. */
 function withStorage(storage: StorageLike) {
@@ -248,6 +256,8 @@ describe("StepCard's quick-edit menu (M29.4)", () => {
     lastMade: null,
     favourite: false,
     facets: noFacets(),
+    equipment: [],
+    keeping: [],
     recipeServings: 4,
     recipeYieldQuantity: 0,
     yieldUnit: null,
@@ -301,6 +311,7 @@ describe("the label and the supporting line", () => {
     summary,
     ingredientIds: [],
     image: null,
+    actions: null,
   });
 
   test("a step with a label reads it before its text", () => {

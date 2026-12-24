@@ -27,6 +27,7 @@ import {
   moveNote,
   moveStep,
   newStep,
+  previewRecipe,
   type RecipeDraft,
   removePart,
   removeStep,
@@ -45,10 +46,13 @@ import {
   updateNote,
   updateStep,
   validateDraft,
+  withStepReplaced,
   withSteps,
 } from "../../../../../src/domain/recipes/draft";
+import { printStep } from "../../../../../src/domain/recipes/form";
 import { paragraphs } from "../../../../../src/domain/recipes/ingredient";
 import { callServerFn, useTempDataDir } from "../../../../helpers/server";
+import { action } from "../../form/fixtures";
 
 useTempDataDir();
 
@@ -566,6 +570,40 @@ describe("splitAllSteps, mergeAllSteps and canSplitAll (M21.2)", () => {
   test("merge all drops blank steps rather than leaving blank lines", () => {
     const draft = withSteps(emptyDraft(), 0, [newStep("Mix."), newStep("  "), newStep("Bake.")]);
     expect(mergeAllSteps(draft, 0).parts[0]!.steps[0]!.text).toBe("Mix.\n\nBake.");
+  });
+});
+
+describe("a step with a form (M57.2)", () => {
+  const actions = [action({ say: "Mix the dough" }), action({ say: "Rest", time: "1 hour", notes: [{ kind: "tip", text: "Longer is fine" }] })];
+  const formed = { ...newStep(), title: "Mix", ...printStep(actions), actions };
+  const draft = (...steps: RecipeDraft["parts"][number]["steps"]) => withSteps({ ...emptyDraft(), name: "Dough" }, 0, steps);
+  const actionsOf = (next: RecipeDraft) => next.parts[0]!.steps.map((step) => step.actions ?? null);
+
+  test("keeps it through a move, a link and an edit put back, for the save to judge", () => {
+    const start = draft(formed, newStep("Bake."));
+    expect(actionsOf(moveStep(start, 0, 0, 1))).toEqual([null, actions]);
+    const edited = updateStep(start, 0, 0, "Mix it.");
+    expect(previewRecipe(edited).parts[0]!.steps[0]).toMatchObject({ text: "Mix it.", actions: null });
+    expect(previewRecipe(updateStep(edited, 0, 0, formed.text)).parts[0]!.steps[0]).toMatchObject({ ...printStep(actions), actions });
+  });
+
+  test("emptied of its words it loses the form, so the save does not bring the words back", () => {
+    const plain = [action({ say: "Mix the dough" })];
+    const start = draft({ ...newStep(), ...printStep(plain), actions: plain });
+    expect(previewRecipe(updateStep(start, 0, 0, "")).parts[0]!.steps[0]).toMatchObject({ text: "", actions: null });
+
+    const recipe = previewRecipe(draft(formed));
+    const part = recipe.parts[0]!.id;
+    expect(actionsOf(withStepReplaced(recipe, part, formed.id!, { title: "Mix", text: "", summary: "" }))).toEqual([null]);
+    expect(actionsOf(withStepReplaced(recipe, part, formed.id!, { title: "Mix it", text: formed.text, summary: formed.summary }))).toEqual([actions]);
+  });
+
+  test("split or merged, the pieces have none: the words stand", () => {
+    const long = { ...formed, text: "Mix.\n\nRest." };
+    expect(actionsOf(splitStepByParagraph(draft(long), 0, 0))).toEqual([null, null]);
+    expect(actionsOf(splitAllSteps(draft(long, formed), 0))).toEqual([null, null, actions]);
+    expect(actionsOf(mergeStepWithNext(draft(formed, newStep("Bake.")), 0, 0))).toEqual([null]);
+    expect(actionsOf(mergeAllSteps(draft(formed, newStep("Bake.")), 0))).toEqual([null]);
   });
 });
 

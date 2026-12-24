@@ -4,6 +4,7 @@ import { asc, count, eq, isNotNull, max, sql } from "drizzle-orm";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { Backup, BackupCounts, BackupRecipe } from "../../../app/features/settings/model/backup";
 import { backupFileName, type ImageKind, imageFileOf, imagePath } from "../../../app/features/settings/model/backup";
+import { printedWords } from "../../../domain/recipes/recipe";
 import { lazy } from "../../../lib/lazy";
 import { uniqueBackupPath } from "../../../server/core/backups";
 import { getDb } from "../../../server/core/db";
@@ -18,6 +19,7 @@ import { planRule, planSuggestion } from "../planner/schema";
 import { insertAlternatives, readAlternatives } from "../recipe/alternatives";
 import { selectFacets, writeFacets } from "../recipe/facets";
 import { alternative, alternativeItem, ingredient, part, recipe, recipeFacet, recipeNote, recipeTag, step, stepIngredient } from "../recipe/schema";
+import { insertStep } from "../recipe/steps";
 import { shoppingItem, shoppingItemSource } from "../shopping/schema";
 import { styleRule } from "../style/schema";
 import { tag } from "../tag/schema";
@@ -66,7 +68,7 @@ export function backupRepository(db: Database) {
     );
     const parts = groupBy(dz.select().from(part).orderBy(asc(part.position)).all(), (row) => row.recipeId);
     const ingredients = groupBy(dz.select().from(ingredient).orderBy(asc(ingredient.position)).all(), (row) => row.partId);
-    const steps = groupBy(dz.select().from(step).orderBy(asc(step.position)).all(), (row) => row.partId);
+    const steps = groupBy(dz.select().from(step).orderBy(asc(step.position)).all().map(printedWords), (row) => row.partId);
     const links = groupBy(dz.select().from(stepIngredient).orderBy(asc(stepIngredient.position)).all(), (row) => row.stepId);
     const alternatives = readAlternatives(
       dz,
@@ -82,6 +84,8 @@ export function backupRepository(db: Database) {
       rating: row.rating,
       favourite: row.favourite,
       facets: selectFacets(dz, row.id),
+      equipment: row.equipment,
+      keeping: row.keeping,
       recipeServings: row.servings,
       recipeYieldQuantity: row.yieldQuantity,
       yieldUnitId: row.yieldUnitId,
@@ -112,6 +116,7 @@ export function backupRepository(db: Database) {
           summary: s.summary,
           ingredientIds: (links.get(s.id) ?? []).map((link) => link.ingredientId),
           image: imagePath("step", s.image),
+          actions: s.actions,
         })),
       })),
       createdAt: row.createdAt,
@@ -395,6 +400,8 @@ export function backupRepository(db: Database) {
               prepMinutes: r.prepTime,
               cookMinutes: r.performTime,
               sourceUrl: r.sourceUrl,
+              equipment: r.equipment,
+              keeping: r.keeping,
               createdAt: r.createdAt,
               updatedAt: r.updatedAt,
             })
@@ -416,11 +423,14 @@ export function backupRepository(db: Database) {
               insertAlternatives(tx, i.id, alternatives);
             });
           });
+          const rows = new Set(r.parts.flatMap((p) => p.ingredients.map((i) => i.id)));
           r.parts.forEach((p) => {
             p.steps.forEach(({ ingredientIds, image, ...s }, position) => {
-              tx.insert(step)
-                .values({ ...s, image: fileOf("step", image), partId: p.id, position })
-                .run();
+              // The words beside a step's actions are the print of the garnish that took the
+              // backup. They are left behind rather than compared: a printer changed since
+              // would read them as an edit, and the restore would lose the form.
+              const words = s.actions?.length ? { text: "", summary: "" } : {};
+              insertStep(tx, { ...s, ...words, image: fileOf("step", image), partId: p.id, position }, rows);
               ingredientIds.forEach((ingredientId, linkPosition) => {
                 tx.insert(stepIngredient).values({ stepId: s.id, ingredientId, position: linkPosition }).run();
               });

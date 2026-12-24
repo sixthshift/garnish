@@ -320,6 +320,8 @@ export function documentFromMcp(
         summary: "summary" in fields && fields.summary !== undefined ? fields.summary : (before?.summary ?? ""),
         ingredientIds: unchanged ? before.ingredientIds.filter((id) => kept.has(id)) : [],
         image: before?.image ?? null,
+        // Kept or dropped by the save, which compares them with the words sent (`storedWords`).
+        actions: before?.actions ?? null,
       };
     });
     return {
@@ -348,6 +350,8 @@ export function documentFromMcp(
     sourceUrl: input.sourceUrl !== undefined ? input.sourceUrl : (current?.sourceUrl ?? null),
     favourite: pick("favourite", current?.favourite ?? false),
     facets: facetsFrom(input.facets, current?.facets ?? noFacets()),
+    equipment: current?.equipment ?? [],
+    keeping: current?.keeping ?? [],
     tags: input.tags !== undefined ? tagsFromNames(input.tags, vocabulary.tags) : (current?.tags ?? []),
     notes: input.notes !== undefined ? input.notes.map((note) => ({ id: note.id, title: note.title, text: note.text })) : (current?.notes ?? []),
     parts: input.parts !== undefined ? partsFrom(input.parts) : (current?.parts ?? []),

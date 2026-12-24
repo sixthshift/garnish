@@ -73,6 +73,8 @@ function recipeWith(parts: Part[], recipeServings = 4): Recipe {
     sourceUrl: null,
     favourite: false,
     facets: noFacets(),
+    equipment: [],
+    keeping: [],
     notes: [],
     tags: [],
     parts,

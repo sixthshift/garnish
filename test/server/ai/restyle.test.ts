@@ -230,7 +230,7 @@ describe("the prompt", () => {
             alternatives: [],
           },
         ],
-        steps: [{ id: "s", text: "Melt.", title: "", summary: "", ingredientIds: [], image: null }],
+        steps: [{ id: "s", text: "Melt.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
       },
     ]);
     expect(lines).toEqual([{ name: "", ingredients: ["125 butter (food: butter)", "a pinch of salt"], steps: [{ title: "", text: "Melt.", summary: "" }] }]);
@@ -259,7 +259,7 @@ describe("placing the lines", () => {
       fixed: false,
       alternatives: [],
     })),
-    steps: texts.map((text) => ({ id: text, text, title: "", summary: "", ingredientIds: [], image: null })),
+    steps: texts.map((text) => ({ id: text, text, title: "", summary: "", ingredientIds: [], image: null, actions: null })),
   });
   // Rows by place: the body holds 0 and 1, Sauce 2, Topping none.
   const body = part("", ["", "sifted"]);

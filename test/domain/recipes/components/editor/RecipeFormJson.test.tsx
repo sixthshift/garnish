@@ -2,7 +2,9 @@
 // textarea, and bad text comes back as a message rather than a draft.
 import { describe, expect, test } from "vitest";
 import { draftFromInput, draftFromJson, draftFromRecipe, draftToJson, emptyDraft, type RecipeDraft } from "../../../../../src/domain/recipes/draft";
+import { printStep } from "../../../../../src/domain/recipes/form";
 import { noFacets, type Recipe, recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
+import { action } from "../../form/fixtures";
 
 const gram = {
   id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
@@ -26,6 +28,8 @@ const stored: Recipe = {
   lastMade: null,
   favourite: true,
   facets: noFacets(),
+  equipment: [],
+  keeping: [],
   recipeServings: 4,
   recipeYieldQuantity: 1,
   yieldUnit: gram,
@@ -52,13 +56,13 @@ const stored: Recipe = {
           alternatives: [],
         },
       ],
-      steps: [{ id: "55555555-5555-4555-8555-555555555555", text: "Rub in.", title: "", summary: "", ingredientIds: [], image: null }],
+      steps: [{ id: "55555555-5555-4555-8555-555555555555", text: "Rub in.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
     },
     {
       id: "77777777-7777-4777-8777-777777777777",
       name: "",
       ingredients: [],
-      steps: [{ id: "66666666-6666-4666-8666-666666666666", text: "Bake.", title: "", summary: "", ingredientIds: [], image: null }],
+      steps: [{ id: "66666666-6666-4666-8666-666666666666", text: "Bake.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
     },
   ],
   restyledAt: null,
@@ -92,6 +96,16 @@ describe("draftFromJson", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.draft).toEqual(draft);
+  });
+
+  test("carries a step's form and the recipe's gear and keeping", () => {
+    const actions = [action({ say: "Bake", heat: "180°C", time: "40 minutes" })];
+    const [pastry, body] = stored.parts;
+    const parts = [pastry!, { ...body!, steps: [{ ...body!.steps[0]!, actions, ...printStep(actions) }] }];
+    const draft = draftFromRecipe({ ...stored, equipment: ["a tart tin"], keeping: ["Three days"], parts });
+    const result = draftFromJson(draftToJson(draft));
+    expect(result).toEqual({ ok: true, draft });
+    expect(draft).toMatchObject({ equipment: ["a tart tin"], keeping: ["Three days"], parts: [{}, { steps: [{ actions }] }] });
   });
 
   test("round-trips the blank draft", () => {

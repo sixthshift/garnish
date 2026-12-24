@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MEALS, PLAN_RULE_TYPES } from "../../../../../domain/plan/planner";
+import { stepActionSchema } from "../../../../../domain/recipes/form";
 import { facetsSchema, noFacets } from "../../../../../domain/recipes/recipe";
 import { checkInSchema } from "../../../../../domain/recipes/reference";
 import { imageContentType } from "../../../../../lib/imageFile";
@@ -161,6 +162,12 @@ export const backupStepSchema = z.object({
   summary: text,
   ingredientIds: z.array(id).default([]),
   image: image("step"),
+  /**
+   * The step as a form; null for one in words, and absent from a backup made
+   * before forms. `text` and `summary` are then what it printed, there for a
+   * person reading the file and for an older garnish; a restore takes the actions.
+   */
+  actions: z.array(stepActionSchema).nullable().default(null),
 });
 
 export const backupPartSchema = z.object({
@@ -180,6 +187,9 @@ export const backupRecipeSchema = z.object({
   favourite: z.boolean().default(false),
   // Absent from a backup made before them: such a recipe has none said.
   facets: facetsSchema.default(noFacets),
+  // Absent from a backup made before them.
+  equipment: z.array(z.string()).default([]),
+  keeping: z.array(z.string()).default([]),
   recipeServings: z.number().nonnegative().default(0),
   recipeYieldQuantity: z.number().nonnegative().default(0),
   yieldUnitId: id.nullable().default(null),

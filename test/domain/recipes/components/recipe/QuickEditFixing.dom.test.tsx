@@ -18,7 +18,7 @@ import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
 
 const PART_ID = "66666666-6666-4666-8666-666666666666";
-const step = { id: "33333333-3333-4333-8333-333333333333", title: "", text: "Mix", summary: "", ingredientIds: [], image: null };
+const step = { id: "33333333-3333-4333-8333-333333333333", title: "", text: "Mix", summary: "", ingredientIds: [], image: null, actions: null };
 
 const recipe: Recipe = {
   id: "77777777-7777-4777-8777-777777777777",
@@ -30,6 +30,8 @@ const recipe: Recipe = {
   lastMade: null,
   favourite: false,
   facets: noFacets(),
+  equipment: [],
+  keeping: [],
   recipeServings: 4,
   recipeYieldQuantity: 0,
   yieldUnit: null,

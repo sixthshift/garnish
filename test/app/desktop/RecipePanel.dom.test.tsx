@@ -42,6 +42,8 @@ const tart: Recipe = {
   sourceUrl: null,
   favourite: false,
   facets: noFacets(),
+  equipment: [],
+  keeping: [],
   notes: [],
   tags: [],
   parts: [
@@ -49,7 +51,7 @@ const tart: Recipe = {
       id: "part-main",
       name: "",
       ingredients: [flour],
-      steps: [{ id: "step-1", title: "", text: "Rub the butter into the flour.", summary: "", ingredientIds: [], image: null }],
+      steps: [{ id: "step-1", title: "", text: "Rub the butter into the flour.", summary: "", ingredientIds: [], image: null, actions: null }],
     },
   ],
   restyledAt: null,

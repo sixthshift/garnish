@@ -67,7 +67,7 @@ export function authorRecipe(recipe: Recipe, kept: readonly SourcePart[] | null)
         const row = rows.get(rowId);
         return row === undefined ? [] : [{ ...row, note: entry.notes[i] ?? row.note }];
       }),
-      steps: entry.steps.map((step, s) => ({ id: `author:${p}:${s}`, ...step, ingredientIds: [], image: null })),
+      steps: entry.steps.map((step, s) => ({ id: `author:${p}:${s}`, ...step, actions: step.actions ?? null, ingredientIds: [], image: null })),
     })),
   };
 }

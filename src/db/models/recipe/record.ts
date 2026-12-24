@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
-import { type Facets, type ParsedRecipeInput, type Recipe, type SubRecipe, suggestLinks } from "../../../domain/recipes/recipe";
+import { type Facets, type ParsedRecipeInput, printedWords, type Recipe, type SubRecipe, suggestLinks } from "../../../domain/recipes/recipe";
 import { placesEveryRow } from "../../../domain/recipes/style";
 import { Conflict } from "../../../server/core/errors";
 import type { Db, Executor } from "../../connection/client";
@@ -8,8 +8,8 @@ import type { FoodRepository } from "../food/repo";
 import { food } from "../food/schema";
 import type { ReferenceReader } from "../references";
 import { writeFacets } from "./facets";
-import { ingredient, part, recipe, type SourcePart, step, stepIngredient } from "./schema";
-import { readSteps } from "./steps";
+import { ingredient, part, recipe, type SourcePart, type SourceStep, step, stepIngredient } from "./schema";
+import { insertStep, readSteps } from "./steps";
 
 /** What the repository lends a record: its handle and the document read and write it already knows how to do. */
 export type RecipeStorage = {
@@ -23,6 +23,10 @@ export type RecipeStorage = {
   recipeValues: (doc: ParsedRecipeInput) => Partial<typeof recipe.$inferInsert>;
   writeChildren: (tx: Executor, recipeId: string, doc: ParsedRecipeInput) => void;
 };
+
+/** A layout with `change` over each of its steps. Pure. */
+const withSteps = (layout: readonly SourcePart[], change: (step: SourceStep) => SourceStep): SourcePart[] =>
+  layout.map((entry) => ({ ...entry, steps: entry.steps.map(change) }));
 
 /**
  * One recipe by id, and everything done to it. Bound, not loaded: each method
@@ -66,10 +70,13 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         name,
         rows: own.map((r) => r.id),
         notes: own.map((r) => r.note),
-        steps: (steps.get(id) ?? []).map(({ title, text, summary }) => ({ title, text, summary })),
+        steps: (steps.get(id) ?? []).map(({ title, text, summary, actions }) => ({ title, text, summary, ...(actions && { actions }) })),
       };
     });
   }
+
+  /** The author's layout as `source_parts` keeps it, each step with the words it reads as; null when nothing is kept. */
+  const keptParts = (row: typeof recipe.$inferSelect | undefined): SourcePart[] | null => (row?.sourceParts ? withSteps(row.sourceParts, printedWords) : null);
 
   /**
    * Lay the recipe out as `layout`: its parts in that order under those names,
@@ -87,8 +94,8 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
    * rows cascade away, and `suggestLinks` runs over each part's new steps with
    * the whole recipe's rows — the same matcher the editor and the importer use, which is the
    * best available answer for a sentence nobody has linked by hand. A step
-   * the layout keeps word for word keeps its row instead: its id, its photo
-   * and the links it had. A step rewritten in the same place — the part
+   * the layout keeps word for word keeps its row instead: its id, its photo,
+   * its actions and the links it had. A step rewritten in the same place — the part
    * kept, its step count unchanged — keeps its id and photo with fresh links.
    * Any other step is new, and a photo on a step that went is no longer named
    * (the caller deletes the file once nothing names it).
@@ -159,7 +166,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
       const placed = siblings.length === count ? siblings[stepPosition] : undefined;
       if (placed && unused.has(placed.id)) {
         unused.delete(placed.id);
-        return { ...placed, links: null };
+        return { ...placed, actions: null, links: null };
       }
       return null;
     };
@@ -184,8 +191,9 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         const written = entry.steps[stepPosition]!;
         const kept = keptStep(partId, stepPosition, entry.steps.length, written.text);
         const stepId = kept?.id ?? s.id;
-        tx.insert(step)
-          .values({
+        insertStep(
+          tx,
+          {
             id: stepId,
             partId,
             position: stepPosition,
@@ -193,8 +201,10 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
             text: written.text,
             summary: written.summary,
             image: kept?.image ?? null,
-          })
-          .run();
+            actions: written.actions ?? kept?.actions ?? null,
+          },
+          foodByIngredient
+        );
         const links = kept?.links?.filter((ingredientId) => foodByIngredient.has(ingredientId)) ?? s.ingredientIds;
         links.forEach((ingredientId, i) => {
           tx.insert(stepIngredient).values({ stepId, ingredientId, position: i }).run();
@@ -284,7 +294,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         }
         if (current.sourceParts === null)
           tx.update(recipe)
-            .set({ sourceParts: currentLayout(before) })
+            .set({ sourceParts: withSteps(currentLayout(before), (s) => (s.actions ? { ...s, text: "", summary: "" } : s)) })
             .where(eq(recipe.id, id))
             .run();
         layOut(
@@ -303,7 +313,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      * recipe from, so a rewrite is always tried against the original.
      */
     authorParts(): SourcePart[] | null {
-      return rowById(id)?.sourceParts ?? null;
+      return keptParts(rowById(id));
     },
 
     /**
@@ -319,7 +329,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
     restore(): Recipe | null {
       const current = rowById(id);
       if (!current) return null;
-      const kept = current.sourceParts;
+      const kept = keptParts(current);
       dz.transaction((tx) => {
         if (kept !== null && kept.length > 0) {
           const before = snapshot(tx);

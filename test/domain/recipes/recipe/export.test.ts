@@ -23,6 +23,8 @@ const recipe: Recipe = {
   sourceUrl: null,
   favourite: false,
   facets: noFacets(),
+  equipment: [],
+  keeping: [],
   notes: [],
   tags: [],
   parts: [{ id: "22222222-2222-4222-8222-222222222222", name: "", ingredients: [], steps: [] }],

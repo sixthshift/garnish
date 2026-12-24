@@ -126,6 +126,8 @@ describe("toCooklang", () => {
     lastMade: null,
     favourite: false,
     facets: noFacets(),
+    equipment: [],
+    keeping: [],
     recipeServings: 4,
     recipeYieldQuantity: 0,
     yieldUnit: null,
@@ -135,7 +137,9 @@ describe("toCooklang", () => {
     sourceUrl: null,
     notes: [],
     tags: [],
-    parts: [{ id: "p1", name: "", ingredients: [], steps: [{ id: "s1", text: "Mix it.", title: "", summary: "", ingredientIds: [], image: null }] }],
+    parts: [
+      { id: "p1", name: "", ingredients: [], steps: [{ id: "s1", text: "Mix it.", title: "", summary: "", ingredientIds: [], image: null, actions: null }] },
+    ],
     restyledAt: null,
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
@@ -162,8 +166,13 @@ describe("toCooklang", () => {
     const doc: Recipe = {
       ...base,
       parts: [
-        { id: "p1", name: "Pastry", ingredients: [], steps: [{ id: "s1", text: "Rub it together.", title: "", summary: "", ingredientIds: [], image: null }] },
-        { id: "p2", name: "", ingredients: [], steps: [{ id: "s2", text: "Serve.", title: "", summary: "", ingredientIds: [], image: null }] },
+        {
+          id: "p1",
+          name: "Pastry",
+          ingredients: [],
+          steps: [{ id: "s1", text: "Rub it together.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+        },
+        { id: "p2", name: "", ingredients: [], steps: [{ id: "s2", text: "Serve.", title: "", summary: "", ingredientIds: [], image: null, actions: null }] },
       ],
     };
     expect(toCooklang(doc)).toBe(">> title: Test recipe\n>> servings: 4\n\n== Pastry ==\n\nRub it together.\n\nServe.\n");
@@ -193,7 +202,7 @@ describe("toCooklang", () => {
           id: "p1",
           name: "",
           ingredients: [],
-          steps: [{ id: "s1", text: "Mix it.", title: "Make the dough", summary: "It will be sticky.", ingredientIds: [], image: null }],
+          steps: [{ id: "s1", text: "Mix it.", title: "Make the dough", summary: "It will be sticky.", ingredientIds: [], image: null, actions: null }],
         },
       ],
     };
@@ -219,7 +228,12 @@ describe("toCooklang", () => {
       ...base,
       recipeServings: 0,
       parts: [
-        { id: "p1", name: "", ingredients: [salt, zest], steps: [{ id: "s1", text: "Mix it.", title: "", summary: "", ingredientIds: ["i2"], image: null }] },
+        {
+          id: "p1",
+          name: "",
+          ingredients: [salt, zest],
+          steps: [{ id: "s1", text: "Mix it.", title: "", summary: "", ingredientIds: ["i2"], image: null, actions: null }],
+        },
       ],
     };
     expect(toCooklang(doc)).toBe(">> title: Test recipe\n\n@salt @Zest of a lemon{}\n\nMix it.\n");

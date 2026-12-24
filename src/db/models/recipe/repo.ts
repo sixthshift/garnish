@@ -33,8 +33,8 @@ import { unitRepository } from "../unit/repo";
 import { insertAlternatives, readAlternatives, type StoredAlternative } from "./alternatives";
 import { facetClauses, facetCounts, selectFacets, writeFacets } from "./facets";
 import { type RecipeRecord, type RecipeStorage, recipeRecord } from "./record";
-import { ingredient, part, recipe, recipeNote, recipeTag, step, stepIngredient } from "./schema";
-import { readSteps } from "./steps";
+import { ingredient, part, recipe, recipeNote, recipeTag, stepIngredient } from "./schema";
+import { insertStep, readSteps } from "./steps";
 import { type SummaryRow, selectTags, summariseAll, summaryColumns } from "./summary";
 
 // =============================================================================
@@ -243,7 +243,8 @@ export function recipeRepository(db: Database) {
     const stepsByPart = new Map<string, Step[]>();
     for (const s of stepRows) {
       const list = stepsByPart.get(s.partId) ?? [];
-      list.push({ id: s.id, title: s.title, text: s.text, summary: s.summary, ingredientIds: linksByStep.get(s.id) ?? [], image: s.image });
+      const { partId: _, ...own } = s;
+      list.push({ ...own, ingredientIds: linksByStep.get(s.id) ?? [] });
       stepsByPart.set(s.partId, list);
     }
 
@@ -284,6 +285,8 @@ export function recipeRepository(db: Database) {
       sourceUrl: row.sourceUrl,
       favourite: row.favourite,
       facets: selectFacets(dz, row.id),
+      equipment: row.equipment,
+      keeping: row.keeping,
       restyledAt: row.restyledAt,
       notes,
       tags: selectTags(dz, row.id),
@@ -330,6 +333,8 @@ export function recipeRepository(db: Database) {
       cookMinutes: doc.performTime,
       sourceUrl: doc.sourceUrl,
       favourite: doc.favourite,
+      equipment: doc.equipment,
+      keeping: doc.keeping,
     };
   }
 
@@ -403,7 +408,7 @@ export function recipeRepository(db: Database) {
       const partId = partIds[position]!;
       p.steps.forEach((s, i) => {
         const stepId = s.id ?? crypto.randomUUID();
-        tx.insert(step).values({ id: stepId, partId, position: i, title: s.title, text: s.text, summary: s.summary, image: s.image }).run();
+        insertStep(tx, { ...s, id: stepId, partId, position: i }, linkable);
         const seen = new Set<string>();
         for (const ingredientId of s.ingredientIds) {
           if (!linkable.has(ingredientId) || seen.has(ingredientId)) continue;

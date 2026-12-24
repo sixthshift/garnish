@@ -15,9 +15,11 @@ import { backupRepository } from "../../../src/db/models/backup/repo";
 import { plannerRepository } from "../../../src/db/models/planner/repo";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { seed } from "../../../src/db/seed/seed";
+import { printStep } from "../../../src/domain/recipes/form";
 import { readZip, writeZip } from "../../../src/lib/zip";
 import { readBackup, restoreBackup } from "../../../src/server/backup/restore";
 import { takeBackup } from "../../../src/server/backup/take";
+import { action } from "../../domain/recipes/form/fixtures";
 import { IDS, sampleBackup } from "../../helpers/backup";
 import { PNG_BYTES } from "../../helpers/zip";
 
@@ -182,6 +184,43 @@ describe("the round trip", () => {
     const b = dataDir();
     expect((await restoreBackup(backupRepository(b.db), b.dir, await zipOf(older), LATER)).ok).toBe(true);
     expect(storedMax(b.db)).toEqual({ quantity: 200, quantityMax: null });
+  });
+
+  test("a step's form, the gear and the keeping travel, whatever the words beside the form say, and a backup from before forms restores none", async () => {
+    const images = [`images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`];
+    const zipOf = (json: unknown) =>
+      writeZip([{ name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(json)) }, ...images.map((name) => ({ name, bytes: PNG_BYTES }))]);
+    const rows = (db: Database) => ({
+      step: db.query("SELECT text, summary, actions FROM step WHERE id = ?").get(IDS.step),
+      recipe: db.query("SELECT equipment, keeping FROM recipe WHERE id = ?").get(IDS.recipe),
+    });
+
+    const actions = [
+      action({ say: "Whisk in the butter", heat: "low", uses: [{ ingredientId: IDS.ingredient, portion: "" }], notes: [{ kind: "tip", text: "Go slowly" }] }),
+    ];
+    const formed = sampleBackup();
+    // The words an older printer gave: not an edit, so the form is what is restored.
+    Object.assign(formed.recipes[0]!.parts[0]!.steps[0]!, { actions, text: "Whisk in the butter (low heat)", summary: "" });
+    const a = dataDir();
+    expect((await restoreBackup(backupRepository(a.db), a.dir, await zipOf(formed), LATER)).ok).toBe(true);
+    const stored = rows(a.db);
+    expect(stored.step).toEqual({ text: "", summary: "", actions: JSON.stringify(actions) });
+    expect(stored.recipe).toEqual({ equipment: '["a whisk"]', keeping: '["An hour, over warm water"]' });
+
+    // The file reads on its own: this printer's words beside the actions. Restored, the same rows.
+    const taken = await takeBackup(backupRepository(a.db), a.dir, LATER);
+    expect((await unpack(taken.bytes)).json.recipes[0]!.parts[0]!.steps[0]).toMatchObject({ actions, ...printStep(actions) });
+    const b = dataDir();
+    expect((await restoreBackup(backupRepository(b.db), b.dir, taken.bytes, LATER)).ok).toBe(true);
+    expect(rows(b.db)).toEqual(stored);
+
+    const older = sampleBackup() as unknown as { recipes: (Record<string, unknown> & { parts: { steps: Record<string, unknown>[] }[] })[] };
+    delete older.recipes[0]!.equipment;
+    delete older.recipes[0]!.keeping;
+    delete older.recipes[0]!.parts[0]!.steps[0]!.actions;
+    const c = dataDir();
+    expect((await restoreBackup(backupRepository(c.db), c.dir, await zipOf(older), LATER)).ok).toBe(true);
+    expect(rows(c.db)).toEqual({ step: { text: "Whisk in the butter.", summary: "", actions: null }, recipe: { equipment: "[]", keeping: "[]" } });
   });
 
   test("a food's check-in and when it was last got travel with it, and a backup from before check-ins restores on hand as never", async () => {

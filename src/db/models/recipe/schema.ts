@@ -1,12 +1,16 @@
 import { sql } from "drizzle-orm";
 import { type AnySQLiteColumn, check, index, integer, primaryKey, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import type { StepAction } from "../../../domain/recipes/form";
 import { nowUtc } from "../columns";
 import { food } from "../food/schema";
 import { tag } from "../tag/schema";
 import { unit } from "../unit/schema";
 
-/** One step's three fields, as the author wrote them or a restyle answered them. */
-export type SourceStep = { title: string; text: string; summary: string };
+/**
+ * One step's three fields, as the author wrote them or a restyle answered them.
+ * A step kept while it was a form has its actions, and '' for the words they print, as the step table does.
+ */
+export type SourceStep = { title: string; text: string; summary: string; actions?: StepAction[] | null };
 
 /** One part as `recipe.source_parts` keeps it: its name, its rows by id with a note each, and its steps. */
 export type SourcePart = { name: string; rows: string[]; notes: string[]; steps: SourceStep[] };
@@ -44,6 +48,9 @@ export const recipe = sqliteTable(
      * it, as `food.aliases` does.
      */
     sourceParts: text("source_parts", { mode: "json" }).$type<SourcePart[]>(),
+    // 054_step_actions.sql: the special gear it needs and how long it keeps, a line each.
+    equipment: text("equipment", { mode: "json" }).$type<string[]>().notNull().default([]),
+    keeping: text("keeping", { mode: "json" }).$type<string[]>().notNull().default([]),
   },
   (t) => [
     index("recipe_yield_unit_id").on(t.yieldUnitId),
@@ -196,6 +203,12 @@ export const step = sqliteTable(
     title: text("title").notNull().default(""),
     /** The step's supporting line — recovery, reassurance, why a time is a range. '' when it has none. Mealie's `RecipeStep.summary`. */
     summary: text("summary").notNull().default(""),
+    /**
+     * 054_step_actions.sql: the step as a form, NULL while it is in words. With
+     * actions, `text` and `summary` are '' and read as what they print
+     * (`readSteps`); `insertStep` is the one writer.
+     */
+    actions: text("actions", { mode: "json" }).$type<StepAction[]>(),
   },
   (t) => [unique().on(t.partId, t.position)]
 );

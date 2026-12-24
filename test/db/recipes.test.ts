@@ -3,7 +3,9 @@
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";
 import { type RecipeRepository, recipeRepository } from "../../src/db/models/recipe/repo";
+import { printStep } from "../../src/domain/recipes/form";
 import { noFacets, type RecipeInput, recipeInputSchema, recipeSchema, recipeSummarySchema } from "../../src/domain/recipes/recipe";
+import { action } from "../domain/recipes/form/fixtures";
 import { migratedDb } from "../helpers/db";
 import { restyledPart } from "../helpers/restyle";
 
@@ -266,7 +268,7 @@ test("update replaces components, steps, notes and tags in place and keeps id an
   expect(updated.parts[0]!.name).toBe("");
   expect(updated.parts[0]!.ingredients).toHaveLength(1);
   expect(updated.parts[0]!.ingredients[0]!.food!.name).toBe("Parmesan");
-  expect(updated.parts[0]!.steps).toEqual([{ id: ids.step1, text: "Grate.", title: "", summary: "", ingredientIds: [], image: null }]);
+  expect(updated.parts[0]!.steps).toEqual([{ id: ids.step1, text: "Grate.", title: "", summary: "", ingredientIds: [], image: null, actions: null }]);
   expect(updated.parts[1]!.steps.map((s) => s.text)).toEqual(["Serve.", "Eat."]);
 
   // Old children are gone from the tables, not just from the document.
@@ -303,8 +305,8 @@ test("a failing write leaves the previous recipe intact", () => {
   const bad = recipeInputSchema.parse({ ...fullDoc, description: "broken" });
   // Duplicate child id inside one document violates the primary key mid-transaction.
   bad.parts[0]!.steps = [
-    { id: ids.step1, text: "dup", title: "", summary: "", ingredientIds: [], image: null },
-    { id: ids.step1, text: "dup", title: "", summary: "", ingredientIds: [], image: null },
+    { id: ids.step1, text: "dup", title: "", summary: "", ingredientIds: [], image: null, actions: null },
+    { id: ids.step1, text: "dup", title: "", summary: "", ingredientIds: [], image: null, actions: null },
   ];
 
   expect(() => repo.ref(created.id).replace(bad)).toThrow(/UNIQUE|PRIMARY/);
@@ -1026,6 +1028,124 @@ test("a restyle keeps a step's row and photo where it kept the step: word for wo
   // And back: the restore keeps them too.
   const restored = repo.ref(created.id).restore()!;
   expect(restored.parts.map((part) => part.steps.map((step) => step.image))).toEqual([[photo(pasta!.id)], [photo(sauce!.id)], [photo(finish!.id)]]);
+});
+
+// --- The form (M57.2) ---------------------------------------------------------
+// A step with actions keeps '' for its words in the table and reads as what
+// they print; a save whose words say something else keeps the words instead.
+
+const NOWHERE = "99999999-9999-4999-8999-999999999999";
+const boil = [
+  action({ say: "Boil the spaghetti", until: "it still has bite", time: "9 minutes", uses: [{ ingredientId: ids.ing1, portion: "" }] }),
+  action({
+    say: "Drain",
+    notes: [
+      { kind: "warning", text: "The steam burns" },
+      { kind: "tip", text: "Keep a cup of the water" },
+    ],
+  }),
+];
+const melt = [action({ say: "Melt the butter", heat: "low", uses: [{ ingredientId: ids.ing3, portion: "" }] })];
+
+/** Butter Pasta with its first two steps as forms and the last in words. */
+const formDoc = (): RecipeInput => ({
+  ...fullDoc,
+  equipment: ["a large pot"],
+  keeping: ["Two days in the fridge"],
+  parts: [
+    { ...fullDoc.parts[0]!, steps: [{ id: ids.step1, title: "Boil", actions: boil, ingredientIds: [ids.ing1] }] },
+    { ...fullDoc.parts[1]!, steps: [{ id: ids.step2, actions: melt, ingredientIds: [ids.ing3] }] },
+    fullDoc.parts[2]!,
+  ],
+});
+const createForm = () => repo.create(recipeInputSchema.parse(formDoc()));
+
+/** One step as the table holds it, its JSON parsed. */
+function stepRow(id: string) {
+  const row = db.query<{ text: string; summary: string; actions: string | null }, [string]>("SELECT text, summary, actions FROM step WHERE id = ?").get(id)!;
+  return { ...row, actions: row.actions === null ? null : JSON.parse(row.actions) };
+}
+
+test("a step with actions stores no words and reads as what they print; saving what was read keeps the form", () => {
+  const created = createForm();
+
+  expect(stepRow(ids.step1)).toEqual({ text: "", summary: "", actions: boil });
+  expect(stepRow(ids.step3)).toEqual({ text: "Toss together and serve.", summary: "", actions: null });
+  const [pasta] = created.parts;
+  expect(pasta!.steps[0]).toMatchObject({ title: "Boil", actions: boil, ...printStep(boil) });
+  expect(pasta!.steps[0]!.text).toContain("- **The steam burns.**");
+  expect(pasta!.steps[0]!.summary).toBe("Keep a cup of the water.");
+  expect(created).toMatchObject({ equipment: ["a large pot"], keeping: ["Two days in the fridge"] });
+  expect(recipeSchema.parse(created)).toEqual(created);
+
+  const again = repo.ref(created.id).replace(recipeInputSchema.parse(created))!;
+  expect({ ...again, updatedAt: created.updatedAt }).toEqual(created);
+  expect(stepRow(ids.step1)).toEqual({ text: "", summary: "", actions: boil });
+});
+
+test("a step's edited words are stored and its actions go, and the other steps keep theirs", () => {
+  const created = createForm();
+  const doc = recipeInputSchema.parse(created);
+  const first = doc.parts[0]!.steps[0]!;
+  first.text = `${first.text}\n- Salt it.`;
+
+  const saved = repo.ref(created.id).replace(doc)!;
+  expect(saved.parts[0]!.steps[0]).toMatchObject({ text: first.text, summary: "Keep a cup of the water.", actions: null });
+  expect(stepRow(ids.step1)).toEqual({ text: first.text, summary: "Keep a cup of the water.", actions: null });
+  expect(saved.parts[1]!.steps[0]!.actions).toEqual(melt);
+});
+
+test("an action's use of a row the recipe does not have is dropped, as a link to one is", () => {
+  const doc = formDoc();
+  doc.parts[1]!.steps![0]!.actions = [{ ...melt[0]!, uses: [{ ingredientId: NOWHERE, portion: "" }, ...melt[0]!.uses] }];
+  const created = repo.create(recipeInputSchema.parse(doc));
+  expect(created.parts[1]!.steps[0]!.actions).toEqual(melt);
+
+  // And when the row goes later.
+  const trimmed = recipeInputSchema.parse(created);
+  trimmed.parts[1]!.ingredients = [];
+  expect(repo.ref(created.id).replace(trimmed)!.parts[1]!.steps[0]!.actions).toEqual([{ ...melt[0]!, uses: [] }]);
+});
+
+test("a restyle keeps a form it left word for word, with its photo and links; a restore puts the forms it replaced back", () => {
+  const created = createForm();
+  for (const id of [ids.step1, ids.step2]) repo.ref(created.id).setStepImage(id, `${id}.jpg`);
+  const [pasta, sauce] = created.parts.map((part) => part.steps[0]!);
+
+  const after = repo.ref(created.id).restyle([
+    {
+      ...restyledPart("Pasta", [], [0, 1]),
+      steps: [
+        { title: "Boil", text: "Fill a pot.", summary: "" },
+        { title: "Boil", text: pasta!.text, summary: pasta!.summary },
+      ],
+    },
+    restyledPart("Sauce", ["Melt the butter gently."], [2]),
+    restyledPart("", ["Toss together and serve."], []),
+  ])!;
+  // Matched on the printed words, since the column is empty: moved down a place, and still itself.
+  expect(after.parts[0]!.steps[1]).toEqual({ ...pasta!, image: `${ids.step1}.jpg` });
+  expect(after.parts[0]!.steps[0]!.actions).toBeNull();
+  // Rewritten in its place: the photo stays and the new words win.
+  expect(after.parts[1]!.steps[0]).toMatchObject({ id: ids.step2, image: `${ids.step2}.jpg`, text: "Melt the butter gently.", actions: null });
+
+  // What is kept has its words in one place too, and is read with them.
+  expect(kept()![0]!.steps[0]).toEqual({ title: "Boil", text: "", summary: "", actions: boil } as never);
+  expect(repo.ref(created.id).authorParts()![0]!.steps[0]).toMatchObject(printStep(boil));
+
+  const restored = repo.ref(created.id).restore()!;
+  expect(restored.parts[0]!.steps).toEqual([{ ...pasta!, image: `${ids.step1}.jpg` }]);
+  expect(restored.parts[1]!.steps[0]).toEqual({ ...sauce!, image: `${ids.step2}.jpg` });
+  expect(stepRow(ids.step1)).toEqual({ text: "", summary: "", actions: boil });
+});
+
+test("a part with a form, added after a restyle, keeps it through a restore", () => {
+  const created = repo.create(recipeInputSchema.parse(fullDoc));
+  const after = repo.ref(created.id).restyle(restyled)!;
+  const serve = [action({ say: "Grate over the parmesan" })];
+  repo.ref(created.id).replace(recipeInputSchema.parse({ ...after, parts: [...after.parts, { name: "To serve", steps: [{ actions: serve }] }] }));
+
+  expect(repo.ref(created.id).restore()!.parts[3]).toMatchObject({ name: "To serve", steps: [{ actions: serve, ...printStep(serve) }] });
 });
 
 // Optimistic concurrency (a save names the copy it edited) and last-made (a logged cook's alone).

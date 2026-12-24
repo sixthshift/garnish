@@ -1,8 +1,12 @@
 // Claude's recipe shape to garnish's document and back: lines parsed against the household's vocabulary.
 import { expect, test } from "vitest";
-import { recipeSchema } from "../../../src/domain/recipes/recipe";
+import { recipeRepository } from "../../../src/db/models/recipe/repo";
+import { printStep } from "../../../src/domain/recipes/form";
+import { recipeInputSchema, recipeSchema } from "../../../src/domain/recipes/recipe";
 import type { FoodRow, Unit } from "../../../src/domain/recipes/reference";
 import { createRecipeSchema, documentFromMcp, parseDocument, recipeForMcp, updateRecipeSchema } from "../../../src/server/mcp/recipeDocument";
+import { action } from "../../domain/recipes/form/fixtures";
+import { migratedDb } from "../../helpers/db";
 
 const unit = (id: string, name: string, abbreviation: string): Unit => ({
   id,
@@ -228,6 +232,39 @@ test("an update keeps what it does not send, and keeps unchanged rows whole", ()
   expect(editedPart.ingredients![0]).toBe(stored.parts[0]!.ingredients[0]);
   expect(editedPart.steps![0]).toMatchObject({ id: part!.steps[0]!.id, image: "photo.jpg", ingredientIds: [part!.ingredients[0]!.id] });
   expect(editedPart.ingredients![1]).toMatchObject({ quantity: 50, unit: { id: GRAM.id }, food: { name: "butter" } });
+});
+
+test("a step's form survives an update that leaves its text alone, and goes with one that changes it", () => {
+  const db = migratedDb();
+  const recipes = recipeRepository(db);
+  const actions = [action({ say: "Char the onions", heat: "high", notes: [{ kind: "tip", text: "Leave them be" }] })];
+  const { id } = recipes.create(
+    recipeInputSchema.parse({ name: "Onions", equipment: ["a grill pan"], keeping: ["A day"], parts: [{ steps: [{ actions }, { text: "Serve." }] }] })
+  );
+  const update = (change: (part: ReturnType<typeof recipeForMcp>["parts"][number]) => unknown) => {
+    const current = recipes.getById(id)!;
+    const sent = updateRecipeSchema.parse({ parts: [change(recipeForMcp(current).parts[0]!)] });
+    return recipes.ref(id).replace(parseDocument(documentFromMcp(sent, vocabulary, current).doc))!;
+  };
+
+  const read = recipeForMcp(recipes.getById(id)!).parts[0]!.steps[0]!;
+  expect(read).toMatchObject(printStep(actions));
+  expect(read).not.toHaveProperty("actions");
+
+  // Another step rewritten, this one sent back by its id and text alone.
+  const kept = update((part) => ({
+    id: part.id,
+    steps: [
+      { id: part.steps[0]!.id, text: part.steps[0]!.text },
+      { id: part.steps[1]!.id, text: "Serve hot." },
+    ],
+  }));
+  expect(kept.parts[0]!.steps.map((step) => step.actions)).toEqual([actions, null]);
+  expect(kept).toMatchObject({ equipment: ["a grill pan"], keeping: ["A day"] });
+
+  const changed = update((part) => ({ id: part.id, steps: [{ id: part.steps[0]!.id, text: "Char the onions until black." }] }));
+  expect(changed.parts[0]!.steps[0]).toMatchObject({ text: "Char the onions until black.", actions: null });
+  db.close();
 });
 
 test("parseDocument says what is wrong", () => {

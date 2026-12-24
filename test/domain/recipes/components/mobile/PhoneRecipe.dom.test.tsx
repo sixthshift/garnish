@@ -34,6 +34,8 @@ const recipe: Recipe = {
   sourceUrl: null,
   favourite: false,
   facets: noFacets(),
+  equipment: [],
+  keeping: [],
   notes: [],
   tags: [{ id: crypto.randomUUID(), name: "Weeknight", slug: "weeknight" }],
   parts: [
@@ -42,8 +44,8 @@ const recipe: Recipe = {
       name: "",
       ingredients: [],
       steps: [
-        { id: crypto.randomUUID(), title: "", summary: "", text: "Fry the paste.", image: null, ingredientIds: [] },
-        { id: crypto.randomUUID(), title: "", summary: "", text: "Add the stock.", image: null, ingredientIds: [] },
+        { id: crypto.randomUUID(), title: "", summary: "", text: "Fry the paste.", image: null, ingredientIds: [], actions: null },
+        { id: crypto.randomUUID(), title: "", summary: "", text: "Add the stock.", image: null, ingredientIds: [], actions: null },
       ],
     },
   ],

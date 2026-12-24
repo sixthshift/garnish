@@ -1,9 +1,11 @@
 // duplicateInput: the write document a "Duplicate" sends, derived from a
 // stored recipe. Pure.
 import { describe, expect, test } from "vitest";
-import { noFacets } from "../../../../src/domain/recipes/recipe";
+import { printStep } from "../../../../src/domain/recipes/form";
+import { noFacets, storedWords } from "../../../../src/domain/recipes/recipe";
 import { copyName, duplicateInput } from "../../../../src/domain/recipes/recipe/duplicate";
 import { type Recipe, recipeInputSchema } from "../../../../src/domain/recipes/recipe/recipe";
+import { action } from "../form/fixtures";
 
 const id = () => crypto.randomUUID();
 
@@ -26,6 +28,8 @@ const tart: Recipe = {
   sourceUrl: "https://example.test/tart",
   favourite: true,
   facets: noFacets(),
+  equipment: [],
+  keeping: [],
   notes: [{ id: id(), title: "Tip", text: "Chill the pastry." }],
   tags: [{ id: id(), name: "Dessert", slug: "dessert" }],
   parts: [
@@ -53,10 +57,11 @@ const tart: Recipe = {
           summary: "Cold hands help.",
           ingredientIds: [FLOUR],
           image: "33333333-3333-4333-8333-333333333333.jpg",
+          actions: null,
         },
       ],
     },
-    { id: id(), name: "", ingredients: [], steps: [{ id: id(), text: "Serve cold.", title: "", summary: "", ingredientIds: [], image: null }] },
+    { id: id(), name: "", ingredients: [], steps: [{ id: id(), text: "Serve cold.", title: "", summary: "", ingredientIds: [], image: null, actions: null }] },
   ],
   restyledAt: null,
   createdAt: "2026-01-01T00:00:00.000Z",
@@ -109,6 +114,24 @@ describe("duplicateInput", () => {
     expect(step.ingredientIds).toEqual([copy.parts[0]!.ingredients![0]!.id]);
   });
 
+  test("copies a step's form with its uses pointed at the copy's rows, and the recipe's gear and keeping", () => {
+    const actions = [action({ say: "Rub in the butter", uses: [{ ingredientId: FLOUR, portion: "half" }] }), action({ say: "Chill" })];
+    const [pastry, body] = tart.parts;
+    const formed = {
+      ...tart,
+      equipment: ["a tart tin"],
+      keeping: ["Three days in the fridge"],
+      parts: [{ ...pastry!, steps: [{ ...pastry!.steps[0]!, actions, ...printStep(actions) }] }, body!],
+    };
+    const made = recipeInputSchema.parse(duplicateInput(formed));
+    const [copied] = made.parts;
+    expect(copied!.steps[0]!.actions).toEqual([{ ...actions[0]!, uses: [{ ingredientId: copied!.ingredients[0]!.id, portion: "half" }] }, actions[1]]);
+    expect(copied!.ingredients[0]!.id).not.toBe(FLOUR);
+    // The words still say what the actions print, so the save keeps the form.
+    expect(storedWords(copied!.steps[0]!)).toEqual({ text: "", summary: "", actions: copied!.steps[0]!.actions });
+    expect(made).toMatchObject({ equipment: ["a tart tin"], keeping: ["Three days in the fridge"] });
+  });
+
   test("resets what records what happened to the original", () => {
     expect(copy.lastMade).toBeNull();
     expect(copy.favourite).toBe(false);
@@ -130,7 +153,9 @@ describe("duplicateInput", () => {
     expect(copy.parts[0]?.name).toBe("Pastry");
     expect(copy.parts[0]?.ingredients?.[0]).toMatchObject({ quantity: 200, note: "sifted", originalText: "200 g flour", fixed: true });
     expect(copy.parts[0]?.steps?.map((step) => step.text)).toEqual(["Rub in the butter."]);
-    expect(copy.parts[1]?.steps).toEqual([{ id: expect.any(String), title: "", text: "Serve cold.", summary: "", image: null, ingredientIds: [] }]);
+    expect(copy.parts[1]?.steps).toEqual([
+      { id: expect.any(String), title: "", text: "Serve cold.", summary: "", image: null, ingredientIds: [], actions: null },
+    ]);
   });
 
   test("does not mutate the recipe it copies", () => {

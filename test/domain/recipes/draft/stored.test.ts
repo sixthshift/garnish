@@ -13,8 +13,10 @@ import {
   newDraftId,
   putDraft,
 } from "../../../../src/domain/recipes/draft/stored";
+import { printStep } from "../../../../src/domain/recipes/form";
 import type { RemovableStorage } from "../../../../src/lib/storage";
 import { memoryStorage } from "../../../helpers/storage";
+import { action } from "../form/fixtures";
 
 /** A storage whose every method throws, for the "storage is unavailable" cases. */
 function throwingStorage(): RemovableStorage {
@@ -81,6 +83,13 @@ describe("a new recipe's draft, one a tab", () => {
 });
 
 describe("putDraft / getDraft", () => {
+  test("a step's form and the recipe's gear and keeping come back", () => {
+    const storage = memoryStorage();
+    const actions = [action({ say: "Bake", heat: "180°C" })];
+    putDraft(storage, recipeId, draft({ equipment: ["a tart tin"], keeping: ["Three days"], parts: [{ steps: [{ actions, ...printStep(actions) }] }] }), false);
+    expect(getDraft(storage, recipeId)?.draft).toMatchObject({ equipment: ["a tart tin"], keeping: ["Three days"], parts: [{ steps: [{ actions }] }] });
+  });
+
   test("round-trips the document, when it was written and whether an image was picked", () => {
     const storage = memoryStorage();
     putDraft(storage, recipeId, draft({ description: "Sharp." }), true, "2026-09-11T05:04:00.000Z");

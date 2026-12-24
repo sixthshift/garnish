@@ -47,7 +47,15 @@ const PAGE = `<html><head><script type="application/ld+json">${JSON.stringify({
   recipeInstructions: [{ "@type": "HowToStep", text: "Fry the rice with the soy sauce." }],
 })}</script></head><body><h3>Sauce</h3><p>2 tbsp soy sauce</p></body></html>`;
 
-const step = { id: "00000000-0000-4000-8000-000000000011", title: "", text: "Fry the rice for 5 minutes.", summary: "", ingredientIds: [], image: null };
+const step = {
+  id: "00000000-0000-4000-8000-000000000011",
+  title: "",
+  text: "Fry the rice for 5 minutes.",
+  summary: "",
+  ingredientIds: [],
+  image: null,
+  actions: null,
+};
 const stylable = { parts: [{ name: "", ingredients: [], steps: [step] }] };
 
 describe.each(failing)("with $name", ({ kind, ai }) => {

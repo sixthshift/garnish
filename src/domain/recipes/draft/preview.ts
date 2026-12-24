@@ -1,5 +1,5 @@
-import type { Alternative, Ingredient, Recipe } from "../recipe";
-import type { DraftIngredient, RecipeDraft } from "./types";
+import { type Alternative, type Ingredient, printedWords, type Recipe, type Step, storedWords } from "../recipe";
+import type { DraftIngredient, DraftStep, RecipeDraft } from "./types";
 
 /** The id a preview gives a recipe that has none yet. Never sent anywhere: a preview writes nothing. */
 export const PREVIEW_ID = "preview";
@@ -25,6 +25,22 @@ function rowOf(row: DraftIngredient, id: string): Ingredient {
 }
 
 /**
+ * A step as it will read once saved: a step whose words were edited shows them
+ * and has no actions, any other shows what its actions print. The actions are
+ * taken as they are, as a line's food is. Pure.
+ */
+function stepOf(step: DraftStep, id: string): Step {
+  const words = { text: step.text ?? "", summary: step.summary ?? "", actions: (step.actions ?? null) as Step["actions"] };
+  return {
+    id,
+    title: step.title ?? "",
+    ingredientIds: step.ingredientIds ?? [],
+    image: step.image ?? null,
+    ...printedWords(storedWords(words)),
+  };
+}
+
+/**
  * The draft as the recipe it will be saved as, for the editor's live preview: every field the save would default filled in, and a
  * row with no id yet given one by its place, so the view can key on it. Unlike
  * `validateDraft` it never refuses: a recipe with no name yet is still worth
@@ -45,14 +61,7 @@ export function previewRecipe(draft: RecipeDraft): Recipe {
       id: part.id ?? `part-${pi}`,
       name: part.name ?? "",
       ingredients: part.ingredients.map((row, ii) => rowOf(row, row.id ?? `ingredient-${pi}-${ii}`)),
-      steps: part.steps.map((step, si) => ({
-        id: step.id ?? `step-${pi}-${si}`,
-        title: step.title ?? "",
-        text: step.text ?? "",
-        summary: step.summary ?? "",
-        ingredientIds: step.ingredientIds ?? [],
-        image: step.image ?? null,
-      })),
+      steps: part.steps.map((step, si) => stepOf(step, step.id ?? `step-${pi}-${si}`)),
     })),
   };
 }

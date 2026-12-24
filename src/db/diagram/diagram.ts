@@ -26,6 +26,7 @@ export type SoftReference = { table: string; column: string; references: string;
 export const SOFT_REFERENCES: readonly SoftReference[] = [
   { table: "meal_plan_entry", column: "choices", references: "ingredient", note: "choices JSON key" },
   { table: "meal_plan_entry", column: "choices", references: "food", note: "choices JSON value" },
+  { table: "step", column: "actions", references: "ingredient", note: "actions JSON uses" },
 ];
 
 /** A CHECK's expression, its parentheses balanced to two levels deep. */

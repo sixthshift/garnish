@@ -27,9 +27,9 @@ const part: Part = {
   name: "",
   ingredients: [row("rice", "rice"), row("egg", "egg"), row("peas", "peas")],
   steps: [
-    { id: "s1", title: "", text: "Scramble the egg.", summary: "", ingredientIds: ["egg"], image: null },
-    { id: "s2", title: "", text: "Fry the rice with the egg.", summary: "", ingredientIds: ["rice", "egg"], image: null },
-    { id: "s3", title: "", text: "Serve.", summary: "", ingredientIds: [], image: null },
+    { id: "s1", title: "", text: "Scramble the egg.", summary: "", ingredientIds: ["egg"], image: null, actions: null },
+    { id: "s2", title: "", text: "Fry the rice with the egg.", summary: "", ingredientIds: ["rice", "egg"], image: null, actions: null },
+    { id: "s3", title: "", text: "Serve.", summary: "", ingredientIds: [], image: null, actions: null },
   ],
 };
 

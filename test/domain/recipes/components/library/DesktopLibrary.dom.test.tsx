@@ -51,6 +51,8 @@ getRecipe.mockImplementation(
     sourceUrl: null,
     favourite: false,
     facets: noFacets(),
+    equipment: [],
+    keeping: [],
     notes: [],
     tags: [],
     parts: [{ id: crypto.randomUUID(), name: "", ingredients: [], steps: [] }],

@@ -20,6 +20,8 @@ export function emptyDraft(): RecipeDraft {
     sourceUrl: null,
     favourite: false,
     facets: noFacets(),
+    equipment: [],
+    keeping: [],
     notes: [],
     tags: [],
     parts: [newPart()],

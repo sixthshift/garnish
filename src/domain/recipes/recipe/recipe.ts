@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { stepActionSchema } from "../form";
 import { foodSchema, tagSchema, unitSchema } from "../reference";
 import { facetsSchema, noFacets } from "./facets";
 
@@ -79,6 +80,12 @@ const stepFields = {
    * re-inserts every step from it, keeps the photo a step already had.
    */
   image: z.string().nullable().default(null),
+  /**
+   * The step as a form, or null while it is in words. With actions, `text`
+   * and `summary` are what the actions print; a save whose words say anything
+   * else keeps the words and drops the actions (`storedWords`).
+   */
+  actions: z.array(stepActionSchema).nullable().default(null),
 };
 
 const noteFields = {
@@ -123,6 +130,10 @@ const recipeFields = {
   favourite: z.boolean().default(false),
   /** What it is, layer by layer; every layer empty until someone says. */
   facets: facetsSchema.default(noFacets),
+  /** The special gear it needs, a line each: "a Dutch oven". */
+  equipment: z.array(z.string()).default([]),
+  /** How long it keeps and how, a line each. */
+  keeping: z.array(z.string()).default([]),
   notes: z.array(recipeNoteSchema).default([]),
   tags: z.array(tagSchema).default([]),
 };

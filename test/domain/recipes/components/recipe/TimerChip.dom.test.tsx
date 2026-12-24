@@ -11,7 +11,15 @@ import { tickTimersNow } from "../../../../../src/lib/useTimers";
 vi.mock("../../../../../src/api/rpc/push", () => ({ setTimerAlarm: vi.fn(), clearTimerAlarm: vi.fn() }));
 
 const RECIPE_ID = "11111111-1111-4111-8111-111111111111";
-const step: Step = { id: "22222222-2222-4222-8222-222222222222", text: "Simmer for 2 minutes.", title: "", summary: "", ingredientIds: [], image: null };
+const step: Step = {
+  id: "22222222-2222-4222-8222-222222222222",
+  text: "Simmer for 2 minutes.",
+  title: "",
+  summary: "",
+  ingredientIds: [],
+  image: null,
+  actions: null,
+};
 const T0 = Date.UTC(2026, 9, 8, 6, 0, 0);
 
 beforeEach(() => {

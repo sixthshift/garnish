@@ -45,6 +45,7 @@ export { nextServings, scaledForServings, scaleRecipe } from "./scale";
 export type { SortDir, SortKey } from "./sort";
 export { resolveSort, SORT_OPTIONS, sortDirSchema, sortKeySchema } from "./sort";
 export { type IngredientLike, ingredientsInStep, rowsElsewhere, suggestLinks } from "./stepIngredients";
+export { printedWords, storedWords } from "./stepWords";
 export type { SubRecipe } from "./subRecipe";
 export { subRecipeHint, subRecipeMap, subRecipeScale } from "./subRecipe";
 export { type RecipeSummary, recipeSummarySchema, type ShelfCounts } from "./summary";

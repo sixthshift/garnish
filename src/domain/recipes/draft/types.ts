@@ -30,6 +30,8 @@ export type RecipeDraft = {
   favourite: boolean;
   /** What it is, layer by layer: carried through an edit, set on the recipe page. */
   facets: Facets;
+  equipment: string[];
+  keeping: string[];
   notes: DraftNote[];
   tags: Tag[];
   parts: DraftPart[];

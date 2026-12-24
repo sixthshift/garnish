@@ -59,7 +59,9 @@ describe("authorRecipe", () => {
     expect(rebuilt.parts.map((p) => p.name)).toEqual(["Beef", "Pasta"]);
     // A kept row the recipe no longer has is skipped.
     expect(rebuilt.parts.map((p) => p.ingredients.map((r) => [r.id, r.note]))).toEqual([[["i2", ""]], [["i1", "whole"]]]);
-    expect(rebuilt.parts[0]!.steps).toEqual([{ id: "author:0:0", title: "", text: "Season beef - pat dry.", summary: "", ingredientIds: [], image: null }]);
+    expect(rebuilt.parts[0]!.steps).toEqual([
+      { id: "author:0:0", title: "", text: "Season beef - pat dry.", summary: "", ingredientIds: [], image: null, actions: null },
+    ]);
   });
 });
 

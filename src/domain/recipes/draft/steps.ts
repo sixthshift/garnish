@@ -29,6 +29,17 @@ export function addStep(draft: RecipeDraft, pi: number, text = ""): RecipeDraft 
   return withSteps(draft, pi, [...steps, newStep(text)]);
 }
 
+/**
+ * `step` with `words` typed over its own. Its actions stay for the save to
+ * judge against the words (`storedWords`), except when nothing is left of
+ * either field: that is someone emptying the step, and the save would read no
+ * words as "print the actions" and bring them back. Pure.
+ */
+function retyped(step: DraftStep, words: { title?: string; text: string; summary?: string }): DraftStep {
+  const next = { ...step, ...words };
+  return next.actions && next.text === "" && (next.summary ?? "") === "" ? { ...next, actions: null } : next;
+}
+
 /** The draft with step `si` of part `pi`'s step array given `text`. Out-of-range indices return a copy unchanged. Pure. */
 export function updateStep(draft: RecipeDraft, pi: number, si: number, text: string): RecipeDraft {
   const steps = stepsOf(draft, pi);
@@ -36,7 +47,7 @@ export function updateStep(draft: RecipeDraft, pi: number, si: number, text: str
   return withSteps(
     draft,
     pi,
-    steps.map((step, i) => (i === si ? { ...step, text } : step))
+    steps.map((step, i) => (i === si ? retyped(step, { text }) : step))
   );
 }
 
@@ -103,8 +114,9 @@ export function insertStepBelow(draft: RecipeDraft, pi: number, si: number): Rec
  * which half uses what, and the first chunk is the one that reads as the
  * original step. A step whose text is one paragraph, or none, comes back
  * unchanged — the same rule the button uses to
- * disable itself. An out-of-range `si` returns a copy unchanged. Pure apart
- * from the new steps' ids.
+ * disable itself. The pieces have no actions: a step's form cannot be divided
+ * by its paragraphs, so the words stand. An out-of-range `si` returns a copy
+ * unchanged. Pure apart from the new steps' ids.
  */
 export function splitStepByParagraph(draft: RecipeDraft, pi: number, si: number): RecipeDraft {
   const steps = stepsOf(draft, pi);
@@ -123,8 +135,9 @@ export function splitStepByParagraph(draft: RecipeDraft, pi: number, si: number)
  * The draft with step `si` of part `pi`'s step array merged with the step after
  * it: their text joined by a blank line, kept at `si`'s id, and their
  * ingredient links unioned in order; the next step is dropped. The last step has nothing to merge with and comes back unchanged,
- * the same rule the button uses to disable itself. An out-of-range `si`
- * returns a copy unchanged. Pure.
+ * the same rule the button uses to disable itself. The merged step has no
+ * actions: its words are two steps', which neither one's form prints. An
+ * out-of-range `si` returns a copy unchanged. Pure.
  */
 export function mergeStepWithNext(draft: RecipeDraft, pi: number, si: number): RecipeDraft {
   const steps = stepsOf(draft, pi);
@@ -133,6 +146,7 @@ export function mergeStepWithNext(draft: RecipeDraft, pi: number, si: number): R
     ...steps[si]!,
     text: [steps[si]!.text ?? "", steps[si + 1]!.text ?? ""].filter((text) => text.trim() !== "").join("\n\n"),
     ingredientIds: unionLinks([steps[si]!, steps[si + 1]!]),
+    actions: null,
   };
   return withSteps(draft, pi, [...steps.slice(0, si), merged, ...steps.slice(si + 2)]);
 }
@@ -141,7 +155,7 @@ export function mergeStepWithNext(draft: RecipeDraft, pi: number, si: number): R
  * The draft with every step of part `pi` replaced by one step per paragraph in
  * its own text — Tandoor's "Split" over the whole list rather than one row at
  * a time. The first chunk of each split keeps that step's ingredient links, as
- * in `splitStepByParagraph`. A list where no step has two paragraphs comes back unchanged, the
+ * in `splitStepByParagraph`, and none of its pieces has actions. A list where no step has two paragraphs comes back unchanged, the
  * same rule the button uses to disable itself. Pure apart from the new steps'
  * ids.
  */
@@ -153,7 +167,7 @@ export function splitAllSteps(draft: RecipeDraft, pi: number): RecipeDraft {
     pi,
     steps.flatMap((step) => {
       const chunks = paragraphs(step.text ?? "");
-      return chunks.length < 2 ? [step] : chunks.map((text, i) => (i === 0 ? { ...step, text } : newStep(text)));
+      return chunks.length < 2 ? [step] : chunks.map((text, i) => (i === 0 ? { ...step, text, actions: null } : newStep(text)));
     })
   );
 }
@@ -161,7 +175,7 @@ export function splitAllSteps(draft: RecipeDraft, pi: number): RecipeDraft {
 /**
  * The draft with every step of part `pi` merged into one, their text joined by
  * blank lines, their ingredient links unioned in order, and the first step's id kept — Tandoor's "Merge" over the whole
- * list. Fewer than two steps comes back unchanged. Pure.
+ * list. The one step has no actions, as in `mergeStepWithNext`. Fewer than two steps comes back unchanged. Pure.
  */
 export function mergeAllSteps(draft: RecipeDraft, pi: number): RecipeDraft {
   const steps = stepsOf(draft, pi);
@@ -170,7 +184,7 @@ export function mergeAllSteps(draft: RecipeDraft, pi: number): RecipeDraft {
     .map((step) => (step.text ?? "").trim())
     .filter((part) => part !== "")
     .join("\n\n");
-  return withSteps(draft, pi, [{ ...steps[0]!, text, ingredientIds: unionLinks(steps) }]);
+  return withSteps(draft, pi, [{ ...steps[0]!, text, ingredientIds: unionLinks(steps), actions: null }]);
 }
 
 /** Would "Split all" change anything: does any step hold more than one paragraph? Pure. */
@@ -195,7 +209,7 @@ export function withStepReplaced(recipe: Recipe, partId: string, stepId: string,
   return {
     ...draft,
     parts: draft.parts.map((part) =>
-      part.id !== partId ? part : { ...part, steps: part.steps.map((step) => (step.id === stepId ? { ...step, ...patch } : step)) }
+      part.id !== partId ? part : { ...part, steps: part.steps.map((step) => (step.id === stepId ? retyped(step, patch) : step)) }
     ),
   };
 }

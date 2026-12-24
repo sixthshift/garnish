@@ -74,6 +74,8 @@ const tart: Recipe = {
   sourceUrl: null,
   favourite: false,
   facets: noFacets(),
+  equipment: [],
+  keeping: [],
   notes: [],
   tags: [],
   parts: [part("Pastry", [FLOUR]), part("Filling", [LEMON])],

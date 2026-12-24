@@ -11,8 +11,9 @@ export function copyName(name: string): string {
 
 /**
  * A write document that recreates `recipe` as a new one: every step whole
- * (title, summary, photo) and every link a step makes to a row, the rows and
- * steps under fresh ids from `newId` so the links can name the copy's rows.
+ * (title, summary, photo, actions) and every link a step or one of its actions
+ * makes to a row, the rows and steps under fresh ids from `newId` so the links
+ * can name the copy's rows.
  * The photos are named as the original names them; the server copies the
  * files and renames them before the copy is stored. Pure apart from `newId`;
  * the input is not mutated.
@@ -34,6 +35,8 @@ export function duplicateInput(recipe: Recipe, newId: () => string = randomUuid)
     sourceUrl: recipe.sourceUrl,
     favourite: false,
     facets: recipe.facets,
+    equipment: recipe.equipment,
+    keeping: recipe.keeping,
     tags: recipe.tags,
     notes: recipe.notes.map(({ title, text }) => ({ title, text })),
     parts: recipe.parts.map((part) => ({
@@ -49,7 +52,7 @@ export function duplicateInput(recipe: Recipe, newId: () => string = randomUuid)
         fixed,
         alternatives,
       })),
-      steps: part.steps.map(({ title, text, summary, image, ingredientIds }) => ({
+      steps: part.steps.map(({ title, text, summary, image, ingredientIds, actions }) => ({
         id: newId(),
         title,
         text,
@@ -59,6 +62,14 @@ export function duplicateInput(recipe: Recipe, newId: () => string = randomUuid)
           const copied = rowIds.get(rowId);
           return copied === undefined ? [] : [copied];
         }),
+        actions:
+          actions?.map((action) => ({
+            ...action,
+            uses: action.uses.flatMap(({ ingredientId, portion }) => {
+              const copied = rowIds.get(ingredientId);
+              return copied === undefined ? [] : [{ ingredientId: copied, portion }];
+            }),
+          })) ?? null,
       })),
     })),
   };
