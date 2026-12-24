@@ -24,7 +24,7 @@ While the start keeps failing, Garnish tries again at most every 10 seconds as r
 | The reason says… | What happened | What to do |
 |---|---|---|
 | it can't open or write the database | The data folder isn't writable, or the disk is full | Fix the folder's permissions or free some space. Garnish tries again by itself. |
-| Anything else, straight after an update | The update's change to the database failed | Stop Garnish at once with `docker compose stop garnish`, then follow [Rolling back](#rolling-back). Each failed start takes another copy of the database, and only five are kept, so a version left retrying can push out the copy from before the update. |
+| Anything else, straight after an update | The update's change to the database failed | Follow [Rolling back](#rolling-back). Garnish keeps retrying in the meantime, which does no harm: the copy from before the update stays. If the old version comes up healthy at step 2 there, the update hadn't changed anything. |
 | `The database has migrations this version of garnish does not know` | This version is older than the one that last opened the database | Go back to the newer version, or follow [Rolling back](#rolling-back): copy the data folder first, then go on from step 3 |
 
 When it has recovered, `docker compose ps` shows **healthy** and `/api/health` answers `"ok": true` with the version.
@@ -44,7 +44,7 @@ When it has recovered, `docker compose ps` shows **healthy** and `/api/health` a
 
 If you used AI on version 1.13.3 or earlier, it is off after this update until you enter the provider's key in **Settings › AI** ([Turn on AI](turn-on-ai.md), step 2). The key used to come from `.env`, which is no longer read. No message says so: imports go back to rules alone, and **Restyle steps** disappears from a recipe's menu.
 
-Garnish is unavailable for a few seconds while the container is replaced. Your recipes and photos are untouched. The new version opens the database on its first request, usually Docker's own health check within half a minute, so **healthy** can take that long to appear. If the new version changes the database, Garnish first copies it to `backups/garnish-pre-migrate-<from>-to-<to>-<time>.db` and keeps the five most recent copies. If the change fails, every retry takes another copy, so stop Garnish before it has retried five times ([Garnish won't start](#garnish-wont-start)). A phone left open on the old version reloads itself the next time it opens a screen it hasn't loaded yet.
+Garnish is unavailable for a few seconds while the container is replaced. Your recipes and photos are untouched. The new version opens the database on its first request, usually Docker's own health check within half a minute, so **healthy** can take that long to appear. If the new version changes the database, Garnish first copies it to `backups/garnish-pre-migrate-<from>-to-<to>-<time>.db` and keeps the five most recent copies. A phone left open on the old version reloads itself the next time it opens a screen it hasn't loaded yet.
 
 To stay on one version, replace `latest` in the `image:` line with a version number: the one you noted, such as `ghcr.io/sixthshift/garnish:1.13.3`. If you run the repository's own `docker/docker-compose.yml`, set `GARNISH_IMAGE=ghcr.io/sixthshift/garnish:1.13.3` in a `.env` file beside it instead. The rollback steps below change the version the same way.
 

@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { automaticBackupOf, preMigrationFileName } from "../../app/features/settings/model/backup";
@@ -135,15 +135,30 @@ export function migrate(db: Database, opts: MigrateOptions = {}): Migration[] {
 
   // An existing database is copied before anything changes it, so an older
   // image can still be run on the copy. A new, empty one has nothing to keep.
+  let copy: string | null = null;
   if (opts.copyTo && pending.length > 0 && applied.size > 0) {
     const from = Math.max(...applied.keys());
     mkdirSync(opts.copyTo, { recursive: true });
-    const path = uniqueBackupPath(opts.copyTo, preMigrationFileName(from, known, opts.now ?? new Date()));
-    db.prepare("VACUUM INTO ?").run(path);
-    pruneBackups(opts.copyTo, "pre-migrate");
+    copy = uniqueBackupPath(opts.copyTo, preMigrationFileName(from, known, opts.now ?? new Date()));
+    db.prepare("VACUUM INTO ?").run(copy);
   }
 
-  for (const [i, m] of pending.entries()) apply(m, sources[i]!);
+  // The copy is kept, and older ones pruned, only once it differs from the
+  // database: when a migration has applied. A start that fails at its first
+  // pending migration is retried every few seconds, and a copy kept on each
+  // try would push out, five tries later, the copy from before the update.
+  let done = 0;
+  try {
+    for (const [i, m] of pending.entries()) {
+      apply(m, sources[i]!);
+      done += 1;
+    }
+  } finally {
+    if (copy !== null && opts.copyTo) {
+      if (done === 0) rmSync(copy, { force: true });
+      else pruneBackups(opts.copyTo, "pre-migrate");
+    }
+  }
   return pending;
 }
 

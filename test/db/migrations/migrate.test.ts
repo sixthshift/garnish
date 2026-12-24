@@ -215,4 +215,42 @@ describe("the copy taken before migrating", () => {
     expect(names).toContain("notes.txt");
     db.close();
   });
+
+  const BROKEN = { ...TWO, "003_broken.sql": "CREATE TABLE recipe (id TEXT);" };
+  const preMigrate = (dir: string) => (existsSync(dir) ? readdirSync(dir).filter((name) => name.startsWith("garnish-pre-migrate-")) : []);
+
+  test("an update that half applies and then fails start after start keeps the copy from before it, and adds none", () => {
+    const backups = join(tmp(), "backups");
+    const db = openDatabase(join(tmp(), DB_FILE));
+    migrate(db, { sources: ONE });
+    db.run("INSERT INTO recipe (id, name) VALUES ('r1', 'Soup')");
+
+    // 002 applies and 003 fails; the server then tries the start again and again.
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const now = new Date(AT.getTime() + attempt * 30_000);
+      expect(() => migrate(db, { sources: BROKEN, copyTo: backups, now })).toThrow(/already exists/);
+    }
+    expect(preMigrate(backups)).toEqual(["garnish-pre-migrate-001-to-003-20261205-010203.db"]);
+
+    // The older build still finds it.
+    expect(() => migrate(db, { sources: ONE, copyTo: backups })).toThrow("garnish-pre-migrate-001-to-003-20261205-010203.db");
+    db.close();
+  });
+
+  test("an update whose first migration fails leaves no copy: the database is as it was, and earlier updates' copies stay", () => {
+    const backups = join(tmp(), "backups");
+    mkdirSync(backups);
+    for (let i = 0; i < 5; i++) writeFileSync(join(backups, `garnish-pre-migrate-000-to-001-2026110${i}-000000.db`), "");
+    const before = preMigrate(backups).sort();
+    const db = openDatabase(join(tmp(), DB_FILE));
+    migrate(db, { sources: TWO });
+
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const now = new Date(AT.getTime() + attempt * 30_000);
+      expect(() => migrate(db, { sources: BROKEN, copyTo: backups, now })).toThrow(/already exists/);
+    }
+    expect(preMigrate(backups).sort()).toEqual(before);
+    expect(tables(db)).toEqual(["migration", "recipe", "recipe_tag", "tag"]);
+    db.close();
+  });
 });
