@@ -1,26 +1,38 @@
 import { Button } from "@sixthshift/design-system/button";
+import { FormField } from "@sixthshift/design-system/form-field";
 import { Message } from "@sixthshift/design-system/message";
+import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { cn } from "@sixthshift/design-system/utils";
-import { type CSSProperties, useId } from "react";
+import { type CSSProperties, useId, useState } from "react";
+import { Markdown } from "../../../../components/ui/Markdown";
 import { useLayout } from "../../../../lib/useLayout";
-import type { OriginalPart, RestyledPart, RestyledStep } from "../../style";
+import type { RestyledRecipe } from "../../restyle";
+import type { RestyledPart, RestyledStep } from "../../style";
+import { Keeping } from "../recipe/Keeping";
+import { MethodLead } from "../recipe/MethodLead";
+import { StepWords, supportBelow } from "../recipe/StepWords";
 import { type Choice, type Finding, partHeading, stepKey } from "./styleSession";
 
-type Row = OriginalPart["ingredients"][number];
-
-/** Everything a step says, as the recipe page shows it: the label, the instruction, the supporting line. */
-export function StepWords({ step, className }: { step: RestyledStep; className?: string }) {
+/** A step retyped as text. */
+function StepEdit({ n, step, onDraft, onDone }: { n: number; step: RestyledStep; onDraft: (text: string) => void; onDone: () => void }) {
+  // As it opened: the first letter typed turns the step into words, and the line saying so must not vanish with it.
+  const [formed] = useState((step.actions ?? []).length > 0);
   return (
-    <div className={cn("flex flex-col gap-1", className)}>
-      {step.title.trim() !== "" && <span className="font-semibold">{step.title}</span>}
-      <span className="whitespace-pre-line leading-relaxed">{step.text}</span>
-      {step.summary.trim() !== "" && <span className="text-sm leading-relaxed text-fg-subtle">{step.summary}</span>}
+    <div className="flex flex-col gap-2">
+      <FormField label={`Step ${n} text`} description={formed ? "A step you change is saved as plain text, without its layout." : undefined}>
+        <Textarea value={step.text} onChange={(event) => onDraft(event.target.value)} autosize rows={3} className="text-base" />
+      </FormField>
+      <div>
+        <Button type="button" variant="outline" intent="neutral" size="sm" onClick={onDone}>
+          Done
+        </Button>
+      </div>
     </div>
   );
 }
 
-/** One step: its number, its words, and on the version being saved, if it is the rewrite, an Edit that retypes its text. */
+/** One step: its number, its words as the recipe page draws them, and on the version being saved, if it is the rewrite, an Edit that retypes its text. */
 function Step(props: {
   n: number;
   step: RestyledStep;
@@ -31,7 +43,7 @@ function Step(props: {
   onDone: () => void;
 }) {
   const { n, step, editable, editing } = props;
-  const fieldId = useId();
+  const support = supportBelow(step);
   return (
     <li className="style-step-land grid grid-cols-[2rem_minmax(0,1fr)] gap-x-1 py-3" style={{ "--i": n } as CSSProperties} data-testid="style-step">
       <span className="font-display text-lg font-semibold leading-snug text-fg-subtle" aria-hidden="true">
@@ -39,19 +51,13 @@ function Step(props: {
       </span>
       <div className="flex min-w-0 flex-col gap-2">
         {editing ? (
-          <div className="flex flex-col gap-2">
-            <label htmlFor={fieldId} className="text-xs text-fg-subtle">
-              Step {n} text
-            </label>
-            <Textarea id={fieldId} value={step.text} onChange={(event) => props.onDraft(event.target.value)} autosize rows={3} className="text-base" />
-            <div>
-              <Button type="button" variant="outline" intent="neutral" size="sm" onClick={props.onDone}>
-                Done
-              </Button>
-            </div>
-          </div>
+          <StepEdit n={n} step={step} onDraft={props.onDraft} onDone={props.onDone} />
         ) : (
-          <StepWords step={step} />
+          <div className="flex flex-col gap-1">
+            {step.title.trim() !== "" && <span className="font-semibold">{step.title}</span>}
+            <StepWords step={step} />
+            {support !== "" && <Markdown source={support} className="text-sm text-fg-subtle" />}
+          </div>
         )}
         {editable && !editing && (
           <div>
@@ -66,9 +72,9 @@ function Step(props: {
 }
 
 export type RecipeVersionProps = {
-  parts: readonly RestyledPart[];
-  /** Every ingredient row of the recipe, which `parts` point into by number. */
-  rows: readonly Row[];
+  recipe: RestyledRecipe;
+  /** Every ingredient line of the recipe, which its parts name by number. */
+  lines: readonly string[];
   /** Whether its steps can be retyped: the rewrite, while it is the one being saved. */
   editable?: boolean;
   editing?: string | null;
@@ -76,26 +82,31 @@ export type RecipeVersionProps = {
   onDraft?: (key: string, text: string) => void;
 };
 
-/** A recipe as it will read: each part's heading, its ingredient lines with their notes, and its steps numbered through the recipe. */
-export function RecipeVersion({ parts, rows, editable = false, editing = null, onEdit, onDraft }: RecipeVersionProps) {
+/**
+ * A recipe as it will read, in the recipe page's own pieces: what to know
+ * before the first step, each part's heading, its ingredient lines with their
+ * notes and its steps numbered through the recipe, and how it keeps.
+ */
+export function RecipeVersion({ recipe, lines, editable = false, editing = null, onEdit, onDraft }: RecipeVersionProps) {
   let n = 0;
   return (
     <div className="flex flex-col gap-5">
-      {parts.map((part, p) => {
+      <MethodLead recipe={recipe} />
+      {recipe.parts.map((part, p) => {
         // A part with nothing in it, the main body once every line sits under a heading, is not shown.
         if (part.rows.length === 0 && part.steps.length === 0) return null;
         const heading = partHeading(part.name);
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts, in order; the list is only ever replaced.
           <section key={p} className="flex flex-col gap-2" aria-label={heading}>
-            <h3 className="font-display font-semibold text-fg-strong">{heading}</h3>
+            <SectionTitle as="h3">{heading}</SectionTitle>
             {part.rows.length > 0 && (
               <ul className="flex flex-col gap-1.5 rounded-lg bg-bg-subtle px-3 py-2.5" aria-label={`${heading} ingredients`}>
                 {part.rows.map((row, i) => {
                   const note = (part.notes[i] ?? "").trim();
                   return (
                     <li key={row} className="text-sm leading-snug">
-                      <span>{rows[row]?.line ?? rows[row]?.originalText ?? ""}</span>
+                      <span>{lines[row] ?? ""}</span>
                       {note !== "" && <span className="text-fg-subtle">, {note}</span>}
                     </li>
                   );
@@ -125,6 +136,7 @@ export function RecipeVersion({ parts, rows, editable = false, editing = null, o
           </section>
         );
       })}
+      <Keeping lines={recipe.keeping} plain />
     </div>
   );
 }
@@ -144,9 +156,11 @@ export function revisedLine(times: number): string {
 }
 
 export type StyleCompareProps = {
-  author: readonly RestyledPart[];
-  rewrite: readonly RestyledPart[];
-  rows: readonly Row[];
+  /** The recipe as it stands. */
+  author: RestyledRecipe;
+  authorLabel: string;
+  rewrite: RestyledRecipe;
+  lines: readonly string[];
   choice: Choice;
   findings: readonly Finding[];
   /** Whether the rewrite laid the recipe out in new parts. */
@@ -166,7 +180,7 @@ export type StyleCompareProps = {
  * house style's version; it never chooses for the household.
  */
 export function StyleCompare(props: StyleCompareProps) {
-  const { author, rewrite, rows, choice, findings, rebuilt, revised = 0, editing, onChoose, onEdit, onDraft } = props;
+  const { author, authorLabel, rewrite, lines, choice, findings, rebuilt, revised = 0, editing, onChoose, onEdit, onDraft } = props;
   const layout = useLayout();
   const name = useId();
   const sides: Choice[] = layout === "desktop" ? ["original", "rewrite"] : ["rewrite", "original"];
@@ -176,8 +190,8 @@ export function StyleCompare(props: StyleCompareProps) {
       {sides.map((side) => {
         const chosen = side === choice;
         const isRewrite = side === "rewrite";
-        const parts = isRewrite ? rewrite : author;
-        const label = isRewrite ? "In your house style" : "As written";
+        const version = isRewrite ? rewrite : author;
+        const label = isRewrite ? "In your house style" : authorLabel;
         return (
           <section
             key={side}
@@ -205,14 +219,14 @@ export function StyleCompare(props: StyleCompareProps) {
               <span className="flex min-w-0 grow flex-col">
                 <span className={cn("font-medium", !chosen && "text-fg-strong")}>{label}</span>
                 <span className={cn("text-sm", chosen ? "opacity-80" : "text-fg-subtle")}>
-                  {versionLine(stepCount(parts), isRewrite ? findings.length : 0)}
+                  {versionLine(stepCount(version.parts), isRewrite ? findings.length : 0)}
                 </span>
               </span>
               <span aria-hidden="true" className={cn("shrink-0 text-sm", chosen ? "font-medium" : "text-fg-subtle")}>
                 {chosen ? "Saving this" : "Use this"}
               </span>
             </label>
-            <div className={cn("flex flex-col gap-4 px-4 pt-4 pb-2", !chosen && "text-fg-subtle")}>
+            <div className={cn("flex flex-col gap-4 p-4", !chosen && "text-fg-subtle")}>
               {isRewrite && (rebuilt || revised > 0) && (
                 <p className="text-sm text-fg-subtle" data-testid="style-rewrite-notes">
                   {[rebuilt ? "Laid out in new parts." : "", revised > 0 ? revisedLine(revised) : ""].filter(Boolean).join(" ")}
@@ -224,7 +238,7 @@ export function StyleCompare(props: StyleCompareProps) {
                     {finding.message}
                   </Message>
                 ))}
-              <RecipeVersion parts={parts} rows={rows} editable={isRewrite && chosen} editing={editing} onEdit={onEdit} onDraft={onDraft} />
+              <RecipeVersion recipe={version} lines={lines} editable={isRewrite && chosen} editing={editing} onEdit={onEdit} onDraft={onDraft} />
             </div>
           </section>
         );

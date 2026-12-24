@@ -1,0 +1,114 @@
+// The house style with a model: a page imported through its Style stage and
+// saved as a form, the recipe page drawing it, and Restore bringing the
+// author's steps back. The model and the web page are this spec's own server,
+// so nothing leaves the machine and no real model is asked.
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { expect, test, unique } from "./fixtures";
+import { MODEL_BASE_URL, MODEL_PORT } from "./playwright.config";
+
+test.use({ baseURL: MODEL_BASE_URL });
+
+const PROVE = "Leave the dough on the bench for 12 to 18 hours.";
+const BAKE = "Bake in a Dutch oven for 30 minutes. Be careful, the pot is very hot. Keeps for 3 days.";
+
+/** The form a good model fills for that loaf. */
+const REPLY = {
+  equipment: ["a Dutch oven"],
+  keeping: ["Keeps for 3 days."],
+  parts: [
+    {
+      name: "",
+      ingredients: [{ line: 1, note: "" }],
+      steps: [
+        { title: "Prove the dough", actions: [{ say: "Leave the dough on the bench", time: "12 to 18 hours", wait: "hands-off", uses: [{ line: 1 }] }] },
+        {
+          title: "Bake the loaf",
+          actions: [{ say: "Bake in the Dutch oven", time: "30 minutes", notes: [{ kind: "warning", text: "Be careful, the pot is very hot" }] }],
+        },
+      ],
+    },
+  ],
+};
+
+let servers: Server[] = [];
+let web = "";
+
+const listen = (server: Server, port: number) => new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+
+test.beforeAll(async () => {
+  const model = createServer((request, response) => {
+    response.writeHead(200, { "content-type": "application/json" });
+    const models = { data: [{ id: "fake" }] };
+    response.end(JSON.stringify(request.url?.endsWith("/models") ? models : { choices: [{ message: { content: JSON.stringify(REPLY) } }] }));
+  });
+  const pages = createServer((request, response) => {
+    const recipe = {
+      "@context": "https://schema.org",
+      "@type": "Recipe",
+      name: new URL(request.url ?? "/", "http://localhost").searchParams.get("name"),
+      recipeYield: "4",
+      recipeIngredient: ["500 g plain flour"],
+      recipeInstructions: [PROVE, BAKE].map((text) => ({ "@type": "HowToStep", text })),
+    };
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    response.end(`<!doctype html><title>Loaf</title><script type="application/ld+json">${JSON.stringify(recipe)}</script><h1>Loaf</h1>`);
+  });
+  servers = [model, pages];
+  await listen(model, MODEL_PORT);
+  await listen(pages, 0);
+  web = `http://127.0.0.1:${(pages.address() as AddressInfo).port}`;
+});
+
+test.afterAll(async () => {
+  for (const server of servers) {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("an import is saved in the house style, drawn as a form, and restored to the author's steps", async ({ page, open }) => {
+  // The household chooses the model that restyles, once.
+  await open("/settings?section=ai");
+  await page.getByRole("combobox", { name: "Restyle model" }).click();
+  await page.getByRole("option", { name: "fake" }).click();
+  await expect(page.getByRole("combobox", { name: "Restyle model" })).toContainText("fake");
+
+  const name = unique("Slow loaf");
+  await open("/recipes/new");
+  await page.getByRole("textbox", { name: "Import from a web page" }).fill(`${web}/loaf?name=${encodeURIComponent(name)}`);
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.getByRole("button", { name: "Continue" }).last().click();
+
+  // Style: the author's words in one version, the form in the other, as the recipe page will draw it.
+  const house = page.getByRole("region", { name: "In your house style" });
+  await expect(house.getByRole("note")).toHaveText("Start ahead: leave the dough on the bench, 12–18 hours.");
+  await expect(house).toContainText("You'll need: a Dutch oven");
+  await expect(house.getByRole("listitem").filter({ hasText: /^Warning: Be careful, the pot is very hot\.$/ })).toBeVisible();
+  await expect(house.getByRole("region", { name: "Keeping" })).toContainText("Keeps for 3 days.");
+  await expect(house).not.toContainText("to check");
+  await expect(page.getByRole("region", { name: "As written" })).toContainText(PROVE);
+  await page.getByRole("button", { name: "Save in house style" }).click();
+
+  // The recipe page draws the same form.
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await page.getByRole("tab", { name: /^Method/ }).click();
+  await expect(page.getByRole("note")).toContainText("Start ahead: leave the dough on the bench, 12–18 hours.");
+  await expect(page.getByText("Be careful, the pot is very hot.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Keeping" })).toBeVisible();
+
+  // Restyled again, the same answer has nothing new to say, and Restore is there.
+  await page.getByRole("button", { name: "Recipe actions" }).click();
+  await page.getByRole("menuitem", { name: "Restyle steps" }).click();
+  await expect(page.getByText("The house style changes nothing here.")).toBeVisible();
+  await page.getByRole("button", { name: "Restore original steps" }).click();
+  await page.getByRole("button", { name: "Restore", exact: true }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await page.getByRole("tab", { name: /^Method/ }).click();
+  await expect(page.getByText(PROVE)).toBeVisible();
+  await expect(page.getByText(BAKE)).toBeVisible();
+  await expect(page.getByRole("note")).toHaveCount(0);
+  await expect(page.getByText("You'll need:")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Keeping" })).toHaveCount(0);
+});

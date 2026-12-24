@@ -588,7 +588,7 @@
 }
 
 /* The restyle's answer landing: each step in turn (`--i`), once the run is
-   in (StyleSpace's `style-landed`), and again after a Run again. */
+   in (StyleSpace's `style-landed`), and again after a Try again. */
 .style-landed .style-step-land {
   animation: sketch-land 420ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i, 0) * 120ms) both;
 }

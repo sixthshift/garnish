@@ -1,15 +1,19 @@
 import { Message } from "@sixthshift/design-system/message";
 import { ClockIcon } from "../../../../components/ui/icons";
-import { startAhead } from "../../form";
-import type { Recipe } from "../../recipe";
+import { type ActionWords, startAhead } from "../../form";
+
+export type MethodLeadProps = {
+  /** A saved recipe, or one a restyle proposes. */
+  recipe: { parts: readonly { steps: readonly { actions?: readonly ActionWords[] | null }[] }[]; equipment: readonly string[] };
+};
 
 /**
  * What to know before the first step: the wait that has to start early, and
  * any special equipment. Drawn above the method, and nothing for a recipe with
  * neither.
  */
-export function MethodLead({ recipe }: { recipe: Pick<Recipe, "parts" | "equipment"> }) {
-  const ahead = startAhead(recipe.parts.flatMap((part) => part.steps));
+export function MethodLead({ recipe }: MethodLeadProps) {
+  const ahead = startAhead(recipe.parts.flatMap((part) => part.steps.map(({ actions = null }) => ({ actions }))));
   if (ahead === null && recipe.equipment.length === 0) return null;
   return (
     <div className="flex flex-col gap-3" data-testid="method-lead">

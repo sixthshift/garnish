@@ -129,6 +129,29 @@ describe("on a desktop", () => {
     expect(screen.queryByRole("complementary", { name: "Recipe" })).toBeNull();
   });
 
+  test("a method in the form has its Start ahead line, what you'll need and Keeping there too", async () => {
+    const [part] = tart.parts;
+    const rest = {
+      say: "Rest the pastry",
+      heat: "",
+      during: "",
+      until: "",
+      time: "2 hours",
+      when: "",
+      repeat: "",
+      wait: "hands-off" as const,
+      uses: [],
+      notes: [],
+    };
+    const steps = [{ ...part!.steps[0]!, text: "- Rest the pastry, 2 hours.", actions: [rest] }];
+    getRecipe.mockResolvedValueOnce({ ...tart, equipment: ["a tart tin"], keeping: ["Keeps for 2 days."], parts: [{ ...part!, steps }] });
+    await app(`/?panel=${encodeURIComponent(JSON.stringify({ slug: "lemon-tart" }))}`);
+    const method = await screen.findByRole("region", { name: "Method" });
+    expect(method).toHaveTextContent("Start ahead: rest the pastry, 2 hours.");
+    expect(method).toHaveTextContent("You'll need: a tart tin");
+    expect(method).toHaveTextContent("Keeps for 2 days.");
+  });
+
   test("a recipe that will not load says so, with its page to try", async () => {
     getRecipe.mockRejectedValueOnce(new Error("gone"));
     await app(`/?panel=${encodeURIComponent(JSON.stringify({ slug: "gone" }))}`);

@@ -3,8 +3,10 @@
 // where most steps carry no label and no supporting line and most rows carry
 // no note.
 
+import { linesOf, type StyleAnswer, type StyleSource } from "../../src/domain/recipes/components/style/styleSession";
 import { printStep } from "../../src/domain/recipes/form";
-import type { RestyledAction, RestyledPart, RestyledStep } from "../../src/domain/recipes/style";
+import { checkHeld, type HeldTo } from "../../src/domain/recipes/restyle";
+import type { RestyledAction, RestyledLists, RestyledPart, RestyledStep } from "../../src/domain/recipes/style";
 import { restyledActionSchema } from "../../src/domain/recipes/style";
 import type { AnsweredPart } from "../../src/server/ai/restylePrompt";
 import { AnsweredActionSchema } from "../../src/server/ai/restylePrompt";
@@ -47,4 +49,20 @@ export function answeredPart(name: string, lines: readonly [number, string][], .
     ingredients: lines.map(([line, note]) => ({ line, note })),
     steps: steps.map(([title, ...actions]) => ({ title, actions })),
   };
+}
+
+/** `parts` as the server answers a restyle of `recipe` with them: the check over them, and what it was held to. */
+export function styleAnswer(recipe: StyleSource, parts: RestyledPart[], extra: Partial<RestyledLists & Pick<StyleAnswer, "revisions">> = {}): StyleAnswer {
+  const lines = linesOf(recipe.parts);
+  const heldTo: HeldTo = {
+    parts: recipe.parts.map(({ name, ingredients, steps }) => ({
+      name,
+      ingredients: ingredients.map(({ food, note, originalText }) => ({ food, note, originalText, line: lines.shift() })),
+      steps,
+    })),
+    places: null,
+  };
+  const { revisions, equipment = [], keeping = [] } = extra;
+  const restyled = { parts, equipment, keeping };
+  return { ...restyled, check: checkHeld(heldTo, restyled), heldTo, ...(revisions && { revisions }) };
 }

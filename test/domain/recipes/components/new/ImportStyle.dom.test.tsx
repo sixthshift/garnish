@@ -1,7 +1,8 @@
 // The import's Style stage pressed: Cancel is its way out
 // (critique #11), Back returns to Check, Skip saves the steps as written while
-// the rewrite runs, and a rewrite that fails leaves Save working. The model and
-// the guide are faked: nothing here may reach a hosted model.
+// the rewrite runs, and a rewrite that fails leaves Save working. A form
+// that comes back is saved as one. The model is faked: nothing here may reach a
+// hosted model.
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -9,14 +10,14 @@ import { expect, test, vi } from "vitest";
 import { ImportStyle } from "../../../../../src/domain/recipes/components/new/ImportStyle";
 import { draftFromInput, emptyDraft } from "../../../../../src/domain/recipes/draft";
 import { recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
+import { formedStep, restyledAction, styleAnswer } from "../../../../helpers/restyle";
 
-const model = vi.hoisted(() => ({ restyleDraft: vi.fn(() => new Promise(() => {})), createRestyledRecipe: vi.fn() }));
+const model = vi.hoisted(() => ({ restyleDraft: vi.fn((): Promise<unknown> => new Promise(() => {})), createRestyledRecipe: vi.fn() }));
 vi.mock("../../../../../src/server/ai/restyle", () => model);
 const rpc = vi.hoisted(() => ({
   createRecipe: vi.fn(async (_: { data: { name: string } }) => ({ id: "99999999-9999-4999-8999-999999999999", slug: "kung-pao-chicken" })),
 }));
 vi.mock("../../../../../src/api/rpc/recipes", async (importOriginal) => ({ ...(await importOriginal<object>()), createRecipe: rpc.createRecipe }));
-vi.mock("../../../../../src/api/rpc/style", () => ({ listStyleRules: vi.fn(async () => []) }));
 
 async function renderStage(draft: ReturnType<typeof emptyDraft>, onCancel: () => void, onBack: () => void = () => {}) {
   const rootRoute = createRootRoute({
@@ -67,7 +68,7 @@ test("while the rewrite runs, Skip saves the recipe as written", async () => {
   model.restyleDraft.mockImplementation(() => new Promise(() => {}));
   const user = userEvent.setup();
   await renderStage(valid, () => {});
-  expect(await screen.findByText("Rewriting in your house style…")).toBeInTheDocument();
+  expect(await screen.findByText("Putting this in your house style…")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Skip, save as written" }));
   await waitFor(() => expect(rpc.createRecipe).toHaveBeenCalledOnce());
   expect(rpc.createRecipe.mock.calls[0]![0].data.name).toBe("Kung pao chicken");
@@ -79,8 +80,27 @@ test("a rewrite that fails says so once, and Save keeps the steps as written", a
   model.restyleDraft.mockImplementation(() => Promise.reject(new Error("The model could not be reached.")));
   const user = userEvent.setup();
   await renderStage(valid, () => {});
-  expect(await screen.findByTestId("style-error")).toHaveTextContent("Couldn't rewrite this in your house style");
+  expect(await screen.findByTestId("style-error")).toHaveTextContent("Couldn't put this in your house style");
   expect(screen.getByText("Toast the peanuts.")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Save as written" }));
   await waitFor(() => expect(rpc.createRecipe).toHaveBeenCalledOnce());
+});
+
+test("the house style is saved over the author's recipe with its actions, equipment and keeping", async () => {
+  rpc.createRecipe.mockClear();
+  const toast = formedStep("Toast the peanuts", restyledAction("Toast the peanuts", { during: "stirring" }));
+  const answer = styleAnswer(valid as Parameters<typeof styleAnswer>[0], [{ name: "", rows: [], notes: [], steps: [toast] }], {
+    equipment: ["a wok"],
+    keeping: ["Serves 4."],
+  });
+  model.restyleDraft.mockImplementation(async () => answer);
+  model.createRestyledRecipe.mockResolvedValue({ id: "99999999-9999-4999-8999-999999999999", slug: "kung-pao-chicken" });
+  const user = userEvent.setup();
+  await renderStage(valid, () => {});
+  await user.click(await screen.findByRole("button", { name: "Save in house style" }));
+  await waitFor(() => expect(model.createRestyledRecipe).toHaveBeenCalledOnce());
+  const { data } = model.createRestyledRecipe.mock.calls[0]![0];
+  expect(data.doc.parts[0].steps[0].text).toBe("Toast the peanuts.");
+  expect(data).toMatchObject({ parts: [{ steps: [toast] }], equipment: ["a wok"], keeping: ["Serves 4."] });
+  expect(rpc.createRecipe).not.toHaveBeenCalled();
 });

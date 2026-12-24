@@ -18,7 +18,6 @@ import { memoryStorage as memory } from "../../../../helpers/storage";
 
 const model = vi.hoisted(() => ({ restyleDraft: vi.fn(() => new Promise(() => {})), createRestyledRecipe: vi.fn() }));
 vi.mock("../../../../../src/server/ai/restyle", () => model);
-vi.mock("../../../../../src/api/rpc/style", () => ({ listStyleRules: vi.fn(async () => []) }));
 
 /**
  * `ui` on /recipes/new, with the page it was opened from one entry back. A

@@ -11,14 +11,14 @@ import { useBackStack } from "../../../lib/useBackStack";
 import { applyRestyle, restoreSteps, restyleSteps } from "../../../server/ai/restyle";
 import { StyleSpace } from "../components/style/StyleSpace";
 import { forSaving } from "../components/style/styleSession";
-import type { RestyledLists, RestyledPart } from "../style";
+import type { RestyledRecipe } from "../restyle";
 
 const route = getRouteApi("/recipes/$slug/style");
 
 /**
  * A saved recipe's Style page: the house style over its steps as they stand,
- * chosen step by step, and — once it has been restyled — the way back to the
- * author's words.
+ * one of the two kept whole, and — once it has been restyled — the way back
+ * to the author's words.
  */
 export function StyleRecipePage() {
   const { recipe, aiAvailable } = route.useLoaderData();
@@ -29,12 +29,12 @@ export function StyleRecipePage() {
   // Done or left, the restyle's card gives way to the recipe.
   const back = () => returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug } });
 
-  const save = async (parts: RestyledPart[] | null, lists?: RestyledLists) => {
-    if (parts === null) {
+  const save = async (restyled: RestyledRecipe | null) => {
+    if (restyled === null) {
       await back();
       return;
     }
-    await mutate(() => applyRestyle({ data: { id: recipe.id, ...forSaving(parts, lists) } }));
+    await mutate(() => applyRestyle({ data: { id: recipe.id, ...forSaving(restyled) } }));
     toast({ intent: "success", title: "Steps restyled" });
     await back();
   };
@@ -94,10 +94,11 @@ export function StyleRecipePage() {
       ) : (
         <StyleSpace
           key={recipe.id}
-          parts={recipe.parts}
-          run={(ruleIds) => restyleSteps({ data: { id: recipe.id, ruleIds } })}
+          recipe={recipe}
+          run={() => restyleSteps({ data: { id: recipe.id } })}
           onSave={save}
-          saveLabels={{ rewrite: "Save in house style", original: "Keep as written" }}
+          saveLabels={{ rewrite: "Save in house style", original: recipe.restyledAt === null ? "Keep as written" : "Keep as it is" }}
+          currentLabel={recipe.restyledAt === null ? "As written" : "As it is now"}
           secondary={
             <Button type="button" variant="ghost" intent="neutral" onClick={() => void back()}>
               Cancel

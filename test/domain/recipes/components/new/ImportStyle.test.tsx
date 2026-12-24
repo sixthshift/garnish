@@ -44,7 +44,7 @@ describe("ImportStyle", () => {
     expect(html).not.toContain('data-testid="style-space"');
   });
 
-  test("a valid draft opens the Style space on its steps, with Save in house style, Back and Cancel, and says it is rewriting", async () => {
+  test("a valid draft opens the Style space on its steps, with Save in house style, Back and Cancel, and says what it is doing", async () => {
     const draft = draftFromInput(
       recipeInputSchema.parse({ name: "Kung pao chicken", parts: [{ name: "", ingredients: [], steps: [{ text: "Toast the peanuts." }] }] })
     );
@@ -53,10 +53,9 @@ describe("ImportStyle", () => {
     expect(html).toContain("Save in house style");
     expect(html).toContain(">Back<");
     expect(html).not.toContain("Edit details");
-    // The wait opens on the house style being read, the rewrite of the draft's one step next in its list.
     expect(html).toContain('data-testid="style-wait"');
-    expect(html).toContain("Reading your house style…");
-    expect(html).toContain("Rewriting 1 step");
+    expect(html).toContain("Putting this in your house style…");
+    expect(html).toContain("sorted into one action a line, then checked against the original");
     expect(html).toContain("Skip, save as written");
     expect(html).toContain(">Cancel<");
   });

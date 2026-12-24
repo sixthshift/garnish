@@ -1,39 +1,36 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Card } from "@sixthshift/design-system/card";
-import { Checkbox } from "@sixthshift/design-system/checkbox";
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
-import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { cn } from "@sixthshift/design-system/utils";
 import { type ReactNode, useState } from "react";
 import { messageFrom } from "../../../../lib/errors";
 import { scrollClearance } from "../../../../lib/ui/scrollClearance";
-import type { RestyledLists, RestyledPart, StyleRule } from "../../style";
+import type { RestyledRecipe } from "../../restyle";
 import { RecipeVersion, StyleCompare } from "./StyleCompare";
 import { StyleWait } from "./StyleWait";
-import { allRows, type Choice, listsOf, type StyleAnswer } from "./styleSession";
-import { type StyleSourcePart, useStyleSpace } from "./useStyleSpace";
+import type { Choice, StyleAnswer, StyleSource } from "./styleSession";
+import { useStyleSpace } from "./useStyleSpace";
 
 export type StyleSpaceProps = {
-  /** The author's parts: a saved recipe's, or an import's before it is saved. */
-  parts: readonly StyleSourcePart[];
-  /** One restyle over those parts with the ticked statements. */
-  run: (ruleIds: string[]) => Promise<StyleAnswer>;
+  /** The recipe as it stands: a saved one, or an import before it is saved. */
+  recipe: StyleSource;
+  /** One restyle over that recipe. */
+  run: () => Promise<StyleAnswer>;
   /**
-   * Write the result: the parts as chosen, or null when every choice is the
-   * author's and there is nothing to restyle, and the rewrite's equipment and
-   * keeping with it. A throw is shown under the
+   * Write the result: the recipe in the house style, or null when it is kept
+   * as written and there is nothing to restyle. A throw is shown under the
    * buttons and the space stays as it was.
    */
-  onSave: (parts: RestyledPart[] | null, lists?: RestyledLists) => Promise<void>;
+  onSave: (restyled: RestyledRecipe | null) => Promise<void>;
   /** The primary button for each version, so it says which one Save keeps: "Save in house style", "Save as written". */
   saveLabels: Record<Choice, string>;
+  /** What the recipe as it stands is headed: "As written" unless it was restyled before, when it is no longer the author's. */
+  currentLabel?: string;
   /** The buttons before Save: Back, Cancel. */
   secondary?: ReactNode;
   /** While the rewrite runs, a way past it: an import's "Skip, save as written". */
   skipLabel?: string;
-  /** The guide; the server's by default. */
-  loadRules?: () => Promise<StyleRule[]>;
 };
 
 /** "Saving this drops “if the sauce is sour” and adds “until fragrant”." — what the check over what is saved found, as one sentence. Pure. */
@@ -57,54 +54,37 @@ export function saveWarning(check: {
  * naming the one it keeps. Shared by the import, where
  * it comes before Save, and a saved recipe's Style page.
  */
-export function StyleSpace({ parts, run, onSave, saveLabels, secondary, skipLabel, loadRules }: StyleSpaceProps) {
-  const style = useStyleSpace({ parts, run, loadRules });
+export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As written", secondary, skipLabel }: StyleSpaceProps) {
+  const style = useStyleSpace({ recipe, run });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const { original, answer, choices, saveCheck, running } = style;
-  // Save keeps the house style only when there is one that says something new and it is the one chosen.
-  const comparing = answer !== null && choices !== null && style.rewrite !== null && style.changed;
-  const choice: Choice = running ? "rewrite" : comparing ? choices.recipe : "original";
-  const warning = saveCheck && !saveCheck.ok ? saveWarning(saveCheck) : null;
+  const { author, rewrite, lines, check, running } = style;
+  // While a run is out Save waits for it, named for what it will most likely keep.
+  const choice: Choice = running ? "rewrite" : style.choice;
+  const warning = !running && choice === "rewrite" && check !== null && !check.ok ? saveWarning(check) : null;
 
-  const save = async (asWritten = false) => {
+  const save = async (restyled: RestyledRecipe | null) => {
     setSaving(true);
     setSaveError(null);
     try {
-      if (asWritten || style.toSave === null || answer === null) await onSave(null);
-      else await onSave(style.toSave, listsOf(answer));
+      await onSave(restyled);
     } catch (cause) {
       setSaveError(messageFrom(cause));
       setSaving(false);
     }
   };
 
-  const houseStyle = (
-    <Button
-      type="button"
-      variant="outline"
-      intent="neutral"
-      size="sm"
-      aria-expanded={style.panelOpen}
-      disabled={running}
-      onClick={() => style.setPanelOpen(!style.panelOpen)}
-    >
-      House style · {style.selected.size} of {style.rules.length} on
-    </Button>
-  );
-
   return (
     // While a run is out the space is its loading screen, the recipe coming back with the answer;
     // `style-landed` then, so the rewritten steps land in turn (styles.css).
-    <div className={cn("flex flex-col gap-6", !running && answer !== null && "style-landed")} data-testid="style-space">
+    <div className={cn("flex flex-col gap-6", !running && rewrite !== null && "style-landed")} data-testid="style-space">
       {running ? (
         <StyleWait
-          stage={style.stage}
           startedAt={style.startedAt}
-          steps={original.reduce((total, part) => total + part.steps.length, 0)}
+          steps={author.parts.reduce((total, part) => total + part.steps.length, 0)}
           actions={
             skipLabel !== undefined && (
-              <Button type="button" variant="ghost" intent="neutral" size="sm" disabled={saving} onClick={() => void save(true)}>
+              <Button type="button" variant="ghost" intent="neutral" size="sm" disabled={saving} onClick={() => void save(null)}>
                 {skipLabel}
               </Button>
             )
@@ -112,18 +92,15 @@ export function StyleSpace({ parts, run, onSave, saveLabels, secondary, skipLabe
         />
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex min-w-0 grow items-center gap-2 text-sm" aria-live="polite">
-              <span data-testid="style-status">
-                {comparing ? "Choose the version to save." : answer !== null && !style.changed ? "The house style changes nothing here." : ""}
-              </span>
-            </div>
-            {houseStyle}
-          </div>
+          {rewrite !== null && (
+            <p className="text-sm" aria-live="polite" data-testid="style-status">
+              {style.changed ? "Choose the version to save." : "The house style changes nothing here."}
+            </p>
+          )}
 
           {style.error !== null && (
-            <Message intent="warning" title="Couldn't rewrite this in your house style" data-testid="style-error">
-              {style.error} The steps are shown as written{answer ? "" : ", and Save keeps them that way"}.
+            <Message intent="warning" title="Couldn't put this in your house style" data-testid="style-error">
+              {style.error} The steps are unchanged{rewrite === null && ", and Save keeps them that way"}.
               <div className="mt-2">
                 <Button type="button" size="sm" variant="outline" intent="neutral" onClick={style.runAgain}>
                   Try again
@@ -132,63 +109,24 @@ export function StyleSpace({ parts, run, onSave, saveLabels, secondary, skipLabe
             </Message>
           )}
 
-          {style.panelOpen && (
-            <Card variant="elevated" size="sm" className="flex flex-col gap-3" aria-label="House style for this run">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <SectionTitle as="h2">House style</SectionTitle>
-                <Muted as="span" className="text-sm">
-                  For this run only. The defaults are under Settings, Style.
-                </Muted>
-              </div>
-              {style.rules.length === 0 ? (
-                <Muted as="p" className="text-sm">
-                  No statements yet. Add some under Settings, Style.
-                </Muted>
-              ) : (
-                <ul className="grid gap-2 desktop:grid-cols-2">
-                  {style.rules.map((rule) => (
-                    <li key={rule.id} className="flex items-start gap-2.5">
-                      <Checkbox
-                        checked={style.selected.has(rule.id)}
-                        className="mt-0.5"
-                        aria-label={rule.text}
-                        onCheckedChange={() => style.toggleRule(rule.id)}
-                      />
-                      <button type="button" className="line-clamp-2 flex-1 text-left text-sm" onClick={() => style.toggleRule(rule.id)}>
-                        {rule.text}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="ghost" intent="neutral" onClick={() => style.setPanelOpen(false)}>
-                  Close
-                </Button>
-                <Button type="button" variant="solid" intent="brand" onClick={style.runAgain}>
-                  Run again
-                </Button>
-              </div>
-            </Card>
-          )}
-
-          {comparing ? (
+          {rewrite !== null && style.changed ? (
             <StyleCompare
-              author={style.author}
-              rewrite={style.rewrite!}
-              rows={allRows(original)}
-              choice={choices.recipe}
+              author={author}
+              authorLabel={currentLabel}
+              rewrite={rewrite}
+              lines={lines}
+              choice={choice}
               findings={style.findings}
               rebuilt={style.rebuilt}
               revised={style.revised}
               editing={style.editing}
-              onChoose={style.setRecipe}
+              onChoose={style.choose}
               onEdit={style.setEditing}
               onDraft={style.editStep}
             />
           ) : (
             <Card variant="elevated" size="sm" className="mx-auto w-full max-w-2xl" data-testid="style-original">
-              <RecipeVersion parts={style.author} rows={allRows(original)} />
+              <RecipeVersion recipe={author} lines={lines} />
             </Card>
           )}
         </>
@@ -214,7 +152,14 @@ export function StyleSpace({ parts, run, onSave, saveLabels, secondary, skipLabe
             Quantities are never changed. The author’s recipe is kept, so Restore can bring it back.
           </Muted>
           {secondary}
-          <Button type="button" variant="solid" intent="brand" disabled={running || saving} onClick={() => void save()} data-testid="style-save">
+          <Button
+            type="button"
+            variant="solid"
+            intent="brand"
+            disabled={running || saving}
+            onClick={() => void save(choice === "rewrite" ? rewrite : null)}
+            data-testid="style-save"
+          >
             {saving ? "Saving…" : saveLabels[choice]}
           </Button>
         </div>

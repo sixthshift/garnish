@@ -525,9 +525,9 @@ describe("/recipes/$slug/style", () => {
       await callServerFn(createRecipe, tart);
       const html = await renderRoute("/recipes/lemon-tart/style");
       expect(html).toContain('data-testid="style-space"');
-      // The run starts on arrival: the loading screen counts the recipe's steps, which come back with the answer.
+      // The run starts on arrival: the loading screen says what it does with the recipe's steps, which come back with the answer.
       expect(html).toContain('data-testid="style-wait"');
-      expect(html).toContain("Rewriting 1 step");
+      expect(html).toContain("The step is sorted into one action a line");
       expect(html).not.toContain('data-testid="style-restore"');
     } finally {
       delete process.env.AI_PROVIDER;

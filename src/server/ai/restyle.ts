@@ -4,15 +4,8 @@ import recipes from "../../db/models/recipe/repo";
 import type { SourcePart } from "../../db/models/recipe/schema";
 import { formatIngredient } from "../../domain/recipes/ingredient";
 import { type Recipe, recipeInputSchema } from "../../domain/recipes/recipe";
-import {
-  checkRestyle,
-  type OriginalPart,
-  type RestyleCheck,
-  type RestyledLists,
-  type RestyledPart,
-  restyledActionSchema,
-  rowsInPlace,
-} from "../../domain/recipes/style";
+import { checkHeld, type HeldTo, type RestyledRecipe } from "../../domain/recipes/restyle";
+import { type OriginalPart, type RestyleCheck, type RestyledLists, restyledActionSchema, rowsInPlace } from "../../domain/recipes/style";
 import diagnostics, { type DiagnosticReport } from "../core/diagnostics";
 import { required } from "../core/errors";
 import { notFoundMiddleware } from "../core/fn";
@@ -39,12 +32,19 @@ import {
  * The recipe's parts as the check reads them: each ingredient row carrying the
  * line the page renders, so a quantity the rewrite moved out of a step's text
  * is still found in the document it moved into. The line is without its note,
- * which the answer writes afresh and so can lose. Pure.
+ * which the answer writes afresh and so can lose. Only what the check reads is
+ * kept, since the Style page is sent it to check a retyped step against. Pure.
  */
 function checkedParts(parts: readonly StylablePart[]): OriginalPart[] {
   return parts.map((part) => ({
-    ...part,
-    ingredients: part.ingredients.map((row) => ({ ...row, line: formatIngredient({ ...row, note: "" }).trim() || row.originalText })),
+    name: part.name,
+    ingredients: part.ingredients.map((row) => ({
+      food: row.food && { name: row.food.name, pluralName: row.food.pluralName },
+      originalText: row.originalText,
+      note: row.note,
+      line: formatIngredient({ ...row, note: "" }).trim() || row.originalText,
+    })),
+    steps: part.steps.map(({ title, text, summary }) => ({ title, text, summary })),
   }));
 }
 
@@ -63,19 +63,19 @@ function checkedRecipe({ parts, equipment = [], keeping = [] }: StylableRecipe):
   return last === undefined || listed.length === 0 ? checked : [...checked.slice(0, -1), { ...last, steps: [...last.steps, ...listed] }];
 }
 
+/** The author's recipe a restyled one is held to, and where each row stands in it. */
+type AuthorOriginal = { parts: StylablePart[]; places: number[] };
+
 /**
  * What a rewrite is checked against when the recipe was restyled before: the
  * author's parts, as `source_parts` kept them, holding every row the recipe
  * has now — a kept row by id with the author's note, a row added since at the
- * end of the author's last part with its own — and `renumber`, which takes a
- * row's place in the recipe as it stands (what an answer names) to its place
- * in that layout. So a second restyle is held to the author's words, not to
+ * end of the author's last part with its own — and `places`, each row's place
+ * in that layout by its place in the recipe as it stands (what an answer
+ * names). So a second restyle is held to the author's words, not to
  * the last rewrite's. Null when there is nothing kept. Pure.
  */
-export function authorOriginal(
-  recipe: { parts: readonly StylablePart[] },
-  kept: readonly SourcePart[] | null
-): { parts: StylablePart[]; renumber: (row: number) => number } | null {
+export function authorOriginal(recipe: { parts: readonly StylablePart[] }, kept: readonly SourcePart[] | null): AuthorOriginal | null {
   if (kept === null || kept.length === 0) return null;
   const current = recipe.parts.flatMap((part) => part.ingredients);
   const byId = new Map(current.flatMap((row) => (row.id === undefined ? [] : [[row.id, row] as const])));
@@ -94,20 +94,7 @@ export function authorOriginal(
   parts[parts.length - 1]!.ingredients.push(...added);
   // A saved recipe's rows all have ids, which is what a restyle is run on.
   const at = new Map(parts.flatMap((part) => part.ingredients).map((row, i) => [row.id, i] as const));
-  const places = current.map((row) => at.get(row.id) ?? -1);
-  return { parts, renumber: (row) => places[row] ?? row };
-}
-
-/** An answer's parts with each row, placed or used, renumbered by `renumber`: what the check reads when it is held to another layout. Pure. */
-function renumbered(parts: readonly RestyledPart[], renumber: (row: number) => number): RestyledPart[] {
-  return parts.map((part) => ({
-    ...part,
-    rows: part.rows.map(renumber),
-    steps: part.steps.map((step) => ({
-      ...step,
-      actions: step.actions?.map((action) => ({ ...action, uses: action.uses.map((use) => ({ ...use, row: renumber(use.row) })) })),
-    })),
-  }));
+  return { parts, places: current.map((row) => at.get(row.id) ?? -1) };
 }
 
 /** How many times a rewrite the checks still find something in is sent back. */
@@ -141,7 +128,10 @@ export type RestyleRevision = { problems: string[]; taken: boolean; failed?: str
  * and the check over what it prints. `revisions` is each time the rewrite was sent back, in order; absent when
  * the first rewrite was clean. Nothing is written.
  */
-export type RestyleResult = { parts: RestyledPart[] } & RestyledLists & { check: RestyleCheck; revisions?: RestyleRevision[] };
+export type RestyleResult = RestyledRecipe & { check: RestyleCheck; revisions?: RestyleRevision[] };
+
+/** A result with what it was checked against, so the Style page can run the same check again over what Save would write. */
+export type RestyleAnswered = RestyleResult & { heldTo: HeldTo };
 
 /**
  * How bad a check is, for choosing between a rewrite and its revision: each
@@ -170,17 +160,15 @@ export async function runRestyle(
     model?: string;
     now?: () => number;
     /** The author's recipe to check the rewrite against, when it is not `recipe` itself (`authorOriginal`). */
-    author?: { parts: readonly StylablePart[]; renumber: (row: number) => number } | null;
+    author?: AuthorOriginal | null;
   }
-): Promise<RestyleResult> {
+): Promise<RestyleAnswered> {
   const { ai, model = ai.model("restyle"), now = Date.now, author = null } = options;
   const started = now();
   const { equipment = [], keeping = [] } = recipe;
   const original = checkedRecipe(author ?? recipe);
-  const checked = (form: { parts: RestyledPart[] } & RestyledLists) => ({
-    ...form,
-    check: checkRestyle(original, author ? renumbered(form.parts, author.renumber) : form.parts, form),
-  });
+  const heldTo: HeldTo = { parts: original, places: author?.places ?? null };
+  const checked = (form: RestyledRecipe) => ({ ...form, check: checkHeld(heldTo, form), heldTo });
   if (partsWithSteps(recipe.parts).length === 0) {
     // A recipe with no steps at all has nothing to rewrite: the answer is the recipe, and the model is not called.
     const inPlace = rowsInPlace(recipe.parts);
@@ -248,8 +236,6 @@ export function refusedCheckReport(recipeName: string, model: string, result: Re
 export const RestyleStepsInput = z.object({
   /** The recipe's id, not its slug: the sheet already holds the loaded recipe. */
   id: z.string().min(1),
-  /** The statements ticked on the Style page. The form is filled by fixed instructions, so they are not read. */
-  ruleIds: z.array(z.string().min(1)).default([]),
 });
 
 /**
@@ -260,7 +246,7 @@ export const RestyleStepsInput = z.object({
 export const restyleSteps = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(RestyleStepsInput)
-  .handler(async ({ data }): Promise<RestyleResult> => {
+  .handler(async ({ data }): Promise<RestyleAnswered> => {
     const recipe = required(recipes.getById(data.id), "recipe", data.id);
     const author = authorOriginal(recipe, recipes.ref(data.id).authorParts());
     const result = await runRestyle(recipe, { ai: serverAi, author });
@@ -273,8 +259,6 @@ export const restyleSteps = createServerFn({ method: "POST" })
 export const RestyleDraftInput = z.object({
   /** The recipe as the import would create it: nothing is stored yet, so there is no id to name. */
   doc: recipeInputSchema,
-  /** Not read, as in `RestyleStepsInput`. */
-  ruleIds: z.array(z.string().min(1)).default([]),
 });
 
 /**
@@ -284,7 +268,7 @@ export const RestyleDraftInput = z.object({
  */
 export const restyleDraft = createServerFn({ method: "POST" })
   .validator(RestyleDraftInput)
-  .handler(async ({ data }): Promise<RestyleResult> => {
+  .handler(async ({ data }): Promise<RestyleAnswered> => {
     const result = await runRestyle(data.doc, { ai: serverAi });
     const flagged = refusedCheckReport(data.doc.name, serverAi.model("restyle"), result);
     if (flagged) diagnostics.record(flagged);

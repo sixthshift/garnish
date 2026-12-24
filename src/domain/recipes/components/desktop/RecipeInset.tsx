@@ -9,6 +9,8 @@ import { recipeImageUrl } from "../../../../lib/images";
 import { formatDuration, totalMinutes } from "../../ingredient";
 import { type Recipe, type SubRecipe, scaledForServings, withChoices } from "../../recipe";
 import { PartIngredients } from "../recipe/IngredientList";
+import { Keeping } from "../recipe/Keeping";
+import { MethodLead } from "../recipe/MethodLead";
 import { PartSteps } from "../recipe/PartSteps";
 import { StepLinksProvider } from "../recipe/StepLinks";
 
@@ -126,9 +128,11 @@ export function RecipeInset({ slug, choices, servings, focusOnOpen = false }: Re
 
               <section className="flex flex-col gap-4" aria-label="Method" data-testid="inset-method">
                 <SectionTitle as="h3">Method</SectionTitle>
+                <MethodLead recipe={recipe} />
                 {recipe.parts.map((part) => (
                   <PartSteps key={part.id} part={part} recipeId={recipe.id} ingredients={rows} />
                 ))}
+                <Keeping lines={recipe.keeping} />
               </section>
             </div>
           </StepLinksProvider>

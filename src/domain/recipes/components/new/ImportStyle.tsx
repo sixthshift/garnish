@@ -7,7 +7,7 @@ import { useMutate } from "../../../../lib/mutate";
 import { useBackStack } from "../../../../lib/useBackStack";
 import { createRestyledRecipe, restyleDraft } from "../../../../server/ai/restyle";
 import { type RecipeDraft, validateDraft } from "../../draft";
-import type { RestyledLists, RestyledPart } from "../../style";
+import type { RestyledRecipe } from "../../restyle";
 import { DiscardImportDialog, useImportGuard } from "../editor/DiscardImport";
 import { type RecipePicture, savePicture } from "../editor/importedImage";
 import { saveNotice } from "../editor/recipeFormText";
@@ -74,9 +74,9 @@ export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStylePro
   }
   const doc = checked.data;
 
-  const save = async (parts: RestyledPart[] | null, lists?: RestyledLists) => {
+  const save = async (restyled: RestyledRecipe | null) => {
     const { slug, imageError } = await mutate(async () => {
-      const recipe = parts === null ? await createRecipe({ data: doc }) : await createRestyledRecipe({ data: { doc, ...forSaving(parts, lists) } });
+      const recipe = restyled === null ? await createRecipe({ data: doc }) : await createRestyledRecipe({ data: { doc, ...forSaving(restyled) } });
       return { slug: recipe.slug, imageError: await savePicture(recipe.id, picture) };
     });
     toast(saveNotice({ existing: false, imageError }));
@@ -88,8 +88,8 @@ export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStylePro
   return (
     <>
       <StyleSpace
-        parts={doc.parts}
-        run={(ruleIds) => restyleDraft({ data: { doc, ruleIds } })}
+        recipe={doc}
+        run={() => restyleDraft({ data: { doc } })}
         onSave={save}
         saveLabels={{ rewrite: "Save in house style", original: "Save as written" }}
         skipLabel="Skip, save as written"
