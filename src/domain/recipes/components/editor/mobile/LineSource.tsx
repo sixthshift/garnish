@@ -17,6 +17,7 @@ import {
   rowRead,
   type SourceContext,
   sourceContext,
+  stepWords,
 } from "../../../draft";
 import type { ImportCheckState } from "../ImportCheck";
 import { ReadLine } from "./ReadLine";
@@ -55,7 +56,7 @@ function findRow(draft: RecipeDraft, id: string): Found | null {
     const si = part.steps.findIndex((step) => step.id === id);
     if (si !== -1) {
       const step = part.steps[si]!;
-      return { kind: "step", label: `Step ${si + 1}`, title: step.title ?? "", text: step.text ?? "" };
+      return { kind: "step", label: `Step ${si + 1}`, title: step.title ?? "", text: stepWords(step).text };
     }
   }
   return null;

@@ -1,5 +1,5 @@
 export type { ActionNote, ActionWords, StepAction } from "./action";
-export { stepActionSchema } from "./action";
+export { HEATS, NOTE_NAMES, stepActionSchema } from "./action";
 export type { StepLine } from "./print";
 export { printStep, stepLines } from "./print";
 export { startAhead } from "./startAhead";

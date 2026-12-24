@@ -10,8 +10,9 @@ import {
   type StyleAnswer,
   type StyleSource,
   stepKey,
+  unfinishedLine,
 } from "../../../../../src/domain/recipes/components/style/styleSession";
-import type { RestyledPart } from "../../../../../src/domain/recipes/style";
+import type { RestyledPart, RestyledStep } from "../../../../../src/domain/recipes/style";
 import { formedStep, restyledAction, restyledStep, styleAnswer } from "../../../../helpers/restyle";
 
 const garlic = {
@@ -90,7 +91,9 @@ describe("what is saved", () => {
   test("the rewrite, with a retyped step in place of the model's, and its notes", () => {
     const rewrite = droppingCondition();
     rewrite[0]!.notes = ["smashed, then sliced"];
-    const [part] = assemble(original(), answerFor(rewrite), { [stepKey(0, 0)]: "Heat 2 tbsp of the oil in the wok until smoking." }).parts;
+    const [part] = assemble(original(), answerFor(rewrite), {
+      [stepKey(0, 0)]: { ...rewrite[0]!.steps[0]!, text: "Heat 2 tbsp of the oil in the wok until smoking.", actions: null },
+    }).parts;
     expect(part!.steps.map((step) => step.text)).toEqual([
       "Heat 2 tbsp of the oil in the wok until smoking.",
       "Add the garlic and cook for 1 or 2 minutes.",
@@ -117,7 +120,7 @@ describe("what is saved", () => {
   test("the check over what is saved catches a flagged rewrite, and a retyped step that puts the phrase back clears it", () => {
     const answer = answerFor(droppingCondition());
     expect(checkChoices(answer, assemble(original(), answer, {})).missingConditions).toEqual(["until fragrant"]);
-    const fixed = { [stepKey(0, 1)]: "Add the garlic and cook for 1 or 2 minutes, until fragrant." };
+    const fixed = { [stepKey(0, 1)]: restyledStep("Add the garlic and cook for 1 or 2 minutes, until fragrant.") };
     expect(checkChoices(answer, assemble(original(), answer, fixed)).ok).toBe(true);
   });
 });
@@ -136,14 +139,26 @@ describe("a rewrite that is a form", () => {
     expect(forSaving(assembled)).toEqual({ parts, ...lists });
   });
 
-  test("a step retyped by hand is in words, and is no longer a form", () => {
-    const [part] = assemble(from, answer, { [stepKey(0, 0)]: "Fry the garlic, 2 minutes." }).parts;
-    expect(part!.steps[0]).toMatchObject({ title: "Fry the garlic", text: "Fry the garlic, 2 minutes.", actions: null });
+  const edit = (step: RestyledStep) => assemble(from, answer, { [stepKey(0, 0)]: step });
+
+  test("a step turned into plain text is in words, and is no longer a form", () => {
+    const step = { title: "Fry the garlic", text: "Fry the garlic, 2 minutes.", summary: "", actions: null };
+    expect(edit(step).parts[0]!.steps[0]).toEqual(step);
   });
 
-  test("a step put back as it was printed is a form still, as a save keeps it", () => {
-    const [part] = assemble(from, answer, { [stepKey(0, 0)]: fry.text }).parts;
-    expect(part!.steps[0]).toEqual(fry);
+  test("a step edited as its form keeps the rows it uses, and is saved and checked as it now prints", () => {
+    const shorter = { ...fry.actions![0]!, time: "1 minute" };
+    const assembled = edit({ title: "Fry", text: "", summary: "", actions: [shorter] });
+    expect(assembled.parts[0]!.steps[0]).toEqual({ title: "Fry", text: "- Fry the garlic, 1 minute.", summary: "", actions: [shorter] });
+    expect(checkChoices(answer, assembled).missingFacts).toEqual(["2 minutes"]);
+  });
+
+  test("a line left empty is not printed, and is named by its step's number", () => {
+    const blank = { ...fry.actions![0]!, say: "" };
+    const assembled = edit({ title: "", text: "", summary: "", actions: [fry.actions![0]!, blank] });
+    expect(assembled.parts[0]!.steps[0]!.text).toBe(fry.text);
+    expect(unfinishedLine(assembled)).toBe("Step 1, line 2: say what to do, or remove the line.");
+    expect(unfinishedLine(assemble(from, answer, {}))).toBeNull();
   });
 
   test("over a recipe already in that form it changes nothing, and a new keeping line, or a wait, does", () => {
@@ -185,7 +200,7 @@ describe("a rewrite that lays the recipe out afresh", () => {
   });
 
   test("saves the rewrite's layout with any retyped step", () => {
-    const saved = assemble(original(), answerFor(rebuilt()), { [stepKey(1, 0)]: "Toss in the peanuts and serve." });
+    const saved = assemble(original(), answerFor(rebuilt()), { [stepKey(1, 0)]: restyledStep("Toss in the peanuts and serve.") });
     expect(saved.parts.map((part) => [part.name, part.rows, part.notes])).toEqual([
       ["", [], []],
       ["To serve", [0], ["sliced"]],

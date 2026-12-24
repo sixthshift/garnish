@@ -333,29 +333,62 @@ describe("a form", () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledWith({ parts: formed, ...lists }));
   });
 
-  test("a step changed by hand is said to lose its layout, is shown and saved in words, and is checked", async () => {
+  test("a step in the form is edited line by line, and checked and saved as a form", async () => {
     const { onSave, user } = space();
     const house = within(await screen.findByTestId("style-rewrite"));
     await user.click(house.getByRole("button", { name: "Edit step 1" }));
-    const field = screen.getByRole("textbox", { name: "Step 1 text" });
-    expect(field).toHaveAccessibleDescription("A step you change is saved as plain text, without its layout.");
-    // Opened and closed untouched, it keeps its form.
-    await user.click(screen.getByRole("button", { name: "Done" }));
-    expect(house.getAllByTestId("step-lines")).toHaveLength(2);
+    expect(screen.queryByText(/saved as plain text/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Edit step 1 line 1" }));
+    const time = await screen.findByRole("textbox", { name: "For how long" });
+    await user.clear(time);
+    await user.type(time, "overnight");
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Done" }));
+    await user.click(await house.findByRole("button", { name: "Done" }));
 
-    await user.click(house.getByRole("button", { name: "Edit step 1" }));
-    await user.clear(screen.getByRole("textbox", { name: "Step 1 text" }));
-    await user.type(screen.getByRole("textbox", { name: "Step 1 text" }), "Leave the dough overnight.");
-    expect(screen.getByText("A step you change is saved as plain text, without its layout.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Done" }));
-
-    expect(house.getAllByTestId("step-lines")).toHaveLength(1);
-    expect(house.getByText("Leave the dough overnight.")).toBeInTheDocument();
-    expect(house.queryByTestId("start-ahead")).not.toBeInTheDocument();
+    expect(house.getByTestId("start-ahead")).toHaveTextContent("overnight");
     // The card and the footer say the same, over what Save would write.
     expect(house.getByText("2 steps · 1 to check")).toBeInTheDocument();
     expect(house.getByTestId("style-finding")).toHaveTextContent("The original’s “12 to 18 hours” is not in the rewrite.");
     expect(screen.getByTestId("style-save-warning")).toHaveTextContent("Saving this drops “12 to 18 hours”.");
+
+    await user.click(screen.getByTestId("style-save"));
+    await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    const [first] = onSave.mock.calls[0]![0]!.parts[0]!.steps;
+    expect(first!.actions).toEqual([{ ...formed[0]!.steps[0]!.actions![0]!, time: "overnight" }]);
+    expect(first!.text).toBe("- Leave the dough on the bench, overnight.");
+  });
+
+  test("a line left empty holds Done and Save, which say which", async () => {
+    resizeTo(1440);
+    const { onSave, user } = space();
+    const house = within(await screen.findByTestId("style-rewrite"));
+    await user.click(house.getByRole("button", { name: "Edit step 1" }));
+    await user.click(house.getByRole("button", { name: "Add line" }));
+    await user.click(house.getByRole("button", { name: "Done" }));
+    expect(house.getByRole("textbox", { name: "What to do" })).toHaveAccessibleDescription("Say what to do, or remove the line");
+    await user.click(screen.getByTestId("style-save"));
+    expect(await screen.findByText("Step 1, line 2: say what to do, or remove the line.")).toBeInTheDocument();
+    expect(onSave).not.toHaveBeenCalled();
+    await user.type(house.getByRole("textbox", { name: "What to do" }), "Knock it back");
+    expect(screen.queryByText("Step 1, line 2: say what to do, or remove the line.")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("style-save"));
+    await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+  });
+
+  test("a step turned into plain text on purpose is typed, drawn, checked and saved in words", async () => {
+    const { onSave, user } = space();
+    const house = within(await screen.findByTestId("style-rewrite"));
+    await user.click(house.getByRole("button", { name: "Edit step 1" }));
+    await user.click(house.getByRole("button", { name: "Edit as plain text" }));
+    await user.click(within(screen.getByTestId("plain-text-confirm")).getByRole("button", { name: "Edit as plain text" }));
+    const field = screen.getByRole("textbox", { name: "Step 1 text" });
+    expect(field).toHaveValue("- Leave the dough on the bench, 12–18 hours.");
+    await user.clear(field);
+    await user.type(field, "Leave the dough overnight.");
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(house.getAllByTestId("step-lines")).toHaveLength(1);
+    expect(house.queryByTestId("start-ahead")).not.toBeInTheDocument();
+    expect(house.getByTestId("style-finding")).toHaveTextContent("The original’s “12 to 18 hours” is not in the rewrite.");
 
     await user.click(screen.getByTestId("style-save"));
     await waitFor(() => expect(onSave).toHaveBeenCalledOnce());

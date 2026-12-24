@@ -1,4 +1,5 @@
 import { rowsElsewhere, suggestLinks } from "../recipe";
+import { stepWords } from "./actions";
 import { stepsOf, withSteps } from "./steps";
 import type { DraftIngredient, DraftStep, RecipeDraft } from "./types";
 
@@ -75,7 +76,7 @@ export function unlinkIngredient<P extends { steps: DraftStep[] }>(part: P, ingr
 
 /**
  * The draft with the step-ingredient matcher run over part `pi`: every step with no
- * links gets the ingredients named in its text, its own part's first and then
+ * links gets the ingredients named in its words, its own part's first and then
  * the rest of the recipe's, and a step that already
  * links something is left alone. `filled` counts the steps that gained links,
  * which is what the button reports. Pure.
@@ -89,7 +90,7 @@ export function suggestPartLinks(draft: RecipeDraft, pi: number): { draft: Recip
   const named = draft.parts.map((each) => ({
     ingredients: each.ingredients.flatMap((row) => (row.id === undefined ? [] : [{ id: row.id, food: row.food ?? null }])),
   }));
-  const steps = part.steps.map((step) => ({ id: step.id ?? "", text: step.text ?? "", ingredientIds: stepLinks(step) }));
+  const steps = part.steps.map((step) => ({ id: step.id ?? "", text: stepWords(step).text, ingredientIds: stepLinks(step) }));
   const next = suggestLinks({ ingredients: named[pi]!.ingredients, steps }, rowsElsewhere(named, pi));
   const filled = next.filter((step, i) => step.ingredientIds.length > stepLinks(part.steps[i]!).length).length;
   const merged = part.steps.map((step, i) =>

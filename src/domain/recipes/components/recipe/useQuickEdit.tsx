@@ -5,11 +5,11 @@ import { listUnits } from "../../../../api/rpc/units";
 import { PencilIcon } from "../../../../components/ui/icons";
 import { Menu } from "../../../../components/ui/Menu";
 import { toastError } from "../../../../lib/toast";
-import { type DraftIngredient, withIngredientReplaced, withStepReplaced } from "../../draft";
+import { type DraftIngredient, formedEdit, type StepEdit, withIngredientReplaced, withStepReplaced } from "../../draft";
 import type { Unit } from "../../reference";
 import { useQuickEditContext } from "./QuickEditContext";
 import { QuickEditIngredientSheet } from "./QuickEditIngredient";
-import { QuickEditStepSheet, type StepPatch } from "./QuickEditStep";
+import { QuickEditStepSheet } from "./QuickEditStep";
 import { saveQuickEdit } from "./saveQuickEdit";
 
 // --- The trigger a row renders ------------------------------------------------
@@ -157,11 +157,11 @@ export function useQuickEditStep(partId: string | undefined, stepId: string): Re
   const stored = part?.steps.find((candidate) => candidate.id === stepId);
   if (stored === undefined) return null;
 
-  const save = async (patch: StepPatch) => {
+  const save = async (edit: StepEdit) => {
     setBusy(true);
     setError(null);
     try {
-      await saveQuickEdit(withStepReplaced(context.recipe, partId, stepId, patch), context.run, context.recipe.updatedAt);
+      await saveQuickEdit(withStepReplaced(context.recipe, partId, stepId, edit), context.run, context.recipe.updatedAt);
       toast({ intent: "success", title: "Step saved" });
       setOpen(false);
     } catch (cause) {
@@ -177,10 +177,10 @@ export function useQuickEditStep(partId: string | undefined, stepId: string): Re
       {stepMenu(context.fixing, () => setOpen(true))}
       <QuickEditStepSheet
         open={open}
-        step={{ title: stored.title, text: stored.text, summary: stored.summary }}
+        step={stored.actions ? formedEdit(stored.title, stored.actions) : { title: stored.title, text: stored.text, summary: stored.summary, actions: null }}
         busy={busy}
         error={error}
-        onSave={(patch) => void save(patch)}
+        onSave={(edit) => void save(edit)}
         onCancel={() => setOpen(false)}
       />
     </>

@@ -47,6 +47,7 @@ test("red is the confirm's: a danger Button or menu item is a confirm, or a ⋯ 
   // Each allowed file, and whether its red opens a dialog it must render (false: the red is the confirm step itself).
   const allowed: Record<string, boolean> = {
     "components/ui/ConfirmDialog.tsx": false, // the confirm itself
+    "domain/recipes/components/form/StepFormEditor.tsx": false, // Edit as plain text, the inline confirm's second step
     "domain/recipes/components/recipe/RecipeActions.tsx": true, // Delete recipe
     "domain/recipes/components/recipe/TimelineRow.tsx": true, // Delete a cook-log entry
     "domain/recipes/pages/StyleRecipePage.tsx": false, // Restore, the inline confirm's second step

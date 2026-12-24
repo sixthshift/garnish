@@ -1,6 +1,7 @@
 // The Style space's model: the author's parts, the restyle's answer, and which of the two the household saves. Pure.
 
-import type { StepAction } from "../../form";
+import { formProblem, printable } from "../../draft";
+import { printStep, type StepAction } from "../../form";
 import { formatIngredient } from "../../ingredient";
 import { checkHeld, type HeldTo, type RestyledRecipe } from "../../restyle";
 import {
@@ -39,8 +40,8 @@ export type StyleAnswer = RestyledRecipe & {
 /** Which version of the recipe the household is saving. */
 export type Choice = "rewrite" | "original";
 
-/** The rewritten steps retyped in place as text, keyed by the rewrite's own part and step (`stepKey`). */
-export type StepEdits = Readonly<Record<string, string>>;
+/** The rewritten steps as edited in place, in the form or in words, keyed by the rewrite's own part and step (`stepKey`). */
+export type StepEdits = Readonly<Record<string, RestyledStep>>;
 
 /** A saved action as a restyle has one, the rows it uses named by their place in the recipe rather than by id. Pure. */
 function placedAction(action: StepAction, places: ReadonlyMap<string | undefined, number>): RestyledAction {
@@ -134,15 +135,25 @@ function checkFindings(check: PartRestyleCheck): Finding[] {
   ];
 }
 
-/** A step of the rewrite with its retyped text, if it was retyped. It is then in words and has no actions, as a save has it (`storedWords`). Pure. */
+/** A step of the rewrite as edited, if it was: one still in the form with the words it now prints, which is what the check reads. Pure. */
 function edited(step: RestyledStep, edits: StepEdits, key: string): RestyledStep {
-  const text = edits[key];
-  return text === undefined || text === step.text ? { ...step } : { ...step, text, actions: null };
+  const edit = edits[key];
+  if (edit === undefined) return { ...step };
+  return edit.actions?.length ? { ...edit, ...printStep(printable(edit.actions)) } : edit;
+}
+
+/** Why the recipe cannot be saved yet: a line of a step's form left empty, by the step's number on the page. Null when it can. Pure. */
+export function unfinishedLine(recipe: RestyledRecipe): string | null {
+  for (const [i, step] of recipe.parts.flatMap((part) => part.steps).entries()) {
+    const problem = formProblem(step.actions ?? []);
+    if (problem !== null) return `Step ${i + 1}, ${problem}.`;
+  }
+  return null;
 }
 
 /**
- * What Save would write of the rewrite: its parts, any retyped step in words,
- * with its equipment and keeping. A rewrite that kept the layout keeps each
+ * What Save would write of the rewrite: its parts, any step
+ * edited here as edited, with its equipment and keeping. A rewrite that kept the layout keeps each
  * part's own name and rows, and a part it gave no steps keeps the author's. Pure.
  */
 export function assemble(source: StyleSource, answer: StyleAnswer, edits: StepEdits): RestyledRecipe {
@@ -168,7 +179,7 @@ export function changesAnything(source: StyleSource, next: RestyledRecipe): bool
   });
 }
 
-/** The check the restyle ran, over what will actually be saved, so a step retyped here is checked too. Pure. */
+/** The check the restyle ran, over what will actually be saved, so a step edited here is checked too. Pure. */
 export function checkChoices(answer: StyleAnswer, assembled: RestyledRecipe): RestyleCheck {
   return checkHeld(answer.heldTo, assembled);
 }

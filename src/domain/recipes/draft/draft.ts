@@ -1,5 +1,5 @@
 import { randomUuid } from "../../../lib/id";
-import { noFacets, type ParsedRecipeInput, type Recipe } from "../recipe";
+import { noFacets, type ParsedRecipeInput, type Recipe, storedWords } from "../recipe";
 import { newPart } from "./parts";
 import type { RecipeDraft } from "./types";
 
@@ -63,7 +63,13 @@ export function isDirty(initial: RecipeDraft, draft: RecipeDraft): boolean {
   return !same(initial, draft);
 }
 
-/** A parsed document as a draft: every list present, every child given an id so the editor can key on it. Pure apart from the ids it fills in. */
+/**
+ * A parsed document as a draft: every list present, every child given an id so
+ * the editor can key on it. A step with a form is held as its actions alone,
+ * its words '' as they are stored (`storedWords`): words kept beside them here
+ * would be this build's print, which a later build's save could take for
+ * someone's edit. Pure apart from the ids it fills in.
+ */
 export function draftFromInput(input: ParsedRecipeInput): RecipeDraft {
   return {
     ...input,
@@ -73,7 +79,7 @@ export function draftFromInput(input: ParsedRecipeInput): RecipeDraft {
       ...part,
       id: part.id ?? randomUuid(),
       ingredients: part.ingredients.map((ingredient) => ({ ...ingredient, id: ingredient.id ?? randomUuid() })),
-      steps: part.steps.map((step) => ({ ...step, id: step.id ?? randomUuid() })),
+      steps: part.steps.map((step) => ({ ...step, ...storedWords(step), id: step.id ?? randomUuid() })),
     })),
   };
 }

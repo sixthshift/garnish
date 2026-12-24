@@ -331,6 +331,20 @@ test("subRecipesOf is empty for a recipe with no sub-recipes, and for an unknown
   expect(await callServerFn(subRecipesOf, { id: MISSING_ID })).toEqual([]);
 });
 
+test("a save that sends a step's actions with no words beside them, as the editor does, keeps and prints them", async () => {
+  const created = await callServerFn(createRecipe, { name: "Dal", parts: [{ name: "", steps: [{ text: "Simmer." }] }] } as unknown as RecipeInput);
+  const step = {
+    id: created.parts[0]!.steps[0]!.id,
+    title: "Simmer",
+    text: "",
+    summary: "",
+    actions: [{ say: "Simmer the lentils", heat: "low", time: "20 minutes" }],
+  };
+  await callServerFn(updateRecipe, { id: created.id, doc: { ...created, parts: [{ ...created.parts[0]!, steps: [step] }] } as unknown as RecipeInput });
+  const [read] = (await callServerFn(getRecipe, { slug: created.slug })).parts[0]!.steps;
+  expect(read).toMatchObject({ id: step.id, title: "Simmer", text: "- Simmer the lentils over low heat, 20 minutes.", actions: step.actions });
+});
+
 test("a save from a page loaded before another save is refused, and a logged cook's date survives the editor's save", async () => {
   const shell = (name: string, extra: Partial<RecipeInput> = {}) => ({ name, parts: [{ name: "" }], ...extra }) as unknown as RecipeInput;
   const created = await callServerFn(createRecipe, shell("Shortcrust"));

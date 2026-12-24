@@ -1,4 +1,6 @@
 import { type Alternative, type Ingredient, printedWords, type Recipe, type Step, storedWords } from "../recipe";
+import { printable, stepActions } from "./actions";
+import { writtenLines } from "./lines";
 import type { DraftIngredient, DraftStep, RecipeDraft } from "./types";
 
 /** The id a preview gives a recipe that has none yet. Never sent anywhere: a preview writes nothing. */
@@ -25,12 +27,11 @@ function rowOf(row: DraftIngredient, id: string): Ingredient {
 }
 
 /**
- * A step as it will read once saved: a step whose words were edited shows them
- * and has no actions, any other shows what its actions print. The actions are
- * taken as they are, as a line's food is. Pure.
+ * A step as it will read once saved: one in the form shows what its actions
+ * print, a line not written yet left out, and any other its words. Pure.
  */
 function stepOf(step: DraftStep, id: string): Step {
-  const words = { text: step.text ?? "", summary: step.summary ?? "", actions: (step.actions ?? null) as Step["actions"] };
+  const words = { text: step.text ?? "", summary: step.summary ?? "", actions: printable(stepActions(step) ?? []) };
   return {
     id,
     title: step.title ?? "",
@@ -49,6 +50,8 @@ function stepOf(step: DraftStep, id: string): Step {
 export function previewRecipe(draft: RecipeDraft): Recipe {
   return {
     ...draft,
+    equipment: writtenLines(draft.equipment),
+    keeping: writtenLines(draft.keeping),
     yieldUnit: draft.yieldUnit as Recipe["yieldUnit"],
     tags: draft.tags as Recipe["tags"],
     id: draft.id ?? PREVIEW_ID,

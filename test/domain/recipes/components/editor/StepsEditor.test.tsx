@@ -16,6 +16,7 @@ import {
   canSplitAll,
   emptyDraft,
   foodReference,
+  formedEdit,
   ingredientLine,
   insertStepAbove,
   insertStepBelow,
@@ -32,6 +33,7 @@ import {
   removePart,
   removeStep,
   renamePart,
+  type StepEdit,
   setStepImage,
   splitAllSteps,
   splitStepByParagraph,
@@ -579,31 +581,27 @@ describe("a step with a form (M57.2)", () => {
   const draft = (...steps: RecipeDraft["parts"][number]["steps"]) => withSteps({ ...emptyDraft(), name: "Dough" }, 0, steps);
   const actionsOf = (next: RecipeDraft) => next.parts[0]!.steps.map((step) => step.actions ?? null);
 
-  test("keeps it through a move, a link and an edit put back, for the save to judge", () => {
+  test("keeps it through a move; text typed over it turns it into words, its notes the supporting line", () => {
     const start = draft(formed, newStep("Bake."));
     expect(actionsOf(moveStep(start, 0, 0, 1))).toEqual([null, actions]);
-    const edited = updateStep(start, 0, 0, "Mix it.");
-    expect(previewRecipe(edited).parts[0]!.steps[0]).toMatchObject({ text: "Mix it.", actions: null });
-    expect(previewRecipe(updateStep(edited, 0, 0, formed.text)).parts[0]!.steps[0]).toMatchObject({ ...printStep(actions), actions });
+    const typed = updateStep(start, 0, 0, "Mix it.").parts[0]!.steps[0];
+    expect(typed).toMatchObject({ title: "Mix", text: "Mix it.", summary: "Longer is fine.", actions: null });
   });
 
-  test("emptied of its words it loses the form, so the save does not bring the words back", () => {
-    const plain = [action({ say: "Mix the dough" })];
-    const start = draft({ ...newStep(), ...printStep(plain), actions: plain });
-    expect(previewRecipe(updateStep(start, 0, 0, "")).parts[0]!.steps[0]).toMatchObject({ text: "", actions: null });
-
+  test("a step replaced in a stored recipe is what the edit says, in the form or in words", () => {
     const recipe = previewRecipe(draft(formed));
     const part = recipe.parts[0]!.id;
-    expect(actionsOf(withStepReplaced(recipe, part, formed.id!, { title: "Mix", text: "", summary: "" }))).toEqual([null]);
-    expect(actionsOf(withStepReplaced(recipe, part, formed.id!, { title: "Mix it", text: formed.text, summary: formed.summary }))).toEqual([actions]);
+    const replaced = (edit: StepEdit) => withStepReplaced(recipe, part, formed.id!, edit).parts[0]!.steps[0];
+    expect(replaced(formedEdit("Mix it", actions))).toMatchObject({ title: "Mix it", text: "", summary: "", actions });
+    expect(replaced({ title: "Mix", text: "", summary: "", actions: null })).toMatchObject({ text: "", actions: null });
   });
 
-  test("split or merged, the pieces have none: the words stand", () => {
-    const long = { ...formed, text: "Mix.\n\nRest." };
-    expect(actionsOf(splitStepByParagraph(draft(long), 0, 0))).toEqual([null, null]);
-    expect(actionsOf(splitAllSteps(draft(long, formed), 0))).toEqual([null, null, actions]);
-    expect(actionsOf(mergeStepWithNext(draft(formed, newStep("Bake.")), 0, 0))).toEqual([null]);
-    expect(actionsOf(mergeAllSteps(draft(formed, newStep("Bake.")), 0))).toEqual([null]);
+  test("Split all leaves it whole, and splits the steps in words round it", () => {
+    const start = draft(formed, newStep("Bake.\n\nCool."));
+    expect(canSplitAll(start.parts[0]!.steps)).toBe(true);
+    expect(actionsOf(splitAllSteps(start, 0))).toEqual([actions, null, null]);
+    expect(splitStepByParagraph(start, 0, 0)).toEqual(start);
+    expect(canSplitAll([formed])).toBe(false);
   });
 });
 

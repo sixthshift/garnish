@@ -1,4 +1,4 @@
-import { toast } from "@sixthshift/design-system/overlay";
+import { type ToastHandle, toast } from "@sixthshift/design-system/overlay";
 import { useBlocker } from "@tanstack/react-router";
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createRecipe, updateRecipe } from "../../../../api/rpc/recipes";
@@ -136,12 +136,18 @@ export function useRecipeForm({
     setJson(null);
   };
 
+  // The last refusal, which stays until it is read; the next try takes it down.
+  const refusal = useRef<ToastHandle | null>(null);
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!online || saving) return;
+    refusal.current?.close();
     const result = validateDraft(draft);
     if (!result.ok) {
       setErrors(result.errors);
+      // A line of a step's form may be closed, or in the phone's other tab, so its problem is said here too.
+      const line = Object.entries(result.errors).find(([path]) => path.includes(".actions."));
+      if (line) refusal.current = toast({ intent: "danger", title: "Not saved yet", children: line[1] });
       return;
     }
     setErrors({});

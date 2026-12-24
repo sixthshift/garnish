@@ -160,7 +160,7 @@ describe("withIngredientReplaced", () => {
   });
 });
 
-const patch = (text: string, title = "", summary = "") => ({ title, text, summary });
+const patch = (text: string, title = "", summary = "") => ({ title, text, summary, actions: null });
 
 describe("withStepReplaced", () => {
   test("replaces one step's text, keeping its place and every id", () => {

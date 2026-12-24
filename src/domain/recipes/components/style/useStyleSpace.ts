@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { messageFrom } from "../../../../lib/errors";
 import type { RestyledRecipe } from "../../restyle";
-import { keepsLayout } from "../../style";
+import { keepsLayout, type RestyledStep } from "../../style";
 import {
   assemble,
   asWritten,
@@ -67,7 +67,7 @@ export function useStyleSpace({ recipe, run }: UseStyleSpaceOptions) {
 
   const author = useMemo(() => asWritten(recipe), [recipe]);
   const lines = useMemo(() => linesOf(recipe.parts), [recipe]);
-  // The rewrite as it would be saved, retyped steps and all: what is drawn, checked and written is this one value.
+  // The rewrite as it would be saved, edited steps and all: what is drawn, checked and written is this one value.
   const rewrite: RestyledRecipe | null = useMemo(() => (answer ? assemble(recipe, answer, edits) : null), [recipe, answer, edits]);
   const check = useMemo(() => (answer && rewrite ? checkChoices(answer, rewrite) : null), [answer, rewrite]);
   const changed = rewrite !== null && changesAnything(recipe, rewrite);
@@ -95,7 +95,7 @@ export function useStyleSpace({ recipe, run }: UseStyleSpaceOptions) {
     editing,
     setEditing,
     choose: setChosen,
-    editStep: (key: string, text: string) => setEdits((current) => ({ ...current, [key]: text })),
+    editStep: (key: string, step: RestyledStep) => setEdits((current) => ({ ...current, [key]: step })),
     runAgain: () => void start(),
   };
 }

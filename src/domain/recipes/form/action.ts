@@ -17,6 +17,18 @@ export const actionNoteSchema = z.object({
 });
 export type ActionNote = z.infer<typeof actionNoteSchema>;
 
+/** What the household calls each kind of note, in the order a choice of them lists. */
+export const NOTE_NAMES: Record<ActionNote["kind"], string> = {
+  warning: "Warning",
+  tip: "Tip",
+  reason: "Why",
+  expect: "What to expect",
+  recovery: "If it goes wrong",
+  substitution: "Use instead",
+  alternative: "Another way",
+  storage: "Storing it",
+};
+
 export const stepActionSchema = z.object({
   /** What is done, as one imperative clause, without the heat, the cue or the time: "Spread the beef around the wok and sear". */
   say: nonEmpty,

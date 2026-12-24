@@ -7,6 +7,7 @@ import { useMutate } from "../../../../lib/mutate";
 import { useBackStack } from "../../../../lib/useBackStack";
 import { createRestyledRecipe, restyleDraft } from "../../../../server/ai/restyle";
 import { type RecipeDraft, validateDraft } from "../../draft";
+import { printedWords } from "../../recipe";
 import type { RestyledRecipe } from "../../restyle";
 import { DiscardImportDialog, useImportGuard } from "../editor/DiscardImport";
 import { type RecipePicture, savePicture } from "../editor/importedImage";
@@ -72,7 +73,8 @@ export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStylePro
       </>
     );
   }
-  const doc = checked.data;
+  // What a restyle reads is the words, which a draft leaves out of a step in the form.
+  const doc = { ...checked.data, parts: checked.data.parts.map((part) => ({ ...part, steps: part.steps.map(printedWords) })) };
 
   const save = async (restyled: RestyledRecipe | null) => {
     const { slug, imageError } = await mutate(async () => {

@@ -9,7 +9,7 @@ import { scrollClearance } from "../../../../lib/ui/scrollClearance";
 import type { RestyledRecipe } from "../../restyle";
 import { RecipeVersion, StyleCompare } from "./StyleCompare";
 import { StyleWait } from "./StyleWait";
-import type { Choice, StyleAnswer, StyleSource } from "./styleSession";
+import { type Choice, type StyleAnswer, type StyleSource, unfinishedLine } from "./styleSession";
 import { useStyleSpace } from "./useStyleSpace";
 
 export type StyleSpaceProps = {
@@ -64,6 +64,11 @@ export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As
   const warning = !running && choice === "rewrite" && check !== null && !check.ok ? saveWarning(check) : null;
 
   const save = async (restyled: RestyledRecipe | null) => {
+    const unfinished = restyled && unfinishedLine(restyled);
+    if (unfinished) {
+      setSaveError(unfinished);
+      return;
+    }
     setSaving(true);
     setSaveError(null);
     try {
@@ -122,7 +127,10 @@ export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As
               editing={style.editing}
               onChoose={style.choose}
               onEdit={style.setEditing}
-              onDraft={style.editStep}
+              onDraft={(key, step) => {
+                setSaveError(null);
+                style.editStep(key, step);
+              }}
             />
           ) : (
             <Card variant="elevated" size="sm" className="mx-auto w-full max-w-2xl" data-testid="style-original">

@@ -9,7 +9,7 @@ import { ReorderList } from "../../../../components/ui/ReorderList";
 import { uploadStepImage } from "../../../../lib/images";
 import { focusNamed, rowEnter, rowFieldName } from "../../../../lib/rowKeys";
 import { toastError } from "../../../../lib/toast";
-import { addBulkSteps, addStep, type FieldErrors, type RecipeDraft, setStepImage, stepsOf, stepsPath, withSteps } from "../../draft";
+import { addBulkSteps, addStep, type FieldErrors, type RecipeDraft, setStepImage, stepActions, stepsOf, stepsPath, withSteps } from "../../draft";
 import { paragraphs } from "../../ingredient";
 import { StepEditRow } from "./StepEditRow";
 import { StepsEditorActions } from "./StepsEditorActions";
@@ -99,7 +99,7 @@ export function StepsEditor({
       focusNamed(rowFieldName(path, steps.length, "text"));
       return;
     }
-    focusNamed(rowFieldName(path, si + 1, "text"));
+    focusNamed(rowFieldName(path, si + 1, stepActions(steps[si + 1]!) ? "title" : "text"));
   };
 
   return (
@@ -162,6 +162,7 @@ export function StepsEditor({
                 path={path}
                 last={si === last}
                 error={errors[`${path}.${si}.text`]}
+                checked={Object.keys(errors).some((key) => key.startsWith(`${path}.${si}.actions.`))}
                 preview={previewing.has(id)}
                 pickerText={picker[id] ?? ""}
                 disabled={disabled}

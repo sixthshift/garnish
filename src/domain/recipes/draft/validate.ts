@@ -1,4 +1,6 @@
 import { type ParsedRecipeInput, recipeInputSchema } from "../recipe";
+import { EMPTY_NOTE, NOTHING_TO_DO } from "./actions";
+import { writtenLines } from "./lines";
 import type { RecipeDraft } from "./types";
 
 /** Field path ("name", "parts.0.name") to its first error message. */
@@ -17,14 +19,28 @@ export function messageFor(path: string, code: string, fallback: string): string
   return fallback;
 }
 
-/** Parse the draft with `recipeInputSchema`; either the document to send or one message per failing field. Pure. */
+/**
+ * A line of a step's form that cannot be saved, named by its place, since the
+ * fields it is about may be closed: "Step 2, line 3: say what to do, or remove
+ * the line". Its part is named where the recipe has several, whose steps each
+ * count from 1. Null for any other path. Pure.
+ */
+function lineMessage(draft: RecipeDraft, path: string): string | null {
+  const [, pi, si, ai, field] = path.match(/^parts\.(\d+)\.steps\.(\d+)\.actions\.(\d+)\.(say|notes)\b/) ?? [];
+  if (field === undefined) return null;
+  const part = draft.parts.length > 1 ? (draft.parts[Number(pi)]?.name ?? "").trim() : "";
+  const place = `${part === "" ? "Step" : `${part}, step`} ${Number(si) + 1}, line ${Number(ai) + 1}`;
+  return `${place}: ${field === "say" ? NOTHING_TO_DO : EMPTY_NOTE}`;
+}
+
+/** Parse the draft with `recipeInputSchema`; either the document to send, its blank equipment and keeping lines dropped, or one message per failing field. Pure. */
 export function validateDraft(draft: RecipeDraft): ValidationResult {
-  const result = recipeInputSchema.safeParse(draft);
+  const result = recipeInputSchema.safeParse({ ...draft, equipment: writtenLines(draft.equipment), keeping: writtenLines(draft.keeping) });
   if (result.success) return { ok: true, data: result.data };
   const errors: FieldErrors = {};
   for (const issue of result.error.issues) {
     const path = issue.path.map(String).join(".");
-    if (!(path in errors)) errors[path] = messageFor(path, issue.code, issue.message);
+    if (!(path in errors)) errors[path] = lineMessage(draft, path) ?? messageFor(path, issue.code, issue.message);
   }
   return { ok: false, errors };
 }

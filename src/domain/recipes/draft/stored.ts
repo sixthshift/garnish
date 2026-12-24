@@ -83,6 +83,26 @@ export function findNewDraft(storage: ListableStorage, ownId: string): { id: str
 }
 
 /**
+ * `parsed` without the lines and notes of a step's form left empty when it was
+ * stored. A save refuses one, and here it would cost the whole draft. Pure.
+ */
+function withoutBlankLines(parsed: object): object {
+  const written = (item: unknown, field: "say" | "text") => String((item as Record<string, unknown> | null)?.[field] ?? "").trim() !== "";
+  const { parts } = parsed as { parts?: unknown };
+  if (!Array.isArray(parts)) return parsed;
+  const step = (each: { actions?: unknown }) =>
+    Array.isArray(each?.actions)
+      ? {
+          ...each,
+          actions: each.actions
+            .filter((action) => written(action, "say"))
+            .map((action) => (Array.isArray(action.notes) ? { ...action, notes: action.notes.filter((note: unknown) => written(note, "text")) } : action)),
+        }
+      : each;
+  return { ...parsed, parts: parts.map((part) => (Array.isArray(part?.steps) ? { ...part, steps: part.steps.map(step) } : part)) };
+}
+
+/**
  * The draft stored for `recipeId`, or null when there is none, the storage
  * throws, the value is not JSON, or the document no longer parses.
  */
@@ -101,7 +121,7 @@ export function getDraft(storage: RemovableStorage, recipeId?: string | null): S
   if (typeof savedAt !== "string") return null;
   // Unknown keys (savedAt, hadImage) are stripped by the schema, so the flat
   // stored object parses straight back into the document.
-  const result = recipeInputSchema.safeParse(parsed);
+  const result = recipeInputSchema.safeParse(withoutBlankLines(parsed));
   if (!result.success) return null;
   return { raw, draft: result.data, savedAt, hadImage: hadImage === true };
 }

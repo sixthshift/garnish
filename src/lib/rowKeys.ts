@@ -15,13 +15,15 @@ export function rowEnter(index: number, count: number): RowEnter {
  * Focus the form control with this `name`, after the render that creates it.
  * A `setTimeout` rather than a microtask because the row being focused may not
  * exist until React has committed the state change that added it. No-ops
- * outside a browser, so a server render and a static test are unaffected.
+ * outside a browser, so a server render and a static test are unaffected. What
+ * is in the box is selected, to be typed over, unless `select` is false.
  */
-export function focusNamed(name: string): void {
+export function focusNamed(name: string, { select = true } = {}): void {
   if (typeof document === "undefined") return;
   setTimeout(() => {
     const found = document.querySelector<HTMLElement>(`[name="${name.replaceAll('"', '\\"')}"]`);
     found?.focus();
+    if (!select) return;
     if (found instanceof HTMLInputElement || found instanceof HTMLTextAreaElement) found.select?.();
   }, 0);
 }

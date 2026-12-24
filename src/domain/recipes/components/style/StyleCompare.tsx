@@ -7,24 +7,41 @@ import { cn } from "@sixthshift/design-system/utils";
 import { type CSSProperties, useId, useState } from "react";
 import { Markdown } from "../../../../components/ui/Markdown";
 import { useLayout } from "../../../../lib/useLayout";
+import { formProblem, printable } from "../../draft";
 import type { RestyledRecipe } from "../../restyle";
 import type { RestyledPart, RestyledStep } from "../../style";
+import { StepFormEditor } from "../form/StepFormEditor";
 import { Keeping } from "../recipe/Keeping";
 import { MethodLead } from "../recipe/MethodLead";
 import { StepWords, supportBelow } from "../recipe/StepWords";
 import { type Choice, type Finding, partHeading, stepKey } from "./styleSession";
 
-/** A step retyped as text. */
-function StepEdit({ n, step, onDraft, onDone }: { n: number; step: RestyledStep; onDraft: (text: string) => void; onDone: () => void }) {
-  // As it opened: the first letter typed turns the step into words, and the line saying so must not vanish with it.
-  const [formed] = useState((step.actions ?? []).length > 0);
+/**
+ * A step of the rewrite edited in place: in the form, its lines, as the editor
+ * and quick edit have them; in words, its text. A form turned into text here is
+ * then the second. Done holds a form with a line left empty and says which.
+ */
+function StepEditing({ n, step, onDraft, onDone }: { n: number; step: RestyledStep; onDraft: (step: RestyledStep) => void; onDone: () => void }) {
+  const [checked, setChecked] = useState(false);
+  const actions = step.actions ?? [];
+  const done = () => (formProblem(actions) === null ? onDone() : setChecked(true));
   return (
     <div className="flex flex-col gap-2">
-      <FormField label={`Step ${n} text`} description={formed ? "A step you change is saved as plain text, without its layout." : undefined}>
-        <Textarea value={step.text} onChange={(event) => onDraft(event.target.value)} autosize rows={3} className="text-base" />
-      </FormField>
+      {actions.length > 0 ? (
+        <StepFormEditor title={step.title} actions={actions} name={`Step ${n}`} onChange={onDraft} checked={checked} />
+      ) : (
+        <FormField label={`Step ${n} text`}>
+          <Textarea
+            value={step.text}
+            onChange={(event) => onDraft({ ...step, text: event.target.value, actions: null })}
+            autosize
+            rows={3}
+            className="text-base"
+          />
+        </FormField>
+      )}
       <div>
-        <Button type="button" variant="outline" intent="neutral" size="sm" onClick={onDone}>
+        <Button type="button" variant="outline" intent="neutral" size="sm" onClick={done}>
           Done
         </Button>
       </div>
@@ -32,18 +49,20 @@ function StepEdit({ n, step, onDraft, onDone }: { n: number; step: RestyledStep;
   );
 }
 
-/** One step: its number, its words as the recipe page draws them, and on the version being saved, if it is the rewrite, an Edit that retypes its text. */
+/** One step: its number, its words as the recipe page draws them, and on the version being saved, if it is the rewrite, an Edit that opens it. */
 function Step(props: {
   n: number;
   step: RestyledStep;
   editable: boolean;
   editing: boolean;
   onEdit: () => void;
-  onDraft: (text: string) => void;
+  onDraft: (step: RestyledStep) => void;
   onDone: () => void;
 }) {
   const { n, step, editable, editing } = props;
   const support = supportBelow(step);
+  // A line left empty is not drawn; Save says so.
+  const drawn = step.actions ? { ...step, actions: printable(step.actions) } : step;
   return (
     <li className="style-step-land grid grid-cols-[2rem_minmax(0,1fr)] gap-x-1 py-3" style={{ "--i": n } as CSSProperties} data-testid="style-step">
       <span className="font-display text-lg font-semibold leading-snug text-fg-subtle" aria-hidden="true">
@@ -51,11 +70,11 @@ function Step(props: {
       </span>
       <div className="flex min-w-0 flex-col gap-2">
         {editing ? (
-          <StepEdit n={n} step={step} onDraft={props.onDraft} onDone={props.onDone} />
+          <StepEditing n={n} step={step} onDraft={props.onDraft} onDone={props.onDone} />
         ) : (
           <div className="flex flex-col gap-1">
             {step.title.trim() !== "" && <span className="font-semibold">{step.title}</span>}
-            <StepWords step={step} />
+            <StepWords step={drawn} />
             {support !== "" && <Markdown source={support} className="text-sm text-fg-subtle" />}
           </div>
         )}
@@ -75,11 +94,11 @@ export type RecipeVersionProps = {
   recipe: RestyledRecipe;
   /** Every ingredient line of the recipe, which its parts name by number. */
   lines: readonly string[];
-  /** Whether its steps can be retyped: the rewrite, while it is the one being saved. */
+  /** Whether its steps can be edited: the rewrite, while it is the one being saved. */
   editable?: boolean;
   editing?: string | null;
   onEdit?: (key: string | null) => void;
-  onDraft?: (key: string, text: string) => void;
+  onDraft?: (key: string, step: RestyledStep) => void;
 };
 
 /**
@@ -126,7 +145,7 @@ export function RecipeVersion({ recipe, lines, editable = false, editing = null,
                       editable={editable}
                       editing={editable && editing === key}
                       onEdit={() => onEdit?.(key)}
-                      onDraft={(text) => onDraft?.(key, text)}
+                      onDraft={(edit) => onDraft?.(key, edit)}
                       onDone={() => onEdit?.(null)}
                     />
                   );
@@ -170,7 +189,7 @@ export type StyleCompareProps = {
   editing: string | null;
   onChoose: (choice: Choice) => void;
   onEdit: (key: string | null) => void;
-  onDraft: (key: string, text: string) => void;
+  onDraft: (key: string, step: RestyledStep) => void;
 };
 
 /**

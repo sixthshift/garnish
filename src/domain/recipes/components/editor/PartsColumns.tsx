@@ -6,6 +6,7 @@ import { Menu } from "../../../../components/ui/Menu";
 import { addPart, type DraftPart, type FieldErrors, hasContent, isBare, movePart, type RecipeDraft, removePart, renamePart } from "../../draft";
 import type { Unit } from "../../reference";
 import { IngredientsEditor } from "./IngredientsEditor";
+import { LinesEditor } from "./LinesEditor";
 import { StepsEditor } from "./StepsEditor";
 
 // The recipe's parts split as the recipe page splits them: every part's ingredients in one column, every part's steps in the
@@ -53,7 +54,7 @@ export function IngredientsColumn({ draft, onChange, units = [], errors = {}, di
   );
 }
 
-/** Every part's steps, each part named above them with its moves and Remove; Add part at the foot. */
+/** Every part's steps, each part named above them with its moves and Remove, and Add part under them; between what the recipe needs and how it keeps, where the page has each. */
 export function MethodColumn({ draft, onChange, errors = {}, disabled }: PartsColumnProps) {
   // Index of the part whose removal is awaiting confirmation.
   const [confirming, setConfirming] = useState<number | null>(null);
@@ -68,6 +69,16 @@ export function MethodColumn({ draft, onChange, errors = {}, disabled }: PartsCo
   return (
     <section className="flex flex-col gap-6" aria-label="Method" data-testid="method-editor">
       {!bare && <ColumnLabel>{`Method · ${stepCount(draft)} ${stepCount(draft) === 1 ? "step" : "steps"}`}</ColumnLabel>}
+      <LinesEditor
+        heading="Equipment"
+        path="equipment"
+        itemName="equipment item"
+        addLabel="Add equipment"
+        placeholder="e.g. a Dutch oven"
+        lines={draft.equipment}
+        onChange={(equipment) => onChange({ ...draft, equipment })}
+        disabled={disabled}
+      />
       {parts.map((part, pi) => (
         <div key={part.id ?? pi} className="flex flex-col gap-3" data-part={pi}>
           {!bare && (
@@ -117,6 +128,16 @@ export function MethodColumn({ draft, onChange, errors = {}, disabled }: PartsCo
           Add part
         </Button>
       </div>
+      <LinesEditor
+        heading="Keeping"
+        path="keeping"
+        itemName="keeping line"
+        addLabel="Add keeping"
+        placeholder="e.g. Keeps 3 days in the fridge"
+        lines={draft.keeping}
+        onChange={(keeping) => onChange({ ...draft, keeping })}
+        disabled={disabled}
+      />
 
       {pending !== undefined && confirming !== null && (
         <ConfirmDialog
