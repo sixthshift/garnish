@@ -1,0 +1,228 @@
+{
+  "author": [
+    {
+      "name": "",
+      "ingredients": [
+        {
+          "line": "1 cup vegetable oil",
+          "food": { "name": "vegetable oil", "pluralName": null },
+          "note": "Note 1 for no-fry version, , or canola, sunflower oil"
+        },
+        {
+          "line": "1 eggplant",
+          "food": { "name": "eggplant", "pluralName": "eggplants" },
+          "note": "450 to 500g, 2.7 x 0.6\", Note 2, , cut into 7 x 1.5cm batons  , skin on"
+        },
+        { "line": "100 g pork mince", "food": { "name": "pork mince", "pluralName": null }, "note": "3.5 oz, Note 3" },
+        { "line": "1 tbsp ginger", "food": { "name": "ginger", "pluralName": null }, "note": ", finely minced" },
+        { "line": "1½ tbsp garlic", "food": { "name": "garlic", "pluralName": null }, "note": ", finely minced" },
+        {
+          "line": "1 spring onion",
+          "food": { "name": "spring onion", "pluralName": "spring onions" },
+          "note": "for cooking, garnish, , finely sliced, white & pale green part   separated from the green part"
+        },
+        { "line": "1 tsp chilli flakes", "food": { "name": "chilli flakes", "pluralName": null }, "note": "Note 4, , or any pickled spicy peppers" },
+        {
+          "line": "1 tbsp broad beans",
+          "food": { "name": "broad beans", "pluralName": null },
+          "note": "Note 5, , we use Pixian doubanjiang, the spicy Sichuan version"
+        },
+        { "line": "1½ tsp cornflour", "food": { "name": "cornflour", "pluralName": null }, "note": "" },
+        { "line": "1 tbsp soy sauce", "food": { "name": "soy sauce", "pluralName": null }, "note": "Note 7" },
+        { "line": "½ tsp dark soy sauce", "food": { "name": "dark soy sauce", "pluralName": null }, "note": "Note 7" },
+        { "line": "1½ tbsp white sugar", "food": { "name": "white sugar", "pluralName": null }, "note": "" },
+        { "line": "1 tsp honey", "food": { "name": "honey", "pluralName": null }, "note": "" },
+        { "line": "3½ tsp chinese black vinegar", "food": { "name": "chinese black vinegar", "pluralName": null }, "note": "Note 8" },
+        { "line": "½ cup water", "food": { "name": "water", "pluralName": null }, "note": "" },
+        { "line": "white rice", "food": { "name": "white rice", "pluralName": null }, "note": "" }
+      ],
+      "steps": [
+        {
+          "text": "ABBREVIATED - Mix sauce. Fry eggplant until soft. Keep 2T oil. Cook pork 2 min, then garlic, ginger and white part green onion for 30 sec. Cook chilli + broad bean sauce 1 min. Add eggplant and sauce in 2 batches, once thickened, serve!"
+        }
+      ]
+    },
+    {
+      "name": "Full recipe",
+      "ingredients": [],
+      "steps": [
+        {
+          "title": "Make the sauce",
+          "text": "Mix cornflour and soy sauce in a jug until lump free. Add dark soy sauce, white sugar, honey, chinese black vinegar and water, and mix to combine. Set aside."
+        },
+        {
+          "title": "Fry the eggplant",
+          "text": "Heat vegetable oil in a wok on high heat until hot, 180°C/350°F. Add half of the eggplant and fry, stirring and turning gently a few times, until soft all the way through and a bit browned on the surface, around 4 minutes. Remove with a slotted spoon onto a paper towel lined tray. Repeat with the remaining eggplant."
+        },
+        { "title": "Remove the oil", "text": "Carefully remove the leftover oil from the wok except 2 tablespoons, for cooking." },
+        {
+          "title": "Stir-fry the pork and aromatics",
+          "text": "Cool the wok slightly then return to high heat. Add pork mince and cook, breaking it up as you go, until no longer pink, 1–2 minutes. Add garlic, ginger and the white part of spring onion. Stir-fry for 30 seconds. Add chilli flakes and broad beans. Cook for 1 minute."
+        },
+        {
+          "title": "Add the sauce",
+          "text": "Give the sauce a quick mix to dissolve any settled cornflour. Add eggplant, then add half the sauce into the wok and toss gently until the sauce starts thickening, about 30–45 seconds. Add the remaining sauce and toss gently until it thickens, 45 seconds.",
+          "summary": "The goal is a consistency between maple syrup and honey."
+        },
+        { "title": "Serve", "text": "Turn off the heat. Pour into a serving bowl and sprinkle with the green part of spring onion. Serve with white rice." }
+      ]
+    },
+    {
+      "name": "Healthier pan-steamed eggplant option",
+      "ingredients": [],
+      "steps": [
+        {
+          "title": "Brown the eggplant",
+          "text": "Heat 2 tablespoons of the vegetable oil in a large non-stick pan with a lid over medium-high heat. Pan-fry eggplant until lightly browned, 1½ minutes on each side."
+        },
+        {
+          "title": "Steam the eggplant",
+          "text": "Carefully add ⅓ cup water around the eggplant, then immediately cover with the lid to trap the steam. Steam until the water has evaporated and the eggplant is soft all the way through, 2 minutes.",
+          "summary": "Adding the water will cause it to steam, so be careful. If needed, add more water and keep steaming."
+        },
+        {
+          "title": "Proceed with the recipe",
+          "text": "Transfer eggplant to a plate, then proceed with the recipe using the large non-stick pan rather than the wok."
+        }
+      ]
+    }
+  ],
+  "reply": {
+    "parts": [
+      {
+        "name": "Sauce",
+        "ingredients": [{ "line": 9 }, { "line": 10 }, { "line": 11 }, { "line": 12 }, { "line": 13 }, { "line": 14 }, { "line": 15 }],
+        "steps": [
+          {
+            "title": "Make the sauce",
+            "actions": [
+              { "say": "Mix the cornflour and the soy sauce in a jug", "until": "until lump free", "uses": [{ "line": 9 }, { "line": 10 }] },
+              {
+                "say": "Add the dark soy sauce, white sugar, honey, Chinese black vinegar and water, and mix to combine",
+                "uses": [{ "line": 11 }, { "line": 12 }, { "line": 13 }, { "line": 14 }, { "line": 15 }]
+              },
+              { "say": "Set the sauce aside" }
+            ]
+          }
+        ]
+      },
+      {
+        "ingredients": [
+          { "line": 2, "note": "cut into 7 x 1.5cm batons, skin on" },
+          { "line": 4, "note": "finely minced" },
+          { "line": 5, "note": "finely minced" },
+          { "line": 6, "note": "for cooking and garnish, finely sliced, white and pale green part separated from the green part" },
+          { "line": 1, "note": "for the no-fry version" },
+          { "line": 3 },
+          { "line": 7 },
+          { "line": 8 }
+        ],
+        "steps": [
+          {
+            "title": "Prepare the ingredients",
+            "actions": [
+              { "say": "Cut the eggplant into 7 x 1.5cm batons, leaving the skin on", "uses": [{ "line": 2 }] },
+              { "say": "Finely mince the ginger", "uses": [{ "line": 4 }] },
+              { "say": "Finely mince the garlic", "uses": [{ "line": 5 }] },
+              { "say": "Finely slice the spring onion, keeping the white and pale green part apart from the green part", "uses": [{ "line": 6 }] }
+            ]
+          },
+          {
+            "title": "Fry the eggplant",
+            "actions": [
+              {
+                "say": "Heat the vegetable oil in a wok",
+                "heat": "high",
+                "until": "until hot, 180°C/350°F",
+                "uses": [{ "line": 1 }],
+                "notes": [
+                  { "kind": "substitution", "text": "Canola or sunflower oil can be used in place of the vegetable oil." },
+                  {
+                    "kind": "alternative",
+                    "text": "For a healthier version, pan-steam the eggplant instead of frying it in the wok. Heat 2 tablespoons of the vegetable oil in a large non-stick pan with a lid over medium-high heat, and pan-fry the eggplant until lightly browned, 1½ minutes on each side. Carefully add ⅓ cup water around the eggplant, then immediately cover with the lid to trap the steam. Steam until the water has evaporated and the eggplant is soft all the way through, 2 minutes. Adding the water will cause it to steam, so be careful. If needed, add more water and keep steaming. Transfer the eggplant to a plate, then proceed with the recipe using the large non-stick pan rather than the wok."
+                  }
+                ]
+              },
+              {
+                "say": "Add the eggplant to the wok and fry it",
+                "during": "stirring and turning gently a few times",
+                "until": "until soft all the way through and a bit browned on the surface",
+                "time": "around 4 minutes",
+                "repeat": "in 2 batches, removing each batch with a slotted spoon onto a tray lined with paper towel",
+                "wait": "active",
+                "uses": [{ "line": 2 }]
+              }
+            ]
+          },
+          {
+            "title": "Stir-fry the pork and aromatics",
+            "actions": [
+              { "say": "Carefully remove the leftover oil from the wok, keeping 2 tablespoons for cooking", "uses": [{ "line": 1, "portion": "the rest" }] },
+              { "say": "Cool the wok slightly" },
+              { "say": "Return the wok to the burner", "heat": "high" },
+              {
+                "say": "Add the pork mince and cook it, breaking it up as you go",
+                "until": "until no longer pink",
+                "time": "1–2 minutes",
+                "wait": "active",
+                "uses": [{ "line": 3 }]
+              },
+              {
+                "say": "Add the garlic, ginger and the white part of the spring onion, and stir-fry them",
+                "time": "30 seconds",
+                "wait": "active",
+                "uses": [{ "line": 5 }, { "line": 4 }, { "line": 6, "portion": "the white part" }]
+              },
+              {
+                "say": "Add the chilli flakes and the broad beans, and cook them",
+                "time": "1 minute",
+                "wait": "active",
+                "uses": [{ "line": 7 }, { "line": 8 }],
+                "notes": [
+                  { "kind": "substitution", "text": "Any pickled spicy peppers can be used in place of the chilli flakes." },
+                  { "kind": "tip", "text": "This recipe uses Pixian doubanjiang, the spicy Sichuan version, for the broad beans." }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Add the sauce",
+            "actions": [
+              { "say": "Give the sauce a quick mix to dissolve any settled cornflour" },
+              { "say": "Add the eggplant to the wok", "uses": [{ "line": 2 }] },
+              {
+                "say": "Add half of the sauce to the wok and toss gently",
+                "until": "until the sauce starts thickening",
+                "time": "about 30–45 seconds",
+                "wait": "active"
+              },
+              {
+                "say": "Add the remaining sauce and toss gently",
+                "until": "until it thickens",
+                "time": "45 seconds",
+                "wait": "active",
+                "notes": [{ "kind": "expect", "text": "The goal is a consistency between maple syrup and honey." }]
+              },
+              { "say": "Turn off the heat" }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "To serve",
+        "ingredients": [{ "line": 16 }],
+        "steps": [
+          {
+            "title": "Serve the dish",
+            "actions": [
+              { "say": "Pour into a serving bowl and sprinkle with the green part of the spring onion", "uses": [{ "line": 6, "portion": "the green part" }] },
+              { "say": "Serve with white rice", "uses": [{ "line": 16 }] }
+            ]
+          }
+        ]
+      }
+    ],
+    "equipment": ["a wok"],
+    "keeping": []
+  }
+}

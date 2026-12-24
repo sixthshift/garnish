@@ -6,7 +6,7 @@ import { modelFor } from "./client";
 import { eachModel, openLabBackup, openLabDb } from "./lab";
 import ai from "./provider";
 import { runRestyle } from "./restyle";
-import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines } from "./restyleLab";
+import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines, revisionQuestion } from "./restyleLab";
 import { partsWithSteps, promptParts, restylePrompt } from "./restylePrompt";
 
 if (import.meta.main) {
@@ -23,7 +23,10 @@ if (import.meta.main) {
     console.log(`# ${found.name}  (${recipe.parts.length} parts, ${partsWithSteps(recipe.parts).length} with steps)`);
     if (flags.showPrompt) console.log(questionLines(restylePrompt({ ...recipe, parts: promptParts(recipe.parts) })).join("\n"));
 
-    if (flags.ask) {
+    if (flags.showRevision && flags.answerFile !== null) {
+      const revision = await revisionQuestion(recipe, await Bun.file(flags.answerFile).text());
+      console.log(revision === null ? "The checks find nothing to send back." : questionLines(revision).join("\n"));
+    } else if (flags.ask) {
       const client = flags.answerFile === null ? ai : answeredFrom(await Bun.file(flags.answerFile).text());
       const lines = await eachModel(
         flags.answerFile === null ? flags.models : [flags.answerFile],

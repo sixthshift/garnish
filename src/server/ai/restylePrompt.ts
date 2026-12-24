@@ -335,13 +335,13 @@ export const FORM_INSTRUCTIONS = [
   "",
   "THE BOXES OF AN ACTION",
   'An action is one thing the cook does, with its own heat, cue and time. "Add the ginger and cook 10 seconds. Turn the heat to high, add the garlic and toss for 10 seconds" is two actions.',
-  '- `say`: the one thing done, as an instruction that starts with its verb, with full articles ("Add the garlic to the pan", not "Add garlic to pan"). What it is done to, where and how belong inside it, in natural order. Never put the heat, what goes on meanwhile, the cue or the time in it: they have their own boxes. The cue is printed straight after `say`, so end on the verb it belongs to: "Spread the onions over the base and fry", then "until browned". Keep the author\'s technique words (sauté, deglaze, fold, blanch).',
-  '- `heat`: the heat this action cooks at, only where it is set or changes, never carried forward to later actions. For a stove, one of: low, medium-low, medium, medium-high, high (the nearest of these to the author\'s own word). Otherwise the author\'s temperature or appliance setting ("180°C fan", "LOW"). "Turn the heat up to high and add the garlic" is `say` "Add the garlic", `heat` "high".',
+  '- `say`: the one thing done, as an instruction that starts with its verb, with full articles ("Add the garlic to the pan", not "Add garlic to pan"). What it is done to, where and how belong inside it, in natural order. Never put the condition, the heat, what goes on meanwhile, the cue or the time in it. Wrong: `say` "Simmer the beans, covered, over low heat until soft". Right: `say` "Simmer the beans", `heat` "low", `during` "covered", `until` "until soft". The cue is printed straight after `say`, so end on the verb it belongs to: "Spread the onions over the base and fry", then "until browned". Keep the author\'s technique words (sauté, deglaze, fold, blanch).',
+  '- `heat`: the heat this action cooks at, only where it is set or changes. For a stove, one of: low, medium-low, medium, medium-high, high (the nearest of these to the author\'s own word). Otherwise the author\'s temperature or appliance setting ("180°C fan", "LOW"). "Turn the heat up to high and add the garlic" is `say` "Add the garlic", `heat` "high".',
   '    Heating an oven, or only turning a heat up or down, is an action whose `say` holds the setting, with `heat` "": "Heat the oven to 180°C fan", "Reduce the heat to low". Keep the fan or conventional setting the author gave, and do not work out the other.',
   '- `during`: what goes on while it cooks or waits: "covered", "stirring occasionally".',
   '- `until`: the cue that says it is done, beginning with "until": "until golden".',
   '- `time`: the bare time: "5 minutes", "at least 2 hours, up to 3 days". Where the author gives a time or a cue ("for 5 minutes or until golden"), fill both boxes.',
-  '- `when`: the condition for doing this action at all ("if using dried beans"), or the wait it is done alongside ("while the rice cooks").',
+  '- `when`: the condition for doing this action at all ("if using dried beans"), or the wait it is done during ("while the rice cooks"), where the author says so with "meanwhile", "while" or "also". What the author only wrote after a wait is done after it.',
   '- `repeat`: a phrase that reads after a comma, for an action done in rounds. What finishes each round is inside it: "in 2 batches, removing each batch to a plate".',
   '- `wait`: "none" while the cook is working. "active" when they wait but must watch or stir. "hands-off" when they can walk away: marinating, soaking, chilling, resting, proving, a long covered simmer or roast. The page warns the cook to start ahead from the longest hands-off wait, so a wait of hours must be its own action with its `time`.',
   '- `uses`: every ingredient line the action touches, by its number, with `portion` "" for all of it or the part used ("1 tbsp", "half", "the white parts", "the rest"). A thing made earlier (the sauce, the dough) is not an ingredient line; an action on it alone has no `uses`.',
@@ -360,7 +360,7 @@ export const FORM_INSTRUCTIONS = [
   "",
   "PARTS, LINES AND STEPS",
   '- A part is a thing made on its own and joined in later (a marinade, a sauce mixed ahead), named with a short noun in sentence case: "Marinade". The dish itself is the part named "", and a recipe made in one go is that part alone. What is only for serving goes in a last part, "To serve". A heading that only sorts the list ("For the rest of the dish", "Extras") is not a part: its lines join the part that uses them. Parts come in the order the cook makes them, so a marinade comes before the dish.',
-  '- Put every ingredient line in exactly one part, by its number, in the order that part\'s steps use them. Its `note` is how it is prepared, as the words that follow the food: "finely diced", "at room temperature", "optional". Keep everything the line\'s own note says, add the preparation the method gives, and write "" for nothing. No brackets, no leading comma, and never a quantity, unit or food of its own: the line already has them.',
+  '- Put every ingredient line in exactly one part, by its number, in the order that part\'s steps use them. Its `note` is how it is prepared, as the words that follow the food: "finely diced", "at room temperature", "optional". Keep everything the line\'s own note says, a weight or size in it too ("large, 670 g"), add the preparation the method gives, and write "" for nothing. No brackets, no leading comma, and never the quantity, unit or food the line opens with.',
   '- A step is one stage of the cooking, and a stage ends at a wait. It runs until the cook has to wait for a time or a cue; what has nothing to wait for (heating the oil, seasoning, tasting, setting something aside) joins the step it leads into or finishes. Fragments of one stage ("Add the onion." "Stir." "Cook 5 minutes.") are one step, and short waits may share a step where one label covers them. A marinade\'s wait ends the step that mixes it; a rest or a chill is a step of its own. Keep the author\'s order.',
   '- `title` is the step\'s label: a short verb phrase for what the stage achieves ("Sear the beef", "Simmer the soup"), so that the labels alone read as an outline of the recipe. Every step has one.',
   '- The recipe\'s first step, in whichever part comes first, is "Prepare the ingredients", when anything has to be cut, peeled, grated, soaked or brought to room temperature before the cooking. It has one action for each ingredient that has something done to it ("Peel the carrots and cut them into wedges"), taken from the method and from the ingredient lines, with a tip about that ingredient as a note on its action. An ingredient with nothing to prepare gets no action, and heating an oven or lining a tray belongs to the cooking. The cooking steps then name the food alone: "Add the carrots".',
@@ -372,7 +372,7 @@ export const FORM_INSTRUCTIONS = [
   "WORDS",
   '- Call an ingredient by the name marked `(food: …)` after its line, even where the author\'s method uses another: a line marked (food: tomato sauce) is "the tomato sauce" though the author writes "ketchup". Write it in the sentence\'s own case, with a capital only for a proper name (Parmesan, Dijon). A line with no mark goes by its plain name, in the Australian word for it: spring onion (not scallion), cornflour (not cornstarch), bicarbonate of soda (not baking soda), coriander (not cilantro), tomato sauce (not ketchup), plain flour (not all-purpose), icing sugar (not powdered), beef mince (not ground beef). Name each ingredient, never "the remaining ingredients".',
   '- Give a quantity in `say` only where the action uses part of a line: "1 tbsp of the oil", then "the remaining oil".',
-  '- Write to nobody and from nobody: no "I", "my" or "you\'ll love", no encouragement, no exclamation marks, no capitals for shouting. A personal aside that carries a tip becomes the tip: "(I use 2 wooden spoons)" is "Two wooden spoons make the tossing easier."',
+  '- Write to nobody and from nobody: no "I", "my" or "you\'ll love", no encouragement, no exclamation marks, no capitals for shouting. A personal aside that carries a tip becomes the tip.',
   '- Australian spelling and kitchen words: frying pan (not skillet), baking tray (not baking sheet), baking paper (not parchment), the grill (not the broiler), stick blender (not immersion blender), muslin (not cheesecloth), packet (not package), and "heat the oven", not "preheat".',
   "",
   "BEFORE YOU WRITE",
@@ -428,7 +428,11 @@ function recipeLines({ parts, equipment = [], keeping = [] }: PromptRecipe): str
  */
 export function revisionProblems(check: RestyleCheck, original: readonly OriginalPart[]): string[] {
   const prose = original.flatMap(proseOfOriginal);
+  const notes = original.flatMap((part) => part.ingredients.map((row) => row.note ?? ""));
+  const method = original.flatMap((part) => part.steps.flatMap((step) => [step.title ?? "", step.text, step.summary ?? ""]));
   const lostFact = (fact: string) => {
+    const note = sentenceWithFact(method, fact) === null ? sentenceWithFact(notes, fact) : null;
+    if (note !== null) return `A number from the ingredient note “${note}” is not in the form. Put it back in that line's \`note\`.`;
     const sentence = sentenceWithFact(prose, fact);
     return sentence === null
       ? `The original's “${fact}” is not in the form. Put it back where the author had it.`
@@ -443,7 +447,7 @@ export function revisionProblems(check: RestyleCheck, original: readonly Origina
     prep: "Make it the recipe's first step, in whichever part comes first.",
     heading:
       "Lay the recipe out by what is made: a part for each thing made on its own and joined in later (a marinade, a sauce), named with a short noun, the rest in the unnamed main part, and each part's lines in the order its steps use them.",
-    boxes: "Take it out of `say` and leave it in its own box.",
+    boxes: "Take it, and anything else in `say` that has a box of its own, out of `say` and leave it in its box.",
     use: "Name the line by its number in the recipe, or leave it out.",
     empty: "Give it its actions, or join it to the step it belongs to.",
     stray: "Move it to the cooking step it leads into, or name the ingredient line it prepares in `uses`.",

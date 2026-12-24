@@ -2,9 +2,9 @@
 
 import { z } from "zod";
 import { stepActionSchema } from "../form";
-import { addedConditions, conditionsOf, contentWordsOf, droppedWords, missingConditions } from "./conservation";
-import { elidedUnits, factSpans, factsOf, foodsMentioned, pairedImperial } from "./facts";
-import { type ReadingIssue, readingIssues } from "./readability";
+import { addedConditions, type Condition, conditionsOf, contentWordsOf, droppedWords, missingConditions } from "./conservation";
+import { elidedUnits, factSpans, factsOf, foodsMentioned, namedInShort, pairedImperial } from "./facts";
+import { householdWords, type ReadingIssue, readingIssues } from "./readability";
 
 /** A part as this check reads it: enough of the saved `Part` and the editor's `DraftPart` to serve both. */
 export type OriginalPart = {
@@ -13,10 +13,11 @@ export type OriginalPart = {
     food?: { name: string; pluralName?: string | null } | null;
     originalText?: string;
     note?: string;
-    /** The row as the page renders it ("200 g spaghetti"), where the caller can format one; `originalText` otherwise. */
+    /** The row as the page renders it ("200 g spaghetti") but without its note, which a restyle writes afresh, where the caller can format one; `originalText` otherwise. */
     line?: string;
   }[];
-  steps: readonly { title?: string; text: string; summary?: string }[];
+  /** `brief` marks a step of a part that sums up a method given in full as well (`isBrief`). */
+  steps: readonly { title?: string; text: string; summary?: string; brief?: boolean }[];
 };
 
 /**
@@ -114,15 +115,32 @@ export function proseOfRestyled(part: RestyledPart): string[] {
 }
 
 /**
- * The part's ingredient lines, which belong to the document on both sides: the
- * pass is never shown a quantity, a unit or a food to rewrite, so these are the
- * same before and after by construction. They are read with the prose because a
+ * The part's ingredient lines, which belong to the document on both sides: a
+ * row's quantity, unit and food are not the pass's to rewrite, so these are the
+ * same before and after by construction. Its note is, so a weight kept there
+ * ("onions, large, 670 g") is read as prose and can be lost. They are read with the prose because a
  * step that said "cut 200g bacon into pieces" and a rewrite that says "cut the
  * bacon into pieces" have not lost the 200 g — the row still holds it, and the
  * house style asks for exactly that move. Pure.
  */
 export function linesOf(part: OriginalPart): string[] {
   return part.ingredients.map((row) => row.line ?? row.originalText ?? "").filter((line) => line.trim() !== "");
+}
+
+/** How an author heads a short version of the method: "ABBREVIATED - Mix sauce. Fry eggplant until soft…". */
+const ABBREVIATED = /^\s*abbreviated\b/iu;
+
+/** Whether a step sums up the method, by its label, its opening word or its part's name. What it says is the author saying it a second time. */
+function isBrief(part: OriginalPart, step: OriginalPart["steps"][number]): boolean {
+  return step.brief === true || [part.name, step.title ?? "", step.text].some((text) => ABBREVIATED.test(text));
+}
+
+/** Every condition of a part, a summary's marked as said in brief. */
+function conditionsOfPart(part: OriginalPart): Condition[] {
+  const said = (steps: OriginalPart["steps"]) => steps.flatMap((step) => [step.title ?? "", step.text, step.summary ?? ""]);
+  const brief = part.steps.filter((step) => isBrief(part, step));
+  const full = part.steps.filter((step) => !brief.includes(step));
+  return [...conditionsOf([...said(full), ...part.ingredients.map((row) => row.note ?? "")]), ...conditionsOf(said(brief), true)];
 }
 
 /** "(if using)" and its kin: a condition about whether an ingredient is in the recipe at all, rather than about what to do with it. */
@@ -202,12 +220,14 @@ export type RestyleCheck = {
  * minutes") are one finding. An imperial figure written beside its metric
  * twin is not counted as missing: it is the same quantity said twice, and the
  * printer drops it on purpose. Nor is a number said again without its unit
- * (`elidedUnits`) that the rewrite says with it.
+ * (`elidedUnits`) that the rewrite says with it. `whole` is the original's
+ * texts as an author pairs figures in them, where that is not `original`: a
+ * line and its note are one text.
  */
-function factDiff(original: readonly string[], restyled: readonly string[]): { missing: string[]; added: string[] } {
+function factDiff(original: readonly string[], restyled: readonly string[], whole = original): { missing: string[]; added: string[] } {
   const had = new Set(factsOf(original));
   const has = new Set(factsOf(restyled));
-  const paired = pairedImperial(original);
+  const paired = pairedImperial(whole);
   const elided = elidedUnits(original);
   const saidInFull = (fact: string) => [...(elided.get(fact) ?? [])].some((full) => has.has(full));
   const spoken = (tokens: string[], prose: readonly string[]) => {
@@ -225,9 +245,10 @@ function factDiff(original: readonly string[], restyled: readonly string[]): { m
   return { missing, added };
 }
 
-/** Every content word the author's recipe uses, prose and ingredient lines, as `contentWordsOf` folds them: what an added condition is measured against. Pure. */
+/** Every content word the author's recipe uses, prose and ingredient lines, and the household's word for each of another kitchen's (cornflour, for cornstarch), as `contentWordsOf` folds them: what an added condition is measured against. Pure. */
 export function recipeWords(parts: readonly OriginalPart[]): Set<string> {
-  return new Set(contentWordsOf(parts.flatMap((part) => [...proseOfOriginal(part), ...linesOf(part)])).map((word) => word.key));
+  const texts = parts.flatMap((part) => [...proseOfOriginal(part), ...linesOf(part)]);
+  return new Set(contentWordsOf([...texts, ...householdWords(texts)]).map((word) => word.key));
 }
 
 /**
@@ -252,14 +273,18 @@ export function checkPart(
   // ingredient, and every row names its own food, so reading them there would
   // pass every rewrite.
   const lines = linesOf(original);
-  const { missing } = factDiff([...before, ...lines], [...said, ...lines]);
+  const noted = original.ingredients.map((row) => `${row.line ?? row.originalText ?? ""}, ${row.note ?? ""}`);
+  const { missing } = factDiff([...before, ...lines], [...said, ...lines], [...before, ...noted]);
   const { added } = factDiff([...before, ...lines], [...after, ...lines]);
   const required = foodsMentioned(before, original.ingredients);
   // Not the equipment: "a rice cooker" does not name the rice.
-  const kept = foodsMentioned([...after, ...lists.keeping], original.ingredients);
-  const missingFoods = required.filter((name) => !kept.includes(name));
-  const lostConditions = missingConditions(conditionsOf(before), conditionsOf(said)).filter((phrase) => !movedToOptional(phrase, restyled));
-  const invented = addedConditions(conditionsOf(before), conditionsOf(after), known);
+  const naming = [...after, ...lists.keeping];
+  const kept = foodsMentioned(naming, original.ingredients);
+  const missingFoods = required.filter((name) => !kept.includes(name) && !namedInShort(naming, name, original.ingredients));
+  const conditions = conditionsOfPart(original);
+  const lostConditions = missingConditions(conditions, conditionsOf(said), said).filter((phrase) => !movedToOptional(phrase, restyled));
+  const steps = original.steps.map((step) => step.text);
+  const invented = addedConditions(conditions, conditionsOf(after), known, steps);
   const lostWords = droppedWords(contentWordsOf(before), contentWordsOf(said));
   const rowMismatch = restyled.notes.length !== original.ingredients.length;
 
@@ -278,7 +303,8 @@ export function checkPart(
 
 /** The recipe as one part: every row and every step, in order. What a rebuilt answer is checked against. Pure. */
 function wholeOriginal(original: readonly OriginalPart[]): OriginalPart {
-  return { name: "", ingredients: original.flatMap((part) => part.ingredients), steps: original.flatMap((part) => part.steps) };
+  const steps = original.flatMap((part) => part.steps.map((step) => (isBrief(part, step) ? { ...step, brief: true } : step)));
+  return { name: "", ingredients: original.flatMap((part) => part.ingredients), steps };
 }
 
 /** The answer as one part, its notes put back in the recipe's row order, a row it never placed noted "". Pure. */

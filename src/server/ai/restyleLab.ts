@@ -5,7 +5,7 @@ import { startAhead, stepLines } from "../../domain/recipes/form";
 import type { Recipe } from "../../domain/recipes/recipe";
 import type { RestyledStep } from "../../domain/recipes/style";
 import { type AiClient, AiError } from "./client";
-import type { RestyleResult } from "./restyle";
+import { type RestyleResult, runRestyle, type StylableRecipe } from "./restyle";
 import { RESTYLE_JSON_SCHEMA } from "./restylePrompt";
 
 export type LabFlags = {
@@ -21,20 +21,33 @@ export type LabFlags = {
   answerFile: string | null;
   /** Print the prompt and the JSON Schema before the answers. */
   showPrompt: boolean;
+  /** Print what the app would send back over the answer file, in place of the report. */
+  showRevision: boolean;
   /** Whether a model, or the answer file, is read at all: `--no-ask` stops at the prompt. */
   ask: boolean;
 };
 
-export const LAB_USAGE = "Usage: bun run restyle <recipe> [--part <name>] [--backup <file.zip>] [--model <a,b> | --answer <file.json>] [--prompt [--no-ask]]";
+export const LAB_USAGE =
+  "Usage: bun run restyle <recipe> [--part <name>] [--backup <file.zip>] [--model <a,b> | --answer <file.json> [--revision]] [--prompt [--no-ask]]";
 
 /** The CLI's arguments. `selected` is what `--model` falls back to: the Restyle model selected in Settings › AI, or null when none is. Unknown flags throw so a typo does not run a blank test. Pure. */
 export function parseLabFlags(argv: readonly string[], selected: string | null): LabFlags {
-  const flags: LabFlags = { recipe: "", part: null, models: selected === null ? [] : [selected], backup: null, answerFile: null, showPrompt: false, ask: true };
+  const flags: LabFlags = {
+    recipe: "",
+    part: null,
+    models: selected === null ? [] : [selected],
+    backup: null,
+    answerFile: null,
+    showPrompt: false,
+    showRevision: false,
+    ask: true,
+  };
   let named = false;
   const rest = [...argv];
   while (rest.length > 0) {
     const arg = rest.shift()!;
     if (arg === "--prompt") flags.showPrompt = true;
+    else if (arg === "--revision") flags.showRevision = true;
     // There is nothing to stop at but the prompt, so it is printed.
     else if (arg === "--no-ask") Object.assign(flags, { ask: false, showPrompt: true });
     else if (arg === "--part" || arg === "--model" || arg === "--backup" || arg === "--answer") {
@@ -58,6 +71,7 @@ export function parseLabFlags(argv: readonly string[], selected: string | null):
   if (flags.recipe === "") throw new Error(LAB_USAGE);
   if (flags.answerFile !== null && (named || !flags.ask))
     throw new Error(`--answer is read in place of a model, so not with --model or --no-ask. ${LAB_USAGE}`);
+  if (flags.showRevision && flags.answerFile === null) throw new Error(`--revision is over an answer, so it needs --answer. ${LAB_USAGE}`);
   if (flags.ask && flags.answerFile === null && flags.models.length === 0)
     throw new Error(`No Restyle model is selected in Settings › AI. Select one there, or pass --model. ${LAB_USAGE}`);
   return flags;
@@ -102,9 +116,10 @@ export function onlyPart(recipe: Recipe, name: string | null): Recipe {
 /**
  * A client that answers the first question with `answer`, whatever was asked:
  * a stand-in model's reply, read from a file. It is not asked to revise, so a
- * form the check flags is reported with what it would be sent back with.
+ * form the check flags is reported with what it would be sent back with, and
+ * `asked` is handed each prompt as it is sent.
  */
-export function answeredFrom(answer: string): AiClient {
+export function answeredFrom(answer: string, asked: (prompt: string) => void = () => {}): AiClient {
   const unused = (): never => {
     throw new AiError("unavailable", "An answer read from a file has no provider.");
   };
@@ -114,12 +129,20 @@ export function answeredFrom(answer: string): AiClient {
     model: () => "file",
     status: unused,
     check: unused,
-    ask: async () => {
+    ask: async ({ prompt }) => {
+      asked(prompt);
       if (given) throw new AiError("unavailable", "the answer came from a file.");
       given = true;
       return answer;
     },
   };
+}
+
+/** The prompt the app would send `answer` back with, exactly as the pass writes it; null when the checks find nothing to send back. */
+export async function revisionQuestion(recipe: StylableRecipe, answer: string): Promise<string | null> {
+  const prompts: string[] = [];
+  await runRestyle(recipe, { ai: answeredFrom(answer, (prompt) => prompts.push(prompt)) });
+  return prompts[1] ?? null;
 }
 
 /** Everything a model is sent, marked where each part of it starts and ends: the prompt as its one message, and the schema its answer is held to. Pure. */

@@ -1,0 +1,342 @@
+{
+  "author": [
+    {
+      "name": "",
+      "ingredients": [
+        { "line": "2 onions", "food": { "name": "onion", "pluralName": "onions" }, "note": "large; 1.5 lb, 670 g" },
+        { "line": "2 carrots", "food": { "name": "carrot", "pluralName": "carrots" }, "note": "6.7 oz, 190 g" },
+        { "line": "3 potatoes", "food": { "name": "potato", "pluralName": "potatoes" }, "note": "15 oz, 432 g" },
+        { "line": "1 tsp ginger", "food": { "name": "ginger", "pluralName": null }, "note": "grated" },
+        { "line": "2 cloves garlic", "food": { "name": "garlic", "pluralName": null }, "note": "" },
+        { "line": "0.5 apple", "food": { "name": "apple", "pluralName": "apples" }, "note": "6 oz, 170 g" },
+        {
+          "line": "1.5 lb chicken thighs",
+          "food": { "name": "chicken thigh", "pluralName": "chicken thighs" },
+          "note": "see Notes for substitutions, skinless chicken thighs"
+        },
+        { "line": "black pepper", "food": { "name": "black pepper", "pluralName": null }, "note": "" }
+      ],
+      "steps": [
+        {
+          "text": "Gather all the ingredients. Please read my blog post on the \"secret ingredient\" we add to the curry. For this recipe, I add ginger, garlic, apple, honey, soy sauce, and ketchup."
+        },
+        {
+          "text": "Cut 2 yellow onions into wedges. I like to have the texture of the onions in my curry, so I cut them into thick wedges. If you prefer, you can mince or thinly slice the onions so they disintegrate into the sauce."
+        },
+        {
+          "text": "Peel 2 carrots and cut them into rolling wedges (it's called rangiri in Japanese). This type of cut creates more surface area, which helps the carrots absorb more flavor and cook faster."
+        },
+        {
+          "text": "Peel 3 Yukon gold potatoes and cut them into quarters. Soak them in water for 15 minutes to remove excess starch. Tip: Yukon gold potatoes hold their shape well. You can use russet potatoes, but they tend to disintegrate into the broth during cooking, so cut them into 6 pieces each and add to the pot toward the end of cooking."
+        },
+        {
+          "text": "Grate the ginger (I use a ceramic grater) and measure 1 tsp fresh ginger with the juice. Set aside. Mince 2 cloves garlic and set aside (I use a garlic press later when adding to the pot)."
+        },
+        { "text": "Cut ½ apple into quarters, remove the core, and peel the skin." },
+        { "text": "Grate the apple and set aside. Note: You also could use 1 small lunchbox apple for 8 servings." },
+        {
+          "text": "Cut off the extra fat from 1½ lb boneless, skinless chicken thighs and discard it. Then, cut the chicken into bite-sized pieces. I recommend cutting it diagonally (it's called sogigiri in Japanese) to create more surface area and flatten each piece so it cooks faster. Season with freshly ground black pepper. Tip: If you will use homemade curry roux, you can lightly season the chicken with kosher salt as well."
+        },
+        {
+          "text": "Serve the curry with steamed Japanese short-grain rice on the side. If you like, garnish with fukujinzuke (Japanese red pickled vegetables)."
+        }
+      ]
+    },
+    {
+      "name": "For the Curry Sauce",
+      "ingredients": [
+        { "line": "1½ tbsp vegetable oil", "food": { "name": "vegetable oil", "pluralName": null }, "note": "" },
+        { "line": "4 cups chicken stock", "food": { "name": "chicken stock", "pluralName": null }, "note": "" },
+        { "line": "1 tbsp honey", "food": { "name": "honey", "pluralName": null }, "note": "" },
+        { "line": "1 tbsp soy sauce", "food": { "name": "soy sauce", "pluralName": null }, "note": "" },
+        { "line": "1 tbsp tomato sauce", "food": { "name": "tomato sauce", "pluralName": null }, "note": "" },
+        { "line": "1 package Japanese curry roux (7–8 oz or 200–230 g; or make my Japanese Curry Roux)", "note": "" }
+      ],
+      "steps": [
+        { "title": "Heat the oil and add the onion", "text": "Heat vegetable oil in a large pot over medium heat and add onion." },
+        {
+          "text": "Sauté the onions, stirring occasionally, until they become translucent and tender, about 5 minutes. Don't stir them too often because they won't develop a golden color. Cooked onions add amazing flavor, so don't skip this step. If you have extra time, definitely sauté the onions an additional 5 minutes to add more color and flavor."
+        },
+        { "title": "Add the garlic and ginger", "text": "Add garlic and ginger and mix well together." },
+        {
+          "title": "Cook the chicken",
+          "text": "Add chicken thigh and cook, stirring frequently, until no longer pink on the outside.",
+          "summary": "If the onion is getting too brown, reduce the heat to medium-low temporarily."
+        },
+        {
+          "text": "Add 4 cups chicken stock/broth. To reduce the sodium, you can substitute with water only or use half stock and half water, if you prefer. Tip: If you're using my homemade curry roux, you don't need to worry as it does not contain salt."
+        },
+        {
+          "title": "Add the apple and seasonings",
+          "text": "Add apple, honey, soy sauce and tomato sauce.",
+          "summary": "Any condiment of choice can be added."
+        },
+        {
+          "title": "Add the vegetables",
+          "text": "Add carrot and potato.",
+          "summary": "If using russet potato, add it later, in the last 15–20 minutes of cooking. The broth should barely cover the ingredients; do not worry, as too much liquid here is not wanted, and additional liquid will be released from the chicken thigh and vegetables."
+        },
+        {
+          "title": "Simmer the curry",
+          "text": "Simmer, covered, on medium-low heat for 15 minutes, stirring occasionally.",
+          "summary": "Simmer uncovered instead if the ingredients are completely submerged in the broth."
+        },
+        { "title": "Skim the broth", "text": "Once boiling, skim the scum and foam from the surface of the broth using a fine-mesh strainer." },
+        { "title": "Continue cooking the vegetables", "text": "Continue to cook covered until a wooden skewer goes through carrot and potato easily." },
+        {
+          "title": "Stir in the curry roux",
+          "text": "Turn off the heat. Put 1–2 cubes of Japanese curry roux in a ladleful of cooking liquid, slowly let it dissolve with a spoon or chopsticks, and stir into the pot to incorporate. Repeat with the rest of the cubes, 2 cubes at a time.",
+          "summary": "A full-sized box of store-bought curry roux is typically for 8–12 servings; take care, as some brands offer a smaller box, which is 4 servings. With homemade curry roux, about 6–7 cubes are typically used for 8 servings, about 80% of the curry roux mixture if it has not solidified yet."
+        },
+        {
+          "text": "Simmer, uncovered, on medium-low heat, stirring frequently, until the curry becomes thick, about 5–10 minutes. If your curry is too thick, you can add water to thin the sauce. When you stir, make sure that no roux or food is stuck to the bottom of the pot; otherwise, it may burn."
+        },
+        {
+          "title": "Taste and adjust",
+          "text": "If using unsalted homemade curry roux, taste the curry now and add salt to your liking.",
+          "summary": "Adding 2–4 tsp Diamond Crystal kosher salt is recommended, but this will vary based on the brand of chicken stock and condiments used."
+        }
+      ]
+    },
+    {
+      "name": "For Serving",
+      "ingredients": [
+        { "line": "8 servings cooked Japanese short-grain rice", "note": "" },
+        { "line": "fukujinzuke (Japanese red pickled vegetables) (optional; or make my Homemade Fukujinzuke)", "note": "optional" }
+      ],
+      "steps": []
+    }
+  ],
+  "reply": {
+    "parts": [
+      {
+        "ingredients": [
+          { "line": 1, "note": "yellow, large; 1.5 lb, 670 g, cut into thick wedges" },
+          { "line": 2, "note": "6.7 oz, 190 g, peeled and cut into rolling wedges" },
+          { "line": 3, "note": "Yukon gold; 15 oz, 432 g, peeled, quartered and soaked" },
+          { "line": 4, "note": "fresh, grated, measured with its juice" },
+          { "line": 5, "note": "minced" },
+          { "line": 6, "note": "6 oz, 170 g, cored, peeled and grated" },
+          { "line": 7, "note": "boneless, skinless, trimmed of extra fat and cut into bite-sized pieces" },
+          { "line": 8, "note": "freshly ground" },
+          { "line": 9 },
+          { "line": 10 },
+          { "line": 11 },
+          { "line": 12 },
+          { "line": 13 },
+          { "line": 14, "note": "7–8 oz or 200–230 g; or homemade Japanese Curry Roux" }
+        ],
+        "steps": [
+          {
+            "title": "Prepare the ingredients",
+            "actions": [
+              {
+                "say": "Cut the onions into thick wedges",
+                "uses": [{ "line": 1 }],
+                "notes": [
+                  { "kind": "reason", "text": "Thick wedges keep the texture of the onions in the curry." },
+                  { "kind": "alternative", "text": "If you prefer, mince or thinly slice the onions so they disintegrate into the sauce." }
+                ]
+              },
+              {
+                "say": "Peel the carrots and cut them into rolling wedges (rangiri in Japanese)",
+                "uses": [{ "line": 2 }],
+                "notes": [{ "kind": "reason", "text": "This cut creates more surface area, which helps the carrots absorb more flavour and cook faster." }]
+              },
+              {
+                "say": "Peel the potatoes and cut them into quarters",
+                "uses": [{ "line": 3 }],
+                "notes": [
+                  { "kind": "tip", "text": "Yukon gold potatoes hold their shape well." },
+                  {
+                    "kind": "substitution",
+                    "text": "Russet potatoes can be used, but they tend to disintegrate into the broth during cooking, so cut each into 6 pieces and add them to the pot towards the end of cooking."
+                  }
+                ]
+              },
+              {
+                "say": "Soak the potatoes in water",
+                "time": "15 minutes",
+                "wait": "hands-off",
+                "uses": [{ "line": 3 }],
+                "notes": [{ "kind": "reason", "text": "Soaking removes excess starch." }]
+              },
+              {
+                "say": "Grate the ginger, measure it with its juice and set it aside",
+                "uses": [{ "line": 4 }],
+                "notes": [{ "kind": "tip", "text": "A ceramic grater can be used for the ginger." }]
+              },
+              {
+                "say": "Mince the garlic and set it aside",
+                "uses": [{ "line": 5 }],
+                "notes": [{ "kind": "tip", "text": "A garlic press can be used later, when the garlic is added to the pot." }]
+              },
+              {
+                "say": "Cut the apple into quarters, remove the core, peel off the skin, then grate the apple and set it aside",
+                "uses": [{ "line": 6 }],
+                "notes": [{ "kind": "substitution", "text": "You could also use 1 small lunchbox apple for 8 servings." }]
+              },
+              {
+                "say": "Cut off the extra fat from the chicken thighs, discard it and cut the chicken into bite-sized pieces",
+                "uses": [{ "line": 7 }],
+                "notes": [
+                  {
+                    "kind": "tip",
+                    "text": "Cutting the chicken diagonally (sogigiri in Japanese) is recommended, to create more surface area and flatten each piece so it cooks faster."
+                  }
+                ]
+              },
+              {
+                "say": "Season the chicken with freshly ground black pepper",
+                "uses": [{ "line": 7 }, { "line": 8 }],
+                "notes": [{ "kind": "tip", "text": "If you will use homemade curry roux, you can lightly season the chicken with kosher salt as well." }]
+              }
+            ]
+          },
+          {
+            "title": "Sauté the onions",
+            "actions": [
+              { "say": "Heat the vegetable oil in a large pot", "heat": "medium", "uses": [{ "line": 9 }] },
+              { "say": "Add the onion", "uses": [{ "line": 1 }] },
+              {
+                "say": "Sauté the onions",
+                "during": "stirring occasionally",
+                "until": "until translucent and tender",
+                "time": "about 5 minutes",
+                "wait": "active",
+                "uses": [{ "line": 1 }],
+                "notes": [
+                  { "kind": "tip", "text": "If you have extra time, sauté the onions for an additional 5 minutes to add more colour and flavour." },
+                  { "kind": "warning", "text": "Do not stir the onions too often, or they will not develop a golden colour." },
+                  { "kind": "warning", "text": "Do not skip this step, because cooked onions add amazing flavour." }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Cook the chicken",
+            "actions": [
+              { "say": "Add the garlic and ginger and mix well", "uses": [{ "line": 5 }, { "line": 4 }] },
+              {
+                "say": "Add the chicken thigh and cook",
+                "during": "stirring frequently",
+                "until": "until no longer pink on the outside",
+                "wait": "active",
+                "uses": [{ "line": 7 }],
+                "notes": [{ "kind": "recovery", "text": "If the onion is getting too brown, reduce the heat to medium-low temporarily." }]
+              }
+            ]
+          },
+          {
+            "title": "Simmer the curry",
+            "actions": [
+              {
+                "say": "Add the chicken stock",
+                "uses": [{ "line": 10 }],
+                "notes": [
+                  { "kind": "substitution", "text": "To reduce the sodium, you can substitute water only, or use half stock and half water, if you prefer." },
+                  { "kind": "tip", "text": "With homemade curry roux, the sodium is not a worry, as the roux does not contain salt." }
+                ]
+              },
+              {
+                "say": "Add the apple, honey, soy sauce and tomato sauce",
+                "uses": [{ "line": 6 }, { "line": 11 }, { "line": 12 }, { "line": 13 }],
+                "notes": [{ "kind": "substitution", "text": "Any condiment of choice can be added." }]
+              },
+              {
+                "say": "Add the carrot and potato",
+                "uses": [{ "line": 2 }, { "line": 3 }],
+                "notes": [
+                  {
+                    "kind": "expect",
+                    "text": "The broth should barely cover the ingredients. Do not worry, as too much liquid is not wanted here, and additional liquid will be released from the chicken thigh and vegetables."
+                  },
+                  { "kind": "alternative", "text": "If using russet potato, add it later, in the last 15–20 minutes of cooking." }
+                ]
+              },
+              {
+                "say": "Simmer the curry",
+                "heat": "medium-low",
+                "during": "covered, stirring occasionally",
+                "time": "15 minutes",
+                "wait": "active",
+                "notes": [{ "kind": "alternative", "text": "If the ingredients are completely submerged in the broth, simmer uncovered instead." }]
+              },
+              { "say": "Skim the scum and foam from the surface of the broth with a fine-mesh strainer", "when": "once boiling" },
+              {
+                "say": "Continue to cook the curry",
+                "during": "covered",
+                "until": "until a wooden skewer goes through the carrot and potato easily",
+                "wait": "active"
+              }
+            ]
+          },
+          {
+            "title": "Stir in the curry roux",
+            "actions": [
+              { "say": "Turn off the heat" },
+              {
+                "say": "Put 1–2 cubes of the Japanese curry roux in a ladleful of cooking liquid, slowly let them dissolve with a spoon or chopsticks, and stir into the pot to incorporate",
+                "repeat": "repeating with the rest of the cubes, 2 cubes at a time",
+                "uses": [{ "line": 14 }],
+                "notes": [
+                  { "kind": "tip", "text": "A full-sized box of store-bought curry roux is typically for 8–12 servings." },
+                  {
+                    "kind": "tip",
+                    "text": "With homemade curry roux, about 6–7 cubes are typically used for 8 servings, which is about 80% of the curry roux mixture if it has not solidified yet."
+                  },
+                  { "kind": "warning", "text": "Check the size of the box of curry roux, because some brands offer a smaller box, which is 4 servings." }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Thicken and season the curry",
+            "actions": [
+              {
+                "say": "Simmer the curry",
+                "heat": "medium-low",
+                "during": "uncovered, stirring frequently",
+                "until": "until the curry becomes thick",
+                "time": "about 5–10 minutes",
+                "wait": "active",
+                "notes": [
+                  { "kind": "recovery", "text": "If the curry is too thick, you can add water to thin the sauce." },
+                  { "kind": "warning", "text": "When you stir, make sure that no roux or food is stuck to the bottom of the pot, or it may burn." }
+                ]
+              },
+              {
+                "say": "Taste the curry and add salt to your liking",
+                "when": "if using unsalted homemade curry roux",
+                "notes": [
+                  {
+                    "kind": "tip",
+                    "text": "Adding 2–4 tsp Diamond Crystal kosher salt is recommended, but this will vary based on the brand of chicken stock and condiments used."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "To serve",
+        "ingredients": [{ "line": 15, "note": "steamed" }, { "line": 16, "note": "optional; or homemade" }],
+        "steps": [
+          {
+            "title": "Serve the curry",
+            "actions": [
+              {
+                "say": "Serve the curry with the steamed Japanese short-grain rice on the side",
+                "uses": [{ "line": 15 }, { "line": 16 }],
+                "notes": [{ "kind": "tip", "text": "If you like, garnish the curry with fukujinzuke (Japanese red pickled vegetables)." }]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "equipment": ["a fine-mesh strainer"],
+    "keeping": ["The recipe makes 8 servings."]
+  }
+}

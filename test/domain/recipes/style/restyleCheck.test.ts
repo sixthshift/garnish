@@ -35,8 +35,11 @@ describe("factsOf", () => {
     ["a time in short form", "Bake for 20 min.", ["20min"]],
     ["a time abbreviated with an s", "Bake for 20 mins.", ["20min"]],
     ["hours fold to h", "Rest 2 hours.", ["2h"]],
-    ["a decimal keeps its point", "Weigh 1.25kg.", ["1.25kg"]],
-    ["a spelled unit folds", "Weigh 1.25 kilograms.", ["1.25kg"]],
+    ["a decimal keeps its point", "Weigh 1.2kg.", ["1.2kg"]],
+    ["a decimal that is a kitchen fraction is that fraction", "Add 0.5 cup, 1.25kg and 0.13 tsp.", ["1/2cup", "1 1/4kg", "1/8tsp"]],
+    ["a spelled unit folds", "Weigh 1.2 kilograms.", ["1.2kg"]],
+    ["a size gives both sides the unit", 'Cut into 7 x 1.5cm (2.7 x 0.6") batons.', ["7cm", "1 1/2cm", "2.7in", "0.6in"]],
+    ["two of a weight is not a size", "Drain 2 x 400g tins.", ["2", "400g"]],
     ["an ASCII fraction", "Add 1/2 cup of milk.", ["1/2cup"]],
     ["a glyph fraction is the same fact", "Add ½ cup of milk.", ["1/2cup"]],
     ["a range gives both ends with the unit", "Bake 5-7 minutes.", ["5min", "7min"]],
@@ -173,6 +176,50 @@ test("a number the author repeated in a step's title and body survives being sai
   };
   const restyled = restyledPart("", ["Cover the pot and cook for 2 - 2 1/2 hours, checking first at 2 hours."]);
   expect(checkPart(original, restyled).ok).toBe(true);
+});
+
+test("a quantity the method repeats from an ingredient's line is on the line, and a part of the line is not", () => {
+  const cut = (text: string): OriginalPart => ({
+    name: "",
+    ingredients: [
+      { ...food("apple", "apples"), line: "0.5 apple" },
+      { ...food("chicken thigh"), line: "1.5 lb chicken thigh" },
+    ],
+    steps: [{ text }],
+  });
+  const said = [restyledPart("", ["Quarter the apple.", "Trim the chicken thigh."], 2)];
+  expect(checkRestyle([cut("Cut ½ apple into quarters. Trim 1½ lb chicken thigh.")], said).ok).toBe(true);
+  expect(checkRestyle([cut("Cut the apple into quarters. Trim ¾ lb chicken thigh.")], said).missingFacts).toEqual(["¾ lb"]);
+});
+
+test("a number in an ingredient's note is lost when the note written in its place drops it, but for the imperial half of a pair", () => {
+  const eggplant: OriginalPart = {
+    name: "",
+    ingredients: [
+      { ...food("eggplant"), line: "1 eggplant", note: '450 to 500g, 2.7 x 0.6", Note 2, cut into 7 x 1.5cm batons' },
+      { ...food("pork mince"), line: "100 g pork mince", note: "3.5 oz, Note 3" },
+    ],
+    steps: [{ text: "Fry the eggplant and pork mince." }],
+  };
+  const noted = (note: string) => [{ ...restyledPart("", ["Fry the eggplant and pork mince."], 2), notes: [note, ""] }];
+  expect(checkRestyle([eggplant], noted("450 to 500 g, cut into 7 x 1.5 cm batons")).missingFacts).toEqual([]);
+  expect(checkRestyle([eggplant], noted("cut into 7 x 1.5 cm batons")).missingFacts).toEqual(["450 to 500g"]);
+  expect(checkRestyle([eggplant], noted("450 to 500 g, cut into batons")).missingFacts).toEqual(["7 x 1.5cm"]);
+});
+
+test("a food is named by the main part of its name, where no other line has that word", () => {
+  const whisk = (...others: ReturnType<typeof food>[]): OriginalPart => ({
+    name: "",
+    ingredients: [food("unsalted butter"), ...others],
+    steps: [{ text: "Whisk the unsalted butter." }],
+  });
+  const missing = (original: OriginalPart, text: string) => checkRestyle([original], [restyledPart("", [text], original.ingredients.length)]).missingFoods;
+  expect(missing(whisk(food("egg")), "Whisk the butter.")).toEqual([]);
+  expect(missing(whisk(food("egg")), "Whisk the egg.")).toEqual(["unsalted butter"]);
+  expect(missing(whisk(food("peanut butter")), "Whisk the butter.")).toEqual(["unsalted butter"]);
+  // Only the words that say which kind may go: "the sauce" is no name for soy sauce.
+  const soy: OriginalPart = { name: "", ingredients: [food("soy sauce")], steps: [{ text: "Add the soy sauce." }] };
+  expect(missing(soy, "Stir the sauce.")).toEqual(["soy sauce"]);
 });
 
 describe("a form's print", () => {

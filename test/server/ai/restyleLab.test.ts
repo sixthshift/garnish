@@ -11,9 +11,19 @@ import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { type Recipe, recipeInputSchema } from "../../../src/domain/recipes/recipe";
 import { failureLine, openLabBackup, openLabDb } from "../../../src/server/ai/lab";
 import { type RestyleResult, runRestyle } from "../../../src/server/ai/restyle";
-import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines } from "../../../src/server/ai/restyleLab";
+import {
+  answeredFrom,
+  authorRecipe,
+  LAB_USAGE,
+  onlyPart,
+  parseLabFlags,
+  questionLines,
+  reportLines,
+  revisionQuestion,
+} from "../../../src/server/ai/restyleLab";
 import { RESTYLE_JSON_SCHEMA } from "../../../src/server/ai/restylePrompt";
 import { takeBackup } from "../../../src/server/backup/take";
+import { fakeAi } from "../../helpers/ai";
 import { formedStep, restyledAction, restyledPart } from "../../helpers/restyle";
 
 const step = (id: string, text: string) => ({ id, text, ingredientIds: [], image: null });
@@ -36,6 +46,7 @@ describe("parseLabFlags", () => {
       backup: null,
       answerFile: null,
       showPrompt: false,
+      showRevision: false,
       ask: true,
     });
   });
@@ -48,6 +59,7 @@ describe("parseLabFlags", () => {
       backup: "b.zip",
       answerFile: null,
       showPrompt: true,
+      showRevision: false,
       ask: true,
     });
   });
@@ -59,6 +71,11 @@ describe("parseLabFlags", () => {
     expect(() => parseLabFlags(["ragu"], null)).toThrow(/No Restyle model is selected/);
     expect(() => parseLabFlags(["ragu", "--answer", "a.json", "--model", "a"], null)).toThrow(/in place of a model/);
     expect(() => parseLabFlags(["ragu", "--answer", "a.json", "--no-ask"], null)).toThrow(/in place of a model/);
+  });
+
+  test("--revision is over an answer", () => {
+    expect(parseLabFlags(["ragu", "--answer", "a.json", "--revision"], null)).toMatchObject({ answerFile: "a.json", showRevision: true });
+    expect(() => parseLabFlags(["ragu", "--revision"], "lite")).toThrow(/needs --answer/);
   });
 
   test("refuses an unknown flag, a flag without a value, two recipes, and no recipe", () => {
@@ -131,6 +148,15 @@ describe("the round trip by hand", () => {
     expect(result.revisions).toEqual([
       { problems: [expect.stringContaining("Sear the beef for 3 minutes.")], taken: false, failed: "the answer came from a file." },
     ]);
+  });
+
+  test("the revision's question is the one the app sends a model, and there is none over a clean answer", async () => {
+    const timed = { parts: [{ ...recipe.parts[1]!, steps: [words("Sear the beef for 3 minutes.")] }] };
+    const ai = fakeAi(answer);
+    await runRestyle(timed, { ai });
+    expect(ai.calls.map((call) => call.schemaName)).toEqual(["restyle", "restyle-revise"]);
+    expect(await revisionQuestion(timed, answer)).toBe(ai.calls[1]!.prompt);
+    expect(await revisionQuestion(beef, answer)).toBeNull();
   });
 });
 

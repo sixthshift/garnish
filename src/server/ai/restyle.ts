@@ -17,7 +17,7 @@ import diagnostics, { type DiagnosticReport } from "../core/diagnostics";
 import { required } from "../core/errors";
 import { notFoundMiddleware } from "../core/fn";
 import { checkRecipeImages, recipeImageRefs, releaseImages } from "../core/imageRefs";
-import { AI_TIMEOUT_MS, type AiClient, askModel } from "./client";
+import { type AiClient, askModel } from "./client";
 // This and the diagnostics import above are referenced only inside handlers,
 // so Start drops both from the client build: the provider reads the model choices from the database,
 // and it and diagnostics bring bun:sqlite, which throws in a browser.
@@ -38,12 +38,13 @@ import {
 /**
  * The recipe's parts as the check reads them: each ingredient row carrying the
  * line the page renders, so a quantity the rewrite moved out of a step's text
- * is still found in the document it moved into. Pure.
+ * is still found in the document it moved into. The line is without its note,
+ * which the answer writes afresh and so can lose. Pure.
  */
 function checkedParts(parts: readonly StylablePart[]): OriginalPart[] {
   return parts.map((part) => ({
     ...part,
-    ingredients: part.ingredients.map((row) => ({ ...row, line: formatIngredient(row).trim() || row.originalText })),
+    ingredients: part.ingredients.map((row) => ({ ...row, line: formatIngredient({ ...row, note: "" }).trim() || row.originalText })),
   }));
 }
 
@@ -113,17 +114,19 @@ function renumbered(parts: readonly RestyledPart[], renumber: (row: number) => n
 export const MAX_REVISIONS = 3;
 
 /**
- * How long one revision may take. Longer than the first call's minute: a
- * revision reads the original, the form and the list, and answers the whole
- * form again, and a minute cut the casserole's off.
+ * How long one call may take, the first or a revision: each writes the whole
+ * form. It is three minutes, not the minute every other call has
+ * (`AI_TIMEOUT_MS`), because a form is long: the household's longest recipe
+ * came back as 10 KB of JSON, some 3,000 tokens, which a slow model writes at
+ * 20 to 40 a second. A recipe twice as long still fits at 40.
  */
-export const REVISE_TIMEOUT_MS = 90_000;
+export const RESTYLE_TIMEOUT_MS = 180_000;
 
-/** How long a restyle may run in all, first call and revisions: no revision starts that could not finish inside it. */
-export const RESTYLE_BUDGET_MS = 180_000;
+/** How long a restyle may run in all, first call and revisions: a slow first form and one revision of it, or a fast model's four calls. A revision gets what is left. */
+export const RESTYLE_BUDGET_MS = 2 * RESTYLE_TIMEOUT_MS;
 
-/** The least time worth starting a revision with. */
-const LEAST_REVISION_MS = 30_000;
+/** The least time worth starting a revision with: a whole form is written again, which a middling model does in a minute. */
+const LEAST_REVISION_MS = 60_000;
 
 /**
  * One time the rewrite was sent back: what it was asked to fix, whether the
@@ -185,7 +188,7 @@ export async function runRestyle(
     return checked({ parts, equipment, keeping });
   }
   const shown = { parts: promptParts(recipe.parts), equipment, keeping };
-  const ask = (prompt: string, schemaName: string, timeoutMs = AI_TIMEOUT_MS) =>
+  const ask = (prompt: string, schemaName: string, timeoutMs = RESTYLE_TIMEOUT_MS) =>
     askModel(ai, { prompt, schema: RESTYLE_JSON_SCHEMA, schemaName, model, timeoutMs });
   const read = (answer: RestyleAnswer) => checked({ ...answer, parts: placeLines(recipe.parts, answer.parts) });
 
@@ -207,7 +210,7 @@ export async function runRestyle(
     let next: RestyleAnswer;
     let revised: typeof best;
     try {
-      next = parseRestyleAnswer(await ask(revisePrompt({ recipe: shown, answer: answered, problems }), "restyle-revise", Math.min(REVISE_TIMEOUT_MS, left)));
+      next = parseRestyleAnswer(await ask(revisePrompt({ recipe: shown, answer: answered, problems }), "restyle-revise", Math.min(RESTYLE_TIMEOUT_MS, left)));
       revised = read(next);
     } catch (cause) {
       revisions.push({ problems, taken: false, failed: cause instanceof Error ? cause.message : String(cause) });

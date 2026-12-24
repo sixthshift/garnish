@@ -146,7 +146,14 @@ bun run restyle beef-ragu --prompt --no-ask > question.txt
 bun run restyle beef-ragu --answer reply.json
 ```
 
-An answer from a file isn't sent back for revision. The report lists what it would have been asked to fix.
+An answer from a file isn't sent back for revision. The report lists what it would have been asked to fix. To try that round by hand too, `--revision` prints the question the app would send back over that answer, between the same marks, in place of the report. Save the model's second reply and read it with `--answer` like the first:
+
+```bash
+bun run restyle beef-ragu --answer reply.json --revision > revision.txt
+bun run restyle beef-ragu --answer revised.json
+```
+
+Compare the two reports yourself: the app keeps a revision only when its check finds less than the answer before it had.
 
 To judge the planner's rules without the app, run them week after week, each planned week taken as eaten. Nothing is written:
 

@@ -17,7 +17,7 @@ import {
   createRestyledRecipe,
   MAX_REVISIONS,
   RESTYLE_BUDGET_MS,
-  REVISE_TIMEOUT_MS,
+  RESTYLE_TIMEOUT_MS,
   restoreSteps,
   restyleDraft,
   restyleSteps,
@@ -192,7 +192,8 @@ describe("the prompt", () => {
     ["To serve last", /goes in a last part, "To serve"/],
     ["a sorting heading is no part", /"For the rest of the dish", "Extras"\) is not a part/],
     ["each line placed once", /Put every ingredient line in exactly one part, by its number/],
-    ["a note is the preparation, never the amount", /`note` is how it is prepared.*never a quantity, unit or food/],
+    ["a note is the preparation, never the amount", /`note` is how it is prepared.*never the quantity, unit or food the line opens with/],
+    ["a note keeps the weight its line's note had", /Keep everything the line's own note says, a weight or size in it too/],
     ["a stage ends at a wait", /a stage ends at a wait/],
     ["fragments are one step", /Fragments of one stage .* are one step/],
     ["the author's order", /Keep the author's order/],
@@ -202,7 +203,11 @@ describe("the prompt", () => {
     ["no prep action for nothing", /An ingredient with nothing to prepare gets no action/],
     ["then the food alone", /The cooking steps then name the food alone/],
     ["say is one imperative clause with articles", /`say`: the one thing done, as an instruction that starts with its verb, with full articles/],
-    ["say holds no other box", /Never put the heat, what goes on meanwhile, the cue or the time in it/],
+    ["say holds no other box", /Never put the condition, the heat, what goes on meanwhile, the cue or the time in it/],
+    [
+      "say holds no other box, shown wrong and right",
+      /Wrong: `say` "Simmer the beans, covered, over low heat until soft"\. Right: `say` "Simmer the beans", `heat` "low"/,
+    ],
     ["technique words kept", /Keep the author's technique words/],
     ["foods by their marker", /Call an ingredient by the name marked `\(food: …\)` after its line, even where the author's method uses another/],
     ["in the sentence's own case", /in the sentence's own case/],
@@ -216,6 +221,10 @@ describe("the prompt", () => {
     ["until begins with until", /beginning with "until"/],
     ["the bare time", /`time`: the bare time/],
     ["when is a condition", /`when`: the condition for doing this action at all/],
+    [
+      "when overlaps a wait only as the author ordered",
+      /where the author says so with "meanwhile", "while" or "also"\. What the author only wrote after a wait is done after it/,
+    ],
     ["repeat reads after a comma, its finish inside", /`repeat`: a phrase that reads after a comma.*What finishes each round is inside it/],
     ["the three waits", /"none" while the cook is working\. "active" when they wait but must watch or stir\. "hands-off" when they can walk away/],
     ["the banner needs the wait", /start ahead from the longest hands-off wait/],
@@ -681,19 +690,24 @@ describe("runRestyle", () => {
     test("does not start a revision that the time left could not hold, and says so", async () => {
       const recipe = await saved();
       const ai = fakeAi(dropped());
-      // The first call took almost all of the three minutes.
+      // The first call took almost all of the time.
       const clock = [0, RESTYLE_BUDGET_MS - 10_000];
       const result = await runRestyle(recipe, { ai, now: () => clock.shift() ?? RESTYLE_BUDGET_MS });
       expect(ai.calls).toHaveLength(1);
       expect(result.revisions).toEqual([{ problems: expect.any(Array), taken: false, failed: "No time left to send it back again." }]);
     });
 
-    test("gives a revision longer than the first call, but never past the time left", async () => {
+    test("gives the first call and a revision a whole form's time, longer than any other call, but never past the time left", async () => {
       const recipe = await saved();
       const ai = fakeAi(async (request) => (request.schemaName === "restyle" ? dropped() : GOOD_JSON));
       await runRestyle(recipe, { ai, now: () => 0 });
-      expect(ai.calls.map((call) => call.timeoutMs)).toEqual([AI_TIMEOUT_MS, REVISE_TIMEOUT_MS]);
-      expect(REVISE_TIMEOUT_MS).toBeGreaterThan(AI_TIMEOUT_MS);
+      expect(ai.calls.map((call) => call.timeoutMs)).toEqual([RESTYLE_TIMEOUT_MS, RESTYLE_TIMEOUT_MS]);
+      expect(RESTYLE_TIMEOUT_MS).toBeGreaterThan(AI_TIMEOUT_MS);
+
+      const late = fakeAi(async (request) => (request.schemaName === "restyle" ? dropped() : GOOD_JSON));
+      const clock = [0];
+      await runRestyle(recipe, { ai: late, now: () => clock.shift() ?? RESTYLE_BUDGET_MS - 90_000 });
+      expect(late.calls.map((call) => call.timeoutMs)).toEqual([RESTYLE_TIMEOUT_MS, 90_000]);
     });
 
     test("stops after three revisions, keeping the best, even while each is better", async () => {
@@ -742,6 +756,14 @@ describe("runRestyle", () => {
     ]);
     expect(check.ok).toBe(false);
     expect(check.missingFacts).toContain("2 minutes");
+  });
+
+  test("a weight lost from an ingredient's note is sent back as the note's", async () => {
+    const original = { name: "", ingredients: [{ line: "2 onions", note: "large, 670 g" }], steps: [{ text: "Slice the onions." }] };
+    const check = checkRestyle([original], [{ name: "", rows: [0], notes: ["sliced"], steps: [{ title: "", text: "Slice the onions.", summary: "" }] }]);
+    expect(revisionProblems(check, [original])).toEqual([
+      "A number from the ingredient note “large, 670 g” is not in the form. Put it back in that line's `note`.",
+    ]);
   });
 
   test("a renamed part lays the recipe out afresh and is checked whole; a recased one keeps the layout", async () => {

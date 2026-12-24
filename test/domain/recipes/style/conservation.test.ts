@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { addedConditions, conditionsOf, contentWordsOf, droppedWords, missingConditions } from "../../../../src/domain/recipes/style/conservation";
 import { factsOf } from "../../../../src/domain/recipes/style/facts";
 import { checkPart, checkRestyle, type OriginalPart, type RestyledPart, recipeWords } from "../../../../src/domain/recipes/style/restyleCheck";
-import { restyledPart } from "../../../helpers/restyle";
+import { formedStep, restyledAction, restyledPart } from "../../../helpers/restyle";
 
 const markers = (prose: string[]) => conditionsOf(prose).map((condition) => condition.marker);
 
@@ -68,6 +68,69 @@ describe("missingConditions", () => {
   });
 });
 
+// Each is a false alarm two stand-in models' forms raised, beside the nearest thing that is a loss.
+describe("a condition said another way", () => {
+  const lost = (before: string[], after: string[]) => missingConditions(conditionsOf(before), conditionsOf(after), after);
+
+  test("another word for the same moment carries it, over every word of the clause", () => {
+    expect(lost(["Once thickened, serve."], ["Toss until it thickens, 45 seconds."])).toEqual([]);
+    expect(lost(["When the pasta is ready, drain it."], ["Drain it as soon as the pasta is ready."])).toEqual([]);
+    expect(lost(["Once thickened, serve."], ["Toss until it bubbles, 45 seconds."])).toEqual(["once thickened, serve"]);
+    // A clause that is not set off runs through its commas.
+    expect(lost(["Fry when soft, golden."], ["Fry until soft."])).toEqual(["when soft, golden"]);
+  });
+
+  test("a moment does not carry an if, and carries one condition only", () => {
+    expect(lost(["If the sauce is thick, loosen it."], ["Simmer until the sauce is thick, then loosen it."])).toEqual(["if the sauce is thick, loosen it"]);
+    expect(lost(["Fry until golden. Once golden, flip."], ["Fry until golden, then flip."])).toEqual(["once golden, flip"]);
+  });
+
+  test("otherwise is carried by an or that says what would happen, about the same thing", () => {
+    const stir = "When you stir, make sure that no roux is stuck to the bottom of the pot; otherwise, it may burn.";
+    expect(lost([stir], ["When you stir, make sure no roux is stuck to the bottom of the pot, or it may burn."])).toEqual([]);
+    expect(lost([stir], ["When you stir, make sure no roux is stuck to the bottom of the pot."])).toEqual(["otherwise , it may burn"]);
+    expect(lost([stir], ["When you stir, scrape the pot.", "Toss the garlic, or it will burn."])).toEqual(["otherwise , it may burn"]);
+    expect(lost(["Stir the roux often. Otherwise, it may burn."], ["Stir the roux often, or it may burn."])).toEqual([]);
+  });
+
+  test("if using is carried by with, about the same thing", () => {
+    const salt = "If you're using homemade curry roux, you don't need to worry as it does not contain salt.";
+    expect(lost([salt], ["With homemade curry roux, the sodium is not a worry, as the roux does not contain salt."])).toEqual([]);
+    expect(lost([salt], ["The sodium is not a worry, as the curry roux does not contain salt."])).toHaveLength(1);
+    expect(lost([salt], ["Serve with homemade curry roux on the side."])).toHaveLength(1);
+    // Only a condition about what is used: any other "if" is lost when its if is.
+    expect(lost(["If the sauce is sour, add sugar."], ["With the sauce sour, add sugar."])).toEqual(["if the sauce is sour, add sugar"]);
+  });
+});
+
+describe("a method the author sums up as well as giving it", () => {
+  const part = (name: string, ...steps: string[]): OriginalPart => ({ name, ingredients: [], steps: steps.map((text) => ({ text })) });
+  const full = "Fry the eggplant until soft all the way through. Add the sauce and toss until it thickens.";
+  const lost = (original: OriginalPart[], ...after: string[]) => checkRestyle(original, [restyledPart("Fry", after)]).missingConditions;
+
+  test("what the summary and the method both say need be said once, whether a step or a part is headed as the summary", () => {
+    const said = ["Fry the eggplant until soft all the way through.", "Add the sauce and toss until it thickens."];
+    expect(lost([part("", "ABBREVIATED - Fry eggplant until soft. Add sauce, once thickened, serve!", full)], ...said)).toEqual([]);
+    expect(lost([part("Abbreviated recipe", "Fry eggplant until soft."), part("Full", full)], ...said)).toEqual([]);
+  });
+
+  test("a cue lost from the method, or said only in the summary, is still lost", () => {
+    const brief = "ABBREVIATED - Fry eggplant until soft. Toast the sesame until golden.";
+    expect(lost([part("", brief, full)], "Fry the eggplant until soft all the way through.", "Toast the sesame until golden.", "Add the sauce.")).toEqual([
+      "until it thickens",
+    ]);
+    expect(lost([part("", brief, full)], "Fry the eggplant until soft all the way through.", "Add the sauce and toss until it thickens.")).toEqual([
+      "until golden",
+    ]);
+  });
+
+  test("two steps of a method that share a cue each need theirs", () => {
+    expect(lost([part("", "Fry the onion until golden.", "Fry the chicken until golden.")], "Fry the onion, then the chicken until golden.")).toEqual([
+      "until golden",
+    ]);
+  });
+});
+
 describe("addedConditions", () => {
   // Haiku's abbreviated ragu: "Cook the soffrito" came back as "cook the garlic and onion until fragrant", a cue the recipe never gives.
   const invented = (original: string[], restyled: string[], also: string[] = []) =>
@@ -88,6 +151,30 @@ describe("addedConditions", () => {
   test("a condition that answers one of the author's is not, even reworded", () => {
     expect(invented(["Cook for 2 hours or until tender."], ["Cook until it falls apart, 2 hours."])).toEqual([]);
     expect(invented(["Add sugar if the sauce is sour."], ["If it tastes sharp, add the sugar."])).toEqual([]);
+  });
+
+  test("a while for work the author ordered alongside a wait is not", () => {
+    const wait = "Mix the sliced beef and soy sauce, and set aside for 30 minutes.";
+    const added = (text: string) => {
+      const original: OriginalPart = { name: "", ingredients: [], steps: [{ text }] };
+      const made = formedStep("", restyledAction("Combine the sugar and vinegar in a bowl", { when: "while the beef marinates" }));
+      return checkPart(original, { ...restyledPart("", ["Mix the sliced beef and soy sauce, and set aside, 30 minutes."]), steps: [made] }).addedConditions;
+    };
+    expect(added(`${wait} Also, combine the sugar and vinegar in a bowl.`)).toEqual([]);
+    expect(added(`${wait} Meanwhile, combine the sugar and vinegar in a bowl.`)).toEqual([]);
+    const flagged = ["while the beef marinates, combine the sugar"];
+    // Written after the wait, it is done after it; and the overlap must be with a wait, of the thing the clause names.
+    expect(added(`${wait} Combine the sugar and vinegar in a bowl.`)).toEqual(flagged);
+    expect(added("Slice the beef. Also, combine the sugar and vinegar in a bowl.")).toEqual(flagged);
+    expect(added("Soak the rice for 30 minutes. Also, combine the sugar and vinegar in a bowl.")).toEqual(flagged);
+    expect(added(`${wait} Also, toast the sesame. Combine the sugar and vinegar in a bowl.`)).toEqual(flagged);
+  });
+
+  test("the household's word for the author's is the author's", () => {
+    const thicken = (text: string): OriginalPart => ({ name: "", ingredients: [], steps: [{ text }] });
+    const made = restyledPart("", ["Cook once the last of the cornflour slurry is in."]);
+    expect(checkPart(thicken("Cook after adding the last of the cornstarch slurry."), made).addedConditions).toEqual([]);
+    expect(checkPart(thicken("Cook after adding the last of the slurry."), made).addedConditions).toEqual(["once the last of the cornflour slurry"]);
   });
 
   test("fails the part, and a cue moved between parts passes the whole recipe", () => {

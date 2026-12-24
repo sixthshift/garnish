@@ -94,7 +94,25 @@ const UNIT_WORDS: ReadonlyMap<string, string> = new Map([
   ["lb", "lb"],
   ["inches", "in"],
   ["inch", "in"],
+  ['"', "in"],
+  ["″", "in"],
   ["fl", "fl"],
+]);
+
+/** Units of length: the ones a size gives both its sides in ("7 x 1.5cm"), where "2 x 400g" is two of something. */
+const LENGTHS: ReadonlySet<string> = new Set(["mm", "cm", "in"]);
+
+/** A decimal's part after the point, to two places, as the kitchen fraction it stands for: a list line prints "0.5 apple" where the method says "½ apple". */
+const DECIMAL_FRACTIONS: ReadonlyMap<string, string> = new Map([
+  ["0.13", "1/8"],
+  ["0.25", "1/4"],
+  ["0.33", "1/3"],
+  ["0.38", "3/8"],
+  ["0.50", "1/2"],
+  ["0.63", "5/8"],
+  ["0.67", "2/3"],
+  ["0.75", "3/4"],
+  ["0.88", "7/8"],
 ]);
 
 /** The imperial units, each with the metric ones it is written beside. */
@@ -110,15 +128,15 @@ const GLYPHS = [...GLYPH_FRACTIONS.keys()].join("");
 /**
  * One fact: a number, optionally the upper half of a range, optionally a unit.
  * The number is an ASCII fraction, a decimal (with thousands separators), a
- * whole number or a glyph; the range separator is a dash or "to"; the unit is a
- * degree sign, a word, or both, joined by a hyphen or not ("2-inch"), and is
- * only kept when `UNIT_WORDS` knows it.
+ * whole number or a glyph; the range separator is a dash or "to", or the "x" of
+ * a size; the unit is a degree sign, a word, or both, joined by a hyphen or not
+ * ("2-inch"), or an inch mark, and is only kept when `UNIT_WORDS` knows it.
  */
 // A mixed number ("2 1/2", "2½") is one fact, so it is tried before its whole
 // and fractional halves could be taken separately; a rewrite that turns
 // "2 1/2 hrs" into "2½ hours" has kept the fact, not dropped one and added one.
 const NUMBER = String.raw`\d+\s+\d+\s*/\s*\d+|\d+\s*[${GLYPHS}]|\d+\s*/\s*\d+|\d+(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|[${GLYPHS}]`;
-const FACT = new RegExp(String.raw`(${NUMBER})(?:\s*(?:-|–|—|to)\s*(${NUMBER}))?(?:-(?=[a-z])|\s*(?:°\s*)?)([a-z]+\.?)?`, "giu");
+const FACT = new RegExp(String.raw`(${NUMBER})(?:\s*(-|–|—|to|x|×)\s*(${NUMBER}))?(?:-(?=[a-z])|\s*(?:°\s*)?)([a-z]+\.?|(?<=[\d${GLYPHS}])["″])?`, "giu");
 
 /**
  * A number that is a pointer, not a fact: "(Note 4)", "see note 2", "step 5",
@@ -156,13 +174,13 @@ function withoutAsides(text: string): string {
   return text.replace(PARENTHETICAL, (whole, inner: string) => {
     if (inner.trim().split(/\s+/u).length < ASIDE_WORDS) return whole;
     for (const match of inner.matchAll(FACT)) {
-      if (normaliseUnit(match[3]) !== null || /°/u.test(match[0])) return whole;
+      if (normaliseUnit(match[4]) !== null || /°/u.test(match[0])) return whole;
     }
     return " ";
   });
 }
 
-/** A number as it is written in a fact: glyphs spelled out, thousands separators and spaces gone. */
+/** A number as it is written in a fact: glyphs spelled out, a kitchen decimal as its fraction ("1.5" is "1 1/2"), thousands separators and spaces gone. */
 function normaliseNumber(raw: string): string {
   const glyph = GLYPH_FRACTIONS.get(raw);
   if (glyph !== undefined) return glyph;
@@ -174,7 +192,11 @@ function normaliseNumber(raw: string): string {
   }
   const mixed = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/.exec(raw);
   if (mixed !== null) return `${mixed[1]} ${mixed[2]}/${mixed[3]}`;
-  return raw.replace(/[,\s]/g, "");
+  const plain = raw.replace(/[,\s]/g, "");
+  const [whole, decimals] = plain.split(".");
+  const fraction = decimals === undefined ? undefined : DECIMAL_FRACTIONS.get(Number(`0.${decimals}`).toFixed(2));
+  if (fraction === undefined) return plain;
+  return Number(whole) === 0 ? fraction : `${whole} ${fraction}`;
 }
 
 /** The unit a word stands for, or null when the word is prose rather than a unit. */
@@ -183,22 +205,34 @@ function normaliseUnit(raw: string | undefined): string | null {
   return UNIT_WORDS.get(raw.toLowerCase().replace(/\.$/, "")) ?? null;
 }
 
+/** One figure as it is read: the number, or both of a range's or a size's, each with the unit it carries; the word after it that is no unit; and the author's spelling. */
+type Figure = { numbers: { number: string; unit: string }[]; word: boolean; span: string };
+
+/** Every figure of one text, in the order it was read, but the ones that are no fact: an enumerator, a pointer, an aside. */
+function figuresOf(text: string): Figure[] {
+  const read = withoutAsides(text.replace(ENUMERATOR, "")).replace(REFERENCE, " ");
+  return [...read.matchAll(FACT)].map((match) => {
+    const [whole, low, join, high, after] = match;
+    const unit = normaliseUnit(after) ?? "";
+    // "2 x 400g" is two tins, not a size: only a length is given to both of its sides.
+    const counted = /^[x×]$/iu.test(join ?? "") && !LENGTHS.has(unit);
+    const word = unit === "" && after !== undefined;
+    return {
+      numbers: [{ number: normaliseNumber(low!), unit: counted ? "" : unit }, ...(high === undefined ? [] : [{ number: normaliseNumber(high), unit }])],
+      word,
+      // A word that is not a unit is prose that happened to follow the number: it is not part of the fact.
+      span: (word ? whole.slice(0, whole.length - after.length) : whole).trim().replace(/[.-]$/u, ""),
+    };
+  });
+}
+
 /**
  * Every number token in the steps, in the order it was read (duplicates included; `factDiff` reduces them).
  * A range yields both of its ends, each carrying the unit that followed them
  * ("5-7 minutes" is "5min" and "7min"). Pure.
  */
 export function factsOf(steps: readonly string[]): string[] {
-  const facts: string[] = [];
-  for (const step of steps) {
-    const withoutReferences = withoutAsides(step.replace(ENUMERATOR, "")).replace(REFERENCE, " ");
-    for (const match of withoutReferences.matchAll(FACT)) {
-      const unit = normaliseUnit(match[3]) ?? "";
-      facts.push(normaliseNumber(match[1]!) + unit);
-      if (match[2] !== undefined) facts.push(normaliseNumber(match[2]) + unit);
-    }
-  }
-  return facts;
+  return steps.flatMap(figuresOf).flatMap((figure) => figure.numbers.map(({ number, unit }) => number + unit));
 }
 
 /**
@@ -209,17 +243,8 @@ export function factsOf(steps: readonly string[]): string[] {
  */
 export function factSpans(prose: readonly string[]): Map<string, string> {
   const spans = new Map<string, string>();
-  for (const step of prose) {
-    const withoutReferences = withoutAsides(step.replace(ENUMERATOR, "")).replace(REFERENCE, " ");
-    for (const match of withoutReferences.matchAll(FACT)) {
-      const unit = normaliseUnit(match[3]);
-      // A word that is not a unit is prose that happened to follow the number: it is not part of the fact.
-      const span = (unit === null && match[3] !== undefined ? match[0].slice(0, match[0].length - match[3].length) : match[0]).trim().replace(/[.-]$/u, "");
-      for (const raw of match[2] === undefined ? [match[1]!] : [match[1]!, match[2]]) {
-        const token = normaliseNumber(raw) + (unit ?? "");
-        if (!spans.has(token)) spans.set(token, span);
-      }
-    }
+  for (const { numbers, span } of prose.flatMap(figuresOf)) {
+    for (const { number, unit } of numbers) if (!spans.has(number + unit)) spans.set(number + unit, span);
   }
   return spans;
 }
@@ -255,18 +280,9 @@ export function sentenceWithFact(prose: readonly string[], fact: string): string
 export function pairedImperial(prose: readonly string[]): Set<string> {
   const paired = new Set<string>();
   for (const text of prose) {
-    const units = new Set<string>();
-    const found: { token: string; unit: string }[] = [];
-    for (const match of withoutAsides(text.replace(ENUMERATOR, "")).replace(REFERENCE, " ").matchAll(FACT)) {
-      const unit = normaliseUnit(match[3]);
-      if (unit === null) continue;
-      units.add(unit);
-      found.push({ token: normaliseNumber(match[1]!) + unit, unit });
-      if (match[2] !== undefined) found.push({ token: normaliseNumber(match[2]) + unit, unit });
-    }
-    for (const fact of found) {
-      if (PAIRS.get(fact.unit)?.some((name) => units.has(name))) paired.add(fact.token);
-    }
+    const found = figuresOf(text).flatMap((figure) => figure.numbers);
+    const units = new Set(found.map((fact) => fact.unit));
+    for (const { number, unit } of found) if (PAIRS.get(unit)?.some((name) => units.has(name))) paired.add(number + unit);
   }
   return paired;
 }
@@ -284,13 +300,11 @@ export function elidedUnits(prose: readonly string[]): Map<string, Set<string>> 
   for (const text of prose) {
     const bare = new Set<string>();
     const measured = new Map<string, Set<string>>();
-    for (const match of withoutAsides(text.replace(ENUMERATOR, "")).replace(REFERENCE, " ").matchAll(FACT)) {
-      const unit = normaliseUnit(match[3]);
-      for (const raw of match[2] === undefined ? [match[1]!] : [match[1]!, match[2]]) {
-        const number = normaliseNumber(raw);
-        if (unit !== null) measured.set(number, (measured.get(number) ?? new Set()).add(number + unit));
-        else if (match[3] === undefined) bare.add(number);
-        else counts.add(number);
+    for (const { numbers, word } of figuresOf(text)) {
+      for (const { number, unit } of numbers) {
+        if (unit !== "") measured.set(number, (measured.get(number) ?? new Set()).add(number + unit));
+        else if (word) counts.add(number);
+        else bare.add(number);
       }
     }
     for (const number of bare) {
@@ -326,4 +340,31 @@ export function foodsMentioned(steps: readonly string[], ingredients: OriginalPa
     if (names.some((name) => mentions(text, name))) found.push(food.name);
   }
   return found;
+}
+
+/** Words before a food's name that say which kind it is and not what it is: "unsalted butter" is butter, where "soy sauce" is not "the sauce". */
+const KINDS = new Set(
+  "fresh dried salted unsalted white brown black red green yellow dark light plain caster cooking kosher sea table ground raw large small extra virgin".split(
+    " "
+  )
+);
+
+/** A food's name without the words that say which kind it is: "unsalted butter" is "butter". The name itself where that is all it has. */
+function shortName(name: string): string {
+  const words = name.trim().split(/\s+/u);
+  while (words.length > 1 && KINDS.has(words[0]!.toLowerCase())) words.shift();
+  return words.join(" ");
+}
+
+/**
+ * Whether `steps` still name a food by the main part of its name, "the butter"
+ * for the line marked unsalted butter. Only where no line of another food has
+ * that word: beside brown sugar, "the sugar" does not name the white. Pure.
+ */
+export function namedInShort(steps: readonly string[], name: string, ingredients: OriginalPart["ingredients"]): boolean {
+  const names = ingredients.flatMap((row) => (row.food?.name === name ? [name, row.food.pluralName ?? ""] : []));
+  const short = [...new Set(names.filter((each) => each.trim() !== "").map(shortName))];
+  const others = ingredients.filter((row) => row.food?.name !== name).map((row) => `${row.food?.name ?? ""} ${row.line ?? row.originalText ?? ""}`);
+  const text = steps.join("\n");
+  return !short.some((word) => others.some((line) => mentions(line, word))) && short.some((word) => mentions(text, word));
 }

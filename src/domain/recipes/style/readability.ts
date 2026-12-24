@@ -159,6 +159,12 @@ const OTHER_WORDS: readonly [RegExp, string][] = [
   [/\bground (?:beef|pork|chicken|lamb|turkey)\b/i, "mince"],
 ];
 
+/** The household's words for the other kitchen's words in `texts`: what the rewrite is told to say in their place, so its author said them. Pure. */
+export function householdWords(texts: readonly string[]): string[] {
+  const prose = texts.join("\n");
+  return OTHER_WORDS.flatMap(([pattern, ours]) => (pattern.test(prose) ? [ours] : []));
+}
+
 /**
  * The other kitchen's words the rewrite's steps, and its `listed` lines, still
  * use, each with the household's word for it. A word in the name of one of the
@@ -221,10 +227,19 @@ function saysHeat(say: string, heat: string): boolean {
   return new RegExp(String.raw`\b${word}\s+(?:heat|flame)\b|\b(?:heat|flame)\s+(?:(?:up|down|back)\s+)*to\s+${word}\b`, "i").test(say);
 }
 
+/** Whether a clause already has an "until" about what the cue is about: "sauté until tender" beside "until the onions are tender". One about something else is a cue of its own. */
+function saysCue(say: string, until: string): boolean {
+  const own = /\buntil\b(.*)/i.exec(say)?.[1];
+  if (own === undefined) return false;
+  const cue = new Set(contentWordsOf([until]).map((word) => word.key));
+  return contentWordsOf([own]).some((word) => cue.has(word.key));
+}
+
 /** What an action's `say` holds that one of its own boxes holds too, by the name the household would give it; null when nothing is. */
-function boxInSay({ say, heat, during, until, time }: RestyledAction): "heat" | "cue" | "time" | "meanwhile" | null {
+function boxInSay({ say, heat, during, until, time, when }: RestyledAction): "heat" | "cue" | "time" | "meanwhile" | "condition" | null {
+  if (saysRun(say, when)) return "condition";
   if (saysHeat(say, heat) || saysNumbers(say, heat)) return "heat";
-  if (saysRun(say, until)) return "cue";
+  if (saysRun(say, until) || saysCue(say, until)) return "cue";
   if (saysNumbers(say, time) || saysRun(say, time)) return "time";
   if (saysRun(say, during)) return "meanwhile";
   return null;
@@ -233,7 +248,7 @@ function boxInSay({ say, heat, during, until, time }: RestyledAction): "heat" | 
 const formedSteps = (restyled: readonly RestyledPart[]) =>
   restyled.flatMap((part) => part.steps).flatMap((step) => (step.actions ? [{ ...step, actions: step.actions }] : []));
 
-/** The actions that say their own heat, cue, time or meanwhile in the clause as well as in its box, so that it prints twice. Pure. */
+/** The actions that say their own condition, heat, cue, time or meanwhile in the clause as well as in its box, so that it prints twice. Pure. */
 export function boxedTwice(restyled: readonly RestyledPart[]): { say: string; box: string }[] {
   return formedSteps(restyled).flatMap((step) =>
     step.actions.flatMap((action) => {
