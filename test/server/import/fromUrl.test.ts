@@ -7,7 +7,7 @@ import foods from "../../../src/db/models/food/repo";
 import recipes from "../../../src/db/models/recipe/repo";
 import tags from "../../../src/db/models/tag/repo";
 import units from "../../../src/db/models/unit/repo";
-import { DESCRIBE_NOTE, ImportError, Importer, type PageResponse, type Ports } from "../../../src/domain/recipes/import";
+import { DESCRIBE_NOTE, ImportError, Importer, type PageResponse, type Ports, SETTLE_NOTE } from "../../../src/domain/recipes/import";
 import { noFacets, recipeInputSchema } from "../../../src/domain/recipes/recipe";
 import type { AiClient } from "../../../src/server/ai/client";
 import { styling } from "../../../src/server/ai/houseStyle";
@@ -161,6 +161,67 @@ test("a model that cannot say what it is leaves every layer and tag empty, and s
   if (result.status !== "imported") return;
   expect(result.note).toContain(DESCRIBE_NOTE);
   expect(recipes.getById(result.recipe.id)!.facets).toEqual(noFacets());
+});
+
+// The lines the rules tie to no food go to the model before the save's own rule decides them.
+const BELLY_PAGE = `<html><head><script type="application/ld+json">${JSON.stringify({
+  "@type": "Recipe",
+  name: "Braised pork belly",
+  recipeIngredient: ["680 g lean, skin-on pork belly", "2 tbsp rock sugar (or granulated sugar)", "2 tbsp Extra Honey", "2 tbsp soy sauce"],
+  recipeInstructions: [{ "@type": "HowToStep", text: "Braise the pork belly with the rock sugar, honey and soy sauce." }],
+})}</script></head><body></body></html>`;
+
+test("with a model, a line the rules tied to no food takes the food the model names: one of the household's, or a new one in the line's words", async () => {
+  foods.create({ name: "pork belly" });
+  foods.create({ name: "honey" });
+  foods.create({ name: "soy sauce" });
+  const asked: string[] = [];
+  const model: Ports["model"] = async (request) => {
+    if (request.schemaName !== "foods") throw new ImportError("failed", "only the foods are answered here");
+    asked.push(request.prompt);
+    return JSON.stringify({
+      lines: [
+        { line: 0, food: "pork belly", newFood: "" },
+        { line: 1, food: "", newFood: "rock sugar" },
+        { line: 2, food: "honey", newFood: "" },
+      ],
+    });
+  };
+  const result = await importFromUrl(URL_, { importer: new Importer({ fetchPage: page(BELLY_PAGE), model }), modelAvailable: true });
+
+  expect(result.status).toBe("imported");
+  if (result.status !== "imported") return;
+  // Only the three lines the rules left were sent, and the matched one was not.
+  expect(asked).toHaveLength(1);
+  expect(asked[0]).toContain("0. 680 g lean, skin-on pork belly");
+  expect(asked[0]).not.toContain("2 tbsp soy sauce");
+  expect(result.foodsCreated).toEqual(["rock sugar"]);
+  expect(foods.getByName("lean")).toBeNull();
+  const rows = recipes.getById(result.recipe.id)!.parts.flatMap((part) => part.ingredients);
+  expect(rows.map((row) => [row.quantity, row.unit?.name, row.food?.name, row.note])).toEqual([
+    [680, "gram", "pork belly", "lean, skin-on"],
+    [2, "tablespoon", "rock sugar", "or granulated sugar"],
+    [2, "tablespoon", "honey", "Extra"],
+    [2, "tablespoon", "soy sauce", ""],
+  ]);
+  expect(rows[0]!.originalText).toBe("680 g lean, skin-on pork belly");
+});
+
+test("a model that cannot settle the lines leaves them to the save's own rule, and says so", async () => {
+  foods.create({ name: "soy sauce" });
+  const model: Ports["model"] = async (request) => {
+    if (request.schemaName === "foods") return "I would say pork.";
+    throw new ImportError("failed", "nothing else is answered here");
+  };
+  const result = await importFromUrl(URL_, { importer: new Importer({ fetchPage: page(BELLY_PAGE), model }), modelAvailable: true });
+
+  expect(result.status).toBe("imported");
+  if (result.status !== "imported") return;
+  expect(result.note).toContain(SETTLE_NOTE);
+  const rows = recipes.getById(result.recipe.id)!.parts.flatMap((part) => part.ingredients);
+  // As with no model: a line read plainly makes its food, and "Extra Honey" stays as its text.
+  expect(rows[1]!.food?.name).toBe("rock sugar");
+  expect(rows[2]!.food).toBeNull();
 });
 
 test("with no model, a page's category, cuisine and keywords set no layer and no tag", async () => {

@@ -1,0 +1,134 @@
+// The lines the rules tied to no food, on the import screen: with a model they are put to it before Check opens, its
+// answer is what Check opens on, Skip ends the wait with the rules' reading, and a model that cannot say leaves a note.
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, test, vi } from "vitest";
+import type { SettledImportLine } from "../../../../../src/api/rpc/import";
+import { RecipeSource } from "../../../../../src/domain/recipes/components/new/RecipeSource";
+import type { ImportedCheck } from "../../../../../src/domain/recipes/components/new/reviewFlows";
+import { type ImportedRecipe, SETTLE_NOTE } from "../../../../../src/domain/recipes/import";
+import { noFacets } from "../../../../../src/domain/recipes/recipe";
+import type { FoodRow } from "../../../../../src/domain/recipes/reference";
+import { renderInRouter } from "../../../../helpers/dom";
+
+const SOURCE = "https://recipes.example/pork-belly";
+
+const food = (id: string, name: string): FoodRow => ({
+  id,
+  name,
+  pluralName: null,
+  aliases: [],
+  aisleId: null,
+  recipeId: null,
+  checkIn: null,
+  lastGotAt: null,
+  image: null,
+  conversions: [],
+});
+const BELLY = food("11111111-1111-4111-8111-111111111111", "pork belly");
+const SOY = food("22222222-2222-4222-8222-222222222222", "soy sauce");
+
+const found: ImportedRecipe = {
+  from: "schema",
+  url: SOURCE,
+  pageText: "",
+  // The page's own card placed everything, so nothing but the foods is asked of the model.
+  partsFromPage: "complete",
+  recipe: {
+    name: "Braised pork belly",
+    description: "",
+    image: null,
+    servings: 4,
+    yieldText: "",
+    prepMinutes: null,
+    cookMinutes: null,
+    tags: [],
+    facets: noFacets(),
+    parts: [{ name: "", ingredients: ["680 lean, skin-on pork belly", "2 soy sauce", "2 rock sugar"], steps: ["Braise."] }],
+  },
+};
+
+type Settle = (lines: { line: number; text: string }[]) => Promise<SettledImportLine[]>;
+
+function props(loadSettlement: Settle, onDraft: (check: ImportedCheck) => void, aiAvailable = true) {
+  return {
+    units: [],
+    source: "url" as const,
+    initialUrl: SOURCE,
+    aiAvailable,
+    onChoose: () => {},
+    onDraft,
+    loadFoods: async () => [BELLY, SOY],
+    load: async () => found,
+    loadDescription: async () => ({ facets: noFacets(), tags: [] }),
+    loadSettlement,
+  };
+}
+
+const rowsOf = (onDraft: ReturnType<typeof vi.fn>) =>
+  (onDraft.mock.calls[0]![0] as ImportedCheck).draft.parts.flatMap((part) => part.ingredients).map((row) => [row.food?.name ?? null, row.note]);
+const checkOf = (onDraft: ReturnType<typeof vi.fn>) => onDraft.mock.calls[0]![0] as ImportedCheck;
+
+test("the lines the rules left are put to the model, and Check opens on its answer: a food of the household's, and a new one", async () => {
+  const loadSettlement = vi.fn<Settle>(async () => [
+    { line: 0, food: { kind: "existing", id: BELLY.id } },
+    { line: 2, food: { kind: "create", name: "rock sugar" } },
+  ]);
+  const onDraft = vi.fn();
+  await renderInRouter(<RecipeSource {...props(loadSettlement, onDraft)} />);
+  await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
+
+  // Only the two lines that named no food of the household's, by their place among the rows.
+  expect(loadSettlement).toHaveBeenCalledWith([
+    { line: 0, text: "680 lean, skin-on pork belly" },
+    { line: 2, text: "2 rock sugar" },
+  ]);
+  expect(rowsOf(onDraft)).toEqual([
+    ["pork belly", "lean, skin-on"],
+    ["soy sauce", ""],
+    ["rock sugar", ""],
+  ]);
+  // Nothing is left for Check to ask about, and nothing to say.
+  expect(checkOf(onDraft).pending).toEqual({});
+  expect(checkOf(onDraft).note).toBeNull();
+});
+
+test("a food the answer names that this page does not know is left out, and the line stays as the rules read it", async () => {
+  const onDraft = vi.fn();
+  await renderInRouter(<RecipeSource {...props(async () => [{ line: 0, food: { kind: "existing", id: "33333333-3333-4333-8333-333333333333" } }], onDraft)} />);
+  await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
+  expect(rowsOf(onDraft)[0]).toEqual([null, ""]);
+  expect(Object.keys(checkOf(onDraft).pending)).toHaveLength(2);
+});
+
+test("a model that cannot say leaves the lines as the rules read them, and Check says so", async () => {
+  const onDraft = vi.fn();
+  await renderInRouter(<RecipeSource {...props(() => Promise.reject(new Error("timed out")), onDraft)} />);
+  await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
+  expect(checkOf(onDraft).note).toBe(SETTLE_NOTE);
+  expect(Object.keys(checkOf(onDraft).pending)).toHaveLength(2);
+});
+
+test("Skip ends the matching: Check opens on the rules' reading with nothing said, and a late answer changes nothing", async () => {
+  let answer: (lines: SettledImportLine[]) => void = () => {};
+  const loadSettlement = vi.fn<Settle>(() => new Promise((resolve) => (answer = resolve)));
+  const onDraft = vi.fn();
+  await renderInRouter(<RecipeSource {...props(loadSettlement, onDraft)} />);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Skip, and match those foods yourself" }));
+  await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
+  expect(checkOf(onDraft).note).toBeNull();
+  expect(Object.keys(checkOf(onDraft).pending)).toHaveLength(2);
+
+  answer([{ line: 0, food: { kind: "existing", id: BELLY.id } }]);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(onDraft).toHaveBeenCalledTimes(1);
+});
+
+test("with no model, and with every line matched, nothing is asked", async () => {
+  const loadSettlement = vi.fn<Settle>(async () => []);
+  const onDraft = vi.fn();
+  await renderInRouter(<RecipeSource {...props(loadSettlement, onDraft, false)} />);
+  await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
+  expect(loadSettlement).not.toHaveBeenCalled();
+});

@@ -12,8 +12,16 @@ export type ImportWaitProps = {
   progress: ImportProgress;
   /** Whether a model is there to sort a page into parts: the page's list names that step only then. */
   aiAvailable: boolean;
-  /** End the model's step and go on without it: offered only while one runs (the sort into parts, or working out what it is). */
+  /** End the model's step and go on without it: offered only while one runs (the sort into parts, working out what it is, or matching the lines the rules left). */
   onSkip?: () => void;
+};
+
+/** What Skip says while each of a model's steps runs: what the household then does itself. */
+const SKIP_LABELS: Record<ImportPhase, string> = {
+  get: "Skip",
+  sort: "Skip sorting into parts",
+  describe: "Skip, and set its course and tags yourself",
+  match: "Skip, and match those foods yourself",
 };
 
 /** The steps a read goes through, by what it was made from, each with its name in the list and as the headline while it runs. */
@@ -44,7 +52,12 @@ export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
     steps.findIndex((step) => step.phase === progress.phase)
   );
   // The long wait: a model's step, or its whole read of a paste.
-  const boil = progress.phase === "sort" || progress.phase === "describe" || (progress.from === "text" && progress.phase === "get" && aiAvailable);
+  const boil =
+    progress.phase === "sort" ||
+    progress.phase === "describe" ||
+    // Matching is the rules' and instant, until the model is asked about the lines they left: then there is a step to skip.
+    (progress.phase === "match" && onSkip !== undefined) ||
+    (progress.from === "text" && progress.phase === "get" && aiAvailable);
 
   return (
     // One column held to the page's width on a phone (`minmax(0,1fr)`): a grid's track otherwise grows to its longest unbreakable line.
@@ -66,7 +79,7 @@ export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
 
         {onSkip !== undefined && (
           <Button type="button" variant="ghost" intent="neutral" size="sm" onClick={onSkip}>
-            {progress.phase === "describe" ? "Skip, and set its course and tags yourself" : "Skip sorting into parts"}
+            {SKIP_LABELS[progress.phase]}
           </Button>
         )}
       </div>

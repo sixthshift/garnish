@@ -3,7 +3,7 @@
 // network anywhere. The server's real ports have their own tests beside them.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { ImportError, Importer, type PageResponse, type Ports, readWhole, type ScrapedRecipe } from "../../../../src/domain/recipes/import";
 import { MAX_PAGE_BYTES, type ModelRequest, parsePageUrl, READ_TIMEOUT_MS } from "../../../../src/domain/recipes/import/importer";
 import { MAX_AI_TEXT, SCRAPED_JSON_SCHEMA } from "../../../../src/domain/recipes/import/model";
@@ -621,5 +621,50 @@ describe("describe", () => {
 
   test("a model that cannot be reached is a failed ImportError", async () => {
     await expect(reading(() => Promise.reject(new Error("socket closed"))).describe(ANCHOR, known)).rejects.toMatchObject({ kind: "failed" });
+  });
+});
+
+describe("settle", () => {
+  const FOODS = [
+    { name: "pork belly", pluralName: null, aliases: [] },
+    { name: "honey", pluralName: null, aliases: [] },
+  ];
+  const LINES = [
+    { line: 0, text: "680 g lean, skin-on pork belly" },
+    { line: 2, text: "2 tbsp rock sugar" },
+  ];
+
+  test("asks the model which foods the lines are and keeps what the household has or the line says", async () => {
+    const asked: ModelRequest[] = [];
+    const model: Ports["model"] = async (request) => {
+      asked.push(request);
+      return JSON.stringify({
+        lines: [
+          { line: 0, food: "pork belly", newFood: "" },
+          { line: 2, food: "", newFood: "rock sugar" },
+        ],
+      });
+    };
+    const settled = await reading(model).settle(LINES, FOODS);
+    expect(settled).toEqual([
+      { line: 0, food: { kind: "existing", row: FOODS[0] } },
+      { line: 2, food: { kind: "create", name: "rock sugar" } },
+    ]);
+    expect(asked).toHaveLength(1);
+    expect(asked[0]!.schemaName).toBe("foods");
+    expect(asked[0]!.prompt).toContain("THE HOUSEHOLD'S FOODS: pork belly, honey");
+  });
+
+  test("no lines ask no model", async () => {
+    const model = vi.fn(async () => "{}");
+    expect(await reading(model).settle([], FOODS)).toEqual([]);
+    expect(model).not.toHaveBeenCalled();
+  });
+
+  test("lines too long for one request, and no model, are ImportErrors the caller turns into rows left as read", async () => {
+    await expect(reading(async () => "{}").settle([{ line: 0, text: "x".repeat(50_000) }], FOODS)).rejects.toMatchObject({ kind: "failed" });
+    await expect(reading(() => Promise.reject(new ImportError("unavailable", "No model is configured."))).settle(LINES, FOODS)).rejects.toMatchObject({
+      kind: "unavailable",
+    });
   });
 });

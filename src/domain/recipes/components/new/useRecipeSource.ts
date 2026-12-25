@@ -2,19 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
-import { describeImport, importFromPage, importFromText, importFromUrl } from "../../../../api/rpc/import";
+import { describeImport, importFromPage, importFromText, importFromUrl, type SettledImportLine, settleImport } from "../../../../api/rpc/import";
 import { messageFrom } from "../../../../lib/errors";
 import { emptyDraft, type IngredientReview } from "../../draft";
 import {
   type Description,
   type FileRecipe,
   type ImportedRecipe,
+  linesToSettle,
   looksLikeHtml,
   type ModelReader,
   postImportFile,
   readWhole,
   review,
   type ScrapedRecipe,
+  SETTLE_NOTE,
+  type SettledLine,
+  settleRows,
 } from "../../import";
 import { reviewRows } from "../../ingredient";
 import type { FoodRow } from "../../reference";
@@ -24,7 +28,7 @@ import type { RecipeSourceProps } from "./RecipeSource";
 import { checkFromRead, reviewOfUpload } from "./reviewFlows";
 import { useSentPage } from "./useSentPage";
 
-/** What the reader waits on: a page got and read, the model's sort into parts, its reading of what the recipe is, the ingredients matched to the household's foods. */
+/** What the reader waits on: a page got and read, the model's sort into parts, its reading of what the recipe is, the ingredients matched to the household's foods (by the rules, then by the model for the lines they left). */
 export type ImportPhase = "get" | "sort" | "describe" | "match";
 
 /** What a read has found so far, shown while the rest of it runs: the recipe card fills in from its lines. */
@@ -74,7 +78,7 @@ type ReadExtras = {
 
 export function useRecipeSource(props: RecipeSourceProps) {
   const { units, tags, source, onChoose, onDraft, findDuplicate, findDuplicateByName, loadFoods, load, loadPage, loadFile, linkSubRecipeFood } = props;
-  const { aiAvailable = false, loadText, loadDescription, initialUrl = null } = props;
+  const { aiAvailable = false, loadText, loadDescription, loadSettlement, initialUrl = null } = props;
   const [url, setUrl] = useState(initialUrl ?? "");
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -104,6 +108,26 @@ export function useRecipeSource(props: RecipeSourceProps) {
   /** What the model says the recipe is, or null when it could not say: Check then opens with nothing set, and a note. */
   const describe = (recipe: ScrapedRecipe): Promise<Description | null> =>
     (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe } })).catch(() => null);
+
+  /**
+   * Which of the household's foods the lines the rules left are, as the model
+   * says, or null when it could not say: those rows then stay as the rules read
+   * them, and Check says so. A food the answer names that this page's list
+   * lacks (one added since it loaded) is left out.
+   */
+  const settle = async (lines: { line: number; text: string }[], foods: readonly FoodRow[]): Promise<SettledLine<FoodRow>[] | null> => {
+    try {
+      const settled: SettledImportLine[] = await (loadSettlement ? loadSettlement(lines) : settleImport({ data: { lines } }));
+      const byId = new Map(foods.map((food) => [food.id, food]));
+      return settled.flatMap(({ line, food }): SettledLine<FoodRow>[] => {
+        if (food.kind === "create") return [{ line, food }];
+        const row = byId.get(food.id);
+        return row === undefined ? [] : [{ line, food: { kind: "existing", row } }];
+      });
+    } catch {
+      return null;
+    }
+  };
 
   /** A model's step that Skip may end: its answer, or null when Skip ended it first. */
   const skippableStep = async <T>(step: Promise<T>): Promise<T | null> => {
@@ -142,7 +166,17 @@ export function useRecipeSource(props: RecipeSourceProps) {
     const found = read.imported;
     // An upload's wait has no recipe card to fill in.
     setProgress((now) => now && { ...now, phase: "match", found: extras.rows ? now.found : previewOf(found) });
-    const rows = extras.rows ?? reviewRows(review.ingredientLines(found.recipe), { units, foods });
+    let rows = extras.rows ?? reviewRows(review.ingredientLines(found.recipe), { units, foods });
+    let settleNote: string | null = null;
+    // An export named its own foods; a page's lines the rules tied to none go to the model.
+    const unmatched = aiAvailable && extras.rows === undefined ? linesToSettle(rows) : [];
+    if (unmatched.length > 0) {
+      // Null twice over: Skip ended the wait (nothing to say), or the model could not answer (the note).
+      const settled = await skippableStep(settle(unmatched, foods).then((answer) => ({ answer })));
+      if (!current()) return;
+      if (settled?.answer === null) settleNote = SETTLE_NOTE;
+      else if (settled) rows = settleRows(rows, settled.answer);
+    }
     const check = await checkFromRead({
       imported: found,
       rows,
@@ -153,7 +187,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
       linkSubRecipeFood,
     });
     if (!current()) return;
-    const notes = [read.sortNote ?? (found.from === "stub" ? STUB_NOTE : null), read.describeNote].filter((line): line is string => line !== null);
+    const notes = [read.sortNote ?? (found.from === "stub" ? STUB_NOTE : null), read.describeNote, settleNote].filter((line): line is string => line !== null);
     const lookup = extras.by === "url" ? findDuplicate?.(found.url) : findDuplicateByName?.(found.recipe.name);
     const duplicate = (await lookup) ?? null;
     if (!current()) return;

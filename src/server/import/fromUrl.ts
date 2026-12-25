@@ -1,9 +1,10 @@
 // A web page read and saved with nobody to review it: what the MCP connector's import_recipe does. The same sequence as the import screen up to Check, then the save a
-// whole-library import makes: the rules' reading, the steps a page's groups place, the model's sort
-// and its reading of what the recipe is when one is configured, every row's proposal taken.
+// whole-library import makes: the rules' reading, the steps a page's groups place, the model's sort,
+// its reading of what the recipe is and its matching of the lines the rules tied to no food, when one
+// is configured, every row's proposal taken.
 
 import tags from "../../db/models/tag/repo";
-import { ImportError, type ImportedRecipe, type Importer, readWhole, review } from "../../domain/recipes/import";
+import { ImportError, type ImportedRecipe, type Importer, linesToSettle, readWhole, review, SETTLE_NOTE, settleRows } from "../../domain/recipes/import";
 import { reviewRows } from "../../domain/recipes/ingredient";
 import { noFacets } from "../../domain/recipes/recipe";
 import { currentVocabulary, fromSameAddress, type HereAlready, keepImage, type SaveReport, saveRead } from "./save";
@@ -48,9 +49,18 @@ export async function importFromUrl(url: string, deps: { importer: Importer; mod
   if (found.recipe.parts.every((part) => part.ingredients.length === 0 && part.steps.length === 0))
     throw new ImportError("failed", "The page's recipe has no ingredients or steps.");
   const description = read.description;
-  const notes = [read.sortNote, read.describeNote].filter((line): line is string => line !== null);
+  let rows = reviewRows(review.ingredientLines(found.recipe), vocabulary);
+  let settleNote: string | null = null;
+  if (deps.modelAvailable) {
+    // The lines the rules tied to no food go to the model first; one it could not settle is left to `saveRead`'s own rule.
+    try {
+      rows = settleRows(rows, await deps.importer.settle(linesToSettle(rows), vocabulary.foods));
+    } catch {
+      settleNote = SETTLE_NOTE;
+    }
+  }
+  const notes = [read.sortNote, read.describeNote, settleNote].filter((line): line is string => line !== null);
 
-  const rows = reviewRows(review.ingredientLines(found.recipe), vocabulary);
   // With no model nothing is guessed: every layer and the tags are the household's to set.
   const scraped = { ...found.recipe, facets: description?.facets ?? noFacets(), tags: description?.tags ?? [] };
   const saved = saveRead({ scraped, sourceUrl: found.url, rows, ownTags: false }, vocabulary);

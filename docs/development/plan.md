@@ -200,6 +200,24 @@ Still Jason's:
 - The prompt has run on stand-in models alone, since the development container has no key. It should be tried on the household's provider with `bun run restyle` before prod's recipes are filled.
 - A backup does not carry a recipe's kept original (`source_parts`, `source_lists`). With the form as the method, the author's words matter more. Unchanged by M57; its own task if he wants it.
 
+## M58 One model stage, one review
+
+Asked for by Jason on 2026-12-25, after an import of two pages on his provider (`claude-opus` behind an OpenAI-style gateway) was read back to him. He expected four steps: give an address; Garnish gets the recipe, by rules or by a model; a model does everything else in one go (what the dish is, which food each line is, the form); he reviews the finished recipe once, accepts it and perhaps edits. Today's screen has Check before the form and Style after it, and asks about parts twice.
+
+**What the two imports showed.** The sort into parts changed nothing on either page and took 12 and 21 seconds; the form step laid the char siu's parts out afresh afterwards. The rules made a food called "lean" from "680 g lean, skin-on pork belly", and matched nothing to "2 tbsp Extra Honey". Every answer came back in the asked shape, and a whole import took 34 and 49 seconds.
+
+**What changes.**
+
+- The sort goes. The form step decides the parts, as it already may. A recipe saved in words keeps the page's own grouping.
+- A model settles the lines the rules tied to no food: one of the household's foods, a new food named in the line's own words, or neither. The rules still read first, and a line they matched is not asked about ([Principles](../design/principles.md), rule 3).
+- With a model the screen is Source, Review, Save. Review is the Style screen: the finished recipe beside the author's, what Garnish decided above it, Save, and **Edit** into the editor. Without a model it is Source, Check, Save as now.
+
+- [x] **M58.1 A model settles the lines the rules could not.** `src/domain/recipes/import/settle.ts`: which rows to ask about (no food matched), the prompt over those lines and the household's food names, the answer's schema, and its reading: a food the household has, by name, plural or alias; else a new food only when every word of its name is in the line; else the row is left as the rules read it. A settled row keeps its amount and unit, and the words the food's name did not use go to its note. `Importer.settle`, a server function beside `describeImport`, the screen's "match" step and `fromUrl.ts` before `saveRead`. Check: `test/domain/recipes/import/settle.test.ts`, the importer's and `fromUrl`'s tests with a fake model.
+- [ ] **M58.2 The sort goes.** `readWhole` asks a model to read only a page with no recipe data; the anchored prompt, `check.ts`, `SORT_NOTE`, the rejected answer, `importFromText`'s anchor and the wait's Skip for it are removed with their tests. Check: the import tests; `grep -rn "anchor\|SORT_NOTE" src` finds nothing of the sort.
+- [ ] **M58.3 Source, Review, Save.** With a model the read opens on the Style screen, which fills the form on arrival; above it, what Garnish decided (its course and tags, foods it will add, lines kept as text, the read's notes, a recipe already here). **Edit** opens the editor on the draft and comes back; the form is filled again only when what it reads changed. Check: the new-recipe page's tests in both layouts, `e2e/style.spec.ts` over an import with the fake model.
+- [ ] **M58.4 The connector says what it does.** `import_recipe`'s description and the instructions lose the sort and gain the settling; the lines still unmatched go back to the assistant as now. Check: `test/server/mcp/`.
+- [ ] **M58.5 The handbook.** `understanding/import.md`, `understanding/ai.md`, `reference/import.md`, `reference/ai.md`, `understanding/mcp.md`, `guides/` where they walk an import, `design/import.md` (why a model may now name a line's food, and what holds it), and CLAUDE.md where it names the flow.
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
@@ -295,3 +313,4 @@ date        task   result  commit   model  notes
 2026-12-24  -      done    (this)   fable  a handbook pass after three independent reviews, asked for by Jason. Put right: four "no test" claims in checks.md and one in principles.md that tests from P3 had closed; local.md and testing.md on a column missing from the backup; leftovers of the old AI setup in kitchen.md, understanding/ai.md, reference/ai.md and api.md; the connection test said to prove a key that Ollama never reads. Added: what a database copy does to the AI key and connected assistants (backup.md, maintenance.md), moving to another computer, a failed update's row in "Garnish won't start", Adding a variable. Not fixed, Jason's: the pointers to the deleted docs/mockups/desktop.html and library.html; CLAUDE.md's generic Bun lines and inventories
 2026-12-24  -      done    (this)   fable  a failed update no longer deletes its own safety copy, found by the handbook's review: migrate() copied on every start and kept five, so a version left retrying pushed out the copy from before it within minutes. A copy is now kept, and older ones pruned, only when a migration applied; a try that applies none deletes the copy it took
 ```
+2026-12-25  M58.1  done    (this)   fable  import/settle.ts: the rows with no food go to the model by their place, with the household's food names; an answer stands as a food the household has (name, plural, alias) or as a new one of one to four words, each a word of the line; a settled row's leftover words lead its note. Asked by the screen (settleImport, food ids sent back) and by fromUrl before saveRead. A failure leaves the rows as read and says SETTLE_NOTE. The unit suite times out in backup.test.ts when the machine is loaded; it passes alone

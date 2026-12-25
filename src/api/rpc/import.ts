@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import foods from "../../db/models/food/repo";
 import tags from "../../db/models/tag/repo";
 import { AnchorSchema, ImportError, type ImportedRecipe, normaliseScraped } from "../../domain/recipes/import";
 import diagnostics, { type DiagnosticReport } from "../../server/core/diagnostics";
@@ -129,3 +130,24 @@ export const describeImport = createServerFn({ method: "POST" })
       tags.list().map((tag) => tag.name)
     )
   );
+
+export const SettleImportInput = z.object({
+  /** The ingredient lines the rules tied to no food, each with its place among the read's rows. */
+  lines: z.array(z.object({ line: z.number().int().min(0), text: z.string().trim().min(1).max(500) })).max(200),
+});
+
+/** What the model said one line is, as a browser is sent it: a food the household has, by id, or a new one by name. */
+export type SettledImportLine = { line: number; food: { kind: "existing"; id: string } | { kind: "create"; name: string } };
+
+/**
+ * Which food each unmatched line of a read is, as the import's model says: one
+ * of the household's, by id, or a new food the line itself names. Throws when
+ * there is no model or it could not answer; Check then opens with those lines
+ * as the rules read them and says so.
+ */
+export const settleImport = createServerFn({ method: "POST" })
+  .validator(SettleImportInput)
+  .handler(async ({ data }): Promise<SettledImportLine[]> => {
+    const settled = await importer.settle(data.lines, foods.list());
+    return settled.map(({ line, food }) => ({ line, food: food.kind === "existing" ? { kind: "existing", id: food.row.id } : food }));
+  });

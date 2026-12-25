@@ -1,3 +1,4 @@
+import type { SettledImportLine } from "../../../../api/rpc/import";
 import type { Description, FileRecipe, ImportedRecipe, ModelReader, ScrapedRecipe } from "../../import";
 import type { FoodRow, Tag, Unit } from "../../reference";
 import { DISCARD_PASTE, useImportGuard } from "../editor/DiscardImport";
@@ -47,6 +48,8 @@ export type RecipeSourceProps = {
   loadText?: ModelReader;
   /** Override the model's reading of what the recipe is (tests); otherwise `describeImport` does it. */
   loadDescription?: (recipe: ScrapedRecipe) => Promise<Description>;
+  /** Override the model's matching of the lines the rules tied to no food (tests); otherwise `settleImport` does it. */
+  loadSettlement?: (lines: { line: number; text: string }[]) => Promise<SettledImportLine[]>;
   /**
    * The food standing for a recipe already here under `name`, for a
    * Tandoor export's nested recipes; null when no such recipe is here yet.

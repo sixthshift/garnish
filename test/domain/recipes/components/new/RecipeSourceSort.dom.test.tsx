@@ -72,6 +72,8 @@ function props(
     load: async () => found,
     loadText,
     loadDescription,
+    // No food is known here, so every line is one the model would be asked about: it settles none.
+    loadSettlement: async () => [],
   };
 }
 

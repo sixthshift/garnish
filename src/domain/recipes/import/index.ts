@@ -15,6 +15,8 @@ export * as review from "./review";
 // Validating an anchor, or a recipe to describe, at the server boundary before it is handed back to the importer.
 export { AnchorSchema, normaliseScraped } from "./scraped/schema";
 export type { ScrapedRecipe } from "./scraped/types";
+// The lines the rules tied to no food, as the model settles them: one of the household's foods, or a new one the line names.
+export { linesToSettle, SETTLE_NOTE, type SettledLine, settleRows } from "./settle";
 // The model's sort into parts, and the steps a page's own groups place: the screen and the connector run the same sequence.
 export { type ModelReader, modelPass, type ReadSteps, readWhole, SORT_NOTE, shouldReadWithModel, sortedRead, type WholeRead, withPlacedSteps } from "./sort";
 export type { FileRecipe } from "./sources/fileRecipe";
