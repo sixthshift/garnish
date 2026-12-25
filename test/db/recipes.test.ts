@@ -3,7 +3,7 @@
 import type { Database } from "bun:sqlite";
 import { beforeEach, describe, expect, test } from "vitest";
 import { type RecipeRepository, recipeRepository } from "../../src/db/models/recipe/repo";
-import { printStep } from "../../src/domain/recipes/form";
+import { printStep, stepActionSchema } from "../../src/domain/recipes/form";
 import { noFacets, type RecipeInput, recipeInputSchema, recipeSchema, recipeSummarySchema } from "../../src/domain/recipes/recipe";
 import { action } from "../domain/recipes/form/fixtures";
 import { migratedDb } from "../helpers/db";
@@ -834,6 +834,28 @@ test("a restyled step links the rows it names in other parts too", () => {
   const created = repo.create(recipeInputSchema.parse(fullDoc));
   const after = repo.ref(created.id).restyle([restyled[0]!, restyled[1]!, restyledPart("", ["Toss the spaghetti through the butter and serve."], [])])!;
   expect(after.parts[2]!.steps[0]!.ingredientIds).toEqual([ids.ing1, ids.ing3]);
+});
+
+test("Restore takes away a part the restyle made with no ingredients in it, and leaves one the household added", () => {
+  const created = repo.create(recipeInputSchema.parse(fullDoc));
+  const form = [stepActionSchema.parse({ say: "Serve hot" })].map((action) => ({ ...action, uses: [] }));
+  const serve = { name: "To serve", rows: [], notes: [], steps: [{ title: "Serve", text: "", summary: "", actions: form }] };
+  const after = repo.ref(created.id).restyle([...restyled, serve])!;
+  expect(after.parts.map(({ name }) => name)).toContain("To serve");
+  after.parts.push({
+    ...after.parts[0]!,
+    id: "0b0b0b0b-0b0b-4b0b-8b0b-0b0b0b0b0b0b",
+    name: "Leftovers",
+    ingredients: [],
+    steps: [{ ...after.parts[0]!.steps[0]!, id: "0c0c0c0c-0c0c-4c0c-8c0c-0c0c0c0c0c0c", text: "Fry them.", ingredientIds: [] }],
+  });
+  repo.ref(created.id).replace(recipeInputSchema.parse(after));
+  expect(
+    repo
+      .ref(created.id)
+      .restore()!
+      .parts.map(({ name }) => name)
+  ).toEqual(["Pasta", "Sauce", "", "Leftovers"]);
 });
 
 describe("a recipe in ounces", () => {

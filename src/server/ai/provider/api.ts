@@ -124,7 +124,13 @@ async function failureWithReason(response: Response): Promise<string> {
 }
 
 /** The chat completion envelope, read defensively: providers differ in everything but this path. */
-type ChatCompletion = { choices?: { message?: { content?: unknown } }[] };
+type ChatCompletion = { choices?: { message?: { content?: unknown }; finish_reason?: unknown }[] };
+
+/** Whether an answer stopped at the provider's limit: a small model can spend all of it thinking and write nothing. */
+const cutOff = (envelope: ChatCompletion) => envelope.choices?.[0]?.finish_reason === "length";
+/** What a cut-off question is asked again with, once. Not sent before, since a provider may refuse it or a model not go so far. */
+const MORE_ROOM = { max_completion_tokens: 32_000 };
+const OUT_OF_ROOM = "The model ran out of room before it finished its answer. Another model, chosen in Settings › AI model, may manage it.";
 
 /** The list envelope, read defensively. */
 type ModelList = { data?: { id?: unknown }[] };
@@ -203,12 +209,12 @@ export function apiProvider(
       // One deadline over every try, so a busy provider costs no more than a slow one.
       const deadline = AbortSignal.timeout(timeoutMs);
       const signal = wanted === undefined ? deadline : AbortSignal.any([deadline, wanted]);
-      const post = async (): Promise<Response> => {
+      const post = async (more: object = {}): Promise<Response> => {
         try {
           return await fetcher(`${baseUrl}/chat/completions`, {
             method: "POST",
             headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify(chatRequestBody(prompt, model, schema, schemaName)),
+            body: JSON.stringify({ ...chatRequestBody(prompt, model, schema, schemaName), ...more }),
             signal,
           });
         } catch (cause) {
@@ -228,11 +234,18 @@ export function apiProvider(
 
       if (!response.ok) throw new AiError("failed", httpFailureMessage(response.status));
 
-      let envelope: ChatCompletion;
-      try {
-        envelope = (await response.json()) as ChatCompletion;
-      } catch {
-        throw new AiError("malformed", "The model's answer was not JSON, so nothing was imported.");
+      const envelopeOf = async (answered: Response): Promise<ChatCompletion> => {
+        try {
+          return (await answered.json()) as ChatCompletion;
+        } catch {
+          throw new AiError("malformed", "The model's answer was not JSON, so nothing was imported.");
+        }
+      };
+      let envelope = await envelopeOf(response);
+      if (cutOff(envelope)) {
+        const again = await post(MORE_ROOM);
+        if (again.ok) envelope = await envelopeOf(again);
+        if (cutOff(envelope)) throw new AiError("malformed", OUT_OF_ROOM);
       }
       const content = envelope.choices?.[0]?.message?.content;
       if (typeof content !== "string" || content.trim() === "") {

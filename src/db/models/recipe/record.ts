@@ -351,11 +351,17 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
           .set({ sourceParts: putInMetric(tx, rows, author) })
           .where(eq(recipe.id, id))
           .run();
-        if (current.sourceLists === null)
-          tx.update(recipe)
-            .set({ sourceLists: { equipment: current.equipment, keeping: current.keeping } })
-            .where(eq(recipe.id, id))
-            .run();
+        // A part with no ingredients has no row to tell a restore whose it is, so each one this restyle leaves is named,
+        // but for one the household had made that way itself.
+        const { equipment, keeping } = current.sourceLists ?? current;
+        const earlier = current.sourceLists?.madeParts ?? [];
+        const holding = new Set(rows.map((row) => row.partId));
+        const theirs = new Set(before.parts.filter(({ id, name }) => !holding.has(id) && !earlier.includes(name)).map(({ name }) => name.trim().toLowerCase()));
+        const made = parts.filter(({ name, rows }) => rows.length === 0 && !theirs.has(name.trim().toLowerCase()));
+        tx.update(recipe)
+          .set({ sourceLists: { equipment, keeping, madeParts: made.map(({ name }) => name) } })
+          .where(eq(recipe.id, id))
+          .run();
         layOut(
           tx,
           before,
@@ -412,6 +418,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
       const current = rowById(id);
       if (!current) return null;
       const kept = keptParts(current);
+      const lists = current.sourceLists;
       dz.transaction((tx) => {
         if (kept !== null && kept.length > 0) {
           const before = snapshot(tx);
@@ -423,10 +430,13 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
           });
           const placed = new Set(layout.flatMap((entry) => entry.rows));
           // A part added since the restyle — a name the author's recipe never had,
-          // holding only rows it never had — is the household's, and stays as it is.
+          // holding only rows it never had — is the household's, and stays as it is. One with no
+          // rows that the restyle made, "To serve", goes with it.
+          const made = new Set(current.sourceLists?.madeParts);
           const keptNames = new Set(layout.map((entry) => entry.name.trim().toLowerCase()));
           for (const added of currentLayout(before)) {
             if (keptNames.has(added.name.trim().toLowerCase()) || added.rows.some((rowId) => placed.has(rowId))) continue;
+            if (added.rows.length === 0 && made.has(added.name)) continue;
             layout.push(added);
             for (const rowId of added.rows) placed.add(rowId);
           }
@@ -441,7 +451,13 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
           putBack(tx, rows, kept);
         }
         tx.update(recipe)
-          .set({ ...current.sourceLists, sourceParts: null, sourceLists: null, restyledAt: null, updatedAt: nowUtc })
+          .set({
+            ...(lists && { equipment: lists.equipment, keeping: lists.keeping }),
+            sourceParts: null,
+            sourceLists: null,
+            restyledAt: null,
+            updatedAt: nowUtc,
+          })
           .where(eq(recipe.id, id))
           .run();
       });

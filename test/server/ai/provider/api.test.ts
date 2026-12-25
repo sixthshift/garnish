@@ -242,6 +242,27 @@ describe("ask", () => {
     expect((caught as Error).message).toMatch(/connection refused/);
   });
 
+  test("an answer cut off at the provider's limit is asked for once more with more room, and is otherwise said to be cut off", async () => {
+    configure("k");
+    const cut = { choices: [{ message: { content: "" }, finish_reason: "length" }] };
+    const whole = { choices: [{ message: { content: "{}" }, finish_reason: "stop" }] };
+    const answering = (...answers: [number, unknown][]) => {
+      const bodies: Record<string, unknown>[] = [];
+      const fetcher = async (_url: string, init?: RequestInit) => {
+        bodies.push(JSON.parse(String(init?.body)));
+        const [status, body] = answers[bodies.length - 1]!;
+        return new Response(JSON.stringify(body), { status });
+      };
+      return { bodies, asked: ask(fetcher as never, 1000) };
+    };
+    const second = answering([200, cut], [200, whole]);
+    expect(await second.asked).toBe("{}");
+    expect(second.bodies.map((body) => body.max_completion_tokens)).toEqual([undefined, 32_000]);
+    // Cut off twice, or the larger limit refused.
+    await expect(answering([200, cut], [200, cut]).asked).rejects.toThrow(/ran out of room/);
+    await expect(answering([200, cut], [400, {}]).asked).rejects.toThrow(/ran out of room/);
+  });
+
   test("an envelope with no message content is malformed", async () => {
     configure("k");
     for (const body of [{ choices: [] }, { choices: [{ message: {} }] }, { choices: [{ message: { content: "" } }] }, "not json"]) {

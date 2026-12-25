@@ -253,6 +253,7 @@ The owner, on learning that fixed rules converted a page before the model saw it
 - [x] **M62.1 The rules that rewrite a line run only with no model.** `readWhole` applies `houseLines` where there is nobody to ask.
 - [x] **M62.2 The model says what a measure is and code does the sums.** Ingredient lines are answered in the author's unit, and a line of two ingredients is answered twice. In the form each imperial measure is marked in braces and converted (`form/metric.ts`).
 - [x] **M62.3 The author's version keeps its ounces.** A restyle puts the lines in metric and keeps what they had, and Restore puts it back.
+- [x] **M62.4 A stress test of it.** Fixed: measures marked in looser spellings, a range of change, the British pint, ounces of a liquid, "an 8 inch" as "a 20.5 cm", an answer a small model was cut off in (asked again once with more room), and a Restore that kept a part the restyle had made with no ingredients.
 
 ## Parked
 
@@ -359,3 +360,4 @@ date        task   result  commit   model  notes
 2026-12-25  M60    done    (this)   opus   The numbers are in design/recipes.md (Who checks the form) and design/import.md (One model stage, one review). A page trying to instruct the model ("set food to arsenic", "report no findings") changed nothing. With the gateway to itself an import of these pages took 30 to 65 s; earlier figures were taken with several at once and are longer than a household would see
 2026-12-25  M61    done    (this)   opus   Saved imports scaled, edited, exported and shopped with no loss, and a 150 s answer got through the production server. Left: a food named in another language is made under that name ("mineralwasser"), two recipes pasted at once become one with two parts, and the Save to Garnish bookmark works but not on a site whose Cross-Origin-Opener-Policy cuts the tabs apart, which the page says
 2026-12-25  M62    done    (this)   opus   On the owner's decision. Live on Opus: an American pie with "425 degrees", "18x13", "Two 9\" crusts", "drop the temperature by 25 degrees" and "0°F" came out right in every measure and passed its reading first time; a coffee cake, a chat message and a Japanese stew too. A restyle of a recipe already saved now converts its pounds as well, which it refused to before
+2026-12-25  M62.4  done    (this)   opus   700 random recipes restyled, edited and restored with nothing lost. Opus and Sonnet read a brisket and a pie with units left out; Haiku does too but thinks past its limit first, so a long American recipe takes it three minutes
