@@ -50,7 +50,7 @@ These go in your shell or in `.env` beside `docker-compose.yml`, never under `en
 
 ## AI
 
-No variable configures the AI. The provider's endpoint and API key are entered in Settings › AI model and kept in the database (`ai_connection`), and the model for each use is chosen there too. Garnish reaches any model API that accepts OpenAI-style chat requests. An empty endpoint is Google Gemini's OpenAI-compatible address, `https://generativelanguage.googleapis.com/v1beta/openai`. A Claude subscription can't be used directly: to use Claude, enter the endpoint of an OpenAI-compatible gateway that offers it, with that gateway's key.
+No variable configures the AI. The provider's endpoint and API key are entered in Settings › AI model and kept in the database (`ai_connection`), and the model for each use is chosen there too. Garnish reaches any model API that accepts OpenAI-style chat requests. Google Gemini's OpenAI-compatible address is `https://generativelanguage.googleapis.com/v1beta/openai`. A Claude subscription can't be used directly: to use Claude, enter the endpoint of an OpenAI-compatible gateway that offers it, with that gateway's key.
 
 `AI_PROVIDER`, `AI_API_KEY` and `AI_BASE_URL`, which earlier versions read, are ignored. Remove them from `.env` and `docker-compose.yml` after entering the key in Settings › AI model.
 

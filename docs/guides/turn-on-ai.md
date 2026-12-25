@@ -8,18 +8,18 @@ Turning it on takes two decisions, both made in **Settings › AI model**: how G
 
 Read this before choosing. Whichever provider you choose receives the household's recipes with each question, as text only: never a picture, a page's code or the page's address. Importing a web page sends the page's words, the recipe Garnish read from them and the names of all the household's tags, and styling it sends the recipe's lines and steps. A cooking question sends tonight's recipe, timers and conversation. [An import, step by step](../understanding/ai.md#an-import-step-by-step) shows what goes at each step.
 
-Garnish logs neither the question nor the answer. Check your provider's terms for what it may do with what it's sent. Google's Gemini free tier, the default for an API key, may use it for training.
+Garnish logs neither the question nor the answer. Check your provider's terms for what it may do with what it's sent. Google's Gemini free tier may use it for training.
 
 ## 1. Choose a provider
 
 A provider is any service that accepts OpenAI-style chat requests. Garnish needs two things for it: its address (the endpoint) and an API key.
 
-| You have | Provider | Endpoint | API key |
-|---|---|---|---|
-| A Google AI Studio key ([get one](https://aistudio.google.com/apikey)) | **Google Gemini** | Filled in for you | The key |
-| A key for another service that accepts OpenAI-style chat requests, such as Groq | **Another service** | Its address, such as `https://api.groq.com/openai/v1` | The key |
-| A key for a gateway that offers Claude and accepts OpenAI-style requests, such as OpenRouter | **Another service** | Its address, such as `https://openrouter.ai/api/v1` | The gateway's key |
-| A model server on your own network, such as Ollama | **On my network** | Its address, such as `http://ollama.lan:11434/v1` | Its key, or nothing if it asks for none |
+| You have | Endpoint | API key |
+|---|---|---|
+| A Google AI Studio key ([get one](https://aistudio.google.com/apikey)) | `https://generativelanguage.googleapis.com/v1beta/openai` | The key |
+| A key for another service that accepts OpenAI-style chat requests, such as Groq | Its address, such as `https://api.groq.com/openai/v1` | The key |
+| A key for a gateway that offers Claude and accepts OpenAI-style requests, such as OpenRouter | Its address, such as `https://openrouter.ai/api/v1` | The gateway's key |
+| A model server on your own network, such as Ollama | Its address, such as `http://ollama.lan:11434/v1` | Its key, or nothing if it asks for none |
 
 A Claude subscription on its own can't be used: Garnish needs an API key.
 
@@ -27,7 +27,7 @@ For a model server on the same computer as Garnish, use that computer's network 
 
 ## 2. Connect
 
-Open **Settings › AI model**. While the AI is off, the page is the form itself. Choose the **Provider**, fill in **Endpoint** and **API key** from the table, and press **Connect**.
+Open **Settings › AI model**. While the AI is off, the page is the form itself. Fill in **Endpoint** and **API key** from the table, and press **Connect**. There is no list of providers to pick from: the address is what tells Garnish which one it is.
 
 Connect tests before it saves. Garnish asks the provider for its list of models, which costs nothing, and saves the endpoint and the key only if the provider answers. If it doesn't, the form stays as you typed it and says why under **Could not connect**. Nothing was saved, and a provider that was already working keeps working.
 

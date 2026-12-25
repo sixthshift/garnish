@@ -13,7 +13,6 @@ import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, test } from "vitest";
 import { modelOptions, modelsLead, sharedModel } from "../../../../../src/app/features/settings/components/ai/ModelsPanel";
-import { providerKind } from "../../../../../src/app/features/settings/components/ai/ProviderForm";
 import { dedupeSummaries, foodsLabel, unitsLabel } from "../../../../../src/app/features/settings/components/settingsLabels";
 import { AislesTab } from "../../../../../src/app/features/settings/components/tabs/AislesTab";
 import { AiTab, connectionState } from "../../../../../src/app/features/settings/components/tabs/AiTab";
@@ -321,21 +320,14 @@ describe("AiTab render", () => {
     });
   });
 
-  test("with no provider the form is the page: the kinds, the endpoint filled in for Gemini and the key, and nothing else", () => {
+  test("with no provider the form is the page: the endpoint and the key, no kinds of provider, and nothing else", () => {
     const html = renderToString(<AiTab status={off} />);
-    for (const present of ["Google Gemini", "Another service", "On my network", ">Connect<", 'type="password"']) expect(html).toContain(present);
-    expect(html).toContain("https://generativelanguage.googleapis.com/v1beta/openai");
+    for (const present of [">Endpoint", ">API key", ">Connect<", 'type="password"']) expect(html).toContain(present);
+    for (const absent of ["Google Gemini", "Another service", "On my network", 'role="radio"']) expect(html).not.toContain(absent);
     expect(html).toContain("Everything else works without one");
     expect(html).not.toContain("ai-key-status");
     // Nothing saved to go back to, so no Cancel; and no models or turning off before there is a provider.
     for (const absent of [">Cancel<", ">Models<", "Check again", ">Change<", ">Turn off<"]) expect(html).not.toContain(absent);
-  });
-
-  test("a saved endpoint opens the form on its kind: Gemini's own, a plain-http address on the network, or another service", () => {
-    expect(providerKind("")).toBe("gemini");
-    expect(providerKind("https://generativelanguage.googleapis.com/v1beta/openai")).toBe("gemini");
-    expect(providerKind("http://ollama.lan:11434/v1")).toBe("network");
-    expect(providerKind("https://api.groq.com/openai/v1")).toBe("service");
   });
 });
 

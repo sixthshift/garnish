@@ -78,7 +78,6 @@ async function setUpTheModel(page: Page, open: (path: string) => Promise<void>) 
   await expect(page.getByRole("heading", { name: "Provider" })).toBeVisible();
   const change = page.getByRole("button", { name: "Change", exact: true });
   if (await change.isVisible()) await change.click();
-  await page.getByRole("radio", { name: "On my network" }).click();
   await page.getByRole("textbox", { name: "Endpoint" }).fill(`http://127.0.0.1:${MODEL_PORT}`);
   await page.getByLabel("API key").fill("a-made-up-key-7k3q");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
