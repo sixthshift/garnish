@@ -30,6 +30,7 @@ import {
   parseRestyleAnswer,
   partsWithSteps,
   placeLines,
+  printedLines,
   promptParts,
   RESTYLE_JSON_SCHEMA,
   type RestyleAnswer,
@@ -178,7 +179,8 @@ async function checkForm(recipe: StylableRecipe, heldTo: HeldTo, form: RestyledR
     parts: form.parts.map((part) => ({
       name: part.name,
       ingredients: part.rows.map((row, i) => noted(lines[row] ?? "", part.notes[i] ?? "")),
-      steps: part.steps.map(words),
+      // As the page draws them, each note under its own line: gathered at the step's end, as `summary` has them, a tip reads as too late.
+      steps: part.steps.map((step) => (step.actions?.length ? { title: step.title, text: printedLines(step.actions).join("\n"), summary: "" } : words(step))),
     })),
     lists: [...form.equipment, ...form.keeping],
   };

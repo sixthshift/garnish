@@ -304,7 +304,7 @@ export const EXAMPLE = {
 };
 
 /** What a step prints, as the page draws it: a line an action, its notes under it. Pure. */
-function printedLines(actions: readonly ActionWords[]): string[] {
+export function printedLines(actions: readonly ActionWords[]): string[] {
   return stepLines(actions).map((line) => (line.kind === "action" ? `- ${line.text}` : `    ${line.text}`));
 }
 
@@ -368,6 +368,7 @@ export const FORM_INSTRUCTIONS = [
   "WORDS",
   '- Call an ingredient by the name marked `(food: …)` after its line, even where the author\'s method uses another: a line marked (food: tomato sauce) is "the tomato sauce" though the author writes "ketchup". Write it in the sentence\'s own case, with a capital only for a proper name (Parmesan, Dijon). A line with no mark goes by its plain name, in the Australian word for it: spring onion (not scallion), cornflour (not cornstarch), bicarbonate of soda (not baking soda), coriander (not cilantro), tomato sauce (not ketchup), plain flour (not all-purpose), icing sugar (not powdered), beef mince (not ground beef). Name each ingredient, never "the remaining ingredients".',
   '- Give a quantity in `say` only where the action uses part of a line: "1 tbsp of the oil", then "the remaining oil".',
+  '- Write the whole form in English, whatever language the recipe is in, since the program joins the boxes with English words: "faites fondre à feu doux jusqu\'à ce que ce soit doré" is `say` "Melt", `heat` "low", `until` "until golden". Notes, equipment and keeping too. A dish or an ingredient with no English name keeps its own.',
   '- Write to nobody and from nobody: no "I", "my" or "you\'ll love", no encouragement, no exclamation marks, no capitals for shouting. A personal aside that carries a tip becomes the tip.',
   '- Australian spelling and kitchen words: frying pan (not skillet), baking tray (not baking sheet), baking paper (not parchment), the grill (not the broiler), stick blender (not immersion blender), muslin (not cheesecloth), packet (not package), and "heat the oven", not "preheat".',
   "",

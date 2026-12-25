@@ -6,6 +6,7 @@ import { describeImport, importFromPage, importFromText, importFromUrl, type Set
 import { messageFrom } from "../../../../lib/errors";
 import { emptyDraft, type IngredientReview } from "../../draft";
 import {
+  type AskedLine,
   type Description,
   type FileRecipe,
   type ImportedRecipe,
@@ -15,7 +16,7 @@ import {
   type ScrapedRecipe,
   type SettledLine,
 } from "../../import";
-import type { FoodRow } from "../../reference";
+import type { FoodRow, Unit } from "../../reference";
 import type { SentPage } from "./bookmarklet";
 import { type DuplicateBy, PASTE_NOTE, STUB_NOTE } from "./importSummary";
 import type { RecipeSourceProps } from "./RecipeSource";
@@ -110,19 +111,21 @@ export function useRecipeSource(props: RecipeSourceProps) {
     (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe } })).catch(() => null);
 
   /**
-   * Which of the household's foods the lines are, as the model
-   * says, or null when it could not say: those rows then stay as the rules read
-   * them, and a note says so. A food the answer names that this page's list
-   * lacks (one added since it loaded) is left out.
+   * How the lines the rules read wrong should read, as the model says, or null
+   * when it could not say: the rows then stay as the rules read them, and a
+   * note says so. A line whose food or unit this page's lists lack (one added
+   * since it loaded) is left out.
    */
-  const settle = async (lines: { line: number; text: string }[], foods: readonly FoodRow[]): Promise<SettledLine<FoodRow>[] | null> => {
+  const settle = async (lines: AskedLine[], foods: readonly FoodRow[]): Promise<SettledLine<Unit, FoodRow>[] | null> => {
     try {
       const settled: SettledImportLine[] = await (loadSettlement ? loadSettlement(lines) : settleImport({ data: { lines } }));
       const byId = new Map(foods.map((food) => [food.id, food]));
-      return settled.flatMap(({ line, food }): SettledLine<FoodRow>[] => {
-        if (food.kind === "create") return [{ line, food }];
-        const row = byId.get(food.id);
-        return row === undefined ? [] : [{ line, food: { kind: "existing", row } }];
+      const unitById = new Map(units.map((unit) => [unit.id, unit]));
+      return settled.flatMap(({ food, unit, ...line }): SettledLine<Unit, FoodRow>[] => {
+        const measured = unit === null ? null : unitById.get(unit);
+        const row = food?.kind === "existing" ? byId.get(food.id) : null;
+        if (measured === undefined || row === undefined) return [];
+        return [{ ...line, unit: measured, food: food?.kind === "existing" ? { kind: "existing", row: row! } : food }];
       });
     } catch {
       return null;

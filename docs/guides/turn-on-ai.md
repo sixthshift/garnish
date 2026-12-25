@@ -1,6 +1,6 @@
 # Turn on AI
 
-With a model, Garnish can say what kind of dish an imported recipe is and which of your foods its ingredients are, read a recipe out of pasted text, put a method in the house style, and answer questions while you cook. Without one, everything else works, planning the week included.
+With a model, Garnish can say what kind of dish an imported recipe is and put right the ingredients it misread, read a recipe out of pasted text, put a method in the house style, and answer questions while you cook. Without one, everything else works, planning the week included.
 
 Turning it on takes two decisions, both made in **Settings › AI model**: how Garnish reaches a model (the provider), then which model each feature uses. You'll need an API key from a model provider. Nothing is set on the server and nothing is restarted.
 
@@ -54,7 +54,7 @@ If it fails, in the form or later on the Connection row:
 
 ## 4. Choose the model
 
-Under **Models**, **Model** is the one model every feature asks. It starts on **Not selected**, and every feature stays off until you choose one, because Garnish can't know which of your provider's models answer well. Below it, **Recipe import**, **Restyle** and **Cooking assistant** each say what they do and whether they are **On**. Recipe import covers reading a paste, saying what a dish is and matching its foods.
+Under **Models**, **Model** is the one model every feature asks. It starts on **Not selected**, and every feature stays off until you choose one, because Garnish can't know which of your provider's models answer well. Below it, **Recipe import**, **Restyle** and **Cooking assistant** each say what they do and whether they are **On**. Recipe import covers reading a paste, saying what a dish is and reading its ingredients.
 
 To give a feature a different model, or to turn one feature off, switch on **A model for each feature**: each feature then has a dropdown of its own. While the features differ, **Model** reads **Different for each feature**, and choosing a model there sets all three again.
 

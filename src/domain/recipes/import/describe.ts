@@ -21,7 +21,7 @@ export const DESCRIBED_LAYERS = ["course", "meal", "cuisine", "diet", "mainIngre
 type DescribedLayer = (typeof DESCRIBED_LAYERS)[number];
 
 /** How long the question is given. It reads a recipe and picks from lists: seconds, with room for a slow provider. */
-export const DESCRIBE_TIMEOUT_MS = 45_000;
+export const DESCRIBE_TIMEOUT_MS = 90_000;
 
 /**
  * Whether the question fits what one request may carry (`MAX_AI_TEXT`, the

@@ -1,6 +1,6 @@
 // A web page read and saved with nobody to review it: what the MCP connector's import_recipe does. The same sequence as the import screen up to Check, then the save a
 // whole-library import makes: the rules' reading, the steps a page's groups place, and, when a model is
-// configured, its reading of what the recipe is and its matching of the lines to foods.
+// configured, its reading of what the recipe is and its correction of how the lines were read.
 
 import tags from "../../db/models/tag/repo";
 import { ImportError, type ImportedRecipe, type Importer, readWhole } from "../../domain/recipes/import";
@@ -40,7 +40,7 @@ export async function importFromUrl(url: string, deps: { importer: Importer; mod
     vocabulary,
     read: (text) => deps.importer.import({ kind: "text", text, sourceUrl: fetched.url }).catch(() => null),
     describe: (recipe) => deps.importer.describe(recipe, known).catch(() => null),
-    settle: (lines) => deps.importer.settle(lines, vocabulary.foods).catch(() => null),
+    settle: (lines) => deps.importer.settle(lines, vocabulary).catch(() => null),
   });
   const found = read.imported;
   // A stub the model could not turn into a recipe is still only a title and a picture.

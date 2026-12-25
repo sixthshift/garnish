@@ -758,6 +758,23 @@ describe("runRestyle", () => {
     });
   });
 
+  test("the reader is shown each note under its own line, as the page draws it", async () => {
+    const tip = act("Melt the butter", { uses: [{ line: 1, portion: "" }], notes: [{ kind: "tip", text: "It will foam." }] });
+    const ai = fakeAi(
+      answer([
+        answeredPart(
+          "",
+          BODY_LINES,
+          ["Melt the butter", tip, act("Heat the oven to 180°C")],
+          ["Bake", act("Bake", { until: "until golden", time: "15 minutes" })]
+        ),
+        SYRUP,
+      ])
+    );
+    await runRestyle(await saved(), { ai });
+    expect(ai.calls[1]!.prompt).toContain("Step 1. Melt the butter\n- Melt the butter.\n    It will foam.\n- Heat the oven to 180°C.");
+  });
+
   test("a form nobody could read back is not a pass: it says why, and shows the numbers code could not find", async () => {
     const dropped = [
       answeredPart("", BODY_LINES, ["Melt the butter", act("Heat the oven"), MELT], ["Bake the biscuits", act("Bake", { until: "until golden" })]),

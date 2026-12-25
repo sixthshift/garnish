@@ -73,12 +73,18 @@ export function chatRequestBody(prompt: string, model: string, schema: object, s
   };
 }
 
+/** The answers that say "not now" rather than "no": rate-limited, and overloaded in the two ways providers spell it. */
+const BUSY: ReadonlySet<number> = new Set([429, 503, 529]);
+
+/** How long to wait before each new try at a busy provider. A gateway that answers one question at a time turns away whoever waited too long, and has often moved on by the next try. */
+const BUSY_PAUSES_MS = [2_000, 8_000];
+
 /** What a non-2xx means, in the words the screen shows. Pure. */
 export function httpFailureMessage(status: number): string {
   if (status === 401 || status === 403) return "The model provider rejected the API key. Check the key in Settings › AI model.";
   if (status === 404) return "The model provider does not know that model. Settings › AI model shows each feature's model.";
   if (status === 429) return "The model provider is rate-limited right now. Try again in a minute.";
-  if (status === 503) return "The model provider is overloaded right now. Try again in a minute.";
+  if (status === 503 || status === 529) return "The model provider is overloaded right now. Try again in a minute.";
   return `The model provider answered ${status}, so nothing was read.`;
 }
 
@@ -132,7 +138,11 @@ const NO_KEY = "No model provider is set up. Add its key in Settings › AI mode
  * without a provider; by default the global one, looked up per call rather
  * than captured, as the server's provider outlives any stub of it.
  */
-export function apiProvider(connection: () => AiConnection | null, fetcher: Fetcher = (url, init) => fetch(url, init)): AiClient {
+export function apiProvider(
+  connection: () => AiConnection | null,
+  fetcher: Fetcher = (url, init) => fetch(url, init),
+  wait: (ms: number) => Promise<unknown> = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+): AiClient {
   return {
     configured: () => connection() !== null,
 
@@ -189,20 +199,27 @@ export function apiProvider(connection: () => AiConnection | null, fetcher: Fetc
       if (saved === null) throw new AiError("unavailable", NO_KEY);
       const { apiKey, baseUrl } = saved;
 
-      let response: Response;
-      try {
-        response = await fetcher(`${baseUrl}/chat/completions`, {
-          method: "POST",
-          headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify(chatRequestBody(prompt, model, schema, schemaName)),
-          signal: AbortSignal.timeout(timeoutMs),
-        });
-      } catch (cause) {
-        const name = cause instanceof Error ? cause.name : "";
-        if (name === "TimeoutError" || name === "AbortError") {
-          throw new AiError("timeout", "The model took too long to answer. Try a shorter paste.");
+      // One deadline over every try, so a busy provider costs no more than a slow one.
+      const signal = AbortSignal.timeout(timeoutMs);
+      const post = async (): Promise<Response> => {
+        try {
+          return await fetcher(`${baseUrl}/chat/completions`, {
+            method: "POST",
+            headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+            body: JSON.stringify(chatRequestBody(prompt, model, schema, schemaName)),
+            signal,
+          });
+        } catch (cause) {
+          const name = cause instanceof Error ? cause.name : "";
+          if (name === "TimeoutError" || name === "AbortError") throw new AiError("timeout", "The model took too long to answer. Try again in a minute.");
+          throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
         }
-        throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
+      };
+      let response = await post();
+      for (const pause of BUSY_PAUSES_MS) {
+        if (!BUSY.has(response.status)) break;
+        await wait(pause);
+        response = await post();
       }
 
       if (!response.ok) throw new AiError("failed", httpFailureMessage(response.status));

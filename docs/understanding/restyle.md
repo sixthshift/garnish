@@ -149,9 +149,11 @@ When an assistant changes the words of a step in a recipe that is in the house s
 
 ## What the second reading can miss
 
-It is a reading, not a proof. In a trial on four real recipes it caught all 17 mistakes planted in them and raised nothing over 7 good forms ([Who checks the form](../design/recipes.md#who-checks-the-form)). That was one large model. A smaller one will miss more, and the same form read twice can be judged differently. It also reads what the author wrote, not what the author meant, so a mistake in the original passes.
+It is a reading, not a proof. In trials it caught 60 of 63 mistakes planted in real recipes with a large model, and as large a share with smaller ones, which also objected to more forms that were fine ([Who checks the form](../design/recipes.md#who-checks-the-form)). The same form read twice can be judged differently. It also reads what the author wrote, not what the author meant, so a mistake in the original passes.
 
 The side-by-side cards are there for that. Look hardest at what a cook can't recover from: times, temperatures, the order of the steps and the warnings.
+
+The form is always in English, whatever language the author wrote in, because Garnish joins its boxes with English words. The author's version stays as it was.
 
 The restyle never converts a measure. A recipe typed in the editor with "3 pounds" keeps it, because converting is the import's job, done once on arrival.
 

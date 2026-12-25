@@ -1,6 +1,6 @@
 # Importing a recipe
 
-Garnish reads a recipe page with fixed rules. Most recipe sites carry a hidden, machine-readable copy of the recipe for search engines, and that copy is what Garnish takes. Garnish then puts the lines in the household's terms itself, converting imperial amounts to metric by arithmetic. A model, when one is set up, does the rest: it says what kind of dish this is, names the food in each line, and puts the method in the house style. Each answer is checked, and then a person reviews the finished recipe once.
+Garnish reads a recipe page with fixed rules. Most recipe sites carry a hidden, machine-readable copy of the recipe for search engines, and that copy is what Garnish takes. Garnish then puts the lines in the household's terms itself, converting imperial amounts to metric by arithmetic. A model, when one is set up, does the rest: it says what kind of dish this is, puts right the ingredient lines the rules misread, and puts the method in the house style. Each answer is checked, and then a person reviews the finished recipe once.
 
 On the import screen nothing is saved until someone presses **Save**. An assistant importing through the MCP connector has nobody to review it, so its import is saved as soon as it passes Garnish's checks.
 
@@ -29,7 +29,7 @@ read the hidden recipe data with rules  ◀────────────�
 convert imperial amounts and split joined lines
       │
       ├──▶ model: what kind of dish is it?        ──▶ keep only values on the lists
-      ├──▶ model: which food is each line?          ──▶ keep only the household's foods, or the line's own words
+      ├──▶ model: how does each misread line read?   ──▶ keep only the household's foods and units, or the line's own words
       │
       ▼
 model: put the method in the form ──▶ model, reading it back: anything lost, changed or added?
@@ -78,13 +78,21 @@ With a model, Garnish asks what the dish is. It sends the whole recipe and the h
 
 If the model can't answer, every layer stays empty and Review says *Couldn't work out its course, cuisine and tags. Set them yourself.* With no model, every layer and tag starts empty. An import never creates or offers a tag.
 
-### Which food each line is
+### How each line reads
 
-The model is given every line and the names of the household's foods. For each line it may answer one of those foods, name a new one, or say neither. The rules have matched the lines by name too, and their match stands wherever the model says nothing. With no model it is the only one.
+The rules read every line first, into an amount, a unit, a food and a note. They match words, so they misread a good many. The model is then shown each line with the rules' reading beside it, and the names of the household's units and foods, and answers only for the lines that were read wrong. For those it gives the whole reading.
 
-Both answers are held to something Garnish can check. A food of the household's must really be on its list. A new food must be one to four words, every one of them a word of the line: "2 tbsp rock sugar" can make *rock sugar* and can't make *caster sugar*. Anything else is dropped, and the line stays as the rules read it. The amount and unit are always the rules' reading, and the words the food's name leaves over become the line's note. So "680 g lean, skin-on pork belly", which the rules read as a food called "lean", becomes 680 g of pork belly, *lean, skin-on*, and "onion or garlic powder", which they read as onion, becomes onion powder.
+| The page says | The rules read | The model puts it right |
+|---|---|---|
+| 680 g lean, skin-on pork belly | 680 g of a food called "lean" | 680 g pork belly, *lean, skin-on* |
+| a third of a cup flour | 1, and no food | ⅓ cup flour |
+| 1,500 g flour | 1, and no food | 1500 g flour |
+| 1/4 tsp onion or garlic powder | ¼ tsp onion | ¼ tsp onion powder |
+| 100 g de beurre doux | 100 g, and no food | 100 g unsalted butter |
 
-The check can't tell that a food is the *right* one, so Review lists every line where the model's food differs from the rules'. If the model can't answer, the lines stay as the rules matched them and Review says so.
+Every answer is held to something Garnish can check. The model copies out the line it means, and an answer whose copy doesn't match is dropped, so a slip in counting can't put a food on the next line. A food or a unit must be on the household's list. A new food must be one to four words of the line, and not a unit or a joining word: "2 tbsp rock sugar" can make *rock sugar* and can't make *caster sugar*. Where the rules had the amount right, the note is every word the food's name didn't use. Where they didn't, the model writes the note, and only in the line's own words. The line as the page had it is always kept beside the reading.
+
+That can't tell whether a reading is *right*, so Review lists every line the model read differently, as it was and as it now reads. If the model can't answer, the rules' readings stay and Review says so. With no model they are the only ones.
 
 While the model works on this and on the kind of dish, the screen offers **Skip, and set these yourself**. Whatever had been answered by then is kept. The request already sent is not cancelled, and its answer is ignored when it arrives.
 
@@ -92,7 +100,7 @@ While the model works on this and on the kind of dish, the screen offers **Skip,
 
 With a model, the import has one stop before saving. The method is put in the house style as Review opens, which takes most of the wait ([House style and restyle](restyle.md)). Then the screen shows two things.
 
-- **What Garnish decided by itself**, above the recipe: what kind of dish it is, the foods it will add to the household's list, the lines a model tied to another food than the rules did, and the lines that name no food. A recipe already here from the same address is linked.
+- **What Garnish decided by itself**, above the recipe: what kind of dish it is, the foods it will add to the household's list, the lines a model read differently, and the lines that name no food. A recipe already here from the same address is linked.
 - **The finished recipe beside the author's**, with anything the second reading found marked. A step can be edited in place, and either version can be the one saved.
 
 **Save recipe** keeps the finished one. **Edit details** opens the recipe editor on the import, to change its name, picture, tags, ingredients or the author's steps. **Done** there comes back to Review. The form is filled again only if the ingredients or the steps changed, since it is made from them, and steps edited on Review then start over. **Back** in the editor drops what was changed there.
@@ -128,7 +136,7 @@ Every way in ends on the same Review, or the same Check with no model, except tw
 
 ### Paste the recipe
 
-If the pasted text is a page's HTML (someone used view-source on a site that blocks the fetch), it is read exactly as a fetched page is: the same rules, the page's own groups and the same questions to the model. Markup the rules can make nothing of is read by the model. Plain prose can only be read by a model: it is asked to copy lines verbatim and never invent a line, a time or a quantity, but there is nothing to check its answer against. Review, where every line is in front of the household, is the safeguard. With no model, prose isn't sent anywhere. Check opens on an empty recipe with the pasted text in the ingredient box.
+If the pasted text is a page's HTML (someone used view-source on a site that blocks the fetch), it is read exactly as a fetched page is: the same rules, the page's own groups and the same questions to the model. Markup the rules can make nothing of is read by the model. Plain prose can only be read by a model: it is asked to copy lines verbatim, to write the list a cookbook would where the text only names things as it goes ("a third of a cup of flour" becomes "1/3 cup flour"), and never to invent a line, a time or a quantity, but there is nothing to check its answer against. Review, where every line is in front of the household, is the safeguard. With no model, prose isn't sent anywhere. Check opens on an empty recipe with the pasted text in the ingredient box.
 
 ### A file from Mealie or Tandoor
 

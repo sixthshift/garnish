@@ -8,6 +8,7 @@ import { ImportError, Importer, type PageResponse, type Ports, readWhole, type S
 import { MAX_PAGE_BYTES, type ModelRequest, parsePageUrl, READ_TIMEOUT_MS } from "../../../../src/domain/recipes/import/importer";
 import { MAX_AI_TEXT, SCRAPED_JSON_SCHEMA } from "../../../../src/domain/recipes/import/model";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
+import { correctedLine } from "../../../helpers/settle";
 
 const URL_UNDER_TEST = "https://example.test/anzac-biscuits";
 
@@ -510,26 +511,27 @@ describe("settle", () => {
     { name: "pork belly", pluralName: null, aliases: [] },
     { name: "honey", pluralName: null, aliases: [] },
   ];
+  const VOCABULARY = { units: [{ name: "gram", pluralName: "grams", abbreviation: "g" }], foods: FOODS };
   const LINES = [
-    { line: 0, text: "680 g lean, skin-on pork belly" },
-    { line: 2, text: "2 tbsp rock sugar" },
+    { line: 0, text: "680 g lean, skin-on pork belly", read: "680 | gram | – | –" },
+    { line: 2, text: "2 tbsp rock sugar", read: "2 | – | – | –" },
   ];
 
-  test("asks the model which foods the lines are and keeps what the household has or the line says", async () => {
+  test("asks the model how the lines read and keeps what the household has or the line says", async () => {
     const asked: ModelRequest[] = [];
     const model: Ports["model"] = async (request) => {
       asked.push(request);
       return JSON.stringify({
         lines: [
-          { line: 0, food: "pork belly", newFood: "" },
-          { line: 2, food: "", newFood: "rock sugar" },
+          correctedLine(1, LINES[0]!.text, { amount: 680, unit: "gram", food: "pork belly" }),
+          correctedLine(3, LINES[1]!.text, { amount: 2, newFood: "rock sugar" }),
         ],
       });
     };
-    const settled = await reading(model).settle(LINES, FOODS);
-    expect(settled).toEqual([
-      { line: 0, food: { kind: "existing", row: FOODS[0] } },
-      { line: 2, food: { kind: "create", name: "rock sugar" } },
+    const settled = await reading(model).settle(LINES, VOCABULARY);
+    expect(settled).toMatchObject([
+      { line: 0, quantity: 680, unit: VOCABULARY.units[0], food: { kind: "existing", row: FOODS[0] } },
+      { line: 2, quantity: 2, food: { kind: "create", name: "rock sugar" } },
     ]);
     expect(asked).toHaveLength(1);
     expect(asked[0]!.schemaName).toBe("foods");
@@ -538,13 +540,13 @@ describe("settle", () => {
 
   test("no lines ask no model", async () => {
     const model = vi.fn(async () => "{}");
-    expect(await reading(model).settle([], FOODS)).toEqual([]);
+    expect(await reading(model).settle([], VOCABULARY)).toEqual([]);
     expect(model).not.toHaveBeenCalled();
   });
 
   test("lines too long for one request, and no model, are ImportErrors the caller turns into rows left as read", async () => {
-    await expect(reading(async () => "{}").settle([{ line: 0, text: "x".repeat(50_000) }], FOODS)).rejects.toMatchObject({ kind: "failed" });
-    await expect(reading(() => Promise.reject(new ImportError("unavailable", "No model is configured."))).settle(LINES, FOODS)).rejects.toMatchObject({
+    await expect(reading(async () => "{}").settle([{ line: 0, text: "x".repeat(50_000), read: "" }], VOCABULARY)).rejects.toMatchObject({ kind: "failed" });
+    await expect(reading(() => Promise.reject(new ImportError("unavailable", "No model is configured."))).settle(LINES, VOCABULARY)).rejects.toMatchObject({
       kind: "unavailable",
     });
   });

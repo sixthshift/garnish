@@ -1,6 +1,6 @@
 # What Garnish asks a model to do
 
-When a household has set up a model, Garnish asks it six kinds of question: what the recipe is when it arrives as pasted prose or a page with no recipe data, what kind of dish an imported recipe is, which food each ingredient line is, how the method sorts into the house style's form, whether that form still says what the author said, and, at the stove, what to do now. Garnish checks every answer against what it already holds before anything uses it. On the screens, a person then sees the result and decides what to keep. Through the MCP connector nobody is there to look, so an import and its house style are saved without review if they pass Garnish's checks. With no model set up, Garnish asks none of them, and everything else works.
+When a household has set up a model, Garnish asks it six kinds of question: what the recipe is when it arrives as pasted prose or a page with no recipe data, what kind of dish an imported recipe is, how the ingredient lines read where Garnish's rules got them wrong, how the method sorts into the house style's form, whether that form still says what the author said, and, at the stove, what to do now. Garnish checks every answer against what it already holds before anything uses it. On the screens, a person then sees the result and decides what to keep. Through the MCP connector nobody is there to look, so an import and its house style are saved without review if they pass Garnish's checks. With no model set up, Garnish asks none of them, and everything else works.
 
 ## One recipe through every use
 
@@ -16,7 +16,7 @@ Garlic butter mushrooms, serving two:
 
 ### Importing it
 
-If it came from a page with hidden recipe data, Garnish already has its lines, and the model is asked two things about them. What is the dish? Perhaps course *side*, diet *vegetarian*, method *stovetop*. Garnish keeps only values from its fixed lists, and only those of the household's own tags for which the model quoted words that the recipe really contains. And which food is each line? If the household has *mushroom* but no *button mushroom*, the model can say the line is mushrooms. Garnish keeps a food only if the household has it or the line itself names it. If the recipe was pasted as plain prose, the model first reads it out of the text, with nothing to compare against. [Importing a recipe](import.md) has the whole story.
+If it came from a page with hidden recipe data, Garnish already has its lines, and the model is asked two things about them. What is the dish? Perhaps course *side*, diet *vegetarian*, method *stovetop*. Garnish keeps only values from its fixed lists, and only those of the household's own tags for which the model quoted words that the recipe really contains. And which lines did Garnish's own rules misread? If they took *button* for the food, the model gives the line again as 400 g of mushrooms, sliced. Garnish keeps a food or a unit only if the household has it, or for a new food if the line itself names it. If the recipe was pasted as plain prose, the model first reads it out of the text, with nothing to compare against. [Importing a recipe](import.md) has the whole story.
 
 ### Restyling it
 
@@ -36,7 +36,7 @@ A model is asked to answer in a fixed format: JSON, a plain text layout for data
 
 | Use | Checked against | If it fails | Then |
 |---|---|---|---|
-| Matching a line's food | The household's foods; for a new food, the line's own words | That answer is dropped; the line stays as the rules read it | A person reviews it, or the connector saves it |
+| Putting a line's reading right | The line it copied; the household's foods and units; for a new food or a note, the line's own words | That answer is dropped; the line stays as the rules read it | A person reviews it, or the connector saves it |
 | Reading pasted prose, or a page with no recipe data | Nothing but the format | — | A person reviews it, or the connector saves it |
 | Saying what the dish is | Each layer's fixed list; the household's tags; a quote from the recipe for each tag | That value or tag is dropped | A person reviews it, or the connector saves it |
 | Restyling | The author's recipe, by a second question to the model |  Sent back up to three times, then shown with the findings marked | A person chooses on Review or the Style page, or, through the connector, a form that passes is saved and one that fails is not |
@@ -54,7 +54,7 @@ Settings › AI model decides how Garnish reaches a model, and nothing else does
 
 The key is kept in the database and never shown again. Settings shows a row of dots and the key's last four characters. Garnish has no accounts, so anyone on the household's network can change the provider, but nobody can read the key back, and every change asks for the key again. That last rule stops someone pointing the stored key at an address of their own. [Why the provider is set in Settings](../design/import.md#the-provider) has the reasoning.
 
-Each use has its own model, chosen in Settings › AI model from the list the connection check found, and nowhere else. The page offers one choice that sets all three, and a dropdown for each when they should differ. Each starts on **Not selected**, because Garnish can't know which of an unknown provider's models answer well. Asked with no model selected, a use stops before anything is sent, with *No Restyle model is selected. Choose one in Settings › AI model.* The model choices, like the provider's endpoint and key, are this server's settings and not the household's recipes: a backup leaves them out, so a backup file never carries the key, and a restore keeps them. Reading a paste, saying what a dish is and matching its foods all use the **Recipe import** model.
+Each use has its own model, chosen in Settings › AI model from the list the connection check found, and nowhere else. The page offers one choice that sets all three, and a dropdown for each when they should differ. Each starts on **Not selected**, because Garnish can't know which of an unknown provider's models answer well. Asked with no model selected, a use stops before anything is sent, with *No Restyle model is selected. Choose one in Settings › AI model.* The model choices, like the provider's endpoint and key, are this server's settings and not the household's recipes: a backup leaves them out, so a backup file never carries the key, and a restore keeps them. Reading a paste, saying what a dish is and reading its lines all use the **Recipe import** model.
 
 The connection test spends nothing. It runs before a provider is saved, so a wrong key or address is never stored, each time Settings › AI model opens, and on **Check again**. Garnish asks for the provider's model list. An answer proves the address and which models exist. It proves the key only when the provider keeps its list behind the key, as Gemini does. A server that ignores keys, such as Ollama, answers whatever was typed.
 
@@ -81,7 +81,7 @@ Suppose someone imports a char siu recipe from a food blog, with a model set up.
 |---|---|---|
 | 1. Getting the page | Garnish fetches the page and reads the recipe out of it with its own rules. | Nothing |
 | 2. Saying what the dish is | The model picks its course, cuisine and so on from fixed lists. | The recipe as read (name, description, times, every line and step), the page's own labels as a hint, and the names of all the household's tags. |
-| 3. Matching the foods | Asked at the same time as step 2. | Every ingredient line, and the names of all the household's foods. |
+| 3. Reading the lines | Asked at the same time as step 2. | Every ingredient line and how the rules read it, and the names of all the household's units and foods. |
 | 4. The form | The method is put in the house style, then read back against the author's words. It starts as Review opens, so pressing **Skip** doesn't unsend it. | The recipe's lines and steps. |
 | 5. Review | A person looks over what was decided and the finished recipe, and may edit it. A change to a line or a step sends step 4 again. | Nothing |
 | 6. Save | The recipe and its picture are stored. | Nothing |
@@ -103,11 +103,11 @@ Exact limits on what each question may carry are in the [AI reference](../refere
 
 ## When the model fails
 
-Every failure is one of four kinds, with a sentence the screen shows: `unavailable` (no provider set up, or no model selected for this use), `timeout`, `failed` (bad key, rate limit, unknown model) and `malformed` (it answered, but not with something usable). What a failure means depends on the use:
+A provider that says it is busy is tried twice more, two and then eight seconds later. After that, every failure is one of four kinds, with a sentence the screen shows: `unavailable` (no provider set up, or no model selected for this use), `timeout`, `failed` (bad key, rate limit, unknown model) and `malformed` (it answered, but not with something usable). What a failure means depends on the use:
 
 | Use | On a failure |
 |---|---|
-| Describing a page or matching its foods | The rules' reading stands, with a one-line note |
+| Describing a page or reading its lines | The rules' reading stands, with a one-line note |
 | Reading pasted prose | The paste screen says why; nothing is written |
 | Restyle | The message shows, the steps stay as written, and **Try again** is offered |
 | Restyle, through the connector | The recipe stays as it was, and Diagnostics records why |

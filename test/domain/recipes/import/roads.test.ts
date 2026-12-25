@@ -18,6 +18,7 @@ import {
 } from "../../../../src/domain/recipes/import";
 import type { ModelRequest } from "../../../../src/domain/recipes/import/importer";
 import { DEFAULT_UNITS, type FoodRow } from "../../../../src/domain/recipes/reference";
+import { correctedLine } from "../../../helpers/settle";
 
 const PAGE = readFileSync(join(import.meta.dirname, "../../../fixtures/importUrl/ingredient-groups-page.html"), "utf8");
 const ADDRESS = "https://example.test/fried-rice";
@@ -92,7 +93,7 @@ const serveFlat: Ports["fetchPage"] = async (url): Promise<PageResponse> => ({ s
 
 const ANSWERS: Record<string, unknown> = {
   description: { course: ["main"], meal: [], cuisine: [], diet: [], mainIngredient: [], method: [], season: [], tags: [] },
-  foods: { lines: [{ line: 1, food: "", newFood: "chilli crisp" }] },
+  foods: { lines: [correctedLine(2, "1 tbsp chilli crisp", { amount: 1, unit: "tablespoon", newFood: "chilli crisp" })] },
 };
 type Behaviour = { name: string; aiAvailable: boolean; answer: (asked: string) => Promise<string> };
 const behaviours: Behaviour[] = [
@@ -120,7 +121,7 @@ async function road(kind: "url" | "page" | "text", behaviour: Behaviour) {
     vocabulary,
     read: (text) => importer.import({ kind: "text", text }).catch(() => null),
     describe: (recipe) => importer.describe(recipe, []).catch(() => null),
-    settle: (lines) => importer.settle(lines, vocabulary.foods).catch(() => null),
+    settle: (lines) => importer.settle(lines, vocabulary).catch(() => null),
   });
   return {
     parts: read.imported.recipe.parts,
@@ -163,7 +164,7 @@ test("a wait ended early keeps the question already answered, and an answer afte
       new Promise((resolve) => {
         late = () => resolve({ facets: found.recipe.facets, tags: ["Late"] });
       }),
-    settle: async () => [{ line: 1, food: { kind: "create", name: "chilli crisp" } }],
+    settle: async () => [{ line: 1, food: { kind: "create", name: "chilli crisp" }, quantity: 2, quantityMax: null, unit: null, note: "" }],
     wait: async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       return null;

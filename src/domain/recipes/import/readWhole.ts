@@ -1,5 +1,5 @@
 // What happens to a read before anything is saved: the steps a page's own groups already place, a page with no recipe
-// data read by the model, then its two questions, asked together: what the dish is, and which food each line is. How the recipe falls into parts is not asked here: the form decides it (docs/design/import.md). The import
+// data read by the model, then its two questions, asked together: what the dish is, and how each ingredient line reads. How the recipe falls into parts is not asked here: the form decides it (docs/design/import.md). The import
 // screen runs this before Review, with its wait and Skip as hooks, and the MCP connector's import_recipe before saving.
 import { type FoodCandidate, type ReviewRow, reviewRows, type UnitCandidate } from "../ingredient";
 import { DESCRIBE_NOTE, type Description } from "./describe";
@@ -7,7 +7,7 @@ import { placeSteps } from "./placeSteps";
 import type { ImportedRecipe } from "./result";
 import { ingredientLines } from "./scraped/parts";
 import type { ScrapedRecipe } from "./scraped/types";
-import { linesToSettle, SETTLE_NOTE, type SettledLine, settleRows } from "./settle";
+import { type AskedLine, linesToSettle, SETTLE_NOTE, type SettledLine, settleRows } from "./settle";
 
 /**
  * A page whose recipe card grouped its ingredients and not its steps, with
@@ -30,8 +30,8 @@ export type ReadSteps<U extends UnitCandidate, F extends FoodCandidate> = {
   read: (text: string) => Promise<ImportedRecipe | null>;
   /** What the dish is. */
   describe: (recipe: ScrapedRecipe) => Promise<Description | null>;
-  /** Which food each line is. */
-  settle: (lines: { line: number; text: string }[]) => Promise<SettledLine<F>[] | null>;
+  /** How each line the rules read wrong should read. */
+  settle: (lines: AskedLine[]) => Promise<SettledLine<U, F>[] | null>;
   /** Told as each wait on the model starts, with the read so far: the screen shows it. */
   onStep?: (step: "read" | "describe", found: ImportedRecipe) => void;
   /** Wraps each wait on the model: the screen's Skip ends one early with null. Default: the answer itself. */
@@ -41,9 +41,9 @@ export type ReadSteps<U extends UnitCandidate, F extends FoodCandidate> = {
 /** A read as it reaches Review, Check or an unattended save. */
 export type WholeRead<U, F> = {
   imported: ImportedRecipe;
-  /** The recipe's lines, each tied to the food the model named or else the rules matched, in part order. */
+  /** The recipe's lines, each as the model put it right or else as the rules read it, in part order. */
   rows: ReviewRow<U, F>[];
-  /** The rows the model tied to another food than the rules did, or to one where they had none, by their place in `rows`. */
+  /** The rows the model read otherwise than the rules did, by their place in `rows`. */
   settled: number[];
   /** What the model said the dish is; null when it was not asked or could not say. */
   description: Description | null;
@@ -73,7 +73,7 @@ export async function readWhole<U extends UnitCandidate, F extends FoodCandidate
 
   steps.onStep?.("describe", imported);
   const lines = linesToSettle(rows);
-  const answers: { description: Description | null; settled: SettledLine<F>[] | null } = { description: null, settled: lines.length === 0 ? [] : null };
+  const answers: { description: Description | null; settled: SettledLine<U, F>[] | null } = { description: null, settled: lines.length === 0 ? [] : null };
   await wait(
     Promise.all([
       steps.describe(imported.recipe).then((said) => {

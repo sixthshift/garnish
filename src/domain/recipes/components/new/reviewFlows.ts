@@ -70,7 +70,7 @@ export type ReadToCheck = {
   rows: readonly IngredientReview[];
   rowSteps: number[] | null;
   subRecipes: readonly string[];
-  /** The rows a model tied to a food, by their place in `rows`. */
+  /** The rows a model read otherwise than the rules did, by their place in `rows`. */
   settled?: readonly number[];
   /** The household's foods, to tell a new one by. */
   foods?: readonly FoodRow[];
@@ -128,9 +128,9 @@ export async function checkFromRead({
   });
   const matched = Object.fromEntries(
     settled.flatMap((line) => {
-      const food = rows[line]?.food;
       const id = rowIds[line];
-      return id && food?.kind === "existing" ? [[id, food.row.id]] : [];
+      const food = draft.parts.flatMap((part) => part.ingredients).find((row) => row.id === id)?.food;
+      return id && food ? [[id, food.id]] : [];
     })
   );
   return { draft, pending, facts: { knownFoods: new Set(foods.map((food) => food.id)), matched } };

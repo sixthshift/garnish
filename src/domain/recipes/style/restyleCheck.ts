@@ -134,6 +134,8 @@ export function structuralFindings(original: readonly OriginalPart[], restyled: 
       fix: "Place every ingredient line exactly once, by its number.",
       step: 0,
     });
+  if (original.some((part) => part.steps.length > 0) && !restyled.some((part) => part.steps.some((step) => step.text.trim() !== "")))
+    found.push({ kind: "lost", quote: "", problem: "The whole method is missing.", fix: "Fill in every step of the author's method.", step: 0 });
   let n = 0;
   for (const step of restyled.flatMap((part) => part.steps)) {
     n += 1;

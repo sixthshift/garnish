@@ -61,9 +61,19 @@ Until 25 December 2026 code did it, in about 1,600 lines that matched words. It 
 
 The word match missed the oven's two temperatures swapped, "discard the marinade" for "save", a step left out that had no number in it, two steps in the wrong order, and salt nobody asked for. Each case was asked once, of one large model, and the mistakes were planted by whoever wrote the question, so the figures say which is better and not how good a smaller model would be.
 
+A harder trial followed the same day, over eight forms (bread, a stew, a five-day ferment and a banquet of 45 ingredients among them) with mistakes planted by rule: a time doubled, a line gone, a cue gone, a heat swapped, a "not" removed, an instruction invented, a half made the whole. Good forms were read again unchanged.
+
+| Model | Planted mistakes caught | Good forms refused |
+|---|---|---|
+| Claude Opus | 43 of 46 | 1 of 16 |
+| Claude Sonnet | 23 of 24 | 2 of 4 |
+| Claude Haiku | 23 of 24 | 3 of 4 |
+
+The smaller models see as much and object to more. Four of the six refusals were one thing: the author's "45 minutes or until golden" prints as "until golden, 45 minutes", and the reader took that for a change. It is now told that this is how the format says it, and that is why the list of what is *not* a finding matters as much as the kinds. The reader must also be shown the form as the page draws it. Shown each step's tips gathered at its end, it said they came too late.
+
 Three things stay with code. It looks for the author's numbers and hands the reader those it can't find, since a reader's eye can slide over a changed digit. It holds every ingredient line to one place. And it treats a form nobody could read as not passed.
 
-What this costs is a second wait, from six seconds to half a minute, and an answer that can differ between two runs. A step edited on the Style page is also no longer checked as it is typed. That was given up on purpose: what a person writes is theirs to decide.
+What this costs is a second wait, of six to fifteen seconds with the provider to itself, and an answer that can differ between two runs. A step edited on the Style page is also no longer checked as it is typed. That was given up on purpose: what a person writes is theirs to decide.
 
 ### What a change has to know
 
@@ -83,7 +93,7 @@ What this costs is a second wait, from six seconds to half a minute, and an answ
 
 - **Which ingredient lines an action uses can't be edited.** The model answers them and the form stores them, with the part of the line used, such as "1 tbsp". They set the step's links at the restyle and decide which links follow a step when it is split. No screen shows them yet, so there is nothing to correct them against.
 - **Start ahead also fires for a long unattended cook.** The banner is made from the longest wait the cook can walk away from, and a four-hour roast is one as much as an overnight marinade is. Telling them apart needs another fact in the form.
-- **How well a small model reads a form is unknown.** One that misses a loss lets it through on an assistant's import, where nobody is looking. The comparison above was made with a large one.
+- **A small model refuses good forms.** That costs a correction nobody needed, and on an assistant's import it can leave the recipe in its author's words.
 - **The household's existing recipes are not in the form.** Each has to be restyled, which asks a model and writes to the household's data, so nothing does it on its own.
 
 ## What the shop actually needs

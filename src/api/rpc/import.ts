@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import foods from "../../db/models/food/repo";
 import tags from "../../db/models/tag/repo";
-import { ImportError, type ImportedRecipe, normaliseScraped, ReadRecipeSchema } from "../../domain/recipes/import";
+import units from "../../db/models/unit/repo";
+import { ImportError, type ImportedRecipe, normaliseScraped, ReadRecipeSchema, type SettledLine } from "../../domain/recipes/import";
 import diagnostics, { type DiagnosticReport } from "../../server/core/diagnostics";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { importer } from "../../server/import/importer";
@@ -98,22 +99,28 @@ export const describeImport = createServerFn({ method: "POST" })
   );
 
 export const SettleImportInput = z.object({
-  /** The read's ingredient lines, each with its place among its rows. */
-  lines: z.array(z.object({ line: z.number().int().min(0), text: z.string().trim().min(1).max(500) })).max(200),
+  /** The read's ingredient lines, each with its place among its rows and how the rules read it. */
+  lines: z.array(z.object({ line: z.number().int().min(0), text: z.string().trim().min(1).max(500), read: z.string().max(1000) })).max(200),
 });
 
-/** What the model said one line is, as a browser is sent it: a food the household has, by id, or a new one by name. */
-export type SettledImportLine = { line: number; food: { kind: "existing"; id: string } | { kind: "create"; name: string } };
+/** One line as the model corrected it, as a browser is sent it: the household's foods and units by id. */
+export type SettledImportLine = Omit<SettledLine<never, never>, "food" | "unit"> & {
+  food: { kind: "existing"; id: string } | { kind: "create"; name: string } | null;
+  unit: string | null;
+};
 
 /**
- * Which food each line of a read is, as the import's model says: one
- * of the household's, by id, or a new food the line itself names. Throws when
- * there is no model or it could not answer; the lines then stay as the
- * rules matched them and says so.
+ * How the lines of a read should read where the rules had them wrong, as the
+ * import's model says. Throws when there is no model or it could not answer;
+ * the lines then stay as the rules read them and a note says so.
  */
 export const settleImport = createServerFn({ method: "POST" })
   .validator(SettleImportInput)
   .handler(async ({ data }): Promise<SettledImportLine[]> => {
-    const settled = await importer.settle(data.lines, foods.list());
-    return settled.map(({ line, food }) => ({ line, food: food.kind === "existing" ? { kind: "existing", id: food.row.id } : food }));
+    const settled = await importer.settle(data.lines, { units: units.list(), foods: foods.list() });
+    return settled.map(({ food, unit, ...line }) => ({
+      ...line,
+      food: food?.kind === "existing" ? { kind: "existing", id: food.row.id } : food,
+      unit: unit?.id ?? null,
+    }));
   });

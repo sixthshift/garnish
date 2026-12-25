@@ -16,6 +16,7 @@ import { buildMcpServer } from "../../../src/server/mcp/tools";
 import { fakeAi, useChosenModels } from "../../helpers/ai";
 import { finding, formAi } from "../../helpers/restyle";
 import { useTempDataDir } from "../../helpers/server";
+import { correctedLine } from "../../helpers/settle";
 
 useTempDataDir();
 useChosenModels({ restyle: "fake-model" });
@@ -182,9 +183,9 @@ test("with a model, each line takes the food the model names: one of the househo
     asked.push(request.prompt);
     return JSON.stringify({
       lines: [
-        { line: 0, food: "pork belly", newFood: "" },
-        { line: 1, food: "", newFood: "rock sugar" },
-        { line: 2, food: "honey", newFood: "" },
+        correctedLine(1, "680 g lean, skin-on pork belly", { amount: 680, unit: "gram", food: "pork belly" }),
+        correctedLine(2, "2 tbsp rock sugar (or granulated sugar)", { amount: 2, unit: "tablespoon", newFood: "rock sugar" }),
+        correctedLine(3, "2 tbsp Extra Honey", { amount: 2, unit: "tablespoon", food: "honey" }),
       ],
     });
   };
@@ -193,8 +194,8 @@ test("with a model, each line takes the food the model names: one of the househo
   expect(result.status).toBe("imported");
   if (result.status !== "imported") return;
   expect(asked).toHaveLength(1);
-  expect(asked[0]).toContain("0. 680 g lean, skin-on pork belly");
-  expect(asked[0]).toContain("3. 2 tbsp soy sauce");
+  expect(asked[0]).toContain("1. 680 g lean, skin-on pork belly");
+  expect(asked[0]).toContain("4. 2 tbsp soy sauce");
   expect(result.foodsCreated).toEqual(["rock sugar"]);
   expect(foods.getByName("lean")).toBeNull();
   const rows = recipes.getById(result.recipe.id)!.parts.flatMap((part) => part.ingredients);

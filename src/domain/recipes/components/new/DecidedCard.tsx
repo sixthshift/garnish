@@ -39,11 +39,11 @@ export function DecidedCard({ decided, note, duplicate }: { decided: Decided; no
         {labels.length > 0 && <Row label="What it is">{labels.join(" · ")}</Row>}
         {newFoods.length > 0 && <Row label="New foods">{newFoods.join(", ")}</Row>}
         {matched.length > 0 && (
-          <Row label="Matched for you">
+          <Row label="Read for you">
             <ul className="flex flex-col gap-1">
-              {matched.map(({ id, line, food }) => (
+              {matched.map(({ id, line, reads }) => (
                 <li key={id}>
-                  {line} <span className="text-fg-subtle">is</span> <span className="font-medium">{food}</span>
+                  {line} <span className="text-fg-subtle">is</span> <span className="font-medium">{reads}</span>
                 </li>
               ))}
             </ul>

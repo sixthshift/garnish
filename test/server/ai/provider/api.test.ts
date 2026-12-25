@@ -25,8 +25,8 @@ import { useChosenModels } from "../../../helpers/ai";
 const SCHEMA = { type: "object", additionalProperties: false, required: ["a"], properties: { a: { type: "number" } } } as const;
 
 /** One question of the import's model, as the importer asks it. */
-function ask(fetcher: Fetcher, timeoutMs: number): Promise<string> {
-  const ai = apiProvider(() => connection, fetcher);
+function ask(fetcher: Fetcher, timeoutMs: number, wait?: (ms: number) => Promise<unknown>): Promise<string> {
+  const ai = apiProvider(() => connection, fetcher, wait);
   chosen.import ??= "some-model";
   return ai.ask({ prompt: "PROMPT", schema: SCHEMA, schemaName: "test", model: ai.model("import"), timeoutMs });
 }
@@ -164,12 +164,39 @@ describe("ask", () => {
       [429, /rate-limited.*try again in a minute/i],
       [500, /answered 500/],
     ] as const) {
-      const caught = await ask(fakeFetch(status, { error: "nope" }), 1000).catch((cause: unknown) => cause);
+      const caught = await ask(fakeFetch(status, { error: "nope" }), 1000, async () => {}).catch((cause: unknown) => cause);
       expect(caught, String(status)).toBeInstanceOf(AiError);
       expect((caught as AiError).kind, String(status)).toBe("failed");
       expect((caught as Error).message, String(status)).toMatch(pattern);
     }
     expect(httpFailureMessage(402)).toContain("402");
+  });
+
+  test("a busy provider is tried twice more, after a pause each time, and a refusal is not", async () => {
+    configure("k");
+    const pauses: number[] = [];
+    const answering = (...statuses: number[]) => {
+      let calls = 0;
+      const fetcher: Fetcher = async () => {
+        const status = statuses[Math.min(calls++, statuses.length - 1)]!;
+        return new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }), { status });
+      };
+      return { fetcher, calls: () => calls };
+    };
+    const wait = async (ms: number) => void pauses.push(ms);
+
+    const recovers = answering(503, 429, 200);
+    expect(await ask(recovers.fetcher, 1000, wait)).toBe("ok");
+    expect(recovers.calls()).toBe(3);
+    expect(pauses).toEqual([2_000, 8_000]);
+
+    const stays = answering(529);
+    await expect(ask(stays.fetcher, 1000, wait)).rejects.toThrow(/overloaded/);
+    expect(stays.calls()).toBe(3);
+
+    const refused = answering(401, 200);
+    await expect(ask(refused.fetcher, 1000, wait)).rejects.toThrow(/API key/);
+    expect(refused.calls()).toBe(1);
   });
 
   test("an aborted request is the deadline", async () => {

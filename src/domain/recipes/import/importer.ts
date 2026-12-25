@@ -1,5 +1,5 @@
 // See docs/design/import.md for what a model may decide about an import and what holds its answers.
-import type { FoodCandidate } from "../ingredient";
+import type { FoodCandidate, UnitCandidate } from "../ingredient";
 import { DESCRIBE_TIMEOUT_MS, type Description, describeFits, describeJsonSchema, describePrompt, parseDescription } from "./describe";
 import { ImportError } from "./errors";
 import { extractRecipe } from "./extract";
@@ -8,15 +8,15 @@ import { MAX_AI_TEXT, parseAiAnswer, readPrompt, SCRAPED_JSON_SCHEMA } from "./m
 import { looksLikeHtml, readableText } from "./page/text";
 import type { ImportedRecipe } from "./result";
 import type { ScrapedRecipe } from "./scraped/types";
-import { parseSettlement, SETTLE_JSON_SCHEMA, SETTLE_TIMEOUT_MS, type SettledLine, settleFits, settlePrompt } from "./settle";
+import { type AskedLine, parseSettlement, SETTLE_JSON_SCHEMA, SETTLE_TIMEOUT_MS, type SettledLine, settleFits, settlePrompt } from "./settle";
 import type { ImportFile } from "./sources/file";
 import { type FileRecipe, readExport } from "./sources/fileRecipe";
 
 /** How much of a page is worth reading. Structured data is near the top; a page this big is not a recipe. */
 export const MAX_PAGE_BYTES = 5_000_000;
 
-/** How long a model read is given before it is abandoned. A recipe answers in seconds; a minute is the outer bound. */
-export const READ_TIMEOUT_MS = 60_000;
+/** How long a model read is given before it is abandoned. A recipe answers in seconds; the rest is for a slow provider, or one with others waiting. */
+export const READ_TIMEOUT_MS = 120_000;
 
 /** What a page fetch hands back: the status, the address after redirects, and the body. */
 export type PageResponse = { status: number; url: string; bytes: Uint8Array };
@@ -121,18 +121,21 @@ export class Importer {
   }
 
   /**
-   * Which food each of `lines` is, as the model says: one of `foods`, the
-   * household's, or a new food the line itself names. No lines ask nothing. A
-   * line the answer leaves out, or answers with a food the household lacks,
-   * is not in the result. Throws `ImportError` when there is no model, the
+   * How each of `lines` reads, where the rules had it wrong: its amount, its
+   * unit and its food, one of the household's or a new one the line itself
+   * names. No lines ask nothing. A line the answer leaves out was read right,
+   * or could not be put right. Throws `ImportError` when there is no model, the
    * lines do not fit one request, or its answer is not one; the caller then
    * leaves every row as the rules read it, and says so.
    */
-  async settle<F extends FoodCandidate>(lines: readonly { line: number; text: string }[], foods: readonly F[]): Promise<SettledLine<F>[]> {
+  async settle<U extends UnitCandidate, F extends FoodCandidate>(
+    lines: readonly AskedLine[],
+    vocabulary: { units: readonly U[]; foods: readonly F[] }
+  ): Promise<SettledLine<U, F>[]> {
     if (lines.length === 0) return [];
-    if (!settleFits(lines, foods)) throw new ImportError("failed", "Those lines are too long to ask about in one go.");
-    const content = await this.ask({ prompt: settlePrompt(lines, foods), schema: SETTLE_JSON_SCHEMA, schemaName: "foods", timeoutMs: SETTLE_TIMEOUT_MS });
-    return parseSettlement(content, lines, foods);
+    if (!settleFits(lines, vocabulary.foods)) throw new ImportError("failed", "Those lines are too long to ask about in one go.");
+    const content = await this.ask({ prompt: settlePrompt(lines, vocabulary), schema: SETTLE_JSON_SCHEMA, schemaName: "foods", timeoutMs: SETTLE_TIMEOUT_MS });
+    return parseSettlement(content, lines, vocabulary);
   }
 
   /**

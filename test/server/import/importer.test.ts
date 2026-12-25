@@ -63,12 +63,12 @@ describe("createImporter", () => {
 
   test("the provider's failures keep their kind as ImportErrors", async () => {
     connection = { apiKey: "k", baseUrl: "https://provider.test/v1" };
-    const caught = await importerOver(fakeFetch(["", 500], ["{}", 429]))
+    const caught = await importerOver(fakeFetch(["", 500], ["{}", 402]))
       .import({ kind: "text", text: "text" })
       .catch((cause: unknown) => cause);
     expect(caught).toBeInstanceOf(ImportError);
     expect((caught as ImportError).kind).toBe("failed");
-    expect((caught as Error).message).toMatch(/rate-limited/);
+    expect((caught as Error).message).toMatch(/answered 402/);
   });
 
   test("a key but no import model selected is unavailable, says where to choose one, and sends nothing", async () => {

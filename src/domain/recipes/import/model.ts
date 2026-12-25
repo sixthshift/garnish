@@ -52,6 +52,7 @@ const READ_RULES = [
   "Read the recipe out of the text below and answer with JSON matching the schema. Rules:",
   '- `parts`: a named section of the recipe (a sauce, a topping) is a part with that name, holding the ingredient lines written under that heading and the steps written under it. Anything under no heading at all — ingredients and steps both — goes in the part named "" (empty), which is the main body.',
   "- Copy ingredient lines verbatim into their part's `ingredients`, one entry per line, quantity and unit and all. Do not convert, round or reword them, and do not repeat a line on a second part.",
+  '- Where the text has no list of ingredients and names them only as it goes ("cream 60g butter with a cup of sugar, then beat in three egg yolks"), write the list a cookbook would print, one food a line with its whole amount in figures: "60 g butter", "1 cup sugar", "3 egg yolks". Add up a food used in two places. Keep the steps in the author\'s own words, amounts and all.',
   "- `steps` are that part's method, one entry per step, without numbering.",
   '- `servings` is a number and 0 when the text does not say. `yieldText` is what it makes without the count ("biscuits", "loaf"), empty when the yield was only a number.',
   "- `prepMinutes` and `cookMinutes` are whole minutes or null. `image` is a URL found in the text or null.",

@@ -68,7 +68,7 @@ describe.each(failing)("with $name", ({ kind, ai }) => {
       vocabulary: { units: [], foods: [] },
       read: (text) => importer.import({ kind: "text", text }).catch(() => null),
       describe: (recipe) => importer.describe(recipe, []).catch(() => null),
-      settle: (lines) => importer.settle(lines, []).catch(() => null),
+      settle: (lines) => importer.settle(lines, { units: [], foods: [] }).catch(() => null),
     });
     expect(read.imported.from).toBe("schema");
     expect(read.imported.recipe.parts.flatMap((part) => part.ingredients)).toEqual(["2 tbsp soy sauce", "500 g cooked rice"]);

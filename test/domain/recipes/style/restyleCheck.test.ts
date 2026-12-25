@@ -133,9 +133,19 @@ describe("structuralFindings", () => {
   test("a line left out or there twice changes the dish; a step with nothing in it, or a line the recipe lacks, only reads badly", () => {
     expect(structuralFindings(original, form(undefined, [])).map(({ kind }) => kind)).toEqual(["lost"]);
     expect(structuralFindings(original, form(undefined, [0, 0])).map(({ kind }) => kind)).toEqual(["lost"]);
-    expect(structuralFindings(original, form([]))).toMatchObject([{ kind: "reading", quote: "Fry", step: 1 }]);
+    const [part] = form();
+    const withEmpty = [{ ...part!, steps: [...part!.steps, formedStep("Serve")] }];
+    expect(structuralFindings(original, withEmpty)).toMatchObject([{ kind: "reading", quote: "Serve", step: 2 }]);
     expect(structuralFindings(original, form([restyledAction("Fry it", { uses: [{ row: 8 }] })]))).toMatchObject([
       { kind: "reading", problem: "This step uses ingredient 9, which the recipe does not have.", step: 1 },
     ]);
+  });
+
+  test("a form with nothing of the method in it has lost it, whatever a reader says", () => {
+    expect(structuralFindings(original, [{ name: "", rows: [0], notes: [""], steps: [] }])).toMatchObject([
+      { kind: "lost", problem: "The whole method is missing." },
+    ]);
+    expect(structuralFindings(original, form([]))[0]).toMatchObject({ kind: "lost" });
+    expect(structuralFindings([{ ...original[0]!, steps: [] }], [{ name: "", rows: [0], notes: [""], steps: [] }])).toEqual([]);
   });
 });

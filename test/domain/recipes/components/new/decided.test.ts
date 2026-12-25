@@ -41,20 +41,20 @@ const rows = reviewRows(lines, { units: [], foods: [BELLY, EGG] }).map((row, i) 
   return row;
 });
 
-test("the dish, the new foods, the lines a model matched and those kept as text; a line the rules matched is not mentioned", () => {
+test("the dish, the new foods, the lines a model corrected and those kept as text; a line the rules matched is not mentioned", () => {
   const { draft, rowIds } = importDraft({ scraped, sourceUrl: "", rows, keepUnitWords: true });
   const facts = { knownFoods: new Set([BELLY.id, EGG.id]), matched: { [rowIds[0]!]: BELLY.id } };
   expect(decidedOf(draft, facts)).toEqual({
     labels: ["Main", "Chinese"],
     newFoods: ["rock sugar"],
-    matched: [{ id: rowIds[0], line: "680 lean, skin-on pork belly", food: "pork belly" }],
+    matched: [{ id: rowIds[0], line: "680 lean, skin-on pork belly", reads: "680 pork belly" }],
     text: [{ id: rowIds[2], line: "salt and pepper" }],
   });
   // With nobody asked line by line, a size is a note on its egg, not a unit to settle.
   expect(draft.parts[0]!.ingredients[3]).toMatchObject({ quantity: 2, food: { name: "egg" }, note: "large" });
 });
 
-test("a match put right in the editor is no longer Garnish's", () => {
+test("a reading put right in the editor is no longer Garnish's", () => {
   const { draft, rowIds } = importDraft({ scraped, sourceUrl: "", rows, keepUnitWords: true });
   const facts = { knownFoods: new Set([BELLY.id, EGG.id]), matched: { [rowIds[0]!]: EGG.id } };
   expect(decidedOf(draft, facts).matched).toEqual([]);

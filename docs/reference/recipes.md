@@ -166,7 +166,7 @@ No rule converts a figure.
 
 ### The check
 
-`checkForm` in `src/server/ai/restyle.ts`: a question to the Restyle model (`formCheck.ts`: `formCheckPrompt`, `FORM_CHECK_JSON_SCHEMA`, `parseFormCheck`) over the author's recipe and the form as it prints, with their ingredient lines and notes, equipment and keeping. It answers `RestyleCheck` (`src/domain/recipes/style/`): `{ ok, findings, unread }`.
+`checkForm` in `src/server/ai/restyle.ts`: a question to the Restyle model (`formCheck.ts`: `formCheckPrompt`, `FORM_CHECK_JSON_SCHEMA`, `parseFormCheck`) over the author's recipe and the form as the page draws it, each note under its line, with their ingredient lines and notes, equipment and keeping. It answers `RestyleCheck` (`src/domain/recipes/style/`): `{ ok, findings, unread }`.
 
 What it holds the form to:
 
@@ -189,7 +189,7 @@ What code adds:
 | | Behaviour |
 |---|---|
 | `unfoundNumbers` | The author's numbers, with their units, that are nowhere in the form, listed in the question for the reader to weigh. Compared in a normal form (`160c`) and named as the author wrote them ("160°C"). Not missing: an imperial figure beside a metric one that agrees with it, 0.5 for ½, "the full 18" for "18 hours", a pointer such as "(Note 5)" |
-| `structuralFindings` | `lost` when an ingredient line isn't placed exactly once. `reading` when a step has nothing in it or `uses` names a line the recipe lacks |
+| `structuralFindings` | `lost` when an ingredient line isn't placed exactly once, or when none of the author's method is there. `reading` when a step has nothing in it or `uses` names a line the recipe lacks |
 | `unread` | Why the reader couldn't answer, else null. `ok` is then false, and `findings` are the two rows above |
 
 A form with something serious found in it is recorded as a warning in `diagnostic_event` (`refusedCheckReport`). One that couldn't be read is recorded as the failed question.

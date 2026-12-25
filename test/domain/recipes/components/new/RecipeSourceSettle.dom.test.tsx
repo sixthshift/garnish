@@ -6,7 +6,7 @@ import { expect, test, vi } from "vitest";
 import type { SettledImportLine } from "../../../../../src/api/rpc/import";
 import { RecipeSource } from "../../../../../src/domain/recipes/components/new/RecipeSource";
 import type { ImportedCheck } from "../../../../../src/domain/recipes/components/new/reviewFlows";
-import { type ImportedRecipe, SETTLE_NOTE } from "../../../../../src/domain/recipes/import";
+import { type AskedLine, type ImportedRecipe, SETTLE_NOTE } from "../../../../../src/domain/recipes/import";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import type { FoodRow } from "../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../helpers/dom";
@@ -46,7 +46,17 @@ const found: ImportedRecipe = {
   },
 };
 
-type Settle = (lines: { line: number; text: string }[]) => Promise<SettledImportLine[]>;
+type Settle = (lines: AskedLine[]) => Promise<SettledImportLine[]>;
+
+/** A line as the server answers it, its amount as the rules had it. */
+const said = (line: number, quantity: number, food: SettledImportLine["food"]): SettledImportLine => ({
+  line,
+  food,
+  quantity,
+  quantityMax: null,
+  unit: null,
+  note: "",
+});
 
 function props(loadSettlement: Settle, onDraft: (check: ImportedCheck) => void, aiAvailable = true) {
   return {
@@ -68,19 +78,16 @@ const rowsOf = (onDraft: ReturnType<typeof vi.fn>) =>
 const checkOf = (onDraft: ReturnType<typeof vi.fn>) => onDraft.mock.calls[0]![0] as ImportedCheck;
 
 test("the lines are put to the model, and Review opens on its answer: a food of the household's, and a new one", async () => {
-  const loadSettlement = vi.fn<Settle>(async () => [
-    { line: 0, food: { kind: "existing", id: BELLY.id } },
-    { line: 2, food: { kind: "create", name: "rock sugar" } },
-  ]);
+  const loadSettlement = vi.fn<Settle>(async () => [said(0, 680, { kind: "existing", id: BELLY.id }), said(2, 2, { kind: "create", name: "rock sugar" })]);
   const onDraft = vi.fn();
   await renderInRouter(<RecipeSource {...props(loadSettlement, onDraft)} />);
   await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
 
   // Every line, by its place among the rows: one the rules matched may still be the wrong food.
   expect(loadSettlement).toHaveBeenCalledWith([
-    { line: 0, text: "680 lean, skin-on pork belly" },
-    { line: 1, text: "2 soy sauce" },
-    { line: 2, text: "2 rock sugar" },
+    { line: 0, text: "680 lean, skin-on pork belly", read: "680 | – | – | skin-on pork belly" },
+    { line: 1, text: "2 soy sauce", read: "2 | – | soy sauce | –" },
+    { line: 2, text: "2 rock sugar", read: "2 | – | – | –" },
   ]);
   expect(rowsOf(onDraft)).toEqual([
     ["pork belly", "lean, skin-on"],
@@ -89,7 +96,8 @@ test("the lines are put to the model, and Review opens on its answer: a food of 
   ]);
   // What a model tied is remembered, for Review to say; the new food is told by its not being one of the household's.
   const { draft, facts } = checkOf(onDraft);
-  expect(facts.matched).toEqual({ [draft.parts[0]!.ingredients[0]!.id!]: BELLY.id });
+  const [belly, , sugar] = draft.parts[0]!.ingredients;
+  expect(facts.matched).toEqual({ [belly!.id!]: BELLY.id, [sugar!.id!]: sugar!.food!.id });
   // Nothing is left for Check to ask about, and nothing to say.
   expect(checkOf(onDraft).pending).toEqual({});
   expect(checkOf(onDraft).note).toBeNull();
@@ -97,7 +105,7 @@ test("the lines are put to the model, and Review opens on its answer: a food of 
 
 test("a food the answer names that this page does not know is left out, and the line stays as the rules read it", async () => {
   const onDraft = vi.fn();
-  await renderInRouter(<RecipeSource {...props(async () => [{ line: 0, food: { kind: "existing", id: "33333333-3333-4333-8333-333333333333" } }], onDraft)} />);
+  await renderInRouter(<RecipeSource {...props(async () => [said(0, 680, { kind: "existing", id: "33333333-3333-4333-8333-333333333333" })], onDraft)} />);
   await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
   expect(rowsOf(onDraft)[0]).toEqual([null, ""]);
   expect(Object.keys(checkOf(onDraft).pending)).toHaveLength(2);
@@ -122,7 +130,7 @@ test("Skip ends the matching: the rules' reading stands and a note says so, and 
   expect(checkOf(onDraft).note).toBe(SETTLE_NOTE);
   expect(Object.keys(checkOf(onDraft).pending)).toHaveLength(2);
 
-  answer([{ line: 0, food: { kind: "existing", id: BELLY.id } }]);
+  answer([said(0, 680, { kind: "existing", id: BELLY.id })]);
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(onDraft).toHaveBeenCalledTimes(1);
 });

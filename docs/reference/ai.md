@@ -10,6 +10,7 @@ The model layer: the client, the provider and its saved connection, the uses wit
   - **The endpoint** is tidied by `endpointUrl`: trimmed, trailing slashes dropped, and Gemini's OpenAI-compatible address (`DEFAULT_AI_BASE_URL`) when empty. Anything but an `http:` or `https:` address is refused. At most 500 characters.
   - **The key** is stored as typed, trimmed, at most 500 characters, and is required on every save, including one that changes only the endpoint. No server function returns it. `status()` carries `keyEnding`, its last four characters, or null for a key shorter than 12 (`KEY_ENDING_FROM`).
   - A backup leaves `ai_connection` out, and a restore keeps this server's ([backup reference](backup.md#what-a-backup-leaves-out)).
+- **A busy provider.** A 429, 503 or 529 is tried again after 2 s and then 8 s (`BUSY_PAUSES_MS`), inside the question's one deadline. The deadlines are long because a gateway may answer one question at a time and an import asks two at once.
 - **Read per call.** The provider reads the row on every call, so a save applies to the next question with no restart.
 - **The connection check** sends no prompt and spends no tokens; 10 s (`CHECK_TIMEOUT_MS`). It lists `{endpoint}/models` with the key as a bearer token. A 2xx is a success, so it proves the key only for a provider that refuses the list without one.
 
@@ -19,9 +20,9 @@ Each use has a model chosen in Settings › AI model from the check's list and n
 
 | Use (`AiUse`, label) | Asks | Schema name | Timeout | Checked by |
 |---|---|---|---|---|
-| `import`, Recipe import | Read a recipe out of text: a paste, or a page with no recipe data | `recipe` | 60 s, `READ_TIMEOUT_MS` | The format only |
-| `import`, Recipe import | Which food each ingredient line is (`settle.ts`) | `foods` | 45 s, `SETTLE_TIMEOUT_MS` | `parseSettlement`: the household's foods, the line's words |
-| `import`, Recipe import | What the recipe is: facets and the household's tags (`describe.ts`) | `description` | 45 s, `DESCRIBE_TIMEOUT_MS` | `parseDescription`: lists, household tags, quotes |
+| `import`, Recipe import | Read a recipe out of text: a paste, or a page with no recipe data | `recipe` | 120 s, `READ_TIMEOUT_MS` | The format only |
+| `import`, Recipe import | How each misread ingredient line should read (`settle.ts`) | `foods` | 90 s, `SETTLE_TIMEOUT_MS` | `parseSettlement`: the copied line, the household's foods and units, the line's words |
+| `import`, Recipe import | What the recipe is: facets and the household's tags (`describe.ts`) | `description` | 90 s, `DESCRIBE_TIMEOUT_MS` | `parseDescription`: lists, household tags, quotes |
 | `restyle`, Restyle | The method as the house style's form, and revisions | `restyle`, `restyle-revise` | 180 s a call (`RESTYLE_TIMEOUT_MS`), up to 3 revisions (`MAX_REVISIONS`), 360 s in all (`RESTYLE_BUDGET_MS`). A revision gets the time left, and isn't started with under 60 s | The next row |
 | `restyle`, Restyle | Whether the form still says what the author said (`formCheck.ts`) | `form-check` | 90 s, `FORM_CHECK_TIMEOUT_MS`, once for each form filled | The format; [The check](recipes.md#the-check) |
 | `cook`, Cooking assistant | A reply, a note and up to three adjustments | `cooking_answer` | 30 s, `ASSISTANT_TIMEOUT_MS` | `offerToAdjustment` (`src/domain/recipes/cooking/assistant.ts`) over `fitsRecipe` (`adjust.ts`) |
@@ -44,7 +45,7 @@ What each use sends is listed in [What leaves the server](../understanding/ai.md
 | Use | Limit | Over the limit |
 |---|---|---|
 | Read | The page's readable text, or the pasted text: 40,000 characters (`MAX_AI_TEXT`, `src/domain/recipes/import/model.ts`) | Nothing is sent, and the read fails with "That is too much text to read in one go. Paste one recipe at a time." |
-| Match foods | Every ingredient line plus every household food name: `MAX_AI_TEXT` (`settleFits`) | Nothing is sent, and the import goes on with `SETTLE_NOTE` |
+| Read lines | Every ingredient line with the rules' reading, plus every household food name: `MAX_AI_TEXT` (`settleFits`) | Nothing is sent, and the import goes on with `SETTLE_NOTE` |
 | Describe | The recipe as sent plus every household tag name: `MAX_AI_TEXT` (`describeFits`) | Nothing is sent, and the import goes on as a failed description |
 | Restyle | One fixed prompt (`FORM_INSTRUCTIONS`), then each part's lines and steps, the equipment and the keeping. A revision adds the form and the findings | No cap |
 | Cooking assistant | The last 12 turns of the conversation (`HISTORY_TURNS`, `src/domain/recipes/cooking/assistant.ts`), with the ids of lines and steps | Older turns are left out |
