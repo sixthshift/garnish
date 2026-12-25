@@ -26,7 +26,7 @@ import type { DuplicateBy } from "../new/importSummary";
 export type ImportCheckProps = {
   /** The lines the read could not settle, by the draft row's id. */
   pending: PendingLines;
-  /** The line saying the model's sort did not land, when it did not. */
+  /** What the read has to say, when it has anything. */
   note: string | null;
   /** A recipe already here from the same address or under the same name. */
   duplicate: { name: string; slug: string; by: DuplicateBy } | null;
@@ -146,7 +146,7 @@ export function ImportCheckCard({ draft, check, state }: { draft: RecipeDraft; c
         </p>
       )}
       {check.note !== null && (
-        <Muted as="p" className="text-sm" data-testid="sort-note">
+        <Muted as="p" className="text-sm" data-testid="read-note">
           {check.note}
         </Muted>
       )}

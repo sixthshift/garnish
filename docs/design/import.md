@@ -1,6 +1,6 @@
 # How much can an import decide?
 
-A recipe site can supply a perfectly good list of ingredients and lose the headings that separate a cake from its icing. Garnish can ask a model to recover those headings without giving it permission to change the amounts.
+A recipe site can supply a perfectly good list of ingredients and still leave open which food a line means, or that the icing is made apart from the cake. Garnish can ask a model to settle those without giving it permission to change the amounts.
 
 ## Separate the words from the layout
 
@@ -8,7 +8,7 @@ Garnish looks for structured recipe data shared by many sites. Site-specific rea
 
 Fetching the page directly also avoids starting a browser for every recipe. When that misses content rendered by scripts, a browser can give the reader another view of the same page. A missing page never goes to the browser, because a drawn "Page not found" carries link-preview tags that the rules would read as a recipe of that name.
 
-When Garnish already has the lines, it can check a proposed arrangement. Every original line must come back exactly as often as it appeared. Checking only the number of lines would let a duplicate hide an omission. A failed sort leaves the original reading available. When the page supplies no structured recipe, there is no equivalent list to compare against. The [import walkthrough](../understanding/import.md) explains what to check in that case.
+When Garnish already has the lines, it can hold a model's answer to them. When the page supplies no structured recipe, the model reads its text and there is nothing to compare the answer against. The [import walkthrough](../understanding/import.md) explains what to check in that case.
 
 The site's labels are weak evidence for how a household organises its collection. A model can suggest classifications from the recipe and choose from the household's tags. Without a model, the household can fill them in. Only the household knows whether a forty-minute roast belongs on a weeknight.
 
@@ -16,9 +16,17 @@ The site's labels are weak evidence for how a household organises its collection
 
 An ingredient line has two jobs. A cook must be able to read it even when Garnish can't parse it. The shopping list needs a known food and unit before it can combine amounts reliably. No set of fixed rules reads every line a recipe site writes, and switching apps doesn't change that. Keeping the author's text lets one job succeed when the other can't.
 
-A person reviewing an import can spot that “large” isn't a unit. An unattended save has no such check. Creating that unit would affect the next recipe the household imports. Garnish therefore creates no units on that path and only creates foods from lines it can read confidently. [Ingredient lines](../reference/recipes.md) gives the matching rules.
+A person reviewing an import can spot that “large” isn't a unit. An unattended save has no such check. Creating that unit would affect the next recipe the household imports. Garnish therefore creates no units on that path. It creates a food only from a line it can read confidently, or where a model named one in the line's own words. [Ingredient lines](../reference/recipes.md) gives the matching rules.
 
 An assistant can find a page and ask for it to be imported. Garnish reads the page itself so the same checks apply whichever assistant found it. The [architecture walkthrough](architecture.md#following-an-assistants-import) shows which requests cross the home network boundary.
+
+## One model stage, one review
+
+Until December 2026 an import with a model had two stops, Check for the lines and Style for the method, and asked the model about parts twice. It first sorted the page's lines under their headings, held to an exact copy of every line. Then the form laid the parts out again. In imports of two real pages the sort changed nothing and took 12 and 21 seconds, so it went. On a carrot cake whose data has no headings, the form alone made one part with the icing as a step of its own, where the page's heading would have made a second part. That is the cost of dropping the sort: the form reads the recipe's lines and never the page's headings.
+
+Check went for a different reason. The household expected to review a finished recipe, not to confirm that a page had been read. Its real work was settling the foods the rules couldn't, so a model now does that, and the decisions it made are listed above the recipe where the household is already looking. The rules still match first, because they are instant, repeatable and need no provider. Check remains for a household with no model.
+
+What this gives up is speed to the first screen. The rules' reading used to open at once, and the finished recipe takes half a minute or more.
 
 ## Restyling is a different promise
 

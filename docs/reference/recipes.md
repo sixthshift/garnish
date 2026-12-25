@@ -35,7 +35,7 @@ The parser only reports. Each caller decides.
 | Caller | An unmatched food | An unmatched unit |
 |---|---|---|
 | The editor's **Bulk add** and **Parse all** | Proposed, starting declined. Declined, the row commits text-only (`rowCommit`). | Proposed, starting declined. Declined, the word leads the note (`keptWord`). |
-| An import's Check | Asked about: **Add**, **Pick**, **Keep as text**. | Asked about the same way. |
+| An import's Check, or its editor with a model | Asked about: **Add**, **Pick**, **Keep as text**. | Asked about the same way. |
 | A save nobody reviews: `saveRead` in `src/server/import/save.ts`, used by MCP `import_recipe`, the whole-library import and a lesson's practice recipe | Made only when the line was [read plainly](#read-plainly); otherwise the line is kept as text. The whole-library import passes `namedFoods` and makes every food the export names. | Never made. The word leads the note. |
 | MCP `create_recipe` and `update_recipe` (`documentFromMcp` in `src/server/mcp/recipeDocument.ts`) | Made when it is at most `MAX_NEW_FOOD_WORDS` (4) words, and listed under `createdFoods`. A longer one is kept as text and listed under `textOnly`. | Never made. |
 | MCP `match_ingredients` (`src/server/mcp/tools.ts`) | The model names the food for a line. A name the household lacks is refused unless the model sends `newFood: true`, and then it is made, under `singularFood`'s singular. | Not asked. |
@@ -158,7 +158,7 @@ No rule converts a figure.
 
 ### The pass
 
-- **Where it runs**: an import's Style stage, when a model is configured (Source, Check, Style, Save); a saved recipe's Style page (`/recipes/$slug/style`); and in the background for the connector ([below](#in-the-background)).
+- **Where it runs**: an import's Review, when a model is configured (Source, Review, Save); a saved recipe's Style page (`/recipes/$slug/style`); and in the background for the connector ([below](#in-the-background)).
 - **Before it, at import**: `houseLines` (`src/domain/recipes/import/houseLines.ts`) converts an imperial amount with no metric twin beside it, in the lines and the steps' text ("3 pounds" is "1.4 kg", "325°F" is "163°C", "2-inch" is "5 cm"), and splits a line joined by "+" or "plus" into two. Imports from another app's export file are left alone.
 - **The prompt** (`restylePrompt`): the task, `FIXED_RESTYLE_LINE` (temperatures, times and quantities keep their values, and nothing else the recipe tells you may be lost), `FORM_INSTRUCTIONS`, then the recipe. All of it but the recipe is the same every time. Every part is sent. Ingredient lines are numbered through the whole recipe (`#1`, `#2`…), and a line with a food carries `(food: …)`, lower-cased. Equipment and keeping the recipe already has are listed. A recipe with no steps isn't sent.
 - **The answer**: `equipment`, `keeping`, and for each part its name, its lines by number with a note each, and its steps as `{ title, actions }`, with `uses` by line number. It may lay the recipe out afresh and move lines between parts, but it has nothing with which to rewrite an amount, unit or food. A line the answer leaves out goes back to its own part (`placeLines`). A line placed twice, or one the recipe lacks, is malformed.

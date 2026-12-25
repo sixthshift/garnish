@@ -1,5 +1,5 @@
 // The wait while an import runs: the steps it names by what it was made from,
-// what it has found, and the Skip it offers while the model sorts.
+// what it has found, and the Skip it offers while the model works.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { ImportWait } from "../../../../../src/domain/recipes/components/new/ImportWait";
@@ -43,16 +43,20 @@ describe("previewOf", () => {
 });
 
 describe("ImportWait", () => {
-  test("a page names the sort and working out what it is only when a model is there to do them", () => {
-    expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable />))).toContain(
-      "Getting the page Sorting it into parts Working out what it is Matching your foods"
-    );
+  test("a page names working out the dish and its foods only when a model is there to do it", () => {
+    expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable />))).toContain("Getting the page Working out the dish and its foods");
     expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable={false} />))).toContain("Getting the page Matching your foods");
+  });
+
+  test("a page with no recipe data names the read of it", () => {
+    expect(text(renderToString(<ImportWait progress={progress({ phase: "read", stub: true })} aiAvailable onSkip={() => {}} />))).toContain(
+      "Getting the page (done) Reading the recipe Working out the dish and its foods"
+    );
   });
 
   test("a paste is worked out too; a file, which says what it is itself, is not", () => {
     expect(text(renderToString(<ImportWait progress={progress({ from: "text" })} aiAvailable />))).toContain(
-      "Reading your text Working out what it is Matching your foods"
+      "Reading your text Working out the dish and its foods"
     );
     expect(text(renderToString(<ImportWait progress={progress({ from: "file" })} aiAvailable />))).toContain("Reading the file Matching your foods");
   });
@@ -62,7 +66,7 @@ describe("ImportWait", () => {
     expect(renderToString(<ImportWait progress={progress({ from: "file" })} aiAvailable={false} />)).toContain("Reading the file…");
   });
 
-  test("while the model sorts, the steps before it are done, the pot boils, and what was found shows with Skip", () => {
+  test("while the model works, the steps before it are done, the pot boils, and what was found shows with Skip", () => {
     const found = {
       name: "Anzac biscuits",
       image: null,
@@ -81,12 +85,12 @@ describe("ImportWait", () => {
       ],
       stepLines: ["Mix and bake."],
     };
-    const html = renderToString(<ImportWait progress={progress({ phase: "sort", found })} aiAvailable onSkip={() => {}} />);
-    expect(html).toContain("Sorting it into parts…");
+    const html = renderToString(<ImportWait progress={progress({ phase: "describe", found })} aiAvailable onSkip={() => {}} />);
+    expect(html).toContain("Working out the dish and its foods…");
     expect(html).toMatch(/data-state="done"[^>]*>.*Getting the page/);
     expect(html).toContain('data-boil="hard"');
     expect(text(html)).toContain("recipetineats.com · 8 ingredients · 1 step");
-    expect(html).toContain("Skip sorting into parts");
+    expect(html).toContain("Skip, and set these yourself");
   });
 
   test("getting the page simmers over a card of shimmering bars, with nothing found and no Skip yet", () => {
@@ -95,7 +99,7 @@ describe("ImportWait", () => {
     expect(html).toContain('data-testid="import-sketch"');
     expect(html).toContain("sketch-bar");
     expect(html).not.toContain('data-testid="import-found"');
-    expect(html).not.toContain("Skip sorting into parts");
+    expect(html).not.toContain("Skip, and set these yourself");
   });
 
   test("the found card lands its first six ingredients in turn and says how many more", () => {
@@ -108,12 +112,12 @@ describe("ImportWait", () => {
       ingredientLines: ["a", "b", "c", "d", "e", "f", "g", "h"].map((x) => `line ${x}`),
       stepLines: ["Mix and bake."],
     };
-    const sorting = renderToString(<ImportWait progress={progress({ phase: "sort", found })} aiAvailable />);
-    expect(sorting).toContain("line f");
-    expect(sorting).not.toContain("line g");
-    expect(text(sorting)).toContain("and 2 more");
-    expect(sorting).toContain("Mix and bake.");
-    expect(sorting).toContain("sketch-photo");
-    expect(sorting).toMatch(/--i:\s*7/);
+    const working = renderToString(<ImportWait progress={progress({ phase: "describe", found })} aiAvailable />);
+    expect(working).toContain("line f");
+    expect(working).not.toContain("line g");
+    expect(text(working)).toContain("and 2 more");
+    expect(working).toContain("Mix and bake.");
+    expect(working).toContain("sketch-photo");
+    expect(working).toMatch(/--i:\s*7/);
   });
 });

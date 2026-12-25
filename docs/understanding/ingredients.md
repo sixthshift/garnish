@@ -51,7 +51,7 @@ What happens to an unknown word depends on who called the parser, because a pers
 | Caller | An unknown food | An unknown unit, such as `large` |
 |---|---|---|
 | The editor's **Bulk add** and **Parse all** | Offered and started declined. Accepted, it is created when the recipe is saved. Declined, the line is saved as text only. | Offered and started declined. Declined, the word moves to the front of the note: `2 onions, large, diced`. |
-| An import's Check | Listed with **Add**, **Pick** and **Keep as text** ([Importing a recipe](import.md#check)). | Asked the same way. |
+| An import's Check, or its editor with a model | Listed with **Add**, **Pick** and **Keep as text** ([Importing a recipe](import.md#check)). | Asked the same way. |
 | A save nobody reviews: an assistant's `import_recipe`, the whole-library import, a lesson's practice recipe | Created only if the line was read plainly, otherwise kept as text. | Never created. The word goes into the note. |
 | The MCP connector's `create_recipe` and `update_recipe` | Created if it is four words or fewer, otherwise kept as text. | Never created. The word goes into the note. |
 | The MCP connector's `match_ingredients` | The assistant names the food for a line. A name the household lacks is made only when the assistant marks it as a new food. | Not asked. |
@@ -86,7 +86,7 @@ The note never scales. A metric line whose imperial twin went into the note keep
 
 A line that matched a food comes in linked, and nothing marks it as doubtful. Three of the lines above are wrong without a word of warning: the onion powder is onion, the stock cube is chicken stock, and the rice has lost "steamed". `4 green shallots` is another: the backtrack drops "green" and finds shallot, so the line is a shallot with "green" offered as a unit, or, on a save nobody reviews, put in the note.
 
-To find one, compare what the editor shows for a line with what the recipe said. On a phone, the line's sheet shows **Original text** under the fields. On an import's Check, **Where's this from?** in a line's menu shows the line on the page it came from.
+To find one, compare what the editor shows for a line with what the recipe said. On a phone, the line's sheet shows **Original text** under the fields. In an import's editor, **Where's this from?** in a line's menu shows the line on the page it came from.
 
 To fix one, pick the right food for the line in the editor. Re-reading it from the original text gives the same answer unless the household's foods have changed: the editor re-reads only a line with no food, through **Text only** (on a phone, the **Text** toggle in the line's sheet) and then **Parse**, and offers **Parse all** only for a part where no line has a food yet. So a re-read helps only after you've taught Garnish the name. Adding "green shallot" and "green shallots" to spring onion's other names, or merging a wrongly made food into the right one, makes the next recipe read correctly ([Foods, units, aisles and tags](vocabulary.md#merge)).
 

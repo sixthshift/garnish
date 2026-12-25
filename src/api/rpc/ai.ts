@@ -8,7 +8,7 @@ import { notFoundMiddleware } from "../../server/core/fn";
 
 /**
  * Whether a model is configured: the one gate for every feature that asks one —
- * the import's paste and Style stage, the restyle, the cooking assistant. One
+ * the import's paste and Review, the restyle, the cooking assistant. One
  * key, saved in Settings › AI model, is the whole of the setup. Read on the server
  * every time rather than cached, so a key saved there applies at once.
  */

@@ -1,13 +1,13 @@
-// The import's Style stage pressed: Cancel is its way out
-// (critique #11), Back returns to Check, Skip saves the steps as written while
-// the rewrite runs, and a rewrite that fails leaves Save working. A form
+// An import's Review pressed: Cancel is its way out (critique #11), Edit details
+// goes to the editor and back without filling the form again, Skip shows the
+// steps as written, and a form that fails leaves Save working. A form
 // that comes back is saved as one. The model is faked: nothing here may reach a
 // hosted model.
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
-import { ImportStyle } from "../../../../../src/domain/recipes/components/new/ImportStyle";
+import { type FilledForm, ImportReview, type ImportReviewProps } from "../../../../../src/domain/recipes/components/new/ImportReview";
 import { draftFromInput, emptyDraft } from "../../../../../src/domain/recipes/draft";
 import { recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
 import { formedStep, restyledAction, styleAnswer } from "../../../../helpers/restyle";
@@ -19,23 +19,26 @@ const rpc = vi.hoisted(() => ({
 }));
 vi.mock("../../../../../src/api/rpc/recipes", async (importOriginal) => ({ ...(await importOriginal<object>()), createRecipe: rpc.createRecipe }));
 
-async function renderStage(draft: ReturnType<typeof emptyDraft>, onCancel: () => void, onBack: () => void = () => {}) {
+type Stage = Partial<ImportReviewProps> & { draft: ImportReviewProps["draft"] };
+const read: ImportReviewProps["read"] = { facts: { knownFoods: new Set(), matched: {} }, note: null, duplicate: null };
+
+async function renderStage(props: Stage) {
   const rootRoute = createRootRoute({
-    component: () => <ImportStyle draft={draft} picture={null} onBack={onBack} onCancel={onCancel} />,
+    component: () => <ImportReview picture={null} read={read} filled={{ current: null }} onEdit={() => {}} onCancel={() => {}} {...props} />,
   });
   const router = createRouter({ routeTree: rootRoute, history: createMemoryHistory({ initialEntries: ["/"] }) });
   await router.load();
-  render(<RouterProvider router={router} />);
+  return render(<RouterProvider router={router} />);
 }
 
 const valid = draftFromInput(
   recipeInputSchema.parse({ name: "Kung pao chicken", parts: [{ name: "", ingredients: [], steps: [{ text: "Toast the peanuts." }] }] })
 );
 
-test("Cancel asks before it drops the import, and Keep stays on Style", async () => {
+test("Cancel asks before it drops the import, and Keep stays on Review", async () => {
   const onCancel = vi.fn();
   const user = userEvent.setup();
-  await renderStage(valid, onCancel);
+  await renderStage({ draft: valid, onCancel });
   await user.click(await screen.findByRole("button", { name: "Cancel" }));
   const dialog = screen.getByRole("dialog", { name: "Discard this import" });
   await user.click(screen.getAllByRole("button", { name: "Cancel" }).find((button) => dialog.contains(button))!);
@@ -49,27 +52,30 @@ test("Cancel asks before it drops the import, and Keep stays on Style", async ()
 test("a draft that needs a fix can still be left", async () => {
   const onCancel = vi.fn();
   const user = userEvent.setup();
-  await renderStage(emptyDraft(), onCancel);
+  await renderStage({ draft: emptyDraft(), onCancel });
   await user.click(await screen.findByRole("button", { name: "Cancel" }));
   await user.click(screen.getByRole("button", { name: "Discard" }));
   expect(onCancel).toHaveBeenCalledOnce();
 });
 
-test("Back returns to Check", async () => {
-  const onBack = vi.fn();
+test("Edit details goes to the editor", async () => {
+  const onEdit = vi.fn();
   const user = userEvent.setup();
-  await renderStage(valid, () => {}, onBack);
-  await user.click(await screen.findByRole("button", { name: "Back" }));
-  expect(onBack).toHaveBeenCalledOnce();
+  await renderStage({ draft: valid, onEdit });
+  await user.click(await screen.findByRole("button", { name: "Edit details" }));
+  expect(onEdit).toHaveBeenCalledOnce();
 });
 
-test("while the rewrite runs, Skip saves the recipe as written", async () => {
+test("while the form is filled, Skip shows the recipe as written, to be saved so", async () => {
   rpc.createRecipe.mockClear();
   model.restyleDraft.mockImplementation(() => new Promise(() => {}));
   const user = userEvent.setup();
-  await renderStage(valid, () => {});
+  await renderStage({ draft: valid });
   expect(await screen.findByText("Putting this in your house style…")).toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Skip, save as written" }));
+  await user.click(screen.getByRole("button", { name: "Skip, keep the author’s words" }));
+  expect(rpc.createRecipe).not.toHaveBeenCalled();
+  expect(screen.getByText("Toast the peanuts.")).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Save as written" }));
   await waitFor(() => expect(rpc.createRecipe).toHaveBeenCalledOnce());
   expect(rpc.createRecipe.mock.calls[0]![0].data.name).toBe("Kung pao chicken");
   expect(model.createRestyledRecipe).not.toHaveBeenCalled();
@@ -79,7 +85,7 @@ test("a rewrite that fails says so once, and Save keeps the steps as written", a
   rpc.createRecipe.mockClear();
   model.restyleDraft.mockImplementation(() => Promise.reject(new Error("The model could not be reached.")));
   const user = userEvent.setup();
-  await renderStage(valid, () => {});
+  await renderStage({ draft: valid });
   expect(await screen.findByTestId("style-error")).toHaveTextContent("Couldn't put this in your house style");
   expect(screen.getByText("Toast the peanuts.")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Save as written" }));
@@ -96,11 +102,47 @@ test("the house style is saved over the author's recipe with its actions, equipm
   model.restyleDraft.mockImplementation(async () => answer);
   model.createRestyledRecipe.mockResolvedValue({ id: "99999999-9999-4999-8999-999999999999", slug: "kung-pao-chicken" });
   const user = userEvent.setup();
-  await renderStage(valid, () => {});
-  await user.click(await screen.findByRole("button", { name: "Save in house style" }));
+  await renderStage({ draft: valid });
+  await user.click(await screen.findByRole("button", { name: "Save recipe" }));
   await waitFor(() => expect(model.createRestyledRecipe).toHaveBeenCalledOnce());
   const { data } = model.createRestyledRecipe.mock.calls[0]![0];
   expect(data.doc.parts[0].steps[0].text).toBe("Toast the peanuts.");
   expect(data).toMatchObject({ parts: [{ steps: [{ ...toast, text: "", summary: "" }] }], equipment: ["a wok"], keeping: ["Serves 4."] });
   expect(rpc.createRecipe).not.toHaveBeenCalled();
+});
+
+test("back from the editor the form and the steps edited here are as they were, and it is filled again only when the method changed", async () => {
+  const toast = formedStep("Toast the peanuts", restyledAction("Toast the peanuts", { during: "stirring" }));
+  const answer = styleAnswer(valid as Parameters<typeof styleAnswer>[0], [{ name: "", rows: [], notes: [], steps: [toast] }]);
+  model.restyleDraft.mockClear();
+  model.restyleDraft.mockImplementation(async () => answer);
+  const user = userEvent.setup();
+  const filled: { current: FilledForm | null } = { current: null };
+
+  const first = await renderStage({ draft: valid, filled });
+  const versions = await screen.findAllByRole("button", { name: /^Edit step/ });
+  expect(versions.length).toBeGreaterThan(0);
+  await user.click(screen.getByRole("radio", { name: /As written/ }));
+  first.unmount();
+
+  // The name is not what the form is filled from.
+  const second = await renderStage({ draft: { ...valid, name: "Gong bao chicken" }, filled });
+  // The version chosen before is still the one Save keeps.
+  expect(await screen.findByRole("button", { name: "Save as written" })).toBeInTheDocument();
+  expect(model.restyleDraft).toHaveBeenCalledOnce();
+  second.unmount();
+
+  const changed = { ...valid, parts: valid.parts.map((part) => ({ ...part, steps: part.steps.map((step) => ({ ...step, text: "Toast the cashews." })) })) };
+  await renderStage({ draft: changed, filled });
+  await waitFor(() => expect(model.restyleDraft).toHaveBeenCalledTimes(2));
+  expect(await screen.findByRole("button", { name: "Save recipe" })).toBeInTheDocument();
+});
+
+test("above the finished recipe is what Garnish decided and what the read had to say", async () => {
+  model.restyleDraft.mockImplementation(() => Promise.reject(new Error("The model could not be reached.")));
+  await renderStage({ draft: { ...valid, facets: { ...valid.facets, course: ["main"] } }, read: { ...read, note: "Couldn't match the lines." } });
+  const card = await screen.findByTestId("import-decided");
+  expect(card).toHaveTextContent("What it is");
+  expect(card).toHaveTextContent("Main");
+  expect(card).toHaveTextContent("Couldn't match the lines.");
 });

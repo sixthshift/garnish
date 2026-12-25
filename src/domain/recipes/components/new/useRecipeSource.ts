@@ -1,4 +1,4 @@
-// The source stage of /recipes/new: reading a recipe whole, then handing it to Check.
+// The source stage of /recipes/new: reading a recipe, then handing it to Review, or to Check with no model.
 
 import { useEffect, useRef, useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
@@ -9,18 +9,12 @@ import {
   type Description,
   type FileRecipe,
   type ImportedRecipe,
-  linesToSettle,
   looksLikeHtml,
-  type ModelReader,
   postImportFile,
   readWhole,
-  review,
   type ScrapedRecipe,
-  SETTLE_NOTE,
   type SettledLine,
-  settleRows,
 } from "../../import";
-import { reviewRows } from "../../ingredient";
 import type { FoodRow } from "../../reference";
 import type { SentPage } from "./bookmarklet";
 import { type DuplicateBy, PASTE_NOTE, STUB_NOTE } from "./importSummary";
@@ -28,8 +22,8 @@ import type { RecipeSourceProps } from "./RecipeSource";
 import { checkFromRead, reviewOfUpload } from "./reviewFlows";
 import { useSentPage } from "./useSentPage";
 
-/** What the reader waits on: a page got and read, the model's sort into parts, its reading of what the recipe is, the ingredients matched to the household's foods (by the rules, then by the model for the lines they left). */
-export type ImportPhase = "get" | "sort" | "describe" | "match";
+/** What the reader waits on: a page got and read, the model's reading of a page with no recipe data, its questions of what the dish and its foods are, and, with no model, the ingredients matched to the household's foods. */
+export type ImportPhase = "get" | "read" | "describe" | "match";
 
 /** What a read has found so far, shown while the rest of it runs: the recipe card fills in from its lines. */
 export type ImportPreview = {
@@ -44,7 +38,13 @@ export type ImportPreview = {
 };
 
 /** A read in flight: what it was made from, where it has got to, what it has found, and when it began. */
-export type ImportProgress = { from: "page" | "text" | "file"; phase: ImportPhase; found: ImportPreview | null; startedAt: number };
+export type ImportProgress = {
+  from: "page" | "text" | "file";
+  phase: ImportPhase;
+  found: ImportPreview | null;
+  startedAt: number /** Whether the page had no recipe data, so the model reads its text. */;
+  stub?: boolean;
+};
 
 /** The name, picture, site, counts and lines of a read, for the wait. Pure. */
 export function previewOf(found: ImportedRecipe): ImportPreview {
@@ -66,7 +66,7 @@ export function previewOf(found: ImportedRecipe): ImportPreview {
   };
 }
 
-/** What one read hands to Check beside the recipe itself. */
+/** What one read hands on beside the recipe itself. */
 type ReadExtras = {
   rows?: IngredientReview[];
   rowSteps?: number[] | null;
@@ -87,7 +87,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
   // The address a failed read was of, when the reader went on to paste it instead: the paste's source.
   const [pasteFrom, setPasteFrom] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  // Whether a model's step is running that Skip may end: the sort into parts, or working out what it is.
+  // Whether a model's step is running that Skip may end.
   const [skippable, setSkippable] = useState(false);
   // Skip's way into that step: resolving it ends the wait without the step's answer.
   const skipWait = useRef<(() => void) | null>(null);
@@ -100,19 +100,19 @@ export function useRecipeSource(props: RecipeSourceProps) {
   // is read in the same press that sets it, before a render has caught up.
   const urlRef = useRef(url);
   urlRef.current = url;
-  const reader: ModelReader = (pageText, anchor) =>
-    loadText ? loadText(pageText, anchor) : importFromText({ data: { text: pageText, sourceUrl: urlRef.current, anchor } });
+  /** The recipe in a text, as the server reads it. */
+  const reader = (body: string, sourceUrl: string) => (loadText ? loadText(body) : importFromText({ data: { text: body, sourceUrl } }));
 
   const fetchFoods = loadFoods ?? (() => listFoods({ data: {} }));
 
-  /** What the model says the recipe is, or null when it could not say: Check then opens with nothing set, and a note. */
+  /** What the model says the recipe is, or null when it could not say: nothing is then set, and a note says so. */
   const describe = (recipe: ScrapedRecipe): Promise<Description | null> =>
     (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe } })).catch(() => null);
 
   /**
    * Which of the household's foods the lines the rules left are, as the model
    * says, or null when it could not say: those rows then stay as the rules read
-   * them, and Check says so. A food the answer names that this page's list
+   * them, and a note says so. A food the answer names that this page's list
    * lacks (one added since it loaded) is left out.
    */
   const settle = async (lines: { line: number; text: string }[], foods: readonly FoodRow[]): Promise<SettledLine<FoodRow>[] | null> => {
@@ -144,42 +144,33 @@ export function useRecipeSource(props: RecipeSourceProps) {
   };
 
   /**
-   * A read, whole, to Check: the model's sort and its reading of what the
-   * recipe is (`readWhole`, the connector's sequence too), then the draft, what
-   * it still asks about, and the duplicate, if any. `current` is asked after
-   * every wait, so a read left by Back or replaced by another never opens
-   * Check, moves the wait or takes Skip from the read that replaced it.
+   * A read, taken as far as the model goes before the form (`readWhole`, the
+   * connector's sequence too), then the draft and the duplicate, if any.
+   * `current` is asked after every wait, so a read left by Back or replaced by
+   * another never opens a stage, moves the wait or takes Skip from the read
+   * that replaced it.
    */
-  const toCheck = async (fetched: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras, current: () => boolean = () => true) => {
+  const toStage = async (fetched: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras, current: () => boolean = () => true) => {
     const read = await readWhole(fetched, {
       aiAvailable,
       vocabulary: { units, foods },
-      sort: reader,
+      read: (body) => reader(body, fetched.url).catch(() => null),
       // A read already left asks nothing more of the model.
       describe: (recipe) => (current() ? describe(recipe) : Promise.resolve(null)),
+      settle: (lines) => (current() ? settle(lines, foods) : Promise.resolve(null)),
       onStep: (phase, found) => {
-        if (current()) setProgress((now) => now && { ...now, phase, found: previewOf(found) });
+        if (current()) setProgress((now) => now && { ...now, phase, stub: now.stub || phase === "read", found: previewOf(found) });
       },
       wait: (step) => (current() ? skippableStep(step) : Promise.resolve(null)),
     });
     if (!current()) return;
     const found = read.imported;
-    // An upload's wait has no recipe card to fill in.
-    setProgress((now) => now && { ...now, phase: "match", found: extras.rows ? now.found : previewOf(found) });
-    let rows = extras.rows ?? reviewRows(review.ingredientLines(found.recipe), { units, foods });
-    let settleNote: string | null = null;
-    // An export named its own foods; a page's lines the rules tied to none go to the model.
-    const unmatched = aiAvailable && extras.rows === undefined ? linesToSettle(rows) : [];
-    if (unmatched.length > 0) {
-      // Null twice over: Skip ended the wait (nothing to say), or the model could not answer (the note).
-      const settled = await skippableStep(settle(unmatched, foods).then((answer) => ({ answer })));
-      if (!current()) return;
-      if (settled?.answer === null) settleNote = SETTLE_NOTE;
-      else if (settled) rows = settleRows(rows, settled.answer);
-    }
     const check = await checkFromRead({
       imported: found,
-      rows,
+      rows: extras.rows ?? read.rows,
+      settled: read.settled,
+      foods,
+      unasked: aiAvailable,
       rowSteps: extras.rowSteps ?? null,
       subRecipes: extras.subRecipes ?? [],
       tags,
@@ -187,7 +178,8 @@ export function useRecipeSource(props: RecipeSourceProps) {
       linkSubRecipeFood,
     });
     if (!current()) return;
-    const notes = [read.sortNote ?? (found.from === "stub" ? STUB_NOTE : null), read.describeNote, settleNote].filter((line): line is string => line !== null);
+    // A page with no recipe on it gave a title and a picture and nothing else.
+    const notes = found.from === "stub" ? [STUB_NOTE] : read.notes;
     const lookup = extras.by === "url" ? findDuplicate?.(found.url) : findDuplicateByName?.(found.recipe.name);
     const duplicate = (await lookup) ?? null;
     if (!current()) return;
@@ -196,7 +188,6 @@ export function useRecipeSource(props: RecipeSourceProps) {
       ...check,
       ...(sourceText.trim() !== "" && { sourceText }),
       imageUrl: found.recipe.image,
-      // A page with no recipe on it gave a title and a picture and nothing else: Check says so.
       note: notes.length > 0 ? notes.join(" ") : null,
       duplicate: duplicate === null ? null : { ...duplicate, by: extras.by },
     });
@@ -236,18 +227,18 @@ export function useRecipeSource(props: RecipeSourceProps) {
     }
   };
 
-  /** A page read whole before Check opens: the rules' result, then `toCheck`'s sort and description, each of which Skip may end. */
+  /** A page read whole before Check opens: the rules' result, then `toStage`'s questions, which Skip may end. */
   const readPageAt = async (address: string, fetchPage: () => Promise<ImportedRecipe>) => {
     setUrl(address);
     urlRef.current = address;
     await guarded("page", async (current) => {
       const [fetched, foods] = await Promise.all([fetchPage(), fetchFoods()]);
       if (!current()) return;
-      await toCheck(fetched, foods, { by: "url" }, current);
+      await toStage(fetched, foods, { by: "url" }, current);
     });
   };
 
-  /** End the model's step in flight: Check opens on the rules' reading, or with nothing worked out (and its note). */
+  /** End the model's step in flight: what it had not answered is left to the household, with a note. */
   const skip = () => skipWait.current?.();
 
   // A shared address is read as soon as the stage mounts: the share already
@@ -261,9 +252,8 @@ export function useRecipeSource(props: RecipeSourceProps) {
   });
 
   /**
-   * Pasted text: a page's HTML is read by the rules and then sorted as a
-   * fetched page is, plain text is read by the model, and either way it opens
-   * on Check. A failed read is shown here and nothing
+   * Pasted text: a page's HTML is read by the rules, as a fetched page is,
+   * and plain text by the model. A failed read is shown here and nothing
    * is written.
    */
   const readText = async () => {
@@ -275,6 +265,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
         draft: { ...emptyDraft(), sourceUrl: pasteFrom },
         imageUrl: null,
         pending: {},
+        facts: { knownFoods: new Set(), matched: {} },
         note: PASTE_NOTE,
         duplicate: null,
         pastedText: text.trim(),
@@ -283,17 +274,17 @@ export function useRecipeSource(props: RecipeSourceProps) {
       return;
     }
     await guarded("text", async (current) => {
-      const [found, foods] = await Promise.all([loadText ? loadText(text) : importFromText({ data: { text, sourceUrl: pasteFrom ?? "" } }), fetchFoods()]);
+      const [found, foods] = await Promise.all([reader(text, pasteFrom ?? ""), fetchFoods()]);
       if (!current()) return;
       // Prose pasted is itself what was read; a page's markup is shown as its readable text, as an address's is.
-      await toCheck(found, foods, { by: "name", sourceText: looksLikeHtml(text.trim()) ? found.pageText : text.trim() }, current);
+      await toStage(found, foods, { by: "name", sourceText: looksLikeHtml(text.trim()) ? found.pageText : text.trim() }, current);
     });
   };
 
   /** One recipe out of an upload, to Check as the export states it. */
   const chooseUploaded = async (recipe: FileRecipe, foods: readonly FoodRow[]) => {
     const reviewed = reviewOfUpload(recipe, units, foods);
-    await toCheck(reviewed.imported, foods, { rows: reviewed.rows, rowSteps: reviewed.rowSteps, subRecipes: reviewed.subRecipeNames, by: "name" });
+    await toStage(reviewed.imported, foods, { rows: reviewed.rows, rowSteps: reviewed.rowSteps, subRecipes: reviewed.subRecipeNames, by: "name" });
   };
 
   const readFile = async () => {

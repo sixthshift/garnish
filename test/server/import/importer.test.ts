@@ -127,7 +127,7 @@ test("a pasted page whose recipe card placed everything is not sent to the model
     kind: "text",
     text: `<html><head><script type="application/ld+json">${JSON.stringify(node)}</script></head><body>${card}</body></html>`,
   });
-  expect(result.partsFromPage).toBe("complete");
+  expect(result.stepsToPlace).toBeUndefined();
   expect(result.recipe.parts.map((part) => part.name)).toEqual(["Dough"]);
   expect(ai.calls).toEqual([]);
 });

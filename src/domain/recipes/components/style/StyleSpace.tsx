@@ -11,7 +11,7 @@ import type { RestyledRecipe } from "../../restyle";
 import { RecipeVersion, StyleCompare } from "./StyleCompare";
 import { StyleWait } from "./StyleWait";
 import { type Choice, type StyleAnswer, type StyleSource, unfinishedLine } from "./styleSession";
-import { useStyleSpace } from "./useStyleSpace";
+import { type StyleChoices, useStyleSpace } from "./useStyleSpace";
 
 export type StyleSpaceProps = {
   /** The recipe as it stands: a saved one, or an import before it is saved. */
@@ -31,8 +31,13 @@ export type StyleSpaceProps = {
   currentLabel?: string;
   /** The buttons before Save: Back, Cancel. */
   secondary?: ReactNode;
-  /** While the rewrite runs, a way past it: an import's "Skip, save as written". */
+  /** While the rewrite runs, a way past it, to the recipe as written: an import's "Skip, keep the author's words". */
   skipLabel?: string;
+  /** What is shown above the versions once the run is over: what an import decided by itself. */
+  above?: ReactNode;
+  /** The edits and the choice made here before, and where to tell them, for a space that is left and come back to. */
+  resume?: StyleChoices;
+  onChoices?: (choices: StyleChoices) => void;
 };
 
 /** "Saving this drops “if the sauce is sour” and adds “until fragrant”." — what the check over what is saved found, as one sentence. Pure. */
@@ -57,8 +62,8 @@ export function saveWarning(check: {
  * naming the one it keeps. Shared by the import, where
  * it comes before Save, and a saved recipe's Style page.
  */
-export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As written", secondary, skipLabel }: StyleSpaceProps) {
-  const style = useStyleSpace({ recipe, run });
+export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As written", secondary, skipLabel, above, resume, onChoices }: StyleSpaceProps) {
+  const style = useStyleSpace({ recipe, run, resume, onChoices });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { author, rewrite, lines, check, running } = style;
@@ -92,7 +97,7 @@ export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As
           steps={author.parts.reduce((total, part) => total + part.steps.length, 0)}
           actions={
             skipLabel !== undefined && (
-              <Button type="button" variant="ghost" intent="neutral" size="sm" disabled={saving} onClick={() => void save(null)}>
+              <Button type="button" variant="ghost" intent="neutral" size="sm" onClick={style.skip}>
                 {skipLabel}
               </Button>
             )
@@ -100,6 +105,7 @@ export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As
         />
       ) : (
         <>
+          {above}
           {rewrite !== null && (
             <p className="text-sm" aria-live="polite" data-testid="style-status">
               {style.changed ? "Choose the version to save." : "The house style changes nothing here."}

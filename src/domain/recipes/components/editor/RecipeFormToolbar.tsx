@@ -41,7 +41,7 @@ export function RecipeFormCancel({ existing, disabled }: RecipeFormCancelProps) 
 export type RecipeFormToolbarProps = {
   title: string;
   existing: boolean;
-  /** The save button's text: "Create recipe", "Save changes", or the import's "Continue to Style". */
+  /** The save button's text: "Create recipe", "Save changes", or an import's "Done". */
   label: string;
   saving: boolean;
   online: boolean;

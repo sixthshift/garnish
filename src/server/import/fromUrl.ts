@@ -1,11 +1,9 @@
 // A web page read and saved with nobody to review it: what the MCP connector's import_recipe does. The same sequence as the import screen up to Check, then the save a
-// whole-library import makes: the rules' reading, the steps a page's groups place, the model's sort,
-// its reading of what the recipe is and its matching of the lines the rules tied to no food, when one
-// is configured, every row's proposal taken.
+// whole-library import makes: the rules' reading, the steps a page's groups place, and, when a model is
+// configured, its reading of what the recipe is and its matching of the lines the rules tied to no food.
 
 import tags from "../../db/models/tag/repo";
-import { ImportError, type ImportedRecipe, type Importer, linesToSettle, readWhole, review, SETTLE_NOTE, settleRows } from "../../domain/recipes/import";
-import { reviewRows } from "../../domain/recipes/ingredient";
+import { ImportError, type ImportedRecipe, type Importer, readWhole } from "../../domain/recipes/import";
 import { noFacets } from "../../domain/recipes/recipe";
 import { currentVocabulary, fromSameAddress, type HereAlready, keepImage, type SaveReport, saveRead } from "./save";
 
@@ -13,9 +11,9 @@ import { currentVocabulary, fromSameAddress, type HereAlready, keepImage, type S
 export type UrlImport =
   | (SaveReport & {
       status: "imported";
-      /** `schema`: the page's own recipe data; `ai`: the model's reading, checked against it. */
+      /** `schema`: the page's own recipe data; `ai`: the model's reading of a page that had none. */
       readBy: ImportedRecipe["from"];
-      /** A sort, or a reading of what it is, that the model could not make, said plainly; null when there was none to make or it landed. */
+      /** What the model could not answer, said plainly; null when it answered everything or was not asked. */
       note: string | null;
       imageKept: boolean;
     })
@@ -40,8 +38,9 @@ export async function importFromUrl(url: string, deps: { importer: Importer; mod
   const read = await readWhole(fetched, {
     aiAvailable: deps.modelAvailable,
     vocabulary,
-    sort: (text, anchor) => deps.importer.import({ kind: "text", text, sourceUrl: fetched.url, anchor: anchor ?? null }),
+    read: (text) => deps.importer.import({ kind: "text", text, sourceUrl: fetched.url }).catch(() => null),
     describe: (recipe) => deps.importer.describe(recipe, known).catch(() => null),
+    settle: (lines) => deps.importer.settle(lines, vocabulary.foods).catch(() => null),
   });
   const found = read.imported;
   // A stub the model could not turn into a recipe is still only a title and a picture.
@@ -49,21 +48,9 @@ export async function importFromUrl(url: string, deps: { importer: Importer; mod
   if (found.recipe.parts.every((part) => part.ingredients.length === 0 && part.steps.length === 0))
     throw new ImportError("failed", "The page's recipe has no ingredients or steps.");
   const description = read.description;
-  let rows = reviewRows(review.ingredientLines(found.recipe), vocabulary);
-  let settleNote: string | null = null;
-  if (deps.modelAvailable) {
-    // The lines the rules tied to no food go to the model first; one it could not settle is left to `saveRead`'s own rule.
-    try {
-      rows = settleRows(rows, await deps.importer.settle(linesToSettle(rows), vocabulary.foods));
-    } catch {
-      settleNote = SETTLE_NOTE;
-    }
-  }
-  const notes = [read.sortNote, read.describeNote, settleNote].filter((line): line is string => line !== null);
-
   // With no model nothing is guessed: every layer and the tags are the household's to set.
   const scraped = { ...found.recipe, facets: description?.facets ?? noFacets(), tags: description?.tags ?? [] };
-  const saved = saveRead({ scraped, sourceUrl: found.url, rows, ownTags: false }, vocabulary);
+  const saved = saveRead({ scraped, sourceUrl: found.url, rows: read.rows, ownTags: false }, vocabulary);
   const imageKept = await keepImage(saved.recipe.id, found.recipe.image);
-  return { status: "imported", ...saved, readBy: found.from, note: notes.length > 0 ? notes.join(" ") : null, imageKept };
+  return { status: "imported", ...saved, readBy: found.from, note: read.notes.length > 0 ? read.notes.join(" ") : null, imageKept };
 }

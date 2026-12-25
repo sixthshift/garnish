@@ -8,7 +8,7 @@
 import { describe, expect, test, vi } from "vitest";
 import cooking from "../../../src/db/models/cooking/repo";
 import recipes from "../../../src/db/models/recipe/repo";
-import { DESCRIBE_NOTE, Importer, readWhole, SORT_NOTE } from "../../../src/domain/recipes/import";
+import { DESCRIBE_NOTE, Importer, readWhole, SETTLE_NOTE } from "../../../src/domain/recipes/import";
 import { recipeInputSchema } from "../../../src/domain/recipes/recipe";
 import { type AiClient, AiError, type AiFailure } from "../../../src/server/ai/client";
 import { runAssistant, runSuggestions } from "../../../src/server/ai/cooking";
@@ -59,20 +59,20 @@ const step = {
 const stylable = { parts: [{ name: "", ingredients: [], steps: [step] }] };
 
 describe.each(failing)("with $name", ({ kind, ai }) => {
-  test("the import keeps the rules' reading, and Check says the sort and the description did not land", async () => {
+  test("the import keeps the rules' reading, and says the dish and its foods could not be worked out", async () => {
     const client = ai();
     const importer = new Importer({ fetchPage: () => Promise.reject(new Error("unused")), model: createModelPort(client) });
     const found = await importer.import({ kind: "page", html: PAGE, url: "https://example.test/rice" });
     const read = await readWhole(found, {
       aiAvailable: true,
       vocabulary: { units: [], foods: [] },
-      sort: (text, anchor) => importer.import({ kind: "text", text, sourceUrl: found.url, anchor: anchor ?? null }),
+      read: (text) => importer.import({ kind: "text", text }).catch(() => null),
       describe: (recipe) => importer.describe(recipe, []).catch(() => null),
+      settle: (lines) => importer.settle(lines, []).catch(() => null),
     });
     expect(read.imported.from).toBe("schema");
     expect(read.imported.recipe.parts.flatMap((part) => part.ingredients)).toEqual(["2 tbsp soy sauce", "500 g cooked rice"]);
-    expect(read.sortNote).toBe(SORT_NOTE);
-    expect(read.describeNote).toBe(DESCRIBE_NOTE);
+    expect(read.notes).toEqual([DESCRIBE_NOTE, SETTLE_NOTE]);
     // The model's failure, as the paste screen shows it when there is no rules' reading to fall back on.
     await expect(importer.import({ kind: "text", text: "Fried rice\n2 tbsp soy sauce\nFry it." })).rejects.toMatchObject({ kind });
   });

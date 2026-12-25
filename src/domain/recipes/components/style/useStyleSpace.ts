@@ -22,48 +22,60 @@ export type UseStyleSpaceOptions = {
   recipe: StyleSource;
   /** One restyle over that recipe. */
   run: () => Promise<StyleAnswer>;
+  /** What was edited and chosen here before, over the same answer: the space opens on it. */
+  resume?: StyleChoices;
+  /** Told what is edited and chosen, for a return to it. */
+  onChoices?: (choices: StyleChoices) => void;
 };
 
-export function useStyleSpace({ recipe, run }: UseStyleSpaceOptions) {
+/** What the household did to the rewrite: the steps it edited, and which version it is keeping. */
+export type StyleChoices = { edits: StepEdits; chosen: Choice };
+
+export function useStyleSpace({ recipe, run, resume, onChoices }: UseStyleSpaceOptions) {
   const [answer, setAnswer] = useState<StyleAnswer | null>(null);
   // Always from the rewrite: what the check found is shown with it for the household to weigh, and never quietly puts the
   // recipe as written in its place.
-  const [chosen, setChosen] = useState<Choice>("rewrite");
-  const [edits, setEdits] = useState<StepEdits>({});
+  const [chosen, setChosen] = useState<Choice>(resume?.chosen ?? "rewrite");
+  const [edits, setEdits] = useState<StepEdits>(resume?.edits ?? {});
   const [running, setRunning] = useState(true);
   /** When the run began, for the wait's count. */
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
-  const live = useRef(true);
+  // The run whose answer is wanted: one skipped, left or replaced lands on nothing.
+  const wanted = useRef(0);
 
-  const start = async () => {
+  const start = async (first = false) => {
+    const mine = ++wanted.current;
     setRunning(true);
     setStartedAt(Date.now());
     setError(null);
     setEditing(null);
     try {
       const next = await run();
-      if (!live.current) return;
+      if (mine !== wanted.current) return;
       setAnswer(next);
+      if (first) return;
       setChosen("rewrite");
       setEdits({});
     } catch (cause) {
-      if (live.current) setError(messageFrom(cause));
+      if (mine === wanted.current) setError(messageFrom(cause));
     } finally {
-      if (live.current) setRunning(false);
+      if (mine === wanted.current) setRunning(false);
     }
   };
 
   // The run starts on arrival: the space is where the rewrite is looked at, so there is nothing to press first.
   // biome-ignore lint/correctness/useExhaustiveDependencies: arriving is the trigger; the run is fixed for the life of the space.
   useEffect(() => {
-    live.current = true;
-    void start();
+    void start(true);
     return () => {
-      live.current = false;
+      wanted.current += 1;
     };
   }, []);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: told of a change to the choices, whatever the listener is.
+  useEffect(() => onChoices?.({ edits, chosen }), [edits, chosen]);
 
   const author = useMemo(() => asWritten(recipe), [recipe]);
   const lines = useMemo(() => linesOf(recipe.parts), [recipe]);
@@ -97,5 +109,10 @@ export function useStyleSpace({ recipe, run }: UseStyleSpaceOptions) {
     choose: setChosen,
     editStep: (key: string, step: RestyledStep) => setEdits((current) => ({ ...current, [key]: step })),
     runAgain: () => void start(),
+    /** Stop waiting: the recipe as written is shown, and an answer that lands later changes nothing. */
+    skip: () => {
+      wanted.current += 1;
+      setRunning(false);
+    },
   };
 }

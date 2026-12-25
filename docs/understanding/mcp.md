@@ -76,7 +76,7 @@ If a refresh token that was already replaced turns up again, Garnish allows it f
 
 1. When it connected, the assistant received Garnish's instructions. They tell it to look for a recipe the household already has, and to bring a page in with `import_recipe` rather than retyping it.
 2. It calls `import_recipe` with the address.
-3. Garnish imports the page as the import screen does. It reads the page's recipe data, sorts it into parts and says what kind of dish it is with Garnish's own model, if one is chosen, and matches ingredients to the household's foods. With nobody there to answer the import screen's questions, it never makes a unit, and makes a food only for a line it read plainly. Any other line is kept as its own text. [Importing a recipe](import.md#an-assistant-through-the-mcp-connector) explains the reading.
+3. Garnish imports the page as the import screen does. It reads the page's recipe data and matches ingredients to the household's foods. Garnish's own model, if one is chosen, says what kind of dish it is and names the food in the lines the rules couldn't match. With nobody there to review it, it never makes a unit, and makes a food only where the model named one in the line's own words or the line reads plainly. Any other line is kept as its own text. [Importing a recipe](import.md#an-assistant-through-the-mcp-connector) explains the reading.
 4. The answer goes back to the assistant, which tells you what happened.
 
 The answer ends one of four ways:

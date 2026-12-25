@@ -32,7 +32,7 @@ export function scrapedFromStub(stub: { name: string; description: string; image
  * read from its JSON-LD or, failing that, its microdata; else an OpenGraph
  * stub, else null. Microdata is the same vocabulary as JSON-LD in attributes
  * instead of a script, so a recipe found either way is `from: "schema"` and
- * anchors the model's read the same. Pure — the fetch is the caller's, and it
+ * is read the same. Pure — the fetch is the caller's, and it
  * does not matter whether the caller fetched the page or was handed it as a
  * paste: view-source-and-paste gets exactly what a successful fetch
  * would have got — the same rungs, the same `pageText` for the model to read,
@@ -56,7 +56,7 @@ export function extractRecipe(html: string, url: string): ImportedRecipe | null 
     // A recipe card's ingredient groups, which the JSON-LD has nowhere to say.
     const grouped = withIngredientGroups(recipe, ingredientGroups(html) ?? []);
     if (grouped === null) return { from: "schema", url, recipe, pageText };
-    return { from: "schema", url, recipe: grouped.recipe, pageText, partsFromPage: grouped.complete ? "complete" : "ingredients" };
+    return { from: "schema", url, recipe: grouped.recipe, pageText, ...(!grouped.complete && { stepsToPlace: true as const }) };
   }
   const stub = openGraphStub(html);
   return stub === null ? null : { from: "stub", url, recipe: scrapedFromStub(stub), pageText };

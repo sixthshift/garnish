@@ -63,6 +63,8 @@ export type ImportDraftOptions = {
   linked?: ReadonlyMap<string, FoodRow>;
   notes?: readonly { title: string; text: string }[];
   rating?: number | null;
+  /** Nobody is asked line by line: a word read as a unit the library lacks ("large") stays in the note of a line whose food is known, where Check would hold the line as text and ask. */
+  keepUnitWords?: boolean;
 };
 
 /**
@@ -70,11 +72,12 @@ export type ImportDraftOptions = {
  * settled goes in linked, with a placeholder for a food or unit an export
  * names and the library lacks; a row the parse left undecided (a food or a
  * unit named and not found) goes in as its raw text and is listed under its
- * draft id, so Check can offer Add, Pick or Text. Pure apart from the ids.
+ * draft id, so Check can offer Add, Pick or Text. `rowIds` is each row's draft
+ * id, in the rows' order. Pure apart from the ids.
  */
-export function importDraft(options: ImportDraftOptions): { draft: RecipeDraft; pending: PendingLines } {
-  const { scraped, sourceUrl, rows, knownTags = [], rowSteps = null, linked, notes, rating } = options;
-  const undecided = rows.map((row) => rowStatus(row) === "review");
+export function importDraft(options: ImportDraftOptions): { draft: RecipeDraft; pending: PendingLines; rowIds: string[] } {
+  const { scraped, sourceUrl, rows, knownTags = [], rowSteps = null, linked, notes, rating, keepUnitWords = false } = options;
+  const undecided = rows.map((row) => rowStatus(row) === "review" && !(keepUnitWords && row.food.kind !== "none"));
   const made = placeholders(
     rows.filter((_, index) => !undecided[index]),
     linked
@@ -98,7 +101,7 @@ export function importDraft(options: ImportDraftOptions): { draft: RecipeDraft; 
     const id = ids[index];
     if (undecided[index] && id) pending[id] = row;
   });
-  return { draft, pending };
+  return { draft, pending, rowIds: ids };
 }
 
 /** What Check says a pending line names: the food the library lacks, or the unit when the food matched. Pure. */

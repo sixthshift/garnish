@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ingredientLines, tidyPartName } from "../../../../src/domain/recipes/import/scraped/parts";
-import { AnchorSchema, hasContent, normaliseScraped, ScrapedRecipeSchema } from "../../../../src/domain/recipes/import/scraped/schema";
+import { hasContent, normaliseScraped, ReadRecipeSchema, ScrapedRecipeSchema } from "../../../../src/domain/recipes/import/scraped/schema";
 import {
   durationToMinutes,
   firstImage,
@@ -371,7 +371,7 @@ describe("ScrapedRecipeSchema and normaliseScraped (M34.5)", () => {
       facets: { ...noFacets(), diet: ["vegetarian"] },
       parts: [{ name: "", ingredients: ["125 g butter"], steps: ["Mix."] }],
     };
-    expect(normaliseScraped(AnchorSchema.parse(full))).toEqual(full);
+    expect(normaliseScraped(ReadRecipeSchema.parse(full))).toEqual(full);
   });
 
   test("only the name is required; what is left out comes back empty", () => {

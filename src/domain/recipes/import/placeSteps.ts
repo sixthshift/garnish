@@ -31,30 +31,28 @@ function says(text: string, phrase: string): boolean {
 
 /**
  * The recipe with each main-body step moved to the part whose ingredients it
- * names most, and whether every step found a home. A step that names one
+ * names most. A step that names one
  * part itself ("Combine the ingredients for the Cajun seasoning") goes there
  * whatever foods it names. A step naming no
  * ingredient follows the step before it (a "bake for 20 minutes" goes where
  * the bake went); one before any placed step stays in the main body, where
- * the method opens. A step naming two parts' ingredients equally stays put,
- * and the read is then not settled. Only a recipe whose steps are all in the
- * main body is placed; anything else is returned as it was, unsettled. Pure.
+ * the method opens. A step naming two parts' ingredients equally follows too.
+ * Only a recipe whose steps are all in the main body is placed; anything else
+ * is returned as it was. Pure.
  */
 export function placeSteps<U extends UnitCandidate, F extends FoodCandidate>(
   recipe: ScrapedRecipe,
   vocabulary: { units: readonly U[]; foods: readonly F[] }
-): { recipe: ScrapedRecipe; settled: boolean } {
+): ScrapedRecipe {
   const main = recipe.parts.find((part) => part.name === "");
   const named = recipe.parts.filter((part) => part.name !== "");
-  const unchanged = { recipe, settled: false };
-  if (main === undefined || main.steps.length === 0 || named.length === 0 || named.some((part) => part.steps.length > 0)) return unchanged;
+  if (main === undefined || main.steps.length === 0 || named.length === 0 || named.some((part) => part.steps.length > 0)) return recipe;
 
   // Each part's lines as rows with the library's foods, for the matcher.
   const rows = recipe.parts.map((part) => part.ingredients.map((line) => ({ food: parseIngredient(line, vocabulary).food })));
   const placed: string[][] = recipe.parts.map(() => []);
   const mainIndex = recipe.parts.indexOf(main);
   let previous = mainIndex;
-  let settled = true;
   let moved = 0;
 
   const names = recipe.parts.map((part) => (part.name === "" ? "" : spoken(part.name)));
@@ -70,17 +68,15 @@ export function placeSteps<U extends UnitCandidate, F extends FoodCandidate>(
     const counts = rows.map((partRows) => ingredientsInStep(step, partRows).length);
     const best = Math.max(...counts);
     const leaders = counts.flatMap((count, index) => (count === best ? [index] : []));
-    let home = previous;
-    if (best > 0 && leaders.length === 1) home = leaders[0]!;
-    else if (best > 0) settled = false;
+    const home = best > 0 && leaders.length === 1 ? leaders[0]! : previous;
     placed[home]!.push(step);
     if (home !== mainIndex) moved += 1;
     previous = home;
   }
 
-  if (moved === 0) return unchanged;
+  if (moved === 0) return recipe;
   const parts: ScrapedPart[] = recipe.parts
     .map((part, index) => ({ ...part, steps: placed[index]! }))
     .filter((part) => part.name !== "" || part.ingredients.length > 0 || part.steps.length > 0);
-  return { recipe: { ...recipe, parts }, settled };
+  return { ...recipe, parts };
 }

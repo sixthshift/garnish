@@ -1,15 +1,12 @@
-// See docs/design/import.md for what a model may change and what must survive a failed sort.
-import type { z } from "zod";
+// See docs/design/import.md for what a model may decide about an import and what holds its answers.
 import type { FoodCandidate } from "../ingredient";
-import { checkAgainstAnchor } from "./check";
 import { DESCRIBE_TIMEOUT_MS, type Description, describeFits, describeJsonSchema, describePrompt, parseDescription } from "./describe";
 import { ImportError } from "./errors";
 import { extractRecipe } from "./extract";
 import { houseLines } from "./houseLines";
-import { aiPrompt, anchorJson, MAX_AI_TEXT, parseAiAnswer, SCRAPED_JSON_SCHEMA } from "./model";
+import { MAX_AI_TEXT, parseAiAnswer, readPrompt, SCRAPED_JSON_SCHEMA } from "./model";
 import { looksLikeHtml, readableText } from "./page/text";
 import type { ImportedRecipe } from "./result";
-import { type AnchorSchema, normaliseScraped } from "./scraped/schema";
 import type { ScrapedRecipe } from "./scraped/types";
 import { parseSettlement, SETTLE_JSON_SCHEMA, SETTLE_TIMEOUT_MS, type SettledLine, settleFits, settlePrompt } from "./settle";
 import type { ImportFile } from "./sources/file";
@@ -52,9 +49,6 @@ export type Ports = {
 /** One question for the model: the prompt, the shape the answer must take, and how long to wait. */
 export type ModelRequest = { prompt: string; schema: object; schemaName: string; timeoutMs: number };
 
-/** An anchor as a caller may hold it: the rules' result, or the same shape freshly validated at a boundary. Normalised inside. */
-export type AnchorInput = z.output<typeof AnchorSchema>;
-
 /** What a caller has. The importer chooses what to do with it. */
 export type Source =
   | { kind: "url"; url: string }
@@ -63,8 +57,6 @@ export type Source =
       text: string;
       /** The address the text came from, when it came from one; becomes the recipe's `sourceUrl`. */
       sourceUrl?: string;
-      /** The rules' own reading of the same page, when there was one: the lines the model may only sort, never change. */
-      anchor?: AnchorInput | null;
     }
   | {
       kind: "page";
@@ -91,8 +83,8 @@ export class Importer {
 
   /** A recipe out of a web page: the rules' result, with the page's text for a later read. */
   import(source: { kind: "url"; url: string }): Promise<ImportedRecipe>;
-  /** A recipe out of text: a page's source read by the rules, else the model's read, anchored when the rules already read the page. */
-  import(source: { kind: "text"; text: string; sourceUrl?: string; anchor?: AnchorInput | null }): Promise<ImportedRecipe>;
+  /** A recipe out of text: a page's source read by the rules, else the model's read. */
+  import(source: { kind: "text"; text: string; sourceUrl?: string }): Promise<ImportedRecipe>;
   /** A recipe out of a page the reader's browser already has: the rules' result, exactly as a fetch of it would give. */
   import(source: { kind: "page"; html: string; url: string }): Promise<ImportedRecipe>;
   /** The recipes in another app's export file. Many, because a backup holds a collection; the review picks one. */
@@ -102,9 +94,7 @@ export class Importer {
       case "url":
         return inHouseTerms(await this.fromUrl(source.url));
       case "text":
-        return inHouseTerms(
-          await this.read(source.text, { sourceUrl: source.sourceUrl ?? "", anchor: source.anchor == null ? null : normaliseScraped(source.anchor) })
-        );
+        return inHouseTerms(await this.read(source.text, source.sourceUrl ?? ""));
       case "page":
         return inHouseTerms(this.fromPage(source.html, source.url));
       case "file":
@@ -243,26 +233,19 @@ export class Importer {
    * Text in, a recipe out. Prose goes straight to the model. A paste that is a
    * page's source takes the rules alone, through the very same `extractRecipe`
    * a fetched page goes through, so someone who got past a bot wall by copying
-   * view-source lands on exactly the result the fetch would have given; the
-   * caller then sorts it as it sorts a page (`readWhole`). Markup the rules
-   * could make nothing of still gets the model's fair go, over its readable
-   * text. An `anchor` means the caller already ran the rules over this page and
-   * is handing back its text for the sort.
+   * view-source lands on exactly the result the fetch would have given. Markup
+   * the rules could make nothing of still gets the model's fair go, over its
+   * readable text.
    */
-  private async read(text: string, options: { sourceUrl: string; anchor: ScrapedRecipe | null }): Promise<ImportedRecipe> {
-    const { sourceUrl, anchor } = options;
+  private async read(text: string, sourceUrl: string): Promise<ImportedRecipe> {
     const body = text.trim();
     if (body === "") throw new ImportError("failed", "Paste the recipe first.");
-
-    if (anchor === null && looksLikeHtml(body)) {
-      const found = extractRecipe(body, sourceUrl);
-      if (found !== null) return found;
-      // That text is the page as read, so Check can show it beside what the model made of it.
-      const readable = readableText(body);
-      return await this.modelRead(readable, { sourceUrl, anchor: null, pageText: readable });
-    }
-
-    return await this.modelRead(body, { sourceUrl, anchor, pageText: "" });
+    if (!looksLikeHtml(body)) return await this.modelRead(body, sourceUrl, "");
+    const found = extractRecipe(body, sourceUrl);
+    if (found !== null) return found;
+    // That text is the page as read, so Check can show it beside what the model made of it.
+    const readable = readableText(body);
+    return await this.modelRead(readable, sourceUrl, readable);
   }
 
   /** One question put to the model port: its answer's content, or an `ImportError` (a failure the port did not name is `failed`). */
@@ -275,41 +258,19 @@ export class Importer {
     }
   }
 
-  /**
-   * One prompt, one answer, and — when the read was anchored — the check over
-   * it. The same whether the text came from a paste, a page's readable text,
-   * or the review handing back the text it already had.
-   */
-  private async modelRead(text: string, options: { sourceUrl: string; anchor: ScrapedRecipe | null; pageText: string }): Promise<ImportedRecipe> {
-    const { sourceUrl, anchor, pageText } = options;
-    // The cap is on what the request carries, not on the paste alone: an
-    // anchored read sends the page's text and the page's JSON-LD together, and
-    // it is the pair of them the model has to fit in.
-    if (text.length + (anchor === null ? 0 : anchorJson(anchor).length) > MAX_AI_TEXT) {
-      throw new ImportError("failed", "That is too much text to read in one go. Paste one recipe at a time.");
-    }
-
-    const content = await this.ask({ prompt: aiPrompt({ text, anchor }), schema: SCRAPED_JSON_SCHEMA, schemaName: "recipe", timeoutMs: READ_TIMEOUT_MS });
-    const answer = parseAiAnswer(content);
-    if (anchor === null) return { from: "ai", url: sourceUrl, recipe: answer, pageText };
-
-    // The anchored read is the model sorting known lines into parts, so
-    // the only question left is whether it did anything else. It did: the
-    // structure goes and the page's own content stays, as `from: "schema"`, with
-    // the answer kept under `rejected` so the review can still offer it.
-    const check = checkAgainstAnchor(answer, anchor);
-    if (check.ok) return { from: "ai", url: sourceUrl, recipe: answer, pageText, check };
-    return { from: "schema", url: sourceUrl, recipe: anchor, pageText, check, rejected: answer };
+  /** The recipe in a text, as the model reads it: a paste, or a page's readable text. There is nothing to check it against but its shape. */
+  private async modelRead(text: string, sourceUrl: string, pageText: string): Promise<ImportedRecipe> {
+    if (text.length > MAX_AI_TEXT) throw new ImportError("failed", "That is too much text to read in one go. Paste one recipe at a time.");
+    const content = await this.ask({ prompt: readPrompt(text), schema: SCRAPED_JSON_SCHEMA, schemaName: "recipe", timeoutMs: READ_TIMEOUT_MS });
+    return { from: "ai", url: sourceUrl, recipe: parseAiAnswer(content), pageText };
   }
 }
 
 /**
  * The result with its lines in the household's terms:
  * imperial amounts without a metric twin converted and "1 egg + 1 yolk" split,
- * in the recipe and in a rejected answer alike, so Check shows what will be
- * saved. After the anchored read's check, which compares the model's answer to
- * the page and not to this.
+ * so what is reviewed is what will be saved.
  */
 function inHouseTerms(result: ImportedRecipe): ImportedRecipe {
-  return { ...result, recipe: houseLines(result.recipe), ...(result.rejected ? { rejected: houseLines(result.rejected) } : {}) };
+  return { ...result, recipe: houseLines(result.recipe) };
 }

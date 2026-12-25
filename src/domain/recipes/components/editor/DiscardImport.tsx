@@ -9,8 +9,8 @@ export const DISCARD_RECIPE = "Nothing has been saved yet. Leaving now loses the
 export const DISCARD_PASTE = "Nothing has been read yet. Leaving now loses the text you pasted.";
 
 /**
- * The one question every way out of an unsaved import asks: the Style stage's
- * Cancel, and leaving /recipes/new from Check or Style by
+ * The one question every way out of an unsaved import asks: Review's
+ * Cancel, and leaving /recipes/new from Check or Review by
  * the browser's Back, a nav link or a reload.
  */
 export function DiscardImportDialog({

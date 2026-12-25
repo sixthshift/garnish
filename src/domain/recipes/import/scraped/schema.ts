@@ -41,11 +41,11 @@ export const ScrapedRecipeSchema = z.object({
 });
 
 /**
- * An anchor as the review hands it back: the model's shape plus any facets it
- * carried. The read is never asked for facets (its JSON Schema has no place
- * for them; `describe.ts` asks), so an accepted read keeps the anchor's.
+ * A read as a browser hands it back to be described: the model's shape plus
+ * any facets it carried. The read is never asked for facets (its JSON Schema
+ * has no place for them; `describe.ts` asks).
  */
-export const AnchorSchema = ScrapedRecipeSchema.extend({ facets: facetsSchema.optional() });
+export const ReadRecipeSchema = ScrapedRecipeSchema.extend({ facets: facetsSchema.optional() });
 
 /**
  * A parsed answer as a `ScrapedRecipe`: blank lines dropped, part names tidied
@@ -53,7 +53,7 @@ export const AnchorSchema = ScrapedRecipeSchema.extend({ facets: facetsSchema.op
  * least one part, because the main body is what every reader downstream
  * expects to find. Pure.
  */
-export function normaliseScraped(parsed: z.output<typeof AnchorSchema>): ScrapedRecipe {
+export function normaliseScraped(parsed: z.output<typeof ReadRecipeSchema>): ScrapedRecipe {
   const parts: ScrapedPart[] = tidyParts(
     parsed.parts
       .map((part) => ({

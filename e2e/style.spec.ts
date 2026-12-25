@@ -1,4 +1,4 @@
-// The house style with a model: a page imported through its Style stage and
+// The house style with a model: a page imported through its Review and
 // saved as a form, the recipe page drawing it, and Restore bringing the
 // author's steps back. The model and the web page are this spec's own server,
 // so nothing leaves the machine and no real model is asked.
@@ -124,9 +124,8 @@ test("an import is saved in the house style, drawn as a form, and restored to th
   await open("/recipes/new");
   await page.getByRole("textbox", { name: "Import from a web page" }).fill(`${web}/loaf?name=${encodeURIComponent(name)}`);
   await page.getByRole("button", { name: "Import", exact: true }).click();
-  await page.getByRole("button", { name: "Continue" }).last().click();
 
-  // Style: the author's words in one version, the form in the other, as the recipe page will draw it.
+  // Review, the one stop before saving: the author's words in one version, the form in the other, as the recipe page will draw it.
   const house = page.getByRole("region", { name: "In your house style" });
   await expect(house.getByRole("note")).toHaveText("Start ahead: leave the dough on the bench, 12–18 hours.");
   await expect(house).toContainText("You'll need: a Dutch oven");
@@ -134,10 +133,15 @@ test("an import is saved in the house style, drawn as a form, and restored to th
   await expect(house.getByRole("region", { name: "Keeping" })).toContainText("Keeps for 3 days.");
   await expect(house).not.toContainText("to check");
   await expect(page.getByRole("region", { name: "As written" })).toContainText(PROVE);
-  await page.getByRole("button", { name: "Save in house style" }).click();
+  // To the editor for the name and back: the form is still there.
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${name} loaf`);
+  await page.getByRole("button", { name: "Done", exact: true }).first().click();
+  await expect(house).toContainText("You'll need: a Dutch oven");
+  await page.getByRole("button", { name: "Save recipe" }).click();
 
   // The recipe page draws the same form.
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: `${name} loaf` })).toBeVisible();
   await page.getByRole("tab", { name: /^Method/ }).click();
   await expect(page.getByRole("note")).toContainText("Start ahead: leave the dough on the bench, 12–18 hours.");
   await expect(page.getByText("Be careful, the pot is very hot.")).toBeVisible();
@@ -150,7 +154,7 @@ test("an import is saved in the house style, drawn as a form, and restored to th
   await page.getByRole("button", { name: "Restore original steps" }).click();
   await page.getByRole("button", { name: "Restore", exact: true }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: `${name} loaf` })).toBeVisible();
   await page.getByRole("tab", { name: /^Method/ }).click();
   await expect(page.getByText(PROVE)).toBeVisible();
   await expect(page.getByText(BAKE)).toBeVisible();

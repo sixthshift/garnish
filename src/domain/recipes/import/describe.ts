@@ -32,7 +32,7 @@ export function describeFits(recipe: ScrapedRecipe, knownTags: readonly string[]
   return describedRecipe(recipe).length + knownTags.join(", ").length <= MAX_AI_TEXT;
 }
 
-/** The line Check shows when the model could not say what the recipe is. */
+/** The line Review shows when the model could not say what the recipe is. */
 export const DESCRIBE_NOTE = "Couldn't work out its course, cuisine and tags. Set them yourself.";
 
 /**

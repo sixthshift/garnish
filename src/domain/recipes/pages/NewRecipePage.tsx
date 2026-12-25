@@ -1,13 +1,13 @@
 import { getRouteApi } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { recipeByName, recipeBySource } from "../../../api/rpc/recipes";
 import { Page, PageHeader } from "../../../components/Page";
 import { useLayout } from "../../../lib/useLayout";
 import { DiscardImportDialog } from "../components/editor/DiscardImport";
 import { importPicture, type RecipePicture } from "../components/editor/importedImage";
 import { RecipeForm } from "../components/editor/RecipeForm";
+import { type FilledForm, ImportReview } from "../components/new/ImportReview";
 import { ImportSteps } from "../components/new/ImportSteps";
-import { ImportStyle } from "../components/new/ImportStyle";
 import type { SourceKind } from "../components/new/importSummary";
 import { RecipeSource } from "../components/new/RecipeSource";
 import type { ImportedCheck } from "../components/new/reviewFlows";
@@ -16,12 +16,20 @@ import { emptyDraft, type PendingLines, type RecipeDraft } from "../draft";
 const route = getRouteApi("/recipes/new");
 
 /**
- * An import in flight: the read as Check opens on it,
- * the draft as Check last left it, the lines Check still asks about, a picture
- * picked there, and which stage it is on. `version` remounts Check on a return
- * from Style, so the form opens on the draft as it was handed on.
+ * An import in flight: the read as it landed, the draft as the editor last
+ * left it, the lines Check still asks about, a picture picked there, and which
+ * stage it is on: `edit` is the editor, Check with no model and Review's Edit
+ * with one. `reviewed` is whether Review has been seen, so the editor's Back
+ * goes there.
  */
-type Imported = { check: ImportedCheck; draft: RecipeDraft; pending: PendingLines; picture: RecipePicture; stage: "check" | "style"; version: number };
+type Imported = {
+  check: ImportedCheck;
+  draft: RecipeDraft;
+  pending: PendingLines;
+  picture: RecipePicture;
+  stage: "edit" | "review";
+  reviewed: boolean;
+};
 
 export function NewRecipePage() {
   const { units, tags, aiAvailable } = route.useLoaderData();
@@ -31,6 +39,8 @@ export function NewRecipePage() {
   // an edit in progress. The blank one is made once per mount so the form's
   // dirty comparison has a stable object to compare against.
   const [imported, setImported] = useState<Imported | null>(null);
+  // The form filled for the import, kept while the editor is open over it.
+  const filled = useRef<FilledForm | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [blank] = useState(emptyDraft);
   // The editor, on Check or typed by hand, sits beside its preview across a desktop's width; a phone's is one column.
@@ -41,25 +51,27 @@ export function NewRecipePage() {
   const discard = () => {
     setLeaving(false);
     setImported(null);
+    filled.current = null;
     choose(null);
   };
   const leave = leaving && <DiscardImportDialog onStay={() => setLeaving(false)} onDiscard={discard} />;
 
-  // Each stage opens at its top: Style is reached from the foot of Check, and Check again from the foot of Style.
-  const stage = imported === null ? null : `${imported.stage}:${imported.version}`;
+  // Each stage opens at its top: one is reached from the foot of another.
+  const stage = imported?.stage ?? null;
   useEffect(() => {
     if (stage !== null) window.scrollTo(0, 0);
   }, [stage]);
 
-  // With a model, Check continues to Style, where Save is; without one, Check saves.
-  if (imported !== null && aiAvailable && imported.stage === "style") {
+  if (imported?.stage === "review") {
     return (
       <Page>
-        <PageHeader title={imported.draft.name.trim() || "New recipe"} actions={<ImportSteps current="Style" model compact />} />
-        <ImportStyle
+        <PageHeader title={imported.draft.name.trim() || "New recipe"} actions={<ImportSteps current="Review" model compact />} />
+        <ImportReview
           draft={imported.draft}
           picture={imported.picture}
-          onBack={() => setImported({ ...imported, stage: "check", version: imported.version + 1 })}
+          read={imported.check}
+          filled={filled}
+          onEdit={() => setImported({ ...imported, stage: "edit", reviewed: true })}
           onCancel={discard}
         />
       </Page>
@@ -67,11 +79,12 @@ export function NewRecipePage() {
   }
 
   if (imported !== null) {
-    const steps = <ImportSteps current="Check" model={aiAvailable} />;
+    const steps = <ImportSteps current={aiAvailable ? "Review" : "Check"} model={aiAvailable} />;
+    // From Review, Back drops what was changed here; before it, there is nothing to go back to but the chooser.
+    const back = () => (imported.reviewed ? setImported({ ...imported, stage: "review" }) : setLeaving(true));
     const form = (
       <RecipeForm
         above={desktop ? steps : undefined}
-        key={imported.version}
         initial={imported.draft}
         units={units}
         tags={tags}
@@ -83,14 +96,14 @@ export function NewRecipePage() {
           duplicate: imported.check.duplicate,
           pastedText: imported.check.pastedText,
           sourceText: imported.check.sourceText,
-          onBack: () => setLeaving(true),
+          onBack: back,
         }}
         continueWith={
           aiAvailable
             ? {
-                label: "Continue",
-                onContinue: (draft, picture, pending) => setImported({ ...imported, draft, pending, picture, stage: "style" }),
-                onBack: () => setLeaving(true),
+                label: imported.reviewed ? "Done" : "Review",
+                onContinue: (draft, picture, pending) => setImported({ ...imported, draft, pending, picture, stage: "review" }),
+                onBack: back,
               }
             : undefined
         }
@@ -136,9 +149,18 @@ export function NewRecipePage() {
         initialUrl={url ?? null}
         aiAvailable={aiAvailable}
         onChoose={choose}
-        onDraft={(check) =>
-          setImported({ check, draft: check.draft, pending: check.pending, picture: importPicture(check.imageUrl), stage: "check", version: 0 })
-        }
+        onDraft={(check) => {
+          filled.current = null;
+          setImported({
+            check,
+            draft: check.draft,
+            pending: check.pending,
+            picture: importPicture(check.imageUrl),
+            // A page that gave only a title has nothing to review yet.
+            stage: aiAvailable && check.draft.parts.some((part) => part.steps.length > 0 || part.ingredients.length > 0) ? "review" : "edit",
+            reviewed: false,
+          });
+        }}
         findDuplicate={findDuplicateBySource}
         findDuplicateByName={findDuplicateByName}
       />

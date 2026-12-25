@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import foods from "../../db/models/food/repo";
 import tags from "../../db/models/tag/repo";
-import { AnchorSchema, ImportError, type ImportedRecipe, normaliseScraped } from "../../domain/recipes/import";
+import { ImportError, type ImportedRecipe, normaliseScraped, ReadRecipeSchema } from "../../domain/recipes/import";
 import diagnostics, { type DiagnosticReport } from "../../server/core/diagnostics";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { importer } from "../../server/import/importer";
@@ -72,49 +72,15 @@ export const ImportFromTextInput = z.object({
   text: z.string().trim().min(1),
   /** The address the text came from, when it came from one; becomes the recipe's `sourceUrl`. */
   sourceUrl: z.string().trim().default(""),
-  /**
-   * The rules rung's own reading of the same page, when it had one. The client
-   * already holds it, so sending it back costs nothing and saves the server a
-   * second fetch of a page it has no address for.
-   */
-  anchor: AnchorSchema.optional(),
 });
 
-/**
- * A model's reading that the anchor check refused, as a warning for Settings ›
- * Diagnostics: the review falls back to the page's own version and offers the
- * answer beside it, so nothing failed, but this is what explains a review that
- * came back unsorted. Null when there was no check or it passed. Pure.
- */
-export function refusedImportReport(result: ImportedRecipe): DiagnosticReport | null {
-  if (!result.check || result.check.ok) return null;
-  return {
-    source: "ai",
-    level: "warning",
-    name: "import",
-    message: `The anchor check refused the model's reading of "${result.recipe.name}"`,
-    detail: { url: result.url, check: result.check },
-  };
-}
-
-/** Read a recipe out of text with a hosted model, anchored to the page's own data when there is one. */
+/** Read a recipe out of text: a page's source by the rules, anything else with the import's model. */
 export const importFromText = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(ImportFromTextInput)
-  .handler(async ({ data }) => {
-    const result = await importer.import({
-      kind: "text",
-      text: data.text,
-      sourceUrl: data.sourceUrl,
-      anchor: data.anchor ?? null,
-    });
-    // Inside the handler, so the client build drops the diagnostics import.
-    const refused = refusedImportReport(result);
-    if (refused) diagnostics.record(refused);
-    return result;
-  });
+  .handler(async ({ data }) => importer.import({ kind: "text", text: data.text, sourceUrl: data.sourceUrl }));
 
-export const DescribeImportInput = z.object({ recipe: AnchorSchema });
+export const DescribeImportInput = z.object({ recipe: ReadRecipeSchema });
 
 /**
  * What a read recipe is, as the import's model says:

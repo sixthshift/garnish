@@ -1,5 +1,5 @@
-// The lines the rules tied to no food, on the import screen: with a model they are put to it before Check opens, its
-// answer is what Check opens on, Skip ends the wait with the rules' reading, and a model that cannot say leaves a note.
+// The lines the rules tied to no food, on the import screen: with a model they are put to it before Review opens, its
+// answer is what Review opens on, Skip ends the wait with the rules' reading, and a model that cannot say leaves a note.
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
@@ -32,8 +32,6 @@ const found: ImportedRecipe = {
   from: "schema",
   url: SOURCE,
   pageText: "",
-  // The page's own card placed everything, so nothing but the foods is asked of the model.
-  partsFromPage: "complete",
   recipe: {
     name: "Braised pork belly",
     description: "",
@@ -88,6 +86,9 @@ test("the lines the rules left are put to the model, and Check opens on its answ
     ["soy sauce", ""],
     ["rock sugar", ""],
   ]);
+  // What a model tied is remembered, for Review to say; the new food is told by its not being one of the household's.
+  const { draft, facts } = checkOf(onDraft);
+  expect(facts.matched).toEqual({ [draft.parts[0]!.ingredients[0]!.id!]: BELLY.id });
   // Nothing is left for Check to ask about, and nothing to say.
   expect(checkOf(onDraft).pending).toEqual({});
   expect(checkOf(onDraft).note).toBeNull();
@@ -109,15 +110,15 @@ test("a model that cannot say leaves the lines as the rules read them, and Check
   expect(Object.keys(checkOf(onDraft).pending)).toHaveLength(2);
 });
 
-test("Skip ends the matching: Check opens on the rules' reading with nothing said, and a late answer changes nothing", async () => {
+test("Skip ends the matching: the rules' reading stands and a note says so, and a late answer changes nothing", async () => {
   let answer: (lines: SettledImportLine[]) => void = () => {};
   const loadSettlement = vi.fn<Settle>(() => new Promise((resolve) => (answer = resolve)));
   const onDraft = vi.fn();
   await renderInRouter(<RecipeSource {...props(loadSettlement, onDraft)} />);
 
-  await userEvent.click(await screen.findByRole("button", { name: "Skip, and match those foods yourself" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Skip, and set these yourself" }));
   await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
-  expect(checkOf(onDraft).note).toBeNull();
+  expect(checkOf(onDraft).note).toBe(SETTLE_NOTE);
   expect(Object.keys(checkOf(onDraft).pending)).toHaveLength(2);
 
   answer([{ line: 0, food: { kind: "existing", id: BELLY.id } }]);

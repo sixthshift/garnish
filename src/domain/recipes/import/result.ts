@@ -1,4 +1,3 @@
-import type { ImportCheck } from "./check";
 import type { ScrapedRecipe } from "./scraped/types";
 
 /**
@@ -24,28 +23,15 @@ export type ImportedRecipe = {
    */
   pageText: string;
   /**
-   * The anchored read's verdict, present only when the AI rung ran
-   * with a JSON-LD anchor to check against. Undefined everywhere else: the
-   * rules-based rungs have nothing to check themselves against.
-   */
-  check?: ImportCheck;
-  /**
-   * The model's answer when the check rejected it. `recipe` is the anchor in
-   * that case and this is what was discarded, kept so the review can show the
-   * difference and offer it anyway.
-   */
-  rejected?: ScrapedRecipe;
-  /**
    * How a web page's markup was got: the plain fetch, or the browser it fell
    * back to. Only an address import sets it; nothing
    * after the import reads it but the server's log.
    */
   via?: "fetch" | "render";
   /**
-   * How far the page's own recipe card placed the recipe into parts: `complete` when its ingredient groups and step
-   * sections say where every line and step goes, so the model is not asked
-   * to sort it; `ingredients` when it grouped the lines but left the steps in
-   * the main body, for `placeSteps` to place against the library's foods.
+   * Set when the page's own recipe card grouped the ingredients and left the
+   * steps in the main body, for `placeSteps` to place against the library's
+   * foods.
    */
-  partsFromPage?: "complete" | "ingredients";
+  stepsToPlace?: true;
 };

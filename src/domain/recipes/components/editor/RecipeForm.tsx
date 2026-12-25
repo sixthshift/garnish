@@ -21,10 +21,10 @@ import { RecipeFormCancel, RecipeFormToolbar } from "./RecipeFormToolbar";
 import { RecipeJsonView } from "./RecipeJsonView";
 import { useRecipeForm } from "./useRecipeForm";
 
-/** An import's Check with a model: the form checks the draft and hands it on to Style rather than saving it. */
+/** An import's editor with a model: the form checks the draft and hands it back to Review rather than saving it. */
 export type ContinueWith = {
   label: string;
-  /** The draft as checked, a picture picked here, and the lines Check still asks about, for a return from Style. */
+  /** The draft as checked, a picture picked here, and the lines Check still asks about, for a return to the editor. */
   onContinue: (draft: RecipeDraft, picture: RecipePicture, pending: PendingLines) => void;
   onBack: () => void;
 };
@@ -50,7 +50,7 @@ export type RecipeFormProps = {
   initialPicture?: RecipePicture;
   /**
    * Hand the checked draft back instead of saving it: the import's "Edit
-   * details", which returns to the Style stage, where Save lives. `label`
+   * details", which returns to Review, where Save lives. `label`
    * names the button that does it, and `onBack` replaces Cancel.
    */
   continueWith?: ContinueWith;

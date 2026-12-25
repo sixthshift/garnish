@@ -11,7 +11,7 @@ import { MAX_AI_TEXT } from "./model";
 /** How long the question is given. It reads a few lines and picks from a list: seconds, with room for a slow provider. */
 export const SETTLE_TIMEOUT_MS = 45_000;
 
-/** The line Check shows when the model could not say which foods the unmatched lines are. */
+/** The line Review shows when the model could not say which foods the unmatched lines are. */
 export const SETTLE_NOTE = "Couldn't match the lines that name no food of yours. They are kept as written.";
 
 /** A new food's name longer than this is a description, not a food. */

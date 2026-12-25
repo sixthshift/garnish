@@ -10,28 +10,25 @@ import type { ImportPhase, ImportPreview, ImportProgress } from "./useRecipeSour
 
 export type ImportWaitProps = {
   progress: ImportProgress;
-  /** Whether a model is there to sort a page into parts: the page's list names that step only then. */
+  /** Whether a model is there to work out the dish and its foods: the list names that step only then. */
   aiAvailable: boolean;
-  /** End the model's step and go on without it: offered only while one runs (the sort into parts, working out what it is, or matching the lines the rules left). */
+  /** End the model's step and go on without it: offered only while one runs. */
   onSkip?: () => void;
 };
 
 /** What Skip says while each of a model's steps runs: what the household then does itself. */
-const SKIP_LABELS: Record<ImportPhase, string> = {
-  get: "Skip",
-  sort: "Skip sorting into parts",
-  describe: "Skip, and set its course and tags yourself",
-  match: "Skip, and match those foods yourself",
+const SKIP_LABELS: Partial<Record<ImportPhase, string>> = {
+  read: "Skip, and type it in yourself",
+  describe: "Skip, and set these yourself",
 };
 
 /** The steps a read goes through, by what it was made from, each with its name in the list and as the headline while it runs. */
-function stepsFor(from: ImportProgress["from"], aiAvailable: boolean): { phase: ImportPhase; label: string }[] {
+function stepsFor({ from, stub }: ImportProgress, aiAvailable: boolean): { phase: ImportPhase; label: string }[] {
   const first = { page: "Getting the page", text: "Reading your text", file: "Reading the file" }[from];
   return [
     { phase: "get", label: first },
-    ...(from === "page" && aiAvailable ? [{ phase: "sort" as const, label: "Sorting it into parts" }] : []),
-    ...(from !== "file" && aiAvailable ? [{ phase: "describe" as const, label: "Working out what it is" }] : []),
-    { phase: "match", label: "Matching your foods" },
+    ...(stub ? [{ phase: "read" as const, label: "Reading the recipe" }] : []),
+    from !== "file" && aiAvailable ? { phase: "describe", label: "Working out the dish and its foods" } : { phase: "match", label: "Matching your foods" },
   ];
 }
 
@@ -46,18 +43,13 @@ function stepsFor(from: ImportProgress["from"], aiAvailable: boolean): { phase: 
  */
 export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
   const seconds = useSeconds(progress.startedAt);
-  const steps = stepsFor(progress.from, aiAvailable);
+  const steps = stepsFor(progress, aiAvailable);
   const at = Math.max(
     0,
     steps.findIndex((step) => step.phase === progress.phase)
   );
   // The long wait: a model's step, or its whole read of a paste.
-  const boil =
-    progress.phase === "sort" ||
-    progress.phase === "describe" ||
-    // Matching is the rules' and instant, until the model is asked about the lines they left: then there is a step to skip.
-    (progress.phase === "match" && onSkip !== undefined) ||
-    (progress.from === "text" && progress.phase === "get" && aiAvailable);
+  const boil = progress.phase === "read" || progress.phase === "describe" || (progress.from === "text" && progress.phase === "get" && aiAvailable);
 
   return (
     // One column held to the page's width on a phone (`minmax(0,1fr)`): a grid's track otherwise grows to its longest unbreakable line.
@@ -79,7 +71,7 @@ export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
 
         {onSkip !== undefined && (
           <Button type="button" variant="ghost" intent="neutral" size="sm" onClick={onSkip}>
-            {SKIP_LABELS[progress.phase]}
+            {SKIP_LABELS[progress.phase] ?? "Skip"}
           </Button>
         )}
       </div>

@@ -47,30 +47,8 @@ export const SCRAPED_JSON_SCHEMA = {
   },
 } as const;
 
-/**
- * The anchor as the model sees it: the fields it is being asked to copy, and
- * nothing else. `image` and `description` ride along so an accepted answer
- * keeps them — the model is told to hand them back untouched — but everything
- * the JSON-LD carried that has no bearing on the question is left out, because
- * the anchor is sent on every structured page and every byte of it is text the
- * model has to read past. Pure.
- */
-export function anchorJson(anchor: ScrapedRecipe): string {
-  return JSON.stringify({
-    name: anchor.name,
-    description: anchor.description,
-    image: anchor.image,
-    servings: anchor.servings,
-    yieldText: anchor.yieldText,
-    prepMinutes: anchor.prepMinutes,
-    cookMinutes: anchor.cookMinutes,
-    tags: anchor.tags,
-    parts: anchor.parts.map((part) => ({ name: part.name, ingredients: part.ingredients, steps: part.steps })),
-  });
-}
-
-/** The rules for a page with no structured data: the text is all there is, so the model reads the recipe out of it. */
-const UNANCHORED_RULES = [
+/** The rules for prose, or a page with no structured data: the text is all there is, so the model reads the recipe out of it. */
+const READ_RULES = [
   "Read the recipe out of the text below and answer with JSON matching the schema. Rules:",
   '- `parts`: a named section of the recipe (a sauce, a topping) is a part with that name, holding the ingredient lines written under that heading and the steps written under it. Anything under no heading at all — ingredients and steps both — goes in the part named "" (empty), which is the main body.',
   "- Copy ingredient lines verbatim into their part's `ingredients`, one entry per line, quantity and unit and all. Do not convert, round or reword them, and do not repeat a line on a second part.",
@@ -83,53 +61,14 @@ const UNANCHORED_RULES = [
 ];
 
 /**
- * The rules for a page that came with structured data, which is
- * most pages. The question being asked is a narrow one and the prompt says so
- * in as many ways as it can: the anchor's lines and steps *are* the recipe,
- * and the only thing missing from them is which heading each one sat under,
- * because schema.org has nowhere to put that. So the model is not reading a
- * recipe here, it is sorting known lines into parts — and `checkAgainstAnchor`
- * throws the answer away if it did anything else, which is the real
- * reason these rules can be this blunt.
- *
- * The ingredient headings had to be spelled out separately. On the
- * ragu page the anchor already carried three parts off the page's
- * `HowToSection`s, and the model read that as the question already answered:
- * all eighteen ingredient lines stayed on the unnamed part although the page
- * groups them under "Ragu" and "To Serve". So the rules now say that the
- * ingredient list has headings of its own, that they decide where a line goes
- * whatever the step sections say, and that a part is allowed to hold lines
- * with no steps — the three things the model had to be told before it would
- * move a line. `checkAgainstAnchor` does not compare part names, so a part
- * named from a heading the anchor never saw passes the check as long as the
- * lines themselves are untouched.
+ * What the model is asked of a text with no recipe data. The fields are
+ * described in the app's own terms because the schema only gives their types:
+ * an empty string is "the text did not say", ingredient lines are copied
+ * verbatim for `parseIngredient` to read, and a named section is a part, as
+ * the URL import already treats a `HowToSection`. Pure.
  */
-const ANCHORED_RULES = [
-  "The JSON under ANCHOR below is the recipe, taken from the page's own structured data. Your job is only to sort its lines and steps into parts, using the text to see which heading each one sat under. Rules:",
-  "- Every ingredient line and every step in your answer must be copied from the anchor, byte for byte, exactly once between them all. The anchor's lines and steps are the recipe.",
-  "- Never add, drop, merge, split or reword a line or a step. Do not renumber, retitle, translate, correct spelling or punctuation, convert units, or tidy whitespace.",
-  "- The text is evidence for one thing only: which heading each of the anchor's lines and steps sits under, and what that part should be named. It is not a source of content.",
-  "- The text's *ingredient* headings decide which part an ingredient line belongs to, and they decide it on their own, independently of the headings the steps sit under. Read the ingredient list's own headings and put each line under the one above it.",
-  "- A line's part may be one the anchor already names, or a new part named after an ingredient heading the anchor never mentions. A part may hold lines and no steps, or steps and no lines; both are fine.",
-  "- When an ingredient heading and a step section clearly refer to the same thing, they are one part: give them the same name and let it hold both the lines and the steps.",
-  '- A heading that is the recipe\'s own name, or a heading of the list itself such as "Ingredients", "Instructions" or "Method", is not a part.',
-  '- Name a part from its heading as written, but leave out a trailing colon and a note marker such as "(Note 4)".',
-  '- A line or a step that sits under no heading stays on the part named "" (empty), which is the main body. If the text shows no headings at all, answer with the anchor\'s parts unchanged.',
-  "- `name`, `description`, `image`, `servings`, `yieldText`, `prepMinutes`, `cookMinutes` and `tags`: copy them from the anchor exactly as given. Do not improve them.",
-  "- Answer with the JSON only.",
-];
-
-/**
- * What the model is asked. Unanchored, the fields are described in the app's
- * own terms because the schema only gives their types: an empty string is "the
- * text did not say", ingredient lines are copied verbatim for `parseIngredient`
- * to read, and a named section is a part, as the
- * URL import already treats a `HowToSection`. Anchored, the task is a different one
- * altogether and the rules say so. Pure.
- */
-export function aiPrompt({ text, anchor = null }: { text: string; anchor?: ScrapedRecipe | null }): string {
-  if (anchor === null) return [...UNANCHORED_RULES, "", "TEXT:", text].join("\n");
-  return [...ANCHORED_RULES, "", "TEXT:", text, "", "ANCHOR:", anchorJson(anchor)].join("\n");
+export function readPrompt(text: string): string {
+  return [...READ_RULES, "", "TEXT:", text].join("\n");
 }
 
 /**

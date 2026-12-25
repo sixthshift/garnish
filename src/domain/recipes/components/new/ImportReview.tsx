@@ -1,7 +1,7 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Message } from "@sixthshift/design-system/message";
 import { toast } from "@sixthshift/design-system/overlay";
-import { useMemo, useState } from "react";
+import { type RefObject, useMemo, useState } from "react";
 import { createRecipe } from "../../../../api/rpc/recipes";
 import { useMutate } from "../../../../lib/mutate";
 import { useBackStack } from "../../../../lib/useBackStack";
@@ -13,17 +13,28 @@ import { DiscardImportDialog, useImportGuard } from "../editor/DiscardImport";
 import { type RecipePicture, savePicture } from "../editor/importedImage";
 import { saveNotice } from "../editor/recipeFormText";
 import { StyleSpace } from "../style/StyleSpace";
-import { forSaving } from "../style/styleSession";
+import { forSaving, type StyleAnswer } from "../style/styleSession";
+import type { StyleChoices } from "../style/useStyleSpace";
+import { DecidedCard } from "./DecidedCard";
+import { decidedOf } from "./decided";
+import type { ImportedCheck } from "./reviewFlows";
 
-export type ImportStyleProps = {
-  /** The import as Check left it. */
+/** The form filled for a method and what was done to it, kept while the import is edited: it is filled again only when what it was filled from changed. */
+export type FilledForm = { from: string; answer: Promise<StyleAnswer>; choices?: StyleChoices };
+
+export type ImportReviewProps = {
+  /** The import as it was read, or as the editor left it. */
   draft: RecipeDraft;
   picture: RecipePicture;
-  /** Back to Check, with the draft as it was handed on. */
-  onBack: () => void;
+  /** What was true of the read, and what it has to say. */
+  read: Pick<ImportedCheck, "facts" | "note" | "duplicate">;
+  /** Where the filled form is kept across a visit to the editor. */
+  filled: RefObject<FilledForm | null>;
+  /** To the editor, on the draft. */
+  onEdit: () => void;
   /**
    * Drop the import and go back to the chooser. From here the phone has no
-   * tab bar, so this is the way out short of saving or going back to Check;
+   * tab bar, so this is the way out short of saving;
    * it asks first, since nothing is stored yet.
    * Leaving the page any other way (the browser's Back) asks the same.
    */
@@ -31,12 +42,12 @@ export type ImportStyleProps = {
 };
 
 /**
- * The import's third stage: the house style over the recipe before anything
- * is stored, so it lands in the library already in the household's voice.
- * Save creates it: restyled, with the author's words kept for Restore, or as
+ * An import's one review, with a model: what Garnish decided, and the finished
+ * recipe beside the author's, before anything is stored. The method is put in
+ * the form on arrival. Save creates the recipe: in the form, with the author's words kept for Restore, or as
  * the author wrote it when nothing was taken.
  */
-export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStyleProps) {
+export function ImportReview({ draft, picture, read, filled, onEdit, onCancel }: ImportReviewProps) {
   const { returnTo } = useBackStack();
   const mutate = useMutate();
   const checked = useMemo(() => validateDraft(draft), [draft]);
@@ -58,11 +69,11 @@ export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStylePro
   if (!checked.ok) {
     return (
       <>
-        <Message intent="warning" title="This import needs a fix first" data-testid="import-style-invalid">
-          {Object.values(checked.errors)[0] ?? "Something in the recipe is not valid."} Fix it on Check, then come back to the style.
+        <Message intent="warning" title="This import needs a fix first" data-testid="import-review-invalid">
+          {Object.values(checked.errors)[0] ?? "Something in the recipe is not valid."}
           <div className="mt-2 flex flex-wrap gap-2">
-            <Button type="button" size="sm" variant="outline" intent="neutral" onClick={onBack}>
-              Back to Check
+            <Button type="button" size="sm" variant="outline" intent="neutral" onClick={onEdit}>
+              Edit details
             </Button>
             <Button type="button" size="sm" variant="ghost" intent="neutral" onClick={() => setConfirmingCancel(true)}>
               Cancel
@@ -76,6 +87,19 @@ export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStylePro
   // What a restyle reads is the words, which a draft leaves out of a step in the form. A save sends the draft's own, so that
   // the server prints them.
   const doc = { ...checked.data, parts: checked.data.parts.map((part) => ({ ...part, steps: part.steps.map(printedWords) })) };
+
+  // A form is a minute's work, so one filled from these very lines and steps is kept.
+  const from = JSON.stringify([doc.parts, doc.equipment, doc.keeping]);
+  const fill = () => {
+    if (filled.current?.from === from) return filled.current.answer;
+    const form: FilledForm = { from, answer: restyleDraft({ data: { doc } }) };
+    filled.current = form;
+    // A failed one is not: Try again asks again.
+    form.answer.catch(() => {
+      if (filled.current === form) filled.current = null;
+    });
+    return form.answer;
+  };
 
   const save = async (restyled: RestyledRecipe | null) => {
     const { slug, imageError } = await mutate(async () => {
@@ -93,15 +117,20 @@ export function ImportStyle({ draft, picture, onBack, onCancel }: ImportStylePro
     <>
       <StyleSpace
         recipe={doc}
-        run={() => restyleDraft({ data: { doc } })}
+        run={fill}
+        resume={filled.current?.from === from ? filled.current.choices : undefined}
+        onChoices={(choices) => {
+          if (filled.current?.from === from) filled.current.choices = choices;
+        }}
+        above={<DecidedCard decided={decidedOf(draft, read.facts)} note={read.note} duplicate={read.duplicate} />}
         onSave={save}
-        saveLabels={{ rewrite: "Save in house style", original: "Save as written" }}
-        skipLabel="Skip, save as written"
+        saveLabels={{ rewrite: "Save recipe", original: "Save as written" }}
+        skipLabel="Skip, keep the author’s words"
         secondary={
           <>
             {cancel}
-            <Button type="button" variant="outline" intent="neutral" onClick={onBack}>
-              Back
+            <Button type="button" variant="outline" intent="neutral" onClick={onEdit}>
+              Edit details
             </Button>
           </>
         }

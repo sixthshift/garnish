@@ -65,5 +65,5 @@ test("on Check the pasted text is in the first part's ingredient box", async () 
   const check = { pending: {}, note: PASTE_NOTE, duplicate: null, onBack: () => {}, pastedText: TEXT };
   await renderInRouter(<RecipeForm initial={emptyDraft()} units={[]} tags={[]} isImport importCheck={check} />);
   expect(screen.getByRole("textbox", { name: "New ingredients" })).toHaveValue(TEXT);
-  expect(screen.getByTestId("sort-note")).toHaveTextContent(PASTE_NOTE);
+  expect(screen.getByTestId("read-note")).toHaveTextContent(PASTE_NOTE);
 });

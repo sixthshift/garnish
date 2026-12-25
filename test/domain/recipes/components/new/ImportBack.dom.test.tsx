@@ -1,6 +1,6 @@
 // The browser's Back from an import stage (critique #15c). The stages share
 // one URL, so Back leaves /recipes/new; while a stage holds an import nobody
-// has saved, it asks "Discard this import?" first, as the Style stage's Cancel
+// has saved, it asks "Discard this import?" first, as Review's Cancel
 // does. The model, the guide and every read are faked: nothing here may reach
 // a hosted model.
 import { createBrowserHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
@@ -9,7 +9,7 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { expect, test, vi } from "vitest";
 import { RecipeForm } from "../../../../../src/domain/recipes/components/editor/RecipeForm";
-import { ImportStyle } from "../../../../../src/domain/recipes/components/new/ImportStyle";
+import { ImportReview } from "../../../../../src/domain/recipes/components/new/ImportReview";
 import { RecipeSource } from "../../../../../src/domain/recipes/components/new/RecipeSource";
 import { draftFromInput } from "../../../../../src/domain/recipes/draft";
 import type { ImportedRecipe } from "../../../../../src/domain/recipes/import";
@@ -93,9 +93,18 @@ const found: ImportedRecipe = {
 /** A draft store of its own per test, so no stored draft greets the form. */
 const sourceProps = { units: [], onChoose: () => {}, onDraft: () => {}, loadFoods: async () => [], load: async () => found };
 
-test("Back from the Style stage asks before it drops the import", async () => {
-  const stage = await renderStage(<ImportStyle draft={draft} picture={null} onBack={() => {}} onCancel={() => {}} />);
-  await backAsksThenLeaves(stage, () => screen.getByRole("button", { name: "Back" }));
+test("Back from Review asks before it drops the import", async () => {
+  const stage = await renderStage(
+    <ImportReview
+      draft={draft}
+      picture={null}
+      read={{ facts: { knownFoods: new Set(), matched: {} }, note: null, duplicate: null }}
+      filled={{ current: null }}
+      onEdit={() => {}}
+      onCancel={() => {}}
+    />
+  );
+  await backAsksThenLeaves(stage, () => screen.getByRole("button", { name: "Edit details" }));
 });
 
 test("Back from Check asks before it drops the import", async () => {

@@ -15,12 +15,6 @@ describe("the import server functions", () => {
     expect(ImportFromTextInput.parse({ text: " hi " })).toEqual({ text: "hi", sourceUrl: "" });
   });
 
-  test("the anchor is optional, and validated through the scraped schema when it is there", () => {
-    const parsed = ImportFromTextInput.parse({ text: "hi", anchor: { name: "Anzac biscuits", parts: [{ ingredients: ["1 cup plain flour"] }] } });
-    expect(parsed.anchor?.parts[0]?.ingredients).toEqual(["1 cup plain flour"]);
-    expect(() => ImportFromTextInput.parse({ text: "hi", anchor: { parts: [] } })).toThrow();
-  });
-
   test("a blank address is refused by the validator", () => {
     expect(() => ImportFromUrlInput.parse({ url: "  " })).toThrow();
     expect(ImportFromUrlInput.parse({ url: " https://example.test/x " })).toEqual({ url: "https://example.test/x" });

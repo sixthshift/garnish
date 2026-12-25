@@ -1,12 +1,12 @@
 # Turn on AI
 
-With a model, Garnish can sort an imported recipe into parts and say what kind of dish it is, read a recipe out of pasted text, put a method in the house style, and answer questions while you cook. Without one, everything else works, planning the week included.
+With a model, Garnish can say what kind of dish an imported recipe is and which of your foods its ingredients are, read a recipe out of pasted text, put a method in the house style, and answer questions while you cook. Without one, everything else works, planning the week included.
 
 Turning it on takes two decisions, both made in **Settings › AI model**: how Garnish reaches a model (the provider), then which model each feature uses. You'll need an API key from a model provider. Nothing is set on the server and nothing is restarted.
 
 ## What the provider is sent
 
-Read this before choosing. Whichever provider you choose receives the household's recipes with each question, as text only: never a picture, a page's code or the page's address. Importing a web page sends the page's words, the recipe Garnish read from them and the names of all the household's tags, and styling it sends the recipe's lines and steps. A cooking question sends tonight's recipe, timers and conversation. [An import, step by step](../understanding/ai.md#an-import-step-by-step) shows what goes at each step.
+Read this before choosing. Whichever provider you choose receives the household's recipes with each question, as text only: never a picture, a page's code or the page's address. Importing a web page sends the recipe Garnish read from the page, or the page's words when it carries no recipe data, with the names of all the household's tags and foods, and styling it sends the recipe's lines and steps. A cooking question sends tonight's recipe, timers and conversation. [An import, step by step](../understanding/ai.md#an-import-step-by-step) shows what goes at each step.
 
 Garnish logs neither the question nor the answer. Check your provider's terms for what it may do with what it's sent. Google's Gemini free tier may use it for training.
 
@@ -54,7 +54,7 @@ If it fails, in the form or later on the Connection row:
 
 ## 4. Choose the model
 
-Under **Models**, **Model** is the one model every feature asks. It starts on **Not selected**, and every feature stays off until you choose one, because Garnish can't know which of your provider's models answer well. Below it, **Recipe import**, **Restyle** and **Cooking assistant** each say what they do and whether they are **On**. Recipe import covers sorting, reading a paste and saying what a dish is.
+Under **Models**, **Model** is the one model every feature asks. It starts on **Not selected**, and every feature stays off until you choose one, because Garnish can't know which of your provider's models answer well. Below it, **Recipe import**, **Restyle** and **Cooking assistant** each say what they do and whether they are **On**. Recipe import covers reading a paste, saying what a dish is and matching its foods.
 
 To give a feature a different model, or to turn one feature off, switch on **A model for each feature**: each feature then has a dropdown of its own. While the features differ, **Model** reads **Different for each feature**, and choosing a model there sets all three again.
 

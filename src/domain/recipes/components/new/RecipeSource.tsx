@@ -1,5 +1,5 @@
 import type { SettledImportLine } from "../../../../api/rpc/import";
-import type { Description, FileRecipe, ImportedRecipe, ModelReader, ScrapedRecipe } from "../../import";
+import type { Description, FileRecipe, ImportedRecipe, ScrapedRecipe } from "../../import";
 import type { FoodRow, Tag, Unit } from "../../reference";
 import { DISCARD_PASTE, useImportGuard } from "../editor/DiscardImport";
 import { BrowserSource } from "./BrowserSource";
@@ -24,7 +24,7 @@ export type RecipeSourceProps = {
   onChoose: (kind: SourceKind | null) => void;
   /** An address handed in by the route (a share sheet's): the URL stage opens on it and reads it at once. */
   initialUrl?: string | null;
-  /** Called once a read is whole, with what Check opens on. */
+  /** Called once a read is whole, with what Review or Check opens on. */
   onDraft: (check: ImportedCheck) => void;
   /** Look for a recipe already imported from this address. */
   findDuplicate?: (url: string) => Promise<{ name: string; slug: string } | null>;
@@ -38,14 +38,10 @@ export type RecipeSourceProps = {
   loadPage?: (page: SentPage) => Promise<ImportedRecipe>;
   /** Override the upload (tests); otherwise `postImportFile` does it. */
   loadFile?: (file: File) => Promise<FileRecipe[]>;
-  /** Whether a model is configured on the server; false hides the paste option and leaves every page unsorted. */
+  /** Whether a model is configured on the server; false sends every read to Check as the rules read it. */
   aiAvailable?: boolean;
-  /**
-   * Override the AI read (tests); otherwise `importFromText` does it. The
-   * anchor is the rules rung's own reading of the same page, given for
-   * a `schema` result and absent for a paste or a stub.
-   */
-  loadText?: ModelReader;
+  /** Override the read of a text (tests): a paste, or the words of a page with no recipe data. Otherwise `importFromText` does it. */
+  loadText?: (text: string) => Promise<ImportedRecipe>;
   /** Override the model's reading of what the recipe is (tests); otherwise `describeImport` does it. */
   loadDescription?: (recipe: ScrapedRecipe) => Promise<Description>;
   /** Override the model's matching of the lines the rules tied to no food (tests); otherwise `settleImport` does it. */

@@ -4,6 +4,7 @@ import { type IngredientReview, importDraft, type PendingLines, type RecipeDraft
 import { type Description, type FileRecipe, type ImportedRecipe, type MealieRecipe, review } from "../../import";
 import { noFacets } from "../../recipe";
 import type { FoodRow, Tag, Unit } from "../../reference";
+import type { ReadFacts } from "./decided";
 import type { DuplicateBy } from "./importSummary";
 
 /**
@@ -46,16 +47,18 @@ export function reviewOfUpload(recipe: FileRecipe, units: readonly Unit[], foods
   };
 }
 
-/** What Check opens on: the draft, the lines it still asks about, and what the read has to say. */
+/** What Review or Check opens on: the draft, the lines it still asks about, and what the read has to say. */
 export type ImportedCheck = {
   draft: RecipeDraft;
   /** The page's picture, fetched into the form once Check opens. */
   imageUrl: string | null;
   pending: PendingLines;
-  /** What Check says of the read: a page with no recipe on it, a sort that did not land, or what it is not worked out; null when nothing. */
+  /** What the read has to say: a page with no recipe on it, or a question the model could not answer; null when nothing. */
   note: string | null;
   /** A recipe already here from the same address or under the same name. */
   duplicate: { name: string; slug: string; by: DuplicateBy } | null;
+  /** What Review needs to tell what Garnish decided. */
+  facts: ReadFacts;
   /** Plain text pasted with no model to read it, for the household to sort on Check. */
   pastedText?: string;
   /** What the read was made from, as text, for a desktop's Check to show beside the editor; absent for a file. */
@@ -67,6 +70,12 @@ export type ReadToCheck = {
   rows: readonly IngredientReview[];
   rowSteps: number[] | null;
   subRecipes: readonly string[];
+  /** The rows a model tied to a food, by their place in `rows`. */
+  settled?: readonly number[];
+  /** The household's foods, to tell a new one by. */
+  foods?: readonly FoodRow[];
+  /** Whether the read goes to Review, where no line is asked about one by one, rather than to Check. */
+  unasked?: boolean;
   tags?: readonly Tag[];
   /** What the model said the recipe is; null when there was no model or it could not say, and nothing is set. */
   description?: Description | null;
@@ -75,14 +84,25 @@ export type ReadToCheck = {
 };
 
 /**
- * A read as the draft Check opens on. Nothing is
+ * A read as the draft Review or Check opens on. Nothing is
  * created: a food or unit the library lacks is a placeholder the save makes by
  * name, and so is an export's tag; a page's tags are the household's own. Another app's export keeps its own tags and layers, which are
  * the household's; a page's recipe takes the model's description already set,
  * for the household to take off what is wrong, or with none, nothing at all. A Tandoor export's nested recipe links to its food
  * when that recipe is already here.
  */
-export async function checkFromRead({ imported, rows, rowSteps, subRecipes, tags = [], description = null, linkSubRecipeFood }: ReadToCheck) {
+export async function checkFromRead({
+  imported,
+  rows,
+  rowSteps,
+  subRecipes,
+  settled = [],
+  foods = [],
+  unasked = false,
+  tags = [],
+  description = null,
+  linkSubRecipeFood,
+}: ReadToCheck): Promise<Pick<ImportedCheck, "draft" | "pending" | "facts">> {
   const own = imported.from === "mealie" || imported.from === "tandoor";
   const said = own
     ? { tags: imported.recipe.tags, facets: imported.recipe.facets }
@@ -95,7 +115,7 @@ export async function checkFromRead({ imported, rows, rowSteps, subRecipes, tags
     if (food !== null) linked.set(name.toLowerCase(), food);
   }
   const mealie = imported.from === "mealie" ? (imported.recipe as MealieRecipe) : null;
-  const { draft, pending } = importDraft({
+  const { draft, pending, rowIds } = importDraft({
     scraped: { ...imported.recipe, ...said },
     sourceUrl: imported.url,
     rows,
@@ -104,6 +124,14 @@ export async function checkFromRead({ imported, rows, rowSteps, subRecipes, tags
     linked,
     notes: mealie?.notes,
     rating: mealie?.rating ?? null,
+    keepUnitWords: unasked,
   });
-  return { draft, pending };
+  const matched = Object.fromEntries(
+    settled.flatMap((line) => {
+      const food = rows[line]?.food;
+      const id = rowIds[line];
+      return id && food?.kind === "existing" ? [[id, food.row.id]] : [];
+    })
+  );
+  return { draft, pending, facts: { knownFoods: new Set(foods.map((food) => food.id)), matched } };
 }

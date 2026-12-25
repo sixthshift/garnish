@@ -3,7 +3,6 @@
 // a main body's steps placed in the parts whose ingredients they name. The
 // pages are trimmed to the shapes four sites drew on 2026-11-06.
 import { describe, expect, test } from "vitest";
-import { shouldReadWithModel } from "../../../../../src/domain/recipes/import";
 import { extractRecipe } from "../../../../../src/domain/recipes/import/extract";
 import { ingredientGroups } from "../../../../../src/domain/recipes/import/page/recipeCard";
 import { placeSteps } from "../../../../../src/domain/recipes/import/placeSteps";
@@ -130,7 +129,7 @@ describe("ingredientGroups", () => {
 describe("extractRecipe with a recipe card", () => {
   test("the card's groups become parts, the steps left for placing", () => {
     const found = extractRecipe(budgetBytes, "https://example.test/")!;
-    expect(found.partsFromPage).toBe("ingredients");
+    expect(found.stepsToPlace).toBe(true);
     expect(found.recipe.parts.map((part) => [part.name, part.ingredients.length, part.steps.length])).toEqual([
       ["", 0, 5],
       ["Cajun Seasoning", 2, 0],
@@ -153,7 +152,7 @@ describe("extractRecipe with a recipe card", () => {
     ]);
   });
 
-  test("groups whose names the step sections share place everything, and the model is not asked", () => {
+  test("groups whose names the step sections share place everything, with no step left to place", () => {
     const html = page(
       {
         ingredients: ["2 tsp smoked paprika", "1 lb chicken"],
@@ -165,24 +164,22 @@ describe("extractRecipe with a recipe card", () => {
       ])
     );
     const found = extractRecipe(html, "https://example.test/")!;
-    expect(found.partsFromPage).toBe("complete");
+    expect(found.stepsToPlace).toBeUndefined();
     expect(found.recipe.parts.map((part) => [part.name, part.ingredients, part.steps])).toEqual([
       ["Cajun seasoning", ["2 tsp smoked paprika"], ["Mix the spices."]],
       ["Chicken", ["1 lb chicken"], ["Brown the chicken."]],
     ]);
-    expect(shouldReadWithModel(found, true)).toBe(false);
   });
 
-  test("step sections named otherwise stay their own parts, and the model still sorts (RecipeTin Eats' chasseur)", () => {
+  test("step sections named otherwise stay their own parts (RecipeTin Eats' chasseur)", () => {
     const html = page(
       { ingredients: ["4 chicken thighs", "400 g mushrooms"], instructions: [section("Chicken", "Brown it."), section("Chasseur Sauce", "Make it.")] },
       card([{ items: [{ amount: "4", name: "chicken thighs" }] }, { name: "Sauce Chasseur", items: [{ amount: "400 g", name: "mushrooms" }] }])
     );
     const found = extractRecipe(html, "https://example.test/")!;
-    expect(found.partsFromPage).toBe("ingredients");
+    expect(found.stepsToPlace).toBe(true);
     expect(found.recipe.parts.map((part) => part.name)).toEqual(["", "Sauce Chasseur", "Chicken", "Chasseur Sauce"]);
-    expect(shouldReadWithModel(found, true)).toBe(true);
-    expect(placeSteps(found.recipe, vocabulary).settled).toBe(false);
+    expect(placeSteps(found.recipe, vocabulary)).toEqual(found.recipe);
   });
 
   test("a card that does not agree with the JSON-LD is left out: another count, or another food", () => {
@@ -202,7 +199,7 @@ describe("extractRecipe with a recipe card", () => {
     );
     for (const html of [short, other]) {
       const found = extractRecipe(html, "https://example.test/")!;
-      expect(found.partsFromPage).toBeUndefined();
+      expect(found.stepsToPlace).toBeUndefined();
       expect(found.recipe.parts.map((part) => part.name)).toEqual([""]);
     }
   });
@@ -213,22 +210,21 @@ describe("placeSteps", () => {
   const placed = placeSteps(found.recipe, vocabulary);
 
   test("each step goes to the part whose ingredients it names, or that it names itself", () => {
-    expect(placed.recipe.parts.map((part) => [part.name, part.steps])).toEqual([
+    expect(placed.parts.map((part) => [part.name, part.steps])).toEqual([
       ["Cajun Seasoning", ["Combine the ingredients for the Cajun seasoning."]],
       ["Chicken Pasta", ["Brown the chicken in the skillet.", "Add the pasta and simmer for 12 minutes.", "Stir in the cream cheese.", "Serve hot."]],
     ]);
     // A step naming no food ("Serve hot.") follows the one before it; every step found a home.
-    expect(placed.settled).toBe(true);
   });
 
   test("every line and step is still there: the sort moves, it never adds or drops", () => {
     const lines = (recipe: typeof found.recipe) => recipe.parts.flatMap((part) => part.ingredients).sort();
     const steps = (recipe: typeof found.recipe) => recipe.parts.flatMap((part) => part.steps).sort();
-    expect(lines(placed.recipe)).toEqual(lines(found.recipe));
-    expect(steps(placed.recipe)).toEqual(steps(found.recipe));
+    expect(lines(placed)).toEqual(lines(found.recipe));
+    expect(steps(placed)).toEqual(steps(found.recipe));
   });
 
-  test("a step naming two parts' ingredients equally stays put, and the read is not settled", () => {
+  test("a step naming two parts' ingredients equally stays where the step before it went", () => {
     const html = page(
       { ingredients: ["2 tsp smoked paprika", "1 lb chicken"], instructions: [step("Rub the smoked paprika into the chicken.")] },
       card([
@@ -236,7 +232,8 @@ describe("placeSteps", () => {
         { name: "Bird", items: [{ amount: "1 lb", name: "chicken" }] },
       ])
     );
-    const tied = placeSteps(extractRecipe(html, "https://example.test/")!.recipe, vocabulary);
-    expect(tied.settled).toBe(false);
+    // It is the only step, so nothing went before it and it stays in the main body.
+    const tied = extractRecipe(html, "https://example.test/")!.recipe;
+    expect(placeSteps(tied, vocabulary)).toEqual(tied);
   });
 });

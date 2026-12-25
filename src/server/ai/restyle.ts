@@ -273,7 +273,7 @@ export const RestyleDraftInput = z.object({
 });
 
 /**
- * The same rewrite over an import that is not saved yet, so the Style stage
+ * The same rewrite over an import that is not saved yet, so its review
  * comes before Save and a recipe lands in the library already in the house
  * style. Nothing is written.
  */

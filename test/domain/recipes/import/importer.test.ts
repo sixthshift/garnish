@@ -378,108 +378,11 @@ describe('import({ kind: "text" })', () => {
     expect(run.calls).toHaveLength(0);
   });
 
-  // M36.4: the anchor reaches the model, and it counts against the same cap
-  // the text does, because the request carries both.
-  test("an anchor is passed through as the anchored prompt", async () => {
-    const run = fakeModel(answer);
-    await reading(run).import({ kind: "text", text: "# To finish\nBake.", anchor: ANCHOR });
-    const prompt = run.calls[0]!.prompt;
-    expect(prompt).toContain("ANCHOR:");
-    expect(prompt).toContain("125 g butter");
-    expect(prompt).toMatch(/byte for byte/);
-  });
-
-  // M36.5: the answer is checked against the anchor, and a check that fails
-  // discards the structure rather than the content.
-  test("an answer that kept the anchor's lines and steps is accepted as the AI result", async () => {
-    const sorted = {
-      ...FIXTURE,
-      parts: [
-        { name: "", ingredients: ["1 cup plain flour"], steps: [] },
-        { name: "To finish", ingredients: ["125 g butter"], steps: ["Rub the butter in.", "Bake."] },
-      ],
-    };
-    const imported = await reading(fakeModel(JSON.stringify(sorted))).import({ kind: "text", text: "# To finish\nBake.", anchor: ANCHOR });
-    expect(imported.from).toBe("ai");
-    expect(imported.check?.ok).toBe(true);
-    expect(imported.rejected).toBeUndefined();
-    expect(imported.recipe.parts.map((part) => part.name)).toEqual(["", "To finish"]);
-  });
-
-  // M49.5: the model is never asked for facets, so an accepted answer keeps
-  // the anchor's (a diet the page stated has no tag to come back through) and
-  // adds what its own tags say.
   // A read's words are no longer read for the layers; `describe` asks what the recipe is.
-  test("an unanchored answer's tags are the text's labels and say nothing of the layers", async () => {
+  test("an answer's tags are the text's labels and say nothing of the layers", async () => {
     const imported = await reading(fakeModel(JSON.stringify({ ...FIXTURE, tags: ["Breakfast", "Gluten free", "quick"] }))).import({ kind: "text", text: "x" });
     expect(imported.recipe.tags).toEqual(["Breakfast", "Gluten free", "quick"]);
     expect(imported.recipe.facets).toEqual(noFacets());
-  });
-
-  // M37.1: the anchor's parts came off the page's step sections and carry no
-  // ingredient lines at all. An answer that moves a line onto a part named
-  // from an ingredient heading is exactly what the prompt now asks for, and
-  // the check passes it because it never compares part names.
-  test("lines moved onto a heading-named part the anchor never mentioned pass the check", async () => {
-    const stepsOnly = {
-      ...ANCHOR,
-      parts: [
-        { name: "", ingredients: ["1 cup plain flour", "125 g butter"], steps: [] },
-        { name: "Ragu", ingredients: [], steps: ["Rub the butter in."] },
-        { name: "To finish", ingredients: [], steps: ["Bake."] },
-      ],
-    };
-    const placed = {
-      ...FIXTURE,
-      parts: [
-        { name: "", ingredients: [], steps: [] },
-        { name: "Ragu", ingredients: ["1 cup plain flour"], steps: ["Rub the butter in."] },
-        { name: "TO SERVE:", ingredients: ["125 g butter"], steps: [] },
-        { name: "To finish", ingredients: [], steps: ["Bake."] },
-      ],
-    };
-    const imported = await reading(fakeModel(JSON.stringify(placed))).import({
-      kind: "text",
-      text: "# Ragu\n1 cup plain flour\n# To serve\n125 g butter",
-      anchor: stepsOnly,
-    });
-    expect(imported.from).toBe("ai");
-    expect(imported.check?.ok).toBe(true);
-    expect(imported.recipe.parts.map((part) => part.name)).toEqual(["", "Ragu", "To serve", "To finish"]);
-    expect(imported.recipe.parts[2]?.ingredients).toEqual(["125 g butter"]);
-  });
-
-  test("an answer that changed the content is rejected: the anchor comes back as `schema`, the answer under `rejected`", async () => {
-    const invented = {
-      ...FIXTURE,
-      parts: [{ name: "", ingredients: ["1 cup plain flour", "125 g butter", "a pinch of salt"], steps: ["Rub the butter in.", "Bake."] }],
-    };
-    const imported = await reading(fakeModel(JSON.stringify(invented))).import({
-      kind: "text",
-      text: "prose",
-      anchor: ANCHOR,
-      sourceUrl: "https://example.test/x",
-    });
-    expect(imported.from).toBe("schema");
-    expect(imported.recipe).toEqual(ANCHOR);
-    expect(imported.url).toBe("https://example.test/x");
-    expect(imported.check).toMatchObject({ ok: false, addedLines: ["a pinch of salt"] });
-    expect(imported.rejected?.parts[0]?.ingredients).toContain("a pinch of salt");
-  });
-
-  test("with no anchor there is nothing to check, and no check is attached", async () => {
-    const imported = await reading(fakeModel(answer)).import({ kind: "text", text: "text" });
-    expect(imported.from).toBe("ai");
-    expect(imported.check).toBeUndefined();
-    expect(imported.rejected).toBeUndefined();
-  });
-
-  test("text and anchor are measured against the cap together", async () => {
-    const run = fakeModel(answer);
-    const text = "x".repeat(MAX_AI_TEXT - 10);
-    await expect(reading(run).import({ kind: "text", text })).resolves.toBeTruthy();
-    await expect(reading(run).import({ kind: "text", text, anchor: ANCHOR })).rejects.toThrow(/too much text/);
-    expect(run.calls).toHaveLength(1);
   });
 });
 
@@ -501,39 +404,19 @@ describe("a pasted page's HTML", () => {
     expect(imported.url).toBe("https://example.test/x");
   });
 
-  test("with a model, the importer reads the rules alone; the caller's sort is anchored to that reading and checked against it", async () => {
-    const sorted = {
-      name: "Golden syrup dumplings",
-      description: "Golden syrup dumplings, a family favourite for a cold night.",
-      image: null,
-      servings: 6,
-      yieldText: "dumplings",
-      prepMinutes: 15,
-      cookMinutes: null,
-      tags: [],
-      parts: [
-        { name: "Dumplings", ingredients: ["1 cup self-raising flour", "60 g butter"], steps: ["Rub butter into flour."] },
-        { name: "Syrup", ingredients: ["1 cup golden syrup"], steps: ["Simmer in syrup."] },
-      ],
-    };
-    const run = fakeModel(JSON.stringify(sorted));
+  test("with a model, the rules alone read it: how it falls into parts is not asked", async () => {
+    const run = fakeModel(answer);
     const importer = reading(run);
     const ruled = await importer.import({ kind: "text", text: RECIPE_200 });
-    expect(ruled.from).toBe("schema");
-    expect(run.calls).toHaveLength(0);
-    // The sort is `readWhole`'s, as it is for a fetched page.
     const { imported } = await readWhole(ruled, {
       aiAvailable: true,
       vocabulary: { units: [], foods: [] },
-      sort: (text, anchor) => importer.import({ kind: "text", text, anchor: anchor ?? null }),
+      read: (text) => importer.import({ kind: "text", text }),
       describe: async () => null,
+      settle: async () => [],
     });
-    expect(run.calls[0]!.prompt).toContain("ANCHOR:");
-    expect(run.calls[0]!.prompt).not.toContain("<script");
-    expect(imported.from).toBe("ai");
-    expect(imported.check?.ok).toBe(true);
-    // `normaliseScraped` keeps the unnamed part in front of the named ones.
-    expect(imported.recipe.parts.map((part) => part.name)).toEqual(["", "Dumplings", "Syrup"]);
+    expect(run.calls).toHaveLength(0);
+    expect(imported).toEqual(ruled);
   });
 
   test("prose is untouched by the split and still goes straight to the model", async () => {
@@ -541,10 +424,9 @@ describe("a pasted page's HTML", () => {
     const imported = await reading(run).import({ kind: "text", text: "Anzac biscuits\n1 cup plain flour\nMix and bake." });
     expect(imported.from).toBe("ai");
     expect(run.calls[0]!.prompt).toContain("Anzac biscuits\n1 cup plain flour");
-    expect(run.calls[0]!.prompt).not.toContain("ANCHOR:");
   });
 
-  test("the same page with its ld+json cut out is a stub, and the caller's sort then reads it unanchored", async () => {
+  test("the same page with its ld+json cut out is a stub, and the model then reads its text", async () => {
     const run = fakeModel(answer);
     const importer = reading(run);
     const ruled = await importer.import({ kind: "text", text: RECIPE_200_NO_LD });
@@ -553,14 +435,13 @@ describe("a pasted page's HTML", () => {
     const { imported } = await readWhole(ruled, {
       aiAvailable: true,
       vocabulary: { units: [], foods: [] },
-      sort: (text, anchor) => importer.import({ kind: "text", text, anchor: anchor ?? null }),
+      read: (text) => importer.import({ kind: "text", text }),
       describe: async () => null,
+      settle: async () => [],
     });
     expect(run.calls).toHaveLength(1);
-    expect(run.calls[0]!.prompt).not.toContain("ANCHOR:");
     expect(imported.from).toBe("ai");
     expect(imported.recipe.name).toBe("Anzac biscuits");
-    expect(imported.check).toBeUndefined();
   });
 
   test("a stub whose read fails keeps the stub rather than losing the shell", async () => {
