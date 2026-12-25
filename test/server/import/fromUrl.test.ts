@@ -220,9 +220,9 @@ const AMERICAN_PAGE = SCHEMA_PAGE.replace("1 kg pork", "2 lb pork")
   .replace("2 tbsp hoisin sauce", "2 tbsp each hoisin sauce and honey")
   .replace("200°C", "400°F");
 
-const said = (id: number, line: number, text: string, amount: number, unit: string, newFood: string, note = "") => ({
+const said = (id: number, line: number, text: string, amount: number, unit: string, newIngredient: string, note = "") => ({
   id,
-  ...correctedLine(line, text, { amount, unit, newFood, note }),
+  ...correctedLine(line, text, { amount, unit, newIngredient, note }),
 });
 const HOISIN = "2 tbsp each hoisin sauce and honey";
 /** The whole recipe as a model answers it. */

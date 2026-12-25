@@ -53,30 +53,31 @@ describe("what of an answer stands", () => {
     read(...lines).map(({ definition: said }) => (said?.kind === "existing" ? said.row.name : said && `new ${said.name}`));
 
   test("an ingredient the household has, by its name, its plural or another name of it; one it lacks is not made a new ingredient", () => {
-    expect(definitionOf([1, { food: "Pork Belly" }])).toEqual(["pork belly"]);
-    expect(definitionOf([1, { food: "onions" }])).toEqual(["onion"]);
-    expect(definitionOf([1, { food: "scallion" }])).toEqual(["spring onion"]);
-    expect(definitionOf([3, { newFood: "honey" }])).toEqual(["honey"]);
-    expect(definitionOf([1, { food: "bacon" }])).toEqual([]);
+    expect(definitionOf([1, { ingredient: "Pork Belly" }])).toEqual(["pork belly"]);
+    expect(definitionOf([1, { ingredient: "onions" }])).toEqual(["onion"]);
+    expect(definitionOf([1, { ingredient: "scallion" }])).toEqual(["spring onion"]);
+    expect(definitionOf([3, { newIngredient: "honey" }])).toEqual(["honey"]);
+    expect(definitionOf([1, { ingredient: "bacon" }])).toEqual([]);
   });
 
   test("a new ingredient only in the line's own words, and never a unit, a joining word, a letter or a description", () => {
-    expect(definitionOf([4, { newFood: "Rock Sugars" }])).toEqual(["new rock sugars"]);
-    for (const newFood of ["caster sugar", "2 rock sugar", "<b>sugar</b>", "sugar or granulated"]) expect(definitionOf([4, { newFood }]), newFood).toEqual([]);
-    expect(definitionOf([4, { newFood: "tablespoon" }])).toEqual([]);
+    expect(definitionOf([4, { newIngredient: "Rock Sugars" }])).toEqual(["new rock sugars"]);
+    for (const newIngredient of ["caster sugar", "2 rock sugar", "<b>sugar</b>", "sugar or granulated"])
+      expect(definitionOf([4, { newIngredient }]), newIngredient).toEqual([]);
+    expect(definitionOf([4, { newIngredient: "tablespoon" }])).toEqual([]);
     const cloves = [{ line: 0, text: "5 cloves" }];
     const units = [unit("clove", "")];
-    expect(standingLines(answer([1, { amount: 5, newFood: "clove" }, "5 cloves"]), cloves, { units, definitions: [] })).toMatchObject([
+    expect(standingLines(answer([1, { amount: 5, newIngredient: "clove" }, "5 cloves"]), cloves, { units, definitions: [] })).toMatchObject([
       { definition: { name: "clove" } },
     ]);
-    expect(definitionOf([1, { newFood: "g" }])).toEqual([]);
-    expect(definitionOf([5, { newFood: "salt and pepper" }])).toEqual([]);
+    expect(definitionOf([1, { newIngredient: "g" }])).toEqual([]);
+    expect(definitionOf([5, { newIngredient: "salt and pepper" }])).toEqual([]);
   });
 
   test("a line written without spaces says what is found in it", () => {
     const lines = ["しらたき1袋", "牛薄切り肉 200g"];
     expect(
-      put(lines, { 1: { amount: 1, newFood: "しらたき", note: "袋" }, 2: { amount: 200, unit: "gram", newFood: "牛肉" } }).commits.map(
+      put(lines, { 1: { amount: 1, newIngredient: "しらたき", note: "袋" }, 2: { amount: 200, unit: "gram", newIngredient: "牛肉" } }).commits.map(
         ({ definition, note }) => [definition, note]
       )
     ).toEqual([[expect.objectContaining({ name: "しらたき" }), "袋"], put(lines, {}).commits.map(({ definition, note }) => [definition, note])[1]]);
@@ -92,31 +93,31 @@ describe("what of an answer stands", () => {
       ["leeks", "leek"],
     ]) {
       const line = [{ line: 0, text: `3 wild ${plural}` }];
-      expect(standingLines(answer([1, { amount: 3, newFood: one }, `3 wild ${plural}`]), line, { units: [], definitions: [] }), one).toHaveLength(1);
+      expect(standingLines(answer([1, { amount: 3, newIngredient: one }, `3 wild ${plural}`]), line, { units: [], definitions: [] }), one).toHaveLength(1);
     }
   });
 
   test("an entry stands only over the line it copied, so a slip in the numbering moves no ingredient to its neighbour", () => {
     // Every entry one line early, as a model that counts from nought gives them.
-    expect(read([1, { food: "soy sauce" }, LINES[1]], [2, { food: "honey" }, LINES[2]])).toEqual([]);
-    expect(read([99, { food: "honey" }, LINES[2]], [0, { food: "honey" }, LINES[2]])).toEqual([]);
+    expect(read([1, { ingredient: "soy sauce" }, LINES[1]], [2, { ingredient: "honey" }, LINES[2]])).toEqual([]);
+    expect(read([99, { ingredient: "honey" }, LINES[2]], [0, { ingredient: "honey" }, LINES[2]])).toEqual([]);
     // Spacing, case and a mark lost in copying are not a slip.
-    expect(definitionOf([1, { food: "pork belly" }, "680 G  lean skin-on pork bellies"])).toEqual(["pork belly"]);
+    expect(definitionOf([1, { ingredient: "pork belly" }, "680 G  lean skin-on pork bellies"])).toEqual(["pork belly"]);
   });
 
   test("a line answered twice counts once, and amounts that are none are none", () => {
-    expect(definitionOf([3, { food: "honey" }], [3, { food: "pork belly" }])).toEqual(["honey"]);
-    expect(read([3, { food: "honey", amountMax: 4 }])).toMatchObject([{ quantity: null, quantityMax: null, unit: null }]);
-    expect(read([3, { food: "honey", amount: 3, amountMax: 2 }])).toMatchObject([{ quantity: 3, quantityMax: null }]);
+    expect(definitionOf([3, { ingredient: "honey" }], [3, { ingredient: "pork belly" }])).toEqual(["honey"]);
+    expect(read([3, { ingredient: "honey", amountMax: 4 }])).toMatchObject([{ quantity: null, quantityMax: null, unit: null }]);
+    expect(read([3, { ingredient: "honey", amount: 3, amountMax: 2 }])).toMatchObject([{ quantity: 3, quantityMax: null }]);
   });
 });
 
 describe("the rows it leaves", () => {
   test("an ingredient named, the amount as the rules had it: every other word of the line is in the note", () => {
     const { commits, changed } = put(LINES, {
-      1: { amount: 680, unit: "gram", food: "pork belly", note: "lean" },
-      3: { amount: 2, unit: "tablespoon", food: "honey" },
-      4: { amount: 2, unit: "tablespoon", newFood: "rock sugar" },
+      1: { amount: 680, unit: "gram", ingredient: "pork belly", note: "lean" },
+      3: { amount: 2, unit: "tablespoon", ingredient: "honey" },
+      4: { amount: 2, unit: "tablespoon", newIngredient: "rock sugar" },
     });
     // The answer's own notes lost words; the line's did not.
     expect(commits[0]).toMatchObject({ quantity: 680, unit: { row: { name: "gram" } }, definition: { row: DEFINITIONS[0] }, note: "lean, skin-on" });
@@ -127,9 +128,9 @@ describe("the rows it leaves", () => {
 
   test("an amount the rules misread is put right, and a third is stored as a third", () => {
     const { rows: after, changed } = put(["a third of a cup honey", "1,5 kg onions, peeled", "3 to 4 tbsp honey"], {
-      1: { amount: 0.3333, unit: "cup", food: "honey" },
-      2: { amount: 1.5, unit: "kilogram", food: "onion", note: "peeled" },
-      3: { amount: 3, amountMax: 4, unit: "tablespoon", food: "honey" },
+      1: { amount: 0.3333, unit: "cup", ingredient: "honey" },
+      2: { amount: 1.5, unit: "kilogram", ingredient: "onion", note: "peeled" },
+      3: { amount: 3, amountMax: 4, unit: "tablespoon", ingredient: "honey" },
     });
     expect(after[0]).toMatchObject({
       quantity: 1 / 3,
@@ -143,12 +144,12 @@ describe("the rows it leaves", () => {
   });
 
   test("beside an amount put right, a note the line does not say is not taken: the line's own words are kept whole", () => {
-    const { commits } = put(["1,5 kg onions, peeled"], { 1: { amount: 1.5, unit: "kilogram", food: "onion", note: "peeled and frozen" } });
+    const { commits } = put(["1,5 kg onions, peeled"], { 1: { amount: 1.5, unit: "kilogram", ingredient: "onion", note: "peeled and frozen" } });
     expect(commits[0]!.note).toBe("1,5 kg onions, peeled");
   });
 
   test("a unit the household lacks leads the note", () => {
-    const { commits } = put(["1,5 punnets onions, peeled"], { 1: { amount: 1.5, unit: "punnets", food: "onion", note: "peeled" } });
+    const { commits } = put(["1,5 punnets onions, peeled"], { 1: { amount: 1.5, unit: "punnets", ingredient: "onion", note: "peeled" } });
     expect(commits[0]).toMatchObject({ quantity: 1.5, unit: null, note: "punnets, peeled" });
   });
 
@@ -157,8 +158,8 @@ describe("the rows it leaves", () => {
   test("a line that is two ingredients is a row for each, with what was said of each", () => {
     const read = reviewRows([EGGS, "2 tbsp soy sauce"], vocabulary);
     const entries = [
-      correctedLine(1, EGGS, { amount: 1, newFood: "egg", note: "large, at room temperature" }),
-      correctedLine(1, EGGS, { amount: 2, food: "spring onion", note: "at room temperature" }),
+      correctedLine(1, EGGS, { amount: 1, newIngredient: "egg", note: "large, at room temperature" }),
+      correctedLine(1, EGGS, { amount: 2, ingredient: "spring onion", note: "at room temperature" }),
     ];
     const both = [EGGS, "2 tbsp soy sauce"];
     const split = (lines: LineAnswer[]) => settleRows(read, bare(both), standingLines(lines, askedOf(both), vocabulary));
@@ -174,15 +175,15 @@ describe("the rows it leaves", () => {
     ]);
     // Said twice the same is once; and half of a split is no split, since the other half would be lost.
     expect(split([entries[0]!, entries[0]!]).rows).toHaveLength(2);
-    expect(split([entries[0]!, correctedLine(1, EGGS, { amount: 1, food: "bacon" })])).toMatchObject({ rows: read, changed: [] });
+    expect(split([entries[0]!, correctedLine(1, EGGS, { amount: 1, ingredient: "bacon" })])).toMatchObject({ rows: read, changed: [] });
   });
 
   test("ounces stay ounces where the household has them, and a volume no row can hold is converted", () => {
     const withMetric = { units: [...VOCABULARY.units, unit("ounce", "oz"), unit("millilitre", "ml")], definitions: DEFINITIONS };
     const lines = ["eight ounces honey", "a pint of soy sauce"];
     const answers = [
-      correctedLine(1, lines[0]!, { amount: 8, unit: "ounce", food: "honey" }),
-      correctedLine(2, lines[1]!, { amount: 1, unit: "pint", food: "soy sauce" }),
+      correctedLine(1, lines[0]!, { amount: 8, unit: "ounce", ingredient: "honey" }),
+      correctedLine(2, lines[1]!, { amount: 1, unit: "pint", ingredient: "soy sauce" }),
     ];
     expect(standingLines(answers, askedOf(lines), withMetric)).toMatchObject([
       { quantity: 8, unit: { name: "ounce" } },
@@ -199,6 +200,6 @@ describe("the rows it leaves", () => {
 
   test("a line answered as the rules had it, and one the answer left out, are untouched", () => {
     const before = rows();
-    expect(put(LINES, { 2: { amount: 2, unit: "tablespoon", food: "soy sauce" } })).toMatchObject({ rows: before, changed: [] });
+    expect(put(LINES, { 2: { amount: 2, unit: "tablespoon", ingredient: "soy sauce" } })).toMatchObject({ rows: before, changed: [] });
   });
 });

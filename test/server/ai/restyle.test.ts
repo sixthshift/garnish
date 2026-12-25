@@ -191,7 +191,7 @@ describe("the prompt", () => {
     ["To serve last", /goes in a last part, "To serve"/],
     ["a sorting heading is no part", /"For the rest of the dish", "Extras"\) is not a part/],
     ["each line placed once", /Put every ingredient line in exactly one part, by its number/],
-    ["a note is the preparation, never the amount", /`note` is how it is prepared.*never the quantity, unit or food the line opens with/],
+    ["a note is the preparation, never the amount", /`note` is how it is prepared.*never the quantity, unit or ingredient the line opens with/],
     ["a note keeps the weight its line's note had", /Keep everything the line's own note says, a weight or size in it too/],
     ["a stage ends at a wait", /a stage ends at a wait/],
     ["fragments are one step", /Fragments of one stage .* are one step/],
@@ -200,7 +200,7 @@ describe("the prompt", () => {
     ["the prep step comes first", /first step, in whichever part comes first, is "Prepare the ingredients"/],
     ["one prep action an ingredient", /one action for each ingredient that has something done to it/],
     ["no prep action for nothing", /An ingredient with nothing to prepare gets no action/],
-    ["then the food alone", /The cooking steps then name the food alone/],
+    ["then the ingredient alone", /The cooking steps then name the ingredient alone/],
     ["say is one imperative clause with articles", /`say`: the one thing done, as an instruction that starts with its verb, with full articles/],
     ["say holds no other box", /Never put the condition, the heat, what goes on meanwhile, the cue or the time in it/],
     [
@@ -208,7 +208,7 @@ describe("the prompt", () => {
       /Wrong: `say` "Simmer the beans, covered, over low heat until soft"\. Right: `say` "Simmer the beans", `heat` "low"/,
     ],
     ["technique words kept", /Keep the author's technique words/],
-    ["foods by their marker", /Call an ingredient by the name marked `\(food: …\)` after its line, even where the author's method uses another/],
+    ["ingredients by their marker", /Call an ingredient by the name marked `\(ingredient: …\)` after its line, even where the author's method uses another/],
     ["in the sentence's own case", /in the sentence's own case/],
     ["quantities only for a portion", /Give a quantity in `say` only where the action uses part of a line/],
     ["impersonal", /no "I", "my".*no encouragement, no exclamation marks/],
@@ -312,7 +312,9 @@ describe("the prompt", () => {
         steps: [{ id: "s", text: "Melt.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
       },
     ]);
-    expect(lines).toEqual([{ name: "", ingredients: ["125 butter (food: butter)", "a pinch of salt"], steps: [{ title: "", text: "Melt.", summary: "" }] }]);
+    expect(lines).toEqual([
+      { name: "", ingredients: ["125 butter (ingredient: butter)", "a pinch of salt"], steps: [{ title: "", text: "Melt.", summary: "" }] },
+    ]);
   });
 });
 
@@ -1078,10 +1080,10 @@ describe("restyleSteps", () => {
   });
 });
 
-describe("the food marker", () => {
+describe("the ingredient marker", () => {
   test("is lower cased, so a Title Case library does not read as 'melt Unsalted Butter' mid-sentence", () => {
-    expect(definitionMarker(" Unsalted Butter ")).toBe("(food: unsalted butter)");
-    expect(definitionMarker("beef")).toBe("(food: beef)");
+    expect(definitionMarker(" Unsalted Butter ")).toBe("(ingredient: unsalted butter)");
+    expect(definitionMarker("beef")).toBe("(ingredient: beef)");
   });
 });
 

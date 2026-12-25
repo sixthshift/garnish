@@ -119,7 +119,9 @@ describe("the answer", () => {
   });
 
   test("a swap keeps its amount and unit only when they change", () => {
-    expect(offerToAdjustment({ kind: "swap", ingredientId: BEEF, food: "lamb shoulder", quantity: 0, unit: "", summary: "Lamb" }, recipe, factor)).toEqual({
+    expect(
+      offerToAdjustment({ kind: "swap", ingredientId: BEEF, newIngredient: "lamb shoulder", quantity: 0, unit: "", summary: "Lamb" }, recipe, factor)
+    ).toEqual({
       kind: "swap",
       ingredientId: BEEF,
       definition: "lamb shoulder",
@@ -149,7 +151,7 @@ describe("the answer", () => {
             summary: "Slow cook 3 hrs",
             ingredientId: "",
             quantity: 0,
-            food: "",
+            newIngredient: "",
             unit: "",
             tip: "",
           },

@@ -179,7 +179,7 @@ export type PromptPart = { name: string; ingredients: string[]; steps: { title: 
  * case is what a recipe writes mid-sentence anyway. Pure.
  */
 export function definitionMarker(name: string): string {
-  return `(food: ${name.trim().toLowerCase()})`;
+  return `(ingredient: ${name.trim().toLowerCase()})`;
 }
 
 /**
@@ -190,7 +190,7 @@ export function definitionMarker(name: string): string {
  * no ingredient goes unmentioned. A row garnish could not read shows its raw
  * line, which leaves out the note it is stored with, so the note is put after
  * it: the answer writes every note afresh, and one it was never shown is one it
- * would blank. A row with a definition carries `(food: …)` after
+ * would blank. A row with a definition carries `(ingredient: …)` after
  * it: the name an action calls the ingredient by. Pure.
  */
 export function promptParts(parts: readonly StylablePart[]): PromptPart[] {
@@ -390,10 +390,10 @@ const formInstructions = (naming: string) =>
     "",
     "PARTS, LINES AND STEPS",
     '- A part is a thing made on its own and joined in later (a marinade, a sauce mixed ahead), named with a short noun in sentence case: "Marinade". The dish itself is the part named "", and a recipe made in one go is that part alone. What is only for serving goes in a last part, "To serve". A heading that only sorts the list ("For the rest of the dish", "Extras") is not a part: its lines join the part that uses them. Parts come in the order the cook makes them, so a marinade comes before the dish.',
-    '- Put every ingredient line in exactly one part, by its number, in the order that part\'s steps use them. Its `note` is how it is prepared, as the words that follow the food: "finely diced", "at room temperature", "optional". Keep everything the line\'s own note says, a weight or size in it too ("large, 670 g"), add the preparation the method gives, and write "" for nothing. No brackets, no leading comma, and never the quantity, unit or food the line opens with.',
+    '- Put every ingredient line in exactly one part, by its number, in the order that part\'s steps use them. Its `note` is how it is prepared, as the words that follow the ingredient: "finely diced", "at room temperature", "optional". Keep everything the line\'s own note says, a weight or size in it too ("large, 670 g"), add the preparation the method gives, and write "" for nothing. No brackets, no leading comma, and never the quantity, unit or ingredient the line opens with.',
     '- A step is one stage of the cooking, and a stage ends at a wait. It runs until the cook has to wait for a time or a cue; what has nothing to wait for (heating the oil, seasoning, tasting, setting something aside) joins the step it leads into or finishes. Fragments of one stage ("Add the onion." "Stir." "Cook 5 minutes.") are one step, and short waits may share a step where one label covers them. A marinade\'s wait ends the step that mixes it; a rest or a chill is a step of its own. Keep the author\'s order.',
     '- `title` is the step\'s label: a short verb phrase for what the stage achieves ("Sear the beef", "Simmer the soup"), so that the labels alone read as an outline of the recipe. Every step has one.',
-    '- The recipe\'s first step, in whichever part comes first, is "Prepare the ingredients", when anything has to be cut, peeled, grated, soaked or brought to room temperature before the cooking. It has one action for each ingredient that has something done to it ("Peel the carrots and cut them into wedges"), taken from the method and from the ingredient lines, with a tip about that ingredient as a note on its action. An ingredient with nothing to prepare gets no action, and heating an oven or lining a tray belongs to the cooking. The cooking steps then name the food alone: "Add the carrots".',
+    '- The recipe\'s first step, in whichever part comes first, is "Prepare the ingredients", when anything has to be cut, peeled, grated, soaked or brought to room temperature before the cooking. It has one action for each ingredient that has something done to it ("Peel the carrots and cut them into wedges"), taken from the method and from the ingredient lines, with a tip about that ingredient as a note on its action. An ingredient with nothing to prepare gets no action, and heating an oven or lining a tray belongs to the cooking. The cooking steps then name the ingredient alone: "Add the carrots".',
     "",
     "EQUIPMENT AND KEEPING",
     '- `equipment`: the special gear the author names that a kitchen might not have, one entry each, with the author\'s alternatives: "a wok", "a Dutch oven with a lid", "a sugar thermometer", "a slow cooker", "a banneton, or a bowl lined with a tea towel". Not bowls, spoons, knives, ordinary pans or a stove. [] when there is none.',
@@ -414,12 +414,12 @@ const formInstructions = (naming: string) =>
 
 /** The form over a recipe whose lines are read: each definition is marked after its line (`definitionMarker`). */
 export const FORM_INSTRUCTIONS = formInstructions(
-  'Call an ingredient by the name marked `(food: …)` after its line, even where the author\'s method uses another: a line marked (food: tomato sauce) is "the tomato sauce" though the author writes "ketchup".'
+  'Call an ingredient by the name marked `(ingredient: …)` after its line, even where the author\'s method uses another: a line marked (ingredient: tomato sauce) is "the tomato sauce" though the author writes "ketchup".'
 );
 
 /** The form over a recipe whose lines the same answer reads. */
 export const FORM_INSTRUCTIONS_READING = formInstructions(
-  'Call an ingredient by the `food` or `newFood` you gave it, even where the author\'s method uses another word: one whose food is tomato sauce is "the tomato sauce" though the author writes "ketchup".'
+  'Call an ingredient by the `ingredient` or `newIngredient` you gave it, even where the author\'s method uses another word: one whose `ingredient` is tomato sauce is "the tomato sauce" though the author writes "ketchup".'
 );
 
 const OPENING =

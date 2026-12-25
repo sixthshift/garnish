@@ -29,15 +29,15 @@ export type SettledLine<U, F> = {
 export const LINE_JSON_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["line", "text", "amount", "amountMax", "unit", "food", "newFood", "note"],
+  required: ["line", "text", "amount", "amountMax", "unit", "ingredient", "newIngredient", "note"],
   properties: {
     line: { type: "integer" },
     text: { type: "string" },
     amount: { type: "number" },
     amountMax: { type: "number" },
     unit: { type: "string" },
-    food: { type: "string" },
-    newFood: { type: "string" },
+    ingredient: { type: "string" },
+    newIngredient: { type: "string" },
     note: { type: "string" },
   },
 } as const;
@@ -46,13 +46,13 @@ export const LINE_JSON_SCHEMA = {
 export const LINE_RULES: readonly string[] = [
   "- `line` is the line's number, and `text` its words, copied exactly.",
   '- `amount`: how much, as a number, whatever way the line says it: "a third of a cup" is 0.3333, "one and a half" and "1-1/2" are 1.5, "a dozen" is 12, "1,5 kg" is 1.5 and "1,500 g" is 1500. 0 when the line gives none ("salt, to taste"). `amountMax` is the top of a range ("3 to 4" is 3 and 4), else 0.',
-  '    For a pack, give what is in all of them where the line says it: "2 x 400 g tins" is 800 gram, "1 stick (8 tablespoons) butter" is 8 tablespoon. Two measures of one food that together make one amount are added up in the first\'s unit ("1 cup + 2 tbsp flour" is 1.125 cup, "1 lb 2 oz" is 1.125 pound). Where a line gives one amount in two systems, use the metric one. Where it gives only ounces or pounds, answer in them: a program converts them, so never do it yourself.',
-  `- \`unit\`: copied exactly from the household's units below, or one of these, which the program converts: ${IMPERIAL_AMOUNTS.join(", ")}. Ounces of a drink or another liquid are fluid ounces, whatever the line calls them ("2 (12-ounce) bottles beer" is 24 fluid ounce), and a pint in a British, Irish or Australian recipe is a british pint. "" when the line has none, or none of them fits. Never a size ("large") and never the food itself.`,
-  '- `food`: the household\'s food this line is, copied exactly from the list below. Choose one when the line is that food under another name, in another language, or with words around it: a cut, a size, a brand, a state or a preparation ("lean, skin-on pork belly" is pork belly; "extra honey" is honey; "beurre doux" is unsalted butter). Read the whole line, not only its first word: onion powder is not onion, and beef stock is not beef. Never choose a food that is only similar. Where more than one fits, choose the most particular: chicken thigh before chicken. A line that offers a choice is its first one, read in full ("chicken or beef stock cube" is a chicken stock cube), or the next one when only that is on the list.',
-  '- `newFood`: only when the household has no such food, and then `food` is "". The food\'s own name in the line\'s own words, lower case, singular, with no amount, unit, size, brand, state or preparation: "rock sugar", "instant noodle". Four words at most, every one of them a word of the line.',
-  '- Leave both empty for a line that is not one food to buy: a heading, an instruction, or two foods at once that the list does not have together ("salt and pepper").',
-  '- A line that is two or more ingredients, each with an amount of its own, needs an entry for each, all with the same `line` and `text`, in the line\'s order: "1 large egg + 1 egg yolk" is one egg and one egg yolk, and "1/2 tsp EACH thyme and oregano" is 0.5 teaspoon thyme and 0.5 teaspoon oregano. One food given in two amounts for two uses is two ingredients as well, so that each can go where it is used: "1/2 cup sugar plus 2 tbsp for the topping" is 0.5 cup sugar and 2 tablespoon sugar. Each entry\'s `note` is what the line says of that one, and of all of them.',
-  "- `note`: whatever else the line says about it, in the line's own words, with nothing left out: the preparation, the size, the alternative, the second measure. Not the amount, unit or food again.",
+  '    For a pack, give what is in all of them where the line says it: "2 x 400 g tins" is 800 gram, "1 stick (8 tablespoons) butter" is 8 tablespoon. Two measures of one ingredient that together make one amount are added up in the first\'s unit ("1 cup + 2 tbsp flour" is 1.125 cup, "1 lb 2 oz" is 1.125 pound). Where a line gives one amount in two systems, use the metric one. Where it gives only ounces or pounds, answer in them: a program converts them, so never do it yourself.',
+  `- \`unit\`: copied exactly from the household's units below, or one of these, which the program converts: ${IMPERIAL_AMOUNTS.join(", ")}. Ounces of a drink or another liquid are fluid ounces, whatever the line calls them ("2 (12-ounce) bottles beer" is 24 fluid ounce), and a pint in a British, Irish or Australian recipe is a british pint. "" when the line has none, or none of them fits. Never a size ("large") and never the ingredient itself.`,
+  '- `ingredient`: the household\'s ingredient this line is, copied exactly from the list below. Choose one when the line is that ingredient under another name, in another language, or with words around it: a cut, a size, a brand, a state or a preparation ("lean, skin-on pork belly" is pork belly; "extra honey" is honey; "beurre doux" is unsalted butter). Read the whole line, not only its first word: onion powder is not onion, and beef stock is not beef. Never choose an ingredient that is only similar. Where more than one fits, choose the most particular: chicken thigh before chicken. A line that offers a choice is its first one, read in full ("chicken or beef stock cube" is a chicken stock cube), or the next one when only that is on the list.',
+  '- `newIngredient`: only when the household has no such ingredient, and then `ingredient` is "". The ingredient\'s own name in the line\'s own words, lower case, singular, with no amount, unit, size, brand, state or preparation: "rock sugar", "instant noodle". Four words at most, every one of them a word of the line.',
+  '- Leave both empty for a line that is not one ingredient to buy: a heading, an instruction, or two ingredients at once that the list does not have together ("salt and pepper").',
+  '- A line that is two or more ingredients, each with an amount of its own, needs an entry for each, all with the same `line` and `text`, in the line\'s order: "1 large egg + 1 egg yolk" is one egg and one egg yolk, and "1/2 tsp EACH thyme and oregano" is 0.5 teaspoon thyme and 0.5 teaspoon oregano. One ingredient given in two amounts for two uses needs two entries as well, so that each can go where it is used: "1/2 cup sugar plus 2 tbsp for the topping" is 0.5 cup sugar and 2 tablespoon sugar. Each entry\'s `note` is what the line says of that one, and of all of them.',
+  "- `note`: whatever else the line says about it, in the line's own words, with nothing left out: the preparation, the size, the alternative, the second measure. Not the amount, unit or ingredient again.",
 ];
 
 /** One line, or one ingredient of it, as the model reads it. */
@@ -62,8 +62,8 @@ export const lineAnswerSchema = z.object({
   amount: z.number().min(0),
   amountMax: z.number().min(0),
   unit: z.string(),
-  food: z.string(),
-  newFood: z.string(),
+  ingredient: z.string(),
+  newIngredient: z.string(),
   note: z.string(),
 });
 export type LineAnswer = z.infer<typeof lineAnswerSchema>;
@@ -106,8 +106,8 @@ function saysAll(text: string, words: string): boolean {
 /**
  * The model's answer as what each line it corrected is. An entry stands only
  * over the line it copied, so a slip in the numbering cannot put a definition on its
- * neighbour's line. `food` stands only when the household has a definition of that
- * name, and `newFood` only as a definition's name said by the line itself: one to
+ * neighbour's line. `ingredient` stands only when the household has a definition of that
+ * name, and `newIngredient` only as a definition's name said by the line itself: one to
  * four of its words, give or take a plural, and none that joins or measures. A
  * definition that does not stand drops the entry, amount and all, since the answer
  * was not about this line as it is. A unit the household lacks goes to the
@@ -137,8 +137,8 @@ export function standingLines<U extends UnitCandidate, F extends DefinitionCandi
     const metric = unit === null ? metricAmount(given.quantity, given.quantityMax, answer.unit) : null;
     if (metric !== null) unit = named(metric.unit, units);
     const { quantity, quantityMax } = metric !== null && unit !== null ? metric : given;
-    const existing = named(answer.food, definitions) ?? named(answer.newFood, definitions);
-    const name = spelt(answer.newFood).replace(/\s+/g, " ");
+    const existing = named(answer.ingredient, definitions) ?? named(answer.newIngredient, definitions);
+    const name = spelt(answer.newIngredient).replace(/\s+/g, " ");
     const words = wordsOf(name);
     const isDefinition =
       words.length > 0 &&
@@ -148,9 +148,9 @@ export function standingLines<U extends UnitCandidate, F extends DefinitionCandi
       saysAll(text, name) &&
       // "tablespoon" of "2 tablespoons rock sugar"; but the clove of "5 cloves", a line with nothing else to be, is a definition.
       (named(name, units) === null || wordsOf(text).filter((word) => /\p{L}/u.test(word)).length === 1);
-    const nothing = answer.food.trim() === "" && name === "";
-    // A definition named under `food` that the household lacks is not a new definition: the model was told to copy from the list.
-    if (existing === null && !nothing && (answer.food.trim() !== "" || !isDefinition)) {
+    const nothing = answer.ingredient.trim() === "" && name === "";
+    // A definition named under `ingredient` that the household lacks is not a new definition: the model was told to copy from the list.
+    if (existing === null && !nothing && (answer.ingredient.trim() !== "" || !isDefinition)) {
       entries.push(null);
       continue;
     }

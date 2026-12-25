@@ -94,7 +94,7 @@ function rules({ tags }: Pick<Household<never, never>, "tags">): string[] {
     ...LINE_RULES,
     "",
     "2. THE FORM",
-    'The method goes into `parts`, `equipment`, `keeping` and `measures`. Wherever the form names an ingredient line by its number (`line`), it is the `id` you gave that ingredient, and every one of them is in exactly one part. Braces are for the form alone: an entry of `ingredients` keeps the line\'s own words. The page shows the household its own name for each food, so the steps say that name too: a line whose `food` is raw sugar is "the raw sugar" in every step, though the author writes demerara.',
+    'The method goes into `parts`, `equipment`, `keeping` and `measures`. Wherever the form names an ingredient line by its number (`line`), it is the `id` you gave that ingredient, and every one of them is in exactly one part. Braces are for the form alone: an entry of `ingredients` keeps the line\'s own words. The page shows the household its own name for each ingredient, so the steps say that name too: a line whose `ingredient` is raw sugar is "the raw sugar" in every step, though the author writes demerara.',
     FORM_INSTRUCTIONS_READING,
     "",
     "3. THE DISH",
@@ -110,7 +110,7 @@ function householdLines({ units, definitions }: Pick<Household<UnitCandidate, De
   return [
     `THE HOUSEHOLD'S UNITS: ${units.map((unit) => unit.name).join(", ")}`,
     "",
-    `THE HOUSEHOLD'S FOODS: ${definitions.map((definition) => definition.name).join(", ")}`,
+    `THE HOUSEHOLD'S INGREDIENTS: ${definitions.map((definition) => definition.name).join(", ")}`,
   ];
 }
 
@@ -122,7 +122,7 @@ export function interpretFits(recipe: ScrapedRecipe, household: Household<UnitCa
 /** What the model is asked: the whole recipe in, the whole recipe out. The household's lists and the recipe come last, so that everything before them is the same every time. Pure. */
 export function interpretPrompt(recipe: ScrapedRecipe, household: Household<UnitCandidate, DefinitionCandidate>): string {
   return [
-    "Below is one recipe as its author wrote it. Read all of it, then sort all of it into the household's format described here, and answer with JSON matching the schema. A cook following the answer must get the author's result: the same food in the same amounts, the same stages in the same order, the same cues, waits and warnings.",
+    "Below is one recipe as its author wrote it. Read all of it, then sort all of it into the household's format described here, and answer with JSON matching the schema. A cook following the answer must get the author's result: the same ingredients in the same amounts, the same stages in the same order, the same cues, waits and warnings.",
     FIXED_RESTYLE_LINE,
     ...rules(household),
     "",

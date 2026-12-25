@@ -4,7 +4,7 @@
 export function correctedLine(
   line: number,
   text: string,
-  reading: Partial<{ amount: number; amountMax: number; unit: string; food: string; newFood: string; note: string }> = {}
+  reading: Partial<{ amount: number; amountMax: number; unit: string; ingredient: string; newIngredient: string; note: string }> = {}
 ) {
-  return { line, text, amount: 0, amountMax: 0, unit: "", food: "", newFood: "", note: "", ...reading };
+  return { line, text, amount: 0, amountMax: 0, unit: "", ingredient: "", newIngredient: "", note: "", ...reading };
 }

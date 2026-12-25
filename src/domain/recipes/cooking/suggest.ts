@@ -46,7 +46,7 @@ export function suggestPrompt(recipe: Recipe, session: CookSession): string {
     "",
     "Suggest only what the evening gives evidence for; nothing is better than a guess. Each suggestion is one adjustment of the kinds below, worded as the recipe should read: a step's new text keeps everything else the step says, in the recipe's own voice. A change they made tonight can be suggested as it was or better worded; a tip comes from what they said.",
     '- "amount": ingredientId, quantity (at the servings cooked, in the line\'s unit).',
-    '- "swap": ingredientId, food, and quantity and unit only if they change (else 0 and "").',
+    '- "swap": ingredientId, newIngredient, and quantity and unit only if they change (else 0 and "").',
     '- "leave-out": ingredientId.',
     '- "step": stepId, text (the whole new step).',
     '- "tip": stepId, tip (one short sentence).',

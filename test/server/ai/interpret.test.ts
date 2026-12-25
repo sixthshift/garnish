@@ -36,15 +36,15 @@ const SLAW: ScrapedRecipe = {
   ],
 };
 
-const entry = (id: number, line: number, amount: number, unit: string, food: string, more: object = {}) => ({
+const entry = (id: number, line: number, amount: number, unit: string, ingredient: string, more: object = {}) => ({
   id,
   line,
   text: SLAW.parts[0]!.ingredients[line - 1]!,
   amount,
   amountMax: 0,
   unit,
-  food,
-  newFood: "",
+  ingredient,
+  newIngredient: "",
   note: "",
   ...more,
 });

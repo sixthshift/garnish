@@ -268,6 +268,11 @@ The owner's design: a first pass over the whole recipe, garnish's sums, and a fr
 - [x] **M64.1 Saved first, read after.** `import_recipe` saves the page's own words, makes no food, and answers; `readSaved` then runs M63's reading and review in the background and writes the result over them.
 - [x] **M64.2 The smaller questions are gone.** The connector's two were the last to use them.
 
+## M65 A food is an ingredient definition
+
+- [x] **M65.1 The code, the database and the screens.** `IngredientDefinition` is an ingredient defined once and `Ingredient` a recipe's line; the household and an assistant read "ingredient". Migration 058, `images/ingredients/`, and the addresses and connector fields with it.
+- [x] **M65.2 The prompts.** The models are asked for and answer `ingredient` and `newIngredient`, and a cooking swap's `newIngredient`.
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
@@ -376,3 +381,4 @@ date        task   result  commit   model  notes
 2026-12-25  M62.4  done    (this)   opus   700 random recipes restyled, edited and restored with nothing lost. Opus and Sonnet read a brisket and a pie with units left out; Haiku does too but thinks past its limit first, so a long American recipe takes it three minutes
 2026-12-25  M63    done    (this)   opus   Live on Opus: a brisket, a pie, a coffee cake, a fruit loaf, a Japanese stew and a real chilli page, each in 30 to 105 s with its corrections, all passing at the end. Sonnet reads the pie the same; Haiku runs past its three minutes on it, and Review then asks for the method alone. Left: a food named in Japanese is kept as text
 2026-12-26  M64    done    (this)   opus   Live over the connector on Opus: a pie and a real chilli page, answered in 2 and 5 s, read, reviewed and saved in 107 and 171 s with both asked at once. A server restart in that time loses the reading and leaves the page's words
+2026-12-26  M65    done    (this)   opus   Old and new prompts side by side on stand-in models, three awkward recipes: amounts, units and ingredients agree but for two odd lines on the small model ("salt and white pepper" taken as salt and pepper, and a joke line). The small model now notes a stray "each" on a line split by EACH. Not yet run on the household's own provider.
