@@ -2,20 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { messageFrom } from "../../../../lib/errors";
-import type { RestyledRecipe } from "../../restyle";
-import { keepsLayout, type RestyledStep } from "../../style";
-import {
-  assemble,
-  asWritten,
-  type Choice,
-  changesAnything,
-  checkChoices,
-  findingsOf,
-  linesOf,
-  type StepEdits,
-  type StyleAnswer,
-  type StyleSource,
-} from "./styleSession";
+import { keepsLayout, type RestyledRecipe, type RestyledStep } from "../../style";
+import { assemble, asWritten, type Choice, changesAnything, findingsLeft, linesOf, type StepEdits, type StyleAnswer, type StyleSource } from "./styleSession";
 
 export type UseStyleSpaceOptions = {
   /** The recipe as it stands: a saved one, or an import before it is saved. */
@@ -33,7 +21,7 @@ export type StyleChoices = { edits: StepEdits; chosen: Choice };
 
 export function useStyleSpace({ recipe, run, resume, onChoices }: UseStyleSpaceOptions) {
   const [answer, setAnswer] = useState<StyleAnswer | null>(null);
-  // Always from the rewrite: what the check found is shown with it for the household to weigh, and never quietly puts the
+  // Always from the rewrite: what the reading found is shown with it for the household to weigh, and never quietly puts the
   // recipe as written in its place.
   const [chosen, setChosen] = useState<Choice>(resume?.chosen ?? "rewrite");
   const [edits, setEdits] = useState<StepEdits>(resume?.edits ?? {});
@@ -79,9 +67,8 @@ export function useStyleSpace({ recipe, run, resume, onChoices }: UseStyleSpaceO
 
   const author = useMemo(() => asWritten(recipe), [recipe]);
   const lines = useMemo(() => linesOf(recipe.parts), [recipe]);
-  // The rewrite as it would be saved, edited steps and all: what is drawn, checked and written is this one value.
+  // The rewrite as it would be saved, edited steps and all: what is drawn and written is this one value.
   const rewrite: RestyledRecipe | null = useMemo(() => (answer ? assemble(recipe, answer, edits) : null), [recipe, answer, edits]);
-  const check = useMemo(() => (answer && rewrite ? checkChoices(answer, rewrite) : null), [answer, rewrite]);
   const changed = rewrite !== null && changesAnything(recipe, rewrite);
 
   return {
@@ -89,13 +76,13 @@ export function useStyleSpace({ recipe, run, resume, onChoices }: UseStyleSpaceO
     rewrite,
     /** The recipe's ingredient lines, which both versions name by number. */
     lines,
-    /** The check over the rewrite as it now stands. */
-    check,
-    /** What it found, worded for the card. */
-    findings: check ? findingsOf(check) : [],
+    /** What a second reading found in the rewrite and no edit has answered. */
+    findings: answer ? findingsLeft(answer, edits) : [],
+    /** Why the rewrite was not read against the original; null when it was. */
+    unread: answer?.check.unread ?? null,
     /** Whether the rewrite laid the recipe out afresh, in new parts. */
     rebuilt: answer !== null && !keepsLayout(recipe.parts, answer.parts),
-    /** How many times the rewrite was sent back with what the checks found and the revision taken; 0 when never. */
+    /** How many times the rewrite was sent back with what was found and the revision taken; 0 when never. */
     revised: answer?.revisions?.filter((revision) => revision.taken).length ?? 0,
     /** Whether the rewrite says anything the recipe as it stands does not. */
     changed,

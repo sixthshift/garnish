@@ -3,13 +3,14 @@
 import { formProblem, printable } from "../../draft";
 import { printStep, type StepAction } from "../../form";
 import { formatIngredient } from "../../ingredient";
-import { checkHeld, type HeldTo, type RestyledRecipe } from "../../restyle";
 import {
+  type FormFinding,
+  isSerious,
   keepsLayout,
-  type PartRestyleCheck,
   type RestyleCheck,
   type RestyledAction,
   type RestyledPart,
+  type RestyledRecipe,
   type RestyledStep,
   restyledActionSchema,
   rowsInPlace,
@@ -27,13 +28,11 @@ export type StyleSource = { parts: readonly StyleSourcePart[]; equipment?: reado
 
 /**
  * What the restyle answers, as `restyleSteps` and `restyleDraft` return it:
- * the recipe in the form and the check over it, what it was held to, and each
- * time it was sent back with what the checks found and whether that revision
- * was taken.
+ * the recipe in the form, what a second reading found in it, and each time it
+ * was sent back with what was found and whether that revision was taken.
  */
 export type StyleAnswer = RestyledRecipe & {
   check: RestyleCheck;
-  heldTo: HeldTo;
   revisions?: readonly { problems: readonly string[]; taken: boolean }[];
 };
 
@@ -73,9 +72,6 @@ export function asWritten({ parts, equipment = [], keeping = [] }: StyleSource):
   };
 }
 
-/** One thing the check found, worded for the step or part it is shown on. */
-export type Finding = { kind: "condition" | "added" | "fact" | "food" | "line" | "rows" | "reading"; item: string; message: string };
-
 /** The key of step `step` of part `part` in `StepEdits`. */
 export function stepKey(part: number, step: number): string {
   return `${part}.${step}`;
@@ -97,45 +93,26 @@ export function sameStep(a: RestyledStep, b: RestyledStep): boolean {
   return a.title.trim() === b.title.trim() && a.text.trim() === b.text.trim() && a.summary.trim() === b.summary.trim() && form(a) === form(b);
 }
 
-/** The words of a finding, as the step or part it is shown on says them. */
-export function findingMessage(kind: Finding["kind"], item: string): string {
-  switch (kind) {
-    case "condition":
-      return `“${item}” is in the original but not in the rewrite.`;
-    case "added":
-      return `The rewrite adds “${item}”, which the recipe never says.`;
-    case "fact":
-      return `The original’s “${item}” is not in the rewrite.`;
-    case "food":
-      return `The rewrite no longer names ${item}.`;
-    case "line":
-      return `The rewrite drops “${item}” from what the recipe needs or how it keeps.`;
-    case "rows":
-      return "The rewrite’s notes do not line up with this part’s ingredients.";
-    case "reading":
-      return item;
-  }
+/** A finding as the house style's version says it: the step it is on, then what differs. Pure. */
+export function findingMessage({ step, problem }: FormFinding): string {
+  return step > 0 ? `Step ${step}: ${problem}` : problem;
 }
 
 /**
- * What a check found, worded for the house style's card: what was lost or
- * invented, each part's in turn, then what reads wrong. Pure.
+ * What is still to look at: the findings but those on a step the household has
+ * since edited, which is its answer to them. An edit is not read again, since
+ * what a person writes is theirs to decide. Pure.
  */
-export function findingsOf(check: RestyleCheck): Finding[] {
-  const reading = check.issues.map((issue) => ({ kind: "reading" as const, item: issue.message, message: issue.message }));
-  const lines = check.missingLines.map((item) => ({ kind: "line" as const, item, message: findingMessage("line", item) }));
-  return [...check.parts.flatMap(checkFindings), ...lines, ...reading];
+export function findingsLeft(answer: StyleAnswer, edits: StepEdits): FormFinding[] {
+  const keys = answer.parts.flatMap((part, p) => part.steps.map((_, s) => stepKey(p, s)));
+  return answer.check.findings.filter(({ step }) => !(keys[step - 1]! in edits));
 }
 
-function checkFindings(check: PartRestyleCheck): Finding[] {
-  const found = (kind: Finding["kind"], items: readonly string[]) => items.map((item) => ({ kind, item, message: findingMessage(kind, item) }));
-  return [
-    ...found("condition", check.missingConditions),
-    ...found("fact", check.missingFacts),
-    ...found("food", check.missingFoods),
-    ...found("added", check.addedConditions),
-    ...(check.rowMismatch ? found("rows", [""]) : []),
-  ];
+/** What saving the rewrite as it stands would lose, change or add, for beside Save; null when nothing. Pure. */
+export function saveWarning(findings: readonly FormFinding[]): string | null {
+  const serious = findings.filter(isSerious);
+  if (serious.length === 0) return null;
+  return serious.length === 1 ? findingMessage(serious[0]!) : `This differs from the original in ${serious.length} places. They are listed above it.`;
 }
 
 /** A step of the rewrite as edited, if it was: one still in the form with the words it now prints, which is what the check reads. Pure. */
@@ -180,11 +157,6 @@ export function changesAnything(source: StyleSource, next: RestyledRecipe): bool
     const { steps, notes } = next.parts[p]!;
     return steps.length !== part.steps.length || part.steps.some((step, s) => !sameStep(step, steps[s]!)) || differ(part.notes, notes);
   });
-}
-
-/** The check the restyle ran, over what will actually be saved, so a step edited here is checked too. Pure. */
-export function checkChoices(answer: StyleAnswer, assembled: RestyledRecipe): RestyleCheck {
-  return checkHeld(answer.heldTo, assembled);
 }
 
 /** A part's heading: its name, or "Method" for the unnamed main body. */

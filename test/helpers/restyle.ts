@@ -3,13 +3,13 @@
 // where most steps carry no label and no supporting line and most rows carry
 // no note.
 
-import { linesOf, type StyleAnswer, type StyleSource } from "../../src/domain/recipes/components/style/styleSession";
 import { printStep } from "../../src/domain/recipes/form";
-import { checkHeld, type HeldTo } from "../../src/domain/recipes/restyle";
-import type { RestyledAction, RestyledLists, RestyledPart, RestyledStep } from "../../src/domain/recipes/style";
+import type { FormFinding, RestyledAction, RestyledLists, RestyledPart, RestyledStep } from "../../src/domain/recipes/style";
 import { restyledActionSchema } from "../../src/domain/recipes/style";
+import type { RestyleResult } from "../../src/server/ai/restyle";
 import type { AnsweredPart } from "../../src/server/ai/restylePrompt";
 import { AnsweredActionSchema } from "../../src/server/ai/restylePrompt";
+import { fakeAi } from "./ai";
 
 /** One step of an answer: the text, with no label and no supporting line unless given. */
 export function restyledStep(text: string, extra: Partial<RestyledStep> = {}): RestyledStep {
@@ -51,19 +51,30 @@ export function answeredPart(name: string, lines: readonly [number, string][], .
   };
 }
 
-/** `parts` as the server answers a restyle of `recipe` with them: the check over them, and what it was held to. */
-export function styleAnswer(recipe: StyleSource, parts: RestyledPart[], extra: Partial<RestyledLists & Pick<StyleAnswer, "revisions">> = {}): StyleAnswer {
-  const lines = linesOf(recipe.parts);
-  const heldTo: HeldTo = {
-    parts: recipe.parts.map(({ name, ingredients, steps }) => ({
-      name,
-      ingredients: ingredients.map(({ food, note, originalText }) => ({ food, note, originalText, line: lines.shift() })),
-      steps,
-    })),
-    places: null,
-    lines: [...(recipe.equipment ?? []), ...(recipe.keeping ?? [])],
-  };
-  const { revisions, equipment = [], keeping = [] } = extra;
-  const restyled = { parts, equipment, keeping };
-  return { ...restyled, check: checkHeld(heldTo, restyled), heldTo, ...(revisions && { revisions }) };
+/** One thing the reader found, of the kind and on the step a test cares about. */
+export function finding(problem: string, extra: Partial<FormFinding> = {}): FormFinding {
+  return { kind: "lost", quote: "", problem, fix: "Put it back.", step: 0, ...extra };
+}
+
+/** `parts` as the server answers a restyle with them, and what the second reading found, nothing unless given. */
+export function styleAnswer(
+  parts: RestyledPart[],
+  extra: Partial<RestyledLists & Pick<RestyleResult, "revisions">> & { findings?: FormFinding[]; unread?: string } = {}
+): RestyleResult {
+  const { revisions, equipment = [], keeping = [], findings = [], unread = null } = extra;
+  const ok = unread === null && findings.every(({ kind }) => kind === "reading");
+  return { parts, equipment, keeping, check: { ok, findings, unread }, ...(revisions && { revisions }) };
+}
+
+/**
+ * A model that fills a form and reads it back: each `restyle` or
+ * `restyle-revise` answered with the next of `forms` (the last again once they
+ * run out), each `form-check` with the next of `readings`, nothing found once they do.
+ */
+export function formAi(forms: string | readonly string[], readings: readonly FormFinding[][] = []) {
+  const fills = typeof forms === "string" ? [forms] : [...forms];
+  const reads = [...readings];
+  return fakeAi(async ({ schemaName }) =>
+    schemaName === "form-check" ? JSON.stringify({ findings: reads.shift() ?? [] }) : fills.length > 1 ? fills.shift()! : fills[0]!
+  );
 }

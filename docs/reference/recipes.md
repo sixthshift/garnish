@@ -162,11 +162,11 @@ No rule converts a figure.
 - **Before it, at import**: `houseLines` (`src/domain/recipes/import/houseLines.ts`) converts an imperial amount with no metric twin beside it, in the lines and the steps' text ("3 pounds" is "1.4 kg", "325°F" is "163°C", "2-inch" is "5 cm"), and splits a line joined by "+" or "plus" into two. Imports from another app's export file are left alone.
 - **The prompt** (`restylePrompt`): the task, `FIXED_RESTYLE_LINE` (temperatures, times and quantities keep their values, and nothing else the recipe tells you may be lost), `FORM_INSTRUCTIONS`, then the recipe. All of it but the recipe is the same every time. Every part is sent. Ingredient lines are numbered through the whole recipe (`#1`, `#2`…), and a line with a food carries `(food: …)`, lower-cased. Equipment and keeping the recipe already has are listed. A recipe with no steps isn't sent.
 - **The answer**: `equipment`, `keeping`, and for each part its name, its lines by number with a note each, and its steps as `{ title, actions }`, with `uses` by line number. It may lay the recipe out afresh and move lines between parts, but it has nothing with which to rewrite an amount, unit or food. A line the answer leaves out goes back to its own part (`placeLines`). A line placed twice, or one the recipe lacks, is malformed.
-- **Revisions**: a form the check finds something in is sent back with the findings (`revisePrompt`), up to `MAX_REVISIONS` (3) times within the run's time. An imperial measure is never sent back, because the fixed line forbids converting one. A revision replaces the form only when its check weighs less (`checkWeight`: 100 for each thing lost or invented, 1 for each that only reads wrong). Sending back stops at the first revision that is no better or fails, or with under a minute left. Timeouts are in [reference › AI](ai.md#uses).
+- **Revisions**: a form with something serious found in it is sent back with every finding, the serious ones first (`revisePrompt`, `revisionProblems`), up to `MAX_REVISIONS` (3) times within the run's time. What only reads badly doesn't send it back by itself. A revision is read again, and replaces the form only when it weighs less (`checkWeight`: 100 for each serious finding, 1 for each other, and one that couldn't be read never does). Sending back stops at the first revision that is no better or fails, or with under a minute left. Timeouts are in [reference › AI](ai.md#uses).
 
 ### The check
 
-`checkHeld` (`restyle/held.ts`) over `checkRestyle` and its helpers in `style/` (`restyleCheck.ts`, `facts.ts`, `conservation.ts`, `readability.ts`). The server runs it on the answer and the Style page on what Save would write. It reads the print, not the boxes. Both sides count each part's step labels, text and supporting lines and every ingredient note. The form's equipment and keeping count for every part. It goes part by part when the form keeps the parts and their lines in order (`keepsLayout`), and over the whole recipe as one when it doesn't (`rebuilt: true`). The ingredient lines join the facts on both sides but not the foods check.
+`checkForm` in `src/server/ai/restyle.ts`: a question to the Restyle model (`formCheck.ts`: `formCheckPrompt`, `FORM_CHECK_JSON_SCHEMA`, `parseFormCheck`) over the author's recipe and the form as it prints, with their ingredient lines and notes, equipment and keeping. It answers `RestyleCheck` (`src/domain/recipes/style/`): `{ ok, findings, unread }`.
 
 What it holds the form to:
 
@@ -176,59 +176,27 @@ What it holds the form to:
 | A recipe restyled before, on the Style page or by `style_recipe` | The author's version in `source_parts` (`authorOriginal`), with a line added since counted at the end of the author's last part. |
 | A background pass after an assistant's edit, or over a recipe partly in words | The recipe as it stands |
 
-| Fails the check (`ok: false`) | |
+| A finding (`FormFinding`) | |
 |---|---|
-| `missingFacts` | A number with its unit in the original is nowhere in the form, an ingredient note's included. Compared in a normal form (`160c`), reported in the words its side wrote, the first time (`factSpans`: "160°C"). Both ends of one range are one finding |
-| `missingFoods` | A food the original method named, by name or plural, isn't named. Equipment doesn't count as naming one |
-| `missingConditions` | A clause opened by as soon as, or until, in case, otherwise, unless, until, while, once, when or if has no match. Clauses are paired by that word, most alike first. Also a plain "do not" the form tells the cook to do ("Do not boil the custard" printed as "Boil the custard"), unless the author says both (`reversedInstructions`) |
-| `addedConditions` | A condition with a word the author's recipe never uses |
-| `missingLines` | An equipment or keeping line the recipe has now, or the author's version had, isn't in the form's own two lists. It may be reworded, split or moved between them, but each of its content words, numbers and conditions, and a "do not", must still be there. Saying it in a step doesn't count |
-| `rowMismatch` | A line isn't placed exactly once with a note (`placesEveryRow`) |
+| `kind` | `lost`, `changed` or `added`: serious (`isSerious`), so `ok` is false. `reading`: reported only |
+| `quote` | The words it is about: the author's for lost and changed, the form's otherwise |
+| `problem` | One sentence, shown to the household after its step's number |
+| `fix` | One sentence, sent back with the form |
+| `step` | The form's step by its number through the recipe, or 0. Editing that step on the page removes the finding (`findingsLeft`) |
 
-Forgiven on purpose:
+What code adds:
 
-| In the original | In the form | Why it passes |
-|---|---|---|
-| An imperial figure with a metric one that agrees with it (`sameMeasure`: within 10°C, or a fifth) right beside it, or anywhere in one ingredient's line and note | Metric only | One quantity said twice. "2-inch cubes, 1 cm apart" is two |
-| 0.5, 0.25, 0.33 and the like | ½, ¼, ⅓ | One amount |
-| "12 to 18 hours… the full 18" | "18 hours" | The unit was left off the second time, and "the full", "the whole" or "the entire" says it is the same number |
-| A step's own leading number; "(Note 5)"; "step 3" | Nothing | A pointer, not a fact |
-| An aside in brackets of four words or more with no unit, "(I use 2 wooden spoons)" | Nothing | Not part of the method. A bracketed time or temperature is still a fact |
-| "Unsalted butter" | "the butter" | The rest of the name says only which kind, and no other line has the word. It has to be the food itself: "the rice cooker" names no rice, and "the pepper removed" no pepper |
-| "or until" | "until" | The time beside it is the other stopping point |
-| "once thickened" | "when it thickens", "as soon as it thickens" | All three say when to start, where every content word of the clause is there |
-| "Once thickened, serve" | "Toss until it thickens. Serve" | Until says when to stop, so it carries a start only when what starts is said after it. "Cover the pasta until the water boils" is not "Cover the pasta once the water boils", and a start never carries an until |
-| "otherwise it may burn" | "or it may burn", "as it may burn" | After the same instruction: what is done, more than half of its words, and to do it or not to as the author has it |
-| "if using the paste" | "With the paste, …", "For the paste, …" | It opens the sentence, a comma ends it, it names nothing else, and the same instruction follows. "Fill a bowl with the beans" is no condition |
-| "(if using)" | "optional" in an ingredient note | It belongs to the line |
-| A cue in a step headed ABBREVIATED and again in the method | Once | The author said it twice, where both are about the same thing: "fry the onion until soft" doesn't say "fry eggplant until soft" |
-| "Also…" or "Meanwhile…" after a timed wait | "while the beef marinates" | The author ordered the overlap |
-
-| Reported, never fails | |
+| | Behaviour |
 |---|---|
-| `droppedWords` | The author's content words the form no longer uses. Not shown on the Style page |
-| `addedNumbers` | Numbers the form added. Not shown on the Style page |
-| `issues` (`readingIssues`) | What reads wrong, shown on the house style's card: |
+| `unfoundNumbers` | The author's numbers, with their units, that are nowhere in the form, listed in the question for the reader to weigh. Compared in a normal form (`160c`) and named as the author wrote them ("160°C"). Not missing: an imperial figure beside a metric one that agrees with it, 0.5 for ½, "the full 18" for "18 hours", a pointer such as "(Note 5)" |
+| `structuralFindings` | `lost` when an ingredient line isn't placed exactly once. `reading` when a step has nothing in it or `uses` names a line the recipe lacks |
+| `unread` | Why the reader couldn't answer, else null. `ok` is then false, and `findings` are the two rows above |
 
-| Issue `kind` | Found when |
-|---|---|
-| `repeated` | Seven words running are said in two places, unless the author repeated them too. An `alternative` note is left out |
-| `idle` | A step only sets something aside or waits, with no time and no cue |
-| `fragment` | An ingredient's note is pasted into a sentence after its food: "the water, hot" |
-| `imperial` | A measure is still imperial |
-| `word` | Another kitchen's word is used ("skillet"), unless it is in the name of one of the recipe's foods |
-| `heading` | A part is named for how the list was sorted: "For the rest of the dish" |
-| `prep` | A step labelled "Prepare…" isn't the first |
-| `stray` | An action in the prep step uses no ingredient |
-| `boxes` | `say` holds a heat, cue, time, meanwhile or condition that its own box has too, so it prints twice |
-| `use` | `uses` names a line the recipe doesn't have |
-| `empty` | A step has no actions |
-
-A failed check is recorded as a warning in `diagnostic_event` (`refusedCheckReport`).
+A form with something serious found in it is recorded as a warning in `diagnostic_event` (`refusedCheckReport`). One that couldn't be read is recorded as the failed question.
 
 ### The Style page
 
-- `src/domain/recipes/components/style/` (`StyleSpace`, `StyleCompare`, `useStyleSpace`, `styleSession.ts`). It starts the run on arrival and shows **As written** (**As it is now** for a recipe restyled before) and **In your house style** side by side, stacked on a phone with the house style first. A radio heading on each chooses the version to save, the whole recipe at once. It always starts on the house style. The findings head that card, and the footer warns before a Save that drops or adds something.
+- `src/domain/recipes/components/style/` (`StyleSpace`, `StyleCompare`, `useStyleSpace`, `styleSession.ts`). It starts the run on arrival and shows **As written** (**As it is now** for a recipe restyled before) and **In your house style** side by side, stacked on a phone with the house style first. A radio heading on each chooses the version to save, the whole recipe at once. It always starts on the house style. The findings head that card, or **Not checked against the original**, and the footer repeats what is serious (`saveWarning`).
 - Both versions are drawn with the recipe page's own `MethodLead`, `StepWords` and `Keeping`.
 - While the house style is chosen, each step has **Edit**: `StepFormEditor` for a form, a text box for a step in words. Save is refused while a line is empty: "Step 2, line 1: say what to do, or remove the line."
 - Save reads **Save in house style**. For the other version it reads **Save as written** on an import, **Keep as written** on a saved recipe, or **Keep as it is** on one restyled before. A form that changes nothing, or a run that failed, shows the recipe once.
@@ -259,7 +227,7 @@ A failed check is recorded as a warning in `diagnostic_event` (`refusedCheckRepo
 
 ### The lab
 
-`bun run restyle <recipe> [--part <name>] [--backup <file.zip>] [--model <a,b> | --answer <file.json> [--revision]] [--prompt [--no-ask]]` (`src/server/ai/restyleLab.ts`, `restyleLabCli.ts`) fills one recipe's form and prints it with the check's verdict and the part and step counts. The recipe is a slug, an id or an exact name, rebuilt from `source_parts` when it has been restyled. The database is opened read-only (`openDatabaseReadOnly`) and nothing is written.
+`bun run restyle <recipe> [--part <name>] [--backup <file.zip>] [--model <a,b> | --answer <file.json>] [--prompt [--no-ask]]` (`src/server/ai/restyleLab.ts`, `restyleLabCli.ts`) fills one recipe's form and prints it with the check's verdict and the part and step counts. The recipe is a slug, an id or an exact name, rebuilt from `source_parts` when it has been restyled. The database is opened read-only (`openDatabaseReadOnly`) and nothing is written.
 
 | Flag | Does |
 |---|---|
@@ -269,6 +237,5 @@ A failed check is recorded as a warning in `diagnostic_event` (`refusedCheckRepo
 | `--prompt` | Prints the prompt and the answer's JSON Schema first |
 | `--no-ask` | Stops after printing them. Implies `--prompt` |
 | `--answer` | Reads a model's answer from a file, and asks no model. Not with `--model` or `--no-ask` |
-| `--revision` | With `--answer`, prints the question the app would send back over that answer, in place of the report |
 
 [Trying the AI on real recipes](../development/local.md#trying-the-ai-on-real-recipes) shows them in use.

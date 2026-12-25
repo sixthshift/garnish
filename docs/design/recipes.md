@@ -30,7 +30,7 @@ So a step in the house style is stored as data. It has a label and a list of act
 
 ### What was tried
 
-The shape was tested on 23 and 24 December 2026, on fourteen recipes of different kinds: stir-fry, stew, baking, bread, sugar work, slow cooking, a ferment and a salad among them. Every one of these tests used stand-in models. The household's own provider has not yet been asked with this prompt, so how well its model fills a form is unknown.
+The shape was tested on 23 and 24 December 2026, on fourteen recipes of different kinds: stir-fry, stew, baking, bread, sugar work, slow cooking, a ferment and a salad among them. Every one of these tests used stand-in models.
 
 | What was tried | What it showed |
 |---|---|
@@ -41,32 +41,49 @@ The shape was tested on 23 and 24 December 2026, on fourteen recipes of differen
 
 Four of those forms, a stir-fry, a curry, a caramel and a loaf, are the printer's test cases (`test/domain/recipes/form/fixtures/`).
 
-The app's real prompt and check were then tried by hand with two stand-in models. In the first round they filled eight forms, and all but one failed the check. Some of that was the check's fault: it took ½ for a different amount from 0.5, and "or it may burn" for a lost "otherwise". It was also missing something real. Three of the eight had dropped a weight from an ingredient's note, and it said nothing. After the check and the prompt were corrected, the two models filled forms for a stir-fry, a curry, an eggplant dish and cookies:
+The app's real prompt was then tried by hand with two stand-in models, over a stir-fry, a curry, an eggplant dish and cookies, under the word-matching check of the time:
 
 - The middling model passed two at once and a third after one revision. The curry was left with one finding, a condition reworded inside a note.
 - The small model passed the three replies that could be read. The fourth was broken JSON, which a provider that enforces the answer's schema wouldn't return. It cut the curry into 14 steps where the middling model made 8.
 
 A small model can fill the form, then, but it judges less well where one stage ends and the next begins.
 
+### Who checks the form
+
+A second question to the model does: it is shown the author's recipe and the form as it prints, didn't write either, and is asked whether a cook following only the form would do what the author said.
+
+Until 25 December 2026 code did it, in about 1,600 lines that matched words. It paired each "if" and "until" of the author's with the most alike in the form, and looked for every food by name. It kept failing in new ways, and each repair made it longer. On a mapo tofu it took "(if using)" for "if you are using homemade chili oil", reported the oil as lost, and refused a good form. The two were then compared on four real forms filled by the household's own model (Claude Opus, through its gateway), with one mistake planted at a time:
+
+| | Reading by the model | Matching words |
+|---|---|---|
+| 17 planted mistakes | 17 caught | 5 caught |
+| 7 forms with nothing wrong, 3 of them harmlessly reworded | 0 refused | 3 refused |
+
+The word match missed the oven's two temperatures swapped, "discard the marinade" for "save", a step left out that had no number in it, two steps in the wrong order, and salt nobody asked for. Each case was asked once, of one large model, and the mistakes were planted by whoever wrote the question, so the figures say which is better and not how good a smaller model would be.
+
+Three things stay with code. It looks for the author's numbers and hands the reader those it can't find, since a reader's eye can slide over a changed digit. It holds every ingredient line to one place. And it treats a form nobody could read as not passed.
+
+What this costs is a second wait, from six seconds to half a minute, and an answer that can differ between two runs. A step edited on the Style page is also no longer checked as it is typed. That was given up on purpose: what a person writes is theirs to decide.
+
 ### What a change has to know
 
 **The look lives in the printer, not in a setting.** The statements went, and Settings › Style with them, because nothing a statement said could change the page any more. A household that wants the time first, or no bullets, needs a change to `src/domain/recipes/form/print.ts`. In return, that one change reaches every recipe in the house style the next time it is opened, because the words are never stored beside the form.
 
-**The clause is the soft spot.** Everything else in an action is a fact in a box, but what to do is still a phrase the model writes. Garnish can catch a heat or a time said both there and in its box. It can't tell a clumsy clause from a good one.
+**The clause is the soft spot.** Everything else in an action is a fact in a box, but what to do is still a phrase the model writes. The second reading reports a clumsy one, but that never holds a form back.
 
 **The words win.** The app, an assistant and a pasted document all hand a step back with its words, whether or not they changed them. On a save, words that match the print are nobody's edit, and the form is kept. Any other words were typed by someone who saw the print and changed it, so they replace the form (`storedWords`, `src/domain/recipes/recipe/stepWords.ts`). Keeping the form and ignoring the words would throw away what a person had just written. The cost is that one changed word turns the step's lines back into a block of text until the recipe is restyled. The editor avoids it by editing the lines themselves.
 
 **Notes sit under their lines.** A warning was never in question: it has to be read before the cook acts, so it is a line of the step. Tips and reasons were first gathered into one supporting line at the foot of the step, and there a tip was read after the cook had moved past the line it explained. Each is now under the line it is about, in quieter type. For a reader of words alone, such as the connector, they are still gathered into the supporting line, because a timer is found in a step's text and "every peek adds 20 minutes" is not a timer.
 
-**A recipe with no model stays in words.** Sorting a paragraph into boxes takes reading, and there is no rule that does it safely. A step in words is therefore not a failure or a stage on the way. It is drawn as it always was, and the two kinds can sit in one recipe ([Rules first, models second](principles.md)).
+**A recipe with no model stays in words.** Sorting a paragraph into boxes takes reading, and there is no rule that does it safely. A step in words is therefore not a failure or a stage on the way. It is drawn as it always was, and the two kinds can sit in one recipe ([Judgement to the model, facts to code](principles.md)).
 
-**The model is trusted with nothing it could break.** It names ingredient lines by number, so it can't change an amount. A fixed line at the head of the prompt says that nothing the recipe tells you may be lost, and the check enforces it whatever the model did ([A recipe keeps what its author said](principles.md)). The prompt is code because each of its rules is one the printer, the parser or the check depends on. When every model gets a form wrong in the same way, the prompt is at fault, and a bigger model isn't the fix. A change to it is tried on two models first ([Trying the AI on real recipes](../development/local.md#trying-the-ai-on-real-recipes)).
+**The model is trusted with nothing it could break.** It names ingredient lines by number, so it can't change an amount. A fixed line at the head of the prompt says that nothing the recipe tells you may be lost, and a second reading looks for what was lost ([A recipe keeps what its author said](principles.md)). The prompt is code because each of its rules is one the printer or the parser depends on. When every model gets a form wrong in the same way, the prompt is at fault, and a bigger model isn't the fix. A change to it is tried on two models first ([Trying the AI on real recipes](../development/local.md#trying-the-ai-on-real-recipes)).
 
 ### What isn't settled
 
 - **Which ingredient lines an action uses can't be edited.** The model answers them and the form stores them, with the part of the line used, such as "1 tbsp". They set the step's links at the restyle and decide which links follow a step when it is split. No screen shows them yet, so there is nothing to correct them against.
 - **Start ahead also fires for a long unattended cook.** The banner is made from the longest wait the cook can walk away from, and a four-hour roast is one as much as an overnight marinade is. Telling them apart needs another fact in the form.
-- **A condition reworded inside a note can read as lost or invented.** The check pairs conditions by their joining word and compares the rest word by word. Forgiving more would let a real loss through on an assistant's import, where nobody is looking.
+- **How well a small model reads a form is unknown.** One that misses a loss lets it through on an assistant's import, where nobody is looking. The comparison above was made with a large one.
 - **The household's existing recipes are not in the form.** Each has to be restyled, which asks a model and writes to the household's data, so nothing does it on its own.
 
 ## What the shop actually needs

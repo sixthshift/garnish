@@ -1,11 +1,12 @@
 // A saved recipe put in the house style with nobody to look at it first: what an assistant imports, writes or rewords
-// over the MCP connector, where the restyle is trusted to need no edits. Its facts check is the safety net: a rewrite that loses
+// over the MCP connector, where the restyle is trusted to need no edits. A second reading by the model is the safety net: a rewrite that loses
 // or changes something the recipe says is not written, and the author's version stays. It runs in the background,
 // since a restyle can take minutes and an assistant's call should not wait on it.
 
 import recipes from "../../db/models/recipe/repo";
 import { formatIngredient } from "../../domain/recipes/ingredient";
 import type { Recipe } from "../../domain/recipes/recipe";
+import { isSerious } from "../../domain/recipes/style";
 import diagnostics from "../core/diagnostics";
 import { recipeImageRefs, releaseImages } from "../core/imageRefs";
 import type { AiClient } from "./client";
@@ -15,7 +16,7 @@ import { partsWithSteps } from "./restylePrompt";
 /** What `styleSaved` did: the recipe as stored in the house style, or why it was left as it was. `changed` is when somebody changed its method meanwhile, so that it is worth running again. */
 export type HouseStyled = { styled: true; recipe: Recipe } | { styled: false; reason: string; changed?: true };
 
-/** How many of a check's findings a refusal names, so the sentence stays readable. */
+/** How many findings a refusal names, so the sentence stays readable. */
 const NAMED = 3;
 
 /** Why a recipe cannot be styled before a model is asked; null when it can. */
@@ -50,9 +51,9 @@ function partlyInWords(recipe: Recipe): boolean {
 }
 
 /**
- * Fill a saved recipe's form and, when the facts check passes and nobody changed the recipe's method meanwhile, write it as an
+ * Fill a saved recipe's form and, when it reads as the author's recipe does and nobody changed the recipe's method meanwhile, write it as an
  * accepted restyle would be: the author's parts kept to go back to, the steps
- * linked again, the recipe stamped as restyled. A rewrite the check flags is
+ * linked again, the recipe stamped as restyled. A rewrite with something serious found in it is
  * not written. Never throws: the answer says why a recipe was left as it was.
  *
  * A recipe restyled before is held to its author's words, unless it was
@@ -87,10 +88,13 @@ export async function styleSaved(id: string, ai: AiClient, edited = false): Prom
   if (!result.check.ok) {
     const flagged = refusedCheckReport(recipe.name, ai.model("restyle"), result);
     if (flagged) diagnostics.record(flagged);
-    const { check } = result;
-    const lost = [...check.missingFacts, ...check.missingFoods, ...check.missingConditions, ...check.missingLines].slice(0, NAMED);
-    const said = lost.length > 0 ? ` (missing: ${lost.map((item) => `"${item}"`).join(", ")})` : "";
-    return { styled: false, reason: `The rewrite lost or changed something the recipe says${said}, so it is kept as it was.` };
+    if (result.check.unread !== null)
+      return { styled: false, reason: `The rewrite could not be checked against the original, so it is kept as it was: ${result.check.unread}` };
+    const said = result.check.findings
+      .filter(isSerious)
+      .slice(0, NAMED)
+      .map(({ problem }) => problem);
+    return { styled: false, reason: `The rewrite lost or changed something the recipe says, so it is kept as it was. ${said.join(" ")}` };
   }
 
   const stored = recipes.ref(id).restyle(result.parts, result);

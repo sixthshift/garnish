@@ -1,0 +1,113 @@
+// The second reader of a form: a model given the author's recipe and the form as it prints, asked what was lost,
+// changed or made up. Whether "if there is a lot of liquid" still stands is a question of meaning, which is why a
+// model answers it (docs/design/recipes.md). Code only looks for the numbers, and says which it cannot find.
+
+import { z } from "zod";
+import { FINDING_KINDS, type FormFinding, formFindingSchema } from "../../domain/recipes/style";
+import { readJsonAnswer } from "../../lib/ai";
+import { AiError } from "./client";
+
+const AnswerSchema = z.object({ findings: z.array(formFindingSchema) });
+
+/** How long a reading is given: it answers in seconds, with a sentence or two for each difference. */
+export const FORM_CHECK_TIMEOUT_MS = 90_000;
+
+export const FORM_CHECK_JSON_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["findings"],
+  properties: {
+    findings: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["kind", "quote", "problem", "fix", "step"],
+        properties: {
+          kind: { type: "string", enum: [...FINDING_KINDS] },
+          quote: { type: "string" },
+          problem: { type: "string" },
+          fix: { type: "string" },
+          step: { type: "integer" },
+        },
+      },
+    },
+  },
+} as const;
+
+/** One version of a recipe as text: its parts, each its lines and steps. */
+export type ReadableRecipe = {
+  parts: readonly { name: string; ingredients: readonly string[]; steps: readonly { title: string; text: string; summary: string }[] }[];
+  /** Its equipment and keeping lines. */
+  lists: readonly string[];
+};
+
+/** A version as the reader sees it, its steps numbered through the recipe. Pure. */
+function recipeText({ parts, lists }: ReadableRecipe): string[] {
+  let n = 0;
+  const list = (heading: string, lines: readonly string[]) => (lines.length === 0 ? [] : ["", heading, ...lines.map((line) => `- ${line}`)]);
+  return [
+    ...parts.flatMap((part) => [
+      ...list(`INGREDIENTS${part.name === "" ? "" : ` (${part.name})`}`, part.ingredients),
+      ...(part.steps.length === 0 ? [] : ["", `METHOD${part.name === "" ? "" : ` (${part.name})`}`]),
+      ...part.steps.flatMap((step) => [
+        `Step ${++n}.${step.title === "" ? "" : ` ${step.title}`}`,
+        step.text,
+        ...(step.summary === "" ? [] : [`(${step.summary})`]),
+      ]),
+    ]),
+    ...list("EQUIPMENT AND KEEPING", lists),
+  ];
+}
+
+/**
+ * What the reader is asked: the two versions, what the form changes on
+ * purpose, and what counts. `unfound` is every number of the author's that
+ * code could not find in the form, for the reader to say whether it matters. Pure.
+ */
+export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, unfound: readonly string[]): string {
+  return [
+    "Two versions of one recipe are below: the AUTHOR'S, and a REWRITE of it into a household's format. You are the careful editor who did not write either. Would a cook following only the rewrite do what the author said? Go through the author's version sentence by sentence and find each instruction, quantity, time, temperature, heat, cue, condition, warning and tip in the rewrite; then go through the rewrite line by line and find what the author said it from. Answer with JSON matching the schema: one finding for each real difference, and an empty list when there is none.",
+    "",
+    "THE KINDS",
+    "- lost: something the author tells the cook is nowhere in the rewrite.",
+    "- changed: the rewrite says it, but it would make the cook do something else: another number, heat, amount, order or meaning.",
+    "- added: the rewrite tells the cook something the author never said.",
+    "- reading: nothing is lost, but a line of the rewrite does not read as one good sentence, or says the same thing twice. Only when it would trip a cook.",
+    "",
+    "NOT FINDINGS, because the rewrite does them on purpose",
+    "- Other words for the same thing: a food by another of its names, Australian spelling and kitchen words, a sentence reworded, split, joined or moved, a temperature or length given only in metric.",
+    '- Cutting and peeling said in the ingredient lines or in a first step that prepares the ingredients; a list called "the marinade ingredients" named one by one; an optional ingredient marked "optional" on its line.',
+    "- Something said anywhere in the rewrite: in a step, an ingredient line, the equipment or the keeping.",
+    "- Greetings, chat and pointers to notes left out. What any cook does without being told, such as serving the dish.",
+    '- An order the author left open. Work the author does "meanwhile" may come before or after, if the rewrite still says so.',
+    "",
+    "FOR EACH FINDING",
+    "- `quote`: the exact words it is about, the author's for lost and changed, the rewrite's for added and reading. As few as show it.",
+    "- `problem`: one plain sentence for the household, saying what differs.",
+    "- `fix`: one plain sentence saying what the rewrite should say instead.",
+    "- `step`: the number of the rewrite's step it is on, or 0.",
+    "Do not report a doubt. Report what you can point to in both versions.",
+    ...(unfound.length === 0
+      ? []
+      : [
+          "",
+          `A program could not find these numbers of the author's in the rewrite: ${unfound.join("; ")}. It cannot read, so check each one yourself: report it only if the rewrite really does not say it.`,
+        ]),
+    "",
+    "=== THE AUTHOR'S VERSION ===",
+    ...recipeText(author),
+    "",
+    "=== THE REWRITE ===",
+    ...recipeText(form),
+    "",
+    "Answer with the JSON only.",
+  ].join("\n");
+}
+
+/** The findings out of the message content. Throws `AiError("malformed", …)` for anything else. Pure. */
+export function parseFormCheck(content: string): FormFinding[] {
+  const read = readJsonAnswer(content, AnswerSchema, "findings", "the form was not checked");
+  if (!read.ok) throw new AiError("malformed", read.message);
+  return read.value.findings;
+}

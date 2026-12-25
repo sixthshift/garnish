@@ -24,13 +24,13 @@ An assistant can find a page and ask for it to be imported. Garnish reads the pa
 
 Until December 2026 an import with a model had two stops, Check for the lines and Style for the method, and asked the model about parts twice. It first sorted the page's lines under their headings, held to an exact copy of every line. Then the form laid the parts out again. In imports of two real pages the sort changed nothing and took 12 and 21 seconds, so it went. On a carrot cake whose data has no headings, the form alone made one part with the icing as a step of its own, where the page's heading would have made a second part. That is the cost of dropping the sort: the form reads the recipe's lines and never the page's headings.
 
-Check went for a different reason. The household expected to review a finished recipe, not to confirm that a page had been read. Its real work was settling the foods the rules couldn't, so a model now does that, and the decisions it made are listed above the recipe where the household is already looking. The rules still match first, because they are instant, repeatable and need no provider. Check remains for a household with no model.
+Check went for a different reason. The household expected to review a finished recipe, not to confirm that a page had been read. Its real work was settling which food each line is, so a model now does that, and what it decided is listed above the recipe where the household is already looking. It is asked about every line, including those the rules matched: they read "onion or garlic powder" as onion and "chicken or beef stock cube" as chicken stock, and nobody would have questioned it. The rules' match stands where the model says nothing, and is all there is for a household with no model, which still has Check.
 
 What this gives up is speed to the first screen. The rules' reading used to open at once, and the finished recipe takes half a minute or more.
 
 ## Restyling is a different promise
 
-A restyle deliberately changes wording and regroups steps, sorting the author's sentences into a form that Garnish prints. An exact text comparison would reject the work the cook asked for. Instead, Garnish checks facts that must survive it. Dropping “if the sauce is too thick” can change the dish even if every quantity survives. The [house style walkthrough](../understanding/restyle.md) covers the limits of those checks and how the cook compares versions.
+A restyle deliberately changes wording and regroups steps, sorting the author's sentences into a form that Garnish prints. An exact text comparison would reject the work the cook asked for. Instead, the model reads the two versions side by side and says what was lost, changed or added. Dropping “if the sauce is too thick” can change the dish even if every quantity survives, which is why [a model and not a word match does it](recipes.md#who-checks-the-form). The [house style walkthrough](../understanding/restyle.md) covers what that reading can miss and how the cook compares versions.
 
 ## The provider
 

@@ -1,6 +1,5 @@
 // What happens to a read before anything is saved: the steps a page's own groups already place, a page with no recipe
-// data read by the model, then its two questions, asked together: what the dish is, and which food each line the rules
-// left is. How the recipe falls into parts is not asked here: the form decides it (docs/design/import.md). The import
+// data read by the model, then its two questions, asked together: what the dish is, and which food each line is. How the recipe falls into parts is not asked here: the form decides it (docs/design/import.md). The import
 // screen runs this before Review, with its wait and Skip as hooks, and the MCP connector's import_recipe before saving.
 import { type FoodCandidate, type ReviewRow, reviewRows, type UnitCandidate } from "../ingredient";
 import { DESCRIBE_NOTE, type Description } from "./describe";
@@ -31,7 +30,7 @@ export type ReadSteps<U extends UnitCandidate, F extends FoodCandidate> = {
   read: (text: string) => Promise<ImportedRecipe | null>;
   /** What the dish is. */
   describe: (recipe: ScrapedRecipe) => Promise<Description | null>;
-  /** Which food each line the rules left is. */
+  /** Which food each line is. */
   settle: (lines: { line: number; text: string }[]) => Promise<SettledLine<F>[] | null>;
   /** Told as each wait on the model starts, with the read so far: the screen shows it. */
   onStep?: (step: "read" | "describe", found: ImportedRecipe) => void;
@@ -42,9 +41,9 @@ export type ReadSteps<U extends UnitCandidate, F extends FoodCandidate> = {
 /** A read as it reaches Review, Check or an unattended save. */
 export type WholeRead<U, F> = {
   imported: ImportedRecipe;
-  /** The recipe's lines read against the household's foods, those the model settled tied to theirs, in part order. */
+  /** The recipe's lines, each tied to the food the model named or else the rules matched, in part order. */
   rows: ReviewRow<U, F>[];
-  /** The rows the model tied to a food, by their place in `rows`: what a person should look at first. */
+  /** The rows the model tied to another food than the rules did, or to one where they had none, by their place in `rows`. */
   settled: number[];
   /** What the model said the dish is; null when it was not asked or could not say. */
   description: Description | null;
@@ -61,7 +60,8 @@ export type WholeRead<U, F> = {
  */
 export async function readWhole<U extends UnitCandidate, F extends FoodCandidate>(fetched: ImportedRecipe, steps: ReadSteps<U, F>): Promise<WholeRead<U, F>> {
   const wait = steps.wait ?? (<T>(step: Promise<T>) => step);
-  let imported = withPlacedSteps(fetched, steps.vocabulary);
+  // With a model the form decides which part each step belongs to; without one, the foods a step names do.
+  let imported = steps.aiAvailable ? fetched : withPlacedSteps(fetched, steps.vocabulary);
   if (steps.aiAvailable && imported.from === "stub" && imported.pageText.trim() !== "") {
     steps.onStep?.("read", imported);
     const read = await wait(steps.read(imported.pageText));
@@ -72,25 +72,27 @@ export async function readWhole<U extends UnitCandidate, F extends FoodCandidate
   if (!steps.aiAvailable || (imported.from !== "schema" && imported.from !== "ai")) return { imported, rows, settled: [], description: null, notes: [] };
 
   steps.onStep?.("describe", imported);
-  const unmatched = linesToSettle(rows);
-  const answers: { description: Description | null; settled: SettledLine<F>[] | null } = { description: null, settled: unmatched.length === 0 ? [] : null };
+  const lines = linesToSettle(rows);
+  const answers: { description: Description | null; settled: SettledLine<F>[] | null } = { description: null, settled: lines.length === 0 ? [] : null };
   await wait(
     Promise.all([
       steps.describe(imported.recipe).then((said) => {
         answers.description = said;
       }),
-      unmatched.length > 0 &&
-        steps.settle(unmatched).then((said) => {
+      lines.length > 0 &&
+        steps.settle(lines).then((said) => {
           answers.settled = said;
         }),
     ])
   );
   // Read once: an answer that lands after Skip changes nothing.
   const { description, settled } = answers;
+  const bare = reviewRows<U, F>(ingredientLines(imported.recipe), { units: steps.vocabulary.units, foods: [] });
+  const matched = settleRows(rows, bare, settled ?? []);
   return {
     imported,
-    rows: settleRows(rows, settled ?? []),
-    settled: (settled ?? []).map(({ line }) => line),
+    rows: matched.rows,
+    settled: matched.changed,
     description,
     notes: [description === null ? DESCRIBE_NOTE : null, settled === null ? SETTLE_NOTE : null].filter((line): line is string => line !== null),
   };

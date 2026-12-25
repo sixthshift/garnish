@@ -11,7 +11,7 @@ import { useBackStack } from "../../../lib/useBackStack";
 import { applyRestyle, restoreSteps, restyleSteps } from "../../../server/ai/restyle";
 import { StyleSpace } from "../components/style/StyleSpace";
 import { forSaving } from "../components/style/styleSession";
-import type { RestyledRecipe } from "../restyle";
+import type { RestyledRecipe } from "../style";
 
 const route = getRouteApi("/recipes/$slug/style");
 

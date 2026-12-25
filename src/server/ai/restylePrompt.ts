@@ -2,16 +2,7 @@ import { z } from "zod";
 import { type ActionWords, printStep, stepActionSchema, stepLines, tidy } from "../../domain/recipes/form";
 import { formatIngredient } from "../../domain/recipes/ingredient";
 import type { ParsedRecipeInput } from "../../domain/recipes/recipe";
-import {
-  type OriginalPart,
-  proseOfOriginal,
-  type ReadingIssue,
-  type RestyleCheck,
-  type RestyledLists,
-  type RestyledPart,
-  rowsInPlace,
-  sentenceWithFact,
-} from "../../domain/recipes/style";
+import { type FormFinding, isSerious, type RestyledLists, type RestyledPart, rowsInPlace } from "../../domain/recipes/style";
 import { readJsonAnswer } from "../../lib/ai";
 import { AiError } from "./client";
 
@@ -203,7 +194,7 @@ export function partsWithSteps<P extends { steps: readonly unknown[] }>(parts: r
  * into rows the same way, but one the recipe does not have is left for the
  * check to report, since no line depends on it. A note is tidied as the
  * printer tidies a step ("¼-inch/6mm" is "6 mm"). Each step also carries the
- * words its actions print, which is what the check and the screens read. Pure.
+ * words its actions print, which is what the second reading and the screens read. Pure.
  */
 export function placeLines(original: readonly StylablePart[], answered: readonly AnsweredPart[]): RestyledPart[] {
   const inPlace = rowsInPlace(original);
@@ -252,7 +243,7 @@ export function placeLines(original: readonly StylablePart[], answered: readonly
 /**
  * The rule above every other: what the recipe tells you is the recipe's. It
  * leads the prompt because a model reads the top of it best, and the
- * conservation check enforces it afterwards regardless.
+ * second reading (`formCheck.ts`) looks for what was lost regardless.
  *
  * It says the whole rule rather than the numbers alone because the numbers were
  * never what went missing: the lab found a rewrite that kept every quantity and
@@ -320,7 +311,7 @@ function printedLines(actions: readonly ActionWords[]): string[] {
 /**
  * How the form is filled: the whole of what the model is told but for the
  * recipe. It is code and not a setting, because each rule
- * here is one the printer, the parser or the check depends on.
+ * here is one the printer or the parser depends on.
  *
  * What the printer does comes first, since every rule about the boxes follows
  * from it: a model that knows its clause will be joined to a heat and a time
@@ -422,60 +413,21 @@ function recipeLines({ parts, equipment = [], keeping = [] }: PromptRecipe): str
   return lines;
 }
 
-/**
- * What the checks found in a form, said as what to do about it: the list the
- * revision is asked to work through. What the form lost or invented — a lost
- * number quoted in the author's sentence, since "0.5tsp" alone was put back as
- * "salt, ½ teaspoon" — then what reads wrong. An imperial measure is left out:
- * the fixed line forbids converting one, so it is the import's to convert, not
- * the revision's, and asking would only pull the two rules against each other.
- * Pure.
- */
-export function revisionProblems(check: RestyleCheck, original: readonly OriginalPart[]): string[] {
-  const prose = original.flatMap(proseOfOriginal);
-  const notes = original.flatMap((part) => part.ingredients.map((row) => row.note ?? ""));
-  const method = original.flatMap((part) => part.steps.flatMap((step) => [step.title ?? "", step.text, step.summary ?? ""]));
-  const lostFact = (fact: string) => {
-    const note = sentenceWithFact(method, fact) === null ? sentenceWithFact(notes, fact) : null;
-    if (note !== null) return `A number from the ingredient note “${note}” is not in the form. Put it back in that line's \`note\`.`;
-    const sentence = sentenceWithFact(prose, fact);
-    return sentence === null
-      ? `The original's “${fact}” is not in the form. Put it back where the author had it.`
-      : `A number from the original's “${sentence}” is not in the form. Put it back, as the author wrote it, in the box it belongs in.`;
-  };
-  const reading: Record<ReadingIssue["kind"], string> = {
-    repeated: "Say it once, on the action it belongs to.",
-    idle: "Join it to the step it leads into or finishes.",
-    fragment: "Write it as a sentence; the note belongs on the ingredient's line.",
-    imperial: "",
-    word: "Use the household's word.",
-    prep: "Make it the recipe's first step, in whichever part comes first.",
-    heading:
-      "Lay the recipe out by what is made: a part for each thing made on its own and joined in later (a marinade, a sauce), named with a short noun, the rest in the unnamed main part, and each part's lines in the order its steps use them.",
-    boxes: "Take it, and anything else in `say` that has a box of its own, out of `say` and leave it in its box.",
-    use: "Name the line by its number in the recipe, or leave it out.",
-    empty: "Give it its actions, or join it to the step it belongs to.",
-    stray: "Move it to the cooking step it leads into, or name the ingredient line it prepares in `uses`.",
-  };
-  return [
-    ...check.missingFacts.map(lostFact),
-    ...check.missingFoods.map((food) => `No action names ${food} any more. Name it where the author did.`),
-    ...check.missingConditions.map((phrase) => `“${phrase}” is in the original but not in the form. Put it back.`),
-    ...check.addedConditions.map((phrase) => `The form adds “${phrase}”, which the original never says. Take it out.`),
-    ...check.missingLines.map((line) => `The recipe already lists “${line}” under equipment or keeping, and the form does not. Put it back in that list.`),
-    ...(check.rowMismatch ? ["The form does not place every ingredient line exactly once. Place each line once."] : []),
-    ...check.issues.filter((issue) => issue.kind !== "imperial").map((issue) => `${issue.message} ${reading[issue.kind]}`),
-  ];
+/** What was found in a form as the list its correction works through: what changes the dish first, then what only reads badly. Pure. */
+export function revisionProblems(findings: readonly FormFinding[]): string[] {
+  const inOrder = [...findings.filter(isSerious), ...findings.filter((finding) => !isSerious(finding))];
+  return inOrder.map(({ quote, problem, fix, step }) =>
+    [step > 0 ? `Step ${step}:` : "", problem, quote === "" ? "" : `The words: “${quote}”.`, fix].filter((piece) => piece !== "").join(" ")
+  );
 }
 
 /**
- * The second look, asked only when the checks found something in the first
+ * The second look, asked only when the reader found something in the first
  * form: how the form is filled, the original, the form as the model answered
  * it, and the problems, with the instruction to fix those and leave the rest
  * alone. A fresh call reads the form as something written, which the first
- * call, writing front to back, never does; and the list is what the checks
- * found rather than what the model thinks of its own work, which on the lab's
- * recipes was praise. Pure.
+ * call, writing front to back, never does; and the list comes from a reader
+ * that did not write it. Pure.
  */
 export function revisePrompt({ recipe, answer, problems }: { recipe: PromptRecipe; answer: RestyleAnswer; problems: readonly string[] }): string {
   return [

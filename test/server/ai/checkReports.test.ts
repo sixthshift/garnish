@@ -1,37 +1,22 @@
-// The restyle's facts check refuses without failing: it becomes a warning in
-// Settings › Diagnostics, so "the restyle failed" can be explained afterwards. A passing check is not.
+// A form the second reading finds something serious in is not an error: it becomes a warning in Settings › Diagnostics,
+// so "the restyle failed" can be explained afterwards. One that passed is not, nor one the reader could not answer about,
+// whose failed question is recorded already.
 import { expect, test } from "vitest";
-import type { RestyleCheck } from "../../../src/domain/recipes/style";
-import { type RestyleResult, refusedCheckReport } from "../../../src/server/ai/restyle";
+import { refusedCheckReport } from "../../../src/server/ai/restyle";
+import { finding, styleAnswer } from "../../helpers/restyle";
 
-const passing: RestyleCheck = {
-  rebuilt: false,
-  ok: true,
-  missingFacts: [],
-  missingFoods: [],
-  missingConditions: [],
-  addedConditions: [],
-  addedNumbers: [],
-  droppedWords: [],
-  rowMismatch: false,
-  missingLines: [],
-  issues: [],
-  parts: [],
-};
-const okPart = { ...passing, name: "", ok: true };
-
-test("a restyle whose check passed is not reported", () => {
-  expect(refusedCheckReport("Cookies", "sonnet", { parts: [], equipment: [], keeping: [], check: passing })).toBeNull();
+test("a restyle that passed, or was never read, is not reported", () => {
+  expect(refusedCheckReport("Cookies", "sonnet", styleAnswer([]))).toBeNull();
+  expect(refusedCheckReport("Cookies", "sonnet", styleAnswer([], { unread: "The model took too long to answer." }))).toBeNull();
 });
 
-test("a flagged restyle is a warning naming the recipe and model, with only the failing parts' reports", () => {
-  const badPart = { ...okPart, name: "Topping", ok: false, missingFacts: ["325°F"] };
-  const result: RestyleResult = { parts: [], equipment: [], keeping: [], check: { ...passing, ok: false, missingFacts: ["325°F"], parts: [okPart, badPart] } };
-  expect(refusedCheckReport("Chewy Chocolate Chip Cookies", "sonnet", result)).toEqual({
+test("a flagged restyle is a warning naming the recipe, the model and what was found", () => {
+  const findings = [finding("The oven temperature is missing.", { quote: "325°F" })];
+  expect(refusedCheckReport("Chewy Chocolate Chip Cookies", "sonnet", styleAnswer([], { findings }))).toEqual({
     source: "ai",
     level: "warning",
     name: "restyle",
-    message: 'The facts check flagged the rewrite of "Chewy Chocolate Chip Cookies"',
-    detail: { recipe: "Chewy Chocolate Chip Cookies", model: "sonnet", check: { ...result.check, parts: [badPart] } },
+    message: 'The rewrite of "Chewy Chocolate Chip Cookies" does not say what its author said',
+    detail: { recipe: "Chewy Chocolate Chip Cookies", model: "sonnet", findings },
   });
 });

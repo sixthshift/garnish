@@ -4,16 +4,17 @@ import {
   assemble,
   asWritten,
   changesAnything,
-  checkChoices,
-  findingsOf,
+  findingMessage,
+  findingsLeft,
   forSaving,
   type StyleAnswer,
   type StyleSource,
+  saveWarning,
   stepKey,
   unfinishedLine,
 } from "../../../../../src/domain/recipes/components/style/styleSession";
 import type { RestyledPart, RestyledStep } from "../../../../../src/domain/recipes/style";
-import { formedStep, restyledAction, restyledStep, styleAnswer } from "../../../../helpers/restyle";
+import { finding, formedStep, restyledAction, restyledStep, styleAnswer } from "../../../../helpers/restyle";
 
 const garlic = {
   quantity: 3,
@@ -57,33 +58,25 @@ function droppingCondition(): RestyledPart[] {
   ];
 }
 
-function answerFor(parts: RestyledPart[], from = original()): StyleAnswer {
-  return styleAnswer(from, parts);
-}
+const LOST = finding("The garlic's cue is gone.", { quote: "until fragrant", step: 2 });
+const answerFor = (parts: RestyledPart[]): StyleAnswer => styleAnswer(parts, { findings: [LOST] });
 
-const messages = (parts: RestyledPart[]) => findingsOf(answerFor(parts).check).map((finding) => finding.message);
+describe("what the reading found", () => {
+  const badly = finding("Step 1 repeats itself.", { kind: "reading", step: 1 });
+  const whole = finding("The keeping is gone.");
+  const answer = styleAnswer(droppingCondition(), { findings: [LOST, badly, whole] });
 
-describe("what the check found", () => {
-  test("a lost phrase and an invented one, each worded for the house style's version", () => {
-    expect(messages(droppingCondition())).toEqual(["“until fragrant” is in the original but not in the rewrite."]);
-    const [first] = droppingCondition();
-    const inventing = [
-      {
-        ...first!,
-        steps: [
-          first!.steps[0]!,
-          restyledStep("Add the garlic and cook for a minute or two until fragrant."),
-          restyledStep("Add the peanuts and toss until glossy, then serve."),
-        ],
-      },
-    ];
-    expect(messages(inventing)).toEqual(["The rewrite adds “until glossy, then serve”, which the recipe never says."]);
+  test("each is said with its step, and beside Save only what changes the dish", () => {
+    expect(findingMessage(LOST)).toBe("Step 2: The garlic's cue is gone.");
+    expect(findingMessage(whole)).toBe("The keeping is gone.");
+    expect(saveWarning([badly])).toBeNull();
+    expect(saveWarning([LOST, badly])).toBe("Step 2: The garlic's cue is gone.");
+    expect(saveWarning([LOST, whole])).toBe("This differs from the original in 2 places. They are listed above it.");
   });
 
-  test("nothing when the check passed", () => {
-    const [first] = droppingCondition();
-    const parts = [{ ...first!, steps: [first!.steps[0]!, restyledStep("Add the garlic and cook for a minute or two until fragrant."), first!.steps[2]!] }];
-    expect(messages(parts)).toEqual([]);
+  test("editing a step answers what was found on it, and nothing else", () => {
+    expect(findingsLeft(answer, {})).toEqual([LOST, badly, whole]);
+    expect(findingsLeft(answer, { [stepKey(0, 1)]: restyledStep("Fry the garlic until fragrant.") })).toEqual([badly, whole]);
   });
 });
 
@@ -116,13 +109,6 @@ describe("what is saved", () => {
     const [part] = assemble(original(), answerFor(rewrite), {}).parts;
     expect(part!.steps.map((step) => step.text)).toEqual(original().parts[0]!.steps.map((step) => step.text));
   });
-
-  test("the check over what is saved catches a flagged rewrite, and a retyped step that puts the phrase back clears it", () => {
-    const answer = answerFor(droppingCondition());
-    expect(checkChoices(answer, assemble(original(), answer, {})).missingConditions).toEqual(["until fragrant"]);
-    const fixed = { [stepKey(0, 1)]: restyledStep("Add the garlic and cook for 1 or 2 minutes, until fragrant.") };
-    expect(checkChoices(answer, assemble(original(), answer, fixed)).ok).toBe(true);
-  });
 });
 
 describe("a rewrite that is a form", () => {
@@ -130,12 +116,10 @@ describe("a rewrite that is a form", () => {
   const fry = formedStep("Fry the garlic", restyledAction("Fry the garlic", { time: "2 minutes", uses: [{ row: 0 }] }));
   const parts = [{ name: "", rows: [0], notes: [""], steps: [fry] }];
   const lists = { equipment: ["a wok"], keeping: ["Keeps for 4 days."] };
-  const answer = styleAnswer(from, parts, lists);
+  const answer = styleAnswer(parts, lists);
 
-  test("is saved with its actions, equipment and keeping, which count in the check", () => {
+  test("is saved with its actions, equipment and keeping, and without the words this page printed", () => {
     const assembled = assemble(from, answer, {});
-    expect(checkChoices(answer, assembled).ok).toBe(true);
-    expect(checkChoices(answer, { ...assembled, keeping: [] }).missingFacts).toEqual(["4"]);
     // Without the words this page printed: a newer server may print others, and would take them for someone's own.
     const saved = forSaving(assembled);
     expect(saved).toEqual({ parts: [{ ...parts[0]!, steps: [{ ...fry, text: "", summary: "" }] }], ...lists });
@@ -150,11 +134,10 @@ describe("a rewrite that is a form", () => {
     expect(edit(step).parts[0]!.steps[0]).toEqual(step);
   });
 
-  test("a step edited as its form keeps the rows it uses, and is saved and checked as it now prints", () => {
+  test("a step edited as its form keeps the rows it uses, and is saved as it now prints", () => {
     const shorter = { ...fry.actions![0]!, time: "1 minute" };
     const assembled = edit({ title: "Fry", text: "", summary: "", actions: [shorter] });
     expect(assembled.parts[0]!.steps[0]).toEqual({ title: "Fry", text: "- Fry the garlic, 1 minute.", summary: "", actions: [shorter] });
-    expect(checkChoices(answer, assembled).missingFacts).toEqual(["2 minutes"]);
   });
 
   test("a line left empty is not printed, and is named by its step's number", () => {
@@ -193,15 +176,6 @@ describe("a rewrite that lays the recipe out afresh", () => {
       { name: "To serve", rows: [0], notes: ["sliced"], steps: [restyledStep("Add the peanuts and serve.")] },
     ];
   }
-
-  test("has its findings over the whole recipe", () => {
-    expect(answerFor(rebuilt()).check.rebuilt).toBe(true);
-    expect(messages(rebuilt())).toEqual([]);
-
-    const losing = rebuilt();
-    losing[0]!.steps = [losing[0]!.steps[0]!, restyledStep("Add the garlic and cook for 1 or 2 minutes.")];
-    expect(findingsOf(answerFor(losing).check).map((finding) => finding.item)).toEqual(["until fragrant"]);
-  });
 
   test("saves the rewrite's layout with any retyped step", () => {
     const saved = assemble(original(), answerFor(rebuilt()), { [stepKey(1, 0)]: restyledStep("Toss in the peanuts and serve.") });

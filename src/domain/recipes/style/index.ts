@@ -1,4 +1,12 @@
-export { sentenceWithFact } from "./facts";
-export type { ReadingIssue } from "./readability";
-export type { OriginalPart, PartRestyleCheck, RestyleCheck, RestyledAction, RestyledLists, RestyledPart, RestyledStep } from "./restyleCheck";
-export { checkRestyle, keepsLayout, placesEveryRow, proseOfOriginal, restyledActionSchema, rowsInPlace } from "./restyleCheck";
+export type { FormFinding, OriginalPart, RestyleCheck, RestyledAction, RestyledLists, RestyledPart, RestyledRecipe, RestyledStep } from "./restyleCheck";
+export {
+  FINDING_KINDS,
+  formFindingSchema,
+  isSerious,
+  keepsLayout,
+  placesEveryRow,
+  restyledActionSchema,
+  rowsInPlace,
+  structuralFindings,
+  unfoundNumbers,
+} from "./restyleCheck";

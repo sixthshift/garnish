@@ -1,7 +1,6 @@
 // The facts a restyle must keep: numbers with their units, normalised so "180C" and "180 °C" are one, and the foods the original steps mention. A unitless number inside a bracketed remark of four words or more is an aside, not a fact.
 
 import { sameMeasure } from "../form";
-import type { OriginalPart } from "./restyleCheck";
 
 /** Every vulgar fraction glyph a page or an editor can emit, as the ASCII fraction it stands for. */
 const GLYPH_FRACTIONS: ReadonlyMap<string, string> = new Map([
@@ -252,24 +251,6 @@ export function factSpans(prose: readonly string[]): Map<string, string> {
   return spans;
 }
 
-/**
- * The author's sentence a fact was read from — the first sentence of `prose`
- * whose facts include it — so a lost "0.5tsp" can be shown as the words it
- * was in. The fact may be given as its token or as the author's words for it
- * (`factSpans`). Null when none has it. Pure.
- */
-export function sentenceWithFact(prose: readonly string[], fact: string): string | null {
-  const tokens = factsOf([fact]);
-  const wanted = tokens.length > 0 ? tokens : [fact];
-  for (const text of prose) {
-    for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-      const facts = factsOf([sentence]);
-      if (facts.includes(fact) || wanted.every((token) => facts.includes(token))) return sentence.trim();
-    }
-  }
-  return null;
-}
-
 /** The value of a number as `normaliseNumber` writes it: "1 1/2" is 1.5. */
 function amountOf(number: string): number {
   return number.split(" ").reduce((sum, piece) => {
@@ -377,72 +358,22 @@ export function elidedUnits(prose: readonly string[]): Map<string, Set<string>> 
   return elided;
 }
 
-/** Whether `name` appears in `text` as a whole word, case insensitively. Pure. */
-function mentions(text: string, name: string): boolean {
-  return name.trim() !== "" && wholeWord(name).test(text);
-}
-
-function wholeWord(name: string, flags = "iu"): RegExp {
-  const escaped = name.trim().replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-  return new RegExp(String.raw`(?<![\p{L}\p{N}])${escaped}(?![\p{L}\p{N}])`, flags);
-}
-
 /**
- * The foods of `ingredients` that `steps` name, by the food's own name. A food
- * counts as named when either its name or its plural appears as a whole word.
- * Pure.
+ * The original facts the rewrite does not carry at all, each once, in the
+ * author's words (`factSpans`): two tokens read from one range ("5–7 minutes")
+ * are one. An imperial figure written beside its metric twin is not missing: it
+ * is the same quantity said twice, and the printer drops it on purpose. Nor is
+ * a number said again without its unit (`elidedUnits`) that the rewrite says
+ * with it. `measured` is each ingredient line with its note, which are one text
+ * to an author pairing figures. Pure.
  */
-export function foodsMentioned(steps: readonly string[], ingredients: OriginalPart["ingredients"]): string[] {
-  const text = steps.join("\n");
-  const found: string[] = [];
-  for (const ingredient of ingredients) {
-    const food = ingredient.food;
-    if (!food) continue;
-    if (found.includes(food.name)) continue;
-    const names = [food.name, food.pluralName ?? ""].filter((name) => name.trim() !== "");
-    if (names.some((name) => mentions(text, name))) found.push(food.name);
-  }
-  return found;
-}
-
-/** Words before a food's name that say which kind it is and not what it is: "unsalted butter" is butter, where "soy sauce" is not "the sauce". */
-const KINDS = new Set(
-  "fresh dried salted unsalted white brown black red green yellow dark light plain caster cooking kosher sea table ground raw large small extra virgin".split(
-    " "
-  )
-);
-
-/**
- * What may follow a food's short name for it to be the food, and not a word in
- * another thing's name ("the rice cooker", "a flour-dusted bench") or a food
- * taken away ("the pepper removed"): the clause's end, a figure, a joining
- * word, an adverb, or what a food does in the pan.
- */
-const AFTER_FOOD =
-  /^(?:$|[^\p{L}\p{N}\s-]|-(?!\p{L})|\s+(?:$|[^\p{L}]|\p{L}+ly\b|(?:a|again|all|an|and|around|as|aside|at|back|before|but|by|down|each|evenly|for|from|has|have|if|in|into|is|are|it|just|nor|of|off|on|once|onto|or|out|over|per|plus|so|that|the|then|through|till|to|together|under|until|up|was|well|when|which|while|with|within|dissolves?|melts?|foams?|bubbles?|browns?|softens?|thickens?)\b))/iu;
-
-/** Whether `text` says `name` as the food itself (`AFTER_FOOD`). */
-function namesFood(text: string, name: string): boolean {
-  return [...text.matchAll(wholeWord(name, "giu"))].some((match) => AFTER_FOOD.test(text.slice(match.index + match[0].length)));
-}
-
-/** A food's name without the words that say which kind it is: "unsalted butter" is "butter". The name itself where that is all it has. */
-function shortName(name: string): string {
-  const words = name.trim().split(/\s+/u);
-  while (words.length > 1 && KINDS.has(words[0]!.toLowerCase())) words.shift();
-  return words.join(" ");
-}
-
-/**
- * Whether `steps` still name a food by the main part of its name, "the butter"
- * for the line marked unsalted butter, said as the food itself
- * (`AFTER_FOOD`). Only where no line of another food has
- * that word: beside brown sugar, "the sugar" does not name the white. Pure.
- */
-export function namedInShort(steps: readonly string[], name: string, ingredients: OriginalPart["ingredients"]): boolean {
-  const names = ingredients.flatMap((row) => (row.food?.name === name ? [name, row.food.pluralName ?? ""] : []));
-  const short = [...new Set(names.filter((each) => each.trim() !== "").map(shortName))];
-  const others = ingredients.filter((row) => row.food?.name !== name).map((row) => `${row.food?.name ?? ""} ${row.line ?? row.originalText ?? ""}`);
-  const text = steps.join("\n");
-  return !short.some((word) => others.some((line) => mentions(line, word))) && short.some((word) => namesFood(text, word));
+export function factDiff(original: readonly string[], restyled: readonly string[], measured: readonly string[] = []): string[] {
+  const has = new Set(factsOf(restyled));
+  const paired = new Set([...pairedImperial(original), ...pairedImperial(measured, { line: true })]);
+  const elided = elidedUnits(original);
+  const spans = factSpans(original);
+  const missing = [...new Set(factsOf(original))].filter(
+    (fact) => !has.has(fact) && !paired.has(fact) && ![...(elided.get(fact) ?? [])].some((full) => has.has(full))
+  );
+  return [...new Set(missing.map((fact) => spans.get(fact) ?? fact))];
 }

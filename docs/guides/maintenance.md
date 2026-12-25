@@ -4,7 +4,7 @@ Run the commands below on the computer running Garnish, in the folder that holds
 
 ## Find out what went wrong
 
-If Garnish opens, look in **Settings › Diagnostics** first. It lists recent problems, newest first: a failure on the server, an error a browser caught, an AI call that failed, or an import or restyle whose check refused the model's answer. Tap one for the detail. Every error screen also shows the Garnish version it is running, so a screenshot shows which version went wrong.
+If Garnish opens, look in **Settings › Diagnostics** first. It lists recent problems, newest first: a failure on the server, an error a browser caught, an AI call that failed, or a restyle that didn't say what its author said. Tap one for the detail. Every error screen also shows the Garnish version it is running, so a screenshot shows which version went wrong.
 
 If Garnish won't open, start with the container:
 

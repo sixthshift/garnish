@@ -1,6 +1,6 @@
-// The lines the rules tied to no food, put to the model: which of the household's foods each is, or the new food it
-// names. The rules read first and a line they matched is never asked about. The answer is held to the household's own
-// list and to the line's own words, and anything else is dropped, leaving the row as the rules read it.
+// Which food each ingredient line is, as the model says: one of the household's, or a new one the line names. It is asked
+// about every line, those the rules matched too, since "steamed rice" being the food "rice" is a question of meaning. The
+// answer is held to the household's own list and to the line's own words, and where it says nothing the rules' match stands.
 
 import { z } from "zod";
 import { readJsonAnswer } from "../../../lib/ai";
@@ -11,8 +11,8 @@ import { MAX_AI_TEXT } from "./model";
 /** How long the question is given. It reads a few lines and picks from a list: seconds, with room for a slow provider. */
 export const SETTLE_TIMEOUT_MS = 45_000;
 
-/** The line Review shows when the model could not say which foods the unmatched lines are. */
-export const SETTLE_NOTE = "Couldn't match the lines that name no food of yours. They are kept as written.";
+/** The line Review shows when the model could not say which foods the lines are. */
+export const SETTLE_NOTE = "Couldn't check the ingredients against your foods. They are matched by name alone.";
 
 /** A new food's name longer than this is a description, not a food. */
 export const MAX_SETTLED_FOOD_WORDS = 4;
@@ -20,9 +20,9 @@ export const MAX_SETTLED_FOOD_WORDS = 4;
 /** What the model said one line is: a food the household has, or a new one by name. */
 export type SettledLine<F> = { line: number; food: { kind: "existing"; row: F } | { kind: "create"; name: string } };
 
-/** The rows the rules tied to no food, by their place among `rows`: what the model is asked about. Pure. */
+/** The lines the model is asked about, by their place among `rows`: every one that says something. Pure. */
 export function linesToSettle<U, F>(rows: readonly ReviewRow<U, F>[]): { line: number; text: string }[] {
-  return rows.flatMap((row, line) => (row.food.kind === "none" && row.originalText.trim() !== "" ? [{ line, text: row.originalText }] : []));
+  return rows.flatMap((row, line) => (row.originalText.trim() !== "" ? [{ line, text: row.originalText }] : []));
 }
 
 /** Whether the question fits what one request may carry (`MAX_AI_TEXT`): the lines and the household's food names together. Pure. */
@@ -56,11 +56,11 @@ export const SETTLE_JSON_SCHEMA = {
  */
 export function settlePrompt(lines: readonly { line: number; text: string }[], foods: readonly FoodCandidate[]): string {
   return [
-    "Each numbered line below is an ingredient line of a recipe. A household keeps a list of the foods it buys, and none of these lines named one of them outright. For each line, say which food it is, and answer with JSON matching the schema, one entry for each line, by its number.",
+    "Each numbered line below is an ingredient line of a recipe. A household keeps a list of the foods it buys. For each line, say which food it is, and answer with JSON matching the schema, one entry for each line, by its number.",
     "",
-    '- `food`: the household\'s food this line is, copied exactly from the list below. Choose one when the line is that food under another name or with words around it: a cut, a size, a brand, a state or a preparation ("lean, skin-on pork belly" is pork belly; "extra honey" is honey; "scallions" is spring onion). Never choose a food that is only similar, or one the line offers as an alternative to another.',
+    '- `food`: the household\'s food this line is, copied exactly from the list below. Choose one when the line is that food under another name or with words around it: a cut, a size, a brand, a state or a preparation ("lean, skin-on pork belly" is pork belly; "extra honey" is honey; "scallions" is spring onion). Read the whole line, not only its first word: onion powder is not onion, and beef stock is not beef. Never choose a food that is only similar. Where more than one fits, choose the most particular: chicken thigh before chicken. A line that offers a choice is its first one, read in full ("chicken or beef stock cube" is a chicken stock cube), or the next one when only that is on the list ("veal or pork chops" is pork chop where the list has no veal chop).',
     '- `newFood`: only when the household has no such food. The food\'s own name in the line\'s own words, lower case, singular, with no amount, unit, size, brand, state or preparation ("rock sugar" for "2 tablespoons rock sugar (or granulated sugar)"; "instant noodle" for "1 packet instant noodles"). Four words at most, every one of them a word of the line.',
-    '- Leave both empty for a line that is not one food to buy: a heading, a line naming two foods ("salt and pepper"), water, or anything you are unsure of. An empty answer is better than a wrong one.',
+    '- Leave both empty for a line that is not one food to buy: a heading, a line naming two foods ("salt and pepper"), or anything you are unsure of. An empty answer is better than a wrong one.',
     "- Never fill both `food` and `newFood` for one line.",
     "- Answer with the JSON only.",
     "",
@@ -155,22 +155,36 @@ function leftover(text: string): string {
     .join(", ");
 }
 
+/** The food a row is tied to, to tell whether an answer says anything new. */
+const nameOf = <U, F extends FoodCandidate>({ food }: Pick<ReviewRow<U, F>, "food">) =>
+  food.kind === "none" ? null : food.kind === "create" ? food.name : food.row.name;
+
 /**
- * The rows with each settled line tied to its food. The amount and the unit
- * stay as the rules read them. The words the rules took for the food go to the
- * note in front of what was there, without the food's own name where the line
- * said it: "680 g lean, skin-on pork belly" as pork belly keeps "lean,
- * skin-on". Rows the answer left out are untouched. Pure.
+ * The rows with each line tied to the food the model named, and which of them
+ * it changed: what a person should look at first. `bare` is the same lines read
+ * against no foods, so that every word but the amount and unit is there. The
+ * amount and the unit stay as the rules read them; the words the food's name
+ * did not use become the note: "680 g lean, skin-on pork belly" as pork belly
+ * keeps "lean, skin-on". A line the answer left out, or answered as the rules
+ * had it, is untouched. Pure.
  */
-export function settleRows<U, F extends FoodCandidate>(rows: readonly ReviewRow<U, F>[], settled: readonly SettledLine<F>[]): ReviewRow<U, F>[] {
+export function settleRows<U, F extends FoodCandidate>(
+  rows: readonly ReviewRow<U, F>[],
+  bare: readonly ReviewRow<U, F>[],
+  settled: readonly SettledLine<F>[]
+): { rows: ReviewRow<U, F>[]; changed: number[] } {
   const byLine = new Map(settled.map(({ line, food }) => [line, food]));
-  return rows.map((row, line) => {
+  const changed: number[] = [];
+  const next = rows.map((row, line) => {
     const food = byLine.get(line);
-    if (food === undefined || row.food.kind !== "none") return row;
+    const words = bare[line];
+    if (food === undefined || words === undefined || nameOf({ food }) === nameOf(row)) return row;
+    changed.push(line);
     const names = food.kind === "existing" ? [food.row.name, food.row.pluralName ?? "", ...food.row.aliases] : [food.name];
-    const said = [row.foodText, row.note].filter((piece) => piece.trim() !== "").join(", ");
+    const said = [words.foodText, words.note].filter((piece) => piece.trim() !== "").join(", ");
     // The longest spelling the line holds is the one to take out: "spring onions" before "onion".
     const spelt = [...names].sort((a, b) => b.length - a.length).find((name) => name.trim() !== "" && without(said, name) !== said);
-    return { ...row, food, foodText: "", note: leftover(spelt === undefined ? said : without(said, spelt)) };
+    return { ...words, food, foodText: "", note: leftover(spelt === undefined ? said : without(said, spelt)) };
   });
+  return { rows: next, changed };
 }

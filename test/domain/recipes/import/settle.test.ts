@@ -20,31 +20,24 @@ const LINES = [
   "salt and pepper, to taste",
 ];
 const rows = () => reviewRows(LINES, VOCABULARY);
+const bare = (lines = LINES) => reviewRows(lines, { ...VOCABULARY, foods: [] });
 const answer = (lines: { line: number; food?: string; newFood?: string }[]) =>
   JSON.stringify({ lines: lines.map((entry) => ({ food: "", newFood: "", ...entry })) });
 
 describe("linesToSettle", () => {
-  test("only the rows the rules tied to no food are asked about, each by its place", () => {
-    expect(linesToSettle(rows())).toEqual([
-      { line: 0, text: LINES[0] },
-      { line: 2, text: LINES[2] },
-      { line: 3, text: LINES[3] },
-      { line: 4, text: LINES[4] },
-    ]);
-  });
-
-  test("a recipe whose every line matched asks nothing", () => {
-    expect(linesToSettle(reviewRows(["2 tbsp soy sauce", "1 onion"], VOCABULARY))).toEqual([]);
+  test("every line is asked about, those the rules matched too, each by its place", () => {
+    expect(linesToSettle(rows())).toEqual(LINES.map((text, line) => ({ line, text })));
+    expect(linesToSettle([])).toEqual([]);
   });
 });
 
 describe("settlePrompt", () => {
-  test("it carries each line under its number and the household's food names, and nothing of the matched lines", () => {
+  test("it carries each line under its number and the household's food names", () => {
     const prompt = settlePrompt(linesToSettle(rows()), FOODS);
     expect(prompt).toContain("0. 680 g lean, skin-on pork belly");
     expect(prompt).toContain("3. 2 tablespoons rock sugar ((or granulated sugar))");
     expect(prompt).toContain("THE HOUSEHOLD'S FOODS: pork belly, honey, soy sauce, spring onion, onion");
-    expect(prompt).not.toContain("2 tbsp soy sauce");
+    expect(prompt).toContain("1. 2 tbsp soy sauce");
   });
 
   test("the schema wants every slot of every line, so a provider that honours it cannot leave one out", () => {
@@ -58,7 +51,7 @@ describe("settlePrompt", () => {
 });
 
 describe("parseSettlement", () => {
-  const asked = linesToSettle(rows());
+  const asked = linesToSettle(rows()).filter(({ line }) => line !== 1);
 
   test("a food the household has stands, by its name, its plural or another name of it", () => {
     const settled = parseSettlement(
@@ -114,42 +107,35 @@ describe("parseSettlement", () => {
 });
 
 describe("settleRows", () => {
-  test("a settled row takes the food, keeps its amount and unit, and its note keeps the words the food's name did not use", () => {
-    const settled = settleRows(
-      rows(),
-      parseSettlement(
-        answer([
-          { line: 0, food: "pork belly" },
-          { line: 2, food: "honey" },
-        ]),
-        linesToSettle(rows()),
-        FOODS
-      )
-    );
-    expect(rowCommit(settled[0]!)).toMatchObject({
-      textOnly: false,
-      quantity: 680,
-      unit: { kind: "existing" },
-      food: { kind: "existing", row: FOODS[0] },
-      note: "lean, skin-on",
-    });
-    expect(rowCommit(settled[2]!)).toMatchObject({ quantity: 2, food: { kind: "existing", row: FOODS[1] }, note: "Extra" });
+  const named = (line: number, at: number) => ({ line, food: { kind: "existing" as const, row: FOODS[at]! } });
+
+  test("a line takes the food named, keeps its amount and unit, and its note keeps the words the food's name did not use", () => {
+    const { rows: settled, changed } = settleRows(rows(), bare(), [named(0, 0), named(2, 1), { line: 3, food: { kind: "create", name: "rock sugar" } }]);
+    const kept = settled.map(rowCommit);
+    expect(kept[0]).toMatchObject({ textOnly: false, quantity: 680, unit: { kind: "existing" }, food: { row: FOODS[0] }, note: "lean, skin-on" });
+    expect(kept[2]).toMatchObject({ quantity: 2, food: { row: FOODS[1] }, note: "Extra" });
+    expect(kept[3]).toMatchObject({ quantity: 2, food: { kind: "create", name: "rock sugar" }, note: "or granulated sugar" });
     expect(settled[0]!.originalText).toBe(LINES[0]);
+    expect(changed).toEqual([0, 2, 3]);
   });
 
-  test("a new food's own words leave the note, and what the note already said stays", () => {
-    const settled = settleRows(rows(), [{ line: 3, food: { kind: "create", name: "rock sugar" } }]);
-    expect(rowCommit(settled[3]!)).toMatchObject({ quantity: 2, food: { kind: "create", name: "rock sugar" }, note: "or granulated sugar" });
+  test("a food the rules read wrong is put right, with no word of the line lost", () => {
+    const line = ["2 tbsp onion powder, heaped"];
+    const before = reviewRows(line, VOCABULARY);
+    expect(rowCommit(before[0]!).food).toMatchObject({ row: FOODS[4] });
+    const { rows: after, changed } = settleRows(before, bare(line), [{ line: 0, food: { kind: "create", name: "onion powder" } }]);
+    expect(rowCommit(after[0]!)).toMatchObject({ quantity: 2, food: { kind: "create", name: "onion powder" }, note: "heaped" });
+    expect(changed).toEqual([0]);
   });
 
   test("a food the line names under another word keeps every word the line said, in the note", () => {
-    const [row] = settleRows(reviewRows(["3 negi, sliced"], VOCABULARY), [{ line: 0, food: { kind: "existing", row: FOODS[3]! } }]);
-    expect(rowCommit(row!)).toMatchObject({ quantity: 3, food: { kind: "existing", row: FOODS[3] }, note: "negi, sliced" });
+    const line = ["3 negi, sliced"];
+    const { rows: after } = settleRows(reviewRows(line, VOCABULARY), bare(line), [named(0, 3)]);
+    expect(rowCommit(after[0]!)).toMatchObject({ quantity: 3, food: { row: FOODS[3] }, note: "negi, sliced" });
   });
 
-  test("rows the answer left out, and rows the rules had matched, are untouched", () => {
+  test("a line answered as the rules had it, and one the answer left out, are untouched and not said to have changed", () => {
     const before = rows();
-    const after = settleRows(before, [{ line: 1, food: { kind: "existing", row: FOODS[1]! } }]);
-    expect(after).toEqual(before);
+    expect(settleRows(before, bare(), [named(1, 2)])).toEqual({ rows: before, changed: [] });
   });
 });

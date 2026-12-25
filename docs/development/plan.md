@@ -218,6 +218,15 @@ Asked for by Jason on 2026-12-25, after an import of two pages on his provider (
 - [x] **M58.4 The connector says what it does.** `import_recipe`'s description and the instructions lose the sort and gain the settling; the lines still unmatched go back to the assistant as now. Check: `test/server/mcp/`.
 - [x] **M58.5 The handbook.** `understanding/import.md`, `understanding/ai.md`, `reference/import.md`, `reference/ai.md`, `understanding/mcp.md`, `guides/` where they walk an import, `design/import.md` (why a model may now name a line's food, and what holds it), and CLAUDE.md where it names the flow.
 
+## M59 A model judges
+
+Asked for by Jason on 2026-12-25, after the facts check refused a good mapo tofu: "AI should be doing all this type of judgement … AI can do a better job than deterministic checks", and that this makes AI a more fundamental part of the app. The principle changed with it ([Judgement to the model, facts to code](../design/principles.md)). Still Jason's rule: everything works with no model.
+
+- [x] **M59.1 A model reads the form back.** `src/server/ai/formCheck.ts` in place of about 1,600 lines of word matching. Compared first on 17 planted mistakes and 7 good forms ([Who checks the form](../design/recipes.md#who-checks-the-form)).
+- [x] **M59.2 A model matches every ingredient line**, not only those the rules left.
+- [x] **M59.3 Steps are placed by the foods they name only with no model.** With one, the form decides.
+- [x] **M59.4 The handbook**, the principle first.
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
@@ -241,7 +250,6 @@ Open questions carried over from the finished stages, each Jason's call:
 - "1.5 hours" in a step makes a 5-hour timer button: `durationsIn` reads the number after the point alone. Older than M57. Fix it?
 - A step's photo follows its number when a restyle keeps the number of steps, so a new "Prepare the ingredients" first step takes the photo of the author's first step. Should a photo stay only with a step that says the same?
 - A second restyle on the Style page is held to the author's original, so the household's own edits since show up as lost or made up. That now includes an equipment or keeping line of the author's that the household took out. Hold it to the recipe as it stands instead, or to both?
-- The facts check reads "chili" and "chilli" as different words, so a condition the author wrote with one and the form prints with the other counts as lost ("if you are using homemade chili oil", mapo tofu, 2026-12-25). Nothing is lost, but through the connector such a form is refused and the recipe stays in the author's words. It was so before M58. Default: teach the check the kitchen-word spellings the form's instructions swap.
 - With the sort gone, a page whose data has no headings gets its parts from the form alone. The carrot cake of 2026-12-25 came out as one part with "Make the icing" as a step, where the page has an icing heading. Default: leave it, and look again if imports keep missing a part.
 
 ## Log
@@ -320,3 +328,4 @@ date        task   result  commit   model  notes
 2026-12-25  M58.3  done    (this)   opus   ImportReview over the Style space, with DecidedCard above it. The filled form and the choices over it are kept while the editor is open and filled again only when parts, equipment or keeping changed. Skip shows the recipe as written instead of saving it unseen, since there is no Check before it. A word that is no unit goes to the note with a model, or "2 large eggs" would have been text. A read with nothing in it opens the editor first
 2026-12-25  M58.4  done    (this)   opus   import_recipe's description, the instructions and readBy
 2026-12-25  M58.5  done    (this)   opus   the handbook. Four pages imported on the household's provider (claude-opus), each on a copy of the database: pork belly, char siu, carrot cake and mapo tofu; every line got a food and the first three forms passed; the last is the first question above
+2026-12-25  M59    done    (this)   opus   The reader is the Restyle model asked again with no memory of filling the form: findings are lost, changed, added (serious, sent back) or reading (shown only). Code hands it the numbers it cannot find and checks that every line has one place. A form it could not read is not a pass. conservation.ts, readability.ts, the food half of facts.ts and the restyle module are gone, and `bun run restyle --revision` with them. A step edited on the Style page is no longer rechecked as it is typed: the edit answers its findings. All four pages of M58's trial pass on claude-opus. The "chili" note in Questions had the wrong cause (a short "(if using)" paired with a long "if you are using") and is gone with the code

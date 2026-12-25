@@ -9,11 +9,12 @@ import tags from "../../../src/db/models/tag/repo";
 import units from "../../../src/db/models/unit/repo";
 import { DESCRIBE_NOTE, ImportError, Importer, type PageResponse, type Ports, SETTLE_NOTE } from "../../../src/domain/recipes/import";
 import { noFacets, recipeInputSchema } from "../../../src/domain/recipes/recipe";
-import type { AiClient } from "../../../src/server/ai/client";
+import { type AiClient, AiError } from "../../../src/server/ai/client";
 import { styling } from "../../../src/server/ai/houseStyle";
 import { importFromUrl } from "../../../src/server/import/fromUrl";
 import { buildMcpServer } from "../../../src/server/mcp/tools";
 import { fakeAi, useChosenModels } from "../../helpers/ai";
+import { finding, formAi } from "../../helpers/restyle";
 import { useTempDataDir } from "../../helpers/server";
 
 useTempDataDir();
@@ -163,7 +164,7 @@ test("a model that cannot say what it is leaves every layer and tag empty, and s
   expect(recipes.getById(result.recipe.id)!.facets).toEqual(noFacets());
 });
 
-// The lines the rules tie to no food go to the model before the save's own rule decides them.
+// The lines go to the model before the save's own rule decides them.
 const BELLY_PAGE = `<html><head><script type="application/ld+json">${JSON.stringify({
   "@type": "Recipe",
   name: "Braised pork belly",
@@ -171,7 +172,7 @@ const BELLY_PAGE = `<html><head><script type="application/ld+json">${JSON.string
   recipeInstructions: [{ "@type": "HowToStep", text: "Braise the pork belly with the rock sugar, honey and soy sauce." }],
 })}</script></head><body></body></html>`;
 
-test("with a model, a line the rules tied to no food takes the food the model names: one of the household's, or a new one in the line's words", async () => {
+test("with a model, each line takes the food the model names: one of the household's, or a new one in the line's words", async () => {
   foods.create({ name: "pork belly" });
   foods.create({ name: "honey" });
   foods.create({ name: "soy sauce" });
@@ -191,10 +192,9 @@ test("with a model, a line the rules tied to no food takes the food the model na
 
   expect(result.status).toBe("imported");
   if (result.status !== "imported") return;
-  // Only the three lines the rules left were sent, and the matched one was not.
   expect(asked).toHaveLength(1);
   expect(asked[0]).toContain("0. 680 g lean, skin-on pork belly");
-  expect(asked[0]).not.toContain("2 tbsp soy sauce");
+  expect(asked[0]).toContain("3. 2 tbsp soy sauce");
   expect(result.foodsCreated).toEqual(["rock sugar"]);
   expect(foods.getByName("lean")).toBeNull();
   const rows = recipes.getById(result.recipe.id)!.parts.flatMap((part) => part.ingredients);
@@ -313,6 +313,8 @@ const CHAR_SIU_STYLED = JSON.stringify({
   ],
   equipment: ["a roasting rack"],
   keeping: ["The pork keeps in the fridge."],
+  // The same answer read as the second question's: nothing found.
+  findings: [],
 });
 
 test("import_recipe answers at once and garnish puts a fully matched recipe in the house style in the background", async () => {
@@ -326,7 +328,7 @@ test("import_recipe answers at once and garnish puts a fully matched recipe in t
   expect(body.style).toContain("in the background");
   expect((await styling(body.recipe.id))?.styled).toBe(true);
 
-  expect(ai.calls).toHaveLength(1);
+  expect(ai.calls.map((call) => call.schemaName)).toEqual(["restyle", "form-check"]);
   const stored = recipes.getById(body.recipe.id)!;
   const [pork, hoisin, maltose] = stored.parts[0]!.ingredients.map((row) => row.id);
   expect(stored.parts[0]!.steps.map((step) => [step.title, step.text, step.ingredientIds])).toEqual([
@@ -342,7 +344,8 @@ test("import_recipe answers at once and garnish puts a fully matched recipe in t
 
 test("a rewrite that loses a fact is not saved", async () => {
   const lost = CHAR_SIU_STYLED.replace(`"heat":"200°C"`, `"heat":""`);
-  const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }), fakeAi(lost));
+  const ai = formAi(lost, [[finding("The roasting temperature, 200°C, is gone.")], [finding("The roasting temperature, 200°C, is gone.")]]);
+  const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }), ai);
   const body = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
 
   const result = await styling(body.recipe.id);
@@ -353,9 +356,23 @@ test("a rewrite that loses a fact is not saved", async () => {
   expect(recipes.ref(stored.id).authorParts()).toBeNull();
 });
 
+test("a rewrite nobody could read against the original is not saved either, and says so", async () => {
+  const ai = fakeAi(async ({ schemaName }) => {
+    if (schemaName === "form-check") throw new AiError("timeout", "The model took too long to answer.");
+    return CHAR_SIU_STYLED;
+  });
+  const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }), ai);
+  const body = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
+  const result = await styling(body.recipe.id);
+  expect(result).toMatchObject({ styled: false, reason: expect.stringMatching(/could not be checked.*too long/) });
+  expect(recipes.ref(body.recipe.id).authorParts()).toBeNull();
+});
+
 test("a recipe whose method is changed while it is being styled keeps the change, and the rewrite is dropped for one over it", async () => {
   const answers: ((text: string) => void)[] = [];
-  const ai = fakeAi(() => new Promise<string>((resolve) => answers.push(resolve)));
+  const ai = fakeAi(({ schemaName }) =>
+    schemaName === "form-check" ? Promise.resolve('{"findings":[]}') : new Promise<string>((resolve) => answers.push(resolve))
+  );
   const client = await connector(new Importer({ fetchPage: page(SCHEMA_PAGE), model: noModel }), ai);
   const body = JSON.parse(((await client.callTool({ name: "import_recipe", arguments: { url: URL_ } })) as ToolAnswer).content[0]!.text) as Imported;
 
@@ -367,12 +384,12 @@ test("a recipe whose method is changed while it is being styled keeps the change
   // The rewrite says 200°C, which the recipe no longer does: it is asked for again over the recipe as changed.
   await expect.poll(() => answers.length).toBe(2);
   expect(recipes.getById(before.id)!.parts[0]!.steps[1]!.text).toContain("220°C");
-  expect(ai.calls[1]!.prompt).toContain("220°C");
+  expect(ai.calls.filter((call) => call.schemaName === "restyle")[1]!.prompt).toContain("220°C");
   answers[1]!(CHAR_SIU_STYLED.replace("200°C", "220°C"));
 
   expect((await styling(before.id))?.styled).toBe(true);
   expect(recipes.getById(before.id)!.parts[0]!.steps[1]!.text).toContain("220°C");
-  expect(ai.calls).toHaveLength(2);
+  expect(ai.calls.map((call) => call.schemaName)).toEqual(["restyle", "form-check", "restyle", "form-check"]);
 });
 
 test("with no model set up, the import is saved as its author wrote it and says so", async () => {

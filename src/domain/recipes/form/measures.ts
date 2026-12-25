@@ -1,6 +1,6 @@
 // The measures a recipe gives in two systems, and whether two figures are one
 // amount said twice: what the printer drops an imperial half by, and what the
-// facts check lets one go by.
+// number lookup (`style/facts.ts`) lets one go by.
 
 const SIZES: Record<string, { kind: "length" | "weight" | "volume"; size: number }> = {
   mm: { kind: "length", size: 1 },

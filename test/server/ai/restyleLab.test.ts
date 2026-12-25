@@ -12,20 +12,10 @@ import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { type Recipe, recipeInputSchema } from "../../../src/domain/recipes/recipe";
 import { failureLine, labAiSettings, openLabBackup, openLabDb } from "../../../src/server/ai/lab";
 import { type RestyleResult, runRestyle } from "../../../src/server/ai/restyle";
-import {
-  answeredFrom,
-  authorRecipe,
-  LAB_USAGE,
-  onlyPart,
-  parseLabFlags,
-  questionLines,
-  reportLines,
-  revisionQuestion,
-} from "../../../src/server/ai/restyleLab";
+import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines } from "../../../src/server/ai/restyleLab";
 import { RESTYLE_JSON_SCHEMA } from "../../../src/server/ai/restylePrompt";
 import { takeBackup } from "../../../src/server/backup/take";
-import { fakeAi } from "../../helpers/ai";
-import { formedStep, restyledAction, restyledPart } from "../../helpers/restyle";
+import { finding, formAi, formedStep, restyledAction, restyledPart } from "../../helpers/restyle";
 import { useTempDataDir } from "../../helpers/server";
 
 const step = (id: string, text: string) => ({ id, text, ingredientIds: [], image: null });
@@ -48,7 +38,6 @@ describe("parseLabFlags", () => {
       backup: null,
       answerFile: null,
       showPrompt: false,
-      showRevision: false,
       ask: true,
     });
   });
@@ -61,7 +50,6 @@ describe("parseLabFlags", () => {
       backup: "b.zip",
       answerFile: null,
       showPrompt: true,
-      showRevision: false,
       ask: true,
     });
   });
@@ -73,11 +61,6 @@ describe("parseLabFlags", () => {
     expect(() => parseLabFlags(["ragu"], null)).toThrow(/No Restyle model is selected/);
     expect(() => parseLabFlags(["ragu", "--answer", "a.json", "--model", "a"], null)).toThrow(/in place of a model/);
     expect(() => parseLabFlags(["ragu", "--answer", "a.json", "--no-ask"], null)).toThrow(/in place of a model/);
-  });
-
-  test("--revision is over an answer", () => {
-    expect(parseLabFlags(["ragu", "--answer", "a.json", "--revision"], null)).toMatchObject({ answerFile: "a.json", showRevision: true });
-    expect(() => parseLabFlags(["ragu", "--revision"], "lite")).toThrow(/needs --answer/);
   });
 
   test("refuses an unknown flag, a flag without a value, two recipes, and no recipe", () => {
@@ -137,28 +120,18 @@ describe("the round trip by hand", () => {
     ]);
   });
 
-  test("an answer from a file goes through the pass a model's does", async () => {
-    const result = await runRestyle(beef, { ai: answeredFrom(answer) });
+  test("an answer from a file is read against the original by the provider's model, as a model's own is", async () => {
+    const reader = formAi("never asked for", [[]]);
+    const result = await runRestyle(beef, { ai: answeredFrom(answer, reader) });
+    expect(reader.calls.map((call) => call.schemaName)).toEqual(["form-check"]);
     expect(result.check.ok).toBe(true);
     expect(result.parts[0]!.steps[0]!.text).toBe("- Pat the beef dry and sear.");
     await expect(runRestyle(beef, { ai: answeredFrom("Sure!") })).rejects.toMatchObject({ kind: "malformed" });
   });
 
-  test("one the check flags is reported with what it would be sent back with, and nothing is asked again", async () => {
-    const timed = { parts: [{ ...recipe.parts[1]!, steps: [words("Sear the beef for 3 minutes.")] }] };
-    const result = await runRestyle(timed, { ai: answeredFrom(answer) });
-    expect(result.revisions).toEqual([
-      { problems: [expect.stringContaining("Sear the beef for 3 minutes.")], taken: false, failed: "the answer came from a file." },
-    ]);
-  });
-
-  test("the revision's question is the one the app sends a model, and there is none over a clean answer", async () => {
-    const timed = { parts: [{ ...recipe.parts[1]!, steps: [words("Sear the beef for 3 minutes.")] }] };
-    const ai = fakeAi(answer);
-    await runRestyle(timed, { ai });
-    expect(ai.calls.map((call) => call.schemaName)).toEqual(["restyle", "restyle-revise"]);
-    expect(await revisionQuestion(timed, answer)).toBe(ai.calls[1]!.prompt);
-    expect(await revisionQuestion(beef, answer)).toBeNull();
+  test("with no provider it is reported unread, not as passed", async () => {
+    const { check } = await runRestyle(beef, { ai: answeredFrom(answer) });
+    expect(check).toMatchObject({ ok: false, unread: "An answer read from a file has no provider." });
   });
 });
 
@@ -168,18 +141,9 @@ describe("the report", () => {
     equipment: [],
     keeping: [],
     check: {
-      rebuilt: false,
       ok: false,
-      missingFacts: ["2"],
-      missingFoods: [],
-      missingConditions: ["if it looks dry"],
-      addedConditions: [],
-      addedNumbers: ["1tbsp"],
-      droppedWords: ["pooled", "juices"],
-      rowMismatch: false,
-      missingLines: [],
-      issues: [{ kind: "imperial", item: "2 inch", message: "“2 inch” is still imperial." }],
-      parts: [],
+      findings: [finding("The amount is gone.", { quote: "2 cups", step: 1 }), finding("It repeats itself.", { kind: "reading" })],
+      unread: null,
     },
     revisions: [
       { problems: ["“cilantro” is not the household's word: coriander. Use the household's word."], taken: true },
@@ -190,11 +154,8 @@ describe("the report", () => {
   test("heads with the model, the time and the verdict, names what changed and the counts, then each non-empty part", () => {
     expect(reportLines("lite", 2.345, recipe, result)).toEqual([
       "## lite  2.3s  check FAILED",
-      "   dropped: 2",
-      '   lost conditions: "if it looks dry"',
-      "   added numbers: 1tbsp",
-      "   dropped words: pooled juices",
-      "   reads wrong: “2 inch” is still imperial.",
+      "   lost, step 1: The amount is gone. (“2 cups”)",
+      "   reading: It repeats itself.",
       "   sent back (1) with 1 to fix; the revision was better, and taken:",
       "     - “cilantro” is not the household's word: coriander. Use the household's word.",
       "   sent back (2) with 1 to fix; the revision was no better, and dropped:",
@@ -235,7 +196,7 @@ describe("the report", () => {
       ],
       equipment: ["a Dutch oven, or a casserole", "a trivet"],
       keeping: ["The ragu keeps for 3 days."],
-      check: { ...result.check, ok: true, missingFacts: [], missingConditions: [], addedNumbers: [], droppedWords: [], issues: [] },
+      check: { ok: true, findings: [], unread: null },
     };
     expect(reportLines("lite", 1, recipe, formed).slice(2)).toEqual([
       "",
@@ -257,11 +218,16 @@ describe("the report", () => {
   test("a passing check is one line before the counts", () => {
     const ok = {
       ...result,
-      check: { ...result.check, ok: true, missingFacts: [], missingConditions: [], addedNumbers: [], droppedWords: [], rowMismatch: false, issues: [] },
+      check: { ok: true, findings: [], unread: null },
       revisions: undefined,
     };
     expect(reportLines("lite", 1, recipe, ok)[0]).toBe("## lite  1.0s  check ok");
     expect(reportLines("lite", 1, recipe, ok)[1]).toBe("   3 -> 3 parts, 3 -> 2 steps");
+  });
+
+  test("a form nobody read against the original says so in its heading", () => {
+    const unread = { ...result, check: { ok: false, findings: [], unread: "Too slow." }, revisions: undefined };
+    expect(reportLines("lite", 1, recipe, unread).slice(0, 2)).toEqual(["## lite  1.0s  NOT CHECKED", "   not read against the original: Too slow."]);
   });
 
   test("a failure is one line with the message", () => {

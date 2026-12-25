@@ -122,8 +122,7 @@ export class Importer {
 
   /**
    * Which food each of `lines` is, as the model says: one of `foods`, the
-   * household's, or a new food the line itself names. Only the lines the rules
-   * tied to no food are sent (`linesToSettle`), and none sent asks nothing. A
+   * household's, or a new food the line itself names. No lines ask nothing. A
    * line the answer leaves out, or answers with a food the household lacks,
    * is not in the result. Throws `ImportError` when there is no model, the
    * lines do not fit one request, or its answer is not one; the caller then

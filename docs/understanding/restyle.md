@@ -76,21 +76,23 @@ Keeping
 
 Suppose, though, that step 2 came back with "Heat the oven." The temperature is gone.
 
-### What the check catches
+### What the second reading catches
 
-The check compares what the form prints with the original, reading step labels, notes, ingredient notes, **You'll need** and **Keeping** as well as the lines. Here it fails on one thing: "160°C" is in the original and nowhere in the form.
+The model is then asked again, in a fresh question: here is the author's recipe, and here is the rewrite as it prints, so would a cook following only the rewrite do what the author said? It reads the step labels, the notes, **You'll need** and **Keeping** as well as the lines. Here it finds one thing: the oven has no temperature.
 
-Nothing else fails it. Every food the method named is still named. "Roast for 4 hours, or until the meat pulls away" became the cue and then the time, and both are there. The three days in the fridge moved to **Keeping**. The words the form no longer uses, such as "you'll" and "enjoy", are noted but never fail the check, because losing them is the point.
+It finds nothing else. "Roast for 4 hours, or until the meat pulls away" became the cue and then the time, and both are there. The three days in the fridge moved to **Keeping**. The chat around the method is gone, and it's told that losing it is the point.
 
-Because the check found something, the form goes back to the model with the finding. This can happen up to three times. Each revision is checked again and replaces the last one only if there is less wrong with it. It stops sooner when the check finds nothing more, when a revision is no better or the model fails to answer, or when the restyle's six minutes run out. Whatever is left over is what the household sees. A failed check isn't an error, but it is recorded in **Settings › Diagnostics** as a warning.
+A finding is one of four kinds: something **lost**, **changed** or **added**, or a line that only **reads** badly. Any of the first three sends the form back to be corrected, up to three times. Each correction is read again and replaces the last form only if less is wrong with it. It stops sooner when nothing more is found, when a correction is no better or the model fails to answer, or when the restyle's six minutes run out. Whatever is left over is what the household sees. That isn't an error, but it is recorded in **Settings › Diagnostics** as a warning.
 
-What fails the check, what it only reports and what it forgives are listed in [reference › House style](../reference/recipes.md#the-check).
+If the model can't answer the second question, the page says **Not checked against the original** and why, and lists any of the author's numbers Garnish couldn't find by itself.
+
+The details are in [reference › House style](../reference/recipes.md#the-check).
 
 ### Choosing
 
-The Style page shows the recipe twice, as **As written** and **In your house style**: side by side on a desktop, stacked on a phone with the house style first. Both are drawn as the recipe page will draw them. Each heading is a radio button choosing which version to save, the whole recipe at once. The page always starts on the house style, even when the check found something. A finding is shown on the card, but it never chooses for the household. Here the house style card reads "4 steps · 1 to check", the finding says `The original’s “160°C” is not in the rewrite.`, and the footer warns `Saving this drops “160°C”.`
+The Style page shows the recipe twice, as **As written** and **In your house style**: side by side on a desktop, stacked on a phone with the house style first. Both are drawn as the recipe page will draw them. Each heading is a radio button choosing which version to save, the whole recipe at once. The page always starts on the house style, even when something was found. A finding is shown on the card, but it never chooses for the household. Here the house style card reads "4 steps · 1 to check", the finding says `The original’s “160°C” is not in the rewrite.`, and the footer warns `Saving this drops “160°C”.`
 
-While the house style is chosen, each step has **Edit**. The household opens step 2, presses the line "Heat the oven." and adds "to 160°C" under **What to do**. The check runs again over what Save would now write, so the finding and the warning disappear, and they press **Save in house style**. Had they chosen **As written**, the button would read **Keep as written** and save nothing.
+While the house style is chosen, each step has **Edit**. The household opens step 2, presses the line "Heat the oven." and adds "to 160°C" under **What to do**. Editing a step is the household's answer to what was found on it, so the finding and the warning go, and they press **Save in house style**. Had they chosen **As written**, the button would read **Keep as written** and save nothing.
 
 ### What Save changes
 
@@ -133,24 +135,24 @@ A step in words stays that way until the recipe is restyled. Restyling puts the 
 
 ### Restyling again
 
-A recipe already restyled can be restyled again. The Style page then heads the left version **As it is now**. The model is shown the steps as they stand, but the check still holds the answer to the author's kept original. That catches a second form that drops something the author said, even if the first had kept it.
+A recipe already restyled can be restyled again. The Style page then heads the left version **As it is now**. The model is shown the steps as they stand, but the second reading is still against the author's kept original. That catches a second form that drops something the author said, even if the first had kept it.
 
-It also means your own edits look wrong to it. If you took a step out on purpose, the check reports what that step said as missing. If you added "until golden" and the author never said golden, it reports a cue that was made up. Read those findings as your edits. The exception is **Equipment** and **Keeping**. The check holds the answer to the lines there now as well as the author's, so one you added can't disappear without a finding.
+It also means your own edits look wrong to it. If you took a step out on purpose, it is reported as lost. If you added "until golden" and the author never said golden, it is reported as added. Read those findings as your edits. The exception is **Equipment** and **Keeping**. The answer is read against the lines there now as well as the author's, so one you added can't disappear without a finding.
 
 ## When the restyle isn't on the Style page
 
 An import with a model has one review before Save, using the same side-by-side screen over a recipe not yet saved ([Review](import.md#review)). **Skip, keep the author's words** is there while the model works, and shows the recipe as written. **Save recipe** creates the author's recipe first and applies the form over it, so Restore has the original from the start. If applying it fails, the new recipe is removed.
 
-An assistant through the [MCP connector](mcp.md) never writes the house style itself. It imports a recipe or writes one in plain steps, and once every line has a food, Garnish fills the form in the background, so the assistant's call doesn't wait. Nobody compares the versions, so the check decides: a form it flags isn't saved, and one it passes is saved with the earlier version kept, so Restore works. If someone changed the ingredients or the method while the model worked, the change wins, the form is dropped, and Garnish fills it again from the recipe as it now stands. A rating, a photo or a tag changes nothing the model read, so the form is still saved. Restoring or restyling the recipe yourself in the meantime ends the pass. An assistant can start the same background pass on any saved recipe with `style_recipe`. A form that isn't saved for any reason is noted in **Settings › Diagnostics**.
+An assistant through the [MCP connector](mcp.md) never writes the house style itself. It imports a recipe or writes one in plain steps, and once every line has a food, Garnish fills the form in the background, so the assistant's call doesn't wait. No person compares the versions, so the second reading decides: a form it finds something lost, changed or added in isn't saved, nor one it couldn't read, and one that passes is saved with the earlier version kept, so Restore works. If someone changed the ingredients or the method while the model worked, the change wins, the form is dropped, and Garnish fills it again from the recipe as it now stands. A rating, a photo or a tag changes nothing the model read, so the form is still saved. Restoring or restyling the recipe yourself in the meantime ends the pass. An assistant can start the same background pass on any saved recipe with `style_recipe`. A form that isn't saved for any reason is noted in **Settings › Diagnostics**.
 
-When an assistant changes the words of a step in a recipe that is in the house style, the change is saved first, in the assistant's words. Garnish then fills the form again in the background. This time the check holds it to the recipe with the change in it, not to the author's version, because the author never said what the assistant was asked to add. If that form fails the check, the step stays in the assistant's words. Restore still goes back to the author.
+When an assistant changes the words of a step in a recipe that is in the house style, the change is saved first, in the assistant's words. Garnish then fills the form again in the background. This time it is read against the recipe with the change in it, not to the author's version, because the author never said what the assistant was asked to add. If something is found in that form, the step stays in the assistant's words. Restore still goes back to the author.
 
-## What the check can't see
+## What the second reading can miss
 
-The check reads words and numbers, not meaning. It can't see a cue built from words the recipe already uses elsewhere, a step moved into the wrong order, a "do not" or a warning left out when it had no number, food or condition in it, two times swapped between two steps, or an instruction reworded into a different one that keeps the same numbers, foods and conditions. The side-by-side cards are there for those. An ingredient note that loses words is caught only if those words were a number, a food or a condition.
+It is a reading, not a proof. In a trial on four real recipes it caught all 17 mistakes planted in them and raised nothing over 7 good forms ([Who checks the form](../design/recipes.md#who-checks-the-form)). That was one large model. A smaller one will miss more, and the same form read twice can be judged differently. It also reads what the author wrote, not what the author meant, so a mistake in the original passes.
 
-It also errs the other way. A condition the model reworded inside a note can be reported as lost, or as made up, though a person would read the two as the same. Compare the finding with the card before you act on it.
+The side-by-side cards are there for that. Look hardest at what a cook can't recover from: times, temperatures, the order of the steps and the warnings.
 
-The restyle never converts a measure. A recipe typed in the editor with "3 pounds" keeps it, because converting is the import's job, done once on arrival. The Style page can only point out that it is still imperial.
+The restyle never converts a measure. A recipe typed in the editor with "3 pounds" keeps it, because converting is the import's job, done once on arrival.
 
 [Checks for contributors](../development/checks.md#house-style)

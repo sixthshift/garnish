@@ -95,7 +95,7 @@ test("a rewrite that fails says so once, and Save keeps the steps as written", a
 test("the house style is saved over the author's recipe with its actions, equipment and keeping", async () => {
   rpc.createRecipe.mockClear();
   const toast = formedStep("Toast the peanuts", restyledAction("Toast the peanuts", { during: "stirring" }));
-  const answer = styleAnswer(valid as Parameters<typeof styleAnswer>[0], [{ name: "", rows: [], notes: [], steps: [toast] }], {
+  const answer = styleAnswer([{ name: "", rows: [], notes: [], steps: [toast] }], {
     equipment: ["a wok"],
     keeping: ["Serves 4."],
   });
@@ -113,7 +113,7 @@ test("the house style is saved over the author's recipe with its actions, equipm
 
 test("back from the editor the form and the steps edited here are as they were, and it is filled again only when the method changed", async () => {
   const toast = formedStep("Toast the peanuts", restyledAction("Toast the peanuts", { during: "stirring" }));
-  const answer = styleAnswer(valid as Parameters<typeof styleAnswer>[0], [{ name: "", rows: [], notes: [], steps: [toast] }]);
+  const answer = styleAnswer([{ name: "", rows: [], notes: [], steps: [toast] }]);
   model.restyleDraft.mockClear();
   model.restyleDraft.mockImplementation(async () => answer);
   const user = userEvent.setup();

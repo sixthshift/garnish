@@ -1,6 +1,6 @@
 // A web page read and saved with nobody to review it: what the MCP connector's import_recipe does. The same sequence as the import screen up to Check, then the save a
 // whole-library import makes: the rules' reading, the steps a page's groups place, and, when a model is
-// configured, its reading of what the recipe is and its matching of the lines the rules tied to no food.
+// configured, its reading of what the recipe is and its matching of the lines to foods.
 
 import tags from "../../db/models/tag/repo";
 import { ImportError, type ImportedRecipe, type Importer, readWhole } from "../../domain/recipes/import";

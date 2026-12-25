@@ -8,7 +8,7 @@ import { useBackStack } from "../../../../lib/useBackStack";
 import { createRestyledRecipe, restyleDraft } from "../../../../server/ai/restyle";
 import { type RecipeDraft, validateDraft } from "../../draft";
 import { printedWords } from "../../recipe";
-import type { RestyledRecipe } from "../../restyle";
+import type { RestyledRecipe } from "../../style";
 import { DiscardImportDialog, useImportGuard } from "../editor/DiscardImport";
 import { type RecipePicture, savePicture } from "../editor/importedImage";
 import { saveNotice } from "../editor/recipeFormText";

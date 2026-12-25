@@ -8,13 +8,12 @@ import { type CSSProperties, useId, useState } from "react";
 import { Markdown } from "../../../../components/ui/Markdown";
 import { useLayout } from "../../../../lib/useLayout";
 import { formProblem, printable } from "../../draft";
-import type { RestyledRecipe } from "../../restyle";
-import type { RestyledPart, RestyledStep } from "../../style";
+import type { FormFinding, RestyledPart, RestyledRecipe, RestyledStep } from "../../style";
 import { StepFormEditor } from "../form/StepFormEditor";
 import { Keeping } from "../recipe/Keeping";
 import { MethodLead } from "../recipe/MethodLead";
 import { StepWords } from "../recipe/StepWords";
-import { type Choice, type Finding, partHeading, stepKey } from "./styleSession";
+import { type Choice, findingMessage, partHeading, stepKey } from "./styleSession";
 
 /**
  * A step of the rewrite edited in place: in the form, its lines, as the editor
@@ -168,10 +167,10 @@ export function versionLine(steps: number, findings: number): string {
   return findings === 0 ? counted : `${counted} · ${findings} to check`;
 }
 
-/** "Checked, and rewritten twice more to fix what the checks found." Pure. */
+/** "Checked, and rewritten twice more to fix what was found." Pure. */
 export function revisedLine(times: number): string {
   const count = times === 1 ? "again" : times === 2 ? "twice more" : `${times} more times`;
-  return `Checked, and rewritten ${count} to fix what the checks found.`;
+  return `Checked, and rewritten ${count} to fix what was found.`;
 }
 
 export type StyleCompareProps = {
@@ -181,7 +180,9 @@ export type StyleCompareProps = {
   rewrite: RestyledRecipe;
   lines: readonly string[];
   choice: Choice;
-  findings: readonly Finding[];
+  findings: readonly FormFinding[];
+  /** Why the rewrite could not be read against the original; null when it was. */
+  unread?: string | null;
   /** Whether the rewrite laid the recipe out in new parts. */
   rebuilt: boolean;
   /** How many times the rewrite was sent back with what the checks found and the revision taken. */
@@ -199,7 +200,7 @@ export type StyleCompareProps = {
  * house style's version; it never chooses for the household.
  */
 export function StyleCompare(props: StyleCompareProps) {
-  const { author, authorLabel, rewrite, lines, choice, findings, rebuilt, revised = 0, editing, onChoose, onEdit, onDraft } = props;
+  const { author, authorLabel, rewrite, lines, choice, findings, unread = null, rebuilt, revised = 0, editing, onChoose, onEdit, onDraft } = props;
   const layout = useLayout();
   const name = useId();
   const sides: Choice[] = layout === "desktop" ? ["original", "rewrite"] : ["rewrite", "original"];
@@ -251,10 +252,15 @@ export function StyleCompare(props: StyleCompareProps) {
                   {[rebuilt ? "Laid out in new parts." : "", revised > 0 ? revisedLine(revised) : ""].filter(Boolean).join(" ")}
                 </p>
               )}
+              {isRewrite && unread !== null && (
+                <Message intent="warning" size="sm" title="Not checked against the original" data-testid="style-unread">
+                  {unread} Compare the two versions before you save this one.
+                </Message>
+              )}
               {isRewrite &&
                 findings.map((finding) => (
-                  <Message key={`${finding.kind}:${finding.item}`} intent="warning" size="sm" data-testid="style-finding">
-                    {finding.message}
+                  <Message key={`${finding.kind}:${finding.step}:${finding.quote}:${finding.problem}`} intent="warning" size="sm" data-testid="style-finding">
+                    {findingMessage(finding)}
                   </Message>
                 ))}
               <RecipeVersion recipe={version} lines={lines} editable={isRewrite && chosen} editing={editing} onEdit={onEdit} onDraft={onDraft} />

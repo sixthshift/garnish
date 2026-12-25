@@ -7,10 +7,10 @@ import { type ReactNode, useState } from "react";
 import { messageFrom } from "../../../../lib/errors";
 import { scrollClearance } from "../../../../lib/ui/scrollClearance";
 import { RECIPE_CHANGED } from "../../../../server/core/errors";
-import type { RestyledRecipe } from "../../restyle";
+import type { RestyledRecipe } from "../../style";
 import { RecipeVersion, StyleCompare } from "./StyleCompare";
 import { StyleWait } from "./StyleWait";
-import { type Choice, type StyleAnswer, type StyleSource, unfinishedLine } from "./styleSession";
+import { type Choice, type StyleAnswer, type StyleSource, saveWarning, unfinishedLine } from "./styleSession";
 import { type StyleChoices, useStyleSpace } from "./useStyleSpace";
 
 export type StyleSpaceProps = {
@@ -40,22 +40,6 @@ export type StyleSpaceProps = {
   onChoices?: (choices: StyleChoices) => void;
 };
 
-/** "Saving this drops “if the sauce is sour” and adds “until fragrant”." — what the check over what is saved found, as one sentence. Pure. */
-export function saveWarning(check: {
-  missingConditions: readonly string[];
-  missingFacts: readonly string[];
-  missingFoods: readonly string[];
-  missingLines?: readonly string[];
-  addedConditions?: readonly string[];
-}): string | null {
-  const quote = (items: readonly string[]) => items.map((item) => `“${item}”`).join(", ");
-  const lost = [...check.missingConditions, ...check.missingFacts, ...check.missingFoods, ...(check.missingLines ?? [])];
-  const added = check.addedConditions ?? [];
-  const clauses = [lost.length > 0 ? `drops ${quote(lost)}` : "", added.length > 0 ? `adds ${quote(added)}` : ""].filter((clause) => clause !== "");
-  if (clauses.length === 0) return null;
-  return `Saving this ${clauses.join(" and ")}.`;
-}
-
 /**
  * The Style space: the author's recipe and the house style's side by side,
  * one of them chosen whole to save, starting on the house style, with Save
@@ -66,10 +50,10 @@ export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As
   const style = useStyleSpace({ recipe, run, resume, onChoices });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const { author, rewrite, lines, check, running } = style;
+  const { author, rewrite, lines, running } = style;
   // While a run is out Save waits for it, named for what it will most likely keep.
   const choice: Choice = running ? "rewrite" : style.choice;
-  const warning = !running && choice === "rewrite" && check !== null && !check.ok ? saveWarning(check) : null;
+  const warning = !running && choice === "rewrite" ? saveWarning(style.findings) : null;
 
   const save = async (restyled: RestyledRecipe | null) => {
     const unfinished = restyled && unfinishedLine(restyled);
@@ -131,6 +115,7 @@ export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As
               lines={lines}
               choice={choice}
               findings={style.findings}
+              unread={style.unread}
               rebuilt={style.rebuilt}
               revised={style.revised}
               editing={style.editing}

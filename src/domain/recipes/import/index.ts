@@ -16,7 +16,7 @@ export * as review from "./review";
 // Validating a read a browser hands back to be described.
 export { normaliseScraped, ReadRecipeSchema } from "./scraped/schema";
 export type { ScrapedRecipe } from "./scraped/types";
-// The lines the rules tied to no food, as the model settles them: one of the household's foods, or a new one the line names.
+// Which food each line is, as the model says: one of the household's, or a new one the line names.
 export { SETTLE_NOTE, type SettledLine } from "./settle";
 export type { FileRecipe } from "./sources/fileRecipe";
 export type { MealieRecipe } from "./sources/mealie/types";

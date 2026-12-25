@@ -44,7 +44,7 @@ export type RecipeSourceProps = {
   loadText?: (text: string) => Promise<ImportedRecipe>;
   /** Override the model's reading of what the recipe is (tests); otherwise `describeImport` does it. */
   loadDescription?: (recipe: ScrapedRecipe) => Promise<Description>;
-  /** Override the model's matching of the lines the rules tied to no food (tests); otherwise `settleImport` does it. */
+  /** Override the model's matching of the lines to foods (tests); otherwise `settleImport` does it. */
   loadSettlement?: (lines: { line: number; text: string }[]) => Promise<SettledImportLine[]>;
   /**
    * The food standing for a recipe already here under `name`, for a

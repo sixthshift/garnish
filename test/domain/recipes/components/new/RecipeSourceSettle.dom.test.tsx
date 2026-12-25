@@ -1,4 +1,4 @@
-// The lines the rules tied to no food, on the import screen: with a model they are put to it before Review opens, its
+// The foods of an import's lines, on the import screen: with a model they are put to it before Review opens, its
 // answer is what Review opens on, Skip ends the wait with the rules' reading, and a model that cannot say leaves a note.
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -67,7 +67,7 @@ const rowsOf = (onDraft: ReturnType<typeof vi.fn>) =>
   (onDraft.mock.calls[0]![0] as ImportedCheck).draft.parts.flatMap((part) => part.ingredients).map((row) => [row.food?.name ?? null, row.note]);
 const checkOf = (onDraft: ReturnType<typeof vi.fn>) => onDraft.mock.calls[0]![0] as ImportedCheck;
 
-test("the lines the rules left are put to the model, and Check opens on its answer: a food of the household's, and a new one", async () => {
+test("the lines are put to the model, and Review opens on its answer: a food of the household's, and a new one", async () => {
   const loadSettlement = vi.fn<Settle>(async () => [
     { line: 0, food: { kind: "existing", id: BELLY.id } },
     { line: 2, food: { kind: "create", name: "rock sugar" } },
@@ -76,9 +76,10 @@ test("the lines the rules left are put to the model, and Check opens on its answ
   await renderInRouter(<RecipeSource {...props(loadSettlement, onDraft)} />);
   await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
 
-  // Only the two lines that named no food of the household's, by their place among the rows.
+  // Every line, by its place among the rows: one the rules matched may still be the wrong food.
   expect(loadSettlement).toHaveBeenCalledWith([
     { line: 0, text: "680 lean, skin-on pork belly" },
+    { line: 1, text: "2 soy sauce" },
     { line: 2, text: "2 rock sugar" },
   ]);
   expect(rowsOf(onDraft)).toEqual([
@@ -126,7 +127,7 @@ test("Skip ends the matching: the rules' reading stands and a note says so, and 
   expect(onDraft).toHaveBeenCalledTimes(1);
 });
 
-test("with no model, and with every line matched, nothing is asked", async () => {
+test("with no model nothing is asked", async () => {
   const loadSettlement = vi.fn<Settle>(async () => []);
   const onDraft = vi.fn();
   await renderInRouter(<RecipeSource {...props(loadSettlement, onDraft, false)} />);

@@ -18,7 +18,7 @@ Two pages apply to every proposal. [Intent](philosophy.md) describes the househo
 | [Changing the library](library.md) | The household learns from a read-only textbook that ships with Garnish and never touches its data. |
 | [Adding a screen](adaptive.md) | The page keeps its work when the window changes size. The [design language](design-language.md) explains how to use space, type and colour. |
 
-Cooking from a recipe has no design page of its own. Tonight's changes stay suggestions until the review at **Finish** ([The household decides](principles.md)), and cooking works with no model ([Rules first, models second](principles.md)). [Checks by feature › Cooking](../development/checks.md#cooking) lists what a change must keep.
+Cooking from a recipe has no design page of its own. Tonight's changes stay suggestions until the review at **Finish** ([The household decides](principles.md)), and cooking works with no model ([Judgement to the model, facts to code](principles.md)). [Checks by feature › Cooking](../development/checks.md#cooking) lists what a change must keep.
 
 ## Engineering choices
 

@@ -76,7 +76,7 @@ If a refresh token that was already replaced turns up again, Garnish allows it f
 
 1. When it connected, the assistant received Garnish's instructions. They tell it to look for a recipe the household already has, and to bring a page in with `import_recipe` rather than retyping it.
 2. It calls `import_recipe` with the address.
-3. Garnish imports the page as the import screen does. It reads the page's recipe data and matches ingredients to the household's foods. Garnish's own model, if one is chosen, says what kind of dish it is and names the food in the lines the rules couldn't match. With nobody there to review it, it never makes a unit, and makes a food only where the model named one in the line's own words or the line reads plainly. Any other line is kept as its own text. [Importing a recipe](import.md#an-assistant-through-the-mcp-connector) explains the reading.
+3. Garnish imports the page as the import screen does. It reads the page's recipe data and matches ingredients to the household's foods. Garnish's own model, if one is chosen, says what kind of dish it is and names the food in each line. With nobody there to review it, it never makes a unit, and makes a food only where the model named one in the line's own words or the line reads plainly. Any other line is kept as its own text. [Importing a recipe](import.md#an-assistant-through-the-mcp-connector) explains the reading.
 4. The answer goes back to the assistant, which tells you what happened.
 
 The answer ends one of four ways:
@@ -86,7 +86,7 @@ The answer ends one of four ways:
 - Already here: the same address a second time saves nothing and names the recipe that's there.
 - No recipe on the page: an error telling the assistant to write the recipe with `create_recipe` and record the page as its source.
 
-Once every line has a food, Garnish starts putting the method in the house style in the background, with its own model, and answers at once, because that can take minutes. It saves the result only if the facts check finds nothing lost or made up, and it keeps the author's version to go back to ([House style and restyle](restyle.md)). If someone changes the ingredients or the method in the meantime, the change stays and Garnish starts again from it. A new tag, rating or photo doesn't get in its way. The recipe in the answer is still the author's.
+Once every line has a food, Garnish starts putting the method in the house style in the background, with its own model, and answers at once, because that can take minutes. It saves the result only if a second reading finds nothing lost, changed or made up, and it keeps the author's version to go back to ([House style and restyle](restyle.md)). If someone changes the ingredients or the method in the meantime, the change stays and Garnish starts again from it. A new tag, rating or photo doesn't get in its way. The recipe in the answer is still the author's.
 
 A recipe the assistant writes itself with `create_recipe` goes the same way. The assistant writes plain steps, Garnish puts them in the house style once every line has a food, and the assistant's own words are the version **Restore original steps** goes back to. With no model set up, a recipe stays as it was imported or written, and the answer says so.
 
@@ -104,7 +104,7 @@ An assistant's changes are adjustments made along the way, in the course of a co
 
 You ask the assistant to make the char siu's oven step say to baste twice. The recipe is in the house style, so the assistant reads that step as a list, one action a line, and sends back a changed sentence.
 
-Garnish saves the assistant's sentence at once, and that step loses its lines and is in words. The other steps came back exactly as they were read, so they keep theirs. Garnish then puts the whole recipe in the house style again in the background. The check holds the result to the recipe with the basting in it, not to the page it was imported from, which never mentioned basting. A minute or two later the step is back in lines. If the result would lose anything, or there is no model, the step stays in the assistant's words. **Restore original steps** still goes back to the imported page, without the basting.
+Garnish saves the assistant's sentence at once, and that step loses its lines and is in words. The other steps came back exactly as they were read, so they keep theirs. Garnish then puts the whole recipe in the house style again in the background. The result is read against the recipe with the basting in it, not to the page it was imported from, which never mentioned basting. A minute or two later the step is back in lines. If the result would lose anything, or there is no model, the step stays in the assistant's words. **Restore original steps** still goes back to the imported page, without the basting.
 
 This happens only when the change leaves a step in words that wasn't before. Renaming the recipe, or changing a recipe that was never in the house style, starts nothing. A change to the ingredients or the method made while Garnish is working isn't lost: it works through the recipe once more as it then stands. If you restore or restyle the recipe yourself in those minutes, that stands. A pass that fails isn't tried again.
 
@@ -120,7 +120,7 @@ These are instructions, not locks. An assistant can still ignore them, and what 
 
 Three things stand in the way. Delete is a separate box on the consent page, though it starts ticked if the client asks for it. The instructions tell the assistant to confirm with you first. And before a recipe is deleted, Garnish saves a backup of the whole household to `backups/` in the data folder, but at most one every ten minutes. A recipe added or edited after that backup and deleted within the ten minutes is in it only as it was before the change, or not at all ([Backup, restore and export](backup.md#is-a-recipe-an-assistant-deletes-covered-by-a-backup) explains the gap and what restoring one costs). Removing a shopping line or a plan entry takes no backup.
 
-What an assistant writes is saved before anything checks it against a source. If it left something out of a recipe it typed up from a page, Garnish has nothing to compare with. The facts check compares the house style's version with what the assistant wrote. A change made with `update_recipe` also keeps no copy of the recipe as it was before the change, so there is no undo for it.
+What an assistant writes is saved before anything checks it against a source. If it left something out of a recipe it typed up from a page, Garnish has nothing to compare with. The house style's version is read only against what the assistant wrote. A change made with `update_recipe` also keeps no copy of the recipe as it was before the change, so there is no undo for it.
 
 ## What could someone on the internet try?
 

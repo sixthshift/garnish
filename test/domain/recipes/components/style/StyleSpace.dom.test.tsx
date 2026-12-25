@@ -4,10 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { StyleSpace } from "../../../../../src/domain/recipes/components/style/StyleSpace";
 import type { StyleAnswer } from "../../../../../src/domain/recipes/components/style/styleSession";
-import type { RestyledRecipe } from "../../../../../src/domain/recipes/restyle";
-import type { RestyledPart } from "../../../../../src/domain/recipes/style";
+import type { RestyledPart, RestyledRecipe } from "../../../../../src/domain/recipes/style";
 import { resizeTo } from "../../../../helpers/layout";
-import { formedStep, restyledAction, restyledStep, styleAnswer } from "../../../../helpers/restyle";
+import { finding, formedStep, restyledAction, restyledStep, styleAnswer } from "../../../../helpers/restyle";
 
 const parts = [
   {
@@ -34,10 +33,12 @@ const rewrite: RestyledPart[] = [
   },
 ];
 
+const LOST = finding("The garlic is no longer cooked until fragrant.", { quote: "until fragrant", step: 2 });
+
 const LABELS = { rewrite: "Save in house style", original: "Save as written" };
 
 function setup() {
-  const run = vi.fn(async () => styleAnswer({ parts }, rewrite));
+  const run = vi.fn(async () => styleAnswer(rewrite, { findings: [LOST] }));
   const onSave = vi.fn(async (_restyled: RestyledRecipe | null) => {});
   render(<StyleSpace recipe={{ parts }} run={run} onSave={onSave} saveLabels={LABELS} />);
   return { run, onSave, user: userEvent.setup() };
@@ -53,11 +54,11 @@ test("runs on arrival, and starts on the house style even with a finding, which 
   expect(screen.getByRole("radio", { name: /As written/ })).not.toBeChecked();
   const house = screen.getByTestId("style-rewrite");
   expect(within(house).getByText("Heat the wok")).toBeInTheDocument();
-  expect(within(house).getByTestId("style-finding")).toHaveTextContent("“until fragrant” is in the original but not in the rewrite.");
+  expect(within(house).getByTestId("style-finding")).toHaveTextContent("Step 2: The garlic is no longer cooked until fragrant.");
   expect(within(house).getByText("2 steps · 1 to check")).toBeInTheDocument();
   expect(within(screen.getByTestId("style-original")).getByText("Add the garlic and cook for a minute or two until fragrant.")).toBeInTheDocument();
   expect(screen.getByTestId("style-save")).toHaveTextContent("Save in house style");
-  expect(screen.getByTestId("style-save-warning")).toHaveTextContent("Saving this drops “until fragrant”.");
+  expect(screen.getByTestId("style-save-warning")).toHaveTextContent("Step 2: The garlic is no longer cooked until fragrant.");
 });
 
 test("Save writes the house style, a retyped step as typed, and the rewritten notes", async () => {
@@ -104,7 +105,7 @@ test("a rewrite that merged steps is shown and saved whole", async () => {
   ];
   const onSave = vi.fn(async (_restyled: RestyledRecipe | null) => {});
   const user = userEvent.setup();
-  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer({ parts }, merged)} onSave={onSave} saveLabels={LABELS} />);
+  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer(merged)} onSave={onSave} saveLabels={LABELS} />);
   const house = await screen.findByTestId("style-rewrite");
   expect(within(house).getAllByTestId("style-step")).toHaveLength(1);
   expect(within(screen.getByTestId("style-original")).getAllByTestId("style-step")).toHaveLength(2);
@@ -116,7 +117,7 @@ test("a rewrite that merged steps is shown and saved whole", async () => {
 
 test("a run that fails shows why, keeps the author's steps on screen with Save as written, and can be tried again", async () => {
   const run = vi.fn().mockRejectedValueOnce(new Error("The model provider is overloaded right now."));
-  run.mockResolvedValueOnce(styleAnswer({ parts }, rewrite));
+  run.mockResolvedValueOnce(styleAnswer(rewrite, { findings: [LOST] }));
   const user = userEvent.setup();
   render(<StyleSpace recipe={{ parts }} run={run} onSave={async () => {}} saveLabels={LABELS} />);
   await waitFor(() => expect(screen.getByTestId("style-error")).toHaveTextContent("overloaded"));
@@ -127,7 +128,7 @@ test("a run that fails shows why, keeps the author's steps on screen with Save a
 });
 
 test("a Save refused because the recipe changed elsewhere says so, keeps the answer, and can be run again", async () => {
-  const run = vi.fn(async () => styleAnswer({ parts }, rewrite));
+  const run = vi.fn(async () => styleAnswer(rewrite, { findings: [LOST] }));
   const onSave = vi.fn(async (_restyled: RestyledRecipe | null) => {}).mockRejectedValueOnce(new Error("This recipe changed elsewhere — reload"));
   const user = userEvent.setup();
   render(<StyleSpace recipe={{ parts }} run={run} onSave={onSave} saveLabels={LABELS} />);
@@ -147,7 +148,7 @@ test("a Save refused because the recipe changed elsewhere says so, keeps the ans
 test("any other failed Save offers no new run", async () => {
   const user = userEvent.setup();
   const onSave = async () => Promise.reject(new Error("The server could not be reached."));
-  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer({ parts }, rewrite)} onSave={onSave} saveLabels={LABELS} />);
+  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer(rewrite, { findings: [LOST] })} onSave={onSave} saveLabels={LABELS} />);
   await user.click(await screen.findByTestId("style-save"));
   expect(await screen.findByText("The server could not be reached.")).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Run it again" })).not.toBeInTheDocument();
@@ -155,7 +156,7 @@ test("any other failed Save offers no new run", async () => {
 
 test("a rewrite that changes nothing shows the recipe once, with Save as written", async () => {
   const same: RestyledPart[] = [{ name: "", rows: [0], notes: ["(smashed and sliced)"], steps: parts[0]!.steps.map((step) => restyledStep(step.text)) }];
-  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer({ parts }, same)} onSave={async () => {}} saveLabels={LABELS} />);
+  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer(same)} onSave={async () => {}} saveLabels={LABELS} />);
   await waitFor(() => expect(screen.getByTestId("style-status")).toHaveTextContent("The house style changes nothing here."));
   expect(screen.queryByTestId("style-compare")).not.toBeInTheDocument();
   expect(screen.getByTestId("style-save")).toHaveTextContent("Save as written");
@@ -170,7 +171,7 @@ test("a part with nothing in it, the main body once every line sat under a headi
     { name: "", rows: [], notes: [], steps: [] },
     { ...rewrite[0]!, name: "Stir-fry" },
   ];
-  render(<StyleSpace recipe={{ parts: withEmpty }} run={async () => styleAnswer({ parts: withEmpty }, answer)} onSave={async () => {}} saveLabels={LABELS} />);
+  render(<StyleSpace recipe={{ parts: withEmpty }} run={async () => styleAnswer(answer)} onSave={async () => {}} saveLabels={LABELS} />);
   const house = await screen.findByTestId("style-rewrite");
   expect(within(house).getAllByRole("heading")).toHaveLength(1);
   expect(within(house).queryByRole("heading", { name: "Method" })).not.toBeInTheDocument();
@@ -190,7 +191,7 @@ test("a rewrite laid out in new parts is shown as the recipe will read, says so,
   ];
   const onSave = vi.fn(async (_restyled: RestyledRecipe | null) => {});
   const user = userEvent.setup();
-  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer({ parts }, laidOut)} onSave={onSave} saveLabels={LABELS} />);
+  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer(laidOut, { findings: [LOST] })} onSave={onSave} saveLabels={LABELS} />);
   const house = await screen.findByTestId("style-rewrite");
   expect(screen.getByTestId("style-compare")).toHaveAttribute("data-choice", "rewrite");
   expect(within(house).getByText("Laid out in new parts.")).toBeInTheDocument();
@@ -214,10 +215,10 @@ test("a flagged laid-out rewrite still starts on the house style, and choosing A
   const laidOut: RestyledPart[] = [{ ...rewrite[0]!, name: "Stir-fry" }];
   const onSave = vi.fn(async (_restyled: RestyledRecipe | null) => {});
   const user = userEvent.setup();
-  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer({ parts }, laidOut)} onSave={onSave} saveLabels={LABELS} />);
+  render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer(laidOut, { findings: [LOST] })} onSave={onSave} saveLabels={LABELS} />);
   const compare = await screen.findByTestId("style-compare");
   expect(compare).toHaveAttribute("data-choice", "rewrite");
-  expect(screen.getByTestId("style-finding")).toHaveTextContent("“until fragrant” is in the original but not in the rewrite.");
+  expect(screen.getByTestId("style-finding")).toHaveTextContent("Step 2: The garlic is no longer cooked until fragrant.");
   await user.click(screen.getByRole("radio", { name: /As written/ }));
   await user.click(screen.getByTestId("style-save"));
   await waitFor(() => expect(onSave).toHaveBeenCalledWith(null));
@@ -233,7 +234,7 @@ test("while the run is out the space is a loading screen, and the recipe comes b
   expect(screen.queryByTestId("style-compare")).not.toBeInTheDocument();
   expect(screen.getByTestId("style-space")).not.toHaveClass("style-landed");
 
-  answer(styleAnswer({ parts }, rewrite));
+  answer(styleAnswer(rewrite, { findings: [LOST] }));
   await waitFor(() => expect(screen.getByTestId("style-space")).toHaveClass("style-landed"));
   expect(screen.queryByTestId("style-wait")).not.toBeInTheDocument();
   const [first, second] = within(screen.getByTestId("style-rewrite")).getAllByTestId("style-step");
@@ -242,7 +243,7 @@ test("while the run is out the space is a loading screen, and the recipe comes b
   expect(second!.style.getPropertyValue("--i")).toBe("2");
 });
 
-test("a revised rewrite says so, and its findings follow a retyped step", async () => {
+test("a revised rewrite says so, and a finding goes once its step is edited", async () => {
   const idle: RestyledPart[] = [
     {
       ...rewrite[0]!,
@@ -259,7 +260,8 @@ test("a revised rewrite says so, and its findings follow a retyped step", async 
     <StyleSpace
       recipe={{ parts: withThird }}
       run={async () =>
-        styleAnswer({ parts: withThird }, idle, {
+        styleAnswer(idle, {
+          findings: [finding("The wok is set aside with no word of why.", { step: 3 })],
           revisions: [
             { problems: ["One", "Two"], taken: true },
             { problems: ["Three"], taken: true },
@@ -271,17 +273,17 @@ test("a revised rewrite says so, and its findings follow a retyped step", async 
     />
   );
   const house = await screen.findByTestId("style-rewrite");
-  expect(within(house).getByTestId("style-rewrite-notes")).toHaveTextContent("Checked, and rewritten twice more to fix what the checks found.");
-  expect(within(house).getByTestId("style-finding")).toHaveTextContent("“Set the wok aside while preparing the sauce.” is a step with nothing to do.");
+  expect(within(house).getByTestId("style-rewrite-notes")).toHaveTextContent("Checked, and rewritten twice more to fix what was found.");
+  expect(within(house).getByTestId("style-finding")).toHaveTextContent("Step 3: The wok is set aside with no word of why.");
 
   await user.click(within(house).getByRole("button", { name: "Edit step 3" }));
   const field = screen.getByLabelText("Step 3 text");
   await user.clear(field);
   await user.type(field, "Set the wok aside to cool, 5 minutes.");
   await user.click(screen.getByRole("button", { name: "Done" }));
-  // The step has something to do now, and the card says what the new words lost, as the footer does.
-  expect(within(house).getByTestId("style-finding")).toHaveTextContent("“while preparing the sauce” is in the original but not in the rewrite.");
-  expect(screen.getByTestId("style-save-warning")).toHaveTextContent("Saving this drops “while preparing the sauce”.");
+  // What a person wrote is theirs: it is not read again, and nothing is left to say of the step.
+  expect(within(house).queryByTestId("style-finding")).not.toBeInTheDocument();
+  expect(screen.queryByTestId("style-save-warning")).not.toBeInTheDocument();
 });
 
 describe("a form", () => {
@@ -317,7 +319,7 @@ describe("a form", () => {
   ];
   const lists = { equipment: ["a Dutch oven"], keeping: ["Keeps for 3 days."] };
 
-  function space(answer = styleAnswer({ parts: dough }, formed, lists)) {
+  function space(answer = styleAnswer(formed, lists)) {
     const onSave = vi.fn(async (_restyled: RestyledRecipe | null) => {});
     render(<StyleSpace recipe={{ parts: dough }} run={async () => answer} onSave={onSave} saveLabels={LABELS} />);
     return { onSave, user: userEvent.setup() };
@@ -360,7 +362,7 @@ describe("a form", () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledWith({ parts: formed, ...lists }));
   });
 
-  test("a step in the form is edited line by line, and checked and saved as a form", async () => {
+  test("a step in the form is edited line by line, and saved as a form", async () => {
     const { onSave, user } = space();
     const house = within(await screen.findByTestId("style-rewrite"));
     await user.click(house.getByRole("button", { name: "Edit step 1" }));
@@ -373,10 +375,6 @@ describe("a form", () => {
     await user.click(await house.findByRole("button", { name: "Done" }));
 
     expect(house.getByTestId("start-ahead")).toHaveTextContent("overnight");
-    // The card and the footer say the same, over what Save would write.
-    expect(house.getByText("2 steps · 1 to check")).toBeInTheDocument();
-    expect(house.getByTestId("style-finding")).toHaveTextContent("The original’s “12 to 18 hours” is not in the rewrite.");
-    expect(screen.getByTestId("style-save-warning")).toHaveTextContent("Saving this drops “12 to 18 hours”.");
 
     await user.click(screen.getByTestId("style-save"));
     await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
@@ -402,7 +400,7 @@ describe("a form", () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
   });
 
-  test("a step turned into plain text on purpose is typed, drawn, checked and saved in words", async () => {
+  test("a step turned into plain text on purpose is typed, drawn and saved in words", async () => {
     const { onSave, user } = space();
     const house = within(await screen.findByTestId("style-rewrite"));
     await user.click(house.getByRole("button", { name: "Edit step 1" }));
@@ -415,7 +413,6 @@ describe("a form", () => {
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(house.getAllByTestId("step-lines")).toHaveLength(1);
     expect(house.queryByTestId("start-ahead")).not.toBeInTheDocument();
-    expect(house.getByTestId("style-finding")).toHaveTextContent("The original’s “12 to 18 hours” is not in the rewrite.");
 
     await user.click(screen.getByTestId("style-save"));
     await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
@@ -424,10 +421,13 @@ describe("a form", () => {
     expect(second!.actions).toHaveLength(1);
   });
 
-  test("what the rewrite leaves out of its keeping, or invents there, is warned about", async () => {
-    space(styleAnswer({ parts: dough }, formed, { ...lists, keeping: ["Freeze until needed."] }));
-    await screen.findByTestId("style-compare");
-    expect(screen.getByTestId("style-save-warning")).toHaveTextContent(/drops “3” and adds “until needed”/);
+  test("one that could not be read against the original says why, and is still the household's to save", async () => {
+    space(styleAnswer(formed, { ...lists, unread: "The model took too long to answer.", findings: [finding("“30 minutes” was not found.")] }));
+    const house = within(await screen.findByTestId("style-rewrite"));
+    expect(house.getByTestId("style-unread")).toHaveTextContent("Not checked against the original");
+    expect(house.getByTestId("style-unread")).toHaveTextContent("The model took too long to answer. Compare the two versions before you save this one.");
+    expect(house.getByTestId("style-finding")).toHaveTextContent("“30 minutes” was not found.");
+    expect(screen.getByTestId("style-save")).toBeEnabled();
   });
 
   test("a recipe already in the form is drawn in it on both sides", async () => {
@@ -437,9 +437,7 @@ describe("a form", () => {
       parts: [{ ...part!, steps: formed[0]!.steps.map((step) => ({ ...step, actions: step.actions!.map((action) => ({ ...action, uses: [] })) })) }],
     };
     const again = [{ ...formed[0]!, steps: [formed[0]!.steps[0]!, { ...formed[0]!.steps[1]!, title: "Bake" }] }];
-    render(
-      <StyleSpace recipe={saved} run={async () => styleAnswer(saved, again, lists)} onSave={async () => {}} saveLabels={LABELS} currentLabel="As it is now" />
-    );
+    render(<StyleSpace recipe={saved} run={async () => styleAnswer(again, lists)} onSave={async () => {}} saveLabels={LABELS} currentLabel="As it is now" />);
     expect(await screen.findByRole("radio", { name: /As it is now/ })).toBeInTheDocument();
     const now = within(await screen.findByTestId("style-original"));
     expect(now.getAllByTestId("step-lines")).toHaveLength(2);

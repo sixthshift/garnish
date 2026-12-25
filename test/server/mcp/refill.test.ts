@@ -13,7 +13,7 @@ import { styleSaved, styling } from "../../../src/server/ai/houseStyle";
 import type { McpRecipe } from "../../../src/server/mcp/recipeDocument";
 import { buildMcpServer } from "../../../src/server/mcp/tools";
 import { type FakeAi, fakeAi, useChosenModels } from "../../helpers/ai";
-import { answeredAction, answeredPart, formedStep, restyledAction } from "../../helpers/restyle";
+import { answeredAction, answeredPart, finding, formAi, formedStep, restyledAction } from "../../helpers/restyle";
 import { useTempDataDir } from "../../helpers/server";
 
 useTempDataDir();
@@ -74,8 +74,17 @@ const filled = (say: string, until: string) =>
     ],
     equipment: [],
     keeping: [],
+    // The same answer read as the second question's: nothing found.
+    findings: [],
   });
 const REFILLED = filled("Blend the pumpkin with 250 ml of coconut milk", "until silky");
+
+/** A model whose forms are answered when the test says, and in which nothing is then found. */
+const answeredWhenTold = (answers: ((text: string) => void)[]): FakeAi =>
+  fakeAi(({ schemaName }) => (schemaName === "form-check" ? Promise.resolve('{"findings":[]}') : new Promise<string>((resolve) => answers.push(resolve))));
+
+/** The forms asked for, without the readings of them. */
+const forms = (ai: FakeAi) => ai.calls.filter((call) => call.schemaName !== "form-check");
 
 /** The recipe's parts sent back, with `reword` over each step. */
 const partsOf = (recipe: McpRecipe, reword: (text: string, n: number) => string = (text) => text) =>
@@ -97,9 +106,11 @@ test("a reworded step is saved in the assistant's words, then filled again, held
 
   expect(answer.recipe.parts[0]!.steps[1]!.text).toBe(REWORDED);
   expect(answer.style).toContain("in the house style again");
-  // Against the author's words the coconut milk would be invented and "until smooth" lost.
+  // Read against the recipe with the edit in it: against the author's words the coconut milk would be invented.
+  const [held] = ai.calls.find((call) => call.schemaName === "form-check")!.prompt.split("=== THE REWRITE ===");
+  expect(held).toContain(REWORDED);
   expect(await styling(soup.id)).toMatchObject({ styled: true });
-  expect(ai.calls).toHaveLength(1);
+  expect(forms(ai)).toHaveLength(1);
   expect(steps(soup.id).map((step) => step.actions !== null)).toEqual([true, true]);
   expect(steps(soup.id)[1]!.text).toContain("250 ml of coconut milk until silky");
 
@@ -113,7 +124,8 @@ test("a reworded step is saved in the assistant's words, then filled again, held
 });
 
 test("a refill that loses the edit is not saved: the assistant's words stay, once, and Diagnostics says why", async () => {
-  const ai = fakeAi(filled("Blend the pumpkin", "until silky"));
+  const lost = finding("The 250 ml of coconut milk is gone.");
+  const ai = formAi(filled("Blend the pumpkin", "until silky"), [[lost], [lost]]);
   const call = await connector(ai);
   const read = (await call("get_recipe", { recipe: soup.id })) as unknown as McpRecipe;
   await call("update_recipe", { id: soup.id, parts: partsOf(read, reworded) });
@@ -122,7 +134,9 @@ test("a refill that loses the edit is not saved: the assistant's words stay, onc
   expect(result?.styled === false && result.reason).toContain("250");
   expect(steps(soup.id)[1]).toMatchObject({ text: REWORDED, actions: null });
   expect(steps(soup.id)[0]!.actions).not.toBeNull();
-  expect(diagnostics.list().map((event) => event.message)).toEqual([expect.stringContaining('flagged the rewrite of "Pumpkin soup"')]);
+  expect(diagnostics.list().map((event) => event.message)).toEqual([
+    expect.stringContaining('The rewrite of "Pumpkin soup" does not say what its author said'),
+  ]);
   // The first answer and the revisions it was asked for, and nothing started since.
   const asked = ai.calls.length;
   await new Promise((resolve) => setTimeout(resolve, 20));
@@ -155,7 +169,7 @@ test("a write that rewords nothing starts nothing: a field, every step sent back
 
 test("a second change while the first is being filled is not lost: the recipe is filled once more as it then stands", async () => {
   const answers: ((text: string) => void)[] = [];
-  const ai: FakeAi = fakeAi(() => new Promise<string>((resolve) => answers.push(resolve)));
+  const ai = answeredWhenTold(answers);
   const call = await connector(ai);
   const read = (await call("get_recipe", { recipe: soup.id })) as unknown as McpRecipe;
   await call("update_recipe", { id: soup.id, parts: partsOf(read, reworded) });
@@ -170,14 +184,14 @@ test("a second change while the first is being filled is not lost: the recipe is
   await expect.poll(() => answers.length).toBe(2);
   answers[1]!(REFILLED);
   expect(await styling(soup.id)).toMatchObject({ styled: true, recipe: { name: "Thai pumpkin soup" } });
-  expect(ai.calls).toHaveLength(2);
+  expect(forms(ai)).toHaveLength(2);
   expect(diagnostics.list()).toEqual([]);
 });
 
 /** A connector whose model answers when told to, and a recipe it is asked to write. */
 async function held() {
   const answers: ((text: string) => void)[] = [];
-  const ai: FakeAi = fakeAi(() => new Promise<string>((resolve) => answers.push(resolve)));
+  const ai = answeredWhenTold(answers);
   const call = await connector(ai);
   const { recipe } = await call("create_recipe", WRITTEN);
   await expect.poll(() => answers.length).toBe(1);
@@ -194,7 +208,7 @@ test("a save that leaves the method alone during a first pass does not cancel it
   expect(recipes.getById(recipe.id)!.updatedAt).not.toBe(before);
   answers[0]!(REFILLED);
   expect(await styling(recipe.id)).toMatchObject({ styled: true, recipe: { rating: 4, image: "soup.webp", tags: [{ name: "Weeknight" }] } });
-  expect(ai.calls).toHaveLength(1);
+  expect(forms(ai)).toHaveLength(1);
   expect(steps(recipe.id).every((step) => step.actions !== null)).toBe(true);
 });
 
@@ -208,20 +222,20 @@ test("a first pass that finds the method changed under it runs once more for eac
   change("thick");
   answers[0]!(REFILLED);
   await expect.poll(() => answers.length).toBe(2);
-  expect(ai.calls[1]!.prompt).toContain("until thick");
+  expect(forms(ai)[1]!.prompt).toContain("until thick");
   change("glossy");
   answers[1]!(REFILLED);
   await expect.poll(() => answers.length).toBe(3);
   answers[2]!(REFILLED.replace("silky", "glossy"));
   expect(await styling(recipe.id)).toMatchObject({ styled: true });
   expect(steps(recipe.id)[1]!.text).toContain("until glossy");
-  expect(ai.calls).toHaveLength(3);
+  expect(forms(ai)).toHaveLength(3);
   expect(diagnostics.list()).toEqual([]);
 });
 
 test("a recipe restored by hand while a refill runs is not styled again", async () => {
   const answers: ((text: string) => void)[] = [];
-  const ai = fakeAi(() => new Promise<string>((resolve) => answers.push(resolve)));
+  const ai = answeredWhenTold(answers);
   const call = await connector(ai);
   const read = (await call("get_recipe", { recipe: soup.id })) as unknown as McpRecipe;
   await call("update_recipe", { id: soup.id, parts: partsOf(read, reworded) });
@@ -230,7 +244,7 @@ test("a recipe restored by hand while a refill runs is not styled again", async 
   answers[0]!(REFILLED);
   const result = await styling(soup.id);
   expect(result?.styled === false && result.reason).toContain("by hand");
-  expect(ai.calls).toHaveLength(1);
+  expect(forms(ai)).toHaveLength(1);
   expect(steps(soup.id).every((step) => step.actions === null)).toBe(true);
 });
 
@@ -238,9 +252,13 @@ test("a second pass cannot take the household's equipment and keeping off the re
   const lists = { equipment: ["a mandoline"], keeping: ["Do not refreeze; keeps 3 days in the fridge."] };
   recipes.ref(soup.id).replace(recipeInputSchema.parse({ ...soup, ...lists }));
   const emptied = filled("Blend the pumpkin", "until smooth");
-  await (await connector(fakeAi(emptied)))("style_recipe", { recipe: soup.id });
+  const gone = finding("“a mandoline” is no longer listed.");
+  const ai = formAi(emptied, [[gone], [gone]]);
+  await (await connector(ai))("style_recipe", { recipe: soup.id });
   const refused = await styling(soup.id);
   expect(refused?.styled === false && refused.reason).toContain("a mandoline");
+  // The reader is shown them as the recipe's own.
+  expect(ai.calls[1]!.prompt.split("=== THE REWRITE ===")[0]).toContain("- a mandoline\n- Do not refreeze");
   expect(recipes.getById(soup.id)).toMatchObject(lists);
 
   await (await connector(fakeAi(JSON.stringify({ ...JSON.parse(emptied), ...lists }))))("style_recipe", { recipe: soup.id });

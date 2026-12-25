@@ -146,14 +146,7 @@ bun run restyle beef-ragu --prompt --no-ask > question.txt
 bun run restyle beef-ragu --answer reply.json
 ```
 
-An answer from a file isn't sent back for revision. The report lists what it would have been asked to fix. To try that round by hand too, `--revision` prints the question the app would send back over that answer, between the same marks, in place of the report. Save the model's second reply and read it with `--answer` like the first:
-
-```bash
-bun run restyle beef-ragu --answer reply.json --revision > revision.txt
-bun run restyle beef-ragu --answer revised.json
-```
-
-Compare the two reports yourself: the app keeps a revision only when its check finds less than the answer before it had.
+With a provider saved in Settings, an answer from a file is read back against the original, and corrected, by the household's Restyle model, as the app would do it. With none, the report says **NOT CHECKED**: the form is there to look at, and nothing has compared it.
 
 To judge the planner's rules without the app, run them week after week, each planned week taken as eaten. Nothing is written:
 
@@ -218,7 +211,7 @@ The steps follow an existing optional field, the prep time (`prep_minutes` in th
 How each AI use works today is in [What Garnish asks a model to do](../understanding/ai.md).
 
 1. Name the use. Add it to `AiUse`, `AI_USES` and `AI_USE_LABELS` in `src/server/ai/client.ts`, to `src/db/models/ai/schema.ts`, and to the `use` check of `ai_setting` with a migration that widens it, as `034_ai_setting_uses.sql` did. Settings › AI model then shows its dropdown, starting on Not selected, since there's no default.
-2. Write the prompt and the answer's shape in the domain, as pure functions. A prompt builder, a JSON Schema written out by hand (every property named and required, `additionalProperties: false`), and a zod twin that a test holds it to. The instructions are code, not a setting, because the parser and the check depend on them.
+2. Write the prompt and the answer's shape in the domain, as pure functions. A prompt builder, a JSON Schema written out by hand (every property named and required, `additionalProperties: false`), and a zod twin that a test holds it to. The instructions are code, not a setting, because the parser and the printer depend on them.
 3. Read the answer through `readJsonAnswer` (`src/lib/ai.ts`), then check it against what Garnish already holds: ids that exist, rows placed once, facts kept. Decide whether a bad part drops that line or the whole answer, as the import's food matching drops one line, and throw `AiError("malformed", …)` with a sentence the screen can show.
 4. Ask in `src/server/ai/<use>.ts`. `run<Use>(input, { ai = serverAi, model = ai.model("<use>") })`: one `ai.ask` with a timeout, with anything that isn't an `AiError` turned into `failed`. Return a proposal and write nothing. The write is a separate server function that goes through the editor's or the repository's own schema once the household accepts.
 5. Gate the screen. Its route loader asks `aiAvailable()`, and the screen offers the action only when it's true, with a way to do the job without a model when it's false. Show `AiError` messages as they come. No model selected is one of them.

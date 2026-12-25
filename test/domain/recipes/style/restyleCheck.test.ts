@@ -1,30 +1,18 @@
-// M37.3: the facts check. A restyle may change every word, so these tests are
-// about what it may not change — the numbers, and the ingredients the method
-// names — and about the normalisation that keeps "180C" and "180°C" one fact.
+// What a lookup can say of a form beside its author's recipe: the numbers it cannot find, however each side writes them
+// ("180C" and "180°C" are one), and whether the form has the shape a save needs. What the two mean is a model's to say
+// (test/server/ai/formCheck.test.ts).
 import { describe, expect, test } from "vitest";
-import { factsOf, foodsMentioned } from "../../../../src/domain/recipes/style/facts";
-import { checkPart, checkRestyle, type OriginalPart, type RestyledPart } from "../../../../src/domain/recipes/style/restyleCheck";
+import { factsOf } from "../../../../src/domain/recipes/style/facts";
+import { type OriginalPart, type RestyledPart, structuralFindings, unfoundNumbers } from "../../../../src/domain/recipes/style/restyleCheck";
+import { parseRestyleAnswer, placeLines, type StylablePart } from "../../../../src/server/ai/restylePrompt";
+import curry from "../../../fixtures/restyle/curry-mid.json";
+import eggplant from "../../../fixtures/restyle/eggplant-small.json";
 import { formedStep, restyledAction, restyledPart } from "../../../helpers/restyle";
 
-function food(name: string, pluralName: string | null = null) {
-  return { food: { name, pluralName }, originalText: name };
-}
-
-const ORIGINAL: OriginalPart = {
-  name: "",
-  ingredients: [food("butter"), food("golden syrup"), food("onion", "onions"), food("bay leaf", "bay leaves")],
-  steps: [{ text: "Heat the oven to 180°C." }, { text: "Melt 125 g of butter with 2 tbsp golden syrup." }, { text: "Add the onions and bake for 20 minutes." }],
-};
-
-/** The three steps as one, which must pass. */
-const MERGED: RestyledPart = restyledPart("", ["Heat the oven to 180C. Melt 125g butter with 2 tbsp golden syrup, add the onion and bake 20 min."], 4);
-
-/** The same content as five micro-steps, which must pass too. */
-const SPLIT: RestyledPart = restyledPart(
-  "",
-  ["Heat the oven to 180°C.", "Melt 125 g butter.", "Stir in 2 tbsp golden syrup.", "Add the onions.", "Bake for 20 minutes."],
-  4
-);
+const NO_LISTS = { equipment: [], keeping: [] };
+const step = (text: string, rows: OriginalPart["ingredients"] = []): OriginalPart => ({ name: "", ingredients: rows, steps: [{ text }] });
+const unfound = (original: OriginalPart, parts: RestyledPart[] | string, lists = NO_LISTS as { equipment: string[]; keeping: string[] }, held: string[] = []) =>
+  unfoundNumbers([original], { parts: typeof parts === "string" ? [restyledPart("", [parts], original.ingredients.length)] : parts, ...lists }, held);
 
 describe("factsOf", () => {
   const cases: [string, string, string[]][] = [
@@ -59,91 +47,6 @@ describe("factsOf", () => {
   });
 });
 
-describe("foodsMentioned", () => {
-  const rows = [food("butter"), food("onion", "onions"), food("plain flour")];
-
-  test("matches a name as a whole word", () => expect(foodsMentioned(["Melt the butter."], rows)).toEqual(["butter"]));
-  test("matches a plural", () => expect(foodsMentioned(["Add the onions."], rows)).toEqual(["onion"]));
-  test("matches case insensitively", () => expect(foodsMentioned(["Butter the tin."], rows)).toEqual(["butter"]));
-  test("matches a multi-word name", () => expect(foodsMentioned(["Sift the plain flour."], rows)).toEqual(["plain flour"]));
-  test("does not match inside a word", () => expect(foodsMentioned(["Use buttermilk."], rows)).toEqual([]));
-  test("ignores a row with no food", () => expect(foodsMentioned(["Add salt."], [{ originalText: "salt to taste" }])).toEqual([]));
-});
-
-describe("checkRestyle", () => {
-  const cases: [string, RestyledPart, Partial<ReturnType<typeof checkRestyle>["parts"][number]>][] = [
-    [
-      "the original against itself passes",
-      restyledPart(
-        "",
-        ORIGINAL.steps.map((s) => s.text),
-        4
-      ),
-      { ok: true },
-    ],
-    ["a merged step passes, and 180C matches 180°C", MERGED, { ok: true, missingFacts: [], missingFoods: [] }],
-    ["a split step passes", SPLIT, { ok: true, missingFacts: [], missingFoods: [] }],
-    [
-      "a dropped temperature fails, naming the fact as the author wrote it",
-      restyledPart("", ["Heat the oven.", "Melt 125 g butter with 2 tbsp golden syrup.", "Add the onions and bake 20 min."], 4),
-      { ok: false, missingFacts: ["180°C"] },
-    ],
-    [
-      "a changed time fails",
-      restyledPart("", ["Heat to 180°C.", "Melt 125 g butter with 2 tbsp golden syrup.", "Add the onions and bake 25 minutes."], 4),
-      { ok: false, missingFacts: ["20 minutes"], addedNumbers: ["25 minutes"] },
-    ],
-    [
-      "a renamed food fails, naming the food",
-      restyledPart("", ["Heat to 180°C.", "Melt 125 g butter with 2 tbsp golden syrup.", "Add the vegetables and bake 20 min."], 4),
-      { ok: false, missingFoods: ["onion"] },
-    ],
-    [
-      "an extra number is listed, not failed",
-      restyledPart("", ["Heat to 180°C.", "Melt 125 g butter with 1 of the 2 tbsp golden syrup.", "Add the onions and bake 20 min."], 4),
-      { ok: true, addedNumbers: ["1"] },
-    ],
-  ];
-
-  for (const [name, restyled, expected] of cases) {
-    test(name, () => {
-      const result = checkRestyle([ORIGINAL], [restyled]);
-      expect(result.parts).toHaveLength(1);
-      expect(result.parts[0]).toMatchObject({ name: "", ...expected });
-      expect(result.ok).toBe(expected.ok ?? true);
-    });
-  }
-
-  test("a food the original steps never named is not required", () => {
-    const original: OriginalPart = {
-      name: "",
-      ingredients: [food("butter"), food("salt")],
-      steps: [{ text: "Melt the butter." }],
-    };
-    expect(checkRestyle([original], [restyledPart("", ["Melt the butter."], 2)]).ok).toBe(true);
-  });
-
-  test("the recipe's verdict is the conjunction, with the parts' lists concatenated", () => {
-    const other: OriginalPart = { name: "Sauce", ingredients: [], steps: [{ text: "Simmer 10 minutes." }] };
-    const result = checkRestyle([ORIGINAL, other], [MERGED, restyledPart("Sauce", ["Simmer gently."], 0)]);
-    expect(result.ok).toBe(false);
-    expect(result.missingFacts).toEqual(["10 minutes"]);
-    expect(result.parts.map((part) => part.ok)).toEqual([true, false]);
-  });
-
-  test("an answer that lays the recipe out afresh is checked whole, and one that loses a row fails", () => {
-    const other: OriginalPart = { name: "Sauce", ingredients: [], steps: [{ text: "Simmer for 10 minutes." }] };
-    // The sauce's step moved into the main body: nothing is lost, though no part pairs with its own.
-    const merged = checkRestyle([ORIGINAL, other], [{ ...MERGED, steps: [...MERGED.steps, ...restyledPart("", ["Simmer for 10 minutes."]).steps] }]);
-    expect(merged.rebuilt).toBe(true);
-    expect(merged.parts).toHaveLength(1);
-    expect(merged.ok).toBe(true);
-    const empty = checkRestyle([ORIGINAL], []);
-    expect(empty.ok).toBe(false);
-    expect(empty.rowMismatch).toBe(true);
-  });
-});
-
 test("a mixed number is one fact, written with a glyph or a fraction", () => {
   expect(factsOf(["Slow cook 2 - 2 1/2 hrs"])).toEqual(["2h", "2 1/2h"]);
   expect(factsOf(["Slow cook for 2 to 2½ hours"])).toEqual(["2h", "2 1/2h"]);
@@ -162,140 +65,77 @@ test("a bracketed remark with no unit is chatter, not a fact; a bracketed quanti
   expect(factsOf(["Heat the oven (180°C) and cut into 4 pieces (or 6)."])).toEqual(["180c", "4", "6"]);
   expect(factsOf(["Add the garlic (2 cloves) and the eggs (about 3)."])).toEqual(["2", "3"]);
   expect(factsOf(["Cover (Note 5 for slow cooker and pressure cooker) and cook 2 hours."])).toEqual(["2h"]);
-  const cloves: OriginalPart = { name: "", ingredients: [], steps: [{ text: "Add the garlic (2 cloves)." }] };
-  expect(checkPart(cloves, restyledPart("", ["Add the garlic."])).ok).toBe(false);
-  const original: OriginalPart = { name: "", ingredients: [], steps: [{ text: "Toss (I use 2 wooden spoons) for 1 to 2 minutes." }] };
-  expect(checkPart(original, restyledPart("", ["Toss for 1 to 2 minutes."])).ok).toBe(true);
 });
 
-test("a number the author repeated in a step's title and body survives being said once", () => {
-  const original: OriginalPart = {
-    name: "",
-    ingredients: [],
-    steps: [{ text: "Slow cook 2 - 2 1/2 hrs - Cover the pot and let it cook for 2 - 2 1/2 hours, checking at 2 hours." }],
-  };
-  const restyled = restyledPart("", ["Cover the pot and cook for 2 - 2 1/2 hours, checking first at 2 hours."]);
-  expect(checkPart(original, restyled).ok).toBe(true);
-});
+describe("unfoundNumbers", () => {
+  const bake = step("Heat the oven to 180°C. Melt 125 g of butter with 2 tbsp golden syrup and bake for 20 minutes.");
 
-test("a quantity the method repeats from an ingredient's line is on the line, and a part of the line is not", () => {
-  const cut = (text: string): OriginalPart => ({
-    name: "",
-    ingredients: [
-      { ...food("apple", "apples"), line: "0.5 apple" },
-      { ...food("chicken thigh"), line: "1.5 lb chicken thigh" },
-    ],
-    steps: [{ text }],
-  });
-  const said = [restyledPart("", ["Quarter the apple.", "Trim the chicken thigh."], 2)];
-  expect(checkRestyle([cut("Cut ½ apple into quarters. Trim 1½ lb chicken thigh.")], said).ok).toBe(true);
-  expect(checkRestyle([cut("Cut the apple into quarters. Trim ¾ lb chicken thigh.")], said).missingFacts).toEqual(["¾ lb"]);
-});
-
-test("a number in an ingredient's note is lost when the note written in its place drops it, but for the imperial half of a pair", () => {
-  const eggplant: OriginalPart = {
-    name: "",
-    ingredients: [
-      { ...food("eggplant"), line: "1 eggplant", note: '450 to 500g, 2.7 x 0.6", Note 2, cut into 7 x 1.5cm batons' },
-      { ...food("pork mince"), line: "100 g pork mince", note: "3.5 oz, Note 3" },
-    ],
-    steps: [{ text: "Fry the eggplant and pork mince." }],
-  };
-  const noted = (note: string) => [{ ...restyledPart("", ["Fry the eggplant and pork mince."], 2), notes: [note, ""] }];
-  expect(checkRestyle([eggplant], noted("450 to 500 g, cut into 7 x 1.5 cm batons")).missingFacts).toEqual([]);
-  expect(checkRestyle([eggplant], noted("cut into 7 x 1.5 cm batons")).missingFacts).toEqual(["450 to 500g"]);
-  expect(checkRestyle([eggplant], noted("450 to 500 g, cut into batons")).missingFacts).toEqual(["7 x 1.5cm"]);
-});
-
-test("a food is named by the main part of its name, where no other line has that word", () => {
-  const whisk = (...others: ReturnType<typeof food>[]): OriginalPart => ({
-    name: "",
-    ingredients: [food("unsalted butter"), ...others],
-    steps: [{ text: "Whisk the unsalted butter." }],
-  });
-  const missing = (original: OriginalPart, text: string) => checkRestyle([original], [restyledPart("", [text], original.ingredients.length)]).missingFoods;
-  expect(missing(whisk(food("egg")), "Whisk the butter.")).toEqual([]);
-  expect(missing(whisk(food("egg")), "Whisk the egg.")).toEqual(["unsalted butter"]);
-  expect(missing(whisk(food("peanut butter")), "Whisk the butter.")).toEqual(["unsalted butter"]);
-  // The word must be the food, not part of another thing's name, and not the food taken away.
-  const rinse = (name: string, text: string): OriginalPart => ({ name: "", ingredients: [food(name)], steps: [{ text }] });
-  const rice = rinse("brown rice", "Rinse the brown rice and tip it in the rice cooker.");
-  expect(missing(rice, "Fill the rice cooker with water.")).toEqual(["brown rice"]);
-  expect(missing(rice, "Rinse the rice and tip it in the rice cooker.")).toEqual([]);
-  expect(missing(rinse("plain flour", "Sift the plain flour."), "Knead on a flour-dusted bench.")).toEqual(["plain flour"]);
-  expect(missing(rinse("black pepper", "Season with black pepper."), "Add the capsicum with the pepper removed.")).toEqual(["black pepper"]);
-  expect(missing(rinse("white sugar", "Add the white sugar."), "Stir until the sugar dissolves.")).toEqual([]);
-  // Only the words that say which kind may go: "the sauce" is no name for soy sauce.
-  const soy: OriginalPart = { name: "", ingredients: [food("soy sauce")], steps: [{ text: "Add the soy sauce." }] };
-  expect(missing(soy, "Stir the sauce.")).toEqual(["soy sauce"]);
-});
-
-describe("a form's print", () => {
-  const step = (text: string): OriginalPart => ({ name: "", ingredients: [food("beef")], steps: [{ text }] });
-
-  test("a figure printed in metric alone has lost nothing, and one the author gave only in inches has", () => {
-    const cut = (say: string) => [{ name: "", rows: [0], notes: [""], steps: [formedStep("Cut", restyledAction(say))] }];
-    expect(checkRestyle([step("Cut the beef into 2-inch/5cm pieces.")], cut("Cut the beef into 2-inch/5cm pieces")).missingFacts).toEqual([]);
-    expect(checkRestyle([step("Cut the beef into 2-inch pieces.")], cut("Cut the beef into pieces")).missingFacts).toEqual(["2-inch"]);
+  test("the same numbers written another way are found, and a dropped or changed one is named as the author wrote it", () => {
+    expect(unfound(bake, "Heat to 180C. Melt 125g butter with 2 tablespoons golden syrup, bake 20 min.")).toEqual([]);
+    expect(unfound(bake, "Heat the oven. Melt 125 g butter with 2 tbsp golden syrup and bake 25 minutes.")).toEqual(["180°C", "20 minutes"]);
   });
 
-  test("a time the author said again without its unit is kept by the time in full, and a count is not", () => {
-    const rise = "Leave for 12 to 18 hours. In winter mine takes the full 18.";
-    const said = (text: string) => [restyledPart("", [text], [0])];
-    expect(checkRestyle([step(rise)], said("Leave, 12 to 18 hours.")).missingFacts).toEqual([]);
-    expect(checkRestyle([step(rise)], said("Leave, 12 hours.")).missingFacts).toEqual(["12 to 18 hours", "18"]);
-    // The same digits in one step are not one number said twice.
-    expect(checkRestyle([step("Divide it into 8. Bake for 8 minutes.")], said("Divide it. Bake, 8 minutes.")).missingFacts).toEqual(["8"]);
-    expect(checkRestyle([step("Shape it into 4, then fry 4 minutes each side.")], said("Shape it. Fry, 4 minutes each side.")).missingFacts).toEqual(["4"]);
-    expect(checkRestyle([step("Cut into 4 pieces and fry for 4 minutes.")], said("Cut up and fry, 4 minutes.")).missingFacts).toEqual(["4"]);
+  test("a quantity the method repeats from an ingredient's line is on the line, and a part of the line is not", () => {
+    const rows = [{ line: "0.5 apple" }, { line: "1.5 lb chicken thigh" }];
+    expect(unfound(step("Cut ½ apple into quarters. Trim 1½ lb chicken thigh.", rows), "Quarter the apple. Trim the chicken.")).toEqual([]);
+    expect(unfound(step("Cut the apple into quarters. Trim ¾ lb chicken thigh.", rows), "Quarter the apple. Trim the chicken.")).toEqual(["¾ lb"]);
   });
 
-  test("a cue that turns the author's having into has is not invented", () => {
-    const parts = [{ name: "", rows: [0], notes: [""], steps: [formedStep("Brown", restyledAction("Fry the beef", { until: "until it has browned" }))] }];
-    expect(checkRestyle([step("Fry the beef. You want it to have browned.")], parts).addedConditions).toEqual([]);
+  test("a number in an ingredient's note is missed when the note written in its place drops it, but for the imperial half of a pair", () => {
+    const rows = [
+      { line: "1 eggplant", note: '450 to 500g, 2.7 x 0.6", Note 2, cut into 7 x 1.5cm batons' },
+      { line: "100 g pork mince", note: "3.5 oz, Note 3" },
+    ];
+    const noted = (note: string) => unfound(step("Fry both.", rows), [{ ...restyledPart("", ["Fry both."], 2), notes: [note, ""] }]);
+    expect(noted("450 to 500 g, cut into 7 x 1.5 cm batons")).toEqual([]);
+    expect(noted("cut into 7 x 1.5 cm batons")).toEqual(["450 to 500g"]);
+  });
+
+  test("a figure printed in metric alone is found, and one the author gave only in inches is not", () => {
+    const cutTo = (say: string) => [{ name: "", rows: [], notes: [], steps: [formedStep("Cut", restyledAction(say))] }];
+    expect(unfound(step("Cut the beef into 2-inch/5cm pieces."), cutTo("Cut the beef into 2-inch/5cm pieces"))).toEqual([]);
+    expect(unfound(step("Cut the beef into 2-inch pieces."), cutTo("Cut the beef into pieces"))).toEqual(["2-inch"]);
+  });
+
+  test("a time the author said again without its unit is found in the time in full, and a count is not", () => {
+    const rise = step("Leave for 12 to 18 hours. In winter mine takes the full 18.");
+    expect(unfound(rise, "Leave, 12 to 18 hours.")).toEqual([]);
+    expect(unfound(step("Divide it into 8. Bake for 8 minutes."), "Divide it. Bake, 8 minutes.")).toEqual(["8"]);
+  });
+
+  test("the equipment and keeping count, and what the recipe already listed is looked for", () => {
+    const freeze = step("Simmer. Freeze for up to 3 months.");
+    expect(unfound(freeze, "Simmer.")).toEqual(["3"]);
+    expect(unfound(freeze, "Simmer.", { equipment: [], keeping: ["Freezes for up to 3 months."] })).toEqual([]);
+    expect(unfound(step("Simmer."), "Simmer.", NO_LISTS, ["Makes 24."])).toEqual(["24"]);
+  });
+
+  test("over two real forms: a middling model's curry kept every number, a small one's eggplant lost a weight", () => {
+    const over = ({ author, reply }: { author: OriginalPart[]; reply: unknown }) => {
+      const answer = parseRestyleAnswer(JSON.stringify(reply));
+      return unfoundNumbers(author, { ...answer, parts: placeLines(author as unknown as StylablePart[], answer.parts) });
+    };
+    expect(over(curry)).toEqual([]);
+    expect(over(eggplant)).toEqual(["450 to 500g"]);
   });
 });
 
-describe("the recipe's own lists", () => {
-  const sauce: OriginalPart = {
-    name: "Sauce",
-    ingredients: [food("rice")],
-    steps: [{ text: "Simmer the rice for 10 minutes. Once cold, freeze the rice for up to 3 months." }],
-  };
-  const kept = (text = "Simmer the rice for 10 minutes.") => [MERGED, restyledPart("Sauce", [text], [4])];
-  const lists = (keeping: string[], equipment: string[] = []) => ({ equipment, keeping });
+describe("structuralFindings", () => {
+  const original = [step("Fry the shallot.", [{ line: "1 shallot" }])];
+  const form = (actions = [restyledAction("Fry the shallot", { uses: [{ row: 0 }] })], rows = [0]) => [
+    { name: "", rows, notes: rows.map(() => ""), steps: [formedStep("Fry", ...actions)] },
+  ];
 
-  test("what moved into the keeping counts for every part", () => {
-    expect(checkRestyle([ORIGINAL, sauce], kept())).toMatchObject({ ok: false, missingFacts: ["3"], missingConditions: ["once cold, freeze the rice for up"] });
-    expect(checkRestyle([ORIGINAL, sauce], kept(), lists(["Once cold, the rice can be frozen for up to 3 months."]))).toMatchObject({
-      ok: true,
-      rebuilt: false,
-      addedNumbers: [],
-      addedConditions: [],
-    });
+  test("a form that places every line and says something in every step has none", () => {
+    expect(structuralFindings(original, form())).toEqual([]);
   });
 
-  test("a condition they invent is found once, and fails", () => {
-    const check = checkRestyle([ORIGINAL, sauce], kept(), lists(["Freeze up to 3 months once cold.", "Keeps for 5 days unless reheated."]));
-    expect(check).toMatchObject({ ok: false, addedConditions: ["unless reheated"], addedNumbers: ["5"] });
-  });
-
-  test("a line the recipe already had stays on them, reworded or not, and is found when it goes", () => {
-    const held = ["a mandoline", "Do not refreeze; keeps 3 days in the fridge.", "Makes 24."];
-    const missing = (keeping: string[], equipment: string[] = []) => checkRestyle([ORIGINAL, sauce], kept(), lists(keeping, equipment), held).missingLines;
-    expect(checkRestyle([ORIGINAL], [MERGED], lists([]), held)).toMatchObject({ ok: false, missingLines: held });
-    expect(checkRestyle([ORIGINAL], [MERGED], lists(held)).ok).toBe(true);
-    expect(missing(["Store in the fridge up to 3 days.", "Do not refreeze.", "24 biscuits."], ["mandoline"])).toEqual([]);
-    // Each half of a line, its number and its "do not" are held.
-    expect(missing(["Keeps 3 days in the fridge.", "Makes 24."], ["a mandoline"])).toEqual([held[1]]);
-    expect(missing(["Refreeze; keeps 3 days in the fridge.", "Makes 24."], ["a mandoline"])).toEqual([held[1]]);
-    expect(missing([held[1]!.replace("3", "5"), "Makes 24."], ["a mandoline"])).toEqual([held[1]]);
-    const sheet = checkRestyle([ORIGINAL], [MERGED], lists([], ["a baking tray"]), ["a baking sheet"]);
-    expect(sheet.missingLines).toEqual([]);
-  });
-
-  test("equipment named for a food does not stand for the food", () => {
-    const freeze = ["Once cold, freeze for up to 3 months."];
-    expect(checkRestyle([ORIGINAL, sauce], kept("Simmer for 10 minutes."), lists(freeze, ["a rice cooker"])).missingFoods).toEqual(["rice"]);
+  test("a line left out or there twice changes the dish; a step with nothing in it, or a line the recipe lacks, only reads badly", () => {
+    expect(structuralFindings(original, form(undefined, [])).map(({ kind }) => kind)).toEqual(["lost"]);
+    expect(structuralFindings(original, form(undefined, [0, 0])).map(({ kind }) => kind)).toEqual(["lost"]);
+    expect(structuralFindings(original, form([]))).toMatchObject([{ kind: "reading", quote: "Fry", step: 1 }]);
+    expect(structuralFindings(original, form([restyledAction("Fry it", { uses: [{ row: 8 }] })]))).toMatchObject([
+      { kind: "reading", problem: "This step uses ingredient 9, which the recipe does not have.", step: 1 },
+    ]);
   });
 });

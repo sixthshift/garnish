@@ -110,7 +110,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
     (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe } })).catch(() => null);
 
   /**
-   * Which of the household's foods the lines the rules left are, as the model
+   * Which of the household's foods the lines are, as the model
    * says, or null when it could not say: those rows then stay as the rules read
    * them, and a note says so. A food the answer names that this page's list
    * lacks (one added since it loaded) is left out.

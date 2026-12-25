@@ -13,8 +13,9 @@ test.use({ baseURL: MODEL_BASE_URL });
 const PROVE = "Leave the dough on the bench for 12 to 18 hours.";
 const BAKE = "Bake in a Dutch oven for 30 minutes. Be careful, the pot is very hot. Keeps for 3 days.";
 
-/** The form a good model fills for that loaf. */
+/** The form a good model fills for that loaf, and, read as the second question's answer, nothing found in it. */
 const REPLY = {
+  findings: [],
   equipment: ["a Dutch oven"],
   keeping: ["Keeps for 3 days."],
   parts: [

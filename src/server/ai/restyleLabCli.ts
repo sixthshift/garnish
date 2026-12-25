@@ -5,7 +5,7 @@ import type { Recipe } from "../../domain/recipes/recipe";
 import { eachModel, labAiSettings, openLabBackup, openLabDb } from "./lab";
 import { apiProvider } from "./provider/api";
 import { runRestyle } from "./restyle";
-import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines, revisionQuestion } from "./restyleLab";
+import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines } from "./restyleLab";
 import { partsWithSteps, promptParts, restylePrompt } from "./restylePrompt";
 
 if (import.meta.main) {
@@ -24,14 +24,14 @@ if (import.meta.main) {
     console.log(`# ${found.name}  (${recipe.parts.length} parts, ${partsWithSteps(recipe.parts).length} with steps)`);
     if (flags.showPrompt) console.log(questionLines(restylePrompt({ ...recipe, parts: promptParts(recipe.parts) })).join("\n"));
 
-    if (flags.showRevision && flags.answerFile !== null) {
-      const revision = await revisionQuestion(recipe, await Bun.file(flags.answerFile).text());
-      console.log(revision === null ? "The checks find nothing to send back." : questionLines(revision).join("\n"));
-    } else if (flags.ask) {
-      const client = flags.answerFile === null ? apiProvider(() => settings.connection) : answeredFrom(await Bun.file(flags.answerFile).text());
+    if (flags.ask) {
+      const provider = apiProvider(() => settings.connection);
+      // A form read from a file is still read against the original by the household's own model, where there is one.
+      const client =
+        flags.answerFile === null ? provider : answeredFrom(await Bun.file(flags.answerFile).text(), settings.connection === null ? null : provider);
       const lines = await eachModel(
         flags.answerFile === null ? flags.models : [flags.answerFile],
-        (model) => runRestyle(recipe, { ai: client, model }),
+        (model) => runRestyle(recipe, { ai: client, model: flags.answerFile === null ? model : (settings.model("restyle") ?? "") }),
         (model, seconds, result) => reportLines(model, seconds, recipe, result)
       );
       console.log(lines.join("\n"));

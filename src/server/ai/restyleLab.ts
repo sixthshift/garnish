@@ -5,7 +5,7 @@ import { startAhead, stepLines } from "../../domain/recipes/form";
 import type { Recipe } from "../../domain/recipes/recipe";
 import type { RestyledStep } from "../../domain/recipes/style";
 import { type AiClient, AiError } from "./client";
-import { type RestyleResult, runRestyle, type StylableRecipe } from "./restyle";
+import type { RestyleResult } from "./restyle";
 import { RESTYLE_JSON_SCHEMA } from "./restylePrompt";
 
 export type LabFlags = {
@@ -21,14 +21,11 @@ export type LabFlags = {
   answerFile: string | null;
   /** Print the prompt and the JSON Schema before the answers. */
   showPrompt: boolean;
-  /** Print what the app would send back over the answer file, in place of the report. */
-  showRevision: boolean;
   /** Whether a model, or the answer file, is read at all: `--no-ask` stops at the prompt. */
   ask: boolean;
 };
 
-export const LAB_USAGE =
-  "Usage: bun run restyle <recipe> [--part <name>] [--backup <file.zip>] [--model <a,b> | --answer <file.json> [--revision]] [--prompt [--no-ask]]";
+export const LAB_USAGE = "Usage: bun run restyle <recipe> [--part <name>] [--backup <file.zip>] [--model <a,b> | --answer <file.json>] [--prompt [--no-ask]]";
 
 /** The CLI's arguments. `selected` is what `--model` falls back to: the Restyle model selected in Settings › AI model, or null when none is. Unknown flags throw so a typo does not run a blank test. Pure. */
 export function parseLabFlags(argv: readonly string[], selected: string | null): LabFlags {
@@ -39,7 +36,6 @@ export function parseLabFlags(argv: readonly string[], selected: string | null):
     backup: null,
     answerFile: null,
     showPrompt: false,
-    showRevision: false,
     ask: true,
   };
   let named = false;
@@ -47,7 +43,6 @@ export function parseLabFlags(argv: readonly string[], selected: string | null):
   while (rest.length > 0) {
     const arg = rest.shift()!;
     if (arg === "--prompt") flags.showPrompt = true;
-    else if (arg === "--revision") flags.showRevision = true;
     // There is nothing to stop at but the prompt, so it is printed.
     else if (arg === "--no-ask") Object.assign(flags, { ask: false, showPrompt: true });
     else if (arg === "--part" || arg === "--model" || arg === "--backup" || arg === "--answer") {
@@ -71,7 +66,6 @@ export function parseLabFlags(argv: readonly string[], selected: string | null):
   if (flags.recipe === "") throw new Error(LAB_USAGE);
   if (flags.answerFile !== null && (named || !flags.ask))
     throw new Error(`--answer is read in place of a model, so not with --model or --no-ask. ${LAB_USAGE}`);
-  if (flags.showRevision && flags.answerFile === null) throw new Error(`--revision is over an answer, so it needs --answer. ${LAB_USAGE}`);
   if (flags.ask && flags.answerFile === null && flags.models.length === 0)
     throw new Error(`No Restyle model is selected in Settings › AI model. Select one there, or pass --model. ${LAB_USAGE}`);
   return flags;
@@ -115,11 +109,11 @@ export function onlyPart(recipe: Recipe, name: string | null): Recipe {
 
 /**
  * A client that answers the first question with `answer`, whatever was asked:
- * a stand-in model's reply, read from a file. It is not asked to revise, so a
- * form the check flags is reported with what it would be sent back with, and
- * `asked` is handed each prompt as it is sent.
+ * a stand-in model's form, read from a file. The rest go to `reader`, so the
+ * form is read against the original and corrected as the app would, where
+ * there is a provider to ask; without one it is reported unread.
  */
-export function answeredFrom(answer: string, asked: (prompt: string) => void = () => {}): AiClient {
+export function answeredFrom(answer: string, reader: AiClient | null = null): AiClient {
   const unused = (): never => {
     throw new AiError("unavailable", "An answer read from a file has no provider.");
   };
@@ -129,20 +123,14 @@ export function answeredFrom(answer: string, asked: (prompt: string) => void = (
     model: () => "file",
     status: unused,
     check: unused,
-    ask: async ({ prompt }) => {
-      asked(prompt);
-      if (given) throw new AiError("unavailable", "the answer came from a file.");
-      given = true;
-      return answer;
+    ask: async (request) => {
+      if (!given) {
+        given = true;
+        return answer;
+      }
+      return reader === null ? unused() : await reader.ask(request);
     },
   };
-}
-
-/** The prompt the app would send `answer` back with, exactly as the pass writes it; null when the checks find nothing to send back. */
-export async function revisionQuestion(recipe: StylableRecipe, answer: string): Promise<string | null> {
-  const prompts: string[] = [];
-  await runRestyle(recipe, { ai: answeredFrom(answer, (prompt) => prompts.push(prompt)) });
-  return prompts[1] ?? null;
 }
 
 /** Everything a model is sent, marked where each part of it starts and ends: the prompt as its one message, and the schema its answer is held to. Pure. */
@@ -158,16 +146,10 @@ function heading(name: string): string {
 /** One model's answer as lines: the timing and the check's verdict, the counts before and after, then the form as it prints: what heads the page, each part's steps and the notes it wrote, and what follows the last. Pure. */
 export function reportLines(model: string, seconds: number, before: Recipe, result: RestyleResult): string[] {
   const { check, parts } = result;
-  const lines = [`## ${model}  ${seconds.toFixed(1)}s  ${check.ok ? "check ok" : "check FAILED"}`];
-  if (check.missingFacts.length > 0) lines.push(`   dropped: ${check.missingFacts.join(", ")}`);
-  if (check.missingFoods.length > 0) lines.push(`   no longer mentions: ${check.missingFoods.join(", ")}`);
-  if (check.missingConditions.length > 0) lines.push(`   lost conditions: ${check.missingConditions.map((phrase) => `"${phrase}"`).join(", ")}`);
-  if (check.addedConditions.length > 0) lines.push(`   invented conditions: ${check.addedConditions.map((phrase) => `"${phrase}"`).join(", ")}`);
-  if (check.missingLines.length > 0) lines.push(`   lost from its lists: ${check.missingLines.map((line) => `"${line}"`).join(", ")}`);
-  if (check.rowMismatch) lines.push("   the answer does not place every ingredient line exactly once");
-  if (check.addedNumbers.length > 0) lines.push(`   added numbers: ${check.addedNumbers.join(", ")}`);
-  if (check.droppedWords.length > 0) lines.push(`   dropped words: ${check.droppedWords.join(" ")}`);
-  for (const issue of check.issues) lines.push(`   reads wrong: ${issue.message}`);
+  const lines = [`## ${model}  ${seconds.toFixed(1)}s  ${check.ok ? "check ok" : check.unread === null ? "check FAILED" : "NOT CHECKED"}`];
+  if (check.unread !== null) lines.push(`   not read against the original: ${check.unread}`);
+  for (const { kind, step, quote, problem } of check.findings)
+    lines.push(`   ${kind}${step > 0 ? `, step ${step}` : ""}: ${problem}${quote === "" ? "" : ` (“${quote}”)`}`);
   for (const [n, revision] of (result.revisions ?? []).entries()) {
     const outcome = revision.failed
       ? `no revision: ${revision.failed}`
@@ -179,7 +161,7 @@ export function reportLines(model: string, seconds: number, before: Recipe, resu
   }
   const stepsBefore = before.parts.reduce((sum, part) => sum + part.steps.length, 0);
   const stepsAfter = parts.reduce((sum, part) => sum + part.steps.length, 0);
-  lines.push(`   ${before.parts.length} -> ${parts.length} parts, ${stepsBefore} -> ${stepsAfter} steps${check.rebuilt ? ", laid out afresh" : ""}`);
+  lines.push(`   ${before.parts.length} -> ${parts.length} parts, ${stepsBefore} -> ${stepsAfter} steps`);
   const ahead = startAhead(parts.flatMap((part) => part.steps.map((step) => ({ actions: step.actions ?? null }))));
   if (ahead !== null || result.equipment.length > 0) lines.push("");
   if (ahead !== null) lines.push(ahead);

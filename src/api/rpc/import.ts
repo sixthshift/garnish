@@ -98,7 +98,7 @@ export const describeImport = createServerFn({ method: "POST" })
   );
 
 export const SettleImportInput = z.object({
-  /** The ingredient lines the rules tied to no food, each with its place among the read's rows. */
+  /** The read's ingredient lines, each with its place among its rows. */
   lines: z.array(z.object({ line: z.number().int().min(0), text: z.string().trim().min(1).max(500) })).max(200),
 });
 
@@ -106,10 +106,10 @@ export const SettleImportInput = z.object({
 export type SettledImportLine = { line: number; food: { kind: "existing"; id: string } | { kind: "create"; name: string } };
 
 /**
- * Which food each unmatched line of a read is, as the import's model says: one
+ * Which food each line of a read is, as the import's model says: one
  * of the household's, by id, or a new food the line itself names. Throws when
- * there is no model or it could not answer; Check then opens with those lines
- * as the rules read them and says so.
+ * there is no model or it could not answer; the lines then stay as the
+ * rules matched them and says so.
  */
 export const settleImport = createServerFn({ method: "POST" })
   .validator(SettleImportInput)
