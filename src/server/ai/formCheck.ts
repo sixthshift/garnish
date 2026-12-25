@@ -8,7 +8,7 @@ import { FINDING_KINDS, type FormFinding, formFindingSchema, type RestyledRecipe
 import { readJsonAnswer } from "../../lib/ai";
 import { AiError } from "./client";
 
-const AnswerSchema = z.object({ findings: z.array(formFindingSchema) });
+const AnswerSchema = z.object({ findings: z.array(formFindingSchema), wrongLabels: z.array(z.string()).default([]) });
 
 /** How long a reading is given: it answers in seconds, with a sentence or two for each difference. */
 export const FORM_CHECK_TIMEOUT_MS = 90_000;
@@ -35,6 +35,13 @@ export const FORM_CHECK_JSON_SCHEMA = {
       },
     },
   },
+} as const;
+
+/** The same answer over a rewrite that says what kind of dish it is, with the labels that are wrong. */
+export const LABELLED_CHECK_JSON_SCHEMA = {
+  ...FORM_CHECK_JSON_SCHEMA,
+  required: ["findings", "wrongLabels"],
+  properties: { ...FORM_CHECK_JSON_SCHEMA.properties, wrongLabels: { type: "array", items: { type: "string" } } },
 } as const;
 
 /** One version of a recipe as text: its parts, each its lines and steps. */
@@ -112,9 +119,10 @@ function recipeText({ parts, lists }: ReadableRecipe, numbered = false): string[
 /**
  * What the reader is asked: the two versions, what the form changes on
  * purpose, and what counts. `unfound` is every number of the author's that
- * code could not find in the form, for the reader to say whether it matters. Pure.
+ * code could not find in the form, for the reader to say whether it matters.
+ * `labels` is what an import says the dish is, for the reader to strike out what is wrong. Pure.
  */
-export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, unfound: readonly string[]): string {
+export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, unfound: readonly string[], labels: readonly string[] = []): string {
   return [
     "Two versions of one recipe are below: the AUTHOR'S, and a REWRITE of it into a household's format. You are the careful editor who did not write either. Would a cook following only the rewrite do what the author said? Go through the author's version sentence by sentence and find each instruction, quantity, time, temperature, heat, cue, condition, warning and tip in the rewrite; then go through the rewrite line by line and find what the author said it from. Answer with JSON matching the schema: one finding for each real difference, and an empty list when there is none.",
     "",
@@ -142,6 +150,13 @@ export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, un
     "- `step`: the number of the rewrite's step it is on, or 0.",
     '- `line`: the number of the rewrite\'s ingredient line it is on, or 0. The numbers after "Line" are only for this, not part of the rewrite.',
     "Do not report a doubt. Report what you can point to in both versions.",
+    ...(labels.length === 0
+      ? []
+      : [
+          "",
+          "THE LABELS",
+          "The rewrite is also labelled with what kind of dish it is. In `wrongLabels` copy, exactly, each label that is wrong for this recipe, and nothing else: a diet that an ingredient breaks (fish sauce in a vegetarian dish), a cuisine or a main ingredient it does not have, a tag that does not fit. They are taken off. A label that is only arguable stays. Say nothing of labels in `findings`.",
+        ]),
     ...(unfound.length === 0
       ? []
       : [
@@ -154,14 +169,15 @@ export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, un
     "",
     "=== THE REWRITE ===",
     ...recipeText(form, true),
+    ...(labels.length === 0 ? [] : ["", "=== THE LABELS ===", ...labels]),
     "",
     "Answer with the JSON only.",
   ].join("\n");
 }
 
 /** The findings out of the message content. Throws `AiError("malformed", …)` for anything else. Pure. */
-export function parseFormCheck(content: string): FormFinding[] {
+export function parseFormCheck(content: string): { findings: FormFinding[]; wrongLabels: string[] } {
   const read = readJsonAnswer(content, AnswerSchema, "findings", "the form was not checked");
   if (!read.ok) throw new AiError("malformed", read.message);
-  return read.value.findings;
+  return read.value;
 }

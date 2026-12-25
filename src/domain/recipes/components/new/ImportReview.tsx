@@ -173,6 +173,7 @@ export function ImportReview({ draft, picture, read, filled, units, onDraft, onE
         recipe={inWords(authorParts)}
         corrected={doc}
         onEditLine={editLine}
+        fromPage
         run={fill}
         idle={read.skipped}
         resume={filled.current?.from === from ? filled.current.choices : undefined}

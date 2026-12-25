@@ -14,13 +14,13 @@ import {
   LINE_JSON_SCHEMA,
   LINE_RULES,
   type LineAnswer,
+  type LineFault,
   lineAnswerSchema,
   MAX_AI_TEXT,
+  readLines,
   type ScrapedRecipe,
-  settleRows,
-  standingLines,
 } from "../../domain/recipes/import";
-import { type DefinitionCandidate, type ReviewRow, reviewRows, type UnitCandidate } from "../../domain/recipes/ingredient";
+import type { DefinitionCandidate, ReviewRow, UnitCandidate } from "../../domain/recipes/ingredient";
 import { readJsonAnswer } from "../../lib/ai";
 import { AiError } from "./client";
 import {
@@ -94,7 +94,7 @@ function rules({ tags }: Pick<Household<never, never>, "tags">): string[] {
     ...LINE_RULES,
     "",
     "2. THE FORM",
-    'The method goes into `parts`, `equipment`, `keeping` and `measures`. Wherever the form names an ingredient line by its number (`line`), it is the `id` you gave that ingredient, and every one of them is in exactly one part. Braces are for the form alone: an entry of `ingredients` keeps the line\'s own words. The page shows the household its own name for each ingredient, so the steps say that name too: a line whose `ingredient` is raw sugar is "the raw sugar" in every step, though the author writes demerara.',
+    'The method goes into `parts`, `equipment`, `keeping` and `measures`. Wherever the form names an ingredient line by its number (`line`), it is the `id` you gave that ingredient, and every one of them is in exactly one part. Braces are for the form alone: an entry of `ingredients` never has them. The page shows the household its own name for each ingredient, so the steps say that name too: a line whose `ingredient` is raw sugar is "the raw sugar" in every step, though the author writes demerara.',
     FORM_INSTRUCTIONS_READING,
     "",
     "3. THE DISH",
@@ -165,7 +165,7 @@ export function amendPrompt(
 
 /** An answer as the recipe's rows, and the form over them. */
 export type ReadRows<U, F> = {
-  /** Every ingredient, as the answer has it or, where that does not stand, as the rules read its line. */
+  /** Every ingredient, as the answer has it. */
   rows: ReviewRow<U, F>[];
   /** Which of the author's lines each row came of. */
   from: number[];
@@ -174,60 +174,51 @@ export type ReadRows<U, F> = {
   /** The form, its ingredients by their row, from 1. */
   form: RestyleAnswer;
   description: Description;
+  /** What a lookup says is wrong with the reading of the lines (`readLines`). */
+  faults: LineFault[];
 };
 
 /**
- * What stands of an answer. An ingredient is held to the household's lists and
- * its own line's words (`standingLines`), and one that does not stand is as
- * the rules read it, so a slip costs a line and not the recipe. The form names
- * each ingredient by the number the answer gave it, which here becomes its
- * row; one said to be in two places is in the first. Pure.
+ * An answer as the recipe's rows and the form over them. The ingredients are
+ * the model's reading, looked up in the household's lists (`readLines`). The
+ * form names each ingredient by the number the answer gave it, which here
+ * becomes its row; one said to be in two places is in the first. Pure.
  */
 export function rowsOf<U extends UnitCandidate, F extends DefinitionCandidate>(
   { ingredients, dish, ...form }: InterpretAnswer,
   recipe: ScrapedRecipe,
   { units, definitions, tags }: Household<U, F>
 ): ReadRows<U, F> {
-  const lines = ingredientLines(recipe);
-  const ruled = reviewRows(lines, { units, definitions });
-  const bare = reviewRows<U, F>(lines, { units, definitions: [] });
-  const asked = ruled.map(({ originalText }, i) => ({ line: i, text: originalText }));
-  // A measure named by number in a line's note is the author's figure again: the line keeps the author's words.
+  // A measure named by number in a line's note is the author's figure again.
   const inWords = ingredients.map((entry) => ({ ...entry, note: withMeasures(entry.note, form.measures, undefined, asGiven) }));
-  const { rows, from } = settleRows(ruled, bare, standingLines(inWords, asked, { units, definitions }));
+  const { rows, from, entries, faults } = readLines(inWords, ingredientLines(recipe), { units, definitions });
 
   const rowOf = new Map<number, number>();
-  // A line's own number is its first row, whether or not its entry stood.
-  from.forEach((lineAt, row) => {
-    if (!rowOf.has(lineAt + 1)) rowOf.set(lineAt + 1, row);
+  // Two given one number: it is the one whose line it is.
+  const ownFirst = [...entries.entries()].sort(([, a], [, b]) => Number(b?.id === b?.line) - Number(a?.id === a?.line));
+  for (const [row, entry] of ownFirst) if (entry !== null && !rowOf.has(entry.id)) rowOf.set(entry.id, row);
+  // A line's own number is its first row, whether or not it was read.
+  from.forEach((line, row) => {
+    if (!rowOf.has(line + 1)) rowOf.set(line + 1, row);
   });
-  const given: (string | null)[] = rows.map(() => null);
-  for (const [at, entries] of Map.groupBy(ingredients, (entry) => entry.line - 1)) {
-    const own = from.flatMap((lineAt, row) => (lineAt === at ? [row] : []));
-    if (own.length === 0) continue;
-    entries.forEach((entry, i) => {
-      const row = own.length === entries.length ? own[i]! : own[0]!;
-      rowOf.set(entry.id, row);
-      given[row] ??= imperialFigure(entry);
-    });
-  }
+  const given = entries.map((entry) => (entry === null ? null : imperialFigure(entry)));
 
   const placed = new Set<number>();
-  const numbered = (line: number) => (rowOf.get(line) ?? -1) + 1;
+  const rowNumber = (line: number) => (rowOf.get(line) ?? -1) + 1;
   const parts = form.parts.map((part) => ({
     ...part,
     ingredients: part.ingredients.flatMap(({ line, note }) => {
-      const row = numbered(line);
+      const row = rowNumber(line);
       if (row === 0 || placed.has(row)) return [];
       placed.add(row);
       return [{ line: row, note }];
     }),
     steps: part.steps.map((step) => ({
       ...step,
-      actions: step.actions.map((action) => ({ ...action, uses: action.uses.map(({ line, portion }) => ({ line: numbered(line), portion })) })),
+      actions: step.actions.map((action) => ({ ...action, uses: action.uses.map(({ line, portion }) => ({ line: rowNumber(line), portion })) })),
     })),
   }));
-  return { rows, from, given, form: { ...form, parts }, description: dishOf(dish, tags, recipe) };
+  return { rows, from, given, form: { ...form, parts }, description: dishOf(dish, tags), faults };
 }
 
 const IMPERIAL = /^(?:ounce|pound|fluid ounce|(?:british )?pint|quart|gallon)$/;

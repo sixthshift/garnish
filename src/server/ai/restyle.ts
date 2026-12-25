@@ -177,6 +177,8 @@ export type ReadAgainst = {
   lines: readonly string[];
   /** The same lines as the reader is shown them, where that is not the same. */
   shown?: readonly string[];
+  /** What the recipe is said to be, a label each, where that was read with it. */
+  labels?: readonly string[];
 };
 
 /** An ingredient row's line as a restyle saves it, in metric, without its note. Pure. */
@@ -193,12 +195,12 @@ export const lineInMetric = (row: StylablePart["ingredients"][number]) =>
  * not a pass: the numbers are then shown as they are, for a person to look at.
  */
 export async function checkForm(
-  { author, heldTo, lines, shown = lines }: ReadAgainst,
+  { author, heldTo, lines, shown = lines, labels = [] }: ReadAgainst,
   form: RestyledRecipe,
   /** The same form with the author's figure behind each converted one. */
   annotated: RestyledRecipe,
   ask: (prompt: string) => Promise<string>
-): Promise<RestyleCheck> {
+): Promise<RestyleCheck & { wrongLabels?: string[] }> {
   const shape = [...structuralFindings(heldTo.parts, form.parts), ...unplacedMeasures(form)];
   const unfound = unfoundNumbers(heldTo.parts, form, heldTo.lines, lines);
   const printed = {
@@ -215,8 +217,9 @@ export async function checkForm(
     lists: [...annotated.equipment, ...annotated.keeping],
   };
   try {
-    const findings = [...shape, ...parseFormCheck(await ask(formCheckPrompt(author, withGivenFigures(printed), unfound)))];
-    return { ok: !findings.some(isSerious), findings, unread: null };
+    const said = parseFormCheck(await ask(formCheckPrompt(author, withGivenFigures(printed), unfound, labels)));
+    const findings = [...shape, ...said.findings];
+    return { ok: !findings.some(isSerious), findings, unread: null, ...(labels.length > 0 && { wrongLabels: said.wrongLabels }) };
   } catch (cause) {
     if (!(cause instanceof AiError)) throw cause;
     const missing = unfound.map(

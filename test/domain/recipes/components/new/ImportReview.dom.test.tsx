@@ -189,7 +189,7 @@ const line = (id: string, name: string, quantity: number, unit: object | null) =
   quantity,
   unit,
   definition: { id: `${id.repeat(8)}-${id.repeat(4)}-4${id.repeat(3)}-9${id.repeat(3)}-${id.repeat(12)}`, name },
-  originalText: `${quantity} ${name}`,
+  originalText: `${quantity} of the ${name} (Note 1)`,
 });
 const buttered = draftFromInput(
   recipeInputSchema.parse({
@@ -235,7 +235,7 @@ test("a line put right on Review changes the finished recipe alone, answers what
   await renderHeld(flagged({ findings: [finding("There is too little butter.", { kind: "changed", line: 2 })] }));
   const found = await screen.findByTestId("style-finding");
   expect(found.closest("li")).toHaveTextContent("230 g butter, cold");
-  expect(side("As written").getByText("8 oz butter")).toBeInTheDocument();
+  expect(side("As written").getByText("8 of the butter (Note 1)")).toBeInTheDocument();
 
   // Opened and saved as it was, nothing is answered.
   await user.click(screen.getByRole("button", { name: "Edit 230 g butter" }));
@@ -251,7 +251,7 @@ test("a line put right on Review changes the finished recipe alone, answers what
   await user.click(screen.getByRole("button", { name: "Save" }));
 
   expect(await screen.findByRole("button", { name: "Edit 250 g butter" })).toHaveTextContent("250 g butter, cold");
-  expect(side("As written").getByText("8 oz butter")).toBeInTheDocument();
+  expect(side("As written").getByText("8 of the butter (Note 1)")).toBeInTheDocument();
   expect(screen.queryByTestId("style-finding")).not.toBeInTheDocument();
   expect(screen.queryByTestId("style-save-warning")).not.toBeInTheDocument();
   expect(model.restyleDraft).not.toHaveBeenCalled();
@@ -293,7 +293,7 @@ test("a line changed in the editor keeps the form; a line taken away has it fill
 
   const second = await renderHeld(flagged({}), withRows([rows[0]!, { ...rows[1]!, quantity: 350 }]));
   expect(await screen.findByRole("button", { name: "Edit 350 g flour" })).toBeInTheDocument();
-  expect(side("As written").getByText("300 g flour")).toBeInTheDocument();
+  expect(side("As written").getByText("300 of the flour (Note 1)")).toBeInTheDocument();
   expect(model.restyleDraft).not.toHaveBeenCalled();
   second.unmount();
 

@@ -1,7 +1,7 @@
 // Posting a file to the server: one recipe file, or a whole library.
 export { checkImportLibrary, IMPORT_FIELD, importLibrary, type LibraryCheck, type LibraryReport, postImportFile } from "./client";
 // What the model says a recipe is: its facets from the lists, and the household's tags that fit.
-export { type Description, describeJsonSchema, dishAnswerSchema, dishOf, dishRules } from "./describe";
+export { type Description, describeJsonSchema, dishAnswerSchema, dishOf, dishRules, labelsOf, withoutLabels } from "./describe";
 export { ImportError } from "./errors";
 // The importer: build one with a page fetch and a model, hand it a source.
 export { Importer, type PageResponse, type Ports } from "./importer";
@@ -19,16 +19,14 @@ export { ingredientLines } from "./scraped/parts";
 // Validating a read a browser hands back to be described.
 export { normaliseScraped, ReadRecipeSchema } from "./scraped/schema";
 export type { ScrapedRecipe } from "./scraped/types";
-// How each ingredient line reads, as the model corrects the rules: its amount, its unit and its definition.
+// How each ingredient line reads, as the model says: its amount, its unit and its definition.
 export {
-  type AskedLine,
   LINE_JSON_SCHEMA,
   LINE_RULES,
   type LineAnswer,
+  type LineFault,
   lineAnswerSchema,
-  type SettledLine,
-  settleRows,
-  standingLines,
+  readLines,
 } from "./settle";
 export type { FileRecipe } from "./sources/fileRecipe";
 export type { MealieRecipe } from "./sources/mealie/types";

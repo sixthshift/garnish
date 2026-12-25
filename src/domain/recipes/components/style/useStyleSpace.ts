@@ -9,6 +9,7 @@ import {
   type Choice,
   changesAnything,
   findingsLeft,
+  inPageWords,
   linesChanged,
   linesOf,
   type StepEdits,
@@ -22,6 +23,8 @@ export type UseStyleSpaceOptions = {
   recipe: StyleSource;
   /** The same recipe with its ingredient lines as changed since the form was filled, which only the rewrite takes; `recipe` when none were. */
   corrected?: StyleSource;
+  /** Whether the recipe was just read from a page, so that beside the rewrite its lines are the page's own words. */
+  fromPage?: boolean;
   /** One restyle over that recipe. Its signal aborts when the space is left. */
   run: (left: AbortSignal) => Promise<StyleAnswer>;
   /** Start with nothing run. */
@@ -37,7 +40,7 @@ export type UseStyleSpaceOptions = {
 /** What the household did to the rewrite: the steps it edited, and which version it is keeping. */
 export type StyleChoices = { edits: StepEdits; chosen: Choice };
 
-export function useStyleSpace({ recipe, corrected = recipe, run, idle = false, onSkip, resume, onChoices }: UseStyleSpaceOptions) {
+export function useStyleSpace({ recipe, corrected = recipe, fromPage = false, run, idle = false, onSkip, resume, onChoices }: UseStyleSpaceOptions) {
   const [answer, setAnswer] = useState<StyleAnswer | null>(null);
   // Always from the rewrite: what the reading found is shown with it for the household to weigh, and never quietly puts the
   // recipe as written in its place.
@@ -90,6 +93,7 @@ export function useStyleSpace({ recipe, corrected = recipe, run, idle = false, o
 
   const author = useMemo(() => asWritten(recipe), [recipe]);
   const lines = useMemo(() => linesOf(recipe.parts), [recipe]);
+  const beside = useMemo(() => (fromPage ? inPageWords(author, recipe.parts, lines) : { author, lines }), [fromPage, author, recipe, lines]);
   const rewriteLines = useMemo(() => linesOf(corrected.parts, "rewrite"), [corrected]);
   const linesEdited = useMemo(() => linesChanged(recipe.parts, corrected.parts), [recipe, corrected]);
   // The rewrite as it would be saved, edited steps and all: what is drawn and written is this one value.
@@ -105,6 +109,8 @@ export function useStyleSpace({ recipe, corrected = recipe, run, idle = false, o
     /** The recipe's ingredient lines, which both versions name by number, and as the rewrite has them, in metric. */
     lines,
     rewriteLines,
+    /** The author's version as it is shown beside the rewrite. */
+    beside,
     /** What a second reading found in the rewrite and no edit has answered. */
     findings: answer ? findingsLeft(answer, edits, linesEdited) : [],
     /** Why the rewrite was not read against the original; null when it was. */

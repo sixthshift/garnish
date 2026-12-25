@@ -7,6 +7,7 @@ import {
   findingMessage,
   findingsLeft,
   forSaving,
+  inPageWords,
   linesOf,
   type StyleAnswer,
   type StyleSource,
@@ -115,6 +116,18 @@ describe("what is saved", () => {
     expect(linesOf(source.parts, "rewrite")).toEqual(["230 g garlic"]);
     expect(changesAnything(source, asWritten(source))).toBe(true);
     expect(changesAnything(original(), asWritten(original()))).toBe(false);
+  });
+
+  test("an import's lines are shown in the page's own words, one read as several said once and one said twice said twice", () => {
+    const named = (name: string, originalText: string) => ({ ...garlic, definition: { name, pluralName: null }, originalText });
+    const both = "3 cloves garlic + 3 onions (Note 1)";
+    const rows = [named("garlic", both), named("onion", both), named("salt", "salt"), named("salt", "salt"), named("oil", "")];
+    const source: StyleSource = { parts: [{ ...original().parts[0]!, ingredients: rows }] };
+    const { author, lines } = inPageWords(asWritten(source), source.parts, linesOf(source.parts));
+    expect(author.parts[0]!.rows).toEqual([0, 2, 3, 4]);
+    // The one the household added has no page's words, so it reads as it was given.
+    expect(author.parts[0]!.notes).toEqual(["", "", "", "smashed and sliced"]);
+    expect(author.parts[0]!.rows.map((row) => lines[row])).toEqual([both, "salt", "salt", "3 oil"]);
   });
 
   test("a part the rewrite gave no steps keeps the author's", () => {

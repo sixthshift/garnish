@@ -5,7 +5,6 @@
 import { z } from "zod";
 import { FACET_LABELS, FACET_VALUES, type FacetLayer, type Facets, facetsSchema, LAYER_NAMES } from "../recipe";
 import { tagKey } from "../reference";
-import type { ScrapedRecipe } from "./scraped/types";
 
 /** What the model says the recipe is: facets from the lists, and tags the household already has, under its spelling. */
 export type Description = { facets: Facets; tags: string[] };
@@ -37,7 +36,7 @@ export function describeJsonSchema() {
       ...layers,
       tags: {
         type: "array",
-        items: { type: "object", additionalProperties: false, required: ["tag", "quote"], properties: { tag: { type: "string" }, quote: { type: "string" } } },
+        items: { type: "string" },
       },
     },
   } as const;
@@ -66,25 +65,6 @@ function layerList(layer: DescribedLayer): string {
 }
 
 /**
- * The recipe as the model reads it: what it is called and said to be, its
- * times and its every line, and the site's own labels unless `labels` is
- * false. A tag's quote is looked for in it without the labels, so a site's
- * keyword never grounds a tag. Pure.
- */
-export function describedRecipe(recipe: ScrapedRecipe, { labels = true }: { labels?: boolean } = {}): string {
-  const lines = [`Name: ${recipe.name}`];
-  if (recipe.description.trim() !== "") lines.push(`Description: ${recipe.description}`);
-  if (recipe.prepMinutes !== null || recipe.cookMinutes !== null) lines.push(`Prep: ${recipe.prepMinutes ?? "?"} min, cook: ${recipe.cookMinutes ?? "?"} min`);
-  if (labels && recipe.tags.length > 0) lines.push(`The site's own labels: ${recipe.tags.join(", ")}`);
-  for (const part of recipe.parts) {
-    lines.push("", part.name === "" ? "INGREDIENTS:" : `${part.name.toUpperCase()} INGREDIENTS:`, ...part.ingredients.map((line) => `- ${line}`));
-    if (part.steps.length > 0)
-      lines.push(part.name === "" ? "METHOD:" : `${part.name.toUpperCase()} METHOD:`, ...part.steps.map((step, i) => `${i + 1}. ${step}`));
-  }
-  return lines.join("\n");
-}
-
-/**
  * What the dish is asked about, layer by layer, then the household's tags. The
  * rule throughout is the one the household gave: an empty layer is better than
  * a wrong one, because a wrong value has to be noticed to be taken off. Pure.
@@ -96,7 +76,7 @@ export function dishRules(knownTags: readonly string[]): string[] {
     ...DESCRIBED_LAYERS.flatMap((layer) => [`- \`${layer}\` (${LAYER_NAMES[layer]}): ${LAYER_RULES[layer]}`, `  Values: ${layerList(layer)}.`]),
     "",
     knownTags.length > 0
-      ? `- \`tags\`: the household's own tags that the recipe itself plainly says, each copied exactly from this list: ${knownTags.join(", ")}. With each, \`quote\` is the words of the recipe below that say it, copied exactly (a few words from its name, description, times, a line or a step). A tag needs such words: a tag naming what the dish is (a curry, pasta) when the recipe names it; quick only when the times line shows prep and cook together at 30 minutes or less; make ahead, freezer or lunchbox only when the recipe says it keeps, freezes or can be made ahead. No words in the recipe say who a dish is for or when the household eats it (kids, weeknight, entertaining), so those are not chosen unless the recipe says them outright. Most recipes have one tag or none.`
+      ? `- \`tags\`: which of the household's own tags fit this recipe, each copied exactly from this list: ${knownTags.join(", ")}. Judge it from the whole recipe, and leave out one you would only be guessing at. Who a dish is for and when the household eats it (kids, weeknight, entertaining) are the household's to say, so choose those only when the recipe says so itself. Most recipes have one tag or none.`
       : "- `tags`: always an empty list.",
   ];
 }
@@ -111,38 +91,34 @@ export const dishAnswerSchema = z.object({
   mainIngredient: layerAnswer,
   method: layerAnswer,
   season: layerAnswer,
-  tags: z.array(z.object({ tag: z.string(), quote: z.string() })).default([]),
-}) satisfies z.ZodType<Record<DescribedLayer, string[]> & { tags: { tag: string; quote: string }[] }>;
-
-/** The shortest quote that can ground a tag: "a" or "30" would be found in almost any recipe. */
-const MIN_QUOTE = 4;
-
-/** Text as a quote is looked for in it: lower case, accents and punctuation set aside, one space between words. Pure. */
-function quoteKey(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-}
+  tags: layerAnswer,
+}) satisfies z.ZodType<Record<DescribedLayer | "tags", string[]>>;
 
 /**
  * The model's answer as a `Description`: each layer's values that are on its
- * list, week never, and each tag that the household has, under its spelling,
- * whose quote is words `recipe` really holds. Pure.
+ * list, week never, and each tag that the household has, under its spelling. Pure.
  */
-export function dishOf(answer: z.output<typeof dishAnswerSchema>, knownTags: readonly string[], recipe: ScrapedRecipe): Description {
+export function dishOf(answer: z.output<typeof dishAnswerSchema>, knownTags: readonly string[]): Description {
   const facets = Object.fromEntries(
     DESCRIBED_LAYERS.map((layer) => [layer, answer[layer].filter((value) => (FACET_VALUES[layer] as readonly string[]).includes(value))])
   );
   const byKey = new Map(knownTags.map((name) => [tagKey(name), name]));
-  // A tag stands only on whole words the recipe itself has, not the site's labels: the model's word for it is not enough.
-  const said = ` ${quoteKey(describedRecipe(recipe, { labels: false }))} `;
-  const grounded = answer.tags.filter(({ quote }) => {
-    const key = quoteKey(quote);
-    return key.length >= MIN_QUOTE && said.includes(` ${key} `);
-  });
-  const tags = [...new Set(grounded.flatMap(({ tag }) => byKey.get(tagKey(tag)) ?? []))];
+  const tags = [...new Set(answer.tags.flatMap((tag) => byKey.get(tagKey(tag)) ?? []))];
   return { facets: facetsSchema.parse(facets), tags };
+}
+
+const layerLabel = (layer: DescribedLayer, value: string) => `${LAYER_NAMES[layer].toLowerCase()}: ${value}`;
+const tagLabel = (tag: string) => `tag: ${tag}`;
+
+/** Everything a description says of a dish, a label each, as the second reader is shown it: "diet: vegetarian", "tag: Curry". Pure. */
+export function labelsOf({ facets, tags }: Description): string[] {
+  return [...DESCRIBED_LAYERS.flatMap((layer) => facets[layer].map((value) => layerLabel(layer, value))), ...tags.map(tagLabel)];
+}
+
+/** A description without the labels the second reader said are wrong. An empty layer is better than a wrong one, so they are not asked about again. Pure. */
+export function withoutLabels({ facets, tags }: Description, wrong: readonly string[]): Description {
+  const off = new Set(wrong.map((label) => label.trim().toLowerCase()));
+  const stays = (label: string) => !off.has(label.toLowerCase());
+  const kept = Object.fromEntries(DESCRIBED_LAYERS.map((layer) => [layer, facets[layer].filter((value) => stays(layerLabel(layer, value)))]));
+  return { facets: facetsSchema.parse({ ...facets, ...kept }), tags: tags.filter((tag) => stays(tagLabel(tag))) };
 }

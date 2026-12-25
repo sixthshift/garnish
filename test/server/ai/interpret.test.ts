@@ -58,7 +58,7 @@ const DISH = {
   mainIngredient: [],
   method: [],
   season: [],
-  tags: [{ tag: "quick", quote: "Quick buttered slaw" }],
+  tags: ["quick"],
 };
 const answer = (over: object = {}) =>
   JSON.stringify({
@@ -157,6 +157,34 @@ describe("interpret", () => {
     expect(form.revisions).toMatchObject([{ taken: true }]);
   });
 
+  test("a line the answer left out goes back to be read, with nothing wrong found by the reader", async () => {
+    const ai = model([answer({ ingredients: INGREDIENTS.slice(1) }), answer()]);
+    const { rows, form } = await interpret(SLAW, HOUSE, { ai });
+    expect(ai.calls[2]!.prompt).toContain("- An ingredient line: This line was not read. The words: “8 oz butter”.");
+    expect(rows[0]).toMatchObject({ quantity: 8, definition: { row: { name: "butter" } } });
+    expect(form.check).toEqual({ ok: true, findings: [], unread: null });
+  });
+
+  test("one still left out is shown on its line, and nothing is read in its place", async () => {
+    const left = answer({ ingredients: INGREDIENTS.filter(({ line }) => line !== 3) });
+    const { rows, form } = await interpret(SLAW, HOUSE, { ai: model([left, left]) });
+    expect(rows[3]!.definition).toEqual({ kind: "none" });
+    // The cabbage is the form's third line.
+    expect(form.check).toMatchObject({ ok: false, findings: [{ problem: "This line was not read.", line: 3 }] });
+  });
+
+  test("the reader is shown what the dish is said to be, and a label it calls wrong is taken off with no more asked", async () => {
+    const ai = fakeAi(async ({ schemaName }) =>
+      schemaName === "form-check" ? JSON.stringify({ findings: [], wrongLabels: ["diet: vegan"] }) : answer({ dish: { ...DISH, diet: ["vegan", "nut-free"] } })
+    );
+    const { description, form } = await interpret(SLAW, HOUSE, { ai });
+    expect(ai.calls[1]!.prompt).toContain("=== THE LABELS ===\ncourse: side\n");
+    expect(ai.calls[1]!.prompt).toContain("tag: Quick");
+    expect(ai.calls).toHaveLength(2);
+    expect(description).toMatchObject({ facets: { course: ["side"], diet: ["nut-free"] }, tags: ["Quick"] });
+    expect(form.check.ok).toBe(true);
+  });
+
   test("a correction no better than the first is dropped, its lines with it, and what was found is shown", async () => {
     const worse = answer({ ingredients: [entry(1, 1, 800, "ounce", "butter"), ...INGREDIENTS.slice(1)] });
     const found = [finding("The salt is not the author's.", { kind: "changed" })];
@@ -198,23 +226,26 @@ describe("interpret", () => {
 describe("rowsOf", () => {
   const read = (over: object) => rowsOf(parseInterpretAnswer(answer(over)), SLAW, HOUSE);
 
-  test("an entry that does not stand leaves its line as the rules read it, and the form still finds it", () => {
-    const { rows, form } = read({ ingredients: [entry(1, 1, 8, "ounce", "truffle"), ...INGREDIENTS.slice(1)] });
-    expect(rows[0]!.definition).toMatchObject({ kind: "existing", row: { name: "butter" } });
+  test("an entry left out leaves its line as its own text, and the form still finds it", () => {
+    const { rows, form, faults } = read({ ingredients: INGREDIENTS.slice(1) });
+    expect(rows[0]).toMatchObject({ definition: { kind: "none" }, quantity: null, originalText: "8 oz butter" });
     expect(form.parts[0]!.ingredients[0]!.line).toBe(1);
+    expect(faults).toMatchObject([{ row: 0, quote: "8 oz butter" }]);
   });
 
-  test("a split that does not stand is one row, in the first place the form puts it", () => {
-    const { rows, form } = read({ ingredients: [INGREDIENTS[0], INGREDIENTS[1], entry(4, 2, 1, "tablespoon", "truffle"), INGREDIENTS[3]] });
-    expect(rows).toHaveLength(3);
-    expect(form.parts.map(({ ingredients }) => ingredients.map(({ line }) => line))).toEqual([[1, 2], [3]]);
-    expect(form.parts[1]!.steps[0]!.actions[0]!.uses).toEqual([{ line: 2, portion: "" }]);
+  test("of two entries given one number, the form's is the one whose line it is", () => {
+    const { form } = read({
+      ingredients: [entry(3, 1, 8, "ounce", "butter"), entry(2, 2, 0.25, "cup", "salt"), entry(4, 2, 1, "tablespoon", "salt"), INGREDIENTS[3]],
+    });
+    expect(form.parts.map(({ ingredients }) => ingredients.map(({ line }) => line))).toEqual([
+      [1, 2],
+      [4, 3],
+    ]);
   });
 
-  test("a line left out is the rules' reading, and a measure named in a line's note is said as the author gave it", () => {
-    const { rows } = read({ ingredients: [entry(1, 1, 7, "ounce", "butter", { note: "{1}" })] });
-    expect(rows).toHaveLength(3);
-    expect(rows[0]!.note).not.toContain("{");
+  test("a measure named in a line's note is said as the author gave it", () => {
+    const { rows } = read({ ingredients: [entry(1, 1, 7, "ounce", "butter", { note: "at {1}" }), ...INGREDIENTS.slice(1)] });
+    expect(rows[0]!.note).toBe("at 350°F");
   });
 
   test("a dish that cannot be read costs its labels and not the recipe; what is not an answer is refused", () => {

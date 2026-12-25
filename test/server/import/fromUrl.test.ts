@@ -262,7 +262,7 @@ const READ = {
     mainIngredient: ["pork"],
     method: ["oven"],
     season: [],
-    tags: [{ tag: "roast", quote: "Roast at" }],
+    tags: ["roast"],
   },
 };
 /** A model that answers the whole recipe, once `wait` has passed, and finds `found` in it each time it reads it back. */

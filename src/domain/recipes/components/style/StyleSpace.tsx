@@ -20,6 +20,8 @@ export type StyleSpaceProps = {
   corrected?: StyleSource;
   /** Asked to change an ingredient line of the rewrite, by its place in the recipe, with the note it now has. Left out, the lines are not for changing here. */
   onEditLine?: (row: number, note: string) => void;
+  /** Whether the recipe was just read from a page: its lines are then shown beside the rewrite in the page's own words. */
+  fromPage?: boolean;
   /** One restyle over that recipe. Its signal aborts when the space is left. */
   run: (left: AbortSignal) => Promise<StyleAnswer>;
   /**
@@ -58,6 +60,7 @@ export function StyleSpace({
   recipe,
   corrected,
   onEditLine,
+  fromPage,
   run,
   onSave,
   saveLabels,
@@ -70,7 +73,7 @@ export function StyleSpace({
   resume,
   onChoices,
 }: StyleSpaceProps) {
-  const style = useStyleSpace({ recipe, corrected, run, idle, onSkip, resume, onChoices });
+  const style = useStyleSpace({ recipe, corrected, fromPage, run, idle, onSkip, resume, onChoices });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { author, rewrite, lines, rewriteLines, running } = style;
@@ -132,10 +135,10 @@ export function StyleSpace({
 
           {rewrite !== null && style.changed ? (
             <StyleCompare
-              author={author}
+              author={style.beside.author}
               authorLabel={currentLabel}
               rewrite={rewrite}
-              lines={lines}
+              lines={style.beside.lines}
               rewriteLines={rewriteLines}
               choice={choice}
               findings={style.findings}

@@ -16,7 +16,7 @@ The site's labels are weak evidence for how a household organises its collection
 
 An ingredient line has two jobs. A cook must be able to read it even when Garnish can't parse it. The shopping list needs a known ingredient and unit before it can combine amounts reliably. No set of fixed rules reads every line a recipe site writes, and switching apps doesn't change that. Keeping the author's text lets one job succeed when the other can't.
 
-A person reviewing an import can spot that “large” isn't a unit. An unattended save has no such check. Creating that unit would affect the next recipe the household imports. Garnish therefore creates no units on that path. It creates an ingredient only from a line it can read confidently, or where a model named one in the line's own words. [Ingredient lines](../reference/recipes.md) gives the matching rules.
+A person reviewing an import can spot that “large” isn't a unit. An unattended save has no such check. Creating that unit would affect the next recipe the household imports. Garnish therefore creates no units on that path. It creates an ingredient only from a line it can read confidently, or where a model named one. [Ingredient lines](../reference/recipes.md) gives the matching rules.
 
 An assistant can find a page and ask for it to be imported. Garnish reads the page itself so the same checks apply whichever assistant found it. The [architecture walkthrough](architecture.md#following-an-assistants-import) shows which requests cross the home network boundary.
 
@@ -46,7 +46,13 @@ Three choices inside it:
 
 An assistant's import is read the same way. Its call may give up after a minute, and the reading takes about that long, so the page is saved in its own words first and read afterwards. For a while the connector asked two smaller, quicker questions instead, and nothing reviewed its ingredients. The household chose a recipe that looks rough for a minute over one that was read less well. The first save makes no ingredients, because an ingredient made from a misread line ("lean", from "lean pork belly") would outlive the correction.
 
-The rules' reading stands where the model says nothing, and is all there is for a household with no model, which still has Check.
+## Whose judgement stands
+
+Until 26 December 2026 the rules still had a say after the model had read a line. They kept their own leftover words as the note where they agreed on the amount, refused a note or a new name that used a word the line didn't, asked for a quote behind every tag, and put their own reading back whenever they refused the model's. They dated from before the second pass, when nothing else looked at the answer. They cost more than they caught: "800g / 28 oz can crushed tomato" lost its "crushed" to them, and a translated name was refused for being a translation. What matters in a line depends on the recipe, and only the model has read the recipe.
+
+So the model's reading is taken, and a second model reviews it. Code keeps what needs no judgement: the sums, looking names up in the household's lists, and noticing that a line was skipped or two were mixed up. A slip of that kind goes back to the model, because answering it with the rules' reading would put a guess where the household expects a reading. The cost is that a mistake both passes miss gets through. On Review a person can see it, with the page's own words beside it. In an assistant's import nobody looks first.
+
+The rules' reading is all there is when the model can't answer, and for a household with no model, which still has Check.
 
 What this gives up is speed to the first screen. The rules' reading used to open at once, and the finished recipe takes half a minute or more.
 

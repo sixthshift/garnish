@@ -13,9 +13,9 @@ test.use({ baseURL: MODEL_BASE_URL });
 const PROVE = "Leave the dough on the bench for 12 to 18 hours.";
 const BAKE = "Bake in a Dutch oven for 30 minutes. Be careful, the pot is very hot. Keeps for 3 days.";
 
-/** The form a good model fills for that loaf; read as the other questions' answers, no line said otherwise and nothing lost. */
+/** The form a good model fills for that loaf; read as the other questions' answers, its one line read and nothing lost. */
 const REPLY = {
-  ingredients: [],
+  ingredients: [{ id: 1, line: 1, text: "500 g plain flour", amount: 500, amountMax: 0, unit: "gram", ingredient: "", newIngredient: "plain flour", note: "" }],
   measures: [],
   findings: [],
   equipment: ["a Dutch oven"],

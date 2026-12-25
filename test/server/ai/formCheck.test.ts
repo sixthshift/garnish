@@ -41,8 +41,14 @@ test("the JSON Schema names exactly the fields the zod schema does, and requires
 
 test("an answer is its findings; one without them, or of a kind there is not, is malformed and never a pass", () => {
   const found = finding("The time is gone.", { quote: "3 hours", step: 1 });
-  expect(parseFormCheck(JSON.stringify({ findings: [found] }))).toEqual([found]);
-  expect(parseFormCheck('{"findings": []}')).toEqual([]);
+  expect(parseFormCheck(JSON.stringify({ findings: [found], wrongLabels: ["diet: vegan"] }))).toEqual({ findings: [found], wrongLabels: ["diet: vegan"] });
+  expect(parseFormCheck('{"findings": []}')).toEqual({ findings: [], wrongLabels: [] });
   for (const content of ["Looks good to me!", "{}", JSON.stringify({ findings: [{ ...found, kind: "fine" }] })])
     expect(() => parseFormCheck(content)).toThrow(expect.objectContaining({ kind: "malformed" }));
+});
+
+test("a rewrite with no labels is asked nothing of them", () => {
+  const author = { parts: [], lists: [] };
+  expect(formCheckPrompt(author, author, [])).not.toContain("wrongLabels");
+  expect(formCheckPrompt(author, author, [], ["diet: vegan"])).toMatch(/`wrongLabels`[\s\S]+=== THE LABELS ===\ndiet: vegan/);
 });

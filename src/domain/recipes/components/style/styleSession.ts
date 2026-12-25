@@ -92,6 +92,32 @@ export function linesOf(parts: readonly StyleSourcePart[], version: Choice = "or
   );
 }
 
+/**
+ * The author's version with each ingredient line in the page's own words, for
+ * an import, whose other version is what was made of them: `lines` is every
+ * line by its place, as `linesOf` gives them. A line read as several
+ * ingredients is said once, and one with no words of a page's behind it (added
+ * in the editor) as it reads. Pure.
+ */
+export function inPageWords(author: RestyledRecipe, parts: readonly StyleSourcePart[], lines: readonly string[]): { author: RestyledRecipe; lines: string[] } {
+  const rows = parts.flatMap((part) => part.ingredients);
+  const page = (row: number) => rows[row]?.originalText.trim() ?? "";
+  const reading = (row: number) => JSON.stringify([lines[row], rows[row]?.note, rows[row]?.definition?.name]);
+  // Two rows of the same words are one line read as several, unless they read the same: then the page says it twice.
+  const again = (row: number, before: number | undefined) =>
+    before !== undefined && page(row) !== "" && page(row) === page(before) && reading(row) !== reading(before);
+  return {
+    author: {
+      ...author,
+      parts: author.parts.map((part) => {
+        const kept = part.rows.flatMap((row, i) => (again(row, part.rows[i - 1]) ? [] : [{ row, note: page(row) === "" ? (part.notes[i] ?? "") : "" }]));
+        return { ...part, rows: kept.map(({ row }) => row), notes: kept.map(({ note }) => note) };
+      }),
+    },
+    lines: lines.map((line, row) => page(row) || line),
+  };
+}
+
 /** Whether two steps are one and the same: the same words, printed from the same actions where they have any, so there is nothing to choose between. Pure. */
 export function sameStep(a: RestyledStep, b: RestyledStep): boolean {
   // Parsed, so the fields are in one order whoever wrote them.

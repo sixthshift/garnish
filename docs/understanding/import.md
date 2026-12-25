@@ -80,15 +80,15 @@ A recipe saved as its author wrote it keeps the page's own parts.
 
 A recipe's facets (course, meal, cuisine, diet, main ingredient, method, season) and its tags drive the library's filters and the planner. A page's own labels are a poor guide to them. A site may label every recipe "Western", and its keywords are written for search engines. So an import never takes facets or tags from a page's words.
 
-With a model, the first pass also says what the dish is. It has the household's tag names and, as a hint only, the site's labels, and it answers each layer from its fixed list, with any of the household's tags the recipe's own words support, quoting those words. A value not on its layer's list is dropped. A tag the household doesn't have is dropped, and so is one whose quote isn't in the recipe. Week (weeknight or weekend) is never asked, because only the household knows how it cooks a dish. For char siu the model might answer course *main*, cuisine *chinese*, main ingredient *pork* and method *oven*. Review shows them above the recipe, so a wrong one is seen before it is saved.
+With a model, the first pass also says what the dish is. It has the household's tag names and, as a hint only, the site's labels, and it answers each layer from its fixed list, with any of the household's tags that fit. A value not on its layer's list is dropped, and so is a tag the household doesn't have. Week (weeknight or weekend) is never asked, because only the household knows how it cooks a dish. For char siu the model might answer course *main*, cuisine *chinese*, main ingredient *pork* and method *oven*. Review shows them above the recipe, so a wrong one is seen before it is saved.
 
-The second pass doesn't check these labels, so look them over. With no model, every layer and tag starts empty. An import never creates or offers a tag.
+The second pass sees these labels too, and any it calls wrong is taken off, such as *vegetarian* on a dish with fish sauce. With no model, every layer and tag starts empty. An import never creates or offers a tag.
 
 ### How each line reads
 
-The rules read every line into an amount, a unit, an ingredient and a note. They match words, so they misread a good many. The model reads every line too, with the names of the household's units and ingredients, and with the method in front of it. Where the two differ, the model's reading is taken.
+With a model, the first pass reads every line into an amount, a unit, an ingredient and a note, with the names of the household's units and ingredients and the method in front of it. It decides what in the line matters: "crushed" on a can of tomatoes is kept, and "(Note 1)" is dropped. Garnish's own rules read the lines only when there is no model, or when it couldn't answer. They match words, so they misread a good many:
 
-| The page says | The rules read | The model puts it right |
+| The page says | The rules read | The model reads |
 |---|---|---|
 | 680 g lean, skin-on pork belly | 680 g of an ingredient called "lean" | 680 g pork belly, *lean, skin-on* |
 | a third of a cup flour | 1, and no ingredient | ⅓ cup flour |
@@ -96,9 +96,9 @@ The rules read every line into an amount, a unit, an ingredient and a note. They
 | 1/4 tsp onion or garlic powder | ¼ tsp onion | ¼ tsp onion powder |
 | 100 g de beurre doux | 100 g, and no ingredient | 100 g unsalted butter |
 
-Every answer is held to something Garnish can check. The model copies out the line it means, and an answer whose copy doesn't match is dropped, so a slip in counting can't put an ingredient on the next line. An ingredient or a unit must be on the household's list. A new ingredient must be one to four words of the line, and not a unit or a joining word: "2 tbsp rock sugar" can make *rock sugar* and can't make *caster sugar*. Where the rules had the amount right, the note is every word the ingredient's name didn't use. Where they didn't, the model writes the note, and only in the line's own words. The line as the page had it is always kept beside the reading.
+Garnish takes the model's reading as it is given, and does three things to it. It converts ounces and pounds. It links each ingredient and unit to the household's own by name. And it looks for slips it can see without understanding the recipe: a line with no reading, a reading over another line's words, or an ingredient said to be on the household's list that isn't. A slip goes back to the model to be put right. If it is still there afterwards, Review marks the line. Garnish never puts its own reading there instead.
 
-That can't tell whether a reading is *right*. The second pass looks at that: it sees the author's own line beside the reading, so a spoon that was dropped or an amount ten times too big is sent back. With no model the rules' readings are the only ones.
+Whether a reading is *right* is for the second pass. It sees the author's own line beside the reading, so a spoon that was dropped or an amount ten times too big is sent back. The page's own line is always kept beside the reading.
 
 While the model works, which takes a minute to three, the screen names what it is doing: **Reading the recipe**, **Checking it against the original** and, only when that finds something, **Fixing what it found** and **Checking it once more**. It also offers **Skip, and keep the author’s words**. The question is then called off, and Review opens on the rules' reading with the method as written. If the model can't answer, Review says *Couldn't read this with the model. Look over its amounts and ingredients, and set its course, cuisine and tags yourself.* It then tries the method alone, which is a smaller question.
 
@@ -107,7 +107,7 @@ While the model works, which takes a minute to three, the screen names what it i
 With a model, the import has one stop before saving, and it opens finished. The screen shows two things.
 
 - **What Garnish decided by itself**, above the recipe: what kind of dish it is, the ingredients it will add to the household's list, and the lines that name no ingredient. A recipe already here from the same address is linked.
-- **The finished recipe beside the author's**, so that what changed can be seen at a glance. Anything the second reading still objects to is marked on the ingredient or the step it is about. Either version can be the one saved.
+- **The finished recipe beside the author's**, so that what changed can be seen at a glance. The author's ingredients are shown in the page's exact words. **Save as written** keeps the author's steps, and the ingredients as amounts and names, which scaling and the shopping list need. Anything the second reading still objects to is marked on the ingredient or the step it is about. Either version can be the one saved.
 
 **Save recipe** keeps the finished one. **Edit details** opens the recipe editor on the import, to change its name, picture, tags, ingredients or the author's steps. **Done** there comes back to Review. If the steps changed there, or a line was added, moved or removed, the method alone is put in the house style again ([House style and restyle](restyle.md)), and steps edited on Review start over. Correcting what a line says doesn't do that. **Back** in the editor drops what was changed there.
 

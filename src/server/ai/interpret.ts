@@ -2,11 +2,11 @@
 // whole result against the author's own words. A recipe already saved has only its method put in the form (restyle.ts),
 // with the same reader and the same corrections.
 
-import type { Description, ScrapedRecipe } from "../../domain/recipes/import";
+import { type Description, type LineFault, labelsOf, type ScrapedRecipe, withoutLabels } from "../../domain/recipes/import";
 import type { DefinitionCandidate, ReviewRow, UnitCandidate } from "../../domain/recipes/ingredient";
-import type { RestyleCheck } from "../../domain/recipes/style";
+import type { FormFinding, RestyleCheck, RestyledPart } from "../../domain/recipes/style";
 import { type AiClient, AiError, askModel } from "./client";
-import { FORM_CHECK_JSON_SCHEMA, FORM_CHECK_TIMEOUT_MS, givenBehind } from "./formCheck";
+import { FORM_CHECK_JSON_SCHEMA, FORM_CHECK_TIMEOUT_MS, givenBehind, LABELLED_CHECK_JSON_SCHEMA } from "./formCheck";
 import {
   amendPrompt,
   type Household,
@@ -62,11 +62,17 @@ function stylableParts<U extends UnitCandidate, F extends DefinitionCandidate>(
   });
 }
 
+/** What a lookup found wrong with the lines, as the reader's own findings are given: each on the form's line that holds its row. Pure. */
+function faultFindings(faults: readonly LineFault[], parts: readonly RestyledPart[]): FormFinding[] {
+  const inForm = parts.flatMap((part) => part.rows);
+  return faults.map(({ row, quote, problem, fix }) => ({ kind: "changed", quote, problem, fix, step: 0, line: inForm.indexOf(row) + 1 }));
+}
+
 /**
  * Read `recipe` whole. The first answer is what the model makes of the
  * author's words; its ounces and degrees are put in metric by code; and the
- * result is read against the author's recipe by a question that never saw it
- * made. What that finds goes back, ingredients and method alike, and what comes
+ * result, with what the dish is said to be, is read against the author's recipe by a question that never saw it
+ * made. A label it calls wrong is taken off. What that finds goes back, ingredients and method alike, and what comes
  * of it is read again (`corrected`).
  */
 export async function interpret<U extends UnitCandidate, F extends DefinitionCandidate>(
@@ -78,7 +84,6 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
   const started = now();
   const schema = interpretJsonSchema();
   const fill = (prompt: string, schemaName: string, timeoutMs = RESTYLE_TIMEOUT_MS) => askModel(ai, { prompt, schema, schemaName, model, timeoutMs });
-  const ask = (prompt: string) => askModel(ai, { prompt, schema: FORM_CHECK_JSON_SCHEMA, schemaName: "form-check", model, timeoutMs: FORM_CHECK_TIMEOUT_MS });
   const author = {
     parts: recipe.parts.map((part) => ({ ...part, steps: part.steps.map((text) => ({ title: "", text, summary: "" })) })),
     lists: [],
@@ -86,11 +91,20 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
 
   const read = async (answer: InterpretAnswer, stage: InterpretStage) => {
     onStage?.(stage);
-    const { form: words, given, ...lines } = rowsOf(answer, recipe, household);
+    const { form: words, given, faults, description, ...lines } = rowsOf(answer, recipe, household);
+    const labels = labelsOf(description);
     const parts = stylableParts(recipe, lines.rows, lines.from);
     const form = placed(parts, inMetric(words));
     const metric = parts.flatMap((part) => part.ingredients.map(lineInMetric));
-    const check: RestyleCheck =
+    const ask = (prompt: string) =>
+      askModel(ai, {
+        prompt,
+        schema: labels.length > 0 ? LABELLED_CHECK_JSON_SCHEMA : FORM_CHECK_JSON_SCHEMA,
+        schemaName: "form-check",
+        model,
+        timeoutMs: FORM_CHECK_TIMEOUT_MS,
+      });
+    const { wrongLabels = [], ...said }: RestyleCheck & { wrongLabels?: string[] } =
       author.parts.every((part) => part.steps.length === 0) && form.parts.every((part) => part.steps.length === 0) && metric.length === 0
         ? { ok: true, findings: [], unread: null }
         : await checkForm(
@@ -106,12 +120,15 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
               },
               lines: metric,
               shown: metric.map((line, row) => (given[row] == null ? line : `${line} (author's ${given[row]})`)),
+              labels,
             },
             form,
             placed(parts, inMetric(words, givenBehind)),
             ask
           );
-    return { answer, lines, form, check };
+    const wrong = faultFindings(faults, form.parts);
+    const check: RestyleCheck = { ...said, ok: said.ok && wrong.length === 0, findings: [...wrong, ...said.findings] };
+    return { answer, lines: { ...lines, description: withoutLabels(description, wrongLabels) }, form, check };
   };
 
   onStage?.("interpret");
