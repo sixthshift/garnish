@@ -1,10 +1,8 @@
-// What the importer asks a model about how the ingredient lines read, and how the answer is held: over the line it copied,
+// How the model's reading of the ingredient lines is held: over the line it copied,
 // a food or unit only from the household's, a new food only in the line's own words, anything else left as the rules read it.
 // Pure; no model is ever called.
 import { describe, expect, test } from "vitest";
-import { ImportError } from "../../../../src/domain/recipes/import/errors";
-import { MAX_AI_TEXT } from "../../../../src/domain/recipes/import/model";
-import { linesToSettle, parseSettlement, SETTLE_JSON_SCHEMA, settleFits, settlePrompt, settleRows } from "../../../../src/domain/recipes/import/settle";
+import { LINE_JSON_SCHEMA, type LineAnswer, settleRows, standingLines } from "../../../../src/domain/recipes/import/settle";
 import { reviewRows, rowCommit } from "../../../../src/domain/recipes/ingredient";
 import { correctedLine } from "../../../helpers/settle";
 
@@ -24,48 +22,27 @@ const rows = () => reviewRows(LINES, VOCABULARY);
 const bare = (lines = LINES) => reviewRows(lines, { ...VOCABULARY, foods: [] });
 const vocabulary = VOCABULARY;
 type Reading = Parameters<typeof correctedLine>[2];
-const answer = (...lines: [number, Reading?, string?][]) =>
-  JSON.stringify({ lines: lines.map(([line, reading, text]) => correctedLine(line, text ?? LINES[line - 1] ?? "", reading)) });
+const answer = (...lines: [number, Reading?, string?][]): LineAnswer[] =>
+  lines.map(([line, reading, text]) => correctedLine(line, text ?? LINES[line - 1] ?? "", reading));
+/** Each line as it is asked about. */
+const askedOf = (lines: readonly string[]) => lines.map((text, line) => ({ line, text }));
 
 /** The rows of `lines` once the model has answered `readings`, a line's number from 1 to how it should read. */
 function put(lines: string[], readings: Record<number, Reading>) {
   const read = reviewRows(lines, vocabulary);
-  const content = JSON.stringify({ lines: Object.entries(readings).map(([line, reading]) => correctedLine(Number(line), lines[Number(line) - 1]!, reading)) });
-  const { rows: after, changed } = settleRows(read, bare(lines), parseSettlement(content, linesToSettle(read), vocabulary));
+  const answers = Object.entries(readings).map(([line, reading]) => correctedLine(Number(line), lines[Number(line) - 1]!, reading));
+  const { rows: after, changed } = settleRows(read, bare(lines), standingLines(answers, askedOf(lines), vocabulary));
   return { rows: after, commits: after.map(rowCommit), changed };
 }
 
-describe("the question", () => {
-  test("every line is asked about with how it was read, those the rules matched too", () => {
-    const asked = linesToSettle(rows());
-    expect(asked.map(({ line, text }) => [line, text])).toEqual(LINES.map((text, line) => [line, text]));
-    expect(asked[0]!.read).toBe("680 | gram | – | skin-on pork belly");
-    expect(asked[1]!.read).toBe("2 | tablespoon | soy sauce | –");
-    expect(linesToSettle([])).toEqual([]);
-  });
-
-  test("it numbers the lines from 1 and carries the household's units and foods", () => {
-    const prompt = settlePrompt(linesToSettle(rows()), vocabulary);
-    expect(prompt).toContain("1. 680 g lean, skin-on pork belly\n   read as: 680 | gram | – | skin-on pork belly\n2. 2 tbsp soy sauce");
-    expect(prompt).toContain("THE HOUSEHOLD'S UNITS: gram, tablespoon, cup, kilogram");
-    expect(prompt).toContain("THE HOUSEHOLD'S FOODS: pork belly, honey, soy sauce, spring onion, onion");
-  });
-
-  test("the schema wants every slot of an entry, so a provider that honours it cannot leave one out", () => {
-    const item = SETTLE_JSON_SCHEMA.properties.lines.items;
-    expect([...item.required].sort()).toEqual(Object.keys(item.properties).sort());
-    expect([...item.required].sort()).toEqual(Object.keys(correctedLine(1, "")).sort());
-  });
-
-  test("lines and food names past what one request carries do not fit", () => {
-    expect(settleFits(linesToSettle(rows()), FOODS)).toBe(true);
-    expect(settleFits([{ line: 0, text: "x".repeat(MAX_AI_TEXT), read: "" }], FOODS)).toBe(false);
-  });
+test("the schema wants every slot of a line, so a provider that honours it cannot leave one out", () => {
+  expect([...LINE_JSON_SCHEMA.required].sort()).toEqual(Object.keys(LINE_JSON_SCHEMA.properties).sort());
+  expect([...LINE_JSON_SCHEMA.required].sort()).toEqual(Object.keys(correctedLine(1, "")).sort());
 });
 
 describe("what of an answer stands", () => {
-  const asked = linesToSettle(rows());
-  const read = (...lines: Parameters<typeof answer>) => parseSettlement(answer(...lines), asked, vocabulary);
+  const asked = askedOf(LINES);
+  const read = (...lines: Parameters<typeof answer>) => standingLines(answer(...lines), asked, vocabulary);
   const foodOf = (...lines: Parameters<typeof answer>) =>
     read(...lines).map(({ food: said }) => (said?.kind === "existing" ? said.row.name : said && `new ${said.name}`));
 
@@ -81,11 +58,9 @@ describe("what of an answer stands", () => {
     expect(foodOf([4, { newFood: "Rock Sugars" }])).toEqual(["new rock sugars"]);
     for (const newFood of ["caster sugar", "2 rock sugar", "<b>sugar</b>", "sugar or granulated"]) expect(foodOf([4, { newFood }]), newFood).toEqual([]);
     expect(foodOf([4, { newFood: "tablespoon" }])).toEqual([]);
-    const cloves = [{ line: 0, text: "5 cloves", read: "" }];
+    const cloves = [{ line: 0, text: "5 cloves" }];
     const units = [unit("clove", "")];
-    expect(parseSettlement(answer([1, { amount: 5, newFood: "clove" }, "5 cloves"]), cloves, { units, foods: [] })).toMatchObject([
-      { food: { name: "clove" } },
-    ]);
+    expect(standingLines(answer([1, { amount: 5, newFood: "clove" }, "5 cloves"]), cloves, { units, foods: [] })).toMatchObject([{ food: { name: "clove" } }]);
     expect(foodOf([1, { newFood: "g" }])).toEqual([]);
     expect(foodOf([5, { newFood: "salt and pepper" }])).toEqual([]);
   });
@@ -109,8 +84,8 @@ describe("what of an answer stands", () => {
       ["limes", "lime"],
       ["leeks", "leek"],
     ]) {
-      const line = [{ line: 0, text: `3 wild ${plural}`, read: "" }];
-      expect(parseSettlement(answer([1, { amount: 3, newFood: one }, `3 wild ${plural}`]), line, { units: [], foods: [] }), one).toHaveLength(1);
+      const line = [{ line: 0, text: `3 wild ${plural}` }];
+      expect(standingLines(answer([1, { amount: 3, newFood: one }, `3 wild ${plural}`]), line, { units: [], foods: [] }), one).toHaveLength(1);
     }
   });
 
@@ -126,11 +101,6 @@ describe("what of an answer stands", () => {
     expect(foodOf([3, { food: "honey" }], [3, { food: "pork belly" }])).toEqual(["honey"]);
     expect(read([3, { food: "honey", amountMax: 4 }])).toMatchObject([{ quantity: null, quantityMax: null, unit: null }]);
     expect(read([3, { food: "honey", amount: 3, amountMax: 2 }])).toMatchObject([{ quantity: 3, quantityMax: null }]);
-  });
-
-  test("an answer that is not the JSON asked for is a malformed error", () => {
-    for (const content of ["I think line 1 is pork.", '{"lines": "none"}', '{"lines":[{"line":1}]}', answer([1, { amount: -2 }])])
-      expect(() => parseSettlement(content, asked, vocabulary)).toThrow(ImportError);
   });
 });
 
@@ -183,8 +153,8 @@ describe("the rows it leaves", () => {
       correctedLine(1, EGGS, { amount: 1, newFood: "egg", note: "large, at room temperature" }),
       correctedLine(1, EGGS, { amount: 2, food: "spring onion", note: "at room temperature" }),
     ];
-    const split = (lines: unknown[]) =>
-      settleRows(read, bare([EGGS, "2 tbsp soy sauce"]), parseSettlement(JSON.stringify({ lines }), linesToSettle(read), vocabulary));
+    const both = [EGGS, "2 tbsp soy sauce"];
+    const split = (lines: LineAnswer[]) => settleRows(read, bare(both), standingLines(lines, askedOf(both), vocabulary));
     const { rows: after, changed, from } = split(entries);
     expect(after.map(rowCommit)).toMatchObject([
       { quantity: 1, food: { name: "egg" }, note: "large, at room temperature", originalText: EGGS },
@@ -196,21 +166,18 @@ describe("the rows it leaves", () => {
       [0, 0, 1],
     ]);
     // Said twice the same is once; and half of a split is no split, since the other half would be lost.
-    expect(split([entries[0], entries[0]]).rows).toHaveLength(2);
-    expect(split([entries[0], correctedLine(1, EGGS, { amount: 1, food: "bacon" })])).toMatchObject({ rows: read, changed: [] });
+    expect(split([entries[0]!, entries[0]!]).rows).toHaveLength(2);
+    expect(split([entries[0]!, correctedLine(1, EGGS, { amount: 1, food: "bacon" })])).toMatchObject({ rows: read, changed: [] });
   });
 
   test("ounces stay ounces where the household has them, and a volume no row can hold is converted", () => {
     const withMetric = { units: [...VOCABULARY.units, unit("ounce", "oz"), unit("millilitre", "ml")], foods: FOODS };
     const lines = ["eight ounces honey", "a pint of soy sauce"];
-    const read = reviewRows(lines, withMetric);
-    const content = JSON.stringify({
-      lines: [
-        correctedLine(1, lines[0]!, { amount: 8, unit: "ounce", food: "honey" }),
-        correctedLine(2, lines[1]!, { amount: 1, unit: "pint", food: "soy sauce" }),
-      ],
-    });
-    expect(parseSettlement(content, linesToSettle(read), withMetric)).toMatchObject([
+    const answers = [
+      correctedLine(1, lines[0]!, { amount: 8, unit: "ounce", food: "honey" }),
+      correctedLine(2, lines[1]!, { amount: 1, unit: "pint", food: "soy sauce" }),
+    ];
+    expect(standingLines(answers, askedOf(lines), withMetric)).toMatchObject([
       { quantity: 8, unit: { name: "ounce" } },
       { quantity: 470, unit: { name: "millilitre" } },
     ]);

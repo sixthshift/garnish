@@ -11,12 +11,12 @@ import {
   dishOf,
   dishRules,
   ingredientLines,
+  LINE_JSON_SCHEMA,
   LINE_RULES,
   type LineAnswer,
   lineAnswerSchema,
   MAX_AI_TEXT,
   type ScrapedRecipe,
-  SETTLE_JSON_SCHEMA,
   settleRows,
   standingLines,
 } from "../../domain/recipes/import";
@@ -36,7 +36,7 @@ import {
 /** The household's own lists, which an answer chooses from. */
 export type Household<U extends UnitCandidate, F extends FoodCandidate> = { units: readonly U[]; foods: readonly F[]; tags: readonly string[] };
 
-const line = SETTLE_JSON_SCHEMA.properties.lines.items;
+const line = LINE_JSON_SCHEMA;
 
 /** The answer's shape for the request's `response_format`: the lines first, since the form names them, and the dish last. */
 export function interpretJsonSchema() {

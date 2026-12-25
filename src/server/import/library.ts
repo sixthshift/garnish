@@ -96,7 +96,7 @@ export async function importLibrary(found: readonly FileRecipe[]): Promise<Libra
           // The export's own tags are the household's own, so every one is kept, as the review ticks them.
           ownTags: true,
           // The export named each row's food itself, so a food not here yet is made.
-          namedFoods: true,
+          newFoods: "named",
           rowSteps: reviewed.rowSteps,
           subRecipeNames: reviewed.subRecipeNames,
           foodForRecipeNamed,

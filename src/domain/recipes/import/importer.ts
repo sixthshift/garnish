@@ -1,14 +1,10 @@
 // See docs/design/import.md for what a model may decide about an import and what holds its answers.
-import type { FoodCandidate, UnitCandidate } from "../ingredient";
-import { DESCRIBE_TIMEOUT_MS, type Description, describeFits, describeJsonSchema, describePrompt, parseDescription } from "./describe";
 import { ImportError } from "./errors";
 import { extractRecipe } from "./extract";
 import { MAX_AI_TEXT, parseAiAnswer, readPrompt, SCRAPED_JSON_SCHEMA } from "./model";
 import { decodedPage } from "./page/charset";
 import { looksLikeHtml, readableText } from "./page/text";
 import type { ImportedRecipe } from "./result";
-import type { ScrapedRecipe } from "./scraped/types";
-import { type AskedLine, parseSettlement, SETTLE_JSON_SCHEMA, SETTLE_TIMEOUT_MS, type SettledLine, settleFits, settlePrompt } from "./settle";
 import type { ImportFile } from "./sources/file";
 import { type FileRecipe, readExport } from "./sources/fileRecipe";
 
@@ -100,42 +96,6 @@ export class Importer {
       case "file":
         return readExport(source.file);
     }
-  }
-
-  /**
-   * What the recipe is, as the model reads it whole:
-   * its facets from the fixed lists, and those of the household's tags
-   * (`knownTags`, by name) that fit. Throws `ImportError` when there is no
-   * model or its answer is not one; the caller then leaves every layer empty
-   * for the household to set, and says so.
-   */
-  async describe(recipe: ScrapedRecipe, knownTags: readonly string[]): Promise<Description> {
-    if (!describeFits(recipe, knownTags)) throw new ImportError("failed", "That recipe is too long to ask about in one go.");
-    const content = await this.ask({
-      prompt: describePrompt(recipe, knownTags),
-      schema: describeJsonSchema(),
-      schemaName: "description",
-      timeoutMs: DESCRIBE_TIMEOUT_MS,
-    });
-    return parseDescription(content, knownTags, recipe);
-  }
-
-  /**
-   * How each of `lines` reads, where the rules had it wrong: its amount, its
-   * unit and its food, one of the household's or a new one the line itself
-   * names. No lines ask nothing. A line the answer leaves out was read right,
-   * or could not be put right. Throws `ImportError` when there is no model, the
-   * lines do not fit one request, or its answer is not one; the caller then
-   * leaves every row as the rules read it, and says so.
-   */
-  async settle<U extends UnitCandidate, F extends FoodCandidate>(
-    lines: readonly AskedLine[],
-    vocabulary: { units: readonly U[]; foods: readonly F[] }
-  ): Promise<SettledLine<U, F>[]> {
-    if (lines.length === 0) return [];
-    if (!settleFits(lines, vocabulary.foods)) throw new ImportError("failed", "Those lines are too long to ask about in one go.");
-    const content = await this.ask({ prompt: settlePrompt(lines, vocabulary), schema: SETTLE_JSON_SCHEMA, schemaName: "foods", timeoutMs: SETTLE_TIMEOUT_MS });
-    return parseSettlement(content, lines, vocabulary);
   }
 
   /**

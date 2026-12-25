@@ -26,7 +26,7 @@ In New South Wales, spring onions are often sold as "green shallots". The starte
 
 ### An import makes a second food
 
-The household asks an assistant to import a pork san choy bow through the MCP connector's `import_recipe`, which saves with nobody reviewing it. The page lists `1 bunch green shallots, thinly sliced`. The parser finds the unit "bunch", but no food starts with "green shallots". The line reads plainly enough for a save nobody reviews to make a food of it ([how that is decided](ingredients.md#what-if-a-word-isnt-a-unit-or-a-food)), so the import makes "green shallot", plural "green shallots". The import's answer tells the assistant it made a new food. The new food has no other names and no aisle.
+With no model set up, the household asks an assistant to import a pork san choy bow through the MCP connector's `import_recipe`, which saves with nobody reviewing it. The page lists `1 bunch green shallots, thinly sliced`. The parser finds the unit "bunch", but no food starts with "green shallots". The line reads plainly enough for a save nobody reviews to make a food of it ([how that is decided](ingredients.md#what-if-a-word-isnt-a-unit-or-a-food)), so the import makes "green shallot", plural "green shallots". The import's answer tells the assistant it made a new food. The new food has no other names and no aisle.
 
 The same recipe opened on the import screen with no model would have stopped at **Check** with **Add**, **Pick** and **Keep as text**, and picking "spring onion" there would have avoided the new food. Check doesn't remember the pick, though: picking a food for a line teaches Garnish nothing about the next recipe. Adding the name to the food does, as below.
 

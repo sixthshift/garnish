@@ -3,12 +3,11 @@
 // network anywhere. The server's real ports have their own tests beside them.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, test, vi } from "vitest";
-import { ImportError, Importer, type PageResponse, type Ports, readWhole, type ScrapedRecipe } from "../../../../src/domain/recipes/import";
+import { describe, expect, test } from "vitest";
+import { ImportError, Importer, type PageResponse, type Ports, readWhole } from "../../../../src/domain/recipes/import";
 import { MAX_PAGE_BYTES, type ModelRequest, parsePageUrl, READ_TIMEOUT_MS } from "../../../../src/domain/recipes/import/importer";
 import { MAX_AI_TEXT, SCRAPED_JSON_SCHEMA } from "../../../../src/domain/recipes/import/model";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
-import { correctedLine } from "../../../helpers/settle";
 
 const URL_UNDER_TEST = "https://example.test/anzac-biscuits";
 
@@ -63,23 +62,6 @@ const reading = (model: Ports["model"]): Importer => new Importer({ fetchPage: n
 
 /** An importer over a page fetch, with a model that must not be reached. */
 const fetching = (fetchPage: Ports["fetchPage"]): Importer => new Importer({ fetchPage, model: () => Promise.reject(new Error("model was called")) });
-
-/** A schema rung result to anchor a read on: every line on the unnamed part, the steps split by a `HowToSection`. */
-const ANCHOR: ScrapedRecipe = {
-  name: "Anzac biscuits",
-  description: "A family recipe.",
-  image: null,
-  servings: 24,
-  yieldText: "biscuits",
-  prepMinutes: 20,
-  cookMinutes: 15,
-  tags: ["baking"],
-  facets: { ...noFacets(), course: ["baking"] },
-  parts: [
-    { name: "", ingredients: ["1 cup plain flour", "125 g butter"], steps: ["Rub the butter in."] },
-    { name: "To finish", ingredients: [], steps: ["Bake."] },
-  ],
-};
 
 /** A page carrying a schema.org Recipe. */
 const SCHEMA_PAGE = `<html><head>
@@ -413,8 +395,6 @@ describe("a pasted page's HTML", () => {
       aiAvailable: true,
       vocabulary: { units: [], foods: [] },
       read: (text) => importer.import({ kind: "text", text }),
-      describe: async () => null,
-      settle: async () => [],
     });
     expect(run.calls).toHaveLength(0);
     expect(imported).toEqual(ruled);
@@ -437,8 +417,6 @@ describe("a pasted page's HTML", () => {
       aiAvailable: true,
       vocabulary: { units: [], foods: [] },
       read: (text) => importer.import({ kind: "text", text }),
-      describe: async () => null,
-      settle: async () => [],
     });
     expect(run.calls).toHaveLength(1);
     expect(imported.from).toBe("ai");
@@ -474,80 +452,5 @@ describe('import({ kind: "file" })', () => {
 
   test("an empty file is refused", async () => {
     await expect(reading(noModel).import({ kind: "file", file: { name: "x.json", bytes: new Uint8Array() } })).rejects.toThrow("That file is empty");
-  });
-});
-
-describe("describe", () => {
-  const known = ["Quick", "Curry", "Weeknight"];
-  const answer = (value: object) =>
-    JSON.stringify({ course: [], meal: [], cuisine: [], diet: [], mainIngredient: [], method: [], season: [], tags: [], ...value });
-
-  test("asks the model what the recipe is and keeps what is on the lists", async () => {
-    const asked: ModelRequest[] = [];
-    const model: Ports["model"] = async (request) => {
-      asked.push(request);
-      return answer({ course: ["main"], cuisine: ["thai"], mainIngredient: ["chicken"], tags: [{ tag: "curry", quote: "Anzac" }] });
-    };
-    const said = await reading(model).describe(ANCHOR, known);
-    expect(said).toEqual({ facets: { ...noFacets(), course: ["main"], cuisine: ["thai"], mainIngredient: ["chicken"] }, tags: ["Curry"] });
-    expect(asked).toHaveLength(1);
-    expect(asked[0]!.schemaName).toBe("description");
-    expect(asked[0]!.prompt).toContain("1 cup plain flour");
-  });
-
-  test("no model is an ImportError the caller turns into empty layers", async () => {
-    await expect(reading(() => Promise.reject(new ImportError("unavailable", "No model is configured."))).describe(ANCHOR, known)).rejects.toMatchObject({
-      kind: "unavailable",
-    });
-  });
-
-  test("a model that cannot be reached is a failed ImportError", async () => {
-    await expect(reading(() => Promise.reject(new Error("socket closed"))).describe(ANCHOR, known)).rejects.toMatchObject({ kind: "failed" });
-  });
-});
-
-describe("settle", () => {
-  const FOODS = [
-    { name: "pork belly", pluralName: null, aliases: [] },
-    { name: "honey", pluralName: null, aliases: [] },
-  ];
-  const VOCABULARY = { units: [{ name: "gram", pluralName: "grams", abbreviation: "g" }], foods: FOODS };
-  const LINES = [
-    { line: 0, text: "680 g lean, skin-on pork belly", read: "680 | gram | – | –" },
-    { line: 2, text: "2 tbsp rock sugar", read: "2 | – | – | –" },
-  ];
-
-  test("asks the model how the lines read and keeps what the household has or the line says", async () => {
-    const asked: ModelRequest[] = [];
-    const model: Ports["model"] = async (request) => {
-      asked.push(request);
-      return JSON.stringify({
-        lines: [
-          correctedLine(1, LINES[0]!.text, { amount: 680, unit: "gram", food: "pork belly" }),
-          correctedLine(3, LINES[1]!.text, { amount: 2, newFood: "rock sugar" }),
-        ],
-      });
-    };
-    const settled = await reading(model).settle(LINES, VOCABULARY);
-    expect(settled).toMatchObject([
-      { line: 0, quantity: 680, unit: VOCABULARY.units[0], food: { kind: "existing", row: FOODS[0] } },
-      { line: 2, quantity: 2, food: { kind: "create", name: "rock sugar" } },
-    ]);
-    expect(asked).toHaveLength(1);
-    expect(asked[0]!.schemaName).toBe("foods");
-    expect(asked[0]!.prompt).toContain("THE HOUSEHOLD'S FOODS: pork belly, honey");
-  });
-
-  test("no lines ask no model", async () => {
-    const model = vi.fn(async () => "{}");
-    expect(await reading(model).settle([], VOCABULARY)).toEqual([]);
-    expect(model).not.toHaveBeenCalled();
-  });
-
-  test("lines too long for one request, and no model, are ImportErrors the caller turns into rows left as read", async () => {
-    await expect(reading(async () => "{}").settle([{ line: 0, text: "x".repeat(50_000), read: "" }], VOCABULARY)).rejects.toMatchObject({ kind: "failed" });
-    await expect(reading(() => Promise.reject(new ImportError("unavailable", "No model is configured."))).settle(LINES, VOCABULARY)).rejects.toMatchObject({
-      kind: "unavailable",
-    });
   });
 });

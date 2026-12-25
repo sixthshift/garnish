@@ -1,13 +1,10 @@
 // What a recipe is, as the model reads it whole: its facets from the fixed
-// lists and the household's own tags that fit. The question is one prompt, the answer is checked
-// against those lists, and anything not on them is dropped; the request is the importer's `model` port.
+// lists and the household's own tags that fit. It is one part of the whole reading (src/server/ai/interpretPrompt.ts); what
+// it answers is checked against those lists, and anything not on them is dropped.
 
 import { z } from "zod";
-import { readJsonAnswer } from "../../../lib/ai";
 import { FACET_LABELS, FACET_VALUES, type FacetLayer, type Facets, facetsSchema, LAYER_NAMES } from "../recipe";
 import { tagKey } from "../reference";
-import { ImportError } from "./errors";
-import { MAX_AI_TEXT } from "./model";
 import type { ScrapedRecipe } from "./scraped/types";
 
 /** What the model says the recipe is: facets from the lists, and tags the household already has, under its spelling. */
@@ -20,26 +17,11 @@ export type Description = { facets: Facets; tags: string[] };
 export const DESCRIBED_LAYERS = ["course", "meal", "cuisine", "diet", "mainIngredient", "method", "season"] as const satisfies readonly FacetLayer[];
 type DescribedLayer = (typeof DESCRIBED_LAYERS)[number];
 
-/** How long the question is given. It reads a recipe and picks from lists: seconds, with room for a slow provider. */
-export const DESCRIBE_TIMEOUT_MS = 90_000;
-
-/**
- * Whether the question fits what one request may carry (`MAX_AI_TEXT`, the
- * cap the read has too): the recipe and the household's tags together. A page
- * up to `MAX_PAGE_BYTES` can hold far more, and is not sent. Pure.
- */
-export function describeFits(recipe: ScrapedRecipe, knownTags: readonly string[]): boolean {
-  return describedRecipe(recipe).length + knownTags.join(", ").length <= MAX_AI_TEXT;
-}
-
-/** The line Review shows when the model could not say what the recipe is. */
-export const DESCRIBE_NOTE = "Couldn't work out its course, cuisine and tags. Set them yourself.";
-
 /**
  * The answer's shape for the request's `response_format`: each layer an array
  * of its own values, so a provider that honours the schema cannot answer a
  * value the app does not know. Each tag comes with the words of the recipe
- * that say it, which `parseDescription` looks for in the recipe; the tag
+ * that say it, which `dishOf` looks for in the recipe; the tag
  * itself is a free string, matched against the household's afterwards,
  * because a list of none is not a valid enum.
  */
@@ -103,17 +85,10 @@ export function describedRecipe(recipe: ScrapedRecipe, { labels = true }: { labe
 }
 
 /**
- * What the model is asked: each layer with its values and what it means, the
- * household's tags to choose from, and the recipe. The rule throughout is the
- * one the household gave: an empty layer is better
- * than a wrong one, because Check shows what is said and a wrong value has
- * to be noticed to be taken off. Pure.
+ * What the dish is asked about, layer by layer, then the household's tags. The
+ * rule throughout is the one the household gave: an empty layer is better than
+ * a wrong one, because a wrong value has to be noticed to be taken off. Pure.
  */
-export function describePrompt(recipe: ScrapedRecipe, knownTags: readonly string[]): string {
-  return [...dishRules(knownTags), "- Answer with the JSON only.", "", "RECIPE:", describedRecipe(recipe)].join("\n");
-}
-
-/** What the dish is asked about, layer by layer, then the household's tags. Pure. */
 export function dishRules(knownTags: readonly string[]): string[] {
   return [
     "Say what kind of dish the recipe below is, by choosing from fixed lists, and answer with JSON matching the schema. Each field is a list, and any list may be empty. Leave a list empty rather than guess: a wrong answer is worse than none.",
@@ -155,16 +130,8 @@ function quoteKey(text: string): string {
 /**
  * The model's answer as a `Description`: each layer's values that are on its
  * list, week never, and each tag that the household has, under its spelling,
- * whose quote is words `recipe` really holds.
- * Throws `ImportError` when the answer is not the JSON asked for. Pure.
+ * whose quote is words `recipe` really holds. Pure.
  */
-export function parseDescription(content: string, knownTags: readonly string[], recipe: ScrapedRecipe): Description {
-  const read = readJsonAnswer(content, dishAnswerSchema, "description", "nothing was chosen");
-  if (!read.ok) throw new ImportError("malformed", read.message);
-  return dishOf(read.value, knownTags, recipe);
-}
-
-/** What stands of the answer: the values on the lists, and the tags the recipe's own words say. Pure. */
 export function dishOf(answer: z.output<typeof dishAnswerSchema>, knownTags: readonly string[], recipe: ScrapedRecipe): Description {
   const facets = Object.fromEntries(
     DESCRIBED_LAYERS.map((layer) => [layer, answer[layer].filter((value) => (FACET_VALUES[layer] as readonly string[]).includes(value))])

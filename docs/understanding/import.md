@@ -2,7 +2,7 @@
 
 Garnish reads a recipe page with fixed rules. Most recipe sites carry a hidden, machine-readable copy of the recipe for search engines, and that copy is what Garnish takes. A model, when one is set up, does the rest in two passes. The first reads the author's whole recipe and gives the whole of it back in the household's format: its ingredients, its method and what kind of dish it is. Garnish converts the measures to metric. The second pass is a fresh question that compares the result with the author's words and sends back what is wrong. Then a person reviews the finished recipe once. Without a model, fixed rules read the lines and convert imperial amounts.
 
-On the import screen nothing is saved until someone presses **Save**. An assistant importing through the MCP connector has nobody to review it, so its import is saved as soon as it passes Garnish's checks.
+On the import screen nothing is saved until someone presses **Save**. An assistant importing through the MCP connector has nobody to review it, so its import is saved at once in the page's own words, and what the model makes of it is saved over them when it has been checked.
 
 ## One page, from address to Review
 
@@ -150,7 +150,17 @@ If the pasted text is a page's HTML (someone used view-source on a site that blo
 
 ### An assistant, through the MCP connector
 
-`import_recipe` gets the page as the screen does, with the fetch, the browser, the rules and the page's own groups. It doesn't ask for the whole recipe in one pass, because an assistant's call can't wait a minute for the answer. It asks two smaller questions instead, which take seconds: which lines the rules misread, and what the dish is. Layers the assistant sends with the address replace the model's. Then, with nobody to review it, it saves. No unit is ever made, and beyond the foods the model named, a food is made only for a line that reads plainly ([how that is decided](ingredients.md#what-if-a-word-isnt-a-unit-or-a-food)). Anything else is kept as its own text. A page imported before, from the same address, is not saved again. The lines Garnish couldn't tie to a food go back to the assistant to settle, and Garnish then puts the method in the house style in the background. That is saved without anyone looking, if the second reading finds nothing lost, changed or added. A page with only a stub isn't saved without a model. With a model, the model reads the page's text and that reading is saved, with nothing to check it against. [The MCP connector](mcp.md) covers the connector.
+`import_recipe` reads a recipe exactly as the screen does, with the same two passes. Only the order of saving differs, because an assistant's call can't wait a minute for an answer.
+
+1. Garnish gets the page and saves the recipe at once in the page's own words. A line that plainly names one of the household's foods is linked to it. No food is made and no label is set. The assistant gets its answer here.
+2. In the background, the model reads the whole recipe, Garnish does the sums, and a fresh question reviews the result against the page.
+3. Garnish writes the result over the first version: the foods, the parts, the labels and the method in the house style. The author's version is kept for **Restore original steps**.
+
+So for a minute or two the recipe looks rough: ounces, unlinked lines and one long part. Nobody reviews it before it is saved, so Garnish is more careful than on the screen. If the review still finds something lost, changed or added after three corrections, the author's method stays. The ingredients and the labels are saved all the same, and Diagnostics records what was found. Layers the assistant sends with the address are kept over the model's.
+
+If someone changes a line or a step while Garnish is reading, the change wins. The lines then stay as they are, and only the method is put in the house style. A rating, a tag or a new name gets in nobody's way. If the model can't answer, the lines are read by the rules, as with no model, and the method is tried alone. If the server restarts in that minute, the reading is lost and the recipe stays in the page's words. Its method can still be restyled, and its lines matched in the editor.
+
+A page imported before, from the same address, is not saved again. A page with only a stub isn't saved without a model. With a model, its text is first read into a recipe, with nothing to check that against, and the call waits for it. [The MCP connector](mcp.md) covers the connector.
 
 ## Can an import reach the household's own network?
 

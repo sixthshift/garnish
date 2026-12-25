@@ -10,7 +10,7 @@ import { isSerious } from "../../domain/recipes/style";
 import diagnostics from "../core/diagnostics";
 import { recipeImageRefs, releaseImages } from "../core/imageRefs";
 import type { AiClient } from "./client";
-import { authorOriginal, refusedCheckReport, runRestyle } from "./restyle";
+import { authorOriginal, type RestyleResult, refusedCheckReport, runRestyle } from "./restyle";
 import { partsWithSteps } from "./restylePrompt";
 
 /** What `styleSaved` did: the recipe as stored in the house style, or why it was left as it was. `changed` is when somebody changed its method meanwhile, so that it is worth running again. */
@@ -32,7 +32,7 @@ export function cannotStyle(ai: AiClient, recipe: Pick<Recipe, "parts">): string
  * (a rating, a photo, tags, the name) leaves a restyle of it good, since the
  * restyle writes nothing else. Pure.
  */
-function methodOf({ parts, equipment, keeping }: Recipe): string {
+export function methodOf({ parts, equipment, keeping }: Recipe): string {
   return JSON.stringify([
     parts.map((part) => [
       part.name,
@@ -48,6 +48,19 @@ function methodOf({ parts, equipment, keeping }: Recipe): string {
 function partlyInWords(recipe: Recipe): boolean {
   const steps = recipe.parts.flatMap((part) => part.steps);
   return steps.some((step) => step.actions !== null) && steps.some((step) => step.actions === null && step.text.trim() !== "");
+}
+
+/** Why a form is not to be written with nobody to look at it, recorded in Diagnostics when something was found in it; null when it passed. */
+export function refusal(recipeName: string, model: string, result: RestyleResult): string | null {
+  if (result.check.ok) return null;
+  const flagged = refusedCheckReport(recipeName, model, result);
+  if (flagged) diagnostics.record(flagged);
+  if (result.check.unread !== null) return `The rewrite could not be checked against the original, so it is kept as it was: ${result.check.unread}`;
+  const said = result.check.findings
+    .filter(isSerious)
+    .slice(0, NAMED)
+    .map(({ problem }) => problem);
+  return `The rewrite lost or changed something the recipe says, so it is kept as it was. ${said.join(" ")}`;
 }
 
 /**
@@ -85,17 +98,8 @@ export async function styleSaved(id: string, ai: AiClient, edited = false): Prom
   if (methodOf(now) !== methodOf(recipe))
     return { styled: false, reason: "The recipe was changed while it was being styled, so the change was kept.", changed: true };
 
-  if (!result.check.ok) {
-    const flagged = refusedCheckReport(recipe.name, ai.model("restyle"), result);
-    if (flagged) diagnostics.record(flagged);
-    if (result.check.unread !== null)
-      return { styled: false, reason: `The rewrite could not be checked against the original, so it is kept as it was: ${result.check.unread}` };
-    const said = result.check.findings
-      .filter(isSerious)
-      .slice(0, NAMED)
-      .map(({ problem }) => problem);
-    return { styled: false, reason: `The rewrite lost or changed something the recipe says, so it is kept as it was. ${said.join(" ")}` };
-  }
+  const doubt = refusal(recipe.name, ai.model("restyle"), result);
+  if (doubt !== null) return { styled: false, reason: doubt };
 
   const stored = recipes.ref(id).restyle(result.parts, result);
   if (!stored) return { styled: false, reason: "The recipe was deleted while it was being styled." };
@@ -103,8 +107,8 @@ export async function styleSaved(id: string, ai: AiClient, edited = false): Prom
   return { styled: true, recipe: stored };
 }
 
-/** One restyle under way: the method it read, whether it is over an edit, and whether to run again because it was asked for over a changed one. */
-type Pass = { reads: string | undefined; edited: boolean; again: boolean };
+/** One restyle under way: the method it read, whether it is over an edit, whether to run again because it was asked for over a changed one, and whether an import is still being read whole. */
+type Pass = { reads: string | undefined; edited: boolean; again: boolean; reading: boolean };
 
 /** The restyles running now, by recipe id. */
 const running = new Map<string, Pass>();
@@ -118,10 +122,11 @@ const methodNow = (id: string) => {
   return recipe ? methodOf(recipe) : undefined;
 };
 
-/** Whether a recipe is being put in the form now, and whether that is over an edit. */
-export function underWay(id: string): "styling" | "refilling" | null {
+/** Whether a recipe is being read whole or put in the form now, and whether that is over an edit. */
+export function underWay(id: string): "reading" | "styling" | "refilling" | null {
   const pass = running.get(id);
-  return pass ? (pass.edited ? "refilling" : "styling") : null;
+  if (!pass) return null;
+  return pass.edited ? "refilling" : pass.reading ? "reading" : "styling";
 }
 
 /**
@@ -130,19 +135,31 @@ export function underWay(id: string): "styling" | "refilling" | null {
  * it, whoever changed it, is dropped and runs once more over the recipe as it
  * then stands, held to that and not to the author's words: once for each time
  * it finds a change, so it stops when the changes do. Nothing else runs one
- * again: a restyle that fails is left. A recipe left as it was for any reason but a flagged check (which
+ * again: a restyle that fails is left. `read` goes first, an import's reading
+ * of the whole recipe (`readSaved`), and the form is filled by itself only when
+ * that could not answer (null) or found the recipe changed under it. A recipe left as it was for any reason but a flagged check (which
  * records its own) is recorded in Settings › Diagnostics, since nobody is
  * waiting to be told.
  */
-export function styleInBackground(id: string, ai: AiClient, { edited = false }: { edited?: boolean } = {}): "started" | "running" {
+export function styleInBackground(
+  id: string,
+  ai: AiClient,
+  { edited = false, read }: { edited?: boolean; read?: () => Promise<HouseStyled | null> } = {}
+): "started" | "running" {
   const under = running.get(id);
   if (under) {
     under.edited ||= edited;
     under.again ||= methodNow(id) !== under.reads;
     return under.again ? "started" : "running";
   }
-  const pass: Pass = { reads: undefined, edited, again: false };
+  const pass: Pass = { reads: methodNow(id), edited, again: false, reading: read !== undefined };
   const run = async () => {
+    if (read) {
+      const first = await read();
+      pass.reading = false;
+      if (first && (first.styled || !first.changed)) return first;
+      pass.edited ||= first !== null;
+    }
     let result: HouseStyled;
     do {
       pass.again = false;

@@ -25,7 +25,7 @@ const importer = new Importer({
 });
 
 async function connector(ai: AiClient) {
-  const server = buildMcpServer({ scopes: ["read", "write"] }, { importer, modelAvailable: () => false, ai });
+  const server = buildMcpServer({ scopes: ["read", "write"] }, { importer, ai });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
   const client = new Client({ name: "test", version: "1.0.0" });

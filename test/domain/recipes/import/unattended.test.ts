@@ -46,7 +46,12 @@ test.each([
 });
 
 test("a food the source named itself is made whatever it looks like, but its unit still is not", () => {
-  const taken = review.acceptUnattended(row({ foodText: "smoked beef brisket point", unitText: "slab" }), true);
+  const taken = review.acceptUnattended(row({ foodText: "smoked beef brisket point", unitText: "slab" }), "named");
   expect(taken.food).toEqual({ kind: "create", name: "smoked beef brisket point" });
   expect(taken.unit).toEqual({ kind: "none" });
+});
+
+test("a save that stands in for a better reading makes no food, however plainly the line reads", () => {
+  expect(review.acceptUnattended(row({ foodText: "maltose" })).food).toEqual({ kind: "create", name: "maltose" });
+  expect(review.acceptUnattended(row({ foodText: "maltose" }), "none").food).toEqual({ kind: "none" });
 });

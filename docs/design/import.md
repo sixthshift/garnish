@@ -44,7 +44,7 @@ Three choices inside it:
 - **The reviewer doesn't make the correction.** What it finds goes back to be fixed in a new question, and the result is reviewed again. A reviewer that made its own changes would leave them unread.
 - **A correction isn't blamed for old faults.** A reviewer notices different things on a second look. Counting those against the correction alone once threw away a right fix, so a fault that was there before counts against both versions.
 
-The connector still asks the two small questions and fills the form afterwards. An assistant's call may give up after a minute, and the one question takes about that long.
+An assistant's import is read the same way. Its call may give up after a minute, and the reading takes about that long, so the page is saved in its own words first and read afterwards. For a while the connector asked two smaller, quicker questions instead, and nothing reviewed its ingredients. The household chose a recipe that looks rough for a minute over one that was read less well. The first save makes no foods, because a food made from a misread line ("lean", from "lean pork belly") would outlive the correction.
 
 The rules' reading stands where the model says nothing, and is all there is for a household with no model, which still has Check.
 

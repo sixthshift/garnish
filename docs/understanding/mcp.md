@@ -81,14 +81,14 @@ If a refresh token that was already replaced turns up again, Garnish allows it f
 
 The answer ends one of four ways:
 
-- Imported: the recipe as stored, the foods the import created (here `maltose`, if the household had none), and whether Garnish is putting it in the house style.
-- Lines with no food: a line that wasn't read plainly, say "3 tbsp of the sticky malt syrup from the Chinese grocer", is listed as unmatched. The assistant then calls `match_ingredients` to say which household food it is, or to make one.
+- Imported: the recipe as saved, in the page's own words, and that Garnish is now reading the whole of it.
+- Imported with no model set up: the recipe as the rules read it, the foods the import created, and the lines that name no food Garnish could tell, listed as unmatched. The assistant then calls `match_ingredients` to say which household food each is, or to make one.
 - Already here: the same address a second time saves nothing and names the recipe that's there.
 - No recipe on the page: an error telling the assistant to write the recipe with `create_recipe` and record the page as its source.
 
-Once every line has a food, Garnish starts putting the method in the house style in the background, with its own model, and answers at once, because that can take minutes. It saves the result only if a second reading finds nothing lost, changed or made up, and it keeps the author's version to go back to ([House style and restyle](restyle.md)). If someone changes the ingredients or the method in the meantime, the change stays and Garnish starts again from it. A new tag, rating or photo doesn't get in its way. The recipe in the answer is still the author's.
+The reading is the same one the import screen does: one question over the whole recipe, Garnish's sums, and a fresh question that checks the result against the page ([Importing a recipe](import.md#an-assistant-through-the-mcp-connector)). It takes a minute or two, longer than an assistant's call can wait, so it runs in the background and is saved over the first version. Until then the recipe looks rough, `get_recipe` says it is still being read, and `match_ingredients` is refused. If someone changes the ingredients or the method in the meantime, the change stays. A new tag, rating or photo doesn't get in its way.
 
-A recipe the assistant writes itself with `create_recipe` goes the same way. The assistant writes plain steps, Garnish puts them in the house style once every line has a food, and the assistant's own words are the version **Restore original steps** goes back to. With no model set up, a recipe stays as it was imported or written, and the answer says so.
+A recipe the assistant writes itself with `create_recipe` is read line by line as it is saved. The assistant writes plain steps, Garnish puts them in the house style in the background once every line has a food, and the assistant's own words are the version **Restore original steps** goes back to. With no model set up, a recipe stays as it was imported or written, and the answer says so.
 
 When Garnish refuses something, it says why in a sentence the assistant can act on, such as `No recipe has the id or slug "x". Use search_recipes to find it.`
 

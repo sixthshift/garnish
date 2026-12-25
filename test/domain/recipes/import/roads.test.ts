@@ -7,18 +7,19 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
-  DESCRIBE_NOTE,
   type ImportedRecipe,
   Importer,
+  INTERPRET_NOTE,
   type PageResponse,
   type Ports,
   readWhole,
-  SETTLE_NOTE,
+  type ScrapedRecipe,
   withPlacedSteps,
 } from "../../../../src/domain/recipes/import";
 import type { ModelRequest } from "../../../../src/domain/recipes/import/importer";
+import { reviewRows } from "../../../../src/domain/recipes/ingredient";
+import { noFacets } from "../../../../src/domain/recipes/recipe";
 import { DEFAULT_UNITS, type FoodRow } from "../../../../src/domain/recipes/reference";
-import { correctedLine } from "../../../helpers/settle";
 
 const PAGE = readFileSync(join(import.meta.dirname, "../../../fixtures/importUrl/ingredient-groups-page.html"), "utf8");
 const ADDRESS = "https://example.test/fried-rice";
@@ -91,24 +92,40 @@ const FLAT_PAGE = `<!doctype html><html><head><title>Fried Rice</title><script t
 })}</script></head><body><h3>Sauce</h3><ul><li>2 tbsp soy sauce</li></ul></body></html>`;
 const serveFlat: Ports["fetchPage"] = async (url): Promise<PageResponse> => ({ status: 200, url: url.href, bytes: new TextEncoder().encode(FLAT_PAGE) });
 
-const ANSWERS: Record<string, unknown> = {
-  description: { course: ["main"], meal: [], cuisine: [], diet: [], mainIngredient: [], method: [], season: [], tags: [] },
-  foods: { lines: [correctedLine(2, "1 tbsp chilli crisp", { amount: 1, unit: "tablespoon", newFood: "chilli crisp" })] },
+type Row = ReturnType<typeof reviewRows<(typeof units)[number], FoodRow>>[number];
+/** The whole reading as a model might give it: a row for each food named, by the line it is on. */
+const reading = (recipe: ScrapedRecipe, foods: readonly (readonly [number, string])[]) => {
+  const ruled = reviewRows<(typeof units)[number], FoodRow>(
+    recipe.parts.flatMap((part) => part.ingredients),
+    vocabulary
+  );
+  const rows = foods.map(([line, name], i): Row => ({ ...ruled[line]!, key: String(i), food: { kind: "create", name } }));
+  return {
+    rows,
+    changed: rows.map((_, i) => i),
+    from: foods.map(([line]) => line),
+    description: { facets: { ...noFacets(), course: ["main" as const] }, tags: [] },
+  };
 };
-type Behaviour = { name: string; aiAvailable: boolean; answer: (asked: string) => Promise<string> };
+type Behaviour = { name: string; aiAvailable: boolean; interpret: (recipe: ScrapedRecipe) => Promise<ReturnType<typeof reading> | null> };
 const behaviours: Behaviour[] = [
-  { name: "no model", aiAvailable: false, answer: () => Promise.reject(new Error("no model")) },
-  { name: "a valid answer", aiAvailable: true, answer: async (asked) => JSON.stringify(ANSWERS[asked]) },
-  { name: "a failed request", aiAvailable: true, answer: () => Promise.reject(new Error("The model provider answered 500")) },
+  { name: "no model", aiAvailable: false, interpret: () => Promise.reject(new Error("no model")) },
+  {
+    name: "a valid answer",
+    aiAvailable: true,
+    interpret: async (recipe) =>
+      reading(recipe, [
+        [0, "soy sauce"],
+        [1, "chilli crisp"],
+      ]),
+  },
+  { name: "a failed request", aiAvailable: true, interpret: async () => null },
 ];
 
 /** One road to the end of the model's part: what Review, Check or the connector's save would be handed. */
 async function road(kind: "url" | "page" | "text", behaviour: Behaviour) {
-  const calls: string[] = [];
-  const model: Ports["model"] = async (request) => {
-    calls.push(request.schemaName);
-    return behaviour.answer(request.schemaName);
-  };
+  const asked: ScrapedRecipe[] = [];
+  const model = recordingModel();
   const importer = new Importer({ fetchPage: serveFlat, model });
   const fetched =
     kind === "url"
@@ -120,15 +137,18 @@ async function road(kind: "url" | "page" | "text", behaviour: Behaviour) {
     aiAvailable: behaviour.aiAvailable,
     vocabulary,
     read: (text) => importer.import({ kind: "text", text }).catch(() => null),
-    describe: (recipe) => importer.describe(recipe, []).catch(() => null),
-    settle: (lines) => importer.settle(lines, vocabulary).catch(() => null),
+    interpret: (recipe) => {
+      asked.push(recipe);
+      return behaviour.interpret(recipe);
+    },
   });
   return {
     parts: read.imported.recipe.parts,
     foods: read.rows.map((row) => row.food.kind),
     settled: read.settled,
     notes: read.notes,
-    calls,
+    asked: asked.length,
+    calls: model.calls.length,
     said: read.description,
   };
 }
@@ -139,40 +159,31 @@ describe.each(behaviours)("the same page by every road, with $name", (behaviour)
     expect(await road("page", behaviour)).toEqual(byAddress);
     expect(await road("text", behaviour)).toEqual(byAddress);
     expect(byAddress.parts).toEqual([{ name: "", ingredients: ["2 tbsp soy sauce", "1 tbsp chilli crisp"], steps: ["Fry the rice with the soy sauce."] }]);
-    if (!behaviour.aiAvailable) {
-      expect(byAddress).toMatchObject({ foods: ["existing", "none"], settled: [], notes: [], calls: [], said: null });
-      return;
-    }
-    // Both questions, and nothing about parts.
-    expect(byAddress.calls).toEqual(["description", "foods"]);
-    if (behaviour.name === "a valid answer") {
-      expect(byAddress).toMatchObject({ foods: ["existing", "create"], settled: [1], notes: [], said: { facets: { course: ["main"] } } });
-    } else {
-      expect(byAddress).toMatchObject({ foods: ["existing", "none"], settled: [], notes: [DESCRIBE_NOTE, SETTLE_NOTE], said: null });
-    }
+    // One question over the whole recipe, and nothing else.
+    expect(byAddress).toMatchObject({ asked: behaviour.aiAvailable ? 1 : 0, calls: 0 });
+    if (behaviour.name === "a valid answer")
+      expect(byAddress).toMatchObject({ foods: ["create", "create"], settled: [0, 1], notes: [], said: { facets: { course: ["main"] } } });
+    else expect(byAddress).toMatchObject({ foods: ["existing", "none"], settled: [], notes: behaviour.aiAvailable ? [INTERPRET_NOTE] : [], said: null });
   });
 });
 
-test("a wait ended early keeps the question already answered, and an answer after it changes nothing", async () => {
+test("a wait ended early leaves the page as the rules read it, and an answer after it changes nothing", async () => {
   let late: () => void = () => {};
   const found = await new Importer({ fetchPage: serveFlat, model: recordingModel() }).import({ kind: "url", url: ADDRESS });
   const read = await readWhole(found, {
     aiAvailable: true,
     vocabulary,
     read: async () => null,
-    describe: () =>
-      new Promise((resolve) => {
-        late = () => resolve({ facets: found.recipe.facets, tags: ["Late"] });
+    interpret: (recipe) =>
+      new Promise<ReturnType<typeof reading>>((resolve) => {
+        late = () => resolve(reading(recipe, [[0, "late"]]));
       }),
-    settle: async () => [{ line: 1, food: { kind: "create", name: "chilli crisp" }, quantity: 2, quantityMax: null, unit: null, note: "" }],
-    wait: async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      return null;
-    },
+    wait: async () => null,
   });
   late();
   await new Promise((resolve) => setTimeout(resolve, 0));
-  expect(read).toMatchObject({ settled: [1], description: null, notes: [DESCRIBE_NOTE] });
+  expect(read).toMatchObject({ settled: [], description: null, interpreted: null, notes: [INTERPRET_NOTE] });
+  expect(read.rows).toHaveLength(2);
 });
 
 describe("an American page", () => {
@@ -187,25 +198,20 @@ describe("an American page", () => {
       kind: "url",
       url: ADDRESS,
     });
-  const nothing = { read: async () => null, describe: async () => null };
-
-  test("with a model, every question is asked over the page's own words, and a line it says is two is two rows of its part", async () => {
+  test("with a model, it is asked over the page's own words, and a line it says is two is two rows of its part", async () => {
     const asked: string[] = [];
     const read = await readWhole(await page(), {
-      ...nothing,
+      read: async () => null,
       aiAvailable: true,
       vocabulary,
-      describe: async (recipe) => {
+      interpret: async (recipe) => {
         asked.push(...recipe.parts[0]!.ingredients, ...recipe.parts[0]!.steps);
-        return null;
-      },
-      settle: async (lines) => {
-        asked.push(...lines.map(({ text }) => text));
-        const one = { line: 1, quantity: 1, quantityMax: null, unit: null, note: "" };
-        return [
-          { ...one, food: { kind: "create", name: "egg" } },
-          { ...one, food: { kind: "create", name: "egg yolk" } },
-        ];
+        return reading(recipe, [
+          [0, "butter"],
+          [1, "egg"],
+          [1, "egg yolk"],
+          [2, "sugar"],
+        ]);
       },
     });
     const lines = ["8 oz butter", "1 egg + 1 egg yolk", "1 cup sugar"];
@@ -216,12 +222,12 @@ describe("an American page", () => {
       [lines[1], "egg"],
       [lines[1], "egg yolk"],
     ]);
-    expect(read.settled).toEqual([1, 2]);
+    expect(read.settled).toEqual([0, 1, 2, 3]);
     expect(new Set(read.rows.map(({ key }) => key)).size).toBe(4);
   });
 
   test("with none, the rules put it in the household's terms", async () => {
-    const read = await readWhole(await page(), { ...nothing, aiAvailable: false, vocabulary, settle: async () => null });
+    const read = await readWhole(await page(), { read: async () => null, aiAvailable: false, vocabulary });
     expect(read.imported.recipe.parts[0]).toMatchObject({ ingredients: ["230 g butter", "1 egg", "1 egg yolk", "1 cup sugar"], steps: ["Bake at 177°C."] });
     expect(read.rows).toHaveLength(4);
   });

@@ -1,7 +1,7 @@
 // Posting a file to the server: one recipe file, or a whole library.
 export { checkImportLibrary, IMPORT_FIELD, importLibrary, type LibraryCheck, type LibraryReport, postImportFile } from "./client";
 // What the model says a recipe is: its facets from the lists, and the household's tags that fit.
-export { DESCRIBE_NOTE, type Description, describeJsonSchema, dishAnswerSchema, dishOf, dishRules } from "./describe";
+export { type Description, describeJsonSchema, dishAnswerSchema, dishOf, dishRules } from "./describe";
 export { ImportError } from "./errors";
 // The importer: build one with a page fetch and a model, hand it a source.
 export { Importer, type PageResponse, type Ports } from "./importer";
@@ -22,11 +22,10 @@ export type { ScrapedRecipe } from "./scraped/types";
 // How each ingredient line reads, as the model corrects the rules: its amount, its unit and its food.
 export {
   type AskedLine,
+  LINE_JSON_SCHEMA,
   LINE_RULES,
   type LineAnswer,
   lineAnswerSchema,
-  SETTLE_JSON_SCHEMA,
-  SETTLE_NOTE,
   type SettledLine,
   settleRows,
   standingLines,

@@ -69,15 +69,19 @@ export function readConfidently<U, F>(row: ReviewRow<U, F>): boolean {
   return words.every((word) => /^\p{L}[\p{L}'’-]*$/u.test(word) && !JOINERS.has(word.toLowerCase()));
 }
 
+/** Which foods the household lacks a save nobody reviews makes: those read plainly, every one the source named, or none. */
+export type NewFoods = "plain" | "named" | "none";
+
 /**
  * The row as a save nobody reviews takes it: never a new unit — a word read
  * as a unit the household lacks stays on the line, in the note — and a new
  * food only where the parser read the line confidently (`readConfidently`),
- * or, with `namedFoods`, wherever the source named the food itself (another
- * app's export). Anything else is kept as the line's own text. Pure.
+ * or, with `named`, wherever the source named the food itself (another app's
+ * export), or, with `none`, nowhere: the read is only a stand-in for a better
+ * one. Anything else is kept as the line's own text. Pure.
  */
-export function acceptUnattended<U, F>(row: ReviewRow<U, F>, namedFoods = false): ReviewRow<U, F> {
-  const proposed = row.food.kind === "none" && row.foodText !== "";
-  const food = proposed && (namedFoods || readConfidently(row)) ? { kind: "create" as const, name: row.foodText } : row.food;
+export function acceptUnattended<U, F>(row: ReviewRow<U, F>, newFoods: NewFoods = "plain"): ReviewRow<U, F> {
+  const proposed = row.food.kind === "none" && row.foodText !== "" && newFoods !== "none";
+  const food = proposed && (newFoods === "named" || readConfidently(row)) ? { kind: "create" as const, name: row.foodText } : row.food;
   return { ...row, food };
 }

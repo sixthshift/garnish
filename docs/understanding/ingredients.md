@@ -52,7 +52,7 @@ What happens to an unknown word depends on who called the parser, because a pers
 |---|---|---|
 | The editor's **Bulk add** and **Parse all** | Offered and started declined. Accepted, it is created when the recipe is saved. Declined, the line is saved as text only. | Offered and started declined. Declined, the word moves to the front of the note: `2 onions, large, diced`. |
 | An import's Check, or its editor with a model | Listed with **Add**, **Pick** and **Keep as text** ([Importing a recipe](import.md#check)). | Asked the same way. |
-| A save nobody reviews: an assistant's `import_recipe`, the whole-library import, a lesson's practice recipe | Created only if the line was read plainly, otherwise kept as text. | Never created. The word goes into the note. |
+| A save nobody reviews: an assistant's `import_recipe` with no model set up, the whole-library import, a lesson's practice recipe | Created only if the line was read plainly, otherwise kept as text. | Never created. The word goes into the note. |
 | The MCP connector's `create_recipe` and `update_recipe` | Created if it is four words or fewer, otherwise kept as text. | Never created. The word goes into the note. |
 | The MCP connector's `match_ingredients` | The assistant names the food for a line. A name the household lacks is made only when the assistant marks it as a new food. | Not asked. |
 
