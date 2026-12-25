@@ -13,7 +13,7 @@ vi.mock("../../../../src/api/rpc/timeline", local);
 vi.mock("../../../../src/api/rpc/units", local);
 vi.mock("../../../../src/api/rpc/tags", local);
 vi.mock("../../../../src/api/rpc/aisles", local);
-vi.mock("../../../../src/api/rpc/foods", local);
+vi.mock("../../../../src/api/rpc/ingredientDefinitions", local);
 
 useTempDataDir();
 

@@ -1,4 +1,4 @@
-// On a desktop an ingredient is one line — amount, unit, food, note — and what
+// On a desktop an ingredient is one line — amount, unit, definition, note — and what
 // left the line (Fixed, Text only, Move to, and on a narrow list the moves and
 // Remove) is in the row's ⋯, which these press (critique #10). A phone's row is
 // one tappable line, and its sheet holds those.
@@ -7,16 +7,24 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, test } from "vitest";
 import { IngredientsEditor } from "../../../../../src/domain/recipes/components/editor/IngredientsEditor";
-import { addIngredient, addPart, emptyDraft, foodReference, type RecipeDraft, renamePart, updateIngredient } from "../../../../../src/domain/recipes/draft";
+import {
+  addIngredient,
+  addPart,
+  definitionReference,
+  emptyDraft,
+  type RecipeDraft,
+  renamePart,
+  updateIngredient,
+} from "../../../../../src/domain/recipes/draft";
 import { atDesktop } from "../../../../helpers/layout";
 
 function tart(): RecipeDraft {
   let draft = renamePart(emptyDraft(), 0, "Pastry");
   draft = addPart(draft, "Filling");
   draft = addIngredient(draft, 0);
-  draft = updateIngredient(draft, 0, 0, { quantity: 200, food: foodReference({ name: "flour" }) });
+  draft = updateIngredient(draft, 0, 0, { quantity: 200, definition: definitionReference({ name: "flour" }) });
   draft = addIngredient(draft, 0);
-  draft = updateIngredient(draft, 0, 1, { quantity: 1, food: foodReference({ name: "butter" }), note: "cold" });
+  draft = updateIngredient(draft, 0, 1, { quantity: 1, definition: definitionReference({ name: "butter" }), note: "cold" });
   return draft;
 }
 
@@ -69,7 +77,7 @@ describe("on a desktop", () => {
     await user.click(screen.getByRole("menuitemcheckbox", { name: "Text only" }));
     expect(row(0)).toHaveAttribute("data-mode", "text");
     expect(within(row(0)).queryByRole("textbox", { name: "Ingredient 1 quantity" })).toBeNull();
-    expect(state.latest.parts[0]!.ingredients[0]).toMatchObject({ quantity: null, food: null });
+    expect(state.latest.parts[0]!.ingredients[0]).toMatchObject({ quantity: null, definition: null });
   });
 
   test("Move to names each other part and moves the row there", async () => {
@@ -78,8 +86,8 @@ describe("on a desktop", () => {
 
     await user.click(screen.getByRole("button", { name: "Ingredient 1 actions" }));
     await user.click(screen.getByRole("menuitem", { name: "Move to Filling" }));
-    expect(state.latest.parts[0]!.ingredients.map((r) => r.food?.name)).toEqual(["butter"]);
-    expect(state.latest.parts[1]!.ingredients.map((r) => r.food?.name)).toEqual(["flour"]);
+    expect(state.latest.parts[0]!.ingredients.map((r) => r.definition?.name)).toEqual(["butter"]);
+    expect(state.latest.parts[1]!.ingredients.map((r) => r.definition?.name)).toEqual(["flour"]);
   });
 
   test("the menu's moves and Remove are for a narrow list only; Fixed and Text only are always in it", async () => {
@@ -91,11 +99,11 @@ describe("on a desktop", () => {
     for (const name of [/Fixed/, "Text only"]) expect(screen.getByRole("menuitemcheckbox", { name }).className).not.toContain("hidden");
     expect(screen.getByRole("menuitem", { name: "Move up" })).toBeDisabled();
     await user.click(screen.getByRole("menuitem", { name: "Move down" }));
-    expect(state.latest.parts[0]!.ingredients.map((r) => r.food?.name)).toEqual(["butter", "flour"]);
+    expect(state.latest.parts[0]!.ingredients.map((r) => r.definition?.name)).toEqual(["butter", "flour"]);
 
     await user.click(screen.getByRole("button", { name: "Ingredient 2 actions" }));
     await user.click(screen.getByRole("menuitem", { name: "Remove" }));
-    expect(state.latest.parts[0]!.ingredients.map((r) => r.food?.name)).toEqual(["butter"]);
+    expect(state.latest.parts[0]!.ingredients.map((r) => r.definition?.name)).toEqual(["butter"]);
   });
 
   test("Enter on the last row's note adds a row", async () => {

@@ -9,8 +9,8 @@ export const NOW = new Date("2026-12-22T02:00:00.000Z");
 const uuid = (prefix: string, n: number) => `${prefix}-9999-4999-8999-${String(n).padStart(12, "0")}`;
 let made = 0;
 
-/** A food by name; the same name is the same food. */
-export function food(name: string, extra: Record<string, unknown> = {}) {
+/** A definition by name; the same name is the same definition. */
+export function definition(name: string, extra: Record<string, unknown> = {}) {
   const id = `f00d0000-0000-4000-8000-${[...name]
     .reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 1e9, 7)
     .toString()

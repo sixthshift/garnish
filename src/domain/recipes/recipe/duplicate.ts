@@ -41,12 +41,12 @@ export function duplicateInput(recipe: Recipe, newId: () => string = randomUuid)
     notes: recipe.notes.map(({ title, text }) => ({ title, text })),
     parts: recipe.parts.map((part) => ({
       name: part.name,
-      ingredients: part.ingredients.map(({ id, quantity, quantityMax, unit, food, note, originalText, fixed, alternatives }) => ({
+      ingredients: part.ingredients.map(({ id, quantity, quantityMax, unit, definition, note, originalText, fixed, alternatives }) => ({
         id: rowIds.get(id),
         quantity,
         quantityMax,
         unit,
-        food,
+        definition,
         note,
         originalText,
         fixed,

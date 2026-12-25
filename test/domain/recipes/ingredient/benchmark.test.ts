@@ -4,25 +4,29 @@
 // until the fix that mends it takes the mark off, so every change to the
 // parser shows in this file as lines moving from one side to the other.
 import { describe, expect, test } from "vitest";
-import { correctedStarterFoods } from "../../../../src/db/seed/foodPlurals";
+import { correctedStarterDefinitions } from "../../../../src/db/seed/definitionPlurals";
 import { DEFAULT_UNITS } from "../../../../src/db/seed/units";
 import { parseIngredient } from "../../../../src/domain/recipes/ingredient";
 import { BENCHMARK, type BenchmarkLine } from "../../../fixtures/ingredients/benchmark";
 
 const units = DEFAULT_UNITS.map((unit) => ({ name: unit.name, pluralName: unit.pluralName ?? null, abbreviation: unit.abbreviation ?? "" }));
-const foods = correctedStarterFoods().map((food) => ({ name: food.name, pluralName: food.plural ?? null, aliases: [...(food.aliases ?? [])] }));
+const definitions = correctedStarterDefinitions().map((definition) => ({
+  name: definition.name,
+  pluralName: definition.plural ?? null,
+  aliases: [...(definition.aliases ?? [])],
+}));
 
 /** The three labelled slots as the parser reads them, in the fixture's terms. */
 function read(entry: BenchmarkLine) {
-  const parsed = parseIngredient(entry.line, { units, foods });
+  const parsed = parseIngredient(entry.line, { units, definitions });
   const quantity = parsed.quantity === null ? null : Math.round(parsed.quantity * 1000) / 1000;
-  return { quantity, unit: parsed.unit?.name ?? null, food: parsed.food?.name ?? null };
+  return { quantity, unit: parsed.unit?.name ?? null, definition: parsed.definition?.name ?? null };
 }
 
 const want = (entry: BenchmarkLine) => ({
   quantity: entry.quantity === null ? null : Math.round(entry.quantity * 1000) / 1000,
   unit: entry.unit,
-  food: entry.food,
+  definition: entry.definition,
 });
 
 describe("lines the parser reads right", () => {

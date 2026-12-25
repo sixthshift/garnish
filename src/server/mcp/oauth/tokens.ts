@@ -16,7 +16,7 @@ export type Scope = (typeof SCOPES)[number];
 
 /** What each scope lets a client do, as the consent page says it. */
 export const SCOPE_LABELS: Record<Scope, string> = {
-  read: "Read recipes, foods, the shopping list and the meal plan",
+  read: "Read recipes, ingredients, the shopping list and the meal plan",
   write: "Add and change recipes, the shopping list and the meal plan",
   delete: "Delete recipes, and remove lines from the shopping list and the meal plan",
 };

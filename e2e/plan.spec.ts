@@ -40,7 +40,7 @@ test("a planned week becomes a shopping list sorted into aisles", async ({ page,
   await expect(trolley.getByRole("checkbox", { name: "1 onion" })).toBeChecked();
 });
 
-test("the list shows each planned dish its own share of a food they share, and one tick is for both", async ({ page, open }) => {
+test("the list shows each planned dish its own share of an ingredient they share, and one tick is for both", async ({ page, open }) => {
   const dal = unique("Meal Dal");
   const soup = unique("Meal Soup");
   await createRecipe(page, open, { name: dal, servings: 4, ingredients: ["200 g red lentils", "1 onion"], steps: ["Simmer."] });
@@ -85,13 +85,13 @@ test("the list shows each planned dish its own share of a food they share, and o
   await expect(ofSoup.card.getByTestId("shopping-row")).toHaveCount(2);
   await expect(ofSoup.card.getByTestId("shopping-row").filter({ hasText: "Red lentils" })).toContainText("100 g");
 
-  // Ticking the shared food ticks it for both.
+  // Ticking the shared definition ticks it for both.
   await ofSoup.card.getByRole("checkbox", { name: /red lentils/ }).click();
   await expect(ofSoup.head).toContainText("1 to buy");
   await expect(ofDal.head).toContainText("1 to buy");
 });
 
-test("a line is rounded up to the sizes its food is sold in, and its dish links back to the recipe", async ({ page, open }) => {
+test("a line is rounded up to the sizes its ingredient is sold in, and its dish links back to the recipe", async ({ page, open }) => {
   const name = unique("Pack Bake");
   // Butter comes in 250 g and 500 g from the starter sizes.
   await createRecipe(page, open, { name, servings: 4, ingredients: ["150 g butter", "300 g red lentils"], steps: ["Bake."] });

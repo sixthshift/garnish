@@ -131,7 +131,7 @@ test("deleting a planned recipe leaves the day's entry behind", async () => {
 
 // --- addPlanWeekToShopping (M33.3) --------------------------------------------
 
-const foodRef = (id: string, name: string, over: Record<string, unknown> = {}) => ({
+const definitionRef = (id: string, name: string, over: Record<string, unknown> = {}) => ({
   id,
   name,
   pluralName: null,
@@ -152,8 +152,8 @@ test("addPlanWeekToShopping adds a week's two recipes, each stamped with its day
       {
         name: "",
         ingredients: [
-          { quantity: 200, food: foodRef("11111111-1111-4111-8111-111111111111", "flour") },
-          { quantity: 1, food: foodRef("22222222-2222-4222-8222-222222222222", "garlic", { checkIn: "never", lastGotAt: null }) },
+          { quantity: 200, definition: definitionRef("11111111-1111-4111-8111-111111111111", "flour") },
+          { quantity: 1, definition: definitionRef("22222222-2222-4222-8222-222222222222", "garlic", { checkIn: "never", lastGotAt: null }) },
         ],
         steps: [],
       },
@@ -163,7 +163,7 @@ test("addPlanWeekToShopping adds a week's two recipes, each stamped with its day
   const soup = await callServerFn(createRecipe, {
     name: "Soup",
     recipeServings: 4,
-    parts: [{ name: "Broth", ingredients: [{ quantity: 500, food: foodRef("33333333-3333-4333-8333-333333333333", "butter") }], steps: [] }],
+    parts: [{ name: "Broth", ingredients: [{ quantity: 500, definition: definitionRef("33333333-3333-4333-8333-333333333333", "butter") }], steps: [] }],
   } as RecipeInput);
 
   await callServerFn(addPlanEntry, { date: MONDAY, recipeId: tart.id, text: tart.name }); // the recipe's own servings
@@ -175,9 +175,9 @@ test("addPlanWeekToShopping adds a week's two recipes, each stamped with its day
 
   const list = await callServerFn(listShoppingItems);
   expect(list).toHaveLength(3);
-  expect(list.find((item) => item.food?.name === "garlic")).toMatchObject({ ticked: true }); // on hand: listed, ticked off
+  expect(list.find((item) => item.definition?.name === "garlic")).toMatchObject({ ticked: true }); // on hand: listed, ticked off
 
-  const flourLine = list.find((item) => item.food?.name === "flour");
+  const flourLine = list.find((item) => item.definition?.name === "flour");
   expect(flourLine).toMatchObject({ quantity: 200 });
   expect(flourLine!.sources[0]).toMatchObject({
     recipeId: tart.id,
@@ -186,7 +186,7 @@ test("addPlanWeekToShopping adds a week's two recipes, each stamped with its day
     servings: 4,
   });
 
-  const butterLine = list.find((item) => item.food?.name === "butter");
+  const butterLine = list.find((item) => item.definition?.name === "butter");
   expect(butterLine).toMatchObject({ quantity: 1000 }); // 500 at 4 servings, scaled to the entry's 8
   expect(butterLine!.sources[0]).toMatchObject({
     recipeId: soup.id,
@@ -194,14 +194,14 @@ test("addPlanWeekToShopping adds a week's two recipes, each stamped with its day
     partName: dayLabel(TUESDAY),
     servings: 8,
   });
-  expect(list.find((item) => item.food === null)).toBeUndefined();
+  expect(list.find((item) => item.definition === null)).toBeUndefined();
 });
 
 test("addPlanWeekToShopping merges the same recipe planned twice into one line", async () => {
   const tart = await callServerFn(createRecipe, {
     name: "Lemon tart",
     recipeServings: 4,
-    parts: [{ name: "", ingredients: [{ quantity: 200, food: foodRef("11111111-1111-4111-8111-111111111111", "flour") }], steps: [] }],
+    parts: [{ name: "", ingredients: [{ quantity: 200, definition: definitionRef("11111111-1111-4111-8111-111111111111", "flour") }], steps: [] }],
   } as RecipeInput);
 
   await callServerFn(addPlanEntry, { date: MONDAY, recipeId: tart.id, text: tart.name });
@@ -220,7 +220,7 @@ test("addPlanWeekToShopping twice adds each meal once; a meal planned since is a
   const tart = await callServerFn(createRecipe, {
     name: "Lemon tart",
     recipeServings: 4,
-    parts: [{ name: "", ingredients: [{ quantity: 200, food: foodRef("11111111-1111-4111-8111-111111111111", "flour") }], steps: [] }],
+    parts: [{ name: "", ingredients: [{ quantity: 200, definition: definitionRef("11111111-1111-4111-8111-111111111111", "flour") }], steps: [] }],
   } as RecipeInput);
   await callServerFn(addPlanEntry, { date: MONDAY, recipeId: tart.id, text: tart.name });
 
@@ -243,7 +243,9 @@ test("addPlanWeekToShopping adds a sub-recipe's own ingredients at the servings 
     recipeServings: 4,
     recipeYieldQuantity: 1000,
     yieldUnit: gram,
-    parts: [{ name: "", ingredients: [{ quantity: 500, unit: gram, food: foodRef("44444444-4444-4444-8444-444444444444", "beef mince") }], steps: [] }],
+    parts: [
+      { name: "", ingredients: [{ quantity: 500, unit: gram, definition: definitionRef("44444444-4444-4444-8444-444444444444", "beef mince") }], steps: [] },
+    ],
   } as unknown as RecipeInput);
   const lasagne = await callServerFn(createRecipe, {
     name: "Lasagne",
@@ -252,8 +254,8 @@ test("addPlanWeekToShopping adds a sub-recipe's own ingredients at the servings 
       {
         name: "",
         ingredients: [
-          { quantity: 750, unit: gram, food: foodRef("55555555-5555-4555-8555-555555555555", "ragù", { recipeId: ragu.id }) },
-          { quantity: 250, unit: gram, food: foodRef("66666666-6666-4666-8666-666666666666", "lasagne sheet") },
+          { quantity: 750, unit: gram, definition: definitionRef("55555555-5555-4555-8555-555555555555", "ragù", { recipeId: ragu.id }) },
+          { quantity: 250, unit: gram, definition: definitionRef("66666666-6666-4666-8666-666666666666", "lasagne sheet") },
         ],
         steps: [],
       },
@@ -265,7 +267,7 @@ test("addPlanWeekToShopping adds a sub-recipe's own ingredients at the servings 
 
   const list = await callServerFn(listShoppingItems);
   // 750 g of a ragù that makes 1000 g: three quarters of it, so 375 g of its 500 g mince, and no "750 g ragù" line.
-  expect(list.map((item) => [item.food?.name, item.quantity])).toEqual([
+  expect(list.map((item) => [item.definition?.name, item.quantity])).toEqual([
     ["beef mince", 375],
     ["lasagne sheet", 250],
   ]);

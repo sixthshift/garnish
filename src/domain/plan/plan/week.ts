@@ -27,7 +27,7 @@ export function groupByDay(monday: string, entries: readonly PlanEntry[]): PlanD
 // day as a date, which the list's meals group and order by. A text entry
 // ("Dinner at Mum's", "Leftovers") is not something to buy, and adds nothing.
 //
-// A row whose food is made by another recipe (a sub-recipe) adds that
+// A row whose definition is made by another recipe (a sub-recipe) adds that
 // recipe's ingredients instead, at the servings its amount asks for, as the
 // sheet's "Add ragù's ingredients instead" does: a week is shopped to cook
 // it, and "750 g ragù" is not on a shelf. Where the amount cannot be related

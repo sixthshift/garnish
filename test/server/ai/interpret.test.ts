@@ -10,10 +10,10 @@ import { interpretJsonSchema, parseInterpretAnswer, rowsOf } from "../../../src/
 import { fakeAi } from "../../helpers/ai";
 import { answeredAction as act, answeredPart, finding } from "../../helpers/restyle";
 
-const food = (name: string) => ({ id: name, name, pluralName: null, aliases: [] as string[] });
+const definition = (name: string) => ({ id: name, name, pluralName: null, aliases: [] as string[] });
 const HOUSE = {
   units: DEFAULT_UNITS.map((unit) => ({ ...unit, id: unit.name })),
-  foods: ["butter", "salt", "cabbage", "egg", "egg yolk"].map(food),
+  definitions: ["butter", "salt", "cabbage", "egg", "egg yolk"].map(definition),
   tags: ["Quick"],
 } as unknown as Parameters<typeof interpret>[1];
 
@@ -103,7 +103,9 @@ describe("interpret", () => {
     for (const said of ["#1 8 oz butter", "#2 1/4 cup salt plus 1 tbsp for the slaw", "1. Melt the butter at 350F.", "egg yolk", "tablespoon", "Quick"])
       expect(prompt).toContain(said);
 
-    expect(rows.map(({ quantity, unit, food }) => [quantity, unit.kind === "existing" && unit.row.name, food.kind === "existing" && food.row.name])).toEqual([
+    expect(
+      rows.map(({ quantity, unit, definition }) => [quantity, unit.kind === "existing" && unit.row.name, definition.kind === "existing" && definition.row.name])
+    ).toEqual([
       [8, "ounce", "butter"],
       [0.25, "cup", "salt"],
       [1, "tablespoon", "salt"],
@@ -188,7 +190,7 @@ describe("rowsOf", () => {
 
   test("an entry that does not stand leaves its line as the rules read it, and the form still finds it", () => {
     const { rows, form } = read({ ingredients: [entry(1, 1, 8, "ounce", "truffle"), ...INGREDIENTS.slice(1)] });
-    expect(rows[0]!.food).toMatchObject({ kind: "existing", row: { name: "butter" } });
+    expect(rows[0]!.definition).toMatchObject({ kind: "existing", row: { name: "butter" } });
     expect(form.parts[0]!.ingredients[0]!.line).toBe(1);
   });
 

@@ -19,17 +19,17 @@ function Harness() {
   return (
     <FilterBar
       allTags={library}
-      allFoods={[]}
+      allDefinitions={[]}
       tags={tags}
       match="any"
-      foods={[]}
+      definitions={[]}
       favourite={false}
       facets={noFacets()}
       facetCounts={[]}
       onFacetsChange={() => undefined}
       onTagsChange={setTags}
       onMatchChange={() => {}}
-      onFoodsChange={() => {}}
+      onDefinitionsChange={() => {}}
       onFavouriteChange={() => {}}
     />
   );

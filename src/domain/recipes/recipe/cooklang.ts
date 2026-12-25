@@ -1,8 +1,8 @@
 import { stepLines } from "../form";
-import type { Food, Unit } from "../reference";
+import type { IngredientDefinition, Unit } from "../reference";
 import { durationsIn } from "./durations";
 import type { Ingredient, Part, Recipe, Step } from "./recipe";
-import { foodNames } from "./stepIngredients";
+import { definitionNames } from "./stepIngredients";
 
 /** Letters and digits: anything else counts as a word boundary. Mirrors stepIngredients.ts's own. */
 const WORD = /[\p{L}\p{N}]/u;
@@ -20,10 +20,10 @@ function anyConsumed(consumed: boolean[], from: number, to: number): boolean {
   return false;
 }
 
-/** The first free, word-bounded span naming `food` in `text` (case-insensitive), or null. Longest name first. */
-function findFoodSpan(text: string, food: Food, consumed: boolean[]): { start: number; end: number } | null {
+/** The first free, word-bounded span naming `definition` in `text` (case-insensitive), or null. Longest name first. */
+function findDefinitionSpan(text: string, definition: IngredientDefinition, consumed: boolean[]): { start: number; end: number } | null {
   const haystack = text.toLowerCase();
-  const names = foodNames(food).sort((a, b) => b.length - a.length);
+  const names = definitionNames(definition).sort((a, b) => b.length - a.length);
   for (const name of names) {
     let from = 0;
     while (from <= haystack.length - name.length) {
@@ -45,7 +45,7 @@ function cooklangQuantity(quantity: number | null): string {
   return Number(quantity.toFixed(2)).toString();
 }
 
-/** A unit for Cooklang: the abbreviation when the food would show one, else the singular name. "" for none. */
+/** A unit for Cooklang: the abbreviation when the definition would show one, else the singular name. "" for none. */
 function cooklangUnit(unit: Unit | null): string {
   if (unit === null) return "";
   if (unit.useAbbreviation && unit.abbreviation.trim() !== "") return unit.abbreviation;
@@ -67,8 +67,8 @@ function amountBody(ingredient: Pick<Ingredient, "quantity" | "quantityMax" | "u
   return `{${inside}}`;
 }
 
-/** `@food{quantity%unit}` for a linked ingredient row. Braces are added even when empty for a multi-word name. */
-function foodReference(ingredient: Ingredient, name: string = ingredient.food!.name.trim()): string {
+/** `@name{quantity%unit}` for a linked ingredient row. Braces are added even when empty for a multi-word name. */
+function definitionReference(ingredient: Ingredient, name: string = ingredient.definition!.name.trim()): string {
   const body = amountBody(ingredient);
   const multiWord = /\s/.test(name);
   if (body === "") return multiWord ? `@${name}{}` : `@${name}`;
@@ -94,9 +94,9 @@ export function cooklangStepText(step: Pick<Step, "text" | "ingredientIds">, ing
 
   for (const id of step.ingredientIds) {
     const ingredient = ingredients.get(id);
-    if (!ingredient || ingredient.food === null) continue;
-    const reference = foodReference(ingredient);
-    const span = findFoodSpan(text, ingredient.food, consumed);
+    if (!ingredient || ingredient.definition === null) continue;
+    const reference = definitionReference(ingredient);
+    const span = findDefinitionSpan(text, ingredient.definition, consumed);
     if (span) {
       spans.push({ ...span, replacement: reference });
       markConsumed(consumed, span.start, span.end);
@@ -171,15 +171,15 @@ function cooklangStep(step: Step, ingredients: ReadonlyMap<string, Ingredient>):
 
 /**
  * The rows of `part` no step brings in as an `@` reference (linked by none,
- * or with no food to name), as references on a line of their own, so the
+ * or with no definition to name), as references on a line of their own, so the
  * file's ingredient list still has every row. "" when there are none.
  */
 function unreferencedLine(part: Part, linked: ReadonlySet<string>): string {
   return part.ingredients
-    .filter((ingredient) => !linked.has(ingredient.id) || ingredient.food === null)
+    .filter((ingredient) => !linked.has(ingredient.id) || ingredient.definition === null)
     .map((ingredient) => {
-      const name = cooklangName(ingredient.food?.name ?? (ingredient.originalText || ingredient.note));
-      return name === "" ? "" : foodReference(ingredient, name);
+      const name = cooklangName(ingredient.definition?.name ?? (ingredient.originalText || ingredient.note));
+      return name === "" ? "" : definitionReference(ingredient, name);
     })
     .filter((reference) => reference !== "")
     .join(" ");

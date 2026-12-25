@@ -6,13 +6,13 @@ import { Modal } from "./Modal";
 export type UsageConfirmDialogProps = {
   /** What is being deleted, e.g. "butter". */
   name: string;
-  /** Singular kind, e.g. "food", "unit", "tag". */
+  /** Singular kind, e.g. "definition", "unit", "tag". */
   itemName: string;
-  /** How many rows are going; above one, the sentence says "these foods" and the button repeats `name` ("Delete 763 foods"). Default 1. */
+  /** How many rows are going; above one, the sentence says "these definitions" and the button repeats `name` ("Delete 763 definitions"). Default 1. */
   count?: number;
-  /** What deleting does to those recipes, e.g. "they will keep the ingredient without a food." */
+  /** What deleting does to those recipes, e.g. "they will keep the ingredient without a definition." */
   effect: string;
-  /** The affected recipes, from the repository's `usingFood`/`usingUnit`/`usingTag`. */
+  /** The affected recipes, from the repository's `usingDefinition`/`usingUnit`/`usingTag`. */
   recipes: readonly RecipeSummary[];
   busy?: boolean;
   onCancel: () => void;
@@ -62,8 +62,8 @@ export const usageListLimit = 10;
 
 /**
  * The sentence above the list: how many recipes lose these rows, and what
- * happens to them. `deleting` is how many rows go ("this food", "these
- * foods"). Pure.
+ * happens to them. `deleting` is how many rows go ("this definition", "these
+ * definitions"). Pure.
  */
 export function usageSummary(count: number, itemName: string, effect: string, deleting = 1): string {
   const rows = deleting > 1 ? `these ${itemName}s` : `this ${itemName}`;

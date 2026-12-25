@@ -97,7 +97,7 @@ export function UnitEditSheetContent({ unit, units = [], onSave, onCancel, busy 
           </FormField>
           <Checkbox label="Use abbreviation" checked={useAbbreviation} disabled={busy} onCheckedChange={setUseAbbreviation} />
           <Checkbox label="Fractions" checked={fraction} disabled={busy} onCheckedChange={setFraction} />
-          <Checkbox label="Portion, food stays singular" checked={portion} disabled={busy} onCheckedChange={setPortion} />
+          <Checkbox label="Portion, ingredient stays singular" checked={portion} disabled={busy} onCheckedChange={setPortion} />
           <FormField
             label="Standard"
             description={`What one ${name.trim() || unit.name} is in another unit, so the shopping list can add and convert them: 1 kilogram is 1000 gram.`}

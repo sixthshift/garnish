@@ -6,7 +6,7 @@
 // stub says so and still reaches the editor, and `sourceUrl` is filled.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import type { Food as FoodRow } from "../../../../../src/db/models/food/repo";
+import type { IngredientDefinition as IngredientDefinitionRow } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { SourceChooser } from "../../../../../src/domain/recipes/components/new/SourceChooser";
 import { UrlSource } from "../../../../../src/domain/recipes/components/new/UrlSource";
 import { draftFromScraped, isTextOnly } from "../../../../../src/domain/recipes/draft";
@@ -27,7 +27,7 @@ const gram: Unit = {
   standardUnitId: null,
 };
 const units = [gram];
-const flour: FoodRow = {
+const flour: IngredientDefinitionRow = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "flour",
   pluralName: null,
@@ -39,7 +39,7 @@ const flour: FoodRow = {
   image: null,
   conversions: [],
 };
-const foods = [flour];
+const definitions = [flour];
 
 const SOURCE = "https://example.test/anzac-biscuits";
 
@@ -134,8 +134,8 @@ describe("draftFromScraped", () => {
     draftFromScraped({
       scraped: recipe,
       sourceUrl: SOURCE,
-      commits: reviewRows(review.ingredientLines(recipe), { units, foods }).map(rowCommit),
-      createdFoods: new Map(),
+      commits: reviewRows(review.ingredientLines(recipe), { units, definitions }).map(rowCommit),
+      createdDefinitions: new Map(),
       createdUnits: new Map(),
     });
 
@@ -186,7 +186,7 @@ describe("draftFromScraped", () => {
 
   test("a matched line is structured and an unapproved one stays text", () => {
     const [matched, declined] = build().parts[0]!.ingredients;
-    expect(matched!.food?.name).toBe("flour");
+    expect(matched!.definition?.name).toBe("flour");
     expect(matched!.quantity).toBe(200);
     expect(matched!.unit?.name).toBe("gram");
     expect(isTextOnly(declined!)).toBe(true);
@@ -210,7 +210,7 @@ describe("draftFromScraped", () => {
     };
     const draft = build(withFlourStep);
     const [matched] = draft.parts[0]!.ingredients;
-    expect(matched!.food?.name).toBe("flour");
+    expect(matched!.definition?.name).toBe("flour");
     expect(draft.parts[0]!.steps[0]!.ingredientIds).toEqual([]);
     expect(draft.parts[0]!.steps[1]!.ingredientIds).toEqual([matched!.id]);
   });
@@ -221,7 +221,7 @@ describe("draftFromScraped", () => {
       scraped,
       sourceUrl: SOURCE,
       commits: [],
-      createdFoods: new Map(),
+      createdDefinitions: new Map(),
       createdUnits: new Map(),
       knownTags: [baking],
     });

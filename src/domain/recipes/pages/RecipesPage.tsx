@@ -21,7 +21,7 @@ const route = getRouteApi("/recipes/");
  * write the same search params.
  */
 export function RecipesPage() {
-  const { recipes: found, tags, foods, shelves, facetCounts } = route.useLoaderData();
+  const { recipes: found, tags, definitions, shelves, facetCounts } = route.useLoaderData();
   const search = route.useSearch();
   const facets = facetsFromSearch(search);
   const {
@@ -29,7 +29,7 @@ export function RecipesPage() {
     tag,
     tags: tagsParam,
     match = "any",
-    foods: foodsParam = [],
+    ingredients: definitionsParam = [],
     favourite = false,
     shelf: shelfParam,
     sort: sortParam,
@@ -40,7 +40,7 @@ export function RecipesPage() {
   const selected = selectedTags(tag, tagsParam);
   // An old link's Rotation or Weekend has been sent on to the week facet before the page draws (recipesIndex's beforeLoad).
   const shelf = shelfParam === "try" ? shelfParam : undefined;
-  const filtered = Boolean(q || selected.length > 0 || foodsParam.length > 0 || favourite || shelf || facetFilterCount(facets) > 0);
+  const filtered = Boolean(q || selected.length > 0 || definitionsParam.length > 0 || favourite || shelf || facetFilterCount(facets) > 0);
   const desktop = useLayout() === "desktop";
   const { key: sort, dir } = resolveSort(sortParam, dirParam);
   // Each card's tags, most used first, so its few are the household's main shelves.
@@ -57,25 +57,25 @@ export function RecipesPage() {
 
   const filterBar: FilterBarProps = {
     allTags: tags,
-    allFoods: foods,
+    allDefinitions: definitions,
     tags: selected,
     match,
-    foods: foodsParam,
+    definitions: definitionsParam,
     favourite,
     facets,
     facetCounts,
     onFacetsChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, ...facetSearch(next) }) }),
     onTagsChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, tag: undefined, tags: arrayParam(next) }) }),
     onMatchChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, match: next === "any" ? undefined : next }) }),
-    onFoodsChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, foods: arrayParam(next) }) }),
+    onDefinitionsChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, ingredients: arrayParam(next) }) }),
     onFavouriteChange: (next) => void navigate({ replace: true, search: (prev) => ({ ...prev, favourite: next ? true : undefined }) }),
   };
   const onClearFilters = () =>
     void navigate({
       replace: true,
-      search: (prev) => ({ ...prev, ...noFacetSearch(), tag: undefined, tags: undefined, foods: undefined, favourite: undefined, shelf: undefined }),
+      search: (prev) => ({ ...prev, ...noFacetSearch(), tag: undefined, tags: undefined, ingredients: undefined, favourite: undefined, shelf: undefined }),
     });
-  const filterCount = activeFilterCount(selected, foodsParam, favourite, facets);
+  const filterCount = activeFilterCount(selected, definitionsParam, favourite, facets);
 
   const onDice = () => {
     const pick = pickRandom(recipes);
@@ -120,7 +120,7 @@ export function RecipesPage() {
       filtered={filtered}
       filters={filterBar}
       // Favourites has its own chip on a phone, so the button counts what only the sheet shows.
-      filterCount={activeFilterCount(selected, foodsParam, false, facets)}
+      filterCount={activeFilterCount(selected, definitionsParam, false, facets)}
       onClearFilters={onClearFilters}
       shelf={shelf}
       onShelfChange={onShelfChange}

@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import foods from "../../db/models/food/repo";
+import definitions from "../../db/models/ingredientDefinition/repo";
 import tags from "../../db/models/tag/repo";
 import units from "../../db/models/unit/repo";
 import { ImportError, type ImportedRecipe, normaliseScraped, ReadRecipeSchema } from "../../domain/recipes/import";
-import type { FoodRow, Unit } from "../../domain/recipes/reference";
+import type { IngredientDefinitionRow, Unit } from "../../domain/recipes/reference";
 import { whileWanted } from "../../server/ai/client";
 import { type Interpreted, interpret } from "../../server/ai/interpret";
 import serverAi from "../../server/ai/provider";
@@ -97,9 +97,9 @@ export const InterpretImportInput = z.object({ recipe: ReadRecipeSchema });
  */
 export const interpretImport = createServerFn({ method: "POST" })
   .validator(InterpretImportInput)
-  .handler(async ({ data }): Promise<Interpreted<Unit, FoodRow>> => {
+  .handler(async ({ data }): Promise<Interpreted<Unit, IngredientDefinitionRow>> => {
     const recipe = normaliseScraped(data.recipe);
-    const household = { units: units.list(), foods: foods.list() as FoodRow[], tags: tags.list().map((tag) => tag.name) };
+    const household = { units: units.list(), definitions: definitions.list() as IngredientDefinitionRow[], tags: tags.list().map((tag) => tag.name) };
     const result = await interpret(recipe, household, { ai: whileWanted(serverAi, callerGone()) });
     const flagged = refusedCheckReport(recipe.name, serverAi.model("import"), result.form);
     if (flagged) diagnostics.record(flagged);

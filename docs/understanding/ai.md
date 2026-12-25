@@ -16,7 +16,7 @@ Garlic butter mushrooms, serving two:
 
 ### Importing it
 
-If it came from a page with hidden recipe data, Garnish already has its words, and the model is asked for the whole recipe in the household's format. It gives each ingredient as an amount, a unit and a food: 400 g of mushrooms, sliced. Garnish keeps a food or a unit only if the household has it, or for a new food if the line itself names it. It says what the dish is, perhaps course *side*, diet *vegetarian*, method *stovetop*. Garnish keeps only values from its fixed lists, and only those of the household's own tags for which the model quoted words that the recipe really contains. And it sorts the method as a restyle does, below. Then the whole result is read back against the author's recipe. If the recipe was pasted as plain prose, the model first reads it out of the text, with nothing to compare against. [Importing a recipe](import.md) has the whole story.
+If it came from a page with hidden recipe data, Garnish already has its words, and the model is asked for the whole recipe in the household's format. It gives each line as an amount, a unit and an ingredient: 400 g of mushrooms, sliced. Garnish keeps an ingredient or a unit only if the household has it, or for a new ingredient if the line itself names it. It says what the dish is, perhaps course *side*, diet *vegetarian*, method *stovetop*. Garnish keeps only values from its fixed lists, and only those of the household's own tags for which the model quoted words that the recipe really contains. And it sorts the method as a restyle does, below. Then the whole result is read back against the author's recipe. If the recipe was pasted as plain prose, the model first reads it out of the text, with nothing to compare against. [Importing a recipe](import.md) has the whole story.
 
 ### Restyling it
 
@@ -36,7 +36,7 @@ A model is asked to answer in a fixed format: JSON, a plain text layout for data
 
 | Use | Checked against | If it fails | Then |
 |---|---|---|---|
-| Reading an ingredient line | The line it copied; the household's foods and units; for a new food or a note, the line's own words; and the author's line, by the second question | An answer that isn't about that line is dropped, and the line stays as the rules read it; one the second question objects to is sent back | A person reviews it, or the connector saves it |
+| Reading an ingredient line | The line it copied; the household's ingredients and units; for a new ingredient or a note, the line's own words; and the author's line, by the second question | An answer that isn't about that line is dropped, and the line stays as the rules read it; one the second question objects to is sent back | A person reviews it, or the connector saves it |
 | Reading pasted prose, or a page with no recipe data | Nothing but the format | — | A person reviews it, or the connector saves it |
 | Saying what the dish is | Each layer's fixed list; the household's tags; a quote from the recipe for each tag | That value or tag is dropped | A person reviews it, or the connector saves it |
 | Restyling | The author's recipe, by a second question to the model |  Sent back up to three times, then shown with the findings marked | A person chooses on Review or the Style page, or, through the connector, a form that passes is saved and one that fails is not |
@@ -44,7 +44,7 @@ A model is asked to answer in a fixed format: JSON, a plain text layout for data
 
 So the rule is: Garnish checks every answer, a person reviews it on the screens, and the connector saves it unreviewed if it passes.
 
-Three things the connector saves have weaker checks than the rest. An import's facets and tags pass the checks in the table: each value is on its layer's list, and each tag is one the household has, backed by a quote the recipe contains. Nothing checks that they're right, so a vegetarian label on a dish with fish sauce would be saved. A line's food is checked by the second question, but if that still objects after three corrections, the ingredients are saved and only the method is held back. And the model's reading of a page that had no recipe data has only the format check, because there is nothing to compare it with.
+Three things the connector saves have weaker checks than the rest. An import's facets and tags pass the checks in the table: each value is on its layer's list, and each tag is one the household has, backed by a quote the recipe contains. Nothing checks that they're right, so a vegetarian label on a dish with fish sauce would be saved. A line's ingredient is checked by the second question, but if that still objects after three corrections, the ingredients are saved and only the method is held back. And the model's reading of a page that had no recipe data has only the format check, because there is nothing to compare it with.
 
 The second reading is the safety net for a method nobody looks at. There is one for a recipe an assistant imports or creates, and again when an assistant changes a step's words in a recipe already in the house style. A form it finds something in isn't saved, nor one the model couldn't read back, and the recipe stays as it was. One that passes is saved with the first version kept for the Style page's **Restore original steps**.
 
@@ -71,16 +71,16 @@ Each time a screen that could offer a model-backed action opens, it asks the ser
 
 ## What leaves the server?
 
-Every question is text: words go out, and a structured answer comes back. Garnish never sends a picture, a page's code or the page's address. The only address that can travel is the picture's, as text on a page with no recipe data that the model is asked to read. Each question carries only the recipe in hand and, where the question needs them, the household's tag names or food names.
+Every question is text: words go out, and a structured answer comes back. Garnish never sends a picture, a page's code or the page's address. The only address that can travel is the picture's, as text on a page with no recipe data that the model is asked to read. Each question carries only the recipe in hand and, where the question needs them, the household's tag names or ingredient names.
 
 ### An import, step by step
 
-Suppose someone imports a char siu recipe from a food blog, with a model set up.
+Suppose someone imports a char siu recipe from an ingredient blog, with a model set up.
 
 | Step | What happens | Sent to the model |
 |---|---|---|
 | 1. Getting the page | Garnish fetches the page and reads the recipe out of it with its own rules. | Nothing |
-| 2. Reading it whole | The model gives the recipe back in the household's format. Pressing **Skip** or **Back**, or closing the page, stops it. | The recipe as read (name, description, times, every line and step), the page's own labels as a hint, and the names of all the household's units, foods and tags. |
+| 2. Reading it whole | The model gives the recipe back in the household's format. Pressing **Skip** or **Back**, or closing the page, stops it. | The recipe as read (name, description, times, every line and step), the page's own labels as a hint, and the names of all the household's units, ingredients and tags. |
 | 3. Reading it back | A fresh question compares the result with the author's words. If it finds something, step 2 is asked again with what was found. | Both versions. |
 | 4. Review | A person looks over what was decided and the finished recipe, and may edit it. | Nothing, unless a line or a step was changed: then the recipe's lines and steps, to put the method in the house style again. |
 | 5. Save | The recipe and its picture are stored. | Nothing |

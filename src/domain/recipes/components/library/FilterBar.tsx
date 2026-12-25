@@ -4,9 +4,9 @@ import { Switch } from "@sixthshift/design-system/switch";
 import { ToggleGroup } from "@sixthshift/design-system/toggle-group";
 import { useState } from "react";
 import { FACET_LAYERS, type Facets, facetLabel, LAYER_NAMES, type TagMatch } from "../../recipe";
-import type { FoodSummary, TagUsage } from "../../reference";
+import type { IngredientDefinitionSummary, TagUsage } from "../../reference";
 import { countOf, type FacetCount, offeredValues } from "../facets/facetSearch";
-import { FoodFilter } from "./FoodFilter";
+import { DefinitionFilter } from "./DefinitionFilter";
 import { tagShelves } from "./tagUse";
 
 /** A tag as a toggle: its name, and how many recipes carry it. */
@@ -24,10 +24,10 @@ function tagOption(tag: TagUsage) {
 
 export type FilterBarProps = {
   allTags: readonly TagUsage[];
-  allFoods: readonly FoodSummary[];
+  allDefinitions: readonly IngredientDefinitionSummary[];
   tags: readonly string[];
   match: TagMatch;
-  foods: readonly string[];
+  definitions: readonly string[];
   favourite: boolean;
   /** The facets asked for, and how many recipes carry each value over the whole library. */
   facets: Facets;
@@ -35,7 +35,7 @@ export type FilterBarProps = {
   onFacetsChange: (facets: Facets) => void;
   onTagsChange: (tags: string[]) => void;
   onMatchChange: (match: TagMatch) => void;
-  onFoodsChange: (foods: string[]) => void;
+  onDefinitionsChange: (definitions: string[]) => void;
   onFavouriteChange: (favourite: boolean) => void;
 };
 
@@ -80,17 +80,17 @@ function FacetRows({ facets, facetCounts, onFacetsChange }: Pick<FilterBarProps,
 
 export function FilterBar({
   allTags,
-  allFoods,
+  allDefinitions,
   tags,
   match,
-  foods,
+  definitions,
   favourite,
   facets,
   facetCounts,
   onFacetsChange,
   onTagsChange,
   onMatchChange,
-  onFoodsChange,
+  onDefinitionsChange,
   onFavouriteChange,
 }: FilterBarProps) {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -152,7 +152,7 @@ export function FilterBar({
           )}
         </div>
       )}
-      <FoodFilter allFoods={allFoods} foods={foods} onFoodsChange={onFoodsChange} inputClassName="max-w-xs" />
+      <DefinitionFilter allDefinitions={allDefinitions} definitions={definitions} onDefinitionsChange={onDefinitionsChange} inputClassName="max-w-xs" />
       <Switch checked={favourite} onCheckedChange={onFavouriteChange} label="Favourites only" />
     </div>
   );

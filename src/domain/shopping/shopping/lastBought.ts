@@ -1,4 +1,4 @@
-// The note on a line whose food has a check-in: when it was last bought, so the household looks in the cupboard before buying it again.
+// The note on a line whose definition has a check-in: when it was last bought, so the household looks in the cupboard before buying it again.
 
 import type { ShoppingItem } from "./schema";
 
@@ -15,15 +15,15 @@ function ago(then: Date, now: Date): string {
 }
 
 /**
- * "last bought 7 months ago" for a line still to buy whose food has a length
+ * "last bought 7 months ago" for a line still to buy whose definition has a length
  * and has been got: its check-in has come round, or the household pulled it
  * back early, and either way the date says whether to look before buying.
- * Null for a ticked line, a typed one, and a food with no length, `never`, or
+ * Null for a ticked line, a typed one, and a definition with no length, `never`, or
  * no date. Pure.
  */
-export function lastBoughtNote(item: Pick<ShoppingItem, "food" | "ticked">, now: Date): string | null {
-  const food = item.food;
-  if (item.ticked || food === null || food.checkIn === null || food.checkIn === "never" || food.lastGotAt === null) return null;
-  const got = new Date(food.lastGotAt);
+export function lastBoughtNote(item: Pick<ShoppingItem, "definition" | "ticked">, now: Date): string | null {
+  const definition = item.definition;
+  if (item.ticked || definition === null || definition.checkIn === null || definition.checkIn === "never" || definition.lastGotAt === null) return null;
+  const got = new Date(definition.lastGotAt);
   return Number.isNaN(got.getTime()) ? null : `last bought ${ago(got, now)}`;
 }

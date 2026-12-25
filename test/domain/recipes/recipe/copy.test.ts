@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { ingredientLines, ingredientsText, recipeUrl } from "../../../../src/domain/recipes/recipe/copy";
 import type { Ingredient } from "../../../../src/domain/recipes/recipe/recipe";
 
-const food = (name: string, pluralName: string | null = null) => ({
+const definition = (name: string, pluralName: string | null = null) => ({
   id: crypto.randomUUID(),
   name,
   pluralName,
@@ -35,7 +35,7 @@ function ingredient(overrides: Partial<Ingredient> = {}): Ingredient {
     quantity: null,
     quantityMax: null,
     unit: null,
-    food: null,
+    definition: null,
     note: "",
     originalText: "",
     fixed: false,
@@ -47,8 +47,8 @@ function ingredient(overrides: Partial<Ingredient> = {}): Ingredient {
 describe("ingredientLines", () => {
   test("formats each line and drops the ones with nothing to show", () => {
     const lines = ingredientLines([
-      ingredient({ quantity: 200, unit: unit("gram", "grams"), food: food("flour") }),
-      ingredient({ food: food("salt"), note: "to taste" }),
+      ingredient({ quantity: 200, unit: unit("gram", "grams"), definition: definition("flour") }),
+      ingredient({ definition: definition("salt"), note: "to taste" }),
       ingredient(), // nothing at all
     ]);
     expect(lines).toEqual(["200 grams flour", "salt, to taste"]);
@@ -67,8 +67,8 @@ describe("ingredientsText", () => {
         {
           name: "",
           ingredients: [
-            ingredient({ quantity: 200, unit: unit("gram", "grams"), food: food("flour") }),
-            ingredient({ quantity: 2, food: food("egg", "eggs") }),
+            ingredient({ quantity: 200, unit: unit("gram", "grams"), definition: definition("flour") }),
+            ingredient({ quantity: 2, definition: definition("egg", "eggs") }),
           ],
         },
       ],
@@ -80,8 +80,8 @@ describe("ingredientsText", () => {
     const text = ingredientsText({
       name: "Tart",
       parts: [
-        { name: "Pastry", ingredients: [ingredient({ quantity: 200, unit: unit("gram", "grams"), food: food("flour") })] },
-        { name: "Filling", ingredients: [ingredient({ quantity: 3, food: food("lemon", "lemons") })] },
+        { name: "Pastry", ingredients: [ingredient({ quantity: 200, unit: unit("gram", "grams"), definition: definition("flour") })] },
+        { name: "Filling", ingredients: [ingredient({ quantity: 3, definition: definition("lemon", "lemons") })] },
       ],
     });
     expect(text).toBe("Tart\n\nPastry:\n200 grams flour\n\nFilling:\n3 lemons");
@@ -91,7 +91,7 @@ describe("ingredientsText", () => {
     const text = ingredientsText({
       name: "Tart",
       parts: [
-        { name: "Pastry", ingredients: [ingredient({ quantity: 200, unit: unit("gram", "grams"), food: food("flour") })] },
+        { name: "Pastry", ingredients: [ingredient({ quantity: 200, unit: unit("gram", "grams"), definition: definition("flour") })] },
         { name: "Filling", ingredients: [] },
       ],
     });

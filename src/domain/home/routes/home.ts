@@ -1,5 +1,5 @@
 import { createRoute, redirect } from "@tanstack/react-router";
-import { listFoodPacks } from "../../../api/rpc/foods";
+import { listDefinitionPacks } from "../../../api/rpc/ingredientDefinitions";
 import { listPlanWeek } from "../../../api/rpc/plan";
 import { getPlanSuggestion } from "../../../api/rpc/planner";
 import { listRecipes } from "../../../api/rpc/recipes";
@@ -34,7 +34,7 @@ export const homeRoute = createRoute({
       listRecipes({ data: { sort: "created", dir: "desc" } }),
       // A week planned on its own, waiting to be added; Home still draws without it.
       getPlanSuggestion({ data: { monday: nextMonday(monday), today } }).catch(() => null),
-      listFoodPacks().catch(() => []),
+      listDefinitionPacks().catch(() => []),
       listUnits({ data: {} }).catch(() => []),
     ]);
     return {

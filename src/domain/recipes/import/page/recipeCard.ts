@@ -16,8 +16,8 @@ import { attributesOf, TAG, VOID_TAGS } from "./microdata";
 // The plugin writes the JSON-LD from the same list in the same order, so the
 // groups are laid over its lines by count, and checked line by line by name.
 
-/** One group as the card draws it: its heading, how many lines it holds, and each line's food name. */
-export type IngredientGroup = { name: string; foods: string[] };
+/** One group as the card draws it: its heading, how many lines it holds, and each line's definition name. */
+export type IngredientGroup = { name: string; definitions: string[] };
 
 const CONTAINER = "wprm-recipe-ingredients-container";
 const GROUP = "wprm-recipe-ingredient-group";
@@ -40,11 +40,11 @@ export function ingredientGroups(html: string): IngredientGroup[] | null {
   const groups: IngredientGroup[] = [];
   let container = -1;
   // What the text between tags is being collected for, and the depth that ends it.
-  let capture: { into: "name" | "food"; depth: number; text: string } | null = null;
+  let capture: { into: "name" | "definition"; depth: number; text: string } | null = null;
   let last = 0;
 
   const current = (): IngredientGroup => {
-    if (groups.length === 0) groups.push({ name: "", foods: [] });
+    if (groups.length === 0) groups.push({ name: "", definitions: [] });
     return groups[groups.length - 1]!;
   };
 
@@ -61,8 +61,8 @@ export function ingredientGroups(html: string): IngredientGroup[] | null {
         const text = clean(capture.text.replace(/<[^>]*>/g, " "));
         if (capture.into === "name") current().name = text;
         else {
-          const foods = current().foods;
-          foods[foods.length - 1] = text;
+          const definitions = current().definitions;
+          definitions[definitions.length - 1] = text;
         }
         capture = null;
       }
@@ -80,13 +80,13 @@ export function ingredientGroups(html: string): IngredientGroup[] | null {
       if (classes.includes(CONTAINER)) container = depth;
       continue;
     }
-    if (classes.includes(GROUP)) groups.push({ name: "", foods: [] });
+    if (classes.includes(GROUP)) groups.push({ name: "", definitions: [] });
     else if (classes.includes(GROUP_NAME)) capture = { into: "name", depth, text: "" };
-    else if (classes.includes(ITEM)) current().foods.push("");
-    else if (classes.includes(ITEM_NAME) && capture === null) capture = { into: "food", depth, text: "" };
+    else if (classes.includes(ITEM)) current().definitions.push("");
+    else if (classes.includes(ITEM_NAME) && capture === null) capture = { into: "definition", depth, text: "" };
   }
   if (container < 0) return null;
-  return groups.filter((group) => group.foods.length > 0);
+  return groups.filter((group) => group.definitions.length > 0);
 }
 
 /** A part name as a key: tidied, case ignored. Pure. */
@@ -94,9 +94,9 @@ function key(name: string): string {
   return tidyPartName(name).toLowerCase();
 }
 
-/** Whether a line is the one the card drew: its food name is in it, case and spacing ignored. Pure. */
-function sameLine(line: string, food: string): boolean {
-  const name = clean(food).toLowerCase();
+/** Whether a line is the one the card drew: its definition name is in it, case and spacing ignored. Pure. */
+function sameLine(line: string, definition: string): boolean {
+  const name = clean(definition).toLowerCase();
   return name === "" || clean(line).toLowerCase().includes(name);
 }
 
@@ -104,21 +104,21 @@ function sameLine(line: string, food: string): boolean {
  * The recipe with the card's groups as its ingredients' parts, and whether the
  * page placed everything: every named group has a step section of its own, by
  * name, and no section is left over. Null when the groups add nothing (no named group) or do not
- * agree with the JSON-LD (another count, a line naming another food): the
+ * agree with the JSON-LD (another count, a line naming another definition): the
  * recipe is then read exactly as it was. Steps stay in the sections the
  * JSON-LD gave them; a section named as a group is that group's part. Pure.
  */
 export function withIngredientGroups(recipe: ScrapedRecipe, groups: readonly IngredientGroup[]): { recipe: ScrapedRecipe; complete: boolean } | null {
   if (!groups.some((group) => group.name !== "")) return null;
   const lines = recipe.parts.flatMap((part) => part.ingredients);
-  if (groups.reduce((sum, group) => sum + group.foods.length, 0) !== lines.length) return null;
+  if (groups.reduce((sum, group) => sum + group.definitions.length, 0) !== lines.length) return null;
 
   let at = 0;
   const grouped: ScrapedPart[] = [];
   for (const group of groups) {
-    const own = lines.slice(at, at + group.foods.length);
-    at += group.foods.length;
-    if (!own.every((line, i) => sameLine(line, group.foods[i]!))) return null;
+    const own = lines.slice(at, at + group.definitions.length);
+    at += group.definitions.length;
+    if (!own.every((line, i) => sameLine(line, group.definitions[i]!))) return null;
     grouped.push({ name: tidyPartName(group.name), ingredients: own, steps: [] });
   }
 

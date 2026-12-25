@@ -14,17 +14,17 @@ import { madeWith } from "../YourRecipes";
 import { OnThisPage } from "./OnThisPage";
 
 /** The household's recipes made with it, as photo tiles. */
-function RecipeTiles({ recipes, foods }: { recipes: readonly RecipeSummary[]; foods: readonly string[] }) {
+function RecipeTiles({ recipes, definitions }: { recipes: readonly RecipeSummary[]; definitions: readonly string[] }) {
   return (
     <section aria-labelledby="your-recipes" className="flex flex-col gap-3">
       <div className="flex items-baseline gap-3">
         <SectionTitle as="h2" id="your-recipes">
           Your recipes
         </SectionTitle>
-        {foods.length > 0 && <span className="text-sm text-fg-subtle">{madeWith(foods)}</span>}
+        {definitions.length > 0 && <span className="text-sm text-fg-subtle">{madeWith(definitions)}</span>}
       </div>
       {recipes.length === 0 ? (
-        <p className="text-fg-subtle">{foods.length === 0 ? "None of your foods match this yet." : "None of your recipes use it yet."}</p>
+        <p className="text-fg-subtle">{definitions.length === 0 ? "None of your ingredients match this yet." : "None of your recipes use it yet."}</p>
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-4">
           {recipes.map((recipe) => {
@@ -65,7 +65,7 @@ export function DesktopEntry({
   also,
   now,
   recipes,
-  foods,
+  definitions,
   place,
   related,
 }: {
@@ -74,7 +74,7 @@ export function DesktopEntry({
   also: readonly string[];
   now: Month;
   recipes: readonly RecipeSummary[] | null;
-  foods: readonly string[];
+  definitions: readonly string[];
   place?: Place;
   related: readonly AnyEntry[];
 }) {
@@ -137,7 +137,7 @@ export function DesktopEntry({
 
         {recipes !== null && (
           <div className="col-span-full">
-            <RecipeTiles recipes={recipes} foods={foods} />
+            <RecipeTiles recipes={recipes} definitions={definitions} />
           </div>
         )}
         {rail && (

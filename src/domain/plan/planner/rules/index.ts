@@ -102,7 +102,7 @@ export const RULE_NAMES: Record<PlanRuleType, string> = {
   overdue: "Bring back what is due",
   season: "In season",
   liked: "Favourites and high ratings",
-  shared: "Shared fresh food",
+  shared: "Shared fresh ingredients",
   disliked: "Rated two or less",
   leftovers: "Cook extra before leftovers",
 };
@@ -224,7 +224,7 @@ export function describeRule(settings: PlanRuleSettings): string {
     case "liked":
       return `A favourite: ${pointsWords(settings.params.favourite)}; rated four or more: ${pointsWords(settings.params.rated)}.`;
     case "shared":
-      return `Uses fresh food another night needs: ${pointsWords(settings.params.points)}.`;
+      return `Uses fresh ingredients another night needs: ${pointsWords(settings.params.points)}.`;
     case "disliked":
       return `Rated two or less: ${settings.params.points === 0 ? "nothing" : settings.params.points}.`;
     case "leftovers":

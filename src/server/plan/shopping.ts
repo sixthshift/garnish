@@ -22,7 +22,7 @@ function subRecipesOf(recipe: Recipe): EntrySubRecipes {
   if (subRecipes.size === 0) return { subRecipes, childRecipes };
   for (const part of recipe.parts) {
     for (const row of part.ingredients) {
-      const child = row.food?.recipeId ? subRecipes.get(row.food.recipeId) : undefined;
+      const child = row.definition?.recipeId ? subRecipes.get(row.definition.recipeId) : undefined;
       if (child === undefined) continue;
       const servings = subRecipeScale(row, child);
       const doc = servings === null ? null : recipes.get(child.slug);

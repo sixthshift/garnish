@@ -91,14 +91,14 @@ const found: ImportedRecipe = {
 };
 
 /** A draft store of its own per test, so no stored draft greets the form. */
-const sourceProps = { units: [], onChoose: () => {}, onDraft: () => {}, loadFoods: async () => [], load: async () => found };
+const sourceProps = { units: [], onChoose: () => {}, onDraft: () => {}, loadDefinitions: async () => [], load: async () => found };
 
 test("Back from Review asks before it drops the import", async () => {
   const stage = await renderStage(
     <ImportReview
       draft={draft}
       picture={null}
-      read={{ draft: emptyDraft(), facts: { knownFoods: new Set(), matched: {} }, note: null, duplicate: null }}
+      read={{ draft: emptyDraft(), facts: { knownDefinitions: new Set(), matched: {} }, note: null, duplicate: null }}
       filled={{ current: null }}
       onEdit={() => {}}
       onCancel={() => {}}

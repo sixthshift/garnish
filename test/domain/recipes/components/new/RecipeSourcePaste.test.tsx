@@ -4,7 +4,7 @@
 // directly. The importer's own tests are in test/domain/recipes/import.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import type { Food as FoodRow } from "../../../../../src/db/models/food/repo";
+import type { IngredientDefinition as IngredientDefinitionRow } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { PasteSource } from "../../../../../src/domain/recipes/components/new/PasteSource";
 import { SourceChooser } from "../../../../../src/domain/recipes/components/new/SourceChooser";
 import { draftFromScraped } from "../../../../../src/domain/recipes/draft";
@@ -24,7 +24,7 @@ const gram: Unit = {
   standardQuantity: null,
   standardUnitId: null,
 };
-const flour: FoodRow = {
+const flour: IngredientDefinitionRow = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "flour",
   pluralName: null,
@@ -96,27 +96,27 @@ describe("an AI answer through the review", () => {
   };
 
   test("it becomes a draft the same way a scraped page does, with no source URL", () => {
-    const rows = reviewRows(review.ingredientLines(recipe), { units: [gram], foods: [flour] });
+    const rows = reviewRows(review.ingredientLines(recipe), { units: [gram], definitions: [flour] });
     const draft = draftFromScraped({
       scraped: recipe,
       sourceUrl: "",
       commits: rows.map(rowCommit),
-      createdFoods: new Map(),
+      createdDefinitions: new Map(),
       createdUnits: new Map(),
     });
     expect(draft.name).toBe("Anzac biscuits");
     expect(draft.sourceUrl).toBeNull();
     expect(draft.recipeServings).toBe(24);
     expect(draft.parts.map((part) => part.name)).toEqual(["", "Syrup"]);
-    // The ingredients land on the main body, and the known food is matched.
+    // The ingredients land on the main body, and the known definition is matched.
     expect(draft.parts[0]!.ingredients).toHaveLength(1);
-    expect(draft.parts[0]!.ingredients[0]!.food?.id).toBe(flour.id);
+    expect(draft.parts[0]!.ingredients[0]!.definition?.id).toBe(flour.id);
     expect(draft.parts[1]!.steps.map((step) => step.text)).toEqual(["Melt."]);
   });
 
   test("the draft carries the import's facets, so a saved import keeps them (M49.5)", () => {
     const facets = { ...noFacets(), course: ["main" as const], cuisine: ["thai" as const] };
-    const draft = draftFromScraped({ scraped: { ...recipe, facets }, sourceUrl: "", commits: [], createdFoods: new Map(), createdUnits: new Map() });
+    const draft = draftFromScraped({ scraped: { ...recipe, facets }, sourceUrl: "", commits: [], createdDefinitions: new Map(), createdUnits: new Map() });
     expect(draft.facets).toEqual(facets);
   });
 });

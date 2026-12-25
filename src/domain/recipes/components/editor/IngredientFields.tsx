@@ -3,7 +3,7 @@ import { Muted } from "@sixthshift/design-system/muted";
 import { TextInput } from "@sixthshift/design-system/text-input";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { DraftIngredient, FieldErrors } from "../../draft";
-import type { FoodRow, Unit } from "../../reference";
+import type { IngredientDefinitionRow, Unit } from "../../reference";
 import { amountFields } from "./ingredientAmountFields";
 import { type ParseAction, parseAction } from "./ingredientReview";
 
@@ -13,7 +13,7 @@ export const EMPTY_INGREDIENT_SUMMARY = "New ingredient";
 /**
  * The fields of one ingredient row. Rendered inline on a desktop and inside
  * the phone sheet below it, so both widths edit the same row through the same
- * `onPatch`. No state of its own: the row owns the mid-edit text and the food
+ * `onPatch`. No state of its own: the row owns the mid-edit text and the definition
  * suggestions, which keeps this a plain function a test can call directly.
  */
 export type IngredientFieldsProps = {
@@ -30,9 +30,9 @@ export type IngredientFieldsProps = {
   /** The quantity text while it is being typed; null falls back to the committed value. */
   quantityDraft: string | null;
   unitText: string;
-  foodText: string;
-  /** Food suggestions the row has fetched. */
-  foodRows: readonly FoodRow[];
+  definitionText: string;
+  /** Definition suggestions the row has fetched. */
+  definitionRows: readonly IngredientDefinitionRow[];
   /** The mode toggle and "move to" select, built by the row. Stacked only: the line's live in the row's menu. */
   controls?: ReactNode;
   /** Adds the read-only `originalText` line under the fields; the phone sheet sets it. */
@@ -49,9 +49,9 @@ export type IngredientFieldsProps = {
   onQuantityText: (text: string | null) => void;
   onUnitText: (text: string) => void;
   onUnitBlur: () => void;
-  onFoodText: (text: string) => void;
-  onFoodFocus: () => void;
-  onFoodBlur: () => void;
+  onDefinitionText: (text: string) => void;
+  onDefinitionFocus: () => void;
+  onDefinitionBlur: () => void;
 };
 
 export function IngredientFields(props: IngredientFieldsProps) {

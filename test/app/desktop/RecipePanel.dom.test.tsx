@@ -12,8 +12,8 @@ import type { Recipe } from "../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../src/domain/recipes/recipe";
 import { atDesktop } from "../../helpers/layout";
 
-const flourFood = {
-  id: "food-flour",
+const flourDefinition = {
+  id: "definition-flour",
   name: "flour",
   pluralName: null,
   aliases: [],
@@ -24,7 +24,17 @@ const flourFood = {
   image: null,
   conversions: [],
 };
-const flour = { id: "ing-flour", quantity: 200, quantityMax: null, unit: null, food: flourFood, note: "", originalText: "", fixed: false, alternatives: [] };
+const flour = {
+  id: "ing-flour",
+  quantity: 200,
+  quantityMax: null,
+  unit: null,
+  definition: flourDefinition,
+  note: "",
+  originalText: "",
+  fixed: false,
+  alternatives: [],
+};
 const tart: Recipe = {
   id: "recipe-tart",
   slug: "lemon-tart",

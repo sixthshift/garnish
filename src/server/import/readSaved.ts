@@ -25,7 +25,7 @@ const touched = (before: Recipe, now: Recipe) =>
 
 /**
  * Read `found`, the page the recipe `id` was saved from, and write what the
- * model makes of it: the lines with their foods, the parts, what the dish is,
+ * model makes of it: the lines with their definitions, the parts, what the dish is,
  * and the method in the form with the author's kept behind it. A line or a step
  * changed meanwhile wins over the reading, which then leaves only the labels.
  *

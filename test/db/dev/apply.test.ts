@@ -8,7 +8,7 @@ import { beforeEach, expect, test } from "vitest";
 import { applyDevData } from "../../../src/db/dev/apply";
 import { parseDevSeedArgs } from "../../../src/db/dev/cli";
 import { DEV_LIBRARY, DEV_PLAN } from "../../../src/db/dev/library";
-import { foodRepository } from "../../../src/db/models/food/repo";
+import { definitionRepository } from "../../../src/db/models/ingredientDefinition/repo";
 import { planRepository } from "../../../src/db/models/plan/repo";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { timelineRepository } from "../../../src/db/models/timeline/repo";
@@ -52,15 +52,15 @@ test("ages, cooks and plan days count from today", async () => {
   expect(tonight.entries.length).toBeGreaterThan(0);
 });
 
-test("a sub-recipe's food links to it, and the rows using that food follow", async () => {
+test("a sub-recipe's ingredient links to it, and the rows using that ingredient follow", async () => {
   await applyDevData(db, { dir: images, today: TODAY });
   const repo = recipeRepository(db);
-  for (const child of DEV_LIBRARY.filter((r) => r.makesFood !== undefined)) {
-    expect(foodRepository(db).findOrCreate(child.makesFood!).recipeId).toBe(child.input.id);
+  for (const child of DEV_LIBRARY.filter((r) => r.makesDefinition !== undefined)) {
+    expect(definitionRepository(db).findOrCreate(child.makesDefinition!).recipeId).toBe(child.input.id);
   }
   const ragu = repo.get("slow-cooked-beef-ragu")!;
-  const stock = ragu.parts.flatMap((p) => p.ingredients).find((l) => l.food?.name === "chicken stock")!;
-  expect(stock.food!.recipeId).toBe(repo.get("chicken-stock")!.id);
+  const stock = ragu.parts.flatMap((p) => p.ingredients).find((l) => l.definition?.name === "chicken stock")!;
+  expect(stock.definition!.recipeId).toBe(repo.get("chicken-stock")!.id);
 });
 
 test("step photos are written and named on their steps", async () => {

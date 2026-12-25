@@ -33,7 +33,7 @@ export type LibraryReport = {
   imported: { name: string; slug: string }[];
   skipped: { name: string; slug: string }[];
   failed: { name: string; error: string }[];
-  foodsCreated: number;
+  definitionsCreated: number;
   unitsCreated: number;
 };
 

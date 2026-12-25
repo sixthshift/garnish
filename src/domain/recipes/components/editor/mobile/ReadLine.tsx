@@ -1,7 +1,7 @@
 import { Muted } from "@sixthshift/design-system/muted";
 import { cn } from "@sixthshift/design-system/utils";
 import { type LineRead, lineRead } from "../../../draft";
-import type { FoodRow, Unit } from "../../../reference";
+import type { IngredientDefinitionRow, Unit } from "../../../reference";
 
 /** The amber dot of a line Check wants looked at. */
 export function FlagDot({ className }: { className?: string }) {
@@ -10,8 +10,8 @@ export function FlagDot({ className }: { className?: string }) {
 
 /**
  * One ingredient line as garnish read it, on a phone:
- * the amount and unit as a small chip, the food in bold, the note quieter,
- * and "no amount" in amber where there is none. A line no food was read from
+ * the amount and unit as a small chip, the definition in bold, the note quieter,
+ * and "no amount" in amber where there is none. A line no definition was read from
  * is its own words, marked as kept as text.
  */
 export function ReadLine({ read, className }: { read: LineRead; className?: string }) {
@@ -37,11 +37,15 @@ export function ReadLine({ read, className }: { read: LineRead; className?: stri
           {read.fixed ? `= ${read.amount}` : read.amount}
         </span>
       )}{" "}
-      {read.food === "" ? <span className="text-fg-warning">no food yet</span> : <strong className="font-semibold text-fg-strong">{read.food}</strong>}
-      {!read.known && read.food !== "" && (
+      {read.definition === "" ? (
+        <span className="text-fg-warning">no ingredient yet</span>
+      ) : (
+        <strong className="font-semibold text-fg-strong">{read.definition}</strong>
+      )}
+      {!read.known && read.definition !== "" && (
         <Muted as="span" className="whitespace-nowrap text-xs">
           {" "}
-          · new food
+          · new ingredient
         </Muted>
       )}
       {read.note !== "" && (
@@ -58,7 +62,15 @@ export function ReadLine({ read, className }: { read: LineRead; className?: stri
  * typed: the same parser, against the same library, that the review after
  * Add uses, so nothing there is a surprise.
  */
-export function ReadAsYouType({ lines, units, foods }: { lines: readonly string[]; units: readonly Unit[]; foods: readonly FoodRow[] }) {
+export function ReadAsYouType({
+  lines,
+  units,
+  definitions,
+}: {
+  lines: readonly string[];
+  units: readonly Unit[];
+  definitions: readonly IngredientDefinitionRow[];
+}) {
   if (lines.length === 0) return null;
   return (
     <div className="flex flex-col gap-1" data-testid="read-as-you-type">
@@ -69,7 +81,7 @@ export function ReadAsYouType({ lines, units, foods }: { lines: readonly string[
         {lines.map((line, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the box's lines, redrawn whole on every keystroke
           <li key={index} className="border-b border-dashed border-border-normal py-1.5 last:border-b-0" data-read-line={index + 1}>
-            <ReadLine read={lineRead(line, { units, foods })} />
+            <ReadLine read={lineRead(line, { units, definitions })} />
           </li>
         ))}
       </ol>

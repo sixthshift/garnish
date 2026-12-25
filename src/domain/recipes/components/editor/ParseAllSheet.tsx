@@ -1,17 +1,17 @@
 import { Button } from "@sixthshift/design-system/button";
 import { Muted } from "@sixthshift/design-system/muted";
 import { useEffect, useRef, useState } from "react";
-import { listFoods } from "../../../../api/rpc/foods";
+import { listDefinitions } from "../../../../api/rpc/ingredientDefinitions";
 import { Sheet } from "../../../../components/ui/Sheet";
 import { messageFrom } from "../../../../lib/errors";
 import { applyParsedRows, type DraftIngredient, filterUnits, type IngredientReview, parseAllRows, placeholders, type RecipeDraft } from "../../draft";
-import type { FoodRow, Unit } from "../../reference";
+import type { IngredientDefinitionRow, Unit } from "../../reference";
 import { IngredientReviewRow } from "./IngredientReviewRow";
 
 export type ParseAllSheetContentProps = {
   rows: readonly IngredientReview[];
   units: readonly Unit[];
-  searchFoods: (q: string) => Promise<FoodRow[]>;
+  searchDefinitions: (q: string) => Promise<IngredientDefinitionRow[]>;
   busy?: boolean;
   error?: string | null;
   onRowsChange: (rows: IngredientReview[]) => void;
@@ -24,7 +24,7 @@ export type ParseAllSheetContentProps = {
  * `Sheet` mounts through a portal and renders nothing to a string.
  */
 export function ParseAllSheetContent(props: ParseAllSheetContentProps) {
-  const { rows, units, searchFoods, busy, error, onRowsChange, onApply, onCancel } = props;
+  const { rows, units, searchDefinitions, busy, error, onRowsChange, onApply, onCancel } = props;
   return (
     <div className="flex flex-col gap-4" data-parse-all="">
       <Muted as="p" className="text-sm">
@@ -38,7 +38,7 @@ export function ParseAllSheetContent(props: ParseAllSheetContentProps) {
               label={`Line ${index + 1}`}
               disabled={busy}
               unitMatches={(text) => filterUnits(units, text)}
-              searchFoods={searchFoods}
+              searchDefinitions={searchDefinitions}
               onChange={(next) => onRowsChange(rows.map((current, i) => (i === index ? next : current)))}
             />
           </li>
@@ -70,11 +70,11 @@ export type ParseAllSheetProps = {
   units: readonly Unit[];
   disabled?: boolean;
   onChange: (draft: RecipeDraft) => void;
-  /** Override the food vocabulary (tests); otherwise `listFoods` supplies it. */
-  loadFoods?: () => Promise<FoodRow[]>;
+  /** Override the definition vocabulary (tests); otherwise `listDefinitions` supplies it. */
+  loadDefinitions?: () => Promise<IngredientDefinitionRow[]>;
 };
 
-export function ParseAllSheet({ open, onOpenChange, draft, pi, units, disabled, onChange, loadFoods }: ParseAllSheetProps) {
+export function ParseAllSheet({ open, onOpenChange, draft, pi, units, disabled, onChange, loadDefinitions }: ParseAllSheetProps) {
   const [rows, setRows] = useState<IngredientReview[]>([]);
   // The rows as they were when the sheet opened, so the read below does not
   // depend on the live draft and re-run as it changes.
@@ -90,20 +90,20 @@ export function ParseAllSheet({ open, onOpenChange, draft, pi, units, disabled, 
     onOpenChange(false);
   };
 
-  // Reading the part needs every food, not the query-by-query slice a row's
+  // Reading the part needs every definition, not the query-by-query slice a row's
   // combobox asks for — the same load bulk add does when it opens. Read once,
   // when the sheet opens: re-reading on every keystroke would throw away the
   // decisions already made in it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: opening is the trigger; adding loadFoods or units would re-read the foods mid-session and throw away the decisions made in the sheet.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: opening is the trigger; adding loadDefinitions or units would re-read the definitions mid-session and throw away the decisions made in the sheet.
   useEffect(() => {
     if (!open) return;
     let stale = false;
     setBusy(true);
     setError(null);
-    (loadFoods ?? (() => listFoods({ data: {} })))()
-      .then((foods) => {
+    (loadDefinitions ?? (() => listDefinitions({ data: {} })))()
+      .then((definitions) => {
         if (stale) return;
-        setRows(parseAllRows(ingredientsRef.current, { units, foods }));
+        setRows(parseAllRows(ingredientsRef.current, { units, definitions }));
         setBusy(false);
       })
       .catch((cause: unknown) => {
@@ -120,10 +120,10 @@ export function ParseAllSheet({ open, onOpenChange, draft, pi, units, disabled, 
     setBusy(true);
     setError(null);
     try {
-      // A new food or unit is a placeholder by name, made when the recipe is saved.
+      // A new definition or unit is a placeholder by name, made when the recipe is saved.
       const made = placeholders(rows);
       // Only the parsed fields are patched; `originalText` survives whatever the parse decided.
-      onChange(applyParsedRows(draft, pi, rows, made.foods, made.units));
+      onChange(applyParsedRows(draft, pi, rows, made.definitions, made.units));
       close();
     } catch (cause) {
       setBusy(false);
@@ -140,7 +140,7 @@ export function ParseAllSheet({ open, onOpenChange, draft, pi, units, disabled, 
         <ParseAllSheetContent
           rows={rows}
           units={units}
-          searchFoods={(q) => listFoods({ data: { q } })}
+          searchDefinitions={(q) => listDefinitions({ data: { q } })}
           busy={disabled || busy}
           error={error}
           onRowsChange={setRows}

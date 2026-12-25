@@ -2,7 +2,7 @@ import { randomUuid } from "../../../lib/id";
 import type { ScrapedRecipe } from "../import";
 import type { RowCommit } from "../ingredient";
 import { type IngredientLike, rowsElsewhere, suggestLinks } from "../recipe";
-import type { FoodRow, Tag, Unit } from "../reference";
+import type { IngredientDefinitionRow, Tag, Unit } from "../reference";
 import { emptyDraft } from "./draft";
 import { reviewedIngredient } from "./review";
 import { newStep } from "./steps";
@@ -22,7 +22,7 @@ export function withSuggestedLinks(part: DraftPart, elsewhere: readonly Ingredie
   const ingredients = part.ingredients.map((ingredient) => ({
     ...ingredient,
     id: ingredient.id ?? randomUuid(),
-    food: ingredient.food ?? null,
+    definition: ingredient.definition ?? null,
   }));
   const steps = suggestLinks(
     {
@@ -50,7 +50,7 @@ export function withStepRows(part: DraftPart, stepOfRow: readonly number[]): Dra
   const ingredients = part.ingredients.map((ingredient) => ({
     ...ingredient,
     id: ingredient.id ?? randomUuid(),
-    food: ingredient.food ?? null,
+    definition: ingredient.definition ?? null,
   }));
   const steps = part.steps.map((step, stepIndex) => ({
     ...step,
@@ -76,8 +76,8 @@ export function withStepRows(part: DraftPart, stepOfRow: readonly number[]): Dra
 export function draftFromScraped(opts: {
   scraped: ScrapedRecipe;
   sourceUrl: string;
-  commits: readonly RowCommit<Unit, FoodRow>[];
-  createdFoods: ReadonlyMap<string, FoodRow>;
+  commits: readonly RowCommit<Unit, IngredientDefinitionRow>[];
+  createdDefinitions: ReadonlyMap<string, IngredientDefinitionRow>;
   createdUnits: ReadonlyMap<string, Unit>;
   knownTags?: readonly Tag[];
   /**
@@ -91,8 +91,8 @@ export function draftFromScraped(opts: {
   /** A rating the source carried, 1 to 5. */
   rating?: number | null;
 }): RecipeDraft {
-  const { scraped, sourceUrl, commits, createdFoods, createdUnits, knownTags = [], rowSteps, notes = [], rating = null } = opts;
-  const rows = commits.map((commit) => reviewedIngredient(commit, createdFoods, createdUnits));
+  const { scraped, sourceUrl, commits, createdDefinitions, createdUnits, knownTags = [], rowSteps, notes = [], rating = null } = opts;
+  const rows = commits.map((commit) => reviewedIngredient(commit, createdDefinitions, createdUnits));
 
   const parts: DraftPart[] = scraped.parts.map((part) => ({
     id: randomUuid(),
@@ -121,7 +121,7 @@ export function draftFromScraped(opts: {
   }
   // Every row has its id before any step is linked, so a step may name another part's row.
   for (const part of parts) for (const row of part.ingredients) row.id ??= randomUuid();
-  const named = parts.map((part) => ({ ingredients: part.ingredients.map((row) => ({ id: row.id!, food: row.food ?? null })) }));
+  const named = parts.map((part) => ({ ingredients: part.ingredients.map((row) => ({ id: row.id!, definition: row.definition ?? null })) }));
   const linked = parts.map((part, index) =>
     rowSteps === undefined ? withSuggestedLinks(part, rowsElsewhere(named, index)) : withStepRows(part, stepsPerPart[index] ?? [])
   );

@@ -13,21 +13,21 @@ export type AlternativeRowsProps = {
   alternatives: AlternativeDraft[];
   /** Every unit, for the amounts' Selects. */
   units: readonly Unit[];
-  /** The foods a name is picked from; a name none has is created on save. */
-  foods: readonly { id: string; name: string }[];
-  /** The line's own unit id, which a new food row starts on. */
+  /** The definitions a name is picked from; a name none has is created on save. */
+  definitions: readonly { id: string; name: string }[];
+  /** The line's own unit id, which a new definition row starts on. */
   lineUnitId: string;
   onChange: Dispatch<SetStateAction<AlternativeDraft[]>>;
 };
 
 /**
  * A line's alternatives as they are edited: each one a
- * bordered group of foods with amounts, an optional "per" they are measured
+ * bordered group of definitions with amounts, an optional "per" they are measured
  * against, a note, and whether the plan picks it.
  */
-export function AlternativeRows({ alternatives, units, foods, lineUnitId, onChange: setAlternatives }: AlternativeRowsProps) {
+export function AlternativeRows({ alternatives, units, definitions, lineUnitId, onChange: setAlternatives }: AlternativeRowsProps) {
   const unitOptions = [{ value: NO_UNIT, label: "no unit" }, ...units.map((unit) => ({ value: unit.id, label: unit.name }))];
-  const foodOptions = foods.map((food) => ({ value: food.id, label: food.name }));
+  const definitionOptions = definitions.map((definition) => ({ value: definition.id, label: definition.name }));
 
   const patch = (key: string, next: Partial<AlternativeDraft>) => setAlternatives((rows) => rows.map((row) => (row.key === key ? { ...row, ...next } : row)));
   const patchItem = (key: string, itemKey: string, next: Partial<AlternativeItemDraft>) =>
@@ -46,20 +46,20 @@ export function AlternativeRows({ alternatives, units, foods, lineUnitId, onChan
           <fieldset key={row.key} className="flex flex-col gap-2 rounded-lg border border-border-normal p-3" aria-label={name}>
             <legend className="px-1 text-sm font-medium">{name}</legend>
             {row.items.map((item, itemIndex) => {
-              const itemName = row.items.length === 1 ? `${name} food` : `${name} food ${itemIndex + 1}`;
+              const itemName = row.items.length === 1 ? `${name} ingredient` : `${name} ingredient ${itemIndex + 1}`;
               return (
                 <div key={item.key} className="flex flex-col gap-2">
                   <SearchInput
-                    value={item.food}
+                    value={item.definition}
                     aria-label={itemName}
-                    placeholder="Food"
-                    onValueChange={(text) => patchItem(row.key, item.key, { food: text })}
+                    placeholder="Ingredient"
+                    onValueChange={(text) => patchItem(row.key, item.key, { definition: text })}
                     {...picker({
-                      options: foodOptions,
-                      text: item.food,
+                      options: definitionOptions,
+                      text: item.definition,
                       label: `${itemName} suggestions`,
-                      onSelect: (option) => patchItem(row.key, item.key, { food: option.label }),
-                      onCreate: (text) => patchItem(row.key, item.key, { food: text }),
+                      onSelect: (option) => patchItem(row.key, item.key, { definition: option.label }),
+                      onCreate: (text) => patchItem(row.key, item.key, { definition: text }),
                     })}
                   />
                   <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ export function AlternativeRows({ alternatives, units, foods, lineUnitId, onChan
                 size="sm"
                 onClick={() => patch(row.key, { items: [...row.items, blankItem(lineUnitId)], planPicks: false })}
               >
-                And another food
+                And another ingredient
               </Button>
             </div>
             <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export function AlternativeRows({ alternatives, units, foods, lineUnitId, onChan
             />
             {!single && (
               <Muted as="p" className="text-xs">
-                The plan picks single foods only.
+                The plan picks single ingredients only.
               </Muted>
             )}
             <div>

@@ -23,7 +23,7 @@ const route = getRouteApi("/library/$slug");
 export function LibraryEntryPage() {
   const { slug } = route.useParams();
   // The entry written out in full, loaded with its content file; the loader has already turned an unknown slug away.
-  const { entry, foods, recipes } = route.useLoaderData();
+  const { entry, definitions, recipes } = route.useLoaderData();
   const trail = library.trail(slug);
   const also = alsoCalled(
     entry,
@@ -33,7 +33,7 @@ export function LibraryEntryPage() {
   const place = placeOf(slug, library);
   const now = monthOf(new Date());
   if (useLayout() === "desktop")
-    return <DesktopEntry entry={entry} trail={trail} also={also} now={now} recipes={recipes} foods={foods} place={place} related={related} />;
+    return <DesktopEntry entry={entry} trail={trail} also={also} now={now} recipes={recipes} definitions={definitions} place={place} related={related} />;
 
   return (
     <Page width="focus" className="gap-7">
@@ -43,7 +43,7 @@ export function LibraryEntryPage() {
         <Glance entry={entry} />
         <EntryArticle entry={entry} now={now} number={place?.number} />
         <EntryAside entry={entry} />
-        <YourRecipes recipes={recipes} foods={foods} />
+        <YourRecipes recipes={recipes} definitions={definitions} />
         <ReadOn place={place} related={related} />
       </div>
     </Page>

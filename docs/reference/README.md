@@ -15,7 +15,7 @@ Exact names, limits, defaults, formats and messages, one subject a page, for loo
 | Page | Look up |
 |---|---|
 | [Data model](data-model.md) | Tables and columns, including facets; how an amount is scaled and shown; the seeded units |
-| [Ingredient lines and house style](recipes.md) | What the parser reads, the rule for making a food unattended, a step's form and how it prints, the restyle's check |
+| [Ingredient lines and house style](recipes.md) | What the parser reads, the rule for making an ingredient unattended, a step's form and how it prints, the restyle's check |
 | [Import](import.md) | Entry points, stages, limits, the address fences, error messages |
 
 ## Planning, shopping, the notebook and the library
@@ -24,7 +24,7 @@ Exact names, limits, defaults, formats and messages, one subject a page, for loo
 |---|---|
 | [Shopping list, meal plan and planner](plan-and-shop.md) | Merging, pack sizes, the planner's rules and their default points, plan entries |
 | [Notebook](notebook.md) | Notes, which edit wins, the waiting queue |
-| [Library](library.md) | Where the content lives, routes, counting it, search, food matching |
+| [Library](library.md) | Where the content lives, routes, counting it, search, ingredient matching |
 
 ## The app and its connections
 

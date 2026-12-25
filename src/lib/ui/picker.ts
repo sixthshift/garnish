@@ -44,7 +44,7 @@ export type PickerProps = {
   /** When given, a "Create “text”" row shows for text that matches no option. */
   onCreate?: (text: string) => void;
   /**
-   * Names the suggestions listbox after its field ("Ingredient 2 food
+   * Names the suggestions listbox after its field ("Ingredient 2 definition
    * suggestions"). Required: the list is portalled out of its dialog, so
    * SearchInput's default "Suggestions" left a screen reader no way to tell
    * one field's list from another's.

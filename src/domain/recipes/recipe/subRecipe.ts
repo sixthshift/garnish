@@ -1,24 +1,24 @@
-import { convert, type Food, type Unit } from "../reference";
+import { convert, type IngredientDefinition, type Unit } from "../reference";
 import type { Ingredient, Recipe } from "./recipe";
 
 /** What the parent needs about a child recipe: enough to link to it and to scale it. */
 export type SubRecipe = Pick<Recipe, "id" | "slug" | "name" | "recipeServings" | "recipeYieldQuantity" | "yieldUnit">;
 
-/** The ingredient fields the scale reads: its amount (a range's upper bound when it has one) and the food that names the child. */
-export type SubRecipeIngredient = Pick<Ingredient, "quantity" | "unit" | "food"> & { quantityMax?: number | null };
+/** The ingredient fields the scale reads: its amount (a range's upper bound when it has one) and the definition that names the child. */
+export type SubRecipeIngredient = Pick<Ingredient, "quantity" | "unit" | "definition"> & { quantityMax?: number | null };
 
 /**
- * `quantity` of `unit` of `food`, expressed in `yieldUnit`, or null when the
+ * `quantity` of `unit` of `definition`, expressed in `yieldUnit`, or null when the
  * two cannot be related. Two absent units mean a countless yield measured the
  * same countless way ("makes 12", "2 of them"), so the quantity stands as it
  * is; one absent unit relates to nothing. Pure.
  */
-function amountInYieldUnit(quantity: number, unit: Unit | null, food: Food | null, yieldUnit: Unit | null): number | null {
+function amountInYieldUnit(quantity: number, unit: Unit | null, definition: IngredientDefinition | null, yieldUnit: Unit | null): number | null {
   if (unit === null && yieldUnit === null) return quantity;
   if (unit === null || yieldUnit === null) return null;
   if (unit.id === yieldUnit.id) return quantity;
-  if (food === null) return null;
-  return convert(quantity, unit, food, yieldUnit);
+  if (definition === null) return null;
+  return convert(quantity, unit, definition, yieldUnit);
 }
 
 /**
@@ -29,12 +29,12 @@ function amountInYieldUnit(quantity: number, unit: Unit | null, food: Food | nul
  * shopping list buys it. Pure.
  */
 export function subRecipeScale(ingredient: SubRecipeIngredient, child: SubRecipe): number | null {
-  const { unit, food } = ingredient;
+  const { unit, definition } = ingredient;
   const quantity = ingredient.quantity === null ? null : (ingredient.quantityMax ?? ingredient.quantity);
   if (quantity === null || !Number.isFinite(quantity) || quantity <= 0) return null;
   if (!(child.recipeServings > 0) || !(child.recipeYieldQuantity > 0)) return null;
 
-  const amount = amountInYieldUnit(quantity, unit, food, child.yieldUnit);
+  const amount = amountInYieldUnit(quantity, unit, definition, child.yieldUnit);
   if (amount === null || !Number.isFinite(amount) || amount <= 0) return null;
 
   const servings = (amount / child.recipeYieldQuantity) * child.recipeServings;
@@ -47,7 +47,7 @@ export function subRecipeHint(servings: number): string {
   return `Make ${rounded} ${rounded === 1 ? "serving" : "servings"}`;
 }
 
-/** The sub-recipes keyed by recipe id, for a row to look its food's child up in. Pure. */
+/** The sub-recipes keyed by recipe id, for a row to look its definition's child up in. Pure. */
 export function subRecipeMap(children: readonly SubRecipe[]): Map<string, SubRecipe> {
   return new Map(children.map((child) => [child.id, child]));
 }

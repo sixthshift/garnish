@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import type { Food as FoodRow } from "../../../../../src/db/models/food/repo";
+import type { IngredientDefinition as IngredientDefinitionRow } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { FileSource } from "../../../../../src/domain/recipes/components/new/FileSource";
 import { SourceChooser } from "../../../../../src/domain/recipes/components/new/SourceChooser";
 import { draftFromScraped } from "../../../../../src/domain/recipes/draft";
@@ -46,7 +46,7 @@ const gram: Unit = {
   standardQuantity: null,
   standardUnitId: null,
 };
-const flour: FoodRow = {
+const flour: IngredientDefinitionRow = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "flour",
   pluralName: null,
@@ -59,7 +59,7 @@ const flour: FoodRow = {
   conversions: [],
 };
 const units = [gram];
-const foods = [flour];
+const definitions = [flour];
 
 describe("the chooser", () => {
   test("offers one recipe's file, and sends a whole backup to Settings", () => {
@@ -90,12 +90,12 @@ describe("FileSource", () => {
 describe("the draft", () => {
   test("each row lands on the part it came from, with the steps and the links", () => {
     const source = recipe();
-    const { rows } = review.rowsFromMealie(source, { units, foods });
+    const { rows } = review.rowsFromMealie(source, { units, definitions });
     const draft = draftFromScraped({
       scraped: source,
       sourceUrl: source.sourceUrl,
       commits: rows.map(rowCommit),
-      createdFoods: new Map(),
+      createdDefinitions: new Map(),
       createdUnits: new Map(),
       notes: source.notes,
       rating: source.rating,
@@ -129,12 +129,12 @@ describe("the draft", () => {
       ["4 lemons, juiced", "A pinch of sea salt"],
       [],
     ]);
-    const { rows } = review.rowsFromMealie(source, { units, foods });
+    const { rows } = review.rowsFromMealie(source, { units, definitions });
     const draft = draftFromScraped({
       scraped: source,
       sourceUrl: "",
       commits: rows.map(rowCommit),
-      createdFoods: new Map(),
+      createdDefinitions: new Map(),
       createdUnits: new Map(),
     });
     expect(draft.sourceUrl).toBeNull();
@@ -147,12 +147,12 @@ describe("a Tandoor export (M34.4)", () => {
 
   test("the draft keeps each step's own rows linked to it, not guessed", () => {
     const source = tandoor();
-    const { rows, rowSteps } = review.rowsFromTandoor(source, { units, foods });
+    const { rows, rowSteps } = review.rowsFromTandoor(source, { units, definitions });
     const draft = draftFromScraped({
       scraped: source,
       sourceUrl: source.sourceUrl,
       commits: rows.map(rowCommit),
-      createdFoods: new Map(),
+      createdDefinitions: new Map(),
       createdUnits: new Map(),
       rowSteps,
     });
@@ -178,11 +178,11 @@ describe("a Tandoor export (M34.4)", () => {
     expect(body.steps[1]!.ingredientIds).toEqual([body.ingredients[1]!.id]);
   });
 
-  test("the nested child in the export is the row the food link is offered for", () => {
-    const { rows, subRecipeNames } = review.rowsFromTandoor(tandoor(), { units, foods });
+  test("the nested child in the export is the row the ingredient link is offered for", () => {
+    const { rows, subRecipeNames } = review.rowsFromTandoor(tandoor(), { units, definitions });
     expect(subRecipeNames).toEqual(["Lemon curd"]);
     // Still a proposal: nothing is created until the reviewer says so.
-    expect(rows[4]!.food).toEqual({ kind: "none" });
-    expect(rows[4]!.foodText).toBe("Lemon curd");
+    expect(rows[4]!.definition).toEqual({ kind: "none" });
+    expect(rows[4]!.definitionText).toBe("Lemon curd");
   });
 });

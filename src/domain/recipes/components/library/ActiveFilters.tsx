@@ -3,34 +3,34 @@ import { TagChip } from "@sixthshift/design-system/tag-chip";
 import { cn } from "@sixthshift/design-system/utils";
 import { withoutId } from "../../../../lib/lists";
 import { FACET_LAYERS, type Facets, facetLabel, LAYER_NAMES, noFacets } from "../../recipe";
-import type { FoodSummary, Tag } from "../../reference";
+import type { IngredientDefinitionSummary, Tag } from "../../reference";
 import { facetFilterCount, toggleFacet } from "../facets/facetSearch";
 
 export type ActiveFiltersProps = {
   allTags: readonly Tag[];
-  allFoods: readonly FoodSummary[];
+  allDefinitions: readonly IngredientDefinitionSummary[];
   tags: readonly string[];
-  foods: readonly string[];
+  definitions: readonly string[];
   favourite: boolean;
   /** The facets asked for; none when left out. */
   facets?: Facets;
   onFacetsChange?: (facets: Facets) => void;
   onTagsChange: (tags: string[]) => void;
-  onFoodsChange: (foods: string[]) => void;
+  onDefinitionsChange: (definitions: string[]) => void;
   onFavouriteChange: (favourite: boolean) => void;
-  /** Clear every tag, food and the favourites switch at once. */
+  /** Clear every tag, definition and the favourites switch at once. */
   onClearAll: () => void;
   className?: string;
 };
 
 /**
- * How many filters are set: one per tag, one per food, one for favourites, one
+ * How many filters are set: one per tag, one per definition, one for favourites, one
  * per facet value. The
  * any/all switch qualifies the tags rather than filtering by itself, and the
  * search box shows its own text, so neither counts. Pure.
  */
-export function activeFilterCount(tags: readonly string[], foods: readonly string[], favourite: boolean, facets: Facets = noFacets()): number {
-  return tags.length + foods.length + (favourite ? 1 : 0) + facetFilterCount(facets);
+export function activeFilterCount(tags: readonly string[], definitions: readonly string[], favourite: boolean, facets: Facets = noFacets()): number {
+  return tags.length + definitions.length + (favourite ? 1 : 0) + facetFilterCount(facets);
 }
 
 /**
@@ -40,22 +40,22 @@ export function activeFilterCount(tags: readonly string[], foods: readonly strin
  */
 export function ActiveFilters({
   allTags,
-  allFoods,
+  allDefinitions,
   tags,
-  foods,
+  definitions,
   favourite,
   facets = noFacets(),
   onFacetsChange,
   onTagsChange,
-  onFoodsChange,
+  onDefinitionsChange,
   onFavouriteChange,
   onClearAll,
   className,
 }: ActiveFiltersProps) {
-  const count = activeFilterCount(tags, foods, favourite, facets);
+  const count = activeFilterCount(tags, definitions, favourite, facets);
   if (count === 0) return null;
   const tagName = new Map(allTags.map((tag) => [tag.slug, tag.name]));
-  const foodName = new Map(allFoods.map((food) => [food.id, food.name]));
+  const definitionName = new Map(allDefinitions.map((definition) => [definition.id, definition.name]));
 
   return (
     <div className={cn("min-w-0", className)}>
@@ -73,9 +73,9 @@ export function ActiveFilters({
             <TagChip tag={tagName.get(slug) ?? slug} onRemove={() => onTagsChange(withoutId(tags, slug))} />
           </li>
         ))}
-        {foods.map((id) => (
-          <li key={`food-${id}`}>
-            <TagChip tag={foodName.get(id) ?? id} onRemove={() => onFoodsChange(withoutId(foods, id))} />
+        {definitions.map((id) => (
+          <li key={`definition-${id}`}>
+            <TagChip tag={definitionName.get(id) ?? id} onRemove={() => onDefinitionsChange(withoutId(definitions, id))} />
           </li>
         ))}
         {favourite && (

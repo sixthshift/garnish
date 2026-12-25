@@ -2,11 +2,11 @@
 // document and its Cooklang file — the whole database is a backup now
 // (test/server/backup) — over a fixture that exercises the parts of the
 // document an export is most likely to lose — a step linked to its ingredient
-// rows, an ingredient whose food is made by another recipe, a food conversion,
+// rows, an ingredient whose definition is made by another recipe, a definition conversion,
 // an aisle, a tag, and an image.
 import { expect, test } from "vitest";
 import { aisleRepository } from "../../../../../src/db/models/aisle/repo";
-import { foodRepository } from "../../../../../src/db/models/food/repo";
+import { definitionRepository } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { recipeRepository } from "../../../../../src/db/models/recipe/repo";
 import { tagRepository } from "../../../../../src/db/models/tag/repo";
 import { unitRepository } from "../../../../../src/db/models/unit/repo";
@@ -23,7 +23,7 @@ const PASTRY_INGREDIENT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1";
 const FLOUR_INGREDIENT = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2";
 
 /**
- * A tart whose first ingredient is a food made by the pastry recipe and whose
+ * A tart whose first ingredient is a definition made by the pastry recipe and whose
  * step links both of its rows, plus a flour with a cup-to-gram conversion in
  * the Baking aisle.
  */
@@ -31,7 +31,7 @@ async function seed(): Promise<{ tart: Recipe; pastry: Recipe }> {
   const db = getDb();
   const recipeRepo = recipeRepository(db);
   const unitRepo = unitRepository(db);
-  const foodRepo = foodRepository(db);
+  const definitionRepo = definitionRepository(db);
 
   // The seed has already created the common units, so take them as they are.
   const gram = unitRepo.getByName("gram") ?? unitRepo.create({ name: "gram", abbreviation: "g" });
@@ -48,8 +48,8 @@ async function seed(): Promise<{ tart: Recipe; pastry: Recipe }> {
       parts: [{ name: "", steps: [{ text: "Rub it together." }] }],
     })
   );
-  const pastryFood = foodRepo.create({ name: "Sweet pastry", recipeId: pastry.id });
-  const flour = foodRepo.create({
+  const pastryDefinition = definitionRepo.create({ name: "Sweet pastry", recipeId: pastry.id });
+  const flour = definitionRepo.create({
     name: "Plain flour",
     aisleId: baking.id,
     conversions: [{ unitId: cup.id, quantity: 1, toUnitId: gram.id, toQuantity: 125 }],
@@ -64,8 +64,8 @@ async function seed(): Promise<{ tart: Recipe; pastry: Recipe }> {
         {
           name: "",
           ingredients: [
-            { id: PASTRY_INGREDIENT, quantity: 250, unit: gram, food: pastryFood },
-            { id: FLOUR_INGREDIENT, quantity: 1, unit: cup, food: flour },
+            { id: PASTRY_INGREDIENT, quantity: 250, unit: gram, definition: pastryDefinition },
+            { id: FLOUR_INGREDIENT, quantity: 1, unit: cup, definition: flour },
           ],
           steps: [{ text: "Line the tin.", ingredientIds: [PASTRY_INGREDIENT, FLOUR_INGREDIENT] }],
         },
@@ -93,11 +93,11 @@ test("one recipe's document comes back whole, with its links and its sub-recipe"
   // The step keeps its links, in order, naming rows in the same part.
   expect(part.steps[0]!.ingredientIds).toEqual([PASTRY_INGREDIENT, FLOUR_INGREDIENT]);
   expect(part.ingredients.map((i) => i.id)).toEqual([PASTRY_INGREDIENT, FLOUR_INGREDIENT]);
-  // The sub-recipe: the food says which recipe makes it.
-  expect(part.ingredients[0]!.food?.recipeId).toBe(pastry.id);
-  // The conversion rides along on the food.
-  expect(part.ingredients[1]!.food?.conversions).toHaveLength(1);
-  expect(part.ingredients[1]!.food?.aisle?.name).toBe("Baking");
+  // The sub-recipe: the definition says which recipe makes it.
+  expect(part.ingredients[0]!.definition?.recipeId).toBe(pastry.id);
+  // The conversion rides along on the definition.
+  expect(part.ingredients[1]!.definition?.conversions).toHaveLength(1);
+  expect(part.ingredients[1]!.definition?.aisle?.name).toBe("Baking");
 });
 
 test("the image is named by the URL that serves it, not by its file name", async () => {

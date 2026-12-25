@@ -31,7 +31,7 @@ export const mealPlanEntry = sqliteTable(
     servings: real("servings"),
     /** NULL: an entry with no slot. Mealie's `entry_type` minus `side`. */
     meal: text("meal", { enum: MEALS }),
-    /** Which option each row of the recipe takes: ingredient id to food id. */
+    /** Which option each row of the recipe takes: ingredient id to definition id. */
     choices: text("choices", { mode: "json" }).$type<Record<string, string>>().notNull().default({}),
     /** When its ingredients went on the shopping list; NULL until they have (041_plan_entry_added_to_list.sql). */
     addedToListAt: text("added_to_list_at"),

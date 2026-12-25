@@ -6,7 +6,7 @@ export { lastBoughtNote } from "./lastBought";
 export type { ShoppingAddition, ShoppingListMerge, ShoppingMergePlan } from "./merge";
 export { additionInput, mergeIntoList } from "./merge";
 export type { PackSize } from "./packs";
-export { sizesByFood } from "./packs";
+export { sizesByDefinition } from "./packs";
 export type {
   ParsedShoppingAdditionInput,
   ParsedShoppingItemInput,

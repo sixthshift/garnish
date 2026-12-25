@@ -1,20 +1,20 @@
 /**
- * The fourth starter batch: a check-in for the foods where one pack plainly
+ * The fourth starter batch: a check-in for the definitions where one pack plainly
  * covers many recipes, so the shopping list stops naming the cumin from the
- * first time it is bought. A food a recipe tends to finish (a tin, a packet of
+ * first time it is bought. A definition a recipe tends to finish (a tin, a packet of
  * pasta) has none, and neither does one that could go either way: butter,
  * garlic, rice, flour, curry pastes, saffron and vanilla beans are left for
  * the household. The staples' `never` is the first batch's (`onHand`).
  *
- * Applied once per database, after the first three batches: a starter food
- * still named as here and with no check-in gets one. A food the household
- * renamed, deleted or already gave a check-in is left alone. A food is still
+ * Applied once per database, after the first three batches: a starter definition
+ * still named as here and with no check-in gets one. A definition the household
+ * renamed, deleted or already gave a check-in is left alone. A definition is still
  * listed until it has been got once, so a default hides nothing by itself.
  */
 
 import type { Database } from "bun:sqlite";
 import type { CheckIn } from "../../domain/recipes/reference";
-import { foodRepository } from "../models/food/repo";
+import { definitionRepository } from "../models/ingredientDefinition/repo";
 import { seedBatchRepository } from "../models/seed/repo";
 
 /** The batch name `seed_batch` records. */
@@ -55,24 +55,24 @@ export const STARTER_CHECK_INS: Partial<Record<CheckIn, readonly string[]>> = {
 };
 
 /**
- * Give each starter food still named as in `STARTER_CHECK_INS`, and with no
- * check-in yet, its length; once per database. Returns the foods given one on
+ * Give each starter definition still named as in `STARTER_CHECK_INS`, and with no
+ * check-in yet, its length; once per database. Returns the definitions given one on
  * this run.
  */
 export function seedStarterCheckIns(db: Database): string[] {
   const batches = seedBatchRepository(db);
   if (batches.applied(STARTER_CHECK_INS_BATCH)) return [];
 
-  const foods = foodRepository(db);
-  const byName = new Map(foods.list().map((food) => [food.name.trim().toLowerCase(), food]));
+  const definitions = definitionRepository(db);
+  const byName = new Map(definitions.list().map((definition) => [definition.name.trim().toLowerCase(), definition]));
 
   const given: string[] = [];
   for (const [checkIn, names] of Object.entries(STARTER_CHECK_INS) as [CheckIn, readonly string[]][]) {
     for (const name of names) {
-      const food = byName.get(name);
-      if (food === undefined || food.checkIn !== null) continue;
-      foods.update(food.id, { checkIn });
-      given.push(food.name);
+      const definition = byName.get(name);
+      if (definition === undefined || definition.checkIn !== null) continue;
+      definitions.update(definition.id, { checkIn });
+      given.push(definition.name);
     }
   }
   batches.record(STARTER_CHECK_INS_BATCH);

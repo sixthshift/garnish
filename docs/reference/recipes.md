@@ -4,7 +4,7 @@ Two subjects share this file: how an ingredient line is read and written back, a
 
 ## Ingredient lines
 
-`parseIngredient(line, { units, foods })` (`src/domain/recipes/ingredient/`) reads a line against the vocabulary it is handed. It is pure: no database, nothing created.
+`parseIngredient(line, { units, definitions })` (`src/domain/recipes/ingredient/`) reads a line against the vocabulary it is handed. It is pure: no database, nothing created.
 
 ### What the parser returns
 
@@ -12,63 +12,63 @@ Two subjects share this file: how an ingredient line is read and written back, a
 |---|---|
 | `quantity`, `quantityMax` | The amount, and a range's upper bound or null |
 | `fixed` | True when the line led with `=` |
-| `unit`, `food` | The matched unit and food, or null |
+| `unit`, `definition` | The matched unit and ingredient, or null |
 | `unitText` | The words the parser read in the unit's place |
-| `foodText` | The words the parser read as the food that no food accounts for |
+| `definitionText` | The words the parser read as a name that no ingredient answers to |
 | `note` | Everything else the line said |
 | `originalText` | The line as given |
 
-`unitText` and `foodText` are not empty on every match. `200 g spring onions` gives `unitText` "g" beside the matched gram, and `2 tbsp chilli sauce or sriracha` gives `foodText` "or sriracha" beside the matched chilli sauce. `reviewRow` (`bulkIngredients.ts`) empties each one whose slot matched, so only an unmatched slot's words reach a review, a proposal or an unattended save.
+`unitText` and `definitionText` are not empty on every match. `200 g spring onions` gives `unitText` "g" beside the matched gram, and `2 tbsp chilli sauce or sriracha` gives `definitionText` "or sriracha" beside the matched chilli sauce. `reviewRow` (`bulkIngredients.ts`) empties each one whose slot matched, so only an unmatched slot's words reach a review, a proposal or an unattended save.
 
 ### How a line is read
 
 - **Amount** (`parseQuantity`): integers, decimals, `a/b`, mixed numbers, the 18 fraction characters, and "a" or "an" as one. A range by `-`, `–`, `—` or `to` keeps both bounds; one that doesn't rise keeps the first. A leading `=` sets `fixed`.
-- **Unit** (`parseUnit`): the longest of every unit's name, plural and abbreviation, ignoring case and ending at a word boundary (a hyphen counts as one), then `UNIT_ALIASES` (`T`, `t`, `tbs`, `tblsp`, `gr`, `mls`), matched with case. An abbreviation's full stop belongs to the unit. With no amount and nothing after it, the word is left for the food. An `of` after a unit is dropped.
+- **Unit** (`parseUnit`): the longest of every unit's name, plural and abbreviation, ignoring case and ending at a word boundary (a hyphen counts as one), then `UNIT_ALIASES` (`T`, `t`, `tbs`, `tblsp`, `gr`, `mls`), matched with case. An abbreviation's full stop belongs to the unit. With no amount and nothing after it, the word is left for the ingredient. An `of` after a unit is dropped.
 - **Two amounts**: a second amount after a slash, followed by a known unit and more words, goes to the note. The metric one is the amount, whichever came first (`IMPERIAL` in `parseIngredient.ts`).
-- **Food** (`parseFood`): brackets are lifted out (nested innermost first; an unclosed one takes the rest), and the head before the first comma is matched against every food's name, plural and aliases, ignoring case. The longest match wins. The note is, in order: the alias's qualifiers (an alias holding the food's whole name adds its other words; one that doesn't is a synonym and adds nothing), the words left after the match, the bracketed asides, and the comma tail.
-- **Backtrack**: a line with an amount, no unit and no food is tried again without its first word. The result is kept only if the rest is a food, and the dropped word becomes `unitText`.
+- **Ingredient** (`parseDefinition`): brackets are lifted out (nested innermost first; an unclosed one takes the rest), and the head before the first comma is matched against every ingredient's name, plural and aliases, ignoring case. The longest match wins. The note is, in order: the alias's qualifiers (an alias holding the ingredient's whole name adds its other words; one that doesn't is a synonym and adds nothing), the words left after the match, the bracketed asides, and the comma tail.
+- **Backtrack**: a line with an amount, no unit and no ingredient is tried again without its first word. The result is kept only if the rest is an ingredient, and the dropped word becomes `unitText`.
 
 ### What an unmatched word becomes
 
 The parser only reports. Each caller decides.
 
-| Caller | An unmatched food | An unmatched unit |
+| Caller | An unmatched ingredient | An unmatched unit |
 |---|---|---|
 | The editor's **Bulk add** and **Parse all** | Proposed, starting declined. Declined, the row commits text-only (`rowCommit`). | Proposed, starting declined. Declined, the word leads the note (`keptWord`). |
 | An import's Check, or its editor with a model | Asked about: **Add**, **Pick**, **Keep as text**. | Asked about the same way. |
-| A save nobody reviews: `saveRead` in `src/server/import/save.ts`, used by MCP `import_recipe`, the whole-library import and a lesson's practice recipe | Made only when the line was [read plainly](#read-plainly); otherwise the line is kept as text. The whole-library import passes `namedFoods` and makes every food the export names. | Never made. The word leads the note. |
-| MCP `create_recipe` and `update_recipe` (`documentFromMcp` in `src/server/mcp/recipeDocument.ts`) | Made when it is at most `MAX_NEW_FOOD_WORDS` (4) words, and listed under `createdFoods`. A longer one is kept as text and listed under `textOnly`. | Never made. |
-| MCP `match_ingredients` (`src/server/mcp/tools.ts`) | The model names the food for a line. A name the household lacks is refused unless the model sends `newFood: true`, and then it is made, under `singularFood`'s singular. | Not asked. |
+| A save nobody reviews: `saveRead` in `src/server/import/save.ts`, used by MCP `import_recipe`, the whole-library import and a lesson's practice recipe | Made only when the line was [read plainly](#read-plainly); otherwise the line is kept as text. The whole-library import passes `namedDefinitions` and makes every ingredient the export names. | Never made. The word leads the note. |
+| MCP `create_recipe` and `update_recipe` (`documentFromMcp` in `src/server/mcp/recipeDocument.ts`) | Made when it is at most `MAX_NEW_FOOD_WORDS` (4) words, and listed under `createdIngredients`. A longer one is kept as text and listed under `textOnly`. | Never made. |
+| MCP `match_ingredients` (`src/server/mcp/tools.ts`) | The model names the ingredient for a line. A name the household lacks is refused unless the model sends `newIngredient: true`, and then it is made, under `singularDefinition`'s singular. | Not asked. |
 
-A line sent to the connector as `{ text, food }` names its food. The amount and unit are read from the line, and the words the parser would have given another food go to the note.
+A line sent to the connector as `{ text, ingredient }` names its ingredient. The amount and unit are read from the line, and the words the parser would have given another ingredient go to the note.
 
 #### Read plainly
 
 `readConfidently` (`src/domain/recipes/import/review.ts`) holds when all of these do:
 
 - No word is left in the unit's place: `unitText` is empty after `reviewRow`.
-- The unmatched food is one to three words.
+- The unmatched ingredient is one to three words.
 - Each word starts with a letter and holds only letters, apostrophes and hyphens.
 - No word is a joiner (`JOINERS`): and, or, to, of, for, with, plus, into, from, as, about.
 - The first word is not a size or state (`DESCRIPTORS`): large, small, medium, big, extra, jumbo, heaped, level, generous, good, fresh, ripe, handful, handfuls.
 
 `acceptUnattended` applies it. `3 sprigs of thyme` fails on "of", `2 large onions` fails on the word in the unit's place, and `1 tbsp green peppercorns` passes.
 
-### A new food's name
+### A new ingredient's name
 
-`singularFood` (`src/domain/recipes/ingredient/singular.ts`) makes the singular, keeping the line's word as the plural ("green peppercorns" makes "green peppercorn"; a doubtful plural such as "leaves" is kept as written). It is found first by `foods.findOrCreate`, which answers to a food's name, plural or alias, ignoring case.
+`singularDefinition` (`src/domain/recipes/ingredient/singular.ts`) makes the singular, keeping the line's word as the plural ("green peppercorns" makes "green peppercorn"; a doubtful plural such as "leaves" is kept as written). It is found first by `definitions.findOrCreate`, which answers to an ingredient's name, plural or alias, ignoring case.
 
 ### Writing a line back
 
-`inflectIngredient` and `formatIngredient` write a line from the row: the amount as the unit shows it, the unit abbreviated when `use_abbreviation` is set, the food's own name or plural, never the line's words, then the note after a comma. A row with no food prints `originalText`. Display rules for amounts are in [Data model › Showing an amount](data-model.md#showing-an-amount).
+`inflectIngredient` and `formatIngredient` write a line from the row: the amount as the unit shows it, the unit abbreviated when `use_abbreviation` is set, the ingredient's own name or plural, never the line's words, then the note after a comma. A row with no ingredient prints `originalText`. Display rules for amounts are in [Data model › Showing an amount](data-model.md#showing-an-amount).
 
 ### Measuring the parser
 
 | Check | Compares | Doesn't compare |
 |---|---|---|
-| Round trip, `test/domain/recipes/ingredient/parseIngredient.test.ts` ("round trip over the seed corpus") | Every dev and sample ingredient written out and read back: amount, unit, food, and no leftover `foodText` | The note |
-| Benchmark ratchet, `test/domain/recipes/ingredient/benchmark.test.ts` over `test/fixtures/ingredients/benchmark.ts` | Real lines, labelled by category: amount, unit and food. A line marked `known` must stay wrong until its mark is removed. | The note |
-| "keeps every word the line gave the food", `test/domain/recipes/ingredient/parseFood.test.ts` | The note for words after the match, an alias's extra words, a synonym alias, and bracketed asides | Other line shapes |
+| Round trip, `test/domain/recipes/ingredient/parseIngredient.test.ts` ("round trip over the seed corpus") | Every dev and sample ingredient written out and read back: amount, unit, ingredient, and no leftover `definitionText` | The note |
+| Benchmark ratchet, `test/domain/recipes/ingredient/benchmark.test.ts` over `test/fixtures/ingredients/benchmark.ts` | Real lines, labelled by category: amount, unit and ingredient. A line marked `known` must stay wrong until its mark is removed. | The note |
+| "keeps every word the line gave the ingredient", `test/domain/recipes/ingredient/parseDefinition.test.ts` | The note for words after the match, an alias's extra words, a synonym alias, and bracketed asides | Other line shapes |
 | "a declined unit's word stays on the line, leading the note", `test/domain/recipes/ingredient/bulkIngredients.test.ts` | A declined unit's word leads the note | |
 
 `bun run bench:ingredients` (`scripts/ingredientBench.ts`) prints the benchmark's score per category.
@@ -160,8 +160,8 @@ No rule converts a figure.
 
 - **Where it runs**: an import's Review, when a model is configured (Source, Review, Save); a saved recipe's Style page (`/recipes/$slug/style`); and in the background for the connector ([below](#in-the-background)).
 - **Metric**: the model never writes a measure the author gave only in °F, inches, ounces, pounds, fluid ounces, pints, quarts or gallons into the words. It writes a number in braces where the measure goes ("Heat the oven to {1}") and lists the measure in `measures` (`measureSchema`): `id`, `kind` (`exact`, `range`, `choice`, `size`, `change`), `amounts` as the author's own figures, and `unit`. `inMetric` puts each in its place in metric (`withMeasures` in `src/domain/recipes/form/metric.ts`) before the form is printed or read back. Fields that make no measure are said as given, and a number missing from the list is a finding (`unplacedMeasures`). The reader is shown the author's figure behind the metric one, "177°C (author's 350°F)". Where the author gave a metric figure too, the model writes that one alone. A correction is asked for over the answer with its measures as given. A line whose unit is imperial is shown in metric beside the form (`inHouseUnits`) and converted when it is applied. Weights and volumes round to 1 under 10, to 5 under 100, then to 10, and from 1000 to one decimal of a kilogram or litre; lengths to the millimetre under an inch, then to the half centimetre; °F to the degree. Volumes are American, but for `british pint`, which the model names where the recipe is British, Irish or Australian.
-- **The prompt** (`restylePrompt`): the task, `FIXED_RESTYLE_LINE` (temperatures, times and quantities keep the author's values, converted by nobody but the program, and nothing else the recipe tells you may be lost), `FORM_INSTRUCTIONS`, then the recipe. All of it but the recipe is the same every time. Every part is sent. Ingredient lines are numbered through the whole recipe (`#1`, `#2`…), and a line with a food carries `(food: …)`, lower-cased. Equipment and keeping the recipe already has are listed. A recipe with no steps isn't sent.
-- **The answer**: `equipment`, `keeping`, and for each part its name, its lines by number with a note each, and its steps as `{ title, actions }`, with `uses` by line number. It may lay the recipe out afresh and move lines between parts, but it has nothing with which to rewrite an amount, unit or food. A line the answer leaves out goes back to its own part (`placeLines`). A line placed twice, or one the recipe lacks, is malformed.
+- **The prompt** (`restylePrompt`): the task, `FIXED_RESTYLE_LINE` (temperatures, times and quantities keep the author's values, converted by nobody but the program, and nothing else the recipe tells you may be lost), `FORM_INSTRUCTIONS`, then the recipe. All of it but the recipe is the same every time. Every part is sent. Ingredient lines are numbered through the whole recipe (`#1`, `#2`…), and a line with an ingredient carries `(definition: …)`, lower-cased. Equipment and keeping the recipe already has are listed. A recipe with no steps isn't sent.
+- **The answer**: `equipment`, `keeping`, and for each part its name, its lines by number with a note each, and its steps as `{ title, actions }`, with `uses` by line number. It may lay the recipe out afresh and move lines between parts, but it has nothing with which to rewrite an amount, unit or ingredient. A line the answer leaves out goes back to its own part (`placeLines`). A line placed twice, or one the recipe lacks, is malformed.
 - **Revisions**: a form with something serious found in it is sent back with every finding, the serious ones first (`revisePrompt`, `revisionProblems`), up to `MAX_REVISIONS` (3) times within the run's time. What only reads badly doesn't send it back by itself. A revision is read again, and replaces the form only when it weighs less (`checkWeight`: 100 for each serious finding, 1 for each other, and one that couldn't be read never does). Sending back stops at the first revision that is no better or fails, or with under a minute left. Timeouts are in [reference › AI](ai.md#uses).
 
 ### The check
@@ -208,7 +208,7 @@ A form with something serious found in it is recorded as a warning in `diagnosti
 
 ### The save and the restore
 
-- `ref(id).restyle()` in `src/db/models/recipe/record.ts` refuses a layout that doesn't place every one of the recipe's lines exactly once ("The restyle does not place each of the recipe's N ingredient rows exactly once, so nothing was changed"). The lines keep their ids and foods, and their amounts and units but for an imperial one, which is put in metric (`metricAmount`).
+- `ref(id).restyle()` in `src/db/models/recipe/record.ts` refuses a layout that doesn't place every one of the recipe's lines exactly once ("The restyle does not place each of the recipe's N ingredient rows exactly once, so nothing was changed"). The lines keep their ids and ingredients, and their amounts and units but for an imperial one, which is put in metric (`metricAmount`).
 - The first restyle copies the recipe as it stands: into `recipe.source_parts`, each part's name, its rows by id with a note each, its steps as `{ title, text, summary, actions? }`, and `amounts`, by row id, what each converted row had; and into `recipe.source_lists`, its equipment and keeping, with the parts the last restyle made with no ingredients (`madeParts`), which a restore takes away. Later restyles overwrite neither, but add the amounts of any row they convert. `recipe.restyled_at` is the stamp, shown as "Restyled" beside the source link.
 - Steps are written by `layOut`, for a save and a restore alike. A step whose text is word for word an old step's, anywhere in the recipe, keeps that row (id, photo, links). A step written in an old one's place, in a part with the same name and the same number of steps, keeps its id and photo. Its links are the lines its actions use, or for a step in words those `suggestLinks` finds. Any other step is new. A photo only a dropped step named is deleted after the commit (`releaseImages`).
 - `restoreSteps` lays the recipe out from `source_parts` again, puts back each kept amount whose row still has the converted one, puts `source_lists` back, and clears both and `restyled_at`. A recipe restyled before `source_lists` existed keeps the equipment and keeping it has. A row deleted since is skipped. A part added since under a new name and holding only new rows stays at the end, and any other new row goes to the author's part of its part's name, or the last part. It needs no model.

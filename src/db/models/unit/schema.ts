@@ -12,7 +12,7 @@ export const unit = sqliteTable(
     fraction: integer("fraction", { mode: "boolean" }).notNull().default(true),
     standardQuantity: real("standard_quantity"),
     standardUnitId: text("standard_unit_id").references((): AnySQLiteColumn => unit.id, { onDelete: "set null" }),
-    /** Cuts one item (slice, piece), so the food beside it stays singular: "2 slices lemon". */
+    /** Cuts one item (slice, piece), so the definition beside it stays singular: "2 slices lemon". */
     portion: integer("portion", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [

@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useLayout } from "../../../lib/useLayout";
 import { todayIso } from "../../plan/plan";
-import type { FoodPack, Unit } from "../../recipes/reference";
-import { byMeal, pastMeals, type ShoppingItem, type ShoppingState, shoppingState, sizesByFood } from "../shopping";
+import type { DefinitionPack, Unit } from "../../recipes/reference";
+import { byMeal, pastMeals, type ShoppingItem, type ShoppingState, shoppingState, sizesByDefinition } from "../shopping";
 import { ShoppingDesk } from "./desktop/ShoppingDesk";
 import type { TakenOffMeal } from "./MealsOff";
 import { ShoppingList } from "./mobile/ShoppingList";
@@ -33,7 +33,7 @@ export function ShoppingListView({
   const [opened] = useState(() => new Date());
   const at = now ?? opened;
   const state = useMemo(() => shoppingState(items), [items]);
-  const sizes = useMemo(() => sizesByFood(packs, units), [packs, units]);
+  const sizes = useMemo(() => sizesByDefinition(packs, units), [packs, units]);
   const today = todayIso(at);
   const past = pastMeals(state, today);
   const props: ShoppingLayoutProps = {
@@ -55,7 +55,7 @@ export function ShoppingListView({
     onTakeOffPast: () => onTakeOffMeals(past.map((meal) => meal.key)),
     onTick: (ids, ticked) => {
       const item = items.find((candidate) => candidate.id === ids[0]);
-      setLatest(ticked && item !== undefined ? (item.food?.id ?? item.id) : null);
+      setLatest(ticked && item !== undefined ? (item.definition?.id ?? item.id) : null);
       onTick(ids, ticked);
     },
   };
@@ -65,7 +65,7 @@ export function ShoppingListView({
 type Writes = Pick<RowActions, "onTick" | "onRemove"> & {
   /** A line typed into the box, already trimmed and never empty. */
   onAdd: (text: string) => void;
-  /** The foods behind these lines are in the house. */
+  /** The definitions behind these lines are in the house. */
   onHave: (ids: readonly string[]) => void;
   /** Take these meals off the list. */
   onTakeOffMeals: (keys: readonly string[]) => void;
@@ -77,8 +77,8 @@ type Writes = Pick<RowActions, "onTick" | "onRemove"> & {
 
 export type ShoppingListViewProps = Writes & {
   items: readonly ShoppingItem[];
-  /** Every food's sizes: what to buy is whole packs of them. */
-  packs?: readonly FoodPack[];
+  /** Every definition's sizes: what to buy is whole packs of them. */
+  packs?: readonly DefinitionPack[];
   /** Every unit: the sizes' own. */
   units?: readonly Unit[];
   /** A write is in flight: every control is disabled, as the editor's SaveBar does. */

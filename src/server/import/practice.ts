@@ -1,6 +1,6 @@
 // A library lesson's practice recipe made the household's own: its lines read
 // and saved as any read with nobody to review it is (`saveRead`, as the MCP connector's import_recipe
-// and the whole-library import save), foods and units matched by name; it makes no units, and a food only for a line read plainly.
+// and the whole-library import save), definitions and units matched by name; it makes no units, and a definition only for a line read plainly.
 
 import { loadEntry } from "../../domain/library/library";
 import { review, type ScrapedRecipe } from "../../domain/recipes/import";
@@ -11,7 +11,7 @@ import { alreadyHere, currentVocabulary, type HereAlready, saveRead } from "./sa
 
 /** What saving a practice recipe did: the recipe stored and what it had to make, or the one already here. */
 export type PracticeSave =
-  | { status: "saved"; name: string; slug: string; foodsCreated: string[]; unitsCreated: string[] }
+  | { status: "saved"; name: string; slug: string; definitionsCreated: string[]; unitsCreated: string[] }
   | { status: "duplicate"; existing: HereAlready };
 
 /** Where a practice recipe came from, as its source: the lesson's own address, so a second save finds the first. */
@@ -43,6 +43,6 @@ export async function savePractice(slug: string, index: number): Promise<Practic
   };
   const vocabulary = currentVocabulary();
   const rows = reviewRows(review.ingredientLines(scraped), vocabulary);
-  const { recipe, foodsCreated, unitsCreated } = saveRead({ scraped, sourceUrl, rows, ownTags: false }, vocabulary);
-  return { status: "saved", name: recipe.name, slug: recipe.slug, foodsCreated, unitsCreated };
+  const { recipe, definitionsCreated, unitsCreated } = saveRead({ scraped, sourceUrl, rows, ownTags: false }, vocabulary);
+  return { status: "saved", name: recipe.name, slug: recipe.slug, definitionsCreated, unitsCreated };
 }

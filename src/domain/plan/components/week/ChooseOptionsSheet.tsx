@@ -1,5 +1,5 @@
 // What a plan entry makes its recipe with: for each
-// row with options, which food this time. Opened from the entry's menu.
+// row with options, which definition this time. Opened from the entry's menu.
 
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
@@ -30,8 +30,8 @@ export function ChooseOptionsSheet({ entry, open, onOpenChange }: { entry: PlanE
       .then((doc) => {
         if (stale) return;
         setRecipe(doc);
-        // Every row starts on what the entry chose, or on its own food.
-        setPicked(Object.fromEntries(choiceRows(doc).map((row) => [row.id, entry.choices[row.id] ?? row.food!.id])));
+        // Every row starts on what the entry chose, or on its own definition.
+        setPicked(Object.fromEntries(choiceRows(doc).map((row) => [row.id, entry.choices[row.id] ?? row.definition!.id])));
       })
       .catch(() => !stale && setError("Couldn't load the recipe."));
     return () => {
@@ -69,17 +69,17 @@ export function ChooseOptionsSheet({ entry, open, onOpenChange }: { entry: PlanE
               <fieldset key={row.id} className="flex flex-col gap-2">
                 <legend className="mb-1 text-sm font-medium">Made with</legend>
                 <RadioButtonGroup
-                  aria-label={`Made with, instead of ${row.food!.name}`}
+                  aria-label={`Made with, instead of ${row.definition!.name}`}
                   value={picked[row.id]}
                   onValueChange={(value) => setPicked((current) => ({ ...current, [row.id]: value }))}
                   options={choices.map((option) => ({
-                    value: option.food.id,
+                    value: option.definition.id,
                     label: formatIngredient({
                       quantity: option.quantity ?? row.quantity,
-                      // The line's own food, or an option at the line's amount, keeps its range.
-                      quantityMax: option.quantity === null || option.food.id === row.food!.id ? row.quantityMax : null,
+                      // The line's own definition, or an option at the line's amount, keeps its range.
+                      quantityMax: option.quantity === null || option.definition.id === row.definition!.id ? row.quantityMax : null,
                       unit: option.quantity === null ? row.unit : option.unit,
-                      food: option.food,
+                      definition: option.definition,
                       note: "",
                       originalText: "",
                     }),

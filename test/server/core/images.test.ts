@@ -1,10 +1,10 @@
 // Pure helpers of the image store, and storeImage against a temp directory.
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { imageContentType, imageFileName, sniffImage } from "../../../src/lib/imageFile";
-import { imageDir, storeImage } from "../../../src/server/core/images";
+import { imageDir, moveIngredientPictures, storeImage } from "../../../src/server/core/images";
 
 const id = "11111111-1111-4111-8111-111111111111";
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
@@ -79,4 +79,29 @@ test("storeImage with the same extension overwrites in place", async () => {
   await storeImage(dir, id, "png", bigger);
   expect(readdirSync(dir)).toEqual([`${id}.png`]);
   expect(new Uint8Array(await Bun.file(join(dir, `${id}.png`)).arrayBuffer())).toEqual(bigger);
+});
+
+test("moveIngredientPictures: the old folder's pictures move once, and never over a newer one", () => {
+  const root = mkdtempSync(join(tmpdir(), "garnish-pictures-"));
+  try {
+    const old = join(root, "images", "foods");
+    const now = imageDir("definition", root);
+    expect(moveIngredientPictures(root)).toBe(0);
+
+    mkdirSync(old, { recursive: true });
+    writeFileSync(join(old, "a.webp"), "a");
+    writeFileSync(join(old, "b.webp"), "b");
+    expect(moveIngredientPictures(root)).toBe(2);
+    expect(readdirSync(now).sort()).toEqual(["a.webp", "b.webp"]);
+    expect(existsSync(old)).toBe(false);
+    expect(moveIngredientPictures(root)).toBe(0);
+
+    mkdirSync(old);
+    writeFileSync(join(old, "a.webp"), "stale");
+    expect(moveIngredientPictures(root)).toBe(0);
+    expect(readFileSync(join(now, "a.webp"), "utf8")).toBe("a");
+    expect(readFileSync(join(old, "a.webp"), "utf8")).toBe("stale");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

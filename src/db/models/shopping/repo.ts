@@ -17,8 +17,8 @@ import { getDb } from "../../../server/core/db";
 import { type Executor, orm } from "../../connection/client";
 import { aisleRepository } from "../aisle/repo";
 import { nowUtc } from "../columns";
-import { foodRepository } from "../food/repo";
-import { food } from "../food/schema";
+import { definitionRepository } from "../ingredientDefinition/repo";
+import { ingredientDefinition } from "../ingredientDefinition/schema";
 import { recipe } from "../recipe/schema";
 import { referenceReader } from "../references";
 import { unitRepository } from "../unit/repo";
@@ -29,15 +29,15 @@ const order = [asc(shoppingItem.position), asc(shoppingItem.createdAt)];
 export function shoppingRepository(db: Database) {
   const dz = orm(db);
   const units = unitRepository(db);
-  const foods = foodRepository(db);
+  const definitions = definitionRepository(db);
   const aisles = aisleRepository(db);
 
   // --- Document assembly ---------------------------------------------------
 
-  /** Turn stored rows into documents: nested food and unit, sources under their line. */
+  /** Turn stored rows into documents: nested definition and unit, sources under their line. */
   function assemble(rows: (typeof shoppingItem.$inferSelect)[]): ShoppingItem[] {
     if (rows.length === 0) return [];
-    const refs = referenceReader({ units, foods, aisles });
+    const refs = referenceReader({ units, definitions, aisles });
 
     // Sources in the order they were written; rowid is that order, and the
     // table has no position column because nothing reorders them.
@@ -89,7 +89,7 @@ export function shoppingRepository(db: Database) {
       position: row.position,
       quantity: row.quantity,
       unit: refs.unit(row.unitId),
-      food: refs.food(row.foodId),
+      definition: refs.definition(row.definitionId),
       text: row.text,
       ticked: row.ticked,
       assumed: row.assumed,
@@ -133,7 +133,7 @@ export function shoppingRepository(db: Database) {
         .values({
           id: ids[index]!,
           position: start + index,
-          foodId: item.foodId,
+          definitionId: item.definitionId,
           unitId: item.unitId,
           quantity: item.quantity,
           text: item.text,
@@ -172,15 +172,15 @@ export function shoppingRepository(db: Database) {
     return true;
   }
 
-  /** Additions by ids with their food and unit read as they stand now. A food that has gone since leaves the line its words. */
+  /** Additions by ids with their definition and unit read as they stand now. A definition that has gone since leaves the line its words. */
   function resolveAdditions(inputs: readonly ParsedShoppingAdditionInput[]): ShoppingAddition[] {
-    const refs = referenceReader({ units, foods, aisles });
+    const refs = referenceReader({ units, definitions, aisles });
     return inputs.map((input) => {
-      const food = refs.food(input.foodId);
+      const definition = refs.definition(input.definitionId);
       return {
         quantity: input.quantity,
-        unit: food === null ? null : refs.unit(input.unitId),
-        food,
+        unit: definition === null ? null : refs.unit(input.unitId),
+        definition,
         originalText: input.originalText,
         fixed: input.fixed,
         source: input.source,
@@ -190,31 +190,35 @@ export function shoppingRepository(db: Database) {
 
   type Line = typeof shoppingItem.$inferSelect;
 
-  /** What the food's other lines hold of its date from before their ticks: "3 onions" and "1 kg onions" are one food got once. */
+  /** What the definition's other lines hold of its date from before their ticks: "3 onions" and "1 kg onions" are one definition got once. */
   function otherStamps(tx: Executor, line: Line): (string | null)[] {
-    if (line.foodId === null) return [];
+    if (line.definitionId === null) return [];
     return tx
       .select({ gotBefore: shoppingItem.gotBefore })
       .from(shoppingItem)
-      .where(and(eq(shoppingItem.foodId, line.foodId), ne(shoppingItem.id, line.id), isNotNull(shoppingItem.gotBefore)))
+      .where(and(eq(shoppingItem.definitionId, line.definitionId), ne(shoppingItem.id, line.id), isNotNull(shoppingItem.gotBefore)))
       .all()
       .map((other) => other.gotBefore);
   }
 
-  /** Say the line's food was got at `now`, once a line. Returns what the line keeps so it can be undone: the date before, '' for none, null with no food. */
+  /** Say the line's definition was got at `now`, once a line. Returns what the line keeps so it can be undone: the date before, '' for none, null with no definition. */
   function stampGot(tx: Executor, line: Line, now: Date): string | null {
-    if (line.foodId === null || line.gotBefore !== null) return line.gotBefore;
-    const current = tx.select({ lastGotAt: food.lastGotAt }).from(food).where(eq(food.id, line.foodId)).get();
-    tx.update(food).set({ lastGotAt: now.toISOString() }).where(eq(food.id, line.foodId)).run();
+    if (line.definitionId === null || line.gotBefore !== null) return line.gotBefore;
+    const current = tx
+      .select({ lastGotAt: ingredientDefinition.lastGotAt })
+      .from(ingredientDefinition)
+      .where(eq(ingredientDefinition.id, line.definitionId))
+      .get();
+    tx.update(ingredientDefinition).set({ lastGotAt: now.toISOString() }).where(eq(ingredientDefinition.id, line.definitionId)).run();
     return otherStamps(tx, line)[0] ?? current?.lastGotAt ?? "";
   }
 
-  /** Undo the line's stamp. The last of the food's stamps undone puts the food back as it was before the first. */
+  /** Undo the line's stamp. The last of the definition's stamps undone puts the definition back as it was before the first. */
   function unstampGot(tx: Executor, line: Line): null {
-    if (line.foodId !== null && line.gotBefore !== null && otherStamps(tx, line).length === 0)
-      tx.update(food)
+    if (line.definitionId !== null && line.gotBefore !== null && otherStamps(tx, line).length === 0)
+      tx.update(ingredientDefinition)
         .set({ lastGotAt: line.gotBefore === "" ? null : line.gotBefore })
-        .where(eq(food.id, line.foodId))
+        .where(eq(ingredientDefinition.id, line.definitionId))
         .run();
     return null;
   }
@@ -259,7 +263,7 @@ export function shoppingRepository(db: Database) {
      * list is read, the merge worked out and every line written in one
      * transaction, so a tick or an add from another device cannot land
      * between the read and the write and be overwritten. Returns how many
-     * lines it touched, not how many rows came in. `now` decides which foods
+     * lines it touched, not how many rows came in. `now` decides which definitions
      * are still assumed to be in the house.
      */
     addMerged(additions: readonly ShoppingAddition[], now: Date = new Date()): number {
@@ -277,16 +281,16 @@ export function shoppingRepository(db: Database) {
       });
     },
 
-    /** `addMerged` for additions sent by ids (`shoppingAdditionInputSchema`): each food and unit read as it is now, then merged. */
+    /** `addMerged` for additions sent by ids (`shoppingAdditionInputSchema`): each definition and unit read as it is now, then merged. */
     addMergedInputs(inputs: readonly ParsedShoppingAdditionInput[], now: Date = new Date()): number {
       return repo.addMerged(resolveAdditions(inputs), now);
     },
 
     /**
      * Tick or untick a line — the supermarket's only write. Null when `id` is
-     * unknown. A tick is the household getting the food: it stamps the food's
+     * unknown. A tick is the household getting the definition: it stamps the definition's
      * `lastGotAt` with `now`, which is what its check-in counts from, and the
-     * line keeps what the food said before (`gotBefore`), so an untick, the
+     * line keeps what the definition said before (`gotBefore`), so an untick, the
      * tick having been a slip, puts it back. Either way the line stops being
      * `assumed`: a tick puts it in the trolley, and an untick makes it one to
      * buy (`wanted`), wherever it was before.
@@ -306,10 +310,10 @@ export function shoppingRepository(db: Database) {
     },
 
     /**
-     * "I have these", from the cupboard card: each line's food was got as of
+     * "I have these", from the cupboard card: each line's definition was got as of
      * `now`, so its check-in starts again, and the line is left out of the
-     * list as any assumed one is. An untick (`tick`) undoes it, the food's
-     * date included. A line that has gone, or has no food, is skipped.
+     * list as any assumed one is. An untick (`tick`) undoes it, the definition's
+     * date included. A line that has gone, or has no definition, is skipped.
      * Returns how many lines it left out.
      */
     have(ids: readonly string[], now: Date = new Date()): number {
@@ -317,7 +321,7 @@ export function shoppingRepository(db: Database) {
         let left = 0;
         for (const id of ids) {
           const line = tx.select().from(shoppingItem).where(eq(shoppingItem.id, id)).get();
-          if (!line || line.foodId === null) continue;
+          if (!line || line.definitionId === null) continue;
           const gotBefore = stampGot(tx, line, now);
           tx.update(shoppingItem).set({ ticked: true, assumed: true, wanted: false, gotBefore, updatedAt: nowUtc }).where(eq(shoppingItem.id, id)).run();
           left += 1;
@@ -359,7 +363,7 @@ export function shoppingRepository(db: Database) {
             removed.push({
               quantity: source.quantity,
               unitId: (source.unit ?? item.unit)?.id ?? null,
-              foodId: item.food?.id ?? null,
+              definitionId: item.definition?.id ?? null,
               originalText: item.text,
               source: { recipeId, recipeName, partName, servings, planDate },
             });

@@ -1,14 +1,14 @@
-import type { Food, Tag, Unit } from "../../domain/recipes/reference";
+import type { IngredientDefinition, Tag, Unit } from "../../domain/recipes/reference";
 import { slugify } from "../../lib/names";
-import { correctedStarterFoods } from "../seed/foodPlurals";
-import { STARTER_AISLES } from "../seed/foods";
+import { correctedStarterDefinitions } from "../seed/definitionPlurals";
+import { STARTER_AISLES } from "../seed/definitions";
 import { DEFAULT_UNITS } from "../seed/units";
 
 /**
  * How dev data names the reference rows its recipes use. Units, aisles and
- * foods are the seed's, never dev's own: a dev recipe refers to them by name,
+ * definitions are the seed's, never dev's own: a dev recipe refers to them by name,
  * the recipe repository links that name to the row the seed made, and a name
- * the seed does not have throws here rather than quietly creating a food or
+ * the seed does not have throws here rather than quietly creating a definition or
  * a unit no real database would have. Tags are the exception, because tags
  * are a household's own and the seed has none.
  */
@@ -17,7 +17,7 @@ import { DEFAULT_UNITS } from "../seed/units";
 // the documents carry no real ids of their own and never keep this one.
 export const NEW = "00000000-0000-4000-8000-000000000000";
 
-const foods = new Map(correctedStarterFoods().map((food) => [food.name, food]));
+const definitions = new Map(correctedStarterDefinitions().map((definition) => [definition.name, definition]));
 
 /** A reference to the seeded unit of this name. Throws for a name the seed does not have. */
 export function unitRef(name: string): Unit {
@@ -36,10 +36,10 @@ export function unitRef(name: string): Unit {
   };
 }
 
-/** A reference to the seeded food of this name, in its seeded aisle. Throws for a name the seed does not have. */
-export function foodRef(name: string): Food {
-  const known = foods.get(name);
-  if (known === undefined) throw new Error(`"${name}" is not a seeded food`);
+/** A reference to the seeded definition of this name, in its seeded aisle. Throws for a name the seed does not have. */
+export function definitionRef(name: string): IngredientDefinition {
+  const known = definitions.get(name);
+  if (known === undefined) throw new Error(`"${name}" is not a seeded ingredient`);
   return {
     id: NEW,
     name,

@@ -1,4 +1,4 @@
-// The facts a restyle must keep: numbers with their units, normalised so "180C" and "180 °C" are one, and the foods the original steps mention. A unitless number inside a bracketed remark of four words or more is an aside, not a fact.
+// The facts a restyle must keep: numbers with their units, normalised so "180C" and "180 °C" are one, and the definitions the original steps mention. A unitless number inside a bracketed remark of four words or more is an aside, not a fact.
 
 import { sameMeasure } from "../form";
 

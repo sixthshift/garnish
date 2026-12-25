@@ -4,14 +4,14 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
 import { findOrCreateAisle } from "../../../../src/api/rpc/aisles";
-import { createFood } from "../../../../src/api/rpc/foods";
+import { createDefinition } from "../../../../src/api/rpc/ingredientDefinitions";
 import { addShoppingItems, listShoppingItems } from "../../../../src/api/rpc/shopping";
 import { ShoppingListView } from "../../../../src/domain/shopping/components/ShoppingListView";
 import { sendOutboxEntry } from "../../../../src/domain/shopping/components/shoppingListActions";
 import { applyOutbox, createOutbox, readOutbox } from "../../../../src/lib/outbox";
 import { elementHtml, renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
-import { food, line, listProps } from "../../../helpers/shoppingList";
+import { definition, line, listProps } from "../../../helpers/shoppingList";
 import { memoryStorage } from "../../../helpers/storage";
 
 const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<string, unknown>>) => {
@@ -19,7 +19,7 @@ const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<strin
   return runLocally(await importOriginal());
 });
 vi.mock("../../../../src/api/rpc/shopping", local);
-vi.mock("../../../../src/api/rpc/foods", local);
+vi.mock("../../../../src/api/rpc/ingredientDefinitions", local);
 vi.mock("../../../../src/api/rpc/aisles", local);
 vi.mock("../../../../src/api/rpc/units", local);
 
@@ -42,10 +42,10 @@ describe("/shopping", () => {
 
   test("the loader reads the stored list and the page groups it", async () => {
     const aisle = await callServerFn(findOrCreateAisle, { name: "Dairy" });
-    const created = await callServerFn(createFood, { name: "butter", aisleId: aisle.id });
+    const created = await callServerFn(createDefinition, { name: "butter", aisleId: aisle.id });
     await callServerFn(addShoppingItems, {
       items: [
-        { quantity: 250, foodId: created.id, sources: [{ recipeName: "Lemon tart", partName: "Pastry", servings: 4, quantity: 250 }] },
+        { quantity: 250, definitionId: created.id, sources: [{ recipeName: "Lemon tart", partName: "Pastry", servings: 4, quantity: 250 }] },
         { text: "Batteries" },
       ],
     });
@@ -64,7 +64,7 @@ describe("/shopping", () => {
 
 describe("an offline tick", () => {
   test("shows ticked, queues the write, and says how many are waiting", () => {
-    const lemon = line({ quantity: 3, food: food("lemon") });
+    const lemon = line({ quantity: 3, definition: definition("lemon") });
     const storage = memoryStorage();
     const outbox = createOutbox(storage);
 
@@ -85,12 +85,12 @@ describe("an offline tick", () => {
   });
 
   test("offline, the add box stays open: a typed line queues (the trolley's Clear is refused, in ShoppingList.dom.test.tsx)", () => {
-    const html = renderToString(<ShoppingListView {...listProps([line({ quantity: 3, food: food("lemon"), ticked: true })])} offline />);
+    const html = renderToString(<ShoppingListView {...listProps([line({ quantity: 3, definition: definition("lemon"), ticked: true })])} offline />);
     expect(elementHtml(html, "shopping-add")).not.toMatch(/\sdisabled(=""|\s|>)/);
   });
 
   test("a line typed offline shows on the list at once, unassigned, and counts as waiting", () => {
-    const lemon = line({ quantity: 3, food: food("lemon") });
+    const lemon = line({ quantity: 3, definition: definition("lemon") });
     const storage = memoryStorage();
     const outbox = createOutbox(storage);
     outbox.add("local-id", "Batteries");
@@ -122,7 +122,7 @@ describe("sendOutboxEntry", () => {
   test("a queued line lands as a hand-typed row under the server's own id, ticked as it was queued", async () => {
     await sendOutboxEntry({ id: "e4", itemId: "local-id", kind: "add", text: "Candles", ticked: true, at: stamp });
     const candles = (await listShoppingItems()).find((row) => row.text === "Candles");
-    expect(candles).toMatchObject({ ticked: true, food: null, sources: [] });
+    expect(candles).toMatchObject({ ticked: true, definition: null, sources: [] });
     expect(candles?.id).not.toBe("local-id");
   });
 });

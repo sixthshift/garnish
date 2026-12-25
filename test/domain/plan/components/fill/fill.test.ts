@@ -47,13 +47,13 @@ test("a night's breakdown: one list, what gave way first, then the rules kept, t
     ...reasons,
     { rule: "once", name: "Once a week", text: "Already on this week", tier: "must", broken: true, points: null },
     { rule: "liked", name: "Favourites and high ratings", text: "A favourite", tier: "score", broken: false, points: 1 },
-    { rule: "shared", name: "Shared fresh food", text: "Shares the coriander with Larb", tier: "score", broken: false, points: 2 },
+    { rule: "shared", name: "Shared fresh ingredient", text: "Shares the coriander with Larb", tier: "score", broken: false, points: 2 },
   ];
   expect(breakdown(night)).toEqual({
     lines: [
       { name: "Once a week", text: "Already on this week", points: null, broken: true },
       { name: "Your week", text: "Friday is fish", points: null, broken: false },
-      { name: "Shared fresh food", text: "Shares the coriander with Larb", points: 2, broken: false },
+      { name: "Shared fresh ingredient", text: "Shares the coriander with Larb", points: 2, broken: false },
       { name: "Bring back what is due", text: "Last had 5 weeks ago, wanted every 3 weeks", points: 1.5, broken: false },
       { name: "In season", text: "In season for summer", points: 1, broken: false },
       { name: "Favourites and high ratings", text: "A favourite", points: 1, broken: false },

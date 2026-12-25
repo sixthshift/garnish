@@ -7,16 +7,16 @@ Everything you choose on the Recipes page is written into its address, the part 
 The household wants a vegetarian weeknight main with garlic in it, best rated first. On a desktop that is four presses in the filter column and a choice in the sort menu. On a phone the same presses are made in the **Filters** sheet. Each press rewrites one part of the address and keeps the rest, so after five presses the address reads, decoded:
 
 ```
-/recipes?course=["main"]&week=["weeknight"]&diet=["vegetarian"]&foods=["5c61c087-…"]&sort=rating&dir=desc
+/recipes?course=["main"]&week=["weeknight"]&diet=["vegetarian"]&ingredients=["5c61c087-…"]&sort=rating&dir=desc
 ```
 
-A food is named by its id, not its name. The chip shows "garlic" because the page looks the id up in the food list it loaded. A filter that is cleared leaves the address rather than staying as an empty list, so a library with no filters is a bare `/recipes`.
+An ingredient is named by its id, not its name. The chip shows "garlic" because the page looks the id up in the ingredient list it loaded. A filter that is cleared leaves the address rather than staying as an empty list, so a library with no filters is a bare `/recipes`.
 
-The page reads the filters out of the address and asks the server for the matching recipes. Beside the recipes, it reads four lists the filter controls are built from: tags with their counts, foods, how many recipes there are and how many have never been made, and how many recipes carry each facet value. Only the recipes depend on the filters. The four lists are read when you arrive at the page or reload it, and reused while you change filters.
+The page reads the filters out of the address and asks the server for the matching recipes. Beside the recipes, it reads four lists the filter controls are built from: tags with their counts, ingredients, how many recipes there are and how many have never been made, and how many recipes carry each facet value. Only the recipes depend on the filters. The four lists are read when you arrive at the page or reload it, and reused while you change filters.
 
 On the server, the filters become one query with one condition per filter that is set, joined by AND. Each condition asks "does this recipe have a matching row?", so a recipe with garlic in three lines is still listed once. In words, the query is: some ingredient in any part is garlic, and the recipe has course *main*, and week *weeknight*, and diet *vegetarian*. Unrated recipes go last, then the highest rating first, then the name, then the id, so the order never depends on chance. Every "which recipes" question in Garnish goes through this one query.
 
-Each match comes back as a summary: enough to draw a card, with its facets, tags and first six ingredient lines, read in three batched queries for the whole list. A dal can match although garlic isn't among its first six lines. The food filter looks at every line of every part, and the card shows only the first six.
+Each match comes back as a summary: enough to draw a card, with its facets, tags and first six ingredient lines, read in three batched queries for the whole list. A dal can match although garlic isn't among its first six lines. The ingredient filter looks at every line of every part, and the card shows only the first six.
 
 ## How do the filters combine?
 
@@ -26,7 +26,7 @@ Every filter that is set must hold. Inside one filter, the rule differs:
 |---|---|---|
 | Name | `q` | Every word typed is found in the name, in any order (see below) |
 | Tags | `tags` (and the older `tag`), `match` | With `match` unset or `any`, the recipe has one of the tags; with `all`, every one |
-| Foods | `foods` | Some ingredient line, in any part, uses one of the foods |
+| Ingredients | `ingredients` | Some ingredient line, in any part, uses one of the ingredients |
 | Favourites | `favourite=true` | The recipe is a favourite |
 | To try | `shelf=try` | The recipe has never been made |
 | Facets | one parameter a layer: `course`, `meal`, `week`, `cuisine`, `diet`, `mainIngredient`, `method`, `season` | Within a layer, any of the values ("Italian or Indian"); across layers, all of them ("a vegetarian main") |
@@ -39,7 +39,7 @@ The search text is cut into words, and each word is folded and stemmed, as is th
 - Stemming drops one common ending, the longest that fits of "-ing", "-ies", "-ed", "-es" and "-s", then a final "e", never leaving fewer than three letters. "braise", "braised" and "braising" all become `brais`, and "red" stays `red`.
 - A word matches when its stem appears anywhere in the name. "roast" finds "Slow-Roasted Lamb", and "bread" finds "Flatbread".
 
-Only the name is searched, not ingredients, tags or notes; the food filter and the tags cover those. There is no typo tolerance and no irregular forms: "chiken" finds nothing, and "leaf" doesn't find "Leaves". A short word can match more than meant: "tart" finds "Tartare". The name is matched after the database has applied the other filters, because the database's own lower-casing knows only A to Z and would miss "CRÈME". The Library section's search matches names the same way.
+Only the name is searched, not ingredients, tags or notes; the ingredient filter and the tags cover those. There is no typo tolerance and no irregular forms: "chiken" finds nothing, and "leaf" doesn't find "Leaves". A short word can match more than meant: "tart" finds "Tartare". The name is matched after the database has applied the other filters, because the database's own lower-casing knows only A to Z and would miss "CRÈME". The Library section's search matches names the same way.
 
 ## Why doesn't a recipe with a *Weeknight* tag show under the weeknight filter?
 
@@ -61,7 +61,7 @@ The search box keeps the text itself while you type, and writes it to the addres
 
 ## What happens with a damaged or old link?
 
-Every parameter is checked on its own, so a value that doesn't parse (`sort=sideways`, a hand-edited list) is dropped and the rest of the address still applies. A facet value Garnish no longer knows narrows by nothing. A food or tag deleted since the link was made is removed from the address by a redirect that replaces the history entry, so Back doesn't return to it. An old `?shelf=rotation` or `?shelf=weekend` link goes on to `week=["weeknight"]` or `week=["weekend"]`.
+Every parameter is checked on its own, so a value that doesn't parse (`sort=sideways`, a hand-edited list) is dropped and the rest of the address still applies. A facet value Garnish no longer knows narrows by nothing. An ingredient or tag deleted since the link was made is removed from the address by a redirect that replaces the history entry, so Back doesn't return to it. An old `?shelf=rotation` or `?shelf=weekend` link goes on to `week=["weeknight"]` or `week=["weekend"]`.
 
 ## Why don't the counts change as I filter?
 
@@ -71,8 +71,8 @@ Every match is returned at once, with no paging. For one household's library of 
 
 ## Who else asks the same question?
 
-The same request to the server is how every screen in the app asks for recipes, each with different questions. Home asks for every recipe, newest first, and picks **To try** and **Haven't made in a while** in the browser. **Plan, add or find** (the round button in the middle of the tab bar on a phone) asks by name as you type. The plan's add row and its desktop shelf, Plan the week, a Library article (the recipes using its foods) and Settings each ask too. There is no app-wide search page.
+The same request to the server is how every screen in the app asks for recipes, each with different questions. Home asks for every recipe, newest first, and picks **To try** and **Haven't made in a while** in the browser. **Plan, add or find** (the round button in the middle of the tab bar on a phone) asks by name as you type. The plan's add row and its desktop shelf, Plan the week, a Library article (the recipes using its ingredients) and Settings each ask too. There is no app-wide search page.
 
-An assistant connected through MCP uses `search_recipes`, which calls the same repository query directly, so a facet means the same there. It takes the name, tag names (any of them, matched ignoring case), favourites, the facet layers and a sort. It has no food filter, no "all tags", no never-made, no direction and no random order. [The MCP connector](mcp.md) covers the connector.
+An assistant connected through MCP uses `search_recipes`, which calls the same repository query directly, so a facet means the same there. It takes the name, tag names (any of them, matched ignoring case), favourites, the facet layers and a sort. It has no ingredient filter, no "all tags", no never-made, no direction and no random order. [The MCP connector](mcp.md) covers the connector.
 
 [Checks for contributors](../development/checks.md#recipe-search)

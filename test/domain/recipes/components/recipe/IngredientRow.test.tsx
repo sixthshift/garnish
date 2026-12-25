@@ -41,7 +41,7 @@ const ingredient = (overrides: Partial<Ingredient> = {}): Ingredient => ({
   quantity: 250,
   quantityMax: null,
   unit: gram,
-  food: flour,
+  definition: flour,
   note: "",
   originalText: "",
   fixed: false,
@@ -55,7 +55,7 @@ afterEach(() => {
 });
 
 describe("IngredientRow", () => {
-  test("renders quantity, unit, bold food", () => {
+  test("renders quantity, unit, bold ingredient", () => {
     const html = renderToString(<IngredientRow recipeId={RECIPE_ID} ingredient={ingredient()} />);
     expect(html).toContain("250");
     expect(html).toContain("g");
@@ -64,7 +64,7 @@ describe("IngredientRow", () => {
     expect(html).toMatch(/<strong[^>]*>flour<\/strong>/);
   });
 
-  test("note renders dimmed on its own line, separate from the amount/food line", () => {
+  test("note renders dimmed on its own line, separate from the amount/ingredient line", () => {
     const html = renderToString(<IngredientRow recipeId={RECIPE_ID} ingredient={ingredient({ note: "sifted" })} />);
     expect(html).toMatch(/<p[^>]*>sifted<\/p>/);
   });
@@ -72,8 +72,8 @@ describe("IngredientRow", () => {
   test("alternatives show under the line at its amount, in order, each with its note", () => {
     const sugar = { ...flour, id: "33333333-3333-4333-8333-333333333333", name: "sugar" };
     const rice = { ...flour, id: "44444444-4444-4444-8444-444444444444", name: "rice flour" };
-    const perHundred = { basisQuantity: 100, basisUnit: gram, note: "denser", planPicks: false, items: [{ quantity: 90, unit: gram, food: rice }] };
-    const straight = { basisQuantity: null, basisUnit: null, note: "", planPicks: true, items: [{ quantity: null, unit: null, food: sugar }] };
+    const perHundred = { basisQuantity: 100, basisUnit: gram, note: "denser", planPicks: false, items: [{ quantity: 90, unit: gram, definition: rice }] };
+    const straight = { basisQuantity: null, basisUnit: null, note: "", planPicks: true, items: [{ quantity: null, unit: null, definition: sugar }] };
 
     const html = renderToString(<IngredientRow recipeId={RECIPE_ID} ingredient={ingredient({ alternatives: [perHundred, straight] })} />);
     expect(html).toContain('data-testid="ingredient-alternatives"');
@@ -95,7 +95,7 @@ describe("IngredientRow", () => {
     expect(html).not.toContain('data-fixed="true"');
   });
 
-  test("scaled adds a class to the amount only, not the food", () => {
+  test("scaled adds a class to the amount only, not the ingredient", () => {
     const scaledHtml = renderToString(<IngredientRow recipeId={RECIPE_ID} ingredient={ingredient()} scaled />);
     expect(scaledHtml).toContain('data-scaled="true"');
     expect(scaledHtml).toMatch(/class="[^"]*text-fg-brand[^"]*" data-testid="ingredient-amount"/);
@@ -133,7 +133,7 @@ describe("IngredientRow", () => {
   });
 });
 
-// --- A food made by a recipe (M32.3) ---------------------------------------
+// --- A definition made by a recipe (M32.3) ---------------------------------------
 
 const PASTRY_RECIPE_ID = "33333333-3333-4333-8333-333333333333";
 
@@ -173,9 +173,9 @@ async function renderRow(row: Ingredient, subRecipes: SubRecipe[]): Promise<stri
   return renderToString(<RouterProvider router={router} />);
 }
 
-describe("a food made by a recipe", () => {
-  test("the food is a link to the child, with the derived servings as a hint", async () => {
-    const html = await renderRow(ingredient({ quantity: 250, unit: gram, food: pastry }), [pastryRecipe]);
+describe("an ingredient made by a recipe", () => {
+  test("the ingredient is a link to the child, with the derived servings as a hint", async () => {
+    const html = await renderRow(ingredient({ quantity: 250, unit: gram, definition: pastry }), [pastryRecipe]);
     expect(html).toContain('data-sub-recipe="true"');
     expect(html).toContain('data-testid="sub-recipe-link"');
     expect(html).toContain('href="/recipes/sweet-pastry?servings=2"');
@@ -188,27 +188,27 @@ describe("a food made by a recipe", () => {
 
   test("an amount that cannot be related to the child's yield gets the link and no hint", async () => {
     const cup = { ...gram, id: "55555555-5555-4555-8555-555555555555", name: "cup", abbreviation: "cup", useAbbreviation: false };
-    const html = await renderRow(ingredient({ quantity: 1, unit: cup, food: pastry }), [pastryRecipe]);
+    const html = await renderRow(ingredient({ quantity: 1, unit: cup, definition: pastry }), [pastryRecipe]);
     expect(html).toContain('data-testid="sub-recipe-link"');
     expect(html).not.toContain('data-testid="sub-recipe-hint"');
     expect(html).not.toContain("Make ");
   });
 
-  // With cook mode gone, the food's own link opens the child at the
+  // With cook mode gone, the definition's own link opens the child at the
   // servings this line needs of it.
-  test("the food's link opens the child at the servings the line needs", async () => {
-    const html = await renderRow(ingredient({ quantity: 250, unit: gram, food: pastry }), [pastryRecipe]);
+  test("the ingredient's link opens the child at the servings the line needs", async () => {
+    const html = await renderRow(ingredient({ quantity: 250, unit: gram, definition: pastry }), [pastryRecipe]);
     expect(html).toContain('href="/recipes/sweet-pastry?servings=2"');
   });
 
-  test("a food whose recipe the page did not fetch is an ordinary bold row", async () => {
-    const html = await renderRow(ingredient({ food: pastry }), []);
+  test("an ingredient whose recipe the page did not fetch is an ordinary bold row", async () => {
+    const html = await renderRow(ingredient({ definition: pastry }), []);
     expect(html).not.toContain('data-sub-recipe="true"');
     expect(html).not.toContain('data-testid="sub-recipe-link"');
     expect(html).toMatch(/<strong[^>]*>pastry<\/strong>/);
   });
 
-  test("an ordinary food is untouched inside the provider", async () => {
+  test("an ordinary ingredient is untouched inside the provider", async () => {
     const html = await renderRow(ingredient(), [pastryRecipe]);
     expect(html).not.toContain('data-sub-recipe="true"');
     expect(html).toMatch(/<strong[^>]*>flour<\/strong>/);

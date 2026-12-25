@@ -174,7 +174,7 @@ function PreviewIngredients({ part }: { part: Part }) {
   );
 }
 
-/** One line as the page's `IngredientRow` words it: the amount, the food in bold, the note, the alternatives. */
+/** One line as the page's `IngredientRow` words it: the amount, the definition in bold, the note, the alternatives. */
 function PreviewIngredient({ ingredient }: { ingredient: Ingredient }) {
   const tokens = inflectIngredient(ingredient);
   const amount = tokens.raw ? "" : [tokens.quantity, tokens.unit].filter((part) => part !== "").join(" ");
@@ -184,7 +184,7 @@ function PreviewIngredient({ ingredient }: { ingredient: Ingredient }) {
     <li className="flex flex-col gap-0.5" data-testid="preview-ingredient">
       <span>
         {amount !== "" && <span className="tabular-nums">{amount} </span>}
-        {tokens.raw ? tokens.text : <strong className="font-semibold">{tokens.food}</strong>}
+        {tokens.raw ? tokens.text : <strong className="font-semibold">{tokens.definition}</strong>}
         {ingredient.fixed && (
           <Muted as="span" className="ml-1.5 text-xs">
             fixed

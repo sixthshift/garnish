@@ -66,9 +66,9 @@ describe.each(failing)("with $name", ({ kind, ai }) => {
     const found = await importer.import({ kind: "page", html: PAGE, url: "https://example.test/rice" });
     const read = await readWhole(found, {
       aiAvailable: true,
-      vocabulary: { units: [], foods: [] },
+      vocabulary: { units: [], definitions: [] },
       read: (text) => importer.import({ kind: "text", text }).catch(() => null),
-      interpret: (recipe) => interpret(recipe, { units: [], foods: [], tags: [] }, { ai: client }).catch(() => null),
+      interpret: (recipe) => interpret(recipe, { units: [], definitions: [], tags: [] }, { ai: client }).catch(() => null),
     });
     expect(read.imported.from).toBe("schema");
     expect(read.imported.recipe.parts.flatMap((part) => part.ingredients)).toEqual(["2 tbsp soy sauce", "500 g cooked rice"]);

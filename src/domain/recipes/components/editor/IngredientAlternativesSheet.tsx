@@ -1,14 +1,14 @@
 // A line's alternatives in the editor: what can be used
-// instead of its food, and which of them the plan picks among.
+// instead of its definition, and which of them the plan picks among.
 
 import { Button } from "@sixthshift/design-system/button";
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
 import { useEffect, useState } from "react";
-import { listFoods } from "../../../../api/rpc/foods";
+import { listDefinitions } from "../../../../api/rpc/ingredientDefinitions";
 import { Sheet } from "../../../../components/ui/Sheet";
-import { type DraftIngredient, foodReference } from "../../draft";
-import type { FoodRow, Unit } from "../../reference";
+import { type DraftIngredient, definitionReference } from "../../draft";
+import type { IngredientDefinitionRow, Unit } from "../../reference";
 import { AlternativeRows } from "./AlternativeRows";
 import { type AlternativeDraft, alternativeDraft, blankAlternative, NO_UNIT, parseAlternatives } from "./alternativeDraft";
 
@@ -22,7 +22,7 @@ export type IngredientAlternativesSheetProps = {
   onPatch: (patch: Partial<DraftIngredient>) => void;
 };
 
-/** The line's alternatives as the sheet holds them: by food name and unit id. Not pure: it mints keys. */
+/** The line's alternatives as the sheet holds them: by definition name and unit id. Not pure: it mints keys. */
 function draftsOf(alternatives: NonNullable<DraftIngredient["alternatives"]>): AlternativeDraft[] {
   return alternatives.map((alt) =>
     alternativeDraft({
@@ -30,16 +30,16 @@ function draftsOf(alternatives: NonNullable<DraftIngredient["alternatives"]>): A
       basisUnitId: alt.basisUnit?.id ?? null,
       note: alt.note ?? "",
       planPicks: alt.planPicks ?? false,
-      items: alt.items.map((item) => ({ quantity: item.quantity ?? null, unitId: item.unit?.id ?? null, food: item.food.name })),
+      items: alt.items.map((item) => ({ quantity: item.quantity ?? null, unitId: item.unit?.id ?? null, definition: item.definition.name })),
     })
   );
 }
 
 export function IngredientAlternativesSheet({ open, onOpenChange, ingredient, label, units, onPatch }: IngredientAlternativesSheetProps) {
-  const food = ingredient.food ?? null;
+  const definition = ingredient.definition ?? null;
   const lineUnitId = ingredient.unit?.id ?? NO_UNIT;
   const [drafts, setDrafts] = useState<AlternativeDraft[]>(() => draftsOf(ingredient.alternatives ?? []));
-  const [foods, setFoods] = useState<FoodRow[]>([]);
+  const [definitions, setDefinitions] = useState<IngredientDefinitionRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   // Opening starts from the line as it stands; a Cancel leaves it so.
@@ -48,9 +48,9 @@ export function IngredientAlternativesSheet({ open, onOpenChange, ingredient, la
     setDrafts(draftsOf(ingredient.alternatives ?? []));
     setError(null);
     let stale = false;
-    listFoods({ data: {} })
-      .then((rows) => !stale && setFoods(rows))
-      .catch(() => !stale && setFoods([]));
+    listDefinitions({ data: {} })
+      .then((rows) => !stale && setDefinitions(rows))
+      .catch(() => !stale && setDefinitions([]));
     return () => {
       stale = true;
     };
@@ -62,7 +62,7 @@ export function IngredientAlternativesSheet({ open, onOpenChange, ingredient, la
       setError(parsed.error);
       return;
     }
-    const byName = new Map(foods.map((row) => [row.name.toLowerCase(), row]));
+    const byName = new Map(definitions.map((row) => [row.name.toLowerCase(), row]));
     const unitOf = (id: string | null) => (id === null ? null : (units.find((unit) => unit.id === id) ?? null));
     onPatch({
       alternatives: parsed.alternatives.map((alt) => ({
@@ -70,23 +70,23 @@ export function IngredientAlternativesSheet({ open, onOpenChange, ingredient, la
         basisUnit: unitOf(alt.basisUnitId),
         note: alt.note,
         planPicks: alt.planPicks,
-        // A name nobody has yet is found or created on save, as the line's own food is.
+        // A name nobody has yet is found or created on save, as the line's own definition is.
         items: alt.items.map((item) => ({
           quantity: item.quantity,
           unit: unitOf(item.unitId),
-          food: foodReference(byName.get(item.food.toLowerCase()) ?? { name: item.food }),
+          definition: definitionReference(byName.get(item.definition.toLowerCase()) ?? { name: item.definition }),
         })),
       })),
     });
     onOpenChange(false);
   };
 
-  const foodName = food?.name ?? "this ingredient";
+  const definitionName = definition?.name ?? "this ingredient";
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} size="sm" closable aria-label={`${label} alternatives`}>
       <Sheet.Header>
-        <h2 className="text-base font-medium">Instead of {foodName}</h2>
+        <h2 className="text-base font-medium">Instead of {definitionName}</h2>
       </Sheet.Header>
       <Sheet.Body>
         <div className="flex flex-col gap-4">
@@ -97,7 +97,7 @@ export function IngredientAlternativesSheet({ open, onOpenChange, ingredient, la
           <AlternativeRows
             alternatives={drafts}
             units={units}
-            foods={foods.filter((row) => row.id !== food?.id)}
+            definitions={definitions.filter((row) => row.id !== definition?.id)}
             lineUnitId={lineUnitId}
             onChange={setDrafts}
           />

@@ -13,7 +13,10 @@ import type { ImportedRecipe } from "../../../../../src/domain/recipes/import";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
 
-vi.mock("../../../../../src/api/rpc/foods", async (importOriginal) => ({ ...(await importOriginal<object>()), listFoods: vi.fn(async () => []) }));
+vi.mock("../../../../../src/api/rpc/ingredientDefinitions", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  listDefinitions: vi.fn(async () => []),
+}));
 
 const TEXT = "Anzac biscuits\n1 cup plain flour\n125 g butter\nMix the dry ingredients.";
 
@@ -38,7 +41,7 @@ const read: ImportedRecipe = {
 async function paste(text: string, loadText = vi.fn(async () => read)) {
   const onDraft = vi.fn();
   const user = userEvent.setup();
-  await renderInRouter(<RecipeSource units={[]} source="paste" onChoose={() => {}} onDraft={onDraft} loadFoods={async () => []} loadText={loadText} />);
+  await renderInRouter(<RecipeSource units={[]} source="paste" onChoose={() => {}} onDraft={onDraft} loadDefinitions={async () => []} loadText={loadText} />);
   await user.type(screen.getByRole("textbox", { name: "Pasted recipe" }), text);
   await user.click(screen.getByRole("button", { name: "Read the text" }));
   return { onDraft, loadText };

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import cooking from "../../db/models/cooking/repo";
-import foods from "../../db/models/food/repo";
+import definitions from "../../db/models/ingredientDefinition/repo";
 import recipes from "../../db/models/recipe/repo";
 import units from "../../db/models/unit/repo";
 import { adjustmentInputSchema, adjustmentSchema, DECISIONS, fitsRecipe, keptRecipe, type Resolve } from "../../domain/recipes/cooking";
@@ -102,7 +102,7 @@ export const FinishCookingInput = z.object({
 /**
  * The review's Save, after the cook is logged: write the kept suggestions
  * into the recipe in one update, through the same validation as the editor,
- * and end the session. A swap's food is found or made by name; its unit only
+ * and end the session. A swap's definition is found or made by name; its unit only
  * found. Returns the recipe as stored, or as it was when nothing was kept.
  */
 export const finishCooking = createServerFn({ method: "POST" })
@@ -115,9 +115,9 @@ export const finishCooking = createServerFn({ method: "POST" })
     if (writing.length > 0) {
       const all = units.list();
       const resolve: Resolve = {
-        // The write takes the food by its id; its aisle and conversions stay as stored.
-        food: (name) => {
-          const row = foods.findOrCreate(name);
+        // The write takes the definition by its id; its aisle and conversions stay as stored.
+        definition: (name) => {
+          const row = definitions.findOrCreate(name);
           return {
             id: row.id,
             name: row.name,

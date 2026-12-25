@@ -98,4 +98,4 @@ export { clearDraft, draftNoticeText, findNewDraft, getDraft, newDraftId, putDra
 export type { DraftIngredient, DraftNote, DraftPart, RecipeDraft } from "./types";
 export type { FieldErrors } from "./validate";
 export { validateDraft } from "./validate";
-export { filterUnits, foodReference, matchUnit, parseQuantity, parseQuantityRange, quantityText, tagsFromNames, unitReference } from "./vocabulary";
+export { definitionReference, filterUnits, matchUnit, parseQuantity, parseQuantityRange, quantityText, tagsFromNames, unitReference } from "./vocabulary";

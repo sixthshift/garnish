@@ -59,7 +59,7 @@ test("varied the way a real library is", () => {
   expect(docs.some((d) => d.facets.week.length === 0)).toBe(true);
   expect(has((r) => r.dev.cooks.length === 0)).toBe(true); // never made
   expect(docs.some((d) => d.rating === null)).toBe(true);
-  expect(DEV_LIBRARY.filter((r) => r.makesFood !== undefined).length).toBeGreaterThanOrEqual(2);
+  expect(DEV_LIBRARY.filter((r) => r.makesDefinition !== undefined).length).toBeGreaterThanOrEqual(2);
 });
 
 test("between them they use every feature a recipe has", () => {
@@ -67,8 +67,8 @@ test("between them they use every feature a recipe has", () => {
   const alternatives = lines.flatMap((l) => l.alternatives);
   expect(parsed.some(({ doc }) => doc.parts.length >= 3)).toBe(true);
   expect(lines.some((l) => l.fixed)).toBe(true);
-  expect(lines.some((l) => l.food === null && l.originalText !== "")).toBe(true);
-  expect(lines.some((l) => l.quantity === null && l.food !== null)).toBe(true);
+  expect(lines.some((l) => l.definition === null && l.originalText !== "")).toBe(true);
+  expect(lines.some((l) => l.quantity === null && l.definition !== null)).toBe(true);
   expect(alternatives.some((a) => a.planPicks)).toBe(true);
   expect(alternatives.some((a) => a.basisQuantity !== null && a.items.length > 1)).toBe(true);
   expect(parsed.some(({ doc }) => doc.yieldUnit !== null)).toBe(true);

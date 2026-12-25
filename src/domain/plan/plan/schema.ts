@@ -21,7 +21,7 @@ export const isoDate = z
 const id = z.uuid();
 const text = z.string().default("");
 const servings = z.number().positive().nullable().default(null);
-/** Which option each row of the recipe takes: ingredient id to food id; a row not named takes its own. */
+/** Which option each row of the recipe takes: ingredient id to definition id; a row not named takes its own. */
 const choices = z.record(id, id);
 
 /**
@@ -57,7 +57,7 @@ export const planEntrySchema = z.object({
   servings, // null: the recipe's own servings
   meal: mealSchema, // null: an entry with no slot, which is most of them
   choices: choices.default({}),
-  /** The foods the choices pick, by name, in recipe order: "chicken thigh". Read-only. */
+  /** The definitions the choices pick, by name, in recipe order: "chicken thigh". Read-only. */
   chosen: z.array(z.string()).default([]),
   /** The recipe has a row with options, so the entry has something to choose. Read-only. */
   choosable: z.boolean().default(false),

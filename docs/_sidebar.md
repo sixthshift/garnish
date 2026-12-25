@@ -19,7 +19,7 @@
   - [The recipe and its editor](/understanding/recipe.md)
   - [How Garnish reads an ingredient line](/understanding/ingredients.md)
   - [Scaling, sub-recipes and choices](/understanding/scaling.md)
-  - [Foods, units, aisles and tags](/understanding/vocabulary.md)
+  - [Ingredients, units, aisles and tags](/understanding/vocabulary.md)
   - [House style and restyle](/understanding/restyle.md)
   - [Importing a recipe](/understanding/import.md)
   - [Finding a recipe](/understanding/search.md)

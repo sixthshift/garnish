@@ -14,7 +14,7 @@ const amountFields = { kind: z.literal("amount"), ingredientId: id, quantity: z.
 const swapFields = {
   kind: z.literal("swap"),
   ingredientId: id,
-  food: words,
+  definition: words,
   quantity: z.number().nonnegative().nullable().default(null),
   unit: z.string().trim().nullable().default(null),
   summary: words,
@@ -25,7 +25,7 @@ const tipFields = { kind: z.literal("tip"), stepId: id, tip: words, summary: wor
 
 /**
  * One change for tonight, from the small set that maps onto the recipe
- * document: the same line at another amount; another food in the line's place
+ * document: the same line at another amount; another definition in the line's place
  * (by name, with an amount and unit only when they change too); the line left
  * out; a step's words rewritten; a tip on a step (a note in its form, or in
  * the supporting line of a step in words). Amounts are at the recipe's stored servings, so a change applies

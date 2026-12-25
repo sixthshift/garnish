@@ -14,9 +14,9 @@ A step in the house style has a label and a list of lines, one line for each thi
 - **A warning** has a line of its own with a warning mark, after the line it is about.
 - **Any other note** sits under its line in quieter type: a tip, a reason, what to expect, what to use instead.
 
-Three things stand outside the steps. **Start ahead** is a banner above the method when something has to wait an hour or more. **You'll need** names special gear, such as a Dutch oven. **Keeping**, after the last step, says how the food stores, how long it keeps and how much it makes.
+Three things stand outside the steps. **Start ahead** is a banner above the method when something has to wait an hour or more. **You'll need** names special gear, such as a Dutch oven. **Keeping**, after the last step, says how the ingredient stores, how long it keeps and how much it makes.
 
-The words are fixed too. An ingredient goes by the household's own name for the food, a stove's heat is low, medium-low, medium, medium-high or high, and the kitchen words are Australian. Measures are metric. Where the author gave both systems and the two agree, only the metric one is printed. Where the author gave only ounces, inches or °F, the model writes down the author's figure and Garnish converts it, in the steps and in the ingredient lines.
+The words are fixed too. An ingredient goes by the household's own name for the ingredient, a stove's heat is low, medium-low, medium, medium-high or high, and the kitchen words are Australian. Measures are metric. Where the author gave both systems and the two agree, only the metric one is printed. Where the author gave only ounces, inches or °F, the model writes down the author's figure and Garnish converts it, in the steps and in the ingredient lines.
 
 A step that hasn't been through the restyle is a step in words, and Garnish shows it as it was written. One recipe can hold both kinds. Recipes you had before stay in words until each one is restyled, and with no model set up every recipe does. [Why the method is a form](../design/recipes.md#why-the-method-is-a-form) has the reasons.
 
@@ -39,7 +39,7 @@ A household member imports a slow-roasted lamb shoulder from a blog. It is an Au
 
 ### Filling the form
 
-Later, **Restyle steps** in the recipe's ⋯ menu opens its Style page, which starts straight away. The model is sent the steps and the ingredient lines by number, with the same instructions every recipe gets. It answers with each ingredient line's number and a note, and each step's label and lines, every fact in a box of its own. It is never given a quantity, unit or food to rewrite, so it can move a line between parts or reword its note, but it can't change the line itself.
+Later, **Restyle steps** in the recipe's ⋯ menu opens its Style page, which starts straight away. The model is sent the steps and the ingredient lines by number, with the same instructions every recipe gets. It answers with each ingredient line's number and a note, and each step's label and lines, every fact in a box of its own. It is never given a quantity, unit or ingredient to rewrite, so it can move a line between parts or reword its note, but it can't change the line itself.
 
 For the roasting step it fills the boxes like this:
 
@@ -96,7 +96,7 @@ While the house style is chosen, each step has **Edit**. The household opens ste
 
 ### What Save changes
 
-Save rearranges the recipe's existing ingredient lines and replaces its steps, its equipment and its keeping lines. It never changes a line's amount, unit or food:
+Save rearranges the recipe's existing ingredient lines and replaces its steps, its equipment and its keeping lines. It never changes a line's amount, unit or ingredient:
 
 - It refuses any layout that doesn't place every one of the recipe's lines exactly once, and changes nothing.
 - It refuses to save over a recipe that was saved since the restyle read it, and says "This recipe changed elsewhere — reload". The page stays as it was, with **Run it again** to start from the recipe as it is now. Any step you had edited there starts over.
@@ -143,7 +143,7 @@ It also means your own edits look wrong to it. If you took a step out on purpose
 
 An import with a model has one review before Save, using the same side-by-side screen over a recipe not yet saved ([Review](import.md#review)). **Skip, keep the author's words** is there while the model works, and shows the recipe as written. **Save recipe** creates the author's recipe first and applies the form over it, so Restore has the original from the start. If applying it fails, the new recipe is removed.
 
-An assistant through the [MCP connector](mcp.md) never writes the house style itself. It imports a recipe or writes one in plain steps. Garnish fills the form in the background, with the rest of an import, or once every line of a written recipe has a food, so the assistant's call doesn't wait. No person compares the versions, so the second reading decides: a form it finds something lost, changed or added in isn't saved, nor one it couldn't read, and one that passes is saved with the earlier version kept, so Restore works. If someone changed the ingredients or the method while the model worked, the change wins, the form is dropped, and Garnish fills it again from the recipe as it now stands. A rating, a photo or a tag changes nothing the model read, so the form is still saved. Restoring or restyling the recipe yourself in the meantime ends the pass. An assistant can start the same background pass on any saved recipe with `style_recipe`. A form that isn't saved for any reason is noted in **Settings › Diagnostics**.
+An assistant through the [MCP connector](mcp.md) never writes the house style itself. It imports a recipe or writes one in plain steps. Garnish fills the form in the background, with the rest of an import, or once every line of a written recipe has an ingredient, so the assistant's call doesn't wait. No person compares the versions, so the second reading decides: a form it finds something lost, changed or added in isn't saved, nor one it couldn't read, and one that passes is saved with the earlier version kept, so Restore works. If someone changed the ingredients or the method while the model worked, the change wins, the form is dropped, and Garnish fills it again from the recipe as it now stands. A rating, a photo or a tag changes nothing the model read, so the form is still saved. Restoring or restyling the recipe yourself in the meantime ends the pass. An assistant can start the same background pass on any saved recipe with `style_recipe`. A form that isn't saved for any reason is noted in **Settings › Diagnostics**.
 
 When an assistant changes the words of a step in a recipe that is in the house style, the change is saved first, in the assistant's words. Garnish then fills the form again in the background. This time it is read against the recipe with the change in it, not to the author's version, because the author never said what the assistant was asked to add. If something is found in that form, the step stays in the assistant's words. Restore still goes back to the author.
 

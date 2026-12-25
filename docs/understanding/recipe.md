@@ -13,11 +13,11 @@ A recipe is a name, a few facts (servings, times, a source address, a photo) and
 ```
 Recipe: name, servings, times, source, photo, facets, tags, notes, equipment, keeping
 └── parts (at least one; the part named '' is the main body)
-    ├── ingredient lines: amount, unit, food, note, the line as typed
+    ├── ingredient lines: amount, unit, ingredient, note, the line as typed
     └── steps: label, words or lines, photo, the ingredient lines it uses
 ```
 
-- An ingredient line keeps the text as it was typed beside what Garnish read from it. A line with no food is a text-only line: it shows its typed text, and it doesn't scale or merge on the shopping list.
+- An ingredient line keeps the text as it was typed beside what Garnish read from it. A line with no ingredient is a text-only line: it shows its typed text, and it doesn't scale or merge on the shopping list.
 - A step has an optional short label ("Make the sauce") and what to do, held one of two ways. A step in words has its text and an optional supporting line for what isn't an instruction: why, what to expect, what to do if it goes wrong. A step in the house style has a list of lines, one for each thing done, with the heat, the cue, the time and any warning or tip in boxes of their own. Steps you type are in words. A restyle turns them into lines ([House style and restyle](restyle.md)).
 - Equipment is the special gear the recipe needs, and keeping is how it stores, how long it keeps and how much it makes. The page shows them as **You'll need** above the method and **Keeping** after it.
 - A step's links say which ingredient lines it uses. They put "200 g button mushrooms" beside the step that fries them. A step can link a line from any part, so a "Prepare the ingredients" step in the main body can link the garlic listed under the sauce. The part a line belongs to still decides where it is listed and bought.
@@ -38,7 +38,7 @@ They paste five lines into the empty ingredient list:
 vegetable oil, for shallow frying
 ```
 
-Every line matches a starter food, so each becomes a line with a food. Then **Add part** adds a second, empty part. Now that there are two, every part gets a name box and a menu, and the household names the new one "Mushroom sauce". **Bulk add** in its header takes four more lines:
+Every line matches a starter ingredient, so each line points at one. Then **Add part** adds a second, empty part. Now that there are two, every part gets a name box and a menu, and the household names the new one "Mushroom sauce". **Bulk add** in its header takes four more lines:
 
 ```
 200 g button mushrooms, sliced
@@ -47,9 +47,9 @@ Every line matches a starter food, so each becomes a line with a food. Then **Ad
 1 tbsp green peppercorns
 ```
 
-No starter food is called "green peppercorns", so the review offers to create one and starts that offer declined. Confirming a paste without looking creates nothing. The household taps the offer to accept it. Even then nothing is created yet: the line points at a placeholder food, and the real food is made only when the recipe is saved, so deleting the line first leaves nothing behind.
+No starter ingredient is called "green peppercorns", so the review offers to create one and starts that offer declined. Confirming a paste without looking creates nothing. The household taps the offer to accept it. Even then nothing is created yet: the line points at a placeholder ingredient, and the real ingredient is made only when the recipe is saved, so deleting the line first leaves nothing behind.
 
-They type three steps into the main body and one into the sauce, then press **Suggest links**. For each step that links nothing yet, it looks for the recipe's food names in the step's text, trying the step's own part first and then the others. "Slice the mushrooms and crush the garlic", in the main body, links the mushroom and garlic lines from the sauce part. "Dust the chicken in the flour…" links the flour, egg and panko but not the chicken thighs. The matcher needs a food's whole name, its plural or one of its other names, and "chicken" on its own is none of those for "chicken thigh". A missing link can be added by hand from the step's ingredient picker.
+They type three steps into the main body and one into the sauce, then press **Suggest links**. For each step that links nothing yet, it looks for the recipe's ingredient names in the step's text, trying the step's own part first and then the others. "Slice the mushrooms and crush the garlic", in the main body, links the mushroom and garlic lines from the sauce part. "Dust the chicken in the flour…" links the flour, egg and panko but not the chicken thighs. The matcher needs an ingredient's whole name, its plural or one of its other names, and "chicken" on its own is none of those for "chicken thigh". A missing link can be added by hand from the step's ingredient picker.
 
 ### What happens to links when the method is rearranged?
 
@@ -66,7 +66,7 @@ The editor changes the draft in the browser, and each change keeps the links sen
 
 1. The browser checks the recipe against the same rules the server uses. A problem shows beside its field, such as "Name is required" or "Minutes cannot be negative", and nothing is sent. Nothing is sent while the device is offline either: Save is disabled until the connection is back.
 2. The server checks it again with the same rules, so a caller that skips the browser gets the same answer. It also refuses any photo name that isn't a stored photo file or a photo the recipe already has.
-3. The server writes the whole recipe as one change: if any of it fails, nothing is written and the recipe stays as it was. It writes the recipe row, then every part with all its lines, and only then every step with its links. The order matters because a step can link a line in a later part. Each unit and food is looked up by id, then by name ignoring case, and created only if neither finds it. So the placeholder for green peppercorns becomes a real food here, with an id the server chooses. A save never changes an existing food, unit or tag.
+3. The server writes the whole recipe as one change: if any of it fails, nothing is written and the recipe stays as it was. It writes the recipe row, then every part with all its lines, and only then every step with its links. The order matters because a step can link a line in a later part. Each unit and ingredient is looked up by id, then by name ignoring case, and created only if neither finds it. So the placeholder for green peppercorns becomes a real ingredient here, with an id the server chooses. A save never changes an existing ingredient, unit or tag.
 4. A link that doesn't name a line of this recipe is dropped, along with a repeat, and the rest of the save goes ahead.
 5. The answer is the recipe as stored, read back from the database. The editor clears its saved draft, uploads a picked photo as a separate request, and opens `/recipes/chicken-schnitzel-with-mushroom-sauce`. If the photo upload fails, the recipe is still saved and the message says the image didn't upload.
 

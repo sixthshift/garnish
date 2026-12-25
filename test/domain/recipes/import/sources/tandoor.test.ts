@@ -14,7 +14,7 @@ import { partsFromTandoor, stepRecipeName, tandoorIngredient } from "../../../..
 import { tandoorRecipe } from "../../../../../src/domain/recipes/import/sources/tandoor/recipe";
 import { reviewRowsFromTandoor } from "../../../../../src/domain/recipes/import/sources/tandoor/review";
 import type { TandoorRecipe } from "../../../../../src/domain/recipes/import/sources/tandoor/types";
-import type { Food } from "../../../../../src/domain/recipes/reference";
+import type { IngredientDefinition } from "../../../../../src/domain/recipes/reference";
 import { makeZip, PNG_BYTES } from "../../../../helpers/zip";
 
 const dir = join(import.meta.dirname, "../../../../fixtures/tandoor");
@@ -27,9 +27,9 @@ const child = () => jsonOf(childPath);
 const utf8 = (text: string) => new TextEncoder().encode(text);
 
 const gram = { name: "gram", pluralName: "grams", abbreviation: "g" };
-const flour: Pick<Food, "name" | "pluralName" | "aliases"> = { name: "flour", pluralName: null, aliases: ["plain flour"] };
-const lemon: Pick<Food, "name" | "pluralName" | "aliases"> = { name: "lemon", pluralName: "lemons", aliases: [] };
-const vocabulary = { units: [gram], foods: [flour, lemon] };
+const flour: Pick<IngredientDefinition, "name" | "pluralName" | "aliases"> = { name: "flour", pluralName: null, aliases: ["plain flour"] };
+const lemon: Pick<IngredientDefinition, "name" | "pluralName" | "aliases"> = { name: "lemon", pluralName: "lemons", aliases: [] };
+const vocabulary = { units: [gram], definitions: [flour, lemon] };
 
 /** The export as Tandoor writes a collection: a zip of one zip per recipe, each with its image. */
 async function collectionZip(): Promise<Uint8Array> {
@@ -304,18 +304,18 @@ describe("reviewRowsFromTandoor", () => {
     expect(subRecipeNames).toEqual(["Lemon curd"]);
 
     // Matched against the vocabulary by name, as Mealie's rows are.
-    expect(rows[0]!.food).toEqual({ kind: "existing", row: flour });
+    expect(rows[0]!.definition).toEqual({ kind: "existing", row: flour });
     expect(rows[0]!.unit).toEqual({ kind: "existing", row: gram });
     expect(rows[0]!.quantity).toBe(200);
     // Butter is not in the vocabulary, so it is a proposal, not a creation.
-    expect(rows[1]!.food).toEqual({ kind: "none" });
-    expect(rows[1]!.foodText).toBe("butter");
+    expect(rows[1]!.definition).toEqual({ kind: "none" });
+    expect(rows[1]!.definitionText).toBe("butter");
     // The nested child is offered as a food to create; the missing one is a
     // plain line, parsed like any other text row and named by nothing but
     // itself, so it is not in `subRecipeNames` and nothing will link it.
     expect(rows[4]!.originalText).toBe("Lemon curd");
-    expect(rows[4]!.foodText).toBe("Lemon curd");
+    expect(rows[4]!.definitionText).toBe("Lemon curd");
     expect(rows[5]!.originalText).toBe("Candied peel");
-    expect(rows[5]!.food).toEqual({ kind: "none" });
+    expect(rows[5]!.definition).toEqual({ kind: "none" });
   });
 });

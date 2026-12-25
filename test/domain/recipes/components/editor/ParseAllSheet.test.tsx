@@ -7,7 +7,7 @@
 // leaving declined rows text-only.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import type { Food as FoodRow } from "../../../../../src/db/models/food/repo";
+import type { IngredientDefinition as IngredientDefinitionRow } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { IngredientsEditor } from "../../../../../src/domain/recipes/components/editor/IngredientsEditor";
 import { ParseAllSheetContent, parsedSummary } from "../../../../../src/domain/recipes/components/editor/ParseAllSheet";
 import {
@@ -35,7 +35,7 @@ const gram: Unit = {
   standardUnitId: null,
 };
 const units = [gram];
-const flour: FoodRow = {
+const flour: IngredientDefinitionRow = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "flour",
   pluralName: null,
@@ -47,8 +47,8 @@ const flour: FoodRow = {
   image: null,
   conversions: [],
 };
-const foods = [flour];
-const vocabulary = { units, foods };
+const definitions = [flour];
+const vocabulary = { units, definitions };
 
 /** A text-only row holding `line`. */
 function textRow(line: string): DraftIngredient {
@@ -57,7 +57,7 @@ function textRow(line: string): DraftIngredient {
 
 /** A structured row that already resolved to flour. */
 function matchedRow(): DraftIngredient {
-  return { ...newIngredient(), quantity: 200, unit: gram, food: { ...flour, aisle: null }, originalText: "200 g flour" };
+  return { ...newIngredient(), quantity: 200, unit: gram, definition: { ...flour, aisle: null }, originalText: "200 g flour" };
 }
 
 /** A part whose every row is plain text. */
@@ -90,11 +90,11 @@ describe("parseAllRows", () => {
     const rows = parseAllRows(ingredients, vocabulary);
     expect(rows.map((row) => row.key)).toEqual(ingredients.map((row) => row.id));
     expect(rows[0]!.originalText).toBe("200 g flour");
-    // The known food and unit resolve; the unknown one is only proposed.
-    expect(rows[0]!.food.kind).toBe("existing");
+    // The known definition and unit resolve; the unknown one is only proposed.
+    expect(rows[0]!.definition.kind).toBe("existing");
     expect(rows[0]!.unit.kind).toBe("existing");
-    expect(rows[1]!.food.kind).toBe("none");
-    expect(rows[1]!.foodText).toBe("almond meal");
+    expect(rows[1]!.definition.kind).toBe("none");
+    expect(rows[1]!.definitionText).toBe("almond meal");
   });
 
   test("only the unparsed rows, by id; a row without one by its position", () => {
@@ -110,7 +110,7 @@ describe("applyParsedRows", () => {
     const draft = unparsed();
     const next = applyParsedRows(draft, 0, parseAllRows(draft.parts[0]!.ingredients, vocabulary), new Map(), new Map());
     const [first, second, third] = next.parts[0]!.ingredients;
-    expect(first!.food?.name).toBe("flour");
+    expect(first!.definition?.name).toBe("flour");
     expect(first!.quantity).toBe(200);
     expect(first!.unit?.name).toBe("gram");
     // The raw line survives the parse, always.
@@ -122,14 +122,14 @@ describe("applyParsedRows", () => {
     expect(next.parts[0]!.ingredients.map((row) => row.id)).toEqual(draft.parts[0]!.ingredients.map((row) => row.id));
   });
 
-  test("an approved food reaches its row once it has been created", () => {
-    const almond: FoodRow = { ...flour, id: "22222222-2222-4222-8222-222222222222", name: "almond meal" };
+  test("an approved ingredient reaches its row once it has been created", () => {
+    const almond: IngredientDefinitionRow = { ...flour, id: "22222222-2222-4222-8222-222222222222", name: "almond meal" };
     const draft = unparsed();
     const rows = parseAllRows(draft.parts[0]!.ingredients, vocabulary).map((row) =>
-      row.foodText === "almond meal" ? { ...row, food: { kind: "create" as const, name: row.foodText } } : row
+      row.definitionText === "almond meal" ? { ...row, definition: { kind: "create" as const, name: row.definitionText } } : row
     );
     const next = applyParsedRows(draft, 0, rows, new Map([["almond meal", almond]]), new Map());
-    expect(next.parts[0]!.ingredients[1]!.food?.name).toBe("almond meal");
+    expect(next.parts[0]!.ingredients[1]!.definition?.name).toBe("almond meal");
     expect(next.parts[0]!.ingredients[1]!.quantity).toBe(100);
   });
 
@@ -141,7 +141,7 @@ describe("applyParsedRows", () => {
     const next = applyParsedRows(after, 0, rows, new Map(), new Map());
     expect(next.parts[0]!.ingredients.map((row) => row.originalText)).toEqual(["100 g almond meal", after.parts[0]!.ingredients[1]!.originalText]);
     // The flour's parse went with its row rather than onto the almond meal.
-    expect(next.parts[0]!.ingredients[0]!.food).toBeNull();
+    expect(next.parts[0]!.ingredients[0]!.definition).toBeNull();
     expect(next.parts[0]!.ingredients[0]!.quantity).toBe(after.parts[0]!.ingredients[0]!.quantity);
   });
 
@@ -164,7 +164,7 @@ describe("parsedSummary", () => {
 describe("ParseAllSheetContent", () => {
   const props = {
     units,
-    searchFoods: (async () => []) as (q: string) => Promise<FoodRow[]>,
+    searchDefinitions: (async () => []) as (q: string) => Promise<IngredientDefinitionRow[]>,
     onRowsChange: () => {},
     onApply: () => {},
     onCancel: () => {},
@@ -177,7 +177,7 @@ describe("ParseAllSheetContent", () => {
     expect(html).toContain("3 lines read");
     expect(html.match(/data-review-row=""/g)).toHaveLength(3);
     expect(html).toContain('data-status="matched"');
-    expect(html).toContain("“almond meal” isn’t one of your foods");
+    expect(html).toContain("“almond meal” isn’t one of your ingredients");
     expect(html).toContain(">Apply<");
     expect(html).toContain(">Cancel<");
   });
@@ -195,7 +195,7 @@ describe("the banner in the ingredients editor", () => {
     expect(html).toContain(">Parse all<");
   });
 
-  test("and not once any row has a food", () => {
+  test("and not once any row has an ingredient", () => {
     const draft = unparsed();
     const mixed: RecipeDraft = { ...draft, parts: [{ ...draft.parts[0]!, ingredients: [matchedRow(), textRow("salt")] }] };
     const html = renderToString(<IngredientsEditor draft={mixed} pi={0} units={units} onChange={() => {}} />);

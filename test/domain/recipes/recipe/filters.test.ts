@@ -1,5 +1,5 @@
 // Pure filter-bar helpers (M12.3): folding the legacy `tag` param into
-// `tags`, and the small array utilities the food picker uses.
+// `tags`, and the small array utilities the definition picker uses.
 import { describe, expect, test } from "vitest";
 import { selectedTags } from "../../../../src/domain/recipes/recipe/filters";
 import { addUnique, arrayParam, withoutId } from "../../../../src/lib/lists";

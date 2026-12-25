@@ -11,6 +11,7 @@ import { alarms } from "../push/alarms";
 import { boot, createBooter } from "./boot";
 import { getDb } from "./db";
 import diagnostics from "./diagnostics";
+import { moveIngredientPictures } from "./images";
 
 export const startup = createBooter(() => {
   const { dataDir } = boot();
@@ -33,9 +34,15 @@ export const startup = createBooter(() => {
   }
   // After the restore is put right, since it moves `images/`. A missing picture never stops the server.
   try {
+    moveIngredientPictures(dataDir);
     giveStarterPictures(getDb(), dataDir);
   } catch (error) {
-    diagnostics.record({ source: "server", level: "warning", name: "food-pictures", message: `The starter foods have no pictures: ${messageFrom(error)}` });
+    diagnostics.record({
+      source: "server",
+      level: "warning",
+      name: "ingredient-pictures",
+      message: `The ingredients' pictures could not be put in place: ${messageFrom(error)}`,
+    });
   }
   // Timer alarms set before a restart still fire.
   alarms.arm();

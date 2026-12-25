@@ -49,7 +49,7 @@ const stored: Recipe = {
           quantity: 200,
           quantityMax: null,
           unit: gram,
-          food: null,
+          definition: null,
           note: "flour",
           originalText: "200 g flour",
           fixed: true,

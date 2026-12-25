@@ -393,7 +393,7 @@ describe("a pasted page's HTML", () => {
     const ruled = await importer.import({ kind: "text", text: RECIPE_200 });
     const { imported } = await readWhole(ruled, {
       aiAvailable: true,
-      vocabulary: { units: [], foods: [] },
+      vocabulary: { units: [], definitions: [] },
       read: (text) => importer.import({ kind: "text", text }),
     });
     expect(run.calls).toHaveLength(0);
@@ -415,7 +415,7 @@ describe("a pasted page's HTML", () => {
     expect(run.calls).toHaveLength(0);
     const { imported } = await readWhole(ruled, {
       aiAvailable: true,
-      vocabulary: { units: [], foods: [] },
+      vocabulary: { units: [], definitions: [] },
       read: (text) => importer.import({ kind: "text", text }),
     });
     expect(run.calls).toHaveLength(1);

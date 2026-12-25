@@ -25,7 +25,7 @@ export type SoftReference = { table: string; column: string; references: string;
 
 export const SOFT_REFERENCES: readonly SoftReference[] = [
   { table: "meal_plan_entry", column: "choices", references: "ingredient", note: "choices JSON key" },
-  { table: "meal_plan_entry", column: "choices", references: "food", note: "choices JSON value" },
+  { table: "meal_plan_entry", column: "choices", references: "ingredient_definition", note: "choices JSON value" },
   { table: "step", column: "actions", references: "ingredient", note: "actions JSON uses" },
 ];
 

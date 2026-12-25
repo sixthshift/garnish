@@ -1,5 +1,5 @@
 // A phone's Settings and cooking from the recipe page: Settings one
-// grouped list whose places open at `?section=`, Foods filed by letter with
+// grouped list whose places open at `?section=`, Definitions filed by letter with
 // rows that swipe left to delete and open in a sheet; cooking the recipe
 // page with Note and Finish under the thumb.
 import { createRecipe, expect, test, unique } from "./fixtures";
@@ -27,16 +27,16 @@ test("Settings is one grouped list: a place opens as its own screen, and ‹ Set
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
 });
 
-test("Foods: a food opens in a sheet whose aisle saves on a tap, and a row swiped left is deleted after the confirm", async ({ page, open }) => {
+test("Ingredients: an ingredient opens in a sheet whose aisle saves on a tap, and a row swiped left is deleted after the confirm", async ({ page, open }) => {
   const name = unique("Finger lime").toLowerCase();
-  await open("/settings?section=foods");
-  await page.getByRole("button", { name: "Add food" }).click();
-  const create = page.getByRole("dialog", { name: "New food" });
+  await open("/settings?section=ingredients");
+  await page.getByRole("button", { name: "Add ingredient" }).click();
+  const create = page.getByRole("dialog", { name: "New ingredient" });
   await create.getByRole("textbox", { name: "Name" }).fill(name);
   await create.getByRole("button", { name: "Save" }).click();
   await expect(create).toBeHidden();
 
-  await page.getByRole("textbox", { name: "Search foods" }).fill(name);
+  await page.getByRole("textbox", { name: "Search ingredients" }).fill(name);
   const row = page.getByRole("button", { name: new RegExp(`^${name}`) });
   await row.click();
   const sheet = page.getByRole("dialog", { name });
@@ -53,8 +53,8 @@ test("Foods: a food opens in a sheet whose aisle saves on a tap, and a row swipe
   await expect(row).toContainText("citrus caviar");
 
   // Saved, not just shown: still there after a reload.
-  await open("/settings?section=foods");
-  await page.getByRole("textbox", { name: "Search foods" }).fill(name);
+  await open("/settings?section=ingredients");
+  await page.getByRole("textbox", { name: "Search ingredients" }).fill(name);
   await expect(row).toContainText("Fruit & veg");
 
   // Dragged left past the line, the row asks first, as its ⋯ menu's Delete does.

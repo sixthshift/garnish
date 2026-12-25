@@ -19,7 +19,7 @@ export { ingredientLines } from "./scraped/parts";
 // Validating a read a browser hands back to be described.
 export { normaliseScraped, ReadRecipeSchema } from "./scraped/schema";
 export type { ScrapedRecipe } from "./scraped/types";
-// How each ingredient line reads, as the model corrects the rules: its amount, its unit and its food.
+// How each ingredient line reads, as the model corrects the rules: its amount, its unit and its definition.
 export {
   type AskedLine,
   LINE_JSON_SCHEMA,

@@ -1,6 +1,6 @@
 import { createRoute, notFound } from "@tanstack/react-router";
-import { listFoods } from "../../../api/rpc/foods";
-import { listFoodLinks } from "../../../api/rpc/library";
+import { listDefinitions } from "../../../api/rpc/ingredientDefinitions";
+import { listDefinitionLinks } from "../../../api/rpc/library";
 import { listRecipes } from "../../../api/rpc/recipes";
 import { lazyPage } from "../../../lib/lazyPage";
 import type { RecipeSummary } from "../../recipes/recipe";
@@ -12,9 +12,9 @@ export type LibraryEntryData = {
   entry: Entry;
   /** The entry's name, for the tab's title. */
   name: string;
-  /** The household's foods the entry matched, by their names: what "Your recipes" was found by. */
-  foods: string[];
-  /** The household's recipes that use one of those foods, by name; null when the entry is not a food or they could not be asked for (offline): the page still reads. */
+  /** The household's definitions the entry matched, by their names: what "Your recipes" was found by. */
+  definitions: string[];
+  /** The household's recipes that use one of those definitions, by name; null when the entry is not a definition or they could not be asked for (offline): the page still reads. */
   recipes: RecipeSummary[] | null;
 };
 
@@ -22,7 +22,7 @@ export type LibraryEntryData = {
  * One entry. The entry itself is read from its content file, a chunk of its
  * own loaded now (the contents and the search read only the index); what is
  * asked of the server is the household's side, the recipes made with what the entry is
- * about, matched through the household's foods by the names it goes by, or by
+ * about, matched through the household's definitions by the names it goes by, or by
  * the household's own links where it has corrected a match.
  * When that ask fails the page reads without it.
  */
@@ -35,14 +35,15 @@ export const libraryEntry = createRoute({
     const entry = await loadEntry(params.slug);
     if (!entry) throw notFound();
     const name = entry.name;
-    if (!isFoodEntry(entry)) return { entry, name, foods: [], recipes: null };
+    if (!isFoodEntry(entry)) return { entry, name, definitions: [], recipes: null };
     try {
-      const [all, links] = await Promise.all([listFoods({ data: {} }), listFoodLinks()]);
-      const foods = catalogue.foodsOf(params.slug, all, links);
-      const recipes = foods.length === 0 ? [] : await listRecipes({ data: { foods: foods.map((food) => food.id), sort: "name" } });
-      return { entry, name, foods: foods.map((food) => food.name), recipes };
+      const [all, links] = await Promise.all([listDefinitions({ data: {} }), listDefinitionLinks()]);
+      const definitions = catalogue.definitionsOf(params.slug, all, links);
+      const recipes =
+        definitions.length === 0 ? [] : await listRecipes({ data: { definitions: definitions.map((definition) => definition.id), sort: "name" } });
+      return { entry, name, definitions: definitions.map((definition) => definition.name), recipes };
     } catch {
-      return { entry, name, foods: [], recipes: null };
+      return { entry, name, definitions: [], recipes: null };
     }
   },
   head: ({ loaderData }) => (loaderData === undefined ? {} : { meta: [{ title: loaderData.name }] }),

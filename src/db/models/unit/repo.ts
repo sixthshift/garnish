@@ -4,7 +4,7 @@ import { lazy } from "../../../lib/lazy";
 import { cleanName, likePattern } from "../../../lib/names";
 import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
-import { foodConversion, foodPack } from "../food/schema";
+import { definitionConversion, definitionPack } from "../ingredientDefinition/schema";
 import { alternative, alternativeItem, ingredient, recipe } from "../recipe/schema";
 import { shoppingItem, shoppingItemSource } from "../shopping/schema";
 import { unit } from "./schema";
@@ -88,8 +88,8 @@ export function unitRepository(db: Database) {
 
     /**
      * Repoint everything using `sourceId` to `targetId` — ingredients, recipe
-     * yields, alternatives, shopping lines and their sources, food
-     * conversions and the sizes foods are sold in, and other units' standard
+     * yields, alternatives, shopping lines and their sources, definition
+     * conversions and the sizes definitions are sold in, and other units' standard
      * links — then delete the source, in one transaction. A conversion or size
      * the target already has is dropped rather than doubled, and so is a
      * conversion between the two units themselves, which would now be from a
@@ -113,8 +113,8 @@ export function unitRepository(db: Database) {
 
         const conversions = tx
           .select()
-          .from(foodConversion)
-          .where(or(eq(foodConversion.unitId, sourceId), eq(foodConversion.toUnitId, sourceId)))
+          .from(definitionConversion)
+          .where(or(eq(definitionConversion.unitId, sourceId), eq(definitionConversion.toUnitId, sourceId)))
           .all();
         for (const row of conversions) {
           const unitId = swap(row.unitId);
@@ -122,23 +122,29 @@ export function unitRepository(db: Database) {
           const twin =
             unitId !== toUnitId &&
             tx
-              .select({ id: foodConversion.id })
-              .from(foodConversion)
-              .where(and(eq(foodConversion.foodId, row.foodId), eq(foodConversion.unitId, unitId), eq(foodConversion.toUnitId, toUnitId)))
+              .select({ id: definitionConversion.id })
+              .from(definitionConversion)
+              .where(
+                and(
+                  eq(definitionConversion.definitionId, row.definitionId),
+                  eq(definitionConversion.unitId, unitId),
+                  eq(definitionConversion.toUnitId, toUnitId)
+                )
+              )
               .get();
-          if (unitId === toUnitId || twin) tx.delete(foodConversion).where(eq(foodConversion.id, row.id)).run();
-          else tx.update(foodConversion).set({ unitId, toUnitId }).where(eq(foodConversion.id, row.id)).run();
+          if (unitId === toUnitId || twin) tx.delete(definitionConversion).where(eq(definitionConversion.id, row.id)).run();
+          else tx.update(definitionConversion).set({ unitId, toUnitId }).where(eq(definitionConversion.id, row.id)).run();
         }
 
-        const packs = tx.select().from(foodPack).where(eq(foodPack.unitId, sourceId)).all();
+        const packs = tx.select().from(definitionPack).where(eq(definitionPack.unitId, sourceId)).all();
         for (const row of packs) {
           const twin = tx
-            .select({ id: foodPack.id })
-            .from(foodPack)
-            .where(and(eq(foodPack.foodId, row.foodId), eq(foodPack.unitId, targetId), eq(foodPack.quantity, row.quantity)))
+            .select({ id: definitionPack.id })
+            .from(definitionPack)
+            .where(and(eq(definitionPack.definitionId, row.definitionId), eq(definitionPack.unitId, targetId), eq(definitionPack.quantity, row.quantity)))
             .get();
-          if (twin) tx.delete(foodPack).where(eq(foodPack.id, row.id)).run();
-          else tx.update(foodPack).set({ unitId: targetId }).where(eq(foodPack.id, row.id)).run();
+          if (twin) tx.delete(definitionPack).where(eq(definitionPack.id, row.id)).run();
+          else tx.update(definitionPack).set({ unitId: targetId }).where(eq(definitionPack.id, row.id)).run();
         }
 
         // A unit measured in the source is measured in the target; the target itself would point at itself, so loses it.

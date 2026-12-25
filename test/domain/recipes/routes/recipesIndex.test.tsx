@@ -1,11 +1,11 @@
 // The library's route: an address it cannot read in part is read for the rest
-// (never an error page), a tag or food deleted since the link was made is
+// (never an error page), a tag or definition deleted since the link was made is
 // dropped from it, and a change of filters asks again for the recipes only.
 //
 // `listTagUsage` is wrapped with a counter, so "the filter-independent reads
 // are not asked again" is a call count that does not move across a change.
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { createFood } from "../../../../src/api/rpc/foods";
+import { createDefinition } from "../../../../src/api/rpc/ingredientDefinitions";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
 import { type RecipeListData, recipesIndex } from "../../../../src/domain/recipes/routes/recipesIndex";
@@ -19,7 +19,7 @@ const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<strin
   return runLocally(await importOriginal());
 });
 vi.mock("../../../../src/api/rpc/recipes", local);
-vi.mock("../../../../src/api/rpc/foods", local);
+vi.mock("../../../../src/api/rpc/ingredientDefinitions", local);
 vi.mock("../../../../src/api/rpc/tags", async (importOriginal: () => Promise<Record<string, unknown>>) => {
   const { runLocally } = await import("../../../helpers/server");
   const mod = runLocally(await importOriginal());
@@ -50,7 +50,7 @@ async function redirectedTo(path: string): Promise<string | null> {
 describe("a param the page cannot read", () => {
   test("is dropped, and the page draws from the rest", async () => {
     await callServerFn(createRecipe, { name: "Flatbread", parts: [{ name: "" }] });
-    for (const bad of ["foods=abc", "sort=sideways", "match=some", "favourite=perhaps", `tags=${param(7)}`, `week=${param("x")}`]) {
+    for (const bad of ["ingredients=abc", "sort=sideways", "match=some", "favourite=perhaps", `tags=${param(7)}`, `week=${param("x")}`]) {
       // The router may first send the address on without it (a server's answer is a redirect); either way the page draws.
       const to = await redirectedTo(`/recipes?${bad}&q=flat`);
       expect([null, "/recipes?q=flat"], bad).toContain(to);
@@ -60,18 +60,18 @@ describe("a param the page cannot read", () => {
     }
   });
 
-  test("a food id that is not an id at all leaves the address rather than failing the page", async () => {
-    expect(await redirectedTo(`/recipes?foods=${param(["not-an-id"])}&q=flat`)).toBe("/recipes?q=flat");
+  test("an ingredient id that is not an id at all leaves the address rather than failing the page", async () => {
+    expect(await redirectedTo(`/recipes?ingredients=${param(["not-an-id"])}&q=flat`)).toBe("/recipes?q=flat");
   });
 });
 
-describe("a tag or food deleted since the link was made", () => {
+describe("a tag or ingredient deleted since the link was made", () => {
   test("is dropped from the address, and what still resolves is kept", async () => {
     await callServerFn(createRecipe, { name: "Flatbread", tags: [weeknight], parts: [{ name: "" }] });
-    const food = await callServerFn(createFood, { name: "flour" });
+    const definition = await callServerFn(createDefinition, { name: "flour" });
     const gone = crypto.randomUUID();
-    expect(await redirectedTo(`/recipes?tags=${param(["weeknight", "gone"])}&foods=${param([food.id, gone])}`)).toBe(
-      `/recipes?tags=${param(["weeknight"])}&foods=${param([food.id])}`
+    expect(await redirectedTo(`/recipes?tags=${param(["weeknight", "gone"])}&ingredients=${param([definition.id, gone])}`)).toBe(
+      `/recipes?tags=${param(["weeknight"])}&ingredients=${param([definition.id])}`
     );
     expect(await redirectedTo("/recipes?tag=gone")).toBe("/recipes");
     expect(await redirectedTo(`/recipes?tags=${param(["weeknight"])}`)).toBeNull();

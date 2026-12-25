@@ -7,8 +7,8 @@ import { FlagDot, ReadLine } from "./ReadLine";
 /**
  * What needs a look first on a phone's Check: each line
  * the import is unsure of, tapped to see it beside the page it came from. The
- * import is unsure of a food or a unit the library lacks and of a line it read
- * no food from; once none are left it says so, and says nothing for a recipe
+ * import is unsure of a definition or a unit the library lacks and of a line it read
+ * no definition from; once none are left it says so, and says nothing for a recipe
  * with no ingredients yet.
  */
 export function LinesToCheck({ draft, check }: { draft: RecipeDraft; check: ImportCheckState }) {

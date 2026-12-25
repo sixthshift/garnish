@@ -62,7 +62,7 @@ function checkedParts(parts: readonly StylablePart[]): OriginalPart[] {
   return parts.map((part) => ({
     name: part.name,
     ingredients: part.ingredients.map((row) => ({
-      food: row.food && { name: row.food.name, pluralName: row.food.pluralName },
+      definition: row.definition && { name: row.definition.name, pluralName: row.definition.pluralName },
       originalText: row.originalText,
       note: row.note,
       line: formatIngredient({ ...row, note: "" }).trim() || row.originalText,
@@ -181,7 +181,7 @@ export type ReadAgainst = {
 
 /** An ingredient row's line as a restyle saves it, in metric, without its note. Pure. */
 export const lineInMetric = (row: StylablePart["ingredients"][number]) =>
-  formatIngredient({ ...inHouseUnits(row), food: row.food, originalText: row.originalText, note: "" }).trim() || row.originalText;
+  formatIngredient({ ...inHouseUnits(row), definition: row.definition, originalText: row.originalText, note: "" }).trim() || row.originalText;
 
 /**
  * The verdict on a form: a second question to the model, which did not see the

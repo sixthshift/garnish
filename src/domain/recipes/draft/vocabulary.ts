@@ -1,6 +1,6 @@
 import { randomUuid } from "../../../lib/id";
 import { slugify } from "../../../lib/names";
-import { type Food, type FoodRow, type Tag, tagKey, tagNamesFrom, type Unit } from "../reference";
+import { type IngredientDefinition, type IngredientDefinitionRow, type Tag, tagKey, tagNamesFrom, type Unit } from "../reference";
 
 export const VULGAR: Record<string, number> = {
   "½": 1 / 2,
@@ -81,12 +81,12 @@ export function quantityText(quantity: number | null | undefined, quantityMax: n
 }
 
 /**
- * A food reference for the document from a `listFoods` row (its aisle is sent
+ * A definition reference for the document from a `listDefinitions` row (its aisle is sent
  * as null; the repository keeps the stored row untouched) or, given only a
  * name, a new reference with a client id the repository will replace. Pure
  * apart from the random id.
  */
-export function foodReference(source: FoodRow | { name: string }): Food {
+export function definitionReference(source: IngredientDefinitionRow | { name: string }): IngredientDefinition {
   if ("id" in source) {
     return {
       id: source.id,

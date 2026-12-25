@@ -15,7 +15,7 @@ const groups: SettingsGroup[] = [
   {
     label: "Library",
     sections: [
-      { value: "foods", label: "Foods", wide: true, content: <p>The foods grid</p> },
+      { value: "definitions", label: "Ingredients", wide: true, content: <p>The ingredients grid</p> },
       { value: "units", label: "Units", wide: true, content: <p>The units table</p> },
     ],
   },
@@ -28,7 +28,7 @@ function Menu(props: Omit<ComponentProps<typeof SettingsMenu>, "value" | "onChan
   return <SettingsMenu {...props} value={value} onChange={setValue} />;
 }
 
-test("the menu groups the places, Foods first, and a press shows another in the rest of the page", async () => {
+test("the menu groups the places, Ingredients first, and a press shows another in the rest of the page", async () => {
   const user = userEvent.setup();
   await renderInRouter(<Menu groups={groups} footer={<p>Garnish 1.9.0</p>} />);
 
@@ -39,17 +39,17 @@ test("the menu groups the places, Foods first, and a press shows another in the 
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent)
   ).toEqual(["Library", "Cooking"]);
-  expect(within(menu).getByRole("button", { name: "Foods" }).getAttribute("aria-current")).toBe("page");
-  expect(screen.getByRole("heading", { level: 2, name: "Foods" })).toBeTruthy();
-  expect(screen.getByText("The foods grid")).toBeTruthy();
+  expect(within(menu).getByRole("button", { name: "Ingredients" }).getAttribute("aria-current")).toBe("page");
+  expect(screen.getByRole("heading", { level: 2, name: "Ingredients" })).toBeTruthy();
+  expect(screen.getByText("The ingredients grid")).toBeTruthy();
   expect(within(menu).getByText("Garnish 1.9.0")).toBeTruthy();
 
   await user.click(within(menu).getByRole("button", { name: "Planner 12" }));
   expect(screen.getByRole("heading", { level: 2, name: "Planner" })).toBeTruthy();
   expect(screen.getByText("The rules")).toBeTruthy();
-  expect(screen.queryByText("The foods grid")).toBeNull();
+  expect(screen.queryByText("The ingredients grid")).toBeNull();
   expect(within(menu).getByRole("button", { name: "Planner 12" }).getAttribute("aria-current")).toBe("page");
-  expect(within(menu).getByRole("button", { name: "Foods" }).getAttribute("aria-current")).toBeNull();
+  expect(within(menu).getByRole("button", { name: "Ingredients" }).getAttribute("aria-current")).toBeNull();
 });
 
 test("a column of settings keeps a reading measure; a table takes the width", async () => {

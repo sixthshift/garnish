@@ -18,11 +18,11 @@ import {
 } from "../../../../src/domain/recipes/cooking";
 import { printStep } from "../../../../src/domain/recipes/form";
 import { type Recipe, storedWords } from "../../../../src/domain/recipes/recipe";
-import type { Food, Unit } from "../../../../src/domain/recipes/reference";
+import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
 import { action } from "../form/fixtures";
 
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const food = (n: number, name: string): Food => ({
+const definition = (n: number, name: string): IngredientDefinition => ({
   id: uid(n),
   name,
   pluralName: null,
@@ -64,9 +64,18 @@ const ragu = (): Recipe =>
         id: uid(200),
         name: "",
         ingredients: [
-          { id: CELERY, quantity: 1, unit: CUP, food: food(60, "celery"), note: "diced", originalText: "", fixed: false, alternatives: [] },
-          { id: BEEF, quantity: 1000, unit: unit(51, "g"), food: food(61, "chuck beef"), note: "", originalText: "", fixed: false, alternatives: [] },
-          { id: SALT, quantity: null, unit: null, food: food(62, "salt"), note: "to taste", originalText: "", fixed: false, alternatives: [] },
+          { id: CELERY, quantity: 1, unit: CUP, definition: definition(60, "celery"), note: "diced", originalText: "", fixed: false, alternatives: [] },
+          {
+            id: BEEF,
+            quantity: 1000,
+            unit: unit(51, "g"),
+            definition: definition(61, "chuck beef"),
+            note: "",
+            originalText: "",
+            fixed: false,
+            alternatives: [],
+          },
+          { id: SALT, quantity: null, unit: null, definition: definition(62, "salt"), note: "to taste", originalText: "", fixed: false, alternatives: [] },
         ],
         steps: [
           { id: SEAR, title: "", text: "Sear to brown.", summary: "", ingredientIds: [BEEF, CELERY], image: null },
@@ -76,7 +85,7 @@ const ragu = (): Recipe =>
     ],
   }) as unknown as Recipe;
 
-const swap: Adjustment = { id: uid(900), kind: "swap", ingredientId: CELERY, food: "carrot", quantity: null, unit: null, summary: "Celery → carrot" };
+const swap: Adjustment = { id: uid(900), kind: "swap", ingredientId: CELERY, definition: "carrot", quantity: null, unit: null, summary: "Celery → carrot" };
 const longer: Adjustment = { id: uid(901), kind: "step", stepId: SLOW, text: "Slow cook 3 hrs.", summary: "Slow cook 3 hrs" };
 const tip: Adjustment = { id: uid(902), kind: "tip", stepId: SEAR, tip: "Sear in two batches.", summary: "Sear in batches" };
 const less: Adjustment = { id: uid(903), kind: "amount", ingredientId: BEEF, quantity: 800, summary: "Beef 800 g" };
@@ -87,14 +96,14 @@ describe("tonight on the page", () => {
     const recipe = ragu();
     const tonight = withAdjustments(recipe, [swap, longer, tip, less]);
     const [celery, beef] = tonight.parts[0]!.ingredients;
-    expect(celery!.food!.name).toBe("carrot");
-    // The renamed food keeps its id, so the step's rows still find it.
-    expect(celery!.food!.id).toBe(uid(60));
+    expect(celery!.definition!.name).toBe("carrot");
+    // The renamed definition keeps its id, so the step's rows still find it.
+    expect(celery!.definition!.id).toBe(uid(60));
     expect(celery!.quantity).toBe(1);
     expect(beef!.quantity).toBe(800);
     expect(tonight.parts[0]!.steps[1]!.text).toBe("Slow cook 3 hrs.");
     expect(tonight.parts[0]!.steps[0]!.summary).toBe("Sear in two batches.");
-    expect(recipe.parts[0]!.ingredients[0]!.food!.name).toBe("celery");
+    expect(recipe.parts[0]!.ingredients[0]!.definition!.name).toBe("celery");
   });
 
   test("a step with a form is in tonight's words once they change, and keeps its form under a tip", () => {
@@ -111,7 +120,7 @@ describe("tonight on the page", () => {
     const tonight = withAdjustments(ragu(), [{ ...swap, quantity: 2, unit: "stalk" }]);
     expect(tonight.parts[0]!.ingredients[0]!.unit!.name).toBe("stalk");
     expect(tonight.parts[0]!.ingredients[0]!.quantity).toBe(2);
-    expect(withAdjustments(ragu(), [noCelery]).parts[0]!.ingredients[0]!.food!.name).toBe("celery");
+    expect(withAdjustments(ragu(), [noCelery]).parts[0]!.ingredients[0]!.definition!.name).toBe("celery");
     expect(adjustmentMarks([noCelery]).get(CELERY)).toEqual({ adjustment: noCelery, leftOut: true });
   });
 
@@ -192,7 +201,7 @@ describe("the review", () => {
   });
 
   const resolve: Resolve = {
-    food: (name) => food(70, name),
+    definition: (name) => definition(70, name),
     unit: (name) => (name === "cup" ? CUP : null),
   };
 
@@ -211,7 +220,7 @@ describe("the review", () => {
     expect(part.steps[1]!.text).toBe("Slow cook 3 hrs.");
     expect(part.steps[0]!.summary).toBe("Sear in two batches.");
     expect(part.ingredients[1]!.quantity).toBe(800);
-    expect(part.ingredients[0]!.food!.name).toBe("celery");
+    expect(part.ingredients[0]!.definition!.name).toBe("celery");
   });
 
   test("a tip kept for a form is a note on its last action, and the save keeps the form; new words drop it", () => {
@@ -234,21 +243,21 @@ describe("the review", () => {
     expect(storedWords(slow!)).toEqual({ text: "Slow cook 3 hrs.", summary: "It relaxes.", actions: null });
   });
 
-  test("a kept swap takes the resolved food; an unknown unit goes to the front of the note", () => {
+  test("a kept swap takes the resolved ingredient; an unknown unit goes to the front of the note", () => {
     const kept = keptRecipe(ragu(), [{ adjustment: { ...swap, quantity: 2, unit: "stalk" }, decision: "keep" }], resolve);
     const celery = kept.parts[0]!.ingredients[0]!;
-    expect(celery.food!.id).toBe(uid(70));
+    expect(celery.definition!.id).toBe(uid(70));
     expect(celery.quantity).toBe(2);
     expect(celery.unit).toBeNull();
     expect(celery.note).toBe("stalk diced");
   });
 
-  test("a swap as an alternative keeps the line's food and adds the other", () => {
+  test("a swap as an alternative keeps the line's ingredient and adds the other", () => {
     const kept = keptRecipe(ragu(), [{ adjustment: swap, decision: "alternative" }], resolve);
     const celery = kept.parts[0]!.ingredients[0]!;
-    expect(celery.food!.name).toBe("celery");
+    expect(celery.definition!.name).toBe("celery");
     expect(celery.alternatives).toEqual([
-      { basisQuantity: null, basisUnit: null, note: "", planPicks: false, items: [{ quantity: null, unit: CUP, food: food(70, "carrot") }] },
+      { basisQuantity: null, basisUnit: null, note: "", planPicks: false, items: [{ quantity: null, unit: CUP, definition: definition(70, "carrot") }] },
     ]);
   });
 

@@ -4,7 +4,7 @@ import { list, text } from "./text";
 const GENERIC_YIELD = new Set(["serving", "servings", "serves", "portion", "portions", "person", "people", "yield"]);
 
 /**
- * Words that introduce a yield rather than describe it. BBC Good Food writes
+ * Words that introduce a yield rather than describe it. BBC undefined writes
  * "Makes 20" and plenty of sites write "Serves 4", so the number is not always
  * the first thing in the string.
  */

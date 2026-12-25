@@ -4,7 +4,7 @@ import { EmptyBoundary } from "@sixthshift/design-system/empty-boundary";
 import { Message } from "@sixthshift/design-system/message";
 import { Muted } from "@sixthshift/design-system/muted";
 import { useContext, useEffect, useState } from "react";
-import { listFoods } from "../../../../api/rpc/foods";
+import { listDefinitions } from "../../../../api/rpc/ingredientDefinitions";
 import { BulkAddSheet } from "../../../../components/ui/bulk/BulkAddSheet";
 import { BulkInlineAdd } from "../../../../components/ui/bulk/BulkInlineAdd";
 import { ReorderList } from "../../../../components/ui/ReorderList";
@@ -23,7 +23,7 @@ import {
   updateIngredient,
   withIngredients,
 } from "../../draft";
-import type { FoodRow, Unit } from "../../reference";
+import type { IngredientDefinitionRow, Unit } from "../../reference";
 import { EditorSectionHeader } from "./EditorSectionHeader";
 import { PastedTextContext, useImportCheck } from "./ImportCheck";
 import { IngredientEditRow } from "./IngredientEditRow";
@@ -65,24 +65,24 @@ export function IngredientsEditor({
   // Pasted text with no model to read it starts in the first part's box.
   const pasted = useContext(PastedTextContext);
   const [parseAllOpen, setParseAllOpen] = useState(false);
-  // Bumped when Parse all applies: its rows are patched in place, so each mounts afresh to read its new food rather than keep its text-only fields.
+  // Bumped when Parse all applies: its rows are patched in place, so each mounts afresh to read its new definition rather than keep its text-only fields.
   const [parsedAll, setParsedAll] = useState(0);
-  // The whole food vocabulary, loaded once the bulk sheet opens or the list is
+  // The whole definition vocabulary, loaded once the bulk sheet opens or the list is
   // empty and showing its inline entry: parsing a pasted block needs every
-  // food, not the query-by-query slice a row's combobox asks for.
-  const [vocabularyFoods, setVocabularyFoods] = useState<FoodRow[]>([]);
+  // definition, not the query-by-query slice a row's combobox asks for.
+  const [vocabularyDefinitions, setVocabularyDefinitions] = useState<IngredientDefinitionRow[]>([]);
   const part = draft.parts[pi];
   const isEmpty = (part?.ingredients.length ?? 0) === 0;
 
   useEffect(() => {
     if (!bulkOpen && !isEmpty) return;
     let stale = false;
-    listFoods({ data: {} })
+    listDefinitions({ data: {} })
       .then((rows) => {
-        if (!stale) setVocabularyFoods(rows);
+        if (!stale) setVocabularyDefinitions(rows);
       })
       .catch(() => {
-        if (!stale) setVocabularyFoods([]);
+        if (!stale) setVocabularyDefinitions([]);
       });
     return () => {
       stale = true;
@@ -94,7 +94,7 @@ export function IngredientsEditor({
     onChange(await confirmReviewedIngredients(rows, draft, pi));
   };
 
-  const review = ingredientReview({ units, foods: vocabularyFoods, disabled, confirm: confirmBulk, readAsYouType: !desktop });
+  const review = ingredientReview({ units, definitions: vocabularyDefinitions, disabled, confirm: confirmBulk, readAsYouType: !desktop });
 
   if (!part) return null;
   const { ingredients } = part;
@@ -137,7 +137,7 @@ export function IngredientsEditor({
       {needsParseAll(part) && (
         <Message intent="info" title="Nothing here is parsed" data-testid="parse-all-banner">
           <div className="flex flex-col gap-2">
-            <span>These rows are plain text, so they will not scale, merge or match a food filter.</span>
+            <span>These rows are plain text, so they will not scale, merge or match an ingredient filter.</span>
             <div>
               <Button type="button" variant="outline" intent="brand" size="sm" disabled={disabled} onClick={() => setParseAllOpen(true)}>
                 Parse all
@@ -185,7 +185,7 @@ export function IngredientsEditor({
             onRemove={(_, ii) => onChange(removeIngredient(draft, pi, ii))}
             renderItem={(row, ii, reorder) => (
               <IngredientEditRow
-                // A row Check fills (Add, Pick) or Parse all applies to mounts afresh, so its fields read the new food.
+                // A row Check fills (Add, Pick) or Parse all applies to mounts afresh, so its fields read the new definition.
                 key={`${row.id ?? ii}:${(row.id && check?.revisions[row.id]) || 0}:${parsedAll}`}
                 ingredient={row}
                 pi={pi}

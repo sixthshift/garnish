@@ -159,7 +159,7 @@ export function offerToAdjustment(raw: unknown, recipe: Recipe, factor: number):
         ? {
             kind: "swap",
             ingredientId: offer.ingredientId,
-            food: offer.food,
+            definition: offer.food,
             quantity: offer.quantity > 0 ? stored(offer.quantity) : null,
             unit: offer.unit.trim() === "" ? null : offer.unit.trim(),
             summary,

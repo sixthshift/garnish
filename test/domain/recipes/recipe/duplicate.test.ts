@@ -42,7 +42,7 @@ const tart: Recipe = {
           quantity: 200,
           quantityMax: null,
           unit: null,
-          food: null,
+          definition: null,
           note: "sifted",
           originalText: "200 g flour",
           fixed: true,

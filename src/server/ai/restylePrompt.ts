@@ -23,7 +23,7 @@ import { AiError } from "./client";
  * wants every property named, every one required, and no extras. An
  * ingredient is answered by its number and a note, never by its words: the
  * model may move a line to another part and say how it is prepared, but has
- * nothing to rewrite its amount, unit or food with. A step is a label and its
+ * nothing to rewrite its amount, unit or definition with. A step is a label and its
  * actions, in the order the printer reads their boxes.
  * `test/server/ai/restyle.test.ts` holds it to the zod schema.
  */
@@ -169,16 +169,16 @@ export type StylablePart = ParsedRecipeInput["parts"][number];
 export type PromptPart = { name: string; ingredients: string[]; steps: { title: string; text: string; summary: string }[] };
 
 /**
- * The marker after an ingredient line that names its food: what an action is
+ * The marker after an ingredient line that names its definition: what an action is
  * told to call the ingredient.
  *
  * Lower cased, because the model copies the marker verbatim into the middle of
- * a sentence and a library of Title Case foods then reads as "melt Unsalted
+ * a sentence and a library of Title Case definitions then reads as "melt Unsalted
  * Butter". Asking for the sentence's own case did not hold on either model; the
  * marker is the one place it can be made true rather than asked for, and lower
  * case is what a recipe writes mid-sentence anyway. Pure.
  */
-export function foodMarker(name: string): string {
+export function definitionMarker(name: string): string {
   return `(food: ${name.trim().toLowerCase()})`;
 }
 
@@ -190,7 +190,7 @@ export function foodMarker(name: string): string {
  * no ingredient goes unmentioned. A row garnish could not read shows its raw
  * line, which leaves out the note it is stored with, so the note is put after
  * it: the answer writes every note afresh, and one it was never shown is one it
- * would blank. A row with a food carries `(food: …)` after
+ * would blank. A row with a definition carries `(food: …)` after
  * it: the name an action calls the ingredient by. Pure.
  */
 export function promptParts(parts: readonly StylablePart[]): PromptPart[] {
@@ -201,7 +201,7 @@ export function promptParts(parts: readonly StylablePart[]): PromptPart[] {
       const read = formatted === "" ? row.originalText.trim() : formatted;
       const note = row.note.trim();
       const line = read.toLowerCase().includes(note.toLowerCase()) ? read : `${read}, ${note}`;
-      return row.food ? `${line} ${foodMarker(row.food.name)}` : line;
+      return row.definition ? `${line} ${definitionMarker(row.definition.name)}` : line;
     }),
     steps: part.steps.map((step) => ({ title: step.title, text: step.text, summary: step.summary })),
   }));
@@ -412,7 +412,7 @@ const formInstructions = (naming: string) =>
     "Read each action back as it will print, and the whole against the original, as an editor who did not write it. Fix a line that is not one good sentence; a heat, cue or time said both in `say` and in its box; anything of the author's that is missing; anything the author never said; the same thing said in two places, though the prep step may repeat an ingredient's note.",
   ].join("\n");
 
-/** The form over a recipe whose lines are read: each food is marked after its line (`foodMarker`). */
+/** The form over a recipe whose lines are read: each definition is marked after its line (`definitionMarker`). */
 export const FORM_INSTRUCTIONS = formInstructions(
   'Call an ingredient by the name marked `(food: …)` after its line, even where the author\'s method uses another: a line marked (food: tomato sauce) is "the tomato sauce" though the author writes "ketchup".'
 );

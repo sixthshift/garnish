@@ -1,5 +1,5 @@
 // The shopping list, pressed: a phone's in the shop, then a desktop's. One
-// food is one row, its amount opens who asked, and the slices, the cupboard and
+// definition is one row, its amount opens who asked, and the slices, the cupboard and
 // the trolley all work on the same lines.
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -7,20 +7,20 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { ShoppingListView } from "../../../../src/domain/shopping/components/ShoppingListView";
 import { renderInRouter } from "../../../helpers/dom";
 import { resizeTo } from "../../../helpers/layout";
-import { asked, food, line, listProps } from "../../../helpers/shoppingList";
+import { asked, definition, line, listProps } from "../../../helpers/shoppingList";
 
 const produce = { id: "11111111-aaaa-4aaa-8aaa-111111111111", name: "Fruit & veg", position: 0 };
 const tart = (day = "2026-12-23") => asked("Lemon tart", day, 2);
 const roast = (day = "2026-12-24") => asked("Roast chicken", day, 1, { recipeSlug: "roast-chicken" });
 
 const list = () => ({
-  lemons: line({ food: food("lemon", { pluralName: "lemons", aisle: produce }), quantity: 3, sources: [tart(), roast()] }),
+  lemons: line({ definition: definition("lemon", { pluralName: "lemons", aisle: produce }), quantity: 3, sources: [tart(), roast()] }),
   chicken: line({ text: "Chicken", sources: [roast()] }),
   batteries: line({ text: "Batteries" }),
   milk: line({ text: "Milk", ticked: true }),
-  cumin: line({ food: food("cumin", { checkIn: "6m", lastGotAt: "2026-05-20T00:00:00.000Z" }), quantity: 1, sources: [roast()] }),
-  soy: line({ food: food("soy sauce", { checkIn: "3m" }), quantity: 1 }),
-  salt: line({ food: food("salt", { checkIn: "never" }), ticked: true, assumed: true }),
+  cumin: line({ definition: definition("cumin", { checkIn: "6m", lastGotAt: "2026-05-20T00:00:00.000Z" }), quantity: 1, sources: [roast()] }),
+  soy: line({ definition: definition("soy sauce", { checkIn: "3m" }), quantity: 1 }),
+  salt: line({ definition: definition("salt", { checkIn: "never" }), ticked: true, assumed: true }),
 });
 
 async function mount(more: Partial<Parameters<typeof ShoppingListView>[0]> = {}, items = list()) {
@@ -39,7 +39,7 @@ describe.each([
   beforeEach(() => resizeTo(width));
   afterEach(() => resizeTo(390));
 
-  test("one line a food: its name, its amount, and behind that who asked, with a way off the list", async () => {
+  test("one line an ingredient: its name, its amount, and behind that who asked, with a way off the list", async () => {
     const { items, props, user } = await mount();
     expect(screen.getByTestId("shopping-left").textContent).toBe("3 to buy");
     const row = within(screen.getByRole("region", { name: "Fruit & veg" })).getByTestId("shopping-row");
@@ -52,29 +52,29 @@ describe.each([
     expect(props.onRemove).toHaveBeenCalledWith([items.lemons.id]);
   });
 
-  test("a row has its food's picture, small, and one with none keeps the space", async () => {
+  test("a row has its ingredient's picture, small, and one with none keeps the space", async () => {
     const image = "11111111-aaaa-4aaa-8aaa-111111111111.webp";
-    const of = (name: string, extra = {}) => food(name, { image, aisle: produce, ...extra });
+    const of = (name: string, extra = {}) => definition(name, { image, aisle: produce, ...extra });
     await mount({}, {
-      a: line({ food: of("galangal"), quantity: 1 }),
+      a: line({ definition: of("galangal"), quantity: 1 }),
       b: line({ text: "Batteries" }),
-      c: line({ food: of("cumin", { checkIn: "6m" }) }),
-      d: line({ food: of("milk"), ticked: true }),
+      c: line({ definition: of("cumin", { checkIn: "6m" }) }),
+      d: line({ definition: of("milk"), ticked: true }),
     } as unknown as ReturnType<typeof list>);
     const row = (name: string) => within(screen.getByText(name).closest("li")!);
-    expect(row("Galangal").getByTestId("food-thumb").getAttribute("src")).toBe(`/api/images/foods/${image}`);
-    expect(row("Batteries").getByTestId("food-thumb-none")).toBeTruthy();
-    expect(within(screen.getByTestId("shopping-cupboard")).getByTestId("food-thumb")).toBeTruthy();
-    if (width >= 1024) expect(within(screen.getByTestId("shopping-trolley")).getByTestId("food-thumb")).toBeTruthy();
+    expect(row("Galangal").getByTestId("definition-thumb").getAttribute("src")).toBe(`/api/images/ingredients/${image}`);
+    expect(row("Batteries").getByTestId("definition-thumb-none")).toBeTruthy();
+    expect(within(screen.getByTestId("shopping-cupboard")).getByTestId("definition-thumb")).toBeTruthy();
+    if (width >= 1024) expect(within(screen.getByTestId("shopping-trolley")).getByTestId("definition-thumb")).toBeTruthy();
   });
 
-  test("behind a food's amount is what it looks like, and a food with no picture has none", async () => {
-    const items = { ...list(), galangal: line({ food: food("galangal", { image: "11111111-aaaa-4aaa-8aaa-111111111111.webp" }), quantity: 1 }) };
+  test("behind an ingredient's amount is what it looks like, and an ingredient with no picture has none", async () => {
+    const items = { ...list(), galangal: line({ definition: definition("galangal", { image: "11111111-aaaa-4aaa-8aaa-111111111111.webp" }), quantity: 1 }) };
     const { user } = await mount({}, items);
     await user.click(screen.getByRole("button", { name: /more about Lemons/ }));
     expect(screen.queryByTestId("shopping-picture")).toBeNull();
     await user.click(screen.getByRole("button", { name: /more about Galangal/ }));
-    expect(screen.getByRole("img", { name: "galangal" }).getAttribute("src")).toBe("/api/images/foods/11111111-aaaa-4aaa-8aaa-111111111111.webp");
+    expect(screen.getByRole("img", { name: "galangal" }).getAttribute("src")).toBe("/api/images/ingredients/11111111-aaaa-4aaa-8aaa-111111111111.webp");
   });
 
   test("the box and the name each put it in the trolley", async () => {
@@ -85,9 +85,9 @@ describe.each([
     expect(props.onTick).toHaveBeenLastCalledWith([items.batteries.id], true);
   });
 
-  test("two lines of one food are ticked together", async () => {
-    const parsley = food("parsley");
-    const items = { ...list(), a: line({ food: parsley, quantity: 2 }), b: line({ food: parsley }) };
+  test("two lines of one ingredient are ticked together", async () => {
+    const parsley = definition("parsley");
+    const items = { ...list(), a: line({ definition: parsley, quantity: 2 }), b: line({ definition: parsley }) };
     const { props, user } = await mount({}, items);
     await user.click(screen.getByRole("checkbox", { name: "2 parsley + parsley" }));
     expect(props.onTick).toHaveBeenCalledWith([items.a.id, items.b.id], true);

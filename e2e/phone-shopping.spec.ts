@@ -39,9 +39,9 @@ async function swipe(page: Page, row: Locator, dx: number) {
   await cdp.detach();
 }
 
-test("a dish's card holds its food, a swipe right puts a line in the trolley, and the trolley gives it back", async ({ page, open, browser }) => {
+test("a dish's card holds its ingredient, a swipe right puts a line in the trolley, and the trolley gives it back", async ({ page, open, browser }) => {
   const name = unique("Shop Stew");
-  // Foods no other spec lists, so these lines are this spec's own.
+  // Definitions no other spec lists, so these lines are this spec's own.
   await listRecipe(browser, { name, ingredients: ["2 turnips", "1 celeriac"] });
 
   await open("/shopping");

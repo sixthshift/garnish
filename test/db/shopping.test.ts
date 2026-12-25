@@ -1,6 +1,6 @@
 // Shopping list repository against :memory: with the real migrations: the
 // round trip of a line and its sources, ticking, clearing, reordering, and the
-// two deletes that must not take a line with them — the food it names, and the
+// two deletes that must not take a line with them — the definition it names, and the
 // recipe it came from.
 import type { Database } from "bun:sqlite";
 import { copyFileSync, mkdirSync, mkdtempSync, readdirSync } from "node:fs";
@@ -10,7 +10,7 @@ import { beforeEach, expect, test } from "vitest";
 import { openDatabase } from "../../src/db/connection/open";
 import { MIGRATIONS_DIR, migrate } from "../../src/db/migrations/migrate";
 import { aisleRepository } from "../../src/db/models/aisle/repo";
-import { foodRepository } from "../../src/db/models/food/repo";
+import { definitionRepository } from "../../src/db/models/ingredientDefinition/repo";
 import { recipeRepository } from "../../src/db/models/recipe/repo";
 import { type ShoppingRepository, shoppingRepository } from "../../src/db/models/shopping/repo";
 import { unitRepository } from "../../src/db/models/unit/repo";
@@ -36,9 +36,9 @@ beforeEach(async () => {
 
 function seedFlour() {
   const aisle = aisleRepository(db).create({ name: "Baking" });
-  const food = foodRepository(db).create({ name: "Plain flour", aisleId: aisle.id });
+  const definition = definitionRepository(db).create({ name: "Plain flour", aisleId: aisle.id });
   const unit = unitRepository(db).create({ name: "gram", abbreviation: "g" });
-  return { aisle, food, unit };
+  return { aisle, definition, unit };
 }
 
 function seedRecipe(name = "Lemon tart"): { id: string } {
@@ -51,22 +51,22 @@ test("the list starts empty", () => {
   expect(repo.get("11111111-1111-4111-8111-111111111111")).toBeNull();
 });
 
-test("a food line round-trips with its nested food, aisle, unit and sources", () => {
-  const { aisle, food, unit } = seedFlour();
+test("an ingredient line round-trips with its nested ingredient, aisle, unit and sources", () => {
+  const { aisle, definition, unit } = seedFlour();
   const recipe = seedRecipe();
 
   const [item] = repo.addMany([
     parse({
       quantity: 250,
-      foodId: food.id,
+      definitionId: definition.id,
       unitId: unit.id,
       sources: [{ recipeId: recipe.id, recipeName: "Lemon tart", partName: "Pastry", servings: 4, quantity: 250 }],
     }),
   ]);
 
   expect(item!.quantity).toBe(250);
-  expect(item!.food?.id).toBe(food.id);
-  expect(item!.food?.aisle?.id).toBe(aisle.id);
+  expect(item!.definition?.id).toBe(definition.id);
+  expect(item!.definition?.aisle?.id).toBe(aisle.id);
   expect(item!.unit?.id).toBe(unit.id);
   expect(item!.text).toBe("");
   expect(item!.ticked).toBe(false);
@@ -77,10 +77,10 @@ test("a food line round-trips with its nested food, aisle, unit and sources", ()
   expect(repo.list()).toEqual([item]);
 });
 
-test("a free-text line round-trips with no food, unit or sources", () => {
+test("a free-text line round-trips with no ingredient, unit or sources", () => {
   const [item] = repo.addMany([parse({ text: "Batteries" })]);
   expect(item!.text).toBe("Batteries");
-  expect(item!.food).toBeNull();
+  expect(item!.definition).toBeNull();
   expect(item!.unit).toBeNull();
   expect(item!.quantity).toBeNull();
   expect(item!.sources).toEqual([]);
@@ -163,37 +163,37 @@ test("a source survives its recipe being deleted, keeping the copied names", () 
   expect(shoppingItemSchema.parse(after)).toEqual(after);
 });
 
-test("a line survives its food being deleted, reading as it did, as free text", () => {
-  const { food, unit } = seedFlour();
-  const [item] = repo.addMany([parse({ quantity: 250, foodId: food.id, unitId: unit.id })]);
+test("a line survives its ingredient being deleted, reading as it did, as free text", () => {
+  const { definition, unit } = seedFlour();
+  const [item] = repo.addMany([parse({ quantity: 250, definitionId: definition.id, unitId: unit.id })]);
 
-  expect(foodRepository(db).remove(food.id)).toBe(true);
+  expect(definitionRepository(db).remove(definition.id)).toBe(true);
 
   const after = repo.get(item!.id)!;
-  expect(after.food).toBeNull();
+  expect(after.definition).toBeNull();
   expect(after.text).toBe("250 gram Plain flour");
   expect(shoppingItemLabel(after)).toBe("250 gram Plain flour");
   expect(after.quantity).toBeNull();
   expect(after.unit).toBeNull();
 });
 
-test("a line of a food merged away points at the food it was merged into", () => {
-  const { food, unit } = seedFlour();
-  const other = foodRepository(db).create({ name: "flour" });
-  const [item] = repo.addMany([parse({ quantity: 250, foodId: other.id, unitId: unit.id })]);
+test("a line of an ingredient merged away points at the ingredient it was merged into", () => {
+  const { definition, unit } = seedFlour();
+  const other = definitionRepository(db).create({ name: "flour" });
+  const [item] = repo.addMany([parse({ quantity: 250, definitionId: other.id, unitId: unit.id })]);
 
-  foodRepository(db).merge(other.id, food.id);
+  definitionRepository(db).merge(other.id, definition.id);
 
   const after = repo.get(item!.id)!;
-  expect(after.food?.id).toBe(food.id);
+  expect(after.definition?.id).toBe(definition.id);
   expect(after.quantity).toBe(250);
   expect(shoppingItemLabel(after)).toBe("250 gram Plain flour");
 });
 
 test("a line of a unit merged away keeps its amount in the unit it was merged into", () => {
-  const { food, unit } = seedFlour();
+  const { definition, unit } = seedFlour();
   const grams = unitRepository(db).create({ name: "grams" });
-  const [item] = repo.addMany([parse({ quantity: 250, foodId: food.id, unitId: grams.id })]);
+  const [item] = repo.addMany([parse({ quantity: 250, definitionId: definition.id, unitId: grams.id })]);
 
   unitRepository(db).merge(grams.id, unit.id);
 
@@ -201,10 +201,15 @@ test("a line of a unit merged away keeps its amount in the unit it was merged in
 });
 
 test("a source keeps the unit its amount is in and the plan day that asked for it, through a merge too", () => {
-  const { food, unit } = seedFlour();
+  const { definition, unit } = seedFlour();
   const cup = unitRepository(db).create({ name: "cup" });
   const [item] = repo.addMany([
-    parse({ quantity: 250, foodId: food.id, unitId: unit.id, sources: [{ recipeName: "Lemon tart", quantity: 250, unitId: unit.id, planDate: "2026-10-26" }] }),
+    parse({
+      quantity: 250,
+      definitionId: definition.id,
+      unitId: unit.id,
+      sources: [{ recipeName: "Lemon tart", quantity: 250, unitId: unit.id, planDate: "2026-10-26" }],
+    }),
   ]);
   const merged = repo.mergeInto(item!.id, 375, [
     { recipeName: "Scones", quantity: 1, unitId: cup.id, planDate: null, recipeId: null, partName: "", servings: null },
@@ -255,22 +260,22 @@ test("005 applies to an existing database migrated only as far as 004", async ()
 const BOUGHT = new Date("2026-10-01T03:00:00.000Z");
 
 function seedCumin(checkIn: "6m" | "never" | null = "6m") {
-  const food = foodRepository(db).create({ name: "cumin", checkIn });
+  const definition = definitionRepository(db).create({ name: "cumin", checkIn });
   const unit = unitRepository(db).create({ name: "teaspoon", abbreviation: "tsp" });
-  const lastGot = () => foodRepository(db).get(food.id)!.lastGotAt;
+  const lastGot = () => definitionRepository(db).get(definition.id)!.lastGotAt;
   const cuminFor = (recipeName: string) => ({
     quantity: 2,
     unit,
-    food: foodRepository(db).get(food.id) as never,
+    definition: definitionRepository(db).get(definition.id) as never,
     originalText: "",
     fixed: false,
     source: { recipeId: null, recipeName, partName: "", servings: 4 },
   });
-  return { food, unit, lastGot, cuminFor };
+  return { definition, unit, lastGot, cuminFor };
 }
 
-test("ticking a line stamps when its food was last got, and the next add leaves the food out until its check-in", () => {
-  const { food, lastGot, cuminFor } = seedCumin();
+test("ticking a line stamps when its ingredient was last got, and the next add leaves the ingredient out until its check-in", () => {
+  const { definition, lastGot, cuminFor } = seedCumin();
   repo.addMerged([cuminFor("Dal")], BOUGHT);
   const [line] = repo.list();
   expect(line).toMatchObject({ ticked: false, assumed: false });
@@ -281,7 +286,7 @@ test("ticking a line stamps when its food was last got, and the next add leaves 
 
   // Five months on: still assumed. It is kept, ticked, with its amount and its dish, and is not a line to buy.
   repo.addMerged([cuminFor("Chilli")], new Date("2027-03-01T00:00:00.000Z"));
-  expect(repo.list()).toMatchObject([{ food: { id: food.id }, quantity: 2, ticked: true, assumed: true, sources: [{ recipeName: "Chilli" }] }]);
+  expect(repo.list()).toMatchObject([{ definition: { id: definition.id }, quantity: 2, ticked: true, assumed: true, sources: [{ recipeName: "Chilli" }] }]);
   // An assumed line was never in the trolley, so clearing it counts nothing.
   expect(repo.clearTicked()).toBe(0);
   expect(lastGot()).toBe(BOUGHT.toISOString());
@@ -291,7 +296,7 @@ test("ticking a line stamps when its food was last got, and the next add leaves 
   expect(repo.list()).toMatchObject([{ ticked: false, assumed: false }]);
 });
 
-test("pulling an assumed line back makes it a line to buy and leaves the food's date alone", () => {
+test("pulling an assumed line back makes it a line to buy and leaves the ingredient's date alone", () => {
   const { lastGot, cuminFor } = seedCumin();
   const first = repo.addMerged([cuminFor("Dal")], BOUGHT);
   expect(first).toBe(1);
@@ -310,7 +315,7 @@ test("pulling an assumed line back makes it a line to buy and leaves the food's 
   expect(lastGot()).toBe(again.toISOString());
 });
 
-test("an untick puts the food's date back as it was, so a tick that was a slip hides nothing", () => {
+test("an untick puts the ingredient's date back as it was, so a tick that was a slip hides nothing", () => {
   const { lastGot, cuminFor } = seedCumin();
   repo.addMerged([cuminFor("Dal")], BOUGHT);
   const line = repo.list()[0]!;
@@ -319,7 +324,7 @@ test("an untick puts the food's date back as it was, so a tick that was a slip h
   repo.tick(line.id, false, BOUGHT);
   expect(lastGot()).toBeNull();
 
-  // And back to an earlier date, not to nothing, when the food had one.
+  // And back to an earlier date, not to nothing, when the definition had one.
   repo.tick(line.id, true, BOUGHT);
   repo.clearTicked();
   const due = new Date("2027-05-01T00:00:00.000Z");
@@ -331,9 +336,12 @@ test("an untick puts the food's date back as it was, so a tick that was a slip h
   expect(lastGot()).toBe(BOUGHT.toISOString());
 });
 
-test("two lines of one food are one food got once: the date goes back only when the last tick is undone", () => {
-  const { food, unit, lastGot } = seedCumin(null);
-  const [counted, weighed] = repo.addMany([parse({ foodId: food.id, quantity: 3 }), parse({ foodId: food.id, quantity: 500, unitId: unit.id })]);
+test("two lines of one ingredient are one ingredient got once: the date goes back only when the last tick is undone", () => {
+  const { definition, unit, lastGot } = seedCumin(null);
+  const [counted, weighed] = repo.addMany([
+    parse({ definitionId: definition.id, quantity: 3 }),
+    parse({ definitionId: definition.id, quantity: 500, unitId: unit.id }),
+  ]);
 
   repo.tick(counted!.id, true, BOUGHT);
   const later = new Date("2026-10-01T03:10:00.000Z");
@@ -360,13 +368,13 @@ test("a tick sent twice stamps once, and a hand-typed line stamps nothing", () =
   expect(repo.tick(typed!.id, true, BOUGHT)).toMatchObject({ ticked: true, assumed: false });
 });
 
-test("a never food is always left out, as on hand was", () => {
+test("a never ingredient is always left out, as on hand was", () => {
   const { cuminFor } = seedCumin("never");
   repo.addMerged([cuminFor("Dal")], BOUGHT);
   expect(repo.list()).toMatchObject([{ ticked: true, assumed: true }]);
 });
 
-test("I have these: the food's check-in starts again and the line is left out; an untick undoes both and makes it one to buy", () => {
+test("I have these: the ingredient's check-in starts again and the line is left out; an untick undoes both and makes it one to buy", () => {
   const { lastGot, cuminFor } = seedCumin();
   repo.addMerged([cuminFor("Dal")], BOUGHT);
   const cumin = repo.list()[0]!;
@@ -382,7 +390,7 @@ test("I have these: the food's check-in starts again and the line is left out; a
   expect(lastGot()).toBeNull();
 });
 
-test("a food the household is out of stays wanted while more recipes ask for it", () => {
+test("an ingredient the household is out of stays wanted while more recipes ask for it", () => {
   const { cuminFor } = seedCumin();
   repo.addMerged([cuminFor("Dal")], BOUGHT);
   repo.tick(repo.list()[0]!.id, false);
@@ -395,16 +403,16 @@ test("a food the household is out of stays wanted while more recipes ask for it"
 const on = (planDate: string, quantity: number | null, recipeName = "Dal") => ({ recipeName, planDate, quantity });
 
 test("a meal taken off gives up its share, a line only it asked for goes, and what came off puts it back", () => {
-  const { food, unit } = seedFlour();
+  const { definition, unit } = seedFlour();
   repo.addMany([
-    parse({ foodId: food.id, unitId: unit.id, quantity: 500, sources: [on("2026-12-20", 300), on("2026-12-24", 200)] }),
+    parse({ definitionId: definition.id, unitId: unit.id, quantity: 500, sources: [on("2026-12-20", 300), on("2026-12-24", 200)] }),
     parse({ text: "a rind, if you have one", sources: [on("2026-12-20", null)] }),
     parse({ text: "Batteries" }),
   ]);
   const before = repo.list().map((item) => [item.text, item.quantity]);
 
   const removed = repo.takeOffMeals(["name:Dal@2026-12-20"]);
-  expect(repo.list().map((item) => [item.food?.name ?? item.text, item.quantity, item.sources.map((source) => source.planDate)])).toEqual([
+  expect(repo.list().map((item) => [item.definition?.name ?? item.text, item.quantity, item.sources.map((source) => source.planDate)])).toEqual([
     ["Plain flour", 200, ["2026-12-24"]],
     ["Batteries", null, []],
   ]);
@@ -421,8 +429,8 @@ test("a meal taken off gives up its share, a line only it asked for goes, and wh
 });
 
 test("what is in the trolley is bought: a meal taken off leaves it there and only stops naming it", () => {
-  const { food, unit } = seedFlour();
-  const [flour] = repo.addMany([parse({ foodId: food.id, unitId: unit.id, quantity: 300, sources: [on("2026-12-20", 300)] })]);
+  const { definition, unit } = seedFlour();
+  const [flour] = repo.addMany([parse({ definitionId: definition.id, unitId: unit.id, quantity: 300, sources: [on("2026-12-20", 300)] })]);
   repo.tick(flour!.id, true);
   expect(repo.takeOffMeals(["name:Dal@2026-12-20"])).toEqual([]);
   expect(repo.get(flour!.id)).toMatchObject({ quantity: 300, ticked: true, sources: [] });

@@ -10,7 +10,7 @@ Most proposals that don't fit fail one of two questions. Would Garnish have to k
 |---|---|---|
 | A favourites list for each person | No | Nobody signs in, so Garnish can't tell people apart. A favourite is one flag on the recipe, shared by the household. |
 | Remembering what a pack leaves over, or how much is left in the cupboard | No | That is inventory. The shopping list says that 400 g of butter means two 250 g blocks with 100 g over, and keeps no record of the 100 g. |
-| An assistant's import that saves every food and unit it guessed | No | With nobody reviewing, a line Garnish can't read plainly is kept as text, instead of becoming a food or unit that someone has to find and clean up later. |
+| An assistant's import that saves every ingredient and unit it guessed | No | With nobody reviewing, a line Garnish can't read plainly is kept as text, instead of becoming an ingredient or unit that someone has to find and clean up later. |
 | A public link to share one recipe | No | There is no public instance. **Download JSON**, **Download Cooklang** and **Copy as Cooklang** give someone a copy instead ([one recipe](../guides/backup.md#one-recipe)). |
 | A week planned automatically for the household to review | Yes | It stays a suggestion until someone presses **Add**, and it needs no model. |
 
@@ -40,7 +40,7 @@ These choices shape the [architecture](architecture.md).
 A proposal to change these limits needs to explain which household need has changed.
 
 - Accounts, several households on one server, or a public instance. Nothing in Garnish can tell people apart.
-- Inventory: tracking how much of a food is in the cupboard, or what a pack leaves over. A food's check-in is not that: it keeps when the food was last got and how long to assume it is there, never an amount ([From a recipe to the shopping list](recipes.md)).
+- Inventory: tracking how much of an ingredient is in the cupboard, or what a pack leaves over. An ingredient's check-in is not that: it keeps when the ingredient was last got and how long to assume it is there, never an amount ([From a recipe to the shopping list](recipes.md)).
 - A native app. Garnish is a phone-first web app that can be installed, that keeps the screen on while a recipe is open and rings timers with the screen off.
 - Features copied from other apps only to match them.
 - Sub-recipes nested more than one level deep, or a parent recipe pinned against later edits to its child.
@@ -59,7 +59,7 @@ The name is wrong on purpose. A garnish is the least essential part of a dish, a
 These are the pieces the household expects next, roughly in this order. None of them is built yet.
 
 - More drawings in the Library: the diagrams for the first chapter, and a cut map for chicken like the ones for beef, lamb and pork.
-- The Library meeting the household's own kitchen: a note the household can add to any entry, an ingredient line that opens its food's entry, what is in season shown on Home, and **Plan, add or find** finding Library entries as well as recipes.
+- The Library meeting the household's own kitchen: a note the household can add to any entry, an ingredient line that opens its ingredient's entry, what is in season shown on Home, and **Plan, add or find** finding Library entries as well as recipes.
 - AI help in the editor: converting units, rewording, and suggesting alternatives.
 - Recipe variants: a choice that changes the steps as well as the ingredient, such as prawns cooked for 2 minutes where beef is seared in batches. Variants would be built on [recipe parts](recipes.md).
 - Choosing an alternative while cooking or shopping. While cooking, the swap would be a change the review at **Finish** asks about. On the shopping list, the line would be swapped for the alternative. The review can already save a swap made while cooking as a new alternative.

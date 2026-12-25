@@ -102,15 +102,15 @@ const fullDoc: RecipeInput = {
       id: ids.pasta,
       name: "Pasta",
       ingredients: [
-        { id: ids.ing1, quantity: 200, unit: gram, food: spaghetti, note: "", originalText: "200 g spaghetti", fixed: false },
-        { id: ids.ing2, quantity: null, unit: null, food: null, note: "to taste", originalText: "salt, to taste", fixed: false },
+        { id: ids.ing1, quantity: 200, unit: gram, definition: spaghetti, note: "", originalText: "200 g spaghetti", fixed: false },
+        { id: ids.ing2, quantity: null, unit: null, definition: null, note: "to taste", originalText: "salt, to taste", fixed: false },
       ],
       steps: [{ id: ids.step1, text: "Boil the pasta.", title: "", summary: "", ingredientIds: [], image: null }],
     },
     {
       id: ids.sauce,
       name: "Sauce",
-      ingredients: [{ id: ids.ing3, quantity: 50, unit: gram, food: butter, note: "cold", originalText: "50 g cold butter", fixed: true }],
+      ingredients: [{ id: ids.ing3, quantity: 50, unit: gram, definition: butter, note: "cold", originalText: "50 g cold butter", fixed: true }],
       steps: [{ id: ids.step2, text: "Melt the butter.", title: "", summary: "", ingredientIds: [], image: null }],
     },
     {
@@ -138,20 +138,20 @@ test("create round-trips a full document and creates its references", () => {
 
   // New references were inserted from the document; their ids are the server's.
   expect(count("unit")).toBe(1);
-  expect(count("food")).toBe(2);
+  expect(count("ingredient_definition")).toBe(2);
   expect(count("aisle")).toBe(1);
   expect(count("tag")).toBe(2);
   const g = created.yieldUnit!;
-  const foodByName = Object.fromEntries(
+  const definitionByName = Object.fromEntries(
     created.parts
       .flatMap((c) => c.ingredients)
-      .filter((i) => i.food)
-      .map((i) => [i.food!.name, i.food!])
+      .filter((i) => i.definition)
+      .map((i) => [i.definition!.name, i.definition!])
   );
   const tagByName = Object.fromEntries(created.tags.map((t) => [t.name, t]));
   expect(g).toEqual({ ...gram, id: g.id });
-  expect(foodByName.butter).toEqual({ ...butter, id: foodByName.butter!.id, aisle: { ...dairy, id: foodByName.butter!.aisle!.id } });
-  expect(foodByName.spaghetti).toEqual({ ...spaghetti, id: foodByName.spaghetti!.id });
+  expect(definitionByName.butter).toEqual({ ...butter, id: definitionByName.butter!.id, aisle: { ...dairy, id: definitionByName.butter!.aisle!.id } });
+  expect(definitionByName.spaghetti).toEqual({ ...spaghetti, id: definitionByName.spaghetti!.id });
   expect(tagByName.Weeknight).toEqual({ ...weeknight, id: tagByName.Weeknight!.id });
   expect(tagByName.Pasta).toEqual({ ...pastaTag, id: tagByName.Pasta!.id });
 
@@ -165,7 +165,7 @@ test("create round-trips a full document and creates its references", () => {
     tags: [tagByName.Pasta, tagByName.Weeknight],
     parts: expected.parts.map((c) => ({
       ...c,
-      ingredients: c.ingredients.map((i) => ({ ...i, unit: i.unit ? g : null, food: i.food ? foodByName[i.food.name] : null })),
+      ingredients: c.ingredients.map((i) => ({ ...i, unit: i.unit ? g : null, definition: i.definition ? definitionByName[i.definition.name] : null })),
     })),
   };
   expect(rest).toEqual(withServerIds);
@@ -197,7 +197,7 @@ test("create resolves references by id, then by name case-insensitively, and nev
               {
                 quantity: 10,
                 unit: { ...gram, id: crypto.randomUUID(), name: " Gram " },
-                food: { ...butter, id: crypto.randomUUID(), name: "Butter" },
+                definition: { ...butter, id: crypto.randomUUID(), name: "Butter" },
                 note: "",
                 originalText: "",
                 fixed: false,
@@ -211,11 +211,11 @@ test("create resolves references by id, then by name case-insensitively, and nev
   );
 
   expect(count("unit")).toBe(1);
-  expect(count("food")).toBe(2);
+  expect(count("ingredient_definition")).toBe(2);
   expect(count("tag")).toBe(2);
   expect(second.yieldUnit).toEqual(g);
   expect(second.parts[0]!.ingredients[0]!.unit).toEqual(g);
-  expect(second.parts[0]!.ingredients[0]!.food!.name).toBe("butter");
+  expect(second.parts[0]!.ingredients[0]!.definition!.name).toBe("butter");
   expect(second.tags.map((t) => t.name)).toEqual(["Weeknight"]);
 });
 
@@ -243,7 +243,7 @@ test("update replaces components, steps, notes and tags in place and keeps id an
             {
               quantity: 1,
               unit: null,
-              food: { ...butter, id: crypto.randomUUID(), name: "Parmesan" },
+              definition: { ...butter, id: crypto.randomUUID(), name: "Parmesan" },
               note: "",
               originalText: "a handful of parmesan",
               fixed: false,
@@ -267,7 +267,7 @@ test("update replaces components, steps, notes and tags in place and keeps id an
   expect(updated.parts).toHaveLength(2);
   expect(updated.parts[0]!.name).toBe("");
   expect(updated.parts[0]!.ingredients).toHaveLength(1);
-  expect(updated.parts[0]!.ingredients[0]!.food!.name).toBe("Parmesan");
+  expect(updated.parts[0]!.ingredients[0]!.definition!.name).toBe("Parmesan");
   expect(updated.parts[0]!.steps).toEqual([{ id: ids.step1, text: "Grate.", title: "", summary: "", ingredientIds: [], image: null, actions: null }]);
   expect(updated.parts[1]!.steps.map((s) => s.text)).toEqual(["Serve.", "Eat."]);
 
@@ -278,7 +278,7 @@ test("update replaces components, steps, notes and tags in place and keeps id an
   expect(count("recipe_note")).toBe(0);
   expect(count("recipe_tag")).toBe(1);
   // References survive an update that stops using them.
-  expect(count("food")).toBe(3);
+  expect(count("ingredient_definition")).toBe(3);
   expect(count("tag")).toBe(2);
   expect(count("unit")).toBe(1);
 
@@ -349,7 +349,7 @@ test("remove cascades to every child and leaves references", () => {
   expect(count("recipe_note")).toBe(0);
   expect(count("recipe_tag")).toBe(1);
   expect(count("unit")).toBe(1);
-  expect(count("food")).toBe(2);
+  expect(count("ingredient_definition")).toBe(2);
   expect(count("aisle")).toBe(1);
   expect(count("tag")).toBe(2);
 });
@@ -465,7 +465,7 @@ test("a summary's ingredientPreview is the first six lines, part order then row 
         ingredients: [1, 2, 3, 4].map((n) => ({
           quantity: n,
           unit: gram,
-          food: { id: crypto.randomUUID(), name: `food ${n}` },
+          definition: { id: crypto.randomUUID(), name: `ingredient ${n}` },
         })),
         steps: [],
       },
@@ -474,7 +474,7 @@ test("a summary's ingredientPreview is the first six lines, part order then row 
         ingredients: [5, 6, 7].map((n) => ({
           quantity: n,
           unit: gram,
-          food: { id: crypto.randomUUID(), name: `food ${n}` },
+          definition: { id: crypto.randomUUID(), name: `ingredient ${n}` },
         })),
         steps: [],
       },
@@ -483,13 +483,22 @@ test("a summary's ingredientPreview is the first six lines, part order then row 
   const created = repo.create(recipeInputSchema.parse(doc));
   const summary = repo.query().find((r) => r.id === created.id)!;
   // Seven lines across two parts; the seventh (part B's third row) is dropped.
-  expect(summary.ingredientPreview).toEqual(["1 g food 1", "2 g food 2", "3 g food 3", "4 g food 4", "5 g food 5", "6 g food 6"]);
+  expect(summary.ingredientPreview).toEqual([
+    "1 g ingredient 1",
+    "2 g ingredient 2",
+    "3 g ingredient 3",
+    "4 g ingredient 4",
+    "5 g ingredient 5",
+    "6 g ingredient 6",
+  ]);
 });
 
 test("an amount's range round-trips through create and the summary; the table refuses one that does not rise", () => {
   const doc: RecipeInput = {
     name: "Chicken",
-    parts: [{ name: "", ingredients: [{ quantity: 600, quantityMax: 750, unit: gram, food: { id: crypto.randomUUID(), name: "chicken thigh" } }], steps: [] }],
+    parts: [
+      { name: "", ingredients: [{ quantity: 600, quantityMax: 750, unit: gram, definition: { id: crypto.randomUUID(), name: "chicken thigh" } }], steps: [] },
+    ],
   };
   const created = repo.create(recipeInputSchema.parse(doc));
   expect(created.parts[0]!.ingredients[0]).toMatchObject({ quantity: 600, quantityMax: 750 });
@@ -533,16 +542,16 @@ test("list filters by tags[] with any (default) and all match", () => {
   ).toEqual(["butter-pasta", "cheese-toast"]); // each once, not doubled
 });
 
-test("list filters by foods[]", () => {
+test("list filters by ingredients[]", () => {
   const full = repo.create(recipeInputSchema.parse(fullDoc)); // Pasta: spaghetti, salt; Sauce: butter
   repo.create(recipeInputSchema.parse(minimal("Cheese Toast")));
-  const spaghettiId = full.parts[0]!.ingredients[0]!.food!.id;
-  const butterId = full.parts[1]!.ingredients[0]!.food!.id;
+  const spaghettiId = full.parts[0]!.ingredients[0]!.definition!.id;
+  const butterId = full.parts[1]!.ingredients[0]!.definition!.id;
 
-  expect(repo.query({ by: "filter", foods: [spaghettiId] }).map((r) => r.slug)).toEqual(["butter-pasta"]);
-  expect(repo.query({ by: "filter", foods: [butterId] }).map((r) => r.slug)).toEqual(["butter-pasta"]);
-  expect(repo.query({ by: "filter", foods: [spaghettiId, crypto.randomUUID()] }).map((r) => r.slug)).toEqual(["butter-pasta"]);
-  expect(repo.query({ by: "filter", foods: [crypto.randomUUID()] })).toEqual([]);
+  expect(repo.query({ by: "filter", definitions: [spaghettiId] }).map((r) => r.slug)).toEqual(["butter-pasta"]);
+  expect(repo.query({ by: "filter", definitions: [butterId] }).map((r) => r.slug)).toEqual(["butter-pasta"]);
+  expect(repo.query({ by: "filter", definitions: [spaghettiId, crypto.randomUUID()] }).map((r) => r.slug)).toEqual(["butter-pasta"]);
+  expect(repo.query({ by: "filter", definitions: [crypto.randomUUID()] })).toEqual([]);
 });
 
 test("list filters by favourite", () => {
@@ -1021,8 +1030,8 @@ test("a restyle writes a step's label and supporting line, and an ingredient's n
 
   expect(after.parts[0]!.steps[0]).toMatchObject({ title: "Boil", summary: "Salt it like the sea." });
   expect(after.parts[1]!.ingredients[0]!.note).toBe("cold, cubed");
-  // Nothing but the note moved on the row: the quantity, the unit and the food are the author's.
-  expect(after.parts[1]!.ingredients[0]).toMatchObject({ quantity: 50, fixed: true, food: expect.objectContaining({ name: "butter" }) });
+  // Nothing but the note moved on the row: the quantity, the unit and the definition are the author's.
+  expect(after.parts[1]!.ingredients[0]).toMatchObject({ quantity: 50, fixed: true, definition: expect.objectContaining({ name: "butter" }) });
   // The author's notes are kept with the author's recipe, so a restore reaches both.
   expect(kept()!.map((part) => part.notes)).toEqual([["", "to taste"], ["cold"], []]);
 
@@ -1055,7 +1064,7 @@ test("a part the editor adds after a restyle is kept by a restore, after the aut
       ...after.parts,
       {
         name: "To serve",
-        ingredients: [{ quantity: null, unit: null, food: null, note: "", originalText: "parmesan", fixed: false }],
+        ingredients: [{ quantity: null, unit: null, definition: null, note: "", originalText: "parmesan", fixed: false }],
         steps: [{ text: "Grate over parmesan." }],
       },
     ],

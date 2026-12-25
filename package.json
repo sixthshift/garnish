@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun --bun vite dev --host",
-    "build": "NODE_ENV=production bun --bun vite build && cp -R src/db/seed/pictures .output/server/food-pictures",
+    "build": "NODE_ENV=production bun --bun vite build && cp -R src/db/seed/pictures .output/server/ingredient-pictures",
     "start": "PORT=${PORT:-9988} bun run .output/server/index.mjs",
     "check": "tsc --noEmit",
     "lint": "biome check .",

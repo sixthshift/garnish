@@ -11,7 +11,7 @@ On a computer, the same places run along the top, with Settings at the end. Pres
 | To… | Go to | What to expect |
 |---|---|---|
 | See what's for dinner | **Home** | Tonight's meal with **Cook** and **Recipe** buttons, the rest of the week and what's left to buy. |
-| Find a recipe | **Recipes** | Search by name, filter by tag or by a food it uses, show only favourites, or change the order. **Open a random recipe** (the dice) picks one for you. |
+| Find a recipe | **Recipes** | Search by name, filter by tag or by an ingredient it uses, show only favourites, or change the order. **Open a random recipe** (the dice) picks one for you. |
 | Bring in a recipe from a website | **Recipes › New recipe**, then **Import from a web page** | Garnish reads the page and shows you the recipe to look over before anything is saved. On Android, with Garnish [installed over HTTPS](../getting-started/phone.md#what-https-adds), you can share the page to Garnish from the browser instead. If a site blocks the import, use **Paste the recipe**. |
 | Type in a recipe | **Recipes › New recipe › Start from scratch** | [Add and cook your first recipe](../getting-started/first-recipe.md) walks through one. |
 | Bring recipes over from Mealie or Tandoor | **Settings › Backup › Bring in from Mealie or Tandoor** for a whole export, or **Upload a recipe file** under **New recipe** for one recipe | Recipes you already have are left alone. |
@@ -21,10 +21,10 @@ On a computer, the same places run along the top, with Settings at the end. Pres
 | Plan the week | **Plan › Plan the week** | The empty nights are filled by your rules, with a reason beside each dish. Tick **Add the week to the shopping list** to buy for it at the same time. |
 | Plan one recipe | The calendar button on a phone's recipe, or **Plan** in the recipe's ⋯ menu | Pick the day. |
 | Have next week planned for you | **Settings › Planner › Plan next week on its own** | On the day you pick, Garnish suggests a week and sends a notification to devices with alerts on. The suggestion goes on the plan only when you open **Review** and add it. |
-| Shop | **Shopping** | One line a food, however many recipes want it. Read it by **Aisle**, **Meal** or **Day**. Press an amount to see who asked. Tick a line and it moves to **In the trolley**. Look in **Check the cupboard** before you go. Ticks keep working without a connection ([below](#before-you-lose-the-connection)). |
-| Take a dinner off the shopping list | **Shopping › Meal**, then **Take this meal off the list** | Its food goes, and shared amounts shrink. It stays on the plan. |
-| Know a food when you see it | **Shopping**, and press its amount to see it larger, or **Settings › Foods**, then the food | Most foods have a picture, small in the foods list and larger when opened. **Use my own photo** puts yours in its place, which helps most for a bottle or a jar. |
-| Stop a spice being listed every week | **Settings › Foods**, then press the food | Under **Check in after**, pick how long it lasts you. Once it is ticked off a list, or you press **I have this now**, Shopping leaves it off until then, and after that asks in **Check the cupboard**. Press **I'm out** there to buy it ([how it works](../understanding/shopping.md#why-arent-olive-oil-and-salt-on-the-list)). |
+| Shop | **Shopping** | One line an ingredient, however many recipes want it. Read it by **Aisle**, **Meal** or **Day**. Press an amount to see who asked. Tick a line and it moves to **In the trolley**. Look in **Check the cupboard** before you go. Ticks keep working without a connection ([below](#before-you-lose-the-connection)). |
+| Take a dinner off the shopping list | **Shopping › Meal**, then **Take this meal off the list** | Its ingredient goes, and shared amounts shrink. It stays on the plan. |
+| Know an ingredient when you see it | **Shopping**, and press its amount to see it larger, or **Settings › Ingredients**, then the ingredient | Most ingredients have a picture, small in the ingredients list and larger when opened. **Use my own photo** puts yours in its place, which helps most for a bottle or a jar. |
+| Stop a spice being listed every week | **Settings › Ingredients**, then press the ingredient | Under **Check in after**, pick how long it lasts you. Once it is ticked off a list, or you press **I have this now**, Shopping leaves it off until then, and after that asks in **Check the cupboard**. Press **I'm out** there to buy it ([how it works](../understanding/shopping.md#why-arent-olive-oil-and-salt-on-the-list)). |
 | Keep an idea for later | **Notebook** | If you see **1 change waiting**, [check whether the household can see it](notebook.md). |
 | Learn a technique | **Library** | Sixteen chapters you can read as lessons. A lesson's practice recipe can be added with **Save to my recipes**. |
 | Keep a dish off a night | **Settings › Planner › Your week**, then press the day | **Kind of night** keeps off a recipe marked for the other kind: set the night to **A weeknight** and mark the dish **Weekend** in its editor. **Asks for** lets on only recipes that say they belong there (Friday is fish). **Plan a dinner** turned off leaves the night alone. To see which rule put a dish on a night, press that night in **Plan the week** to open its breakdown. |
@@ -38,7 +38,7 @@ On a computer, the same places run along the top, with Settings at the end. Pres
 
 | Group | What's there |
 |---|---|
-| Library | **Foods**, **Units**, **Aisles** and **Tags**: the words Garnish matches ingredient lines against, and the aisle each food is shopped from. |
+| Library | **Ingredients**, **Units**, **Aisles** and **Tags**: the words Garnish matches ingredient lines against, and the aisle each ingredient is shopped from. |
 | Cooking | **Planner**, the rules that plan the week. |
 | Connections | **AI model**, the model Garnish asks, which stays off until you [connect a provider](turn-on-ai.md) there. **Assistants**, the pairing code and the list of assistants that may ask Garnish; see [Connect an assistant](connect-an-assistant.md). |
 | App | **Appearance**. **Alerts**, timer alerts for this device. **Backup**, to download or restore the whole household. **Diagnostics**, what has gone wrong lately ([troubleshooting](maintenance.md)). |

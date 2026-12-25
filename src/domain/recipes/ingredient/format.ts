@@ -1,10 +1,10 @@
-import type { Food, Unit } from "../reference";
+import type { IngredientDefinition, Unit } from "../reference";
 
 /** The unit fields display needs. A full `Unit` satisfies it. */
 export type DisplayUnit = Pick<Unit, "name" | "pluralName" | "abbreviation" | "useAbbreviation" | "fraction" | "portion">;
 
-/** The food fields display needs. A full `Food` satisfies it. */
-export type DisplayFood = Pick<Food, "name" | "pluralName">;
+/** The definition fields display needs. A full `Definition` satisfies it. */
+export type DisplayDefinition = Pick<IngredientDefinition, "name" | "pluralName">;
 
 /** The ingredient fields display needs. A full `Ingredient` satisfies it. */
 export type DisplayIngredient = {
@@ -12,7 +12,7 @@ export type DisplayIngredient = {
   /** The upper bound of a range, "5–6 tbsp". Missing or null: one amount. */
   quantityMax?: number | null;
   unit: DisplayUnit | null;
-  food: DisplayFood | null;
+  definition: DisplayDefinition | null;
   note: string;
   originalText: string;
 };
@@ -77,14 +77,14 @@ export function formatAmount(quantity: number | null, unit: DisplayUnit | null, 
 }
 
 /**
- * The line's words, inflected and not yet joined. `raw` is a row with no food
+ * The line's words, inflected and not yet joined. `raw` is a row with no definition
  * whose original text stands in for the whole line; otherwise each piece is
  * its final display text, "" when the row has none.
  */
-export type IngredientTokens = { raw: false; quantity: string; unit: string; food: string; note: string } | { raw: true; text: string };
+export type IngredientTokens = { raw: false; quantity: string; unit: string; definition: string; note: string } | { raw: true; text: string };
 
 /**
- * An ingredient as display tokens, with the food agreeing in number with what
+ * An ingredient as display tokens, with the definition agreeing in number with what
  * measures it: "1 lemon", "2 lemons", "1 cup blueberries", "2 slices lemon".
  * `formatIngredient` is these tokens joined; a consumer that styles the pieces
  * apart takes them from here. A range reads "5–6 tbsp", "1–2 limes": its upper
@@ -92,8 +92,8 @@ export type IngredientTokens = { raw: false; quantity: string; unit: string; foo
  * `parseIngredient`. Pure.
  */
 export function inflectIngredient(ingredient: DisplayIngredient): IngredientTokens {
-  const { quantity, quantityMax, unit, food, note, originalText } = ingredient;
-  if (food === null && originalText.trim() !== "") return { raw: true, text: originalText.trim() };
+  const { quantity, quantityMax, unit, definition, note, originalText } = ingredient;
+  if (definition === null && originalText.trim() !== "") return { raw: true, text: originalText.trim() };
 
   const hasQuantity = quantity !== null && quantity !== 0;
   const count = countOf(quantity, quantityMax);
@@ -101,36 +101,36 @@ export function inflectIngredient(ingredient: DisplayIngredient): IngredientToke
     raw: false,
     quantity: formatRange(quantity, quantityMax, unit),
     unit: hasQuantity ? formatUnit(count, unit) : "",
-    food: formatFood(count, hasQuantity ? unit : null, food),
+    definition: formatDefinition(count, hasQuantity ? unit : null, definition),
     note: note.trim(),
   };
 }
 
 /**
  * One ingredient line: "1½ cups flour, sifted", "2 eggs", "salt, to taste".
- * `inflectIngredient`'s tokens joined: no food but an originalText gives the
+ * `inflectIngredient`'s tokens joined: no definition but an originalText gives the
  * originalText verbatim; no quantity skips the unit. Nothing to show: "".
  */
 export function formatIngredient(ingredient: DisplayIngredient): string {
   const tokens = inflectIngredient(ingredient);
   if (tokens.raw) return tokens.text;
-  const head = [tokens.quantity, tokens.unit, tokens.food].filter((part) => part !== "").join(" ");
+  const head = [tokens.quantity, tokens.unit, tokens.definition].filter((part) => part !== "").join(" ");
   return [head, tokens.note].filter((part) => part !== "").join(", ");
 }
 
 /**
- * Food label, agreeing in number with what measures it. A measure (cup,
+ * undefinedel, agreeing in number with what measures it. A measure (cup,
  * gram, can, bunch) takes the plural whatever the amount: "1 cup
- * blueberries". A portion unit (slice, piece) cuts one item, so the food
+ * blueberries". A portion unit (slice, piece) cuts one item, so the definition
  * stays singular: "2 slices lemon". A bare count is singular at 1 or below
  * and plural above: "½ lemon", "2 lemons"; no amount at all reads as plural.
- * The name when the food has no plural. Empty for no food.
+ * The name when the definition has no plural. Empty for no definition.
  */
-function formatFood(quantity: number | null, unit: DisplayUnit | null, food: DisplayFood | null): string {
-  if (food === null) return "";
+function formatDefinition(quantity: number | null, unit: DisplayUnit | null, definition: DisplayDefinition | null): string {
+  if (definition === null) return "";
   const plural = unit !== null ? !unit.portion : quantity === null || quantity === 0 || quantity > 1;
-  if (plural && food.pluralName !== null && food.pluralName.trim() !== "") return food.pluralName;
-  return food.name;
+  if (plural && definition.pluralName !== null && definition.pluralName.trim() !== "") return definition.pluralName;
+  return definition.name;
 }
 
 /** Decimals to 2 places with trailing zeros trimmed: 1.5 -> "1.5", 2 -> "2", 0.125 -> "0.13". */

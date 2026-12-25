@@ -10,7 +10,7 @@ import { emptyDraft, importDraft, type RecipeDraft } from "../../../../../../src
 import type { ScrapedRecipe } from "../../../../../../src/domain/recipes/import";
 import { reviewRows } from "../../../../../../src/domain/recipes/ingredient";
 import { noFacets } from "../../../../../../src/domain/recipes/recipe";
-import type { FoodRow, Unit } from "../../../../../../src/domain/recipes/reference";
+import type { IngredientDefinitionRow, Unit } from "../../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../../helpers/dom";
 import { memoryStorage as memory } from "../../../../../helpers/storage";
 
@@ -25,7 +25,7 @@ const gram: Unit = {
   standardQuantity: null,
   standardUnitId: null,
 };
-const flour: FoodRow = {
+const flour: IngredientDefinitionRow = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "flour",
   pluralName: null,
@@ -38,9 +38,9 @@ const flour: FoodRow = {
   conversions: [],
 };
 
-vi.mock("../../../../../../src/api/rpc/foods", async (importOriginal) => ({
+vi.mock("../../../../../../src/api/rpc/ingredientDefinitions", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  listFoods: vi.fn(async () => [flour]),
+  listDefinitions: vi.fn(async () => [flour]),
 }));
 
 const scraped: ScrapedRecipe = {
@@ -53,7 +53,7 @@ const scraped: ScrapedRecipe = {
   cookMinutes: null,
   tags: [],
   facets: noFacets(),
-  // "150 g" names no food at all, so the read keeps it as written without asking.
+  // "150 g" names no definition at all, so the read keeps it as written without asking.
   parts: [{ name: "", ingredients: ["200 g flour", "100 g quince paste", "150 g"], steps: ["Rub the flour in.", "Bake until golden."] }],
 };
 
@@ -71,7 +71,7 @@ const PAGE = [
 async function renderCheck(sourceText?: string) {
   const rows = reviewRows(
     scraped.parts.flatMap((part) => part.ingredients),
-    { units: [gram], foods: [flour] }
+    { units: [gram], definitions: [flour] }
   );
   const { draft, pending } = importDraft({ scraped, sourceUrl: "https://recipes.example/lemon-tart", rows });
   const check = { pending, note: null, duplicate: null, onBack: () => {}, sourceText };
@@ -85,7 +85,7 @@ test("the lines the import is unsure of come first, and one opens lit amid the p
   const user = userEvent.setup();
   await renderCheck(PAGE);
 
-  // The food the library lacks, and the line no food was read from; the linked flour is not asked about.
+  // The definition the library lacks, and the line no definition was read from; the linked flour is not asked about.
   expect(within(card()).getByRole("heading")).toHaveTextContent("2 lines to check");
   expect(within(card()).getAllByRole("button")).toHaveLength(2);
   expect(card()).not.toHaveTextContent("flour");
@@ -98,13 +98,13 @@ test("the lines the import is unsure of come first, and one opens lit amid the p
   const lines = page.querySelectorAll("[data-source-line]");
   expect([...lines].map((line) => line.textContent)).toEqual(["A sharp, short tart.", "200 g flour", "100 g quince paste", "150 g", "Rub the flour in."]);
   expect(page.querySelector("[data-lit]")).toHaveTextContent("100 g quince paste");
-  // What garnish made of it: the amount, and the food it would add.
-  expect(within(sheet).getByTestId("read-as")).toHaveTextContent("100 g quince paste · new food");
-  expect(within(sheet).getByTestId("line-flag")).toHaveTextContent("“quince paste” isn't one of your foods yet");
+  // What garnish made of it: the amount, and the definition it would add.
+  expect(within(sheet).getByTestId("read-as")).toHaveTextContent("100 g quince paste · new ingredient");
+  expect(within(sheet).getByTestId("line-flag")).toHaveTextContent("“quince paste” isn't one of your ingredients yet");
 
-  // A food the library lacks asks what its line does; Looks right would have been a guess.
+  // A definition the library lacks asks what its line does; Looks right would have been a guess.
   expect(within(sheet).queryByRole("button", { name: "Looks right" })).not.toBeInTheDocument();
-  await user.click(within(sheet).getByRole("button", { name: "Add as a new food" }));
+  await user.click(within(sheet).getByRole("button", { name: "Add as a new ingredient" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(within(card()).getByRole("heading")).toHaveTextContent("1 line to check");
 });
@@ -114,7 +114,7 @@ test("Looks right clears a line kept as text, and the card then says nothing is 
   await renderCheck(PAGE);
   await user.click(within(card()).getByRole("button", { name: "Check 150 g" }));
   const sheet = await screen.findByRole("dialog", { name: "Ingredient 3, where it came from" });
-  expect(within(sheet).getByTestId("line-flag")).toHaveTextContent("No food was read from this line");
+  expect(within(sheet).getByTestId("line-flag")).toHaveTextContent("No ingredient was read from this line");
   await user.click(within(sheet).getByRole("button", { name: "Looks right" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   expect(within(card()).getByRole("heading")).toHaveTextContent("1 line to check");
@@ -176,9 +176,9 @@ test("the ingredient box shows how each line reads as it is typed", async () => 
   expect(first!.querySelector("[data-read-amount]")).toHaveTextContent("200 g");
   expect(first!.querySelector("strong")).toHaveTextContent("flour");
   expect(first).toHaveTextContent(", sifted");
-  // No amount is said in amber, and a food the library lacks is named as new.
+  // No amount is said in amber, and a definition the library lacks is named as new.
   expect(second!.querySelector("[data-read-amount]")).toHaveTextContent("no amount");
-  expect(second).toHaveTextContent("salt · new food");
+  expect(second).toHaveTextContent("salt · new ingredient");
 });
 
 function typed(): RecipeDraft {

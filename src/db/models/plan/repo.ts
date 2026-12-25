@@ -5,7 +5,7 @@ import { lazy } from "../../../lib/lazy";
 import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
 import { nowUtc } from "../columns";
-import { food } from "../food/schema";
+import { ingredientDefinition } from "../ingredientDefinition/schema";
 import { alternative, alternativeItem, ingredient, part, recipe } from "../recipe/schema";
 import { mealPlanEntry } from "./schema";
 
@@ -25,19 +25,19 @@ export function planRepository(db: Database) {
   }
 
   /**
-   * The names of the foods each entry's choices pick, in recipe order: only a
+   * The names of the definitions each entry's choices pick, in recipe order: only a
    * choice that is still one of its row's options, in that row's recipe,
-   * counts. A row on its own food names nothing.
+   * counts. A row on its own definition names nothing.
    */
   function readChosen(rows: (typeof mealPlanEntry.$inferSelect)[]): Map<string, string[]> {
     const chosen = new Map<string, string[]>();
     const rowIds = [...new Set(rows.flatMap((row) => Object.keys(row.choices)))];
     if (rowIds.length === 0) return chosen;
     const options = dz
-      .select({ ingredientId: alternative.ingredientId, foodId: alternativeItem.foodId, name: food.name, recipeId: part.recipeId })
+      .select({ ingredientId: alternative.ingredientId, definitionId: alternativeItem.definitionId, name: ingredientDefinition.name, recipeId: part.recipeId })
       .from(alternative)
       .innerJoin(alternativeItem, eq(alternativeItem.alternativeId, alternative.id))
-      .innerJoin(food, eq(food.id, alternativeItem.foodId))
+      .innerJoin(ingredientDefinition, eq(ingredientDefinition.id, alternativeItem.definitionId))
       .innerJoin(ingredient, eq(ingredient.id, alternative.ingredientId))
       .innerJoin(part, eq(part.id, ingredient.partId))
       .where(and(inArray(alternative.ingredientId, rowIds), eq(alternative.planPicks, true)))
@@ -45,7 +45,7 @@ export function planRepository(db: Database) {
       .all();
     for (const row of rows) {
       const names = options
-        .filter((option) => option.recipeId === row.recipeId && row.choices[option.ingredientId] === option.foodId)
+        .filter((option) => option.recipeId === row.recipeId && row.choices[option.ingredientId] === option.definitionId)
         .map((option) => option.name);
       if (names.length > 0) chosen.set(row.id, names);
     }

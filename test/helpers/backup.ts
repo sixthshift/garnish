@@ -58,7 +58,7 @@ export function sampleBackup(): Backup {
       },
     ],
     tags: [{ id: IDS.tag, name: "Sauces", slug: "sauces" }],
-    foods: [
+    definitions: [
       {
         id: IDS.butter,
         name: "butter",
@@ -130,18 +130,24 @@ export function sampleBackup(): Backup {
                 quantity: 200,
                 quantityMax: null,
                 unitId: IDS.gram,
-                foodId: IDS.butter,
+                definitionId: IDS.butter,
                 note: "melted",
                 originalText: "200 g butter, melted",
                 fixed: false,
                 alternatives: [
-                  { basisQuantity: null, basisUnitId: null, note: "", planPicks: true, items: [{ foodId: IDS.hollandaise, quantity: 150, unitId: IDS.gram }] },
+                  {
+                    basisQuantity: null,
+                    basisUnitId: null,
+                    note: "",
+                    planPicks: true,
+                    items: [{ definitionId: IDS.hollandaise, quantity: 150, unitId: IDS.gram }],
+                  },
                   {
                     basisQuantity: 100,
                     basisUnitId: IDS.gram,
                     note: "richer",
                     planPicks: false,
-                    items: [{ foodId: IDS.hollandaise, quantity: 120, unitId: IDS.gram }],
+                    items: [{ definitionId: IDS.hollandaise, quantity: 120, unitId: IDS.gram }],
                   },
                 ],
               },
@@ -193,7 +199,7 @@ export function sampleBackup(): Backup {
         position: 0,
         quantity: 200,
         unitId: IDS.gram,
-        foodId: IDS.butter,
+        definitionId: IDS.butter,
         text: "",
         ticked: false,
         assumed: false,
@@ -222,7 +228,7 @@ export function sampleBackup(): Backup {
 
 const counts = (over: Partial<BackupCounts> = {}): BackupCounts => ({
   recipes: 0,
-  foods: 0,
+  definitions: 0,
   units: 0,
   aisles: 0,
   tags: 0,

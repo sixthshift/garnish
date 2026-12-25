@@ -23,7 +23,7 @@ const recipeId = z.uuid();
 /**
  * The list page's search params, as the URL carries them, turned into the
  * repository's query: `q` trimmed and empty dropped, the legacy singular `tag`
- * folded into `tags`, slugs trimmed and de-duplicated, food ids de-duplicated.
+ * folded into `tags`, slugs trimmed and de-duplicated, definition ids de-duplicated.
  */
 export const ListRecipesInput = z
   .object({
@@ -35,8 +35,8 @@ export const ListRecipesInput = z
     tags: z.array(z.string()).optional(),
     /** How `tags` combine: any of them (default) or all of them. */
     match: tagMatchSchema.optional(),
-    /** Food ids; only recipes with an ingredient using one of these foods. */
-    foods: z.array(z.uuid()).optional(),
+    /** Definition ids; only recipes with an ingredient using one of these definitions. */
+    definitions: z.array(z.uuid()).optional(),
     /** Only favourited recipes when true. */
     favourite: z.boolean().optional(),
     /** Facets: any of a layer's values, every layer given. */
@@ -51,12 +51,12 @@ export const ListRecipesInput = z
     seed: z.string().optional(),
   })
   .transform(
-    ({ q, tag, tags, foods, ...rest }): RecipeQuery => ({
+    ({ q, tag, tags, definitions, ...rest }): RecipeQuery => ({
       by: "filter",
       ...rest,
       q: q?.trim() || undefined,
       tags: selectedTags(tag, tags),
-      foods: foods && [...new Set(foods)],
+      definitions: definitions && [...new Set(definitions)],
     })
   );
 
@@ -131,7 +131,7 @@ export const recipeByName = createServerFn({ method: "GET" })
  */
 /**
  * The link-and-scale facts the view page needs about the recipes this one's
- * ingredient foods are made by. One call for the whole page, so a sub-recipe
+ * ingredient definitions are made by. One call for the whole page, so a sub-recipe
  * row costs no fetch of its own. Empty for a recipe with none, and for an
  * unknown id.
  */

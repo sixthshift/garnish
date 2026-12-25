@@ -1,7 +1,7 @@
 // One page by every road into Check: typed as an address, sent by the
 // bookmark, and pasted as its source. Whatever road it takes, a page whose
 // recipe card grouped its ingredients should arrive the same: its steps placed
-// in the parts whose foods they name, and the same questions asked (docs/understanding/import.md, "When the page
+// in the parts whose definitions they name, and the same questions asked (docs/understanding/import.md, "When the page
 // groups its own ingredients").
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,12 +19,12 @@ import {
 import type { ModelRequest } from "../../../../src/domain/recipes/import/importer";
 import { reviewRows } from "../../../../src/domain/recipes/ingredient";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
-import { DEFAULT_UNITS, type FoodRow } from "../../../../src/domain/recipes/reference";
+import { DEFAULT_UNITS, type IngredientDefinitionRow } from "../../../../src/domain/recipes/reference";
 
 const PAGE = readFileSync(join(import.meta.dirname, "../../../fixtures/importUrl/ingredient-groups-page.html"), "utf8");
 const ADDRESS = "https://example.test/fried-rice";
 
-const food = (name: string, pluralName: string | null = null): FoodRow => ({
+const definition = (name: string, pluralName: string | null = null): IngredientDefinitionRow => ({
   id: crypto.randomUUID(),
   name,
   pluralName,
@@ -37,7 +37,10 @@ const food = (name: string, pluralName: string | null = null): FoodRow => ({
   conversions: [],
 });
 const units = DEFAULT_UNITS.map((unit) => ({ name: unit.name, pluralName: unit.pluralName ?? null, abbreviation: unit.abbreviation ?? "" }));
-const vocabulary = { units, foods: [food("soy sauce"), food("sesame oil"), food("rice"), food("egg", "eggs"), food("pea", "peas")] };
+const vocabulary = {
+  units,
+  definitions: [definition("soy sauce"), definition("sesame oil"), definition("rice"), definition("egg", "eggs"), definition("pea", "peas")],
+};
 
 /** A model that records each question and answers nothing usable: a road that reaches it has asked one question too many. */
 function recordingModel(): Ports["model"] & { calls: ModelRequest[] } {
@@ -92,18 +95,18 @@ const FLAT_PAGE = `<!doctype html><html><head><title>Fried Rice</title><script t
 })}</script></head><body><h3>Sauce</h3><ul><li>2 tbsp soy sauce</li></ul></body></html>`;
 const serveFlat: Ports["fetchPage"] = async (url): Promise<PageResponse> => ({ status: 200, url: url.href, bytes: new TextEncoder().encode(FLAT_PAGE) });
 
-type Row = ReturnType<typeof reviewRows<(typeof units)[number], FoodRow>>[number];
-/** The whole reading as a model might give it: a row for each food named, by the line it is on. */
-const reading = (recipe: ScrapedRecipe, foods: readonly (readonly [number, string])[]) => {
-  const ruled = reviewRows<(typeof units)[number], FoodRow>(
+type Row = ReturnType<typeof reviewRows<(typeof units)[number], IngredientDefinitionRow>>[number];
+/** The whole reading as a model might give it: a row for each definition named, by the line it is on. */
+const reading = (recipe: ScrapedRecipe, definitions: readonly (readonly [number, string])[]) => {
+  const ruled = reviewRows<(typeof units)[number], IngredientDefinitionRow>(
     recipe.parts.flatMap((part) => part.ingredients),
     vocabulary
   );
-  const rows = foods.map(([line, name], i): Row => ({ ...ruled[line]!, key: String(i), food: { kind: "create", name } }));
+  const rows = definitions.map(([line, name], i): Row => ({ ...ruled[line]!, key: String(i), definition: { kind: "create", name } }));
   return {
     rows,
     changed: rows.map((_, i) => i),
-    from: foods.map(([line]) => line),
+    from: definitions.map(([line]) => line),
     description: { facets: { ...noFacets(), course: ["main" as const] }, tags: [] },
   };
 };
@@ -144,7 +147,7 @@ async function road(kind: "url" | "page" | "text", behaviour: Behaviour) {
   });
   return {
     parts: read.imported.recipe.parts,
-    foods: read.rows.map((row) => row.food.kind),
+    definitions: read.rows.map((row) => row.definition.kind),
     settled: read.settled,
     notes: read.notes,
     asked: asked.length,
@@ -154,7 +157,7 @@ async function road(kind: "url" | "page" | "text", behaviour: Behaviour) {
 }
 
 describe.each(behaviours)("the same page by every road, with $name", (behaviour) => {
-  test("lands the same lines, foods, notes and model calls", async () => {
+  test("lands the same lines, ingredients, notes and model calls", async () => {
     const byAddress = await road("url", behaviour);
     expect(await road("page", behaviour)).toEqual(byAddress);
     expect(await road("text", behaviour)).toEqual(byAddress);
@@ -162,8 +165,8 @@ describe.each(behaviours)("the same page by every road, with $name", (behaviour)
     // One question over the whole recipe, and nothing else.
     expect(byAddress).toMatchObject({ asked: behaviour.aiAvailable ? 1 : 0, calls: 0 });
     if (behaviour.name === "a valid answer")
-      expect(byAddress).toMatchObject({ foods: ["create", "create"], settled: [0, 1], notes: [], said: { facets: { course: ["main"] } } });
-    else expect(byAddress).toMatchObject({ foods: ["existing", "none"], settled: [], notes: behaviour.aiAvailable ? [INTERPRET_NOTE] : [], said: null });
+      expect(byAddress).toMatchObject({ definitions: ["create", "create"], settled: [0, 1], notes: [], said: { facets: { course: ["main"] } } });
+    else expect(byAddress).toMatchObject({ definitions: ["existing", "none"], settled: [], notes: behaviour.aiAvailable ? [INTERPRET_NOTE] : [], said: null });
   });
 });
 
@@ -218,7 +221,7 @@ describe("an American page", () => {
     expect(asked).toEqual(expect.arrayContaining([...lines, "Bake at 350°F."]));
     expect(asked.join()).not.toMatch(/\d (?:g|°C)\b/);
     expect(read.imported.recipe.parts[0]).toMatchObject({ ingredients: [lines[0], lines[1], lines[1], lines[2]], steps: ["Bake at 350°F."] });
-    expect(read.rows.map(({ originalText, food }) => [originalText, food.kind === "create" ? food.name : null]).slice(1, 3)).toEqual([
+    expect(read.rows.map(({ originalText, definition }) => [originalText, definition.kind === "create" ? definition.name : null]).slice(1, 3)).toEqual([
       [lines[1], "egg"],
       [lines[1], "egg yolk"],
     ]);

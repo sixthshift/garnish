@@ -142,7 +142,7 @@ export function scrapedFromSchema(node: JsonLdNode): ScrapedRecipe {
     servings,
     yieldText,
     prepMinutes: durationToMinutes(node.prepTime),
-    // A page with only `totalTime` — BBC Good Food is one — would otherwise
+    // A page with only `totalTime` — BBC undefined is one — would otherwise
     // lose its timing entirely. Read it as the cook time: this document has no
     // total of its own (it derives one from these two),
     // and putting the page's total here makes the total it shows correct. Only

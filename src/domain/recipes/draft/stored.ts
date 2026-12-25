@@ -112,7 +112,8 @@ export function getDraft(storage: RemovableStorage, recipeId?: string | null): S
   try {
     raw = storage.getItem(draftKey(recipeId));
     if (raw == null) return null;
-    parsed = JSON.parse(raw);
+    // A draft left from before a food was called a definition: read without this, each of its lines would lose what it is of.
+    parsed = JSON.parse(raw.replaceAll('"food":', '"definition":'));
   } catch {
     return null;
   }

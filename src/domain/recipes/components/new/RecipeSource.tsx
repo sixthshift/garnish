@@ -1,5 +1,5 @@
 import type { FileRecipe, ImportedRecipe, ScrapedRecipe } from "../../import";
-import type { FoodRow, Tag, Unit } from "../../reference";
+import type { IngredientDefinitionRow, Tag, Unit } from "../../reference";
 import { DISCARD_PASTE, useImportGuard } from "../editor/DiscardImport";
 import { BrowserSource } from "./BrowserSource";
 import type { SentPage } from "./bookmarklet";
@@ -29,8 +29,8 @@ export type RecipeSourceProps = {
   findDuplicate?: (url: string) => Promise<{ name: string; slug: string } | null>;
   /** Look for a recipe already here under this name, for an upload. */
   findDuplicateByName?: (name: string) => Promise<{ name: string; slug: string } | null>;
-  /** Override the food vocabulary (tests); otherwise `listFoods` supplies it. */
-  loadFoods?: () => Promise<FoodRow[]>;
+  /** Override the definition vocabulary (tests); otherwise `listDefinitions` supplies it. */
+  loadDefinitions?: () => Promise<IngredientDefinitionRow[]>;
   /** Override the fetch (tests). */
   load?: (url: string) => Promise<ImportedRecipe>;
   /** Override the read of a page the bookmark sent (tests). */
@@ -44,11 +44,11 @@ export type RecipeSourceProps = {
   /** Override the model's reading of the whole recipe (tests); otherwise `interpretImport` does it. */
   loadReading?: (recipe: ScrapedRecipe) => Promise<ImportReading>;
   /**
-   * The food standing for a recipe already here under `name`, for a
+   * The definition standing for a recipe already here under `name`, for a
    * Tandoor export's nested recipes; null when no such recipe is here yet.
    * Overridable for tests.
    */
-  linkSubRecipeFood?: (name: string) => Promise<FoodRow | null>;
+  linkSubRecipeDefinition?: (name: string) => Promise<IngredientDefinitionRow | null>;
 };
 
 export function RecipeSource(props: RecipeSourceProps) {

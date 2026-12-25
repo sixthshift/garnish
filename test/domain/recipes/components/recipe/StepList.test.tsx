@@ -6,7 +6,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
 import { StepList } from "../../../../../src/domain/recipes/components/recipe/StepList";
 import type { Ingredient, Step } from "../../../../../src/domain/recipes/recipe";
-import type { Food } from "../../../../../src/domain/recipes/reference";
+import type { IngredientDefinition } from "../../../../../src/domain/recipes/reference";
 import type { StorageLike } from "../../../../../src/lib/storage";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
 
@@ -16,7 +16,7 @@ const STEP_ID = "33333333-3333-4333-8333-333333333333";
 let seq = 0;
 const uuid = () => `55555555-5555-4555-8555-${String(seq++).padStart(12, "0")}`;
 
-const food = (name: string, pluralName: string | null = null): Food => ({
+const definition = (name: string, pluralName: string | null = null): IngredientDefinition => ({
   id: uuid(),
   name,
   pluralName,
@@ -29,12 +29,12 @@ const food = (name: string, pluralName: string | null = null): Food => ({
   conversions: [],
 });
 
-const ingredient = (quantity: number | null, f: Food): Ingredient => ({
+const ingredient = (quantity: number | null, f: IngredientDefinition): Ingredient => ({
   id: uuid(),
   quantity,
   quantityMax: null,
   unit: null,
-  food: f,
+  definition: f,
   note: "",
   originalText: "",
   fixed: false,
@@ -74,7 +74,7 @@ describe("StepList", () => {
 
   test("the part's rows reach the card, so a link resolves", () => {
     withStorage(fakeStorage());
-    const eggs = ingredient(2, food("egg", "eggs"));
+    const eggs = ingredient(2, definition("egg", "eggs"));
     const html = renderToString(<StepList recipeId={RECIPE_ID} steps={[step("Beat them in", [eggs.id])]} ingredients={[eggs]} />);
     expect(html).toContain('aria-label="Ingredients for this step"');
     expect(html).toContain("2 eggs");

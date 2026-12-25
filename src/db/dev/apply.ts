@@ -8,7 +8,7 @@ import { recipeInputSchema } from "../../domain/recipes/recipe";
 import { type ImageExtension, imageFileName } from "../../lib/imageFile";
 import { imageDir } from "../../server/core/images";
 import { orm } from "../connection/client";
-import { foodRepository } from "../models/food/repo";
+import { definitionRepository } from "../models/ingredientDefinition/repo";
 import { planRepository } from "../models/plan/repo";
 import { recipeRepository } from "../models/recipe/repo";
 import { recipe } from "../models/recipe/schema";
@@ -86,7 +86,7 @@ export async function applyDevData(db: Database, options: ApplyOptions = {}): Pr
   const { library = DEV_LIBRARY, plan = DEV_PLAN, dir = imageDir("recipe"), today = todayIso() } = options;
   const repo = recipeRepository(db);
   const events = timelineRepository(db);
-  const foods = foodRepository(db);
+  const definitions = definitionRepository(db);
   const plans = planRepository(db);
   const dz = orm(db);
 
@@ -98,8 +98,8 @@ export async function applyDevData(db: Database, options: ApplyOptions = {}): Pr
     const made = repo.create(recipeInputSchema.parse(input));
     created += 1;
 
-    // A sub-recipe: the seeded food it makes now links to it.
-    if (item.makesFood !== undefined) foods.update(foods.findOrCreate(item.makesFood).id, { recipeId: made.id });
+    // A sub-recipe: the seeded definition it makes now links to it.
+    if (item.makesDefinition !== undefined) definitions.update(definitions.findOrCreate(item.makesDefinition).id, { recipeId: made.id });
 
     for (const c of item.cooks) {
       events.create(made.id, { occurredOn: addDays(today, -c.daysAgo), message: c.message, image: null, servings: c.servings });

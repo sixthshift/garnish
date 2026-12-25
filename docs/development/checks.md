@@ -16,7 +16,7 @@ The whole-recipe save is the boundary. A change that lets part of a recipe be wr
 
 Duplicating is covered by `test/api/rpc/recipesDuplicate.test.ts`, and the editor's model by `test/domain/recipes/draft/`. The model is `src/domain/recipes/draft/`, the screens are `src/domain/recipes/components/editor/`, the server functions are `src/api/rpc/recipes.ts`, and the write is `src/db/models/recipe/repo.ts` and `record.ts`.
 
-The tables are in [reference › Data model](../reference/data-model.md#data-model). How a typed line becomes an amount, unit and food is [How Garnish reads an ingredient line](../understanding/ingredients.md), and how servings, sub-recipes and alternatives work is [Scaling, sub-recipes and choices](../understanding/scaling.md).
+The tables are in [reference › Data model](../reference/data-model.md#data-model). How a typed line becomes an amount, unit and ingredient is [How Garnish reads an ingredient line](../understanding/ingredients.md), and how servings, sub-recipes and alternatives work is [Scaling, sub-recipes and choices](../understanding/scaling.md).
 
 ## Ingredient parsing
 
@@ -24,33 +24,33 @@ The tables are in [reference › Data model](../reference/data-model.md#data-mod
 
 The parser is pure: no database, no network, nothing created. Keep it that way, because the editor, the import, the connector and the library's lessons all call it with their own vocabulary and decide for themselves what an unknown word becomes. A line is kept as text rather than dropped or guessed at ([A recipe keeps what its author said](../design/principles.md)).
 
-Unit tests show the parser does what it was written to do. The benchmark shows how well that matches real recipes. `test/fixtures/ingredients/benchmark.ts` holds real lines from the corpus the starter foods were drawn from, each labelled with the amount, unit and food it should read as, grouped by the shape of the line. The labelling decisions are written at the head of the file: two amounts keep the metric one, "a" is one, the zest or juice of a fruit is the fruit, the first of two alternatives is kept. `test/domain/recipes/ingredient/benchmark.test.ts` is a ratchet. A line read right must stay right. A line read wrong is marked `known` with the reason and must stay wrong, so a change that fixes it fails until the mark is taken off. `bun run bench:ingredients` prints the score for each category, so you can see which shapes of line are weakest and whether a change moved them.
+Unit tests show the parser does what it was written to do. The benchmark shows how well that matches real recipes. `test/fixtures/ingredients/benchmark.ts` holds real lines from the corpus the starter ingredients were drawn from, each labelled with the amount, unit and ingredient it should read as, grouped by the shape of the line. The labelling decisions are written at the head of the file: two amounts keep the metric one, "a" is one, the zest or juice of a fruit is the fruit, the first of two alternatives is kept. `test/domain/recipes/ingredient/benchmark.test.ts` is a ratchet. A line read right must stay right. A line read wrong is marked `known` with the reason and must stay wrong, so a change that fixes it fails until the mark is taken off. `bun run bench:ingredients` prints the score for each category, so you can see which shapes of line are weakest and whether a change moved them.
 
-Add a parser rule only for a pattern that breaks the match, giving the wrong amount, unit or food, and that shows up in the benchmark as a `known` line. A cosmetic quirk of one site, such as a stray comma at the start of a note or a footnote asterisk on a food, doesn't qualify ([why](../design/recipes.md#reading-an-ingredient-line)). To add a rule, first add the failing line to the benchmark, labelled with what it should read as and marked `known`. Make the change, and remove the mark in the same change: the ratchet fails until you do. Run `bun run bench:ingredients` before and after to see what else moved.
+Add a parser rule only for a pattern that breaks the match, giving the wrong amount, unit or ingredient, and that shows up in the benchmark as a `known` line. A cosmetic quirk of one site, such as a stray comma at the start of a note or a footnote asterisk on an ingredient, doesn't qualify ([why](../design/recipes.md#reading-an-ingredient-line)). To add a rule, first add the failing line to the benchmark, labelled with what it should read as and marked `known`. Make the change, and remove the mark in the same change: the ratchet fails until you do. Run `bun run bench:ingredients` before and after to see what else moved.
 
-The parser must account for every word of a line. Neither the benchmark nor the round trip in `parseIngredient.test.ts` would catch a rule that drops words from the note, because both compare only the amount, the unit and the food. What does check notes:
+The parser must account for every word of a line. Neither the benchmark nor the round trip in `parseIngredient.test.ts` would catch a rule that drops words from the note, because both compare only the amount, the unit and the ingredient. What does check notes:
 
-- `test/domain/recipes/ingredient/parseFood.test.ts`, "keeps every word the line gave the food": the words after a match, an alias's extra words, a synonym alias adding nothing, and bracketed asides.
+- `test/domain/recipes/ingredient/parseDefinition.test.ts`, "keeps every word the line gave the ingredient": the words after a match, an alias's extra words, a synonym alias adding nothing, and bracketed asides.
 - `test/domain/recipes/ingredient/bulkIngredients.test.ts`, "a declined unit's word stays on the line, leading the note".
 
 Those cover the shapes they name, not every line. A rule that touches the note needs a test of its own that asserts the note.
 
 What a save nobody reviews may create is held by `test/domain/recipes/import/unattended.test.ts`, and the connector's rule by `test/server/mcp/recipeDocument.test.ts`.
 
-The parser and the writer are in `src/domain/recipes/ingredient/`. [Changing the parser](local.md#changing-the-parser) walks through a change, including comparing the editor's preview with the saved row. The rule for an unattended save is `readConfidently` and `acceptUnattended` in `src/domain/recipes/import/review.ts`, and new foods are named by `singularFood` in `src/domain/recipes/ingredient/singular.ts`. The save that uses them is `saveRead` in `src/server/import/save.ts`. The exact parsing rules are in [reference › Ingredient lines](../reference/recipes.md#ingredient-lines).
+The parser and the writer are in `src/domain/recipes/ingredient/`. [Changing the parser](local.md#changing-the-parser) walks through a change, including comparing the editor's preview with the saved row. The rule for an unattended save is `readConfidently` and `acceptUnattended` in `src/domain/recipes/import/review.ts`, and new ingredients are named by `singularDefinition` in `src/domain/recipes/ingredient/singular.ts`. The save that uses them is `saveRead` in `src/server/import/save.ts`. The exact parsing rules are in [reference › Ingredient lines](../reference/recipes.md#ingredient-lines).
 
 ## Household vocabulary
 
 [Walkthrough](../understanding/vocabulary.md)
 
-The household's names win. A change that rewrites a food, unit or aisle from a recipe save, an import or a re-run of the seed breaks that. A change to the seed must be a new batch so it applies once ([The household decides](../design/principles.md)).
+The household's names win. A change that rewrites an ingredient, unit or aisle from a recipe save, an import or a re-run of the seed breaks that. A change to the seed must be a new batch so it applies once ([The household decides](../design/principles.md)).
 
-- `test/db/foods.test.ts`: merge, rename (aliases and notes), the name clash, delete, and `findOrCreate` by plural and alias.
+- `test/db/definitions.test.ts`: merge, rename (aliases and notes), the name clash, delete, and `findOrCreate` by plural and alias.
 - `test/db/units.test.ts`, `test/db/aisles.test.ts` and `test/db/tags.test.ts`: the same for the other three lists.
 - `test/db/seed/`: the batches, applied once and leaving the household's edits alone.
 - `test/domain/recipes/import/unattended.test.ts`: what a save nobody reviews may create.
 
-The repositories are in `src/db/models/food/`, `unit/`, `aisle/` and `tag/`. The seed is `src/db/seed/` (`seed.ts`, `starter.ts`, and the data in `foods.ts`, `foodPlurals.ts` and `packs.ts`). The seeded units are `DEFAULT_UNITS` in `src/domain/recipes/reference/units.ts`, and conversion is `convert` in `src/domain/recipes/reference/convert.ts`. The Settings screens are in `src/app/features/settings/components/`, including `UnitEditSheet.tsx` for a unit's Standard field.
+The repositories are in `src/db/models/ingredientDefinition/`, `unit/`, `aisle/` and `tag/`. The seed is `src/db/seed/` (`seed.ts`, `starter.ts`, and the data in `definitions.ts`, `definitionPlurals.ts` and `packs.ts`). The seeded units are `DEFAULT_UNITS` in `src/domain/recipes/reference/units.ts`, and conversion is `convert` in `src/domain/recipes/reference/convert.ts`. The Settings screens are in `src/app/features/settings/components/`, including `UnitEditSheet.tsx` for a unit's Standard field.
 
 ## Scaling
 
@@ -74,7 +74,7 @@ The scaling and display rules, with the seeded units' standard links, are in [re
 - The address is the one home of the list's state ([Each fact has one home](../design/principles.md)). Keeping a filter in component state or the device's storage breaks Back and shared links. The route is `src/domain/recipes/routes/recipesIndex.ts`, tested in `test/domain/recipes/routes/recipesIndex.test.tsx` and end to end in `e2e/desktop-library.spec.ts`, `e2e/phone-recipes.spec.ts` and `e2e/facets.spec.ts`.
 - Every "which recipes" question goes through `query()` in `src/db/models/recipe/repo.ts`. A second query for one screen would let the page and the connector disagree. The repository is tested in `test/db/recipes.test.ts` and the server function in `test/api/rpc/recipes.test.ts`.
 - Both layouts write the same parameters. A filter added to one must be added to the other, or a link from one layout loses it on the other.
-- The filter lists (tags, foods, counts, facet values) are read on arrival and reused while the filters change (`referenceReads` in the route). Arriving or reloading reads them afresh, and a failed read isn't kept. A change that reads them on every press adds four server calls to each; one that never rereads them leaves counts stale after a reload.
+- The filter lists (tags, ingredients, counts, facet values) are read on arrival and reused while the filters change (`referenceReads` in the route). Arriving or reloading reads them afresh, and a failed read isn't kept. A change that reads them on every press adds four server calls to each; one that never rereads them leaves counts stale after a reload.
 - The name match is `src/lib/search.ts`, which the library's search shares; its folding and stemming cases are in `test/lib/search.test.ts`. The search box is `src/domain/recipes/components/library/useSearchText.ts`, and `useSearchText.dom.test.tsx` checks that a write still pending when you leave the page is dropped rather than pulling you back to the library.
 
 The server functions and their parameters are in [reference › API](../reference/api.md), and the page's two layouts in [reference › Frontend](../reference/frontend.md).
@@ -84,10 +84,10 @@ The server functions and their parameters are in [reference › API](../referenc
 [Walkthrough](../understanding/import.md) · [How much can an import decide?](../design/import.md)
 
 - The importer (`src/domain/recipes/import/`) chooses the order of things and writes nothing. It reaches the outside world only through the ports it is given: the page fetch, the browser and the model. The server's ports are in `src/server/import/importer.ts`. A change that lets the importer reach the network or the database itself breaks the rule that the whole pipeline runs in a test with fakes.
-- Any change that lets a model's answer alter a line's amount, or drop its words, breaks [A recipe keeps what its author said](../design/principles.md), unless it puts right what the rules misread. `settleRows` in `settle.ts` keeps the leftover words, `standingLines` refuses an answer over a line it didn't copy or a food neither the household nor the line has, and `originalText` keeps the line. Both are tested in `test/domain/recipes/import/settle.test.ts`.
+- Any change that lets a model's answer alter a line's amount, or drop its words, breaks [A recipe keeps what its author said](../design/principles.md), unless it puts right what the rules misread. `settleRows` in `settle.ts` keeps the leftover words, `standingLines` refuses an answer over a line it didn't copy or an ingredient neither the household nor the line has, and `originalText` keeps the line. Both are tested in `test/domain/recipes/import/settle.test.ts`.
 - Every model step must fail back to what the rules read ([Judgement to the model, facts to code](../design/principles.md)). `readWhole` in `readWhole.ts` is where a failure leaves the rules' version and a note (`test/domain/recipes/import/roads.test.ts`, `test/server/ai/failures.test.ts`). The e2e server runs with no model (`e2e/import.spec.ts`).
 - A new address the server fetches on a page's behalf falls under [One household, one door](../design/principles.md). Follow `imageFetch.ts` and its tests in `test/server/import/imageFetch.test.ts`.
-- The unattended save is `saveRead` in `src/server/import/save.ts`, shared with the whole-export import and a lesson's practice recipe. Its rules for making foods are `acceptUnattended` in `review.ts`, tested in `test/domain/recipes/import/unattended.test.ts`.
+- The unattended save is `saveRead` in `src/server/import/save.ts`, shared with the whole-export import and a lesson's practice recipe. Its rules for making ingredients are `acceptUnattended` in `review.ts`, tested in `test/domain/recipes/import/unattended.test.ts`.
 
 Limits, error messages and where each stage lives in the code are in [reference › Import](../reference/import.md).
 
@@ -95,7 +95,7 @@ Limits, error messages and where each stage lives in the code are in [reference 
 
 [Walkthrough](../understanding/restyle.md)
 
-Two boundaries matter. The model must never have a box to rewrite an ingredient line's amount, unit or food in, and the save must refuse a layout that doesn't place every line once. Those two together are why a restyle can't change a quantity ([A recipe keeps what its author said](../design/principles.md)). A restyle nobody looks at, from the connector, is saved only if a second reading finds nothing serious in it ([The household decides](../design/principles.md)).
+Two boundaries matter. The model must never have a box to rewrite an ingredient line's amount, unit or name in, and the save must refuse a layout that doesn't place every line once. Those two together are why a restyle can't change a quantity ([A recipe keeps what its author said](../design/principles.md)). A restyle nobody looks at, from the connector, is saved only if a second reading finds nothing serious in it ([The household decides](../design/principles.md)).
 
 A third holds the form itself: a step has its words or its actions, never both. Every write of a step goes through `insertStep` (`src/db/models/recipe/steps.ts`). A new writer that skips it, or that sends a form step's words changed by so much as a space it didn't mean, costs the step its form. [What a change has to know](../design/recipes.md#what-a-change-has-to-know) has the reasons.
 
@@ -146,7 +146,7 @@ A planned week, including one planned on its own, stays off the plan until someo
 
 The chooser in `src/domain/plan/planner/` is pure, and each rule is a small function in `rules/`. A new kind of rule also needs its settings, default and name in `rules/index.ts`, a row in Settings › Planner, and a migration, because `plan_rule` checks its type against a fixed list. Its row goes in `src/app/features/settings/components/tabs/PlannerTab.tsx`, with its sheet beside the others in `settings/components/planner/`.
 
-A rule is judged early unless it says `early: false` (`src/domain/plan/planner/rule.ts`). Early is a promise that placing more nights never lifts a break the rule has already given, so the search judges the rule on half-planned weeks and throws away the ones that can't win. A rule that can't keep that promise, such as one about the week as a whole, must say `early: false`, or the search silently drops weeks that could have won. `test/domain/plan/planner/early.test.ts` checks the promise for every rule that says it is early, on half-planned weeks, and shows that a whole-week rule wrongly marked early is caught. It generates recipes that vary only facets, time, favourite, last made and foods, so a rule that reads anything else isn't exercised. Such a rule needs its own case in `rules.test.ts`, and its early behaviour checked against a complete week.
+A rule is judged early unless it says `early: false` (`src/domain/plan/planner/rule.ts`). Early is a promise that placing more nights never lifts a break the rule has already given, so the search judges the rule on half-planned weeks and throws away the ones that can't win. A rule that can't keep that promise, such as one about the week as a whole, must say `early: false`, or the search silently drops weeks that could have won. `test/domain/plan/planner/early.test.ts` checks the promise for every rule that says it is early, on half-planned weeks, and shows that a whole-week rule wrongly marked early is caught. It generates recipes that vary only facets, time, favourite, last made and ingredients, so a rule that reads anything else isn't exercised. Such a rule needs its own case in `rules.test.ts`, and its early behaviour checked against a complete week.
 
 The schedule is `src/domain/plan/planner/auto.ts`, and the clock that runs it is `src/server/plan/autoPlan.ts`.
 
@@ -167,8 +167,8 @@ The list stores exact amounts and rounds only when drawing ([Each fact has one h
 
 - The merge rule is `mergeIntoList` in `src/domain/shopping/shopping/merge.ts`, and how a line reads is `shoppingAmount` in `groups.ts`. Both are pinned by `test/domain/shopping/shopping/shopping.test.ts`.
 - Packs are `packsFor` in `packs.ts`, pinned by `packs.test.ts` beside it.
-- What the page draws, one entry a food in one place, and its slices are `entries.ts`, pinned by `entries.test.ts`. `ShoppingList.dom.test.tsx` presses both layouts.
-- **I'm out**, **I have all of these** and taking a meal off are `tick`, `have` and `takeOffMeals` in `src/db/models/shopping/repo.ts`, pinned by `test/db/shopping.test.ts`. A tick stamps the food's date and an untick has to put it back.
+- What the page draws, one entry an ingredient in one place, and its slices are `entries.ts`, pinned by `entries.test.ts`. `ShoppingList.dom.test.tsx` presses both layouts.
+- **I'm out**, **I have all of these** and taking a meal off are `tick`, `have` and `takeOffMeals` in `src/db/models/shopping/repo.ts`, pinned by `test/db/shopping.test.ts`. A tick stamps the ingredient's date and an untick has to put it back.
 - The offline queue is `src/lib/outbox.ts`. `test/lib/outbox.test.ts` covers coalescing, refusals and the restore generation, and `e2e/phone-shopping.spec.ts` ticks a line offline and checks it lands.
 - A planned week is `addWeekToShopping` in `src/server/plan/shopping.ts`. `test/api/rpc/plan.test.ts` checks that each meal goes on once and that **Add again** adds them all.
 
@@ -199,7 +199,7 @@ Photos must never be lost while a row names them, and a name must never reach ou
 Adding or changing an article is a code change. Follow [Writing the library](../development/library-contents.md#adding-an-article), which lists the checks that will fail, and [Writing a lesson](../development/library-contents.md#writing-a-lesson) for a lesson's shape. Two boundaries hold the library apart from the rest of the app:
 
 - Nothing in the library is household data, and nothing loads it all at once. Everything outside `src/domain/library/library/` imports it through its `index.ts`, and the routes import it inside their loaders, so the app's first page never downloads the library. `test/domain/library/library/index.test.ts` fails if anything in `src/` imports every content file at once (`content/all.ts`), or if the index is behind the content.
-- The household's side reads the household's data and writes nothing back to the library. Matching foods is in `catalogue.ts` and the article page's loader (`src/domain/library/routes/entry.ts`). Saving a practice recipe is `src/server/import/practice.ts`, tested by `test/server/import/practice.test.ts`. A save goes through the same checks as any unattended import ([The household decides](../design/principles.md)).
+- The household's side reads the household's data and writes nothing back to the library. Matching ingredients is in `catalogue.ts` and the article page's loader (`src/domain/library/routes/entry.ts`). Saving a practice recipe is `src/server/import/practice.ts`, tested by `test/server/import/practice.test.ts`. A save goes through the same checks as any unattended import ([The household decides](../design/principles.md)).
 
 "Library" means only this field guide, under **Library** and `/library`. The Recipes page's own code happens to live in a folder called `library`, and **Bring in from Mealie or Tandoor** posts to an address ending `import/library`. Neither has anything to do with the field guide.
 
@@ -267,7 +267,7 @@ A new screen picks its move: a link to go deeper, a `replace` to change the view
 - `test/app/layout.test.ts` checks the line, the head script, that no `.ts`, `.tsx` or `.css` under `src/` uses `md:` or `lg:`, and that no import crosses between `mobile/` and `desktop/`. A failure names the file and the class or import.
 - `test/routes/shell.dom.test.tsx` resizes the window both ways and checks that the page is the same element afterwards.
 - A node test draws a route under either layout with `renderRoute(path, "desktop")` (`test/helpers/routes.tsx`); the default is a phone's, as the server would draw. A DOM test runs in a phone's window, 390 × 844 (`vite.config.ts`), and `atDesktop()` (`test/helpers/layout.ts`) widens it to 1440 and sets `data-layout`.
-- e2e runs a phone by default. `e2e/desktop.spec.ts` loads every page at 1440, and most areas have an `e2e/phone-<area>.spec.ts`, an `e2e/desktop-<area>.spec.ts`, or both. The specs run one at a time against one server and database (`workers: 1`, `e2e/playwright.config.ts`), so a spec uses foods no other spec plans.
+- e2e runs a phone by default. `e2e/desktop.spec.ts` loads every page at 1440, and most areas have an `e2e/phone-<area>.spec.ts`, an `e2e/desktop-<area>.spec.ts`, or both. The specs run one at a time against one server and database (`workers: 1`, `e2e/playwright.config.ts`), so a spec uses ingredients no other spec plans.
 - No test can catch a part that draws both layouts and hides one with CSS. Review has to.
 
 ## The look

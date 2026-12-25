@@ -1,12 +1,12 @@
 import { sql } from "drizzle-orm";
 import { check, index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { nowUtc } from "../columns";
-import { food } from "../food/schema";
+import { ingredientDefinition } from "../ingredientDefinition/schema";
 import { recipe } from "../recipe/schema";
 import { unit } from "../unit/schema";
 
 /**
- * One line of the one list. A food line has `foodId` with an optional `unitId`
+ * One line of the one list. A definition line has `definitionId` with an optional `unitId`
  * and `quantity`; a free-text line has `text`. `position` is the list order and
  * is deliberately not unique — a reorder rewrites every row in one transaction.
  */
@@ -15,7 +15,7 @@ export const shoppingItem = sqliteTable(
   {
     id: text("id").primaryKey(),
     position: integer("position").notNull(),
-    foodId: text("food_id").references(() => food.id, { onDelete: "set null" }),
+    definitionId: text("definition_id").references(() => ingredientDefinition.id, { onDelete: "set null" }),
     unitId: text("unit_id").references(() => unit.id, { onDelete: "set null" }),
     /** NULL: no amount ("olive oil"). */
     quantity: real("quantity"),
@@ -23,15 +23,15 @@ export const shoppingItem = sqliteTable(
     ticked: integer("ticked", { mode: "boolean" }).notNull().default(false),
     createdAt: text("created_at").notNull().default(nowUtc),
     updatedAt: text("updated_at").notNull().default(nowUtc),
-    /** Ticked because its food is assumed to be in the house, not because it is in the trolley: left out of the list until pulled back. */
+    /** Ticked because its definition is assumed to be in the house, not because it is in the trolley: left out of the list until pulled back. */
     assumed: integer("assumed", { mode: "boolean" }).notNull().default(false),
-    /** A tick's undo: the food's `last_got_at` before this line's tick stamped it, '' for none; NULL when the tick stamped nothing. */
+    /** A tick's undo: the definition's `last_got_at` before this line's tick stamped it, '' for none; NULL when the tick stamped nothing. */
     gotBefore: text("got_before"),
-    /** The household said to buy it: a food with a check-in then leaves the cupboard card for its aisle. */
+    /** The household said to buy it: a definition with a check-in then leaves the cupboard card for its aisle. */
     wanted: integer("wanted", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [
-    index("shopping_item_food_id").on(t.foodId),
+    index("shopping_item_definition_id").on(t.definitionId),
     index("shopping_item_unit_id").on(t.unitId),
     check("ticked_flag", sql`${t.ticked} IN (0, 1)`),
     check("assumed_flag", sql`${t.assumed} IN (0, 1)`),

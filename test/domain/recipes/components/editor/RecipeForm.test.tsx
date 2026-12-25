@@ -25,7 +25,7 @@ const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<strin
 vi.mock("../../../../../src/api/rpc/recipes", local);
 vi.mock("../../../../../src/api/rpc/units", local);
 vi.mock("../../../../../src/api/rpc/tags", local);
-vi.mock("../../../../../src/api/rpc/foods", local);
+vi.mock("../../../../../src/api/rpc/ingredientDefinitions", local);
 vi.mock("../../../../../src/api/rpc/aisles", local);
 vi.mock("../../../../../src/api/rpc/timeline", local);
 
@@ -75,7 +75,7 @@ const stored: Recipe = {
           quantity: 200,
           quantityMax: null,
           unit: gram,
-          food: null,
+          definition: null,
           note: "flour",
           originalText: "",
           fixed: false,

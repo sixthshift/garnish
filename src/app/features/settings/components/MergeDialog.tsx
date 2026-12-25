@@ -5,7 +5,8 @@ import { Modal } from "../../../../components/ui/Modal";
 
 /** What happens to the things that pointed at the row being merged away. */
 const CONSEQUENCE = {
-  food: "Every ingredient and shopping line using it will point at the food you pick below instead, and its name will read as that food from now on.",
+  ingredient:
+    "Every recipe and shopping line using it will point at the ingredient you pick below instead, and its name will read as that ingredient from now on.",
   tag: "Every recipe carrying it will carry the tag you pick below instead.",
   unit: "Every ingredient, recipe yield and shopping line using it will point at the unit you pick below instead, and its conversions and pack sizes move with it.",
 } as const;
@@ -13,7 +14,7 @@ const CONSEQUENCE = {
 type Named = { id: string; name: string };
 
 export type MergeDialogProps = {
-  /** What is being merged: a food, a tag or a unit. */
+  /** What is being merged: a definition, a tag or a unit. */
   noun: keyof typeof CONSEQUENCE;
   /** The row being merged away. */
   source: Named;

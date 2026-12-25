@@ -211,7 +211,7 @@ export function Glance({ entry, className }: { entry: AnyEntry; className?: stri
 /**
  * The units a lesson's lines are read against: the ones garnish seeds, and
  * the counts the lessons write that a household adds for itself (a sprig, a
- * stick, a bulb), which the parser takes as units once the food after them is
+ * stick, a bulb), which the parser takes as units once the definition after them is
  * known.
  */
 const LESSON_UNITS: readonly UnitCandidate[] = [
@@ -225,16 +225,16 @@ const LESSON_UNITS: readonly UnitCandidate[] = [
  * cut…" is ["1.5 kg", "beef shin", "cut…"]; a line with no amount ("salt, to
  * taste") has none. Pure.
  */
-export function splitIngredient(line: string): { amount: string; food: string; preparation?: string } {
-  const parsed = parseIngredient(line, { units: LESSON_UNITS, foods: [] });
+export function splitIngredient(line: string): { amount: string; definition: string; preparation?: string } {
+  const parsed = parseIngredient(line, { units: LESSON_UNITS, definitions: [] });
   const text = parsed.originalText;
   const preparation = parsed.note === "" ? undefined : parsed.note;
-  // All amount and unit ("2 cloves", the spice): the word in the unit's place is the food.
-  if (parsed.foodText === "" && parsed.unitText !== "") {
-    return { amount: text.slice(0, text.lastIndexOf(parsed.unitText)).trim(), food: parsed.unitText, preparation };
+  // All amount and unit ("2 cloves", the spice): the word in the unit's place is the definition.
+  if (parsed.definitionText === "" && parsed.unitText !== "") {
+    return { amount: text.slice(0, text.lastIndexOf(parsed.unitText)).trim(), definition: parsed.unitText, preparation };
   }
-  const at = parsed.foodText === "" ? -1 : text.indexOf(parsed.foodText);
-  // "2 cloves of garlic": the "of" joins the unit to the food and is neither.
+  const at = parsed.definitionText === "" ? -1 : text.indexOf(parsed.definitionText);
+  // "2 cloves of garlic": the "of" joins the unit to the definition and is neither.
   const amount =
     at > 0
       ? text
@@ -242,7 +242,7 @@ export function splitIngredient(line: string): { amount: string; food: string; p
           .trim()
           .replace(/\s+of$/i, "")
       : "";
-  return { amount, food: parsed.foodText, preparation };
+  return { amount, definition: parsed.definitionText, preparation };
 }
 
 /** One recipe that works the lesson: what it shows, then its ingredients beside its method on a wide screen, under it on a narrow one. */
@@ -273,12 +273,12 @@ function PracticeRecipe({ slug, practice, index, of }: { slug: string; practice:
           <table className="w-full border-collapse text-[0.9375rem] leading-snug">
             <tbody>
               {practice.ingredients.map((line) => {
-                const { amount, food, preparation } = splitIngredient(line);
+                const { amount, definition, preparation } = splitIngredient(line);
                 return (
                   <tr key={line} className="border-b border-border-subtle last:border-b-0">
                     <td className="w-[4.75rem] py-1.5 pr-2.5 align-top font-medium whitespace-nowrap text-fg-strong tabular-nums">{amount}</td>
                     <td className="py-1.5 align-top">
-                      {food}
+                      {definition}
                       {preparation && <span className="text-fg-subtle">, {preparation}</span>}
                     </td>
                   </tr>

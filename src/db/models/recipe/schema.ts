@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import { type AnySQLiteColumn, check, index, integer, primaryKey, real, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
 import type { StepAction } from "../../../domain/recipes/form";
 import { nowUtc } from "../columns";
-import { food } from "../food/schema";
+import { ingredientDefinition } from "../ingredientDefinition/schema";
 import { tag } from "../tag/schema";
 import { unit } from "../unit/schema";
 
@@ -48,7 +48,7 @@ export const recipe = sqliteTable(
      * labels and supporting lines — as JSON; NULL until the first restyle.
      * Written once and cleared by a restore, so it is always the author's
      * layout and words or nothing. `{ mode: "json" }` parses and serialises
-     * it, as `food.aliases` does.
+     * it, as `definition.aliases` does.
      */
     sourceParts: text("source_parts", { mode: "json" }).$type<SourcePart[]>(),
     // 054_step_actions.sql: the special gear it needs and how long it keeps, a line each.
@@ -102,7 +102,7 @@ export const part = sqliteTable(
  * One ingredient line, owned by a part. `original_text` is always kept, so a
  * line that parsed into nothing still round-trips.
  *
- * `foodId` and `food/schema.ts`'s `recipeId` point at each other's tables (the
+ * `definitionId` and `definition/schema.ts`'s `recipeId` point at each other's tables (the
  * sub-recipe hook), so the two modules form an import cycle. It resolves
  * because `references()` takes a callback: nothing dereferences the other
  * module at load time. The explicit `AnySQLiteColumn` return type is what lets
@@ -119,7 +119,7 @@ export const ingredient = sqliteTable(
     /** NULL: no amount ("salt to taste"). */
     quantity: real("quantity"),
     unitId: text("unit_id").references(() => unit.id, { onDelete: "set null" }),
-    foodId: text("food_id").references((): AnySQLiteColumn => food.id, { onDelete: "set null" }),
+    definitionId: text("definition_id").references((): AnySQLiteColumn => ingredientDefinition.id, { onDelete: "set null" }),
     note: text("note").notNull().default(""),
     originalText: text("original_text").notNull().default(""),
     /** Has an amount, does not scale. Cooklang's `=`. */
@@ -130,16 +130,16 @@ export const ingredient = sqliteTable(
   (t) => [
     unique().on(t.partId, t.position),
     index("ingredient_unit_id").on(t.unitId),
-    index("ingredient_food_id").on(t.foodId),
+    index("ingredient_definition_id").on(t.definitionId),
     check("fixed_flag", sql`${t.fixed} IN (0, 1)`),
     check("quantity_range", sql`${t.quantityMax} IS NULL OR (${t.quantity} IS NOT NULL AND ${t.quantityMax} > ${t.quantity})`),
   ]
 );
 
 /**
- * Another way to make a line: "you can use this instead". One or more foods, in `alternativeItem`, measured against an optional
+ * Another way to make a line: "you can use this instead". One or more definitions, in `alternativeItem`, measured against an optional
  * basis ("per 1 cup"; none is a one-for-one swap). `planPicks` marks the ones
- * the plan rotates through, each a single food. The trigger in
+ * the plan rotates through, each a single definition. The trigger in
  * 030_alternative.sql deletes an alternative when its last item goes.
  */
 export const alternative = sqliteTable(
@@ -163,7 +163,7 @@ export const alternative = sqliteTable(
   ]
 );
 
-/** What goes in the line's place: one food, or several ("milk and lemon"). No quantity takes the line's own amount. */
+/** What goes in the line's place: one definition, or several ("milk and lemon"). No quantity takes the line's own amount. */
 export const alternativeItem = sqliteTable(
   "alternative_item",
   {
@@ -172,15 +172,15 @@ export const alternativeItem = sqliteTable(
       .notNull()
       .references(() => alternative.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
-    foodId: text("food_id")
+    definitionId: text("definition_id")
       .notNull()
-      .references((): AnySQLiteColumn => food.id, { onDelete: "cascade" }),
+      .references((): AnySQLiteColumn => ingredientDefinition.id, { onDelete: "cascade" }),
     quantity: real("quantity"),
     unitId: text("unit_id").references(() => unit.id, { onDelete: "set null" }),
   },
   (t) => [
     unique().on(t.alternativeId, t.position),
-    index("alternative_item_food_id").on(t.foodId),
+    index("alternative_item_definition_id").on(t.definitionId),
     index("alternative_item_unit_id").on(t.unitId),
     check("alternative_item_quantity", sql`${t.quantity} IS NULL OR ${t.quantity} >= 0`),
   ]

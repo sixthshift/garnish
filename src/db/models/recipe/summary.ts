@@ -3,7 +3,7 @@ import { formatIngredient, totalMinutes } from "../../../domain/recipes/ingredie
 import type { RecipeSummary } from "../../../domain/recipes/recipe";
 import type { Tag } from "../../../domain/recipes/reference";
 import type { Db } from "../../connection/client";
-import { food } from "../food/schema";
+import { ingredientDefinition } from "../ingredientDefinition/schema";
 import { tag } from "../tag/schema";
 import { unit } from "../unit/schema";
 import { selectFacetsOf } from "./facets";
@@ -74,13 +74,13 @@ function selectIngredientPreviews(dz: Db, recipeIds: readonly string[]): Map<str
       unitUseAbbreviation: unit.useAbbreviation,
       unitFraction: unit.fraction,
       unitPortion: unit.portion,
-      foodName: food.name,
-      foodPluralName: food.pluralName,
+      definitionName: ingredientDefinition.name,
+      definitionPluralName: ingredientDefinition.pluralName,
     })
     .from(ingredient)
     .innerJoin(part, eq(part.id, ingredient.partId))
     .leftJoin(unit, eq(unit.id, ingredient.unitId))
-    .leftJoin(food, eq(food.id, ingredient.foodId))
+    .leftJoin(ingredientDefinition, eq(ingredientDefinition.id, ingredient.definitionId))
     .where(inArray(part.recipeId, [...recipeIds]))
     .orderBy(asc(part.recipeId), asc(part.position), asc(ingredient.position))
     .all();
@@ -102,7 +102,7 @@ function selectIngredientPreviews(dz: Db, recipeIds: readonly string[]): Map<str
                 fraction: row.unitFraction!,
                 portion: row.unitPortion!,
               },
-        food: row.foodName === null ? null : { name: row.foodName, pluralName: row.foodPluralName },
+        definition: row.definitionName === null ? null : { name: row.definitionName, pluralName: row.definitionPluralName },
         note: row.note,
         originalText: row.originalText,
       })

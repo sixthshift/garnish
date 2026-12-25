@@ -1,9 +1,9 @@
 import { getRouteApi } from "@tanstack/react-router";
 import { useLayout } from "../../../../lib/useLayout";
 import { Appearance } from "../components/Appearance";
-import { FoodsGrid } from "../components/desktop/FoodsGrid";
+import { DefinitionsGrid } from "../components/desktop/DefinitionsGrid";
 import { type SettingsGroup, SettingsMenu } from "../components/desktop/SettingsMenu";
-import { FoodsList } from "../components/mobile/FoodsList";
+import { DefinitionsList } from "../components/mobile/DefinitionsList";
 import { SettingsList, SettingsSectionScreen } from "../components/mobile/SettingsList";
 import type { SettingsSectionId } from "../components/settingsSections";
 import { TimerAlerts } from "../components/TimerAlerts";
@@ -23,7 +23,8 @@ const route = getRouteApi("/settings");
 type Place = { label: string; sections: (SettingsGroup["sections"][number] & { value: SettingsSectionId; count?: number })[] };
 
 export function SettingsPage() {
-  const { aisles, units, foods, foodUsage, foodPacks, foodLinks, tags, recipes, planRules, autoPlan, ai, mcp, diagnostics } = route.useLoaderData();
+  const { aisles, units, definitions, definitionUsage, definitionPacks, definitionLinks, tags, recipes, planRules, autoPlan, ai, mcp, diagnostics } =
+    route.useLoaderData();
   const { section } = route.useSearch();
   const navigate = route.useNavigate();
   const recent = recentCount(diagnostics, new Date());
@@ -36,15 +37,31 @@ export function SettingsPage() {
       label: "Library",
       sections: [
         {
-          value: at("foods"),
-          label: "Foods",
+          value: at("ingredients"),
+          label: "Ingredients",
           wide: true,
-          count: foods.length,
+          count: definitions.length,
           content:
             layout === "desktop" ? (
-              <FoodsGrid foods={foods} usage={foodUsage} packs={foodPacks} links={foodLinks} aisles={aisles} units={units} recipes={recipes} />
+              <DefinitionsGrid
+                definitions={definitions}
+                usage={definitionUsage}
+                packs={definitionPacks}
+                links={definitionLinks}
+                aisles={aisles}
+                units={units}
+                recipes={recipes}
+              />
             ) : (
-              <FoodsList foods={foods} usage={foodUsage} packs={foodPacks} links={foodLinks} aisles={aisles} units={units} recipes={recipes} />
+              <DefinitionsList
+                definitions={definitions}
+                usage={definitionUsage}
+                packs={definitionPacks}
+                links={definitionLinks}
+                aisles={aisles}
+                units={units}
+                recipes={recipes}
+              />
             ),
         },
         { value: at("units"), label: "Units", wide: true, count: units.length, content: <UnitsTab units={units} /> },
@@ -99,7 +116,7 @@ export function SettingsPage() {
   const open = section === undefined ? undefined : groups.flatMap((group) => group.sections).find((place) => place.value === section);
   if (open !== undefined) {
     return (
-      <SettingsSectionScreen label={open.label} bare={open.value === "foods"}>
+      <SettingsSectionScreen label={open.label} bare={open.value === "ingredients"}>
         {open.content}
       </SettingsSectionScreen>
     );

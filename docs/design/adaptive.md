@@ -24,7 +24,7 @@ What only one layout has lives in a `mobile/` or `desktop/` folder beside the pa
 
 The shopping list shows the split most clearly, because the two layouts are designed for different jobs. A phone's is for walking round the shop, and a desktop's is for reading the whole list at once.
 
-Everything up to the drawing is shared. `/shopping` has one route and one loader, which reads the lines, the foods' pack sizes and the units. `ShoppingPage` sets up the writes (tick, remove, add, clear, have, take a meal off) and the offline queue, and hands everything to `ShoppingListView`. That is the only place that asks about the layout, and it is one line:
+Everything up to the drawing is shared. `/shopping` has one route and one loader, which reads the lines, the ingredients' pack sizes and the units. `ShoppingPage` sets up the writes (tick, remove, add, clear, have, take a meal off) and the offline queue, and hands everything to `ShoppingListView`. That is the only place that asks about the layout, and it is one line:
 
 ```tsx
 return useLayout() === "desktop" ? <ShoppingDesk {...props} /> : <ShoppingList {...props} />;

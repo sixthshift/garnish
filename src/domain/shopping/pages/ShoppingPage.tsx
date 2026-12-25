@@ -96,7 +96,7 @@ export function ShoppingPage() {
     );
   };
 
-  /** One write a line, in order: two lines of one food share its date, so they do not race. */
+  /** One write a line, in order: two lines of one definition share its date, so they do not race. */
   const eachOf = async (ids: readonly string[], run: (id: string) => Promise<unknown>) => {
     for (const id of ids) await run(id);
   };

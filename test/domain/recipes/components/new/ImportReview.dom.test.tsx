@@ -20,7 +20,7 @@ const rpc = vi.hoisted(() => ({
 vi.mock("../../../../../src/api/rpc/recipes", async (importOriginal) => ({ ...(await importOriginal<object>()), createRecipe: rpc.createRecipe }));
 
 type Stage = Partial<ImportReviewProps> & { draft: ImportReviewProps["draft"] };
-const read: ImportReviewProps["read"] = { draft: emptyDraft(), facts: { knownFoods: new Set(), matched: {} }, note: null, duplicate: null };
+const read: ImportReviewProps["read"] = { draft: emptyDraft(), facts: { knownDefinitions: new Set(), matched: {} }, note: null, duplicate: null };
 
 async function renderStage(props: Stage) {
   const rootRoute = createRootRoute({

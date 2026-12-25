@@ -4,7 +4,7 @@
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";
 import { aisleRepository } from "../../src/db/models/aisle/repo";
-import { foodRepository } from "../../src/db/models/food/repo";
+import { definitionRepository } from "../../src/db/models/ingredientDefinition/repo";
 import { type PlannerRepository, plannerRepository } from "../../src/db/models/planner/repo";
 import { recipeRepository } from "../../src/db/models/recipe/repo";
 import { DEFAULT_PLAN_RULES } from "../../src/domain/plan/planner";
@@ -53,18 +53,18 @@ test("plan rules: a stored row whose settings no longer read takes the default s
   expect(cap).toEqual({ ...DEFAULT_PLAN_RULES.find((r) => r.type === "cap"), enabled: false, position: 0 });
 });
 
-test("the planner's reads of recipes: fresh foods by name, and the day each was added", () => {
+test("the planner's reads of recipes: fresh ingredients by name, and the day each was added", () => {
   const produce = aisleRepository(db).create({ name: "Fruit & veg" });
   const pantry = aisleRepository(db).create({ name: "Pantry" });
-  const coriander = foodRepository(db).create({ name: "coriander", aisleId: produce.id });
-  const salt = foodRepository(db).create({ name: "salt", aisleId: pantry.id });
-  const line = (food: typeof coriander, text: string) => ({ quantity: null, unit: null, food, note: "", originalText: text, fixed: false });
+  const coriander = definitionRepository(db).create({ name: "coriander", aisleId: produce.id });
+  const salt = definitionRepository(db).create({ name: "salt", aisleId: pantry.id });
+  const line = (definition: typeof coriander, text: string) => ({ quantity: null, unit: null, definition, note: "", originalText: text, fixed: false });
   const larb = recipeRepository(db).create(
     recipeInputSchema.parse({ name: "Larb", parts: [{ name: "", ingredients: [line(coriander, "coriander"), line(salt, "salt")], steps: [] }] })
   );
   const plain = recipeRepository(db).create(recipeInputSchema.parse({ name: "Plain", parts: [{ name: "", ingredients: [], steps: [] }] }));
-  expect(Object.fromEntries(recipeRepository(db).foodsByRecipe(["Fruit & veg"]))).toEqual({ [larb.id]: ["coriander"] });
-  expect(Object.fromEntries(recipeRepository(db).foodsByRecipe())).toEqual({ [larb.id]: ["coriander", "salt"] });
+  expect(Object.fromEntries(recipeRepository(db).definitionsByRecipe(["Fruit & veg"]))).toEqual({ [larb.id]: ["coriander"] });
+  expect(Object.fromEntries(recipeRepository(db).definitionsByRecipe())).toEqual({ [larb.id]: ["coriander", "salt"] });
   const added = recipeRepository(db).addedOn();
   expect(added.get(plain.id)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });

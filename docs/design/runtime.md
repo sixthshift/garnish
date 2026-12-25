@@ -22,7 +22,7 @@ The shell is TanStack Start's SPA mode, kept on in the built server by `src/serv
 
 ## How does the page get the list?
 
-Once the JavaScript loads, the router finds the address in the **route tree**, a list in code of every address. A route names its path, its **loader** (the function that fetches the page's data before the page is drawn) and its page, which is downloaded only when someone first opens it. The shopping route loads the list, the foods' pack sizes, the units and the restore generation together.
+Once the JavaScript loads, the router finds the address in the **route tree**, a list in code of every address. A route names its path, its **loader** (the function that fetches the page's data before the page is drawn) and its page, which is downloaded only when someone first opens it. The shopping route loads the list, the ingredients' pack sizes, the units and the restore generation together.
 
 The loader calls `listShoppingItems()`, which reads like a local function but runs on the server. Each **server function** (`createServerFn`, one file a resource in `src/api/rpc/`) is compiled into two halves: in the browser, a stub that makes an HTTP request; on the server, the real function. What each side can rely on:
 

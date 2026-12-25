@@ -40,7 +40,7 @@ test.afterAll(async () => {
   await new Promise((resolve) => server.close(resolve));
 });
 
-test("a web page becomes a recipe: read whole, checked, a new food added, saved", async ({ page, open }) => {
+test("a web page becomes a recipe: read whole, checked, a new ingredient added, saved", async ({ page, open }) => {
   const name = unique("Quince tart");
   await open("/recipes/new");
   await page.getByRole("textbox", { name: "Import from a web page" }).fill(`${base}/tart?name=${encodeURIComponent(name)}`);
@@ -49,7 +49,7 @@ test("a web page becomes a recipe: read whole, checked, a new food added, saved"
   // Check: the editor on the read, the source named, the unknown line asked about.
   await expect(page.getByTestId("import-check")).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue(name);
-  await expect(page.getByTestId("import-status")).toContainText("1 needs a food");
+  await expect(page.getByTestId("import-status")).toContainText("1 needs an ingredient");
 
   // A phone puts the line first, and shows it lit on the page it came from.
   const toCheck = page.getByRole("region", { name: "Lines to check" });
@@ -57,9 +57,9 @@ test("a web page becomes a recipe: read whole, checked, a new food added, saved"
   await toCheck.getByRole("button", { name: "Check 100 g quince paste" }).click();
   const sheet = page.getByRole("dialog", { name: "Ingredient 2, where it came from" });
   await expect(sheet.locator("[data-lit]")).toHaveText("100 g quince paste");
-  await sheet.getByRole("button", { name: "Add as a new food" }).click();
+  await sheet.getByRole("button", { name: "Add as a new ingredient" }).click();
   await expect(sheet).toBeHidden();
-  await expect(page.getByTestId("import-status")).not.toContainText("needs a food");
+  await expect(page.getByTestId("import-status")).not.toContainText("needs an ingredient");
   await expect(page.getByTestId("lines-checked")).toBeVisible();
 
   // No model, so Check saves.

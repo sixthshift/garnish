@@ -1,23 +1,33 @@
 export type { CheckedIn, CheckIn } from "./checkIn";
 export { assumedAt, CHECK_IN_LABELS, CHECK_INS, checkInSchema, nextCheckIn } from "./checkIn";
 export { convert } from "./convert";
-export type { Aisle, Food, FoodConversion, FoodPack, FoodRow, FoodSummary, Tag, TagUsage, Unit } from "./reference";
+export type {
+  Aisle,
+  DefinitionConversion,
+  DefinitionPack,
+  IngredientDefinition,
+  IngredientDefinitionRow,
+  IngredientDefinitionSummary,
+  Tag,
+  TagUsage,
+  Unit,
+} from "./reference";
 export {
   AisleCreate,
   AisleReorder,
   AisleUpdate,
-  FoodConversionInput,
-  FoodCreate,
-  FoodMerge,
-  FoodPackInput,
-  FoodPacks,
-  FoodUpdate,
-  foodSchema,
+  DefinitionConversionInput,
+  DefinitionCreate,
+  DefinitionMerge,
+  DefinitionPackInput,
+  DefinitionPacks,
+  DefinitionUpdate,
   Id,
   IdInput,
+  ingredientDefinitionSchema,
   ListQuery,
   NameInput,
-  RecipeFoodInput,
+  RecipeDefinitionInput,
   TagCreate,
   TagMerge,
   TagUpdate,

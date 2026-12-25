@@ -1,12 +1,12 @@
 import type { z } from "zod";
 import type { stepActionSchema } from "../../domain/recipes/form";
 import type { alternativeSchema, ingredientInputSchema, RecipeInput } from "../../domain/recipes/recipe";
-import { foodRef, unitRef } from "./references";
+import { definitionRef, unitRef } from "./references";
 
 /**
  * The pieces the dev library's recipes are written with (`./recipes/`). A dev
  * recipe is hand-written in the house style and names
- * the seed's units and foods by name (`./references.ts`, which throws for a
+ * the seed's units and definitions by name (`./references.ts`, which throws for a
  * name the seed does not have).
  */
 
@@ -31,8 +31,8 @@ export type DevRecipe = {
   cooks: readonly DevCook[];
   /** The recipe's photo, a file in `./images/`, or null for a recipe with none. */
   image: string | null;
-  /** The seeded food this recipe makes, linked to it as a sub-recipe (`food.recipe_id`). */
-  makesFood?: string;
+  /** The seeded definition this recipe makes, linked to it as a sub-recipe (`definition.recipe_id`). */
+  makesDefinition?: string;
   /** Photos for some of its steps, by the step's id: files in `./images/`. */
   stepImages?: readonly { stepId: string; file: string }[];
 };
@@ -53,19 +53,19 @@ export function fixedId(label: string): string {
   return `${hex(a, 8)}-${hex(b >>> 16, 4)}-4${hex(b, 3)}-a${hex(a >>> 20, 3)}-${hex(b, 8)}${hex(a, 4)}`;
 }
 
-/** `quantity unit food, note`, with its own id so a step can link it. A null unit is a count ("2 carrots"). */
+/** `quantity unit definition, note`, with its own id so a step can link it. A null unit is a count ("2 carrots"). */
 export function ing(
   id: string,
   quantity: number | null,
   unitName: string | null,
-  foodName: string,
+  definitionName: string,
   opts: { note?: string; fixed?: boolean; alternatives?: Alt[] } = {}
 ): Ing {
   return {
     id,
     quantity,
     unit: unitName ? unitRef(unitName) : null,
-    food: foodRef(foodName),
+    definition: definitionRef(definitionName),
     note: opts.note ?? "",
     fixed: opts.fixed ?? false,
     originalText: "",
@@ -73,14 +73,14 @@ export function ing(
   };
 }
 
-/** A line kept verbatim: no food, no amount. */
+/** A line kept verbatim: no definition, no amount. */
 export function raw(id: string, originalText: string): Ing {
-  return { id, quantity: null, unit: null, food: null, note: "", originalText, fixed: false };
+  return { id, quantity: null, unit: null, definition: null, note: "", originalText, fixed: false };
 }
 
-/** One food in a line's place: one-for-one, or its own amount against the alternative's basis. */
-export function item(foodName: string, quantity: number | null = null, unitName: string | null = null) {
-  return { quantity, unit: unitName ? unitRef(unitName) : null, food: foodRef(foodName) };
+/** One definition in a line's place: one-for-one, or its own amount against the alternative's basis. */
+export function item(definitionName: string, quantity: number | null = null, unitName: string | null = null) {
+  return { quantity, unit: unitName ? unitRef(unitName) : null, definition: definitionRef(definitionName) };
 }
 
 /** A labelled step with its supporting line ('' for none) and the rows of its own part it uses. */

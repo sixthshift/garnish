@@ -29,7 +29,7 @@ read the hidden recipe data with rules  ◀────────────�
 model: the whole recipe in the household's format, its measures as the author gave them  ◀──┐
       │                                                                                     │ what was wrong,
       ▼                                                                                     │ up to three times
-code: keep only the household's foods, units and labels; put the measures in metric        │
+code: keep only the household's ingredients, units and labels; put the measures in metric        │
       │                                                                                     │
       ▼                                                                                     │
 model, asked afresh: does this say what the author's recipe says?  ──(no)───────────────────┘
@@ -68,7 +68,7 @@ With no model, fixed rules do this as the page is read. They convert an imperial
 
 ### When the page groups its own ingredients
 
-Many WordPress recipe sites use one plugin, WP Recipe Maker, whose markup does show ingredient groups. Garnish lays those groups over the hidden lines, but only when the counts agree and the names line up. If the card groups the ingredients and not the method, and no model is set up to decide the parts, each step is moved to the part whose ingredients it names. Moving steps uses the household's list of foods, to see which foods a step names.
+Many WordPress recipe sites use one plugin, WP Recipe Maker, whose markup does show ingredient groups. Garnish lays those groups over the hidden lines, but only when the counts agree and the names line up. If the card groups the ingredients and not the method, and no model is set up to decide the parts, each step is moved to the part whose ingredients it names. Moving steps uses the household's list of ingredients to see which ones a step names.
 
 ### Who decides the parts
 
@@ -86,27 +86,27 @@ The second pass doesn't check these labels, so look them over. With no model, ev
 
 ### How each line reads
 
-The rules read every line into an amount, a unit, a food and a note. They match words, so they misread a good many. The model reads every line too, with the names of the household's units and foods, and with the method in front of it. Where the two differ, the model's reading is taken.
+The rules read every line into an amount, a unit, an ingredient and a note. They match words, so they misread a good many. The model reads every line too, with the names of the household's units and ingredients, and with the method in front of it. Where the two differ, the model's reading is taken.
 
 | The page says | The rules read | The model puts it right |
 |---|---|---|
-| 680 g lean, skin-on pork belly | 680 g of a food called "lean" | 680 g pork belly, *lean, skin-on* |
-| a third of a cup flour | 1, and no food | ⅓ cup flour |
-| 1,500 g flour | 1, and no food | 1500 g flour |
+| 680 g lean, skin-on pork belly | 680 g of an ingredient called "lean" | 680 g pork belly, *lean, skin-on* |
+| a third of a cup flour | 1, and no ingredient | ⅓ cup flour |
+| 1,500 g flour | 1, and no ingredient | 1500 g flour |
 | 1/4 tsp onion or garlic powder | ¼ tsp onion | ¼ tsp onion powder |
-| 100 g de beurre doux | 100 g, and no food | 100 g unsalted butter |
+| 100 g de beurre doux | 100 g, and no ingredient | 100 g unsalted butter |
 
-Every answer is held to something Garnish can check. The model copies out the line it means, and an answer whose copy doesn't match is dropped, so a slip in counting can't put a food on the next line. A food or a unit must be on the household's list. A new food must be one to four words of the line, and not a unit or a joining word: "2 tbsp rock sugar" can make *rock sugar* and can't make *caster sugar*. Where the rules had the amount right, the note is every word the food's name didn't use. Where they didn't, the model writes the note, and only in the line's own words. The line as the page had it is always kept beside the reading.
+Every answer is held to something Garnish can check. The model copies out the line it means, and an answer whose copy doesn't match is dropped, so a slip in counting can't put an ingredient on the next line. An ingredient or a unit must be on the household's list. A new ingredient must be one to four words of the line, and not a unit or a joining word: "2 tbsp rock sugar" can make *rock sugar* and can't make *caster sugar*. Where the rules had the amount right, the note is every word the ingredient's name didn't use. Where they didn't, the model writes the note, and only in the line's own words. The line as the page had it is always kept beside the reading.
 
 That can't tell whether a reading is *right*. The second pass looks at that: it sees the author's own line beside the reading, so a spoon that was dropped or an amount ten times too big is sent back. Review also lists every line the model read differently, as it was and as it now reads. With no model the rules' readings are the only ones.
 
-While the model works, which takes a minute or so, the screen offers **Skip, and keep the author’s words**. The question is then called off, and Review opens on the rules' reading with the method as written. If the model can't answer, Review says *Couldn't read this with the model. Look over its amounts and foods, and set its course, cuisine and tags yourself.* It then tries the method alone, which is a smaller question.
+While the model works, which takes a minute or so, the screen offers **Skip, and keep the author’s words**. The question is then called off, and Review opens on the rules' reading with the method as written. If the model can't answer, Review says *Couldn't read this with the model. Look over its amounts and ingredients, and set its course, cuisine and tags yourself.* It then tries the method alone, which is a smaller question.
 
 ### Review
 
 With a model, the import has one stop before saving, and it opens finished. The screen shows two things.
 
-- **What Garnish decided by itself**, above the recipe: what kind of dish it is, the foods it will add to the household's list, the lines a model read differently, and the lines that name no food. A recipe already here from the same address is linked.
+- **What Garnish decided by itself**, above the recipe: what kind of dish it is, the ingredients it will add to the household's list, the lines a model read differently, and the lines that name no ingredient. A recipe already here from the same address is linked.
 - **The finished recipe beside the author's**, with anything the second reading found marked. A step can be edited in place, and either version can be the one saved.
 
 **Save recipe** keeps the finished one. **Edit details** opens the recipe editor on the import, to change its name, picture, tags, ingredients or the author's steps. **Done** there comes back to Review. If the ingredients or the steps changed there, the method alone is put in the house style again over them ([House style and restyle](restyle.md)), and steps edited on Review start over. **Back** in the editor drops what was changed there.
@@ -117,24 +117,24 @@ A word the household has no unit for doesn't stop the line: "2 large eggs" is tw
 
 ### Check, with no model
 
-With no model set up, the import stops at Check instead: the recipe editor itself, opened on the import. Each ingredient line is matched against the household's units and foods:
+With no model set up, the import stops at Check instead: the recipe editor itself, opened on the import. Each ingredient line is matched against the household's units and ingredients:
 
-- A line whose food and unit the household has comes in linked, and Check asks nothing about it.
-- A line naming a food or unit the household lacks comes in as its words, and Check asks about it: **Add** it as a new food, **Pick** an existing one, or **Keep as text**.
-- A line with no food read from it is listed as kept as written.
-- A new food or unit is only a name in the draft until Save, so a cancelled import leaves nothing behind.
+- A line whose ingredient and unit the household has comes in linked, and Check asks nothing about it.
+- A line naming an ingredient or unit the household lacks comes in as its words, and Check asks about it: **Add** it as a new ingredient, **Pick** an existing one, or **Keep as text**.
+- A line with no ingredient read from it is listed as kept as written.
+- A new ingredient or unit is only a name in the draft until Save, so a cancelled import leaves nothing behind.
 
 Check also warns, without blocking, when a recipe from the same address is already here. It fetches the page's picture through the server, and the readable text sits beside the editor on a desktop. Save is on Check. With a model, the same editor and the same questions are behind Review's **Edit details**.
 
 ### A line that came in wrong
 
-Linked doesn't mean right. With no model, Garnish trusts every match its rules make, and some are the wrong food. For char siu, `steamed rice, to serve` comes in linked as white rice, and "steamed" is gone from the line shown. Other lines go further wrong: `1/4 tsp onion or garlic powder` is read as onion, and `1 chicken or beef stock cube` as chicken stock ([more of these](ingredients.md#lines-that-read-differently-than-you-might-expect)).
+Linked doesn't mean right. With no model, Garnish trusts every match its rules make, and some are the wrong ingredient. For char siu, `steamed rice, to serve` comes in linked as white rice, and "steamed" is gone from the line shown. Other lines go further wrong: `1/4 tsp onion or garlic powder` is read as onion, and `1 chicken or beef stock cube` as chicken stock ([more of these](ingredients.md#lines-that-read-differently-than-you-might-expect)).
 
-So read the linked lines too, whether on Review or on Check. In the editor, compare each one with the line the page gave: on a desktop the page's text sits beside the editor, and **Where's this from?** in a line's menu finds it there. Where the food is wrong, pick the right one for the line. Garnish won't remember the choice for the next recipe. To teach Garnish the name, add it to the right food's other names in **Settings › Foods**, or merge a wrongly made food into the right one ([One name, two foods](vocabulary.md#one-name-two-foods)).
+So read the linked lines too, whether on Review or on Check. In the editor, compare each one with the line the page gave: on a desktop the page's text sits beside the editor, and **Where's this from?** in a line's menu finds it there. Where the ingredient is wrong, pick the right one for the line. Garnish won't remember the choice for the next recipe. To teach Garnish the name, add it to the right ingredient's other names in **Settings › Ingredients**, or merge a wrongly made ingredient into the right one ([One name, two ingredients](vocabulary.md#one-name-two-ingredients)).
 
 ### Save
 
-Save validates the draft with the same schema every recipe save uses. Foods and units named by the draft are created then. The picture is uploaded after the recipe is stored, and if that fails the recipe is kept and a notice says so.
+Save validates the draft with the same schema every recipe save uses. Ingredients and units named by the draft are created then. The picture is uploaded after the recipe is stored, and if that fails the recipe is kept and a notice says so.
 
 ## Other ways in
 
@@ -152,9 +152,9 @@ If the pasted text is a page's HTML (someone used view-source on a site that blo
 
 `import_recipe` reads a recipe exactly as the screen does, with the same two passes. Only the order of saving differs, because an assistant's call can't wait a minute for an answer.
 
-1. Garnish gets the page and saves the recipe at once in the page's own words. A line that plainly names one of the household's foods is linked to it. No food is made and no label is set. The assistant gets its answer here.
+1. Garnish gets the page and saves the recipe at once in the page's own words. A line that plainly names one of the household's ingredients is linked to it. No ingredient is made and no label is set. The assistant gets its answer here.
 2. In the background, the model reads the whole recipe, Garnish does the sums, and a fresh question reviews the result against the page.
-3. Garnish writes the result over the first version: the foods, the parts, the labels and the method in the house style. The author's version is kept for **Restore original steps**.
+3. Garnish writes the result over the first version: the ingredients, the parts, the labels and the method in the house style. The author's version is kept for **Restore original steps**.
 
 So for a minute or two the recipe looks rough: ounces, unlinked lines and one long part. Nobody reviews it before it is saved, so Garnish is more careful than on the screen. If the review still finds something lost, changed or added after three corrections, the author's method stays. The ingredients and the labels are saved all the same, and Diagnostics records what was found. Layers the assistant sends with the address are kept over the model's.
 

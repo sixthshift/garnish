@@ -316,8 +316,8 @@ function tartDoc(recipeServings: number): Recipe {
         id: "90000000-0000-4000-8000-000000000001",
         name: "",
         ingredients: [
-          { id: "a0000000-0000-4000-8000-000000000001", quantity: 200, unit: gram, food: flour },
-          { id: "a0000000-0000-4000-8000-000000000002", quantity: 1, unit: null, food: garlic },
+          { id: "a0000000-0000-4000-8000-000000000001", quantity: 200, unit: gram, definition: flour },
+          { id: "a0000000-0000-4000-8000-000000000002", quantity: 1, unit: null, definition: garlic },
         ],
       },
     ],
@@ -337,7 +337,7 @@ function soupDoc(recipeServings: number): Recipe {
       {
         id: "90000000-0000-4000-8000-000000000002",
         name: "Broth",
-        ingredients: [{ id: "b0000000-0000-4000-8000-000000000001", quantity: 500, unit: gram, food: butter }],
+        ingredients: [{ id: "b0000000-0000-4000-8000-000000000001", quantity: 500, unit: gram, definition: butter }],
       },
     ],
     createdAt: planStamp,
@@ -378,21 +378,21 @@ describe("planWeekAdditions", () => {
     expect(additions[0]).toMatchObject({
       quantity: 200,
       unit: gram,
-      food: flour,
+      definition: flour,
       fixed: false,
       source: { recipeId: tartRef.id, recipeName: "Lemon tart", partName: dayLabel(MONDAY), servings: 4, planDate: MONDAY },
     });
 
-    expect(additions[1]).toMatchObject({ food: garlic, source: { recipeName: "Lemon tart" } });
+    expect(additions[1]).toMatchObject({ definition: garlic, source: { recipeName: "Lemon tart" } });
 
     expect(additions[2]).toMatchObject({
       quantity: 500,
       unit: gram,
-      food: butter,
+      definition: butter,
       fixed: false,
       source: { recipeId: soupRef.id, recipeName: "Soup", partName: dayLabel(TUESDAY), servings: 8, planDate: TUESDAY },
     });
-    expect(additions.some((addition) => addition.food === null)).toBe(false);
+    expect(additions.some((addition) => addition.definition === null)).toBe(false);
   });
 
   test("a text entry contributes nothing, blank or not", () => {

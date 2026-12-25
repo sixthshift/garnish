@@ -1,12 +1,12 @@
 // What to take off the shelf for a line: the line keeps
 // the amount the recipes need, and this rounds it up to whole packs of the
-// sizes its food is sold in: 400 g of butter is "2 × 250 g", 24 cloves of
+// sizes its definition is sold in: 400 g of butter is "2 × 250 g", 24 cloves of
 // garlic "3 heads".
 
 import { formatAmount } from "../../recipes/ingredient";
-import { convert, type Food, type FoodPack, type Unit } from "../../recipes/reference";
+import { convert, type DefinitionPack, type IngredientDefinition, type Unit } from "../../recipes/reference";
 
-/** One size a food is sold in, its unit resolved: `quantity` of `unit`, or of the food itself when `unit` is null. */
+/** One size a definition is sold in, its unit resolved: `quantity` of `unit`, or of the definition itself when `unit` is null. */
 export interface PackSize {
   quantity: number;
   unit: Unit | null;
@@ -25,17 +25,17 @@ export interface PackPlan {
   over: number;
 }
 
-/** What a line needs: its amount, in its unit, of its food. */
-export type PackNeed = { quantity: number | null; unit: Unit | null; food: Food | null };
+/** What a line needs: its amount, in its unit, of its definition. */
+export type PackNeed = { quantity: number | null; unit: Unit | null; definition: IngredientDefinition | null };
 
 /** More packs than this of the smallest size and the search keeps to the sizes that need fewer. */
 const MAX_COUNT = 60;
 
-/** `size` in the need's unit: the same unit (or both "each") as it is, another through the food's conversions, else null. */
-function inNeedUnit(size: PackSize, need: PackNeed, food: Food): number | null {
+/** `size` in the need's unit: the same unit (or both "each") as it is, another through the definition's conversions, else null. */
+function inNeedUnit(size: PackSize, need: PackNeed, definition: IngredientDefinition): number | null {
   if ((size.unit?.id ?? null) === (need.unit?.id ?? null)) return size.quantity;
   if (size.unit === null || need.unit === null) return null;
-  return convert(size.quantity, size.unit, food, need.unit);
+  return convert(size.quantity, size.unit, definition, need.unit);
 }
 
 /**
@@ -43,15 +43,15 @@ function inNeedUnit(size: PackSize, need: PackNeed, food: Food): number | null {
  * those the fewest packs: 450 ml from 300 ml and 600 ml is one 600, 850 ml is
  * a 600 and a 300. A size the line's unit cannot reach (a 140 g tin against
  * "1 tbsp" with no conversion) is not offered, and with none left there is no
- * plan: null, as for a line with no food or no amount. Pure.
+ * plan: null, as for a line with no definition or no amount. Pure.
  */
 export function packsFor(need: PackNeed, sizes: readonly PackSize[]): PackPlan | null {
-  const food = need.food;
+  const definition = need.definition;
   const wanted = need.quantity;
-  if (food === null || wanted === null || !(wanted > 0)) return null;
+  if (definition === null || wanted === null || !(wanted > 0)) return null;
 
   let usable = sizes
-    .map((size) => ({ size, amount: inNeedUnit(size, need, food) }))
+    .map((size) => ({ size, amount: inNeedUnit(size, need, definition) }))
     .filter((entry): entry is { size: PackSize; amount: number } => entry.amount !== null && entry.amount > 0)
     .sort((a, b) => b.amount - a.amount);
   if (usable.length === 0) return null;
@@ -96,7 +96,7 @@ export function packsFor(need: PackNeed, sizes: readonly PackSize[]): PackPlan |
   return { packs, over: Math.max(0, chosen.over) };
 }
 
-/** A size counted rather than measured: one of the food ("each") or one of a unit said by name, a can or a bunch. */
+/** A size counted rather than measured: one of the definition ("each") or one of a unit said by name, a can or a bunch. */
 function counted(pack: PackSize): boolean {
   return pack.quantity === 1 && (pack.unit === null || !pack.unit.useAbbreviation);
 }
@@ -122,14 +122,14 @@ export function packsLabel(plan: PackPlan): string {
     .join(" + ");
 }
 
-/** Every food's sizes with their units resolved, by food id: what the list reads per line. A size in an unknown unit is dropped. Pure. */
-export function sizesByFood(packs: readonly FoodPack[], units: readonly Unit[]): Map<string, PackSize[]> {
+/** Every definition's sizes with their units resolved, by definition id: what the list reads per line. A size in an unknown unit is dropped. Pure. */
+export function sizesByDefinition(packs: readonly DefinitionPack[], units: readonly Unit[]): Map<string, PackSize[]> {
   const unitsById = new Map(units.map((u) => [u.id, u]));
-  const byFood = new Map<string, PackSize[]>();
+  const byDefinition = new Map<string, PackSize[]>();
   for (const pack of packs) {
     const unit = pack.unitId === null ? null : (unitsById.get(pack.unitId) ?? undefined);
     if (unit === undefined) continue;
-    byFood.set(pack.foodId, [...(byFood.get(pack.foodId) ?? []), { quantity: pack.quantity, unit, name: pack.name }]);
+    byDefinition.set(pack.definitionId, [...(byDefinition.get(pack.definitionId) ?? []), { quantity: pack.quantity, unit, name: pack.name }]);
   }
-  return byFood;
+  return byDefinition;
 }

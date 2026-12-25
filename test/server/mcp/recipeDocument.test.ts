@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { printStep } from "../../../src/domain/recipes/form";
 import { recipeInputSchema, recipeSchema } from "../../../src/domain/recipes/recipe";
-import type { FoodRow, Unit } from "../../../src/domain/recipes/reference";
+import type { IngredientDefinitionRow, Unit } from "../../../src/domain/recipes/reference";
 import { createRecipeSchema, documentFromMcp, parseDocument, recipeForMcp, updateRecipeSchema } from "../../../src/server/mcp/recipeDocument";
 import { action } from "../../domain/recipes/form/fixtures";
 import { migratedDb } from "../../helpers/db";
@@ -19,7 +19,7 @@ const unit = (id: string, name: string, abbreviation: string): Unit => ({
   standardQuantity: null,
   standardUnitId: null,
 });
-const food = (id: string, name: string, pluralName: string | null = null, aliases: string[] = []): FoodRow => ({
+const definition = (id: string, name: string, pluralName: string | null = null, aliases: string[] = []): IngredientDefinitionRow => ({
   id,
   name,
   pluralName,
@@ -33,12 +33,16 @@ const food = (id: string, name: string, pluralName: string | null = null, aliase
 });
 
 const GRAM = unit("00000000-0000-4000-8000-0000000000a1", "gram", "g");
-const ONION = food("00000000-0000-4000-8000-0000000000b1", "spring onion", "spring onions", ["scallion"]);
+const ONION = definition("00000000-0000-4000-8000-0000000000b1", "spring onion", "spring onions", ["scallion"]);
 const TBSP = unit("00000000-0000-4000-8000-0000000000a2", "tablespoon", "tbsp");
 const TSP = unit("00000000-0000-4000-8000-0000000000a3", "teaspoon", "tsp");
-const vocabulary = { units: [GRAM, TBSP, TSP], foods: [ONION], tags: [{ id: "00000000-0000-4000-8000-0000000000c1", name: "Weeknight", slug: "weeknight" }] };
+const vocabulary = {
+  units: [GRAM, TBSP, TSP],
+  definitions: [ONION],
+  tags: [{ id: "00000000-0000-4000-8000-0000000000c1", name: "Weeknight", slug: "weeknight" }],
+};
 
-test("a line is parsed against the household's foods, by plural or other name too", () => {
+test("a line is parsed against the household's ingredients, by plural or other name too", () => {
   const input = createRecipeSchema.parse({
     name: "Noodles",
     parts: [{ ingredients: ["200 g spring onions, thinly sliced", "1 scallion"] }],
@@ -46,51 +50,51 @@ test("a line is parsed against the household's foods, by plural or other name to
   });
   const { doc, report } = documentFromMcp(input, vocabulary, null);
   const [first, second] = doc.parts[0]!.ingredients!;
-  expect(first).toMatchObject({ quantity: 200, unit: { id: GRAM.id }, food: { id: ONION.id }, note: "thinly sliced" });
-  expect(second).toMatchObject({ quantity: 1, food: { id: ONION.id } });
+  expect(first).toMatchObject({ quantity: 200, unit: { id: GRAM.id }, definition: { id: ONION.id }, note: "thinly sliced" });
+  expect(second).toMatchObject({ quantity: 1, definition: { id: ONION.id } });
   expect(doc.tags).toEqual([vocabulary.tags[0]]);
-  expect(report).toEqual({ createdFoods: [], textOnly: [] });
+  expect(report).toEqual({ createdIngredients: [], textOnly: [] });
 });
 
-test("no word of a line is lost: a size the household has no unit for and the words after the food stay in the note", () => {
+test("no word of a line is lost: a size the household has no unit for and the words after the ingredient stay in the note", () => {
   const input = createRecipeSchema.parse({ name: "Onions", parts: [{ ingredients: ["2 large spring onions, sliced", "1 tbsp spring onion paste"] }] });
   const [first, second] = documentFromMcp(input, vocabulary, null).doc.parts[0]!.ingredients!;
-  expect(first).toMatchObject({ quantity: 2, unit: null, food: { id: ONION.id }, note: "large, sliced" });
-  expect(second).toMatchObject({ quantity: 1, unit: { id: TBSP.id }, food: { id: ONION.id }, note: "paste" });
+  expect(first).toMatchObject({ quantity: 2, unit: null, definition: { id: ONION.id }, note: "large, sliced" });
+  expect(second).toMatchObject({ quantity: 1, unit: { id: TBSP.id }, definition: { id: ONION.id }, note: "paste" });
 });
 
-test("a line can name its food outright; a name the household doesn't have is refused", () => {
-  const BLACK = food("00000000-0000-4000-8000-0000000000b2", "black peppercorns", null, ["white peppercorns"]);
-  const WHITE = food("00000000-0000-4000-8000-0000000000b3", "white peppercorns", null);
-  const peppers = { ...vocabulary, foods: [BLACK, WHITE] };
+test("a line can name its ingredient outright; a name the household doesn't have is refused", () => {
+  const BLACK = definition("00000000-0000-4000-8000-0000000000b2", "black peppercorns", null, ["white peppercorns"]);
+  const WHITE = definition("00000000-0000-4000-8000-0000000000b3", "white peppercorns", null);
+  const peppers = { ...vocabulary, definitions: [BLACK, WHITE] };
   const read = (ingredients: unknown[]) =>
     documentFromMcp(createRecipeSchema.parse({ name: "Stock", parts: [{ ingredients }] }), peppers, null).doc.parts[0]!.ingredients!;
 
-  expect(read(["½ tbsp white peppercorns"])[0]).toMatchObject({ food: { id: BLACK.id } });
-  expect(read([{ text: "½ tbsp white peppercorns", food: "white peppercorns" }])[0]).toMatchObject({
+  expect(read(["½ tbsp white peppercorns"])[0]).toMatchObject({ definition: { id: BLACK.id } });
+  expect(read([{ text: "½ tbsp white peppercorns", ingredient: "white peppercorns" }])[0]).toMatchObject({
     quantity: 0.5,
     unit: { id: TBSP.id },
-    food: { id: WHITE.id },
+    definition: { id: WHITE.id },
     note: "",
   });
-  expect(read([{ text: "1 tsp whole pepper, cracked", food: "White Peppercorns" }])[0]).toMatchObject({
-    food: { id: WHITE.id },
+  expect(read([{ text: "1 tsp whole pepper, cracked", ingredient: "White Peppercorns" }])[0]).toMatchObject({
+    definition: { id: WHITE.id },
     note: "whole pepper, cracked",
   });
-  expect(() => read([{ text: "1 tsp pink peppercorns", food: "pink peppercorns" }])).toThrow(/not one of the household's foods/);
+  expect(() => read([{ text: "1 tsp pink peppercorns", ingredient: "pink peppercorns" }])).toThrow(/not one of the household's ingredients/);
 });
 
-test("an unknown short food is created once however many lines name it; a long one stays text", () => {
+test("an unknown short ingredient is created once however many lines name it; a long one stays text", () => {
   const input = createRecipeSchema.parse({
     name: "Kimchi",
     parts: [{ ingredients: ["2 tbsp gochugaru", "1 tsp gochugaru", "1 handful of whatever greens are left in the fridge"] }],
   });
   const { doc, report } = documentFromMcp(input, vocabulary, null);
   const rows = doc.parts[0]!.ingredients!;
-  expect(rows[0]!.food).toBe(rows[1]!.food);
-  expect(rows[0]).toMatchObject({ quantity: 2, unit: { id: TBSP.id }, food: { name: "gochugaru" } });
-  expect(report.createdFoods).toEqual(["gochugaru"]);
-  expect(rows[2]).toMatchObject({ food: null, quantity: null, originalText: "1 handful of whatever greens are left in the fridge" });
+  expect(rows[0]!.definition).toBe(rows[1]!.definition);
+  expect(rows[0]).toMatchObject({ quantity: 2, unit: { id: TBSP.id }, definition: { name: "gochugaru" } });
+  expect(report.createdIngredients).toEqual(["gochugaru"]);
+  expect(rows[2]).toMatchObject({ definition: null, quantity: null, originalText: "1 handful of whatever greens are left in the fridge" });
   expect(report.textOnly).toEqual(["1 handful of whatever greens are left in the fridge"]);
 });
 
@@ -174,7 +178,7 @@ test("a range in a line is kept, and reads back as the same line", () => {
     ).doc
   );
   const [ranged, counted] = created.parts[0]!.ingredients;
-  expect(ranged).toMatchObject({ quantity: 5, quantityMax: 6, unit: { id: TBSP.id }, food: { id: ONION.id }, note: "sliced" });
+  expect(ranged).toMatchObject({ quantity: 5, quantityMax: 6, unit: { id: TBSP.id }, definition: { id: ONION.id }, note: "sliced" });
   expect(counted).toMatchObject({ quantity: 1, quantityMax: 2, unit: null });
   const stored = recipeSchema.parse({
     ...created,
@@ -204,7 +208,7 @@ test("an update keeps what it does not send, and keeps unchanged rows whole", ()
     parts: created.parts.map((part) => ({ ...part, id: crypto.randomUUID(), steps: part.steps.map((step) => ({ ...step, image: "photo.jpg" })) })),
   });
   const read = recipeForMcp(stored);
-  expect(read.parts[0]!.ingredients[0]).toMatchObject({ text: "2 spring onions", food: "spring onion" });
+  expect(read.parts[0]!.ingredients[0]).toMatchObject({ text: "2 spring onions", ingredient: "spring onion" });
 
   // Just the name: everything else stays.
   const renamed = documentFromMcp(updateRecipeSchema.parse({ name: "Charred onions" }), vocabulary, stored).doc;
@@ -231,7 +235,7 @@ test("an update keeps what it does not send, and keeps unchanged rows whole", ()
   expect(editedPart.id).toBe(part!.id);
   expect(editedPart.ingredients![0]).toBe(stored.parts[0]!.ingredients[0]);
   expect(editedPart.steps![0]).toMatchObject({ id: part!.steps[0]!.id, image: "photo.jpg", ingredientIds: [part!.ingredients[0]!.id] });
-  expect(editedPart.ingredients![1]).toMatchObject({ quantity: 50, unit: { id: GRAM.id }, food: { name: "butter" } });
+  expect(editedPart.ingredients![1]).toMatchObject({ quantity: 50, unit: { id: GRAM.id }, definition: { name: "butter" } });
 });
 
 test("a step's form survives an update that leaves its text alone, and goes with one that changes it", () => {
@@ -279,7 +283,7 @@ test("a step's form survives an update that leaves its text alone, and goes with
 test("a step in the form keeps the links its actions made, none included", () => {
   const db = migratedDb();
   const recipes = recipeRepository(db);
-  const onions = { id: crypto.randomUUID(), quantity: 2, food: { id: ONION.id, name: ONION.name } };
+  const onions = { id: crypto.randomUUID(), quantity: 2, definition: { id: ONION.id, name: ONION.name } };
   const { id } = recipes.create(
     recipeInputSchema.parse({ name: "Onions", parts: [{ ingredients: [onions], steps: [{ actions: [action({ say: "Rest the spring onion" })] }] }] })
   );
@@ -303,8 +307,8 @@ function formed() {
         {
           name: "",
           ingredients: [
-            { id: row(1), quantity: 1, food: food(row(4), "onion", "onions"), note: "diced" },
-            { id: row(2), quantity: 2, food: food(row(5), "carrot", "carrots") },
+            { id: row(1), quantity: 1, definition: definition(row(4), "onion", "onions"), note: "diced" },
+            { id: row(2), quantity: 2, definition: definition(row(5), "carrot", "carrots") },
           ],
           steps: [
             {
@@ -316,14 +320,16 @@ function formed() {
         },
         {
           name: "Dressing",
-          ingredients: [{ id: row(3), quantity: 1, food: food(row(6), "lemon", "lemons") }],
+          ingredients: [{ id: row(3), quantity: 1, definition: definition(row(6), "lemon", "lemons") }],
           steps: [{ title: "Dress", ingredientIds: [row(3), row(1)], actions: [action({ say: "Squeeze the lemon over the onion", uses: [use(3), use(1)] })] }],
         },
       ],
     })
   );
-  const foods = stored.parts.flatMap((part) => part.ingredients.map((line) => ({ ...food(line.food!.id, line.food!.name, line.food!.pluralName) })));
-  const known = { ...vocabulary, foods: [...foods, food(row(7), "beetroot")] };
+  const definitions = stored.parts.flatMap((part) =>
+    part.ingredients.map((line) => ({ ...definition(line.definition!.id, line.definition!.name, line.definition!.pluralName) }))
+  );
+  const known = { ...vocabulary, definitions: [...definitions, definition(row(7), "beetroot")] };
   /** The recipe after an assistant sends back every step word for word and these lines, as plain text. */
   const send = (...lines: string[][]) => {
     const parts = recipeForMcp(stored).parts.map((part, p) => ({ name: part.name, ingredients: lines[p]!, steps: part.steps.map((step) => step.text) }));
@@ -344,7 +350,7 @@ test("lines sent back without their ids are the rows they were, so a form keeps 
   expect(moved.parts.flatMap((part) => part.steps)).toEqual(stored.parts.flatMap((part) => part.steps));
 });
 
-test("a line with a new amount is its part's only line of that food, and two of one food are told apart by no guess", () => {
+test("a line with a new amount is its part's only line of that ingredient, and two of one ingredient are told apart by no guess", () => {
   const { stored, send, row } = formed();
   const more = send(["3 onions, diced", "2 carrots"], ["1 lemon"]);
   expect(more.parts[0]!.ingredients[0]).toMatchObject({ id: row(1), quantity: 3 });

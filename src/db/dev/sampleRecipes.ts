@@ -1,24 +1,24 @@
 import type { z } from "zod";
 import type { ingredientInputSchema, RecipeInput } from "../../domain/recipes/recipe";
-import { foodRef, tagRef as tag, unitRef as unit } from "./references";
+import { definitionRef, tagRef as tag, unitRef as unit } from "./references";
 
 type Ing = z.input<typeof ingredientInputSchema>;
 
-/** `quantity unit food, note`. Unit and note optional. */
-function ing(quantity: number | null, unitName: string | null, foodName: string, opts: { note?: string; fixed?: boolean; id?: string } = {}): Ing {
+/** `quantity unit definition, note`. Unit and note optional. */
+function ing(quantity: number | null, unitName: string | null, definitionName: string, opts: { note?: string; fixed?: boolean; id?: string } = {}): Ing {
   return {
     id: opts.id,
     quantity,
     unit: unitName ? unit(unitName) : null,
-    food: foodRef(foodName),
+    definition: definitionRef(definitionName),
     note: opts.note ?? "",
     fixed: opts.fixed ?? false,
   };
 }
 
-/** A line kept verbatim: no food, no amount, only the original text. */
+/** A line kept verbatim: no definition, no amount, only the original text. */
 function raw(originalText: string, id?: string): Ing {
-  return { id, quantity: null, unit: null, food: null, note: "", originalText, fixed: false };
+  return { id, quantity: null, unit: null, definition: null, note: "", originalText, fixed: false };
 }
 
 /** `text`, plus the ids of this part's rows the step uses, in link order. */

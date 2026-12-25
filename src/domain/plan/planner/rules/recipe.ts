@@ -6,7 +6,7 @@ import type { Eaten, Snapshot, Standing, WeekView } from "../rule";
 // share. A property nobody has set is neutral wherever a rule can let it be:
 // no main ingredient clashes with nothing, no time is under any limit. Pure.
 
-/** What the rules read of a recipe. Built from a RecipeSummary on the server, and the foods its lines name. */
+/** What the rules read of a recipe. Built from a RecipeSummary on the server, and the definitions its lines name. */
 export type PlanRecipe = {
   id: string;
   name: string;
@@ -17,8 +17,8 @@ export type PlanRecipe = {
   rating: number | null;
   /** The cook log's latest day, `YYYY-MM-DD`, for a cook older than the history reaches; null when never logged. */
   lastMade: string | null;
-  /** The names of the fresh foods its ingredient lines name (`FRESH_AISLES` on the server). */
-  foods: readonly string[];
+  /** The names of the fresh definitions its ingredient lines name (`FRESH_AISLES` on the server). */
+  definitions: readonly string[];
   /** The day it was added, `YYYY-MM-DD`: a recipe never made is counted from here. */
   added: string;
   /** How many it serves, as written; absent or null when the recipe does not say. */

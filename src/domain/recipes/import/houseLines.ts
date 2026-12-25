@@ -99,7 +99,7 @@ const UNIT = String.raw`(?:cups?|tablespoons?|tbsps?|tbs|teaspoons?|tsps?|t|stic
 const MEASURED = new RegExp(String.raw`^(?:${NUMBER})(?![\d/])\s*(?:${UNIT}\s*)?(?:\([^)]*\)\s*)?`, "i");
 
 /** Whether a piece of a line names something once its amount is off it: not "1 cup", nor "2 tbsp for the pan". */
-function namesFood(piece: string): boolean {
+function namesDefinition(piece: string): boolean {
   const rest = piece.replace(MEASURED, "").trim();
   return rest !== "" && !/^(?:,|for\b|to\b|more\b|extra\b|of\s*$)/i.test(rest);
 }
@@ -116,7 +116,7 @@ export function splitCombined(line: string): string[] {
   const match = new RegExp(String.raw`^(.*?\S)\s*(?:\+|\bplus\b)\s*((?:${NUMBER})\s+\S.*)$`, "i").exec(line.trim());
   if (match === null || !new RegExp(String.raw`^(?:${NUMBER})\s`).test(match[1]!)) return [line];
   const [, first, second] = match;
-  if (!namesFood(first!) || !namesFood(second!)) return [line];
+  if (!namesDefinition(first!) || !namesDefinition(second!)) return [line];
   const comma = second!.indexOf(",");
   const note = comma === -1 ? "" : second!.slice(comma);
   return [first!.includes(",") || note === "" ? first!.replace(/,$/, "") : `${first}${note}`, second!];
@@ -125,7 +125,7 @@ export function splitCombined(line: string): string[] {
 const EACH = new RegExp(String.raw`^((?:${NUMBER}|an?)\s*${UNIT})\s+each:?\s+(?:of\s+)?(.+?),?\s+(?:and|&)\s+([^,]+)(,.*)?$`, "i");
 
 /**
- * A line that gives several foods one amount each, as a line for each: "1/2
+ * A line that gives several definitions one amount each, as a line for each: "1/2
  * tsp each salt and pepper" is "1/2 tsp salt" and "1/2 tsp pepper". Only a
  * plain list of names, a note after the last said of them all.
  */
@@ -133,9 +133,9 @@ export function splitEach(line: string): string[] {
   const match = EACH.exec(line.trim());
   if (match === null) return [line];
   const [, amount, names, last, note = ""] = match;
-  const foods = [...names!.split(","), last!].map((name) => name.trim());
-  if (foods.some((name) => !/^[\p{L}'’-]+(?: [\p{L}'’-]+){0,3}$/u.test(name) || /\b(?:and|or|plus)\b/i.test(name))) return [line];
-  return foods.map((name) => `${amount} ${name}${note}`);
+  const definitions = [...names!.split(","), last!].map((name) => name.trim());
+  if (definitions.some((name) => !/^[\p{L}'’-]+(?: [\p{L}'’-]+){0,3}$/u.test(name) || /\b(?:and|or|plus)\b/i.test(name))) return [line];
+  return definitions.map((name) => `${amount} ${name}${note}`);
 }
 
 /** The recipe with every ingredient line split and converted, and every step converted. */

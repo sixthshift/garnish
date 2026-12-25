@@ -10,7 +10,7 @@ type Saved = { name: string; slug: string; already: boolean };
 /**
  * A practice recipe made one of the household's: saved
  * as an import nobody reviews is, its lines read against the household's
- * foods and units, then a link to it. One saved before is named, not saved
+ * definitions and units, then a link to it. One saved before is named, not saved
  * twice. Offline it waits, as every write but the shopping list's does.
  */
 export function SavePractice({ slug, index, name }: { slug: string; index: number; name: string }) {

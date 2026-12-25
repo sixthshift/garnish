@@ -66,7 +66,7 @@ export const tickShoppingItem = createServerFn({ method: "POST" })
   .validator(TickShoppingItemInput)
   .handler(async ({ data }) => required(shopping.tick(data.id, data.ticked), "shopping item", data.id));
 
-/** "I have these" in the cupboard card: their foods' check-ins start again and the lines are left out. Returns how many. */
+/** "I have these" in the cupboard card: their definitions' check-ins start again and the lines are left out. Returns how many. */
 export const haveShoppingItems = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(HaveShoppingItemsInput)

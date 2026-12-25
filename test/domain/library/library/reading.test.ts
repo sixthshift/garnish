@@ -77,29 +77,37 @@ describe("the parts", () => {
 });
 
 describe("a practice recipe's lines", () => {
-  test("split into the amount, the food and its preparation", () => {
-    expect(splitIngredient("1.5 kg beef shin, cut into 5 cm pieces")).toEqual({ amount: "1.5 kg", food: "beef shin", preparation: "cut into 5 cm pieces" });
-    expect(splitIngredient("3 cloves garlic, crushed")).toEqual({ amount: "3 cloves", food: "garlic", preparation: "crushed" });
-    expect(splitIngredient("1 brown onion, diced")).toEqual({ amount: "1", food: "brown onion", preparation: "diced" });
-    expect(splitIngredient("salt, to taste")).toEqual({ amount: "", food: "salt", preparation: "to taste" });
-    expect(splitIngredient("2 bay leaves")).toEqual({ amount: "2", food: "bay leaves", preparation: undefined });
+  test("split into the amount, the ingredient and its preparation", () => {
+    expect(splitIngredient("1.5 kg beef shin, cut into 5 cm pieces")).toEqual({
+      amount: "1.5 kg",
+      definition: "beef shin",
+      preparation: "cut into 5 cm pieces",
+    });
+    expect(splitIngredient("3 cloves garlic, crushed")).toEqual({ amount: "3 cloves", definition: "garlic", preparation: "crushed" });
+    expect(splitIngredient("1 brown onion, diced")).toEqual({ amount: "1", definition: "brown onion", preparation: "diced" });
+    expect(splitIngredient("salt, to taste")).toEqual({ amount: "", definition: "salt", preparation: "to taste" });
+    expect(splitIngredient("2 bay leaves")).toEqual({ amount: "2", definition: "bay leaves", preparation: undefined });
   });
 
   test("know the units the parser knows, as the parser reads them", () => {
     // The parser's units the old list lacked, and the amounts it reads that the old pattern did not.
-    expect(splitIngredient("12 slices baguette, about 1.5 cm thick")).toEqual({ amount: "12 slices", food: "baguette", preparation: "about 1.5 cm thick" });
-    expect(splitIngredient("1 piece parmesan rind")).toEqual({ amount: "1 piece", food: "parmesan rind", preparation: undefined });
-    expect(splitIngredient("400 g can chopped tomatoes")).toMatchObject({ amount: "400 g", food: "can chopped tomatoes" });
-    expect(splitIngredient("⅛ tsp dried yeast")).toEqual({ amount: "⅛ tsp", food: "dried yeast", preparation: undefined });
-    expect(splitIngredient("2 cloves of garlic")).toEqual({ amount: "2 cloves", food: "garlic", preparation: undefined });
+    expect(splitIngredient("12 slices baguette, about 1.5 cm thick")).toEqual({
+      amount: "12 slices",
+      definition: "baguette",
+      preparation: "about 1.5 cm thick",
+    });
+    expect(splitIngredient("1 piece parmesan rind")).toEqual({ amount: "1 piece", definition: "parmesan rind", preparation: undefined });
+    expect(splitIngredient("400 g can chopped tomatoes")).toMatchObject({ amount: "400 g", definition: "can chopped tomatoes" });
+    expect(splitIngredient("⅛ tsp dried yeast")).toEqual({ amount: "⅛ tsp", definition: "dried yeast", preparation: undefined });
+    expect(splitIngredient("2 cloves of garlic")).toEqual({ amount: "2 cloves", definition: "garlic", preparation: undefined });
     // The counts the lessons write, and the spice that shares a unit's name.
-    expect(splitIngredient("3 sprigs thyme")).toEqual({ amount: "3 sprigs", food: "thyme", preparation: undefined });
-    expect(splitIngredient("6 cloves")).toEqual({ amount: "6", food: "cloves", preparation: undefined });
+    expect(splitIngredient("3 sprigs thyme")).toEqual({ amount: "3 sprigs", definition: "thyme", preparation: undefined });
+    expect(splitIngredient("6 cloves")).toEqual({ amount: "6", definition: "cloves", preparation: undefined });
   });
 
-  test("every line in the library names its food", () => {
+  test("every line in the library names its ingredient", () => {
     for (const entry of CONTENT)
-      for (const practice of entry.practice ?? []) for (const line of practice.ingredients) expect(splitIngredient(line).food, line).not.toBe("");
+      for (const practice of entry.practice ?? []) for (const line of practice.ingredients) expect(splitIngredient(line).definition, line).not.toBe("");
   });
 });
 

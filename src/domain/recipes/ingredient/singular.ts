@@ -1,15 +1,15 @@
-// A new food's name from the words a line used: the singular, with the line's own plural kept beside it.
+// A new definition's name from the words a line used: the singular, with the line's own plural kept beside it.
 
 /**
- * The name and plural a food made from `text` should have: "green
- * peppercorns" is the food "green peppercorn", plural "green peppercorns".
+ * The name and plural a definition made from `text` should have: "green
+ * peppercorns" is the definition "green peppercorn", plural "green peppercorns".
  * Only the last word changes, and only where English is regular enough to be
  * sure — "-oes", "-ches", "-shes", "-xes" and a plain "-s" after a
  * letter that is not s, u, i or o. Anything doubtful ("berries", "leaves",
  * "hummus", "molasses", "avocados") is kept as written with no plural, as it was before.
  * Pure.
  */
-export function singularFood(text: string): { name: string; pluralName: string | null } {
+export function singularDefinition(text: string): { name: string; pluralName: string | null } {
   const name = text.trim();
   const match = /^(.*?)(\p{L}+)$/u.exec(name);
   if (match === null) return { name, pluralName: null };

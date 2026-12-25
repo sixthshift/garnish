@@ -1,23 +1,23 @@
 import { Button } from "@sixthshift/design-system/button";
 import type { ReactNode } from "react";
-import { listFoods } from "../../../../api/rpc/foods";
+import { listDefinitions } from "../../../../api/rpc/ingredientDefinitions";
 import type { BulkReview } from "../../../../components/ui/bulk/useBulkStage";
 import { addReviewedIngredients, filterUnits, type IngredientReview, placeholders, type RecipeDraft } from "../../draft";
 import { reviewRows, rowCommit } from "../../ingredient";
-import type { FoodRow, Unit } from "../../reference";
+import type { IngredientDefinitionRow, Unit } from "../../reference";
 import { IngredientReviewRow } from "./IngredientReviewRow";
 import { ReadAsYouType } from "./mobile/ReadLine";
 
 /**
  * Confirm a set of reviewed lines: the draft with one row appended per line,
  * shared by the bulk-add sheet and the empty list's inline entry, so both land
- * rows identically — a line whose food was declined lands text-only either
- * way. A food or unit the reviewer approved and the library lacks is a
+ * rows identically — a line whose definition was declined lands text-only either
+ * way. A definition or unit the reviewer approved and the library lacks is a
  * placeholder by name, which the recipe's save creates: a row removed before saving leaves nothing behind.
  */
 export async function confirmReviewedIngredients(rows: readonly IngredientReview[], draft: RecipeDraft, pi: number): Promise<RecipeDraft> {
   const made = placeholders(rows);
-  return addReviewedIngredients(draft, pi, rows.map(rowCommit), made.foods, made.units);
+  return addReviewedIngredients(draft, pi, rows.map(rowCommit), made.definitions, made.units);
 }
 
 /**
@@ -28,16 +28,16 @@ export async function confirmReviewedIngredients(rows: readonly IngredientReview
  */
 export function ingredientReview(args: {
   units: readonly Unit[];
-  foods: readonly FoodRow[];
+  definitions: readonly IngredientDefinitionRow[];
   disabled?: boolean;
   confirm: (rows: IngredientReview[]) => void | Promise<void>;
   /** Show how each line reads under the box as it is typed: a phone's. */
   readAsYouType?: boolean;
 }): BulkReview<IngredientReview> {
-  const { units, foods, disabled, confirm, readAsYouType = false } = args;
+  const { units, definitions, disabled, confirm, readAsYouType = false } = args;
   return {
-    readAs: readAsYouType ? (lines) => <ReadAsYouType lines={lines} units={units} foods={foods} /> : undefined,
-    rows: (lines) => reviewRows(lines, { units, foods }),
+    readAs: readAsYouType ? (lines) => <ReadAsYouType lines={lines} units={units} definitions={definitions} /> : undefined,
+    rows: (lines) => reviewRows(lines, { units, definitions }),
     keyOf: (row) => row.key,
     confirm,
     renderRow: (row, index, onRowChange) => (
@@ -45,7 +45,7 @@ export function ingredientReview(args: {
         row={row}
         label={`Line ${index + 1}`}
         unitMatches={(text) => filterUnits(units, text)}
-        searchFoods={(q) => listFoods({ data: { q } })}
+        searchDefinitions={(q) => listDefinitions({ data: { q } })}
         disabled={disabled}
         onChange={onRowChange}
       />
@@ -86,7 +86,7 @@ export function parseAction(parse: ParseAction, label: string, units: readonly U
           row={parse.review}
           label={`${label} parse`}
           unitMatches={(text) => filterUnits(units, text)}
-          searchFoods={(q) => listFoods({ data: { q } })}
+          searchDefinitions={(q) => listDefinitions({ data: { q } })}
           disabled={busy}
           onChange={parse.onChange}
         />

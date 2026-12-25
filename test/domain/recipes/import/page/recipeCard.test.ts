@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { extractRecipe } from "../../../../../src/domain/recipes/import/extract";
 import { ingredientGroups } from "../../../../../src/domain/recipes/import/page/recipeCard";
 import { placeSteps } from "../../../../../src/domain/recipes/import/placeSteps";
-import type { FoodRow, Unit } from "../../../../../src/domain/recipes/reference";
+import type { IngredientDefinitionRow, Unit } from "../../../../../src/domain/recipes/reference";
 
 type Group = { name?: string; heading?: "h4" | "h5"; items: { amount: string; name: string }[] };
 
@@ -44,7 +44,7 @@ function page(recipe: { ingredients: string[]; instructions: unknown[] }, ...car
 const step = (text: string) => ({ "@type": "HowToStep", text });
 const section = (name: string, ...texts: string[]) => ({ "@type": "HowToSection", name, itemListElement: texts.map(step) });
 
-const food = (id: string, name: string, pluralName: string | null = null): FoodRow => ({
+const definition = (id: string, name: string, pluralName: string | null = null): IngredientDefinitionRow => ({
   id,
   name,
   pluralName,
@@ -69,7 +69,14 @@ const teaspoon: Unit = {
 };
 const vocabulary = {
   units: [teaspoon],
-  foods: [food("1", "smoked paprika"), food("2", "garlic powder"), food("3", "chicken"), food("4", "pasta"), food("5", "cream cheese"), food("6", "rice")],
+  definitions: [
+    definition("1", "smoked paprika"),
+    definition("2", "garlic powder"),
+    definition("3", "chicken"),
+    definition("4", "pasta"),
+    definition("5", "cream cheese"),
+    definition("6", "rice"),
+  ],
 };
 
 // Budget Bytes: named groups, the steps all in one list.
@@ -104,18 +111,18 @@ const budgetBytes = page(
 );
 
 describe("ingredientGroups", () => {
-  test("reads each group's heading and its lines' food names, in order", () => {
+  test("reads each group's heading and its lines' ingredient names, in order", () => {
     expect(ingredientGroups(budgetBytes)).toEqual([
-      { name: "Cajun Seasoning", foods: ["smoked paprika", "garlic powder"] },
-      { name: "Chicken Pasta", foods: ["chicken", "pasta", "cream cheese"] },
+      { name: "Cajun Seasoning", definitions: ["smoked paprika", "garlic powder"] },
+      { name: "Chicken Pasta", definitions: ["chicken", "pasta", "cream cheese"] },
     ]);
   });
 
   test("a first group with no heading is the main body", () => {
     const html = card([{ items: [{ amount: "3", name: "chicken breasts" }] }, { name: "Masala Sauce:", items: [{ amount: "1 tbsp", name: "oil" }] }]);
     expect(ingredientGroups(html)).toEqual([
-      { name: "", foods: ["chicken breasts"] },
-      { name: "Masala Sauce:", foods: ["oil"] },
+      { name: "", definitions: ["chicken breasts"] },
+      { name: "Masala Sauce:", definitions: ["oil"] },
     ]);
   });
 
@@ -182,7 +189,7 @@ describe("extractRecipe with a recipe card", () => {
     expect(placeSteps(found.recipe, vocabulary)).toEqual(found.recipe);
   });
 
-  test("a card that does not agree with the JSON-LD is left out: another count, or another food", () => {
+  test("a card that does not agree with the JSON-LD is left out: another count, or another ingredient", () => {
     const short = page(
       { ingredients: ["2 tsp smoked paprika", "1 lb chicken", "salt"], instructions: [step("Cook.")] },
       card([
@@ -214,7 +221,7 @@ describe("placeSteps", () => {
       ["Cajun Seasoning", ["Combine the ingredients for the Cajun seasoning."]],
       ["Chicken Pasta", ["Brown the chicken in the skillet.", "Add the pasta and simmer for 12 minutes.", "Stir in the cream cheese.", "Serve hot."]],
     ]);
-    // A step naming no food ("Serve hot.") follows the one before it; every step found a home.
+    // A step naming no definition ("Serve hot.") follows the one before it; every step found a home.
   });
 
   test("every line and step is still there: the sort moves, it never adds or drops", () => {

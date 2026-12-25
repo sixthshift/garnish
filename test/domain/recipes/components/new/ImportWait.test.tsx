@@ -45,7 +45,7 @@ describe("previewOf", () => {
 describe("ImportWait", () => {
   test("a page names the reading of the whole recipe only when a model is there to do it", () => {
     expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable />))).toContain("Getting the page Putting it in your format");
-    expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable={false} />))).toContain("Getting the page Matching your foods");
+    expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable={false} />))).toContain("Getting the page Matching your ingredients");
   });
 
   test("a page with no recipe data names the read of it", () => {
@@ -56,7 +56,7 @@ describe("ImportWait", () => {
 
   test("a paste is read whole too; a file, which says what it is itself, is not", () => {
     expect(text(renderToString(<ImportWait progress={progress({ from: "text" })} aiAvailable />))).toContain("Reading your text Putting it in your format");
-    expect(text(renderToString(<ImportWait progress={progress({ from: "file" })} aiAvailable />))).toContain("Reading the file Matching your foods");
+    expect(text(renderToString(<ImportWait progress={progress({ from: "file" })} aiAvailable />))).toContain("Reading the file Matching your ingredients");
   });
 
   test("a paste and a file name their own first step", () => {

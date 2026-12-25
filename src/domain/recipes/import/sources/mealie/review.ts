@@ -1,17 +1,17 @@
-import { type FoodCandidate, parseIngredient, type ReviewRow, reviewRow, type UnitCandidate } from "../../../ingredient";
+import { type DefinitionCandidate, parseIngredient, type ReviewRow, reviewRow, type UnitCandidate } from "../../../ingredient";
 import type { MealieIngredient, MealieRecipe } from "./types";
 
 /** A review row from a row Mealie already structured, matched against the vocabulary by name. Pure. */
-export function reviewRowFromMealie<U extends UnitCandidate, F extends FoodCandidate>(
+export function reviewRowFromMealie<U extends UnitCandidate, F extends DefinitionCandidate>(
   row: MealieIngredient,
   key: string,
-  vocabulary: { units: readonly U[]; foods: readonly F[] }
+  vocabulary: { units: readonly U[]; definitions: readonly F[] }
 ): ReviewRow<U, F> {
   // Nothing structured to carry across: the line is all Mealie had, so it is
   // parsed like any other pasted line.
   if (row.food === "") return reviewRow(parseIngredient(row.originalText, vocabulary), key);
 
-  const food = matchFood(row.food, vocabulary.foods);
+  const definition = matchDefinition(row.food, vocabulary.definitions);
   const unit = row.unit === "" ? null : matchUnit(row.unit, vocabulary.units);
   return {
     key,
@@ -22,17 +22,21 @@ export function reviewRowFromMealie<U extends UnitCandidate, F extends FoodCandi
     fixed: false,
     note: row.note,
     unitText: unit === null ? row.unit : "",
-    foodText: food === null ? row.food : "",
+    definitionText: definition === null ? row.food : "",
     unit: unit === null ? { kind: "none" } : { kind: "existing", row: unit },
-    food: food === null ? { kind: "none" } : { kind: "existing", row: food },
+    definition: definition === null ? { kind: "none" } : { kind: "existing", row: definition },
   };
 }
 
 const same = (a: string | null | undefined, b: string): boolean => (a ?? "").trim().toLowerCase() === b.trim().toLowerCase();
 
-/** The food of that name, by name, plural or alias. Pure. */
-export function matchFood<F extends FoodCandidate>(name: string, foods: readonly F[]): F | null {
-  return foods.find((food) => same(food.name, name) || same(food.pluralName, name) || food.aliases.some((alias) => same(alias, name))) ?? null;
+/** The definition of that name, by name, plural or alias. Pure. */
+export function matchDefinition<F extends DefinitionCandidate>(name: string, definitions: readonly F[]): F | null {
+  return (
+    definitions.find(
+      (definition) => same(definition.name, name) || same(definition.pluralName, name) || definition.aliases.some((alias) => same(alias, name))
+    ) ?? null
+  );
 }
 
 /** The unit of that name, by name, plural or abbreviation. Pure. */
@@ -45,9 +49,9 @@ export function matchUnit<U extends UnitCandidate>(name: string, units: readonly
  * the parts' own lines are in, which is how the draft puts each row back on the
  * part it came from. Pure.
  */
-export function reviewRowsFromMealie<U extends UnitCandidate, F extends FoodCandidate>(
+export function reviewRowsFromMealie<U extends UnitCandidate, F extends DefinitionCandidate>(
   recipe: MealieRecipe,
-  vocabulary: { units: readonly U[]; foods: readonly F[] }
+  vocabulary: { units: readonly U[]; definitions: readonly F[] }
 ): { rows: ReviewRow<U, F>[] } {
   const rows: ReviewRow<U, F>[] = [];
   for (const part of recipe.parts) {

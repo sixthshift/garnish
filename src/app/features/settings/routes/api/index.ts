@@ -1,6 +1,6 @@
 import { backupZipRoute, restoreRoute } from "./backup";
-import { getFoodImageRoute, uploadFoodImageRoute } from "./foodImages";
+import { getDefinitionImageRoute, uploadDefinitionImageRoute } from "./definitionImages";
 import { importLibraryRoute } from "./importLibrary";
 
-/** Settings' server routes, Settings › Backup's (a whole library brought in, the backup taken, and a restore) and a food's picture. Server only. */
-export const settingsApiRoutes = [importLibraryRoute, backupZipRoute, restoreRoute, getFoodImageRoute, uploadFoodImageRoute] as const;
+/** Settings' server routes, Settings › Backup's (a whole library brought in, the backup taken, and a restore) and a definition's picture. Server only. */
+export const settingsApiRoutes = [importLibraryRoute, backupZipRoute, restoreRoute, getDefinitionImageRoute, uploadDefinitionImageRoute] as const;

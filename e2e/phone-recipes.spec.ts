@@ -47,7 +47,7 @@ test("the library: search at the foot, collections as chips, the order and a cou
 
 test("the recipe page: two tabs held at the top, and Start cooking, the list and the plan under the thumb", async ({ page, open }) => {
   const name = unique("Phone Dal");
-  // Foods no other spec plans: it goes on this week, and plan.spec's list would merge its lines.
+  // Definitions no other spec plans: it goes on this week, and plan.spec's list would merge its lines.
   await createRecipe(page, open, { name, servings: 4, ingredients: ["200 g mung beans", "1 shallot"], steps: ["Rinse the beans.", "Simmer until soft."] });
 
   // Ingredients first; the method's tab names how many steps.

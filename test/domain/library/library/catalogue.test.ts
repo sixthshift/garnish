@@ -1,5 +1,5 @@
 // The library's catalogue over a few entries of its own: lookup, the family
-// tree, the shelves, search, the seasons and the names matched to foods.
+// tree, the shelves, search, the seasons and the names matched to definitions.
 import { describe, expect, test } from "vitest";
 import { catalogue, type Entry, foldName } from "../../../../src/domain/library/library";
 
@@ -60,7 +60,7 @@ describe("catalogue", () => {
     expect(lib.inSeason(7)).toEqual([]);
   });
 
-  test("a family's food names hold its members', folded; a technique has none", () => {
+  test("a family's ingredient names hold its members', folded; a technique has none", () => {
     expect(lib.foodNames("beef")).toEqual(["beef", "shin", "gravy beef", "osso buco"]);
     expect(lib.foodNames("beef-shin")).toEqual(["shin", "gravy beef", "osso buco"]);
     expect(lib.foodNames("braising")).toEqual([]);

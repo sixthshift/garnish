@@ -137,9 +137,9 @@ describe("a step of a draft in the form", () => {
   });
 
   test("is named to the ingredient matcher by its print", () => {
-    const food = { id: SALT, name: "onion", pluralName: "onions" };
+    const definition = { id: SALT, name: "onion", pluralName: "onions" };
     const draft = of({ ...formed, ingredientIds: [] });
-    draft.parts[0]!.ingredients = [{ id: ONION, food }];
+    draft.parts[0]!.ingredients = [{ id: ONION, definition }];
     expect(suggestPartLinks(draft, 0)).toMatchObject({ filled: 1, draft: { parts: [{ steps: [{ ingredientIds: [ONION] }] }] } });
   });
 });

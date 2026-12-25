@@ -65,7 +65,7 @@ useTempDataDir();                                   // a fresh migrated database
 const recipe = await callServerFn(createRecipe, draft);
 ```
 
-`useTempDataDir({ starterFoods: true })` gives the database a real first start makes, starter foods and aisles included; without it a test sees only what it creates, on a copy of a database migrated once per worker. Both live in `test/helpers/server.ts`, which explains why `callServerFn` is needed (vitest has no server-function manifest).
+`useTempDataDir({ starterDefinitions: true })` gives the database a real first start makes, starter ingredients and aisles included; without it a test sees only what it creates, on a copy of a database migrated once per worker. Both live in `test/helpers/server.ts`, which explains why `callServerFn` is needed (vitest has no server-function manifest).
 
 Server routes are called through their handlers, `handlersOf(route).POST(...)` (`test/helpers/routes.tsx`), or the Request→Response handler in `src/server/api/` directly.
 
@@ -93,7 +93,7 @@ The connector is tested in vitest alone, from the pure pieces up to a client con
 | `test/server/mcp/oauth/server.test.ts` | Each OAuth rule alone, over a fake clock and a fake document fetch: a code once, in two minutes, with its own verifier; refresh rotation and theft; wrong codes and their limit; Deny; unregistered redirects; resource binding; metadata clients. |
 | `test/server/mcp/oauth/pieces.test.ts` | The pure functions: origins, PKCE, reading a pairing code, matching a redirect. |
 | `test/server/mcp/endpoint.test.ts` | The tools over a real migrated database, with a key handed over directly instead of earned: scopes hide tools; create, find, change, shop for and delete; a bad write refused. |
-| `test/server/mcp/recipeDocument.test.ts` | The recipe a model writes: lines parsed, new foods, named foods, unchanged rows kept whole, facets merged by layer. |
+| `test/server/mcp/recipeDocument.test.ts` | The recipe a model writes: lines parsed, new ingredients, named ingredients, unchanged rows kept whole, facets merged by layer. |
 | `test/db/mcp.test.ts` | The repository: cascades, a refresh token spent once, the pairing-code race, sweeping. |
 
 ## E2E

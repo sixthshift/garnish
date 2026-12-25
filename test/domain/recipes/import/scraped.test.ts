@@ -118,7 +118,7 @@ describe("parseYield", () => {
     ["Yields: 6", { servings: 6, yieldText: "" }],
     ["approximately 8 slices", { servings: 8, yieldText: "slices" }],
   ])("a leading verb is stripped: %s", (value, expected) => {
-    // Found against BBC Good Food, which writes "Makes 20".
+    // Found against BBC undefined, which writes "Makes 20".
     expect(parseYield(value)).toEqual(expected);
   });
 
@@ -338,7 +338,7 @@ describe("scrapedFromSchema", () => {
   });
 
   test("a page with only totalTime keeps it as the cook time rather than losing it", () => {
-    // Found against BBC Good Food, which emits totalTime and neither of the others.
+    // Found against BBC undefined, which emits totalTime and neither of the others.
     const total = scrapedFromSchema({ "@type": "Recipe", name: "x", totalTime: "PT35M" });
     expect(total.cookMinutes).toBe(35);
     expect(total.prepMinutes).toBeNull();

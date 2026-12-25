@@ -18,9 +18,9 @@ Paste all three lines into the box under **Ingredients** and press **Add**.
 1 clove garlic
 ```
 
-Look at the first line before you press **Confirm**. Garnish has split it into an amount (`250`), a unit (`gram`) and a food. In a fresh collection, you may see **button mushroom**. That’s the name Garnish matched to “mushrooms” in its list of foods.
+Look at the first line before you press **Confirm**. Garnish has split it into an amount (`250`), a unit (`gram`) and an ingredient. In a fresh collection, you may see **button mushroom**. That’s the name Garnish matched to “mushrooms” in its list of ingredients.
 
-If it picked the wrong food, use the food field to choose another. **Leave as text** keeps the line as you wrote it, but Garnish can’t scale a quantity it only knows as text. For this recipe, keep the amounts and units on all three lines, then press **Confirm**.
+If it picked the wrong ingredient, use the **Ingredient** field to choose another. **Leave as text** keeps the line as you wrote it, but Garnish can’t scale a quantity it only knows as text. For this recipe, keep the amounts and units on all three lines, then press **Confirm**.
 
 ## Add the method
 

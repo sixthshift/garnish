@@ -76,6 +76,6 @@ test("the preview is the draft as a saved recipe, with defaults filled and ids g
   const recipe = previewRecipe({ ...draft(), name: "", parts: [{ name: "", ingredients: [{ originalText: "salt" }], steps: [{ text: "Stir." }] }] });
   expect(recipe.name).toBe("");
   expect(recipe.parts[0]!.id).toBe("part-0");
-  expect(recipe.parts[0]!.ingredients[0]).toMatchObject({ id: "ingredient-0-0", quantity: null, food: null, note: "", fixed: false, alternatives: [] });
+  expect(recipe.parts[0]!.ingredients[0]).toMatchObject({ id: "ingredient-0-0", quantity: null, definition: null, note: "", fixed: false, alternatives: [] });
   expect(recipe.parts[0]!.steps[0]).toMatchObject({ id: "step-0-0", title: "", text: "Stir.", ingredientIds: [], image: null });
 });

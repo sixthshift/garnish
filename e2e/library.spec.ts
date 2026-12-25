@@ -1,6 +1,6 @@
 // The library on a phone: reached from the tab bar,
 // searched, a family's cut map pressed through to a cut, and the household's
-// recipes made with it found through its foods.
+// recipes made with it found through its definitions.
 import { createRecipe, expect, test, unique } from "./fixtures";
 
 test("the library is a place on the tab bar: search, a cut map to press, and the recipes made with the cut", async ({ page, open }) => {

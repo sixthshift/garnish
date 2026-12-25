@@ -35,7 +35,7 @@ const ids = {
   missing: "99999999-9999-4999-8999-999999999999",
 };
 
-const food = (id: string, name: string) => ({ id, name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null });
+const definition = (id: string, name: string) => ({ id, name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null });
 const weeknight = { id: ids.weeknight, name: "Weeknight", slug: "weeknight" };
 
 /** Two servings: 200 g flour scales, one bay leaf is fixed, salt has no amount. */
@@ -50,8 +50,8 @@ function doc(overrides: Partial<RecipeInput> = {}): RecipeInput {
       {
         name: "",
         ingredients: [
-          { quantity: 200, food: food(ids.flour, "flour"), fixed: false },
-          { quantity: 1, food: food(ids.bayLeaf, "bay leaf"), fixed: true },
+          { quantity: 200, definition: definition(ids.flour, "flour"), fixed: false },
+          { quantity: 1, definition: definition(ids.bayLeaf, "bay leaf"), fixed: true },
           { quantity: null, note: "salt to taste" },
         ],
         steps: [{ text: "Mix." }, { text: "Cook." }],
@@ -73,7 +73,7 @@ test("createRecipe stores the document and returns it with slug, ids and timesta
   expect(created.slug).toBe("flatbread");
   expect(created.recipeServings).toBe(2);
   expect(created.parts[0]!.ingredients.map((i) => i.quantity)).toEqual([200, 1, null]);
-  expect(created.parts[0]!.ingredients[0]!.food?.name).toBe("flour");
+  expect(created.parts[0]!.ingredients[0]!.definition?.name).toBe("flour");
   expect(created.parts[0]!.steps.map((s) => s.text)).toEqual(["Mix.", "Cook."]);
   expect(created.tags.map((t) => t.slug)).toEqual(["weeknight"]);
 });
@@ -101,23 +101,23 @@ test("listRecipes returns summaries newest first and filters by name and tag", a
   expect((await callServerFn(listRecipes, { q: "   ", tag: " weeknight ", tags: ["weeknight"] })).map((r) => r.slug)).toEqual(["flatbread"]);
 });
 
-test("listRecipes filters by tags[] with match, foods[] and favourite", async () => {
+test("listRecipes filters by tags[] with match, ingredients[] and favourite", async () => {
   const flat = await callServerFn(createRecipe, doc({ name: "Flatbread", favourite: true }));
-  // A distinct food (doc()'s default ingredients would otherwise resolve to the same "flour" row by name).
+  // A distinct definition (doc()'s default ingredients would otherwise resolve to the same "flour" row by name).
   await callServerFn(
     createRecipe,
     doc({
       name: "Pancakes",
       tags: [],
-      parts: [{ name: "", ingredients: [{ quantity: 2, food: food(ids.missing, "maple syrup") }], steps: [{ text: "Stack." }] }],
+      parts: [{ name: "", ingredients: [{ quantity: 2, definition: definition(ids.missing, "maple syrup") }], steps: [{ text: "Stack." }] }],
     })
   );
 
   expect((await callServerFn(listRecipes, { tags: ["weeknight"] })).map((r) => r.slug)).toEqual(["flatbread"]);
   expect((await callServerFn(listRecipes, { tags: ["weeknight"], match: "all" })).map((r) => r.slug)).toEqual(["flatbread"]);
-  expect((await callServerFn(listRecipes, { foods: [flat.parts[0]!.ingredients[0]!.food!.id] })).map((r) => r.slug)).toEqual(["flatbread"]);
+  expect((await callServerFn(listRecipes, { definitions: [flat.parts[0]!.ingredients[0]!.definition!.id] })).map((r) => r.slug)).toEqual(["flatbread"]);
   expect((await callServerFn(listRecipes, { favourite: true })).map((r) => r.slug)).toEqual(["flatbread"]);
-  await expect(callServerFn(listRecipes, { foods: ["not-a-uuid"] })).rejects.toThrow(/uuid/i);
+  await expect(callServerFn(listRecipes, { definitions: ["not-a-uuid"] })).rejects.toThrow(/uuid/i);
 });
 
 test("listRecipes sorts and shuffles per sort/dir/seed (M12.4)", async () => {
@@ -167,7 +167,11 @@ test("updateRecipe replaces the document, keeps the id, and maps an unknown id t
   const created = await callServerFn(createRecipe, doc());
   const updated = await callServerFn(updateRecipe, {
     id: created.id,
-    doc: doc({ name: "Garlic Flatbread", recipeServings: 3, parts: [{ name: "Dough", ingredients: [{ quantity: 300, food: food(ids.flour, "flour") }] }] }),
+    doc: doc({
+      name: "Garlic Flatbread",
+      recipeServings: 3,
+      parts: [{ name: "Dough", ingredients: [{ quantity: 300, definition: definition(ids.flour, "flour") }] }],
+    }),
   });
   expect(updated.id).toBe(created.id);
   expect(updated.slug).toBe("garlic-flatbread");
@@ -287,7 +291,7 @@ describe("recipeByName (M34.3)", () => {
   });
 });
 
-test("subRecipesOf returns the slug and yield of each recipe this one's foods are made by, by name", async () => {
+test("subRecipesOf returns the slug and yield of each recipe this one's ingredients are made by, by name", async () => {
   const gram = unitRepo.findOrCreate("gram");
   const pastry = await callServerFn(createRecipe, {
     name: "Sweet pastry",
@@ -303,10 +307,10 @@ test("subRecipesOf returns the slug and yield of each recipe this one's foods ar
       {
         name: "",
         ingredients: [
-          { quantity: 1, food: { ...food(crypto.randomUUID(), "Sweet pastry"), recipeId: pastry.id } },
-          { quantity: 1, food: { ...food(crypto.randomUUID(), "Hollandaise"), recipeId: sauce.id } },
-          { quantity: 1, food: { ...food(crypto.randomUUID(), "Hollandaise again"), recipeId: sauce.id } },
-          { quantity: 1, food: food(crypto.randomUUID(), "Salt") },
+          { quantity: 1, definition: { ...definition(crypto.randomUUID(), "Sweet pastry"), recipeId: pastry.id } },
+          { quantity: 1, definition: { ...definition(crypto.randomUUID(), "Hollandaise"), recipeId: sauce.id } },
+          { quantity: 1, definition: { ...definition(crypto.randomUUID(), "Hollandaise again"), recipeId: sauce.id } },
+          { quantity: 1, definition: definition(crypto.randomUUID(), "Salt") },
         ],
       },
     ],

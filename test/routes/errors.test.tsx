@@ -29,7 +29,7 @@ vi.mock("../../src/api/rpc/recipes", failing);
 vi.mock("../../src/api/rpc/units", failing);
 vi.mock("../../src/api/rpc/tags", failing);
 vi.mock("../../src/api/rpc/aisles", failing);
-vi.mock("../../src/api/rpc/foods", failing);
+vi.mock("../../src/api/rpc/ingredientDefinitions", failing);
 
 beforeEach(() => {
   failure.error = new TypeError("fetch failed");

@@ -20,7 +20,7 @@ import {
   settleRows,
   standingLines,
 } from "../../domain/recipes/import";
-import { type FoodCandidate, type ReviewRow, reviewRows, type UnitCandidate } from "../../domain/recipes/ingredient";
+import { type DefinitionCandidate, type ReviewRow, reviewRows, type UnitCandidate } from "../../domain/recipes/ingredient";
 import { readJsonAnswer } from "../../lib/ai";
 import { AiError } from "./client";
 import {
@@ -34,7 +34,7 @@ import {
 } from "./restylePrompt";
 
 /** The household's own lists, which an answer chooses from. */
-export type Household<U extends UnitCandidate, F extends FoodCandidate> = { units: readonly U[]; foods: readonly F[]; tags: readonly string[] };
+export type Household<U extends UnitCandidate, F extends DefinitionCandidate> = { units: readonly U[]; definitions: readonly F[]; tags: readonly string[] };
 
 const line = LINE_JSON_SCHEMA;
 
@@ -106,17 +106,21 @@ function rules({ tags }: Pick<Household<never, never>, "tags">): string[] {
   ];
 }
 
-function householdLines({ units, foods }: Pick<Household<UnitCandidate, FoodCandidate>, "units" | "foods">): string[] {
-  return [`THE HOUSEHOLD'S UNITS: ${units.map((unit) => unit.name).join(", ")}`, "", `THE HOUSEHOLD'S FOODS: ${foods.map((food) => food.name).join(", ")}`];
+function householdLines({ units, definitions }: Pick<Household<UnitCandidate, DefinitionCandidate>, "units" | "definitions">): string[] {
+  return [
+    `THE HOUSEHOLD'S UNITS: ${units.map((unit) => unit.name).join(", ")}`,
+    "",
+    `THE HOUSEHOLD'S FOODS: ${definitions.map((definition) => definition.name).join(", ")}`,
+  ];
 }
 
 /** Whether the question fits what one request may carry (`MAX_AI_TEXT`): the recipe and the household's lists together. Pure. */
-export function interpretFits(recipe: ScrapedRecipe, household: Household<UnitCandidate, FoodCandidate>): boolean {
+export function interpretFits(recipe: ScrapedRecipe, household: Household<UnitCandidate, DefinitionCandidate>): boolean {
   return [...authorLines(recipe), ...householdLines(household), ...household.tags].join("\n").length <= MAX_AI_TEXT;
 }
 
 /** What the model is asked: the whole recipe in, the whole recipe out. The household's lists and the recipe come last, so that everything before them is the same every time. Pure. */
-export function interpretPrompt(recipe: ScrapedRecipe, household: Household<UnitCandidate, FoodCandidate>): string {
+export function interpretPrompt(recipe: ScrapedRecipe, household: Household<UnitCandidate, DefinitionCandidate>): string {
   return [
     "Below is one recipe as its author wrote it. Read all of it, then sort all of it into the household's format described here, and answer with JSON matching the schema. A cook following the answer must get the author's result: the same food in the same amounts, the same stages in the same order, the same cues, waits and warnings.",
     FIXED_RESTYLE_LINE,
@@ -134,7 +138,7 @@ export function interpretPrompt(recipe: ScrapedRecipe, household: Household<Unit
 /** The same question asked again over an answer a fresh reader found something wrong in. Pure. */
 export function amendPrompt(
   recipe: ScrapedRecipe,
-  household: Household<UnitCandidate, FoodCandidate>,
+  household: Household<UnitCandidate, DefinitionCandidate>,
   { answer, problems }: { answer: InterpretAnswer; problems: readonly string[] }
 ): string {
   return [
@@ -181,18 +185,18 @@ export type ReadRows<U, F> = {
  * each ingredient by the number the answer gave it, which here becomes its
  * row; one said to be in two places is in the first. Pure.
  */
-export function rowsOf<U extends UnitCandidate, F extends FoodCandidate>(
+export function rowsOf<U extends UnitCandidate, F extends DefinitionCandidate>(
   { ingredients, dish, ...form }: InterpretAnswer,
   recipe: ScrapedRecipe,
-  { units, foods, tags }: Household<U, F>
+  { units, definitions, tags }: Household<U, F>
 ): ReadRows<U, F> {
   const lines = ingredientLines(recipe);
-  const ruled = reviewRows(lines, { units, foods });
-  const bare = reviewRows<U, F>(lines, { units, foods: [] });
+  const ruled = reviewRows(lines, { units, definitions });
+  const bare = reviewRows<U, F>(lines, { units, definitions: [] });
   const asked = ruled.map(({ originalText }, i) => ({ line: i, text: originalText }));
   // A measure named by number in a line's note is the author's figure again: the line keeps the author's words.
   const inWords = ingredients.map((entry) => ({ ...entry, note: withMeasures(entry.note, form.measures, undefined, asGiven) }));
-  const { rows, changed, from } = settleRows(ruled, bare, standingLines(inWords, asked, { units, foods }));
+  const { rows, changed, from } = settleRows(ruled, bare, standingLines(inWords, asked, { units, definitions }));
 
   const rowOf = new Map<number, number>();
   // A line's own number is its first row, whether or not its entry stood.

@@ -35,8 +35,8 @@ const ids = {
 function seedRecipe() {
   db.run("INSERT INTO aisle (id, name, position) VALUES (?, ?, ?)", [ids.produce, "Dairy", 0]);
   db.run("INSERT INTO unit (id, name, abbreviation, use_abbreviation) VALUES (?, ?, ?, ?)", [ids.g, "gram", "g", 1]);
-  db.run("INSERT INTO food (id, name, aisle_id) VALUES (?, ?, ?)", [ids.butter, "butter", ids.produce]);
-  db.run("INSERT INTO food (id, name, plural_name) VALUES (?, ?, ?)", [ids.spaghetti, "spaghetti", "spaghetti"]);
+  db.run("INSERT INTO ingredient_definition (id, name, aisle_id) VALUES (?, ?, ?)", [ids.butter, "butter", ids.produce]);
+  db.run("INSERT INTO ingredient_definition (id, name, plural_name) VALUES (?, ?, ?)", [ids.spaghetti, "spaghetti", "spaghetti"]);
   db.run("INSERT INTO tag (id, name, slug) VALUES (?, ?, ?)", [ids.tag, "Weeknight", "weeknight"]);
 
   db.run(
@@ -50,7 +50,7 @@ function seedRecipe() {
   db.run("INSERT INTO part (id, recipe_id, position, name) VALUES (?, ?, ?, ?)", [ids.sauce, ids.recipe, 1, "Sauce"]);
   db.run("INSERT INTO part (id, recipe_id, position, name) VALUES (?, ?, ?, ?)", [ids.pasta, ids.recipe, 0, "Pasta"]);
 
-  db.run("INSERT INTO ingredient (id, part_id, position, quantity, unit_id, food_id, note, original_text, fixed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+  db.run("INSERT INTO ingredient (id, part_id, position, quantity, unit_id, definition_id, note, original_text, fixed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
     "ing-pasta-1",
     ids.pasta,
     1,
@@ -61,7 +61,7 @@ function seedRecipe() {
     "salt, to taste",
     0,
   ]);
-  db.run("INSERT INTO ingredient (id, part_id, position, quantity, unit_id, food_id, note, original_text, fixed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+  db.run("INSERT INTO ingredient (id, part_id, position, quantity, unit_id, definition_id, note, original_text, fixed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
     "ing-pasta-0",
     ids.pasta,
     0,
@@ -72,7 +72,7 @@ function seedRecipe() {
     "200 g spaghetti",
     0,
   ]);
-  db.run("INSERT INTO ingredient (id, part_id, position, quantity, unit_id, food_id, note, original_text, fixed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+  db.run("INSERT INTO ingredient (id, part_id, position, quantity, unit_id, definition_id, note, original_text, fixed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", [
     "ing-sauce-0",
     ids.sauce,
     0,
@@ -98,12 +98,12 @@ test("the migrations create every table in reference/data-model.md", () => {
     "alternative",
     "alternative_item",
     "cook_session",
+    "definition_conversion",
+    "definition_library",
+    "definition_pack",
     "diagnostic_event",
-    "food",
-    "food_conversion",
-    "food_library",
-    "food_pack",
     "ingredient",
+    "ingredient_definition",
     "mcp_pairing",
     "meal_plan_entry",
     "migration",
@@ -167,15 +167,15 @@ test("a recipe with two parts reads back in position order", () => {
   const ingredients = (partId: string) =>
     db
       .query<Record<string, unknown>, [string]>(
-        "SELECT position, quantity, unit_id, food_id, note, original_text, fixed FROM ingredient WHERE part_id = ? ORDER BY position"
+        "SELECT position, quantity, unit_id, definition_id, note, original_text, fixed FROM ingredient WHERE part_id = ? ORDER BY position"
       )
       .all(partId);
   expect(ingredients(ids.pasta)).toEqual([
-    { position: 0, quantity: 200, unit_id: ids.g, food_id: ids.spaghetti, note: "", original_text: "200 g spaghetti", fixed: 0 },
-    { position: 1, quantity: null, unit_id: null, food_id: null, note: "", original_text: "salt, to taste", fixed: 0 },
+    { position: 0, quantity: 200, unit_id: ids.g, definition_id: ids.spaghetti, note: "", original_text: "200 g spaghetti", fixed: 0 },
+    { position: 1, quantity: null, unit_id: null, definition_id: null, note: "", original_text: "salt, to taste", fixed: 0 },
   ]);
   expect(ingredients(ids.sauce)).toEqual([
-    { position: 0, quantity: 50, unit_id: ids.g, food_id: ids.butter, note: "cold", original_text: "50 g cold butter", fixed: 1 },
+    { position: 0, quantity: 50, unit_id: ids.g, definition_id: ids.butter, note: "cold", original_text: "50 g cold butter", fixed: 1 },
   ]);
 
   const steps = db
@@ -201,7 +201,7 @@ test("a recipe with two parts reads back in position order", () => {
 
 test("deleting a recipe cascades to its parts, ingredients, steps, notes and tags, not to references", () => {
   seedRecipe();
-  db.run("UPDATE food SET recipe_id = ? WHERE id = ?", [ids.recipe, ids.butter]);
+  db.run("UPDATE ingredient_definition SET recipe_id = ? WHERE id = ?", [ids.recipe, ids.butter]);
 
   db.run("DELETE FROM recipe WHERE id = ?", [ids.recipe]);
 
@@ -214,9 +214,9 @@ test("deleting a recipe cascades to its parts, ingredients, steps, notes and tag
 
   expect(count("tag")).toBe(1);
   expect(count("unit")).toBe(1);
-  expect(count("food")).toBe(2);
+  expect(count("ingredient_definition")).toBe(2);
   expect(count("aisle")).toBe(1);
-  expect(db.query<{ recipe_id: string | null }, [string]>("SELECT recipe_id FROM food WHERE id = ?").get(ids.butter)?.recipe_id).toBeNull();
+  expect(db.query<{ recipe_id: string | null }, [string]>("SELECT recipe_id FROM ingredient_definition WHERE id = ?").get(ids.butter)?.recipe_id).toBeNull();
 });
 
 test("deleting a part cascades to its ingredients and its steps", () => {
@@ -229,23 +229,23 @@ test("deleting a part cascades to its ingredients and its steps", () => {
   expect(count("step")).toBe(2);
 });
 
-test("deleting a food, unit or aisle sets references null", () => {
+test("deleting an ingredient, unit or aisle sets references null", () => {
   seedRecipe();
 
-  db.run("DELETE FROM food WHERE id = ?", [ids.butter]);
+  db.run("DELETE FROM ingredient_definition WHERE id = ?", [ids.butter]);
   db.run("DELETE FROM unit WHERE id = ?", [ids.g]);
   db.run("DELETE FROM aisle WHERE id = ?", [ids.produce]);
 
   const sauce = db
-    .query<{ quantity: number; unit_id: string | null; food_id: string | null; original_text: string }, [string]>(
-      "SELECT quantity, unit_id, food_id, original_text FROM ingredient WHERE id = ?"
+    .query<{ quantity: number; unit_id: string | null; definition_id: string | null; original_text: string }, [string]>(
+      "SELECT quantity, unit_id, definition_id, original_text FROM ingredient WHERE id = ?"
     )
     .get("ing-sauce-0");
-  expect(sauce).toEqual({ quantity: 50, unit_id: null, food_id: null, original_text: "50 g cold butter" });
+  expect(sauce).toEqual({ quantity: 50, unit_id: null, definition_id: null, original_text: "50 g cold butter" });
   expect(db.query<{ yield_unit_id: string | null }, [string]>("SELECT yield_unit_id FROM recipe WHERE id = ?").get(ids.recipe)?.yield_unit_id).toBeNull();
   expect(
     db
-      .query<{ aisle_id: string | null }, []>("SELECT aisle_id FROM food")
+      .query<{ aisle_id: string | null }, []>("SELECT aisle_id FROM ingredient_definition")
       .all()
       .every((f) => f.aisle_id === null)
   ).toBe(true);
@@ -258,11 +258,11 @@ test("deleting a tag removes its recipe links only", () => {
   expect(count("recipe")).toBe(1);
 });
 
-test("constraints: unique slug, case-insensitive food/unit/tag/aisle names, boolean flags, required parents", () => {
+test("constraints: unique slug, case-insensitive ingredient/unit/tag/aisle names, boolean flags, required parents", () => {
   seedRecipe();
 
   expect(() => db.run("INSERT INTO recipe (id, slug, name) VALUES ('r2', 'butter-pasta', 'Dup')")).toThrow(/UNIQUE/);
-  expect(() => db.run("INSERT INTO food (id, name) VALUES ('f3', 'Butter')")).toThrow(/UNIQUE/);
+  expect(() => db.run("INSERT INTO ingredient_definition (id, name) VALUES ('f3', 'Butter')")).toThrow(/UNIQUE/);
   expect(() => db.run("INSERT INTO unit (id, name) VALUES ('u2', 'GRAM')")).toThrow(/UNIQUE/);
   expect(() => db.run("INSERT INTO tag (id, name, slug) VALUES ('t2', 'weeknight', 'other')")).toThrow(/UNIQUE/);
   expect(() => db.run("INSERT INTO aisle (id, name) VALUES ('a2', 'dairy')")).toThrow(/UNIQUE/);
@@ -273,7 +273,7 @@ test("constraints: unique slug, case-insensitive food/unit/tag/aisle names, bool
 
   expect(() => db.run("INSERT INTO part (id, recipe_id, position) VALUES ('c4', 'missing', 0)")).toThrow(/FOREIGN KEY/);
   expect(() => db.run("INSERT INTO ingredient (id, part_id, position) VALUES ('i4', 'missing', 0)")).toThrow(/FOREIGN KEY/);
-  expect(() => db.run(`INSERT INTO ingredient (id, part_id, position, food_id) VALUES ('i5', '${ids.pasta}', 5, 'missing')`)).toThrow(/FOREIGN KEY/);
+  expect(() => db.run(`INSERT INTO ingredient (id, part_id, position, definition_id) VALUES ('i5', '${ids.pasta}', 5, 'missing')`)).toThrow(/FOREIGN KEY/);
   expect(() => db.run(`INSERT INTO part (id, recipe_id, position) VALUES ('c5', NULL, 0)`)).toThrow(/NOT NULL/);
 });
 
@@ -281,7 +281,7 @@ test("defaults: description, note, original_text, aliases and flags", () => {
   db.run("INSERT INTO recipe (id, slug, name) VALUES ('r', 'r', 'R')");
   db.run("INSERT INTO part (id, recipe_id, position) VALUES ('c', 'r', 0)");
   db.run("INSERT INTO ingredient (id, part_id, position) VALUES ('i', 'c', 0)");
-  db.run("INSERT INTO food (id, name) VALUES ('f', 'water')");
+  db.run("INSERT INTO ingredient_definition (id, name) VALUES ('f', 'water')");
   db.run("INSERT INTO unit (id, name) VALUES ('u', 'cup')");
 
   expect(db.query<Record<string, unknown>, []>("SELECT description, servings, yield_quantity, yield_text FROM recipe").get()).toEqual({
@@ -291,15 +291,17 @@ test("defaults: description, note, original_text, aliases and flags", () => {
     yield_text: "",
   });
   expect(db.query<{ name: string }, []>("SELECT name FROM part").get()?.name).toBe("");
-  expect(db.query<Record<string, unknown>, []>("SELECT quantity, unit_id, food_id, note, original_text, fixed FROM ingredient").get()).toEqual({
+  expect(db.query<Record<string, unknown>, []>("SELECT quantity, unit_id, definition_id, note, original_text, fixed FROM ingredient").get()).toEqual({
     quantity: null,
     unit_id: null,
-    food_id: null,
+    definition_id: null,
     note: "",
     original_text: "",
     fixed: 0,
   });
-  expect(db.query<Record<string, unknown>, []>("SELECT plural_name, aliases, aisle_id, recipe_id, check_in, last_got_at FROM food").get()).toEqual({
+  expect(
+    db.query<Record<string, unknown>, []>("SELECT plural_name, aliases, aisle_id, recipe_id, check_in, last_got_at FROM ingredient_definition").get()
+  ).toEqual({
     plural_name: null,
     aliases: "[]",
     aisle_id: null,
@@ -352,12 +354,12 @@ test("deleting a recipe cascades to its timeline events", () => {
 
 // --- 006_conversions --------------------------------------------------------
 
-test("food_conversion keeps one row per food and pair of units, and refuses the degenerate ones", () => {
+test("ingredient_conversion keeps one row per ingredient and pair of units, and refuses the degenerate ones", () => {
   seedRecipe();
   const ml = "ffffffff-ffff-4fff-8fff-ffffffffffff";
   db.run("INSERT INTO unit (id, name, abbreviation) VALUES (?, ?, ?)", [ml, "millilitre", "ml"]);
 
-  db.run("INSERT INTO food_conversion (id, food_id, unit_id, quantity, to_unit_id, to_quantity) VALUES (?, ?, ?, ?, ?, ?)", [
+  db.run("INSERT INTO definition_conversion (id, definition_id, unit_id, quantity, to_unit_id, to_quantity) VALUES (?, ?, ?, ?, ?, ?)", [
     "fc-1",
     ids.butter,
     ml,
@@ -365,18 +367,18 @@ test("food_conversion keeps one row per food and pair of units, and refuses the 
     ids.g,
     0.911,
   ]);
-  expect(db.query<Record<string, unknown>, []>("SELECT * FROM food_conversion").get()).toEqual({
+  expect(db.query<Record<string, unknown>, []>("SELECT * FROM definition_conversion").get()).toEqual({
     id: "fc-1",
-    food_id: ids.butter,
+    definition_id: ids.butter,
     unit_id: ml,
     quantity: 1,
     to_unit_id: ids.g,
     to_quantity: 0.911,
   });
 
-  // Same food, same pair, again.
+  // Same definition, same pair, again.
   expect(() =>
-    db.run("INSERT INTO food_conversion (id, food_id, unit_id, quantity, to_unit_id, to_quantity) VALUES (?, ?, ?, ?, ?, ?)", [
+    db.run("INSERT INTO definition_conversion (id, definition_id, unit_id, quantity, to_unit_id, to_quantity) VALUES (?, ?, ?, ?, ?, ?)", [
       "fc-2",
       ids.butter,
       ml,
@@ -386,8 +388,8 @@ test("food_conversion keeps one row per food and pair of units, and refuses the 
     ])
   ).toThrow(/UNIQUE/);
 
-  // The same pair for another food is a different row.
-  db.run("INSERT INTO food_conversion (id, food_id, unit_id, quantity, to_unit_id, to_quantity) VALUES (?, ?, ?, ?, ?, ?)", [
+  // The same pair for another definition is a different row.
+  db.run("INSERT INTO definition_conversion (id, definition_id, unit_id, quantity, to_unit_id, to_quantity) VALUES (?, ?, ?, ?, ?, ?)", [
     "fc-3",
     ids.spaghetti,
     ml,
@@ -395,31 +397,39 @@ test("food_conversion keeps one row per food and pair of units, and refuses the 
     ids.g,
     0.6,
   ]);
-  expect(count("food_conversion")).toBe(2);
+  expect(count("definition_conversion")).toBe(2);
 
   expect(() =>
     db.run(
-      `INSERT INTO food_conversion (id, food_id, unit_id, quantity, to_unit_id, to_quantity) VALUES ('fc-4', '${ids.butter}', '${ids.g}', 1, '${ids.g}', 1)`
+      `INSERT INTO definition_conversion (id, definition_id, unit_id, quantity, to_unit_id, to_quantity) VALUES ('fc-4', '${ids.butter}', '${ids.g}', 1, '${ids.g}', 1)`
     )
   ).toThrow(/CHECK/);
   expect(() =>
-    db.run(`INSERT INTO food_conversion (id, food_id, unit_id, quantity, to_unit_id, to_quantity) VALUES ('fc-5', '${ids.butter}', '${ml}', 0, '${ids.g}', 1)`)
+    db.run(
+      `INSERT INTO definition_conversion (id, definition_id, unit_id, quantity, to_unit_id, to_quantity) VALUES ('fc-5', '${ids.butter}', '${ml}', 0, '${ids.g}', 1)`
+    )
   ).toThrow(/CHECK/);
   expect(() =>
-    db.run(`INSERT INTO food_conversion (id, food_id, unit_id, quantity, to_unit_id, to_quantity) VALUES ('fc-6', '${ids.butter}', '${ml}', 1, '${ids.g}', -1)`)
+    db.run(
+      `INSERT INTO definition_conversion (id, definition_id, unit_id, quantity, to_unit_id, to_quantity) VALUES ('fc-6', '${ids.butter}', '${ml}', 1, '${ids.g}', -1)`
+    )
   ).toThrow(/CHECK/);
   expect(() =>
-    db.run(`INSERT INTO food_conversion (id, food_id, unit_id, quantity, to_unit_id, to_quantity) VALUES ('fc-7', 'missing', '${ml}', 1, '${ids.g}', 1)`)
+    db.run(
+      `INSERT INTO definition_conversion (id, definition_id, unit_id, quantity, to_unit_id, to_quantity) VALUES ('fc-7', 'missing', '${ml}', 1, '${ids.g}', 1)`
+    )
   ).toThrow(/FOREIGN KEY/);
-  expect(() => db.run(`INSERT INTO food_conversion (id, food_id, unit_id, quantity) VALUES ('fc-8', '${ids.butter}', '${ml}', 1)`)).toThrow(/NOT NULL/);
+  expect(() => db.run(`INSERT INTO definition_conversion (id, definition_id, unit_id, quantity) VALUES ('fc-8', '${ids.butter}', '${ml}', 1)`)).toThrow(
+    /NOT NULL/
+  );
 });
 
-test("deleting the food or either unit takes the conversion with it", () => {
+test("deleting the ingredient or either unit takes the conversion with it", () => {
   seedRecipe();
   const ml = "ffffffff-ffff-4fff-8fff-ffffffffffff";
   const seed = () => {
     db.run("INSERT OR REPLACE INTO unit (id, name, abbreviation) VALUES (?, ?, ?)", [ml, "millilitre", "ml"]);
-    db.run("INSERT OR REPLACE INTO food_conversion (id, food_id, unit_id, quantity, to_unit_id, to_quantity) VALUES (?, ?, ?, ?, ?, ?)", [
+    db.run("INSERT OR REPLACE INTO definition_conversion (id, definition_id, unit_id, quantity, to_unit_id, to_quantity) VALUES (?, ?, ?, ?, ?, ?)", [
       "fc-1",
       ids.butter,
       ml,
@@ -430,18 +440,18 @@ test("deleting the food or either unit takes the conversion with it", () => {
   };
 
   seed();
-  db.run("DELETE FROM food WHERE id = ?", [ids.butter]);
-  expect(count("food_conversion")).toBe(0);
+  db.run("DELETE FROM ingredient_definition WHERE id = ?", [ids.butter]);
+  expect(count("definition_conversion")).toBe(0);
 
-  db.run("INSERT INTO food (id, name) VALUES (?, ?)", [ids.butter, "butter"]);
+  db.run("INSERT INTO ingredient_definition (id, name) VALUES (?, ?)", [ids.butter, "butter"]);
   seed();
   db.run("DELETE FROM unit WHERE id = ?", [ml]);
-  expect(count("food_conversion")).toBe(0);
+  expect(count("definition_conversion")).toBe(0);
 
   db.run("INSERT INTO unit (id, name) VALUES (?, ?)", [ml, "millilitre"]);
   seed();
   db.run("DELETE FROM unit WHERE id = ?", [ids.g]);
-  expect(count("food_conversion")).toBe(0);
+  expect(count("definition_conversion")).toBe(0);
 });
 
 // --- 007_plan ----------------------------------------------------------------

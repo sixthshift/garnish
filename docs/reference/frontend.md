@@ -9,9 +9,9 @@ Each section's routes are in its `routes/` folder, put together in `src/routes/t
 | Address | Page | Search params |
 |---|---|---|
 | `/` | Home | — |
-| `/recipes` | The recipe list | `q`, `tag`, `tags`, `match`, `foods`, `favourite`, `shelf`, one param per facet layer (`course`, `meal`, `week`, `cuisine`, `diet`, `mainIngredient`, `method`, `season`), `sort`, `dir`, `seed` |
+| `/recipes` | The recipe list | `q`, `tag`, `tags`, `match`, `ingredients`, `favourite`, `shelf`, one param per facet layer (`course`, `meal`, `week`, `cuisine`, `diet`, `mainIngredient`, `method`, `season`), `sort`, `dir`, `seed` |
 | `/recipes/new` | New recipe: the chooser, then the stage `source` names | `source` (`url`, `manual`, `file`, `paste`, `browser`, `page`), `url`, and the share target's `text` and `title`, read in `beforeLoad` and never passed to the page |
-| `/recipes/$slug` | The recipe | `servings`, `choices` (ingredient id to food id), `cooking` |
+| `/recipes/$slug` | The recipe | `servings`, `choices` (a line's id to the id of the ingredient chosen for it), `cooking` |
 | `/recipes/$slug/edit` | The editor | `servings` |
 | `/recipes/$slug/style` | Restyle | — |
 | `/recipes/$slug/review` | The review after cooking | — |
@@ -21,13 +21,13 @@ Each section's routes are in its `routes/` folder, put together in `src/routes/t
 | `/library` | The Library's contents | `q`, `view` (`az`) |
 | `/library/chapters/$chapter`, `/library/sources/$work`, `/library/$slug` | A chapter, a source, an entry | — |
 | `/notebook` | The notebook | — |
-| `/settings` | Settings | `section`: `foods`, `units`, `aisles`, `tags`, `planner`, `backup`, `ai`, `mcp`, `appearance`, `alerts`, `diagnostics` |
+| `/settings` | Settings | `section`: `ingredients`, `units`, `aisles`, `tags`, `planner`, `backup`, `ai`, `mcp`, `appearance`, `alerts`, `diagnostics` |
 | any | The root | `panel`: a desktop's side panel, `{ slug, choices?, servings? }` (`src/app/model/panel.ts`) |
 
 `test/docs/frontendReference.test.ts` fails when a route validates a parameter this table doesn't name, or the table names one the route doesn't validate.
 
 - Search params are zod schemas in `validateSearch` on the leaf that owns them, so the address is the state. Only the recipe list and the two plan pages feed theirs to the loader (`loaderDeps`); every other page reads its params straight from the search, so changing one doesn't reload the page's data.
-- On `/recipes`, every param has its own `.catch`, so a value that doesn't parse is dropped and the rest still apply. A tag or food deleted since the link was made is taken out of the address by a `replace` redirect. `loaderDeps` maps `shelf=try` to `neverMade` and the layer params to `facets`, and `beforeLoad` redirects `shelf=rotation|weekend` to `week=[…]`. `panel` and `section` also `.catch` to nothing.
+- On `/recipes`, every param has its own `.catch`, so a value that doesn't parse is dropped and the rest still apply. A tag or ingredient deleted since the link was made is taken out of the address by a `replace` redirect. `loaderDeps` maps `shelf=try` to `neverMade` and the layer params to `facets`, and `beforeLoad` redirects `shelf=rotation|weekend` to `week=[…]`. `panel` and `section` also `.catch` to nothing.
 - `/` takes no params of its own: an old link carrying the recipe list's params (`/?tag=weeknight`, from when `/` was the list) is redirected to `/recipes` with them.
 - A page that holds state seeded from its item remounts on the param naming it (`remountDeps`): the recipe pages and the review on `slug`, Plan the week on `week`. The router otherwise keeps a page mounted when only its params or search change.
 - `staticData.hideNav` and `staticData.fullscreen` hide the bars ([Adaptive › Hiding the bars](adaptive.md#the-frames)). The recipe page is fullscreen while `cooking` is true.
@@ -130,16 +130,16 @@ What each screen holds that the walkthroughs don't list, copied from each sectio
 ### The recipe list
 
 - Every card carries the image, the name, a total-time chip, up to three tags with `+N` (`MAX_CARD_TAGS`; the phone's photo cards show no tags), and a favourite heart that writes through `setFavourite` optimistically. Rating stars are on the desktop's list rows only. Scroll position is restored on Back.
-- Filters: tag chips with an any/all switch (the top 8 by use, plus any selected, `TOP_TAGS`), a food picker, favourites, and one filter per facet layer offering only values some recipe carries (`offeredValues`). The search box writes the address 300 ms after you pause (`SEARCH_DEBOUNCE_MS`, [Finding a recipe](../understanding/search.md)).
-- The loader makes five reads: `listRecipes`, `listTagUsage`, `listFoodSummaries`, `recipeShelfCounts`, `recipeFacetCounts`. The last four don't depend on the filters, so a change of filters on the open page reuses them.
+- Filters: tag chips with an any/all switch (the top 8 by use, plus any selected, `TOP_TAGS`), an ingredient picker, favourites, and one filter per facet layer offering only values some recipe carries (`offeredValues`). The search box writes the address 300 ms after you pause (`SEARCH_DEBOUNCE_MS`, [Finding a recipe](../understanding/search.md)).
+- The loader makes five reads: `listRecipes`, `listTagUsage`, `listDefinitionSummaries`, `recipeShelfCounts`, `recipeFacetCounts`. The last four don't depend on the filters, so a change of filters on the open page reuses them.
 - Home's To try is never-made, newest first, at most 12. Haven't made in a while is weeknight recipes only, leaving out the last 14 days, 3 on a phone and 4 on a desktop.
 
 ### The recipe page
 
-- Ingredient rows follow Mealie: quantity, unit, the food in bold, a dimmed note, a `fixed` marker, and a tick box. The Structured/Summary switch shows per-part blocks or one merged list (`mergeIngredients`, `src/domain/recipes/recipe/mergeIngredients.ts`).
+- Ingredient rows follow Mealie: quantity, unit, the ingredient in bold, a dimmed note, a `fixed` marker, and a tick box. The Structured/Summary switch shows per-part blocks or one merged list (`mergeIngredients`, `src/domain/recipes/recipe/mergeIngredients.ts`).
 - A step in the house style is drawn from its actions (`StepWords`), a line each with its notes under it. `MethodLead` draws **Start ahead** and **You'll need** above the method, and `Keeping` the section after it ([the print](recipes.md#the-print)).
 - A step in words renders through a safe markdown subset (`src/lib/markdown.ts`: paragraphs, bold, italics, lists, no raw HTML). A step's duration chips come from `durationsIn`: a range starts at its lower bound, a bare "m" is not minutes, "1 hour 30 minutes" is one duration, ½ ¼ ¾ are read, and chips are deduplicated by length (`stepDurations`).
-- The menu holds Duplicate, Make this a food, Plan, Fix a line, Restyle steps ("Restore original steps" when no model is set up and the recipe was restyled), Copy link, Copy ingredients, Copy as Cooklang, Download JSON, Download Cooklang (from `/api/recipes/<slug>.json` and `.cook`), Print and Delete. Print is a `@media print` block in `styles.css`.
+- The menu holds Duplicate, Make this an ingredient, Plan, Fix a line, Restyle steps ("Restore original steps" when no model is set up and the recipe was restyled), Copy link, Copy ingredients, Copy as Cooklang, Download JSON, Download Cooklang (from `/api/recipes/<slug>.json` and `.cook`), Print and Delete. Print is a `@media print` block in `styles.css`.
 - Quick edits (Edit step; the ingredient pencil) send the whole document through `updateRecipe` after `validateDraft` (`saveQuickEdit`). For a step in words, Edit step has the label, text and supporting line, and is the only place the label and supporting line are typed by hand. For a step in the house style it has `StepFormEditor`.
 - The page holds a screen wake lock, cooking or not.
 
@@ -156,11 +156,11 @@ What each screen holds that the walkthroughs don't list, copied from each sectio
 
 - The order is the recipe page's. Rating and last made aren't in the form; they belong to the recipe page and the cook log.
 - A recipe with one unnamed part shows its two lists bare, with no name field, card, heading or reorder handle. **Add part** gives every part its chrome. An empty part shows "No ingredients of its own" or "No steps of its own".
-- Unit and food fields autocomplete with find-or-create. Enter in either takes the typed name as a new reference when the list is closed. Enter on an ingredient row's last field, and ⌘ or Ctrl+Enter in a step, add a row from the last row and move to the next from any earlier one (`src/lib/rowKeys.ts`).
+- Unit and ingredient fields autocomplete with find-or-create. Enter in either takes the typed name as a new reference when the list is closed. Enter on an ingredient row's last field, and ⌘ or Ctrl+Enter in a step, add a row from the last row and move to the next from any earlier one (`src/lib/rowKeys.ts`).
 - A step in the house style is `StepFormEditor` (`src/domain/recipes/components/form/`), shared with Edit step and the Style page: its label, its lines drawn as the page draws them, **Add line** and **Edit as plain text**. A line opens `ActionFields`: **What to do**, **Heat** (a box and the five stove words), **Until**, **For how long**, **Notes** (**Add warning**, **Add tip or note**), and under **More**, **Meanwhile**, **Only if / while**, **Repeat** and **Waiting**. Each line has moves, **Add line below**, **Remove line** and, in the editor only, **Split step here**. Removing the last line leaves an empty step in words.
 - **Equipment** and **Keeping** are lists of one box a line (`LinesEditor`), before the first part's steps and after the last part's. A blank line isn't saved.
 - **Split by paragraph** and **Split all** are for steps in words. Merging a step in words with one in the house style asks first, since the result is in words (`MergeAsWords`).
-- Row actions are in one ⋮ per row, list actions once in the section header. A part where nothing has resolved to a food heads its list with **Parse all**.
+- Row actions are in one ⋮ per row, list actions once in the section header. A part where nothing has resolved to an ingredient heads its list with **Parse all**.
 - The photo field takes a file only. The photo uploads after the save (`POST /api/recipes/:id/image`); a failure turns the toast into a warning and doesn't undo the save.
 - **Edit as JSON** swaps the form for the document, applied through `recipeInputSchema`.
 - The editor and quick edits send the `updatedAt` they loaded as `expectedUpdatedAt`, and a recipe saved since is refused with "This recipe changed elsewhere — reload". Leaving with unsaved changes asks first (`useBlocker`, and `beforeunload`).
@@ -168,8 +168,8 @@ What each screen holds that the walkthroughs don't list, copied from each sectio
 
 ### Settings
 
-- Four groups, chosen by `section`: Library (Foods, Units, Aisles, Tags), Cooking (Planner), Connections (AI model, Assistants), App (Appearance, Alerts, Backup, Diagnostics), as `SettingsMenu` on a desktop and `SettingsList` on a phone (`src/app/features/settings/pages/SettingsPage.tsx`).
-- Units and Tags are the local `DataTable`: search, sortable columns, an edit sheet, and a delete confirm listing the recipes it touches. Foods and Units merge into a target; Aisles reorder by drag. Tags show how many recipes carry each, select for a bulk delete, and offer to merge when renamed onto another tag's name.
+- Four groups, chosen by `section`: Library (Ingredients, Units, Aisles, Tags), Cooking (Planner), Connections (AI model, Assistants), App (Appearance, Alerts, Backup, Diagnostics), as `SettingsMenu` on a desktop and `SettingsList` on a phone (`src/app/features/settings/pages/SettingsPage.tsx`).
+- Units and Tags are the local `DataTable`: search, sortable columns, an edit sheet, and a delete confirm listing the recipes it touches. Ingredients and Units merge into a target; Aisles reorder by drag. Tags show how many recipes carry each, select for a bulk delete, and offer to merge when renamed onto another tag's name.
 - Backup downloads `/api/backup.zip`. A restore checks the file on the server first, and only one that passes opens the restore sheet, which holds **Restore** until "I understand this replaces everything" is ticked. What a restore does to each device's queues is in [Backup › After a restore](backup.md#after-a-restore).
 
 ### Dates and fonts

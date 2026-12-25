@@ -3,7 +3,7 @@
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";
 import { listRecipes } from "../../../src/api/rpc/recipes";
-import { foodRef, unitRef } from "../../../src/db/dev/references";
+import { definitionRef, unitRef } from "../../../src/db/dev/references";
 import { parseSampleArgs, seedSample } from "../../../src/db/dev/sample";
 import { SAMPLE_RECIPES } from "../../../src/db/dev/sampleRecipes";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
@@ -90,30 +90,30 @@ test("fixed, null-quantity and text-only rows survive the round trip", () => {
   const repo = recipeRepository(db);
 
   const soupRows = repo.get("roast-pumpkin-soup-with-garlic-croutons")!.parts[0]!.ingredients;
-  const bayLeaf = soupRows.find((i) => i.food?.name === "bay leaf")!;
+  const bayLeaf = soupRows.find((i) => i.definition?.name === "bay leaf")!;
   expect(bayLeaf).toMatchObject({ quantity: 1, fixed: true, unit: null });
-  const salt = soupRows.find((i) => i.food?.name === "salt")!;
+  const salt = soupRows.find((i) => i.definition?.name === "salt")!;
   expect(salt).toMatchObject({ quantity: null, unit: null, note: "to taste", fixed: false });
 
   const tart = repo.get("lemon-tart")!;
-  const textOnly = tart.parts.flatMap((c) => c.ingredients).filter((i) => i.food === null);
+  const textOnly = tart.parts.flatMap((c) => c.ingredients).filter((i) => i.definition === null);
   expect(textOnly.map((i) => i.originalText)).toEqual(["Finely grated zest of 2 lemons", "Icing sugar, for dusting"]);
   expect(textOnly.every((i) => i.quantity === null && i.unit === null)).toBe(true);
-  expect(tart.parts[0]!.ingredients.find((i) => i.food?.name === "salt")).toMatchObject({ quantity: 1, fixed: true });
-  expect(tart.parts[0]!.ingredients.find((i) => i.food?.name === "salt")!.unit?.name).toBe("pinch");
+  expect(tart.parts[0]!.ingredients.find((i) => i.definition?.name === "salt")).toMatchObject({ quantity: 1, fixed: true });
+  expect(tart.parts[0]!.ingredients.find((i) => i.definition?.name === "salt")!.unit?.name).toBe("pinch");
 });
 
-test("references resolve to the seeded units and shared foods and tags", () => {
+test("references resolve to the seeded units and shared ingredients and tags", () => {
   seedSample(db);
   expect(count("unit")).toBe(DEFAULT_UNITS.length);
   const seededGram = db.query<{ id: string }, []>("SELECT id FROM unit WHERE name = 'gram'").get()!.id;
   const flour = recipeRepository(db)
     .get("anzac-biscuits")!
-    .parts[0]!.ingredients.find((i) => i.food?.name === "brown sugar")!;
+    .parts[0]!.ingredients.find((i) => i.definition?.name === "brown sugar")!;
   expect(flour.unit?.id).toBe(seededGram);
 
   // "butter" appears in two recipes and "Baking" tags two: one row each.
-  expect(db.query<{ n: number }, []>("SELECT count(*) AS n FROM food WHERE name = 'butter'").get()!.n).toBe(1);
+  expect(db.query<{ n: number }, []>("SELECT count(*) AS n FROM ingredient_definition WHERE name = 'butter'").get()!.n).toBe(1);
   expect(db.query<{ n: number }, []>("SELECT count(*) AS n FROM tag WHERE name = 'Baking'").get()!.n).toBe(1);
   expect(db.query<{ n: number }, []>("SELECT count(*) AS n FROM recipe_tag rt JOIN tag t ON t.id = rt.tag_id WHERE t.slug = 'baking'").get()!.n).toBe(2);
 });
@@ -146,7 +146,7 @@ test("seeding twice leaves three recipes, two timeline events and no duplicate c
     part: count("part"),
     ingredient: count("ingredient"),
     step: count("step"),
-    food: count("food"),
+    definition: count("ingredient_definition"),
     tag: count("tag"),
     timeline_event: count("timeline_event"),
   };
@@ -158,7 +158,7 @@ test("seeding twice leaves three recipes, two timeline events and no duplicate c
     part: count("part"),
     ingredient: count("ingredient"),
     step: count("step"),
-    food: count("food"),
+    definition: count("ingredient_definition"),
     tag: count("tag"),
     timeline_event: count("timeline_event"),
   }).toEqual(before);
@@ -198,14 +198,14 @@ test("dev:sample takes no arguments", () => {
   expect(() => parseSampleArgs(["--sample"])).toThrow(/Unknown argument --sample/);
 });
 
-test("the samples make no unit or food of their own: every one is the seed's", () => {
-  const before = { unit: count("unit"), food: count("food") };
+test("the samples make no unit or ingredient of their own: every one is the seed's", () => {
+  const before = { unit: count("unit"), definition: count("ingredient_definition") };
   seedSample(db);
-  expect({ unit: count("unit"), food: count("food") }).toEqual(before);
+  expect({ unit: count("unit"), definition: count("ingredient_definition") }).toEqual(before);
 });
 
 test("a reference to a name the seed does not have throws", () => {
-  expect(() => foodRef("boiling water")).toThrow(/not a seeded food/);
+  expect(() => definitionRef("boiling water")).toThrow(/not a seeded ingredient/);
   expect(() => unitRef("handful")).toThrow(/not a seeded unit/);
-  expect(foodRef("tea bag")).toMatchObject({ name: "tea bag", pluralName: "tea bags", aisle: { name: "Drinks" } });
+  expect(definitionRef("tea bag")).toMatchObject({ name: "tea bag", pluralName: "tea bags", aisle: { name: "Drinks" } });
 });

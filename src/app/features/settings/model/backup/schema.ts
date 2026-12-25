@@ -6,7 +6,7 @@ import { checkInSchema } from "../../../../../domain/recipes/reference";
 import { imageContentType } from "../../../../../lib/imageFile";
 
 // The backup's `garnish.json`, as docs/reference/backup.md draws
-// it. Normalised: a row names a food, unit, aisle, tag or
+// it. Normalised: a row names a definition, unit, aisle, tag or
 // recipe by id and the top-level list holds the one copy. Ids are the
 // database's own, so a restore puts every link back as it was.
 
@@ -31,7 +31,7 @@ const position = z.number().int().nonnegative();
 // --- Images -----------------------------------------------------------------
 
 /** Where each kind of image sits, in the zip and under `DATA_DIR/images/` alike. */
-export const IMAGE_FOLDERS = { recipe: "images/", step: "images/steps/", timeline: "images/timeline/", food: "images/foods/" } as const;
+export const IMAGE_FOLDERS = { recipe: "images/", step: "images/steps/", timeline: "images/timeline/", definition: "images/ingredients/" } as const;
 export type ImageKind = keyof typeof IMAGE_FOLDERS;
 
 /** A stored file name as its path in the backup. Null stays null. Pure. */
@@ -81,7 +81,7 @@ export const backupConversionSchema = z.object({
   toQuantity: z.number().positive(),
 });
 
-/** A size the food is sold in; a null unit is "each". */
+/** A size the definition is sold in; a null unit is "each". */
 export const backupPackSchema = z.object({
   id,
   quantity: z.number().positive(),
@@ -101,7 +101,7 @@ export const backupAlternativeSchema = z.object({
   items: z
     .array(
       z.object({
-        foodId: id,
+        definitionId: id,
         quantity,
         unitId: id.nullable().default(null),
       })
@@ -110,11 +110,11 @@ export const backupAlternativeSchema = z.object({
 });
 
 /**
- * A food as a backup carries it. `skipShopping` is how a backup written before
+ * A definition as a backup carries it. `skipShopping` is how a backup written before
  * check-ins said "on hand": a restore reads it as the `never` check-in
  * (src/db/models/backup/repo.ts) and nothing writes it again.
  */
-export const backupFoodSchema = z.object({
+export const backupDefinitionSchema = z.object({
   id,
   name: nonEmpty,
   pluralName: z.string().nullable().default(null),
@@ -123,7 +123,7 @@ export const backupFoodSchema = z.object({
   recipeId: id.nullable().default(null),
   checkIn: checkInSchema.nullable().default(null),
   lastGotAt: z.iso.datetime().nullable().default(null),
-  image: image("food"),
+  image: image("definition"),
   skipShopping: z.boolean().optional(),
   conversions: z.array(backupConversionSchema).default([]),
   packs: z.array(backupPackSchema).default([]),
@@ -143,7 +143,7 @@ export const backupIngredientSchema = z
     // A range's upper bound. Absent from a backup made before ranges existed.
     quantityMax: z.number().positive().nullable().default(null),
     unitId: id.nullable().default(null),
-    foodId: id.nullable().default(null),
+    definitionId: id.nullable().default(null),
     note: text,
     originalText: text,
     fixed: z.boolean().default(false),
@@ -246,11 +246,11 @@ export const backupShoppingItemSchema = z.object({
   position,
   quantity,
   unitId: id.nullable().default(null),
-  foodId: id.nullable().default(null),
+  definitionId: id.nullable().default(null),
   text,
   ticked: z.boolean().default(false),
   assumed: z.boolean().default(false),
-  /** A tick's undo: the food's `lastGotAt` before this line's tick, '' for none; null when the tick stamped nothing. */
+  /** A tick's undo: the definition's `lastGotAt` before this line's tick, '' for none; null when the tick stamped nothing. */
   gotBefore: z.string().nullable().default(null),
   wanted: z.boolean().default(false),
   createdAt: timestamp,
@@ -296,7 +296,7 @@ export const backupSchema = z.object({
   aisles: z.array(backupAisleSchema).default([]),
   units: z.array(backupUnitSchema).default([]),
   tags: z.array(backupTagSchema).default([]),
-  foods: z.array(backupFoodSchema).default([]),
+  definitions: z.array(backupDefinitionSchema).default([]),
   recipes: z.array(backupRecipeSchema).default([]),
   timeline: z.array(backupTimelineEventSchema).default([]),
   plan: z.array(backupPlanEntrySchema).default([]),
@@ -318,7 +318,7 @@ export type BackupRecipe = z.infer<typeof backupRecipeSchema>;
 /** How many of each thing a backup holds: what the restore sheet and the CLIs report. */
 export type BackupCounts = {
   recipes: number;
-  foods: number;
+  definitions: number;
   units: number;
   aisles: number;
   tags: number;
@@ -344,7 +344,7 @@ export function imagePathsOf(backup: Backup): string[] {
     for (const part of recipe.parts) for (const step of part.steps) if (step.image) paths.push(step.image);
   }
   for (const event of backup.timeline) if (event.image) paths.push(event.image);
-  for (const food of backup.foods) if (food.image) paths.push(food.image);
+  for (const definition of backup.definitions) if (definition.image) paths.push(definition.image);
   return paths;
 }
 
@@ -352,7 +352,7 @@ export function imagePathsOf(backup: Backup): string[] {
 export function countsOf(backup: Backup): BackupCounts {
   return {
     recipes: backup.recipes.length,
-    foods: backup.foods.length,
+    definitions: backup.definitions.length,
     units: backup.units.length,
     aisles: backup.aisles.length,
     tags: backup.tags.length,

@@ -1,6 +1,6 @@
-// Rounding a line up to the sizes its food is sold in.
+// Rounding a line up to the sizes its definition is sold in.
 import { describe, expect, test } from "vitest";
-import { foodSchema, type Unit, unitSchema } from "../../../../src/domain/recipes/reference";
+import { ingredientDefinitionSchema, type Unit, unitSchema } from "../../../../src/domain/recipes/reference";
 import { type PackSize, packsFor, packsLabel } from "../../../../src/domain/shopping/shopping/packs";
 
 const unit = (id: string, name: string, abbreviation: string, more: Partial<Unit> = {}): Unit =>
@@ -12,15 +12,16 @@ const litre = unit("cccccccc-cccc-4ccc-8ccc-cccccccccccc", "litre", "l", { stand
 const tbsp = unit("dddddddd-dddd-4ddd-8ddd-dddddddddddd", "tablespoon", "tbsp");
 const can = unit("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", "can", "");
 
-const food = (name: string, conversions: unknown[] = []) => foodSchema.parse({ id: "ffffffff-ffff-4fff-8fff-ffffffffffff", name, conversions });
-const butter = food("butter");
-const cream = food("cream");
-const stock = food("stock");
-const lemon = food("lemon");
-const paste = food("tomato paste");
+const definition = (name: string, conversions: unknown[] = []) =>
+  ingredientDefinitionSchema.parse({ id: "ffffffff-ffff-4fff-8fff-ffffffffffff", name, conversions });
+const butter = definition("butter");
+const cream = definition("cream");
+const stock = definition("stock");
+const lemon = definition("lemon");
+const paste = definition("tomato paste");
 
 const size = (quantity: number, u: Unit | null): PackSize => ({ quantity, unit: u });
-const plan = (quantity: number | null, u: Unit | null, f: typeof butter | null, sizes: PackSize[]) => packsFor({ quantity, unit: u, food: f }, sizes);
+const plan = (quantity: number | null, u: Unit | null, f: typeof butter | null, sizes: PackSize[]) => packsFor({ quantity, unit: u, definition: f }, sizes);
 const said = (p: ReturnType<typeof packsFor>) => (p === null ? null : packsLabel(p));
 
 describe("packsFor", () => {
@@ -38,9 +39,11 @@ describe("packsFor", () => {
     expect(said(plan(1200, ml, cream, sizes))).toBe("2 × 600 ml");
   });
 
-  test("a size in another unit is reached through the unit's standard and the food's conversions", () => {
+  test("a size in another unit is reached through the unit's standard and the ingredient's conversions", () => {
     expect(said(plan(1500, ml, stock, [size(1, litre)]))).toBe("2 × 1 l"); // a measure of one is still a size, not a count
-    const convertible = food("tomato paste", [{ id: "11111111-1111-4111-8111-111111111111", unitId: tbsp.id, quantity: 1, toUnitId: gram.id, toQuantity: 16 }]);
+    const convertible = definition("tomato paste", [
+      { id: "11111111-1111-4111-8111-111111111111", unitId: tbsp.id, quantity: 1, toUnitId: gram.id, toQuantity: 16 },
+    ]);
     expect(said(plan(2, tbsp, convertible, [size(140, gram)]))).toBe("140 g");
   });
 
@@ -52,13 +55,13 @@ describe("packsFor", () => {
     expect(plan(1, null, lemon, [size(250, gram)])).toBeNull();
   });
 
-  test("each: a size counted in the food itself", () => {
+  test("each: a size counted in the ingredient itself", () => {
     expect(said(plan(0.5, null, lemon, [size(1, null)]))).toBe("1");
     expect(said(plan(8, null, lemon, [size(6, null), size(12, null)]))).toBe("12");
   });
 
   test("a size of one unit is counted in that unit", () => {
-    expect(said(plan(1.5, can, food("chickpeas"), [size(1, can), size(400, gram)]))).toBe("2 cans");
+    expect(said(plan(1.5, can, definition("chickpeas"), [size(1, can), size(400, gram)]))).toBe("2 cans");
   });
 
   test("a tiny size beside a sensible one is not searched pack by pack", () => {
@@ -67,7 +70,7 @@ describe("packsFor", () => {
 });
 
 test("a size a shop has a word for is counted by it", () => {
-  const garlic = food("garlic");
+  const garlic = definition("garlic");
   expect(said(plan(24, null, garlic, [{ quantity: 10, unit: null, name: "head" }]))).toBe("3 heads");
   expect(said(plan(4, null, garlic, [{ quantity: 10, unit: null, name: "head" }]))).toBe("1 head");
   expect(said(plan(12, null, garlic, [{ quantity: 10, unit: null, name: "bunch" }]))).toBe("2 bunches");

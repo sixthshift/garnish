@@ -19,7 +19,7 @@ import { finding, formAi, formedStep, restyledAction, restyledPart } from "../..
 import { useTempDataDir } from "../../helpers/server";
 
 const step = (id: string, text: string) => ({ id, text, ingredientIds: [], image: null });
-const row = (id: string, note = "") => ({ id, quantity: null, unit: null, food: null, note, originalText: id, fixed: false, alternatives: [] });
+const row = (id: string, note = "") => ({ id, quantity: null, unit: null, definition: null, note, originalText: id, fixed: false, alternatives: [] });
 const recipe = {
   name: "Ragu",
   parts: [

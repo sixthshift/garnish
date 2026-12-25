@@ -1,16 +1,16 @@
 // A sheet leaves the page behind it usable, so another item can be pressed
 // while one's sheet is open. Each edit sheet then shows the new item's values,
-// not the first's: the shared rename sheet (Tags, Aisles), Units and Foods.
+// not the first's: the shared rename sheet (Tags, Aisles), Units and Definitions.
 
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactNode, useState } from "react";
 import { expect, test } from "vitest";
-import { FoodEditSheet } from "../../../../../src/app/features/settings/components/food/FoodEditSheet";
+import { DefinitionEditSheet } from "../../../../../src/app/features/settings/components/definition/DefinitionEditSheet";
 import { UnitEditSheet } from "../../../../../src/app/features/settings/components/UnitEditSheet";
 import { EditSheet } from "../../../../../src/components/ui/EditSheet";
 import { EditNoteSheet } from "../../../../../src/domain/notebook/components/EditNoteSheet";
-import type { Aisle, FoodRow, Unit } from "../../../../../src/domain/recipes/reference";
+import type { Aisle, IngredientDefinitionRow, Unit } from "../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../helpers/dom";
 
 const unit = (id: string, name: string): Unit => ({
@@ -24,7 +24,7 @@ const unit = (id: string, name: string): Unit => ({
   standardQuantity: null,
   standardUnitId: null,
 });
-const food = (id: string, name: string): FoodRow => ({
+const definition = (id: string, name: string): IngredientDefinitionRow => ({
   id,
   name,
   pluralName: null,
@@ -90,15 +90,15 @@ test("a unit's sheet shows the second unit's name", async () => {
   await switchesFrom("gram", "cup");
 });
 
-test("a food's sheet shows the second food's name", async () => {
+test("an ingredient's sheet shows the second ingredient's name", async () => {
   const aisles: Aisle[] = [];
   await renderInRouter(
     <Page
-      items={[food("f1", "Butter"), food("f2", "Coriander")]}
+      items={[definition("f1", "Butter"), definition("f2", "Coriander")]}
       sheet={(item) => (
-        <FoodEditSheet
+        <DefinitionEditSheet
           open
-          food={item}
+          definition={item}
           aisles={aisles}
           onSave={() => {}}
           onCancel={() => {}}

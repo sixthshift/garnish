@@ -6,8 +6,8 @@ import { NotFound } from "../../server/core/errors";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { savePractice } from "../../server/import/practice";
 
-/** Every food the household has linked to the library by hand, or to none. */
-export const listFoodLinks = createServerFn({ method: "GET" })
+/** Every definition the household has linked to the library by hand, or to none. */
+export const listDefinitionLinks = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
   .handler(async () => library.links());
 
@@ -15,25 +15,25 @@ export const listFoodLinks = createServerFn({ method: "GET" })
 const Slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 /**
- * How a food meets the library: `link` an entry, `none` for nothing in it, or
+ * How a definition meets the library: `link` an entry, `none` for nothing in it, or
  * `names` to take the household's link away and match it by its names again.
  */
-export const FoodLinkInput = z.object({
-  foodId: Id,
+export const DefinitionLinkInput = z.object({
+  definitionId: Id,
   link: z.discriminatedUnion("by", [
     z.object({ by: z.literal("entry"), entry: Slug }),
     z.object({ by: z.literal("none") }),
     z.object({ by: z.literal("names") }),
   ]),
 });
-export type FoodLinkInput = z.infer<typeof FoodLinkInput>;
+export type DefinitionLinkInput = z.infer<typeof DefinitionLinkInput>;
 
-export const setFoodLink = createServerFn({ method: "POST" })
+export const setDefinitionLink = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
-  .validator(FoodLinkInput)
-  .handler(async ({ data: { foodId, link } }) => {
+  .validator(DefinitionLinkInput)
+  .handler(async ({ data: { definitionId, link } }) => {
     const entry = link.by === "entry" ? link.entry : link.by === "none" ? null : undefined;
-    if (!library.setLink(foodId, entry)) throw new NotFound("food", foodId);
+    if (!library.setLink(definitionId, entry)) throw new NotFound("definition", definitionId);
     return library.links();
   });
 

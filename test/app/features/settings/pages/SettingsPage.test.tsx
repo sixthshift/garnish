@@ -1,6 +1,6 @@
-// The Foods and Units tabs' pure helpers: aggregating usage across a
+// The Definitions and Units tabs' pure helpers: aggregating usage across a
 // multi-row delete, and the label shown for one row or several. The route's
-// end-to-end rendering of the default Foods tab (tabs, the table, its
+// end-to-end rendering of the default Definitions tab (tabs, the table, its
 // dialogs staying closed) lives in test/routes/loaders.test.tsx alongside the
 // other routes.
 //
@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { beforeAll, describe, expect, test } from "vitest";
 import { modelOptions, modelsLead, sharedModel } from "../../../../../src/app/features/settings/components/ai/ModelsPanel";
-import { dedupeSummaries, foodsLabel, unitsLabel } from "../../../../../src/app/features/settings/components/settingsLabels";
+import { dedupeSummaries, definitionsLabel, unitsLabel } from "../../../../../src/app/features/settings/components/settingsLabels";
 import { AislesTab } from "../../../../../src/app/features/settings/components/tabs/AislesTab";
 import { AiTab, connectionState } from "../../../../../src/app/features/settings/components/tabs/AiTab";
 import { BackupTab } from "../../../../../src/app/features/settings/components/tabs/BackupTab";
@@ -24,7 +24,7 @@ import { Version } from "../../../../../src/app/features/settings/components/Ver
 import { DEFAULT_PLAN_RULES } from "../../../../../src/domain/plan/planner";
 import type { RecipeSummary } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
-import type { Aisle, FoodRow, TagUsage, Unit } from "../../../../../src/domain/recipes/reference";
+import type { Aisle, IngredientDefinitionRow, TagUsage, Unit } from "../../../../../src/domain/recipes/reference";
 import { buildLabel } from "../../../../../src/lib/version";
 
 function summary(id: string, name: string): RecipeSummary {
@@ -45,7 +45,7 @@ function summary(id: string, name: string): RecipeSummary {
   };
 }
 
-function food(id: string, name: string): FoodRow {
+function definition(id: string, name: string): IngredientDefinitionRow {
   return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] };
 }
 
@@ -83,10 +83,10 @@ describe("dedupeSummaries", () => {
   });
 });
 
-describe("foodsLabel", () => {
+describe("definitionsLabel", () => {
   test("names the single row, or counts several", () => {
-    expect(foodsLabel([food("f1", "Butter")])).toBe("Butter");
-    expect(foodsLabel([food("f1", "Butter"), food("f2", "Salt")])).toBe("2 foods");
+    expect(definitionsLabel([definition("f1", "Butter")])).toBe("Butter");
+    expect(definitionsLabel([definition("f1", "Butter"), definition("f2", "Salt")])).toBe("2 ingredients");
   });
 });
 
@@ -383,21 +383,21 @@ describe("PlannerTab render", () => {
       "A favourite",
       "Rated four or more",
       "In season",
-      "Shared fresh food",
+      "Shared fresh ingredients",
       "Each cuisine at most twice a week",
       "Rated two or less",
       "Cook extra before leftovers",
     ]) {
       expect(html).toMatch(new RegExp(`role="switch"[^>]*aria-label="${name}"`));
     }
-    expect(html.indexOf("Not two weeks running</span>")).toBeLessThan(html.indexOf("Shared fresh food</span>"));
+    expect(html.indexOf("Not two weeks running</span>")).toBeLessThan(html.indexOf("Shared fresh ingredients</span>"));
   });
 
   test("the points: how often, with the auto rhythm said in weeks, a rhythm added in a sheet, and the extras", () => {
     expect(html).toContain("As the library allows: about every");
     expect(html).toContain("Add a rhythm");
     expect(html).not.toContain('aria-label="Which"');
-    expect(html).toContain('aria-label="Shared fresh food"');
+    expect(html).toContain('aria-label="Shared fresh ingredients"');
     expect(html).toContain('aria-label="A favourite"');
     expect(html).toContain("Put the rules back as they were");
   });

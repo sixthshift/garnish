@@ -9,7 +9,7 @@ export function describeCounts(counts: BackupCounts): string {
     plural(counts.timeline, "cook"),
     plural(counts.plan, "plan entry", "plan entries"),
     plural(counts.shopping, "list line"),
-    plural(counts.foods, "food"),
+    plural(counts.definitions, "ingredient"),
     plural(counts.units, "unit"),
     plural(counts.aisles, "aisle"),
     plural(counts.tags, "tag"),

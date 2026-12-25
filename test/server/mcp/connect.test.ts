@@ -13,7 +13,7 @@ import mcp from "../../../src/db/models/mcp/repo";
 import { resetSafetyBackups } from "../../../src/server/mcp/safety";
 import { useTempDataDir } from "../../helpers/server";
 
-useTempDataDir({ starterFoods: true });
+useTempDataDir({ starterDefinitions: true });
 const ORIGIN = "https://garnish.example";
 const CALLBACK = "http://127.0.0.1:33418/callback";
 

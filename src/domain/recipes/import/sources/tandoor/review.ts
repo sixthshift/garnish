@@ -1,4 +1,4 @@
-import type { FoodCandidate, ReviewRow, UnitCandidate } from "../../../ingredient";
+import type { DefinitionCandidate, ReviewRow, UnitCandidate } from "../../../ingredient";
 import { reviewRowFromMealie } from "../mealie/review";
 import type { TandoorRecipe } from "./types";
 
@@ -17,9 +17,9 @@ export type TandoorReview<U, F> = {
  * came from — with the step each row belongs to beside it, so the draft links
  * it where Tandoor had it rather than where `suggestLinks` guesses. Pure.
  */
-export function reviewRowsFromTandoor<U extends UnitCandidate, F extends FoodCandidate>(
+export function reviewRowsFromTandoor<U extends UnitCandidate, F extends DefinitionCandidate>(
   recipe: TandoorRecipe,
-  vocabulary: { units: readonly U[]; foods: readonly F[] }
+  vocabulary: { units: readonly U[]; definitions: readonly F[] }
 ): TandoorReview<U, F> {
   const rows: ReviewRow<U, F>[] = [];
   const rowSteps: number[] = [];

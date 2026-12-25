@@ -87,5 +87,5 @@ export const shortcrustPastry: DevRecipe = {
   updatedDaysAgo: 160,
   cooks: [cook(120, "Made two discs, froze one."), cook(40, "")],
   image: "shortcrustPastry.jpg",
-  makesFood: "shortcrust pastry",
+  makesDefinition: "shortcrust pastry",
 };

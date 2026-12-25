@@ -1,4 +1,4 @@
-// 050_shopping_item_assumed.sql: an on-hand food's ticked line was on the list to see, not to buy.
+// 050_shopping_item_assumed.sql: an on-hand definition's ticked line was on the list to see, not to buy.
 import { Database } from "bun:sqlite";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

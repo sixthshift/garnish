@@ -6,7 +6,7 @@ Turning it on takes two decisions, both made in **Settings › AI model**: how G
 
 ## What the provider is sent
 
-Read this before choosing. Whichever provider you choose receives the household's recipes with each question, as text only: never a picture, a page's code or the page's address. Importing a web page sends the recipe Garnish read from the page, or the page's words when it carries no recipe data, with the names of all the household's tags and foods, and styling it sends the recipe's lines and steps. A cooking question sends tonight's recipe, timers and conversation. [An import, step by step](../understanding/ai.md#an-import-step-by-step) shows what goes at each step.
+Read this before choosing. Whichever provider you choose receives the household's recipes with each question, as text only: never a picture, a page's code or the page's address. Importing a web page sends the recipe Garnish read from the page, or the page's words when it carries no recipe data, with the names of all the household's tags and ingredients, and styling it sends the recipe's lines and steps. A cooking question sends tonight's recipe, timers and conversation. [An import, step by step](../understanding/ai.md#an-import-step-by-step) shows what goes at each step.
 
 Garnish logs neither the question nor the answer. Check your provider's terms for what it may do with what it's sent. Google's Gemini free tier may use it for training.
 

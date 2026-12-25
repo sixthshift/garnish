@@ -26,7 +26,7 @@ export type DataTableProps<T> = {
   items: readonly T[];
   columns: readonly DataTableColumn<T>[];
   keyOf: (item: T) => string;
-  /** Names the table, and the singular of a row: "food", "unit". */
+  /** Names the table, and the singular of a row: "definition", "unit". */
   itemName: string;
   /** Plural of `itemName`; defaults to `itemName + "s"`. */
   itemNamePlural?: string;

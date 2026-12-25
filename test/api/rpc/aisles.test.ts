@@ -1,7 +1,7 @@
 import { isNotFound } from "@tanstack/react-router";
 import { expect, test } from "vitest";
 import { createAisle, deleteAisle, findOrCreateAisle, listAisles, reorderAisles, updateAisle } from "../../../src/api/rpc/aisles";
-import { createFood, listFoods } from "../../../src/api/rpc/foods";
+import { createDefinition, listDefinitions } from "../../../src/api/rpc/ingredientDefinitions";
 import type { NotFoundData } from "../../../src/server/core/fn";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
@@ -34,12 +34,12 @@ test("update and delete of an unknown id are not-found errors", async () => {
   expect(isNotFound(gone)).toBe(true);
 });
 
-test("delete returns the removed row and leaves its foods with no aisle", async () => {
+test("delete returns the removed row and leaves its ingredients with no aisle", async () => {
   const aisle = await callServerFn(createAisle, { name: "Produce" });
-  await callServerFn(createFood, { name: "apple", aisleId: aisle.id });
+  await callServerFn(createDefinition, { name: "apple", aisleId: aisle.id });
   expect(await callServerFn(deleteAisle, { id: aisle.id })).toEqual(aisle);
   expect(await callServerFn(listAisles, {})).toEqual([]);
-  expect((await callServerFn(listFoods, {}))[0]).toMatchObject({ name: "apple", aisleId: null });
+  expect((await callServerFn(listDefinitions, {}))[0]).toMatchObject({ name: "apple", aisleId: null });
 });
 
 test("findOrCreate returns the case-insensitive match, else a new row at the end", async () => {

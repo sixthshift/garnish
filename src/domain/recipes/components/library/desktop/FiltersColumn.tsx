@@ -6,8 +6,8 @@ import { type ReactNode, useState } from "react";
 import { FACET_LAYERS, facetLabel, LAYER_NAMES, type ShelfCounts, type SortDir, type SortKey } from "../../../recipe";
 import type { TagUsage } from "../../../reference";
 import { countOf, offeredValues, toggleFacet } from "../../facets/facetSearch";
+import { DefinitionFilter } from "../DefinitionFilter";
 import type { FilterBarProps } from "../FilterBar";
-import { FoodFilter } from "../FoodFilter";
 import { SortMenu } from "../SortMenu";
 import { type Shelf, shelfFromValue, shelfOptions } from "../shelf";
 import { tagShelves } from "../tagUse";
@@ -67,14 +67,14 @@ function FacetToggle({
 
 /**
  * A desktop's library filters as a column down the left: the search, the shelves, the tags as a list with their counts, the
- * foods, favourites and the order, each set through the address as the phone's
+ * definitions, favourites and the order, each set through the address as the phone's
  * sheet sets them. It scrolls on its own, so the wall beside it keeps its
  * place. The shelf counts are over the whole library; the tag counts are each
  * tag's own (TagUsage). Under the shelves, what a recipe is, a list a layer of the values some recipe has, with their counts over
  * the whole library: any of a layer's values, every layer asked.
  */
 export function FiltersColumn(props: FiltersColumnProps) {
-  const { allTags, allFoods, tags, match, foods, favourite, onTagsChange, onMatchChange, onFoodsChange, onFavouriteChange } = props;
+  const { allTags, allDefinitions, tags, match, definitions, favourite, onTagsChange, onMatchChange, onDefinitionsChange, onFavouriteChange } = props;
   const [moreOpen, setMoreOpen] = useState(false);
   const [tagText, setTagText] = useState("");
   const { top, more } = tagShelves(allTags, tags, tagText);
@@ -167,9 +167,9 @@ export function FiltersColumn(props: FiltersColumnProps) {
         </section>
       )}
 
-      <section aria-labelledby="facet-food" className="flex flex-col gap-1">
-        <FacetLabel id="facet-food">Made with</FacetLabel>
-        <FoodFilter allFoods={allFoods} foods={foods} onFoodsChange={onFoodsChange} />
+      <section aria-labelledby="facet-definition" className="flex flex-col gap-1">
+        <FacetLabel id="facet-definition">Made with</FacetLabel>
+        <DefinitionFilter allDefinitions={allDefinitions} definitions={definitions} onDefinitionsChange={onDefinitionsChange} />
       </section>
 
       <div className="px-2">

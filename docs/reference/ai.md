@@ -23,7 +23,7 @@ Each use has a model chosen in Settings › AI model from the check's list and n
 | Use (`AiUse`, label) | Asks | Schema name | Timeout | Checked by |
 |---|---|---|---|---|
 | `import`, Recipe import | Read a recipe out of text: a paste, or a page with no recipe data | `recipe` | 120 s, `READ_TIMEOUT_MS` | The format only |
-| `import`, Recipe import | The whole recipe: its lines, its method in the form, its measures and what the dish is (`src/server/ai/interpret.ts`), and corrections | `interpret`, `interpret-amend` | As the restyle's, below | `rowsOf`: the household's foods and units, the copied line and its words, the facet lists, the tags' quotes; then `form-check` over the whole recipe, with this use's model |
+| `import`, Recipe import | The whole recipe: its lines, its method in the form, its measures and what the dish is (`src/server/ai/interpret.ts`), and corrections | `interpret`, `interpret-amend` | As the restyle's, below | `rowsOf`: the household's ingredients and units, the copied line and its words, the facet lists, the tags' quotes; then `form-check` over the whole recipe, with this use's model |
 | `restyle`, Restyle | The method as the house style's form, and revisions | `restyle`, `restyle-revise` | 180 s a call (`RESTYLE_TIMEOUT_MS`), up to 3 revisions (`MAX_REVISIONS`), 360 s in all (`RESTYLE_BUDGET_MS`). A revision gets the time left, and isn't started with under 60 s | The next row |
 | `restyle`, Restyle | Whether the form still says what the author said (`formCheck.ts`) | `form-check` | 90 s, `FORM_CHECK_TIMEOUT_MS`, once for each form filled | The format; [The check](recipes.md#the-check) |
 | `cook`, Cooking assistant | A reply, a note and up to three adjustments | `cooking_answer` | 30 s, `ASSISTANT_TIMEOUT_MS` | `offerToAdjustment` (`src/domain/recipes/cooking/assistant.ts`) over `fitsRecipe` (`adjust.ts`) |
@@ -46,7 +46,7 @@ What each use sends is listed in [What leaves the server](../understanding/ai.md
 | Use | Limit | Over the limit |
 |---|---|---|
 | Read | The page's readable text, or the pasted text: 40,000 characters (`MAX_AI_TEXT`, `src/domain/recipes/import/model.ts`) | Nothing is sent, and the read fails with "That is too much text to read in one go. Paste one recipe at a time." |
-| Read whole | The recipe with every household unit, food and tag name: `MAX_AI_TEXT` (`interpretFits`) | Nothing is sent. Review opens with `INTERPRET_NOTE`; an assistant's import goes on as a failed one |
+| Read whole | The recipe with every household unit, ingredient and tag name: `MAX_AI_TEXT` (`interpretFits`) | Nothing is sent. Review opens with `INTERPRET_NOTE`; an assistant's import goes on as a failed one |
 | Restyle | One fixed prompt (`FORM_INSTRUCTIONS`), then each part's lines and steps, the equipment and the keeping. A revision adds the form and the findings | No cap |
 | Cooking assistant | The last 12 turns of the conversation (`HISTORY_TURNS`, `src/domain/recipes/cooking/assistant.ts`), with the ids of lines and steps | Older turns are left out |
 

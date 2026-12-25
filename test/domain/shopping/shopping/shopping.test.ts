@@ -24,11 +24,11 @@ import { amountToBuy, recipeAdditions, subRecipeAdditions } from "../../../../sr
 const id = "11111111-1111-4111-8111-111111111111";
 const stamp = "2026-09-13T00:00:00.000Z";
 
-test("an input line fills in every default around its food", () => {
-  expect(shoppingItemInputSchema.parse({ foodId: id })).toEqual({
+test("an input line fills in every default around its ingredient", () => {
+  expect(shoppingItemInputSchema.parse({ definitionId: id })).toEqual({
     quantity: null,
     unitId: null,
-    foodId: id,
+    definitionId: id,
     text: "",
     ticked: false,
     assumed: false,
@@ -36,9 +36,9 @@ test("an input line fills in every default around its food", () => {
   });
 });
 
-test("a line needs a food or some text", () => {
+test("a line needs an ingredient or some text", () => {
   expect(shoppingItemInputSchema.safeParse({ text: "Batteries" }).success).toBe(true);
-  expect(shoppingItemInputSchema.safeParse({ foodId: id }).success).toBe(true);
+  expect(shoppingItemInputSchema.safeParse({ definitionId: id }).success).toBe(true);
   expect(shoppingItemInputSchema.safeParse({}).success).toBe(false);
   expect(shoppingItemInputSchema.safeParse({ text: "   " }).success).toBe(false);
 });
@@ -76,7 +76,7 @@ test("a source keeps its copied names with no recipe id, which is what outlives 
   expect(parsed.recipeName).toBe("Lemon tart");
 });
 
-test("a stored line parses with its nested food and unit null and no sources", () => {
+test("a stored line parses with its nested ingredient and unit null and no sources", () => {
   const item = shoppingItemSchema.parse({
     id,
     position: 0,
@@ -85,7 +85,7 @@ test("a stored line parses with its nested food and unit null and no sources", (
     createdAt: stamp,
     updatedAt: stamp,
   });
-  expect(item).toMatchObject({ food: null, unit: null, ticked: false, sources: [] });
+  expect(item).toMatchObject({ definition: null, unit: null, ticked: false, sources: [] });
 });
 
 test("a stored line needs its position, id and timestamps", () => {
@@ -187,7 +187,7 @@ function addition(overrides: Partial<ShoppingAddition> = {}): ShoppingAddition {
   return {
     quantity: null,
     unit: null,
-    food: null,
+    definition: null,
     originalText: "",
     fixed: false,
     source: { recipeId: null, recipeName: "Lemon tart", partName: "", servings: 4 },
@@ -196,9 +196,9 @@ function addition(overrides: Partial<ShoppingAddition> = {}): ShoppingAddition {
 }
 
 describe("mergeIntoList", () => {
-  test("an addition with the same food and unit as an unticked item adds its quantity and appends its source", () => {
-    const existing = existingItem({ quantity: 200, unit: gram, food: flour });
-    const plan = mergeIntoList([existing], [addition({ quantity: 50, unit: gram, food: flour })]);
+  test("an addition with the same ingredient and unit as an unticked item adds its quantity and appends its source", () => {
+    const existing = existingItem({ quantity: 200, unit: gram, definition: flour });
+    const plan = mergeIntoList([existing], [addition({ quantity: 50, unit: gram, definition: flour })]);
 
     expect(plan.additions).toEqual([]);
     expect(plan.merges).toHaveLength(1);
@@ -210,12 +210,12 @@ describe("mergeIntoList", () => {
   });
 
   test("a ticked item is left alone and a new line is made", () => {
-    const ticked = existingItem({ quantity: 200, unit: gram, food: flour, ticked: true });
-    const plan = mergeIntoList([ticked], [addition({ quantity: 50, unit: gram, food: flour })]);
+    const ticked = existingItem({ quantity: 200, unit: gram, definition: flour, ticked: true });
+    const plan = mergeIntoList([ticked], [addition({ quantity: 50, unit: gram, definition: flour })]);
 
     expect(plan.merges).toEqual([]);
     expect(plan.additions).toHaveLength(1);
-    expect(plan.additions[0]).toMatchObject({ foodId: flour.id, unitId: gram.id, quantity: 50 });
+    expect(plan.additions[0]).toMatchObject({ definitionId: flour.id, unitId: gram.id, quantity: 50 });
   });
 
   test("a free-text addition never merges, even with an identical existing free-text line", () => {
@@ -224,18 +224,18 @@ describe("mergeIntoList", () => {
 
     expect(plan.merges).toEqual([]);
     expect(plan.additions).toHaveLength(1);
-    expect(plan.additions[0]).toMatchObject({ foodId: null, text: "Batteries" });
+    expect(plan.additions[0]).toMatchObject({ definitionId: null, text: "Batteries" });
   });
 
-  test("an on-hand food arrives as a new line already ticked", () => {
-    const plan = mergeIntoList([], [addition({ quantity: 2, food: garlic })]);
+  test("an on-hand ingredient arrives as a new line already ticked", () => {
+    const plan = mergeIntoList([], [addition({ quantity: 2, definition: garlic })]);
 
     expect(plan.merges).toEqual([]);
     expect(plan.additions).toEqual([
       {
         quantity: 2,
         unitId: null,
-        foodId: garlic.id,
+        definitionId: garlic.id,
         text: "",
         ticked: true,
         assumed: true,
@@ -244,42 +244,42 @@ describe("mergeIntoList", () => {
     ]);
   });
 
-  test("an on-hand food joins its ticked line, and an unticked one first when there is one", () => {
-    const tickedGarlic = existingItem({ quantity: 1, food: garlic, ticked: true });
-    expect(mergeIntoList([tickedGarlic], [addition({ quantity: 2, food: garlic })]).merges).toMatchObject([{ id: tickedGarlic.id, quantity: 3 }]);
+  test("an on-hand ingredient joins its ticked line, and an unticked one first when there is one", () => {
+    const tickedGarlic = existingItem({ quantity: 1, definition: garlic, ticked: true });
+    expect(mergeIntoList([tickedGarlic], [addition({ quantity: 2, definition: garlic })]).merges).toMatchObject([{ id: tickedGarlic.id, quantity: 3 }]);
 
-    const toBuy = existingItem({ quantity: 1, food: garlic });
-    const plan = mergeIntoList([tickedGarlic, toBuy], [addition({ quantity: 2, food: garlic })]);
+    const toBuy = existingItem({ quantity: 1, definition: garlic });
+    const plan = mergeIntoList([tickedGarlic, toBuy], [addition({ quantity: 2, definition: garlic })]);
     expect(plan.merges).toMatchObject([{ id: toBuy.id, quantity: 3 }]);
     expect(plan.additions).toEqual([]);
   });
 
-  test("a food with a check-in is left out until it comes round, and is a line to buy from then on", () => {
+  test("an ingredient with a check-in is left out until it comes round, and is a line to buy from then on", () => {
     const cumin = { ...garlic, id: "abababab-abab-4bab-8bab-abababababab", name: "cumin", checkIn: "6m" as const, lastGotAt: "2026-10-01T00:00:00.000Z" };
-    const added = [addition({ quantity: 2, food: cumin })];
+    const added = [addition({ quantity: 2, definition: cumin })];
 
-    expect(mergeIntoList([], added, new Date("2027-03-31T23:59:59.000Z")).additions).toMatchObject([{ foodId: cumin.id, ticked: true, assumed: true }]);
-    expect(mergeIntoList([], added, new Date("2027-04-01T00:00:00.000Z")).additions).toMatchObject([{ foodId: cumin.id, ticked: false, assumed: false }]);
+    expect(mergeIntoList([], added, new Date("2027-03-31T23:59:59.000Z")).additions).toMatchObject([{ definitionId: cumin.id, ticked: true, assumed: true }]);
+    expect(mergeIntoList([], added, new Date("2027-04-01T00:00:00.000Z")).additions).toMatchObject([{ definitionId: cumin.id, ticked: false, assumed: false }]);
   });
 
-  test("a food given a length but not got since is listed: the clock starts at its first tick", () => {
+  test("an ingredient given a length but not got since is listed: the clock starts at its first tick", () => {
     const cumin = { ...garlic, id: "abababab-abab-4bab-8bab-abababababab", name: "cumin", checkIn: "6m" as const, lastGotAt: null };
-    expect(mergeIntoList([], [addition({ quantity: 2, food: cumin })]).additions).toMatchObject([{ ticked: false, assumed: false }]);
+    expect(mergeIntoList([], [addition({ quantity: 2, definition: cumin })]).additions).toMatchObject([{ ticked: false, assumed: false }]);
   });
 
-  test("a food with no length is listed however lately it was got", () => {
+  test("an ingredient with no length is listed however lately it was got", () => {
     const onion = { ...garlic, id: "cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd", name: "onion", checkIn: null, lastGotAt: NOW.toISOString() };
-    expect(mergeIntoList([], [addition({ quantity: 2, food: onion })]).additions).toMatchObject([{ ticked: false, assumed: false }]);
+    expect(mergeIntoList([], [addition({ quantity: 2, definition: onion })]).additions).toMatchObject([{ ticked: false, assumed: false }]);
   });
 
-  test("a text-only ingredient (no food) becomes a free-text line with its originalText", () => {
+  test("a text-only ingredient (no ingredient) becomes a free-text line with its originalText", () => {
     const plan = mergeIntoList([], [addition({ quantity: 1, originalText: "a pinch of this and that" })]);
 
     expect(plan.additions).toEqual([
       {
         quantity: null,
         unitId: null,
-        foodId: null,
+        definitionId: null,
         text: "a pinch of this and that",
         ticked: false,
         sources: [{ recipeId: null, recipeName: "Lemon tart", partName: "", servings: 4, quantity: null, unitId: null, planDate: null }],
@@ -287,41 +287,41 @@ describe("mergeIntoList", () => {
     ]);
   });
 
-  test("a null-quantity food addition never merges, even with a matching food and unit", () => {
-    const existing = existingItem({ quantity: null, unit: null, food: flour });
-    const plan = mergeIntoList([existing], [addition({ quantity: null, food: flour })]);
+  test("a null-quantity ingredient addition never merges, even with a matching ingredient and unit", () => {
+    const existing = existingItem({ quantity: null, unit: null, definition: flour });
+    const plan = mergeIntoList([existing], [addition({ quantity: null, definition: flour })]);
 
     expect(plan.merges).toEqual([]);
     expect(plan.additions).toHaveLength(1);
-    expect(plan.additions[0]).toMatchObject({ foodId: flour.id, quantity: null });
+    expect(plan.additions[0]).toMatchObject({ definitionId: flour.id, quantity: null });
   });
 
-  test("fixed amounts for the same food and unit add up like any other: three lasagnes' butter for the dish is one line", () => {
+  test("fixed amounts for the same ingredient and unit add up like any other: three lasagnes' butter for the dish is one line", () => {
     const tbsp = { ...cup, id: "77777777-7777-4777-8777-777777777777", name: "tablespoon", abbreviation: "tbsp" };
     const fixedButter = (recipeName: string) =>
-      addition({ quantity: 1, unit: tbsp, food: butter, fixed: true, source: { recipeId: null, recipeName, partName: "", servings: 4 } });
+      addition({ quantity: 1, unit: tbsp, definition: butter, fixed: true, source: { recipeId: null, recipeName, partName: "", servings: 4 } });
     const plan = mergeIntoList([], [fixedButter("Lasagne"), fixedButter("Lasagne"), fixedButter("Lasagne")]);
 
     expect(plan.additions).toHaveLength(1);
-    expect(plan.additions[0]).toMatchObject({ foodId: butter.id, unitId: tbsp.id, quantity: 3 });
+    expect(plan.additions[0]).toMatchObject({ definitionId: butter.id, unitId: tbsp.id, quantity: 3 });
     expect(plan.additions[0]!.sources).toHaveLength(3);
 
-    const existing = existingItem({ quantity: 1, unit: cup, food: bayLeaf });
-    const merged = mergeIntoList([existing], [addition({ quantity: 1, unit: cup, food: bayLeaf, fixed: true })]);
+    const existing = existingItem({ quantity: 1, unit: cup, definition: bayLeaf });
+    const merged = mergeIntoList([existing], [addition({ quantity: 1, unit: cup, definition: bayLeaf, fixed: true })]);
     expect(merged.merges).toMatchObject([{ id: existing.id, quantity: 2 }]);
   });
 
-  test("two additions with the same food and unit and no existing line merge into one new line", () => {
+  test("two additions with the same ingredient and unit and no existing line merge into one new line", () => {
     const plan = mergeIntoList(
       [],
       [
-        addition({ quantity: 200, unit: gram, food: flour }),
-        addition({ quantity: 50, unit: gram, food: flour, source: { recipeId: null, recipeName: "Scones", partName: "", servings: 8 } }),
+        addition({ quantity: 200, unit: gram, definition: flour }),
+        addition({ quantity: 50, unit: gram, definition: flour, source: { recipeId: null, recipeName: "Scones", partName: "", servings: 8 } }),
       ]
     );
 
     expect(plan.additions).toHaveLength(1);
-    expect(plan.additions[0]).toMatchObject({ foodId: flour.id, unitId: gram.id, quantity: 250 });
+    expect(plan.additions[0]).toMatchObject({ definitionId: flour.id, unitId: gram.id, quantity: 250 });
     expect(plan.additions[0]!.sources).toEqual([
       { recipeId: null, recipeName: "Lemon tart", partName: "", servings: 4, quantity: 200, unitId: gram.id, planDate: null },
       { recipeId: null, recipeName: "Scones", partName: "", servings: 8, quantity: 50, unitId: gram.id, planDate: null },
@@ -336,14 +336,14 @@ describe("mergeIntoList", () => {
     const plan = mergeIntoList(
       [],
       [
-        addition({ quantity: 1, unit: cup, food: convertibleFlour }),
-        addition({ quantity: 300, unit: gram, food: convertibleFlour, source: { recipeId: null, recipeName: "Scones", partName: "", servings: 8 } }),
+        addition({ quantity: 1, unit: cup, definition: convertibleFlour }),
+        addition({ quantity: 300, unit: gram, definition: convertibleFlour, source: { recipeId: null, recipeName: "Scones", partName: "", servings: 8 } }),
       ]
     );
 
     expect(plan.additions).toHaveLength(1);
     // 1 cup -> 125 g, plus the 300 g addition: 425 g, in the metric unit.
-    expect(plan.additions[0]).toMatchObject({ foodId: convertibleFlour.id, unitId: gram.id, quantity: 425 });
+    expect(plan.additions[0]).toMatchObject({ definitionId: convertibleFlour.id, unitId: gram.id, quantity: 425 });
   });
 
   test("an addition merges into an existing persisted line's unit even when the addition's unit differs but converts", () => {
@@ -351,8 +351,8 @@ describe("mergeIntoList", () => {
       ...flour,
       conversions: [{ id: "aaaaaaaa-2222-4222-8222-222222222222", unitId: cup.id, quantity: 1, toUnitId: gram.id, toQuantity: 125 }],
     };
-    const existing = existingItem({ quantity: 100, unit: gram, food: convertibleFlour });
-    const plan = mergeIntoList([existing], [addition({ quantity: 1, unit: cup, food: convertibleFlour })]);
+    const existing = existingItem({ quantity: 100, unit: gram, definition: convertibleFlour });
+    const plan = mergeIntoList([existing], [addition({ quantity: 1, unit: cup, definition: convertibleFlour })]);
 
     expect(plan.additions).toEqual([]);
     expect(plan.merges).toHaveLength(1);
@@ -360,7 +360,7 @@ describe("mergeIntoList", () => {
     expect(plan.merges[0]).toMatchObject({ id: existing.id, quantity: 225 });
   });
 
-  test("a whole recipe at scale 2: merges an overlapping food into the list, ticks the on-hand one, keeps fixed apart", () => {
+  test("a whole recipe at scale 2: merges an overlapping ingredient into the list, ticks the on-hand one, keeps fixed apart", () => {
     const recipe = recipeSchema.parse({
       id: "10000000-0000-4000-8000-000000000000",
       slug: "buttered-toast",
@@ -371,16 +371,16 @@ describe("mergeIntoList", () => {
           id: "20000000-0000-4000-8000-000000000000",
           name: "",
           ingredients: [
-            { id: "30000000-0000-4000-8000-000000000000", quantity: 100, unit: gram, food: flour },
-            { id: "40000000-0000-4000-8000-000000000000", quantity: 20, unit: gram, food: butter },
-            { id: "50000000-0000-4000-8000-000000000000", quantity: 1, unit: null, food: garlic },
-            { id: "60000000-0000-4000-8000-000000000000", quantity: 1, unit: cup, food: bayLeaf, fixed: true },
+            { id: "30000000-0000-4000-8000-000000000000", quantity: 100, unit: gram, definition: flour },
+            { id: "40000000-0000-4000-8000-000000000000", quantity: 20, unit: gram, definition: butter },
+            { id: "50000000-0000-4000-8000-000000000000", quantity: 1, unit: null, definition: garlic },
+            { id: "60000000-0000-4000-8000-000000000000", quantity: 1, unit: cup, definition: bayLeaf, fixed: true },
           ],
         },
         {
           id: "70000000-0000-4000-8000-000000000000",
           name: "Topping",
-          ingredients: [{ id: "80000000-0000-4000-8000-000000000000", quantity: 50, unit: gram, food: flour }],
+          ingredients: [{ id: "80000000-0000-4000-8000-000000000000", quantity: 50, unit: gram, definition: flour }],
         },
       ],
       createdAt: stamp,
@@ -393,13 +393,13 @@ describe("mergeIntoList", () => {
     const additions: ShoppingAddition[] = ingredients.map((ingredient) => ({
       quantity: ingredient.quantity,
       unit: ingredient.unit,
-      food: ingredient.food,
+      definition: ingredient.definition,
       originalText: ingredient.originalText,
       fixed: ingredient.fixed,
       source: { recipeId: recipe.id, recipeName: recipe.name, partName: "", servings: scaled.recipeServings },
     }));
 
-    const existingFlour = existingItem({ quantity: 100, unit: gram, food: flour });
+    const existingFlour = existingItem({ quantity: 100, unit: gram, definition: flour });
     const plan = mergeIntoList([existingFlour], additions);
 
     // flour: 100 (part 1, x2) + 50 (topping, x2) = 300 merged by mergeIngredients,
@@ -414,9 +414,9 @@ describe("mergeIntoList", () => {
 
     // butter is new, doubled
     expect(plan.additions).toHaveLength(3); // butter, bay leaf (fixed), garlic (on hand)
-    expect(plan.additions.find((a) => a.foodId === butter.id)).toMatchObject({ quantity: 40, ticked: false });
-    expect(plan.additions.find((a) => a.foodId === bayLeaf.id)).toMatchObject({ quantity: 1, ticked: false });
-    expect(plan.additions.find((a) => a.foodId === garlic.id)).toMatchObject({ quantity: 2, ticked: true });
+    expect(plan.additions.find((a) => a.definitionId === butter.id)).toMatchObject({ quantity: 40, ticked: false });
+    expect(plan.additions.find((a) => a.definitionId === bayLeaf.id)).toMatchObject({ quantity: 1, ticked: false });
+    expect(plan.additions.find((a) => a.definitionId === garlic.id)).toMatchObject({ quantity: 2, ticked: true });
   });
 });
 
@@ -424,7 +424,7 @@ describe("mergeIntoList", () => {
 
 const CHILD_ID = "12121212-1212-4212-8212-121212121212";
 
-/** A food made by the child recipe: "2 cups of pastry" links here. */
+/** A definition made by the child recipe: "2 cups of pastry" links here. */
 const pastry = {
   id: "56565656-5656-4565-8565-565656565656",
   name: "pastry",
@@ -449,7 +449,7 @@ function pastryRow(overrides: Partial<Ingredient> = {}): Ingredient {
     quantity: 250,
     quantityMax: null,
     unit: gram,
-    food: pastry,
+    definition: pastry,
     note: "",
     originalText: "",
     fixed: false,
@@ -470,8 +470,8 @@ function childDoc(recipeServings: number): Recipe {
         id: "90000000-0000-4000-8000-000000000000",
         name: "",
         ingredients: [
-          { id: "a0000000-0000-4000-8000-000000000000", quantity: 100, unit: gram, food: flour },
-          { id: "b0000000-0000-4000-8000-000000000000", quantity: 1, unit: null, food: garlic },
+          { id: "a0000000-0000-4000-8000-000000000000", quantity: 100, unit: gram, definition: flour },
+          { id: "b0000000-0000-4000-8000-000000000000", quantity: 1, unit: null, definition: garlic },
         ],
       },
     ],
@@ -487,21 +487,21 @@ describe("subRecipeAdditions", () => {
     const additions = subRecipeAdditions(pastryRow(), sweetPastry, childDoc(2), parentSource);
 
     expect(additions).toHaveLength(2); // flour, and salt, which mergeIntoList ticks
-    expect(additions[1]!.food?.checkIn).toBe("never");
+    expect(additions[1]!.definition?.checkIn).toBe("never");
     expect(additions[0]).toMatchObject({
       quantity: 100,
       unit: gram,
-      food: flour,
+      definition: flour,
       fixed: false,
       source: { recipeId: CHILD_ID, recipeName: "Sweet pastry", partName: "", servings: 2 },
     });
   });
 
-  test("an underivable scale adds the food itself as a line, stamped with the parent", () => {
+  test("an underivable scale adds the ingredient itself as a line, stamped with the parent", () => {
     // No quantity on the row: nothing to relate to the child's yield.
     const additions = subRecipeAdditions(pastryRow({ quantity: null }), sweetPastry, childDoc(2), parentSource);
 
-    expect(additions).toEqual([{ quantity: null, unit: gram, food: pastry, originalText: expect.any(String), fixed: false, source: parentSource }]);
+    expect(additions).toEqual([{ quantity: null, unit: gram, definition: pastry, originalText: expect.any(String), fixed: false, source: parentSource }]);
   });
 
   test("a ranged row makes enough of the child for its upper bound", () => {
@@ -511,11 +511,11 @@ describe("subRecipeAdditions", () => {
     expect(additions[0]!.quantity).toBe(500);
   });
 
-  test("a child not fetched yet also falls back to the food line, not an empty result", () => {
+  test("a child not fetched yet also falls back to the ingredient line, not an empty result", () => {
     const additions = subRecipeAdditions(pastryRow(), sweetPastry, null, parentSource);
 
     expect(additions).toHaveLength(1);
-    expect(additions[0]!.food).toBe(pastry);
+    expect(additions[0]!.definition).toBe(pastry);
     expect(additions[0]!.source).toEqual(parentSource);
   });
 });
@@ -523,22 +523,22 @@ describe("subRecipeAdditions", () => {
 // --- Reading the list (M31.4) ------------------------------------------------
 
 describe("shoppingItemLabel", () => {
-  test("a food line reads as amount then food, pluralised", () => {
-    expect(shoppingItemLabel(existingItem({ quantity: 500, unit: gram, food: flour }))).toBe("500 g flour");
-    expect(shoppingItemLabel(existingItem({ quantity: 2, food: bayLeaf }))).toBe("2 bay leaves");
+  test("an ingredient line reads as amount then ingredient, pluralised", () => {
+    expect(shoppingItemLabel(existingItem({ quantity: 500, unit: gram, definition: flour }))).toBe("500 g flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 2, definition: bayLeaf }))).toBe("2 bay leaves");
   });
 
   test("no quantity drops the amount, and a free-text line is its own text", () => {
-    expect(shoppingItemLabel(existingItem({ quantity: null, unit: gram, food: flour }))).toBe("flour");
+    expect(shoppingItemLabel(existingItem({ quantity: null, unit: gram, definition: flour }))).toBe("flour");
     expect(shoppingItemLabel(existingItem({ text: "  Batteries  " }))).toBe("Batteries");
   });
 
   test("a count of the thing itself is bought whole: 0.75 onion is 1, 1.5 bay leaves is 2", () => {
-    expect(shoppingItemLabel(existingItem({ quantity: 0.75, food: flour }))).toBe("1 flour");
-    expect(shoppingItemLabel(existingItem({ quantity: 1.5, food: bayLeaf }))).toBe("2 bay leaves");
-    expect(shoppingItemLabel(existingItem({ quantity: 3, food: bayLeaf }))).toBe("3 bay leaves");
+    expect(shoppingItemLabel(existingItem({ quantity: 0.75, definition: flour }))).toBe("1 flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 1.5, definition: bayLeaf }))).toBe("2 bay leaves");
+    expect(shoppingItemLabel(existingItem({ quantity: 3, definition: bayLeaf }))).toBe("3 bay leaves");
     // A measured amount is left as it is.
-    expect(shoppingItemLabel(existingItem({ quantity: 0.75, unit: cup, food: flour }))).toBe("¾ cup flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 0.75, unit: cup, definition: flour }))).toBe("¾ cup flour");
   });
 
   test("a thousand of a unit steps up to the unit a thousand of it make, when the household has one", () => {
@@ -560,11 +560,11 @@ describe("shoppingItemLabel", () => {
       standardUnitId: gram.id,
     };
     const units = [gram, tablespoonOfGrams, kilogram];
-    expect(shoppingItemLabel(existingItem({ quantity: 1000, unit: gram, food: flour }), units)).toBe("1 kg flour");
-    expect(shoppingItemLabel(existingItem({ quantity: 1500, unit: gram, food: flour }), units)).toBe("1.5 kg flour");
-    expect(shoppingItemLabel(existingItem({ quantity: 750, unit: gram, food: flour }), units)).toBe("750 g flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 1000, unit: gram, definition: flour }), units)).toBe("1 kg flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 1500, unit: gram, definition: flour }), units)).toBe("1.5 kg flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 750, unit: gram, definition: flour }), units)).toBe("750 g flour");
     // Without the household's kilogram there is nothing to step to.
-    expect(shoppingItemLabel(existingItem({ quantity: 1500, unit: gram, food: flour }))).toBe("1500 g flour");
+    expect(shoppingItemLabel(existingItem({ quantity: 1500, unit: gram, definition: flour }))).toBe("1500 g flour");
   });
 });
 
@@ -586,7 +586,7 @@ describe("a range on the list", () => {
         {
           id: "d0000000-0000-4000-8000-000000000000",
           name: "",
-          ingredients: [{ id: "e0000000-0000-4000-8000-000000000000", quantity: 1, quantityMax: 2, food: pastry }],
+          ingredients: [{ id: "e0000000-0000-4000-8000-000000000000", quantity: 1, quantityMax: 2, definition: pastry }],
         },
       ],
       createdAt: "2026-11-08T00:00:00.000Z",

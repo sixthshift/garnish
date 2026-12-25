@@ -10,7 +10,7 @@ import { factDiff } from "./facts";
 export type OriginalPart = {
   name: string;
   ingredients: readonly {
-    food?: { name: string; pluralName?: string | null } | null;
+    definition?: { name: string; pluralName?: string | null } | null;
     originalText?: string;
     note?: string;
     /** The row as the page renders it ("200 g spaghetti") but without its note, which a restyle writes afresh, where the caller can format one; `originalText` otherwise. */

@@ -22,8 +22,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
  * is looking at these few things and the recipe, not rereading the page.
  */
 export function DecidedCard({ decided, note, duplicate }: { decided: Decided; note: string | null; duplicate: ImportedCheck["duplicate"] }) {
-  const { labels, newFoods, matched, text } = decided;
-  if (note === null && duplicate === null && labels.length + newFoods.length + matched.length + text.length === 0) return null;
+  const { labels, newDefinitions, matched, text } = decided;
+  if (note === null && duplicate === null && labels.length + newDefinitions.length + matched.length + text.length === 0) return null;
   return (
     <Card variant="elevated" size="md" className="flex flex-col gap-3" data-testid="import-decided">
       {duplicate !== null && (
@@ -37,7 +37,7 @@ export function DecidedCard({ decided, note, duplicate }: { decided: Decided; no
       {note !== null && <p className="text-sm">{note}</p>}
       <dl className="flex flex-col gap-3 desktop:gap-2">
         {labels.length > 0 && <Row label="What it is">{labels.join(" · ")}</Row>}
-        {newFoods.length > 0 && <Row label="New foods">{newFoods.join(", ")}</Row>}
+        {newDefinitions.length > 0 && <Row label="New ingredients">{newDefinitions.join(", ")}</Row>}
         {matched.length > 0 && (
           <Row label="Read for you">
             <ul className="flex flex-col gap-1">
@@ -50,7 +50,7 @@ export function DecidedCard({ decided, note, duplicate }: { decided: Decided; no
           </Row>
         )}
         {text.length > 0 && (
-          <Row label="No food found">
+          <Row label="No ingredient found">
             <ul className="flex flex-col gap-1">
               {text.map(({ id, line }) => (
                 <li key={id}>{line}</li>

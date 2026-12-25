@@ -11,7 +11,7 @@ export type StoredAlternative = {
   basisUnitId: string | null;
   note: string;
   planPicks: boolean;
-  items: { foodId: string; quantity: number | null; unitId: string | null }[];
+  items: { definitionId: string; quantity: number | null; unitId: string | null }[];
 };
 
 /** Every alternative these lines have, by ingredient id, in order; each with its items in theirs. */
@@ -39,7 +39,7 @@ export function readAlternatives(dz: Executor, ingredientIds: readonly string[])
   const itemsOf = new Map<string, StoredAlternative["items"]>();
   for (const item of items) {
     const list = itemsOf.get(item.alternativeId) ?? [];
-    list.push({ foodId: item.foodId, quantity: item.quantity, unitId: item.unitId });
+    list.push({ definitionId: item.definitionId, quantity: item.quantity, unitId: item.unitId });
     itemsOf.set(item.alternativeId, list);
   }
   for (const row of rows) {
@@ -54,7 +54,7 @@ export function readAlternatives(dz: Executor, ingredientIds: readonly string[])
  * Add `next` to this line's alternatives, positions from array order. The
  * caller clears the old ones first, as the recipe's parts cascade does. One
  * with no items is skipped, and so is one the plan picks that is not a single
- * food: the plan's choice names one food.
+ * definition: the plan's choice names one definition.
  */
 export function insertAlternatives(tx: Executor, ingredientId: string, next: readonly StoredAlternative[]): void {
   let position = 0;
@@ -78,7 +78,7 @@ export function insertAlternatives(tx: Executor, ingredientId: string, next: rea
           id: crypto.randomUUID(),
           alternativeId: id,
           position: i,
-          foodId: item.foodId,
+          definitionId: item.definitionId,
           quantity: item.quantity,
           unitId: item.unitId,
         }))

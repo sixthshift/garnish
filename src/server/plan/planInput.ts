@@ -9,15 +9,15 @@ import { HISTORY_DAYS, type PlanInput, type PlanRecipe, type StoredPlanRule, shi
 import type { RecipeSummary } from "../../domain/recipes/recipe";
 
 /**
- * The aisles whose food goes off: what the shared-food points count, so the
+ * The aisles whose definition goes off: what the shared-definition points count, so the
  * other half of a bunch of coriander gets used and salt, shared by everything,
- * counts for nothing. The seeded aisles' names (`src/db/seed/foods.ts`).
+ * counts for nothing. The seeded aisles' names (`src/db/seed/definitions.ts`).
  */
 export const FRESH_AISLES = ["Fruit & veg", "Dairy & eggs", "Deli", "Bakery"] as const;
 
 export type PlanRepos = {
   plan: Pick<PlanRepository, "between">;
-  recipes: Pick<RecipeRepository, "query" | "foodsByRecipe" | "addedOn" | "servingsByRecipe">;
+  recipes: Pick<RecipeRepository, "query" | "definitionsByRecipe" | "addedOn" | "servingsByRecipe">;
   timeline: Pick<TimelineRepository, "cooksSince">;
 };
 
@@ -28,7 +28,7 @@ export type PlanRepos = {
  */
 export function planRecipes(
   summaries: readonly RecipeSummary[],
-  foods: ReadonlyMap<string, readonly string[]>,
+  definitions: ReadonlyMap<string, readonly string[]>,
   added: ReadonlyMap<string, string>,
   today: string,
   servings: ReadonlyMap<string, number> = new Map()
@@ -41,7 +41,7 @@ export function planRecipes(
     favourite: summary.favourite,
     rating: summary.rating,
     lastMade: summary.lastMade?.slice(0, 10) ?? null,
-    foods: foods.get(summary.id) ?? [],
+    definitions: definitions.get(summary.id) ?? [],
     added: added.get(summary.id) ?? today,
     servings: servings.get(summary.id) ?? null,
   }));
@@ -53,7 +53,13 @@ export function planInputFrom(repos: PlanRepos, monday: string, today: string, r
   return {
     monday,
     today,
-    recipes: planRecipes(repos.recipes.query(), repos.recipes.foodsByRecipe(FRESH_AISLES), repos.recipes.addedOn(), today, repos.recipes.servingsByRecipe()),
+    recipes: planRecipes(
+      repos.recipes.query(),
+      repos.recipes.definitionsByRecipe(FRESH_AISLES),
+      repos.recipes.addedOn(),
+      today,
+      repos.recipes.servingsByRecipe()
+    ),
     entries: repos.plan.between(since, shiftDate(monday, 6)),
     cooks: repos.timeline.cooksSince(since),
     rules,

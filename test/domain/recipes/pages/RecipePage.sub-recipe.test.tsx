@@ -1,8 +1,8 @@
 // M32.3 end to end on the view route: the loader fetches the recipes its
-// ingredient foods are made by, and the row renders the food as a link to the
+// ingredient definitions are made by, and the row renders the definition as a link to the
 // child with the derived servings under it.
 import { afterEach, expect, test, vi } from "vitest";
-import { foodForRecipe } from "../../../../src/api/rpc/foods";
+import { definitionForRecipe } from "../../../../src/api/rpc/ingredientDefinitions";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import unitRepo from "../../../../src/db/models/unit/repo";
 import { renderRoute } from "../../../helpers/routes";
@@ -14,7 +14,7 @@ const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<strin
 });
 vi.mock("../../../../src/api/rpc/recipes", local);
 vi.mock("../../../../src/api/rpc/timeline", local);
-vi.mock("../../../../src/api/rpc/foods", local);
+vi.mock("../../../../src/api/rpc/ingredientDefinitions", local);
 vi.mock("../../../../src/api/rpc/units", local);
 
 useTempDataDir();
@@ -22,7 +22,7 @@ afterEach(() => {
   delete (globalThis as { window?: unknown }).window;
 });
 
-/** A pastry recipe yielding 500 g at 4 servings, made into a food, used 250 g at a time by a tart. */
+/** A pastry recipe yielding 500 g at 4 servings, made into a definition, used 250 g at a time by a tart. */
 async function seedTartOverPastry(quantity: number, unitName: string) {
   const gram = unitRepo.findOrCreate("gram");
   const unit = unitName === "gram" ? gram : unitRepo.findOrCreate(unitName);
@@ -33,14 +33,14 @@ async function seedTartOverPastry(quantity: number, unitName: string) {
     yieldUnit: gram,
     parts: [{ name: "", steps: [{ text: "Rub it together." }] }],
   });
-  const food = await callServerFn(foodForRecipe, { recipeId: pastry.id });
+  const definition = await callServerFn(definitionForRecipe, { recipeId: pastry.id });
   await callServerFn(createRecipe, {
     name: "Lemon tart",
     recipeServings: 8,
     parts: [
       {
         name: "",
-        ingredients: [{ quantity, unit, food: { id: food.id, name: food.name } }],
+        ingredients: [{ quantity, unit, definition: { id: definition.id, name: definition.name } }],
         steps: [{ text: "Line the tin." }],
       },
     ],

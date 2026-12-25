@@ -2,7 +2,7 @@ import { toast } from "@sixthshift/design-system/overlay";
 import { cn } from "@sixthshift/design-system/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { foodForRecipe } from "../../../../api/rpc/foods";
+import { definitionForRecipe } from "../../../../api/rpc/ingredientDefinitions";
 import { deleteRecipe, duplicateRecipe } from "../../../../api/rpc/recipes";
 import { ConfirmDialog } from "../../../../components/ui/ConfirmDialog";
 import { Menu } from "../../../../components/ui/Menu";
@@ -63,12 +63,12 @@ export function RecipeActions({ recipe, aiAvailable = false, className }: Recipe
     }
   };
 
-  const makeFood = async () => {
+  const makeDefinition = async () => {
     try {
-      const food = await mutate(() => foodForRecipe({ data: { recipeId: recipe.id } }));
-      toast({ intent: "success", title: `${food.name} is now a food`, children: "Add it to another recipe's ingredients to link back here." });
+      const definition = await mutate(() => definitionForRecipe({ data: { recipeId: recipe.id } }));
+      toast({ intent: "success", title: `${definition.name} is now an ingredient`, children: "Add it to another recipe's ingredients to link back here." });
     } catch (error) {
-      toastError("Could not make this a food", error);
+      toastError("Could not make this an ingredient", error);
     }
   };
 
@@ -92,7 +92,7 @@ export function RecipeActions({ recipe, aiAvailable = false, className }: Recipe
       <div className={cn("relative inline-block", className)}>
         <Menu label="Recipe actions" iconOnly>
           <Menu.Item onSelect={() => void duplicate()}>Duplicate</Menu.Item>
-          <Menu.Item onSelect={() => void makeFood()}>Make this a food</Menu.Item>
+          <Menu.Item onSelect={() => void makeDefinition()}>Make this an ingredient</Menu.Item>
           <Menu.Item onSelect={() => setPlanning(true)}>Plan</Menu.Item>
           {quickEdit !== null && (
             <Menu.Item onSelect={() => quickEdit.setFixing(!quickEdit.fixing)}>{quickEdit.fixing ? "Done fixing" : "Fix a line"}</Menu.Item>

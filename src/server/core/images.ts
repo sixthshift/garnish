@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmdirSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import { IMAGE_FOLDERS, type ImageKind } from "../../app/features/settings/model/backup";
 import { type ImageExtension, imageContentType, imageFileName } from "../../lib/imageFile";
@@ -6,11 +6,33 @@ import { dataDir } from "./boot";
 
 /**
  * Where `kind`'s images sit under the data directory, laid out as a backup
- * lays them out: `images/`, `images/steps/`, `images/timeline/`, `images/foods/`. Imports no
+ * lays them out: `images/`, `images/steps/`, `images/timeline/`, `images/ingredients/`. Imports no
  * database, so the plain-bun scripts (the dev seed) can use it too.
  */
 export function imageDir(kind: ImageKind, root: string = dataDir()): string {
   return join(root, IMAGE_FOLDERS[kind]).replace(/[/\\]$/, "");
+}
+
+/**
+ * Move the ingredients' pictures out of `images/foods/`, where they were until
+ * 058_ingredient_definition.sql renamed what they are of. The database keeps
+ * file names only, so moving the files is all there is to do. A picture already
+ * in the new folder is the newer one and stays; the old copy is left where it
+ * is. Returns how many moved: none, once the old folder is gone.
+ */
+export function moveIngredientPictures(root: string = dataDir()): number {
+  const from = join(root, "images", "foods");
+  if (!existsSync(from)) return 0;
+  const to = imageDir("definition", root);
+  mkdirSync(to, { recursive: true });
+  let moved = 0;
+  for (const file of readdirSync(from)) {
+    if (existsSync(join(to, file))) continue;
+    renameSync(join(from, file), join(to, file));
+    moved += 1;
+  }
+  if (readdirSync(from).length === 0) rmdirSync(from);
+  return moved;
 }
 
 /**

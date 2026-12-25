@@ -1,9 +1,9 @@
 // A lesson's practice recipe made the household's own: saved the way an import
-// nobody reviews is (`saveRead`), its lines parsed against the household's foods and units, a second
+// nobody reviews is (`saveRead`), its lines parsed against the household's definitions and units, a second
 // save finding the first, and an unknown lesson or recipe not found.
 import { expect, test } from "vitest";
 import { savePracticeRecipe } from "../../../src/api/rpc/library";
-import foods from "../../../src/db/models/food/repo";
+import definitions from "../../../src/db/models/ingredientDefinition/repo";
 import recipes from "../../../src/db/models/recipe/repo";
 import { type Entry, loadEntry } from "../../../src/domain/library/library";
 import { NotFound } from "../../../src/server/core/errors";
@@ -27,11 +27,11 @@ test("a practice recipe is saved as the household's own: its servings, its lines
   const part = recipe.parts[0]!;
   expect(part.ingredients.map((row) => row.originalText)).toEqual(first.ingredients);
   expect(part.steps.map((step) => step.text)).toEqual(first.steps);
-  // A line's food is matched or made, as an import makes it: every row with a food names one the household now has.
-  const made = new Set(foods.list().map((food) => food.id));
-  expect(part.ingredients.filter((row) => row.food !== null).length).toBeGreaterThan(0);
-  for (const row of part.ingredients) if (row.food) expect(made.has(row.food.id)).toBe(true);
-  expect(saved.foodsCreated.length).toBeGreaterThan(0);
+  // A line's definition is matched or made, as an import makes it: every row with a definition names one the household now has.
+  const made = new Set(definitions.list().map((definition) => definition.id));
+  expect(part.ingredients.filter((row) => row.definition !== null).length).toBeGreaterThan(0);
+  for (const row of part.ingredients) if (row.definition) expect(made.has(row.definition.id)).toBe(true);
+  expect(saved.definitionsCreated.length).toBeGreaterThan(0);
 });
 
 test("a second save names the first rather than saving it twice", async () => {

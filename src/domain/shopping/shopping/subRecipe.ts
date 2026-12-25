@@ -17,7 +17,7 @@ function displayText(ingredient: Ingredient): string {
 
 /**
  * One recipe's own ingredients as additions: every part in order, a
- * food-less row with nothing to say dropped, as the sheet's own rows are
+ * definition-less row with nothing to say dropped, as the sheet's own rows are
  * (`buyable`, src/domain/shopping/shopping/additions.ts). `sourceForPart`
  * builds each row's source from its part's trimmed name:
  * `childIngredientAdditions` uses the child's own part names, and the MCP
@@ -29,11 +29,11 @@ export function recipeAdditions(recipe: Recipe, sourceForPart: (partName: string
     const partName = part.name.trim();
     for (const ingredient of part.ingredients) {
       const originalText = displayText(ingredient);
-      if (ingredient.food === null && originalText === "") continue;
+      if (ingredient.definition === null && originalText === "") continue;
       additions.push({
         quantity: amountToBuy(ingredient),
         unit: ingredient.unit,
-        food: ingredient.food,
+        definition: ingredient.definition,
         originalText,
         fixed: ingredient.fixed,
         source: sourceForPart(partName),
@@ -72,7 +72,7 @@ export function subRecipeAdditions(
       {
         quantity: amountToBuy(ingredient),
         unit: ingredient.unit,
-        food: ingredient.food,
+        definition: ingredient.definition,
         originalText: displayText(ingredient),
         fixed: ingredient.fixed,
         source: parentSource,

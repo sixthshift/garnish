@@ -10,7 +10,7 @@ describe("the shipped library", () => {
     expect(libraryProblems(CONTENT)).toEqual([]);
   });
 
-  test("every food entry's names belong to it alone, so a food matches one entry, not two siblings", () => {
+  test("every ingredient entry's names belong to it alone, so an ingredient matches one entry, not two siblings", () => {
     const owner = new Map<string, string>();
     const clashes: string[] = [];
     for (const entry of library.all) {

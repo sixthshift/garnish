@@ -10,26 +10,26 @@ import type { ScrapedRecipe } from "../../../../../src/domain/recipes/import";
 import { reviewRows } from "../../../../../src/domain/recipes/ingredient";
 import type { RecipeInput } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
-import type { FoodRow, Unit } from "../../../../../src/domain/recipes/reference";
+import type { IngredientDefinitionRow, Unit } from "../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../helpers/dom";
 import { memoryStorage as memory } from "../../../../helpers/storage";
 
 const rpc = vi.hoisted(() => ({
   createRecipe: vi.fn(async (_: { data: unknown }) => ({ id: "99999999-9999-4999-8999-999999999999", slug: "lemon-tart" })),
-  findOrCreateFood: vi.fn(),
+  findOrCreateDefinition: vi.fn(),
   findOrCreateUnit: vi.fn(),
 }));
 vi.mock("../../../../../src/api/rpc/recipes", async (importOriginal) => ({ ...(await importOriginal<object>()), createRecipe: rpc.createRecipe }));
-vi.mock("../../../../../src/api/rpc/foods", async (importOriginal) => ({
+vi.mock("../../../../../src/api/rpc/ingredientDefinitions", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  listFoods: vi.fn(async () => []),
-  findOrCreateFood: rpc.findOrCreateFood,
+  listDefinitions: vi.fn(async () => []),
+  findOrCreateDefinition: rpc.findOrCreateDefinition,
 }));
 vi.mock("../../../../../src/api/rpc/units", async (importOriginal) => ({ ...(await importOriginal<object>()), findOrCreateUnit: rpc.findOrCreateUnit }));
 
 beforeEach(() => {
   rpc.createRecipe.mockClear();
-  rpc.findOrCreateFood.mockClear();
+  rpc.findOrCreateDefinition.mockClear();
   rpc.findOrCreateUnit.mockClear();
 });
 
@@ -44,7 +44,7 @@ const gram: Unit = {
   standardQuantity: null,
   standardUnitId: null,
 };
-const flour: FoodRow = {
+const flour: IngredientDefinitionRow = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "flour",
   pluralName: null,
@@ -74,7 +74,7 @@ const scraped: ScrapedRecipe = {
 function opened() {
   const rows = reviewRows(
     scraped.parts.flatMap((part) => part.ingredients),
-    { units: [gram], foods: [flour] }
+    { units: [gram], definitions: [flour] }
   );
   return importDraft({ scraped, sourceUrl: SOURCE, rows });
 }
@@ -99,62 +99,62 @@ test("says where the recipe came from, what is linked, and what is already here"
   await renderCheck();
   expect(screen.getByTestId("import-source")).toHaveAttribute("href", SOURCE);
   expect(screen.getByTestId("import-source")).toHaveTextContent("recipes.example");
-  expect(status()).toHaveTextContent("1 linked · 2 need a food");
+  expect(status()).toHaveTextContent("1 linked · 2 need an ingredient");
   expect(within(screen.getByTestId("duplicate-note")).getByRole("link", { name: "Lemon tart" })).toBeInTheDocument();
-  expect(screen.getAllByText("New food: quince paste").length).toBeGreaterThan(0);
+  expect(screen.getAllByText("New ingredient: quince paste").length).toBeGreaterThan(0);
 });
 
 test("Add and Keep as text, and only Save makes anything", async () => {
   const user = userEvent.setup();
   await renderCheck();
 
-  await user.click(screen.getByRole("button", { name: "Add new food: quince paste" }));
-  expect(status()).toHaveTextContent("2 linked · 1 needs a food");
+  await user.click(screen.getByRole("button", { name: "Add new ingredient: quince paste" }));
+  expect(status()).toHaveTextContent("2 linked · 1 needs an ingredient");
   await user.click(screen.getByRole("button", { name: "Keep ingredient 3 as text" }));
   expect(status()).toHaveTextContent("2 linked");
-  expect(screen.queryByRole("button", { name: "Add all as new foods" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Add all as new ingredients" })).not.toBeInTheDocument();
 
   // Nothing has been added to the library: a placeholder is only a name until Save.
-  expect(rpc.findOrCreateFood).not.toHaveBeenCalled();
+  expect(rpc.findOrCreateDefinition).not.toHaveBeenCalled();
   expect(rpc.findOrCreateUnit).not.toHaveBeenCalled();
   expect(rpc.createRecipe).not.toHaveBeenCalled();
 
   await user.click(screen.getAllByRole("button", { name: "Save recipe" })[0]!);
   await waitFor(() => expect(rpc.createRecipe).toHaveBeenCalledTimes(1));
   const [flourRow, quince, verjuice] = saved().parts[0]!.ingredients!;
-  expect(flourRow!.food?.id).toBe(flour.id);
+  expect(flourRow!.definition?.id).toBe(flour.id);
   expect(quince).toMatchObject({ quantity: 100, originalText: "100 g quince paste" });
   expect(quince!.unit?.id).toBe(gram.id);
-  expect(quince!.food?.name).toBe("quince paste");
-  expect(verjuice).toMatchObject({ food: null, originalText: "2 tbsp verjuice" });
+  expect(quince!.definition?.name).toBe("quince paste");
+  expect(verjuice).toMatchObject({ definition: null, originalText: "2 tbsp verjuice" });
   expect(saved().sourceUrl).toBe(SOURCE);
 });
 
-test("Add all as new foods settles every line at once", async () => {
+test("Add all as new ingredients settles every line at once", async () => {
   const user = userEvent.setup();
   await renderCheck();
-  await user.click(screen.getByRole("button", { name: "Add all as new foods" }));
+  await user.click(screen.getByRole("button", { name: "Add all as new ingredients" }));
   expect(status()).toHaveTextContent("3 linked");
-  expect(screen.queryByText("New food: verjuice")).not.toBeInTheDocument();
+  expect(screen.queryByText("New ingredient: verjuice")).not.toBeInTheDocument();
 });
 
-test("Pick fills the line and opens it, so another food can be chosen", async () => {
+test("Pick fills the line and opens it, so another ingredient can be chosen", async () => {
   const user = userEvent.setup();
   await renderCheck();
-  await user.click(screen.getByRole("button", { name: "Pick a food for ingredient 2" }));
+  await user.click(screen.getByRole("button", { name: "Pick an ingredient for ingredient 2" }));
   const sheet = await screen.findByRole("dialog", { name: "Ingredient 2" });
-  expect(within(sheet).getByRole("combobox", { name: "Ingredient 2 food" })).toHaveValue("quince paste");
+  expect(within(sheet).getByRole("combobox", { name: "Ingredient 2 name" })).toHaveValue("quince paste");
 });
 
 test("with a model, Continue hands on the draft and the lines still asked about", async () => {
   const user = userEvent.setup();
   const onContinue = vi.fn();
   const { pending } = await renderCheck({ onContinue }).then((check) => ({ pending: check.pending }));
-  await user.click(screen.getByRole("button", { name: "Add new food: quince paste" }));
+  await user.click(screen.getByRole("button", { name: "Add new ingredient: quince paste" }));
   await user.click(screen.getAllByRole("button", { name: "Continue" })[0]!);
   await waitFor(() => expect(onContinue).toHaveBeenCalledTimes(1));
   const [draft, , stillAsking] = onContinue.mock.calls[0]!;
-  expect((draft as { parts: { ingredients: { food: { name: string } | null }[] }[] }).parts[0]!.ingredients[1]!.food?.name).toBe("quince paste");
+  expect((draft as { parts: { ingredients: { definition: { name: string } | null }[] }[] }).parts[0]!.ingredients[1]!.definition?.name).toBe("quince paste");
   expect(Object.keys(stillAsking as object)).toHaveLength(1);
   expect(Object.keys(pending)).toHaveLength(2);
   expect(rpc.createRecipe).not.toHaveBeenCalled();

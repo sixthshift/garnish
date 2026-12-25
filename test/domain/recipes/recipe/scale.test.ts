@@ -154,8 +154,8 @@ describe("a range scales at both ends", () => {
           id: ids.sauce,
           name: "",
           ingredients: [
-            { id: ids.butter, quantity: 5, quantityMax: 6, unit: null, food: null, note: "", originalText: "", fixed: false, alternatives: [] },
-            { id: ids.bayLeaf, quantity: 1, quantityMax: 2, unit: null, food: null, note: "", originalText: "", fixed: true, alternatives: [] },
+            { id: ids.butter, quantity: 5, quantityMax: 6, unit: null, definition: null, note: "", originalText: "", fixed: false, alternatives: [] },
+            { id: ids.bayLeaf, quantity: 1, quantityMax: 2, unit: null, definition: null, note: "", originalText: "", fixed: true, alternatives: [] },
           ],
           steps: [],
         },

@@ -15,7 +15,7 @@ import {
   type SortKey,
   type Step,
 } from "../../../domain/recipes/recipe";
-import type { Food, Tag, Unit } from "../../../domain/recipes/reference";
+import type { IngredientDefinition, Tag, Unit } from "../../../domain/recipes/reference";
 import { lazy } from "../../../lib/lazy";
 import { seededOrder } from "../../../lib/lists";
 import { slugify, uniqueSlug } from "../../../lib/names";
@@ -24,8 +24,8 @@ import { getDb } from "../../../server/core/db";
 import { type Executor, orm } from "../../connection/client";
 import { aisleRepository } from "../aisle/repo";
 import { aisle } from "../aisle/schema";
-import { foodRepository } from "../food/repo";
-import { food } from "../food/schema";
+import { definitionRepository } from "../ingredientDefinition/repo";
+import { ingredientDefinition } from "../ingredientDefinition/schema";
 import { type ReferenceReader, referenceReader } from "../references";
 import { tagRepository } from "../tag/repo";
 import { tag } from "../tag/schema";
@@ -42,7 +42,7 @@ import { type SummaryRow, selectTags, summariseAll, summaryColumns } from "./sum
 // asking the collection, each answered as card summaries.
 // =============================================================================
 
-/** The faceted question: any combination of name words, tags, foods and favourite, ordered by `sort`. */
+/** The faceted question: any combination of name words, tags, definitions and favourite, ordered by `sort`. */
 export type RecipeFilter = {
   /** Words of the recipe name, each folded for case and accents and stemmed (`matchesSearch`). Empty is no constraint. */
   q?: string;
@@ -50,8 +50,8 @@ export type RecipeFilter = {
   tags?: string[];
   /** How `tags` combine: any of them (default) or all of them. */
   match?: "any" | "all";
-  /** Food ids; only recipes with an ingredient using one of these foods. */
-  foods?: string[];
+  /** Definition ids; only recipes with an ingredient using one of these definitions. */
+  definitions?: string[];
   /** Only favourited recipes when true; unset or false is unfiltered. */
   favourite?: boolean;
   /** Facets asked for: any of the values within a layer, every layer given. */
@@ -69,8 +69,8 @@ export type RecipeFilter = {
 export type RecipeQuery =
   /** The faceted question; `{ by: "filter" }` alone is every recipe, newest first. */
   | ({ by: "filter" } & RecipeFilter)
-  /** Recipes with an ingredient of this food. */
-  | { by: "food"; id: string }
+  /** Recipes with an ingredient of this definition. */
+  | { by: "definition"; id: string }
   /** Recipes measuring an ingredient, or their yield, in this unit. */
   | { by: "unit"; id: string }
   /** Recipes carrying this tag. */
@@ -108,7 +108,7 @@ function orderClause(sort: Exclude<SortKey, "random">, dir: SortDir): SQL[] {
 /**
  * See docs/design/architecture.md for why a save must leave existing shared names alone.
  * The recipe is one aggregate: the `recipe` row owns its parts, ingredients,
- * steps, step links, notes and tag links, and points at units, foods, aisles
+ * steps, step links, notes and tag links, and points at units, definitions, aisles
  * and tags that other repositories own. The repository is the collection:
  * get, query, create, remove. `ref(id)` is the record: one recipe and the
  * operations done to it — replace the document, or one field, or the steps.
@@ -116,12 +116,12 @@ function orderClause(sort: Exclude<SortKey, "random">, dir: SortDir): SQL[] {
 export function recipeRepository(db: Database) {
   const dz = orm(db);
   const units = unitRepository(db);
-  const foods = foodRepository(db);
+  const definitions = definitionRepository(db);
   const aisles = aisleRepository(db);
   const tags = tagRepository(db);
 
   // ===========================================================================
-  // References: the document's units, foods, aisles and tags <-> their rows.
+  // References: the document's units, definitions, aisles and tags <-> their rows.
   //
   // Down: by id when that row exists, else by name (NOCASE), else a new row
   // copying the document's attributes. The id the caller sent is not kept for
@@ -129,7 +129,7 @@ export function recipeRepository(db: Database) {
   // Up: by id, cached per document so one recipe reads each unit once.
   // ===========================================================================
 
-  function resolveAisle(ref: Food["aisle"]): string | null {
+  function resolveAisle(ref: IngredientDefinition["aisle"]): string | null {
     if (!ref) return null;
     return (aisles.get(ref.id) ?? aisles.findOrCreate(ref.name)).id;
   }
@@ -150,11 +150,11 @@ export function recipeRepository(db: Database) {
     }).id;
   }
 
-  function resolveFood(ref: Food | null): string | null {
+  function resolveDefinition(ref: IngredientDefinition | null): string | null {
     if (!ref) return null;
-    const existing = foods.get(ref.id) ?? foods.getByName(ref.name);
+    const existing = definitions.get(ref.id) ?? definitions.getByName(ref.name);
     if (existing) return existing.id;
-    return foods.create({
+    return definitions.create({
       name: ref.name,
       pluralName: ref.pluralName,
       aliases: ref.aliases,
@@ -168,11 +168,11 @@ export function recipeRepository(db: Database) {
     return (tags.get(ref.id) ?? tags.findOrCreate(ref.name)).id;
   }
 
-  /** A stored alternative as the document spells it, its ids read through the caches; none when no item's food is left. */
+  /** A stored alternative as the document spells it, its ids read through the caches; none when no item's definition is left. */
   function alternativeDocument(stored: StoredAlternative, refs: ReferenceReader): Alternative[] {
     const items = stored.items.flatMap((item) => {
-      const itemFood = refs.food(item.foodId);
-      return itemFood ? [{ quantity: item.quantity, unit: refs.unit(item.unitId), food: itemFood }] : [];
+      const itemDefinition = refs.definition(item.definitionId);
+      return itemDefinition ? [{ quantity: item.quantity, unit: refs.unit(item.unitId), definition: itemDefinition }] : [];
     });
     if (items.length === 0) return [];
     return [
@@ -195,7 +195,7 @@ export function recipeRepository(db: Database) {
   }
 
   function assemble(row: typeof recipe.$inferSelect): Recipe {
-    const refs = referenceReader({ units, foods, aisles });
+    const refs = referenceReader({ units, definitions, aisles });
 
     const ingredientRows = dz
       .select({
@@ -204,7 +204,7 @@ export function recipeRepository(db: Database) {
         quantity: ingredient.quantity,
         quantityMax: ingredient.quantityMax,
         unitId: ingredient.unitId,
-        foodId: ingredient.foodId,
+        definitionId: ingredient.definitionId,
         note: ingredient.note,
         originalText: ingredient.originalText,
         fixed: ingredient.fixed,
@@ -216,7 +216,7 @@ export function recipeRepository(db: Database) {
       .all();
 
     // Each line's alternatives, as documents: ids to
-    // the units and foods they name, through the same caches.
+    // the units and definitions they name, through the same caches.
     const alternatives = readAlternatives(
       dz,
       ingredientRows.map((i) => i.id)
@@ -230,7 +230,7 @@ export function recipeRepository(db: Database) {
         quantity: i.quantity,
         quantityMax: i.quantityMax,
         unit: refs.unit(i.unitId),
-        food: refs.food(i.foodId),
+        definition: refs.definition(i.definitionId),
         note: i.note,
         originalText: i.originalText,
         fixed: i.fixed,
@@ -376,14 +376,14 @@ export function recipeRepository(db: Database) {
             quantity: line.quantity,
             quantityMax: line.quantityMax,
             unitId: resolveUnit(line.unit),
-            foodId: resolveFood(line.food),
+            definitionId: resolveDefinition(line.definition),
             note: line.note,
             originalText: line.originalText,
             fixed: line.fixed,
           })
           .run();
         // The line's alternatives; the old ones went with the parts' cascade.
-        // Their foods and units resolve as the line's own do.
+        // Their definitions and units resolve as the line's own do.
         insertAlternatives(
           tx,
           ingredientId,
@@ -393,8 +393,8 @@ export function recipeRepository(db: Database) {
             note: alt.note,
             planPicks: alt.planPicks,
             items: alt.items.flatMap((item) => {
-              const itemFoodId = resolveFood(item.food);
-              return itemFoodId ? [{ foodId: itemFoodId, quantity: item.quantity, unitId: resolveUnit(item.unit) }] : [];
+              const itemDefinitionId = resolveDefinition(item.definition);
+              return itemDefinitionId ? [{ definitionId: itemDefinitionId, quantity: item.quantity, unitId: resolveUnit(item.unit) }] : [];
             }),
           }))
         );
@@ -432,7 +432,7 @@ export function recipeRepository(db: Database) {
   /** Rows for the faceted question: each facet present adds a clause, then the sort applies. */
   function filterRows(filter: RecipeFilter): SummaryRow[] {
     const tagSlugs = filter.tags ?? [];
-    const foodIds = filter.foods ?? [];
+    const definitionIds = filter.definitions ?? [];
 
     /** Recipes carrying the tag whose slug satisfies `slugs`. */
     const hasTag = (slugs: SQL) =>
@@ -456,14 +456,14 @@ export function recipeRepository(db: Database) {
       else clauses.push(hasTag(inArray(tag.slug, tagSlugs)));
     }
 
-    if (foodIds.length > 0) {
+    if (definitionIds.length > 0) {
       clauses.push(
         exists(
           dz
             .select({ one: sql`1` })
             .from(part)
             .innerJoin(ingredient, eq(ingredient.partId, part.id))
-            .where(and(eq(part.recipeId, recipe.id), inArray(ingredient.foodId, foodIds)))
+            .where(and(eq(part.recipeId, recipe.id), inArray(ingredient.definitionId, definitionIds)))
         )
       );
     }
@@ -488,13 +488,13 @@ export function recipeRepository(db: Database) {
     switch (q.by) {
       case "filter":
         return filterRows(q);
-      case "food":
+      case "definition":
         return dz
           .selectDistinct(summaryColumns)
           .from(recipe)
           .innerJoin(part, eq(part.recipeId, recipe.id))
           .innerJoin(ingredient, eq(ingredient.partId, part.id))
-          .where(eq(ingredient.foodId, q.id))
+          .where(eq(ingredient.definitionId, q.id))
           .orderBy(byName)
           .all();
       case "unit":
@@ -532,10 +532,10 @@ export function recipeRepository(db: Database) {
 
   const storage: RecipeStorage = {
     dz,
-    foods,
+    definitions,
     rowById,
     getById,
-    references: () => referenceReader({ units, foods, aisles }),
+    references: () => referenceReader({ units, definitions, aisles }),
     slugFor,
     recipeValues,
     writeChildren,
@@ -578,25 +578,25 @@ export function recipeRepository(db: Database) {
     },
 
     /**
-     * The foods each recipe's ingredient lines name, every part, each food
+     * The definitions each recipe's ingredient lines name, every part, each definition
      * once by name, from the aisles named only (all aisles when none are
-     * given): what the planner's shared-food rule reads. A recipe with no such food has no entry.
+     * given): what the planner's shared-definition rule reads. A recipe with no such definition has no entry.
      */
-    foodsByRecipe(aisles?: readonly string[]): Map<string, string[]> {
+    definitionsByRecipe(aisles?: readonly string[]): Map<string, string[]> {
       const rows = dz
-        .selectDistinct({ recipeId: part.recipeId, name: food.name })
+        .selectDistinct({ recipeId: part.recipeId, name: ingredientDefinition.name })
         .from(ingredient)
         .innerJoin(part, eq(part.id, ingredient.partId))
-        .innerJoin(food, eq(food.id, ingredient.foodId))
-        .leftJoin(aisle, eq(aisle.id, food.aisleId))
+        .innerJoin(ingredientDefinition, eq(ingredientDefinition.id, ingredient.definitionId))
+        .leftJoin(aisle, eq(aisle.id, ingredientDefinition.aisleId))
         .where(aisles === undefined ? undefined : inArray(aisle.name, [...aisles]))
-        .orderBy(asc(part.recipeId), asc(food.name))
+        .orderBy(asc(part.recipeId), asc(ingredientDefinition.name))
         .all();
       const byRecipe = new Map<string, string[]>();
       for (const row of rows) {
-        const foods = byRecipe.get(row.recipeId) ?? [];
-        foods.push(row.name);
-        byRecipe.set(row.recipeId, foods);
+        const definitions = byRecipe.get(row.recipeId) ?? [];
+        definitions.push(row.name);
+        byRecipe.set(row.recipeId, definitions);
       }
       return byRecipe;
     },

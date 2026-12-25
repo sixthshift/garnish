@@ -1,6 +1,6 @@
 // Which of a recipe's ingredients a step names, computed from its text at word boundaries, longest name first; nothing is stored.
 
-import type { Food } from "../reference";
+import type { IngredientDefinition } from "../reference";
 import type { Step } from "./recipe";
 
 /** Letters and digits: anything else counts as a word boundary. */
@@ -11,35 +11,35 @@ function isBoundary(character: string | undefined): boolean {
 }
 
 /**
- * The parts of `Food` the matcher reads. `pluralName` and `aliases` are
- * optional here (unlike on `Food` itself) so a draft row's food — built from
+ * The parts of `Definition` the matcher reads. `pluralName` and `aliases` are
+ * optional here (unlike on `Definition` itself) so a draft row's definition — built from
  * the write shape, where a defaulted field is optional — fits too.
  */
-type FoodLike = Pick<Food, "name"> & Partial<Pick<Food, "pluralName" | "aliases">>;
+type DefinitionLike = Pick<IngredientDefinition, "name"> & Partial<Pick<IngredientDefinition, "pluralName" | "aliases">>;
 
-/** Every name a food answers to, lowercased and trimmed, blanks dropped. Pure. */
-export function foodNames(food: FoodLike): string[] {
-  const names = [food.name, food.pluralName ?? "", ...(food.aliases ?? [])].map((name) => name.trim().toLowerCase());
+/** Every name a definition answers to, lowercased and trimmed, blanks dropped. Pure. */
+export function definitionNames(definition: DefinitionLike): string[] {
+  const names = [definition.name, definition.pluralName ?? "", ...(definition.aliases ?? [])].map((name) => name.trim().toLowerCase());
   return [...new Set(names.filter((name) => name !== ""))];
 }
 
 type Candidate = { index: number; name: string };
 
 /**
- * The ingredients of `ingredients` whose food is named in `text`, in list
+ * The ingredients of `ingredients` whose definition is named in `text`, in list
  * order, each at most once. Pure.
  *
- * Typed over anything with a `food`, not just a full `Ingredient`, so a draft
+ * Typed over anything with a `definition`, not just a full `Ingredient`, so a draft
  * row fits too.
  */
-export function ingredientsInStep<I extends { food: FoodLike | null }>(text: string, ingredients: readonly I[]): I[] {
+export function ingredientsInStep<I extends { definition: DefinitionLike | null }>(text: string, ingredients: readonly I[]): I[] {
   const haystack = text.toLowerCase();
   if (haystack.trim() === "") return [];
 
   const candidates: Candidate[] = [];
   ingredients.forEach((ingredient, index) => {
-    if (ingredient.food === null) return;
-    for (const name of foodNames(ingredient.food)) candidates.push({ index, name });
+    if (ingredient.definition === null) return;
+    for (const name of definitionNames(ingredient.definition)) candidates.push({ index, name });
   });
   // Longest first: the span a long name eats is closed to the short names
   // inside it. Ties go to the earlier ingredient, so the order is stable.
@@ -76,17 +76,17 @@ function isConsumed(consumed: boolean[], from: number, to: number): boolean {
   return false;
 }
 
-export type IngredientLike = { id: string; food: FoodLike | null };
+export type IngredientLike = { id: string; definition: DefinitionLike | null };
 type StepLike = Pick<Step, "id" | "text" | "ingredientIds">;
 
 /**
  * A part's steps with links filled in: every step with no links gets the ids
  * of the ingredients `ingredientsInStep` finds in its text, from its own part
- * first and then from `elsewhere`, the recipe's other parts' rows. A food listed in both goes to the step's own part, since ties go
+ * first and then from `elsewhere`, the recipe's other parts' rows. A definition listed in both goes to the step's own part, since ties go
  * to the earlier row. A step that already links something is returned
  * unchanged. Pure.
  *
- * Loosely typed over `id`, `food`, `text` and `ingredientIds` so both a
+ * Loosely typed over `id`, `definition`, `text` and `ingredientIds` so both a
  * saved `Part` and an editor `DraftPart` fit; the draft must give every row
  * an id before calling this, since a link needs one to name.
  */

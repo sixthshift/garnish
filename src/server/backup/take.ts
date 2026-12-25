@@ -47,7 +47,7 @@ async function collectImages(body: BackupBody, root: string): Promise<{ files: Z
     for (const part of recipe.parts) for (const step of part.steps) step.image = await read(step.image, "step");
   }
   for (const event of body.timeline) event.image = await read(event.image, "timeline");
-  for (const food of body.foods) food.image = await read(food.image, "food");
+  for (const definition of body.definitions) definition.image = await read(definition.image, "definition");
   return { files, missing };
 }
 

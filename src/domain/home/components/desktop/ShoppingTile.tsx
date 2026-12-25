@@ -5,10 +5,10 @@ import { cn } from "@sixthshift/design-system/utils";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { tickShoppingItem } from "../../../../api/rpc/shopping";
-import { FoodThumb } from "../../../../components/FoodThumb";
+import { DefinitionThumb } from "../../../../components/DefinitionThumb";
 import { ShoppingEmpty } from "../../../../components/shopping/ShoppingEmpty";
-import type { FoodPack, Unit } from "../../../recipes/reference";
-import { byAisle, entryAmount, entryLabel, entryName, type ShoppingItem, shoppingState, sizesByFood } from "../../../shopping/shopping";
+import type { DefinitionPack, Unit } from "../../../recipes/reference";
+import { byAisle, entryAmount, entryLabel, entryName, type ShoppingItem, shoppingState, sizesByDefinition } from "../../../shopping/shopping";
 import { listProgress } from "../../home";
 import { ProgressRing } from "../ProgressRing";
 import { Tile } from "./Tile";
@@ -30,7 +30,7 @@ export function ShoppingTile({
   units = [],
 }: {
   items: readonly ShoppingItem[] | null;
-  packs?: readonly FoodPack[];
+  packs?: readonly DefinitionPack[];
   units?: readonly Unit[];
 }) {
   const router = useRouter();
@@ -63,7 +63,7 @@ export function ShoppingTile({
     .flatMap((aisle) => aisle.entries)
     .slice(0, SHOWN);
 
-  const sizes = sizesByFood(packs, units);
+  const sizes = sizesByDefinition(packs, units);
 
   const forget = (ids: readonly string[]) => setTicks((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ids.includes(id))));
   const tick = async (ids: readonly string[], value: boolean) => {
@@ -98,7 +98,7 @@ export function ShoppingTile({
           return (
             <li key={entry.key} className="flex items-center gap-2.5 border-b border-border-subtle py-1.5 last:border-b-0">
               <Checkbox checked={isTicked} aria-label={label} onCheckedChange={(value) => void tick(ids, value)} />
-              <FoodThumb image={entry.food?.image} className="size-7" />
+              <DefinitionThumb image={entry.definition?.image} className="size-7" />
               <span className={cn("min-w-0 flex-1 truncate", isTicked && "text-fg-subtle line-through")}>{entryName(entry)}</span>
               <span className="shrink-0 text-fg-subtle text-sm tabular-nums">{entryAmount(entry, sizes.get(entry.key) ?? [], units)}</span>
             </li>

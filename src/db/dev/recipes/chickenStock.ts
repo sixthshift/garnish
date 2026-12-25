@@ -106,6 +106,6 @@ export const chickenStock: DevRecipe = {
   updatedDaysAgo: 12,
   cooks: [cook(30, "Doubled it and froze eight tubs."), cook(12, "Frames from the butcher instead of wings; just as much body.")],
   image: "chickenStock.jpg",
-  makesFood: "chicken stock",
+  makesDefinition: "chicken stock",
   stepImages: [{ stepId: STOCK.strain, file: "chickenStock-strain.jpg" }],
 };

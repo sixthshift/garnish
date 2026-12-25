@@ -219,14 +219,14 @@ test("counts: at most two never made; the vegetarian nights a week asks for", ()
   expect(veg.judge(made, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: dal }], open: 1 }))).toBeNull();
 });
 
-test("the extras: in season by the Southern Hemisphere, a favourite or a high rating, a shared fresh food, each worth its set points", () => {
+test("the extras: in season by the Southern Hemisphere, a favourite or a high rating, a shared fresh ingredient, each worth its set points", () => {
   const rules = rulesFrom(DEFAULT_PLAN_RULES);
   const season = rules.find((r) => r.id === "season")!;
   const liked = rules.find((r) => r.id === "liked")!;
   const shared = rules.find((r) => r.id === "shared") as ScoreRule<PlanRecipe>;
-  const salad = planRecipe("Salad", { facets: { season: ["summer"] }, foods: ["coriander", "lime"] });
-  const larb = planRecipe("Larb", { foods: ["coriander", "mince"] });
-  const pho = planRecipe("Pho", { foods: ["coriander", "noodles"] });
+  const salad = planRecipe("Salad", { facets: { season: ["summer"] }, definitions: ["coriander", "lime"] });
+  const larb = planRecipe("Larb", { definitions: ["coriander", "mince"] });
+  const pho = planRecipe("Pho", { definitions: ["coriander", "noodles"] });
   type Judge = (r: PlanRecipe, s: ReturnType<typeof night>, w: WeekView<PlanRecipe>) => unknown;
   expect((season.judge as Judge)(salad, night(MON), view())).toEqual({ points: 25, reason: "In season for summer" });
   expect((season.judge as Judge)(salad, night("2026-07-06"), view())).toBeNull();
@@ -240,12 +240,12 @@ test("the extras: in season by the Southern Hemisphere, a favourite or a high ra
     ],
   });
   expect(shared.judge(salad, night(MON), both)).toEqual({ points: 25, reason: "Shares the coriander with Larb" });
-  // The most it could give: its points for a recipe sharing a food with something in the library, else nothing.
+  // The most it could give: its points for a recipe sharing a definition with something in the library, else nothing.
   // Coriander in two of eight is particular enough to share.
-  const plain = Array.from({ length: 5 }, (_, i) => planRecipe(`Plain ${i}`, { foods: [`food ${i}`] }));
-  const library = snapshot({ recipes: [salad, larb, planRecipe("Pie", { foods: ["pastry"] }), ...plain] });
+  const plain = Array.from({ length: 5 }, (_, i) => planRecipe(`Plain ${i}`, { definitions: [`ingredient ${i}`] }));
+  const library = snapshot({ recipes: [salad, larb, planRecipe("Pie", { definitions: ["pastry"] }), ...plain] });
   expect(shared.most!(salad, night(MON), library)).toBe(25);
-  expect(shared.most!(planRecipe("Pie", { foods: ["pastry"] }), night(MON), library)).toBe(0);
+  expect(shared.most!(planRecipe("Pie", { definitions: ["pastry"] }), night(MON), library)).toBe(0);
   // Set to other points, or nothing.
   const heavier = rulesFrom(DEFAULT_PLAN_RULES.map((r) => (r.type === "liked" ? { ...r, params: { favourite: 100, rated: 0 } } : r))).find(
     (r) => r.id === "liked"
@@ -258,14 +258,14 @@ test("the extras: in season by the Southern Hemisphere, a favourite or a high ra
   );
 });
 
-test("shared food: what most of the library uses (onion) counts for nothing", () => {
+test("shared ingredient: what most of the library uses (onion) counts for nothing", () => {
   const shared = rulesFrom(DEFAULT_PLAN_RULES).find((r) => r.id === "shared")!;
-  const larb = planRecipe("Larb", { foods: ["onion", "coriander"] });
-  const salad = planRecipe("Salad", { foods: ["onion", "coriander"] });
-  const stew = planRecipe("Stew", { foods: ["onion"] });
-  const pie = planRecipe("Pie", { foods: ["onion"] });
+  const larb = planRecipe("Larb", { definitions: ["onion", "coriander"] });
+  const salad = planRecipe("Salad", { definitions: ["onion", "coriander"] });
+  const stew = planRecipe("Stew", { definitions: ["onion"] });
+  const pie = planRecipe("Pie", { definitions: ["onion"] });
   // Coriander in two of nine recipes is particular; onion in all nine is not.
-  const others = Array.from({ length: 5 }, (_, i) => planRecipe(`Other ${i}`, { foods: ["onion"] }));
+  const others = Array.from({ length: 5 }, (_, i) => planRecipe(`Other ${i}`, { definitions: ["onion"] }));
   const snap = snapshot({ recipes: [larb, salad, stew, pie, ...others] });
   type Judge = (r: PlanRecipe, s: ReturnType<typeof night>, w: WeekView<PlanRecipe>) => unknown;
   expect((shared.judge as Judge)(stew, night(MON), view({ others: [{ slot: night("2026-12-15"), recipe: pie }] }, snap))).toBeNull();
@@ -275,11 +275,11 @@ test("shared food: what most of the library uses (onion) counts for nothing", ()
   });
 });
 
-test("shared food: the same recipe on another night, as when once a week gives way, shares nothing", () => {
+test("shared ingredient: the same recipe on another night, as when once a week gives way, shares nothing", () => {
   const shared = rulesFrom(DEFAULT_PLAN_RULES).find((r) => r.id === "shared")!;
-  const dal = planRecipe("Dal", { foods: ["coriander"] });
-  const larb = planRecipe("Larb", { foods: ["coriander"] });
-  const others = Array.from({ length: 6 }, (_, i) => planRecipe(`Other ${i}`, { foods: ["onion"] }));
+  const dal = planRecipe("Dal", { definitions: ["coriander"] });
+  const larb = planRecipe("Larb", { definitions: ["coriander"] });
+  const others = Array.from({ length: 6 }, (_, i) => planRecipe(`Other ${i}`, { definitions: ["onion"] }));
   const snap = snapshot({ recipes: [dal, larb, ...others] });
   type Judge = (r: PlanRecipe, s: ReturnType<typeof night>, w: WeekView<PlanRecipe>) => unknown;
   expect((shared.judge as Judge)(dal, night("2026-12-15"), view({ others: [{ slot: night(MON), recipe: dal }] }, snap))).toBeNull();

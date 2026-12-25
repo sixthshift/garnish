@@ -36,7 +36,7 @@ export function methodOf({ parts, equipment, keeping }: Recipe): string {
   return JSON.stringify([
     parts.map((part) => [
       part.name,
-      part.ingredients.map((row) => [formatIngredient(row), row.originalText, row.note, row.food?.name ?? null]),
+      part.ingredients.map((row) => [formatIngredient(row), row.originalText, row.note, row.definition?.name ?? null]),
       part.steps.map(({ title, text, summary, actions }) => [title, text, summary, actions]),
     ]),
     equipment,

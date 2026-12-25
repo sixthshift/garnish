@@ -1,19 +1,19 @@
-// One ingredient list across a recipe's parts, merged by food and unit; a fixed or null-quantity line never merges.
+// One ingredient list across a recipe's parts, merged by definition and unit; a fixed or null-quantity line never merges.
 
 import type { Ingredient, Part } from "./recipe";
 
-/** Merge identity: same food (or, lacking one, the same raw text) and the same unit. */
+/** Merge identity: same definition (or, lacking one, the same raw text) and the same unit. */
 function mergeKey(ingredient: Ingredient): string {
-  const foodKey = ingredient.food !== null ? `food:${ingredient.food.id}` : `raw:${ingredient.originalText.trim()}`;
+  const definitionKey = ingredient.definition !== null ? `ingredient:${ingredient.definition.id}` : `raw:${ingredient.originalText.trim()}`;
   const unitKey = ingredient.unit !== null ? `unit:${ingredient.unit.id}` : "unit:none";
-  return `${foodKey}|${unitKey}`;
+  return `${definitionKey}|${unitKey}`;
 }
 
 /**
  * One flat ingredient list for the whole recipe: every part's ingredients, in
- * order, merged by food and unit with quantities summed. A range sums at
+ * order, merged by definition and unit with quantities summed. A range sums at
  * both ends, a single amount counting as its own upper bound: 1–2 and 1 is 2–3.
- * `fixed` and null-quantity lines never merge, even with a matching food and
+ * `fixed` and null-quantity lines never merge, even with a matching definition and
  * unit, and appear once per occurrence. Pure; the input is not mutated.
  */
 export function mergeIngredients(recipe: { parts: ReadonlyArray<Pick<Part, "ingredients">> }): Ingredient[] {

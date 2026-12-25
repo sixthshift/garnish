@@ -6,11 +6,11 @@ import { SubRecipesProvider } from "../../../src/components/recipe/SubRecipes";
 import { AddToShoppingSheetContent, addToShoppingTitle } from "../../../src/components/shopping/AddToShoppingSheetContent";
 import type { Ingredient, Part, Recipe, SubRecipe } from "../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../src/domain/recipes/recipe";
-import type { Food, Unit } from "../../../src/domain/recipes/reference";
+import type { IngredientDefinition, Unit } from "../../../src/domain/recipes/reference";
 import { additionsFor, additionsForWithSubRecipes, ingredientText, shoppingGroups } from "../../../src/domain/shopping/shopping";
 
-const food = (name: string, onHand = false, recipeId: string | null = null): Food => ({
-  id: `food-${name}`,
+const definition = (name: string, onHand = false, recipeId: string | null = null): IngredientDefinition => ({
+  id: `definition-${name}`,
   name,
   pluralName: null,
   aliases: [],
@@ -42,7 +42,7 @@ function ingredient(overrides: Partial<Ingredient> = {}): Ingredient {
     quantity: null,
     quantityMax: null,
     unit: null,
-    food: null,
+    definition: null,
     note: "",
     originalText: "",
     fixed: false,
@@ -84,8 +84,8 @@ function recipeWith(parts: Part[], recipeServings = 4): Recipe {
   };
 }
 
-const flour = () => ingredient({ quantity: 400, unit: gram, food: food("flour") });
-const salt = () => ingredient({ quantity: 1, food: food("salt", true) });
+const flour = () => ingredient({ quantity: 400, unit: gram, definition: definition("flour") });
+const salt = () => ingredient({ quantity: 1, definition: definition("salt", true) });
 const freeText = () => ingredient({ originalText: "a splash of vanilla" });
 
 describe("ingredientText", () => {
@@ -104,12 +104,12 @@ describe("shoppingGroups", () => {
     expect(groups.map((g) => g.name)).toEqual(["Pastry", ""]);
   });
 
-  test("keeps an on-hand food: it reaches the list ticked", () => {
+  test("keeps an on-hand ingredient: it reaches the list ticked", () => {
     const groups = shoppingGroups(recipeWith([part("", [flour(), salt()])]));
-    expect(groups[0]!.ingredients.map((i) => i.food?.name)).toEqual(["flour", "salt"]);
+    expect(groups[0]!.ingredients.map((i) => i.definition?.name)).toEqual(["flour", "salt"]);
   });
 
-  test("drops a row with neither a food nor any text", () => {
+  test("drops a row with neither an ingredient nor any text", () => {
     expect(shoppingGroups(recipeWith([part("", [ingredient()])]))).toEqual([]);
   });
 });
@@ -128,9 +128,9 @@ describe("additionsFor", () => {
 
   test("excluded ids are left out", () => {
     const kept = flour();
-    const dropped = ingredient({ quantity: 2, food: food("lemon") });
+    const dropped = ingredient({ quantity: 2, definition: definition("lemon") });
     const additions = additionsFor(recipeWith([part("", [kept, dropped])]), new Set([dropped.id]));
-    expect(additions.map((a) => a.food?.name)).toEqual(["flour"]);
+    expect(additions.map((a) => a.definition?.name)).toEqual(["flour"]);
   });
 });
 
@@ -139,7 +139,7 @@ describe("additionsForWithSubRecipes", () => {
   const child: SubRecipe = { id: CHILD_ID, slug: "hollandaise", name: "Hollandaise", recipeServings: 2, recipeYieldQuantity: 200, yieldUnit: gram };
   const subRecipes = new Map([[CHILD_ID, child]]);
 
-  const pastryRow = () => ingredient({ quantity: 100, unit: gram, food: food("hollandaise", false, CHILD_ID) });
+  const pastryRow = () => ingredient({ quantity: 100, unit: gram, definition: definition("hollandaise", false, CHILD_ID) });
 
   test("a row not marked expanded is unaffected, same as additionsFor", () => {
     const row = pastryRow();
@@ -156,7 +156,7 @@ describe("additionsForWithSubRecipes", () => {
     const additions = additionsForWithSubRecipes(recipe, new Set(), new Set([row.id]), subRecipes, { [row.id]: stampedChild });
 
     expect(additions).toHaveLength(1);
-    expect(additions[0]!.food?.name).toBe("flour");
+    expect(additions[0]!.definition?.name).toBe("flour");
     expect(additions[0]!.source).toEqual({ recipeId: CHILD_ID, recipeName: "Hollandaise", partName: "", servings: 1 });
   });
 
@@ -167,7 +167,7 @@ describe("additionsForWithSubRecipes", () => {
     const additions = additionsForWithSubRecipes(recipe, new Set(), new Set([row.id]), subRecipes, {});
 
     expect(additions).toHaveLength(1);
-    expect(additions[0]!.food?.name).toBe("hollandaise");
+    expect(additions[0]!.definition?.name).toBe("hollandaise");
     expect(additions[0]!.source.recipeId).toBe(recipe.id);
   });
 });
@@ -242,8 +242,8 @@ describe("AddToShoppingSheetContent render: sub-recipe rows (M32.5)", () => {
       </SubRecipesProvider>
     );
 
-  test("a row whose food is made by a known recipe offers the child's ingredients instead", () => {
-    const row = ingredient({ quantity: 100, unit: gram, food: food("hollandaise", false, CHILD_ID) });
+  test("a row whose ingredient is made by a known recipe offers the child's ingredients instead", () => {
+    const row = ingredient({ quantity: 100, unit: gram, definition: definition("hollandaise", false, CHILD_ID) });
     const html = renderWithChild(recipeWith([part("", [row])]));
     expect(html).toContain('data-testid="shopping-sheet-subrecipe-toggle"');
     expect(html).toContain("Add Hollandaise");

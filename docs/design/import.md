@@ -1,6 +1,6 @@
 # How much can an import decide?
 
-A recipe site can supply a perfectly good list of ingredients and still leave open which food a line means, or that the icing is made apart from the cake. Garnish can ask a model to settle those without giving it permission to change the amounts.
+A recipe site can supply a perfectly good list of ingredients and still leave open which ingredient a line means, or that the icing is made apart from the cake. Garnish can ask a model to settle those without giving it permission to change the amounts.
 
 ## Separate the words from the layout
 
@@ -14,9 +14,9 @@ The site's labels are weak evidence for how a household organises its collection
 
 ## Who can correct a guess?
 
-An ingredient line has two jobs. A cook must be able to read it even when Garnish can't parse it. The shopping list needs a known food and unit before it can combine amounts reliably. No set of fixed rules reads every line a recipe site writes, and switching apps doesn't change that. Keeping the author's text lets one job succeed when the other can't.
+An ingredient line has two jobs. A cook must be able to read it even when Garnish can't parse it. The shopping list needs a known ingredient and unit before it can combine amounts reliably. No set of fixed rules reads every line a recipe site writes, and switching apps doesn't change that. Keeping the author's text lets one job succeed when the other can't.
 
-A person reviewing an import can spot that “large” isn't a unit. An unattended save has no such check. Creating that unit would affect the next recipe the household imports. Garnish therefore creates no units on that path. It creates a food only from a line it can read confidently, or where a model named one in the line's own words. [Ingredient lines](../reference/recipes.md) gives the matching rules.
+A person reviewing an import can spot that “large” isn't a unit. An unattended save has no such check. Creating that unit would affect the next recipe the household imports. Garnish therefore creates no units on that path. It creates an ingredient only from a line it can read confidently, or where a model named one in the line's own words. [Ingredient lines](../reference/recipes.md) gives the matching rules.
 
 An assistant can find a page and ask for it to be imported. Garnish reads the page itself so the same checks apply whichever assistant found it. The [architecture walkthrough](architecture.md#following-an-assistants-import) shows which requests cross the home network boundary.
 
@@ -24,11 +24,11 @@ An assistant can find a page and ask for it to be imported. Garnish reads the pa
 
 Until December 2026 an import with a model had two stops, Check for the lines and Style for the method, and asked the model about parts twice. It first sorted the page's lines under their headings, held to an exact copy of every line. Then the form laid the parts out again. In imports of two real pages the sort changed nothing and took 12 and 21 seconds, so it went. On a carrot cake whose data has no headings, the form alone made one part with the icing as a step of its own, where the page's heading would have made a second part. That is the cost of dropping the sort: the form reads the recipe's lines and never the page's headings.
 
-Check went for a different reason. The household expected to review a finished recipe, not to confirm that a page had been read. Its real work was settling what each line says, so a model now does that, and what it decided is listed above the recipe where the household is already looking. At first that was a question of its own: the model was shown every line beside the rules' reading and corrected the wrong ones, amounts included. An earlier version asked only for the food and kept the rules' amount, and that was worse than no answer: "1,500 g flour" had been safe as unread text, and became one flour. Measured on 25 December 2026 on three models of different sizes, the readings were:
+Check went for a different reason. The household expected to review a finished recipe, not to confirm that a page had been read. Its real work was settling what each line says, so a model now does that, and what it decided is listed above the recipe where the household is already looking. At first that was a question of its own: the model was shown every line beside the rules' reading and corrected the wrong ones, amounts included. An earlier version asked only for the ingredient and kept the rules' amount, and that was worse than no answer: "1,500 g flour" had been safe as unread text, and became one flour. Measured on 25 December 2026 on three models of different sizes, the readings were:
 
 | Lines | Rules alone | Large, middle, small model |
 |---|---|---|
-| 60 of the household's foods, in the words around them a recipe uses | 36 | 60, 60, 60 |
+| 60 of the household's ingredients, in the words around them a recipe uses | 36 | 60, 60, 60 |
 | 24 with a trap ("5 cloves", "onion or garlic powder") | 19 | 24, 24, 23 |
 | 32 with an awkward amount ("a cup and a half", "2 x 400g tins", "1,5 kg", French, Spanish) | 5 | 30, 30, 31 |
 
@@ -44,7 +44,7 @@ Three choices inside it:
 - **The reviewer doesn't make the correction.** What it finds goes back to be fixed in a new question, and the result is reviewed again. A reviewer that made its own changes would leave them unread.
 - **A correction isn't blamed for old faults.** A reviewer notices different things on a second look. Counting those against the correction alone once threw away a right fix, so a fault that was there before counts against both versions.
 
-An assistant's import is read the same way. Its call may give up after a minute, and the reading takes about that long, so the page is saved in its own words first and read afterwards. For a while the connector asked two smaller, quicker questions instead, and nothing reviewed its ingredients. The household chose a recipe that looks rough for a minute over one that was read less well. The first save makes no foods, because a food made from a misread line ("lean", from "lean pork belly") would outlive the correction.
+An assistant's import is read the same way. Its call may give up after a minute, and the reading takes about that long, so the page is saved in its own words first and read afterwards. For a while the connector asked two smaller, quicker questions instead, and nothing reviewed its ingredients. The household chose a recipe that looks rough for a minute over one that was read less well. The first save makes no ingredients, because an ingredient made from a misread line ("lean", from "lean pork belly") would outlive the correction.
 
 The rules' reading stands where the model says nothing, and is all there is for a household with no model, which still has Check.
 

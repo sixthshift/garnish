@@ -75,7 +75,7 @@ describe("splitCombined", () => {
     expect(splitCombined("2 tsp cornflour plus 2 tbsp water")).toEqual(["2 tsp cornflour", "2 tbsp water"]);
   });
 
-  test("one amount said in two measures is one line, and so is more of the same food for the tin", () => {
+  test("one amount said in two measures is one line, and so is more of the same ingredient for the tin", () => {
     for (const line of [
       "1 cup plus 2 tablespoons all-purpose flour",
       "1/4 cup + 1 teaspoon olive oil",
@@ -87,7 +87,7 @@ describe("splitCombined", () => {
       expect(splitCombined(line)).toEqual([line]);
   });
 
-  test("foods given one amount each are a line each, and anything but a list of names is left", () => {
+  test("ingredients given one amount each are a line each, and anything but a list of names is left", () => {
     expect(splitEach("1/2 tsp EACH salt and baking soda")).toEqual(["1/2 tsp salt", "1/2 tsp baking soda"]);
     expect(splitEach("1 cup each: carrots, celery and onion, diced")).toEqual(["1 cup carrots, diced", "1 cup celery, diced", "1 cup onion, diced"]);
     expect(splitEach("a pinch each of salt and pepper")).toEqual(["a pinch salt", "a pinch pepper"]);

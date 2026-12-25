@@ -50,7 +50,7 @@ test("on 200 small random weeks the search finds exactly what brute force finds"
         totalTime: rnd() < 0.5 ? pick([20, 60]) : null,
         favourite: rnd() < 0.2,
         lastMade: rnd() < 0.6 ? shiftDate(MON, -Math.floor(rnd() * 40) - 1) : null,
-        foods: rnd() < 0.5 ? [pick(["a", "b", "c"])] : [],
+        definitions: rnd() < 0.5 ? [pick(["a", "b", "c"])] : [],
         added: shiftDate(MON, -Math.floor(rnd() * 60)),
       })
     );

@@ -1,8 +1,8 @@
 // Ingredient lines from real recipes, each with what the parser should read
-// it as against the seeded vocabulary (DEFAULT_UNITS and STARTER_FOODS).
-// Drawn from the corpus the starter foods were built from; test/domain/recipes/ingredient/benchmark.test.ts runs them.
+// it as against the seeded vocabulary (DEFAULT_UNITS and STARTER_DEFINITIONS).
+// Drawn from the corpus the starter definitions were built from; test/domain/recipes/ingredient/benchmark.test.ts runs them.
 //
-// Only quantity, unit and food are labelled. The note is left to the review
+// Only quantity, unit and definition are labelled. The note is left to the review
 // step, where a reader sees it next to the line it came from.
 //
 // The labels are decisions, and these are the ones taken:
@@ -17,8 +17,8 @@
 // - **Zest or juice of a fruit** is the fruit: a lemon is what is bought.
 // - **Alternatives** ("butter or margarine") are the first; "onion or garlic
 //   powder" is onion powder, the shared noun read back onto the first.
-// - **Prep words** before the food ("finely chopped parsley") are not the
-//   food's name.
+// - **Prep words** before the definition ("finely chopped parsley") are not the
+//   definition's name.
 //
 // `known` marks a line the parser gets wrong today, with why. The test holds
 // both ways: an unmarked line must read as labelled, and a marked one must
@@ -32,37 +32,39 @@ export type BenchmarkLine = {
   quantity: number | null;
   /** A DEFAULT_UNITS name, or null for none. */
   unit: string | null;
-  /** A STARTER_FOODS name, or null for a line that is text only. */
-  food: string | null;
+  /** A STARTER_DEFINITIONS name, or null for a line that is text only. */
+  definition: string | null;
   /** Why the parser reads it wrong today. */
   known?: string;
 };
 
-const line = (category: Category, text: string, quantity: number | null, unit: string | null, food: string | null, known?: string): BenchmarkLine => ({
+const line = (category: Category, text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string): BenchmarkLine => ({
   line: text,
   category,
   quantity,
   unit,
-  food,
+  definition,
   known,
 });
 
-const plain = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) =>
-  line("plain", text, quantity, unit, food, known);
-const of = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) => line("of", text, quantity, unit, food, known);
-const dual = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) =>
-  line("dual", text, quantity, unit, food, known);
-const pack = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) =>
-  line("pack", text, quantity, unit, food, known);
-const article = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) =>
-  line("article", text, quantity, unit, food, known);
-const measure = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) =>
-  line("measure", text, quantity, unit, food, known);
-const prep = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) =>
-  line("prep", text, quantity, unit, food, known);
-const citrus = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) =>
-  line("citrus", text, quantity, unit, food, known);
-const or = (text: string, quantity: number | null, unit: string | null, food: string | null, known?: string) => line("or", text, quantity, unit, food, known);
+const plain = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("plain", text, quantity, unit, definition, known);
+const of = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("of", text, quantity, unit, definition, known);
+const dual = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("dual", text, quantity, unit, definition, known);
+const pack = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("pack", text, quantity, unit, definition, known);
+const article = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("article", text, quantity, unit, definition, known);
+const measure = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("measure", text, quantity, unit, definition, known);
+const prep = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("prep", text, quantity, unit, definition, known);
+const citrus = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("citrus", text, quantity, unit, definition, known);
+const or = (text: string, quantity: number | null, unit: string | null, definition: string | null, known?: string) =>
+  line("or", text, quantity, unit, definition, known);
 
 export const BENCHMARK: readonly BenchmarkLine[] = [
   // ── plain: the shape the parser was written for
@@ -88,7 +90,7 @@ export const BENCHMARK: readonly BenchmarkLine[] = [
   plain("1 tsp ground cumin", 1, "teaspoon", "ground cumin"),
   plain("100g butter, softened", 100, "gram", "butter"),
   plain("1 bunch coriander", 1, "bunch", "coriander"),
-  plain("400g can diced tomatoes", 400, "gram", "canned tomatoes", "a second unit after the first (can) stops the food being found"),
+  plain("400g can diced tomatoes", 400, "gram", "canned tomatoes", "a second unit after the first (can) stops the ingredient being found"),
   plain("Salt and pepper", null, null, "salt and pepper"),
   plain("Salt, to taste", null, null, "salt"),
   plain("1 kg potatoes, peeled", 1, "kilogram", "potato"),
@@ -103,7 +105,7 @@ export const BENCHMARK: readonly BenchmarkLine[] = [
   plain("1 cup frozen peas", 1, "cup", "peas"),
   plain("Fresh parsley, finely chopped", null, null, "flat-leaf parsley"),
 
-  // ── of: a unit, then "of", then the food
+  // ── of: a unit, then "of", then the definition
   of("2 cloves of garlic", 2, "clove", "garlic"),
   of("1 cup of flour", 1, "cup", "plain flour"),
   of("1 pinch of ground cloves", 1, "pinch", "ground cloves"),
@@ -127,7 +129,7 @@ export const BENCHMARK: readonly BenchmarkLine[] = [
   dual("1.25kg / 2.5 lb chuck beef", 1.25, "kilogram", "beef chuck"),
 
   // ── pack: a count of packs of a size
-  pack("400g can black beans, drained and rinsed", 1, "can", "black beans", "the size is read as the amount and the pack stops the food being found"),
+  pack("400g can black beans, drained and rinsed", 1, "can", "black beans", "the size is read as the amount and the pack stops the ingredient being found"),
   pack("400 g tin coconut milk", 1, "can", "coconut milk", "the size is read as the amount and tin is not a unit word"),
   pack("2 x 395 g cans condensed milk", 2, "can", "sweetened condensed milk", "the size and the x are not read"),
   pack("1 x 400g tin of black beans", 1, "can", "black beans", "the size, the x and the of are not read"),
@@ -145,30 +147,30 @@ export const BENCHMARK: readonly BenchmarkLine[] = [
   article("a pinch of dried chilli", 1, "pinch", "dried chilli"),
   article("a pinch of salt", 1, "pinch", "salt"),
   article("a small bunch of flat-leaf parsley", 1, "bunch", "flat-leaf parsley", '"small" stands between the amount and the unit'),
-  article("a splash of brandy", 1, null, "brandy", "splash is not a unit, and the food is looked for after it"),
-  article("a few sprigs of fresh rosemary", null, null, "rosemary", '"a few" is read as one, and "sprigs of fresh" stands in front of the food'),
-  article("a handful of rocket", 1, null, "rocket", "handful is not a unit, and the food is looked for after it"),
+  article("a splash of brandy", 1, null, "brandy", "splash is not a unit, and the ingredient is looked for after it"),
+  article("a few sprigs of fresh rosemary", null, null, "rosemary", '"a few" is read as one, and "sprigs of fresh" stands in front of the ingredient'),
+  article("a handful of rocket", 1, null, "rocket", "handful is not a unit, and the ingredient is looked for after it"),
 
   // ── measure: a unit the unit table does not have
-  measure("3 sprigs of thyme", 3, null, "thyme", "sprig is not a unit, and the food is looked for after it"),
-  measure("1 sprig of fresh rosemary", 1, null, "rosemary", "sprig is not a unit, and the food is looked for after it"),
-  measure("2 handfuls of rocket", 2, null, "rocket", "handful is not a unit, and the food is looked for after it"),
-  measure("1 knob of butter", 1, null, "butter", "knob is not a unit, and the food is looked for after it"),
-  measure("2cm piece ginger, grated", 2, null, "ginger", 'cm is not a unit, so "cm piece" stands in front of the food'),
+  measure("3 sprigs of thyme", 3, null, "thyme", "sprig is not a unit, and the ingredient is looked for after it"),
+  measure("1 sprig of fresh rosemary", 1, null, "rosemary", "sprig is not a unit, and the ingredient is looked for after it"),
+  measure("2 handfuls of rocket", 2, null, "rocket", "handful is not a unit, and the ingredient is looked for after it"),
+  measure("1 knob of butter", 1, null, "butter", "knob is not a unit, and the ingredient is looked for after it"),
+  measure("2cm piece ginger, grated", 2, null, "ginger", 'cm is not a unit, so "cm piece" stands in front of the ingredient'),
   measure("4 rashers bacon", 4, null, "bacon"),
   measure("2 sticks celery", 2, null, "celery"),
 
-  // ── prep: preparation words in front of the food
-  prep("1 tbsp finely chopped parsley", 1, "tablespoon", "flat-leaf parsley", "the preparation words stand in front of the food"),
+  // ── prep: preparation words in front of the definition
+  prep("1 tbsp finely chopped parsley", 1, "tablespoon", "flat-leaf parsley", "the preparation words stand in front of the ingredient"),
   prep("1/4 cup firmly packed brown sugar", 0.25, "cup", "brown sugar"),
   prep("1/2 cup freshly grated parmesan cheese", 0.5, "cup", "parmesan"),
-  prep("1/4 cup roughly chopped fresh basil leaves", 0.25, "cup", "basil", "the preparation words stand in front of the food"),
-  prep("250 g thinly sliced roast beef", 250, "gram", "roast beef", "the preparation words stand in front of the food"),
-  prep("1 cup finely diced celery", 1, "cup", "celery", "the preparation words stand in front of the food"),
-  prep("2 tbsp thinly sliced spring onions", 2, "tablespoon", "spring onion", "the preparation words stand in front of the food"),
+  prep("1/4 cup roughly chopped fresh basil leaves", 0.25, "cup", "basil", "the preparation words stand in front of the ingredient"),
+  prep("250 g thinly sliced roast beef", 250, "gram", "roast beef", "the preparation words stand in front of the ingredient"),
+  prep("1 cup finely diced celery", 1, "cup", "celery", "the preparation words stand in front of the ingredient"),
+  prep("2 tbsp thinly sliced spring onions", 2, "tablespoon", "spring onion", "the preparation words stand in front of the ingredient"),
   prep("5 tbsp finely grated parmesan", 5, "tablespoon", "parmesan"),
-  prep("1 tsp freshly ground white pepper", 1, "teaspoon", "white pepper", "the preparation words stand in front of the food"),
-  prep("2 cup finely shredded chinese cabbage", 2, "cup", "wombok", "the preparation words stand in front of the food"),
+  prep("1 tsp freshly ground white pepper", 1, "teaspoon", "white pepper", "the preparation words stand in front of the ingredient"),
+  prep("2 cup finely shredded chinese cabbage", 2, "cup", "wombok", "the preparation words stand in front of the ingredient"),
 
   // ── citrus: the part of a fruit, then the fruit
   citrus("Zest of 1 lemon", 1, null, "lemon", "the amount comes after the words it measures"),
@@ -180,7 +182,7 @@ export const BENCHMARK: readonly BenchmarkLine[] = [
 
   // ── or: alternatives, the first one kept
   or("2 tbsp butter or margarine", 2, "tablespoon", "butter"),
-  or("150g fresh or frozen peas", 150, "gram", "peas", '"fresh or frozen" stands in front of the food'),
+  or("150g fresh or frozen peas", 150, "gram", "peas", '"fresh or frozen" stands in front of the ingredient'),
   or("1 chicken or beef stock cube", 1, null, "chicken stock cube", 'the "chicken or beef stock" alias matches first and leaves "cube"'),
   or("1/4 tsp onion or garlic powder", 0.25, "teaspoon", "onion powder", "the shared noun belongs to both, so the first reads as onion"),
   or("3 tbsp coconut or sunflower oil", 3, "tablespoon", "coconut oil", "the shared noun belongs to both, so the first reads as coconut"),
@@ -189,7 +191,7 @@ export const BENCHMARK: readonly BenchmarkLine[] = [
     1.3,
     "litre",
     "chicken stock",
-    "turkey is a food, so the first alternative reads as the meat; turkey stock is not one"
+    "turkey is an ingredient, so the first alternative reads as the meat; turkey stock is not one"
   ),
   or("2 tbsp vegetable oil or other neutral flavoured oil", 2, "tablespoon", "vegetable oil"),
   or("250g camembert or brie", 250, "gram", "brie"),

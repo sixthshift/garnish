@@ -3,7 +3,7 @@
 // drops what breaks early and never looks at it again. Checked here for every
 // must rule the planner builds, over random complete weeks of recipes that vary
 // every input some rule reads (every facet layer, time, favourite, rating,
-// servings, last made, foods, when added), with history and standing dinners
+// servings, last made, definitions, when added), with history and standing dinners
 // beside them, and with every household rule switched on and limits of each
 // shape. Each night is judged with the nights placed before it in a random
 // order, then on the complete week: a break said part-way must still be there,
@@ -111,7 +111,7 @@ function randomWeek(rnd: () => number) {
       rating: rnd() < 0.6 ? pick([1, 2, 3, 4, 5]) : null,
       servings: rnd() < 0.7 ? pick([2, 4, 6, 8]) : null,
       lastMade: rnd() < 0.5 ? shiftDate(MON, -Math.floor(rnd() * 30) - 1) : null,
-      foods: rnd() < 0.6 ? [pick(["coriander", "cream", "spinach"])] : [],
+      definitions: rnd() < 0.6 ? [pick(["coriander", "cream", "spinach"])] : [],
       added: shiftDate(MON, -Math.floor(rnd() * 60)),
     })
   );

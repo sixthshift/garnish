@@ -12,7 +12,7 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 /**
  * Settings › Backup's way in from another app: a whole
  * Mealie backup or Tandoor export, every recipe saved without a review,
- * foods and units matched by name and made where nothing matches, recipes
+ * definitions and units matched by name and made where nothing matches, recipes
  * already here left alone. It only adds, so a count is the whole confirm.
  */
 export function LibraryImport() {
@@ -106,7 +106,7 @@ export function LibraryImport() {
             <span>
               {check.alreadyHere > 0 && `${plural(check.alreadyHere, "is", "are")} already here and will be left alone. `}
               {toAdd > 0
-                ? `${plural(toAdd, "recipe")} will be added. Ingredients are matched to your foods by name, and any food not here yet is made.`
+                ? `${plural(toAdd, "recipe")} will be added. Their lines are matched to your ingredients by name, and any ingredient not here yet is made.`
                 : "Nothing to add."}
             </span>
             <span className="flex flex-wrap gap-2">
@@ -130,15 +130,16 @@ export function LibraryImport() {
 
 /** What the import did: the counts, then each list to open. */
 function LibraryReportView({ report }: { report: LibraryReport }) {
-  const made = [report.foodsCreated > 0 && plural(report.foodsCreated, "new food"), report.unitsCreated > 0 && plural(report.unitsCreated, "new unit")].filter(
-    Boolean
-  );
+  const made = [
+    report.definitionsCreated > 0 && plural(report.definitionsCreated, "new ingredient"),
+    report.unitsCreated > 0 && plural(report.unitsCreated, "new unit"),
+  ].filter(Boolean);
   return (
     <div className="flex flex-col gap-2" data-testid="library-report">
       <Message intent={report.failed.length > 0 ? "warning" : "success"} title={`Added ${plural(report.imported.length, "recipe")}`}>
         {[
           report.skipped.length > 0 && `${plural(report.skipped.length, "was", "were")} already here.`,
-          made.length > 0 && `Made ${made.join(" and ")}: tidy them in Foods and Units.`,
+          made.length > 0 && `Made ${made.join(" and ")}: tidy them in Ingredients and Units.`,
           report.failed.length > 0 && `${plural(report.failed.length, "recipe")} could not be added.`,
         ]
           .filter(Boolean)

@@ -1,47 +1,47 @@
-// The list as the page draws it: one entry a food, sorted into what is to buy, what is probably in the cupboard, what was left out and what is in the trolley.
+// The list as the page draws it: one entry a definition, sorted into what is to buy, what is probably in the cupboard, what was left out and what is in the trolley.
 
 import { formatAmount } from "../../recipes/ingredient";
-import type { Food, Unit } from "../../recipes/reference";
+import type { IngredientDefinition, Unit } from "../../recipes/reference";
 import { mealKey, shareOf, shoppingAmount, shoppingItemLabel } from "./groups";
 import { type PackSize, packsFor, packsLabel } from "./packs";
 import type { ShoppingItem, ShoppingItemSource } from "./schema";
 
 /**
- * One food to buy, however many lines ask for it: "2 tbsp parsley" and "2
+ * One definition to buy, however many lines ask for it: "2 tbsp parsley" and "2
  * bunches parsley" do not add up, and are still one thing to pick up. A typed
  * line is an entry of its own.
  */
 export interface ShoppingEntry {
-  /** The food's id, or the typed line's. */
+  /** The definition's id, or the typed line's. */
   key: string;
-  food: Food | null;
+  definition: IngredientDefinition | null;
   items: ShoppingItem[];
 }
 
 export interface ShoppingState {
   /** To pick up. */
   buy: ShoppingEntry[];
-  /** Foods with a check-in that is due, or that has not started: probably in the house, for the household to say. */
+  /** Definitions with a check-in that is due, or that has not started: probably in the house, for the household to say. */
   cupboard: ShoppingEntry[];
-  /** Left out: foods assumed to be in the house. */
+  /** Left out: definitions assumed to be in the house. */
   assumed: ShoppingEntry[];
   /** Ticked, the latest first. */
   trolley: ShoppingEntry[];
 }
 
-/** Whether a line waits in the cupboard card: its food has a length, and nobody has said yet whether they are out of it. Pure. */
-export function probablyInCupboard(item: Pick<ShoppingItem, "ticked" | "wanted" | "food">): boolean {
-  const checkIn = item.food?.checkIn ?? null;
+/** Whether a line waits in the cupboard card: its definition has a length, and nobody has said yet whether they are out of it. Pure. */
+export function probablyInCupboard(item: Pick<ShoppingItem, "ticked" | "wanted" | "definition">): boolean {
+  const checkIn = item.definition?.checkIn ?? null;
   return !item.ticked && !item.wanted && checkIn !== null && checkIn !== "never";
 }
 
-/** Lines gathered by food, in the order the foods first come. Pure. */
+/** Lines gathered by definition, in the order the definitions first come. Pure. */
 export function entriesOf(items: readonly ShoppingItem[]): ShoppingEntry[] {
   const byKey = new Map<string, ShoppingEntry>();
   for (const item of items) {
-    const key = item.food?.id ?? item.id;
+    const key = item.definition?.id ?? item.id;
     const entry = byKey.get(key);
-    if (entry === undefined) byKey.set(key, { key, food: item.food, items: [item] });
+    if (entry === undefined) byKey.set(key, { key, definition: item.definition, items: [item] });
     else entry.items.push(item);
   }
   return [...byKey.values()];
@@ -64,11 +64,11 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** What the row calls it, the amount said apart: "Garlic", "Lemons", "Swiss brown mushrooms"; a typed line as it was typed. Pure. */
 export function entryName(entry: ShoppingEntry): string {
-  const food = entry.food;
-  if (food === null) return entry.items[0]?.text.trim() ?? "";
+  const definition = entry.definition;
+  if (definition === null) return entry.items[0]?.text.trim() ?? "";
   const amounts = entry.items.filter((item) => item.quantity !== null);
   const one = amounts.length === 0 || (amounts.length === 1 && amounts[0]!.unit === null && Math.ceil(amounts[0]!.quantity! - 1e-9) <= 1);
-  return capital(one ? food.name : (food.pluralName ?? food.name));
+  return capital(one ? definition.name : (definition.pluralName ?? definition.name));
 }
 
 /** The entry in one string, amounts included, for a checkbox's name: "2 turnips", "2 tbsp parsley + 2 bunches parsley". Pure. */
@@ -94,7 +94,7 @@ function roundedAmount(item: ShoppingItem, units: readonly Unit[]): string {
 }
 
 /**
- * What to take off the shelf: whole packs of the sizes the food is sold in,
+ * What to take off the shelf: whole packs of the sizes the definition is sold in,
  * or the amount rounded up. Lines that come to the same named size are added
  * before rounding, so "2 tbsp parsley" and "2⅔ bunches" is 3 bunches rather
  * than 1 and 3. "" when no line says an amount. Pure.
@@ -208,7 +208,7 @@ export interface AisleSlice {
 export function byAisle(entries: readonly ShoppingEntry[]): AisleSlice[] {
   const slices = new Map<string, AisleSlice & { position: number }>();
   for (const entry of entries) {
-    const aisle = entry.food?.aisle ?? null;
+    const aisle = entry.definition?.aisle ?? null;
     const key = aisle?.id ?? "unassigned";
     const slice = slices.get(key);
     if (slice === undefined) slices.set(key, { key, name: aisle?.name ?? null, position: aisle?.position ?? Number.POSITIVE_INFINITY, entries: [entry] });
@@ -227,7 +227,7 @@ export interface MealSlice extends Omit<EntryMeal, "amount"> {
 
 /**
  * Every dinner on the list by day, one all bought included, each with its own
- * share of the foods it asked for; a food two dinners share is under both. The
+ * share of the definitions it asked for; a definition two dinners share is under both. The
  * entries no dinner asked for come apart. Pure.
  */
 export function byMeal(state: ShoppingState, units: readonly Unit[] = []): { meals: MealSlice[]; others: ShoppingEntry[] } {

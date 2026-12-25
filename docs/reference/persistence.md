@@ -6,7 +6,7 @@ Where Garnish keeps its data, how the database is built and seeded, and what the
 
 ### Data directory
 
-- `DATA_DIR` (default `./data`, `/data` in the image) holds `garnish.db` with its `-wal` and `-shm` sidecars, `images/` (with `images/steps/`, `images/timeline/` and `images/foods/`) and `backups/`. The server creates `DATA_DIR` on its start if it's missing. `images/` and `backups/` are created on first write.
+- `DATA_DIR` (default `./data`, `/data` in the image) holds `garnish.db` with its `-wal` and `-shm` sidecars, `images/` (with `images/steps/`, `images/timeline/` and `images/ingredients/`) and `backups/`. The server creates `DATA_DIR` on its start if it's missing. `images/` and `backups/` are created on first write.
 - The database is the only store. A backup and a restore move all of it. An export moves one recipe ([Backup and restore](backup.md)).
 - `bun run backup` writes `DATA_DIR/backups/garnish-backup-YYYYMMDD-HHmmss.zip` (UTC). `bun run restore <zip>` replaces the household with one, first keeping the database as `backups/garnish-pre-restore-YYYYMMDD-HHmmss.db` (a `VACUUM INTO` copy). The files Garnish writes into `backups/` itself are pruned to fixed counts, and the household's own never are ([Backup and restore](backup.md)).
 
@@ -24,20 +24,20 @@ Where Garnish keeps its data, how the database is built and seeded, and what the
 
 ### Seed data
 
-- `seed()` runs on every start, dev or production, and via `bun run seed`. `src/db/seed/` holds only what every database gets: the data (`units.ts`, `foods.ts`, `foodPlurals.ts`, `packs.ts`, `checkIns.ts`) apart from the inserting (`seed.ts`, `starter.ts`) and the CLI (`cli.ts`). Recipes are never seed data.
+- `seed()` runs on every start, dev or production, and via `bun run seed`. `src/db/seed/` holds only what every database gets: the data (`units.ts`, `definitions.ts`, `definitionPlurals.ts`, `packs.ts`, `checkIns.ts`) apart from the inserting (`seed.ts`, `starter.ts`) and the CLI (`cli.ts`). Recipes are never seed data.
 - Each batch is applied once per database and recorded in `seed_batch`, so a seeded row the household deletes, merges or renames stays as they left it. A later addition to a list is a new batch with a new name.
 
 | Batch | Source | What it does |
 |---|---|---|
 | `default-units-1` | `DEFAULT_UNITS` (`src/domain/recipes/reference/units.ts`, re-exported by `src/db/seed/units.ts`) | The metric and common imperial units. Each is skipped when a unit of that name (case-insensitive) exists. Standard links: kilogram 1000 g, litre 1000 ml, teaspoon 5 ml, tablespoon 20 ml (Australian), cup 250 ml, ounce 28.35 g, pound 453.6 g |
-| `starter-foods-1` | `src/db/seed/foods.ts` (`starter.ts`) | The starter aisles in walking order and the starter foods in them. An existing aisle is reused by name. A starter food is skipped when an existing food answers to its name, and leaves out any plural or alias an existing food answers to. An existing food with the starter food's name gains the aliases nothing else claims. The staples marked `onHand` get the `never` check-in, so the shopping list always assumes them |
-| `starter-foods-2` | `src/db/seed/foodPlurals.ts` | Corrects the first batch's plurals, each only where the food is still as that batch left it. `correctedStarterFoods()` is the list a new database ends up with |
-| `starter-packs-1` | `src/db/seed/packs.ts` | Pack sizes for some starter foods, only for a food still named as seeded and with no sizes of its own |
-| `starter-check-ins-1` | `src/db/seed/checkIns.ts` | A check-in for the starter foods where one pack plainly covers many recipes, only for a food still named as seeded and with no check-in of its own |
-| `starter-packs-2` | `src/db/seed/packNames.ts` | Sizes a shop has a word for (a head of garlic, a bunch of mint), only for a food still named as seeded and with no sizes of its own |
-| `starter-food-pictures-1` | `src/db/seed/starterPictures.ts`, `foodPictures.ts`, `pictures/` | A picture for 621 starter foods, copied to `images/foods/`, only for a food still named as seeded and with none of its own. Run after `seed()`, since it needs the data directory. The build copies the files to `.output/server/food-pictures`, where the image finds them. If they're missing the server still starts, records a Diagnostics warning, and tries again next time |
+| `starter-foods-1` | `src/db/seed/definitions.ts` (`starter.ts`) | The starter aisles in walking order and the starter ingredients in them. An existing aisle is reused by name. A starter ingredient is skipped when an existing ingredient answers to its name, and leaves out any plural or alias an existing ingredient answers to. An existing ingredient with the starter ingredient's name gains the aliases nothing else claims. The staples marked `onHand` get the `never` check-in, so the shopping list always assumes them |
+| `starter-foods-2` | `src/db/seed/definitionPlurals.ts` | Corrects the first batch's plurals, each only where the ingredient is still as that batch left it. `correctedStarterDefinitions()` is the list a new database ends up with |
+| `starter-packs-1` | `src/db/seed/packs.ts` | Pack sizes for some starter ingredients, only for an ingredient still named as seeded and with no sizes of its own |
+| `starter-check-ins-1` | `src/db/seed/checkIns.ts` | A check-in for the starter ingredients where one pack plainly covers many recipes, only for an ingredient still named as seeded and with no check-in of its own |
+| `starter-packs-2` | `src/db/seed/packNames.ts` | Sizes a shop has a word for (a head of garlic, a bunch of mint), only for an ingredient still named as seeded and with no sizes of its own |
+| `starter-food-pictures-1` | `src/db/seed/starterPictures.ts`, `definitionPictures.ts`, `pictures/` | A picture for 621 starter ingredients, copied to `images/ingredients/`, only for an ingredient still named as seeded and with none of its own. Run after `seed()`, since it needs the data directory. The build copies the files to `.output/server/definition-pictures`, where the image finds them. If they're missing the server still starts, records a Diagnostics warning, and tries again next time |
 
-- Starter food names are the Australian shelf's (caster sugar, capsicum, coriander, prawn), and aliases carry the US and UK words, other spellings and plurals. A compound is a food of its own whenever its head is one (lemon juice beside lemon), because the matcher keeps the longest name a line starts with. How a line is read against them is [Ingredient lines](recipes.md#ingredient-lines).
+- Starter ingredient names are the Australian shelf's (caster sugar, capsicum, coriander, prawn), and aliases carry the US and UK words, other spellings and plurals. A compound is an ingredient of its own whenever its head is one (lemon juice beside lemon), because the matcher keeps the longest name a line starts with. How a line is read against them is [Ingredient lines](recipes.md#ingredient-lines).
 - Locale: metric, en-AU spelling. Imperial units are available, never the default.
 
 ### Dev data
@@ -46,7 +46,7 @@ Where Garnish keeps its data, how the database is built and seeded, and what the
 - `bun run dev:seed` wipes `DATA_DIR`'s database, its WAL sidecars and `images/` (`wipe.ts`; `backups/` is left alone), migrates and runs the same `seed()` the server runs, then writes the dev library. Deleting the file rather than the rows takes the schema with it, so a migration edited in place is applied again. It refuses to run under `NODE_ENV=production`.
 - The dev library (`src/db/dev/library.ts`, one file a recipe in `src/db/dev/recipes/`) is twenty hand-written recipes, with real, freely licensed photos credited in `src/db/dev/images/CREDITS.md`. Two of them, Chicken Stock and the slow-roasted lamb, have steps in the house style's form (`formStep`, `act`); the lamb mixes both kinds. The rest are in words. Ages, cook-log dates and a week of plan entries count from the day it runs.
 - `bun run dev:sample` adds three demo recipes, idempotent by slug, wiping nothing.
-- Dev data defines no units, aisles or foods of its own. It names the seed's through `src/db/dev/references.ts`, which throws for a name the seed doesn't have.
+- Dev data defines no units, aisles or ingredients of its own. It names the seed's through `src/db/dev/references.ts`, which throws for a name the seed doesn't have.
 - `bun run dev` leaves the database alone, so recipes added in dev survive a restart.
 
 ## Deploy

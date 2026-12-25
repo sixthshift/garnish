@@ -240,48 +240,48 @@ describe("the round trip", () => {
     expect(rows(c.db)).toEqual({ step: { text: "Whisk in the butter.", summary: "", actions: null }, recipe: { equipment: "[]", keeping: "[]" } });
   });
 
-  test("a food's check-in and when it was last got travel with it, and a backup from before check-ins restores on hand as never", async () => {
+  test("an ingredient's check-in and when it was last got travel with it, and a backup from before check-ins restores on hand as never", async () => {
     const images = [`images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`];
     const zipOf = (json: unknown) =>
       writeZip([{ name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(json)) }, ...images.map((name) => ({ name, bytes: PNG_BYTES }))]);
-    const stored = (db: Database) => db.query("SELECT check_in AS checkIn, last_got_at AS lastGotAt FROM food WHERE id = ?").get(IDS.butter);
+    const stored = (db: Database) => db.query("SELECT check_in AS checkIn, last_got_at AS lastGotAt FROM ingredient_definition WHERE id = ?").get(IDS.butter);
 
     const checked = sampleBackup();
-    checked.foods[0]!.checkIn = "3m";
-    checked.foods[0]!.lastGotAt = "2026-11-02T08:00:00.000Z";
+    checked.definitions[0]!.checkIn = "3m";
+    checked.definitions[0]!.lastGotAt = "2026-11-02T08:00:00.000Z";
     const a = dataDir();
     expect((await restoreBackup(backupRepository(a.db), a.dir, await zipOf(checked), LATER)).ok).toBe(true);
     expect(stored(a.db)).toEqual({ checkIn: "3m", lastGotAt: "2026-11-02T08:00:00.000Z" });
     const again = await unpack((await takeBackup(backupRepository(a.db), a.dir, LATER)).bytes);
-    expect(again.json.foods[0]).toMatchObject({ checkIn: "3m", lastGotAt: "2026-11-02T08:00:00.000Z" });
-    expect(again.json.foods[0]).not.toHaveProperty("skipShopping");
+    expect(again.json.definitions[0]).toMatchObject({ checkIn: "3m", lastGotAt: "2026-11-02T08:00:00.000Z" });
+    expect(again.json.definitions[0]).not.toHaveProperty("skipShopping");
 
-    const older = sampleBackup() as unknown as { foods: Record<string, unknown>[] };
-    delete older.foods[0]!.checkIn;
-    delete older.foods[0]!.lastGotAt;
-    older.foods[0]!.skipShopping = true;
+    const older = sampleBackup() as unknown as { definitions: Record<string, unknown>[] };
+    delete older.definitions[0]!.checkIn;
+    delete older.definitions[0]!.lastGotAt;
+    older.definitions[0]!.skipShopping = true;
     const b = dataDir();
     expect((await restoreBackup(backupRepository(b.db), b.dir, await zipOf(older), LATER)).ok).toBe(true);
     expect(stored(b.db)).toEqual({ checkIn: "never", lastGotAt: null });
   });
 
-  test("a food's picture travels with it, and a backup from before pictures restores the food with none", async () => {
+  test("an ingredient's picture travels with it, and a backup from before pictures restores the ingredient with none", async () => {
     const a = await sampleHousehold();
     const image = `${IDS.butter}.webp`;
-    a.db.run("UPDATE food SET image = ? WHERE id = ?", [image, IDS.butter]);
-    await put(a.dir, `images/foods/${image}`, PNG_BYTES);
+    a.db.run("UPDATE ingredient_definition SET image = ? WHERE id = ?", [image, IDS.butter]);
+    await put(a.dir, `images/ingredients/${image}`, PNG_BYTES);
     const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);
     const { json, files } = await unpack(backup.bytes);
-    expect(json.foods.find((food) => food.id === IDS.butter)?.image).toBe(`images/foods/${image}`);
-    expect(files.has(`images/foods/${image}`)).toBe(true);
+    expect(json.definitions.find((definition) => definition.id === IDS.butter)?.image).toBe(`images/ingredients/${image}`);
+    expect(files.has(`images/ingredients/${image}`)).toBe(true);
 
     const b = dataDir();
     expect((await restoreBackup(backupRepository(b.db), b.dir, backup.bytes, LATER)).ok).toBe(true);
-    const stored = (db: Database) => db.query("SELECT image FROM food WHERE id = ?").get(IDS.butter);
+    const stored = (db: Database) => db.query("SELECT image FROM ingredient_definition WHERE id = ?").get(IDS.butter);
     expect(stored(b.db)).toEqual({ image });
-    expect(existsSync(join(b.dir, "images/foods", image))).toBe(true);
+    expect(existsSync(join(b.dir, "images/ingredients", image))).toBe(true);
 
-    for (const food of json.foods as unknown as Record<string, unknown>[]) delete food.image;
+    for (const definition of json.definitions as unknown as Record<string, unknown>[]) delete definition.image;
     const older = await writeZip([
       { name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(json)) },
       ...[...files].filter(([name]) => name.startsWith("images/")).map(([name, bytes]) => ({ name, bytes })),
@@ -341,11 +341,11 @@ describe("what is refused, leaving everything as it was", () => {
     writeZip([{ name: BACKUP_JSON, bytes: new TextEncoder().encode(JSON.stringify(json)) }, ...images.map((name) => ({ name, bytes: PNG_BYTES }))]);
   const allImages = [`images/${IDS.recipe}.png`, `images/steps/${IDS.step}.png`, `images/timeline/${IDS.event}.png`];
 
-  test("a dangling foodId", async () => {
+  test("a dangling definitionId", async () => {
     const backup = sampleBackup();
-    backup.recipes[0]!.parts[0]!.ingredients[0]!.foodId = "99999999-0000-4000-8000-000000000000";
+    backup.recipes[0]!.parts[0]!.ingredients[0]!.definitionId = "99999999-0000-4000-8000-000000000000";
     expect(await refused(await zipOf(backup, allImages))).toEqual([
-      "recipes[0].parts[0].ingredients[0].foodId: food 99999999-0000-4000-8000-000000000000 is not in the backup",
+      "recipes[0].parts[0].ingredients[0].definitionId: definition 99999999-0000-4000-8000-000000000000 is not in the backup",
     ]);
   });
 

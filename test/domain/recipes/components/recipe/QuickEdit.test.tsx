@@ -26,7 +26,7 @@ vi.mock("../../../../../src/api/rpc/recipes", () => ({
 }));
 // The sheets query these on open / while typing; nothing here opens one.
 vi.mock("../../../../../src/api/rpc/units", () => ({ listUnits: () => Promise.resolve([]) }));
-vi.mock("../../../../../src/api/rpc/foods", () => ({ listFoods: () => Promise.resolve([]) }));
+vi.mock("../../../../../src/api/rpc/ingredientDefinitions", () => ({ listDefinitions: () => Promise.resolve([]) }));
 
 const flour = {
   id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
@@ -65,12 +65,12 @@ const gram: Unit = {
   standardUnitId: null,
 };
 
-const ingredient = (id: string, food: typeof flour, quantity: number): Ingredient => ({
+const ingredient = (id: string, definition: typeof flour, quantity: number): Ingredient => ({
   id,
   quantity,
   quantityMax: null,
   unit: gram,
-  food,
+  definition,
   note: "",
   originalText: "",
   fixed: false,
@@ -256,7 +256,7 @@ describe("QuickEditIngredientBody", () => {
     expect(html).toContain("Edit ingredient");
     expect(html).toContain('aria-label="Ingredient quantity"');
     expect(html).toContain('aria-label="Ingredient unit"');
-    expect(html).toContain('aria-label="Ingredient food"');
+    expect(html).toContain('aria-label="Ingredient name"');
     expect(html).toContain('aria-label="Ingredient note"');
     expect(html).toContain('aria-label="Ingredient fixed"');
     expect(html).toContain("Original text");

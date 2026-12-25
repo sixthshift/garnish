@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { listFoods } from "../../../../api/rpc/foods";
+import { listDefinitions } from "../../../../api/rpc/ingredientDefinitions";
 import {
   type DraftIngredient,
+  definitionReference,
   type FieldErrors,
-  foodReference,
   type IngredientReview,
   isTextOnly,
   matchUnit,
@@ -15,9 +15,9 @@ import {
 } from "../../draft";
 import type { Unit } from "../../reference";
 import type { IngredientFieldsProps } from "./IngredientFields";
-import { useFoodSuggestions } from "./useFoodSuggestions";
+import { useDefinitionSuggestions } from "./useDefinitionSuggestions";
 
-const searchFoods = (q: string) => listFoods({ data: { q } });
+const searchDefinitions = (q: string) => listDefinitions({ data: { q } });
 
 type UseIngredientEditRowOptions = {
   ingredient: DraftIngredient;
@@ -38,15 +38,15 @@ export function useIngredientEditRow({ ingredient, path, label, units, errors, d
   // Local text while a field is mid-edit; the committed value lives on the row.
   const [quantityDraft, setQuantityDraft] = useState<string | null>(null);
   const [unitText, setUnitText] = useState(ingredient.unit?.name ?? "");
-  const [foodText, setFoodText] = useState(ingredient.food?.name ?? "");
-  const [foodFocused, setFoodFocused] = useState(false);
+  const [definitionText, setDefinitionText] = useState(ingredient.definition?.name ?? "");
+  const [definitionFocused, setDefinitionFocused] = useState(false);
   // The parse action: null until Parse is pressed, or once its
   // decision is applied or cancelled.
   const [parseReview, setParseReview] = useState<IngredientReview | null>(null);
   const [parseBusy, setParseBusy] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
 
-  const foodRows = useFoodSuggestions(foodFocused ? foodText.trim() || null : null, searchFoods);
+  const definitionRows = useDefinitionSuggestions(definitionFocused ? definitionText.trim() || null : null, searchDefinitions);
 
   const commitUnit = () => {
     const text = unitText.trim();
@@ -64,29 +64,29 @@ export function useIngredientEditRow({ ingredient, path, label, units, errors, d
     onPatch({ unit: unitReference(text) });
   };
 
-  const commitFood = () => {
-    const text = foodText.trim();
+  const commitDefinition = () => {
+    const text = definitionText.trim();
     if (text === "") {
-      if (ingredient.food) onPatch({ food: null });
+      if (ingredient.definition) onPatch({ definition: null });
       return;
     }
-    const match = foodRows.find((row) => row.name.toLowerCase() === text.toLowerCase());
+    const match = definitionRows.find((row) => row.name.toLowerCase() === text.toLowerCase());
     if (match) {
-      if (ingredient.food?.id !== match.id) onPatch({ food: foodReference(match) });
-      setFoodText(match.name);
+      if (ingredient.definition?.id !== match.id) onPatch({ definition: definitionReference(match) });
+      setDefinitionText(match.name);
       return;
     }
-    if (ingredient.food && ingredient.food.name.toLowerCase() === text.toLowerCase()) return;
+    if (ingredient.definition && ingredient.definition.name.toLowerCase() === text.toLowerCase()) return;
     // A name nobody has yet becomes a reference with only a name; the repository find-or-creates it on save, so a row deleted before saving leaves nothing behind.
-    onPatch({ food: foodReference({ name: text }) });
+    onPatch({ definition: definitionReference({ name: text }) });
   };
 
-  /** The mode toggle: to text only clears amount and food, so what the row shows is what it stores. */
+  /** The mode toggle: to text only clears amount and definition, so what the row shows is what it stores. */
   const setMode = (pressed: boolean) => {
     setTextOnly(pressed);
     if (pressed) {
       setUnitText("");
-      setFoodText("");
+      setDefinitionText("");
       setQuantityDraft(null);
     }
     onPatch(textOnlyPatch(pressed));
@@ -100,8 +100,8 @@ export function useIngredientEditRow({ ingredient, path, label, units, errors, d
     setParseError(null);
     setParseBusy(true);
     try {
-      const foods = await listFoods({ data: {} });
-      setParseReview(parseRowFor(ingredient.originalText ?? "", { units, foods }, ingredient.id ?? "parse"));
+      const definitions = await listDefinitions({ data: {} });
+      setParseReview(parseRowFor(ingredient.originalText ?? "", { units, definitions }, ingredient.id ?? "parse"));
     } catch (cause) {
       setParseError(cause instanceof Error ? cause.message : "Could not parse this ingredient");
     } finally {
@@ -121,14 +121,14 @@ export function useIngredientEditRow({ ingredient, path, label, units, errors, d
     setParseBusy(true);
     setParseError(null);
     try {
-      // A new food or unit is a placeholder by name, made when the recipe is saved.
+      // A new definition or unit is a placeholder by name, made when the recipe is saved.
       const made = placeholders([parseReview]);
-      const patch = parsedRowPatch(parseReview, made.foods, made.units);
+      const patch = parsedRowPatch(parseReview, made.definitions, made.units);
       if (patch !== null) {
         onPatch(patch);
         setTextOnly(false);
         setUnitText(patch.unit?.name ?? "");
-        setFoodText(patch.food?.name ?? "");
+        setDefinitionText(patch.definition?.name ?? "");
       }
       setParseReview(null);
     } catch (cause) {
@@ -148,8 +148,8 @@ export function useIngredientEditRow({ ingredient, path, label, units, errors, d
     textOnly,
     quantityDraft,
     unitText,
-    foodText,
-    foodRows,
+    definitionText,
+    definitionRows,
     onEnter,
     parse: canParse
       ? {
@@ -166,11 +166,11 @@ export function useIngredientEditRow({ ingredient, path, label, units, errors, d
     onQuantityText: setQuantityDraft,
     onUnitText: setUnitText,
     onUnitBlur: commitUnit,
-    onFoodText: setFoodText,
-    onFoodFocus: () => setFoodFocused(true),
-    onFoodBlur: () => {
-      setFoodFocused(false);
-      commitFood();
+    onDefinitionText: setDefinitionText,
+    onDefinitionFocus: () => setDefinitionFocused(true),
+    onDefinitionBlur: () => {
+      setDefinitionFocused(false);
+      commitDefinition();
     },
   };
 

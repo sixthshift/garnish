@@ -38,7 +38,7 @@ afterEach(() => {
   delete (globalThis as { window?: unknown }).window;
 });
 
-const food = (name: string, pluralName: string | null = null) => ({ id: crypto.randomUUID(), name, pluralName });
+const definition = (name: string, pluralName: string | null = null) => ({ id: crypto.randomUUID(), name, pluralName });
 
 async function seedTart() {
   return callServerFn(createRecipe, {
@@ -50,16 +50,16 @@ async function seedTart() {
       {
         name: "Pastry",
         ingredients: [
-          { quantity: 200, food: food("flour") },
-          { quantity: 1, food: food("vanilla pod", "vanilla pods"), fixed: true },
+          { quantity: 200, definition: definition("flour") },
+          { quantity: 1, definition: definition("vanilla pod", "vanilla pods"), fixed: true },
         ],
         steps: [{ text: "Rub the butter into the flour." }],
       },
       {
         name: "Filling",
         ingredients: [
-          { quantity: 3, food: food("lemon", "lemons") },
-          { quantity: null, food: food("salt"), note: "to taste" },
+          { quantity: 3, definition: definition("lemon", "lemons") },
+          { quantity: null, definition: definition("salt"), note: "to taste" },
         ],
         steps: [{ text: "Whisk everything together." }],
       },
@@ -113,7 +113,7 @@ describe("the page scales the stored document the way the server would", () => {
   test("a recipe with no servings recorded is left as stored, as the server leaves it", async () => {
     await callServerFn(createRecipe, {
       name: "Toast",
-      parts: [{ name: "", ingredients: [{ quantity: 1, food: food("bread slice", "bread slices") }], steps: [{ text: "Toast it." }] }],
+      parts: [{ name: "", ingredients: [{ quantity: 1, definition: definition("bread slice", "bread slices") }], steps: [{ text: "Toast it." }] }],
     });
     const html = await renderRoute("/recipes/toast?servings=8");
     expect(amountsInHtml(html)).toEqual(["1"]);

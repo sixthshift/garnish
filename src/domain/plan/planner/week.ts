@@ -169,7 +169,7 @@ export type NightChoice = {
  * Every recipe for one night with the other nights held as they are, best
  * first: the must rules as the chooser compares them, then the points the
  * recipe gets on the night, which is the number the list shows, then the
- * week's comparison. (A shared food also adds to the night it is shared with,
+ * week's comparison. (A shared definition also adds to the night it is shared with,
  * which the week's own total counts; ordering by the night's points keeps the
  * list in the order of what it shows.) The recipe on the night now is in the
  * list, marked, for comparison. Pure.

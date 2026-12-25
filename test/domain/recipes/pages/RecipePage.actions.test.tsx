@@ -22,13 +22,13 @@ afterEach(() => {
   delete (globalThis as { window?: unknown }).window;
 });
 
-const food = (name: string) => ({ id: crypto.randomUUID(), name, pluralName: null });
+const definition = (name: string) => ({ id: crypto.randomUUID(), name, pluralName: null });
 
 async function seedTart() {
   return callServerFn(createRecipe, {
     name: "Lemon tart",
     recipeServings: 4,
-    parts: [{ name: "", ingredients: [{ quantity: 200, food: food("flour") }], steps: [{ text: "Mix." }] }],
+    parts: [{ name: "", ingredients: [{ quantity: 200, definition: definition("flour") }], steps: [{ text: "Mix." }] }],
     notes: [{ title: "Tip", text: "Chill it." }],
   });
 }
@@ -71,14 +71,14 @@ test("the edit page no longer hosts Delete", async () => {
   expect(html).not.toContain("This cannot be undone");
 });
 
-test("the open menu lists Duplicate, Make this a food, the two copy items and Print, with Delete last and destructive", async () => {
+test("the open menu lists Duplicate, Make this an ingredient, the two copy items and Print, with Delete last and destructive", async () => {
   // Rendered outside the router: the menu's items are what is under test,
   // built from the same item set `RecipeActions` renders now that Edit and
   // Cook have left it (M25.5).
   const html = renderToString(
     <Menu label="Recipe actions" defaultOpen>
       <Menu.Item onSelect={() => {}}>Duplicate</Menu.Item>
-      <Menu.Item onSelect={() => {}}>Make this a food</Menu.Item>
+      <Menu.Item onSelect={() => {}}>Make this an ingredient</Menu.Item>
       <Menu.Item onSelect={() => {}}>Plan</Menu.Item>
       <Menu.Item onSelect={() => {}}>Copy link</Menu.Item>
       <Menu.Item onSelect={() => {}}>Copy ingredients</Menu.Item>
@@ -89,7 +89,7 @@ test("the open menu lists Duplicate, Make this a food, the two copy items and Pr
       </Menu.Item>
     </Menu>
   );
-  for (const label of ["Duplicate", "Make this a food", "Plan", "Copy link", "Copy ingredients", "Print", "Delete"]) {
+  for (const label of ["Duplicate", "Make this an ingredient", "Plan", "Copy link", "Copy ingredients", "Print", "Delete"]) {
     expect(html).toContain(label);
   }
   expect(html).not.toContain(">Edit<");

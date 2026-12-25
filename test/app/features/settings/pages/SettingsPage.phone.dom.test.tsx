@@ -9,17 +9,17 @@ import type { SettingsData } from "../../../../../src/app/features/settings/rout
 import { SettingsSearch } from "../../../../../src/app/features/settings/routes/settings";
 import { DEFAULT_AUTO_PLAN, DEFAULT_PLAN_RULES } from "../../../../../src/domain/plan/planner";
 
-vi.mock("../../../../../src/api/rpc/foods", () => ({
-  updateFood: vi.fn(),
-  usingFood: vi.fn(async () => []),
-  deleteFood: vi.fn(),
-  mergeFood: vi.fn(),
-  createFood: vi.fn(),
-  setFoodPacks: vi.fn(),
+vi.mock("../../../../../src/api/rpc/ingredientDefinitions", () => ({
+  updateDefinition: vi.fn(),
+  usingDefinition: vi.fn(async () => []),
+  deleteDefinition: vi.fn(),
+  mergeDefinition: vi.fn(),
+  createDefinition: vi.fn(),
+  setDefinitionPacks: vi.fn(),
 }));
 vi.mock("../../../../../src/api/rpc/aisles", () => ({ findOrCreateAisle: vi.fn() }));
 
-const food = (id: string, name: string) => ({
+const definition = (id: string, name: string) => ({
   id,
   name,
   pluralName: null,
@@ -35,10 +35,10 @@ const food = (id: string, name: string) => ({
 const data: SettingsData = {
   aisles: [{ id: "aisle-1", name: "Pantry", position: 0 }],
   units: [],
-  foods: [food("f1", "apple"), food("f2", "basil"), food("f3", "zucchini")],
-  foodUsage: {},
-  foodPacks: [],
-  foodLinks: [],
+  definitions: [definition("f1", "apple"), definition("f2", "basil"), definition("f3", "zucchini")],
+  definitionUsage: {},
+  definitionPacks: [],
+  definitionLinks: [],
   tags: [],
   recipes: [],
   planRules: [...DEFAULT_PLAN_RULES],
@@ -68,7 +68,7 @@ test("the list groups the places, each with its tile and count, and opens one at
   expect(screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Library", "Cooking", "Connections", "App"]);
   const library = screen.getByRole("region", { name: "Library" });
   const links = within(library).getAllByRole("link");
-  expect(links.map((link) => link.textContent)).toEqual(["Foods3", "Units0", "Aisles1", "Tags0"]);
+  expect(links.map((link) => link.textContent)).toEqual(["Ingredients3", "Units0", "Aisles1", "Tags0"]);
   // The house style is code: there is no Style to open.
   expect(
     within(screen.getByRole("region", { name: "Cooking" }))
@@ -96,9 +96,9 @@ test("the list groups the places, each with its tile and count, and opens one at
 
 test("a section's address opens it directly, and Home is the list's way out", async () => {
   const user = userEvent.setup();
-  await settings("/settings?section=foods");
-  expect(screen.getByRole("heading", { level: 1, name: "Foods" })).toBeTruthy();
-  expect(screen.getByRole("textbox", { name: "Search foods" })).toBeTruthy();
+  await settings("/settings?section=ingredients");
+  expect(screen.getByRole("heading", { level: 1, name: "Ingredients" })).toBeTruthy();
+  expect(screen.getByRole("textbox", { name: "Search ingredients" })).toBeTruthy();
 
   await user.click(screen.getByRole("link", { name: "Settings" }));
   await user.click(await screen.findByRole("link", { name: "Home" }));

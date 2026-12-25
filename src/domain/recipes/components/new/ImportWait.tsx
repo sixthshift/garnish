@@ -28,7 +28,7 @@ function stepsFor({ from, stub }: ImportProgress, aiAvailable: boolean): { phase
   return [
     { phase: "get", label: first },
     ...(stub ? [{ phase: "read" as const, label: "Reading the recipe" }] : []),
-    from !== "file" && aiAvailable ? { phase: "interpret", label: "Putting it in your format" } : { phase: "match", label: "Matching your foods" },
+    from !== "file" && aiAvailable ? { phase: "interpret", label: "Putting it in your format" } : { phase: "match", label: "Matching your ingredients" },
   ];
 }
 

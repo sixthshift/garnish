@@ -26,8 +26,8 @@ test("reads every table with its keys, checks and triggers", () => {
 
 test("the diagram draws a line per key between shown tables, and the JSON references dashed", () => {
   const tables = readSchema(db);
-  const focus = erDiagram(tables, new Set(["food", "alternative_item", "meal_plan_entry", "ingredient"]));
-  expect(focus).toContain('food ||--o{ alternative_item : "food_id (cascade)"');
+  const focus = erDiagram(tables, new Set(["ingredient_definition", "alternative_item", "meal_plan_entry", "ingredient"]));
+  expect(focus).toContain('ingredient_definition ||--o{ alternative_item : "definition_id (cascade)"');
   // A key to a table left out is not drawn.
   expect(focus).not.toContain("alternative ||--o{");
   expect(focus).toContain('ingredient |o..o{ meal_plan_entry : "choices JSON key (no FK)"');
@@ -39,12 +39,12 @@ test("the page escapes what it prints and has a focus diagram only when asked", 
   expect(plain).toContain(`${tables.length} tables`);
   expect(plain).not.toContain('id="focus"');
   expect(plain).not.toMatch(/<pre class="mermaid">[^<]*<[^/]/);
-  expect(schemaHtml(tables, { focus: ["food", "nope"] })).toContain("Focus: food<");
+  expect(schemaHtml(tables, { focus: ["ingredient_definition", "nope"] })).toContain("Focus: ingredient_definition<");
 });
 
 test("arguments: defaults, --focus and --out, and nothing unknown", () => {
   expect(parseDiagramArgs([])).toEqual({ out: DEFAULT_OUT, focus: [] });
-  expect(parseDiagramArgs(["--focus", "food, unit", "--out", "x.html"])).toEqual({ out: "x.html", focus: ["food", "unit"] });
+  expect(parseDiagramArgs(["--focus", "ingredient_definition, unit", "--out", "x.html"])).toEqual({ out: "x.html", focus: ["ingredient_definition", "unit"] });
   expect(() => parseDiagramArgs(["--focus"])).toThrow(/needs a value/);
   expect(() => parseDiagramArgs(["--nope"])).toThrow(/Unknown argument/);
 });

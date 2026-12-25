@@ -75,20 +75,20 @@ export function uploadStepImage(recipeId: string, stepId: string, file: File, fe
   return postImage(stepImageUploadUrl(recipeId, stepId), file, fetcher, "photo");
 }
 
-/** The URL that serves a food's picture, or null when it has none. Pure. */
-export function foodImageUrl(image: string | null | undefined): string | null {
+/** The URL that serves a definition's picture, or null when it has none. Pure. */
+export function definitionImageUrl(image: string | null | undefined): string | null {
   if (!image) return null;
-  return `/api/images/foods/${encodeURIComponent(image)}`;
+  return `/api/images/ingredients/${encodeURIComponent(image)}`;
 }
 
-/** The upload endpoint for a food's picture. Pure. */
-export function foodImageUploadUrl(foodId: string): string {
-  return `/api/foods/${encodeURIComponent(foodId)}/image`;
+/** The upload endpoint for a definition's picture. Pure. */
+export function definitionImageUploadUrl(definitionId: string): string {
+  return `/api/ingredients/${encodeURIComponent(definitionId)}/image`;
 }
 
-/** POST `file` as a food's picture. Resolves with the stored file name; rejects with the server's `error` text on a non-2xx. */
-export function uploadFoodImage(foodId: string, file: File, fetcher: Fetcher = fetch): Promise<string> {
-  return postImage(foodImageUploadUrl(foodId), file, fetcher, "photo");
+/** POST `file` as a definition's picture. Resolves with the stored file name; rejects with the server's `error` text on a non-2xx. */
+export function uploadDefinitionImage(definitionId: string, file: File, fetcher: Fetcher = fetch): Promise<string> {
+  return postImage(definitionImageUploadUrl(definitionId), file, fetcher, "photo");
 }
 
 /** What `fetchImage` (src/server/import/imageFetch.ts) answers with, as the client needs it. */

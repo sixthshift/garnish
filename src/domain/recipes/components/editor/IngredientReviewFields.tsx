@@ -13,26 +13,26 @@ export type IngredientReviewFieldsProps = {
   label: string;
   /** Unit suggestions for the typed text. */
   unitOptions: readonly PickerOption[];
-  /** Food suggestions the row has fetched. */
-  foodOptions: readonly PickerOption[];
+  /** Definition suggestions the row has fetched. */
+  definitionOptions: readonly PickerOption[];
   /** The text in each picker while it is being typed. */
   unitQuery: string;
-  foodQuery: string;
+  definitionQuery: string;
   disabled?: boolean;
   onUnitQuery: (text: string) => void;
-  onFoodQuery: (text: string) => void;
-  onFoodFocus: () => void;
-  onFoodBlur: () => void;
+  onDefinitionQuery: (text: string) => void;
+  onDefinitionFocus: () => void;
+  onDefinitionBlur: () => void;
   /** A suggestion was picked; the row resolves it to a vocabulary row, or to none for `NO_UNIT`. */
   onPickUnit: (option: PickerOption) => void;
-  onPickFood: (option: PickerOption) => void;
-  /** No food: the line is kept as the page wrote it. */
+  onPickDefinition: (option: PickerOption) => void;
+  /** No definition: the line is kept as the page wrote it. */
   onLeaveAsText: () => void;
   onChange: (row: IngredientReview) => void;
 };
 
 export function IngredientReviewFields(props: IngredientReviewFieldsProps) {
-  const { row, label, unitOptions, foodOptions, unitQuery, foodQuery, disabled, onChange } = props;
+  const { row, label, unitOptions, definitionOptions, unitQuery, definitionQuery, disabled, onChange } = props;
   const amount = amountChip(row);
 
   return (
@@ -49,8 +49,8 @@ export function IngredientReviewFields(props: IngredientReviewFieldsProps) {
         <Badge variant={row.unit.kind === "existing" ? "soft" : "outline"} intent={chipIntent(row.unit.kind)}>
           {chipText(row.unit, "no unit")}
         </Badge>
-        <Badge variant={row.food.kind === "existing" ? "soft" : "outline"} intent={chipIntent(row.food.kind)}>
-          {chipText(row.food, "text only")}
+        <Badge variant={row.definition.kind === "existing" ? "soft" : "outline"} intent={chipIntent(row.definition.kind)}>
+          {chipText(row.definition, "text only")}
         </Badge>
         {row.note !== "" && (
           <Badge variant="outline" intent="neutral">
@@ -82,34 +82,34 @@ export function IngredientReviewFields(props: IngredientReviewFieldsProps) {
         )}
       </div>
 
-      <div className="flex flex-col gap-1" data-field="food">
+      <div className="flex flex-col gap-1" data-field="definition">
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput
-            aria-label={`${label} food`}
-            placeholder="Food"
+            aria-label={`${label} ingredient`}
+            placeholder="Ingredient"
             className="min-w-40 grow basis-40"
-            value={foodQuery}
+            value={definitionQuery}
             disabled={disabled}
-            onValueChange={props.onFoodQuery}
-            onFocus={props.onFoodFocus}
-            onBlur={props.onFoodBlur}
+            onValueChange={props.onDefinitionQuery}
+            onFocus={props.onDefinitionFocus}
+            onBlur={props.onDefinitionBlur}
             {...picker({
-              options: foodOptions,
-              text: foodQuery,
-              label: `${label} food suggestions`,
-              onSelect: props.onPickFood,
-              onCreate: (name) => onChange({ ...row, food: { kind: "create", name } }),
+              options: definitionOptions,
+              text: definitionQuery,
+              label: `${label} ingredient suggestions`,
+              onSelect: props.onPickDefinition,
+              onCreate: (name) => onChange({ ...row, definition: { kind: "create", name } }),
             })}
           />
-          {(row.food.kind !== "none" || row.foodText !== "") && (
+          {(row.definition.kind !== "none" || row.definitionText !== "") && (
             <Button type="button" variant="ghost" intent="neutral" size="sm" disabled={disabled} onClick={props.onLeaveAsText}>
               Leave as text
             </Button>
           )}
         </div>
-        {row.food.kind === "none" && row.foodText !== "" && (
-          <Muted as="span" className="text-xs" data-unknown="food">
-            {`“${row.foodText}” isn’t one of your foods. Pick one, create it, or leave the line as the page wrote it.`}
+        {row.definition.kind === "none" && row.definitionText !== "" && (
+          <Muted as="span" className="text-xs" data-unknown="definition">
+            {`“${row.definitionText}” isn’t one of your ingredients. Pick one, create it, or leave the line as the page wrote it.`}
           </Muted>
         )}
       </div>
@@ -127,7 +127,7 @@ export function withoutUnit(row: IngredientReview): IngredientReview {
   return { ...row, unit: { kind: "none" }, unitText: "", note };
 }
 
-/** The row with no food: a text-only line, nothing proposed for it. Pure. */
+/** The row with no definition: a text-only line, nothing proposed for it. Pure. */
 export function asText(row: IngredientReview): IngredientReview {
-  return { ...row, food: { kind: "none" }, foodText: "" };
+  return { ...row, definition: { kind: "none" }, definitionText: "" };
 }

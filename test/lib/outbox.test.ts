@@ -34,7 +34,20 @@ function added(itemId: string, text: string, ticked = false): OutboxEntry {
 }
 /** A stored line, hand-typed, with only what the outbox reads varying: id, ticked, position. */
 function line(id: string, ticked: boolean, position: number): ShoppingItem {
-  return { id, ticked, assumed: false, wanted: false, position, text: id, quantity: null, unit: null, food: null, createdAt: at, updatedAt: at, sources: [] };
+  return {
+    id,
+    ticked,
+    assumed: false,
+    wanted: false,
+    position,
+    text: id,
+    quantity: null,
+    unit: null,
+    definition: null,
+    createdAt: at,
+    updatedAt: at,
+    sources: [],
+  };
 }
 
 /** A `localStorage` stand-in; `fail` makes every access throw, as a full or locked-down one does. */
@@ -152,7 +165,7 @@ describe("applyOutbox", () => {
       ["x", "Milk", true, 3],
       ["y", "Bread", false, 4],
     ]);
-    expect(shown[3]).toMatchObject({ food: null, unit: null, quantity: null, sources: [] });
+    expect(shown[3]).toMatchObject({ definition: null, unit: null, quantity: null, sources: [] });
   });
 
   test("a pending line the server turns out to have already is not shown twice", () => {

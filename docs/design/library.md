@@ -8,9 +8,9 @@ Every article is written once and shipped as part of Garnish's code. None of it 
 
 ## How it reaches the household's recipes
 
-An article about a food lists the household's recipes that use it, matched through the household's foods by name. The library's ingredients are not themselves foods. A seeded food for every article would flood the foods list, the ingredient parser and the shopping list's merging, all of which work today exactly as they would without a library.
+An article about an ingredient lists the household's recipes that use it, matched through the household's ingredients by name. The library's own ingredient articles are not entries in the household's list. A seeded ingredient for every article would flood the ingredients list, the ingredient parser and the shopping list's merging, all of which work today exactly as they would without a library.
 
-Names sometimes mean another cut in a particular kitchen, or match nothing. So a household can correct the match on a food's sheet, and that correction is the household's data: it goes in the backup and goes with the food when the food is deleted or merged. A correction that only repeats what the names already say isn't kept, so the food keeps following its names if they change. [The library](../understanding/library.md#which-of-your-recipes-appear-beside-an-article) shows what the household sees.
+Names sometimes mean another cut in a particular kitchen, or match nothing. So a household can correct the match on an ingredient's sheet, and that correction is the household's data: it goes in the backup and goes with the ingredient when the ingredient is deleted or merged. A correction that only repeats what the names already say isn't kept, so the ingredient keeps following its names if they change. [The library](../understanding/library.md#which-of-your-recipes-appear-beside-an-article) shows what the household sees.
 
 ## Why every entry is an article with sources
 
@@ -26,11 +26,11 @@ A lesson does not link to the household's own recipes in place of practice recip
 
 ## Why the drawings are traced
 
-A picture of an animal, a hand or a food starts from art a person made. The cut maps are traced from the hanging sides in Isabella Beeton's *Book of Household Management*, a public-domain book with one engraver for beef, lamb and pork. Drawings built in code, in several styles, all read as machine-made: typed geometry is too even. A real engraver's line, with its unevenness, tells the reader a person drew it. Tracing keeps that line and still gives the app regions to press and tint. Taking every animal from one book keeps the maps a set; a better single steer from another source was rejected because it had no lamb or pork to match. A chart meant to look exact, such as a temperature scale or a timeline, may still be drawn in code.
+A picture of an animal, a hand or an ingredient starts from art a person made. The cut maps are traced from the hanging sides in Isabella Beeton's *Book of Household Management*, a public-domain book with one engraver for beef, lamb and pork. Drawings built in code, in several styles, all read as machine-made: typed geometry is too even. A real engraver's line, with its unevenness, tells the reader a person drew it. Tracing keeps that line and still gives the app regions to press and tint. Taking every animal from one book keeps the maps a set; a better single steer from another source was rejected because it had no lamb or pork to match. A chart meant to look exact, such as a temperature scale or a timeline, may still be drawn in code.
 
 ## Why it loads in pieces
 
-The whole library is several megabytes, most of the app's download, for a page most visits never open. So the build ships a small index for the contents, search and food matching, and each article's text loads with its subject's file when first opened. A change that makes the app's first page load every article undoes this.
+The whole library is several megabytes, most of the app's download, for a page most visits never open. So the build ships a small index for the contents, search and ingredient matching, and each article's text loads with its subject's file when first opened. A change that makes the app's first page load every article undoes this.
 
 ## Checking a change
 

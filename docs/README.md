@@ -20,7 +20,7 @@ AI is optional, and so is letting an assistant reach the collection. Everything 
 
 Save a recipe on the kitchen laptop and the phone reads it from the same server the next time it loads the page. The household shares one collection, one meal plan, one shopping list and one notebook.
 
-A recipe can be made of parts. A pie can have a filling and a pastry, each with its own ingredients and steps, and changing the servings scales both together. Put the pie on the meal plan by hand, or press **Plan the week** to fill the empty nights by rules the household sets, with no AI involved. Adding the week to the shopping list combines the same food from every dish, so the butter for the pastry and the butter for another recipe become one line.
+A recipe can be made of parts. A pie can have a filling and a pastry, each with its own ingredients and steps, and changing the servings scales both together. Put the pie on the meal plan by hand, or press **Plan the week** to fill the empty nights by rules the household sets, with no AI involved. Adding the week to the shopping list combines the same ingredient from every dish, so the butter for the pastry and the butter for another recipe become one line.
 
 Everything the household makes lives in one data folder on that computer: one database for the recipes, plan, list and notes, and the photos beside it. A [backup](guides/backup.md) is that whole household in one file.
 

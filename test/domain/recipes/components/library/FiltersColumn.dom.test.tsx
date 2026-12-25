@@ -1,5 +1,5 @@
 // A desktop's library filters as a column: the shelves
-// and the tags as pressed toggles with their counts, the food filter, the
+// and the tags as pressed toggles with their counts, the definition filter, the
 // favourites and the order, each change handed up as the phone's sheet hands
 // it, and a Clear once anything is set.
 import { render, screen, within } from "@testing-library/react";
@@ -16,17 +16,17 @@ const flour = { id: "11111111-1111-4111-8111-111111111111", name: "flour" };
 function column(overrides: Partial<FiltersColumnProps> = {}) {
   const props: FiltersColumnProps = {
     allTags,
-    allFoods: [flour, { id: "22222222-2222-4222-8222-222222222222", name: "rice" }],
+    allDefinitions: [flour, { id: "22222222-2222-4222-8222-222222222222", name: "rice" }],
     tags: [],
     match: "any",
-    foods: [],
+    definitions: [],
     favourite: false,
     facets: noFacets(),
     facetCounts: [],
     onFacetsChange: vi.fn(),
     onTagsChange: vi.fn(),
     onMatchChange: vi.fn(),
-    onFoodsChange: vi.fn(),
+    onDefinitionsChange: vi.fn(),
     onFavouriteChange: vi.fn(),
     query: "",
     onQueryChange: vi.fn(),
@@ -78,17 +78,17 @@ test("a tag toggles on and off with its count beside it; the rest wait behind Mo
   expect(props.onMatchChange).toHaveBeenCalledWith("all");
 });
 
-test("the search, the food, the favourites and the order hand their changes up", async () => {
+test("the search, the ingredient, the favourites and the order hand their changes up", async () => {
   const user = userEvent.setup();
-  const props = column({ foods: [flour.id] });
+  const props = column({ definitions: [flour.id] });
   await user.type(screen.getByRole("textbox", { name: "Search recipes" }), "l");
   expect(props.onQueryChange).toHaveBeenCalledWith("l");
   await user.keyboard("{Enter}");
   expect(props.onQuerySubmit).toHaveBeenCalled();
 
-  // A chosen food is a chip, removed by its ×.
+  // A chosen definition is a chip, removed by its ×.
   await user.click(screen.getByRole("button", { name: "Remove flour" }));
-  expect(props.onFoodsChange).toHaveBeenCalledWith([]);
+  expect(props.onDefinitionsChange).toHaveBeenCalledWith([]);
 
   await user.click(screen.getByRole("switch", { name: "Favourites only" }));
   expect(props.onFavouriteChange).toHaveBeenCalledWith(true);

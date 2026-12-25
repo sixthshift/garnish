@@ -1,6 +1,6 @@
-// The list's merge rule: by food and unit (or a convertible unit) into an unticked line, fixed amounts too; a food assumed to be in the house arrives ticked and left out; food-less additions never combine.
+// The list's merge rule: by definition and unit (or a convertible unit) into an unticked line, fixed amounts too; a definition assumed to be in the house arrives ticked and left out; definition-less additions never combine.
 
-import { assumedAt, convert, type Food, type Unit } from "../../recipes/reference";
+import { assumedAt, convert, type IngredientDefinition, type Unit } from "../../recipes/reference";
 import type { ShoppingAdditionInput, ShoppingItem, ShoppingItemInput, ShoppingItemSourceInput } from "./schema";
 
 /**
@@ -10,7 +10,7 @@ import type { ShoppingAdditionInput, ShoppingItem, ShoppingItemInput, ShoppingIt
 export type ShoppingAdditionSource = Omit<ShoppingItemSourceInput, "quantity" | "unitId" | "planDate"> & { planDate?: string | null };
 
 /**
- * One line coming in: a recipe ingredient (scaled, with its food and unit
+ * One line coming in: a recipe ingredient (scaled, with its definition and unit
  * resolved) or a plain line of text, plus where it came from. Shaped like
  * `Ingredient` (src/domain/recipes/recipe/recipe.ts) rather than importing it, so a caller
  * building additions from something other than a recipe isn't forced through
@@ -19,19 +19,19 @@ export type ShoppingAdditionSource = Omit<ShoppingItemSourceInput, "quantity" | 
 export interface ShoppingAddition {
   quantity: number | null;
   unit: Unit | null;
-  food: Food | null;
+  definition: IngredientDefinition | null;
   originalText: string;
   fixed: boolean;
   source: ShoppingAdditionSource;
 }
 
-/** An addition as the browser sends it to the server's merge: its food and unit by id. Pure. */
+/** An addition as the browser sends it to the server's merge: its definition and unit by id. Pure. */
 export function additionInput(addition: ShoppingAddition): ShoppingAdditionInput {
   const { recipeId, recipeName, partName, servings, planDate } = addition.source;
   return {
     quantity: addition.quantity,
     unitId: addition.unit?.id ?? null,
-    foodId: addition.food?.id ?? null,
+    definitionId: addition.definition?.id ?? null,
     originalText: addition.originalText,
     fixed: addition.fixed,
     source: { recipeId, recipeName, partName, servings, planDate: planDate ?? null },
@@ -60,30 +60,30 @@ function sameUnit(a: Unit | null, b: Unit | null): boolean {
   return (a?.id ?? null) === (b?.id ?? null);
 }
 
-/** Same unit, or a food conversion / unit standard link connects them. */
-function unitsConvertible(a: Unit | null, b: Unit | null, food: Food): boolean {
+/** Same unit, or a definition conversion / unit standard link connects them. */
+function unitsConvertible(a: Unit | null, b: Unit | null, definition: IngredientDefinition): boolean {
   if (sameUnit(a, b)) return true;
   if (a === null || b === null) return false;
-  return convert(1, a, food, b) !== null;
+  return convert(1, a, definition, b) !== null;
 }
 
 /**
- * Whether `unit` is the metric/base side relative to `other`, for this food:
- * either `other`'s own `standard_*` link points at `unit`, or the food has a
+ * Whether `unit` is the metric/base side relative to `other`, for this definition:
+ * either `other`'s own `standard_*` link points at `unit`, or the definition has a
  * conversion row whose `toUnitId` is `unit` and whose `unitId` is `other`.
  * Only ever asked of one unit against the other it is merging with, so it
  * never needs a global "is this unit metric" answer.
  */
-function isMetricRelativeTo(unit: Unit, other: Unit, food: Food): boolean {
+function isMetricRelativeTo(unit: Unit, other: Unit, definition: IngredientDefinition): boolean {
   if (other.standardUnitId === unit.id) return true;
-  return food.conversions.some((conversion) => conversion.unitId === other.id && conversion.toUnitId === unit.id);
+  return definition.conversions.some((conversion) => conversion.unitId === other.id && conversion.toUnitId === unit.id);
 }
 
 /** Which of two convertible units a merged line should end up in: the metric
  * one when exactly one of them is; `existing`'s otherwise. */
-function preferredUnit(existing: Unit, incoming: Unit, food: Food): Unit {
-  const existingMetric = isMetricRelativeTo(existing, incoming, food);
-  const incomingMetric = isMetricRelativeTo(incoming, existing, food);
+function preferredUnit(existing: Unit, incoming: Unit, definition: IngredientDefinition): Unit {
+  const existingMetric = isMetricRelativeTo(existing, incoming, definition);
+  const incomingMetric = isMetricRelativeTo(incoming, existing, definition);
   if (existingMetric === incomingMetric) return existing; // neither or both: keep the existing line's unit
   return existingMetric ? existing : incoming;
 }
@@ -101,7 +101,7 @@ interface DraftLine {
  * fixed (Cooklang's `=`) only means the amount does not scale with the
  * servings, and three lasagnes that each want "1 tbsp butter, for the dish"
  * still want 3 tbsp of butter, as Cooklang's own shopping list sums them; a ticked line is never merged into, except by a
- * food assumed to be in the house at `now` (`assumedAt`: its check-in has not
+ * definition assumed to be in the house at `now` (`assumedAt`: its check-in has not
  * come round, or never does), which prefers an unticked line, then joins its
  * ticked one, and otherwise starts a new line ticked and `assumed`: kept with
  * its amount and its dishes, and left out of the list until the household
@@ -113,23 +113,23 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
   const newLines: DraftLine[] = [];
   const plannedAdditions: ShoppingItemInput[] = [];
 
-  function existingTarget(food: Food, unit: Unit | null) {
-    const matches = (item: ShoppingItem) => item.food !== null && item.food.id === food.id && unitsConvertible(item.unit, unit, food);
-    return items.find((item) => !item.ticked && matches(item)) ?? (assumedAt(food, now) ? items.find(matches) : undefined);
+  function existingTarget(definition: IngredientDefinition, unit: Unit | null) {
+    const matches = (item: ShoppingItem) => item.definition !== null && item.definition.id === definition.id && unitsConvertible(item.unit, unit, definition);
+    return items.find((item) => !item.ticked && matches(item)) ?? (assumedAt(definition, now) ? items.find(matches) : undefined);
   }
 
   for (const addition of additions) {
-    const { quantity, unit, food, originalText, source } = addition;
+    const { quantity, unit, definition, originalText, source } = addition;
 
-    const assumed = food !== null && assumedAt(food, now); // in the house already: kept, ticked, and left out of the list // on hand already: listed, but ticked off
+    const assumed = definition !== null && assumedAt(definition, now); // in the house already: kept, ticked, and left out of the list // on hand already: listed, but ticked off
 
-    if (food === null) {
-      // Free text, or an ingredient the parser found no food for: its own new
+    if (definition === null) {
+      // Free text, or an ingredient the parser found no definition for: its own new
       // line every time, never merged with anything else.
       plannedAdditions.push({
         quantity: null,
         unitId: null,
-        foodId: null,
+        definitionId: null,
         text: originalText,
         ticked: false,
         sources: [sourceInput(source, null, null)],
@@ -140,11 +140,11 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
     const mergeable = quantity !== null;
 
     if (mergeable) {
-      const existing = existingTarget(food, unit);
+      const existing = existingTarget(definition, unit);
       if (existing !== undefined) {
         // A merge can only change a stored line's quantity, never its unit,
         // so the amount always lands in the existing line's own unit.
-        const inExistingUnit = sameUnit(existing.unit, unit) ? quantity : convert(quantity, unit!, food, existing.unit!)!;
+        const inExistingUnit = sameUnit(existing.unit, unit) ? quantity : convert(quantity, unit!, definition, existing.unit!)!;
         const entry = merges.get(existing.id);
         if (entry === undefined) {
           merges.set(existing.id, {
@@ -159,12 +159,12 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
         continue;
       }
 
-      const line = newLines.find((draft) => draft.input.foodId === food.id && unitsConvertible(draft.unit, unit, food));
+      const line = newLines.find((draft) => draft.input.definitionId === definition.id && unitsConvertible(draft.unit, unit, definition));
       if (line === undefined) {
         const created: ShoppingItemInput = {
           quantity,
           unitId: unit?.id ?? null,
-          foodId: food.id,
+          definitionId: definition.id,
           text: "",
           ticked: assumed,
           assumed,
@@ -178,11 +178,11 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
       } else {
         // Different but convertible units: settle on the metric one, moving
         // the running total across if the draft's own unit loses.
-        const winner = preferredUnit(line.unit!, unit!, food);
+        const winner = preferredUnit(line.unit!, unit!, definition);
         if (winner.id === line.unit!.id) {
-          line.input.quantity = (line.input.quantity ?? 0) + convert(quantity, unit!, food, winner)!;
+          line.input.quantity = (line.input.quantity ?? 0) + convert(quantity, unit!, definition, winner)!;
         } else {
-          const carriedOver = convert(line.input.quantity ?? 0, line.unit!, food, winner)!;
+          const carriedOver = convert(line.input.quantity ?? 0, line.unit!, definition, winner)!;
           line.input.quantity = carriedOver + quantity;
           line.input.unitId = winner.id;
           line.unit = winner;
@@ -196,7 +196,7 @@ export function mergeIntoList(items: readonly ShoppingItem[], additions: readonl
     plannedAdditions.push({
       quantity,
       unitId: unit?.id ?? null,
-      foodId: food.id,
+      definitionId: definition.id,
       text: "",
       ticked: assumed,
       assumed,

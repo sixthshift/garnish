@@ -43,7 +43,7 @@ const found: ImportedRecipe = {
 };
 
 function props(load: (url: string) => Promise<ImportedRecipe>, onDraft: (check: ImportedCheck) => void = () => {}) {
-  return { units: [gram], source: "url" as const, onChoose: () => {}, onDraft, loadFoods: async () => [], load };
+  return { units: [gram], source: "url" as const, onChoose: () => {}, onDraft, loadDefinitions: async () => [], load };
 }
 
 test("a shared address is read on mount, once, and Check opens on it", async () => {

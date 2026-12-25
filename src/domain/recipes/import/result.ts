@@ -31,7 +31,7 @@ export type ImportedRecipe = {
   /**
    * Set when the page's own recipe card grouped the ingredients and left the
    * steps in the main body, for `placeSteps` to place against the library's
-   * foods.
+   * definitions.
    */
   stepsToPlace?: true;
 };

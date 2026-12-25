@@ -9,10 +9,10 @@ import { mealieRecipesFrom, recipesFromDatabase } from "../../../../../src/domai
 import { imageForRecipe, readMealieExport } from "../../../../../src/domain/recipes/import/sources/mealie/export";
 import { ingredientLine, mealieIngredient, partsFromMealie } from "../../../../../src/domain/recipes/import/sources/mealie/ingredient";
 import { looksLikeMealieRecipe, mealieRecipe, mealieTimeToMinutes, tagNames } from "../../../../../src/domain/recipes/import/sources/mealie/recipe";
-import { matchFood, matchUnit, reviewRowFromMealie, reviewRowsFromMealie } from "../../../../../src/domain/recipes/import/sources/mealie/review";
+import { matchDefinition, matchUnit, reviewRowFromMealie, reviewRowsFromMealie } from "../../../../../src/domain/recipes/import/sources/mealie/review";
 import type { MealieRecipe } from "../../../../../src/domain/recipes/import/sources/mealie/types";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
-import type { Food } from "../../../../../src/domain/recipes/reference";
+import type { IngredientDefinition } from "../../../../../src/domain/recipes/reference";
 import { makeZip, PNG_BYTES } from "../../../../helpers/zip";
 
 const FIXTURE = join(import.meta.dirname, "../../../../fixtures/mealie/lemon-tart.json");
@@ -21,9 +21,9 @@ const fixture = (): Record<string, unknown> => JSON.parse(readFileSync(FIXTURE, 
 const utf8 = (text: string) => new TextEncoder().encode(text);
 
 const gram = { name: "gram", pluralName: "grams", abbreviation: "g" };
-const flour: Pick<Food, "name" | "pluralName" | "aliases"> = { name: "flour", pluralName: null, aliases: ["plain flour"] };
-const lemon: Pick<Food, "name" | "pluralName" | "aliases"> = { name: "lemon", pluralName: "lemons", aliases: [] };
-const vocabulary = { units: [gram], foods: [flour, lemon] };
+const flour: Pick<IngredientDefinition, "name" | "pluralName" | "aliases"> = { name: "flour", pluralName: null, aliases: ["plain flour"] };
+const lemon: Pick<IngredientDefinition, "name" | "pluralName" | "aliases"> = { name: "lemon", pluralName: "lemons", aliases: [] };
+const vocabulary = { units: [gram], definitions: [flour, lemon] };
 
 // --- The fixture -----------------------------------------------------------
 
@@ -126,10 +126,10 @@ test("partsFromMealie always returns at least the unnamed body", () => {
   expect(parts[0]!.steps).toEqual(["Mix."]);
 });
 
-test("matchFood and matchUnit resolve by name, plural, alias and abbreviation", () => {
-  expect(matchFood("Lemons", vocabulary.foods)).toBe(lemon);
-  expect(matchFood("plain flour", vocabulary.foods)).toBe(flour);
-  expect(matchFood("saffron", vocabulary.foods)).toBeNull();
+test("matchDefinition and matchUnit resolve by name, plural, alias and abbreviation", () => {
+  expect(matchDefinition("Lemons", vocabulary.definitions)).toBe(lemon);
+  expect(matchDefinition("plain flour", vocabulary.definitions)).toBe(flour);
+  expect(matchDefinition("saffron", vocabulary.definitions)).toBeNull();
   expect(matchUnit("g", vocabulary.units)).toBe(gram);
   expect(matchUnit("grams", vocabulary.units)).toBe(gram);
   expect(matchUnit("cup", vocabulary.units)).toBeNull();
@@ -146,20 +146,20 @@ describe("review rows", () => {
       quantity: 200,
       note: "sifted",
       unit: { kind: "existing", row: gram },
-      food: { kind: "existing", row: flour },
+      definition: { kind: "existing", row: flour },
     });
   });
 
   test("a food this app does not have is proposed, not created", () => {
     const row = reviewRowFromMealie({ originalText: "100 g butter", quantity: 100, unit: "gram", food: "butter", note: "" }, "1", vocabulary);
-    expect(row.food).toEqual({ kind: "none" });
-    expect(row.foodText).toBe("butter");
+    expect(row.definition).toEqual({ kind: "none" });
+    expect(row.definitionText).toBe("butter");
     expect(row.unit).toEqual({ kind: "existing", row: gram });
   });
 
   test("a row with no food at all is parsed like a pasted line", () => {
     const row = reviewRowFromMealie({ originalText: "4 lemons, juiced", quantity: null, unit: "", food: "", note: "" }, "2", vocabulary);
-    expect(row.food).toEqual({ kind: "existing", row: lemon });
+    expect(row.definition).toEqual({ kind: "existing", row: lemon });
     expect(row.quantity).toBe(4);
   });
 

@@ -35,8 +35,8 @@ async function seedRagu() {
       {
         name: "",
         ingredients: [
-          { quantity: 1, unit: null, food: { id: crypto.randomUUID(), name: "celery" }, note: "diced" },
-          { quantity: 1000, food: { id: crypto.randomUUID(), name: "chuck beef" } },
+          { quantity: 1, unit: null, definition: { id: crypto.randomUUID(), name: "celery" }, note: "diced" },
+          { quantity: 1000, definition: { id: crypto.randomUUID(), name: "chuck beef" } },
         ],
         steps: [{ text: "Sear to brown." }, { text: "Slow cook 2 hrs." }],
       },
@@ -47,7 +47,7 @@ async function seedRagu() {
   const slow = recipe.parts[0]!.steps[1]!;
   await callServerFn(adjustCooking, {
     recipeId: recipe.id,
-    adjustment: { kind: "swap", ingredientId: celery.id, food: "carrot", quantity: null, unit: null, summary: "Celery → carrot" },
+    adjustment: { kind: "swap", ingredientId: celery.id, definition: "carrot", quantity: null, unit: null, summary: "Celery → carrot" },
   });
   await callServerFn(adjustCooking, {
     recipeId: recipe.id,

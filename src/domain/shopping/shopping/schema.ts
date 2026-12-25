@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { foodSchema, unitSchema } from "../../recipes/reference";
+import { ingredientDefinitionSchema, unitSchema } from "../../recipes/reference";
 
 const id = z.uuid();
 const timestamp = z.iso.datetime();
@@ -27,18 +27,18 @@ export const shoppingItemSourceSchema = z.object({
   planDate, // the meal plan day that asked for it; null from anywhere else
 });
 
-/** One line of the list: a food line (`food` set) or a free-text line (`text`). */
+/** One line of the list: a definition line (`definition` set) or a free-text line (`text`). */
 export const shoppingItemSchema = z.object({
   id,
   position: z.number().int().nonnegative(),
   quantity, // null: no amount ("olive oil")
   unit: unitSchema.nullable().default(null),
-  food: foodSchema.nullable().default(null),
-  text, // the whole line when there is no food; '' on a food line
+  definition: ingredientDefinitionSchema.nullable().default(null),
+  text, // the whole line when there is no definition; '' on a definition line
   ticked: z.boolean().default(false),
-  /** Ticked because the food is assumed to be in the house, not because it is in the trolley: named under the list, not drawn as a line. */
+  /** Ticked because the definition is assumed to be in the house, not because it is in the trolley: named under the list, not drawn as a line. */
   assumed: z.boolean().default(false),
-  /** The household said to buy it: a food with a check-in then leaves the cupboard card for its aisle. */
+  /** The household said to buy it: a definition with a check-in then leaves the cupboard card for its aisle. */
   wanted: z.boolean().default(false),
   createdAt: timestamp,
   updatedAt: timestamp,
@@ -60,31 +60,31 @@ export const shoppingItemSourceInputSchema = z.object({
   planDate,
 });
 
-/** One line as a caller sends it. A line with neither a food nor text is rejected. */
+/** One line as a caller sends it. A line with neither a definition nor text is rejected. */
 export const shoppingItemInputSchema = z
   .object({
     quantity,
     unitId: id.nullable().default(null),
-    foodId: id.nullable().default(null),
+    definitionId: id.nullable().default(null),
     text,
     ticked: z.boolean().default(false),
     assumed: z.boolean().default(false),
     sources: z.array(shoppingItemSourceInputSchema).default([]),
   })
-  .refine((item) => item.foodId !== null || item.text.trim() !== "", {
-    message: "a line needs a food or some text",
+  .refine((item) => item.definitionId !== null || item.text.trim() !== "", {
+    message: "a line needs an ingredient or some text",
   });
 
 /**
  * One addition as the browser sends it for the server to merge
  * (`addToShoppingList`, src/api/rpc/shopping.ts): `ShoppingAddition` with its
- * food and unit as ids, which the server reads afresh, so the merge is worked
- * out from the list and the foods as they stand when it is written.
+ * definition and unit as ids, which the server reads afresh, so the merge is worked
+ * out from the list and the definitions as they stand when it is written.
  */
 export const shoppingAdditionInputSchema = z.object({
   quantity,
   unitId: id.nullable().default(null),
-  foodId: id.nullable().default(null),
+  definitionId: id.nullable().default(null),
   originalText: text,
   fixed: z.boolean().default(false),
   source: shoppingItemSourceInputSchema.omit({ quantity: true, unitId: true }),

@@ -1,9 +1,9 @@
 // A whole Mealie or Tandoor export brought in from Settings › Backup: every recipe
-// saved without a review, foods matched or made, recipes already here skipped, nested Tandoor recipes linked.
+// saved without a review, definitions matched or made, recipes already here skipped, nested Tandoor recipes linked.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import foods from "../../../src/db/models/food/repo";
+import definitions from "../../../src/db/models/ingredientDefinition/repo";
 import recipes from "../../../src/db/models/recipe/repo";
 import units from "../../../src/db/models/unit/repo";
 import { type FileRecipe, IMPORT_FIELD, Importer } from "../../../src/domain/recipes/import";
@@ -34,29 +34,29 @@ function tandoorExport(): Promise<FileRecipe[]> {
   return read("tandoor.json", new TextEncoder().encode(JSON.stringify([one("lemon-tart.json"), one("lemon-curd.json")])));
 }
 
-test("every recipe is saved, its foods made once and its picture kept", async () => {
+test("every recipe is saved, its ingredients made once and its picture kept", async () => {
   const found = await read("backup.zip", await mealieBackup());
   const report = await importLibrary(found);
 
   expect(report.imported.map((recipe) => recipe.name)).toEqual(["Lemon tart", "Pancakes"]);
   expect(report.skipped).toEqual([]);
   expect(report.failed).toEqual([]);
-  expect(report.foodsCreated).toBeGreaterThan(0);
+  expect(report.definitionsCreated).toBeGreaterThan(0);
 
   const tart = recipes.get(report.imported[0]!.slug)!;
   expect(tart.image).toMatch(/\.png$/);
-  // A food the export names is made, and its rows point at it rather than standing as text.
+  // A definition the export names is made, and its rows point at it rather than standing as text.
   const rows = tart.parts.flatMap((part) => part.ingredients);
-  expect(rows.some((row) => row.food !== null)).toBe(true);
-  // The second recipe found the first's foods: none of them twice.
-  const names = foods.list().map((food) => food.name.toLowerCase());
+  expect(rows.some((row) => row.definition !== null)).toBe(true);
+  // The second recipe found the first's definitions: none of them twice.
+  const names = definitions.list().map((definition) => definition.name.toLowerCase());
   expect(new Set(names).size).toBe(names.length);
 });
 
 test("a second run adds nothing: what is here is left alone", async () => {
   const found = await read("backup.zip", await mealieBackup());
   await importLibrary(found);
-  const before = foods.list().length;
+  const before = definitions.list().length;
   const unitsBefore = units.list().length;
   const recipesBefore = recipes.query().length;
 
@@ -64,14 +64,14 @@ test("a second run adds nothing: what is here is left alone", async () => {
   const again = await importLibrary(found);
   expect(again.imported).toEqual([]);
   expect(again.skipped.map((recipe) => recipe.name)).toEqual(["Lemon tart", "Pancakes"]);
-  expect(again.foodsCreated).toBe(0);
+  expect(again.definitionsCreated).toBe(0);
   expect(again.unitsCreated).toBe(0);
-  expect(foods.list()).toHaveLength(before);
+  expect(definitions.list()).toHaveLength(before);
   expect(units.list()).toHaveLength(unitsBefore);
   expect(recipes.query()).toHaveLength(recipesBefore);
 });
 
-test("a nested Tandoor recipe is saved first, and the parent's row is the food that is that recipe", async () => {
+test("a nested Tandoor recipe is saved first, and the parent's row is the ingredient that is that recipe", async () => {
   const found = await tandoorExport();
   expect(childrenFirst(found).map((recipe) => recipe.name)).toEqual(["Lemon curd", "Lemon tart"]);
 
@@ -79,8 +79,8 @@ test("a nested Tandoor recipe is saved first, and the parent's row is the food t
   expect(report.imported.map((recipe) => recipe.name)).toEqual(["Lemon curd", "Lemon tart"]);
   const curd = recipes.get(report.imported[0]!.slug)!;
   const tart = recipes.get(report.imported[1]!.slug)!;
-  const curdRow = tart.parts.flatMap((part) => part.ingredients).find((row) => row.food?.name.toLowerCase() === "lemon curd");
-  expect(curdRow?.food?.recipeId).toBe(curd.id);
+  const curdRow = tart.parts.flatMap((part) => part.ingredients).find((row) => row.definition?.name.toLowerCase() === "lemon curd");
+  expect(curdRow?.definition?.recipeId).toBe(curd.id);
 });
 
 test("the route's check counts and writes nothing; without it, it imports", async () => {

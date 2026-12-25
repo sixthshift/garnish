@@ -6,7 +6,7 @@ import type { Recipe } from "../../../../src/domain/recipes/recipe";
 import { action } from "../form/fixtures";
 
 const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const food = (name: string) => ({
+const definition = (name: string) => ({
   id: uid(70 + name.length),
   name,
   pluralName: null,
@@ -47,14 +47,14 @@ const recipe = {
             standardQuantity: null,
             standardUnitId: null,
           },
-          food: food("chuck beef"),
+          definition: definition("chuck beef"),
           note: "",
           originalText: "",
           fixed: false,
           alternatives: [],
         },
-        { id: SALT, quantity: null, unit: null, food: food("salt"), note: "to taste", originalText: "", fixed: false, alternatives: [] },
-        { id: BAY, quantity: 3, unit: null, food: food("bay leaf"), note: "", originalText: "", fixed: true, alternatives: [] },
+        { id: SALT, quantity: null, unit: null, definition: definition("salt"), note: "to taste", originalText: "", fixed: false, alternatives: [] },
+        { id: BAY, quantity: 3, unit: null, definition: definition("bay leaf"), note: "", originalText: "", fixed: true, alternatives: [] },
       ],
       steps: [
         { id: SEAR, title: "", text: "Sear to brown.", summary: "", ingredientIds: [], image: null },
@@ -122,7 +122,7 @@ describe("the answer", () => {
     expect(offerToAdjustment({ kind: "swap", ingredientId: BEEF, food: "lamb shoulder", quantity: 0, unit: "", summary: "Lamb" }, recipe, factor)).toEqual({
       kind: "swap",
       ingredientId: BEEF,
-      food: "lamb shoulder",
+      definition: "lamb shoulder",
       quantity: null,
       unit: null,
       summary: "Lamb",
@@ -142,7 +142,17 @@ describe("the answer", () => {
         reply: " Give it 30 minutes more. ",
         note: "Beef took 3 hours",
         adjustments: [
-          { kind: "step", stepId: SLOW, text: "Slow cook 3 hrs.", summary: "Slow cook 3 hrs", ingredientId: "", quantity: 0, food: "", unit: "", tip: "" },
+          {
+            kind: "step",
+            stepId: SLOW,
+            text: "Slow cook 3 hrs.",
+            summary: "Slow cook 3 hrs",
+            ingredientId: "",
+            quantity: 0,
+            food: "",
+            unit: "",
+            tip: "",
+          },
           { kind: "leave-out", ingredientId: uid(999), summary: "nope" },
         ],
       }),

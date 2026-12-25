@@ -17,12 +17,12 @@ test("each × removes its own filter, and Clear all calls through once", async (
   render(
     <ActiveFilters
       allTags={tags}
-      allFoods={[]}
+      allDefinitions={[]}
       tags={["weeknight", "pasta"]}
-      foods={[]}
+      definitions={[]}
       favourite
       onTagsChange={onTagsChange}
-      onFoodsChange={vi.fn()}
+      onDefinitionsChange={vi.fn()}
       onFavouriteChange={onFavouriteChange}
       onClearAll={onClearAll}
     />

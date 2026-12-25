@@ -20,7 +20,7 @@ import { finding, formedStep, restyledAction, restyledStep, styleAnswer } from "
 const garlic = {
   quantity: 3,
   unit: null,
-  food: { name: "garlic", pluralName: null },
+  definition: { name: "garlic", pluralName: null },
   note: "smashed and sliced",
   originalText: "3 cloves garlic",
   fixed: false,

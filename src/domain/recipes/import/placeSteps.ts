@@ -1,4 +1,4 @@
-import { type FoodCandidate, parseIngredient, type UnitCandidate } from "../ingredient";
+import { type DefinitionCandidate, parseIngredient, type UnitCandidate } from "../ingredient";
 import { ingredientsInStep } from "../recipe";
 import type { ScrapedPart, ScrapedRecipe } from "./scraped/types";
 
@@ -33,23 +33,23 @@ function says(text: string, phrase: string): boolean {
  * The recipe with each main-body step moved to the part whose ingredients it
  * names most. A step that names one
  * part itself ("Combine the ingredients for the Cajun seasoning") goes there
- * whatever foods it names. A step naming no
+ * whatever definitions it names. A step naming no
  * ingredient follows the step before it (a "bake for 20 minutes" goes where
  * the bake went); one before any placed step stays in the main body, where
  * the method opens. A step naming two parts' ingredients equally follows too.
  * Only a recipe whose steps are all in the main body is placed; anything else
  * is returned as it was. Pure.
  */
-export function placeSteps<U extends UnitCandidate, F extends FoodCandidate>(
+export function placeSteps<U extends UnitCandidate, F extends DefinitionCandidate>(
   recipe: ScrapedRecipe,
-  vocabulary: { units: readonly U[]; foods: readonly F[] }
+  vocabulary: { units: readonly U[]; definitions: readonly F[] }
 ): ScrapedRecipe {
   const main = recipe.parts.find((part) => part.name === "");
   const named = recipe.parts.filter((part) => part.name !== "");
   if (main === undefined || main.steps.length === 0 || named.length === 0 || named.some((part) => part.steps.length > 0)) return recipe;
 
-  // Each part's lines as rows with the library's foods, for the matcher.
-  const rows = recipe.parts.map((part) => part.ingredients.map((line) => ({ food: parseIngredient(line, vocabulary).food })));
+  // Each part's lines as rows with the library's definitions, for the matcher.
+  const rows = recipe.parts.map((part) => part.ingredients.map((line) => ({ definition: parseIngredient(line, vocabulary).definition })));
   const placed: string[][] = recipe.parts.map(() => []);
   const mainIndex = recipe.parts.indexOf(main);
   let previous = mainIndex;

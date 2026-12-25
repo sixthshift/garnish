@@ -10,7 +10,16 @@ import { callServerFn, useTempDataDir } from "../../helpers/server";
 useTempDataDir();
 
 const missing = "99999999-9999-4999-8999-999999999999";
-const food = (name: string) => ({ id: crypto.randomUUID(), name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null });
+const definition = (name: string) => ({
+  id: crypto.randomUUID(),
+  name,
+  pluralName: null,
+  aliases: [],
+  aisle: null,
+  recipeId: null,
+  checkIn: null,
+  lastGotAt: null,
+});
 
 function doc(overrides: Partial<RecipeInput> = {}): RecipeInput {
   return {
@@ -26,8 +35,8 @@ function doc(overrides: Partial<RecipeInput> = {}): RecipeInput {
       {
         name: "Dough",
         ingredients: [
-          { quantity: 200, food: food("flour"), fixed: false },
-          { quantity: 1, food: food("bay leaf"), fixed: true },
+          { quantity: 200, definition: definition("flour"), fixed: false },
+          { quantity: 1, definition: definition("bay leaf"), fixed: true },
         ],
         steps: [{ text: "Mix." }],
       },
@@ -70,14 +79,14 @@ test("the copy carries the content but not the ids, the last-made date or the fa
   expect(copy.notes.map((note) => note.text)).toEqual(["Rest the dough."]);
   expect(copy.notes[0]!.id).not.toBe(original.notes[0]!.id);
 
-  const line = (recipe: typeof copy) => recipe.parts[0]!.ingredients.map((row) => [row.food?.name, row.quantity, row.fixed]);
+  const line = (recipe: typeof copy) => recipe.parts[0]!.ingredients.map((row) => [row.definition?.name, row.quantity, row.fixed]);
   expect(line(copy)).toEqual(line(original));
   expect(copy.parts[0]!.id).not.toBe(original.parts[0]!.id);
   expect(copy.parts[0]!.ingredients[0]!.id).not.toBe(original.parts[0]!.ingredients[0]!.id);
   expect(copy.parts[0]!.steps.map((step) => step.text)).toEqual(["Mix."]);
   expect(copy.parts[1]!.steps.map((step) => step.text)).toEqual(["Serve warm."]);
-  // Foods are reference rows: the copy points at the same ones, no duplicates made.
-  expect(copy.parts[0]!.ingredients[0]!.food!.id).toBe(original.parts[0]!.ingredients[0]!.food!.id);
+  // Definitions are reference rows: the copy points at the same ones, no duplicates made.
+  expect(copy.parts[0]!.ingredients[0]!.definition!.id).toBe(original.parts[0]!.ingredients[0]!.definition!.id);
 });
 
 test("duplicating a duplicate gets its own slug again", async () => {

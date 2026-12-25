@@ -1,9 +1,9 @@
 // The library's two pages through the real route tree: the shelves and the
 // search, and an entry with its cut map and the household's recipes made with
-// it, matched through the household's foods.
+// it, matched through the household's definitions.
 import { expect, test, vi } from "vitest";
-import { listFoods } from "../../../../src/api/rpc/foods";
-import { setFoodLink } from "../../../../src/api/rpc/library";
+import { listDefinitions } from "../../../../src/api/rpc/ingredientDefinitions";
+import { setDefinitionLink } from "../../../../src/api/rpc/library";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { byLetter } from "../../../../src/domain/library/components/desktop/DesktopLibrary";
 import { MAPS } from "../../../../src/domain/library/components/diagrams/Diagram";
@@ -17,15 +17,15 @@ const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<strin
   return runLocally(await importOriginal());
 });
 vi.mock("../../../../src/api/rpc/recipes", local);
-vi.mock("../../../../src/api/rpc/foods", local);
+vi.mock("../../../../src/api/rpc/ingredientDefinitions", local);
 vi.mock("../../../../src/api/rpc/library", local);
 
 useTempDataDir();
 
-const recipeWith = (name: string, food: string) =>
+const recipeWith = (name: string, definition: string) =>
   callServerFn(createRecipe, {
     name,
-    parts: [{ name: "", ingredients: [{ quantity: 500, food: { id: crypto.randomUUID(), name: food } }], steps: [{ text: "Cook it." }] }],
+    parts: [{ name: "", ingredients: [{ quantity: 500, definition: { id: crypto.randomUUID(), name: definition } }], steps: [{ text: "Cook it." }] }],
   } as RecipeInput);
 
 test("the library: its shelves, and a search across every entry", async () => {
@@ -94,29 +94,29 @@ test("a cut marks itself on its family's map, says what else it is called, and f
   expect(html).toContain('href="/library/meat"');
 });
 
-test("a food the household linked by hand counts for the entry it chose, and not for the one its name found", async () => {
+test("an ingredient the household linked by hand counts for the entry it chose, and not for the one its name found", async () => {
   await recipeWith("Stew", "stewing steak");
   await recipeWith("Osso buco", "gravy beef");
-  const foods = await callServerFn(listFoods, {});
-  const id = (name: string) => foods.find((food) => food.name === name)!.id;
-  await callServerFn(setFoodLink, { foodId: id("stewing steak"), link: { by: "entry", entry: "beef-shin" } });
-  await callServerFn(setFoodLink, { foodId: id("gravy beef"), link: { by: "none" } });
+  const definitions = await callServerFn(listDefinitions, {});
+  const id = (name: string) => definitions.find((definition) => definition.name === name)!.id;
+  await callServerFn(setDefinitionLink, { definitionId: id("stewing steak"), link: { by: "entry", entry: "beef-shin" } });
+  await callServerFn(setDefinitionLink, { definitionId: id("gravy beef"), link: { by: "none" } });
   const html = await renderRoute("/library/beef-shin");
   expect(html).toContain("Made with stewing steak");
   expect(html).toContain("Stew");
   expect(html).not.toContain("Osso buco");
 });
 
-test("an entry that is not a food has no recipes to list; one no food matches says so", async () => {
+test("an entry that is not an ingredient has no recipes to list; one no ingredient matches says so", async () => {
   expect(await renderRoute("/library/braising")).not.toContain("Your recipes");
-  expect(await renderRoute("/library/roma-tomato")).toContain("None of your foods match this yet.");
+  expect(await renderRoute("/library/roma-tomato")).toContain("None of your ingredients match this yet.");
 });
 
 test("a lesson ends with the recipes that put it into practice, each with what it shows, its ingredients and its steps", async () => {
   const html = await renderRoute("/library/braising");
   expect(html).toContain("Practice</h2>");
   expect(html).toContain("Beef shin in red wine");
-  // The amount in its own column, the food beside it, the preparation after.
+  // The amount in its own column, the definition beside it, the preparation after.
   expect(html.replaceAll("<!-- -->", "")).toMatch(/>1\.5 kg<\/td><td[^>]*>beef shin<span[^>]*>, cut into 5 cm pieces<\/span>/);
   expect(html.indexOf("Beef shin in red wine")).toBeLessThan(html.indexOf('id="sources"'));
   expect(await renderRoute("/library/fond")).not.toContain("Practice</h2>");

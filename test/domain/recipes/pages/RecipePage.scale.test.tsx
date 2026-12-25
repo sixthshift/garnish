@@ -24,7 +24,7 @@ afterEach(() => {
   delete (globalThis as { window?: unknown }).window;
 });
 
-const food = (name: string, pluralName: string | null = null) => ({ id: crypto.randomUUID(), name, pluralName });
+const definition = (name: string, pluralName: string | null = null) => ({ id: crypto.randomUUID(), name, pluralName });
 
 async function seedTart() {
   return callServerFn(createRecipe, {
@@ -34,9 +34,9 @@ async function seedTart() {
       {
         name: "",
         ingredients: [
-          { quantity: 200, food: food("flour") },
-          { quantity: 1, food: food("vanilla pod"), fixed: true },
-          { quantity: null, food: food("salt"), note: "to taste" },
+          { quantity: 200, definition: definition("flour") },
+          { quantity: 1, definition: definition("vanilla pod"), fixed: true },
+          { quantity: null, definition: definition("salt"), note: "to taste" },
         ],
         steps: [{ text: "Mix." }],
       },
@@ -85,7 +85,7 @@ describe("Scale to... removed again (M29.4)", () => {
   test("a recipe with no servings recorded hides the scale chip too, so there is nothing to scale to", async () => {
     await callServerFn(createRecipe, {
       name: "Toast",
-      parts: [{ name: "", ingredients: [{ quantity: 1, food: food("bread slice") }], steps: [{ text: "Toast it." }] }],
+      parts: [{ name: "", ingredients: [{ quantity: 1, definition: definition("bread slice") }], steps: [{ text: "Toast it." }] }],
     });
     const html = await renderRoute("/recipes/toast");
     expect(html).not.toContain('data-testid="servings-chip"');

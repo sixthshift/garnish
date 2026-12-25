@@ -16,7 +16,7 @@ export type SampleResult = { recipes: Recipe[] };
 /**
  * Insert every sample recipe whose slug is not already taken, through the
  * recipe repository, in one transaction. Returns only the recipes created on
- * this run. The units and foods the samples name are the seed's
+ * this run. The units and definitions the samples name are the seed's
  * (`references.ts`), linked by name; run without the seed, the repository
  * makes them from the references, which carry the seeded attributes.
  *

@@ -2,25 +2,25 @@
 // the line's amount.
 
 import { formatAmount, formatIngredient } from "../ingredient";
-import { convert, type Food, type Unit } from "../reference";
+import { convert, type IngredientDefinition, type Unit } from "../reference";
 import type { Alternative, AlternativeItem, Ingredient } from "./recipe";
 
 /** The line fields an alternative is worked out from. A read `Ingredient` satisfies it. */
 export type AlternativeRow = Pick<Ingredient, "quantity" | "unit"> & {
   /** Only its conversions are read, to put the line's amount in a basis unit. */
-  food: Pick<Food, "conversions"> | null;
+  definition: Pick<IngredientDefinition, "conversions"> | null;
 };
 
 /**
  * The line's amount in the alternative's basis unit, or null when the two
  * cannot be related: no amount on the line, one side with a unit and the
- * other without, or no conversion between them for the line's food.
+ * other without, or no conversion between them for the line's definition.
  */
 function rowInBasis(row: AlternativeRow, basisUnit: Unit | null): number | null {
   if (row.quantity === null || row.quantity === 0) return null;
   if (basisUnit === null || row.unit === null) return basisUnit === row.unit ? row.quantity : null;
   if (basisUnit.id === row.unit.id) return row.quantity;
-  return convert(row.quantity, row.unit, row.food ?? { conversions: [] }, basisUnit);
+  return convert(row.quantity, row.unit, row.definition ?? { conversions: [] }, basisUnit);
 }
 
 /**
@@ -62,6 +62,8 @@ const and = new Intl.ListFormat("en-AU", { style: "long", type: "conjunction" })
  */
 export function alternativeText(row: AlternativeRow, alternative: Alternative): string {
   const { items, per } = alternativeAt(row, alternative);
-  const text = and.format(items.map((item) => formatIngredient({ quantity: item.quantity, unit: item.unit, food: item.food, note: "", originalText: "" })));
+  const text = and.format(
+    items.map((item) => formatIngredient({ quantity: item.quantity, unit: item.unit, definition: item.definition, note: "", originalText: "" }))
+  );
   return per === null ? text : `${text} per ${per}`;
 }

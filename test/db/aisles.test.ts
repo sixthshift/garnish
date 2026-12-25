@@ -1,7 +1,7 @@
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";
 import { type AisleRepository, aisleRepository } from "../../src/db/models/aisle/repo";
-import { foodRepository } from "../../src/db/models/food/repo";
+import { definitionRepository } from "../../src/db/models/ingredientDefinition/repo";
 import { migratedDb } from "../helpers/db";
 
 let db: Database;
@@ -35,12 +35,12 @@ test("update renames and reorders; unknown id is null", () => {
   expect(repo.update("missing", { position: 1 })).toBeNull();
 });
 
-test("remove leaves foods in the aisle with aisle_id null", () => {
+test("remove leaves ingredients in the aisle with aisle_id null", () => {
   const dairy = repo.create({ name: "Dairy" });
-  const butter = foodRepository(db).create({ name: "butter", aisleId: dairy.id });
+  const butter = definitionRepository(db).create({ name: "butter", aisleId: dairy.id });
   expect(repo.remove(dairy.id)).toBe(true);
   expect(repo.remove(dairy.id)).toBe(false);
-  expect(foodRepository(db).get(butter.id)?.aisleId).toBeNull();
+  expect(definitionRepository(db).get(butter.id)?.aisleId).toBeNull();
 });
 
 test("list with q filters by case-insensitive substring, keeping position order", () => {

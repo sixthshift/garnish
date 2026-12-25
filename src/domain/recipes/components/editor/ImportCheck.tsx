@@ -50,7 +50,7 @@ export type ImportCheckState = {
   pending: PendingLines;
   /** The row Pick just opened, so it mounts with its fields open. */
   picking: string | null;
-  /** How many times Check has filled each row: a row it fills mounts afresh, so its fields read the new food. */
+  /** How many times Check has filled each row: a row it fills mounts afresh, so its fields read the new definition. */
   revisions: Readonly<Record<string, number>>;
   /** The lines to look at first, in the draft's order: the pending ones, and those read as text (a phone's to-check card). */
   flags: readonly CheckFlag[];
@@ -166,7 +166,7 @@ export function ImportCheckCard({ draft, check, state }: { draft: RecipeDraft; c
           {asking > 0 && (
             <>
               <Button type="button" variant="outline" intent="neutral" size="sm" onClick={state.addAll}>
-                Add all as new foods
+                Add all as new ingredients
               </Button>
               <Button type="button" variant="ghost" intent="neutral" size="sm" onClick={state.keepAll}>
                 Keep all as text
@@ -206,7 +206,7 @@ export function PendingLine({ id, label, state, disabled }: { id: string; label:
         intent="neutral"
         size="sm"
         disabled={disabled}
-        aria-label={`Pick a food for ${label.toLowerCase()}`}
+        aria-label={`Pick an ingredient for ${label.toLowerCase()}`}
         onClick={() => state.pick(id)}
       >
         Pick

@@ -44,7 +44,7 @@ export function referenceProblems(backup: Backup): string[] {
   const aisles = table("aisle");
   const units = table("unit");
   const tags = table("tag");
-  const foods = table("food");
+  const definitions = table("definition");
   const conversions = table("conversion");
   const packs = table("pack size");
   const recipes = table("recipe");
@@ -69,13 +69,13 @@ export function referenceProblems(backup: Backup): string[] {
   backup.tags.forEach((row, i) => {
     tags.add(row.id, `tags[${i}]`);
   });
-  backup.foods.forEach((row, i) => {
-    foods.add(row.id, `foods[${i}]`);
+  backup.definitions.forEach((row, i) => {
+    definitions.add(row.id, `definitions[${i}]`);
     row.conversions.forEach((c, j) => {
-      conversions.add(c.id, `foods[${i}].conversions[${j}]`);
+      conversions.add(c.id, `definitions[${i}].conversions[${j}]`);
     });
     row.packs.forEach((p, j) => {
-      packs.add(p.id, `foods[${i}].packs[${j}]`);
+      packs.add(p.id, `definitions[${i}].packs[${j}]`);
     });
   });
   backup.recipes.forEach((recipe, i) => {
@@ -120,7 +120,7 @@ export function referenceProblems(backup: Backup): string[] {
     list.forEach((alt, j) => {
       ref(units, "unit", alt.basisUnitId, `${at}.alternatives[${j}].basisUnitId`);
       alt.items.forEach((item, k) => {
-        ref(foods, "food", item.foodId, `${at}.alternatives[${j}].items[${k}].foodId`);
+        ref(definitions, "definition", item.definitionId, `${at}.alternatives[${j}].items[${k}].definitionId`);
         ref(units, "unit", item.unitId, `${at}.alternatives[${j}].items[${k}].unitId`);
       });
     });
@@ -129,20 +129,20 @@ export function referenceProblems(backup: Backup): string[] {
   backup.units.forEach((unit, i) => {
     ref(units, "unit", unit.standardUnitId, `units[${i}].standardUnitId`);
   });
-  backup.foods.forEach((food, i) => {
-    ref(aisles, "aisle", food.aisleId, `foods[${i}].aisleId`);
-    ref(recipes, "recipe", food.recipeId, `foods[${i}].recipeId`);
-    food.conversions.forEach((c, j) => {
-      ref(units, "unit", c.unitId, `foods[${i}].conversions[${j}].unitId`);
-      ref(units, "unit", c.toUnitId, `foods[${i}].conversions[${j}].toUnitId`);
+  backup.definitions.forEach((definition, i) => {
+    ref(aisles, "aisle", definition.aisleId, `definitions[${i}].aisleId`);
+    ref(recipes, "recipe", definition.recipeId, `definitions[${i}].recipeId`);
+    definition.conversions.forEach((c, j) => {
+      ref(units, "unit", c.unitId, `definitions[${i}].conversions[${j}].unitId`);
+      ref(units, "unit", c.toUnitId, `definitions[${i}].conversions[${j}].toUnitId`);
     });
-    food.packs.forEach((p, j) => {
-      ref(units, "unit", p.unitId, `foods[${i}].packs[${j}].unitId`);
+    definition.packs.forEach((p, j) => {
+      ref(units, "unit", p.unitId, `definitions[${i}].packs[${j}].unitId`);
     });
     uniqueness(
       problems,
       "conversion",
-      food.conversions.map((c, j) => ({ value: `${c.unitId} → ${c.toUnitId}`, where: `foods[${i}].conversions[${j}]` }))
+      definition.conversions.map((c, j) => ({ value: `${c.unitId} → ${c.toUnitId}`, where: `definitions[${i}].conversions[${j}]` }))
     );
   });
   backup.recipes.forEach((recipe, i) => {
@@ -156,7 +156,7 @@ export function referenceProblems(backup: Backup): string[] {
       part.ingredients.forEach((row, k) => {
         const where = `recipes[${i}].parts[${j}].ingredients[${k}]`;
         ref(units, "unit", row.unitId, `${where}.unitId`);
-        ref(foods, "food", row.foodId, `${where}.foodId`);
+        ref(definitions, "definition", row.definitionId, `${where}.definitionId`);
         alternativeRefs(row.alternatives, where);
       });
       part.steps.forEach((step, k) => {
@@ -175,7 +175,7 @@ export function referenceProblems(backup: Backup): string[] {
   });
   backup.shopping.forEach((item, i) => {
     ref(units, "unit", item.unitId, `shopping[${i}].unitId`);
-    ref(foods, "food", item.foodId, `shopping[${i}].foodId`);
+    ref(definitions, "definition", item.definitionId, `shopping[${i}].definitionId`);
     item.sources.forEach((source, j) => {
       ref(recipes, "recipe", source.recipeId, `shopping[${i}].sources[${j}].recipeId`);
       ref(units, "unit", source.unitId, `shopping[${i}].sources[${j}].unitId`);
@@ -187,7 +187,7 @@ export function referenceProblems(backup: Backup): string[] {
   uniqueness(problems, "aisle name", named(backup.aisles, "aisles"), true);
   uniqueness(problems, "unit name", named(backup.units, "units"), true);
   uniqueness(problems, "tag name", named(backup.tags, "tags"), true);
-  uniqueness(problems, "food name", named(backup.foods, "foods"), true);
+  uniqueness(problems, "ingredient name", named(backup.definitions, "definitions"), true);
   uniqueness(
     problems,
     "tag slug",

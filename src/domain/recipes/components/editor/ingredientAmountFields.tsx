@@ -1,17 +1,17 @@
 import { SearchInput } from "@sixthshift/design-system/search-input";
 import { TextInput } from "@sixthshift/design-system/text-input";
 import { picker } from "../../../../lib/ui/picker";
-import { filterUnits, foodReference, parseQuantityRange, quantityText, unitReference } from "../../draft";
+import { definitionReference, filterUnits, parseQuantityRange, quantityText, unitReference } from "../../draft";
 import type { IngredientFieldsProps } from "./IngredientFields";
 
 /**
- * The structured row's amount fields: quantity, unit and food, side by side.
+ * The structured row's amount fields: quantity, unit and definition, side by side.
  * They wrap on a line of their own.
  * A plain function of the row's props, like `parseAction`, so `IngredientFields`
  * stays a function a test can call directly and search.
  */
 export function amountFields(props: IngredientFieldsProps, quantityError: string | undefined) {
-  const { ingredient, path, label, units, disabled, quantityDraft, unitText, foodText, foodRows } = props;
+  const { ingredient, path, label, units, disabled, quantityDraft, unitText, definitionText, definitionRows } = props;
   const fields = (
     <>
       <TextInput
@@ -58,28 +58,28 @@ export function amountFields(props: IngredientFieldsProps, quantityError: string
         })}
       />
       <SearchInput
-        name={`${path}.food`}
-        aria-label={`${label} food`}
-        placeholder="Food"
+        name={`${path}.definition`}
+        aria-label={`${label} name`}
+        placeholder="Ingredient"
         className="min-w-40 grow-2"
-        value={foodText}
+        value={definitionText}
         disabled={disabled}
-        onValueChange={props.onFoodText}
-        onFocus={props.onFoodFocus}
-        onBlur={props.onFoodBlur}
+        onValueChange={props.onDefinitionText}
+        onFocus={props.onDefinitionFocus}
+        onBlur={props.onDefinitionBlur}
         {...picker({
-          options: foodRows.map((row) => ({ value: row.id, label: row.name })),
-          text: foodText,
-          label: `${label} food suggestions`,
+          options: definitionRows.map((row) => ({ value: row.id, label: row.name })),
+          text: definitionText,
+          label: `${label} name suggestions`,
           onSelect: (option) => {
-            const row = foodRows.find((r) => r.id === option.value);
+            const row = definitionRows.find((r) => r.id === option.value);
             if (!row) return;
-            props.onFoodText(row.name);
-            props.onPatch({ food: foodReference(row) });
+            props.onDefinitionText(row.name);
+            props.onPatch({ definition: definitionReference(row) });
           },
           onCreate: (text) => {
-            props.onFoodText(text);
-            props.onPatch({ food: foodReference({ name: text }) });
+            props.onDefinitionText(text);
+            props.onPatch({ definition: definitionReference({ name: text }) });
           },
         })}
       />

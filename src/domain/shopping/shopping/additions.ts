@@ -6,15 +6,15 @@ import { amountToBuy, subRecipeAdditions } from "./subRecipe";
 /** One part's buyable ingredients, in page order. `name` is '' for the unnamed part. */
 export type ShoppingGroup = { id: string; name: string; ingredients: Ingredient[] };
 
-/** The line a food-less ingredient becomes on the list: its own text, or its formatted self. Pure. */
+/** The line a definition-less ingredient becomes on the list: its own text, or its formatted self. Pure. */
 export function ingredientText(ingredient: Ingredient): string {
   const original = ingredient.originalText.trim();
   return original === "" ? formatIngredient(ingredient).trim() : original;
 }
 
-/** False for a row that can never reach the list: no food and nothing to name. A food assumed to be in the house still can; it arrives left out. Pure. */
+/** False for a row that can never reach the list: no definition and nothing to name. A definition assumed to be in the house still can; it arrives left out. Pure. */
 export function buyable(ingredient: Ingredient): boolean {
-  return ingredient.food !== null || ingredientText(ingredient) !== "";
+  return ingredient.definition !== null || ingredientText(ingredient) !== "";
 }
 
 /**
@@ -32,7 +32,7 @@ export function ingredientAddition(ingredient: Ingredient, source: ShoppingAddit
   return {
     quantity: amountToBuy(ingredient),
     unit: ingredient.unit,
-    food: ingredient.food,
+    definition: ingredient.definition,
     originalText: ingredientText(ingredient),
     fixed: ingredient.fixed,
     source,
@@ -56,10 +56,10 @@ export function additionsFor(recipe: Recipe, excluded: ReadonlySet<string> = new
 
 /**
  * `additionsFor`, plus the sub-recipe swap: a row whose id is in `expanded` and whose
- * food is made by a recipe in `subRecipes` contributes the child's own rows
+ * definition is made by a recipe in `subRecipes` contributes the child's own rows
  * instead of its own (`subRecipeAdditions`, src/domain/shopping/shopping/subRecipe.ts), using
  * `childRecipes[ingredient.id]` as the already-scaled child document when the
- * caller has fetched one. A row not in `expanded`, or whose food is not a
+ * caller has fetched one. A row not in `expanded`, or whose definition is not a
  * sub-recipe, is unaffected. Pure.
  */
 export function additionsForWithSubRecipes(
@@ -76,7 +76,7 @@ export function additionsForWithSubRecipes(
       .flatMap((ingredient) => {
         const source: ShoppingAdditionSource = { recipeId: recipe.id, recipeName: recipe.name, partName: group.name, servings };
         if (!expanded.has(ingredient.id)) return [ingredientAddition(ingredient, source)];
-        const child = ingredient.food?.recipeId ? (subRecipes.get(ingredient.food.recipeId) ?? null) : null;
+        const child = ingredient.definition?.recipeId ? (subRecipes.get(ingredient.definition.recipeId) ?? null) : null;
         if (child === null) return [ingredientAddition(ingredient, source)];
         return subRecipeAdditions(ingredient, child, childRecipes[ingredient.id] ?? null, source);
       })

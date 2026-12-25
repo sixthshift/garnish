@@ -16,9 +16,9 @@ The backup file's format, the endpoints and commands that take and restore one, 
 
 Both posts are multipart, with the zip in the field `file`. A restore reads only the upload: no endpoint or screen lists `backups/` or restores a file from it. The upload limit is 500 MB (`MAX_BACKUP_BYTES`, `src/server/api/backup.ts`). Handlers: `handleBackupZip`, `handleRestore` (`src/server/api/backup.ts`), `handleRecipeJson`, `handleRecipeCook` (`src/server/api/export.ts`). CLIs: `src/server/backup/backupCli.ts`, `restoreCli.ts`. Running them is in [Local development](../development/local.md#backup-and-restore-from-the-command-line).
 
-`Counts` (`BackupCounts` in `src/app/features/settings/model/backup/schema.ts`) has one number each for `recipes`, `foods`, `units`, `aisles`, `tags`, `timeline`, `plan`, `shopping`, `planRules`, `notebook` and `images`. `unusedStatements` is how many house style statements an older backup's `styleRules` list holds, 0 when it has none.
+`Counts` (`BackupCounts` in `src/app/features/settings/model/backup/schema.ts`) has one number each for `recipes`, `definitions`, `units`, `aisles`, `tags`, `timeline`, `plan`, `shopping`, `planRules`, `notebook` and `images`. `unusedStatements` is how many house style statements an older backup's `styleRules` list holds, 0 when it has none.
 
-The confirm sheet (`RestoreSheet.tsx`) names the backup's date (`createdAt`), then shows one line a kind, `<now> <kind> become <then>`, for recipes, cooks, plan entries, list lines, foods, units, aisles, tags, notes and photos, leaving out a kind that is empty on both sides (`replacementLines`). It shows counts only: no recipe or other name. The planner's rules are not shown. When `unusedStatements` is above 0 it adds a line: "This backup also holds 15 house style statements. The house style is built into Garnish now, so they are not restored. Your recipes are not affected." **Restore** stays disabled until **I understand this replaces everything** is ticked.
+The confirm sheet (`RestoreSheet.tsx`) names the backup's date (`createdAt`), then shows one line a kind, `<now> <kind> become <then>`, for recipes, cooks, plan entries, list lines, ingredients, units, aisles, tags, notes and photos, leaving out a kind that is empty on both sides (`replacementLines`). It shows counts only: no recipe or other name. The planner's rules are not shown. When `unusedStatements` is above 0 it adds a line: "This backup also holds 15 house style statements. The house style is built into Garnish now, so they are not restored. Your recipes are not affected." **Restore** stays disabled until **I understand this replaces everything** is ticked.
 
 ## The zip
 
@@ -36,7 +36,7 @@ Entries are stamped with the backup's time. The paths are the same as under `DAT
 
 ## garnish.json
 
-Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. The file is normalised: a row names a food, unit, aisle, tag or recipe by id, and the top-level list holds the one copy. Timestamps are ISO instants, days are `YYYY-MM-DD`, quantities are numbers or `null`, and text defaults to `''`. Lists are in a stable order (by `position` where there is one, else by name, else by date), so two backups of one database differ only in `createdAt`.
+Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. The file is normalised: a row names an ingredient, unit, aisle, tag or recipe by id, and the top-level list holds the one copy. Timestamps are ISO instants, days are `YYYY-MM-DD`, quantities are numbers or `null`, and text defaults to `''`. Lists are in a stable order (by `position` where there is one, else by name, else by date), so two backups of one database differ only in `createdAt`.
 
 ```ts
 {
@@ -51,7 +51,7 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
   units:  { id, name, pluralName, abbreviation, useAbbreviation, fraction, portion,
             standardQuantity, standardUnitId }[],               // standardUnitId → units
   tags:   { id, name, slug }[],
-  foods:  { id, name, pluralName, aliases: string[], aisleId, recipeId, checkIn, lastGotAt, image,
+  definitions:  { id, name, pluralName, aliases: string[], aisleId, recipeId, checkIn, lastGotAt, image,
             conversions: { id, unitId, quantity, toUnitId, toQuantity }[],
             packs: { id, quantity, unitId, name }[],
             library: { entry } | null }[],                      // aisleId → aisles, recipeId → recipes
@@ -66,9 +66,9 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
     notes: { id, title, text }[],
     parts: {
       id, name,                                                 // '' is the unnamed main body
-      ingredients: { id, quantity, quantityMax, unitId, foodId, note, originalText, fixed,
+      ingredients: { id, quantity, quantityMax, unitId, definitionId, note, originalText, fixed,
                      alternatives: { basisQuantity, basisUnitId, note, planPicks,
-                                     items: { foodId, quantity, unitId }[] }[] }[],   // alternatives have no ids
+                                     items: { definitionId, quantity, unitId }[] }[] }[],   // alternatives have no ids
       steps: { id, title, text, summary, ingredientIds: string[], image,
                actions }[]                                      // the step's form, null for one in words
     }[],
@@ -78,7 +78,7 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
   timeline: { id, recipeId, occurredOn, message, image, servings, createdAt }[],
   plan:     { id, date, position, meal, recipeId, text, servings, choices, addedToListAt }[],
                                                                 // meal: breakfast | lunch | dinner | null
-  shopping: { id, position, quantity, unitId, foodId, text, ticked, assumed, gotBefore, wanted,
+  shopping: { id, position, quantity, unitId, definitionId, text, ticked, assumed, gotBefore, wanted,
               createdAt, updatedAt,
               sources: { id, recipeId, recipeName, partName, servings, quantity, unitId, planDate }[] }[],
 
@@ -87,7 +87,7 @@ Keys are camelCase. Ids are the database's UUIDs, kept, so every link survives. 
 }
 ```
 
-Every list and every field added after the first version has a default, so an older file restores with it empty. An older file's `styleRules`, `plannerRules` and `aiModels` are read past and not restored. An older file's `skipShopping: true` on a food, which is how on hand was written before check-ins, is restored as the `never` check-in. For a step with `actions`, the backup also writes `text` and `summary` as they printed when it was taken, for a person reading the file and for an older Garnish. A restore takes the actions and ignores those words, so a backup taken before a change to the print loses no form. [An action](recipes.md#an-action) has the fields. Derived values are left out: a recipe's `lastMade` is set from the restored timeline, and usage counts are worked out again. The schema is `backupSchema` in `src/app/features/settings/model/backup/schema.ts`.
+Every list and every field added after the first version has a default, so an older file restores with it empty. An older file's `styleRules`, `plannerRules` and `aiModels` are read past and not restored. An older file's `skipShopping: true` on an ingredient, which is how on hand was written before check-ins, is restored as the `never` check-in. For a step with `actions`, the backup also writes `text` and `summary` as they printed when it was taken, for a person reading the file and for an older Garnish. A restore takes the actions and ignores those words, so a backup taken before a change to the print loses no form. [An action](recipes.md#an-action) has the fields. Derived values are left out: a recipe's `lastMade` is set from the restored timeline, and usage counts are worked out again. The schema is `backupSchema` in `src/app/features/settings/model/backup/schema.ts`.
 
 ## What a backup leaves out
 
@@ -108,18 +108,18 @@ A backup leaves these out, and a restore leaves them as they are unless the tabl
 | When a planner rule was last changed | `plan_rule.updated_at` | Stamped with the time of the restore |
 | Migration and seed bookkeeping | `migration`, `seed_batch` | Kept |
 
-`test/app/features/settings/model/backup/columns.test.ts` holds this list and fails on a table or column in neither it nor the format. The library's articles ship as code and are never in the database. A food's link to a library entry is backed up, as its `library` field.
+`test/app/features/settings/model/backup/columns.test.ts` holds this list and fails on a table or column in neither it nor the format. The library's articles ship as code and are never in the database. An ingredient's link to a library entry is backed up, as its `library` field.
 
 ## Checking and restoring
 
-The check (`readBackup` in `src/server/backup/restore.ts`, `checkBackup` in `src/app/features/settings/model/backup/check.ts`) runs in stages and stops at the first that fails: zip signature, unzip, `garnish.json` present, JSON parse, envelope and version, schema, then references and uniqueness, then photos present. References: every id a row names must be in the file, and no id may appear twice. Uniqueness: aisle, unit, tag and food names ignoring case; tag and recipe slugs exactly; a food's conversion pairs.
+The check (`readBackup` in `src/server/backup/restore.ts`, `checkBackup` in `src/app/features/settings/model/backup/check.ts`) runs in stages and stops at the first that fails: zip signature, unzip, `garnish.json` present, JSON parse, envelope and version, schema, then references and uniqueness, then photos present. References: every id a row names must be in the file, and no id may appear twice. Uniqueness: aisle, unit, tag and ingredient names ignoring case; tag and recipe slugs exactly; an ingredient's conversion pairs.
 
 The restore (`restoreBackup`, `src/server/backup/restore.ts`) then:
 
 1. Copies the database with `VACUUM INTO` to `backups/garnish-pre-restore-YYYYMMDD-HHmmss.db` (`snapshot()` in `src/db/models/backup/repo.ts`).
 2. Writes the backup's photos to the staging folder `DATA_DIR/images.restoring-garnish-pre-restore-YYYYMMDD-HHmmss-images/`, emptying it first if it exists.
 3. Moves `images/` to `backups/garnish-pre-restore-…-images/`, or makes that folder empty when there was no `images/`.
-4. In one transaction (`replace()`), empties every household table children first, inserts the file's rows with `food.recipeId` and `unit.standardUnitId` set in a second pass, sets each recipe's `lastMade` and adds one to `restore_generation`. A failure moves `images/` back and deletes the staging folder; the snapshot stays.
+4. In one transaction (`replace()`), empties every household table children first, inserts the file's rows with `definition.recipeId` and `unit.standardUnitId` set in a second pass, sets each recipe's `lastMade` and adds one to `restore_generation`. A failure moves `images/` back and deletes the staging folder; the snapshot stays.
 5. Renames the staging folder to `images/`.
 6. Deletes any staging folder an earlier, interrupted restore left (`sweepRestores`), and prunes restore snapshots to the newest ten.
 
@@ -186,5 +186,5 @@ Only names matching one of these patterns exactly are pruned (`automaticBackupOf
 
 Settings › Backup's footer points to the recipe page's ⋯ menu, which has **Download JSON**, **Download Cooklang** and **Copy as Cooklang**.
 
-- JSON (`exportedRecipe`, `src/domain/recipes/recipe/export.ts`): the recipe document as the editor saves it, with the photo as its `/api/images/<file>` address. Not normalised: each ingredient carries its whole unit and food. A step in the house style has its `actions`, with `''` for `text` and `summary`, as in the editor's **Edit as JSON**. Pasted into **Edit as JSON**, it therefore keeps its form in a later build that prints differently.
-- Cooklang (`toCooklang`, `src/domain/recipes/recipe/cooklang.ts`; Copy as Cooklang runs it in the browser): metadata lines `>> title`, `description`, `servings`, `prep time` and `cook time` in minutes, `source` and `tags`; a named part as `== Name ==`; each linked ingredient as `@food{quantity%unit}` where the step names it, else at the step's end; an ingredient no step links as a line at the head of its part; a fixed amount as `{=…}`, a range as `{5-6%tbsp}`; a single duration as `~{12%minutes}`, a range of times left as words; a step's title before its text as `Title: text` and its summary as a `>` note; a step in the house style as its actions in sentences, then a `>` line for each warning (`> Warning: …`) and each other note; equipment as cookware on a line of its own before the first part (`#Dutch oven{}`); each keeping line as `> Keeping: …` after the last part; the recipe's notes at the foot as `>` notes. Left out: an ingredient's preparation note, alternatives, photo, rating, favourite, facets and yield.
+- JSON (`exportedRecipe`, `src/domain/recipes/recipe/export.ts`): the recipe document as the editor saves it, with the photo as its `/api/images/<file>` address. Not normalised: each line carries its whole unit and ingredient. A step in the house style has its `actions`, with `''` for `text` and `summary`, as in the editor's **Edit as JSON**. Pasted into **Edit as JSON**, it therefore keeps its form in a later build that prints differently.
+- Cooklang (`toCooklang`, `src/domain/recipes/recipe/cooklang.ts`; Copy as Cooklang runs it in the browser): metadata lines `>> title`, `description`, `servings`, `prep time` and `cook time` in minutes, `source` and `tags`; a named part as `== Name ==`; each linked ingredient as `@name{quantity%unit}` where the step names it, else at the step's end; an ingredient no step links as a line at the head of its part; a fixed amount as `{=…}`, a range as `{5-6%tbsp}`; a single duration as `~{12%minutes}`, a range of times left as words; a step's title before its text as `Title: text` and its summary as a `>` note; a step in the house style as its actions in sentences, then a `>` line for each warning (`> Warning: …`) and each other note; equipment as cookware on a line of its own before the first part (`#Dutch oven{}`); each keeping line as `> Keeping: …` after the last part; the recipe's notes at the foot as `>` notes. Left out: an ingredient's preparation note, alternatives, photo, rating, favourite, facets and yield.

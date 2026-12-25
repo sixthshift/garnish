@@ -23,19 +23,19 @@ function summary(name: string): RecipeSummary {
   };
 }
 
-const effect = "they will keep the ingredient without a food.";
+const effect = "they will keep the line as plain text.";
 
 describe("usageSummary", () => {
   test("counts the recipes, singular and plural, and says nothing is affected", () => {
-    expect(usageSummary(0, "food", effect)).toBe("No recipes use this food.");
-    expect(usageSummary(1, "food", effect)).toBe(`1 recipe uses this food; ${effect}`);
+    expect(usageSummary(0, "ingredient", effect)).toBe("No recipes use this ingredient.");
+    expect(usageSummary(1, "ingredient", effect)).toBe(`1 recipe uses this ingredient; ${effect}`);
     expect(usageSummary(3, "unit", effect)).toBe(`3 recipes use this unit; ${effect}`);
   });
 
   test("several rows going are 'these', one is 'this'", () => {
-    expect(usageSummary(17, "food", effect, 763)).toBe(`17 recipes use these foods; ${effect}`);
+    expect(usageSummary(17, "ingredient", effect, 763)).toBe(`17 recipes use these ingredients; ${effect}`);
     expect(usageSummary(0, "unit", effect, 2)).toBe("No recipes use these units.");
-    expect(usageSummary(1, "food", effect, 1)).toBe(`1 recipe uses this food; ${effect}`);
+    expect(usageSummary(1, "ingredient", effect, 1)).toBe(`1 recipe uses this ingredient; ${effect}`);
   });
 });
 
@@ -57,13 +57,13 @@ describe("usageNames", () => {
 describe("UsageConfirmDialogContent render", () => {
   const render = (recipes: RecipeSummary[], busy = false) =>
     renderToString(
-      <UsageConfirmDialogContent name="butter" itemName="food" effect={effect} recipes={recipes} busy={busy} onCancel={() => {}} onConfirm={() => {}} />
+      <UsageConfirmDialogContent name="butter" itemName="ingredient" effect={effect} recipes={recipes} busy={busy} onCancel={() => {}} onConfirm={() => {}} />
     );
 
   test("asks the question, counts the recipes and lists them", () => {
     const html = render([summary("Shortbread"), summary("Pancakes")]);
     expect(html).toContain("Delete butter?");
-    expect(html).toContain("2 recipes use this food");
+    expect(html).toContain("2 recipes use this ingredient");
     expect(html).toContain("Shortbread");
     expect(html).toContain("Pancakes");
     expect(html).toContain("data-usage-list");
@@ -74,8 +74,8 @@ describe("UsageConfirmDialogContent render", () => {
   test("deleting several names them and the button repeats the count; one keeps a plain Delete", () => {
     const many = renderToString(
       <UsageConfirmDialogContent
-        name="763 foods"
-        itemName="food"
+        name="763 ingredients"
+        itemName="ingredient"
         count={763}
         effect={effect}
         recipes={[summary("Shortbread")]}
@@ -83,23 +83,23 @@ describe("UsageConfirmDialogContent render", () => {
         onConfirm={() => {}}
       />
     );
-    expect(many).toContain("Delete 763 foods?");
-    expect(many).toContain("1 recipe uses these foods");
-    expect(many).toContain(">Delete 763 foods<");
+    expect(many).toContain("Delete 763 ingredients?");
+    expect(many).toContain("1 recipe uses these ingredients");
+    expect(many).toContain(">Delete 763 ingredients<");
     const one = render([summary("Shortbread")]);
-    expect(one).toContain("1 recipe uses this food");
+    expect(one).toContain("1 recipe uses this ingredient");
     expect(one).toContain(">Delete<");
   });
 
   test("an unused row says so and shows no list", () => {
     const html = render([]);
-    expect(html).toContain("No recipes use this food.");
+    expect(html).toContain("No recipes use this ingredient.");
     expect(html).not.toContain("data-usage-list");
   });
 
   test("a long list is capped with an 'and N more' line", () => {
     const html = render(Array.from({ length: usageListLimit + 2 }, (_, index) => summary(`Recipe ${index}`)));
-    expect(html).toContain(`${usageListLimit + 2} recipes use this food`);
+    expect(html).toContain(`${usageListLimit + 2} recipes use this ingredient`);
     expect(html.match(/<li[^>]*>/g)).toHaveLength(usageListLimit);
     expect(html).toContain("and ");
     expect(html).toContain("2");

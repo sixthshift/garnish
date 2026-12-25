@@ -15,7 +15,7 @@ export function planRecipe(name: string, over: Partial<Omit<PlanRecipe, "facets"
     favourite: false,
     rating: null,
     lastMade: null,
-    foods: [],
+    definitions: [],
     added: "2026-01-01",
     ...rest,
   };

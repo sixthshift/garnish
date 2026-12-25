@@ -65,7 +65,7 @@ export function aisleRepository(db: Database) {
       return get(id);
     },
 
-    /** True when a row was deleted. Foods in the aisle keep existing with aisle_id null. */
+    /** True when a row was deleted. Definitions in the aisle keep existing with aisle_id null. */
     remove: (id: string): boolean => dz.delete(aisle).where(eq(aisle.id, id)).returning({ id: aisle.id }).all().length > 0,
 
     /** Existing aisle whose name matches case-insensitively, else a new one at the end. */

@@ -5,8 +5,8 @@ import { placesEveryRow, type RestyledLists, type RestyledPart } from "../../../
 import { Conflict } from "../../../server/core/errors";
 import type { Db, Executor } from "../../connection/client";
 import { nowUtc } from "../columns";
-import type { FoodRepository } from "../food/repo";
-import { food } from "../food/schema";
+import type { DefinitionRepository } from "../ingredientDefinition/repo";
+import { ingredientDefinition } from "../ingredientDefinition/schema";
 import type { ReferenceReader } from "../references";
 import { unit } from "../unit/schema";
 import { writeFacets } from "./facets";
@@ -16,10 +16,10 @@ import { insertStep, readSteps } from "./steps";
 /** What the repository lends a record: its handle and the document read and write it already knows how to do. */
 export type RecipeStorage = {
   dz: Db;
-  foods: FoodRepository;
+  definitions: DefinitionRepository;
   rowById: (id: string) => typeof recipe.$inferSelect | undefined;
   getById: (id: string) => Recipe | null;
-  /** A fresh reader of unit and food ids, one per document read. */
+  /** A fresh reader of unit and definition ids, one per document read. */
   references: () => ReferenceReader;
   slugFor: (name: string, ownId: string) => string;
   recipeValues: (doc: ParsedRecipeInput) => Partial<typeof recipe.$inferInsert>;
@@ -36,7 +36,7 @@ const withSteps = (layout: readonly SourcePart[], change: (step: SourceStep) => 
  * Callers that never hold the document (a heart tap on a card, a rating on the
  * page, an upload route) reach these through `recipes.ref(id)`.
  */
-export function recipeRecord({ dz, foods, rowById, getById, references, slugFor, recipeValues, writeChildren }: RecipeStorage, id: string) {
+export function recipeRecord({ dz, definitions, rowById, getById, references, slugFor, recipeValues, writeChildren }: RecipeStorage, id: string) {
   /** The part ids of this recipe: what scopes a step-keyed operation to it. */
   const ownParts = () => dz.select({ id: part.id }).from(part).where(eq(part.recipeId, id));
 
@@ -56,7 +56,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         id: ingredient.id,
         partId: ingredient.partId,
         note: ingredient.note,
-        foodId: ingredient.foodId,
+        definitionId: ingredient.definitionId,
         quantity: ingredient.quantity,
         quantityMax: ingredient.quantityMax,
         unitId: ingredient.unitId,
@@ -190,11 +190,11 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
     });
     for (const partId of free) tx.delete(part).where(eq(part.id, partId)).run(); // its steps cascade; its rows have all moved
 
-    const foodByIngredient = new Map(before.rows.map((row) => [row.id, row.foodId]));
+    const definitionByIngredient = new Map(before.rows.map((row) => [row.id, row.definitionId]));
     const laidOut = layout.map((entry) =>
       entry.rows.map((rowId) => {
-        const foodId = foodByIngredient.get(rowId) ?? null;
-        return { id: rowId, food: foodId === null ? null : (foods.get(foodId) ?? null) };
+        const definitionId = definitionByIngredient.get(rowId) ?? null;
+        return { id: rowId, definition: definitionId === null ? null : (definitions.get(definitionId) ?? null) };
       })
     );
     // Every old step goes first, so a kept id is free to be inserted again in
@@ -250,10 +250,10 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
             image: kept?.image ?? null,
             actions: written.actions ?? kept?.actions ?? null,
           },
-          foodByIngredient
+          definitionByIngredient
         );
         const used = written.actions && [...new Set(written.actions.flatMap((action) => action.uses.map((use) => use.ingredientId)))];
-        const links = (kept?.links ?? used ?? s.ingredientIds).filter((ingredientId) => foodByIngredient.has(ingredientId));
+        const links = (kept?.links ?? used ?? s.ingredientIds).filter((ingredientId) => definitionByIngredient.has(ingredientId));
         links.forEach((ingredientId, i) => {
           tx.insert(stepIngredient).values({ stepId, ingredientId, position: i }).run();
         });
@@ -501,7 +501,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
     // --- Sub-recipes ------------------------------------------------------------
 
     /**
-     * The recipes this recipe's ingredients are made by — each food's
+     * The recipes this recipe's ingredients are made by — each definition's
      * `recipe_id`, followed — as the link-and-scale facts a row needs: the slug
      * to link to, and the yield to derive a servings hint from. One query for
      * the whole recipe, by name; a recipe with no sub-recipes gets an empty list.
@@ -509,11 +509,11 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
     subRecipes(): SubRecipe[] {
       const refs = references();
       const made = dz
-        .select({ id: food.recipeId })
+        .select({ id: ingredientDefinition.recipeId })
         .from(ingredient)
         .innerJoin(part, eq(part.id, ingredient.partId))
-        .innerJoin(food, eq(food.id, ingredient.foodId))
-        .where(and(eq(part.recipeId, id), isNotNull(food.recipeId)));
+        .innerJoin(ingredientDefinition, eq(ingredientDefinition.id, ingredient.definitionId))
+        .where(and(eq(part.recipeId, id), isNotNull(ingredientDefinition.recipeId)));
       return dz
         .select({
           id: recipe.id,

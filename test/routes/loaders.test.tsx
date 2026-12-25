@@ -5,7 +5,7 @@
 
 import { isNotFound } from "@tanstack/react-router";
 import { afterEach, describe, expect, expectTypeOf, test, vi } from "vitest";
-import { createFood, listFoods } from "../../src/api/rpc/foods";
+import { createDefinition, listDefinitions } from "../../src/api/rpc/ingredientDefinitions";
 import type { McpStatus } from "../../src/api/rpc/mcp";
 import { createRecipe, deleteRecipe, getRecipe, type listRecipes } from "../../src/api/rpc/recipes";
 import type { listTags } from "../../src/api/rpc/tags";
@@ -13,12 +13,12 @@ import { listUnits } from "../../src/api/rpc/units";
 import { type SettingsData, type settingsRoute as SettingsRoute, SettingsSearch } from "../../src/app/features/settings/routes/settings";
 import type { DiagnosticEvent } from "../../src/db/models/diagnostic/repo";
 import recipes from "../../src/db/models/recipe/repo";
-import type { FoodLink } from "../../src/domain/library/library";
+import type { DefinitionLink } from "../../src/domain/library/library";
 import type { AutoPlan, StoredPlanRule } from "../../src/domain/plan/planner";
 import type { FacetCount } from "../../src/domain/recipes/components/facets/facetSearch";
 import type { CookSession } from "../../src/domain/recipes/cooking";
 import { nextServings, noFacets, type Recipe, type RecipeSummary, type ShelfCounts, type SubRecipe, type TimelineEvent } from "../../src/domain/recipes/recipe";
-import type { Aisle, FoodPack, FoodRow, FoodSummary, Tag, TagUsage, Unit } from "../../src/domain/recipes/reference";
+import type { Aisle, DefinitionPack, IngredientDefinitionRow, IngredientDefinitionSummary, Tag, TagUsage, Unit } from "../../src/domain/recipes/reference";
 import type { recipeEdit as EditRoute } from "../../src/domain/recipes/routes/edit";
 import type { recipeNew as NewRoute } from "../../src/domain/recipes/routes/new";
 import type { RecipeViewData, recipeIndex as ViewRoute } from "../../src/domain/recipes/routes/recipeIndex";
@@ -40,7 +40,7 @@ vi.mock("../../src/api/rpc/timeline", local);
 vi.mock("../../src/api/rpc/units", local);
 vi.mock("../../src/api/rpc/tags", local);
 vi.mock("../../src/api/rpc/aisles", local);
-vi.mock("../../src/api/rpc/foods", local);
+vi.mock("../../src/api/rpc/ingredientDefinitions", local);
 vi.mock("../../src/api/rpc/library", local);
 vi.mock("../../src/api/rpc/style", local);
 vi.mock("../../src/api/rpc/planner", local);
@@ -60,14 +60,20 @@ const weeknight = { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "Weeknight
 
 async function seed(
   name: string,
-  opts: { servings?: number; tags?: Array<typeof weeknight>; image?: string; favourite?: boolean; food?: { id: string; name: string } } = {}
+  opts: { servings?: number; tags?: Array<typeof weeknight>; image?: string; favourite?: boolean; definition?: { id: string; name: string } } = {}
 ) {
   const created = await callServerFn(createRecipe, {
     name,
     recipeServings: opts.servings ?? 2,
     tags: opts.tags ?? [],
     favourite: opts.favourite ?? false,
-    parts: [{ name: "", ingredients: [opts.food ? { quantity: 200, food: opts.food } : { quantity: 200, note: "flour" }], steps: [{ text: "Mix." }] }],
+    parts: [
+      {
+        name: "",
+        ingredients: [opts.definition ? { quantity: 200, definition: opts.definition } : { quantity: 200, note: "flour" }],
+        steps: [{ text: "Mix." }],
+      },
+    ],
   });
   // A photo name straight onto the row: createRecipe takes only a stored file, and these are names the page renders, not files.
   if (opts.image !== undefined) recipes.ref(created.id).setImage(opts.image);
@@ -143,12 +149,12 @@ describe("/recipes (list)", () => {
     expect(html).toMatch(/data-state="on"[^>]*><span[^>]*>Weeknight/);
   });
 
-  test("tags[], match, foods[] and favourite search params filter the list and render as selected", async () => {
+  test("tags[], match, ingredients[] and favourite search params filter the list and render as selected", async () => {
     const pasta = { id: "d2d2d2d2-d2d2-4d2d-8d2d-d2d2d2d2d2d2", name: "Pasta", slug: "pasta" };
-    const flat = await seed("Flatbread", { tags: [weeknight, pasta], favourite: true, food: { id: crypto.randomUUID(), name: "flour" } });
+    const flat = await seed("Flatbread", { tags: [weeknight, pasta], favourite: true, definition: { id: crypto.randomUUID(), name: "flour" } });
     await seed("Pancakes", { tags: [pasta] });
     await seed("Toast", { tags: [weeknight] });
-    const flourId = flat.parts[0]!.ingredients[0]!.food!.id;
+    const flourId = flat.parts[0]!.ingredients[0]!.definition!.id;
 
     // any (the default): either tag matches.
     let html = await renderRoute(`/recipes?tags=${encodeURIComponent(JSON.stringify(["weeknight", "pasta"]))}`, "desktop");
@@ -166,11 +172,11 @@ describe("/recipes (list)", () => {
     expect(html).toContain("Match all");
     expect(html).toContain('data-state="checked"');
 
-    // foods[]: only the recipe with that ingredient's food.
-    html = await renderRoute(`/recipes?foods=${encodeURIComponent(JSON.stringify([flourId]))}`, "desktop");
+    // definitions[]: only the recipe with that ingredient's definition.
+    html = await renderRoute(`/recipes?ingredients=${encodeURIComponent(JSON.stringify([flourId]))}`, "desktop");
     expect(html).toContain("Flatbread");
     expect(html).not.toContain("Pancakes");
-    expect(html).toContain('aria-label="Remove flour"'); // selected food renders as a removable chip
+    expect(html).toContain('aria-label="Remove flour"'); // selected definition renders as a removable chip
 
     // favourite.
     html = await renderRoute("/recipes?favourite=true", "desktop");
@@ -311,10 +317,10 @@ describe("/recipes/$slug (view)", () => {
     expect(html).toContain("Not found");
   });
 
-  // A two-component recipe with foods and units, so ingredient lines render
+  // A two-component recipe with definitions and units, so ingredient lines render
   // through formatIngredient and quantities scale. Reference rows are resolved
   // by name, so the ids here only need to be well-formed.
-  const food = (name: string, pluralName: string | null = null) => ({ id: crypto.randomUUID(), name, pluralName });
+  const definition = (name: string, pluralName: string | null = null) => ({ id: crypto.randomUUID(), name, pluralName });
   async function seedTart() {
     const units = await callServerFn(listUnits, {});
     const gram = units.find((u) => u.abbreviation === "g")!;
@@ -331,15 +337,15 @@ describe("/recipes/$slug (view)", () => {
       parts: [
         {
           name: "Pastry",
-          ingredients: [{ quantity: 200, unit: gram, food: food("flour") }],
+          ingredients: [{ quantity: 200, unit: gram, definition: definition("flour") }],
           steps: [{ text: "Rub the butter into the flour." }],
         },
         {
           name: "Filling",
           ingredients: [
-            { quantity: 3, food: food("lemon", "lemons") },
-            { quantity: 1, food: food("vanilla pod", "vanilla pods"), fixed: true },
-            { quantity: null, food: food("salt"), note: "to taste" },
+            { quantity: 3, definition: definition("lemon", "lemons") },
+            { quantity: 1, definition: definition("vanilla pod", "vanilla pods"), fixed: true },
+            { quantity: null, definition: definition("salt"), note: "to taste" },
           ],
           steps: [{ text: "Whisk everything together." }],
         },
@@ -386,13 +392,13 @@ describe("/recipes/$slug (view)", () => {
     const filling = aside.indexOf(">Filling<");
     expect(pastry).toBeGreaterThan(-1);
     expect(filling).toBeGreaterThan(pastry);
-    // Quantity/unit and food render separately (food bold), so check each in
+    // Quantity/unit and definition render separately (definition bold), so check each in
     // place rather than as one joined string.
     const flourAmount = aside.indexOf('ingredient-amount">200 g<');
-    const flourFood = aside.indexOf(">flour<");
+    const flourDefinition = aside.indexOf(">flour<");
     expect(flourAmount).toBeGreaterThan(pastry);
-    expect(flourFood).toBeGreaterThan(flourAmount);
-    expect(flourFood).toBeLessThan(filling);
+    expect(flourDefinition).toBeGreaterThan(flourAmount);
+    expect(flourDefinition).toBeLessThan(filling);
     const lemonsAmount = aside.indexOf('ingredient-amount">3<');
     expect(lemonsAmount).toBeGreaterThan(filling);
     expect(aside.indexOf(">lemons<")).toBeGreaterThan(lemonsAmount);
@@ -403,7 +409,7 @@ describe("/recipes/$slug (view)", () => {
     expect(main.indexOf("Rub the butter into the flour.")).toBeGreaterThan(mainPastry);
     expect(main.indexOf("Rub the butter into the flour.")).toBeLessThan(mainFilling);
     expect(main.indexOf("Whisk everything together.")).toBeGreaterThan(mainFilling);
-    // No amount ("salt to taste"): bold food, note dimmed on its own line, no comma join.
+    // No amount ("salt to taste"): bold definition, note dimmed on its own line, no comma join.
     expect(html).toContain(">salt<");
     expect(html).toContain(">to taste</p>"); // dimmed on its own line, not comma-joined into the visible text
 
@@ -446,7 +452,7 @@ describe("/recipes/$slug (view)", () => {
   test("a single unnamed component renders without a heading, and no servings hides the scale control", async () => {
     await callServerFn(createRecipe, {
       name: "Toast",
-      parts: [{ name: "", ingredients: [{ quantity: 1, food: food("bread slice", "bread slices") }], steps: [{ text: "Toast it." }] }],
+      parts: [{ name: "", ingredients: [{ quantity: 1, definition: definition("bread slice", "bread slices") }], steps: [{ text: "Toast it." }] }],
     });
     const html = await renderRoute("/recipes/toast");
     expect(html).toContain('ingredient-amount">1<');
@@ -753,12 +759,12 @@ describe("/recipes/new", () => {
 describe("/settings", () => {
   // A phone's Settings is one grouped list; each place opens at `?section=`.
   test("a phone's Settings is one grouped list, each place a row to its own screen, with its count", async () => {
-    const foods = await callServerFn(listFoods, {});
+    const definitions = await callServerFn(listDefinitions, {});
     const html = await renderRoute("/settings");
     expect(html).toContain(">Settings</h1>");
     for (const group of ["Library", "Cooking", "Connections", "App"]) expect(html).toContain(`>${group}</h2>`);
     for (const [value, label] of [
-      ["foods", "Foods"],
+      ["ingredients", "Ingredients"],
       ["units", "Units"],
       ["aisles", "Aisles"],
       ["tags", "Tags"],
@@ -774,25 +780,25 @@ describe("/settings", () => {
     }
     // The library's rows count what they hold. The planner's has none: a count of its rules said nothing.
     expect(html).toMatch(/>Planner<\/span><span class="text-fg-subtle"><svg/);
-    expect(html).toMatch(new RegExp(`>Foods</span><span[^>]*>${foods.length}<`));
+    expect(html).toMatch(new RegExp(`>Ingredients</span><span[^>]*>${definitions.length}<`));
     // Home is the way out; no place is drawn until one is opened.
     expect(html).toMatch(/<a(?=[^>]*href="\/")[^>]*aria-label="Home"/);
-    expect(html).not.toContain('aria-label="Search foods"');
+    expect(html).not.toContain('aria-label="Search ingredients"');
   });
 
-  test("?section=foods is the phone's Foods: the search held at the top, the letters, and the alphabet down the side", async () => {
-    await callServerFn(createFood, { name: "Apple" });
-    await callServerFn(createFood, { name: "Zucchini" });
-    const foods = await callServerFn(listFoods, {});
-    const html = await renderRoute("/settings?section=foods");
+  test("?section=ingredients is the phone's Ingredients: the search held at the top, the letters, and the alphabet down the side", async () => {
+    await callServerFn(createDefinition, { name: "Apple" });
+    await callServerFn(createDefinition, { name: "Zucchini" });
+    const definitions = await callServerFn(listDefinitions, {});
+    const html = await renderRoute("/settings?section=ingredients");
     expect(html).toContain("data-back-to-settings");
-    expect(html).toContain(">Foods</h1>");
-    expect(html).toContain('aria-label="Search foods"');
+    expect(html).toContain(">Ingredients</h1>");
+    expect(html).toContain('aria-label="Search ingredients"');
     expect(html).toContain(">Check-ins<");
-    expect(html).toContain(`${foods.length} foods`);
+    expect(html).toContain(`${definitions.length} ingredients`);
     expect(html).toMatch(/data-letter="A"[^>]*>A</);
     expect(html).toContain('aria-label="Jump to a letter"');
-    // A letter with foods jumps; one without is greyed and pressed in vain.
+    // A letter with definitions jumps; one without is greyed and pressed in vain.
     expect(html).toMatch(/<button type="button" aria-label="Jump to Z"/);
     expect(html).toMatch(/<button type="button" disabled="" aria-label="Jump to Q"/);
   });
@@ -807,10 +813,10 @@ describe("/settings", () => {
     expect(SettingsSearch.parse({ section: "style" })).toEqual({ section: undefined });
   });
 
-  test("each food row opens its sheet and has one actions menu, and no dialog is open by default", async () => {
-    await callServerFn(createFood, { name: "Butter" });
-    await callServerFn(createFood, { name: "Salt", checkIn: "never", aliases: ["sea salt"] });
-    const html = await renderRoute("/settings?section=foods");
+  test("each ingredient row opens its sheet and has one actions menu, and no dialog is open by default", async () => {
+    await callServerFn(createDefinition, { name: "Butter" });
+    await callServerFn(createDefinition, { name: "Salt", checkIn: "never", aliases: ["sea salt"] });
+    const html = await renderRoute("/settings?section=ingredients");
     expect(html).toContain('aria-label="Actions for Butter"');
     expect(html).toContain('aria-label="Actions for Salt"');
     // A staple says so under its name, beside its aliases.
@@ -835,7 +841,7 @@ describe("loader data types match the domain schemas", () => {
     expectTypeOf<RecipeListData>().toEqualTypeOf<{
       recipes: RecipeSummary[];
       tags: TagUsage[];
-      foods: FoodSummary[];
+      definitions: IngredientDefinitionSummary[];
       shelves: ShelfCounts;
       facetCounts: FacetCount[];
     }>();
@@ -853,10 +859,10 @@ describe("loader data types match the domain schemas", () => {
     expectTypeOf<SettingsData>().toEqualTypeOf<{
       aisles: Aisle[];
       units: Unit[];
-      foods: FoodRow[];
-      foodUsage: Record<string, number>;
-      foodPacks: FoodPack[];
-      foodLinks: FoodLink[];
+      definitions: IngredientDefinitionRow[];
+      definitionUsage: Record<string, number>;
+      definitionPacks: DefinitionPack[];
+      definitionLinks: DefinitionLink[];
       tags: TagUsage[];
       recipes: RecipeSummary[];
       planRules: StoredPlanRule[];
@@ -871,7 +877,7 @@ describe("loader data types match the domain schemas", () => {
       tag?: string | undefined;
       tags?: string[] | undefined;
       match?: "any" | "all" | undefined;
-      foods?: string[] | undefined;
+      ingredients?: string[] | undefined;
       favourite?: boolean | undefined;
       shelf?: "try" | "rotation" | "weekend" | undefined;
       course?: string[] | undefined;

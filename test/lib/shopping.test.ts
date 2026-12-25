@@ -2,12 +2,12 @@
 // the sheet's Add actually sends, and what the toast counts.
 import { describe, expect, test } from "vitest";
 import { noFacets, type Part, type Recipe, scaledForServings } from "../../src/domain/recipes/recipe";
-import type { Food, Unit } from "../../src/domain/recipes/reference";
+import type { IngredientDefinition, Unit } from "../../src/domain/recipes/reference";
 import { additionsFor, type ShoppingAdditionInput } from "../../src/domain/shopping/shopping";
 import { addedCount, addedMessage, addToShoppingList, type ShoppingWriter } from "../../src/lib/shopping";
 
-const food = (name: string): Food => ({
-  id: `food-${name}`,
+const definition = (name: string): IngredientDefinition => ({
+  id: `definition-${name}`,
   name,
   pluralName: null,
   aliases: [],
@@ -38,7 +38,7 @@ const FLOUR = {
   quantity: 200,
   quantityMax: null,
   unit: gram,
-  food: food("flour"),
+  definition: definition("flour"),
   note: "",
   originalText: "",
   fixed: false,
@@ -49,7 +49,7 @@ const LEMON = {
   quantity: 2,
   quantityMax: null,
   unit: null,
-  food: food("lemon"),
+  definition: definition("lemon"),
   note: "",
   originalText: "",
   fixed: false,
@@ -127,7 +127,7 @@ describe("addToShoppingList", () => {
       {
         quantity: 400, // 200 g at 4 servings, doubled
         unitId: "unit-g",
-        foodId: "food-flour",
+        definitionId: "definition-flour",
         originalText: "400 g flour",
         fixed: false,
         source: { recipeId: "recipe-tart", recipeName: "Lemon tart", partName: "Pastry", servings: 8, planDate: null },

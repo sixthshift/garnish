@@ -42,12 +42,12 @@ export function clip(text: string, max: number): string {
 }
 
 /**
- * A recipe's name as the food it makes is called. Recipes are named in
- * sentence case ("Ragù", "Chicken stock") and foods in lower case ("ragù",
+ * A recipe's name as the definition it makes is called. Recipes are named in
+ * sentence case ("Ragù", "Chicken stock") and definitions in lower case ("ragù",
  * "chicken stock"), so the first letter is lowered, unless the first word is
  * all capitals ("XO sauce"), which is a name of its own. Pure.
  */
-export function foodNameOf(recipeName: string): string {
+export function definitionNameOf(recipeName: string): string {
   const name = recipeName.trim();
   const first = name.split(/\s+/)[0] ?? "";
   if (first.length > 1 && first === first.toLocaleUpperCase("en-AU") && first !== first.toLocaleLowerCase("en-AU")) return name;

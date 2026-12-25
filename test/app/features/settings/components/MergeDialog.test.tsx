@@ -1,25 +1,25 @@
-// The merge confirm settings' Foods, Tags and Units share: which rows can be a
+// The merge confirm settings' Definitions, Tags and Units share: which rows can be a
 // target, and the dialog content MergeDialogContent renders.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { MergeDialogContent } from "../../../../../src/app/features/settings/components/MergeDialog";
-import type { Food } from "../../../../../src/db/models/food/repo";
+import type { IngredientDefinition } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { mergeTargets } from "../../../../../src/lib/lists";
 
-function food(id: string, name: string): Food {
+function definition(id: string, name: string): IngredientDefinition {
   return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] };
 }
 
-const butter = food("f1", "Butter");
-const unsalted = food("f2", "Unsalted butter");
-const salt = food("f3", "Salt");
+const butter = definition("f1", "Butter");
+const unsalted = definition("f2", "Unsalted butter");
+const salt = definition("f3", "Salt");
 
 describe("mergeTargets", () => {
-  test("every food but the source, in the given order", () => {
+  test("every ingredient but the source, in the given order", () => {
     expect(mergeTargets([butter, unsalted, salt], unsalted.id)).toEqual([butter, salt]);
   });
 
-  test("empty when the source is the only food", () => {
+  test("empty when the source is the only ingredient", () => {
     expect(mergeTargets([butter], butter.id)).toEqual([]);
   });
 
@@ -29,25 +29,25 @@ describe("mergeTargets", () => {
 });
 
 describe("MergeDialogContent render", () => {
-  test("asks which food survives and lists the other foods as targets", () => {
-    const html = renderToString(<MergeDialogContent noun="food" source={unsalted} targets={[butter, salt]} onCancel={() => {}} onConfirm={() => {}} />);
+  test("asks which ingredient survives and lists the other ingredients as targets", () => {
+    const html = renderToString(<MergeDialogContent noun="ingredient" source={unsalted} targets={[butter, salt]} onCancel={() => {}} onConfirm={() => {}} />);
     expect(html).toContain("Merge Unsalted butter?");
     expect(html).toContain("Unsalted butter will be deleted");
     expect(html).toContain(">Merge<");
     expect(html).toContain(">Cancel<");
   });
 
-  test("no other food to merge into says so instead of offering a picker", () => {
-    const html = renderToString(<MergeDialogContent noun="food" source={butter} targets={[]} onCancel={() => {}} onConfirm={() => {}} />);
-    expect(html).toContain("There is no other food to merge into.");
+  test("no other ingredient to merge into says so instead of offering a picker", () => {
+    const html = renderToString(<MergeDialogContent noun="ingredient" source={butter} targets={[]} onCancel={() => {}} onConfirm={() => {}} />);
+    expect(html).toContain("There is no other ingredient to merge into.");
     expect(html).toContain(
-      "Every ingredient and shopping line using it will point at the food you pick below instead, and its name will read as that food from now on."
+      "Every recipe and shopping line using it will point at the ingredient you pick below instead, and its name will read as that ingredient from now on."
     );
     expect(html.match(/<button[^>]*disabled/g)?.length).toBeGreaterThanOrEqual(1);
   });
 
   test("busy disables the buttons and reads Merging…", () => {
-    const html = renderToString(<MergeDialogContent noun="food" source={unsalted} targets={[butter]} busy onCancel={() => {}} onConfirm={() => {}} />);
+    const html = renderToString(<MergeDialogContent noun="ingredient" source={unsalted} targets={[butter]} busy onCancel={() => {}} onConfirm={() => {}} />);
     expect(html).toContain("Merging…");
     expect(html.match(/<button[^>]*disabled/g)?.length).toBeGreaterThanOrEqual(2);
   });

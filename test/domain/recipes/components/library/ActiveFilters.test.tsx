@@ -23,12 +23,12 @@ function noop() {}
 function props(overrides: Partial<ActiveFiltersProps>): ActiveFiltersProps {
   return {
     allTags: [weeknight],
-    allFoods: [flour],
+    allDefinitions: [flour],
     tags: [],
-    foods: [],
+    definitions: [],
     favourite: false,
     onTagsChange: noop,
-    onFoodsChange: noop,
+    onDefinitionsChange: noop,
     onFavouriteChange: noop,
     onClearAll: noop,
     ...overrides,
@@ -36,7 +36,7 @@ function props(overrides: Partial<ActiveFiltersProps>): ActiveFiltersProps {
 }
 
 describe("activeFilterCount", () => {
-  test("one per tag, one per food, one for favourites", () => {
+  test("one per tag, one per ingredient, one for favourites", () => {
     expect(activeFilterCount([], [], false)).toBe(0);
     expect(activeFilterCount(["a", "b"], [], false)).toBe(2);
     expect(activeFilterCount(["a"], [flour.id], true)).toBe(3);
@@ -54,8 +54,8 @@ describe("ActiveFilters", () => {
     expect(html).not.toContain("Clear all");
   });
 
-  test("tags, foods and favourites each get a chip, named not id'd, and two or more add Clear all", () => {
-    const html = renderToString(<ActiveFilters {...props({ tags: ["weeknight"], foods: [flour.id], favourite: true })} />);
+  test("tags, ingredients and favourites each get a chip, named not id'd, and two or more add Clear all", () => {
+    const html = renderToString(<ActiveFilters {...props({ tags: ["weeknight"], definitions: [flour.id], favourite: true })} />);
     expect(html).toContain('aria-label="Remove Weeknight"');
     expect(html).toContain('aria-label="Remove flour"');
     expect(html).toContain('aria-label="Remove Favourites"');

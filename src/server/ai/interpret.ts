@@ -3,7 +3,7 @@
 // with the same reader and the same corrections.
 
 import type { Description, ScrapedRecipe } from "../../domain/recipes/import";
-import type { FoodCandidate, ReviewRow, UnitCandidate } from "../../domain/recipes/ingredient";
+import type { DefinitionCandidate, ReviewRow, UnitCandidate } from "../../domain/recipes/ingredient";
 import type { RestyleCheck } from "../../domain/recipes/style";
 import { type AiClient, AiError, askModel } from "./client";
 import { FORM_CHECK_JSON_SCHEMA, FORM_CHECK_TIMEOUT_MS, givenBehind } from "./formCheck";
@@ -31,8 +31,8 @@ export type Interpreted<U, F> = {
   form: RestyleResult;
 };
 
-/** The rows as the restyle reads a recipe's: grouped by the author's parts, each row with its food's name. A line of no food is its own words. Pure. */
-function stylableParts<U extends UnitCandidate, F extends FoodCandidate>(
+/** The rows as the restyle reads a recipe's: grouped by the author's parts, each row with its definition's name. A line of no definition is its own words. Pure. */
+function stylableParts<U extends UnitCandidate, F extends DefinitionCandidate>(
   recipe: ScrapedRecipe,
   rows: readonly ReviewRow<U, F>[],
   from: readonly number[]
@@ -45,12 +45,13 @@ function stylableParts<U extends UnitCandidate, F extends FoodCandidate>(
     return {
       name: part.name,
       ingredients: own.map((row) => {
-        const named = row.food.kind === "existing" ? row.food.row : row.food.kind === "create" ? { name: row.food.name, pluralName: null } : null;
+        const named =
+          row.definition.kind === "existing" ? row.definition.row : row.definition.kind === "create" ? { name: row.definition.name, pluralName: null } : null;
         return {
           quantity: named ? row.quantity : null,
           quantityMax: named ? row.quantityMax : null,
           unit: named && row.unit.kind === "existing" ? row.unit.row : null,
-          food: named,
+          definition: named,
           note: named ? row.note : "",
           originalText: row.originalText,
         };
@@ -67,7 +68,7 @@ function stylableParts<U extends UnitCandidate, F extends FoodCandidate>(
  * made. What that finds goes back, ingredients and method alike, and what comes
  * of it is read again (`corrected`).
  */
-export async function interpret<U extends UnitCandidate, F extends FoodCandidate>(
+export async function interpret<U extends UnitCandidate, F extends DefinitionCandidate>(
   recipe: ScrapedRecipe,
   household: Household<U, F>,
   { ai, model = ai.model("import"), now = Date.now }: { ai: AiClient; model?: string; now?: () => number }

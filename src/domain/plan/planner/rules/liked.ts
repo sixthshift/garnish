@@ -4,7 +4,7 @@ import { penaltySchema, pointsSchema } from "./penalty";
 import type { PlanRecipe } from "./recipe";
 
 // The extras: points for what is in season, what the household likes, and what
-// shares fresh food with another night, added to how overdue a dish is in one
+// shares fresh definition with another night, added to how overdue a dish is in one
 // total. Each is small by default, a nudge between dishes about as due, so
 // none of them keeps a well-liked dish ahead of one long overdue; the
 // household sets how much each is worth. Pure.
@@ -72,49 +72,52 @@ export function dislikedRule(params: DislikedParams): ScoreRule<PlanRecipe> {
   };
 }
 
-/** A food in more than this share of the library is in everything (onion, garlic): sharing it says nothing. */
-export const COMMON_FOOD_SHARE = 0.25;
+/** A definition in more than this share of the library is in everything (onion, garlic): sharing it says nothing. */
+export const COMMON_DEFINITION_SHARE = 0.25;
 
 const commonSeen = new WeakMap<object, Set<string>>();
 
-/** The foods in more than a quarter of the library's recipes, read once a snapshot. */
-function commonFoods(recipes: readonly PlanRecipe[]): Set<string> {
+/** The definitions in more than a quarter of the library's recipes, read once a snapshot. */
+function commonDefinitions(recipes: readonly PlanRecipe[]): Set<string> {
   let common = commonSeen.get(recipes);
   if (!common) {
     const counts = new Map<string, number>();
-    for (const recipe of recipes) for (const food of new Set(recipe.foods)) counts.set(food, (counts.get(food) ?? 0) + 1);
-    common = new Set([...counts].filter(([, n]) => n > recipes.length * COMMON_FOOD_SHARE).map(([food]) => food));
+    for (const recipe of recipes) for (const definition of new Set(recipe.definitions)) counts.set(definition, (counts.get(definition) ?? 0) + 1);
+    common = new Set([...counts].filter(([, n]) => n > recipes.length * COMMON_DEFINITION_SHARE).map(([definition]) => definition));
     commonSeen.set(recipes, common);
   }
   return common;
 }
 
-/** Each recipe's foods worth sharing: its own, less those in everything. */
-function ownFoods(recipe: PlanRecipe, recipes: readonly PlanRecipe[]): string[] {
-  const common = commonFoods(recipes);
-  return recipe.foods.filter((food) => !common.has(food));
+/** Each recipe's definitions worth sharing: its own, less those in everything. */
+function ownDefinitions(recipe: PlanRecipe, recipes: readonly PlanRecipe[]): string[] {
+  const common = commonDefinitions(recipes);
+  return recipe.definitions.filter((definition) => !common.has(definition));
 }
 
 const sharersSeen = new WeakMap<object, Set<string>>();
 
-/** The recipes that share a food worth sharing with some other recipe in the library, read once a snapshot: the only ones the rule could ever give points. */
+/** The recipes that share a definition worth sharing with some other recipe in the library, read once a snapshot: the only ones the rule could ever give points. */
 function sharers(recipes: readonly PlanRecipe[]): Set<string> {
   let ids = sharersSeen.get(recipes);
   if (!ids) {
-    const byFood = new Map<string, number>();
-    for (const recipe of recipes) for (const food of new Set(ownFoods(recipe, recipes))) byFood.set(food, (byFood.get(food) ?? 0) + 1);
-    ids = new Set(recipes.filter((recipe) => ownFoods(recipe, recipes).some((food) => (byFood.get(food) ?? 0) > 1)).map((recipe) => recipe.id));
+    const byDefinition = new Map<string, number>();
+    for (const recipe of recipes)
+      for (const definition of new Set(ownDefinitions(recipe, recipes))) byDefinition.set(definition, (byDefinition.get(definition) ?? 0) + 1);
+    ids = new Set(
+      recipes.filter((recipe) => ownDefinitions(recipe, recipes).some((definition) => (byDefinition.get(definition) ?? 0) > 1)).map((recipe) => recipe.id)
+    );
     sharersSeen.set(recipes, ids);
   }
   return ids;
 }
 
 /**
- * Shares a fresh food with another night this week: the other half of the
- * bunch gets used. Another recipe's night, never the same recipe's. A food most recipes use (onion) counts for nothing, so
+ * Shares a fresh definition with another night this week: the other half of the
+ * bunch gets used. Another recipe's night, never the same recipe's. A definition most recipes use (onion) counts for nothing, so
  * what is shared is the coriander, not what everything has. Worth its points
  * once, however many nights it shares with. It reads the other nights, so it
- * says the most it could give: its points, for a recipe that shares a food
+ * says the most it could give: its points, for a recipe that shares a definition
  * with anything in the library.
  */
 export function sharedRule(params: SharedParams): ScoreRule<PlanRecipe> {
@@ -123,13 +126,13 @@ export function sharedRule(params: SharedParams): ScoreRule<PlanRecipe> {
     tier: "score",
     judge: (recipe, _slot, week) => {
       if (params.points === 0) return null;
-      const own = ownFoods(recipe, week.snapshot.recipes);
+      const own = ownDefinitions(recipe, week.snapshot.recipes);
       if (own.length === 0) return null;
       for (const other of week.others) {
         // The same dish on another night (once a week giving way) shares nothing: it is not another use for the bunch.
         if (other.recipe.id === recipe.id) continue;
-        const food = own.find((f) => other.recipe.foods.includes(f));
-        if (food) return { points: params.points, reason: `Shares the ${food} with ${other.recipe.name}` };
+        const definition = own.find((f) => other.recipe.definitions.includes(f));
+        if (definition) return { points: params.points, reason: `Shares the ${definition} with ${other.recipe.name}` };
       }
       return null;
     },

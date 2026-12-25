@@ -6,7 +6,7 @@ test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: fa
 
 test("the list reads by aisle, meal and day, and a tick in one lands in the trolley for all", async ({ page, open }) => {
   const name = unique("Walk Dal");
-  // Foods no other spec lists: the specs share one list, and a line here would merge into theirs.
+  // Definitions no other spec lists: the specs share one list, and a line here would merge into theirs.
   await createRecipe(page, open, { name, servings: 4, ingredients: ["100 g walnuts", "1 parsnip"], steps: ["Simmer."] });
   await page.getByRole("button", { name: "Add to shopping list" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();

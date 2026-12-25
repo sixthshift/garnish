@@ -17,7 +17,7 @@ async function failedRead(aiAvailable: boolean) {
   const onChoose = vi.fn();
   const user = userEvent.setup();
   await renderInRouter(
-    <RecipeSource units={[]} source="url" onChoose={onChoose} onDraft={() => {}} loadFoods={async () => []} load={walled} aiAvailable={aiAvailable} />
+    <RecipeSource units={[]} source="url" onChoose={onChoose} onDraft={() => {}} loadDefinitions={async () => []} load={walled} aiAvailable={aiAvailable} />
   );
   await user.type(screen.getByLabelText("Recipe address"), SOURCE);
   await user.click(screen.getByRole("button", { name: "Read the page" }));

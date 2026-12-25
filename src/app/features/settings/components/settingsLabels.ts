@@ -1,5 +1,5 @@
 import type { RecipeSummary } from "../../../../domain/recipes/recipe";
-import type { FoodRow, Unit } from "../../../../domain/recipes/reference";
+import type { IngredientDefinitionRow, Unit } from "../../../../domain/recipes/reference";
 
 /** The name shown for a delete or merge confirm: the row's name, or a count for several. Pure. */
 export function unitsLabel(units: readonly Unit[]): string {
@@ -7,8 +7,8 @@ export function unitsLabel(units: readonly Unit[]): string {
 }
 
 /** The name shown for a delete or merge confirm: the row's name, or a count for several. Pure. */
-export function foodsLabel(foods: readonly FoodRow[]): string {
-  return foods.length === 1 ? foods[0]!.name : `${foods.length} foods`;
+export function definitionsLabel(definitions: readonly IngredientDefinitionRow[]): string {
+  return definitions.length === 1 ? definitions[0]!.name : `${definitions.length} ingredients`;
 }
 
 /** Every recipe from any of the lists, once, in first-seen order. Pure. */

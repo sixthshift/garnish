@@ -85,14 +85,14 @@ export function outboxAdd(itemId: string, text: string, newId: () => string = ra
   return { id: newId(), itemId, kind: "add", text, ticked: false, at };
 }
 
-/** The row a pending add stands for until the server has it: a hand-typed line, no food, no sources, at the foot of the list. Pure. */
+/** The row a pending add stands for until the server has it: a hand-typed line, no definition, no sources, at the foot of the list. Pure. */
 export function pendingItem(entry: Extract<OutboxEntry, { kind: "add" }>, position: number): ShoppingItem {
   return {
     id: entry.itemId,
     position,
     quantity: null,
     unit: null,
-    food: null,
+    definition: null,
     text: entry.text,
     ticked: entry.ticked,
     assumed: false,

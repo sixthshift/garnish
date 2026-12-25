@@ -88,7 +88,7 @@ export function suggestPartLinks(draft: RecipeDraft, pi: number): { draft: Recip
   // per step. A draft row without an id has never been saved and cannot be
   // named by a link, so it is not a candidate.
   const named = draft.parts.map((each) => ({
-    ingredients: each.ingredients.flatMap((row) => (row.id === undefined ? [] : [{ id: row.id, food: row.food ?? null }])),
+    ingredients: each.ingredients.flatMap((row) => (row.id === undefined ? [] : [{ id: row.id, definition: row.definition ?? null }])),
   }));
   const steps = part.steps.map((step) => ({ id: step.id ?? "", text: stepWords(step).text, ingredientIds: stepLinks(step) }));
   const next = suggestLinks({ ingredients: named[pi]!.ingredients, steps }, rowsElsewhere(named, pi));

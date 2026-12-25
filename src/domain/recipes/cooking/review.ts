@@ -2,7 +2,7 @@ import { z } from "zod";
 import { stepLines, stepProse } from "../form";
 import { formatIngredient } from "../ingredient";
 import type { Ingredient, Recipe, Step } from "../recipe";
-import type { Food, Unit } from "../reference";
+import type { IngredientDefinition, Unit } from "../reference";
 import { adjustedIngredient, adjustedStep } from "./adjust";
 import { type Adjustment, adjustmentSchema, type CookSession } from "./session";
 
@@ -90,13 +90,13 @@ export function onceNote(suggestions: readonly Pick<Suggestion, "adjustment" | "
   return once.length === 0 ? "" : `Just this time: ${once.join("; ")}.`;
 }
 
-/** How the server turns a name into a stored row: a food is found or made; a unit only found. */
-export type Resolve = { food: (name: string) => Food; unit: (name: string) => Unit | null };
+/** How the server turns a name into a stored row: a definition is found or made; a unit only found. */
+export type Resolve = { definition: (name: string) => IngredientDefinition; unit: (name: string) => Unit | null };
 
 /**
  * The stored recipe with the kept suggestions written in: what the review's
  * Save sends through `updateRecipe`, whose validation is the editor's. A
- * swap's food and unit come by name through `resolve`; a unit it cannot find
+ * swap's definition and unit come by name through `resolve`; a unit it cannot find
  * goes to the front of the line's note so the words are not lost. A kept
  * left-out line is removed, and with it every step's link to it.
  */
@@ -113,7 +113,7 @@ export function keptRecipe(recipe: Recipe, kept: readonly Pick<Suggestion, "adju
       if (!("ingredientId" in adjustment) || adjustment.ingredientId !== row.id) continue;
       if (adjustment.kind === "amount") next = { ...next, quantity: adjustment.quantity, quantityMax: null };
       if (adjustment.kind !== "swap") continue;
-      const food = resolve.food(adjustment.food);
+      const definition = resolve.definition(adjustment.definition);
       const unit = adjustment.unit === null ? next.unit : adjustment.unit === "" ? null : resolve.unit(adjustment.unit);
       const lostUnit = adjustment.unit !== null && adjustment.unit !== "" && unit === null ? adjustment.unit : "";
       if (decision === "alternative") {
@@ -121,12 +121,19 @@ export function keptRecipe(recipe: Recipe, kept: readonly Pick<Suggestion, "adju
           ...next,
           alternatives: [
             ...next.alternatives,
-            { basisQuantity: null, basisUnit: null, note: lostUnit, planPicks: false, items: [{ quantity: adjustment.quantity, unit, food }] },
+            { basisQuantity: null, basisUnit: null, note: lostUnit, planPicks: false, items: [{ quantity: adjustment.quantity, unit, definition }] },
           ],
         };
       } else {
         const quantityMax = adjustment.quantity === null ? next.quantityMax : null;
-        next = { ...next, food, quantity: adjustment.quantity ?? next.quantity, quantityMax, unit, note: [lostUnit, next.note].filter(Boolean).join(" ") };
+        next = {
+          ...next,
+          definition,
+          quantity: adjustment.quantity ?? next.quantity,
+          quantityMax,
+          unit,
+          note: [lostUnit, next.note].filter(Boolean).join(" "),
+        };
       }
     }
     return next;

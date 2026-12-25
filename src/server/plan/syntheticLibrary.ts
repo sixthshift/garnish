@@ -42,7 +42,7 @@ export function syntheticLibrary(size: number, seed = 42): PlanRecipe[] {
       favourite: next() < 0.1,
       rating: next() < 0.5 ? 1 + Math.floor(next() * 5) : null,
       lastMade: made,
-      foods: Array.from({ length: 3 + Math.floor(next() * 6) }, () => `food-${Math.floor(next() * 120)}`),
+      definitions: Array.from({ length: 3 + Math.floor(next() * 6) }, () => `ingredient-${Math.floor(next() * 120)}`),
       // From the index, not the generator, so the rest of the library comes out as it always has.
       servings: [4, 4, 6, 2, 8][i % 5]!,
       added: `2025-${String(1 + Math.floor(next() * 12)).padStart(2, "0")}-${String(1 + Math.floor(next() * 28)).padStart(2, "0")}`,

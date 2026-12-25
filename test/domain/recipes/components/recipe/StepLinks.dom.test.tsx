@@ -15,7 +15,18 @@ const row = (id: string, name: string): Ingredient => ({
   quantity: 1,
   quantityMax: null,
   unit: null,
-  food: { id: `food-${id}`, name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] },
+  definition: {
+    id: `definition-${id}`,
+    name,
+    pluralName: null,
+    aliases: [],
+    aisle: null,
+    recipeId: null,
+    checkIn: null,
+    lastGotAt: null,
+    image: null,
+    conversions: [],
+  },
   note: "",
   originalText: "",
   fixed: false,
@@ -43,11 +54,11 @@ function Page({ linked = true }: { linked?: boolean }) {
   return linked ? <StepLinksProvider recipe={{ parts: [part] }}>{body}</StepLinksProvider> : body;
 }
 
-/** The ingredients list's row for `food`, not the copy a step card repeats. */
-const listRow = (food: string) => {
+/** The ingredients list's row for `definition`, not the copy a step card repeats. */
+const listRow = (definition: string) => {
   const list = screen.getAllByRole("list", { name: "Ingredients" })[0]!;
-  const tick = [...list.querySelectorAll<HTMLElement>('[data-testid="ingredient-row"]')].find((item) => item.textContent?.includes(food));
-  if (tick === undefined) throw new Error(`no row for ${food}`);
+  const tick = [...list.querySelectorAll<HTMLElement>('[data-testid="ingredient-row"]')].find((item) => item.textContent?.includes(definition));
+  if (tick === undefined) throw new Error(`no row for ${definition}`);
   return tick;
 };
 const steps = () => screen.getAllByTestId("step-card");

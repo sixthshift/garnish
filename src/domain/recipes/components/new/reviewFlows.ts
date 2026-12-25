@@ -1,27 +1,27 @@
-import { foodForRecipe } from "../../../../api/rpc/foods";
+import { definitionForRecipe } from "../../../../api/rpc/ingredientDefinitions";
 import { getRecipe, recipeByName } from "../../../../api/rpc/recipes";
 import { type IngredientReview, importDraft, type PendingLines, type RecipeDraft } from "../../draft";
 import { type Description, type FileRecipe, type ImportedRecipe, type MealieRecipe, review } from "../../import";
 import { noFacets } from "../../recipe";
-import type { FoodRow, Tag, Unit } from "../../reference";
+import type { IngredientDefinitionRow, Tag, Unit } from "../../reference";
 import type { StyleAnswer } from "../style/styleSession";
 import type { ReadFacts } from "./decided";
 import type { DuplicateBy } from "./importSummary";
 
 /**
- * The food that is the recipe of this name ("Make this a food"), when
+ * The definition that is the recipe of this name ("Make this a definition"), when
  * that recipe is already here. A Tandoor export's nested recipe names its
  * child; if the child has been imported already, the row can point straight at
  * it. If it has not — the usual case, since an export is imported one recipe
- * at a time — this is null and the food is created plain, to be linked later.
+ * at a time — this is null and the definition is created plain, to be linked later.
  * A failed lookup is "not here", never a failed import.
  */
-export async function foodForRecipeNamed(name: string): Promise<FoodRow | null> {
+export async function definitionForRecipeNamed(name: string): Promise<IngredientDefinitionRow | null> {
   try {
     const found = await recipeByName({ data: { name } });
     if (found === null) return null;
     const doc = await getRecipe({ data: { slug: found.slug } });
-    return await foodForRecipe({ data: { recipeId: doc.id } });
+    return await definitionForRecipe({ data: { recipeId: doc.id } });
   } catch {
     return null;
   }
@@ -38,8 +38,8 @@ export type UploadReview = {
 };
 
 /** One recipe out of an upload, onto the same review the URL import uses. */
-export function reviewOfUpload(recipe: FileRecipe, units: readonly Unit[], foods: readonly FoodRow[]): UploadReview {
-  const reviewed = review.rowsFromExport(recipe, { units, foods });
+export function reviewOfUpload(recipe: FileRecipe, units: readonly Unit[], definitions: readonly IngredientDefinitionRow[]): UploadReview {
+  const reviewed = review.rowsFromExport(recipe, { units, definitions });
   return {
     imported: { from: recipe.source, url: recipe.sourceUrl, recipe, pageText: "" },
     rows: reviewed.rows,
@@ -77,23 +77,23 @@ export type ReadToCheck = {
   subRecipes: readonly string[];
   /** The rows a model read otherwise than the rules did, by their place in `rows`. */
   settled?: readonly number[];
-  /** The household's foods, to tell a new one by. */
-  foods?: readonly FoodRow[];
+  /** The household's definitions, to tell a new one by. */
+  definitions?: readonly IngredientDefinitionRow[];
   /** Whether the read goes to Review, where no line is asked about one by one, rather than to Check. */
   unasked?: boolean;
   tags?: readonly Tag[];
   /** What the model said the recipe is; null when there was no model or it could not say, and nothing is set. */
   description?: Description | null;
-  /** The food standing for a recipe already here under `name`; `foodForRecipeNamed` unless a test overrides it. */
-  linkSubRecipeFood?: (name: string) => Promise<FoodRow | null>;
+  /** The definition standing for a recipe already here under `name`; `definitionForRecipeNamed` unless a test overrides it. */
+  linkSubRecipeDefinition?: (name: string) => Promise<IngredientDefinitionRow | null>;
 };
 
 /**
  * A read as the draft Review or Check opens on. Nothing is
- * created: a food or unit the library lacks is a placeholder the save makes by
+ * created: a definition or unit the library lacks is a placeholder the save makes by
  * name, and so is an export's tag; a page's tags are the household's own. Another app's export keeps its own tags and layers, which are
  * the household's; a page's recipe takes the model's description already set,
- * for the household to take off what is wrong, or with none, nothing at all. A Tandoor export's nested recipe links to its food
+ * for the household to take off what is wrong, or with none, nothing at all. A Tandoor export's nested recipe links to its definition
  * when that recipe is already here.
  */
 export async function checkFromRead({
@@ -102,22 +102,22 @@ export async function checkFromRead({
   rowSteps,
   subRecipes,
   settled = [],
-  foods = [],
+  definitions = [],
   unasked = false,
   tags = [],
   description = null,
-  linkSubRecipeFood,
+  linkSubRecipeDefinition,
 }: ReadToCheck): Promise<Pick<ImportedCheck, "draft" | "pending" | "facts">> {
   const own = imported.from === "mealie" || imported.from === "tandoor";
   const said = own
     ? { tags: imported.recipe.tags, facets: imported.recipe.facets }
     : { tags: description?.tags ?? [], facets: description?.facets ?? noFacets() };
-  const linked = new Map<string, FoodRow>();
-  const creates = new Set(rows.flatMap((row) => (row.food.kind === "create" ? [row.food.name.toLowerCase()] : [])));
+  const linked = new Map<string, IngredientDefinitionRow>();
+  const creates = new Set(rows.flatMap((row) => (row.definition.kind === "create" ? [row.definition.name.toLowerCase()] : [])));
   for (const name of subRecipes) {
     if (!creates.has(name.toLowerCase())) continue;
-    const food = await (linkSubRecipeFood ?? foodForRecipeNamed)(name);
-    if (food !== null) linked.set(name.toLowerCase(), food);
+    const definition = await (linkSubRecipeDefinition ?? definitionForRecipeNamed)(name);
+    if (definition !== null) linked.set(name.toLowerCase(), definition);
   }
   const mealie = imported.from === "mealie" ? (imported.recipe as MealieRecipe) : null;
   const { draft, pending, rowIds } = importDraft({
@@ -134,9 +134,9 @@ export async function checkFromRead({
   const matched = Object.fromEntries(
     settled.flatMap((line) => {
       const id = rowIds[line];
-      const food = draft.parts.flatMap((part) => part.ingredients).find((row) => row.id === id)?.food;
-      return id && food ? [[id, food.id]] : [];
+      const definition = draft.parts.flatMap((part) => part.ingredients).find((row) => row.id === id)?.definition;
+      return id && definition ? [[id, definition.id]] : [];
     })
   );
-  return { draft, pending, facts: { knownFoods: new Set(foods.map((food) => food.id)), matched } };
+  return { draft, pending, facts: { knownDefinitions: new Set(definitions.map((definition) => definition.id)), matched } };
 }

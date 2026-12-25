@@ -11,8 +11,8 @@ import { getDb } from "../../../server/core/db";
 import { orm } from "../../connection/client";
 import { aisle } from "../aisle/schema";
 import { cookSession } from "../cooking/schema";
-import { food, foodConversion, foodPack } from "../food/schema";
-import { foodLibrary } from "../library/schema";
+import { definitionConversion, definitionPack, ingredientDefinition } from "../ingredientDefinition/schema";
+import { definitionLibrary } from "../library/schema";
 import { notebookNote } from "../notebook/schema";
 import { mealPlanEntry } from "../plan/schema";
 import { planRule, planSuggestion } from "../planner/schema";
@@ -102,7 +102,7 @@ export function backupRepository(db: Database) {
           quantity: i.quantity,
           quantityMax: i.quantityMax,
           unitId: i.unitId,
-          foodId: i.foodId,
+          definitionId: i.definitionId,
           note: i.note,
           originalText: i.originalText,
           fixed: i.fixed,
@@ -152,10 +152,10 @@ export function backupRepository(db: Database) {
       recipeNote,
       recipeTag,
       recipeFacet,
-      foodConversion,
-      foodPack,
-      foodLibrary,
-      food,
+      definitionConversion,
+      definitionPack,
+      definitionLibrary,
+      ingredientDefinition,
       recipe,
       unit,
       aisle,
@@ -173,16 +173,16 @@ export function backupRepository(db: Database) {
      */
     read(): BackupBody {
       const conversions = groupBy(
-        dz.select().from(foodConversion).orderBy(asc(foodConversion.unitId), asc(foodConversion.toUnitId)).all(),
-        (row) => row.foodId
+        dz.select().from(definitionConversion).orderBy(asc(definitionConversion.unitId), asc(definitionConversion.toUnitId)).all(),
+        (row) => row.definitionId
       );
-      const packs = groupBy(dz.select().from(foodPack).orderBy(asc(foodPack.quantity), asc(foodPack.id)).all(), (row) => row.foodId);
+      const packs = groupBy(dz.select().from(definitionPack).orderBy(asc(definitionPack.quantity), asc(definitionPack.id)).all(), (row) => row.definitionId);
       const links = new Map(
         dz
           .select()
-          .from(foodLibrary)
+          .from(definitionLibrary)
           .all()
-          .map((row) => [row.foodId, { entry: row.entry }])
+          .map((row) => [row.definitionId, { entry: row.entry }])
       );
       const sources = groupBy(dz.select().from(shoppingItemSource).orderBy(asc(shoppingItemSource.id)).all(), (row) => row.itemId);
 
@@ -205,10 +205,10 @@ export function backupRepository(db: Database) {
             standardUnitId: row.standardUnitId,
           })),
         tags: dz.select().from(tag).orderBy(asc(tag.name), asc(tag.id)).all(),
-        foods: dz
+        definitions: dz
           .select()
-          .from(food)
-          .orderBy(asc(food.name), asc(food.id))
+          .from(ingredientDefinition)
+          .orderBy(asc(ingredientDefinition.name), asc(ingredientDefinition.id))
           .all()
           .map((row) => ({
             id: row.id,
@@ -219,7 +219,7 @@ export function backupRepository(db: Database) {
             recipeId: row.recipeId,
             checkIn: row.checkIn,
             lastGotAt: row.lastGotAt,
-            image: imagePath("food", row.image),
+            image: imagePath("definition", row.image),
             conversions: (conversions.get(row.id) ?? []).map((c) => ({
               id: c.id,
               unitId: c.unitId,
@@ -271,7 +271,7 @@ export function backupRepository(db: Database) {
             position: row.position,
             quantity: row.quantity,
             unitId: row.unitId,
-            foodId: row.foodId,
+            definitionId: row.definitionId,
             text: row.text,
             ticked: row.ticked,
             assumed: row.assumed,
@@ -323,10 +323,10 @@ export function backupRepository(db: Database) {
         (dz.select({ n: count() }).from(recipe).where(isNotNull(recipe.image)).get()?.n ?? 0) +
         (dz.select({ n: count() }).from(step).where(isNotNull(step.image)).get()?.n ?? 0) +
         (dz.select({ n: count() }).from(timelineEvent).where(isNotNull(timelineEvent.image)).get()?.n ?? 0) +
-        (dz.select({ n: count() }).from(food).where(isNotNull(food.image)).get()?.n ?? 0);
+        (dz.select({ n: count() }).from(ingredientDefinition).where(isNotNull(ingredientDefinition.image)).get()?.n ?? 0);
       return {
         recipes: rows(recipe),
-        foods: rows(food),
+        definitions: rows(ingredientDefinition),
         units: rows(unit),
         aisles: rows(aisle),
         tags: rows(tag),
@@ -342,7 +342,7 @@ export function backupRepository(db: Database) {
     /**
      * Replace the household's data with `body`, in one transaction: every
      * household table emptied, then the lists inserted in order with the two
-     * back-references (`food.recipeId`, `unit.standardUnitId`) set once every
+     * back-references (`definition.recipeId`, `unit.standardUnitId`) set once every
      * row exists. `recipe.lastMade` is derived again from the timeline; restyle
      * originals are not in a backup and stay null. Throws, leaving the
      * database as it was, on anything SQLite refuses — the caller checks the
@@ -355,19 +355,19 @@ export function backupRepository(db: Database) {
         for (const row of body.aisles) tx.insert(aisle).values(row).run();
         for (const { standardUnitId: _, ...row } of body.units) tx.insert(unit).values(row).run();
         for (const row of body.tags) tx.insert(tag).values(row).run();
-        for (const { conversions, packs, library, recipeId: _, skipShopping, ...row } of body.foods) {
+        for (const { conversions, packs, library, recipeId: _, skipShopping, ...row } of body.definitions) {
           // On hand, as a backup from before check-ins said it, is the `never` check-in.
-          tx.insert(food)
-            .values({ ...row, image: fileOf("food", row.image), checkIn: row.checkIn ?? (skipShopping ? "never" : null) })
+          tx.insert(ingredientDefinition)
+            .values({ ...row, image: fileOf("definition", row.image), checkIn: row.checkIn ?? (skipShopping ? "never" : null) })
             .run();
-          if (library) tx.insert(foodLibrary).values({ foodId: row.id, entry: library.entry }).run();
+          if (library) tx.insert(definitionLibrary).values({ definitionId: row.id, entry: library.entry }).run();
           for (const p of packs)
-            tx.insert(foodPack)
-              .values({ ...p, foodId: row.id })
+            tx.insert(definitionPack)
+              .values({ ...p, definitionId: row.id })
               .run();
           for (const c of conversions)
-            tx.insert(foodConversion)
-              .values({ ...c, foodId: row.id })
+            tx.insert(definitionConversion)
+              .values({ ...c, definitionId: row.id })
               .run();
         }
 
@@ -426,7 +426,8 @@ export function backupRepository(db: Database) {
           });
         }
 
-        for (const row of body.foods) if (row.recipeId) tx.update(food).set({ recipeId: row.recipeId }).where(eq(food.id, row.id)).run();
+        for (const row of body.definitions)
+          if (row.recipeId) tx.update(ingredientDefinition).set({ recipeId: row.recipeId }).where(eq(ingredientDefinition.id, row.id)).run();
         for (const row of body.units) if (row.standardUnitId) tx.update(unit).set({ standardUnitId: row.standardUnitId }).where(eq(unit.id, row.id)).run();
 
         for (const { image, ...row } of body.timeline)

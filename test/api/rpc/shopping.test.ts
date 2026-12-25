@@ -4,7 +4,7 @@
 import { isNotFound } from "@tanstack/react-router";
 import { expect, test } from "vitest";
 import { createAisle } from "../../../src/api/rpc/aisles";
-import { createFood } from "../../../src/api/rpc/foods";
+import { createDefinition } from "../../../src/api/rpc/ingredientDefinitions";
 import { createRecipe, deleteRecipe } from "../../../src/api/rpc/recipes";
 import {
   addMergedShoppingItems,
@@ -47,9 +47,9 @@ test("the list starts empty and addShoppingItems appends to it", async () => {
   ]);
 });
 
-test("addShoppingItems stores a food line with its unit, aisle and source", async () => {
+test("addShoppingItems stores an ingredient line with its unit, aisle and source", async () => {
   const aisle = await callServerFn(createAisle, { name: "Baking" });
-  const food = await callServerFn(createFood, { name: "Plain flour", aisleId: aisle.id });
+  const definition = await callServerFn(createDefinition, { name: "Plain flour", aisleId: aisle.id });
   const unit = unitRepo.findOrCreate("gram");
   const recipe = await callServerFn(createRecipe, {
     name: "Lemon tart",
@@ -60,15 +60,15 @@ test("addShoppingItems stores a food line with its unit, aisle and source", asyn
     items: [
       {
         quantity: 250,
-        foodId: food.id,
+        definitionId: definition.id,
         unitId: unit.id,
         sources: [{ recipeId: recipe.id, recipeName: "Lemon tart", partName: "Pastry", servings: 4, quantity: 250 }],
       },
     ],
   });
 
-  expect(item!.food?.name).toBe("Plain flour");
-  expect(item!.food?.aisle?.name).toBe("Baking");
+  expect(item!.definition?.name).toBe("Plain flour");
+  expect(item!.definition?.aisle?.name).toBe("Baking");
   expect(item!.unit?.id).toBe(unit.id);
   expect(item!.sources[0]).toMatchObject({ recipeId: recipe.id, recipeName: "Lemon tart", partName: "Pastry" });
 });
@@ -88,7 +88,7 @@ test("a line's source outlives the recipe it came from", async () => {
   expect(item!.sources[0]).toMatchObject({ recipeId: null, recipeName: "Lemon tart", partName: "Pastry" });
 });
 
-test("addShoppingItems rejects a line with neither a food nor text", async () => {
+test("addShoppingItems rejects a line with neither an ingredient nor text", async () => {
   await expect(callServerFn(addShoppingItems, { items: [{ quantity: 2 }] })).rejects.toThrow();
   expect(await callServerFn(listShoppingItems)).toEqual([]);
 });
@@ -122,13 +122,13 @@ test("clearTickedShoppingItems removes only the ticked lines", async () => {
 });
 
 test("mergeShoppingItems tops a line up and appends the sources behind it", async () => {
-  const food = await callServerFn(createFood, { name: "Plain flour" });
+  const definition = await callServerFn(createDefinition, { name: "Plain flour" });
   const unit = unitRepo.findOrCreate("gram");
   const [flour] = await callServerFn(addShoppingItems, {
     items: [
       {
         quantity: 100,
-        foodId: food.id,
+        definitionId: definition.id,
         unitId: unit.id,
         sources: [{ recipeName: "Scones", partName: "", servings: 4, quantity: 100 }],
       },
@@ -148,8 +148,8 @@ test("mergeShoppingItems tops a line up and appends the sources behind it", asyn
 });
 
 test("mergeShoppingItems skips a line that has gone and still merges the rest", async () => {
-  const food = await callServerFn(createFood, { name: "Plain flour" });
-  const [flour] = await callServerFn(addShoppingItems, { items: [{ quantity: 100, foodId: food.id }] });
+  const definition = await callServerFn(createDefinition, { name: "Plain flour" });
+  const [flour] = await callServerFn(addShoppingItems, { items: [{ quantity: 100, definitionId: definition.id }] });
 
   const merged = await callServerFn(mergeShoppingItems, {
     merges: [
@@ -163,14 +163,20 @@ test("mergeShoppingItems skips a line that has gone and still merges the rest", 
 });
 
 test("addMergedShoppingItems merges on the server, against the list as it stands", async () => {
-  const food = await callServerFn(createFood, { name: "Plain flour" });
+  const definition = await callServerFn(createDefinition, { name: "Plain flour" });
   const unit = unitRepo.findOrCreate("gram");
   // Another device's line, written after this device last read the list.
-  const [flour] = await callServerFn(addShoppingItems, { items: [{ quantity: 100, foodId: food.id, unitId: unit.id }] });
+  const [flour] = await callServerFn(addShoppingItems, { items: [{ quantity: 100, definitionId: definition.id, unitId: unit.id }] });
 
   const result = await callServerFn(addMergedShoppingItems, {
     additions: [
-      { quantity: 200, unitId: unit.id, foodId: food.id, originalText: "200 g flour", source: { recipeName: "Lemon tart", partName: "Pastry", servings: 4 } },
+      {
+        quantity: 200,
+        unitId: unit.id,
+        definitionId: definition.id,
+        originalText: "200 g flour",
+        source: { recipeName: "Lemon tart", partName: "Pastry", servings: 4 },
+      },
       { originalText: "a lemon, for luck", source: { recipeName: "Lemon tart" } },
     ],
   });

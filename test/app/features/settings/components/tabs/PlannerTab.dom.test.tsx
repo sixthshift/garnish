@@ -115,7 +115,7 @@ test("a rule's points are typed with their sign: saved on Enter or leaving the f
   await user.tab();
   await waitFor(() => expect(rpc.updatePlanRule).toHaveBeenCalledTimes(2));
   expect(rpc.updatePlanRule.mock.calls[1]).toEqual([{ data: { type: "season", params: { points: 40 }, enabled: true } }]);
-  const shared = screen.getByRole("textbox", { name: "Shared fresh food" });
+  const shared = screen.getByRole("textbox", { name: "Shared fresh ingredients" });
   await user.clear(shared);
   await user.type(shared, "lots");
   await user.tab();

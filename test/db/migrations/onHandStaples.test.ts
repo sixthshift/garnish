@@ -7,7 +7,7 @@ import { expect, test } from "vitest";
 import { MIGRATIONS_DIR } from "../../../src/db/migrations/migrate";
 
 test("the staples become on hand and every other food is left as it was", () => {
-  // The food table as it stood at 022: the flag went in 049, when on hand became the `never` check-in.
+  // The definition table as it stood at 022: the flag went in 049, when on hand became the `never` check-in.
   const db = new Database(":memory:");
   db.exec("CREATE TABLE food (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE, skip_shopping INTEGER NOT NULL DEFAULT 0)");
   const insert = db.prepare("INSERT INTO food (id, name, skip_shopping) VALUES (?, ?, ?)");

@@ -15,7 +15,7 @@ import {
   scaleRecipe,
   withChoices,
 } from "../../../../src/domain/recipes/recipe";
-import type { Food, Unit } from "../../../../src/domain/recipes/reference";
+import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
 
 const unit = (id: string, name: string, abbreviation: string, extra: Partial<Unit> = {}): Unit => ({
   id: `00000000-0000-4000-8000-0000000000${id}`,
@@ -34,7 +34,7 @@ const ml = unit("a2", "millilitre", "ml");
 const cup = unit("a3", "cup", "cup", { pluralName: "cups", useAbbreviation: false, fraction: true, standardQuantity: 250, standardUnitId: ml.id });
 const tbsp = unit("a4", "tablespoon", "tbsp", { fraction: true });
 let n = 0;
-const food = (name: string): Food => ({
+const definition = (name: string): IngredientDefinition => ({
   id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
   name,
   pluralName: null,
@@ -46,11 +46,11 @@ const food = (name: string): Food => ({
   image: null,
   conversions: [],
 });
-const chicken = food("chicken thigh");
-const beef = food("beef strips");
-const prawns = food("prawns");
-const tofu = food("firm tofu");
-const rice = food("rice");
+const chicken = definition("chicken thigh");
+const beef = definition("beef strips");
+const prawns = definition("prawns");
+const tofu = definition("firm tofu");
+const rice = definition("rice");
 
 const ROW = "00000000-0000-4000-8000-0000000000b1";
 const recipe: Recipe = recipeSchema.parse({
@@ -69,16 +69,16 @@ const recipe: Recipe = recipeSchema.parse({
           id: ROW,
           quantity: 500,
           unit: gram,
-          food: chicken,
+          definition: chicken,
           originalText: "500 g chicken thigh",
           alternatives: [
-            { planPicks: true, items: [{ food: beef }] },
-            { planPicks: true, items: [{ quantity: 400, unit: gram, food: prawns }] },
+            { planPicks: true, items: [{ definition: beef }] },
+            { planPicks: true, items: [{ quantity: 400, unit: gram, definition: prawns }] },
             // Fine to use, but not one the plan rotates through.
-            { note: "pressed", items: [{ food: tofu }] },
+            { note: "pressed", items: [{ definition: tofu }] },
           ],
         },
-        { id: "00000000-0000-4000-8000-0000000000b2", quantity: 300, unit: gram, food: rice },
+        { id: "00000000-0000-4000-8000-0000000000b2", quantity: 300, unit: gram, definition: rice },
       ],
     },
   ],
@@ -86,18 +86,18 @@ const recipe: Recipe = recipeSchema.parse({
 const row = (doc: Recipe): Ingredient => doc.parts[0]!.ingredients[0]!;
 
 describe("alternativeText", () => {
-  const buttermilk = food("buttermilk");
+  const buttermilk = definition("buttermilk");
   const milkAndLemon: Alternative = {
     basisQuantity: 1,
     basisUnit: cup,
     note: "",
     planPicks: false,
     items: [
-      { quantity: 1, unit: cup, food: food("milk") },
-      { quantity: 1, unit: tbsp, food: food("lemon juice") },
+      { quantity: 1, unit: cup, definition: definition("milk") },
+      { quantity: 1, unit: tbsp, definition: definition("lemon juice") },
     ],
   };
-  const line = { quantity: 500, unit: ml, food: buttermilk };
+  const line = { quantity: 500, unit: ml, definition: buttermilk };
 
   test("a straight swap with no amount takes the line's", () => {
     expect(alternativeText(line, row(recipe).alternatives[2]!)).toBe("500 ml firm tofu");
@@ -113,26 +113,32 @@ describe("alternativeText", () => {
   });
 
   test("a counted basis scales a counted line: per 1 egg", () => {
-    const chia: Alternative = { basisQuantity: 1, basisUnit: null, note: "", planPicks: false, items: [{ quantity: 1, unit: tbsp, food: food("chia seeds") }] };
-    expect(alternativeText({ quantity: 3, unit: null, food: food("egg") }, chia)).toBe("3 tbsp chia seeds");
+    const chia: Alternative = {
+      basisQuantity: 1,
+      basisUnit: null,
+      note: "",
+      planPicks: false,
+      items: [{ quantity: 1, unit: tbsp, definition: definition("chia seeds") }],
+    };
+    expect(alternativeText({ quantity: 3, unit: null, definition: definition("egg") }, chia)).toBe("3 tbsp chia seeds");
   });
 });
 
 describe("withChoices", () => {
-  test("no choice is the line's own food", () => {
+  test("no choice is the line's own ingredient", () => {
     expect(withChoices(recipe, {})).toBe(recipe);
     expect(row(withChoices(recipe, { [ROW]: chicken.id }))).toBe(row(recipe));
   });
 
-  test("the choice comes in at its amount; the line's own food becomes one the plan picks, and the rest stay", () => {
+  test("the choice comes in at its amount; the line's own ingredient becomes one the plan picks, and the rest stay", () => {
     const made = row(withChoices(recipe, { [ROW]: beef.id }));
-    expect(made).toMatchObject({ food: { id: beef.id }, quantity: 500, unit: { id: gram.id }, originalText: "" });
-    expect(made.alternatives.map((alt) => [alt.items[0]!.food.name, alt.planPicks])).toEqual([
+    expect(made).toMatchObject({ definition: { id: beef.id }, quantity: 500, unit: { id: gram.id }, originalText: "" });
+    expect(made.alternatives.map((alt) => [alt.items[0]!.definition.name, alt.planPicks])).toEqual([
       ["chicken thigh", true],
       ["prawns", true],
       ["firm tofu", false],
     ]);
-    expect(row(withChoices(recipe, { [ROW]: prawns.id }))).toMatchObject({ food: { id: prawns.id }, quantity: 400 });
+    expect(row(withChoices(recipe, { [ROW]: prawns.id }))).toMatchObject({ definition: { id: prawns.id }, quantity: 400 });
   });
 
   test("choosing one option leaves what the others imply at the line's own amount", () => {
@@ -152,14 +158,14 @@ describe("withChoices", () => {
 });
 
 describe("rotateChoices", () => {
-  test("the line's own food, then each one the plan picks in turn, least used first; never the others", () => {
-    expect(rowChoices(row(recipe)).map((item) => item.food.name)).toEqual(["chicken thigh", "beef strips", "prawns"]);
+  test("the line's own ingredient, then each one the plan picks in turn, least used first; never the others", () => {
+    expect(rowChoices(row(recipe)).map((item) => item.definition.name)).toEqual(["chicken thigh", "beef strips", "prawns"]);
     const first = rotateChoices(recipe, []);
     expect(first).toEqual({ [ROW]: chicken.id });
     const second = rotateChoices(recipe, [first]);
     expect(second).toEqual({ [ROW]: beef.id });
     expect(rotateChoices(recipe, [first, second])).toEqual({ [ROW]: prawns.id });
-    // An entry with no choice counts as the line's own food; on a tie, the one used longest ago.
+    // An entry with no choice counts as the line's own definition; on a tie, the one used longest ago.
     expect(rotateChoices(recipe, [{}, { [ROW]: beef.id }, { [ROW]: prawns.id }, { [ROW]: beef.id }])).toEqual({ [ROW]: chicken.id });
   });
 });
@@ -171,7 +177,7 @@ test("a straight swap's own amount scales with the line; one without takes the l
   expect(alternativeText(doubled, doubled.alternatives[1]!)).toBe("800 g prawns");
 });
 
-test("the names a choice picks leave out a line on its own food", () => {
+test("the names a choice picks leave out a line on its own ingredient", () => {
   expect(choiceNames(recipe, { [ROW]: prawns.id })).toEqual(["prawns"]);
   expect(choiceNames(recipe, { [ROW]: chicken.id })).toEqual([]);
 });

@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { listProgress, longestSinceMade, sinceMadeLabel } from "../../../../src/domain/home/home";
 import { nightsPlanned, type PlanDay, planEntrySchema } from "../../../../src/domain/plan/plan";
 import { noFacets, type RecipeSummary, type WeekPart } from "../../../../src/domain/recipes/recipe";
-import { food, line } from "../../../helpers/shoppingList";
+import { definition, line } from "../../../helpers/shoppingList";
 
 const TODAY = "2026-09-16";
 
@@ -20,13 +20,13 @@ test("nightsPlanned counts the days with anything on them, not the entries", () 
   expect(nightsPlanned(days)).toBe(2);
 });
 
-test("listProgress counts things to buy as the list does: a food once, and neither the cupboard nor what was left out", () => {
+test("listProgress counts things to buy as the list does: an ingredient once, and neither the cupboard nor what was left out", () => {
   const items = [
     line({ text: "Milk", ticked: true }),
-    line({ food: food("onion"), quantity: 2 }),
-    line({ food: food("onion"), text: "" }),
-    line({ food: food("cumin", { checkIn: "6m" }) }),
-    line({ food: food("salt", { checkIn: "never" }), ticked: true, assumed: true }),
+    line({ definition: definition("onion"), quantity: 2 }),
+    line({ definition: definition("onion"), text: "" }),
+    line({ definition: definition("cumin", { checkIn: "6m" }) }),
+    line({ definition: definition("salt", { checkIn: "never" }), ticked: true, assumed: true }),
   ];
   expect(listProgress(items)).toEqual({ ticked: 1, total: 2 });
   expect(listProgress([])).toEqual({ ticked: 0, total: 0 });

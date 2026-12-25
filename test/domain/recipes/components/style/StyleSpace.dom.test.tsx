@@ -12,7 +12,14 @@ const parts = [
   {
     name: "",
     ingredients: [
-      { quantity: 3, unit: null, food: { name: "garlic", pluralName: null }, note: "(smashed and sliced)", originalText: "3 cloves garlic", fixed: false },
+      {
+        quantity: 3,
+        unit: null,
+        definition: { name: "garlic", pluralName: null },
+        note: "(smashed and sliced)",
+        originalText: "3 cloves garlic",
+        fixed: false,
+      },
     ],
     steps: [
       { title: "", text: "Heat 2 tablespoons oil in a wok over high heat.", summary: "" },
@@ -299,7 +306,7 @@ describe("a form", () => {
   const dough = [
     {
       name: "",
-      ingredients: [{ quantity: 500, unit: null, food: { name: "flour", pluralName: null }, note: "", originalText: "500 g flour", fixed: false }],
+      ingredients: [{ quantity: 500, unit: null, definition: { name: "flour", pluralName: null }, note: "", originalText: "500 g flour", fixed: false }],
       steps: [
         { title: "", text: "Leave the dough on the bench for 12 to 18 hours.", summary: "" },
         { title: "", text: "Bake in a Dutch oven for 30 minutes. The pot is very hot. Every peek adds 20 minutes. Keeps for 3 days.", summary: "" },

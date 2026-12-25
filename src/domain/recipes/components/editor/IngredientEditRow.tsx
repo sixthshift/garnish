@@ -42,7 +42,7 @@ export function IngredientEditRow({ ingredient, pi, ii, units, parts, reorder, o
   const path = `parts.${pi}.ingredients.${ii}`;
   const label = `Ingredient ${ii + 1}`;
   const check = useImportCheck();
-  // Check's Pick opens the row it just filled, so the food can be changed at once.
+  // Check's Pick opens the row it just filled, so the definition can be changed at once.
   const picking = check !== null && ingredient.id !== undefined && check.picking === ingredient.id;
   const [sheetOpen, setSheetOpen] = useState(picking);
   useEffect(() => {
@@ -131,8 +131,8 @@ export function IngredientEditRow({ ingredient, pi, ii, units, parts, reorder, o
         </>
       )}
       {lines?.hasSource && ingredient.id !== undefined && <Menu.Item onSelect={() => lines.show(ingredient.id!)}>Where's this from?</Menu.Item>}
-      {/* Every width: the phone's sheet does not hold it. A text-only line has no food to stand in for. */}
-      <Menu.Item disabled={disabled === true || textOnly || !ingredient.food} onSelect={() => setAlternativesOpen(true)}>
+      {/* Every width: the phone's sheet does not hold it. A text-only line has no definition to stand in for. */}
+      <Menu.Item disabled={disabled === true || textOnly || !ingredient.definition} onSelect={() => setAlternativesOpen(true)}>
         Alternatives{alternativeCount > 0 && <span className="text-fg-subtle"> · {alternativeCount}</span>}
       </Menu.Item>
       {desktop && parts.length > 0 && <Menu.Separator />}
@@ -216,7 +216,7 @@ export function IngredientEditRow({ ingredient, pi, ii, units, parts, reorder, o
               onClick={() => setSheetOpen(true)}
               data-flagged={flagged ? "true" : undefined}
             >
-              {/* How garnish read the line, apart: the amount as a chip, the food in bold, the note quieter. */}
+              {/* How garnish read the line, apart: the amount as a chip, the definition in bold, the note quieter. */}
               {flagged && <FlagDot className="mt-0 self-center" />}
               <span className="min-w-0 flex-1">{readBack}</span>
               <ChevronRight title="Open" />

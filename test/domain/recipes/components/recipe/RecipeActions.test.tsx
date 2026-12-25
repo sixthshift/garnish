@@ -83,19 +83,19 @@ describe("RecipeActions render", () => {
 });
 
 describe("the menu's items", () => {
-  test('"Make this a food" sits with the other non-destructive items', () => {
+  test('"Make this an ingredient" sits with the other non-destructive items', () => {
     const html = renderToString(
       <Menu label="Recipe actions" defaultOpen>
         <Menu.Item onSelect={() => {}}>Duplicate</Menu.Item>
-        <Menu.Item onSelect={() => {}}>Make this a food</Menu.Item>
+        <Menu.Item onSelect={() => {}}>Make this an ingredient</Menu.Item>
       </Menu>
     );
-    expect(html).toContain("Make this a food");
+    expect(html).toContain("Make this an ingredient");
   });
 
   test("the closed menu shows no items, including the new one", async () => {
     const html = await render(base);
-    expect(html).not.toContain("Make this a food");
+    expect(html).not.toContain("Make this an ingredient");
   });
 });
 
@@ -121,7 +121,7 @@ describe("Plan (M33.4)", () => {
   test('"Plan" sits with the other non-destructive items', () => {
     const html = renderToString(
       <Menu label="Recipe actions" defaultOpen>
-        <Menu.Item onSelect={() => {}}>Make this a food</Menu.Item>
+        <Menu.Item onSelect={() => {}}>Make this an ingredient</Menu.Item>
         <Menu.Item onSelect={() => {}}>Plan</Menu.Item>
       </Menu>
     );

@@ -1,6 +1,6 @@
 import { printStep, type StepAction } from "../form";
 import type { Ingredient, Recipe, Step } from "../recipe";
-import type { Food, Unit } from "../reference";
+import type { IngredientDefinition, Unit } from "../reference";
 import type { Adjustment, AdjustmentInput } from "./session";
 
 // Tonight's changes drawn on the page: the recipe with
@@ -41,8 +41,8 @@ export function fitsRecipe(recipe: Recipe, adjustment: AdjustmentInput): boolean
   return steps.has(adjustment.stepId);
 }
 
-/** A food drawn by name for tonight: the line's own food renamed, so its id still links the step's rows. */
-function namedFood(name: string, like: Food | null, fallbackId: string): Food {
+/** A definition drawn by name for tonight: the line's own definition renamed, so its id still links the step's rows. */
+function namedDefinition(name: string, like: IngredientDefinition | null, fallbackId: string): IngredientDefinition {
   return {
     id: like?.id ?? fallbackId,
     name,
@@ -79,11 +79,11 @@ export function adjustedIngredient(ingredient: Ingredient, adjustment: Adjustmen
   if (adjustment.kind !== "swap") return ingredient;
   return {
     ...ingredient,
-    food: namedFood(adjustment.food, ingredient.food, adjustment.id),
+    definition: namedDefinition(adjustment.definition, ingredient.definition, adjustment.id),
     quantity: adjustment.quantity ?? ingredient.quantity,
     quantityMax: adjustment.quantity === null ? ingredient.quantityMax : null,
     unit: adjustment.unit === null ? ingredient.unit : adjustment.unit === "" ? null : namedUnit(adjustment.unit, adjustment.id),
-    // The note described the old food ("diced (Note 2)" may still hold, a brand will not); kept, as the cook can read past it.
+    // The note described the old definition ("diced (Note 2)" may still hold, a brand will not); kept, as the cook can read past it.
   };
 }
 

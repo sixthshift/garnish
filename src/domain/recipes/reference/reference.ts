@@ -15,8 +15,8 @@ export type NameInput = z.infer<typeof NameInput>;
 export const ListQuery = z.object({ q: z.string().optional() });
 export type ListQuery = z.infer<typeof ListQuery>;
 
-/** "1 cup of flour is 125 g" as it is written: no id, the food is the parent. */
-export const FoodConversionInput = z
+/** "1 cup of flour is 125 g" as it is written: no id, the definition is the parent. */
+export const DefinitionConversionInput = z
   .object({
     unitId: Id,
     quantity: z.number().positive(),
@@ -24,40 +24,40 @@ export const FoodConversionInput = z
     toQuantity: z.number().positive(),
   })
   .refine((row) => row.unitId !== row.toUnitId, { message: "A conversion needs two different units." });
-export type FoodConversionInput = z.infer<typeof FoodConversionInput>;
+export type DefinitionConversionInput = z.infer<typeof DefinitionConversionInput>;
 
-const FoodFields = z.object({
+const DefinitionFields = z.object({
   pluralName: z.string().nullable(),
   aliases: z.array(z.string()),
   aisleId: Id.nullable(),
   recipeId: Id.nullable(),
   checkIn: checkInSchema.nullable(),
-  /** When the food was last got: set from Settings › Foods' "I have this now"; a tick on the shopping list sets it server-side. */
+  /** When the definition was last got: set from Settings › Ingredients' "I have this now"; a tick on the shopping list sets it server-side. */
   lastGotAt: z.iso.datetime().nullable(),
-  /** Null takes the picture off; putting one on is an upload (`/api/foods/:id/image`). */
+  /** Null takes the picture off; putting one on is an upload (`/api/ingredients/:id/image`). */
   image: z.null(),
-  conversions: z.array(FoodConversionInput),
+  conversions: z.array(DefinitionConversionInput),
 });
-export const FoodCreate = FoodFields.partial().extend({ name: Name });
-export const FoodUpdate = FoodFields.extend({ name: Name }).partial().extend({ id: Id });
-export type FoodCreate = z.infer<typeof FoodCreate>;
-export type FoodUpdate = z.infer<typeof FoodUpdate>;
+export const DefinitionCreate = DefinitionFields.partial().extend({ name: Name });
+export const DefinitionUpdate = DefinitionFields.extend({ name: Name }).partial().extend({ id: Id });
+export type DefinitionCreate = z.infer<typeof DefinitionCreate>;
+export type DefinitionUpdate = z.infer<typeof DefinitionUpdate>;
 
-/** "Butter comes in 250 g" as it is written: no id, the food is the parent. A null unit is "each". */
-export const FoodPackInput = z.object({ quantity: z.number().positive(), unitId: Id.nullable(), name: z.string().trim().default("") });
-export type FoodPackInput = z.input<typeof FoodPackInput>;
+/** "Butter comes in 250 g" as it is written: no id, the definition is the parent. A null unit is "each". */
+export const DefinitionPackInput = z.object({ quantity: z.number().positive(), unitId: Id.nullable(), name: z.string().trim().default("") });
+export type DefinitionPackInput = z.input<typeof DefinitionPackInput>;
 
-/** This food's sizes, replaced wholesale. */
-export const FoodPacks = z.object({ id: Id, packs: z.array(FoodPackInput) });
-export type FoodPacks = z.infer<typeof FoodPacks>;
+/** This definition's sizes, replaced wholesale. */
+export const DefinitionPacks = z.object({ id: Id, packs: z.array(DefinitionPackInput) });
+export type DefinitionPacks = z.infer<typeof DefinitionPacks>;
 
-/** The recipe a food is made by; the food is found or created from the recipe's name. */
-export const RecipeFoodInput = z.object({ recipeId: Id });
-export type RecipeFoodInput = z.infer<typeof RecipeFoodInput>;
+/** The recipe a definition is made by; the definition is found or created from the recipe's name. */
+export const RecipeDefinitionInput = z.object({ recipeId: Id });
+export type RecipeDefinitionInput = z.infer<typeof RecipeDefinitionInput>;
 
 /** Merge `sourceId` into `targetId`: the source is deleted, its ingredients repointed. */
-export const FoodMerge = z.object({ sourceId: Id, targetId: Id });
-export type FoodMerge = z.infer<typeof FoodMerge>;
+export const DefinitionMerge = z.object({ sourceId: Id, targetId: Id });
+export type DefinitionMerge = z.infer<typeof DefinitionMerge>;
 
 const UnitFields = z.object({
   pluralName: z.string().nullable(),
@@ -124,10 +124,10 @@ export const unitSchema = z.object({
 
 /**
  * "1 cup of plain flour is 125 g": `quantity` of `unitId`
- * of the owning food equals `toQuantity` of `toUnitId`. Units are ids, not
+ * of the owning definition equals `toQuantity` of `toUnitId`. Units are ids, not
  * nested objects — the conversion is only ever read beside a units list.
  */
-export const foodConversionSchema = z.object({
+export const definitionConversionSchema = z.object({
   id,
   unitId: id,
   quantity: z.number().positive(),
@@ -135,30 +135,30 @@ export const foodConversionSchema = z.object({
   toQuantity: z.number().positive(),
 });
 
-export const foodSchema = z.object({
+export const ingredientDefinitionSchema = z.object({
   id,
   name: nonEmpty,
   pluralName: z.string().nullable().default(null),
   aliases: z.array(z.string()).default([]),
   aisle: aisleSchema.nullable().default(null),
   recipeId: id.nullable().default(null), // sub-recipe hook, behaviour deferred
-  /** How long the shopping list assumes the food is in the house after it was last got (checkIn.ts); null for a food it lists every time. */
+  /** How long the shopping list assumes the definition is in the house after it was last got (checkIn.ts); null for a definition it lists every time. */
   checkIn: checkInSchema.nullable().default(null),
-  /** When the food was last ticked off the list, or said to be in the house; null until it is. */
+  /** When the definition was last ticked off the list, or said to be in the house; null until it is. */
   lastGotAt: z.iso.datetime().nullable().default(null),
-  /** What the food looks like: a stored file name, served from `/api/images/foods/`. */
+  /** What the definition looks like: a stored file name, served from `/api/images/ingredients/`. */
   image: z.string().nullable().default(null),
-  conversions: z.array(foodConversionSchema).default([]),
+  conversions: z.array(definitionConversionSchema).default([]),
 });
 
 /**
- * A size a food is sold in: `quantity` of `unitId`, or
- * of the food itself when `unitId` is null ("6 eggs"). Not on the food
- * document: only the shopping list and the food's editor read them.
+ * A size a definition is sold in: `quantity` of `unitId`, or
+ * of the definition itself when `unitId` is null ("6 eggs"). Not on the definition
+ * document: only the shopping list and the definition's editor read them.
  */
-export const foodPackSchema = z.object({
+export const definitionPackSchema = z.object({
   id,
-  foodId: id,
+  definitionId: id,
   quantity: z.number().positive(),
   unitId: id.nullable(),
   /** What a shop calls this size ("head", "bunch"); empty says it by its amount. */
@@ -173,20 +173,20 @@ export const tagSchema = z.object({
 
 export type Aisle = z.infer<typeof aisleSchema>;
 export type Unit = z.infer<typeof unitSchema>;
-export type Food = z.infer<typeof foodSchema>;
-export type FoodConversion = z.infer<typeof foodConversionSchema>;
-export type FoodPack = z.infer<typeof foodPackSchema>;
+export type IngredientDefinition = z.infer<typeof ingredientDefinitionSchema>;
+export type DefinitionConversion = z.infer<typeof definitionConversionSchema>;
+export type DefinitionPack = z.infer<typeof definitionPackSchema>;
 export type Tag = z.infer<typeof tagSchema>;
 
 /** A tag with how many recipes carry it, for lists that rank tags by use. */
 export type TagUsage = Tag & { recipes: number };
 
 /**
- * A food as the foods list returns it: the row, with `aisleId` flat rather
+ * A definition as the definitions list returns it: the row, with `aisleId` flat rather
  * than the nested aisle the recipe document carries. The repository's own
  * row type is this one.
  */
-export type FoodRow = {
+export type IngredientDefinitionRow = {
   id: string;
   name: string;
   pluralName: string | null;
@@ -196,12 +196,12 @@ export type FoodRow = {
   checkIn: CheckIn | null;
   lastGotAt: string | null;
   image: string | null;
-  /** "1 cup of flour is 125 g". Empty for most foods. */
-  conversions: FoodConversion[];
+  /** "1 cup of flour is 125 g". Empty for most definitions. */
+  conversions: DefinitionConversion[];
 };
 
 /**
- * The answer to "which foods" for a list or a picker: what an entry needs and
- * nothing else, as RecipeSummary is for recipes. `FoodRow` is the food itself.
+ * The answer to "which definitions" for a list or a picker: what an entry needs and
+ * nothing else, as RecipeSummary is for recipes. `IngredientDefinitionRow` is the definition itself.
  */
-export type FoodSummary = Pick<FoodRow, "id" | "name">;
+export type IngredientDefinitionSummary = Pick<IngredientDefinitionRow, "id" | "name">;

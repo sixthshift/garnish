@@ -18,7 +18,7 @@ The library has ten recipes. The salsa verde is a sauce, and only a main, a soup
 | Slow-roast lamb shoulder | weekend | Greek, lamb | 300 | Sat 12 Dec |
 | Mushroom risotto | neither | Italian, vegetarian | 50 | never; added 1 Oct |
 
-Nobody has rated a recipe or set a season. Onion is in five of the recipes. The only other fresh food two of them share is coriander, in the dal and the san choy bow.
+Nobody has rated a recipe or set a season. Onion is in five of the recipes. The only other fresh ingredient two of them share is coriander, in the dal and the san choy bow.
 
 Last week's plan had the tacos on Tuesday, with **Made this** pressed, the lemon fish on Thursday, cooked but never marked, and the lamb on Saturday. Next week already has "Dinner at Mum's" on Wednesday.
 
@@ -78,7 +78,7 @@ Most points come from **Bring back what is due**. Garnish counts the days from w
 
 A recipe's rhythm is the shortest rhythm by kind that matches it, else the household's **How often**, else the library's own pace: dinners in the library divided by dinners the template plans a week. Here that is 9 ÷ 6 = 1.5 weeks, which the reasons round to "every 2 weeks". A favourite's is halved but never under a week, so the stir-fry's reads "every week". A recipe never made is due two weeks after it was added, so the risotto, added ten weeks ago, scores 275.
 
-The other points are small, such as +50 for a favourite and +25 for sharing a fresh food with another night, so they settle ties without letting a well-liked dish crowd out a forgotten one. Every rule's default is in the [rules reference](../reference/plan-and-shop.md#rules).
+The other points are small, such as +50 for a favourite and +25 for sharing a fresh ingredient with another night, so they settle ties without letting a well-liked dish crowd out a forgotten one. Every rule's default is in the [rules reference](../reference/plan-and-shop.md#rules).
 
 ## What counts as eaten?
 
@@ -122,7 +122,7 @@ On a library this small, yes: the search finishes, which proves it. Garnish comp
 
 The **Ready** step asks **How many are eating** (remembered on the device, 4 to begin with) and offers **Add the week to the shopping list**, ticked. Here the button reads "Add 6 to the plan": five dinners and Thursday's "Leftovers". Garnish checks every recipe, then writes the whole week in one go. If a recipe was deleted while the screen was open, nothing is written and the page says "Couldn't plan the week".
 
-A recipe that offers a choice of food, such as chicken or beef strips, takes the option its earlier entries used least ([how the plan chooses](scaling.md#how-does-the-plan-choose-a-cheese)). If the box was ticked, the week then goes onto the shopping list, each meal once ([what happens when a whole week goes on the list](shopping.md#what-happens-when-a-whole-week-goes-on-the-list)).
+A recipe that offers a choice of ingredient, such as chicken or beef strips, takes the option its earlier entries used least ([how the plan chooses](scaling.md#how-does-the-plan-choose-a-cheese)). If the box was ticked, the week then goes onto the shopping list, each meal once ([what happens when a whole week goes on the list](shopping.md#what-happens-when-a-whole-week-goes-on-the-list)).
 
 ## Can Garnish plan the week without being asked?
 

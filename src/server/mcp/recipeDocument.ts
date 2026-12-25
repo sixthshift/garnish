@@ -1,12 +1,12 @@
 // The recipe as a model reads and writes it over MCP, and the conversion to and from garnish's own document.
 //
-// garnish's document nests every food, unit and tag as a full row with an id, which is right for the
+// garnish's document nests every definition, unit and tag as a full row with an id, which is right for the
 // editor and wrong for a model: it would have to look up ids it cannot see and copy rows it should not
 // touch. So the model writes an ingredient the way a person types one — "200 g spring onions, thinly
 // sliced" — and garnish's own parser, the one behind the editor's Parse all, reads it against the
-// household's units and foods. Ids appear only so an edit can say which row it means.
+// household's units and definitions. Ids appear only so an edit can say which row it means.
 import { z } from "zod";
-import { foodReference, tagsFromNames } from "../../domain/recipes/draft";
+import { definitionReference, tagsFromNames } from "../../domain/recipes/draft";
 import { formatIngredient, keptWord, parseIngredient } from "../../domain/recipes/ingredient";
 import {
   COURSES,
@@ -29,13 +29,13 @@ import {
   suggestLinks,
   WEEK_PARTS,
 } from "../../domain/recipes/recipe";
-import type { FoodRow, Tag, Unit } from "../../domain/recipes/reference";
+import type { IngredientDefinitionRow, Tag, Unit } from "../../domain/recipes/reference";
 
 /** What the household already has: the parser matches against it, and a write reuses it before making anything. */
-export type Vocabulary = { units: readonly Unit[]; foods: readonly FoodRow[]; tags: readonly Tag[] };
+export type Vocabulary = { units: readonly Unit[]; definitions: readonly IngredientDefinitionRow[]; tags: readonly Tag[] };
 
-/** A food name longer than this is a description, not a food: the line is kept as text instead of becoming one. */
-export const MAX_NEW_FOOD_WORDS = 4;
+/** A definition name longer than this is a description, not a definition: the line is kept as text instead of becoming one. */
+export const MAX_NEW_DEFINITION_WORDS = 4;
 
 // --- What the model sends ------------------------------------------------
 
@@ -47,11 +47,11 @@ const ingredientInput = z.union([
   z.object({
     id: z.uuid().optional().describe("Keep an existing ingredient: its id from get_recipe"),
     text: text.min(1),
-    food: text
+    ingredient: text
       .min(1)
       .optional()
       .describe(
-        'The household food this line is, by a name list_foods gives, when the line alone would be read as another food or as a new one: "white peppercorns" for "½ tbsp white peppercorns". Leave it out to let garnish read the line.'
+        'The household ingredient this line is, by a name list_ingredients gives, when the line alone would be read as another ingredient or as a new one: "white peppercorns" for "½ tbsp white peppercorns". Leave it out to let garnish read the line.'
       ),
   }),
 ]);
@@ -147,8 +147,8 @@ export type McpRecipe = {
   parts: {
     id: string;
     name: string;
-    /** `options`: the foods the line can be made with instead, by name, when it has any the plan picks between; add_to_shopping_list's `choose` takes them. */
-    ingredients: { id: string; text: string; food: string | null; options?: string[] }[];
+    /** `options`: the definitions the line can be made with instead, by name, when it has any the plan picks between; add_to_shopping_list's `choose` takes them. */
+    ingredients: { id: string; text: string; ingredient: string | null; options?: string[] }[];
     steps: { id: string; title: string; text: string; summary: string; uses: string[]; hasPhoto: boolean }[];
   }[];
   notes: { id: string; title: string; text: string }[];
@@ -178,12 +178,17 @@ export function recipeForMcp(doc: Recipe): McpRecipe {
       name: part.name,
       ingredients: part.ingredients.map((ingredient) => {
         const options =
-          ingredient.food === null
+          ingredient.definition === null
             ? []
             : rowChoices(ingredient)
                 .slice(1)
-                .map((item) => item.food.name);
-        return { id: ingredient.id, text: formatIngredient(ingredient), food: ingredient.food?.name ?? null, ...(options.length > 0 && { options }) };
+                .map((item) => item.definition.name);
+        return {
+          id: ingredient.id,
+          text: formatIngredient(ingredient),
+          ingredient: ingredient.definition?.name ?? null,
+          ...(options.length > 0 && { options }),
+        };
       }),
       steps: part.steps.map((step) => ({
         id: step.id,
@@ -202,9 +207,9 @@ export function recipeForMcp(doc: Recipe): McpRecipe {
 
 /** What a write made along the way, for the tool's answer: so the model, and through it the person, can see it. */
 export type WriteReport = {
-  /** Foods the write added to the household's list. */
-  createdFoods: string[];
-  /** Lines kept as plain text, with no food: no food matched and the rest was too long to be one. */
+  /** Definitions the write added to the household's list. */
+  createdIngredients: string[];
+  /** Lines kept as plain text, with no definition: no definition matched and the rest was too long to be one. */
   textOnly: string[];
 };
 
@@ -212,12 +217,12 @@ export type WriteReport = {
  * The model's recipe as garnish's write document, over `current` when it is an
  * edit. A field left out keeps `current`'s value; `parts`, when given,
  * replaces every part. An ingredient or step that names an id from `current`
- * and has not changed keeps its row whole — its food, its links, its photo,
+ * and has not changed keeps its row whole — its definition, its links, its photo,
  * its form — and anything new or changed is parsed afresh. A step sent without
  * its id is known by its words, so leaving an id out costs an unchanged step
- * nothing; so is an ingredient line, or by its food where its part has one line
- * of it (`matchedRows`). New foods are made only for a
- * short unmatched name (MAX_NEW_FOOD_WORDS); a longer one stays a text line.
+ * nothing; so is an ingredient line, or by its definition where its part has one line
+ * of it (`matchedRows`). New definitions are made only for a
+ * short unmatched name (MAX_NEW_DEFINITION_WORDS); a longer one stays a text line.
  * Steps with no links get them from `suggestLinks`, as an import's do; one in
  * the form keeps the links its actions made, and one that lost some with a line
  * gone from the recipe gets what its words say of the lines that are new.
@@ -230,9 +235,9 @@ export function documentFromMcp(
   vocabulary: Vocabulary,
   current: Recipe | null
 ): { doc: RecipeInput; report: WriteReport } {
-  const report: WriteReport = { createdFoods: [], textOnly: [] };
-  /** New foods by lower-cased name, so two lines of one new food make one food. */
-  const made = new Map<string, ReturnType<typeof foodReference>>();
+  const report: WriteReport = { createdIngredients: [], textOnly: [] };
+  /** New definitions by lower-cased name, so two lines of one new definition make one definition. */
+  const made = new Map<string, ReturnType<typeof definitionReference>>();
   const currentIngredients = new Map(current?.parts.flatMap((part) => part.ingredients.map((row) => [row.id, row] as const)) ?? []);
   const currentSteps = new Map(current?.parts.flatMap((part) => part.steps.map((row) => [row.id, row] as const)) ?? []);
 
@@ -254,8 +259,8 @@ export function documentFromMcp(
 
   /**
    * The row of `current` each line sent without an id is: the one that reads
-   * the same, in its own part before another's, else the only one of its food
-   * in its part, where the part is sent only one more line of that food. A
+   * the same, in its own part before another's, else the only one of its definition
+   * in its part, where the part is sent only one more line of that definition. A
    * row's id is what the steps' links and the actions' uses name, so a line
    * known again keeps them all.
    */
@@ -281,13 +286,15 @@ export function documentFromMcp(
     const reads = (rows: Iterable<Ingredient>, entry: SentLine) => [...rows].find((row) => !placed.has(row.id) && formatIngredient(row) === lineOf(entry));
     claim((entry, { own }) => reads(own, entry));
     claim((entry) => reads(currentIngredients.values(), entry));
-    const foodOf = (entry: SentLine) =>
-      typeof entry !== "string" && entry.food !== undefined ? namedFood(entry.food).id : parseIngredient(lineOf(entry), vocabulary).food?.id;
+    const definitionOf = (entry: SentLine) =>
+      typeof entry !== "string" && entry.ingredient !== undefined
+        ? namedDefinition(entry.ingredient).id
+        : parseIngredient(lineOf(entry), vocabulary).definition?.id;
     claim((entry, { own, lines, rows }) => {
-      const food = foodOf(entry);
-      if (food === undefined) return undefined;
-      const left = own.filter((row) => !placed.has(row.id) && row.food?.id === food);
-      const asked = lines.filter((line, i) => !named(line) && rows[i] === undefined && foodOf(line) === food);
+      const definition = definitionOf(entry);
+      if (definition === undefined) return undefined;
+      const left = own.filter((row) => !placed.has(row.id) && row.definition?.id === definition);
+      const asked = lines.filter((line, i) => !named(line) && rows[i] === undefined && definitionOf(line) === definition);
       return left.length === 1 && asked.length === 1 ? left[0] : undefined;
     });
     return new Map(parts.map((part) => [part.lines, part.rows]));
@@ -295,9 +302,9 @@ export function documentFromMcp(
 
   function ingredientFrom(entry: SentLine, match: Ingredient | undefined): Ingredient {
     const line = lineOf(entry);
-    const named = typeof entry === "string" || entry.food === undefined ? null : namedFood(entry.food);
+    const named = typeof entry === "string" || entry.ingredient === undefined ? null : namedDefinition(entry.ingredient);
     const keep = (typeof entry === "string" || !entry.id ? undefined : currentIngredients.get(entry.id)) ?? match;
-    if (keep && formatIngredient(keep) === line && (named === null || keep.food?.id === named.id)) return keep;
+    if (keep && formatIngredient(keep) === line && (named === null || keep.definition?.id === named.id)) return keep;
 
     const parsed = named === null ? parseIngredient(line, vocabulary) : readAs(line, named);
     const id = keep?.id ?? crypto.randomUUID();
@@ -313,46 +320,49 @@ export function documentFromMcp(
       fixed: parsed.fixed,
       alternatives: keep?.alternatives ?? [],
     };
-    if (parsed.food) return { ...base, food: foodReference(parsed.food) };
+    if (parsed.definition) return { ...base, definition: definitionReference(parsed.definition) };
 
-    const name = parsed.foodText.trim();
+    const name = parsed.definitionText.trim();
     const words = name.split(/\s+/).filter(Boolean).length;
-    if (words === 0 || words > MAX_NEW_FOOD_WORDS) {
+    if (words === 0 || words > MAX_NEW_DEFINITION_WORDS) {
       report.textOnly.push(line);
-      return { ...base, quantity: null, quantityMax: null, unit: null, note: "", food: null };
+      return { ...base, quantity: null, quantityMax: null, unit: null, note: "", definition: null };
     }
     const key = name.toLowerCase();
-    let food = made.get(key);
-    if (!food) {
-      food = foodReference({ name });
-      made.set(key, food);
-      report.createdFoods.push(name);
+    let definition = made.get(key);
+    if (!definition) {
+      definition = definitionReference({ name });
+      made.set(key, definition);
+      report.createdIngredients.push(name);
     }
-    return { ...base, food };
+    return { ...base, definition };
   }
 
-  /** The household food a line names outright, by its name, plural or another name. Throws when the household has none by that name. */
-  function namedFood(name: string): FoodRow {
+  /** The household definition a line names outright, by its name, plural or another name. Throws when the household has none by that name. */
+  function namedDefinition(name: string): IngredientDefinitionRow {
     const wanted = name.trim().toLowerCase();
     const is = (known: string | null) => (known ?? "").trim().toLowerCase() === wanted;
-    // A food's own name before another food's alias: "white peppercorns" may also be listed under black.
-    const found = vocabulary.foods.find((food) => is(food.name) || is(food.pluralName)) ?? vocabulary.foods.find((food) => food.aliases.some(is));
-    if (!found) throw new Error(`"${name}" is not one of the household's foods. list_foods gives them; leave food out to let garnish read the line.`);
+    // A definition's own name before another definition's alias: "white peppercorns" may also be listed under black.
+    const found =
+      vocabulary.definitions.find((definition) => is(definition.name) || is(definition.pluralName)) ??
+      vocabulary.definitions.find((definition) => definition.aliases.some(is));
+    if (!found)
+      throw new Error(`"${name}" is not one of the household's ingredients. list_ingredients gives them; leave ingredient out to let garnish read the line.`);
     return found;
   }
 
   /**
-   * A line read with its food given: the amount and
-   * unit as garnish reads them, the named food, and every word the reading
-   * gave to another food kept in the note, so nothing of the line is lost.
+   * A line read with its definition given: the amount and
+   * unit as garnish reads them, the named definition, and every word the reading
+   * gave to another definition kept in the note, so nothing of the line is lost.
    */
-  function readAs(line: string, food: FoodRow): ReturnType<typeof parseIngredient<Unit, FoodRow>> {
+  function readAs(line: string, definition: IngredientDefinitionRow): ReturnType<typeof parseIngredient<Unit, IngredientDefinitionRow>> {
     const read = parseIngredient(line, vocabulary);
-    if (read.food?.id === food.id) return read;
-    const own = parseIngredient(line, { units: vocabulary.units, foods: [food] });
-    if (own.food?.id === food.id) return own;
-    // The line never names the food: the words garnish would have read as one stay in the note.
-    return { ...own, food, foodText: "", note: [own.foodText, own.note].filter((part) => part.trim() !== "").join(", ") };
+    if (read.definition?.id === definition.id) return read;
+    const own = parseIngredient(line, { units: vocabulary.units, definitions: [definition] });
+    if (own.definition?.id === definition.id) return own;
+    // The line never names the definition: the words garnish would have read as one stay in the note.
+    return { ...own, definition, definitionText: "", note: [own.definitionText, own.note].filter((part) => part.trim() !== "").join(", ") };
   }
 
   /**

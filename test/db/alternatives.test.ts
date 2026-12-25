@@ -1,6 +1,6 @@
 // A line's alternatives, against the real migrations:
 // written and read with the recipe, the plan's choice among the ones it
-// picks, what a food's deletion or merge does to them, and migration 030
+// picks, what a definition's deletion or merge does to them, and migration 030
 // carrying a database's options and line substitutes across.
 import type { Database } from "bun:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { beforeEach, expect, test } from "vitest";
 import { openDatabase } from "../../src/db/connection/open";
 import { MIGRATIONS_DIR, migrate } from "../../src/db/migrations/migrate";
-import { foodRepository } from "../../src/db/models/food/repo";
+import { definitionRepository } from "../../src/db/models/ingredientDefinition/repo";
 import { planRepository } from "../../src/db/models/plan/repo";
 import { recipeRepository } from "../../src/db/models/recipe/repo";
 import { unitRepository } from "../../src/db/models/unit/repo";
@@ -26,10 +26,10 @@ const count = (table: string) => (db.query(`SELECT count(*) AS n FROM ${table}`)
 function stirFry() {
   const gram = unitRepository(db).create({ name: "gram", abbreviation: "g" });
   const cup = unitRepository(db).create({ name: "cup" });
-  const foods = foodRepository(db);
-  const chicken = foods.create({ name: "chicken thigh" });
-  const beef = foods.create({ name: "beef strips" });
-  const milk = foods.create({ name: "milk" });
+  const definitions = definitionRepository(db);
+  const chicken = definitions.create({ name: "chicken thigh" });
+  const beef = definitions.create({ name: "beef strips" });
+  const milk = definitions.create({ name: "milk" });
   const recipes = recipeRepository(db);
   const created = recipes.create(
     recipeInputSchema.parse({
@@ -41,18 +41,18 @@ function stirFry() {
             {
               quantity: 500,
               unit: gram,
-              food: chicken,
+              definition: chicken,
               alternatives: [
-                { planPicks: true, items: [{ food: beef }] },
-                // A food nobody has yet is found or created, as the line's own is.
-                { planPicks: true, items: [{ quantity: 400, unit: gram, food: { id: crypto.randomUUID(), name: "Prawns" } }] },
+                { planPicks: true, items: [{ definition: beef }] },
+                // A definition nobody has yet is found or created, as the line's own is.
+                { planPicks: true, items: [{ quantity: 400, unit: gram, definition: { id: crypto.randomUUID(), name: "Prawns" } }] },
                 {
                   basisQuantity: 1,
                   basisUnit: cup,
                   note: "odd, but it works",
                   items: [
-                    { quantity: 1, unit: cup, food: milk },
-                    { quantity: 1, unit: gram, food: beef },
+                    { quantity: 1, unit: cup, definition: milk },
+                    { quantity: 1, unit: gram, definition: beef },
                   ],
                 },
               ],
@@ -62,23 +62,29 @@ function stirFry() {
       ],
     })
   );
-  return { gram, cup, foods, recipes, created, chicken, beef, milk, prawns: foods.getByName("prawns")! };
+  return { gram, cup, definitions, recipes, created, chicken, beef, milk, prawns: definitions.getByName("prawns")! };
 }
 
 test("a line's alternatives save and read in order, and writing the document back keeps them", () => {
   const { gram, cup, recipes, created, beef, milk, prawns } = stirFry();
   const row = created.parts[0]!.ingredients[0]!;
   expect(row.alternatives).toMatchObject([
-    { basisQuantity: null, planPicks: true, items: [{ quantity: null, unit: null, food: { id: beef.id } }] },
-    { planPicks: true, items: [{ quantity: 400, unit: { id: gram.id }, food: { id: prawns.id } }] },
-    { basisQuantity: 1, basisUnit: { id: cup.id }, note: "odd, but it works", planPicks: false, items: [{ food: { id: milk.id } }, { food: { id: beef.id } }] },
+    { basisQuantity: null, planPicks: true, items: [{ quantity: null, unit: null, definition: { id: beef.id } }] },
+    { planPicks: true, items: [{ quantity: 400, unit: { id: gram.id }, definition: { id: prawns.id } }] },
+    {
+      basisQuantity: 1,
+      basisUnit: { id: cup.id },
+      note: "odd, but it works",
+      planPicks: false,
+      items: [{ definition: { id: milk.id } }, { definition: { id: beef.id } }],
+    },
   ]);
   const again = recipes.ref(created.id).replace(recipeInputSchema.parse(created))!;
   expect(again.parts[0]!.ingredients[0]!.alternatives).toEqual(row.alternatives);
   expect(count("alternative")).toBe(3);
 });
 
-test("the plan can only pick a single food", () => {
+test("the plan can only pick a single ingredient", () => {
   expect(
     recipeInputSchema.safeParse({
       name: "x",
@@ -86,7 +92,9 @@ test("the plan can only pick a single food", () => {
         {
           ingredients: [
             {
-              alternatives: [{ planPicks: true, items: [{ food: { id: crypto.randomUUID(), name: "a" } }, { food: { id: crypto.randomUUID(), name: "b" } }] }],
+              alternatives: [
+                { planPicks: true, items: [{ definition: { id: crypto.randomUUID(), name: "a" } }, { definition: { id: crypto.randomUUID(), name: "b" } }] },
+              ],
             },
           ],
         },
@@ -95,37 +103,37 @@ test("the plan can only pick a single food", () => {
   ).toBe(false);
 });
 
-test("deleting a food takes its items, and an alternative left with none goes with them", () => {
-  const { foods, recipes, created, beef, milk, prawns } = stirFry();
-  foods.remove(beef.id);
+test("deleting an ingredient takes its items, and an alternative left with none goes with them", () => {
+  const { definitions, recipes, created, beef, milk, prawns } = stirFry();
+  definitions.remove(beef.id);
   const after = recipes.getById(created.id)!.parts[0]!.ingredients[0]!.alternatives;
-  expect(after.map((alt) => alt.items.map((item) => item.food.id))).toEqual([[prawns.id], [milk.id]]);
-  foods.remove(prawns.id);
+  expect(after.map((alt) => alt.items.map((item) => item.definition.id))).toEqual([[prawns.id], [milk.id]]);
+  definitions.remove(prawns.id);
   expect(count("alternative")).toBe(1);
 });
 
-test("merging a food moves it into others' alternatives, and drops it as the alternative to itself", () => {
-  const { foods, recipes, created, chicken, beef, prawns } = stirFry();
-  foods.merge(beef.id, chicken.id);
+test("merging an ingredient moves it into others' alternatives, and drops it as the alternative to itself", () => {
+  const { definitions, recipes, created, chicken, beef, prawns } = stirFry();
+  definitions.merge(beef.id, chicken.id);
   const after = recipes.getById(created.id)!.parts[0]!.ingredients[0]!.alternatives;
   // "Beef strips" was its own alternative; as chicken thigh for chicken thigh it goes, and from the pair it leaves milk.
-  expect(after.map((alt) => alt.items.map((item) => item.food.name))).toEqual([["Prawns"], ["milk"]]);
-  expect(after[0]!.items[0]!.food.id).toBe(prawns.id);
+  expect(after.map((alt) => alt.items.map((item) => item.definition.name))).toEqual([["Prawns"], ["milk"]]);
+  expect(after[0]!.items[0]!.definition.id).toBe(prawns.id);
 });
 
-test("a plan entry keeps its choice, names a food the plan picks, and says it has something to choose", () => {
+test("a plan entry keeps its choice, names an ingredient the plan picks, and says it has something to choose", () => {
   const { created, beef, milk, chicken } = stirFry();
   const plan = planRepository(db);
   const rowId = created.parts[0]!.ingredients[0]!.id;
   const entry = plan.add(planEntryInputSchema.parse({ date: "2026-11-04", recipeId: created.id, choices: { [rowId]: beef.id } }));
   expect(entry).toMatchObject({ choices: { [rowId]: beef.id }, chosen: ["beef strips"], choosable: true });
-  // The line's own food, or a food the plan does not pick, names nothing.
+  // The line's own definition, or a definition the plan does not pick, names nothing.
   expect(plan.update(entry.id, { choices: { [rowId]: milk.id } })).toMatchObject({ chosen: [] });
   expect(plan.update(entry.id, { choices: { [rowId]: chicken.id } })).toMatchObject({ chosen: [] });
   expect(plan.choicesOf(created.id)).toEqual([{ [rowId]: chicken.id }]);
 });
 
-test("migration 030 brings a line's options across ticked and its substitutes unticked, and drops a food's own", () => {
+test("migration 030 brings a line's options across ticked and its substitutes unticked, and drops an ingredient's own", () => {
   const old = openDatabase(":memory:");
   const files = readdirSync(MIGRATIONS_DIR).filter((file) => /^\d{3}_.*\.sql$/.test(file));
   const upTo = (last: number) =>
@@ -151,17 +159,17 @@ test("migration 030 brings a line's options across ticked and its substitutes un
     { ingredient_id: "i1", note: "pressed", plan_picks: 0 },
   ]);
   const items = old
-    .query("SELECT food_id, quantity FROM alternative_item JOIN alternative ON alternative.id = alternative_id ORDER BY alternative.position")
+    .query("SELECT definition_id, quantity FROM alternative_item JOIN alternative ON alternative.id = alternative_id ORDER BY alternative.position")
     .all();
   expect(items).toEqual([
-    { food_id: "f-beef", quantity: 400 },
-    { food_id: "f-tofu", quantity: null },
+    { definition_id: "f-beef", quantity: 400 },
+    { definition_id: "f-tofu", quantity: null },
   ]);
   for (const gone of ["substitute", "substitute_item", "ingredient_option"])
     expect(old.query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?").get(gone)).toBeNull();
   expect((old.query("PRAGMA table_info(ingredient)").all() as { name: string }[]).map((c) => c.name)).not.toContain("substitutes_off");
   // Item ids are minted in the migration; they are UUID-shaped like every other.
-  const minted = (old.query("SELECT id FROM alternative_item WHERE food_id = 'f-beef'").get() as { id: string }).id;
+  const minted = (old.query("SELECT id FROM alternative_item WHERE definition_id = 'f-beef'").get() as { id: string }).id;
   expect(minted).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   old.close();
 });

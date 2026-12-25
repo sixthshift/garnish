@@ -1,6 +1,6 @@
 import { foldText, matchesSearch, searchTerms } from "../../../lib/search";
+import type { DefinitionLink, NamedDefinition } from "./definitions";
 import { type AnyEntry, type EntryInfo, type FoodEntryOf, isFoodEntry, type Month, parentOf, type Shelf, shelfOf } from "./entry";
-import type { FoodLink, NamedFood } from "./foods";
 
 /** Lower case, accents dropped, runs of space as one: how two names are compared. Pure. */
 export function foldName(value: string): string {
@@ -70,13 +70,13 @@ export function catalogue<Entry extends AnyEntry>(entries: readonly Entry[]) {
    * of the food's names (its name, plural, then aliases) an entry answers to,
    * folded and whole: "beef stock" is not beef.
    */
-  const entryOf = (food: NamedFood, link?: FoodLink): FoodEntryOf<Entry> | null => {
+  const entryOf = (definition: NamedDefinition, link?: DefinitionLink): FoodEntryOf<Entry> | null => {
     if (link) {
       if (link.entry === null) return null;
       const linked = bySlug.get(link.entry);
       if (linked && isFoodEntry(linked)) return linked;
     }
-    for (const name of [food.name, food.pluralName, ...food.aliases]) {
+    for (const name of [definition.name, definition.pluralName, ...definition.aliases]) {
       const slug = name == null ? undefined : byFoodName.get(foldName(name));
       const found = slug === undefined ? undefined : bySlug.get(slug);
       if (found) return isFoodEntry(found) ? found : null;
@@ -132,7 +132,7 @@ export function catalogue<Entry extends AnyEntry>(entries: readonly Entry[]) {
 
     /**
      * Every name an entry and the entries under it go by, folded: what the
-     * household's foods are matched against. Beef's holds Chuck's names too,
+     * household's ingredient definitions are matched against. Beef's holds Chuck's names too,
      * so the Beef page lists every recipe made with any cut of it. Empty for
      * an entry that is not a food.
      */
@@ -148,14 +148,14 @@ export function catalogue<Entry extends AnyEntry>(entries: readonly Entry[]) {
     entryOf,
 
     /**
-     * The household's foods an entry is about, in their order: each whose
+     * The household's ingredient definitions an entry is about, in their order: each whose
      * entry (`entryOf`, the household's links first) is this one or one under
      * it, so the Beef page lists the foods that are Chuck. Pure.
      */
-    foodsOf<F extends NamedFood>(slug: string, foods: readonly F[], links: readonly FoodLink[]): F[] {
-      const linkOf = new Map(links.map((link) => [link.foodId, link]));
-      return foods.filter((food) => {
-        const entry = entryOf(food, linkOf.get(food.id));
+    definitionsOf<F extends NamedDefinition>(slug: string, definitions: readonly F[], links: readonly DefinitionLink[]): F[] {
+      const linkOf = new Map(links.map((link) => [link.definitionId, link]));
+      return definitions.filter((definition) => {
+        const entry = entryOf(definition, linkOf.get(definition.id));
         return entry !== null && (entry.slug === slug || trail(entry.slug).some((above) => above.slug === slug));
       });
     },

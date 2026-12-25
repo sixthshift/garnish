@@ -1,12 +1,12 @@
 # How the shopping list adds up
 
-Why does the list say "6½ cloves garlic" on one line but put the onions on two? The household has one shopping list, and when a recipe asks for something already on it, Garnish adds the amount to the line that's there, as long as the food is the same and the units convert. Each line remembers every dish that asked for it.
+Why does the list say "6½ cloves garlic" on one line but put the onions on two? The household has one shopping list, and when a recipe asks for something already on it, Garnish adds the amount to the line that's there, as long as the ingredient is the same and the units convert. Each line remembers every dish that asked for it.
 
 ## Two recipes on one list
 
-A beef ragù written for 4 is added from its page at 6 servings, then a French onion soup written for 4 is added at 4. Both want onions, garlic, beef stock and olive oil. The amounts below are worked out by hand for a fresh database with Garnish's starter foods, units, aisles and pack sizes; no test runs this pair.
+A beef ragù written for 4 is added from its page at 6 servings, then a French onion soup written for 4 is added at 4. Both want onions, garlic, beef stock and olive oil. The amounts below are worked out by hand for a fresh database with Garnish's starter ingredients, units, aisles and pack sizes; no test runs this pair.
 
-The recipe page's **Add to shopping list** sheet lists every row at the servings the page shows, each ticked, so the cook can untick what's already in the cupboard. A food the list will leave out is marked "in the house". At 6 servings the ragù sends 3 onions, 4½ cloves of garlic, 750 g beef mince, 3 cans of tomatoes, 3 tbsp olive oil, 450 ml beef stock, and salt and pepper. The list is empty, so all seven become new lines and the toast says "7 items added".
+The recipe page's **Add to shopping list** sheet lists every row at the servings the page shows, each ticked, so the cook can untick what's already in the cupboard. An ingredient the list will leave out is marked "in the house". At 6 servings the ragù sends 3 onions, 4½ cloves of garlic, 750 g beef mince, 3 cans of tomatoes, 3 tbsp olive oil, 450 ml beef stock, and salt and pepper. The list is empty, so all seven become new lines and the toast says "7 items added".
 
 The soup then sends 50 g butter, 1 kg onions, 2 cloves of garlic, 1 l beef stock, 1 tbsp olive oil and half a baguette. The toast says "6 items added": three lines topped up and three new. It counts lines touched, not rows sent. The list is now:
 
@@ -28,18 +28,18 @@ Check the cupboard
   2 left off, because you have them     (olive oil, salt and pepper)
 ```
 
-Each food is one line: its name and what to take off the shelf. Pressing the amount shows who asked and for how much, "Beef ragù 4½ cloves" and "French onion soup 2 cloves" behind the garlic, and the way to take the food off the list.
+Each ingredient is one line: its name and what to take off the shelf. Pressing the amount shows who asked and for how much, "Beef ragù 4½ cloves" and "French onion soup 2 cloves" behind the garlic, and the way to take the food off the list.
 
 ## Why do the onions say "3 + 1 kg"?
 
-Because Garnish stores them as two lines it can't add up, and shows one food once. An addition joins a stored line only when all of these hold:
+Because Garnish stores them as two lines it can't add up, and shows one ingredient once. An addition joins a stored line only when all of these hold:
 
-- It names a food. Text, whether typed into the box or a recipe row Garnish couldn't match to a food, always becomes a line of its own and is never compared with other text.
+- It names an ingredient. Text, whether typed into the box or a recipe row Garnish couldn't match to an ingredient, always becomes a line of its own and is never compared with other text.
 - It has an amount. "Salt and pepper" has none, so there's nothing to add up.
-- The line already there is the same food and isn't ticked.
-- The two units are the same, or one converts to the other through the food's own conversions or a unit's standard link. The starter units link kilograms to grams, litres to millilitres, and teaspoons, tablespoons and cups to millilitres.
+- The line already there is the same ingredient and isn't ticked.
+- The two units are the same, or one converts to the other through the ingredient's own conversions or a unit's standard link. The starter units link kilograms to grams, litres to millilitres, and teaspoons, tablespoons and cups to millilitres.
 
-"3 onions" is a count and "1 kg onions" is a weight. Nothing converts one to the other, so they stay two stored lines. The page gathers them under one name, and one tick ticks both. Cups of flour and grams of flour join only once the food has a conversion in **Settings › Foods**.
+"3 onions" is a count and "1 kg onions" is a weight. Nothing converts one to the other, so they stay two stored lines. The page gathers them under one name, and one tick ticks both. Cups of flour and grams of flour join only once the ingredient has a conversion in **Settings › Ingredients**.
 
 The garlic joined because both recipes counted cloves. The stock joined across units: 1 l converts to 1000 ml and lands in the existing line's unit, so the line holds 1450 ml. Each dish keeps its own share in its own words, "450 ml" and "1 l". When two new lines meet in the same batch, the metric unit wins.
 
@@ -51,9 +51,9 @@ A fixed amount, one marked not to scale with servings, still adds up like any ot
 
 The list stores the exact amount the recipes need and rounds only what it shows ([Each fact has one home](../design/principles.md)). What it shows is what you'd pick up.
 
-A food can have sizes, its **Sold in** field in Settings › Foods. Garnish picks the packs that leave least over, then the fewest. Stock comes in 500 ml and 1 l. For 1450 ml, one of each leaves 50 ml over in two packs, and three 500 ml cartons leave the same 50 ml in three. A size can also have a name: ten cloves of garlic are called a head, so 6½ cloves is "1 head" and 24 is "3 heads". Garnish starts with names for about 25 foods, and they are rough on purpose. A head has about ten cloves and a bunch of thyme about 25 sprigs, which is near enough to know how many to take.
+An ingredient can have sizes, its **Sold in** field in Settings › Ingredients. Garnish picks the packs that leave least over, then the fewest. Stock comes in 500 ml and 1 l. For 1450 ml, one of each leaves 50 ml over in two packs, and three 500 ml cartons leave the same 50 ml in three. A size can also have a name: ten cloves of garlic are called a head, so 6½ cloves is "1 head" and 24 is "3 heads". Garnish starts with names for about 25 ingredients, and they are rough on purpose. A head has about ten cloves and a bunch of thyme about 25 sprigs, which is near enough to know how many to take.
 
-A food with no size its amount can reach is rounded up: 93 g of parmesan reads "100 g", 0.88 kg of chicken wings "900 g", and half a baguette "1". Six cups of rice still reads "6 cups", because nothing says what a cup of rice weighs until the food has a conversion.
+An ingredient with no size its amount can reach is rounded up: 93 g of parmesan reads "100 g", 0.88 kg of chicken wings "900 g", and half a baguette "1". Six cups of rice still reads "6 cups", because nothing says what a cup of rice weighs until the ingredient has a conversion.
 
 Because the line keeps the exact need, rounding never affects what merges, and the amounts behind a line are the recipes' own.
 
@@ -62,42 +62,42 @@ Because the line keeps the exact need, rounding never affects what merges, and t
 Three ways to read the same list, each in cards.
 
 - **Aisle** is for walking the shop: what to pick up next.
-- **Meal** is what each dinner still needs, with that dinner's own share. A food two dinners share is under both, and ticking it in one ticks it in both.
-- **Day** is what's needed soon. Each food is once, under the first day it's needed, with all of it. Garlic wanted tonight and on Saturday is under Today.
+- **Meal** is what each dinner still needs, with that dinner's own share. An ingredient two dinners share is under both, and ticking it in one ticks it in both.
+- **Day** is what's needed soon. Each ingredient is once, under the first day it's needed, with all of it. Garlic wanted tonight and on Saturday is under Today.
 
 ### Can a dinner come off the list?
 
-Yes, from its card in Meal: **Take this meal off the list**. Its share comes off every line, and a food only it wanted goes. What's already in the trolley stays, since it's bought. The dinner is then named at the end of Meal, to press if it should go back on, until you leave the page. The plan isn't changed.
+Yes, from its card in Meal: **Take this meal off the list**. Its share comes off every line, and an ingredient only it wanted goes. What's already in the trolley stays, since it's bought. The dinner is then named at the end of Meal, to press if it should go back on, until you leave the page. The plan isn't changed.
 
 When a dinner's day has passed and something of its is still to buy, the page offers to take all such dinners off. It asks rather than doing it, because a dinner that has passed may only have moved.
 
 ## Why aren't olive oil and salt on the list?
 
-Because Garnish assumes they're in the house. A jar of cumin covers months of recipes, and a list that names it every time a recipe uses it stops being read. So a food can be given a **check-in**: how long after it was last got the list goes on assuming it's there.
+Because Garnish assumes they're in the house. A jar of cumin covers months of recipes, and a list that names it every time a recipe uses it stops being read. So an ingredient can be given a **check-in**: how long after it was last got the list goes on assuming it's there.
 
-A check-in is set on the food, in **Settings › Foods**: 2 weeks, 1 month, 3 months, 6 months or Never. A food with none is listed every time, which is right for fresh food. Garnish starts with a dozen staples set to Never, among them salt, pepper, olive oil, sugar and water ([the full list](../reference/plan-and-shop.md#shopping-list)), and gives a length to the foods where one jar plainly covers many recipes: 6 months for spices, 3 for sauces. The rest have none, including those that could go either way, such as butter, rice and flour. Change any of them in Settings › Foods.
+A check-in is set on the ingredient, in **Settings › Ingredients**: 2 weeks, 1 month, 3 months, 6 months or Never. An ingredient with none is listed every time, which is right for fresh ingredient. Garnish starts with a dozen staples set to Never, among them salt, pepper, olive oil, sugar and water ([the full list](../reference/plan-and-shop.md#shopping-list)), and gives a length to the ingredients where one jar plainly covers many recipes: 6 months for spices, 3 for sauces. The rest have none, including those that could go either way, such as butter, rice and flour. Change any of them in Settings › Ingredients.
 
-The clock starts when the food is got. Ticking its line off the list is getting it, whether that was in the shop or at home because it was in the cupboard already. Settings › Foods also has **I have this now**, for a cupboard that was full before Garnish knew any dates. The food's row there says where it stands: "check in after 6 months · next 14 June".
+The clock starts when the ingredient is got. Ticking its line off the list is getting it, whether that was in the shop or at home because it was in the cupboard already. Settings › Ingredients also has **I have this now**, for a cupboard that was full before Garnish knew any dates. The ingredient's row there says where it stands: "check in after 6 months · next 14 June".
 
-Until that date, a recipe that needs the food still sends it to the list, and the list leaves it out. It's counted in the last line of **Check the cupboard**, "2 left off, because you have them", which opens to name them.
+Until that date, a recipe that needs the ingredient still sends it to the list, and the list leaves it out. It's counted in the last line of **Check the cupboard**, "2 left off, because you have them", which opens to name them.
 
-From that date, or while a food has a length and no date yet, a recipe that needs it puts it in **Check the cupboard**, with when it was last bought. That's the check-in: a look before the shop, not a line among the shopping. **I'm out** makes it a line to buy, in its aisle. **I have all of these** says the rest are there, which starts their clocks again and leaves them off. Nothing notifies.
+From that date, or while an ingredient has a length and no date yet, a recipe that needs it puts it in **Check the cupboard**, with when it was last bought. That's the check-in: a look before the shop, not a line among the shopping. **I'm out** makes it a line to buy, in its aisle. **I have all of these** says the rest are there, which starts their clocks again and leaves them off. Nothing notifies.
 
-Garnish knows a date and never an amount, so it can't see that the jar is nearly empty. **I'm out** is beside the foods that were left off too, and brings one back with its amount and the dishes it was for. A food that runs out with no recipe asking for it is typed into the box like anything else.
+Garnish knows a date and never an amount, so it can't see that the jar is nearly empty. **I'm out** is beside the ingredients that were left off too, and brings one back with its amount and the dishes it was for. An ingredient that runs out with no recipe asking for it is typed into the box like anything else.
 
-An assumed food joins lines the way an ordinary one doesn't. If an unticked line of the food is on the list, it joins that. Otherwise it joins the food's ticked line, assumed or in the trolley, and if there is neither it starts a new assumed line. That's why the soup's tablespoon of olive oil joined the ragù's assumed one.
+An assumed ingredient joins lines the way an ordinary one doesn't. If an unticked line of the ingredient is on the list, it joins that. Otherwise it joins the ingredient's ticked line, assumed or in the trolley, and if there is neither it starts a new assumed line. That's why the soup's tablespoon of olive oil joined the ragù's assumed one.
 
 **Clear the trolley** removes the assumed lines along with everything ticked, and counts only what was in the trolley. The next recipe that uses olive oil leaves it off again.
 
 ### What if a line was ticked by mistake?
 
-Untick it. The food's date goes back to what it was before the tick, so a slip of the thumb doesn't hide the food for six months.
+Untick it. The ingredient's date goes back to what it was before the tick, so a slip of the thumb doesn't hide the ingredient for six months.
 
 ## In what order is the list?
 
-By the food's aisle, in the aisles' order. The starter set has twelve, in the order an Australian supermarket is walked: Fruit & veg, Bakery, Deli, Butcher, Seafood, Dairy & eggs, Pantry, Baking, Spices, International, Drinks, Freezer. Empty aisles are skipped. Lines with no aisle go last under **Other**, which includes every typed line, since typed text has no food. Within an aisle, lines keep the order they were added. Nothing reorders lines by hand.
+By the ingredient's aisle, in the aisles' order. The starter set has twelve, in the order an Australian supermarket is walked: Fruit & veg, Bakery, Deli, Butcher, Seafood, Dairy & eggs, Pantry, Baking, Spices, International, Drinks, Freezer. Empty aisles are skipped. Lines with no aisle go last under **Other**, which includes every typed line, since typed text has no ingredient. Within an aisle, lines keep the order they were added. Nothing reorders lines by hand.
 
-**Settings › Aisles** reorders and renames aisles, and Settings › Foods moves a food to another aisle. The list reads the aisle through the food each time it's drawn, so a change shows on the existing list at once.
+**Settings › Aisles** reorders and renames aisles, and Settings › Ingredients moves an ingredient to another aisle. The list reads the aisle through the ingredient each time it's drawn, so a change shows on the existing list at once.
 
 ## Who asked for each line?
 
@@ -105,7 +105,7 @@ Press a line's amount. Each dish there is a copy of the recipe's name, with the 
 
 ## What happens when a whole week goes on the list?
 
-**Add this week to the shopping list** is on the Plan page and on an empty shopping list. Plan the week does the same when **Add the week to the shopping list** is ticked. For each recipe on the week's plan, Garnish uses the food the entry chose, scales the recipe to the entry's servings, and swaps a sub-recipe row for the child recipe's own ingredients ([how scaling and sub-recipes work](scaling.md)). The result is merged exactly as above. A text entry such as "Dinner at Mum's" or "Leftovers" adds nothing.
+**Add this week to the shopping list** is on the Plan page and on an empty shopping list. Plan the week does the same when **Add the week to the shopping list** is ticked. For each recipe on the week's plan, Garnish uses the ingredient the entry chose, scales the recipe to the entry's servings, and swaps a sub-recipe row for the child recipe's own ingredients ([how scaling and sub-recipes work](scaling.md)). The result is merged exactly as above. A text entry such as "Dinner at Mum's" or "Leftovers" adds nothing.
 
 Each meal goes on the list once. Garnish stamps a planned entry when its ingredients go on the list and skips it next time. The stamp is on the plan entry, not the list, because the list forgets a meal once its ticked lines are cleared. Pressed again for the same week, the button says "Nothing added: this week's meals were added before" and offers **Add again**, which adds every meal once more. A meal planned since the last press is added on its own, and the toast says how many meals were already on the list.
 
@@ -147,14 +147,14 @@ They're dropped, with a notice, because they name lines the restore replaced. [H
 
 | You see | Why |
 |---|---|
-| A food says "3 + 1 kg" | The amounts don't convert (a count and a weight, or cups and grams without a food conversion). One tick ticks both. |
-| A food is in the trolley and on the list | More was asked for after it was ticked. |
-| A food under **Other** | The food has no aisle (set one in Settings › Foods), the line was typed, or the recipe row matched no food. |
-| An amount in cups, or no pack size | The food has no size its amount can reach. Set one in **Sold in**, in Settings › Foods, and give it a name to be told that instead. |
+| An ingredient says "3 + 1 kg" | The amounts don't convert (a count and a weight, or cups and grams without an ingredient conversion). One tick ticks both. |
+| An ingredient is in the trolley and on the list | More was asked for after it was ticked. |
+| An ingredient under **Other** | The ingredient has no aisle (set one in Settings › Ingredients), the line was typed, or the recipe row matched no ingredient. |
+| An amount in cups, or no pack size | The ingredient has no size its amount can reach. Set one in **Sold in**, in Settings › Ingredients, and give it a name to be told that instead. |
 | Everything doubled | The same recipe was added twice from its page. Only a planned week is added once per meal. |
-| A food a recipe needs isn't on the list | It has a check-in. Look in **Check the cupboard**, and in the line there that says how many were left off, and press **I'm out** to buy it. |
+| An ingredient a recipe needs isn't on the list | It has a check-in. Look in **Check the cupboard**, and in the line there that says how many were left off, and press **I'm out** to buy it. |
 | A spice is back in Check the cupboard | Its check-in came round. It says when it was last bought. |
-| The foods left off disappeared | Clear the trolley removes them too. The next recipe that needs them leaves them off again. |
+| The ingredients left off disappeared | Clear the trolley removes them too. The next recipe that needs them leaves them off again. |
 | A dish under a line isn't a link | Its recipe has been deleted. The copied name stays. |
 
 An assistant connected over [MCP](mcp.md) can read, add to, tick and remove from the same list. Its additions go through the same merge. When it adds one recipe, it never swaps a sub-recipe row for the child's ingredients. When it adds a planned week, it does.

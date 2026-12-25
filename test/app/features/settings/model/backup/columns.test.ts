@@ -14,7 +14,7 @@ import {
   backupAisleSchema,
   backupAlternativeSchema,
   backupConversionSchema,
-  backupFoodSchema,
+  backupDefinitionSchema,
   backupIngredientSchema,
   backupNoteSchema,
   backupPackSchema,
@@ -48,10 +48,10 @@ const HELD: Record<string, Placement> = {
   aisle: { schema: backupAisleSchema },
   unit: { schema: backupUnitSchema },
   tag: { schema: backupTagSchema },
-  food: { schema: backupFoodSchema },
-  food_conversion: { schema: backupConversionSchema, carried: { food_id: NESTED } },
-  food_pack: { schema: backupPackSchema, carried: { food_id: NESTED } },
-  food_library: { schema: null, carried: { food_id: NESTED, entry: "foods[].library.entry" } },
+  ingredient_definition: { schema: backupDefinitionSchema },
+  definition_conversion: { schema: backupConversionSchema, carried: { definition_id: NESTED } },
+  definition_pack: { schema: backupPackSchema, carried: { definition_id: NESTED } },
+  definition_library: { schema: null, carried: { definition_id: NESTED, entry: "definitions[].library.entry" } },
   recipe: {
     schema: backupRecipeSchema,
     carried: {
@@ -154,7 +154,7 @@ test("every column of every table a backup holds is in the format, carried, or l
 test("a column a migration adds and the format does not name fails", () => {
   const columns = migratedColumns();
   columns.set("recipe", [...columns.get("recipe")!, "spiciness"]);
-  columns.set("pantry_item", ["id", "food_id"]);
+  columns.set("pantry_item", ["id", "definition_id"]);
   expect(unplaced(columns)).toEqual([
     "recipe.spiciness: not in the backup format, nor carried another way, nor left out on purpose",
     "pantry_item: a table in neither the backup nor the list of what it leaves out",

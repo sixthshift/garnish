@@ -1,6 +1,6 @@
-// A quantity through a food's own conversions and a unit's standard link, one hop of each.
+// A quantity through a definition's own conversions and a unit's standard link, one hop of each.
 
-import type { Food, Unit } from "./reference";
+import type { IngredientDefinition, Unit } from "./reference";
 
 interface Edge {
   to: string;
@@ -8,9 +8,9 @@ interface Edge {
   factor: number;
 }
 
-/** The known unit-id edges for this pair: the food's conversions, plus `unit`'s
+/** The known unit-id edges for this pair: the definition's conversions, plus `unit`'s
  * and `toUnit`'s own `standard_*` link, each added both ways. */
-function buildGraph(food: Pick<Food, "conversions">, unit: Unit, toUnit: Unit): Map<string, Edge[]> {
+function buildGraph(definition: Pick<IngredientDefinition, "conversions">, unit: Unit, toUnit: Unit): Map<string, Edge[]> {
   const graph = new Map<string, Edge[]>();
 
   function add(from: string, to: string, factor: number) {
@@ -20,7 +20,7 @@ function buildGraph(food: Pick<Food, "conversions">, unit: Unit, toUnit: Unit): 
     else edges.push({ to, factor });
   }
 
-  for (const conversion of food.conversions) {
+  for (const conversion of definition.conversions) {
     add(conversion.unitId, conversion.toUnitId, conversion.toQuantity / conversion.quantity);
     add(conversion.toUnitId, conversion.unitId, conversion.quantity / conversion.toQuantity);
   }
@@ -53,12 +53,12 @@ function pathFactor(graph: Map<string, Edge[]>, from: string, to: string): numbe
 }
 
 /**
- * `quantity` of `unit` expressed in `toUnit`, for `food`: the food's own
+ * `quantity` of `unit` expressed in `toUnit`, for `definition`: the definition's own
  * conversions first (direct or reverse), then unit-to-unit `standard_*`
- * links, chaining one hop of each so e.g. a food conversion to grams and a
+ * links, chaining one hop of each so e.g. a definition conversion to grams and a
  * unit's own gram-to-kilogram link compose. Null when no path connects them.
  */
-export function convert(quantity: number, unit: Unit, food: Pick<Food, "conversions">, toUnit: Unit): number | null {
-  const factor = pathFactor(buildGraph(food, unit, toUnit), unit.id, toUnit.id);
+export function convert(quantity: number, unit: Unit, definition: Pick<IngredientDefinition, "conversions">, toUnit: Unit): number | null {
+  const factor = pathFactor(buildGraph(definition, unit, toUnit), unit.id, toUnit.id);
   return factor === null ? null : quantity * factor;
 }

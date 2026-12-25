@@ -14,7 +14,7 @@ async function seed() {
   return callServerFn(createRecipe, {
     name: "Ragu",
     recipeServings: 4,
-    parts: [{ name: "", ingredients: [{ quantity: 1000, food: { id: crypto.randomUUID(), name: "beef" } }], steps: [{ text: "Slow cook 2 hrs." }] }],
+    parts: [{ name: "", ingredients: [{ quantity: 1000, definition: { id: crypto.randomUUID(), name: "beef" } }], steps: [{ text: "Slow cook 2 hrs." }] }],
   } as RecipeInput);
 }
 
@@ -80,7 +80,7 @@ test("finishCooking writes what was kept, leaves what was tonight's, and ends th
   });
   const withSwap = await callServerFn(adjustCooking, {
     recipeId: recipe.id,
-    adjustment: { kind: "swap", ingredientId: beef.id, food: "lamb shoulder", quantity: null, unit: null, summary: "Beef → lamb" },
+    adjustment: { kind: "swap", ingredientId: beef.id, definition: "lamb shoulder", quantity: null, unit: null, summary: "Beef → lamb" },
   });
   const [longer, swap] = [session.adjustments[0]!, withSwap.adjustments.find((a) => a.kind === "swap")!];
 
@@ -93,8 +93,8 @@ test("finishCooking writes what was kept, leaves what was tonight's, and ends th
   });
   expect(stored.parts[0]!.steps[0]!.text).toBe("Slow cook 3 hrs.");
   const line = stored.parts[0]!.ingredients[0]!;
-  expect(line.food!.name).toBe("beef");
-  expect(line.alternatives.map((alt) => alt.items[0]!.food.name)).toEqual(["lamb shoulder"]);
+  expect(line.definition!.name).toBe("beef");
+  expect(line.alternatives.map((alt) => alt.items[0]!.definition.name)).toEqual(["lamb shoulder"]);
   expect(await callServerFn(getCooking, { recipeId: recipe.id })).toBeNull();
 });
 

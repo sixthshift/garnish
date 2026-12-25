@@ -1,17 +1,17 @@
 import { createRoute } from "@tanstack/react-router";
 import { restoreGeneration } from "../../../api/rpc/backup";
-import { listFoodPacks } from "../../../api/rpc/foods";
+import { listDefinitionPacks } from "../../../api/rpc/ingredientDefinitions";
 import { listShoppingItems } from "../../../api/rpc/shopping";
 import { listUnits } from "../../../api/rpc/units";
 import { lazyPage } from "../../../lib/lazyPage";
 import { Route as rootRoute } from "../../../routes/root";
-import type { FoodPack, Unit } from "../../recipes/reference";
+import type { DefinitionPack, Unit } from "../../recipes/reference";
 import type { ShoppingItem } from "../shopping";
 
 export type ShoppingListData = {
   items: ShoppingItem[];
-  /** Every food's sizes, which the aisle view rounds a line up to. */
-  packs: FoodPack[];
+  /** Every definition's sizes, which the aisle view rounds a line up to. */
+  packs: DefinitionPack[];
   /** Every unit: the sizes' units. */
   units: Unit[];
   /** The restore generation the list was read under, or null when it could not be read (offline). */
@@ -24,7 +24,7 @@ export const shoppingRoute = createRoute({
   loader: async (): Promise<ShoppingListData> => {
     const [items, packs, units, generation] = await Promise.all([
       listShoppingItems(),
-      listFoodPacks(),
+      listDefinitionPacks(),
       listUnits({ data: {} }),
       restoreGeneration().then(
         (read) => read.generation,

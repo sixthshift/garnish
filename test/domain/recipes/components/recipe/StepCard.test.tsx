@@ -12,7 +12,7 @@ import { withAdjustments } from "../../../../../src/domain/recipes/cooking";
 import { printStep } from "../../../../../src/domain/recipes/form";
 import type { Ingredient, Recipe, Step } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
-import type { Food } from "../../../../../src/domain/recipes/reference";
+import type { IngredientDefinition } from "../../../../../src/domain/recipes/reference";
 import type { StorageLike } from "../../../../../src/lib/storage";
 import { setIngredientTicked, setStepTicked } from "../../../../../src/lib/ticks";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
@@ -24,7 +24,7 @@ const STEP_ID = "33333333-3333-4333-8333-333333333333";
 let seq = 0;
 const uuid = () => `55555555-5555-4555-8555-${String(seq++).padStart(12, "0")}`;
 
-const food = (name: string, pluralName: string | null = null): Food => ({
+const definition = (name: string, pluralName: string | null = null): IngredientDefinition => ({
   id: uuid(),
   name,
   pluralName,
@@ -37,12 +37,12 @@ const food = (name: string, pluralName: string | null = null): Food => ({
   conversions: [],
 });
 
-const ingredient = (quantity: number | null, f: Food): Ingredient => ({
+const ingredient = (quantity: number | null, f: IngredientDefinition): Ingredient => ({
   id: uuid(),
   quantity,
   quantityMax: null,
   unit: null,
-  food: f,
+  definition: f,
   note: "",
   originalText: "",
   fixed: false,
@@ -69,8 +69,8 @@ afterEach(() => {
 });
 
 describe("linkedIngredients", () => {
-  const eggs = ingredient(2, food("egg", "eggs"));
-  const flour = ingredient(200, food("flour"));
+  const eggs = ingredient(2, definition("egg", "eggs"));
+  const flour = ingredient(200, definition("flour"));
 
   test("resolves the ids in link order, not list order", () => {
     expect(linkedIngredients(step("Mix", [flour.id, eggs.id]), [eggs, flour]).map((row) => row.id)).toEqual([flour.id, eggs.id]);
@@ -93,8 +93,8 @@ describe("stepDurations", () => {
 });
 
 describe("StepCard", () => {
-  const eggs = ingredient(2, food("egg", "eggs"));
-  const flour = ingredient(200, food("flour"));
+  const eggs = ingredient(2, definition("egg", "eggs"));
+  const flour = ingredient(200, definition("flour"));
   const part = [eggs, flour];
 
   test("a card with two linked ingredients renders them as rows, above the text at every width", () => {

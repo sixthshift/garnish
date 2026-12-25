@@ -111,7 +111,7 @@ export function AislesTab({ aisles }: { aisles: readonly Aisle[] }) {
           onCancel={() => !busy && setDeleting(null)}
           onConfirm={() => void confirmDelete()}
         >
-          Foods in this aisle keep their place on the shopping list with no aisle.
+          Ingredients in this aisle keep their place on the shopping list with no aisle.
         </ConfirmDialog>
       )}
     </div>

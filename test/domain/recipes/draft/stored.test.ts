@@ -101,6 +101,16 @@ describe("putDraft / getDraft", () => {
     expect(stored?.draft.parts).toHaveLength(1);
   });
 
+  test("a draft written when a definition was called a food keeps what each line is of, and the words of the page", () => {
+    const storage = memoryStorage();
+    const butter = { id: "22222222-2222-4222-8222-222222222222", name: "butter" };
+    const old = { ...draft({ description: 'Says "food": here.' }), parts: [{ name: "", ingredients: [{ quantity: 2, food: butter }], steps: [] }] };
+    putDraft(storage, recipeId, old, false);
+    const stored = getDraft(storage, recipeId)?.draft;
+    expect(stored?.parts[0]?.ingredients[0]?.definition).toMatchObject(butter);
+    expect(stored?.description).toBe('Says "food": here.');
+  });
+
   test("the stamps are not part of the document that comes back", () => {
     const storage = memoryStorage();
     putDraft(storage, null, draft(), false, "2026-09-11T05:04:00.000Z");

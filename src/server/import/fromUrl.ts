@@ -23,7 +23,7 @@ export type UrlImport =
  * Read the page at `url` and save the recipe on it. A recipe already here
  * from the same address is left alone and named. A page with no recipe data
  * is not saved — its title and picture are no recipe — and says so, so the
- * caller can write the recipe from what it read itself. With a model a food is
+ * caller can write the recipe from what it read itself. With a model a definition is
  * only matched here and never made, since the rules' misreading of a line would
  * leave the household one it does not have. Throws the
  * importer's `ImportError` when the page cannot be got.
@@ -47,8 +47,8 @@ export async function importFromUrl(url: string, deps: { importer: Importer; mod
     throw new ImportError("failed", "The page's recipe has no ingredients or steps.");
   // Nothing is guessed: every layer and the tags are the model's to set, or with none the household's.
   const scraped = { ...found.recipe, facets: noFacets(), tags: [] };
-  const newFoods = deps.modelAvailable ? "none" : "plain";
-  const saved = saveRead({ scraped, sourceUrl: found.url, rows: read.rows, ownTags: false, newFoods }, vocabulary);
+  const newDefinitions = deps.modelAvailable ? "none" : "plain";
+  const saved = saveRead({ scraped, sourceUrl: found.url, rows: read.rows, ownTags: false, newDefinitions }, vocabulary);
   const imageKept = await keepImage(saved.recipe.id, found.recipe.image);
   return { status: "imported", ...saved, readBy: found.from, toRead: deps.modelAvailable ? found : null, imageKept };
 }

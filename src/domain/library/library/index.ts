@@ -6,6 +6,7 @@ import type { Entry } from "./entry";
 export { type Catalogue, catalogue, foldName } from "./catalogue";
 export { libraryProblems } from "./check";
 export { type Chapter, CONTENTS, type ContentsItem, type ContentsKind, chapterGroups, chapterOf, contentsProblems } from "./contents";
+export type { DefinitionLink, NamedDefinition } from "./definitions";
 export type {
   AnyEntry,
   CalendarEntry,
@@ -26,7 +27,6 @@ export type {
   TermEntry,
 } from "./entry";
 export { isFoodEntry, SHELF_LABEL, SHELVES, sectionsOf, shelfOf } from "./entry";
-export type { FoodLink, NamedFood } from "./foods";
 export {
   type ChapterStats,
   chapterStats,

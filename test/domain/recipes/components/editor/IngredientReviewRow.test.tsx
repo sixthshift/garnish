@@ -4,7 +4,7 @@
 // buttons — the same split `BulkAddFields` is tested with.
 //
 // The Check the task asks for is here: a mixed paste (one fully matched line,
-// one unknown food, one text-only line) renders the three states, and
+// one unknown definition, one text-only line) renders the three states, and
 // declining "create" leaves the row text-only with nothing to create.
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
@@ -17,7 +17,7 @@ import {
   NO_UNIT,
   withoutUnit,
 } from "../../../../../src/domain/recipes/components/editor/IngredientReviewFields";
-import { foodSearchWords, IngredientReviewRow, suggestFoods } from "../../../../../src/domain/recipes/components/editor/IngredientReviewRow";
+import { definitionSearchWords, IngredientReviewRow, suggestDefinitions } from "../../../../../src/domain/recipes/components/editor/IngredientReviewRow";
 import { amountChip, chipText } from "../../../../../src/domain/recipes/components/editor/reviewChips";
 import { type IngredientReview, isTextOnly, reviewedIngredient } from "../../../../../src/domain/recipes/draft";
 import { pendingCreations, reviewRows, rowCommit, rowStatus } from "../../../../../src/domain/recipes/ingredient";
@@ -57,13 +57,13 @@ const flour = {
   image: null,
   conversions: [],
 };
-const foods = [flour];
+const definitions = [flour];
 
-/** A mixed paste: a matched line, an unknown food, and a line with nothing left to resolve. */
+/** A mixed paste: a matched line, an unknown definition, and a line with nothing left to resolve. */
 const PASTE = ["200 g flour, sifted", "100 g almond meal", "1 cup"];
 
 function paste(): IngredientReview[] {
-  return reviewRows(PASTE, { units, foods });
+  return reviewRows(PASTE, { units, definitions });
 }
 
 /** The first element in `node` whose `children` prop is exactly `text`, without rendering it. */
@@ -113,17 +113,17 @@ function fields(row: IngredientReview, onChange: (next: IngredientReview) => voi
     row,
     label: "Line 1",
     unitOptions: [],
-    foodOptions: [],
+    definitionOptions: [],
     unitQuery: row.unitText,
-    foodQuery: row.foodText,
+    definitionQuery: row.definitionText,
     onUnitQuery: () => {},
-    onFoodQuery: () => {},
-    onFoodFocus: () => {},
-    onFoodBlur: () => {},
+    onDefinitionQuery: () => {},
+    onDefinitionFocus: () => {},
+    onDefinitionBlur: () => {},
     onPickUnit: (option) => {
       if (option.value === NO_UNIT.value) onChange(withoutUnit(row));
     },
-    onPickFood: () => {},
+    onPickDefinition: () => {},
     onLeaveAsText: () => onChange(asText(row)),
     onChange,
   };
@@ -131,7 +131,7 @@ function fields(row: IngredientReview, onChange: (next: IngredientReview) => voi
 
 describe("amountChip / chipText", () => {
   test("the amount chip prints the quantity, with a leading = when it is fixed", () => {
-    const rows = reviewRows(["2 cups flour", "=1 cup flour", "flour"], { units, foods });
+    const rows = reviewRows(["2 cups flour", "=1 cup flour", "flour"], { units, definitions });
     expect(rows.map(amountChip)).toEqual(["2", "=1", ""]);
   });
 
@@ -152,7 +152,7 @@ describe("a mixed paste in the review list", () => {
         keyOf: (row: IngredientReview) => row.key,
         confirm: () => {},
         renderRow: (row: IngredientReview, index: number) => (
-          <IngredientReviewRow row={row} label={`Line ${index + 1}`} unitMatches={() => units} searchFoods={async () => []} onChange={() => {}} />
+          <IngredientReviewRow row={row} label={`Line ${index + 1}`} unitMatches={() => units} searchDefinitions={async () => []} onChange={() => {}} />
         ),
       }}
       onRowsChange={() => {}}
@@ -168,20 +168,20 @@ describe("a mixed paste in the review list", () => {
     expect(html.match(/data-status="text"/g)).toHaveLength(1);
   });
 
-  test("the matched line shows its unit and food as chips and asks nothing", () => {
+  test("the matched line shows its unit and ingredient as chips and asks nothing", () => {
     const matched = html.slice(html.indexOf('data-status="matched"'), html.indexOf('data-status="review"'));
     expect(matched).toContain(">gram<");
     expect(matched).toContain(">flour<");
     expect(matched).toContain(">sifted<");
     expect(matched).not.toContain("isn’t one of your");
     // A matched row still has its pickers, holding what was matched, to correct a wrong match.
-    expect(matched).toMatch(/aria-label="Line 1 food"[^>]*value="flour"|value="flour"[^>]*aria-label="Line 1 food"/);
+    expect(matched).toMatch(/aria-label="Line 1 ingredient"[^>]*value="flour"|value="flour"[^>]*aria-label="Line 1 ingredient"/);
   });
 
-  test("the unknown food is flagged under a picker holding the page's word", () => {
-    expect(html).toContain("“almond meal” isn’t one of your foods");
-    expect(html).toMatch(/aria-label="Line 2 food"[^>]*value="almond meal"|value="almond meal"[^>]*aria-label="Line 2 food"/);
-    // Nothing is chosen yet, so the food chip reads as the text-only fallback.
+  test("the unknown ingredient is flagged under a picker holding the page's word", () => {
+    expect(html).toContain("“almond meal” isn’t one of your ingredients");
+    expect(html).toMatch(/aria-label="Line 2 ingredient"[^>]*value="almond meal"|value="almond meal"[^>]*aria-label="Line 2 ingredient"/);
+    // Nothing is chosen yet, so the definition chip reads as the text-only fallback.
     expect(html).toContain(">text only<");
   });
 
@@ -191,48 +191,48 @@ describe("a mixed paste in the review list", () => {
   });
 });
 
-describe("deciding an unknown food", () => {
+describe("deciding an unknown ingredient", () => {
   test("Create marks the row for creation and keeps the amount", () => {
     const row = paste()[1]!;
     let next: IngredientReview | null = null;
     const tree = IngredientReviewFields(fields(row, (updated) => (next = updated)));
     // Enter on the typed name, nothing of that name in the list: Create.
-    withLabel(tree, "Line 1 food").props.onSubmit("almond meal");
+    withLabel(tree, "Line 1 ingredient").props.onSubmit("almond meal");
     const decided = next as unknown as IngredientReview;
-    expect(decided.food).toEqual({ kind: "create", name: "almond meal" });
-    expect(pendingCreations([decided])).toEqual({ foods: ["almond meal"], units: [] });
+    expect(decided.definition).toEqual({ kind: "create", name: "almond meal" });
+    expect(pendingCreations([decided])).toEqual({ definitions: ["almond meal"], units: [] });
     expect(isTextOnly(reviewedIngredient(rowCommit(decided), new Map([["almond meal", flour]]), new Map()))).toBe(false);
   });
 
-  test("declining leaves the row text-only and creates no food", () => {
+  test("declining leaves the row text-only and creates no ingredient", () => {
     // Approve first, so declining is a real reversal rather than the default.
-    const approved: IngredientReview = { ...paste()[1]!, food: { kind: "create", name: "almond meal" } };
+    const approved: IngredientReview = { ...paste()[1]!, definition: { kind: "create", name: "almond meal" } };
     let next: IngredientReview | null = null;
     const tree = IngredientReviewFields(fields(approved, (updated) => (next = updated)));
     elementWithChildren(tree, "Leave as text").props.onClick();
     const declined = next as unknown as IngredientReview;
-    expect(declined.food).toEqual({ kind: "none" });
-    expect(pendingCreations([declined])).toEqual({ foods: [], units: [] });
+    expect(declined.definition).toEqual({ kind: "none" });
+    expect(pendingCreations([declined])).toEqual({ definitions: [], units: [] });
     const ingredient = reviewedIngredient(rowCommit(declined), new Map(), new Map());
-    expect(ingredient).toMatchObject({ food: null, unit: null, quantity: null, originalText: "100 g almond meal" });
+    expect(ingredient).toMatchObject({ definition: null, unit: null, quantity: null, originalText: "100 g almond meal" });
     expect(isTextOnly(ingredient)).toBe(true);
   });
 
   test("an untouched paste creates nothing", () => {
-    expect(pendingCreations(paste())).toEqual({ foods: [], units: [] });
+    expect(pendingCreations(paste())).toEqual({ definitions: [], units: [] });
   });
 });
 
 describe("deciding an unknown unit", () => {
   test("the parser's proposal is offered for creation and can be dropped again", () => {
-    const row = reviewRows(["2 sprigs flour"], { units, foods })[0]!;
+    const row = reviewRows(["2 sprigs flour"], { units, definitions })[0]!;
     expect(row.unitText).toBe("sprigs");
     let next: IngredientReview | null = null;
     const tree = IngredientReviewFields(fields(row, (updated) => (next = updated)));
     withLabel(tree, "Line 1 unit").props.onSubmit("sprigs");
     const approved = next as unknown as IngredientReview;
     expect(approved.unit).toEqual({ kind: "create", name: "sprigs" });
-    expect(pendingCreations([approved])).toEqual({ foods: [], units: ["sprigs"] });
+    expect(pendingCreations([approved])).toEqual({ definitions: [], units: ["sprigs"] });
 
     const unitField = withLabel(IngredientReviewFields(fields(approved, (updated) => (next = updated))), "Line 1 unit");
     unitField.props.onSuggestionSelect(unitField.props.suggestions[0]);
@@ -244,7 +244,7 @@ describe("deciding an unknown unit", () => {
 
   test("a word that is no unit is said so at once, and goes to the note", () => {
     const carrot = { ...flour, id: "66666666-6666-4666-8666-666666666666", name: "carrot" };
-    const row = reviewRows(["1 small carrot, peeled"], { units, foods: [carrot] })[0]!;
+    const row = reviewRows(["1 small carrot, peeled"], { units, definitions: [carrot] })[0]!;
     expect(row).toMatchObject({ unitText: "small", note: "peeled" });
     expect(rowStatus(row)).toBe("review");
     let next: IngredientReview | null = null;
@@ -256,40 +256,40 @@ describe("deciding an unknown unit", () => {
     const decided = next as unknown as IngredientReview;
     expect(decided).toMatchObject({ unit: { kind: "none" }, unitText: "", note: "small, peeled" });
     expect(rowStatus(decided)).toBe("matched");
-    expect(pendingCreations([decided])).toEqual({ foods: [], units: [] });
+    expect(pendingCreations([decided])).toEqual({ definitions: [], units: [] });
     expect(rowCommit(decided)).toMatchObject({ textOnly: false, quantity: 1, unit: null, note: "small, peeled" });
   });
 });
 
-describe("suggesting an existing food", () => {
+describe("suggesting an existing ingredient", () => {
   const sugar = { ...flour, id: "22222222-2222-4222-8222-222222222222", name: "sugar" };
   const casterSugar = { ...flour, id: "33333333-3333-4333-8333-333333333333", name: "caster sugar" };
   const library = [casterSugar, flour, sugar];
   const calls: string[] = [];
-  /** `listFoods` as the server answers it: every food for no text, else those whose name contains it. */
-  const searchFoods = async (q: string) => {
+  /** `listDefinitions` as the server answers it: every definition for no text, else those whose name contains it. */
+  const searchDefinitions = async (q: string) => {
     calls.push(q);
     const key = q.trim().toLowerCase();
-    return library.filter((food) => food.name.includes(key));
+    return library.filter((definition) => definition.name.includes(key));
   };
 
-  test("an empty picker lists every food, so it can be browsed", async () => {
-    expect((await suggestFoods(searchFoods, "  ")).map((food) => food.name)).toEqual(["caster sugar", "flour", "sugar"]);
+  test("an empty picker lists every ingredient, so it can be browsed", async () => {
+    expect((await suggestDefinitions(searchDefinitions, "  ")).map((definition) => definition.name)).toEqual(["caster sugar", "flour", "sugar"]);
   });
 
   test("text a name contains is searched as it is", async () => {
     calls.length = 0;
-    expect((await suggestFoods(searchFoods, "sug")).map((food) => food.name)).toEqual(["caster sugar", "sugar"]);
+    expect((await suggestDefinitions(searchDefinitions, "sug")).map((definition) => definition.name)).toEqual(["caster sugar", "sugar"]);
     expect(calls).toEqual(["sug"]);
   });
 
   test("the page's phrase that matches nothing falls back to its words, the most matched first", async () => {
     // "caster sugar" matches two words, "sugar" one; "white" and "sifted" match nothing.
-    expect((await suggestFoods(searchFoods, "white caster sugar, sifted")).map((food) => food.name)).toEqual(["caster sugar", "sugar"]);
-    expect((await suggestFoods(searchFoods, "raw sugar")).map((food) => food.name)).toEqual(["caster sugar", "sugar"]);
+    expect((await suggestDefinitions(searchDefinitions, "white caster sugar, sifted")).map((definition) => definition.name)).toEqual(["caster sugar", "sugar"]);
+    expect((await suggestDefinitions(searchDefinitions, "raw sugar")).map((definition) => definition.name)).toEqual(["caster sugar", "sugar"]);
   });
 
   test("short words and repeats are not searched on their own", () => {
-    expect(foodSearchWords("2 x of Sugar, sugar & flour")).toEqual(["sugar", "flour"]);
+    expect(definitionSearchWords("2 x of Sugar, sugar & flour")).toEqual(["sugar", "flour"]);
   });
 });

@@ -22,7 +22,7 @@ export type SettingsListGroup = { label: string; rows: SettingsListRow[] };
  * theme's subtle tints sank into dark holes on a dark card. Pure decoration, so hidden.
  */
 const TILE: Record<SettingsSectionId, ReactNode> = {
-  foods: (
+  ingredients: (
     <>
       <path d="M12 7.5c-3-2.2-8-1.2-8 4.8 0 4.9 3 8.7 5 8.7 1 0 2-.8 3-.8s2 .8 3 .8c2 0 5-3.8 5-8.7 0-6-5-7-8-4.8z" />
       <path d="M12 7.5c0-2.2 1.2-4 3.5-4.5" />
@@ -134,7 +134,7 @@ export function SettingsList({ groups, footer }: { groups: SettingsListGroup[]; 
 
 /**
  * One place on a phone, as its own screen: "‹ Settings" back to the list,
- * its name, and what it holds. Foods brings its own header (its + and its
+ * its name, and what it holds. Definitions brings its own header (its + and its
  * search held at the top), so it passes `bare`.
  */
 export function SettingsSectionScreen({ label, bare = false, children }: { label: string; bare?: boolean; children: ReactNode }) {

@@ -7,12 +7,12 @@ import type { DraftIngredient, RecipeDraft } from "./types";
 
 /** A blank structured row with a fresh id, so it has a stable key before it is saved. */
 export function newIngredient(): DraftIngredient {
-  return { id: randomUuid(), quantity: null, quantityMax: null, unit: null, food: null, note: "", originalText: "", fixed: false };
+  return { id: randomUuid(), quantity: null, quantityMax: null, unit: null, definition: null, note: "", originalText: "", fixed: false };
 }
 
-/** A row is text only when it has no food and some original text. Pure. */
+/** A row is text only when it has no definition and some original text. Pure. */
 export function isTextOnly(ingredient: DraftIngredient): boolean {
-  return !ingredient.food && (ingredient.originalText ?? "").trim() !== "";
+  return !ingredient.definition && (ingredient.originalText ?? "").trim() !== "";
 }
 
 export function withIngredients(draft: RecipeDraft, pi: number, ingredients: DraftIngredient[]): RecipeDraft {
@@ -93,9 +93,9 @@ export function moveIngredient(draft: RecipeDraft, fromPi: number, ii: number, t
   return moveIngredientTo(draft, fromPi, ii, toPi);
 }
 
-/** The row patch that switches modes: to text only clears amount and food; back to structured clears the raw line. Pure. */
+/** The row patch that switches modes: to text only clears amount and definition; back to structured clears the raw line. Pure. */
 export function textOnlyPatch(textOnly: boolean): Partial<DraftIngredient> {
-  return textOnly ? { quantity: null, quantityMax: null, unit: null, food: null, fixed: false } : { originalText: "" };
+  return textOnly ? { quantity: null, quantityMax: null, unit: null, definition: null, fixed: false } : { originalText: "" };
 }
 
 /** The summary line a phone row shows: the formatted ingredient, or the raw line for a text-only row. Blank for an empty row. Pure. */
@@ -106,7 +106,7 @@ export function ingredientSummary(ingredient: DraftIngredient): string {
 /** A draft row as the formatter reads one: every field present, the unit's display flags defaulted as the save would. Pure. */
 export function displayIngredient(ingredient: DraftIngredient): Parameters<typeof formatIngredient>[0] {
   const unit = ingredient.unit ?? null;
-  const food = ingredient.food ?? null;
+  const definition = ingredient.definition ?? null;
   return {
     quantity: ingredient.quantity ?? null,
     quantityMax: ingredient.quantityMax ?? null,
@@ -121,7 +121,7 @@ export function displayIngredient(ingredient: DraftIngredient): Parameters<typeo
             fraction: unit.fraction ?? true,
             portion: unit.portion ?? false,
           },
-    food: food === null ? null : { name: food.name, pluralName: food.pluralName ?? null },
+    definition: definition === null ? null : { name: definition.name, pluralName: definition.pluralName ?? null },
     note: ingredient.note ?? "",
     originalText: ingredient.originalText ?? "",
   };

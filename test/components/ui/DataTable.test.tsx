@@ -164,13 +164,13 @@ describe("selection", () => {
 
 describe("DataTable render", () => {
   const render = (props: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) =>
-    renderToString(<DataTable items={rows} columns={columns} keyOf={(row) => row.id} itemName="food" {...props} />);
+    renderToString(<DataTable items={rows} columns={columns} keyOf={(row) => row.id} itemName="ingredient" {...props} />);
 
   test("renders a search box, a header per column and a row per item, sorted by the first column", () => {
     const html = render();
-    expect(html).toContain('aria-label="Search foods"');
+    expect(html).toContain('aria-label="Search ingredients"');
     for (const column of columns) expect(html).toContain(`>${column.header}<`);
-    expect(html).toContain("3 foods");
+    expect(html).toContain("3 ingredients");
     for (const row of rows) expect(html).toContain(`data-row="${row.id}"`);
     // First column ascending by default: butter, caster sugar, Flour.
     expect(html.indexOf("butter")).toBeLessThan(html.indexOf("caster sugar"));
@@ -210,22 +210,22 @@ describe("DataTable render", () => {
     // Closed: the actions are in the menu, not on the row.
     expect(html).not.toContain(">Edit<");
     expect(html).not.toContain(">Merge<");
-    expect(html).toContain('aria-label="Select all 3 foods"');
+    expect(html).toContain('aria-label="Select all 3 ingredients"');
     expect(html).toContain('aria-label="Select butter"');
     expect(html).toMatch(/<button[^>]*disabled[^>]*>Delete<\/button>/);
   });
 
   test("selectable can be asked for without a delete", () => {
     const html = render({ selectable: true });
-    expect(html).toContain('aria-label="Select all 3 foods"');
+    expect(html).toContain('aria-label="Select all 3 ingredients"');
     expect(html).not.toContain(">Delete<");
   });
 
   test("an empty list says so, in the singular where it counts", () => {
     const html = render({ items: [] });
-    expect(html).toContain("No foods yet.");
-    expect(html).toContain("0 foods");
-    expect(renderToString(<DataTable items={[rows[0]!]} columns={columns} keyOf={(row) => row.id} itemName="food" />)).toContain("1 food<");
+    expect(html).toContain("No ingredients yet.");
+    expect(html).toContain("0 ingredients");
+    expect(renderToString(<DataTable items={[rows[0]!]} columns={columns} keyOf={(row) => row.id} itemName="ingredient" />)).toContain("1 ingredient<");
   });
 
   test("emptyText overrides the default empty line", () => {
@@ -233,17 +233,23 @@ describe("DataTable render", () => {
   });
 
   test("toolbar actions render beside the search box", () => {
-    expect(render({ actions: <button type="button">Add food</button> })).toContain(">Add food<");
+    expect(render({ actions: <button type="button">Add ingredient</button> })).toContain(">Add ingredient<");
   });
 
   test("a long list draws about a screenful, and select-all still names every row", () => {
-    const many = Array.from({ length: 60 }, (_, i) => ({ id: `r${i}`, name: `food ${String(i).padStart(2, "0")}`, aisle: null, aliases: 0, skip: false }));
+    const many = Array.from({ length: 60 }, (_, i) => ({
+      id: `r${i}`,
+      name: `ingredient ${String(i).padStart(2, "0")}`,
+      aisle: null,
+      aliases: 0,
+      skip: false,
+    }));
     const html = render({ items: many, onDelete: () => {} });
     expect(html.match(/data-row=/g)!.length).toBeLessThan(60);
     expect(html).toContain('data-row="r0"');
-    expect(html).toContain("60 foods");
+    expect(html).toContain("60 ingredients");
     expect(html).toContain('aria-rowcount="61"');
-    expect(html).toContain('aria-label="Select all 60 foods"');
+    expect(html).toContain('aria-label="Select all 60 ingredients"');
   });
 
   test("only a column marked wrap: anywhere may break a word", () => {

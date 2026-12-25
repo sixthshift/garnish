@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import type { ImageKind } from "../../app/features/settings/model/backup";
-import foods from "../../db/models/food/repo";
 import images from "../../db/models/image/repo";
+import definitions from "../../db/models/ingredientDefinition/repo";
 import recipes from "../../db/models/recipe/repo";
 import timeline from "../../db/models/timeline/repo";
 import { IMAGE_FIELD, type ImageExtension, imageContentType, MAX_IMAGE_BYTES, sniffImage } from "../../lib/imageFile";
@@ -131,18 +131,18 @@ export function handleUploadTimelineImage(request: Request, eventId: string): Pr
   });
 }
 
-/** POST /api/foods/:id/image — a food's picture. */
-export function handleUploadFoodImage(request: Request, foodId: string): Promise<Response> {
-  return upload(request, "food", foodId, {
-    what: `food ${foodId}`,
-    exists: () => Boolean(foods.get(foodId)),
-    current: () => foods.get(foodId)?.image ?? null,
-    setImage: (image) => foods.setImage(foodId, image),
+/** POST /api/ingredients/:id/image — a definition's picture. */
+export function handleUploadDefinitionImage(request: Request, definitionId: string): Promise<Response> {
+  return upload(request, "definition", definitionId, {
+    what: `ingredient ${definitionId}`,
+    exists: () => Boolean(definitions.get(definitionId)),
+    current: () => definitions.get(definitionId)?.image ?? null,
+    setImage: (image) => definitions.setImage(definitionId, image),
   });
 }
 
 /**
- * GET /api/images/[steps/|timeline/|foods/]:file — a stored `kind` image. 400 when
+ * GET /api/images/[steps/|timeline/|definitions/]:file — a stored `kind` image. 400 when
  * the name is not one this server writes (so `..` and separators never reach
  * the filesystem), 404 when the file is absent. A replaced image keeps its
  * URL, so the browser revalidates every time; the ETag (size and modified

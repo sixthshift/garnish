@@ -30,10 +30,10 @@ if (import.meta.main) {
   try {
     await migrate(db);
     // The production seed, on purpose: dev looks at the reference data a real install has.
-    const { units, foods } = seed(db);
-    console.log(`${path}: migrated, seeded ${units.length} units and ${foods.length} starter foods`);
+    const { units, definitions } = seed(db);
+    console.log(`${path}: migrated, seeded ${units.length} units and ${definitions.length} starter ingredients`);
 
-    console.log(`${path}: gave ${giveStarterPictures(db, dir)} starter foods a picture`);
+    console.log(`${path}: gave ${giveStarterPictures(db, dir)} starter ingredients a picture`);
 
     const { created, images, planned } = await applyDevData(db);
     console.log(`${path}: created ${created} recipes (${images} photos) and ${planned} plan entries around today`);

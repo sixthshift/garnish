@@ -34,15 +34,15 @@ function storeMode(mode: "structured" | "summary") {
 }
 
 /** An in-memory sessionStorage, so ticks.ts reads and writes what a test seeds. */
-const food = (name: string) => ({ id: crypto.randomUUID(), name, pluralName: null });
+const definition = (name: string) => ({ id: crypto.randomUUID(), name, pluralName: null });
 
 function seedTart() {
   return callServerFn(createRecipe, {
     name: "Lemon tart",
     recipeServings: 4,
     parts: [
-      { name: "Pastry", ingredients: [{ quantity: 200, unit: null, food: food("flour") }], steps: [{ text: "Rub the butter in." }] },
-      { name: "Filling", ingredients: [{ quantity: 3, unit: null, food: food("lemons") }], steps: [{ text: "Whisk it together." }] },
+      { name: "Pastry", ingredients: [{ quantity: 200, unit: null, definition: definition("flour") }], steps: [{ text: "Rub the butter in." }] },
+      { name: "Filling", ingredients: [{ quantity: 3, unit: null, definition: definition("lemons") }], steps: [{ text: "Whisk it together." }] },
       { name: "", ingredients: [], steps: [{ text: "Bake for 30 minutes." }] },
     ],
   });
@@ -112,7 +112,7 @@ describe("the ingredients and method columns (M24.1, critique #13; M47.4)", () =
   test("a flat recipe puts its one list in the aside and its steps in the main column", async () => {
     await callServerFn(createRecipe, {
       name: "Toast",
-      parts: [{ name: "", ingredients: [{ quantity: 1, unit: null, food: food("bread slice") }], steps: [{ text: "Toast it." }] }],
+      parts: [{ name: "", ingredients: [{ quantity: 1, unit: null, definition: definition("bread slice") }], steps: [{ text: "Toast it." }] }],
     });
     const html = await renderRoute("/recipes/toast");
     expect(elementHtml(html, "ingredients-column")).toContain('aria-label="Ingredients"');
@@ -259,7 +259,7 @@ describe("notes come after the method (critique #4)", () => {
       name: "Lemon tart",
       notes: [{ title: "Make ahead", text: "Keeps three days." }],
       parts: [
-        { name: "Pastry", ingredients: [{ quantity: 200, unit: null, food: food("flour") }], steps: [{ text: "Rub the butter in." }] },
+        { name: "Pastry", ingredients: [{ quantity: 200, unit: null, definition: definition("flour") }], steps: [{ text: "Rub the butter in." }] },
         { name: "", ingredients: [], steps: [{ text: "Chill it overnight." }] },
       ],
     });

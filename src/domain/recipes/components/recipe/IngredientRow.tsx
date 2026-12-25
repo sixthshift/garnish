@@ -34,13 +34,13 @@ export function IngredientRow({ recipeId, ingredient, scaled = false, partId }: 
   const mark = cooking?.marks.get(ingredient.id);
   // The quick-edit pencil and its sheet, or nothing outside the recipe page.
   const quickEdit = useQuickEditIngredient(partId, ingredient.id);
-  // The recipe this row's food is made by, when the page fetched one.
-  const child = useSubRecipe(ingredient.food);
+  // The recipe this row's definition is made by, when the page fetched one.
+  const child = useSubRecipe(ingredient.definition);
   // Lit with the steps that use it, on a desktop's recipe (StepLinks.tsx). A
   // row without a part (merged, or repeated in a step card) takes no part.
   const link = useIngredientLink(partId === undefined ? undefined : ingredient.id);
   const scale = child === null ? null : subRecipeScale(ingredient, child);
-  // Tokens, so the food can be bold and the amount can carry the "scaled" class.
+  // Tokens, so the definition can be bold and the amount can carry the "scaled" class.
   const tokens = inflectIngredient(ingredient);
   const amount = tokens.raw ? "" : [tokens.quantity, tokens.unit].filter((part) => part !== "").join(" ");
   const note = ingredient.note.trim();
@@ -64,10 +64,10 @@ export function IngredientRow({ recipeId, ingredient, scaled = false, partId }: 
           className="font-semibold underline decoration-dotted underline-offset-2"
           data-testid="sub-recipe-link"
         >
-          {tokens.food}
+          {tokens.definition}
         </Link>
       ) : (
-        <strong className="font-semibold">{tokens.food}</strong>
+        <strong className="font-semibold">{tokens.definition}</strong>
       )}
       {ingredient.fixed && (
         <Muted as="span" className="ml-1.5 text-xs" title="Fixed amount, does not scale with servings">

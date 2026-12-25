@@ -1,23 +1,23 @@
 // How each ingredient line reads, as the model says in its reading of the whole recipe (src/server/ai/interpretPrompt.ts):
-// its amount, its unit and which food it is, since "a third of a cup" being 1/3 and "steamed rice" being the food "rice"
+// its amount, its unit and which definition it is, since "a third of a cup" being 1/3 and "steamed rice" being the definition "rice"
 // are questions of meaning. Its answer is held to the household's own
-// foods and units and to the line's own words, and where it says nothing the rules' reading stands. The lines are the page's
+// definitions and units and to the line's own words, and where it says nothing the rules' reading stands. The lines are the page's
 // own, ounces and all: a line of two ingredients is split here, because the model says it is two.
 
 import { z } from "zod";
 import { IMPERIAL_AMOUNTS, metricAmount } from "../form";
-import type { FoodCandidate, ReviewRow, UnitCandidate } from "../ingredient";
+import type { DefinitionCandidate, ReviewRow, UnitCandidate } from "../ingredient";
 
-/** A new food's name longer than this is a description, not a food. */
-export const MAX_SETTLED_FOOD_WORDS = 4;
+/** A new definition's name longer than this is a description, not a definition. */
+export const MAX_SETTLED_DEFINITION_WORDS = 4;
 
 /** A line as the model is asked about it: its place among the rows, and its words. */
 export type AskedLine = { line: number; text: string };
 
-/** What a line is, put right: `null` for a food it does not name, an amount it does not give, or a unit it has none of. */
+/** What a line is, put right: `null` for a definition it does not name, an amount it does not give, or a unit it has none of. */
 export type SettledLine<U, F> = {
   line: number;
-  food: { kind: "existing"; row: F } | { kind: "create"; name: string } | null;
+  definition: { kind: "existing"; row: F } | { kind: "create"; name: string } | null;
   quantity: number | null;
   quantityMax: number | null;
   unit: U | null;
@@ -68,8 +68,8 @@ export const lineAnswerSchema = z.object({
 });
 export type LineAnswer = z.infer<typeof lineAnswerSchema>;
 
-/** Words no food's name holds: a new food with one in it is a phrase, or two foods. */
-const NO_FOOD = new Set(["a", "an", "and", "as", "for", "from", "of", "or", "some", "the", "to", "with"]);
+/** Words no definition's name holds: a new definition with one in it is a phrase, or two definitions. */
+const NO_DEFINITION = new Set(["a", "an", "and", "as", "for", "from", "of", "or", "some", "the", "to", "with"]);
 
 /** A word as two spellings of it are compared: lower case, no accents, and without a plain plural's ending or a last e, so that "tomatoes" is "tomato" and "olives" is "olive". Pure. */
 function stem(word: string): string {
@@ -105,21 +105,21 @@ function saysAll(text: string, words: string): boolean {
 
 /**
  * The model's answer as what each line it corrected is. An entry stands only
- * over the line it copied, so a slip in the numbering cannot put a food on its
- * neighbour's line. `food` stands only when the household has a food of that
- * name, and `newFood` only as a food's name said by the line itself: one to
+ * over the line it copied, so a slip in the numbering cannot put a definition on its
+ * neighbour's line. `food` stands only when the household has a definition of that
+ * name, and `newFood` only as a definition's name said by the line itself: one to
  * four of its words, give or take a plural, and none that joins or measures. A
- * food that does not stand drops the entry, amount and all, since the answer
+ * definition that does not stand drops the entry, amount and all, since the answer
  * was not about this line as it is. A unit the household lacks goes to the
  * front of the note, but for an imperial volume, which is converted there and
  * then, since no row could hold it. A line answered more than once is several
  * ingredients when each has an amount, and stands only if every one of them
  * does; otherwise its first entry is the one. Pure.
  */
-export function standingLines<U extends UnitCandidate, F extends FoodCandidate>(
+export function standingLines<U extends UnitCandidate, F extends DefinitionCandidate>(
   answers: readonly LineAnswer[],
   asked: readonly AskedLine[],
-  { units, foods }: { units: readonly U[]; foods: readonly F[] }
+  { units, definitions }: { units: readonly U[]; definitions: readonly F[] }
 ): SettledLine<U, F>[] {
   const texts = new Map(asked.map(({ line, text }) => [line, text]));
   // Each line's entries in the order answered, null for one that does not stand.
@@ -137,27 +137,27 @@ export function standingLines<U extends UnitCandidate, F extends FoodCandidate>(
     const metric = unit === null ? metricAmount(given.quantity, given.quantityMax, answer.unit) : null;
     if (metric !== null) unit = named(metric.unit, units);
     const { quantity, quantityMax } = metric !== null && unit !== null ? metric : given;
-    const existing = named(answer.food, foods) ?? named(answer.newFood, foods);
+    const existing = named(answer.food, definitions) ?? named(answer.newFood, definitions);
     const name = spelt(answer.newFood).replace(/\s+/g, " ");
     const words = wordsOf(name);
-    const isFood =
+    const isDefinition =
       words.length > 0 &&
-      words.length <= MAX_SETTLED_FOOD_WORDS &&
-      words.every((word) => /^\p{L}[\p{L}'’-]*$/u.test(word) && !NO_FOOD.has(word)) &&
+      words.length <= MAX_SETTLED_DEFINITION_WORDS &&
+      words.every((word) => /^\p{L}[\p{L}'’-]*$/u.test(word) && !NO_DEFINITION.has(word)) &&
       words.some((word) => word.length > 2) &&
       saysAll(text, name) &&
-      // "tablespoon" of "2 tablespoons rock sugar"; but the clove of "5 cloves", a line with nothing else to be, is a food.
+      // "tablespoon" of "2 tablespoons rock sugar"; but the clove of "5 cloves", a line with nothing else to be, is a definition.
       (named(name, units) === null || wordsOf(text).filter((word) => /\p{L}/u.test(word)).length === 1);
     const nothing = answer.food.trim() === "" && name === "";
-    // A food named under `food` that the household lacks is not a new food: the model was told to copy from the list.
-    if (existing === null && !nothing && (answer.food.trim() !== "" || !isFood)) {
+    // A definition named under `food` that the household lacks is not a new definition: the model was told to copy from the list.
+    if (existing === null && !nothing && (answer.food.trim() !== "" || !isDefinition)) {
       entries.push(null);
       continue;
     }
     const strayUnit = unit === null && saysAll(text, answer.unit) ? answer.unit.trim() : "";
     entries.push({
       line,
-      food: existing !== null ? { kind: "existing", row: existing } : nothing ? null : { kind: "create", name },
+      definition: existing !== null ? { kind: "existing", row: existing } : nothing ? null : { kind: "create", name },
       quantity,
       quantityMax: quantity === null ? null : quantityMax,
       unit,
@@ -167,7 +167,7 @@ export function standingLines<U extends UnitCandidate, F extends FoodCandidate>(
   return [...byLine.values()].flatMap((entries) => {
     const once = entries.filter((entry, i) => entry === null || entries.findIndex((other) => JSON.stringify(other) === JSON.stringify(entry)) === i);
     const stand = once.filter((entry) => entry !== null);
-    if (once.length > 1 && stand.length === once.length && stand.every(({ food, quantity }) => food !== null && quantity !== null)) return stand;
+    if (once.length > 1 && stand.length === once.length && stand.every(({ definition, quantity }) => definition !== null && quantity !== null)) return stand;
     // Half of a split would lose the other half, so the rules' reading of the whole line is kept.
     if (once.length > 1 && stand.some(({ quantity }) => quantity !== null)) return [];
     return stand.slice(0, 1);
@@ -197,8 +197,8 @@ function leftover(text: string): string {
     .join(", ");
 }
 
-const nameOf = <F extends FoodCandidate>(food: ReviewRow<unknown, F>["food"]) =>
-  food.kind === "none" ? null : food.kind === "create" ? food.name : food.row.name;
+const nameOf = <F extends DefinitionCandidate>(definition: ReviewRow<unknown, F>["definition"]) =>
+  definition.kind === "none" ? null : definition.kind === "create" ? definition.name : definition.row.name;
 
 /** Whether two amounts are one, a third written 0.33 being 1/3. */
 const sameAmount = (a: number | null, b: number | null) => a === b || (a !== null && b !== null && Math.max(a, b) < 10 && Math.abs(a - b) <= 0.005);
@@ -215,15 +215,15 @@ function cooksNumber(value: number): number {
 /**
  * The rows with each line as the model put it right, and which of them that
  * changed: what a person should look at first. `bare` is the same lines read
- * against no foods, so that every word but the amount and unit is there: where
- * the rules had the amount right, the words the food's name did not use become
+ * against no definitions, so that every word but the amount and unit is there: where
+ * the rules had the amount right, the words the definition's name did not use become
  * the note, and nothing can go missing. Where they had it wrong those words
- * are wrong too, and the note is the answer's. A line of no food is its own
+ * are wrong too, and the note is the answer's. A line of no definition is its own
  * text and nothing else. A line the answer left out, or read as the rules
  * did, is untouched. A line that is several ingredients is a row for each, all
  * with its words; `from` is the line each row came of. Pure.
  */
-export function settleRows<U extends UnitCandidate, F extends FoodCandidate>(
+export function settleRows<U extends UnitCandidate, F extends DefinitionCandidate>(
   rows: readonly ReviewRow<U, F>[],
   bare: readonly ReviewRow<U, F>[],
   settled: readonly SettledLine<U, F>[]
@@ -235,10 +235,10 @@ export function settleRows<U extends UnitCandidate, F extends FoodCandidate>(
   const read = (row: ReviewRow<U, F>, line: number, said: SettledLine<U, F> | undefined, split: boolean): ReviewRow<U, F> => {
     const words = bare[line];
     if (said === undefined || words === undefined) return row;
-    if (said.food === null) {
-      // The rules had no food either: it stays its own text, and nobody is asked to make one of it.
-      if (row.food.kind !== "none") changed.push(next.length);
-      return { ...row, food: { kind: "none" }, foodText: "" };
+    if (said.definition === null) {
+      // The rules had no definition either: it stays its own text, and nobody is asked to make one of it.
+      if (row.definition.kind !== "none") changed.push(next.length);
+      return { ...row, definition: { kind: "none" }, definitionText: "" };
     }
     const unit: ReviewRow<U, F>["unit"] = said.unit === null ? { kind: "none" } : { kind: "existing", row: said.unit };
     // The line's amount and words are all of its ingredients', so one of several is read from its own entry alone.
@@ -247,23 +247,26 @@ export function settleRows<U extends UnitCandidate, F extends FoodCandidate>(
       sameAmount(said.quantity, row.quantity) &&
       sameAmount(said.quantityMax, row.quantityMax) &&
       (row.unit.kind === "existing" ? row.unit.row.name : null) === (said.unit?.name ?? null);
-    if (measured && nameOf(said.food) === nameOf(row.food)) return row;
+    if (measured && nameOf(said.definition) === nameOf(row.definition)) return row;
     changed.push(next.length);
-    const names = said.food.kind === "existing" ? [said.food.row.name, said.food.row.pluralName ?? "", ...said.food.row.aliases] : [said.food.name];
+    const names =
+      said.definition.kind === "existing"
+        ? [said.definition.row.name, said.definition.row.pluralName ?? "", ...said.definition.row.aliases]
+        : [said.definition.name];
     // The longest spelling the line holds is the one to take out: "spring onions" before "onion".
     const rest = (text: string) => {
       const spelling = [...names].sort((a, b) => b.length - a.length).find((name) => name.trim() !== "" && without(text, name) !== text);
       return leftover(spelling === undefined ? text : without(text, spelling));
     };
-    if (measured) return { ...words, food: said.food, foodText: "", note: rest([words.foodText, words.note].join(", ")) };
+    if (measured) return { ...words, definition: said.definition, definitionText: "", note: rest([words.definitionText, words.note].join(", ")) };
     return {
       ...row,
       quantity: said.quantity === null ? null : cooksNumber(said.quantity),
       quantityMax: said.quantityMax === null ? null : cooksNumber(said.quantityMax),
       unit,
       unitText: "",
-      food: said.food,
-      foodText: "",
+      definition: said.definition,
+      definitionText: "",
       note: said.note ?? row.originalText,
     };
   };

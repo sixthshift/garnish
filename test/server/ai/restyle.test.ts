@@ -31,10 +31,10 @@ import {
   type AnsweredPart,
   AnsweredPartSchema,
   AnsweredStepSchema,
+  definitionMarker,
   EXAMPLE,
   FIXED_RESTYLE_LINE,
   FORM_INSTRUCTIONS,
-  foodMarker,
   parseRestyleAnswer,
   partsWithSteps,
   placeLines,
@@ -57,7 +57,7 @@ const ids = {
   syrup: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
 };
 
-const food = (id: string, name: string, pluralName: string | null = null) => ({
+const definition = (id: string, name: string, pluralName: string | null = null) => ({
   id,
   name,
   pluralName,
@@ -78,14 +78,14 @@ function doc(): RecipeInput {
       {
         name: "",
         ingredients: [
-          { quantity: 125, food: food(ids.butter, "butter"), fixed: false },
+          { quantity: 125, definition: definition(ids.butter, "butter"), fixed: false },
           { quantity: null, note: "a pinch of salt" },
         ],
         steps: [{ text: "Heat the oven to 180°C." }, { text: "Melt the butter." }, { text: "Bake for 15 minutes until golden." }],
       },
       {
         name: "Golden syrup mixture",
-        ingredients: [{ quantity: 2, food: food(ids.syrup, "golden syrup"), fixed: false }],
+        ingredients: [{ quantity: 2, definition: definition(ids.syrup, "golden syrup"), fixed: false }],
         steps: [{ text: "Warm the golden syrup for 2 minutes." }],
       },
     ],
@@ -291,7 +291,7 @@ describe("the prompt", () => {
             quantity: 125,
             quantityMax: null,
             unit: null,
-            food: { ...food(ids.butter, "butter"), conversions: [] },
+            definition: { ...definition(ids.butter, "butter"), conversions: [] },
             note: "",
             originalText: "",
             fixed: false,
@@ -302,7 +302,7 @@ describe("the prompt", () => {
             quantity: null,
             quantityMax: null,
             unit: null,
-            food: null,
+            definition: null,
             note: "",
             originalText: "  a pinch of salt  ",
             fixed: false,
@@ -362,7 +362,7 @@ describe("placing the lines", () => {
       quantity: null,
       quantityMax: null,
       unit: null,
-      food: null,
+      definition: null,
       note,
       originalText: `line ${name} ${i}`,
       fixed: false,
@@ -1080,8 +1080,8 @@ describe("restyleSteps", () => {
 
 describe("the food marker", () => {
   test("is lower cased, so a Title Case library does not read as 'melt Unsalted Butter' mid-sentence", () => {
-    expect(foodMarker(" Unsalted Butter ")).toBe("(food: unsalted butter)");
-    expect(foodMarker("beef")).toBe("(food: beef)");
+    expect(definitionMarker(" Unsalted Butter ")).toBe("(food: unsalted butter)");
+    expect(definitionMarker("beef")).toBe("(food: beef)");
   });
 });
 

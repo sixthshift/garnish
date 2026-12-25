@@ -8,19 +8,19 @@ A cook might prepare everything before starting either part. A step can therefor
 
 ## When the pastry has a recipe of its own
 
-The household can buy pastry today and write down how to make it tomorrow. The food carries the link to the pastry recipe, so nobody has to edit every pie that uses it. A substitution, on the other hand, belongs to a particular ingredient line. An alternative that works in a pie needn't work everywhere else.
+The household can buy pastry today and write down how to make it tomorrow. The ingredient carries the link to the pastry recipe, so nobody has to edit every pie that uses it. A substitution, on the other hand, belongs to a particular ingredient line. An alternative that works in a pie needn't work everywhere else.
 
 One level covers the recipes the household cooks. The pie follows edits to its pastry. That keeps corrections in one place at the cost of being unable to reproduce an older pie from the parent alone. [Scaling and choices](../understanding/scaling.md) follows the quantities through both recipes.
 
 ## Reading an ingredient line
 
-A line becomes a food, an amount and a unit by rules, and every rule runs on every line from every site. A rule written for one site's habit can misread someone else's recipe. A cosmetic flaw costs little by comparison: the note is only shown, it takes a second to edit, and the line as typed is kept beside it. So a new rule has to fix a pattern that gives the wrong amount, unit or food on real lines. The slash amount (`250g / 8oz green beans`) met that bar because it stopped the food being found on lines from many sites. A stray comma at the start of a note doesn't. [Ingredient parsing](../development/checks.md#ingredient-parsing) has the benchmark that measures it.
+A line becomes an ingredient, an amount and a unit by rules, and every rule runs on every line from every site. A rule written for one site's habit can misread someone else's recipe. A cosmetic flaw costs little by comparison: the note is only shown, it takes a second to edit, and the line as typed is kept beside it. So a new rule has to fix a pattern that gives the wrong amount, unit or ingredient on real lines. The slash amount (`250g / 8oz green beans`) met that bar because it stopped the ingredient being found on lines from many sites. A stray comma at the start of a note doesn't. [Ingredient parsing](../development/checks.md#ingredient-parsing) has the benchmark that measures it.
 
 ## When the plan chooses the cheese
 
 A lasagne can take mozzarella one week and ricotta the next. The alternatives belong to the ingredient line, because ricotta suits this lasagne and not every dish that uses mozzarella. The choice belongs to the plan entry, because variety across a week is decided there and the shopping list has to buy what was chosen.
 
-The entry keeps its choices as a small JSON value, line to food, rather than as rows pointing at the lines. Saving a recipe deletes its lines and writes them again under the same ids. A row that pointed at a line would be deleted with it on every save, while a value that names the id still finds the line afterwards. A choice naming a line that has gone is ignored, and the entry falls back to the line's own food.
+The entry keeps its choices as a small JSON value, line to ingredient, rather than as rows pointing at the lines. Saving a recipe deletes its lines and writes them again under the same ids. A row that pointed at a line would be deleted with it on every save, while a value that names the id still finds the line afterwards. A choice naming a line that has gone is ignored, and the entry falls back to the line's own ingredient.
 
 ## Why the method is a form
 
@@ -34,7 +34,7 @@ The shape was tested on 23 and 24 December 2026, on fourteen recipes of differen
 
 | What was tried | What it showed |
 |---|---|
-| A model that never saw the original wrote the recipe back from the form alone | No number, food or condition was lost, so the form can hold a recipe |
+| A model that never saw the original wrote the recipe back from the form alone | No number, ingredient or condition was lost, so the form can hold a recipe |
 | Code printed the page from a form whose box could hold several verbs ("add, spread and let sear") | It read badly. Code can't fix the grammar of a sentence it can't take apart |
 | Code printed it from a form where each action is one clause, with the rest added in a fixed order | It worked |
 | Bread | It strained the form most, because bread runs on a schedule and not on a list of actions |
@@ -52,7 +52,7 @@ A small model can fill the form, then, but it judges less well where one stage e
 
 A second question to the model does: it is shown the author's recipe and the form as it prints, didn't write either, and is asked whether a cook following only the form would do what the author said.
 
-Until 25 December 2026 code did it, in about 1,600 lines that matched words. It paired each "if" and "until" of the author's with the most alike in the form, and looked for every food by name. It kept failing in new ways, and each repair made it longer. On a mapo tofu it took "(if using)" for "if you are using homemade chili oil", reported the oil as lost, and refused a good form. The two were then compared on four real forms filled by the household's own model (Claude Opus, through its gateway), with one mistake planted at a time:
+Until 25 December 2026 code did it, in about 1,600 lines that matched words. It paired each "if" and "until" of the author's with the most alike in the form, and looked for every ingredient by name. It kept failing in new ways, and each repair made it longer. On a mapo tofu it took "(if using)" for "if you are using homemade chili oil", reported the oil as lost, and refused a good form. The two were then compared on four real forms filled by the household's own model (Claude Opus, through its gateway), with one mistake planted at a time:
 
 | | Reading by the model | Matching words |
 |---|---|---|
@@ -100,18 +100,18 @@ What this costs is a second wait, of six to fifteen seconds with the provider to
 
 Two dishes each need 150 g of butter. The shop sells 250 g blocks. Rounding each dish first gives a total of 500 g. It happens to buy the right number of blocks, but it loses the fact that another dish could use 200 g without buying a third. Garnish keeps each contribution and rounds the combined amount only for display. A fixed quantity skips serving adjustments. It still contributes once per dish.
 
-Whether quantities can be added sometimes depends on the food. A cup of flour and a cup of sugar have different weights, so the conversion belongs to the food. Without a known conversion the list keeps separate lines. The [shopping walkthrough](../understanding/shopping.md) covers the cases where the units don't agree.
+Whether quantities can be added sometimes depends on the ingredient. A cup of flour and a cup of sugar have different weights, so the conversion belongs to the ingredient. Without a known conversion the list keeps separate lines. The [shopping walkthrough](../understanding/shopping.md) covers the cases where the units don't agree.
 
 A planned dinner remembers that its ingredients went onto the list. A shopping line is a poor place to remember this because it can combine several dinners and disappear when someone clears the trolley. Two nights serving the same pie are two purchases, while pressing **Add this week** twice should buy each dinner once.
 
-The page is written from the shop's side. Its first design was the recipes' account of themselves, each line followed by every dish that wanted it, and with two weeks planned one line of garlic was a paragraph. In the shop the question is what to pick up next, so a line is a food and an amount to take off the shelf, and the account is one press behind it. The other questions have a slice each: what this dinner still needs, and what can wait.
+The page is written from the shop's side. Its first design was the recipes' account of themselves, each line followed by every dish that wanted it, and with two weeks planned one line of garlic was a paragraph. In the shop the question is what to pick up next, so a line is an ingredient and an amount to take off the shelf, and the account is one press behind it. The other questions have a slice each: what this dinner still needs, and what can wait.
 
-A food can have a picture, for knowing galangal from ginger at the shelf. It is small on the row and larger behind the amount. The starter pictures come from one AI-generated set, chosen because they look alike and are free to use, and each was looked at beside its food. A food with no right picture has none: a wrong one is worse than a gap. They are ordinary files in the household's own folder, like a recipe's photo, so there is one way to store, replace and back up a picture. The cost is about 6 MB in every backup.
+An ingredient can have a picture, for knowing galangal from ginger at the shelf. It is small on the row and larger behind the amount. The starter pictures come from one AI-generated set, chosen because they look alike and are free to use, and each was looked at beside its ingredient. An ingredient with no right picture has none: a wrong one is worse than a gap. They are ordinary files in the household's own folder, like a recipe's photo, so there is one way to store, replace and back up a picture. The cost is about 6 MB in every backup.
 
-A list that names the cumin every time a recipe uses it stops being read, so a food can have a check-in: after it is got, the list assumes it is in the house for a length the household chose, then lists it again. Mealie stops at an on-hand flag, which is the same idea with one length, forever. Garnish adds the lengths because a jar of spice does run out, and a flag that never lapses leaves the household to remember when.
+A list that names the cumin every time a recipe uses it stops being read, so an ingredient can have a check-in: after it is got, the list assumes it is in the house for a length the household chose, then lists it again. Mealie stops at an on-hand flag, which is the same idea with one length, forever. Garnish adds the lengths because a jar of spice does run out, and a flag that never lapses leaves the household to remember when.
 
-A check-in is a date and a length, never an amount. Counting what each recipe takes from a pack was turned down: "oil for frying", "salt to taste" and cooking off-recipe make the count drift within weeks, after which the household looks in the cupboard anyway. The household never has to account for the 200 g left in a pack. A length is wrong when the household cooks in phases, and the cost was accepted: a food that returns early costs one tick, and a food that runs out early is the case the household notices without help.
+A check-in is a date and a length, never an amount. Counting what each recipe takes from a pack was turned down: "oil for frying", "salt to taste" and cooking off-recipe make the count drift within weeks, after which the household looks in the cupboard anyway. The household never has to account for the 200 g left in a pack. A length is wrong when the household cooks in phases, and the cost was accepted: an ingredient that returns early costs one tick, and an ingredient that runs out early is the case the household notices without help.
 
-A food whose check-in has come round waits in one card, Check the cupboard, with when it was last bought. It first came back as an ordinary line among the shopping, and there it read as the old clutter: seventeen jars spread over six aisles, each to be ticked at home. Together they are one look in the cupboard and one press. The rule for when stays a date and a length. A count of recipes cooked that tuned itself was more accurate and harder to predict, and it was dropped for a rule the household can read off the food's row.
+An ingredient whose check-in has come round waits in one card, Check the cupboard, with when it was last bought. It first came back as an ordinary line among the shopping, and there it read as the old clutter: seventeen jars spread over six aisles, each to be ticked at home. Together they are one look in the cupboard and one press. The rule for when stays a date and a length. A count of recipes cooked that tuned itself was more accurate and harder to predict, and it was dropped for a rule the household can read off the ingredient's row.
 
 What the list leaves out is still stored as a line, with its amount and its dishes, and counted at the foot of the cupboard card. The household can pull it back whole, and the list stays a record of what the recipes asked for.

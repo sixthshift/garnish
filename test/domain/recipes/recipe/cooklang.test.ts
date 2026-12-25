@@ -11,7 +11,7 @@ import { printStep } from "../../../../src/domain/recipes/form";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
 import { cooklangStepText, toCooklang } from "../../../../src/domain/recipes/recipe/cooklang";
 import type { Ingredient, Recipe } from "../../../../src/domain/recipes/recipe/recipe";
-import type { Food, Unit } from "../../../../src/domain/recipes/reference";
+import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
 import { migratedDb } from "../../../helpers/db";
 import { action } from "../form/fixtures";
 
@@ -32,7 +32,7 @@ function unit(name: string, over: Partial<Unit> = {}): Unit {
   };
 }
 
-function food(name: string, over: Partial<Food> = {}): Food {
+function definition(name: string, over: Partial<IngredientDefinition> = {}): IngredientDefinition {
   return { id: "f", name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [], ...over };
 }
 
@@ -42,7 +42,7 @@ function ingredient(id: string, over: Partial<Ingredient> = {}): Ingredient {
     quantity: null,
     quantityMax: null,
     unit: null,
-    food: null,
+    definition: null,
     note: "",
     originalText: "",
     fixed: false,
@@ -53,49 +53,58 @@ function ingredient(id: string, over: Partial<Ingredient> = {}): Ingredient {
 
 describe("cooklangStepText", () => {
   test("a linked ingredient named in the text becomes an inline @ reference", () => {
-    const flour = ingredient("i1", { quantity: 200, unit: unit("gram", { abbreviation: "g", useAbbreviation: true }), food: food("flour") });
+    const flour = ingredient("i1", { quantity: 200, unit: unit("gram", { abbreviation: "g", useAbbreviation: true }), definition: definition("flour") });
     const text = cooklangStepText({ text: "Sift the flour.", ingredientIds: ["i1"] }, new Map([["i1", flour]]));
     expect(text).toBe("Sift the @flour{200%g}.");
   });
 
-  test("a multi-word food gets braces even with no quantity", () => {
-    const salt = ingredient("i1", { food: food("sea salt") });
+  test("a multi-word ingredient gets braces even with no quantity", () => {
+    const salt = ingredient("i1", { definition: definition("sea salt") });
     const text = cooklangStepText({ text: "Season with sea salt.", ingredientIds: ["i1"] }, new Map([["i1", salt]]));
     expect(text).toBe("Season with @sea salt{}.");
   });
 
-  test("a single-word food with no quantity needs no braces", () => {
-    const salt = ingredient("i1", { food: food("salt") });
+  test("a single-word ingredient with no quantity needs no braces", () => {
+    const salt = ingredient("i1", { definition: definition("salt") });
     const text = cooklangStepText({ text: "Season with salt.", ingredientIds: ["i1"] }, new Map([["i1", salt]]));
     expect(text).toBe("Season with @salt.");
   });
 
   test("a fixed quantity gets the = prefix", () => {
-    const bayLeaf = ingredient("i1", { quantity: 1, fixed: true, food: food("bay leaf") });
+    const bayLeaf = ingredient("i1", { quantity: 1, fixed: true, definition: definition("bay leaf") });
     const text = cooklangStepText({ text: "Add the bay leaf.", ingredientIds: ["i1"] }, new Map([["i1", bayLeaf]]));
     expect(text).toBe("Add the @bay leaf{=1}.");
   });
 
   test("a range is written low-high, as cooklang-rs reads one", () => {
-    const oil = ingredient("i1", { quantity: 5, quantityMax: 6, unit: unit("tablespoon", { abbreviation: "tbsp", useAbbreviation: true }), food: food("oil") });
+    const oil = ingredient("i1", {
+      quantity: 5,
+      quantityMax: 6,
+      unit: unit("tablespoon", { abbreviation: "tbsp", useAbbreviation: true }),
+      definition: definition("oil"),
+    });
     const text = cooklangStepText({ text: "Heat the oil.", ingredientIds: ["i1"] }, new Map([["i1", oil]]));
     expect(text).toBe("Heat the @oil{5-6%tbsp}.");
   });
 
   test("a linked ingredient not named in the text is appended, not dropped", () => {
-    const cream = ingredient("i1", { quantity: 100, unit: unit("millilitre", { abbreviation: "ml", useAbbreviation: true }), food: food("thickened cream") });
+    const cream = ingredient("i1", {
+      quantity: 100,
+      unit: unit("millilitre", { abbreviation: "ml", useAbbreviation: true }),
+      definition: definition("thickened cream"),
+    });
     const text = cooklangStepText({ text: "Whisk until smooth.", ingredientIds: ["i1"] }, new Map([["i1", cream]]));
     expect(text).toBe("Whisk until smooth. @thickened cream{100%ml}");
   });
 
-  test("a linked row with no food (a text-only ingredient) is left as plain text", () => {
-    const zest = ingredient("i1", { food: null, originalText: "Zest of a lemon" });
+  test("a linked row with no ingredient (a text-only ingredient) is left as plain text", () => {
+    const zest = ingredient("i1", { definition: null, originalText: "Zest of a lemon" });
     const text = cooklangStepText({ text: "Add the zest.", ingredientIds: ["i1"] }, new Map([["i1", zest]]));
     expect(text).toBe("Add the zest.");
   });
 
   test("an unlinked ingredient in the part is never referenced", () => {
-    const flour = ingredient("i1", { quantity: 1, unit: unit("cup"), food: food("flour") });
+    const flour = ingredient("i1", { quantity: 1, unit: unit("cup"), definition: definition("flour") });
     const text = cooklangStepText({ text: "Sift the flour.", ingredientIds: [] }, new Map([["i1", flour]]));
     expect(text).toBe("Sift the flour.");
   });
@@ -111,7 +120,7 @@ describe("cooklangStepText", () => {
   });
 
   test("an ingredient and a timer in the same step both convert", () => {
-    const stock = ingredient("i1", { quantity: 1, unit: unit("litre", { abbreviation: "l", useAbbreviation: true }), food: food("stock") });
+    const stock = ingredient("i1", { quantity: 1, unit: unit("litre", { abbreviation: "l", useAbbreviation: true }), definition: definition("stock") });
     const text = cooklangStepText({ text: "Simmer the stock for 10 minutes.", ingredientIds: ["i1"] }, new Map([["i1", stock]]));
     expect(text).toBe("Simmer the @stock{1%l} for ~{10%minutes}.");
   });
@@ -216,7 +225,7 @@ describe("toCooklang", () => {
       action({ say: "Sear the chuck beef", heat: "high", time: "5 minutes", notes: [{ kind: "warning", text: "Do not crowd it for 2 minutes" }] }),
       action({ say: "Set the **beef** aside", notes: [{ kind: "tip", text: "Keep the juices" }] }),
     ];
-    const beef = ingredient("i1", { quantity: 1, unit: unit("kilogram", { abbreviation: "kg", useAbbreviation: true }), food: food("chuck beef") });
+    const beef = ingredient("i1", { quantity: 1, unit: unit("kilogram", { abbreviation: "kg", useAbbreviation: true }), definition: definition("chuck beef") });
     const doc: Recipe = {
       ...base,
       recipeServings: 0,
@@ -257,7 +266,7 @@ describe("toCooklang", () => {
   });
 
   test("rows no step references are listed at the head of their part, so none is lost", () => {
-    const salt = ingredient("i1", { food: food("salt") });
+    const salt = ingredient("i1", { definition: definition("salt") });
     const zest = ingredient("i2", { originalText: "Zest of a lemon" });
     const doc: Recipe = {
       ...base,
@@ -286,7 +295,7 @@ describe("golden files: the three sample recipes", () => {
   });
 });
 
-// --- Property test: every linked food is an @ reference, whatever it is given ---
+// --- Property test: every linked definition is an @ reference, whatever it is given ---
 
 /** A small seeded PRNG (mulberry32), so a failure is reproducible without a new dependency. */
 function mulberry32(seed: number): () => number {
@@ -300,7 +309,7 @@ function mulberry32(seed: number): () => number {
   };
 }
 
-const FOOD_NAMES = ["egg", "flour", "olive oil", "sea salt", "brown sugar", "thickened cream", "bay leaf", "garlic", "milk"];
+const DEFINITION_NAMES = ["egg", "flour", "olive oil", "sea salt", "brown sugar", "thickened cream", "bay leaf", "garlic", "milk"];
 const UNIT_NAMES = [null, "gram", "cup", "tablespoon", "clove", "millilitre"];
 const WORDS = ["Mix", "the", "stir", "well", "and", "add", "to", "a", "bowl", "then", "rest", "for", "10", "minutes", "gently", "fold"];
 
@@ -313,13 +322,13 @@ function pick<T>(rng: () => number, items: readonly T[]): T {
 }
 
 function randomIngredient(rng: () => number, id: string): Ingredient {
-  const hasFood = rng() > 0.15;
+  const hasDefinition = rng() > 0.15;
   const unitName = pick(rng, UNIT_NAMES);
   return ingredient(id, {
     quantity: rng() > 0.2 ? Math.round(rng() * 1000) / 10 : null,
     unit: unitName ? unit(unitName, { useAbbreviation: rng() > 0.5 }) : null,
     fixed: rng() > 0.7,
-    food: hasFood ? food(pick(rng, FOOD_NAMES)) : null,
+    definition: hasDefinition ? definition(pick(rng, DEFINITION_NAMES)) : null,
   });
 }
 
@@ -328,7 +337,7 @@ function randomText(rng: () => number): string {
   return `${Array.from({ length }, () => pick(rng, WORDS)).join(" ")}.`;
 }
 
-test("every linked food comes out as an @ reference, over many random steps", () => {
+test("every linked ingredient comes out as an @ reference, over many random steps", () => {
   const rng = mulberry32(20260913);
 
   for (let trial = 0; trial < 200; trial += 1) {
@@ -350,8 +359,8 @@ test("every linked food comes out as an @ reference, over many random steps", ()
 
     for (const id of linked) {
       const row = ingredients.get(id)!;
-      if (row.food === null) continue;
-      expect(result, `trial ${trial}: "${row.food.name}" linked in "${text}" -> "${result}"`).toContain(`@${row.food.name}`);
+      if (row.definition === null) continue;
+      expect(result, `trial ${trial}: "${row.definition.name}" linked in "${text}" -> "${result}"`).toContain(`@${row.definition.name}`);
     }
   }
 });

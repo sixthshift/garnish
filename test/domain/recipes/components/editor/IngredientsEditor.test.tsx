@@ -1,14 +1,14 @@
 // The ingredient editor's pure helpers, its rendering, and the Check for M5.4:
-// a component holding a normal row, a row with no quantity and a new food, and
+// a component holding a normal row, a row with no quantity and a new definition, and
 // a text-only row saves through createRecipe and reads back intact, with the
-// new food created by name.
+// new definition created by name.
 import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import { listFoods } from "../../../../../src/api/rpc/foods";
+import { listDefinitions } from "../../../../../src/api/rpc/ingredientDefinitions";
 import { createRecipe, getRecipe } from "../../../../../src/api/rpc/recipes";
 import { BulkInlinePanel } from "../../../../../src/components/ui/bulk/BulkInlinePanel";
-import foodRepo from "../../../../../src/db/models/food/repo";
+import definitionRepo from "../../../../../src/db/models/ingredientDefinition/repo";
 import { EMPTY_INGREDIENT_SUMMARY, IngredientFields, type IngredientFieldsProps } from "../../../../../src/domain/recipes/components/editor/IngredientFields";
 import { INGREDIENT_DRAG_GROUP, IngredientsEditor } from "../../../../../src/domain/recipes/components/editor/IngredientsEditor";
 import { confirmReviewedIngredients, ingredientReview } from "../../../../../src/domain/recipes/components/editor/ingredientReview";
@@ -19,9 +19,9 @@ import {
   addStep,
   type DraftIngredient,
   type DraftPart,
+  definitionReference,
   emptyDraft,
   filterUnits,
-  foodReference,
   type IngredientReview,
   ingredientSummary,
   isTextOnly,
@@ -86,11 +86,11 @@ function tart(): RecipeDraft {
   let draft = renamePart({ ...emptyDraft(), name: "Lemon tart" }, 0, "Pastry");
   draft = addPart(draft, "Filling");
   draft = addIngredient(draft, 0);
-  draft = updateIngredient(draft, 0, 0, { quantity: 200, unit: gram, food: foodReference({ name: "flour" }) });
+  draft = updateIngredient(draft, 0, 0, { quantity: 200, unit: gram, definition: definitionReference({ name: "flour" }) });
   draft = addIngredient(draft, 0);
   draft = updateIngredient(draft, 0, 1, { quantity: 1, unit: cup, note: "cold" });
   draft = addIngredient(draft, 1);
-  draft = updateIngredient(draft, 1, 0, { quantity: 3, food: foodReference({ name: "lemon" }) });
+  draft = updateIngredient(draft, 1, 0, { quantity: 3, definition: definitionReference({ name: "lemon" }) });
   return draft;
 }
 
@@ -167,27 +167,27 @@ describe("parseQuantity", () => {
 describe("newIngredient, isTextOnly, textOnlyPatch", () => {
   test("a new row is blank and structured, with a fresh uuid", () => {
     const row = newIngredient();
-    expect(row).toMatchObject({ quantity: null, unit: null, food: null, note: "", originalText: "", fixed: false });
+    expect(row).toMatchObject({ quantity: null, unit: null, definition: null, note: "", originalText: "", fixed: false });
     expect(row.id).toMatch(UUID);
     expect(newIngredient().id).not.toBe(row.id);
     expect(isTextOnly(row)).toBe(false);
   });
 
-  test("text only means no food and some original text", () => {
+  test("text only means no ingredient and some original text", () => {
     expect(isTextOnly({ originalText: "a pinch of salt" })).toBe(true);
     expect(isTextOnly({ originalText: "   " })).toBe(false);
-    expect(isTextOnly({ originalText: "2 eggs", food: foodReference({ name: "egg" }) })).toBe(false);
+    expect(isTextOnly({ originalText: "2 eggs", definition: definitionReference({ name: "egg" }) })).toBe(false);
   });
 
   test("the mode patches clear what the other mode owns", () => {
-    expect(textOnlyPatch(true)).toEqual({ quantity: null, quantityMax: null, unit: null, food: null, fixed: false });
+    expect(textOnlyPatch(true)).toEqual({ quantity: null, quantityMax: null, unit: null, definition: null, fixed: false });
     expect(textOnlyPatch(false)).toEqual({ originalText: "" });
   });
 });
 
-describe("foodReference and unitReference", () => {
-  test("a listFoods row becomes a document food with a null aisle", () => {
-    const ref = foodReference({
+describe("ingredientReference and unitReference", () => {
+  test("a listDefinitions row becomes a document ingredient with a null aisle", () => {
+    const ref = definitionReference({
       id: gram.id,
       name: "Flour",
       pluralName: null,
@@ -214,7 +214,7 @@ describe("foodReference and unitReference", () => {
   });
 
   test("a name alone becomes a new reference with defaults and a client uuid", () => {
-    const ref = foodReference({ name: "  yeast " });
+    const ref = definitionReference({ name: "  yeast " });
     expect(ref).toMatchObject({
       name: "yeast",
       pluralName: null,
@@ -243,7 +243,7 @@ describe("foodReference and unitReference", () => {
 
   test("both pass the document schema inside a recipe", () => {
     const draft = updateIngredient(addIngredient({ ...emptyDraft(), name: "Toast" }, 0), 0, 0, {
-      food: foodReference({ name: "bread" }),
+      definition: definitionReference({ name: "bread" }),
       unit: unitReference("slice"),
     });
     expect(validateDraft(draft).ok).toBe(true);
@@ -362,7 +362,7 @@ describe("moveIngredientTo", () => {
 });
 
 // The bulk-add path after the review step (M17.5): a reviewed line only
-// commits a structured row when its food resolved, and a declined one falls
+// commits a structured row when its definition resolved, and a declined one falls
 // back to the text-only row bulk add used to produce for every line.
 const flourRow = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -378,39 +378,39 @@ const flourRow = {
 };
 
 function reviewOf(line: string): ReviewRow<typeof gram, typeof flourRow> {
-  return reviewRows([line], { units, foods: [flourRow] })[0]!;
+  return reviewRows([line], { units, definitions: [flourRow] })[0]!;
 }
 
 describe("reviewedIngredient", () => {
-  test("a matched line commits quantity, unit, food and the raw line", () => {
+  test("a matched line commits quantity, unit, ingredient and the raw line", () => {
     const row = reviewOf("200 g flour, sifted");
     const ingredient = reviewedIngredient(rowCommit(row), new Map(), new Map());
     expect(ingredient).toMatchObject({ quantity: 200, note: "sifted", originalText: "200 g flour, sifted" });
     expect(ingredient.unit?.name).toBe("gram");
-    expect(ingredient.food?.name).toBe("flour");
+    expect(ingredient.definition?.name).toBe("flour");
     expect(ingredient.id).toMatch(UUID);
   });
 
-  test("an approved food is taken from the created map, keyed by the approved name", () => {
+  test("an approved ingredient is taken from the created map, keyed by the approved name", () => {
     const almond = { ...flourRow, id: "22222222-2222-4222-8222-222222222222", name: "Almond Meal" };
     const row = reviewOf("100 g almond meal");
-    const approved = { ...row, food: { kind: "create" as const, name: row.foodText } };
+    const approved = { ...row, definition: { kind: "create" as const, name: row.definitionText } };
     const ingredient = reviewedIngredient(rowCommit(approved), new Map([["almond meal", almond]]), new Map());
-    expect(ingredient.food?.id).toBe(almond.id);
+    expect(ingredient.definition?.id).toBe(almond.id);
     expect(isTextOnly(ingredient)).toBe(false);
   });
 
-  test("declining the food leaves a text-only row holding the pasted line", () => {
+  test("declining the ingredient leaves a text-only row holding the pasted line", () => {
     const row = reviewOf("100 g almond meal");
-    expect(row.food.kind).toBe("none");
+    expect(row.definition.kind).toBe("none");
     const ingredient = reviewedIngredient(rowCommit(row), new Map(), new Map());
-    expect(ingredient).toMatchObject({ quantity: null, unit: null, food: null, note: "", fixed: false, originalText: "100 g almond meal" });
+    expect(ingredient).toMatchObject({ quantity: null, unit: null, definition: null, note: "", fixed: false, originalText: "100 g almond meal" });
     expect(isTextOnly(ingredient)).toBe(true);
   });
 
-  test("an approved food whose creation is missing falls back to text only rather than inventing a reference", () => {
+  test("an approved ingredient whose creation is missing falls back to text only rather than inventing a reference", () => {
     const row = reviewOf("100 g almond meal");
-    const approved = { ...row, food: { kind: "create" as const, name: row.foodText } };
+    const approved = { ...row, definition: { kind: "create" as const, name: row.definitionText } };
     expect(isTextOnly(reviewedIngredient(rowCommit(approved), new Map(), new Map()))).toBe(true);
   });
 
@@ -419,18 +419,18 @@ describe("reviewedIngredient", () => {
     expect(row.unitText).toBe("sprigs");
     const ingredient = reviewedIngredient(rowCommit(row), new Map(), new Map());
     expect(ingredient).toMatchObject({ quantity: 2, unit: null });
-    expect(ingredient.food?.name).toBe("flour");
+    expect(ingredient.definition?.name).toBe("flour");
   });
 });
 
 describe("addReviewedIngredients", () => {
   test("appends one row per reviewed line, in order, to the named component only", () => {
     const draft = tart();
-    const rows = reviewRows(["200 g flour", "a pinch of pixie dust"], { units, foods: [flourRow] });
+    const rows = reviewRows(["200 g flour", "a pinch of pixie dust"], { units, definitions: [flourRow] });
     const next = addReviewedIngredients(draft, 1, rows.map(rowCommit), new Map(), new Map());
     expect(next.parts[1]!.ingredients).toHaveLength(3);
     expect(next.parts[1]!.ingredients[1]).toMatchObject({ quantity: 200, originalText: "200 g flour" });
-    expect(next.parts[1]!.ingredients[2]).toMatchObject({ originalText: "a pinch of pixie dust", food: null, quantity: null });
+    expect(next.parts[1]!.ingredients[2]).toMatchObject({ originalText: "a pinch of pixie dust", definition: null, quantity: null });
     expect(isTextOnly(next.parts[1]!.ingredients[2]!)).toBe(true);
     expect(next.parts[0]).toBe(draft.parts[0]);
     expect(draft.parts[1]!.ingredients).toHaveLength(1);
@@ -438,7 +438,7 @@ describe("addReviewedIngredients", () => {
 
   test("no rows, or an out-of-range component, returns an unchanged copy", () => {
     const draft = tart();
-    const rows = reviewRows(["x"], { units, foods: [flourRow] }).map(rowCommit);
+    const rows = reviewRows(["x"], { units, definitions: [flourRow] }).map(rowCommit);
     for (const next of [addReviewedIngredients(draft, 0, [], new Map(), new Map()), addReviewedIngredients(draft, 5, rows, new Map(), new Map())]) {
       expect(next.parts).toEqual(draft.parts);
       expect(next.parts).not.toBe(draft.parts);
@@ -446,7 +446,7 @@ describe("addReviewedIngredients", () => {
   });
 
   test("the result still validates", () => {
-    const rows = reviewRows(["200 g flour", "salt to taste"], { units, foods: [flourRow] }).map(rowCommit);
+    const rows = reviewRows(["200 g flour", "salt to taste"], { units, definitions: [flourRow] }).map(rowCommit);
     const draft = addReviewedIngredients({ ...emptyDraft(), name: "Toast" }, 0, rows, new Map(), new Map());
     expect(validateDraft(draft).ok).toBe(true);
   });
@@ -478,7 +478,7 @@ describe("IngredientsEditor", () => {
     expect(html).not.toContain("Ingredient 1 quantity");
     expect(html).not.toContain("data-inline-fields");
     expect(tagWithLabel(html, "Ingredient 1 actions")).toContain('aria-haspopup="menu"');
-    // Reorder and remove controls per row; the food list does not query on the server.
+    // Reorder and remove controls per row; the definition list does not query on the server.
     expect(html.match(/aria-label="Move ingredient \d up"/g)).toHaveLength(2);
     expect(html.match(/aria-label="Remove ingredient \d"/g)).toHaveLength(2);
     expect(html).not.toContain('role="listbox"');
@@ -518,10 +518,11 @@ describe("IngredientsEditor", () => {
 
 // M27.2: entry is text first. An empty list is a textarea, Add runs the same
 // review the sheet runs but in place, and Confirm lands the rows through the
-// same `confirmReviewedIngredients` — so a declined food still lands text-only.
+// same `confirmReviewedIngredients` — so a declined definition still lands text-only.
 describe("Text-first ingredients (M27.2)", () => {
   /** The very review the editor hands both the sheet and the inline panel. */
-  const inlineReview = (confirm: (rows: IngredientReview[]) => void | Promise<void> = () => {}) => ingredientReview({ units, foods: [flourRow], confirm });
+  const inlineReview = (confirm: (rows: IngredientReview[]) => void | Promise<void> = () => {}) =>
+    ingredientReview({ units, definitions: [flourRow], confirm });
 
   test("empty: the list renders a textarea, one ingredient per line, and no structured row", () => {
     const html = render(<IngredientsEditor draft={emptyDraft()} pi={0} units={units} onChange={() => {}} />);
@@ -530,7 +531,7 @@ describe("Text-first ingredients (M27.2)", () => {
     expect(html).toContain("One ingredient per line");
     expect(html).toContain(">Add<");
     expect(html).not.toContain("Ingredient 1 quantity");
-    expect(html).not.toContain("Ingredient 1 food");
+    expect(html).not.toContain("Ingredient 1 name");
     // Bulk add stays in the header, and so does Add ingredient for a single row.
     expect(html).toContain(">Bulk add<");
     expect(html).toContain(">Add ingredient<");
@@ -556,11 +557,11 @@ describe("Text-first ingredients (M27.2)", () => {
     expect(html).toContain("Nothing is created until you press Confirm.");
     expect(html).toContain(">Back<");
     expect(html).toContain(">Confirm<");
-    // The review rows themselves: line 1 matched outright, line 2 offers to create its unknown food.
+    // The review rows themselves: line 1 matched outright, line 2 offers to create its unknown definition.
     expect(html).toContain('data-status="matched"');
     expect(html).toContain('data-status="review"');
-    expect(html).toContain('aria-label="Line 2 food"');
-    expect(html).toContain("“almond meal” isn’t one of your foods");
+    expect(html).toContain('aria-label="Line 2 ingredient"');
+    expect(html).toContain("“almond meal” isn’t one of your ingredients");
     expect(html).toContain("flour");
   });
 
@@ -572,35 +573,35 @@ describe("Text-first ingredients (M27.2)", () => {
     expect(html).toContain(">Bulk add<");
   });
 
-  test("Confirm lands a declined food as a text-only row holding the pasted line", async () => {
+  test("Confirm lands a declined ingredient as a text-only row holding the pasted line", async () => {
     const draft = { ...emptyDraft(), name: "Toast" };
     let landed: RecipeDraft | null = null;
     const review = inlineReview(async (rows) => {
       landed = await confirmReviewedIngredients(rows, draft, 0);
     });
     const rows = review.rows(["200 g flour", "100 g almond meal"]);
-    // Nothing is approved by default, so the unknown food creates nothing.
-    expect(rows[1]!.food.kind).toBe("none");
-    expect(pendingCreations(rows)).toEqual({ foods: [], units: [] });
+    // Nothing is approved by default, so the unknown definition creates nothing.
+    expect(rows[1]!.definition.kind).toBe("none");
+    expect(pendingCreations(rows)).toEqual({ definitions: [], units: [] });
 
     await review.confirm(rows);
     const ingredients = landed!.parts[0]!.ingredients;
     expect(ingredients).toHaveLength(2);
     expect(ingredients[0]).toMatchObject({ quantity: 200, originalText: "200 g flour" });
-    expect(ingredients[0]!.food?.name).toBe("flour");
-    expect(ingredients[1]).toMatchObject({ quantity: null, unit: null, food: null, originalText: "100 g almond meal" });
+    expect(ingredients[0]!.definition?.name).toBe("flour");
+    expect(ingredients[1]).toMatchObject({ quantity: null, unit: null, definition: null, originalText: "100 g almond meal" });
     expect(isTextOnly(ingredients[1]!)).toBe(true);
     expect(validateDraft(landed!).ok).toBe(true);
   });
 });
 
 describe("Check: null quantity and text-only rows save", () => {
-  test("three rows round-trip through createRecipe and getRecipe, and the new food is created", async () => {
+  test("three rows round-trip through createRecipe and getRecipe, and the new ingredient is created", async () => {
     let draft: RecipeDraft = { ...emptyDraft(), name: "Seasoned toast" };
     draft = addIngredient(draft, 0);
-    draft = updateIngredient(draft, 0, 0, { quantity: 2, unit: unitReference("slice"), food: foodReference({ name: "bread" }), note: "thick" });
+    draft = updateIngredient(draft, 0, 0, { quantity: 2, unit: unitReference("slice"), definition: definitionReference({ name: "bread" }), note: "thick" });
     draft = addIngredient(draft, 0);
-    draft = updateIngredient(draft, 0, 1, { quantity: null, food: foodReference({ name: "butter" }), note: "to taste" });
+    draft = updateIngredient(draft, 0, 1, { quantity: null, definition: definitionReference({ name: "butter" }), note: "to taste" });
     draft = addIngredient(draft, 0);
     draft = updateIngredient(draft, 0, 2, { originalText: "a pinch of flaky salt" });
     const rows = (draft.parts[0] as DraftPart).ingredients;
@@ -616,31 +617,31 @@ describe("Check: null quantity and text-only rows save", () => {
     const [bread, butter, salt] = fetched.parts[0]!.ingredients;
     expect(fetched.parts[0]!.ingredients).toHaveLength(3);
 
-    // Normal row: quantity, unit and food resolved to stored rows.
+    // Normal row: quantity, unit and definition resolved to stored rows.
     expect(bread).toMatchObject({ quantity: 2, note: "thick", originalText: "", fixed: false });
     expect(bread!.unit).toMatchObject({ name: "slice" });
-    expect(bread!.food).toMatchObject({ name: "bread" });
+    expect(bread!.definition).toMatchObject({ name: "bread" });
 
-    // Null quantity survives as null, not 0, and its food is there.
+    // Null quantity survives as null, not 0, and its definition is there.
     expect(butter!.quantity).toBeNull();
     expect(butter!.unit).toBeNull();
-    expect(butter!.food).toMatchObject({ name: "butter" });
+    expect(butter!.definition).toMatchObject({ name: "butter" });
     expect(butter!.note).toBe("to taste");
 
-    // Text-only row: no food, originalText preserved.
-    expect(salt).toMatchObject({ quantity: null, unit: null, food: null, originalText: "a pinch of flaky salt", note: "" });
+    // Text-only row: no definition, originalText preserved.
+    expect(salt).toMatchObject({ quantity: null, unit: null, definition: null, originalText: "a pinch of flaky salt", note: "" });
 
-    // The foods the rows named were created on save, once each, with the server's own ids.
-    const foods = await callServerFn(listFoods, {});
-    expect(foods.map((f) => f.name).sort()).toEqual(["bread", "butter"]);
-    expect(bread!.food!.id).toBe(foods.find((f) => f.name === "bread")!.id);
-    expect(bread!.food!.id).not.toBe(rows[0]!.food!.id);
+    // The definitions the rows named were created on save, once each, with the server's own ids.
+    const definitions = await callServerFn(listDefinitions, {});
+    expect(definitions.map((f) => f.name).sort()).toEqual(["bread", "butter"]);
+    expect(bread!.definition!.id).toBe(definitions.find((f) => f.name === "bread")!.id);
+    expect(bread!.definition!.id).not.toBe(rows[0]!.definition!.id);
   });
 
   test("a row moved to another component saves there", async () => {
     let draft = addPart({ ...emptyDraft(), name: "Two part" }, "Sauce");
     draft = addIngredient(draft, 0);
-    draft = updateIngredient(draft, 0, 0, { quantity: 1, food: foodReference({ name: "onion" }) });
+    draft = updateIngredient(draft, 0, 0, { quantity: 1, definition: definitionReference({ name: "onion" }) });
     draft = moveIngredient(draft, 0, 0, 1);
     const parsed = validateDraft(draft);
     expect(parsed.ok).toBe(true);
@@ -649,7 +650,7 @@ describe("Check: null quantity and text-only rows save", () => {
     const fetched = await callServerFn(getRecipe, { slug: created.slug });
     expect(fetched.parts[0]!.ingredients).toEqual([]);
     expect(fetched.parts[1]!.ingredients).toHaveLength(1);
-    expect(fetched.parts[1]!.ingredients[0]!.food).toMatchObject({ name: "onion" });
+    expect(fetched.parts[1]!.ingredients[0]!.definition).toMatchObject({ name: "onion" });
   });
 });
 
@@ -688,15 +689,15 @@ function fieldProps(draft: RecipeDraft, ii: number, onPatch: (patch: Partial<Dra
     textOnly: isTextOnly(ingredient),
     quantityDraft: null,
     unitText: ingredient.unit?.name ?? "",
-    foodText: ingredient.food?.name ?? "",
-    foodRows: [],
+    definitionText: ingredient.definition?.name ?? "",
+    definitionRows: [],
     onPatch,
     onQuantityText: () => {},
     onUnitText: () => {},
     onUnitBlur: () => {},
-    onFoodText: () => {},
-    onFoodFocus: () => {},
-    onFoodBlur: () => {},
+    onDefinitionText: () => {},
+    onDefinitionFocus: () => {},
+    onDefinitionBlur: () => {},
   };
 }
 
@@ -714,7 +715,7 @@ describe("ingredientSummary", () => {
   });
 
   test("survives a reference with only a name on it", () => {
-    const row = { quantity: 2, unit: unitReference("slice"), food: foodReference({ name: "bread" }) };
+    const row = { quantity: 2, unit: unitReference("slice"), definition: definitionReference({ name: "bread" }) };
     expect(ingredientSummary(row)).toBe("2 slice bread");
   });
 });
@@ -726,10 +727,10 @@ describe("IngredientsEditor at both widths", () => {
     // Phone: one tappable line per row, and no inline fields.
     const summary = html.match(/<button[^>]*aria-label="Edit ingredient 1"[^>]*>/)?.[0] ?? "";
     expect(summary).toContain('aria-expanded="false"');
-    // How garnish read each line: the amount as a chip, the food in bold, the note quieter, and a row with no food yet says so.
+    // How garnish read each line: the amount as a chip, the definition in bold, the note quieter, and a row with no definition yet says so.
     expect(html).toContain('data-read-amount="">200 g</span> <strong class="font-semibold text-fg-strong">flour</strong>');
     expect(html).toContain('data-read-amount="">1 cup</span>');
-    expect(html).toContain("no food yet");
+    expect(html).toContain("no ingredient yet");
     expect(html).toMatch(/>, <!-- -->cold</);
     expect(html.match(/aria-label="Edit ingredient \d"/g)).toHaveLength(2);
     expect(html).toContain("m9 18 6-6-6-6");
@@ -782,7 +783,7 @@ describe("the phone sheet's fields", () => {
     const html = renderToString(<IngredientFields {...fieldProps(draft, 0, () => {})} showOriginalText />);
     expect(tagWithLabel(html, "Ingredient 1 quantity")).toContain('value="200"');
     expect(tagWithLabel(html, "Ingredient 1 unit")).toContain('value="gram"');
-    expect(tagWithLabel(html, "Ingredient 1 food")).toContain('value="flour"');
+    expect(tagWithLabel(html, "Ingredient 1 name")).toContain('value="flour"');
     expect(html).toContain("Original text");
     expect(html).toContain("200g plain flour");
     // Read only: the raw line is not an input.
@@ -822,8 +823,8 @@ describe("the phone sheet's fields", () => {
     elementWithLabel(tree, "Ingredient 2 unit").props.onSubmit("handful");
     expect(next!.parts[0]!.ingredients[1]!.unit).toMatchObject({ name: "handful" });
 
-    elementWithLabel(tree, "Ingredient 2 food").props.onSubmit("butter");
-    expect(next!.parts[0]!.ingredients[1]!.food).toMatchObject({ name: "butter" });
+    elementWithLabel(tree, "Ingredient 2 name").props.onSubmit("butter");
+    expect(next!.parts[0]!.ingredients[1]!.definition).toMatchObject({ name: "butter" });
     expect(validateDraft(next!).ok).toBe(true);
   });
 });
@@ -855,42 +856,42 @@ function textOnlyDraft(text: string): RecipeDraft {
 
 describe("parseRowFor", () => {
   test("parses a line the same way bulk add's reviewRows does, for one row", () => {
-    const row = parseRowFor("200 g flour, sifted", { units, foods: [flourRow] }, "row-1");
+    const row = parseRowFor("200 g flour, sifted", { units, definitions: [flourRow] }, "row-1");
     expect(row).toEqual({ ...reviewOf("200 g flour, sifted"), key: "row-1" });
   });
 
-  test("an unmatched food proposes a name to create, declined by default", () => {
-    const row = parseRowFor("100 g almond meal", { units, foods: [flourRow] }, "row-2");
-    expect(row.food).toEqual({ kind: "none" });
-    expect(row.foodText).toBe("almond meal");
+  test("an unmatched ingredient proposes a name to create, declined by default", () => {
+    const row = parseRowFor("100 g almond meal", { units, definitions: [flourRow] }, "row-2");
+    expect(row.definition).toEqual({ kind: "none" });
+    expect(row.definitionText).toBe("almond meal");
   });
 });
 
 describe("parsedRowPatch", () => {
-  test("a matched row patches quantity, unit, food and note; originalText is never in it", () => {
+  test("a matched row patches quantity, unit, ingredient and note; originalText is never in it", () => {
     const row = reviewOf("200 g flour, sifted");
     const patch = parsedRowPatch(row, new Map(), new Map());
-    expect(patch).toEqual({ quantity: 200, quantityMax: null, fixed: false, note: "sifted", unit: gram, food: foodReference(flourRow) });
+    expect(patch).toEqual({ quantity: 200, quantityMax: null, fixed: false, note: "sifted", unit: gram, definition: definitionReference(flourRow) });
     expect(patch).not.toHaveProperty("originalText");
   });
 
-  test("a declined food leaves nothing to apply", () => {
+  test("a declined ingredient leaves nothing to apply", () => {
     const row = reviewOf("100 g almond meal");
-    expect(row.food).toEqual({ kind: "none" });
+    expect(row.definition).toEqual({ kind: "none" });
     expect(parsedRowPatch(row, new Map(), new Map())).toBeNull();
   });
 
   test("an approved creation is taken from the created map, keyed by the approved name", () => {
     const almond = { ...flourRow, id: "22222222-2222-4222-8222-222222222222", name: "Almond Meal" };
     const row = reviewOf("100 g almond meal");
-    const approved = { ...row, food: { kind: "create" as const, name: row.foodText } };
+    const approved = { ...row, definition: { kind: "create" as const, name: row.definitionText } };
     const patch = parsedRowPatch(approved, new Map([["almond meal", almond]]), new Map());
-    expect(patch?.food?.id).toBe(almond.id);
+    expect(patch?.definition?.id).toBe(almond.id);
   });
 
   test("an approved creation missing from the map leaves nothing to apply, rather than inventing a reference", () => {
     const row = reviewOf("100 g almond meal");
-    const approved = { ...row, food: { kind: "create" as const, name: row.foodText } };
+    const approved = { ...row, definition: { kind: "create" as const, name: row.definitionText } };
     expect(parsedRowPatch(approved, new Map(), new Map())).toBeNull();
   });
 
@@ -899,7 +900,7 @@ describe("parsedRowPatch", () => {
     expect(row.unitText).toBe("sprigs");
     const patch = parsedRowPatch(row, new Map(), new Map());
     expect(patch).toMatchObject({ quantity: 2, unit: null });
-    expect(patch?.food?.name).toBe("flour");
+    expect(patch?.definition?.name).toBe("flour");
   });
 });
 
@@ -907,8 +908,8 @@ describe("Check: parsing a saved row (M17.6)", () => {
   test("a matched parse fills the draft row and leaves originalText intact", () => {
     const draft = textOnlyDraft("200 g flour, sifted");
     const before = draft.parts[0]!.ingredients[0]!;
-    const parsed = parseRowFor(before.originalText ?? "", { units, foods: [flourRow] }, before.id ?? "row");
-    expect(parsed.food).toEqual({ kind: "existing", row: flourRow });
+    const parsed = parseRowFor(before.originalText ?? "", { units, definitions: [flourRow] }, before.id ?? "row");
+    expect(parsed.definition).toEqual({ kind: "existing", row: flourRow });
 
     const patch = parsedRowPatch(parsed, new Map(), new Map());
     expect(patch).not.toBeNull();
@@ -919,15 +920,15 @@ describe("Check: parsing a saved row (M17.6)", () => {
     expect(after.quantity).toBe(200);
     expect(after.note).toBe("sifted");
     expect(after.unit?.name).toBe("gram");
-    expect(after.food?.name).toBe("flour");
+    expect(after.definition?.name).toBe("flour");
     expect(isTextOnly(after)).toBe(false);
   });
 
-  test("declining an unknown food leaves the row exactly as it was", () => {
+  test("declining an unknown ingredient leaves the row exactly as it was", () => {
     const draft = textOnlyDraft("100 g almond meal");
     const before = draft.parts[0]!.ingredients[0]!;
-    const parsed = parseRowFor(before.originalText ?? "", { units, foods: [flourRow] }, before.id ?? "row");
-    expect(parsed.food).toEqual({ kind: "none" });
+    const parsed = parseRowFor(before.originalText ?? "", { units, definitions: [flourRow] }, before.id ?? "row");
+    expect(parsed.definition).toEqual({ kind: "none" });
     expect(parsedRowPatch(parsed, new Map(), new Map())).toBeNull();
     // Nothing to apply: the row is untouched, still text only.
     expect(draft.parts[0]!.ingredients[0]).toEqual(before);
@@ -937,16 +938,16 @@ describe("Check: parsing a saved row (M17.6)", () => {
   test("an approved creation is made only from the confirmed name, and originalText survives it", async () => {
     const draft = textOnlyDraft("100 g almond meal");
     const before = draft.parts[0]!.ingredients[0]!;
-    const parsed = parseRowFor(before.originalText ?? "", { units, foods: [] }, before.id ?? "row");
-    const approved = { ...parsed, food: { kind: "create" as const, name: parsed.foodText } };
+    const parsed = parseRowFor(before.originalText ?? "", { units, definitions: [] }, before.id ?? "row");
+    const approved = { ...parsed, definition: { kind: "create" as const, name: parsed.definitionText } };
     const pending = pendingCreations([approved]);
-    expect(pending).toEqual({ foods: ["almond meal"], units: [] });
+    expect(pending).toEqual({ definitions: ["almond meal"], units: [] });
 
-    const created = foodRepo.findOrCreate(pending.foods[0]!);
-    const patch = parsedRowPatch(approved, new Map([[pending.foods[0]!.toLowerCase(), created]]), new Map());
+    const created = definitionRepo.findOrCreate(pending.definitions[0]!);
+    const patch = parsedRowPatch(approved, new Map([[pending.definitions[0]!.toLowerCase(), created]]), new Map());
     const after = updateIngredient(draft, 0, 0, patch!).parts[0]!.ingredients[0]!;
     expect(after.originalText).toBe("100 g almond meal");
-    expect(after.food?.name).toBe("almond meal");
+    expect(after.definition?.name).toBe("almond meal");
     expect(isTextOnly(after)).toBe(false);
   });
 });
@@ -983,7 +984,7 @@ describe("the Parse action (M17.6)", () => {
 
   test("once a review is open, Apply and Cancel are plain buttons in both widths", () => {
     const draft = textOnlyDraft("3 lemons");
-    const row = parseRowFor("3 lemons", { units, foods: [flourRow] }, "row");
+    const row = parseRowFor("3 lemons", { units, definitions: [flourRow] }, "row");
     let confirmed = false;
     let cancelled = false;
     const parse = {

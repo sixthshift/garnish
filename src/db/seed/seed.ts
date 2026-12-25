@@ -1,13 +1,13 @@
 import type { Database } from "bun:sqlite";
 import { orm } from "../connection/client";
 import type { Aisle } from "../models/aisle/repo";
-import type { Food } from "../models/food/repo";
+import type { IngredientDefinition } from "../models/ingredientDefinition/repo";
 import { seedBatchRepository } from "../models/seed/repo";
 import { type Unit, unitRepository } from "../models/unit/repo";
 import { seedStarterCheckIns } from "./checkIns";
 import { seedStarterPackNames } from "./packNames";
 import { seedStarterPacks } from "./packs";
-import { seedFoodPlurals, seedStarterFoods } from "./starter";
+import { seedDefinitionPlurals, seedStarterDefinitions } from "./starter";
 import { DEFAULT_UNITS } from "./units";
 
 /** The batch name `seed_batch` records for the default units. */
@@ -40,24 +40,24 @@ export function seedDefaultUnits(db: Database): Unit[] {
 export type SeedResult = {
   units: Unit[];
   aisles: Aisle[];
-  foods: Food[];
-  aliasedFoods: Food[];
-  /** Starter foods the plurals batch renamed, gave a plural or new aliases (`foodPlurals.ts`). */
-  correctedFoods: Food[];
-  /** Starter foods the packs batch gave the sizes they are sold in (`packs.ts`), by name. */
-  packedFoods: string[];
-  /** Starter foods the check-ins batch gave a check-in (`checkIns.ts`), by name. */
-  checkInFoods: string[];
-  /** Starter foods the named sizes batch gave a head, a bunch or a jar (`packNames.ts`), by name. */
-  namedPackFoods: string[];
+  definitions: IngredientDefinition[];
+  aliasedDefinitions: IngredientDefinition[];
+  /** Starter definitions the plurals batch renamed, gave a plural or new aliases (`definitionPlurals.ts`). */
+  correctedDefinitions: IngredientDefinition[];
+  /** Starter definitions the packs batch gave the sizes they are sold in (`packs.ts`), by name. */
+  packedDefinitions: string[];
+  /** Starter definitions the check-ins batch gave a check-in (`checkIns.ts`), by name. */
+  checkInDefinitions: string[];
+  /** Starter definitions the named sizes batch gave a head, a bunch or a jar (`packNames.ts`), by name. */
+  namedPackDefinitions: string[];
 };
 
 /**
  * Insert the default units if this database has never had them
- * (`seedDefaultUnits`, once, so a unit the household removes stays removed), the starter aisles and foods if this database has
+ * (`seedDefaultUnits`, once, so a unit the household removes stays removed), the starter aisles and definitions if this database has
  * never had them (`starter.ts`, once per database rather than on every start,
- * so a food the household deletes stays deleted), then the plurals batch
- * that corrects them, once likewise (`foodPlurals.ts`). Runs in one
+ * so a definition the household deletes stays deleted), then the plurals batch
+ * that corrects them, once likewise (`definitionPlurals.ts`). Runs in one
  * transaction. Returns only the rows created or changed on this run, so the
  * CLI and the tests can say what a run actually did.
  *
@@ -68,21 +68,21 @@ export function seed(db: Database): SeedResult {
   return orm(db).transaction((): SeedResult => {
     const madeUnits = seedDefaultUnits(db);
 
-    const starter = seedStarterFoods(db);
-    const correctedFoods = seedFoodPlurals(db);
-    const packedFoods = seedStarterPacks(db);
-    const checkInFoods = seedStarterCheckIns(db);
-    const namedPackFoods = seedStarterPackNames(db);
+    const starter = seedStarterDefinitions(db);
+    const correctedDefinitions = seedDefinitionPlurals(db);
+    const packedDefinitions = seedStarterPacks(db);
+    const checkInDefinitions = seedStarterCheckIns(db);
+    const namedPackDefinitions = seedStarterPackNames(db);
 
     return {
       units: madeUnits,
       aisles: starter.aisles,
-      foods: starter.foods,
-      aliasedFoods: starter.aliasedFoods,
-      correctedFoods,
-      packedFoods,
-      checkInFoods,
-      namedPackFoods,
+      definitions: starter.definitions,
+      aliasedDefinitions: starter.aliasedDefinitions,
+      correctedDefinitions,
+      packedDefinitions,
+      checkInDefinitions,
+      namedPackDefinitions,
     };
   });
 }

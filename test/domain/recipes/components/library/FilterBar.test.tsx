@@ -1,4 +1,4 @@
-// The recipe list's filter bar (M12.3): tag chips (any/all switch), the food
+// The recipe list's filter bar (M12.3): tag chips (any/all switch), the definition
 // picker (SearchInput with picker()), and the favourites toggle. Static render only
 // (no jsdom in this project's vitest config), so these check markup and
 // selected state, not click behaviour — the pure helpers behind the
@@ -38,44 +38,44 @@ const butter = {
 function noop() {}
 
 describe("FilterBar", () => {
-  test("no tags: the tag chip group and its switch stay hidden, favourites and food picker still render", () => {
+  test("no tags: the tag chip group and its switch stay hidden, favourites and ingredient picker still render", () => {
     const html = renderToString(
       <FilterBar
         allTags={[]}
-        allFoods={[flour]}
+        allDefinitions={[flour]}
         tags={[]}
         match="any"
-        foods={[]}
+        definitions={[]}
         favourite={false}
         facets={noFacets()}
         facetCounts={[]}
         onFacetsChange={noop}
         onTagsChange={noop}
         onMatchChange={noop}
-        onFoodsChange={noop}
+        onDefinitionsChange={noop}
         onFavouriteChange={noop}
       />
     );
     expect(html).not.toContain('aria-label="Filter by tag"');
     expect(html).toContain("Favourites only");
-    expect(html).toContain('aria-label="Filter by food"');
+    expect(html).toContain('aria-label="Filter by ingredient"');
   });
 
   test("renders a chip per tag, unselected by default", () => {
     const html = renderToString(
       <FilterBar
         allTags={[weeknight, pasta]}
-        allFoods={[]}
+        allDefinitions={[]}
         tags={[]}
         match="any"
-        foods={[]}
+        definitions={[]}
         favourite={false}
         facets={noFacets()}
         facetCounts={[]}
         onFacetsChange={noop}
         onTagsChange={noop}
         onMatchChange={noop}
-        onFoodsChange={noop}
+        onDefinitionsChange={noop}
         onFavouriteChange={noop}
       />
     );
@@ -88,17 +88,17 @@ describe("FilterBar", () => {
     const html = renderToString(
       <FilterBar
         allTags={[weeknight, pasta]}
-        allFoods={[]}
+        allDefinitions={[]}
         tags={["weeknight", "pasta"]}
         match="all"
-        foods={[]}
+        definitions={[]}
         favourite={false}
         facets={noFacets()}
         facetCounts={[]}
         onFacetsChange={noop}
         onTagsChange={noop}
         onMatchChange={noop}
-        onFoodsChange={noop}
+        onDefinitionsChange={noop}
         onFavouriteChange={noop}
       />
     );
@@ -107,21 +107,21 @@ describe("FilterBar", () => {
     expect(html).toContain('data-state="checked"');
   });
 
-  test("selected foods render as removable chips by name, not id", () => {
+  test("selected ingredients render as removable chips by name, not id", () => {
     const html = renderToString(
       <FilterBar
         allTags={[]}
-        allFoods={[flour, butter]}
+        allDefinitions={[flour, butter]}
         tags={[]}
         match="any"
-        foods={[flour.id]}
+        definitions={[flour.id]}
         favourite={false}
         facets={noFacets()}
         facetCounts={[]}
         onFacetsChange={noop}
         onTagsChange={noop}
         onMatchChange={noop}
-        onFoodsChange={noop}
+        onDefinitionsChange={noop}
         onFavouriteChange={noop}
       />
     );
@@ -133,17 +133,17 @@ describe("FilterBar", () => {
     const html = renderToString(
       <FilterBar
         allTags={[]}
-        allFoods={[]}
+        allDefinitions={[]}
         tags={[]}
         match="any"
-        foods={[]}
+        definitions={[]}
         favourite={true}
         facets={noFacets()}
         facetCounts={[]}
         onFacetsChange={noop}
         onTagsChange={noop}
         onMatchChange={noop}
-        onFoodsChange={noop}
+        onDefinitionsChange={noop}
         onFavouriteChange={noop}
       />
     );
@@ -155,14 +155,14 @@ describe("FilterBar's layers", () => {
   test("a row of toggles a layer some recipe has, with counts; none when nothing has been said", () => {
     const props = {
       allTags: [],
-      allFoods: [],
+      allDefinitions: [],
       tags: [],
       match: "any" as const,
-      foods: [],
+      definitions: [],
       favourite: false,
       onTagsChange: noop,
       onMatchChange: noop,
-      onFoodsChange: noop,
+      onDefinitionsChange: noop,
       onFavouriteChange: noop,
       onFacetsChange: noop,
     };

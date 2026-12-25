@@ -1,5 +1,5 @@
 // Parse all, pressed: the rows it fills mount afresh, so
-// a row that was text only shows its new amount, unit and food rather than
+// a row that was text only shows its new amount, unit and definition rather than
 // keeping its raw-text field.
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -7,7 +7,7 @@ import { useState } from "react";
 import { expect, test, vi } from "vitest";
 import { IngredientsEditor } from "../../../../../src/domain/recipes/components/editor/IngredientsEditor";
 import { emptyDraft, newIngredient, type RecipeDraft } from "../../../../../src/domain/recipes/draft";
-import type { FoodRow, Unit } from "../../../../../src/domain/recipes/reference";
+import type { IngredientDefinitionRow, Unit } from "../../../../../src/domain/recipes/reference";
 import { LayoutContext } from "../../../../../src/lib/useLayout";
 import { renderInRouter } from "../../../../helpers/dom";
 
@@ -22,7 +22,7 @@ const gram: Unit = {
   standardQuantity: null,
   standardUnitId: null,
 };
-const flour: FoodRow = {
+const flour: IngredientDefinitionRow = {
   id: "11111111-1111-4111-8111-111111111111",
   name: "flour",
   pluralName: null,
@@ -35,7 +35,7 @@ const flour: FoodRow = {
   conversions: [],
 };
 
-vi.mock("../../../../../src/api/rpc/foods", () => ({ listFoods: vi.fn(async () => [flour]) }));
+vi.mock("../../../../../src/api/rpc/ingredientDefinitions", () => ({ listDefinitions: vi.fn(async () => [flour]) }));
 
 function Editor() {
   const base = emptyDraft();
@@ -58,7 +58,7 @@ function Editor() {
   );
 }
 
-test("a row Parse all fills shows its food, not the text-only field it had", async () => {
+test("a row Parse all fills shows its ingredient, not the text-only field it had", async () => {
   const user = userEvent.setup();
   await renderInRouter(<Editor />);
   expect(screen.queryByDisplayValue("flour")).toBeNull();
@@ -67,7 +67,7 @@ test("a row Parse all fills shows its food, not the text-only field it had", asy
   const apply = within(sheet).getByRole("button", { name: "Apply" });
   await vi.waitFor(() => expect(apply).toBeEnabled());
   await user.click(apply);
-  // Opened, the row is the parsed line's fields, its food among them; the unparsed one stays text.
+  // Opened, the row is the parsed line's fields, its definition among them; the unparsed one stays text.
   await user.click(await screen.findByRole("button", { name: "Edit ingredient 1" }));
   expect(await screen.findByDisplayValue("flour")).toBeInTheDocument();
 });

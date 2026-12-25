@@ -122,7 +122,7 @@ export function LineSourceProvider({ children, draft, initial, sourceText, check
  * The sheet itself. `context` is undefined with no page to show (a file, a
  * typed recipe) and null when the row is on no line of it word for word.
  * Looks right only where it changes nothing but the asking: a line kept as
- * text stays text. A food or unit the library lacks asks the same three
+ * text stays text. A definition or unit the library lacks asks the same three
  * questions its line does.
  */
 function LineSheet({
@@ -212,11 +212,11 @@ function LineSheet({
         {flag !== null && flag.kind !== "text" ? (
           <div className="flex flex-col gap-2">
             <Button type="button" variant="solid" intent="brand" className="min-h-11" onClick={act(() => check.add(id))}>
-              {flag.kind === "food" ? "Add as a new food" : "Add as a new unit"}
+              {flag.kind === "definition" ? "Add as a new ingredient" : "Add as a new unit"}
             </Button>
             <div className="flex gap-2">
               <Button type="button" variant="outline" intent="neutral" className={big} onClick={act(() => check.pick(id))}>
-                {flag.kind === "food" ? "Pick a food" : "Pick a unit"}
+                {flag.kind === "definition" ? "Pick an ingredient" : "Pick a unit"}
               </Button>
               <Button type="button" variant="outline" intent="neutral" className={big} onClick={act(() => check.keep(id))}>
                 Keep as text

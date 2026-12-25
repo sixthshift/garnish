@@ -14,8 +14,8 @@ import {
   addPart,
   addStep,
   canSplitAll,
+  definitionReference,
   emptyDraft,
-  foodReference,
   formedEdit,
   ingredientLine,
   insertStepAbove,
@@ -611,11 +611,11 @@ describe("a step with a form (M57.2)", () => {
 function pastry(): RecipeDraft {
   let draft: RecipeDraft = { ...emptyDraft(), name: "Pastry" };
   draft = addIngredient(draft, 0);
-  draft = updateIngredient(draft, 0, 0, { quantity: 200, food: foodReference({ name: "flour" }) });
+  draft = updateIngredient(draft, 0, 0, { quantity: 200, definition: definitionReference({ name: "flour" }) });
   draft = addIngredient(draft, 0);
-  draft = updateIngredient(draft, 0, 1, { quantity: 100, food: foodReference({ name: "butter" }) });
+  draft = updateIngredient(draft, 0, 1, { quantity: 100, definition: definitionReference({ name: "butter" }) });
   draft = addIngredient(draft, 0);
-  draft = updateIngredient(draft, 0, 2, { quantity: 2, food: foodReference({ name: "water" }) });
+  draft = updateIngredient(draft, 0, 2, { quantity: 2, definition: definitionReference({ name: "water" }) });
   draft = addStep(draft, 0, "Rub the butter into the flour.");
   draft = addStep(draft, 0, "Add the water.");
   draft = addStep(draft, 0, "Rest it.");
@@ -650,13 +650,13 @@ describe("linkedIngredients and linkableIngredients", () => {
     const draft = pastry();
     const [flour, butter] = rowIds(draft);
     const step = { id: "s", text: "", ingredientIds: [butter!, flour!, "gone"] };
-    expect(linkedIngredients(draft, step).map((row) => row.food?.name)).toEqual(["butter", "flour"]);
+    expect(linkedIngredients(draft, step).map((row) => row.definition?.name)).toEqual(["butter", "flour"]);
   });
 
   test("a row already linked is not offered again", () => {
     const draft = pastry();
     const [flour] = rowIds(draft);
-    const names = (offered: ReturnType<typeof linkableIngredients>) => offered.map(({ row }) => row.food?.name);
+    const names = (offered: ReturnType<typeof linkableIngredients>) => offered.map(({ row }) => row.definition?.name);
     expect(names(linkableIngredients(draft, 0, { id: "s", text: "" }))).toEqual(["flour", "butter", "water"]);
     expect(names(linkableIngredients(draft, 0, { id: "s", text: "", ingredientIds: [flour!] }))).toEqual(["butter", "water"]);
   });
@@ -664,11 +664,11 @@ describe("linkedIngredients and linkableIngredients", () => {
   test("another part's rows are linked and offered too, after the step's own, named by their part", () => {
     let draft = addPart(pastry(), "Glaze");
     draft = addIngredient(draft, 1);
-    draft = updateIngredient(draft, 1, 0, { quantity: 1, food: foodReference({ name: "egg" }) });
+    draft = updateIngredient(draft, 1, 0, { quantity: 1, definition: definitionReference({ name: "egg" }) });
     const egg = draft.parts[1]!.ingredients[0]!.id!;
     const [flour] = rowIds(draft);
-    expect(linkedIngredients(draft, { id: "s", text: "", ingredientIds: [egg, flour!] }).map((row) => row.food?.name)).toEqual(["egg", "flour"]);
-    expect(linkableIngredients(draft, 0, { id: "s", text: "" }).map(({ row, part }) => [row.food?.name, part])).toEqual([
+    expect(linkedIngredients(draft, { id: "s", text: "", ingredientIds: [egg, flour!] }).map((row) => row.definition?.name)).toEqual(["egg", "flour"]);
+    expect(linkableIngredients(draft, 0, { id: "s", text: "" }).map(({ row, part }) => [row.definition?.name, part])).toEqual([
       ["flour", null],
       ["butter", null],
       ["water", null],
@@ -738,7 +738,7 @@ describe("suggestPartLinks and suggestNotice", () => {
   test("a step may be linked to another part's row it names", () => {
     let draft = addPart(pastry(), "Glaze");
     draft = addIngredient(draft, 1);
-    draft = updateIngredient(draft, 1, 0, { quantity: 1, food: foodReference({ name: "egg" }) });
+    draft = updateIngredient(draft, 1, 0, { quantity: 1, definition: definitionReference({ name: "egg" }) });
     draft = addStep(draft, 1, "Brush the pastry with the egg and the water.");
     const egg = draft.parts[1]!.ingredients[0]!.id!;
     const [, , water] = rowIds(draft);
@@ -844,7 +844,7 @@ describe("StepsEditor ingredient picker (M28.3)", () => {
   test("removing a part takes the other parts' links to its rows with it", () => {
     let draft = addPart(pastry(), "Glaze");
     draft = addIngredient(draft, 1);
-    draft = updateIngredient(draft, 1, 0, { quantity: 1, food: foodReference({ name: "egg" }) });
+    draft = updateIngredient(draft, 1, 0, { quantity: 1, definition: definitionReference({ name: "egg" }) });
     const egg = draft.parts[1]!.ingredients[0]!.id!;
     const [flour] = rowIds(draft);
     draft = linkIngredient(linkIngredient(draft, 0, 2, egg), 0, 2, flour!);

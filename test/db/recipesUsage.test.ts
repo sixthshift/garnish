@@ -42,36 +42,36 @@ function make(name: string, ingredients: Ingredients, extra: Partial<RecipeInput
 }
 
 /** The reference row the server actually stored, found by name. */
-function idOf(table: "food" | "unit" | "tag", name: string): string {
+function idOf(table: "ingredient_definition" | "unit" | "tag", name: string): string {
   return db.query<{ id: string }, [string]>(`SELECT id FROM ${table} WHERE name = ?`).get(name)!.id;
 }
 
-test("usingFood lists every recipe with an ingredient of that food, once, by name", () => {
+test("usingDefinition lists every recipe with a line of that ingredient, once, by name", () => {
   make("Shortbread", [
-    { quantity: 200, unit: gram, food: butter },
-    { quantity: 300, unit: gram, food: flour },
+    { quantity: 200, unit: gram, definition: butter },
+    { quantity: 300, unit: gram, definition: flour },
   ]);
   make("Buttered toast", [
-    { quantity: 10, unit: gram, food: butter },
-    { quantity: 10, unit: gram, food: butter },
+    { quantity: 10, unit: gram, definition: butter },
+    { quantity: 10, unit: gram, definition: butter },
   ]);
-  make("Boiled water", [{ quantity: 500, unit: millilitre, food: null }]);
+  make("Boiled water", [{ quantity: 500, unit: millilitre, definition: null }]);
 
-  const used = repo.query({ by: "food", id: idOf("food", "butter") });
+  const used = repo.query({ by: "definition", id: idOf("ingredient_definition", "butter") });
   expect(used.map((recipe) => recipe.name)).toEqual(["Buttered toast", "Shortbread"]);
   // Full summaries, so the dialog can show whatever a card shows.
   expect(recipeSummarySchema.parse(used[0])).toEqual(used[0]);
   expect(used[0]!.slug).toBe("buttered-toast");
 
-  expect(repo.query({ by: "food", id: idOf("food", "flour") }).map((recipe) => recipe.name)).toEqual(["Shortbread"]);
-  expect(repo.query({ by: "food", id: crypto.randomUUID() })).toEqual([]);
+  expect(repo.query({ by: "definition", id: idOf("ingredient_definition", "flour") }).map((recipe) => recipe.name)).toEqual(["Shortbread"]);
+  expect(repo.query({ by: "definition", id: crypto.randomUUID() })).toEqual([]);
 });
 
 test("usingUnit counts an ingredient's unit and the recipe's yield unit, without duplicates", () => {
-  make("Shortbread", [{ quantity: 200, unit: gram, food: butter }], { recipeYieldQuantity: 12, yieldUnit: gram, recipeYield: "12 biscuits" });
-  make("Stock", [{ quantity: 500, unit: millilitre, food: null }]);
-  make("Syrup", [{ quantity: 100, unit: null, food: null }], { yieldUnit: millilitre });
-  make("Salad", [{ quantity: null, unit: null, food: flour }]);
+  make("Shortbread", [{ quantity: 200, unit: gram, definition: butter }], { recipeYieldQuantity: 12, yieldUnit: gram, recipeYield: "12 biscuits" });
+  make("Stock", [{ quantity: 500, unit: millilitre, definition: null }]);
+  make("Syrup", [{ quantity: 100, unit: null, definition: null }], { yieldUnit: millilitre });
+  make("Salad", [{ quantity: null, unit: null, definition: flour }]);
 
   expect(repo.query({ by: "unit", id: idOf("unit", "gram") }).map((recipe) => recipe.name)).toEqual(["Shortbread"]);
   expect(repo.query({ by: "unit", id: idOf("unit", "millilitre") }).map((recipe) => recipe.name)).toEqual(["Stock", "Syrup"]);
@@ -89,11 +89,11 @@ test("usingTag lists the recipes carrying the tag", () => {
 });
 
 test("deleting a recipe drops it from every usage list", () => {
-  const shortbread = make("Shortbread", [{ quantity: 200, unit: gram, food: butter }], { tags: [baking] });
-  make("Pancakes", [{ quantity: 100, unit: gram, food: flour }], { tags: [baking] });
+  const shortbread = make("Shortbread", [{ quantity: 200, unit: gram, definition: butter }], { tags: [baking] });
+  make("Pancakes", [{ quantity: 100, unit: gram, definition: flour }], { tags: [baking] });
 
   repo.remove(shortbread.id);
-  expect(repo.query({ by: "food", id: idOf("food", "butter") })).toEqual([]);
+  expect(repo.query({ by: "definition", id: idOf("ingredient_definition", "butter") })).toEqual([]);
   expect(repo.query({ by: "tag", id: idOf("tag", "Baking") }).map((recipe) => recipe.name)).toEqual(["Pancakes"]);
   expect(repo.query({ by: "unit", id: idOf("unit", "gram") }).map((recipe) => recipe.name)).toEqual(["Pancakes"]);
 });

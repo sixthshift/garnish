@@ -12,7 +12,7 @@ const save = vi.mocked(savePracticeRecipe);
 
 describe("Save to my recipes", () => {
   test("saves the lesson's recipe and links to the one made", async () => {
-    save.mockResolvedValueOnce({ status: "saved", name: "Braised beef shin", slug: "braised-beef-shin", foodsCreated: [], unitsCreated: [] });
+    save.mockResolvedValueOnce({ status: "saved", name: "Braised beef shin", slug: "braised-beef-shin", definitionsCreated: [], unitsCreated: [] });
     const user = userEvent.setup();
     await renderInRouter(<SavePractice slug="braising" index={0} name="Braised beef shin" />);
     await user.click(screen.getByRole("button", { name: "Save Braised beef shin to my recipes" }));

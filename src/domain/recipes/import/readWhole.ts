@@ -3,7 +3,7 @@
 // The model is always given the page's own words: the rules that rewrite a line (`houseLines.ts`) run only where there is no model.
 // The import screen runs this before Review, with its wait and Skip as hooks. The MCP connector's import_recipe saves the
 // page's own words first and runs it afterwards, since an assistant's call cannot wait for the answer (docs/design/import.md).
-import { type FoodCandidate, type ReviewRow, reviewRows, type UnitCandidate } from "../ingredient";
+import { type DefinitionCandidate, type ReviewRow, reviewRows, type UnitCandidate } from "../ingredient";
 import type { Description } from "./describe";
 import { houseLines } from "./houseLines";
 import { placeSteps } from "./placeSteps";
@@ -15,9 +15,9 @@ import type { ScrapedRecipe } from "./scraped/types";
  * A page whose recipe card grouped its ingredients and not its steps, with
  * the steps placed in the parts whose ingredients they name. Pure.
  */
-export function withPlacedSteps<U extends UnitCandidate, F extends FoodCandidate>(
+export function withPlacedSteps<U extends UnitCandidate, F extends DefinitionCandidate>(
   found: ImportedRecipe,
-  vocabulary: { units: readonly U[]; foods: readonly F[] }
+  vocabulary: { units: readonly U[]; definitions: readonly F[] }
 ): ImportedRecipe {
   return found.stepsToPlace ? { ...found, recipe: placeSteps(found.recipe, vocabulary) } : found;
 }
@@ -47,14 +47,14 @@ function withLines(recipe: ScrapedRecipe, from: readonly number[]): ScrapedRecip
 export type InterpretedRows<U, F> = { rows: ReviewRow<U, F>[]; changed: number[]; from: number[]; description: Description };
 
 /** The line Review shows when the model could not read the recipe. */
-export const INTERPRET_NOTE = "Couldn't read this with the model. Look over its amounts and foods, and set its course, cuisine and tags yourself.";
+export const INTERPRET_NOTE = "Couldn't read this with the model. Look over its amounts and ingredients, and set its course, cuisine and tags yourself.";
 
 /** The model's questions about a read, as `readWhole` runs them. Each answers null when the model could not. */
-export type ReadSteps<U extends UnitCandidate, F extends FoodCandidate, I extends InterpretedRows<U, F> = InterpretedRows<U, F>> = {
+export type ReadSteps<U extends UnitCandidate, F extends DefinitionCandidate, I extends InterpretedRows<U, F> = InterpretedRows<U, F>> = {
   /** Whether a model is set up; without one nothing is asked. */
   aiAvailable: boolean;
-  /** The household's units and foods, for placing a card's steps and reading the lines. */
-  vocabulary: { units: readonly U[]; foods: readonly F[] };
+  /** The household's units and definitions, for placing a card's steps and reading the lines. */
+  vocabulary: { units: readonly U[]; definitions: readonly F[] };
   /** The recipe in a page's text, for a page with no recipe data. */
   read: (text: string) => Promise<ImportedRecipe | null>;
   /** The whole recipe in one question, its method in the form (`I`). Left out, the read stops at the page's own words. */
@@ -83,14 +83,14 @@ export type WholeRead<U, F, I = never> = {
 /**
  * One read taken as far as the model goes. The same for the screen and the
  * connector; only the hooks differ. Another app's export states its own layers
- * and foods, and a stub has nothing in it, so neither is asked about.
+ * and definitions, and a stub has nothing in it, so neither is asked about.
  */
-export async function readWhole<U extends UnitCandidate, F extends FoodCandidate, I extends InterpretedRows<U, F> = InterpretedRows<U, F>>(
+export async function readWhole<U extends UnitCandidate, F extends DefinitionCandidate, I extends InterpretedRows<U, F> = InterpretedRows<U, F>>(
   fetched: ImportedRecipe,
   steps: ReadSteps<U, F, I>
 ): Promise<WholeRead<U, F, I>> {
   const wait = steps.wait ?? (<T>(step: Promise<T>) => step);
-  // With a model the form decides which part each step belongs to; without one, the foods a step names do.
+  // With a model the form decides which part each step belongs to; without one, the definitions a step names do.
   let imported = steps.aiAvailable ? fetched : withPlacedSteps(byRules(fetched), steps.vocabulary);
   if (steps.aiAvailable && imported.from === "stub" && imported.pageText.trim() !== "") {
     steps.onStep?.("read", imported);

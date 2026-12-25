@@ -11,7 +11,7 @@ import { recipe } from "./recipe";
 
 export const RecipeViewSearch = z.object({
   servings: z.number().positive().finite().optional(),
-  /** Which option each row takes, as the plan entry chose: ingredient id to food id. */
+  /** Which option each row takes, as the plan entry chose: ingredient id to definition id. */
   choices: z.record(z.string(), z.string()).optional(),
   /** The page is being cooked from: the nav steps aside and the page folds what is in the way. */
   cooking: z.boolean().optional(),
@@ -19,7 +19,7 @@ export const RecipeViewSearch = z.object({
 
 /**
  * What the page reads: the stored document, its logged cooks, and the recipes
- * its ingredient foods are made by. The sub-recipes come in one call
+ * its ingredient definitions are made by. The sub-recipes come in one call
  * for the whole page rather than a fetch per row; a recipe with none costs no
  * request at all. The cooking session comes too: the
  * page offers to resume it, and draws it while cooking.

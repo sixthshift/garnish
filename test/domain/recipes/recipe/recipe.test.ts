@@ -93,7 +93,7 @@ const fullRead: Recipe = {
           quantity: 50,
           quantityMax: null,
           unit: gram,
-          food: {
+          definition: {
             id: ids.butter,
             name: "butter",
             pluralName: null,
@@ -115,7 +115,7 @@ const fullRead: Recipe = {
           quantity: null,
           quantityMax: null,
           unit: null,
-          food: {
+          definition: {
             id: ids.salt,
             name: "salt",
             pluralName: null,
@@ -144,7 +144,7 @@ const fullRead: Recipe = {
           quantity: 200,
           quantityMax: null,
           unit: gram,
-          food: {
+          definition: {
             id: ids.spaghetti,
             name: "spaghetti",
             pluralName: null,

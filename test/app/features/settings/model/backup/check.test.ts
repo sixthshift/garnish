@@ -26,7 +26,7 @@ test("a backup with one row of every kind passes", () => {
   if (!result.ok) return;
   expect(countsOf(result.backup)).toEqual({
     recipes: 1,
-    foods: 2,
+    definitions: 2,
     units: 2,
     aisles: 1,
     tags: 1,
@@ -91,18 +91,18 @@ describe("references", () => {
   const missing = "99999999-0000-4000-8000-000000000000";
   const cases: [string, (b: Backup) => void, string][] = [
     ["unit.standardUnitId", (b) => (b.units[1]!.standardUnitId = missing), "units[1].standardUnitId"],
-    ["food.aisleId", (b) => (b.foods[0]!.aisleId = missing), "foods[0].aisleId"],
-    ["food.recipeId", (b) => (b.foods[1]!.recipeId = missing), "foods[1].recipeId"],
-    ["conversion.unitId", (b) => (b.foods[0]!.conversions[0]!.unitId = missing), "foods[0].conversions[0].unitId"],
-    ["conversion.toUnitId", (b) => (b.foods[0]!.conversions[0]!.toUnitId = missing), "foods[0].conversions[0].toUnitId"],
+    ["definition.aisleId", (b) => (b.definitions[0]!.aisleId = missing), "definitions[0].aisleId"],
+    ["definition.recipeId", (b) => (b.definitions[1]!.recipeId = missing), "definitions[1].recipeId"],
+    ["conversion.unitId", (b) => (b.definitions[0]!.conversions[0]!.unitId = missing), "definitions[0].conversions[0].unitId"],
+    ["conversion.toUnitId", (b) => (b.definitions[0]!.conversions[0]!.toUnitId = missing), "definitions[0].conversions[0].toUnitId"],
     ["recipe.yieldUnitId", (b) => (b.recipes[0]!.yieldUnitId = missing), "recipes[0].yieldUnitId"],
     ["recipe.tagIds", (b) => (b.recipes[0]!.tagIds = [missing]), "recipes[0].tagIds[0]"],
     ["ingredient.unitId", (b) => (b.recipes[0]!.parts[0]!.ingredients[0]!.unitId = missing), "recipes[0].parts[0].ingredients[0].unitId"],
-    ["ingredient.foodId", (b) => (b.recipes[0]!.parts[0]!.ingredients[0]!.foodId = missing), "recipes[0].parts[0].ingredients[0].foodId"],
+    ["ingredient.definitionId", (b) => (b.recipes[0]!.parts[0]!.ingredients[0]!.definitionId = missing), "recipes[0].parts[0].ingredients[0].definitionId"],
     ["timeline.recipeId", (b) => (b.timeline[0]!.recipeId = missing), "timeline[0].recipeId"],
     ["plan.recipeId", (b) => (b.plan[0]!.recipeId = missing), "plan[0].recipeId"],
     ["shopping.unitId", (b) => (b.shopping[0]!.unitId = missing), "shopping[0].unitId"],
-    ["shopping.foodId", (b) => (b.shopping[0]!.foodId = missing), "shopping[0].foodId"],
+    ["shopping.definitionId", (b) => (b.shopping[0]!.definitionId = missing), "shopping[0].definitionId"],
     ["source.recipeId", (b) => (b.shopping[0]!.sources[0]!.recipeId = missing), "shopping[0].sources[0].recipeId"],
   ];
   test.each(cases)("%s naming nothing is a problem", (_, breakIt, where) => {
@@ -120,7 +120,7 @@ describe("references", () => {
   test("null references are fine", () => {
     const backup = sampleBackup();
     backup.plan[0]!.recipeId = null;
-    backup.shopping[0]!.foodId = null;
+    backup.shopping[0]!.definitionId = null;
     expect(checkBackup(backup).ok).toBe(true);
   });
 });
@@ -134,7 +134,14 @@ describe("what the database would refuse", () => {
 
   test("names unique without case, slugs unique exactly", () => {
     const backup = sampleBackup();
-    backup.foods.push({ ...backup.foods[0]!, id: "d0000000-0000-4000-8000-000000000009", name: "Butter", conversions: [], packs: [], library: null });
+    backup.definitions.push({
+      ...backup.definitions[0]!,
+      id: "d0000000-0000-4000-8000-000000000009",
+      name: "Butter",
+      conversions: [],
+      packs: [],
+      library: null,
+    });
     backup.recipes.push({
       ...backup.recipes[0]!,
       id: "f0000000-0000-4000-8000-000000000009",
@@ -142,7 +149,7 @@ describe("what the database would refuse", () => {
       notes: [],
     });
     expect(problemsOf(backup)).toEqual([
-      'foods[2]: food name "Butter" is already used at foods[0]',
+      'definitions[2]: ingredient name "Butter" is already used at definitions[0]',
       'recipes[1]: recipe slug "hollandaise" is already used at recipes[0]',
     ]);
   });

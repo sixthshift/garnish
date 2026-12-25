@@ -18,12 +18,12 @@ export function mealKey(source: Pick<ShoppingItemSource, "recipeId" | "recipeNam
 
 /**
  * What `sources` contributed to `item`, in one unit: their unit when they
- * share one, else the line's own through the food's conversions. Null when it
+ * share one, else the line's own through the definition's conversions. Null when it
  * cannot be said — an amount missing, or a unit with no way to the line's.
  */
 export function shareOf(item: ShoppingItem, sources: readonly ShoppingItemSource[]): { quantity: number; unit: Unit | null } | null {
-  const food = item.food;
-  if (food === null || sources.length === 0) return null;
+  const definition = item.definition;
+  if (definition === null || sources.length === 0) return null;
   // A source written before it kept its unit, or one that arrived unitless, is in the line's own.
   const parts = sources.map((source) => ({ quantity: source.quantity, unit: source.unit ?? item.unit }));
   if (parts.some((part) => part.quantity === null)) return null;
@@ -44,9 +44,9 @@ function inLineUnit(item: ShoppingItem, sources: readonly ShoppingItemSource[]):
     const same = (unit?.id ?? null) === (item.unit?.id ?? null);
     const amount = same
       ? source.quantity
-      : unit === null || item.unit === null || item.food === null
+      : unit === null || item.unit === null || item.definition === null
         ? null
-        : convert(source.quantity, unit, item.food, item.unit);
+        : convert(source.quantity, unit, item.definition, item.unit);
     if (amount === null) return null;
     total += amount;
   }
@@ -86,14 +86,14 @@ export function shoppingAmount(quantity: number | null, unit: Unit | null, units
 }
 
 /**
- * A line as one string: "400 g flour" for a food line, the text verbatim for a
+ * A line as one string: "400 g flour" for a definition line, the text verbatim for a
  * free-text one. Same rules as `formatIngredient`, minus the note, which a
  * list line does not carry, with the amount worded for buying
  * (`shoppingAmount`): `units` are the household's, for the step to kg or l.
  * Pure.
  */
-export function shoppingItemLabel(item: Pick<ShoppingItem, "quantity" | "unit" | "food" | "text">, units: readonly Unit[] = []): string {
-  if (item.food === null) return item.text.trim();
+export function shoppingItemLabel(item: Pick<ShoppingItem, "quantity" | "unit" | "definition" | "text">, units: readonly Unit[] = []): string {
+  if (item.definition === null) return item.text.trim();
   const { quantity, unit } = shoppingAmount(item.quantity, item.unit, units);
-  return formatIngredient({ quantity, unit, food: item.food, note: "", originalText: "" });
+  return formatIngredient({ quantity, unit, definition: item.definition, note: "", originalText: "" });
 }

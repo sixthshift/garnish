@@ -4,21 +4,21 @@
  * purpose: a head is about ten cloves and a bunch of thyme about 25 sprigs,
  * near enough to know how many to pick up.
  *
- * Applied once per database, after the first four batches: a starter food
- * still named as here and with no sizes of its own gets these. A food the
+ * Applied once per database, after the first four batches: a starter definition
+ * still named as here and with no sizes of its own gets these. A definition the
  * household renamed, deleted or already gave sizes to is left alone.
  */
 
 import type { Database } from "bun:sqlite";
-import type { FoodPackInput } from "../../domain/recipes/reference";
-import { foodRepository } from "../models/food/repo";
+import type { DefinitionPackInput } from "../../domain/recipes/reference";
+import { definitionRepository } from "../models/ingredientDefinition/repo";
 import { seedBatchRepository } from "../models/seed/repo";
 import { unitRepository } from "../models/unit/repo";
 
 /** The batch name `seed_batch` records. */
 export const STARTER_PACK_NAMES_BATCH = "starter-packs-2";
 
-/** One size: how much, of which starter unit (null counts the food itself), and what it is called. */
+/** One size: how much, of which starter unit (null counts the definition itself), and what it is called. */
 export type NamedSize = readonly [quantity: number, unit: "clove" | "bunch" | "cup" | "tablespoon" | "millilitre" | "gram" | null, name: string];
 
 /** A bunch, whichever way a recipe asks: by the bunch, chopped by the cup or spoon, or by the sprig. */
@@ -61,32 +61,32 @@ export const STARTER_PACK_NAMES: Readonly<Record<string, readonly NamedSize[]>> 
   "red wine": [[750, "millilitre", "bottle"]],
 };
 
-/** Give each starter food still named as here, and with no sizes yet, its named sizes; once per database. Returns the foods given them. */
+/** Give each starter definition still named as here, and with no sizes yet, its named sizes; once per database. Returns the definitions given them. */
 export function seedStarterPackNames(db: Database): string[] {
   const batches = seedBatchRepository(db);
   if (batches.applied(STARTER_PACK_NAMES_BATCH)) return [];
 
-  const foods = foodRepository(db);
-  const byName = new Map(foods.list().map((food) => [food.name.trim().toLowerCase(), food]));
+  const definitions = definitionRepository(db);
+  const byName = new Map(definitions.list().map((definition) => [definition.name.trim().toLowerCase(), definition]));
   const units = new Map(
     unitRepository(db)
       .list()
       .map((unit) => [unit.name.trim().toLowerCase(), unit])
   );
-  const sized = new Set(foods.packs().map((pack) => pack.foodId));
+  const sized = new Set(definitions.packs().map((pack) => pack.definitionId));
 
   const given: string[] = [];
   for (const [name, sizes] of Object.entries(STARTER_PACK_NAMES)) {
-    const food = byName.get(name);
-    if (food === undefined || sized.has(food.id)) continue;
-    const inputs = sizes.flatMap(([quantity, unitName, called]): FoodPackInput[] => {
+    const definition = byName.get(name);
+    if (definition === undefined || sized.has(definition.id)) continue;
+    const inputs = sizes.flatMap(([quantity, unitName, called]): DefinitionPackInput[] => {
       if (unitName === null) return [{ quantity, unitId: null, name: called }];
       const unit = units.get(unitName);
       return unit === undefined ? [] : [{ quantity, unitId: unit.id, name: called }];
     });
     if (inputs.length === 0) continue;
-    foods.setPacks(food.id, inputs);
-    given.push(food.name);
+    definitions.setPacks(definition.id, inputs);
+    given.push(definition.name);
   }
   batches.record(STARTER_PACK_NAMES_BATCH);
   return given;

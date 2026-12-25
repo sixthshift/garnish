@@ -1,32 +1,32 @@
 import { type CommitRef, parseIngredient, type ReviewRow, type RowCommit, reviewRow, rowCommit } from "../ingredient";
-import type { Food, FoodRow, Unit } from "../reference";
+import type { IngredientDefinition, IngredientDefinitionRow, Unit } from "../reference";
 import { inRange, isTextOnly, newIngredient, updateIngredient, withIngredients } from "./ingredients";
 import type { DraftIngredient, DraftPart, RecipeDraft } from "./types";
-import { foodReference } from "./vocabulary";
+import { definitionReference } from "./vocabulary";
 
-/** The review row type this component edits: units and foods as the editor knows them. */
-export type IngredientReview = ReviewRow<Unit, FoodRow>;
+/** The review row type this component edits: units and definitions as the editor knows them. */
+export type IngredientReview = ReviewRow<Unit, IngredientDefinitionRow>;
 
 /**
- * One reviewed line as a draft row. `createdFoods`/`createdUnits` are
+ * One reviewed line as a draft row. `createdDefinitions`/`createdUnits` are
  * the rows Confirm found or created, keyed by the lowercased name that was
  * approved.
  *
- * A commit with no food — declined, or never proposed — is a text-only row:
+ * A commit with no definition — declined, or never proposed — is a text-only row:
  * the raw line and nothing else, which is what declining "create" has to
- * leave behind. A food that was approved but is missing from the map (the
+ * leave behind. A definition that was approved but is missing from the map (the
  * creation failed) lands the same way rather than inventing a reference,
  * because a row is never worth more than the vocabulary behind it.
  * `originalText` is the pasted line either way. Pure apart from the row's id.
  */
 export function reviewedIngredient(
-  commit: RowCommit<Unit, FoodRow>,
-  createdFoods: ReadonlyMap<string, FoodRow>,
+  commit: RowCommit<Unit, IngredientDefinitionRow>,
+  createdDefinitions: ReadonlyMap<string, IngredientDefinitionRow>,
   createdUnits: ReadonlyMap<string, Unit>
 ): DraftIngredient {
   const base = { ...newIngredient(), originalText: commit.originalText };
-  const food = resolveFood(commit.food, createdFoods);
-  if (commit.textOnly || food === null) return base;
+  const definition = resolveDefinition(commit.definition, createdDefinitions);
+  if (commit.textOnly || definition === null) return base;
   return {
     ...base,
     quantity: commit.quantity,
@@ -34,15 +34,15 @@ export function reviewedIngredient(
     fixed: commit.fixed,
     note: commit.note,
     unit: resolveUnit(commit.unit, createdUnits),
-    food,
+    definition,
   };
 }
 
-export function resolveFood(ref: CommitRef<FoodRow>, created: ReadonlyMap<string, FoodRow>): Food | null {
+export function resolveDefinition(ref: CommitRef<IngredientDefinitionRow>, created: ReadonlyMap<string, IngredientDefinitionRow>): IngredientDefinition | null {
   if (ref === null) return null;
-  if (ref.kind === "existing") return foodReference(ref.row);
+  if (ref.kind === "existing") return definitionReference(ref.row);
   const row = created.get(ref.name.toLowerCase());
-  return row === undefined ? null : foodReference(row);
+  return row === undefined ? null : definitionReference(row);
 }
 
 export function resolveUnit(ref: CommitRef<Unit>, created: ReadonlyMap<string, Unit>): Unit | null {
@@ -54,37 +54,41 @@ export function resolveUnit(ref: CommitRef<Unit>, created: ReadonlyMap<string, U
 /**
  * A saved row's `originalText`, parsed fresh against the current vocabulary
  * and turned into a review row — the same shape bulk add reviews a
- * pasted line with, so an unknown food or unit still asks before anything is
+ * pasted line with, so an unknown definition or unit still asks before anything is
  * created. `key` only needs to be stable for the life of the review; the row
  * keeps its own id regardless. Pure.
  */
-export function parseRowFor(originalText: string, vocabulary: { units: readonly Unit[]; foods: readonly FoodRow[] }, key: string): IngredientReview {
+export function parseRowFor(
+  originalText: string,
+  vocabulary: { units: readonly Unit[]; definitions: readonly IngredientDefinitionRow[] },
+  key: string
+): IngredientReview {
   return reviewRow(parseIngredient(originalText, vocabulary), key);
 }
 
 /**
  * What a parsed row's review applies to the row it came from: quantity,
- * unit, food and note from the commit — never `originalText`, so the raw
+ * unit, definition and note from the commit — never `originalText`, so the raw
  * line the row started with survives untouched whatever the parse decided.
- * A row whose food is still undecided (declined, or never proposed) or whose
+ * A row whose definition is still undecided (declined, or never proposed) or whose
  * approved creation is missing from the map has nothing to apply: null,
  * meaning the row is left exactly as it was, text-only and all. Pure.
  */
 export function parsedRowPatch(
   row: IngredientReview,
-  createdFoods: ReadonlyMap<string, FoodRow>,
+  createdDefinitions: ReadonlyMap<string, IngredientDefinitionRow>,
   createdUnits: ReadonlyMap<string, Unit>
 ): Partial<DraftIngredient> | null {
   const commit = rowCommit(row);
-  const food = resolveFood(commit.food, createdFoods);
-  if (commit.textOnly || food === null) return null;
+  const definition = resolveDefinition(commit.definition, createdDefinitions);
+  if (commit.textOnly || definition === null) return null;
   return {
     quantity: commit.quantity,
     quantityMax: commit.quantityMax,
     fixed: commit.fixed,
     note: commit.note,
     unit: resolveUnit(commit.unit, createdUnits),
-    food,
+    definition,
   };
 }
 
@@ -97,12 +101,12 @@ export function parsedRowPatch(
 export function addReviewedIngredients(
   draft: RecipeDraft,
   pi: number,
-  commits: readonly RowCommit<Unit, FoodRow>[],
-  createdFoods: ReadonlyMap<string, FoodRow>,
+  commits: readonly RowCommit<Unit, IngredientDefinitionRow>[],
+  createdDefinitions: ReadonlyMap<string, IngredientDefinitionRow>,
   createdUnits: ReadonlyMap<string, Unit>
 ): RecipeDraft {
   if (!inRange(draft, pi) || commits.length === 0) return { ...draft, parts: draft.parts.slice() };
-  const rows = commits.map((commit) => reviewedIngredient(commit, createdFoods, createdUnits));
+  const rows = commits.map((commit) => reviewedIngredient(commit, createdDefinitions, createdUnits));
   return withIngredients(draft, pi, [...draft.parts[pi]!.ingredients, ...rows]);
 }
 
@@ -113,13 +117,13 @@ export function unparsedIndices(ingredients: readonly DraftIngredient[]): number
 
 /**
  * Should the part offer Parse all? Only when it has rows, none of them has
- * resolved to a food, and at least one has a raw line to read — the same
+ * resolved to a definition, and at least one has a raw line to read — the same
  * "nothing here is parsed" test Mealie's alert uses, narrowed to a part. A
  * part with one matched row has been looked at, so the banner goes away. Pure.
  */
 export function needsParseAll(part: DraftPart): boolean {
   if (part.ingredients.length === 0) return false;
-  if (part.ingredients.some((row) => row.food)) return false;
+  if (part.ingredients.some((row) => row.definition)) return false;
   return unparsedIndices(part.ingredients).length > 0;
 }
 
@@ -129,20 +133,23 @@ export function needsParseAll(part: DraftPart): boolean {
  * `applyParsedRows` patches by: the editor stays usable behind the sheet, so a
  * row deleted or moved meanwhile must not hand its parse to its neighbour. Pure.
  */
-export function parseAllRows(ingredients: readonly DraftIngredient[], vocabulary: { units: readonly Unit[]; foods: readonly FoodRow[] }): IngredientReview[] {
+export function parseAllRows(
+  ingredients: readonly DraftIngredient[],
+  vocabulary: { units: readonly Unit[]; definitions: readonly IngredientDefinitionRow[] }
+): IngredientReview[] {
   return unparsedIndices(ingredients).map((index) => parseRowFor(ingredients[index]!.originalText ?? "", vocabulary, ingredients[index]!.id ?? `#${index}`));
 }
 
 /**
  * The draft with each reviewed row applied to the row it came from in part
- * `pi`. A row whose food is still undecided has nothing to apply and is left
+ * `pi`. A row whose definition is still undecided has nothing to apply and is left
  * exactly as it was, text-only and all. Pure.
  */
 export function applyParsedRows(
   draft: RecipeDraft,
   pi: number,
   rows: readonly IngredientReview[],
-  createdFoods: ReadonlyMap<string, FoodRow>,
+  createdDefinitions: ReadonlyMap<string, IngredientDefinitionRow>,
   createdUnits: ReadonlyMap<string, Unit>
 ): RecipeDraft {
   let next = draft;
@@ -150,7 +157,7 @@ export function applyParsedRows(
   for (const row of rows) {
     // By id where the row has one, so a row deleted or moved since the parse is found where it is now, or not at all.
     const index = row.key.startsWith("#") ? Number(row.key.slice(1)) : ingredients.findIndex((ingredient) => ingredient.id === row.key);
-    const patch = parsedRowPatch(row, createdFoods, createdUnits);
+    const patch = parsedRowPatch(row, createdDefinitions, createdUnits);
     if (!Number.isInteger(index) || index < 0 || patch === null) continue;
     next = updateIngredient(next, pi, index, patch);
   }

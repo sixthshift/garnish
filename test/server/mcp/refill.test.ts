@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { beforeEach, expect, test } from "vitest";
 import diagnostics from "../../../src/db/models/diagnostic/repo";
-import foods from "../../../src/db/models/food/repo";
+import definitions from "../../../src/db/models/ingredientDefinition/repo";
 import recipes from "../../../src/db/models/recipe/repo";
 import { ImportError, Importer } from "../../../src/domain/recipes/import";
 import { type Recipe, recipeInputSchema } from "../../../src/domain/recipes/recipe";
@@ -46,7 +46,7 @@ beforeEach(() => {
       name: "Pumpkin soup",
       parts: [
         {
-          ingredients: [{ quantity: 1, food: foods.findOrCreate("pumpkin") }],
+          ingredients: [{ quantity: 1, definition: definitions.findOrCreate("pumpkin") }],
           steps: [{ text: "Roast the pumpkin at 200°C for 40 minutes." }, { text: "Blend the pumpkin until smooth." }],
         },
       ],
@@ -148,14 +148,14 @@ test("a refill that loses the edit is not saved: the assistant's words stay, onc
   expect(await styling(soup.id)).toMatchObject({ styled: true });
 });
 
-test("a write that rewords nothing starts nothing: a field, every step sent back, or a line's food", async () => {
+test("a write that rewords nothing starts nothing: a field, every step sent back, or a line's ingredient", async () => {
   const ai = fakeAi(REFILLED);
   const call = await connector(ai);
   const read = (await call("get_recipe", { recipe: soup.id })) as unknown as McpRecipe;
   expect((await call("update_recipe", { id: soup.id, name: "Roast pumpkin soup" })).style).toBeUndefined();
   expect((await call("update_recipe", { id: soup.id, parts: partsOf(read) })).style).toBeUndefined();
-  foods.findOrCreate("butternut");
-  const matched = await call("match_ingredients", { recipe: soup.id, lines: [{ id: read.parts[0]!.ingredients[0]!.id, food: "butternut" }] });
+  definitions.findOrCreate("butternut");
+  const matched = await call("match_ingredients", { recipe: soup.id, lines: [{ id: read.parts[0]!.ingredients[0]!.id, ingredient: "butternut" }] });
   expect(matched.style).toBeUndefined();
   expect(steps(soup.id).every((step) => step.actions !== null)).toBe(true);
 
@@ -271,7 +271,7 @@ test("a recipe with no steps is not styled, whoever asks: no stamp, nothing kept
   const { recipe } = await call("create_recipe", { name: "An idea", parts: [{ ingredients: ["1 pumpkin"] }] });
   await expect(call("style_recipe", { recipe: recipe.id })).rejects.toThrow("It has no steps");
   const line = recipe.parts[0]!.ingredients[0]!.id;
-  expect((await call("match_ingredients", { recipe: recipe.id, lines: [{ id: line, food: "pumpkin" }] })).style).toContain("It has no steps");
+  expect((await call("match_ingredients", { recipe: recipe.id, lines: [{ id: line, ingredient: "pumpkin" }] })).style).toContain("It has no steps");
   expect(await styleSaved(recipe.id, ai)).toEqual({ styled: false, reason: expect.stringContaining("no steps") });
   expect(recipes.getById(recipe.id)!.restyledAt).toBeNull();
   expect(recipes.ref(recipe.id).authorParts()).toBeNull();

@@ -1,10 +1,10 @@
 # What belongs to the household?
 
-A food can appear in dozens of recipes. If the household merges two spellings, every ingredient that refers to that food should follow the correction. SQLite can enforce those relationships in one store. A directory of recipe files would need another way to keep references valid across edits. One household writes through one server, so a separate database service adds another thing to run for little benefit.
+An ingredient can appear in dozens of recipes. If the household merges two spellings, every recipe line that points at that ingredient should follow the correction. SQLite can enforce those relationships in one store. A directory of recipe files would need another way to keep references valid across edits. One household writes through one server, so a separate database service adds another thing to run for little benefit.
 
 ## What should a backup carry?
 
-Ask who would have to recreate the information. The household owns its recipes, photos, notes and corrections to the vocabulary. A deleted starter food should stay deleted, which is why starter data is applied once. The field guide ships with the application. A correction to which article a food opens belongs to the household even though the article itself ships with Garnish.
+Ask who would have to recreate the information. The household owns its recipes, photos, notes and corrections to the vocabulary. A deleted starter ingredient should stay deleted, which is why starter data is applied once. The field guide ships with the application. A correction to which article an ingredient opens belongs to the household even though the article itself ships with Garnish.
 
 A backup carries the household's data, not the server's settings: the AI provider's key and the models chosen, a connected assistant, timer alerts, the planning schedule and Diagnostics stay as they are through a restore ([the list](../reference/backup.md#what-a-backup-leaves-out)).
 

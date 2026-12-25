@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import type { Ingredient } from "../../../../src/domain/recipes/recipe/recipe";
 import { type SubRecipe, subRecipeHint, subRecipeMap, subRecipeScale } from "../../../../src/domain/recipes/recipe/subRecipe";
-import type { Food, Unit } from "../../../../src/domain/recipes/reference";
+import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
 
 const gram: Unit = {
   id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
@@ -56,8 +56,8 @@ const litre: Unit = {
 
 const CHILD_ID = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 
-/** A pastry food made by the child recipe, with whatever conversions the case needs. */
-const pastry = (conversions: Food["conversions"] = []): Food => ({
+/** A pastry definition made by the child recipe, with whatever conversions the case needs. */
+const pastry = (conversions: IngredientDefinition["conversions"] = []): IngredientDefinition => ({
   id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
   name: "pastry",
   pluralName: null,
@@ -71,7 +71,9 @@ const pastry = (conversions: Food["conversions"] = []): Food => ({
 });
 
 /** "1 cup of pastry is 250 g." */
-const cupToGram: Food["conversions"] = [{ id: "11111111-1111-4111-8111-111111111111", unitId: cup.id, quantity: 1, toUnitId: gram.id, toQuantity: 250 }];
+const cupToGram: IngredientDefinition["conversions"] = [
+  { id: "11111111-1111-4111-8111-111111111111", unitId: cup.id, quantity: 1, toUnitId: gram.id, toQuantity: 250 },
+];
 
 const child = (overrides: Partial<SubRecipe> = {}): SubRecipe => ({
   id: CHILD_ID,
@@ -88,7 +90,7 @@ const row = (overrides: Partial<Ingredient> = {}): Ingredient => ({
   quantity: 250,
   quantityMax: null,
   unit: gram,
-  food: pastry(),
+  definition: pastry(),
   note: "",
   originalText: "",
   fixed: false,
@@ -109,15 +111,15 @@ describe("subRecipeScale", () => {
     expect(subRecipeScale(row({ quantity: 1, unit: kilogram }), child())).toBe(8);
   });
 
-  test("a unit that converts through the food's own conversion", () => {
+  test("a unit that converts through the ingredient's own conversion", () => {
     // 1 cup of pastry is 250 g, half the 500 g yield: 2 servings.
-    expect(subRecipeScale(row({ quantity: 1, unit: cup, food: pastry(cupToGram) }), child())).toBe(2);
+    expect(subRecipeScale(row({ quantity: 1, unit: cup, definition: pastry(cupToGram) }), child())).toBe(2);
   });
 
   test("a conversion and a standard link chained, through the child's yield in kilograms", () => {
     // 2 cups is 500 g is 0.5 kg, against a 1 kg yield at 4 servings: 2 servings.
     const inKilograms = child({ recipeYieldQuantity: 1, yieldUnit: kilogram });
-    expect(subRecipeScale(row({ quantity: 2, unit: cup, food: pastry(cupToGram) }), inKilograms)).toBe(2);
+    expect(subRecipeScale(row({ quantity: 2, unit: cup, definition: pastry(cupToGram) }), inKilograms)).toBe(2);
   });
 
   test("unrelated units are null: the link shows with no hint", () => {
@@ -143,9 +145,9 @@ describe("subRecipeScale", () => {
     expect(subRecipeScale(row(), child({ recipeServings: 0 }))).toBeNull();
   });
 
-  test("a text-only row cannot use the food's conversions, but a matching unit still works", () => {
-    expect(subRecipeScale(row({ food: null, unit: cup }), child())).toBeNull();
-    expect(subRecipeScale(row({ food: null }), child())).toBe(2);
+  test("a text-only row cannot use the ingredient's conversions, but a matching unit still works", () => {
+    expect(subRecipeScale(row({ definition: null, unit: cup }), child())).toBeNull();
+    expect(subRecipeScale(row({ definition: null }), child())).toBe(2);
   });
 });
 

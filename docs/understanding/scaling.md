@@ -9,7 +9,7 @@ The scaled amounts and the hint are worked out each time and never stored, so an
 
 ## One lasagne
 
-The household has two recipes. The ragù serves 6 and makes 1500 g. **Make this a food** in its ⋯ menu has created a food called "ragù" that points back at it. The lasagne serves 4 and uses that food:
+The household has two recipes. The ragù serves 6 and makes 1500 g. **Make this an ingredient** in its ⋯ menu has created an ingredient called "ragù" that points back at it. The lasagne serves 4 and uses that ingredient:
 
 ```
 Lasagne, serves 4, as stored
@@ -60,19 +60,19 @@ The control steps in whole servings and never goes below 1: from 4.5, **+** goes
 
 ## How does the plan choose a cheese?
 
-When the lasagne is added to the plan, the new entry gets a choice for every line with plan picks. The rule is: the food this recipe's earlier entries used least, then on a tie the one used longest ago, then the first listed. The line's own food counts as the first option. Planned three times in a row:
+When the lasagne is added to the plan, the new entry gets a choice for every line with plan picks. The rule is: the ingredient this recipe's earlier entries used least, then on a tie the one used longest ago, then the first listed. The line's own ingredient counts as the first option. Planned three times in a row:
 
 ```
-1st entry   mozzarella   no history, so everything ties and the line's own food wins
+1st entry   mozzarella   no history, so everything ties and the line's own ingredient wins
 2nd entry   ricotta      mozzarella used once, ricotta and cheddar never; ricotta is listed first
 3rd entry   cheddar      mozzarella and ricotta used once each, cheddar never
 ```
 
-The entry stores its choice as the ingredient line it applies to and the food chosen for it. An entry on the line's own food just reads "Lasagne". The others read "Lasagne · ricotta" and so on. **Choose…** in the entry's menu changes it by hand.
+The entry stores its choice as the ingredient line it applies to and the ingredient chosen for it. An entry on the line's own ingredient just reads "Lasagne". The others read "Lasagne · ricotta" and so on. **Choose…** in the entry's menu changes it by hand.
 
 Opening the ricotta entry opens the recipe with both its servings and its choice in the address. The page **applies the choice first, then scales**, because a choice's amount is written at the recipe's own size. The ricotta takes the line's place at 450 g. Mozzarella becomes one of the line's alternatives, so the page still says what the dish could have been. The cheddar keeps the amount it had on the original line, 375 g, rather than following the ricotta. The steps don't change: they say "the cheese" or "the mozzarella" as the author wrote them.
 
-An ordinary edit of the recipe keeps each line's id, so a choice survives it ([What survives an edit?](recipe.md#what-survives-an-edit)). Deleting the line, or a food that is no longer one of its plan picks, leaves the choice naming nothing, and the entry quietly falls back to the line's own food.
+An ordinary edit of the recipe keeps each line's id, so a choice survives it ([What survives an edit?](recipe.md#what-survives-an-edit)). Deleting the line, or an ingredient that is no longer one of its plan picks, leaves the choice naming nothing, and the entry quietly falls back to the line's own ingredient.
 
 ## What goes on the shopping list?
 
@@ -80,28 +80,28 @@ From the recipe page, **Add to shopping list** opens a sheet with every line alr
 
 From the plan, **Add this week to the shopping list** does the same on the server for every entry: the recipe made with the entry's choices, scaled to the entry's servings, each sub-recipe line swapped for the child's own lines at the servings its amount asks for. Each lasagne buys its own cheese, so the rotation reaches the shop.
 
-Both take the upper end of a range, so the parmesan is bought at 3 cups and the household doesn't run short. Fixed lines aren't scaled, but they still merge with the same food from another recipe. How the list merges what arrives, and how it words an amount for buying, is [The shopping list](shopping.md).
+Both take the upper end of a range, so the parmesan is bought at 3 cups and the household doesn't run short. Fixed lines aren't scaled, but they still merge with the same ingredient from another recipe. How the list merges what arrives, and how it words an amount for buying, is [The shopping list](shopping.md).
 
 ## Why is there no hint, or no amount?
 
 | What you see | Why |
 |---|---|
-| A sub-recipe link with no "Make N servings" | Nothing relates the line's unit to the child's yield unit, the line has no amount, or the child has no yield or no servings. "3 cups ragù" against a ragù that yields grams has no hint until the food "ragù" has a conversion such as 1 cup = 250 g. The link stays either way. |
-| A substitute reads "… per 1 cup" instead of an amount | The line's unit can't be put in the substitute's basis unit. A line in grams against a basis in cups needs a conversion on the line's food. |
+| A sub-recipe link with no "Make N servings" | Nothing relates the line's unit to the child's yield unit, the line has no amount, or the child has no yield or no servings. "3 cups ragù" against a ragù that yields grams has no hint until the ingredient "ragù" has a conversion such as 1 cup = 250 g. The link stays either way. |
+| A substitute reads "… per 1 cup" instead of an amount | The line's unit can't be put in the substitute's basis unit. A line in grams against a basis in cups needs a conversion on the line's ingredient. |
 | "0.75 onion" or "93.75 ml red wine" on the page | The page never rounds to a kitchen quantity. A count with no unit, and a unit set to decimals, show decimals. Only the shopping list rounds for buying. |
-| A planned entry shows the line's own food although a choice was made | The line was deleted or replaced, or the chosen food is no longer one of its plan picks. |
+| A planned entry shows the line's own ingredient although a choice was made | The line was deleted or replaced, or the chosen ingredient is no longer one of its plan picks. |
 | The child opens at "4.5 servings" | Sub-recipe servings are exact. The link carries them to two decimal places. |
 
-Units relate through a food's own conversions first, then through the units' standard links, such as 1 kg = 1000 g. Volumes and weights relate only through a food's conversions. [Foods, units, aisles and tags](vocabulary.md#how-does-garnish-convert-between-units) explains how a conversion is found.
+Units relate through an ingredient's own conversions first, then through the units' standard links, such as 1 kg = 1000 g. Volumes and weights relate only through an ingredient's conversions. [Ingredients, units, aisles and tags](vocabulary.md#how-does-garnish-convert-between-units) explains how a conversion is found.
 
 ## What it won't do
 
 - One level of sub-recipe. The ragù is expanded into its lines, but if the ragù used a stock recipe, the stock would arrive as a line of stock. Nothing recurses, so nothing guards against a recipe that uses itself.
 - The parent never folds the child in. The ragù's lines and steps don't appear on the lasagne's page. The link opens the ragù's own page.
 - Steps, times, temperatures and notes don't scale. Choosing ricotta changes the ingredient line, not the steps that mention mozzarella.
-- A plan pick is one food. "Milk and lemon juice for buttermilk" can be an alternative, but not one the plan chooses.
+- A plan pick is one ingredient. "Milk and lemon juice for buttermilk" can be an alternative, but not one the plan chooses.
 - Scaling is linear. Doubling a recipe doubles the salt and the baking powder too. A leading `=` on a line is how to say otherwise ([Ingredient lines](ingredients.md)).
 
-The cooking assistant sees the recipe as the cook does: tonight's changes, then the choices, then the servings. The MCP connector's `add_to_shopping_list` scales and takes choices by food name but doesn't expand sub-recipes, so a sub-recipe is bought as its food. `add_plan_to_shopping_list` is the app's week button, sub-recipes expanded.
+The cooking assistant sees the recipe as the cook does: tonight's changes, then the choices, then the servings. The MCP connector's `add_to_shopping_list` scales and takes choices by ingredient name but doesn't expand sub-recipes, so a sub-recipe is bought as its ingredient. `add_plan_to_shopping_list` is the app's week button, sub-recipes expanded.
 
 [Checks for contributors](../development/checks.md#scaling)

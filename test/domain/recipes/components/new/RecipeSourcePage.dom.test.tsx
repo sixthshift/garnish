@@ -38,7 +38,7 @@ function withOpener(opener: unknown) {
 afterEach(() => withOpener(null));
 
 function props(loadPage: (page: { html: string; url: string }) => Promise<ImportedRecipe>, onDraft: (check: { draft: { name: string } }) => void = () => {}) {
-  return { units: [], source: "page" as const, onChoose: () => {}, onDraft, loadFoods: async () => [], loadPage };
+  return { units: [], source: "page" as const, onChoose: () => {}, onDraft, loadDefinitions: async () => [], loadPage };
 }
 
 const post = (data: unknown, source: unknown) => act(() => void window.dispatchEvent(new MessageEvent("message", { data, source: source as Window })));

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { beforeEach, expect, test, vi } from "vitest";
-import foods from "../../../src/db/models/food/repo";
+import definitions from "../../../src/db/models/ingredientDefinition/repo";
 import mcp from "../../../src/db/models/mcp/repo";
 import plan from "../../../src/db/models/plan/repo";
 import recipes from "../../../src/db/models/recipe/repo";
@@ -17,7 +17,7 @@ import { hashSecret } from "../../../src/server/mcp/oauth/tokens";
 import * as safety from "../../../src/server/mcp/safety";
 import { useTempDataDir } from "../../helpers/server";
 
-const temp = useTempDataDir({ starterFoods: true });
+const temp = useTempDataDir({ starterDefinitions: true });
 const ORIGIN = "https://garnish.example";
 const ENDPOINT = `${ORIGIN}/api/mcp`;
 
@@ -123,8 +123,8 @@ test("create, find, read, change, shop for and delete a recipe", async () => {
     ],
   });
   expect(created.error).toBeUndefined();
-  expect(created.createdFoods).toEqual(["doenjang"]);
-  expect(created.recipe.parts[0].ingredients.map((row: { food: string | null }) => row.food)).toEqual(["plain flour", "spring onion", "doenjang"]);
+  expect(created.createdIngredients).toEqual(["doenjang"]);
+  expect(created.recipe.parts[0].ingredients.map((row: { ingredient: string | null }) => row.ingredient)).toEqual(["plain flour", "spring onion", "doenjang"]);
 
   const found = await call(client, "search_recipes", { query: "pancake" });
   expect(found.recipes.map((row: { name: string }) => row.name)).toEqual(["Spring onion pancakes"]);
@@ -195,8 +195,8 @@ test("facets are written through the connector, filtered by in search_recipes, a
 
 test("add_to_shopping_list makes the recipe with the options it is told to choose, by name", async () => {
   const gram = units.findOrCreate("gram");
-  const mozzarella = foods.findOrCreate("mozzarella");
-  const ricotta = foods.findOrCreate("ricotta");
+  const mozzarella = definitions.findOrCreate("mozzarella");
+  const ricotta = definitions.findOrCreate("ricotta");
   const lasagne = recipes.create(
     recipeInputSchema.parse({
       name: "Lasagne",
@@ -205,7 +205,12 @@ test("add_to_shopping_list makes the recipe with the options it is told to choos
         {
           name: "",
           ingredients: [
-            { quantity: 250, unit: gram, food: mozzarella, alternatives: [{ planPicks: true, items: [{ quantity: 300, unit: gram, food: ricotta }] }] },
+            {
+              quantity: 250,
+              unit: gram,
+              definition: mozzarella,
+              alternatives: [{ planPicks: true, items: [{ quantity: 300, unit: gram, definition: ricotta }] }],
+            },
           ],
         },
       ],
@@ -214,7 +219,7 @@ test("add_to_shopping_list makes the recipe with the options it is told to choos
   const client = await connect(grantToken("read write"));
 
   const read = await call(client, "get_recipe", { recipe: lasagne.slug });
-  expect(read.parts[0].ingredients[0]).toMatchObject({ food: "mozzarella", options: ["ricotta"] });
+  expect(read.parts[0].ingredients[0]).toMatchObject({ ingredient: "mozzarella", options: ["ricotta"] });
 
   expect(await call(client, "add_to_shopping_list", { recipe: lasagne.slug, servings: 8, choose: ["Ricotta"] })).toEqual({ added: 1 });
   expect((await call(client, "get_shopping_list")).items.map((item: { text: string }) => item.text)).toEqual(["600 g ricotta"]);
@@ -229,7 +234,7 @@ test("add_to_shopping_list adds a recipe with no servings as written, and says s
     recipeInputSchema.parse({
       name: "Loaf",
       recipeServings: 0,
-      parts: [{ name: "", ingredients: [{ quantity: 500, unit: gram, food: foods.findOrCreate("bread flour") }] }],
+      parts: [{ name: "", ingredients: [{ quantity: 500, unit: gram, definition: definitions.findOrCreate("bread flour") }] }],
     })
   );
   const client = await connect(grantToken("read write"));
@@ -248,7 +253,7 @@ test("add_plan_to_shopping_list puts a planned week on the list once, as the app
     recipeInputSchema.parse({
       name: "Tart",
       recipeServings: 4,
-      parts: [{ name: "", ingredients: [{ quantity: 200, unit: gram, food: foods.findOrCreate("plain flour") }] }],
+      parts: [{ name: "", ingredients: [{ quantity: 200, unit: gram, definition: definitions.findOrCreate("plain flour") }] }],
     })
   );
   plan.add(planEntryInputSchema.parse({ date: "2026-10-27", recipeId: tart.id, text: tart.name, servings: 8 }));

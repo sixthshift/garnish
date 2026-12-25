@@ -21,7 +21,7 @@ const recipe = {
           id: CELERY,
           quantity: 1,
           unit: null,
-          food: {
+          definition: {
             id: uid(60),
             name: "celery",
             pluralName: null,
@@ -48,7 +48,7 @@ const recipe = {
 } as unknown as Recipe;
 
 const at = "2026-11-07T08:00:00.000Z";
-const swap = { id: uid(900), kind: "swap" as const, ingredientId: CELERY, food: "carrot", quantity: null, unit: null, summary: "Celery → carrot" };
+const swap = { id: uid(900), kind: "swap" as const, ingredientId: CELERY, definition: "carrot", quantity: null, unit: null, summary: "Celery → carrot" };
 const longer = { id: uid(901), kind: "step" as const, stepId: SLOW, text: "Slow cook 3 hrs.", summary: "3 hrs" };
 const session: CookSession = {
   id: uid(300),

@@ -1,12 +1,12 @@
 // The source stage of /recipes/new: reading a recipe, then handing it to Review, or to Check with no model.
 
 import { useEffect, useRef, useState } from "react";
-import { listFoods } from "../../../../api/rpc/foods";
 import { importFromPage, importFromText, importFromUrl, interpretImport } from "../../../../api/rpc/import";
+import { listDefinitions } from "../../../../api/rpc/ingredientDefinitions";
 import { messageFrom } from "../../../../lib/errors";
 import { emptyDraft, type IngredientReview } from "../../draft";
 import { type FileRecipe, type ImportedRecipe, type InterpretedRows, looksLikeHtml, postImportFile, readWhole, type ScrapedRecipe } from "../../import";
-import type { FoodRow, Unit } from "../../reference";
+import type { IngredientDefinitionRow, Unit } from "../../reference";
 import type { StyleAnswer } from "../style/styleSession";
 import type { SentPage } from "./bookmarklet";
 import { type DuplicateBy, PASTE_NOTE, STUB_NOTE } from "./importSummary";
@@ -14,7 +14,7 @@ import type { RecipeSourceProps } from "./RecipeSource";
 import { checkFromRead, reviewOfUpload } from "./reviewFlows";
 import { useSentPage } from "./useSentPage";
 
-/** What the reader waits on: a page got and read, the model's reading of a page with no recipe data, its reading of the whole recipe, and, with no model, the ingredients matched to the household's foods. */
+/** What the reader waits on: a page got and read, the model's reading of a page with no recipe data, its reading of the whole recipe, and, with no model, the ingredients matched to the household's definitions. */
 export type ImportPhase = "get" | "read" | "interpret" | "match";
 
 /** What a read has found so far, shown while the rest of it runs: the recipe card fills in from its lines. */
@@ -30,7 +30,7 @@ export type ImportPreview = {
 };
 
 /** What the model makes of a whole recipe, as `interpretImport` answers it. */
-export type ImportReading = InterpretedRows<Unit, FoodRow> & { form: StyleAnswer };
+export type ImportReading = InterpretedRows<Unit, IngredientDefinitionRow> & { form: StyleAnswer };
 
 const SKIPPED = Symbol("skipped");
 
@@ -74,7 +74,8 @@ type ReadExtras = {
 };
 
 export function useRecipeSource(props: RecipeSourceProps) {
-  const { units, tags, source, onChoose, onDraft, findDuplicate, findDuplicateByName, loadFoods, load, loadPage, loadFile, linkSubRecipeFood } = props;
+  const { units, tags, source, onChoose, onDraft, findDuplicate, findDuplicateByName, loadDefinitions, load, loadPage, loadFile, linkSubRecipeDefinition } =
+    props;
   const { aiAvailable = false, loadText, loadReading, initialUrl = null } = props;
   const [url, setUrl] = useState(initialUrl ?? "");
   const [text, setText] = useState("");
@@ -113,7 +114,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
   const reader = (body: string, sourceUrl: string) =>
     loadText ? loadText(body) : importFromText({ data: { text: body, sourceUrl }, signal: questions.current.signal });
 
-  const fetchFoods = loadFoods ?? (() => listFoods({ data: {} }));
+  const fetchDefinitions = loadDefinitions ?? (() => listDefinitions({ data: {} }));
 
   /** The recipe as the model reads it whole, or null when it could not: the rules' reading then stands, and a note says so. */
   const interpret = (recipe: ScrapedRecipe): Promise<ImportReading | null> =>
@@ -144,10 +145,10 @@ export function useRecipeSource(props: RecipeSourceProps) {
    * another never opens a stage, moves the wait or takes Skip from the read
    * that replaced it.
    */
-  const toStage = async (fetched: ImportedRecipe, foods: readonly FoodRow[], extras: ReadExtras, current: () => boolean = () => true) => {
+  const toStage = async (fetched: ImportedRecipe, definitions: readonly IngredientDefinitionRow[], extras: ReadExtras, current: () => boolean = () => true) => {
     const read = await readWhole(fetched, {
       aiAvailable,
-      vocabulary: { units, foods },
+      vocabulary: { units, definitions },
       read: (body) => reader(body, fetched.url).catch(() => null),
       // A read already left asks nothing more of the model.
       interpret: (recipe) => (current() ? interpret(recipe) : Promise.resolve(null)),
@@ -165,13 +166,13 @@ export function useRecipeSource(props: RecipeSourceProps) {
       imported: found,
       rows: extras.rows ?? read.rows,
       settled: read.settled,
-      foods,
+      definitions,
       unasked: aiAvailable,
       rowSteps: extras.rowSteps ?? null,
       subRecipes: extras.subRecipes ?? [],
       tags,
       description: read.description,
-      linkSubRecipeFood,
+      linkSubRecipeDefinition,
     });
     if (!current()) return;
     // A page with no recipe on it gave a title and a picture and nothing else.
@@ -234,9 +235,9 @@ export function useRecipeSource(props: RecipeSourceProps) {
     setUrl(address);
     urlRef.current = address;
     await guarded("page", async (current) => {
-      const [fetched, foods] = await Promise.all([fetchPage(), fetchFoods()]);
+      const [fetched, definitions] = await Promise.all([fetchPage(), fetchDefinitions()]);
       if (!current()) return;
-      await toStage(fetched, foods, { by: "url" }, current);
+      await toStage(fetched, definitions, { by: "url" }, current);
     });
   };
 
@@ -267,7 +268,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
         draft: { ...emptyDraft(), sourceUrl: pasteFrom },
         imageUrl: null,
         pending: {},
-        facts: { knownFoods: new Set(), matched: {} },
+        facts: { knownDefinitions: new Set(), matched: {} },
         note: PASTE_NOTE,
         duplicate: null,
         pastedText: text.trim(),
@@ -276,29 +277,29 @@ export function useRecipeSource(props: RecipeSourceProps) {
       return;
     }
     await guarded("text", async (current) => {
-      const [found, foods] = await Promise.all([reader(text, pasteFrom ?? ""), fetchFoods()]);
+      const [found, definitions] = await Promise.all([reader(text, pasteFrom ?? ""), fetchDefinitions()]);
       if (!current()) return;
       // Prose pasted is itself what was read; a page's markup is shown as its readable text, as an address's is.
-      await toStage(found, foods, { by: "name", sourceText: looksLikeHtml(text.trim()) ? found.pageText : text.trim() }, current);
+      await toStage(found, definitions, { by: "name", sourceText: looksLikeHtml(text.trim()) ? found.pageText : text.trim() }, current);
     });
   };
 
   /** One recipe out of an upload, to Check as the export states it. */
-  const chooseUploaded = async (recipe: FileRecipe, foods: readonly FoodRow[]) => {
-    const reviewed = reviewOfUpload(recipe, units, foods);
-    await toStage(reviewed.imported, foods, { rows: reviewed.rows, rowSteps: reviewed.rowSteps, subRecipes: reviewed.subRecipeNames, by: "name" });
+  const chooseUploaded = async (recipe: FileRecipe, definitions: readonly IngredientDefinitionRow[]) => {
+    const reviewed = reviewOfUpload(recipe, units, definitions);
+    await toStage(reviewed.imported, definitions, { rows: reviewed.rows, rowSteps: reviewed.rowSteps, subRecipes: reviewed.subRecipeNames, by: "name" });
   };
 
   const readFile = async () => {
     if (file === null) return;
     await guarded("file", async (current) => {
-      const [found, foods] = await Promise.all([(loadFile ?? postImportFile)(file), fetchFoods()]);
+      const [found, definitions] = await Promise.all([(loadFile ?? postImportFile)(file), fetchDefinitions()]);
       if (found.length === 0) throw new Error("No recipe in that file");
       // A whole export is moving house, not adding a recipe.
       if (found.length > 1) throw new Error(`That file holds ${found.length} recipes. Bring a whole export in from Settings › Backup.`);
       if (!current()) return;
       setProgress((now) => now && { ...now, phase: "match" });
-      await chooseUploaded(found[0]!, foods);
+      await chooseUploaded(found[0]!, definitions);
     });
   };
 

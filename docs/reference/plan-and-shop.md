@@ -6,21 +6,21 @@ Tables, rules, defaults, messages and code locations for the shopping list, the 
 
 One list for the household: no owner, no list table, no list id. Tables `shopping_item` and `shopping_item_source` (`005_shopping.sql`, `025_shopping_source_unit_date.sql`). Document `src/domain/shopping/shopping/`, repository `src/db/models/shopping/repo.ts`, server functions `src/api/rpc/shopping.ts`.
 
-**A line** is a food line (`food_id`, optional `unit_id` and `quantity`) or a text line (`text`). `position` is append order over the whole list; nothing reorders lines. `ticked` puts it in the trolley. `updated_at` moves with every change.
+**A line** is an ingredient line (`definition_id`, optional `unit_id` and `quantity`) or a text line (`text`). `position` is append order over the whole list; nothing reorders lines. `ticked` puts it in the trolley. `updated_at` moves with every change.
 
 **A source** (`shopping_item_source`) is one contributing dish, Mealie's `recipeReferences`: `recipe_id` while the recipe exists, the copied `recipe_name` and `part_name`, `servings`, the `quantity` it contributed in `unit_id` (NULL: the line's own unit), and `plan_date` when a plan day asked for it. Sources are deleted with their line. `recipe_id` goes NULL when the recipe is deleted. The live recipe's slug is read for the link, never stored.
 
 **The merge** (`mergeIntoList`, `src/domain/shopping/shopping/merge.ts`, pure), for each addition:
 
-1. No food: a new line of its own text. Text is never compared.
+1. No ingredient: a new line of its own text. Text is never compared.
 2. No quantity: a new line.
-3. Otherwise, into an unticked line of the same food whose unit converts (`convert`: the food's conversions or a unit's standard link), in that line's unit. A fixed amount merges like any other.
-4. Else into a new line of the same batch with the same food and a convertible unit. Between two new lines, the metric unit wins.
+3. Otherwise, into an unticked line of the same ingredient whose unit converts (`convert`: the ingredient's conversions or a unit's standard link), in that line's unit. A fixed amount merges like any other.
+4. Else into a new line of the same batch with the same ingredient and a convertible unit. Between two new lines, the metric unit wins.
 5. Else a new line.
 
-A ticked line is never merged into, except by a food assumed to be in the house when the merge runs (`assumedAt`): it joins an unticked line of its food if there is one, otherwise its food's ticked line, and otherwise starts a new line that is ticked and `assumed`. The seeded units' standard links join g and kg, ml and l, and tsp, tbsp and cup through ml. A range is bought at its upper bound.
+A ticked line is never merged into, except by an ingredient assumed to be in the house when the merge runs (`assumedAt`): it joins an unticked line of its ingredient if there is one, otherwise its ingredient's ticked line, and otherwise starts a new line that is ticked and `assumed`. The seeded units' standard links join g and kg, ml and l, and tsp, tbsp and cup through ml. A range is bought at its upper bound.
 
-**Where the merge runs.** Always on the server. The repository's `addMerged` reads the list, merges and writes in one transaction. The recipe page's sheet sends additions by ids (`addToShoppingList` in `src/lib/shopping.ts` → `addMergedShoppingItems` → `addMergedInputs`, each food and unit read afresh). The plan and MCP call `addMerged` directly. The answer counts lines touched (new plus topped up, assumed included), not rows sent. `mergeMany` applies several merges in one transaction, skipping a line that has gone.
+**Where the merge runs.** Always on the server. The repository's `addMerged` reads the list, merges and writes in one transaction. The recipe page's sheet sends additions by ids (`addToShoppingList` in `src/lib/shopping.ts` → `addMergedShoppingItems` → `addMergedInputs`, each ingredient and unit read afresh). The plan and MCP call `addMerged` directly. The answer counts lines touched (new plus topped up, assumed included), not rows sent. `mergeMany` applies several merges in one transaction, skipping a line that has gone.
 
 **How a line reads** (`shoppingAmount`, `shoppingItemLabel` in `groups.ts`, display only):
 
@@ -28,41 +28,41 @@ A ticked line is never merged into, except by a food assumed to be in the house 
 - An amount of 1000 or more steps up one unit, only to a unit whose standard link is exactly 1000 of it ("1500 g" reads "1.5 kg"; 750 ml never becomes cups).
 - MCP `get_shopping_list` words lines the same way.
 
-**Packs**: `food_pack (id, food_id, quantity, unit_id, name)` (`026_food_pack.sql`, `052_food_pack_name.sql`), one row per size, `unit_id` NULL for "each", `name` what a shop calls it, singular, or empty. Read beside the foods (`listFoodPacks`), not on the food document. Edited as **Sold in** in Settings › Foods. `packsFor` (`packs.ts`, pure) converts each size to the line's unit, drops a size it can't reach, and picks least over, then fewest packs. With the starter sizes, 600 ml of beef stock (500 ml and 1 l) is 1 l, and 1450 ml is 1 l + 500 ml. A named size is counted by its name, "3 heads". Starter sizes: `STARTER_PACKS` in `src/db/seed/packs.ts`, and the named ones, `STARTER_PACK_NAMES` in `src/db/seed/packNames.ts`.
+**Packs**: `definition_pack (id, definition_id, quantity, unit_id, name)` (`026_food_pack.sql`, `052_food_pack_name.sql`), one row per size, `unit_id` NULL for "each", `name` what a shop calls it, singular, or empty. Read beside the ingredients (`listDefinitionPacks`), not on the ingredient document. Edited as **Sold in** in Settings › Ingredients. `packsFor` (`packs.ts`, pure) converts each size to the line's unit, drops a size it can't reach, and picks least over, then fewest packs. With the starter sizes, 600 ml of beef stock (500 ml and 1 l) is 1 l, and 1450 ml is 1 l + 500 ml. A named size is counted by its name, "3 heads". Starter sizes: `STARTER_PACKS` in `src/db/seed/packs.ts`, and the named ones, `STARTER_PACK_NAMES` in `src/db/seed/packNames.ts`.
 
-**What the page draws** (`entries.ts`, pure). `shoppingState` puts every line in one place, gathered by food into entries:
+**What the page draws** (`entries.ts`, pure). `shoppingState` puts every line in one place, gathered by ingredient into entries:
 
 | Place | Lines |
 |---|---|
 | To buy | Unticked, except those probably in the cupboard |
-| Check the cupboard | Unticked, not `wanted`, and the food has a length (`probablyInCupboard`). Never is not a length |
+| Check the cupboard | Unticked, not `wanted`, and the ingredient has a length (`probablyInCupboard`). Never is not a length |
 | Left off | `assumed` |
 | In the trolley | Ticked and not `assumed`, latest first |
 
 An entry's amount (`entryAmount`) is its packs, or the amount rounded up: g and ml to the next 10 under 100 and the next 50 above, a count to a whole. Lines that come to the same named size are added before rounding, and amounts that don't add up are joined with "+". Behind the amount are the dishes that asked (`entryMeals`), each a link while the recipe exists, and **Remove from the list**. The same recipe from its page and from a plan day is two dishes.
 
-**Slices.** Aisle (`byAisle`): the food's `aisle` in `aisle.position` order, no aisle and typed lines last under Other. Meal (`byMeal`): each dish with its own share, by day, then Not for a meal. Day (`byDay`): each entry once under its first plan day, days gone first as "For meals that have passed", no day last as "Any time". The page opens on Aisle. Starter aisles, in order: `STARTER_AISLES` in `src/db/seed/foods.ts`.
+**Slices.** Aisle (`byAisle`): the ingredient's `aisle` in `aisle.position` order, no aisle and typed lines last under Other. Meal (`byMeal`): each dish with its own share, by day, then Not for a meal. Day (`byDay`): each entry once under its first plan day, days gone first as "For meals that have passed", no day last as "Any time". The page opens on Aisle. Starter aisles, in order: `STARTER_AISLES` in `src/db/seed/definitions.ts`.
 
 **Taking meals off** (`takeOffMeals`). By `mealKey`, the recipe and its plan day. Each line to buy or left off loses that dish's sources and their share of the amount (`quantityWithout`; unchanged when the share has no way to the line's unit), and goes when no source is left. A line in the trolley only loses the sources. What came off is returned as additions, which **Taken off** sends back through the merge. The plan entry keeps its added stamp. The page offers it for every dish whose day is before the device's today with a line still to get.
 
-**Check-ins.** `food.check_in` and `food.last_got_at`, set in Settings › Foods and nowhere else (`CheckInField`), logic in `src/domain/recipes/reference/checkIn.ts`.
+**Check-ins.** `ingredient_definition.check_in` and `ingredient_definition.last_got_at`, set in Settings › Ingredients and nowhere else (`CheckInField`), logic in `src/domain/recipes/reference/checkIn.ts`.
 
-| Check-in | Stored | The list assumes the food is in the house |
+| Check-in | Stored | The list assumes the ingredient is in the house |
 |---|---|---|
 | No check-in | NULL | never: it is listed whenever a recipe needs it |
 | 2 weeks | `2w` | for 14 days after it was last got |
 | 1 month, 3 months, 6 months | `1m`, `3m`, `6m` | for that many calendar months, in UTC, held to the month's last day (31 August and six months is 28 February) |
 | Never | `never` | always |
 
-A food with a length and no `last_got_at` is not assumed: the clock starts at its first tick. `last_got_at` is set by a tick on a line of the food (`shopping.tick`, once a line), and by **I have this now**. An untick restores the date from the line's `got_before` once no other line of the food holds one. **I have all of these** (`shopping.have`) sets it for every line in the cupboard, and leaves them off. Removing a ticked line and clearing the trolley leave the date alone. Either a tick or an untick ends a line's `assumed`, and an untick makes it `wanted`: one to buy, not one to check the cupboard for. **I'm out** is an untick.
+An ingredient with a length and no `last_got_at` is not assumed: the clock starts at its first tick. `last_got_at` is set by a tick on a line of the ingredient (`shopping.tick`, once a line), and by **I have this now**. An untick restores the date from the line's `got_before` once no other line of the ingredient holds one. **I have all of these** (`shopping.have`) sets it for every line in the cupboard, and leaves them off. Removing a ticked line and clearing the trolley leave the date alone. Either a tick or an untick ends a line's `assumed`, and an untick makes it `wanted`: one to buy, not one to check the cupboard for. **I'm out** is an untick.
 
-A line to buy, behind its amount, or in the cupboard, whose food has a length and a date says "last bought today", "yesterday", "N days ago" (under 14 days), "N weeks ago" (under 61 days) or "N months ago" (`lastBoughtNote`). **Clear the trolley** deletes assumed lines with the ticked ones and its count leaves them out.
+A line to buy, behind its amount, or in the cupboard, whose ingredient has a length and a date says "last bought today", "yesterday", "N days ago" (under 14 days), "N weeks ago" (under 61 days) or "N months ago" (`lastBoughtNote`). **Clear the trolley** deletes assumed lines with the ticked ones and its count leaves them out.
 
-Starter foods set to Never (`onHand: true` in `src/db/seed/foods.ts`): water, salt, black pepper, white pepper, salt and pepper, white sugar, caster sugar, olive oil, extra virgin olive oil, vegetable oil, canola oil, ice. About 150 more start with a length, set by `src/db/seed/checkIns.ts`: 6 months for spices, dried herbs, vinegars, stock cubes and small baking things such as baking powder and vanilla extract; 3 months for sauces, mustards, jams, brown and icing sugar; 1 month for oats, couscous, quinoa and mayonnaise. Every other food starts with none.
+Starter ingredients set to Never (`onHand: true` in `src/db/seed/definitions.ts`): water, salt, black pepper, white pepper, salt and pepper, white sugar, caster sugar, olive oil, extra virgin olive oil, vegetable oil, canola oil, ice. About 150 more start with a length, set by `src/db/seed/checkIns.ts`: 6 months for spices, dried herbs, vinegars, stock cubes and small baking things such as baking powder and vanilla extract; 3 months for sauces, mustards, jams, brown and icing sugar; 1 month for oats, couscous, quinoa and mayonnaise. Every other ingredient starts with none.
 
 **Typed lines** (the box, MCP `lines`) are stored as text, never parsed.
 
-**Reference changes.** Deleting a food turns each of its lines into text in the words it read as ("250 g plain flour"). Merging foods moves lines to the food kept. Merging units moves lines and their sources to the unit kept.
+**Reference changes.** Deleting an ingredient turns each of its lines into text in the words it read as ("250 g plain flour"). Merging ingredients moves lines to the ingredient kept. Merging units moves lines and their sources to the unit kept.
 
 **Offline queue.** What the list queues and what it doesn't, the storage keys, when the queue is sent (from the Shopping page only), which failures keep or drop a change, and what a restore does to it are in [PWA › The queues](pwa.md#the-queues).
 
@@ -78,7 +78,7 @@ Starter foods set to Never (`onHand: true` in `src/db/seed/foods.ts`): water, sa
 | A tick or remove on a line another device removed | "That line is no longer on the list" (the list is re-read) |
 | Clear the trolley | Confirm "Clear N ticked items?" / "They come off the list for good.", then "N items cleared" |
 
-**MCP** (`src/server/mcp/tools.ts`): `get_shopping_list`, `add_to_shopping_list`, `add_plan_to_shopping_list`, `tick_shopping_item`, `remove_shopping_item`. `add_to_shopping_list` adds a recipe at the servings asked for through the same merge, takes `choose` (food names from `get_recipe`'s `options`; an unknown one is refused), never expands a sub-recipe, and adds a recipe with no servings as written, with a note.
+**MCP** (`src/server/mcp/tools.ts`): `get_shopping_list`, `add_to_shopping_list`, `add_plan_to_shopping_list`, `tick_shopping_item`, `remove_shopping_item`. `add_to_shopping_list` adds a recipe at the servings asked for through the same merge, takes `choose` (ingredient names from `get_recipe`'s `options`; an unknown one is refused), never expands a sub-recipe, and adds a recipe with no servings as written, with a note.
 
 ## Notebook
 
@@ -96,7 +96,7 @@ One plan for the household: no owner, no plan table. **The day is the unit**: a 
 | `text` | A plain line ("Dinner at Mum's"), or the recipe's name copied when the entry was added. An entry with neither is refused. |
 | `meal` | NULL by default. A label, not a slot: nothing is drawn for an empty lunch. Mealie's `side` is not adopted. |
 | `servings` | Every add path (`addPlanEntry`, `replacePlanEntry`, `applyPlanProposal`, MCP `add_to_meal_plan`) runs `withDefaultServings` (`src/server/plan/servings.ts`): the recipe's own unless given, NULL only when the recipe has none. Changed with **Servings…** (`ServingsSheet`). |
-| `choices` | Ingredient id → food id, JSON. Every add path runs `withRotatedChoices` (`src/server/plan/choices.ts`): the option least used by the recipe's earlier entries, the row's own food on a tie; entries in one write count each other. The read-only `chosen` (food names of non-default picks) and `choosable` come with it. |
+| `choices` | A line's id → the id of the ingredient chosen for it, JSON. Every add path runs `withRotatedChoices` (`src/server/plan/choices.ts`): the option least used by the recipe's earlier entries, the row's own ingredient on a tie; entries in one write count each other. The read-only `chosen` (ingredient names of non-default picks) and `choosable` come with it. |
 | `added_to_list_at` | When the entry's ingredients went on the shopping list. NULL until then. A replaced entry (Swap on Home) is a new row with none. |
 
 - `week(monday)` answers seven `PlanDay`s, Monday first, empty days included. It nests `recipe` with id, slug, name and image only; a deleted recipe reads back as `recipe: null`. Writes send `recipeId`. Dates are string arithmetic in UTC (`addDays`, `mondayOf`, `weekDates`, `groupByDay`); only `todayIso` reads the local clock.
@@ -125,7 +125,7 @@ A rule answers *this recipe on this night, given the rest of the week*. A **must
 | Bring back what is due | `overdue` | points | 100 when due | Rhythm settings (below). |
 | In season | `season` | points | +25 | Southern Hemisphere: summer is December to February. |
 | Favourites and high ratings | `liked` | points | favourite +50; rated 4 or more, not a favourite, +25 | |
-| Shared fresh food | `shared` | points | +25, once however many nights share it | Foods from `FRESH_AISLES` (Fruit & veg, Dairy & eggs, Deli, Bakery). A food in more than a quarter of the library (`COMMON_FOOD_SHARE`) counts for nothing, and so does the same recipe on another night. |
+| Shared fresh ingredient | `shared` | points | +25, once however many nights share it | Ingredients from `FRESH_AISLES` (Fruit & veg, Dairy & eggs, Deli, Bakery). An ingredient in more than a quarter of the library (`COMMON_FOOD_SHARE`) counts for nothing, and so does the same recipe on another night. |
 | Rated two or less | `disliked` | points | −100 | Rated 1 or 2. |
 | Cook extra before leftovers | `leftovers` | points | +100 | The night before a night off with **A leftovers night** on, a recipe whose servings reach `servings` (6). Read only while the template is on. |
 

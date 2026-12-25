@@ -22,10 +22,10 @@ import { migratedDb } from "./db";
  * Point DATA_DIR at a fresh temp directory for every test in the file and
  * close the cached database between them. Call at a test file's top level.
  *
- * The database starts as if it had already had the starter foods
+ * The database starts as if it had already had the starter definitions
  * (`src/db/seed/starter.ts`) and the household had cleared them, so a test
- * sees only the foods and aisles it makes itself, and does not pay for seven
- * hundred inserts it never reads. Pass `starterFoods: true` for the database a
+ * sees only the definitions and aisles it makes itself, and does not pay for seven
+ * hundred inserts it never reads. Pass `starterDefinitions: true` for the database a
  * real first start makes.
  */
 let template: string | undefined;
@@ -49,7 +49,7 @@ function migratedTemplate(): string {
   return template;
 }
 
-export function useTempDataDir(options: { starterFoods?: boolean } = {}): { readonly dir: string } {
+export function useTempDataDir(options: { starterDefinitions?: boolean } = {}): { readonly dir: string } {
   let dir = "";
   let previous: string | undefined;
   beforeEach(async () => {
@@ -57,7 +57,7 @@ export function useTempDataDir(options: { starterFoods?: boolean } = {}): { read
     previous = process.env.DATA_DIR;
     dir = mkdtempSync(join(tmpdir(), "garnish-test-"));
     process.env.DATA_DIR = dir;
-    if (!options.starterFoods) copyFileSync(migratedTemplate(), databasePath(dir));
+    if (!options.starterDefinitions) copyFileSync(migratedTemplate(), databasePath(dir));
   });
   afterEach(async () => {
     closeDb();

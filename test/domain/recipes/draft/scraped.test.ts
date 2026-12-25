@@ -1,10 +1,10 @@
 // An imported part's steps are linked to the rows they name: the part's own
 // first, then the rest of the recipe's.
 import { describe, expect, test } from "vitest";
-import { foodReference } from "../../../../src/domain/recipes/draft";
+import { definitionReference } from "../../../../src/domain/recipes/draft";
 import { withSuggestedLinks } from "../../../../src/domain/recipes/draft/scraped";
 
-const row = (id: string, name: string) => ({ id, originalText: name, food: foodReference({ name }) });
+const row = (id: string, name: string) => ({ id, originalText: name, definition: definitionReference({ name }) });
 
 describe("withSuggestedLinks", () => {
   test("a step links its own part's rows and the other parts' rows it names", () => {
@@ -15,8 +15,8 @@ describe("withSuggestedLinks", () => {
       steps: [{ id: "s1", text: "Slice the beef, tomatoes and ginger." }],
     };
     const linked = withSuggestedLinks(part, [
-      { id: "tomato", food: foodReference({ name: "tomatoes" }) },
-      { id: "ginger", food: foodReference({ name: "ginger" }) },
+      { id: "tomato", definition: definitionReference({ name: "tomatoes" }) },
+      { id: "ginger", definition: definitionReference({ name: "ginger" }) },
     ]);
     expect(linked.steps[0]!.ingredientIds).toEqual(["beef", "tomato", "ginger"]);
   });

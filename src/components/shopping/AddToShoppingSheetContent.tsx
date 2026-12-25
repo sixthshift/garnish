@@ -36,7 +36,7 @@ export function AddToShoppingSheetContent({ recipe, onAdd, onCancel, busy = fals
   // Excluded rather than included: every row starts ticked, so the empty set is
   // the default state and nothing has to be seeded from the recipe.
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(new Set());
-  // The moment the sheet opened: which foods the list will leave out as assumed to be in the house.
+  // The moment the sheet opened: which definitions the list will leave out as assumed to be in the house.
   const [now] = useState(() => new Date());
   // Rows with "Add <child>'s ingredients instead" selected, and the
   // already-scaled child documents fetched for them, keyed by the row's own
@@ -104,7 +104,7 @@ export function AddToShoppingSheetContent({ recipe, onAdd, onCancel, busy = fals
                   {group.ingredients.map((ingredient) => {
                     const label = formatIngredient(ingredient).trim() || ingredientText(ingredient);
                     const on = !excluded.has(ingredient.id);
-                    const child = ingredient.food?.recipeId ? (subRecipes.get(ingredient.food.recipeId) ?? null) : null;
+                    const child = ingredient.definition?.recipeId ? (subRecipes.get(ingredient.definition.recipeId) ?? null) : null;
                     const useChild = expanded.has(ingredient.id);
                     const rowLoading = loadingChild.has(ingredient.id);
                     return (
@@ -121,7 +121,9 @@ export function AddToShoppingSheetContent({ recipe, onAdd, onCancel, busy = fals
                           <button type="button" disabled={busyAdding} className="flex-1 text-left" onClick={() => toggle(ingredient.id)}>
                             {label}
                           </button>
-                          {ingredient.food && assumedAt(ingredient.food, now) && <span className="mt-0.5 text-xs text-fg-subtle">in the house</span>}
+                          {ingredient.definition && assumedAt(ingredient.definition, now) && (
+                            <span className="mt-0.5 text-xs text-fg-subtle">in the house</span>
+                          )}
                         </div>
                         {child !== null && (
                           <Button

@@ -9,7 +9,7 @@ const ROW_ESTIMATE = 41;
  * (a wrapped name makes a taller row), with spacer rows standing in for the
  * rest. Put `body` on the `<tbody>`, `measureElement` on each drawn `<tr>`
  * with its `data-index`, `spacer(gapAbove(at))` before each, and
- * `spacer(gapEnd)` after the last. DataTable's and the desktop's foods grid.
+ * `spacer(gapEnd)` after the last. DataTable's and the desktop's definitions grid.
  */
 export function useWindowTableRows({
   count,

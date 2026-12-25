@@ -7,8 +7,8 @@ import type { DraftIngredient, DraftStep, RecipeDraft } from "./types";
 export const PREVIEW_ID = "preview";
 
 /**
- * A line as the stored row it will be. Its unit, food and alternatives are the
- * library's own rows (or a placeholder made whole, `placeholderFood`,
+ * A line as the stored row it will be. Its unit, definition and alternatives are the
+ * library's own rows (or a placeholder made whole, `placeholderDefinition`,
  * `unitReference`), typed loosely only because the draft is the write shape,
  * where the schema would fill their defaults; they are taken as they are. Pure.
  */
@@ -18,7 +18,7 @@ function rowOf(row: DraftIngredient, id: string): Ingredient {
     quantity: row.quantity ?? null,
     quantityMax: row.quantityMax ?? null,
     unit: (row.unit ?? null) as Ingredient["unit"],
-    food: (row.food ?? null) as Ingredient["food"],
+    definition: (row.definition ?? null) as Ingredient["definition"],
     note: row.note ?? "",
     originalText: row.originalText ?? "",
     fixed: row.fixed ?? false,

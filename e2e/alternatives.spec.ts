@@ -17,15 +17,15 @@ test("a line's alternatives show under it, the plan picks among the ticked ones,
   const sheet = page.getByRole("dialog", { name: "Ingredient 1 alternatives" });
   await sheet.getByRole("button", { name: "Add alternative" }).click();
   const first = sheet.getByRole("group", { name: "Alternative 1" });
-  await first.getByLabel("Alternative 1 food", { exact: true }).fill(tofu);
-  // A new food row starts on the line's own unit.
-  await expect(first.getByRole("combobox", { name: "Alternative 1 food unit" })).toContainText("gram");
-  await first.getByRole("textbox", { name: "Alternative 1 food amount" }).fill("400");
+  await first.getByLabel("Alternative 1 ingredient", { exact: true }).fill(tofu);
+  // A new definition row starts on the line's own unit.
+  await expect(first.getByRole("combobox", { name: "Alternative 1 ingredient unit" })).toContainText("gram");
+  await first.getByRole("textbox", { name: "Alternative 1 ingredient amount" }).fill("400");
   await first.getByRole("checkbox", { name: "The plan picks it" }).click();
   await sheet.getByRole("heading").click();
   await sheet.getByRole("button", { name: "Add alternative" }).click();
   const second = sheet.getByRole("group", { name: "Alternative 2" });
-  await second.getByLabel("Alternative 2 food", { exact: true }).fill(tempeh);
+  await second.getByLabel("Alternative 2 ingredient", { exact: true }).fill(tempeh);
   await second.getByRole("textbox", { name: "Alternative 2 note" }).fill("steam it first");
   await sheet.getByRole("button", { name: "Done" }).click();
   await expect(sheet).toBeHidden();
@@ -34,7 +34,7 @@ test("a line's alternatives show under it, the plan picks among the ticked ones,
   await expect(ingredients).toContainText(`or 400 g ${tofu}`);
   await expect(ingredients).toContainText(`or 500 g ${tempeh} · steam it first`);
 
-  // The plan: first time round it is the line's own food; Choose offers only the ticked one.
+  // The plan: first time round it is the line's own definition; Choose offers only the ticked one.
   await open("/plan");
   await page
     .getByRole("list", { name: /^Week of/ })

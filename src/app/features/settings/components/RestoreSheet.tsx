@@ -11,7 +11,7 @@ const COUNTED: { key: keyof BackupCounts; one: string; many: string }[] = [
   { key: "timeline", one: "cook", many: "cooks" },
   { key: "plan", one: "plan entry", many: "plan entries" },
   { key: "shopping", one: "list line", many: "list lines" },
-  { key: "foods", one: "food", many: "foods" },
+  { key: "definitions", one: "ingredient", many: "ingredients" },
   { key: "units", one: "unit", many: "units" },
   { key: "aisles", one: "aisle", many: "aisles" },
   { key: "tags", one: "tag", many: "tags" },
