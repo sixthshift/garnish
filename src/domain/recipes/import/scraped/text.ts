@@ -1,7 +1,12 @@
 import type { JsonLdNode } from "../page/jsonLd";
 
+/** The names of the characters U+00A0 to U+00FF in order, which is every accented letter a French, German or Spanish page spells out. */
+const LATIN =
+  "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml";
+
 /** The named HTML entities worth decoding, plus numeric ones. */
 const ENTITIES: Record<string, string> = {
+  ...Object.fromEntries(LATIN.split(" ").map((name, i) => [name, String.fromCodePoint(0xa0 + i)])),
   amp: "&",
   lt: "<",
   gt: ">",
@@ -15,10 +20,18 @@ const ENTITIES: Record<string, string> = {
   lsquo: "‘",
   rdquo: "”",
   ldquo: "“",
-  deg: "°",
-  frac12: "½",
-  frac14: "¼",
-  frac34: "¾",
+  frac13: "⅓",
+  frac23: "⅔",
+  frac15: "⅕",
+  frac18: "⅛",
+  frac38: "⅜",
+  frac58: "⅝",
+  frac78: "⅞",
+  frasl: "⁄",
+  oelig: "œ",
+  OElig: "Œ",
+  bull: "•",
+  shy: "",
 };
 
 /** `&amp;`, `&#39;` and `&#x2019;` as the characters they stand for. Pure. */
@@ -26,9 +39,9 @@ export function decodeEntities(text: string): string {
   return text.replace(/&(#x?[0-9a-f]+|[a-z][a-z0-9]*);/gi, (whole, body: string) => {
     if (body.startsWith("#")) {
       const code = body[1] === "x" || body[1] === "X" ? Number.parseInt(body.slice(2), 16) : Number.parseInt(body.slice(1), 10);
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : whole;
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     }
-    return ENTITIES[body.toLowerCase()] ?? whole;
+    return ENTITIES[body] ?? ENTITIES[body.toLowerCase()] ?? whole;
   });
 }
 

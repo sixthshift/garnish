@@ -58,7 +58,7 @@ For char siu, everything lands in the recipe's main body, the unnamed part. A pa
 
 ### Putting it in the household's terms
 
-Before the result leaves the importer, imperial amounts with no metric version written beside them are converted and rounded as a cook would. `2 lb pork shoulder` becomes `910 g pork shoulder`, and *Roast at 400°F* becomes *Roast at 204°C*. A line such as "1 large egg + 1 egg yolk" is split into two lines. Cups and spoons are left alone, and so is an amount already written beside its metric twin ("1 lb / 500 g"). This is arithmetic, so it happens with or without a model. The readable text is not converted, because it is the page as it was.
+Before the result leaves the importer, imperial amounts with no metric version written beside them are converted and rounded as a cook would. `2 lb pork shoulder` becomes `910 g pork shoulder`, and *Roast at 400°F* becomes *Roast at 204°C*. A line such as "1 large egg + 1 egg yolk" is split into two lines, and so is "1/2 tsp each salt and pepper". A line it can't be sure of is left as it is, because nothing later compares the recipe with the page: "1 cup plus 2 tablespoons flour" is one amount, and stays one line. Cups and spoons are left alone, and so is an amount already written beside its metric twin ("1 lb / 500 g"). This is arithmetic, so it happens with or without a model. The readable text is not converted, because it is the page as it was.
 
 ### When the page groups its own ingredients
 

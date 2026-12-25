@@ -8,8 +8,10 @@ import { assemble, asWritten, type Choice, changesAnything, findingsLeft, linesO
 export type UseStyleSpaceOptions = {
   /** The recipe as it stands: a saved one, or an import before it is saved. */
   recipe: StyleSource;
-  /** One restyle over that recipe. */
-  run: () => Promise<StyleAnswer>;
+  /** One restyle over that recipe. Its signal aborts when the space is left. */
+  run: (left: AbortSignal) => Promise<StyleAnswer>;
+  /** Told that Skip ended the wait. */
+  onSkip?: () => void;
   /** What was edited and chosen here before, over the same answer: the space opens on it. */
   resume?: StyleChoices;
   /** Told what is edited and chosen, for a return to it. */
@@ -19,7 +21,7 @@ export type UseStyleSpaceOptions = {
 /** What the household did to the rewrite: the steps it edited, and which version it is keeping. */
 export type StyleChoices = { edits: StepEdits; chosen: Choice };
 
-export function useStyleSpace({ recipe, run, resume, onChoices }: UseStyleSpaceOptions) {
+export function useStyleSpace({ recipe, run, onSkip, resume, onChoices }: UseStyleSpaceOptions) {
   const [answer, setAnswer] = useState<StyleAnswer | null>(null);
   // Always from the rewrite: what the reading found is shown with it for the household to weigh, and never quietly puts the
   // recipe as written in its place.
@@ -32,15 +34,19 @@ export function useStyleSpace({ recipe, run, resume, onChoices }: UseStyleSpaceO
   const [editing, setEditing] = useState<string | null>(null);
   // The run whose answer is wanted: one skipped, left or replaced lands on nothing.
   const wanted = useRef(0);
+  const leaving = useRef<AbortController | null>(null);
 
   const start = async (first = false) => {
     const mine = ++wanted.current;
+    leaving.current?.abort();
+    leaving.current = new AbortController();
+    const { signal } = leaving.current;
     setRunning(true);
     setStartedAt(Date.now());
     setError(null);
     setEditing(null);
     try {
-      const next = await run();
+      const next = await run(signal);
       if (mine !== wanted.current) return;
       setAnswer(next);
       if (first) return;
@@ -59,6 +65,7 @@ export function useStyleSpace({ recipe, run, resume, onChoices }: UseStyleSpaceO
     void start(true);
     return () => {
       wanted.current += 1;
+      leaving.current?.abort();
     };
   }, []);
 
@@ -99,6 +106,7 @@ export function useStyleSpace({ recipe, run, resume, onChoices }: UseStyleSpaceO
     /** Stop waiting: the recipe as written is shown, and an answer that lands later changes nothing. */
     skip: () => {
       wanted.current += 1;
+      onSkip?.();
       setRunning(false);
     },
   };

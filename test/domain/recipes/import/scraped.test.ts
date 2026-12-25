@@ -20,8 +20,14 @@ describe("decodeEntities and text", () => {
     expect(decodeEntities("&frac12; cup")).toBe("½ cup");
   });
 
-  test("an entity nobody knows is left as written", () => {
+  test("accented letters and the other fractions decode, each in its own case", () => {
+    expect(decodeEntities("Cr&egrave;me fra&icirc;che, &Eacute;pices")).toBe("Crème fraîche, Épices");
+    expect(decodeEntities("&frac13; cup, 20 &times; 30 cm, 180&deg;C")).toBe("⅓ cup, 20 × 30 cm, 180°C");
+  });
+
+  test("an entity nobody knows, or a number no character has, is left as written", () => {
     expect(decodeEntities("&notareal; thing")).toBe("&notareal; thing");
+    expect(decodeEntities("2 eggs &#9999999;")).toBe("2 eggs &#9999999;");
   });
 
   test("tags are stripped and runs of whitespace collapsed within a line", () => {

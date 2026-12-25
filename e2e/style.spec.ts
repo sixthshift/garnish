@@ -35,23 +35,36 @@ const REPLY = {
 };
 
 let servers: Server[] = [];
+/** The questions about a recipe called "Held", which get no answer, and how many of them were called off. */
+let held: { asked: string[]; calledOff: number };
 let web = "";
 
 const listen = (server: Server, port: number) => new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
 
 test.beforeAll(async () => {
-  const model = createServer((request, response) => {
+  held = { asked: [], calledOff: 0 };
+  const model = createServer(async (request, response) => {
+    let body = "";
+    for await (const chunk of request) body += chunk;
+    if (body.includes("Held loaf") || (body.includes('"restyle"') && body.includes("held flour"))) {
+      held.asked.push(JSON.parse(body).response_format.json_schema.name);
+      response.on("close", () => {
+        held.calledOff += 1;
+      });
+      return;
+    }
     response.writeHead(200, { "content-type": "application/json" });
     const models = { data: [{ id: "fake" }] };
     response.end(JSON.stringify(request.url?.endsWith("/models") ? models : { choices: [{ message: { content: JSON.stringify(REPLY) } }] }));
   });
   const pages = createServer((request, response) => {
+    const name = new URL(request.url ?? "/", "http://localhost").searchParams.get("name");
     const recipe = {
       "@context": "https://schema.org",
       "@type": "Recipe",
-      name: new URL(request.url ?? "/", "http://localhost").searchParams.get("name"),
+      name,
       recipeYield: "4",
-      recipeIngredient: ["500 g plain flour"],
+      recipeIngredient: [name?.startsWith("Slow") ? "500 g plain flour" : "500 g held flour"],
       recipeInstructions: [PROVE, BAKE].map((text) => ({ "@type": "HowToStep", text })),
     };
     response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
@@ -163,4 +176,21 @@ test("an import is saved in the house style, drawn as a form, and restored to th
   await expect(page.getByRole("note")).toHaveCount(0);
   await expect(page.getByText("You'll need:")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Keeping" })).toHaveCount(0);
+});
+
+test("Skip and Cancel call off the questions nobody waits for, so a provider that answers one at a time is free for the next", async ({ page, open }) => {
+  await setUpTheModel(page, open);
+  await open("/recipes/new");
+  await page.getByRole("textbox", { name: "Import from a web page" }).fill(`${web}/loaf?name=${encodeURIComponent(unique("Held loaf"))}`);
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  // What the dish is gets no answer; Skip ends the wait and the question.
+  await expect.poll(() => held.asked).toEqual(["description"]);
+  await page.getByRole("button", { name: /^Skip/ }).click();
+  await expect.poll(() => held.calledOff).toBe(1);
+
+  // Nor does the form; Cancel ends that.
+  await expect.poll(() => held.asked).toEqual(["description", "restyle"]);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Discard" }).click();
+  await expect.poll(() => held.calledOff).toBe(2);
 });

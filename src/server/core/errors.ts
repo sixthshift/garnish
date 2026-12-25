@@ -19,6 +19,9 @@ export function isNotFoundError(error: unknown): error is NotFound {
   return error instanceof NotFound || (error instanceof Error && error.name === "NotFound");
 }
 
+/** What a question to a model ends in once nobody waits for its answer: Skip, Cancel, a closed tab. */
+export const CALLED_OFF = "The question was called off.";
+
 /** What a stale page is told when the recipe it loaded has been saved since. */
 export const RECIPE_CHANGED = "This recipe changed elsewhere — reload";
 

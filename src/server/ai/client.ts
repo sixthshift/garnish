@@ -6,6 +6,8 @@
 // of reaching a model under provider/ — today api.ts alone — and the folder's
 // index gives it the connection saved in Settings › AI model.
 
+import { CALLED_OFF } from "../core/errors";
+
 /** How long a call is given before the request is aborted. A recipe answers in seconds; a minute is the outer bound. */
 export const AI_TIMEOUT_MS = 60_000;
 
@@ -45,7 +47,15 @@ export type StatusModel = { use: AiUse; model: string | null };
  * its name as structured output, the model, and the deadline. The schema is
  * required because a provider has no question of its own.
  */
-export type AiRequest = { prompt: string; schema: object; schemaName: string; model: string; timeoutMs: number };
+export type AiRequest = {
+  prompt: string;
+  schema: object;
+  schemaName: string;
+  model: string;
+  timeoutMs: number;
+  /** Aborted once nobody waits for the answer, which ends the question. */
+  signal?: AbortSignal;
+};
 
 /** One configured model and whether the provider lists it. */
 export type CheckedModel = { use: AiUse; model: string; listed: boolean };
@@ -105,6 +115,26 @@ export async function askModel(ai: AiClient, request: AiRequest): Promise<string
     if (cause instanceof AiError) throw cause;
     throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
   }
+}
+
+/**
+ * `ai` for as long as somebody waits: once `signal` aborts, the question out
+ * is dropped and no other is asked. A provider may answer one question at a
+ * time, so an import that was cancelled would otherwise hold up the next one.
+ * With no signal it is `ai` itself.
+ */
+export function whileWanted(ai: AiClient, signal: AbortSignal | undefined): AiClient {
+  if (signal === undefined) return ai;
+  return {
+    configured: () => ai.configured(),
+    model: (use) => ai.model(use),
+    status: () => ai.status(),
+    check: () => ai.check(),
+    ask: async (request) => {
+      if (signal.aborted) throw new AiError("failed", CALLED_OFF);
+      return await ai.ask({ ...request, signal });
+    },
+  };
 }
 
 /** Where a model chosen in Settings is read from; the server points it at `ai_setting` (provider/index.ts). None until then, so a test sees no model selected until it selects one (`useChosenModels`). */

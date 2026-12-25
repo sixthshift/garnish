@@ -9,7 +9,7 @@ import { isNotFound, isRedirect } from "@tanstack/react-router";
 import type { DiagnosticInput, DiagnosticLevel, DiagnosticRepository, DiagnosticSource } from "../../db/models/diagnostic/repo";
 import diagnosticEvents from "../../db/models/diagnostic/repo";
 import { buildLabel } from "../../lib/version";
-import { isNotFoundError } from "./errors";
+import { CALLED_OFF, isNotFoundError } from "./errors";
 
 /** One failure as a caller reports it; the version and the time are filled in. */
 export type DiagnosticReport = {
@@ -73,11 +73,12 @@ function isBlockedImport(error: unknown): boolean {
 /**
  * Whether a thrown value is the app working as designed rather than failing:
  * a redirect, a not-found — the router's, or a repository's before the
- * middleware turns it into the router's — or a page that walled off every
- * way in. Those are answers, not faults. Pure.
+ * middleware turns it into the router's — a page that walled off every way in,
+ * or a question to a model that its asker stopped waiting for. Those are
+ * answers, not faults. Pure.
  */
 export function isExpected(error: unknown): boolean {
-  return isRedirect(error) || isNotFound(error) || isNotFoundError(error) || isBlockedImport(error);
+  return isRedirect(error) || isNotFound(error) || isNotFoundError(error) || isBlockedImport(error) || (error instanceof Error && error.message === CALLED_OFF);
 }
 
 export type DiagnosticsDeps = {

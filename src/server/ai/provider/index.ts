@@ -15,7 +15,8 @@ import { apiProvider } from "./api";
 /**
  * `client` with every question timed and written down:
  * a line on stdout for each answer, and a recorded error for each failure,
- * naming the endpoint, the model, what was asked for and how long it took. The
+ * naming the endpoint, the model, what was asked for and how long it took. A
+ * question called off by whoever asked is a line on stdout and no error. The
  * error is thrown on unchanged. The one place every model call passes, so the
  * import, the restyle and the cooking assistant are covered alike.
  */
@@ -42,7 +43,8 @@ export function withDiagnostics(
         log.note({ source: "ai", name: request.schemaName, message: "Answered", ...fields(), chars: answer.length });
         return answer;
       } catch (error) {
-        log.failure("ai", request.schemaName, error, fields());
+        if (request.signal?.aborted) log.note({ source: "ai", name: request.schemaName, message: "Called off", ...fields() });
+        else log.failure("ai", request.schemaName, error, fields());
         throw error;
       }
     },

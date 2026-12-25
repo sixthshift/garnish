@@ -44,6 +44,15 @@ function setup() {
   return { run, onSave, user: userEvent.setup() };
 }
 
+test("left, its run is called off", async () => {
+  const run = vi.fn((_left: AbortSignal) => new Promise<StyleAnswer>(() => {}));
+  const { unmount } = render(<StyleSpace recipe={{ parts }} run={run} onSave={async () => {}} saveLabels={LABELS} />);
+  const left = run.mock.calls[0]![0];
+  expect(left.aborted).toBe(false);
+  unmount();
+  expect(left.aborted).toBe(true);
+});
+
 test("runs on arrival, and starts on the house style even with a finding, which it shows", async () => {
   const { run } = setup();
   const compare = await screen.findByTestId("style-compare");

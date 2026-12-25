@@ -28,6 +28,8 @@ describe("an action's line", () => {
     ["a cue with nothing meanwhile takes no comma", { until: "until golden" }, "Cook the onions until golden."],
     ["a cue without its until gets one", { until: "Golden" }, "Cook the onions until golden."],
     ["just until", { until: "just until soft" }, "Cook the onions just until soft."],
+    ["a cue that says how far", { until: "to soft peaks" }, "Cook the onions to soft peaks."],
+    ["and one that says both", { until: "until to soft peaks" }, "Cook the onions to soft peaks."],
     ["a cue that opens with when", { until: "when the edges curl" }, "Cook the onions when the edges curl."],
     ["a time with its for", { time: "for 10 minutes" }, "Cook the onions, 10 minutes."],
     ["a condition before a word in capitals", { when: "If you like", say: "BBQ the onions" }, "If you like, BBQ the onions."],

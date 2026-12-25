@@ -94,6 +94,16 @@ export function useRecipeSource(props: RecipeSourceProps) {
   const skipWait = useRef<(() => void) | null>(null);
   // Which read is current: a read that is left (Back, a new address) must not land later.
   const readToken = useRef(0);
+  // The current read's questions: aborted by whatever ends the wait for them, so the provider is free for the next.
+  const questions = useRef(new AbortController());
+  const gone = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    clearTimeout(gone.current);
+    // A moment later, since React's development mode leaves and comes straight back, with a shared address already being read.
+    return () => {
+      gone.current = setTimeout(() => questions.current.abort());
+    };
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<ImportProgress | null>(null);
 
@@ -102,13 +112,14 @@ export function useRecipeSource(props: RecipeSourceProps) {
   const urlRef = useRef(url);
   urlRef.current = url;
   /** The recipe in a text, as the server reads it. */
-  const reader = (body: string, sourceUrl: string) => (loadText ? loadText(body) : importFromText({ data: { text: body, sourceUrl } }));
+  const reader = (body: string, sourceUrl: string) =>
+    loadText ? loadText(body) : importFromText({ data: { text: body, sourceUrl }, signal: questions.current.signal });
 
   const fetchFoods = loadFoods ?? (() => listFoods({ data: {} }));
 
   /** What the model says the recipe is, or null when it could not say: nothing is then set, and a note says so. */
   const describe = (recipe: ScrapedRecipe): Promise<Description | null> =>
-    (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe } })).catch(() => null);
+    (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe }, signal: questions.current.signal })).catch(() => null);
 
   /**
    * How the lines the rules read wrong should read, as the model says, or null
@@ -118,7 +129,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
    */
   const settle = async (lines: AskedLine[], foods: readonly FoodRow[]): Promise<SettledLine<Unit, FoodRow>[] | null> => {
     try {
-      const settled: SettledImportLine[] = await (loadSettlement ? loadSettlement(lines) : settleImport({ data: { lines } }));
+      const settled: SettledImportLine[] = await (loadSettlement ? loadSettlement(lines) : settleImport({ data: { lines }, signal: questions.current.signal }));
       const byId = new Map(foods.map((food) => [food.id, food]));
       const unitById = new Map(units.map((unit) => [unit.id, unit]));
       return settled.flatMap(({ food, unit, ...line }): SettledLine<Unit, FoodRow>[] => {
@@ -135,7 +146,10 @@ export function useRecipeSource(props: RecipeSourceProps) {
   /** A model's step that Skip may end: its answer, or null when Skip ended it first. */
   const skippableStep = async <T>(step: Promise<T>): Promise<T | null> => {
     const skipped = new Promise<null>((resolve) => {
-      skipWait.current = () => resolve(null);
+      skipWait.current = () => {
+        resolve(null);
+        questions.current.abort();
+      };
     });
     setSkippable(true);
     try {
@@ -218,6 +232,8 @@ export function useRecipeSource(props: RecipeSourceProps) {
   const guarded = async (from: ImportProgress["from"], work: (current: () => boolean) => Promise<void>) => {
     const token = ++readToken.current;
     const current = () => token === readToken.current;
+    questions.current.abort();
+    questions.current = new AbortController();
     setBusy(true);
     setError(null);
     setProgress({ from, phase: "get", found: null, startedAt: Date.now() });
@@ -306,6 +322,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
   /** Back from any source stage to the chooser. A read still running is let go: it must not open Check after Back. */
   const leaveSource = () => {
     readToken.current += 1;
+    questions.current.abort();
     skipWait.current = null;
     setSkippable(false);
     setBusy(false);

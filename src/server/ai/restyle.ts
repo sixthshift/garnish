@@ -16,11 +16,12 @@ import {
   structuralFindings,
   unfoundNumbers,
 } from "../../domain/recipes/style";
+import { callerGone } from "../core/caller";
 import diagnostics, { type DiagnosticReport } from "../core/diagnostics";
 import { required } from "../core/errors";
 import { notFoundMiddleware } from "../core/fn";
 import { checkRecipeImages, recipeImageRefs, releaseImages } from "../core/imageRefs";
-import { type AiClient, AiError, askModel } from "./client";
+import { type AiClient, AiError, askModel, whileWanted } from "./client";
 import { FORM_CHECK_JSON_SCHEMA, FORM_CHECK_TIMEOUT_MS, formCheckPrompt, parseFormCheck } from "./formCheck";
 // This and the diagnostics import above are referenced only inside handlers,
 // so Start drops both from the client build: the provider reads the model choices from the database,
@@ -302,7 +303,7 @@ export const restyleSteps = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<RestyleResult & Pick<Recipe, "slug" | "updatedAt">> => {
     const recipe = required(recipes.getById(data.id), "recipe", data.id);
     const author = authorOriginal(recipe, recipes.ref(data.id).authorParts(), recipes.ref(data.id).authorLists());
-    const result = await runRestyle(recipe, { ai: serverAi, author });
+    const result = await runRestyle(recipe, { ai: whileWanted(serverAi, callerGone()), author });
     // Inside the handler, as every use of serverAi and diagnostics here is, so the client build drops both.
     const flagged = refusedCheckReport(recipe.name, serverAi.model("restyle"), result);
     if (flagged) diagnostics.record(flagged);
@@ -322,7 +323,7 @@ export const RestyleDraftInput = z.object({
 export const restyleDraft = createServerFn({ method: "POST" })
   .validator(RestyleDraftInput)
   .handler(async ({ data }): Promise<RestyleResult> => {
-    const result = await runRestyle(data.doc, { ai: serverAi });
+    const result = await runRestyle(data.doc, { ai: whileWanted(serverAi, callerGone()) });
     const flagged = refusedCheckReport(data.doc.name, serverAi.model("restyle"), result);
     if (flagged) diagnostics.record(flagged);
     return result;

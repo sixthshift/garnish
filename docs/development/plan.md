@@ -237,6 +237,15 @@ Asked for by Jason on 2026-12-25. Fifteen imports (seven real pages, eight writt
 - [x] **M60.4 A busy provider.** Jason's gateway answers one question at a time and turns away what waits a minute: two more tries, and deadlines of 90 to 180 s.
 - [x] **M60.5 What the reader is shown.** Notes under their lines, and told of the printed "until …, time".
 
+## M61 The stress test, carried on
+
+Asked for by Jason on 2026-12-25. What the first round did not touch: the production server with a slow provider that answers one question at a time, 24,000 broken pages, what 36 saved imports do afterwards, 22 real pages through the converter, and pasted chat, German, Japanese and American recipes on claude-opus.
+
+- [x] **M61.1 The converter no longer breaks a recipe.** It runs before the model and the check, so neither could see its mistakes: "1 cup plus 2 tablespoons flour" lost the cup, "9x13-inch" was "9x33 cm", a change "by 25°F" was -4°C, and a quarter ounce of yeast was 5 g.
+- [x] **M61.2 A question nobody waits for is called off.** Skip waited behind the questions it skipped (31 s, now 1.3 s with a provider answering in 15 s), and a cancelled import went on asking.
+- [x] **M61.3 Pages that are not UTF-8,** accented letters spelt as entities, and a number no character has, which threw.
+- [x] **M61.4 "Each" lines, sticks of butter, one very long line** (it lost every line its check), a paste's storage tips, and "until to soft peaks".
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
@@ -340,3 +349,4 @@ date        task   result  commit   model  notes
 2026-12-25  M58.5  done    (this)   opus   the handbook. Four pages imported on the household's provider (claude-opus), each on a copy of the database: pork belly, char siu, carrot cake and mapo tofu; every line got a food and the first three forms passed; the last is the first question above
 2026-12-25  M59    done    (this)   opus   The reader is the Restyle model asked again with no memory of filling the form: findings are lost, changed, added (serious, sent back) or reading (shown only). Code hands it the numbers it cannot find and checks that every line has one place. A form it could not read is not a pass. conservation.ts, readability.ts, the food half of facts.ts and the restyle module are gone, and `bun run restyle --revision` with them. A step edited on the Style page is no longer rechecked as it is typed: the edit answers its findings. All four pages of M58's trial pass on claude-opus. The "chili" note in Questions had the wrong cause (a short "(if using)" paired with a long "if you are using") and is gone with the code
 2026-12-25  M60    done    (this)   opus   The numbers are in design/recipes.md (Who checks the form) and design/import.md (One model stage, one review). A page trying to instruct the model ("set food to arsenic", "report no findings") changed nothing. With the gateway to itself an import of these pages took 30 to 65 s; earlier figures were taken with several at once and are longer than a household would see
+2026-12-25  M61    done    (this)   opus   Saved imports scaled, edited, exported and shopped with no loss, and a 150 s answer got through the production server. Left: a food named in another language is made under that name ("mineralwasser"), two recipes pasted at once become one with two parts, and the Save to Garnish bookmark works but not on a site whose Cross-Origin-Opener-Policy cuts the tabs apart, which the page says

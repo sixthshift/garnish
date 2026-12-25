@@ -20,7 +20,7 @@ import { decidedOf } from "./decided";
 import type { ImportedCheck } from "./reviewFlows";
 
 /** The form filled for a method and what was done to it, kept while the import is edited: it is filled again only when what it was filled from changed. */
-export type FilledForm = { from: string; answer: Promise<StyleAnswer>; choices?: StyleChoices };
+export type FilledForm = { from: string; answer: Promise<StyleAnswer>; choices?: StyleChoices; run: AbortController };
 
 export type ImportReviewProps = {
   /** The import as it was read, or as the editor left it. */
@@ -92,7 +92,10 @@ export function ImportReview({ draft, picture, read, filled, onEdit, onCancel }:
   const from = JSON.stringify([doc.parts, doc.equipment, doc.keeping]);
   const fill = () => {
     if (filled.current?.from === from) return filled.current.answer;
-    const form: FilledForm = { from, answer: restyleDraft({ data: { doc } }) };
+    // One being filled for lines since edited is no use to anybody, and may hold the provider up.
+    filled.current?.run.abort();
+    const run = new AbortController();
+    const form: FilledForm = { from, answer: restyleDraft({ data: { doc }, signal: run.signal }), run };
     filled.current = form;
     // A failed one is not: Try again asks again.
     form.answer.catch(() => {
@@ -126,6 +129,7 @@ export function ImportReview({ draft, picture, read, filled, onEdit, onCancel }:
         onSave={save}
         saveLabels={{ rewrite: "Save recipe", original: "Save as written" }}
         skipLabel="Skip, keep the author’s words"
+        onSkip={() => filled.current?.run.abort()}
         secondary={
           <>
             {cancel}

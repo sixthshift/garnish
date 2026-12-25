@@ -19,6 +19,7 @@ import {
   modelName,
   providerReason,
 } from "../../../../src/server/ai/provider/api";
+import { CALLED_OFF } from "../../../../src/server/core/errors";
 import { useChosenModels } from "../../../helpers/ai";
 
 /** A stand-in for a caller's answer shape: the client does not care what it is. */
@@ -205,6 +206,32 @@ describe("ask", () => {
     const caught = await ask(fetcher, 1).catch((cause: unknown) => cause);
     expect((caught as AiError).kind).toBe("timeout");
     expect((caught as Error).message).toMatch(/too long/i);
+  });
+
+  test("a question called off is dropped, the wait before another try included, and is no timeout", async () => {
+    configure("k");
+    chosen.import ??= "some-model";
+    const request = { prompt: "P", schema: SCHEMA, schemaName: "test", model: "some-model", timeoutMs: 10_000 };
+    const out = new AbortController();
+    // As fetch does: rejects once its signal aborts.
+    const waiting: Fetcher = (_url, init) => new Promise((_, reject) => init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason)));
+    const asked = apiProvider(() => connection, waiting).ask({ ...request, signal: out.signal });
+    out.abort();
+    await expect(asked).rejects.toMatchObject({ kind: "failed", message: CALLED_OFF });
+
+    const between = new AbortController();
+    let tries = 0;
+    const busy: Fetcher = async () => {
+      tries += 1;
+      return new Response("", { status: 503 });
+    };
+    const ai = apiProvider(
+      () => connection,
+      busy,
+      async () => between.abort()
+    );
+    await expect(ai.ask({ ...request, signal: between.signal })).rejects.toThrow(CALLED_OFF);
+    expect(tries).toBe(1);
   });
 
   test("a network error is a failure naming what happened", async () => {

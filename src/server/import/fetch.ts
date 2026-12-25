@@ -30,6 +30,7 @@ export function createPageFetcher(fetcher: Fetcher = fetch): (url: URL) => Promi
       if (response.status !== 403) break;
     }
     const answered = response!;
-    return { status: answered.status, url: answered.url || url.href, bytes: new Uint8Array(await answered.arrayBuffer()) };
+    const contentType = answered.headers.get("content-type") ?? undefined;
+    return { status: answered.status, url: answered.url || url.href, bytes: new Uint8Array(await answered.arrayBuffer()), contentType };
   };
 }

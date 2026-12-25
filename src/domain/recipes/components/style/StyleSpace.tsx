@@ -16,8 +16,8 @@ import { type StyleChoices, useStyleSpace } from "./useStyleSpace";
 export type StyleSpaceProps = {
   /** The recipe as it stands: a saved one, or an import before it is saved. */
   recipe: StyleSource;
-  /** One restyle over that recipe. */
-  run: () => Promise<StyleAnswer>;
+  /** One restyle over that recipe. Its signal aborts when the space is left. */
+  run: (left: AbortSignal) => Promise<StyleAnswer>;
   /**
    * Write the result: the recipe in the house style, or null when it is kept
    * as written and there is nothing to restyle. A throw is shown under the
@@ -33,6 +33,8 @@ export type StyleSpaceProps = {
   secondary?: ReactNode;
   /** While the rewrite runs, a way past it, to the recipe as written: an import's "Skip, keep the author's words". */
   skipLabel?: string;
+  /** Told that the way past was taken, so the run can be stopped. */
+  onSkip?: () => void;
   /** What is shown above the versions once the run is over: what an import decided by itself. */
   above?: ReactNode;
   /** The edits and the choice made here before, and where to tell them, for a space that is left and come back to. */
@@ -46,8 +48,20 @@ export type StyleSpaceProps = {
  * naming the one it keeps. Shared by the import, where
  * it comes before Save, and a saved recipe's Style page.
  */
-export function StyleSpace({ recipe, run, onSave, saveLabels, currentLabel = "As written", secondary, skipLabel, above, resume, onChoices }: StyleSpaceProps) {
-  const style = useStyleSpace({ recipe, run, resume, onChoices });
+export function StyleSpace({
+  recipe,
+  run,
+  onSave,
+  saveLabels,
+  currentLabel = "As written",
+  secondary,
+  skipLabel,
+  onSkip,
+  above,
+  resume,
+  onChoices,
+}: StyleSpaceProps) {
+  const style = useStyleSpace({ recipe, run, onSkip, resume, onChoices });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { author, rewrite, lines, running } = style;

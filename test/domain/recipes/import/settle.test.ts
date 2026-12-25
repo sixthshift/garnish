@@ -90,6 +90,16 @@ describe("what of an answer stands", () => {
     expect(foodOf([5, { newFood: "salt and pepper" }])).toEqual([]);
   });
 
+  test("a line written without spaces says what is found in it", () => {
+    const lines = ["しらたき1袋", "牛薄切り肉 200g"];
+    expect(
+      put(lines, { 1: { amount: 1, newFood: "しらたき", note: "袋" }, 2: { amount: 200, unit: "gram", newFood: "牛肉" } }).commits.map(({ food, note }) => [
+        food,
+        note,
+      ])
+    ).toEqual([[expect.objectContaining({ name: "しらたき" }), "袋"], put(lines, {}).commits.map(({ food, note }) => [food, note])[1]]);
+  });
+
   test("a new food may be the singular of the line's plural, however it is spelt", () => {
     for (const [plural, one] of [
       ["olives", "olive"],

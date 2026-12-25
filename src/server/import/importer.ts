@@ -1,7 +1,7 @@
 // The domain's Importer given the server's ports: fetch.ts for pages, render.ts for the ones a fetch cannot get, the server's AI client for the model.
 
 import { ImportError, Importer, type Ports } from "../../domain/recipes/import";
-import { type AiClient, AiError, askModel, type Fetcher } from "../ai/client";
+import { type AiClient, AiError, askModel, type Fetcher, whileWanted } from "../ai/client";
 import serverAi from "../ai/provider";
 import { createPageFetcher } from "./fetch";
 import { createPageRenderer, findChromium } from "./render";
@@ -37,5 +37,10 @@ function serverRenderer(): Ports["renderPage"] {
   return chromium === null ? undefined : createPageRenderer(chromium);
 }
 
+const renderer = serverRenderer();
+
 /** The importer the server functions and the upload route use. */
-export const importer = createImporter(fetch, serverAi, serverRenderer());
+export const importer = createImporter(fetch, serverAi, renderer);
+
+/** The same importer, asking the model only for as long as `signal` says somebody waits. */
+export const importerWhile = (signal: AbortSignal | undefined): Importer => createImporter(fetch, whileWanted(serverAi, signal), renderer);

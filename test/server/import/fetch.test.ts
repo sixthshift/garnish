@@ -61,6 +61,11 @@ describe("createPageFetcher", () => {
     expect(fetcher.calls[0]!.init?.redirect).toBe("follow");
   });
 
+  test("the page's Content-Type comes with it, for a page that is not UTF-8", async () => {
+    const fetcher: Fetcher = async () => new Response("x", { headers: { "content-type": "text/html; charset=iso-8859-1" } });
+    expect((await createPageFetcher(fetcher)(URL_UNDER_TEST)).contentType).toBe("text/html; charset=iso-8859-1");
+  });
+
   test("a 403 retries once under a second header profile, and the page behind it comes back", async () => {
     const fetcher = sequenceFetch([
       [BLOCKED_403, 403],

@@ -90,7 +90,7 @@ export function settlePrompt(lines: readonly AskedLine[], { units, foods }: { un
     "",
     "- `line` is the line's number, and `text` its words, copied exactly.",
     '- `amount`: how much, as a number, whatever way the line says it: "a third of a cup" is 0.3333, "one and a half" and "1-1/2" are 1.5, "a dozen" is 12, "1,5 kg" is 1.5 and "1,500 g" is 1500. 0 when the line gives none ("salt, to taste"). `amountMax` is the top of a range ("3 to 4" is 3 and 4), else 0.',
-    '    For a pack, give what is in all of them where the line says it: "2 x 400 g tins" is 800 gram. Two measures added together are one amount in the first\'s unit ("1 cup + 2 tbsp" is 1.125 cup). Where a line gives one amount in two systems, use the metric one.',
+    '    For a pack, give what is in all of them where the line says it: "2 x 400 g tins" is 800 gram, "1 stick (8 tablespoons) butter" is 8 tablespoon. Two measures added together are one amount in the first\'s unit ("1 cup + 2 tbsp" is 1.125 cup). Where a line gives one amount in two systems, use the metric one.',
     '- `unit`: copied exactly from the household\'s units below, "" when the line has none, or none on the list fits. Never a size ("large") and never the food itself.',
     '- `food`: the household\'s food this line is, copied exactly from the list below. Choose one when the line is that food under another name, in another language, or with words around it: a cut, a size, a brand, a state or a preparation ("lean, skin-on pork belly" is pork belly; "extra honey" is honey; "beurre doux" is unsalted butter). Read the whole line, not only its first word: onion powder is not onion, and beef stock is not beef. Never choose a food that is only similar. Where more than one fits, choose the most particular: chicken thigh before chicken. A line that offers a choice is its first one, read in full ("chicken or beef stock cube" is a chicken stock cube), or the next one when only that is on the list.',
     '- `newFood`: only when the household has no such food, and then `food` is "". The food\'s own name in the line\'s own words, lower case, singular, with no amount, unit, size, brand, state or preparation: "rock sugar", "instant noodle". Four words at most, every one of them a word of the line.',
@@ -150,10 +150,13 @@ function named<R extends { name: string; pluralName?: string | null; aliases?: r
   return rows.find((row) => is(row.name) || is(row.pluralName)) ?? rows.find((row) => row.aliases?.some(is)) ?? null;
 }
 
+/** Scripts written without spaces between words, where a line's words cannot be told apart. */
+const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+
 /** Whether every word of `words` is one the line says. */
 function saysAll(text: string, words: string): boolean {
   const said = new Set(wordsOf(text).map(stem));
-  return wordsOf(words).every((word) => said.has(stem(word)));
+  return wordsOf(words).every((word) => said.has(stem(word)) || (UNSPACED.test(word) && text.includes(word)));
 }
 
 /**

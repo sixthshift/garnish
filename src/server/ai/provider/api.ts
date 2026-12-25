@@ -12,6 +12,7 @@
 // the first import does that.
 
 import type { AiConnection } from "../../../db/models/ai/repo";
+import { CALLED_OFF } from "../../core/errors";
 import {
   AI_USES,
   type AiClient,
@@ -194,13 +195,14 @@ export function apiProvider(
     },
 
     // One POST to `{endpoint}/chat/completions`, with the deadline enforced by `AbortSignal.timeout` rather than by hope.
-    async ask({ prompt, schema, schemaName, model, timeoutMs }: AiRequest): Promise<string> {
+    async ask({ prompt, schema, schemaName, model, timeoutMs, signal: wanted }: AiRequest): Promise<string> {
       const saved = connection();
       if (saved === null) throw new AiError("unavailable", NO_KEY);
       const { apiKey, baseUrl } = saved;
 
       // One deadline over every try, so a busy provider costs no more than a slow one.
-      const signal = AbortSignal.timeout(timeoutMs);
+      const deadline = AbortSignal.timeout(timeoutMs);
+      const signal = wanted === undefined ? deadline : AbortSignal.any([deadline, wanted]);
       const post = async (): Promise<Response> => {
         try {
           return await fetcher(`${baseUrl}/chat/completions`, {
@@ -210,6 +212,7 @@ export function apiProvider(
             signal,
           });
         } catch (cause) {
+          if (wanted?.aborted) throw new AiError("failed", CALLED_OFF);
           const name = cause instanceof Error ? cause.name : "";
           if (name === "TimeoutError" || name === "AbortError") throw new AiError("timeout", "The model took too long to answer. Try again in a minute.");
           throw new AiError("failed", `The model could not be reached: ${cause instanceof Error ? cause.message : String(cause)}`);
@@ -219,6 +222,7 @@ export function apiProvider(
       for (const pause of BUSY_PAUSES_MS) {
         if (!BUSY.has(response.status)) break;
         await wait(pause);
+        if (wanted?.aborted) throw new AiError("failed", CALLED_OFF);
         response = await post();
       }
 

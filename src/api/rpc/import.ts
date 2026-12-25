@@ -4,9 +4,10 @@ import foods from "../../db/models/food/repo";
 import tags from "../../db/models/tag/repo";
 import units from "../../db/models/unit/repo";
 import { ImportError, type ImportedRecipe, normaliseScraped, ReadRecipeSchema, type SettledLine } from "../../domain/recipes/import";
+import { callerGone } from "../../server/core/caller";
 import diagnostics, { type DiagnosticReport } from "../../server/core/diagnostics";
 import { notFoundMiddleware } from "../../server/core/fn";
-import { importer } from "../../server/import/importer";
+import { importer, importerWhile } from "../../server/import/importer";
 
 export const ImportFromUrlInput = z.object({ url: z.string().trim().min(1) });
 
@@ -79,7 +80,7 @@ export const ImportFromTextInput = z.object({
 export const importFromText = createServerFn({ method: "POST" })
   .middleware([notFoundMiddleware])
   .validator(ImportFromTextInput)
-  .handler(async ({ data }) => importer.import({ kind: "text", text: data.text, sourceUrl: data.sourceUrl }));
+  .handler(async ({ data }) => importerWhile(callerGone()).import({ kind: "text", text: data.text, sourceUrl: data.sourceUrl }));
 
 export const DescribeImportInput = z.object({ recipe: ReadRecipeSchema });
 
@@ -92,15 +93,15 @@ export const DescribeImportInput = z.object({ recipe: ReadRecipeSchema });
 export const describeImport = createServerFn({ method: "POST" })
   .validator(DescribeImportInput)
   .handler(async ({ data }) =>
-    importer.describe(
+    importerWhile(callerGone()).describe(
       normaliseScraped(data.recipe),
       tags.list().map((tag) => tag.name)
     )
   );
 
 export const SettleImportInput = z.object({
-  /** The read's ingredient lines, each with its place among its rows and how the rules read it. */
-  lines: z.array(z.object({ line: z.number().int().min(0), text: z.string().trim().min(1).max(500), read: z.string().max(1000) })).max(200),
+  /** The read's ingredient lines, each with its place among its rows and how the rules read it. How much of them one question holds is `settleFits`'s to say: one long line must not lose the rest. */
+  lines: z.array(z.object({ line: z.number().int().min(0), text: z.string().trim().min(1), read: z.string() })),
 });
 
 /** One line as the model corrected it, as a browser is sent it: the household's foods and units by id. */
@@ -117,7 +118,7 @@ export type SettledImportLine = Omit<SettledLine<never, never>, "food" | "unit">
 export const settleImport = createServerFn({ method: "POST" })
   .validator(SettleImportInput)
   .handler(async ({ data }): Promise<SettledImportLine[]> => {
-    const settled = await importer.settle(data.lines, { units: units.list(), foods: foods.list() });
+    const settled = await importerWhile(callerGone()).settle(data.lines, { units: units.list(), foods: foods.list() });
     return settled.map(({ food, unit, ...line }) => ({
       ...line,
       food: food?.kind === "existing" ? { kind: "existing", id: food.row.id } : food,

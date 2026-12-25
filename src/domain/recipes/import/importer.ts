@@ -5,6 +5,7 @@ import { ImportError } from "./errors";
 import { extractRecipe } from "./extract";
 import { houseLines } from "./houseLines";
 import { MAX_AI_TEXT, parseAiAnswer, readPrompt, SCRAPED_JSON_SCHEMA } from "./model";
+import { decodedPage } from "./page/charset";
 import { looksLikeHtml, readableText } from "./page/text";
 import type { ImportedRecipe } from "./result";
 import type { ScrapedRecipe } from "./scraped/types";
@@ -18,8 +19,8 @@ export const MAX_PAGE_BYTES = 5_000_000;
 /** How long a model read is given before it is abandoned. A recipe answers in seconds; the rest is for a slow provider, or one with others waiting. */
 export const READ_TIMEOUT_MS = 120_000;
 
-/** What a page fetch hands back: the status, the address after redirects, and the body. */
-export type PageResponse = { status: number; url: string; bytes: Uint8Array };
+/** What a page fetch hands back: the status, the address after redirects, the body, and its `Content-Type` when it came with one. */
+export type PageResponse = { status: number; url: string; bytes: Uint8Array; contentType?: string };
 
 /**
  * What the importer needs from the world, and all it may touch.
@@ -164,7 +165,7 @@ export class Importer {
     let rendered: ImportedRecipe | null = null;
     try {
       const page = await render(url);
-      if (page.bytes.length <= MAX_PAGE_BYTES) rendered = extractRecipe(new TextDecoder().decode(page.bytes), page.url || url.href);
+      if (page.bytes.length <= MAX_PAGE_BYTES) rendered = extractRecipe(decodedPage(page.bytes, page.contentType), page.url || url.href);
     } catch {
       rendered = null;
     }
@@ -203,7 +204,7 @@ export class Importer {
     if (page.bytes.length > MAX_PAGE_BYTES) return failed("That page is too large to read", true);
     if (page.bytes.length === 0) return { ...failed(`${url.hostname} returned an empty page`), reached: true };
     try {
-      return { found: this.readPage(new TextDecoder().decode(page.bytes), page.url || url.href), error: null, final: false, reached: true };
+      return { found: this.readPage(decodedPage(page.bytes, page.contentType), page.url || url.href), error: null, final: false, reached: true };
     } catch (cause) {
       if (!(cause instanceof ImportError)) throw cause;
       return { found: null, error: cause, final: false, reached: true };

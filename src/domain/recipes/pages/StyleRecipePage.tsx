@@ -32,9 +32,9 @@ export function StyleRecipePage() {
   // Done or left, the restyle's card gives way to the recipe.
   const back = () => returnTo({ to: "/recipes/$slug", params: { slug: recipe.slug } });
 
-  const run = async () => {
+  const run = async (signal: AbortSignal) => {
     const from = router.state.location.pathname;
-    const answer = await restyleSteps({ data: { id: recipe.id } });
+    const answer = await restyleSteps({ data: { id: recipe.id }, signal });
     madeFrom.current = answer.updatedAt;
     // The answer names the recipe's lines by place, so it is shown over the recipe it read and never over an older copy;
     // a recipe renamed since is at another address, gone to only if this page is still the one open.

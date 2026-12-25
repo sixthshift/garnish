@@ -3,7 +3,7 @@
 // The importer behind them is tested in test/domain/recipes/import; the wiring in
 // test/server/import.
 import { describe, expect, test } from "vitest";
-import { ImportFromTextInput, ImportFromUrlInput, importFromText, urlImportLog } from "../../../src/api/rpc/import";
+import { ImportFromTextInput, ImportFromUrlInput, importFromText, SettleImportInput, urlImportLog } from "../../../src/api/rpc/import";
 import { ImportError, type ImportedRecipe } from "../../../src/domain/recipes/import";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
@@ -13,6 +13,14 @@ describe("the import server functions", () => {
   test("a blank paste is refused by the validator, before any request is made", async () => {
     await expect(callServerFn(importFromText, { text: "   " } as never)).rejects.toThrow(/too_small|at least 1/);
     expect(ImportFromTextInput.parse({ text: " hi " })).toEqual({ text: "hi", sourceUrl: "" });
+  });
+
+  test("one ingredient line as long as a paragraph does not lose the others their check", () => {
+    const lines = [
+      { line: 0, text: "2 eggs", read: "2 | – | egg | –" },
+      { line: 1, text: "salt ".repeat(300).trim(), read: "salt ".repeat(300) },
+    ];
+    expect(SettleImportInput.parse({ lines }).lines).toHaveLength(2);
   });
 
   test("a blank address is refused by the validator", () => {

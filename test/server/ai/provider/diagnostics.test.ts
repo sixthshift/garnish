@@ -54,6 +54,18 @@ test("a failure is recorded with the same fields and thrown on unchanged", async
   expect(notes).toEqual([]);
 });
 
+test("a question called off is a note and no error", async () => {
+  const { log, notes, failures } = recorder();
+  const ai = withDiagnostics(
+    fakeAi(() => Promise.reject(new AiError("failed", "The question was called off."))),
+    log,
+    clock()
+  );
+  await expect(ai.ask({ ...request, signal: AbortSignal.abort() })).rejects.toThrow("called off");
+  expect(failures).toEqual([]);
+  expect(notes).toHaveLength(1);
+});
+
 test("everything but ask is the wrapped client's own", async () => {
   const inner = fakeAi("x", "gemini-flash");
   const ai = withDiagnostics(inner, recorder().log);

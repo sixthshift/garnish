@@ -82,7 +82,7 @@ Suppose someone imports a char siu recipe from a food blog, with a model set up.
 | 1. Getting the page | Garnish fetches the page and reads the recipe out of it with its own rules. | Nothing |
 | 2. Saying what the dish is | The model picks its course, cuisine and so on from fixed lists. | The recipe as read (name, description, times, every line and step), the page's own labels as a hint, and the names of all the household's tags. |
 | 3. Reading the lines | Asked at the same time as step 2. | Every ingredient line and how the rules read it, and the names of all the household's units and foods. |
-| 4. The form | The method is put in the house style, then read back against the author's words. It starts as Review opens, so pressing **Skip** doesn't unsend it. | The recipe's lines and steps. |
+| 4. The form | The method is put in the house style, then read back against the author's words. It starts as Review opens. Pressing **Skip** or **Cancel**, or closing the page, stops it. | The recipe's lines and steps. |
 | 5. Review | A person looks over what was decided and the finished recipe, and may edit it. A change to a line or a step sends step 4 again. | Nothing |
 | 6. Save | The recipe and its picture are stored. | Nothing |
 

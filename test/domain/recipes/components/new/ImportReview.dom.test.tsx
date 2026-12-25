@@ -72,7 +72,11 @@ test("while the form is filled, Skip shows the recipe as written, to be saved so
   const user = userEvent.setup();
   await renderStage({ draft: valid });
   expect(await screen.findByText("Putting this in your house style…")).toBeInTheDocument();
+  const { signal } = (model.restyleDraft.mock.calls.at(-1) as unknown as [{ signal: AbortSignal }])[0];
+  expect(signal.aborted).toBe(false);
   await user.click(screen.getByRole("button", { name: "Skip, keep the author’s words" }));
+  // Nobody waits for it now, and the provider may be holding others up for it.
+  expect(signal.aborted).toBe(true);
   expect(rpc.createRecipe).not.toHaveBeenCalled();
   expect(screen.getByText("Toast the peanuts.")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Save as written" }));
@@ -124,6 +128,9 @@ test("back from the editor the form and the steps edited here are as they were, 
   expect(versions.length).toBeGreaterThan(0);
   await user.click(screen.getByRole("radio", { name: /As written/ }));
   first.unmount();
+
+  // Left for the editor, it is still wanted.
+  expect((model.restyleDraft.mock.calls[0] as unknown as [{ signal: AbortSignal }])[0].signal.aborted).toBe(false);
 
   // The name is not what the form is filled from.
   const second = await renderStage({ draft: { ...valid, name: "Gong bao chicken" }, filled });

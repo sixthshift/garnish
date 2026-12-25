@@ -40,10 +40,11 @@ function heatPhrase(heat: string): string {
   return ` on ${heat}`;
 }
 
-/** The cue with its "until", unless it opens with one ("just until") or with another word that does the job ("when golden"). */
+/** The cue with its "until", unless it opens with one ("just until") or with another word that does the job ("when golden", "to soft peaks"). */
 function cuePhrase(until: string): string {
   const cue = uncapitalise(until);
-  return /^(?:(?:just|only|or) )?(?:until|till|when|once|as soon as)\b/.test(cue) ? cue : `until ${cue}`;
+  const bare = cue.replace(/^until (?=to\b)/, "");
+  return /^(?:(?:just|only|or) )?(?:until|till|when|once|as soon as|to)\b/.test(bare) ? bare : `until ${bare}`;
 }
 
 /** `[When,] say [heat] [, during] [until cue][, time][, repeat].` */

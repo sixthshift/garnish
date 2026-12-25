@@ -48,10 +48,16 @@ export function NewRecipePage() {
   const desktop = useLayout() === "desktop";
 
   const choose = (kind: SourceKind | null) => void navigate({ search: kind === null ? {} : { source: kind }, replace: true });
+  /** Drop the form, and stop it being filled. */
+  const dropForm = () => {
+    filled.current?.run.abort();
+    filled.current = null;
+  };
+  useEffect(() => () => filled.current?.run.abort(), []);
   const discard = () => {
     setLeaving(false);
     setImported(null);
-    filled.current = null;
+    dropForm();
     choose(null);
   };
   const leave = leaving && <DiscardImportDialog onStay={() => setLeaving(false)} onDiscard={discard} />;
@@ -150,7 +156,7 @@ export function NewRecipePage() {
         aiAvailable={aiAvailable}
         onChoose={choose}
         onDraft={(check) => {
-          filled.current = null;
+          dropForm();
           setImported({
             check,
             draft: check.draft,
