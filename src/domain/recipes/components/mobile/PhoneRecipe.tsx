@@ -27,6 +27,8 @@ export type PhoneRecipeProps = {
   actions: (className: string) => ReactNode;
   /** The servings the page was asked for, carried into the editor. */
   servings: number | undefined;
+  /** Above both tabs: what the page has to say of the recipe as it stands. */
+  notice?: ReactNode;
   /** The Ingredients tab: the servings, the toolbar and the lists. */
   ingredients: ReactNode;
   /** The Method tab: the steps, part by part, and Made this. */
@@ -46,7 +48,7 @@ export type PhoneRecipeProps = {
  * belong to neither; and Start cooking held under the thumb. A recipe with no
  * photo holds no space for one: the buttons sit in a row above the name.
  */
-export function PhoneRecipe({ recipe, madeCount, onRate, actions, servings, ingredients, method, after, cookBar }: PhoneRecipeProps) {
+export function PhoneRecipe({ recipe, madeCount, onRate, actions, servings, notice, ingredients, method, after, cookBar }: PhoneRecipeProps) {
   const [tab, setTab] = useState("ingredients");
   // Up to the list: back to it, filters and all, when it is the card below; else in this one's place.
   const { returnTo } = useBackStack();
@@ -165,6 +167,7 @@ export function PhoneRecipe({ recipe, madeCount, onRate, actions, servings, ingr
         </div>
         <FacetDetails id={recipe.id} name={recipe.name} facets={recipe.facets} />
 
+        {notice}
         <div className="flex flex-col gap-4" data-testid="recipe-columns">
           <RecipeTabs
             value={tab}

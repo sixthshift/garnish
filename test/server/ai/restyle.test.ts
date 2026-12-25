@@ -849,7 +849,7 @@ describe("runRestyle", () => {
     const [author, rewrite] = read!.split("=== THE REWRITE ===");
     expect(author).toContain("- 8 oz butter");
     expect(author).toContain("at 350F");
-    expect(rewrite).toContain("- 230 g butter, in 13 mm (author's 0.5 inch) cubes");
+    expect(rewrite).toContain("Line 1: 230 g butter, in 13 mm (author's 0.5 inch) cubes");
     expect(rewrite).toContain("Bake in a 23 x 33 cm (author's 9 x 13 inch) tin at 177°C (author's 350°F).");
     expect(read).not.toContain("could not find these numbers");
   });

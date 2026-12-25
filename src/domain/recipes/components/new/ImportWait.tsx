@@ -16,19 +16,35 @@ export type ImportWaitProps = {
   onSkip?: () => void;
 };
 
+const SKIP_READING = "Skip, and keep the author’s words";
+
 /** What Skip says while each of a model's steps runs: what the household then does itself. */
 const SKIP_LABELS: Partial<Record<ImportPhase, string>> = {
   read: "Skip, and type it in yourself",
-  interpret: "Skip, and keep the author’s words",
+  interpret: SKIP_READING,
+  check: SKIP_READING,
+  fix: SKIP_READING,
+  recheck: SKIP_READING,
 };
 
+/** What each phase of the model's reading is headed while it runs. */
+const HEADLINES: Partial<Record<ImportPhase, string>> = { recheck: "Checking it once more" };
+
 /** The steps a read goes through, by what it was made from, each with its name in the list and as the headline while it runs. */
-function stepsFor({ from, stub }: ImportProgress, aiAvailable: boolean): { phase: ImportPhase; label: string }[] {
+function stepsFor({ from, stub, phase }: ImportProgress, aiAvailable: boolean): { phase: ImportPhase; label: string }[] {
   const first = { page: "Getting the page", text: "Reading your text", file: "Reading the file" }[from];
+  if (from === "file" || !aiAvailable)
+    return [
+      { phase: "get", label: first },
+      { phase: "match", label: "Matching your ingredients" },
+    ];
   return [
     { phase: "get", label: first },
-    ...(stub ? [{ phase: "read" as const, label: "Reading the recipe" }] : []),
-    from !== "file" && aiAvailable ? { phase: "interpret", label: "Putting it in your format" } : { phase: "match", label: "Matching your ingredients" },
+    ...(stub ? [{ phase: "read" as const, label: "Finding the recipe on the page" }] : []),
+    { phase: "interpret", label: "Reading the recipe" },
+    { phase: "check", label: "Checking it against the original" },
+    // Only when the check found something.
+    ...(phase === "fix" || phase === "recheck" ? [{ phase: "fix" as const, label: "Fixing what it found" }] : []),
   ];
 }
 
@@ -37,19 +53,19 @@ function stepsFor({ from, stub }: ImportProgress, aiAvailable: boolean): { phase
  * simmering over where the read has got to, and beside it the recipe card
  * filling in. Until the page is read the card is grey bars shimmering; then its
  * photo, name and lines land one after another. The pot and the steps are the page's own
- * chrome, the recipe the one card (design-language.md, rule 1). The steps are
- * the ones the browser sees land; the server's fetch and read are one, and too
- * quick to tell apart.
+ * chrome, the recipe the one card (design-language.md, rule 1). The model's
+ * steps are the ones the server says it is at; its fetch and read of the page
+ * are one, and too quick to tell apart.
  */
 export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
   const seconds = useSeconds(progress.startedAt);
   const steps = stepsFor(progress, aiAvailable);
   const at = Math.max(
     0,
-    steps.findIndex((step) => step.phase === progress.phase)
+    steps.findIndex((step) => step.phase === (progress.phase === "recheck" ? "fix" : progress.phase))
   );
   // The long wait: a model's step, or its whole read of a paste.
-  const boil = progress.phase === "read" || progress.phase === "interpret" || (progress.from === "text" && progress.phase === "get" && aiAvailable);
+  const boil = progress.phase in SKIP_LABELS || (progress.from === "text" && progress.phase === "get" && aiAvailable);
 
   return (
     // One column held to the page's width on a phone (`minmax(0,1fr)`): a grid's track otherwise grows to its longest unbreakable line.
@@ -58,7 +74,7 @@ export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
         <SimmerPot boil={boil} className="w-36 desktop:w-52" />
         <div className="flex flex-col items-center gap-1">
           <h2 className="text-lg font-medium" role="status">
-            {`${steps[at]!.label}…`}
+            {`${HEADLINES[progress.phase] ?? steps[at]!.label}…`}
           </h2>
           <Muted as="p" className="text-sm tabular-nums">
             {boil ? "This can take a minute or two." : "\u00a0"}

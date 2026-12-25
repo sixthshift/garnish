@@ -98,18 +98,20 @@ The rules read every line into an amount, a unit, an ingredient and a note. They
 
 Every answer is held to something Garnish can check. The model copies out the line it means, and an answer whose copy doesn't match is dropped, so a slip in counting can't put an ingredient on the next line. An ingredient or a unit must be on the household's list. A new ingredient must be one to four words of the line, and not a unit or a joining word: "2 tbsp rock sugar" can make *rock sugar* and can't make *caster sugar*. Where the rules had the amount right, the note is every word the ingredient's name didn't use. Where they didn't, the model writes the note, and only in the line's own words. The line as the page had it is always kept beside the reading.
 
-That can't tell whether a reading is *right*. The second pass looks at that: it sees the author's own line beside the reading, so a spoon that was dropped or an amount ten times too big is sent back. Review also lists every line the model read differently, as it was and as it now reads. With no model the rules' readings are the only ones.
+That can't tell whether a reading is *right*. The second pass looks at that: it sees the author's own line beside the reading, so a spoon that was dropped or an amount ten times too big is sent back. With no model the rules' readings are the only ones.
 
-While the model works, which takes a minute or so, the screen offers **Skip, and keep the author’s words**. The question is then called off, and Review opens on the rules' reading with the method as written. If the model can't answer, Review says *Couldn't read this with the model. Look over its amounts and ingredients, and set its course, cuisine and tags yourself.* It then tries the method alone, which is a smaller question.
+While the model works, which takes a minute to three, the screen names what it is doing: **Reading the recipe**, **Checking it against the original** and, only when that finds something, **Fixing what it found** and **Checking it once more**. It also offers **Skip, and keep the author’s words**. The question is then called off, and Review opens on the rules' reading with the method as written. If the model can't answer, Review says *Couldn't read this with the model. Look over its amounts and ingredients, and set its course, cuisine and tags yourself.* It then tries the method alone, which is a smaller question.
 
 ### Review
 
 With a model, the import has one stop before saving, and it opens finished. The screen shows two things.
 
-- **What Garnish decided by itself**, above the recipe: what kind of dish it is, the ingredients it will add to the household's list, the lines a model read differently, and the lines that name no ingredient. A recipe already here from the same address is linked.
-- **The finished recipe beside the author's**, with anything the second reading found marked. A step can be edited in place, and either version can be the one saved.
+- **What Garnish decided by itself**, above the recipe: what kind of dish it is, the ingredients it will add to the household's list, and the lines that name no ingredient. A recipe already here from the same address is linked.
+- **The finished recipe beside the author's**, so that what changed can be seen at a glance. Anything the second reading still objects to is marked on the ingredient or the step it is about. Either version can be the one saved.
 
-**Save recipe** keeps the finished one. **Edit details** opens the recipe editor on the import, to change its name, picture, tags, ingredients or the author's steps. **Done** there comes back to Review. If the ingredients or the steps changed there, the method alone is put in the house style again over them ([House style and restyle](restyle.md)), and steps edited on Review start over. **Back** in the editor drops what was changed there.
+**Save recipe** keeps the finished one. **Edit details** opens the recipe editor on the import, to change its name, picture, tags, ingredients or the author's steps. **Done** there comes back to Review. If the steps changed there, or a line was added, moved or removed, the method alone is put in the house style again ([House style and restyle](restyle.md)), and steps edited on Review start over. Correcting what a line says doesn't do that. **Back** in the editor drops what was changed there.
+
+An ingredient or a step of the finished recipe can be put right on Review itself: press the ingredient, or **Edit** under the step. That counts as the household's answer to whatever was marked there. The model isn't asked again, so a step that names the ingredient or its amount keeps its words. The author's side goes on showing the lines as the page had them, and **Save as written** saves those.
 
 **Skip, keep the author's words** ends that wait and shows the recipe as written, to be saved like that.
 
@@ -156,7 +158,7 @@ If the pasted text is a page's HTML (someone used view-source on a site that blo
 2. In the background, the model reads the whole recipe, Garnish does the sums, and a fresh question reviews the result against the page.
 3. Garnish writes the result over the first version: the ingredients, the parts, the labels and the method in the house style. The author's version is kept for **Restore original steps**.
 
-So for a minute or two the recipe looks rough: ounces, unlinked lines and one long part. Nobody reviews it before it is saved, so Garnish is more careful than on the screen. If the review still finds something lost, changed or added after three corrections, the author's method stays. The ingredients and the labels are saved all the same, and Diagnostics records what was found. Layers the assistant sends with the address are kept over the model's.
+So for a few minutes the recipe looks rough: ounces, unlinked lines and one long part. Its page says **Still being read** and shows the finished recipe when it is ready, unless something is open over the page or it is being cooked from. Nobody reviews it before it is saved, so Garnish is more careful than on the screen. If the review still finds something lost, changed or added after three corrections, the author's method stays. The ingredients and the labels are saved all the same, and Diagnostics records what was found. Layers the assistant sends with the address are kept over the model's.
 
 If someone changes a line or a step while Garnish is reading, the change wins. The lines then stay as they are, and only the method is put in the house style. A rating, a tag or a new name gets in nobody's way. If the model can't answer, the lines are read by the rules, as with no model, and the method is tried alone. If the server restarts in that minute, the reading is lost and the recipe stays in the page's words. Its method can still be restyled, and its lines matched in the editor.
 

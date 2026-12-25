@@ -39,10 +39,12 @@ describe("ImportReview", () => {
   test("a draft that does not validate is sent to the editor rather than put in the form", async () => {
     const html = await renderWithRouter(() => (
       <ImportReview
-        read={{ draft: emptyDraft(), facts: { knownDefinitions: new Set(), matched: {} }, note: null, duplicate: null }}
+        read={{ draft: emptyDraft(), knownDefinitions: new Set(), note: null, duplicate: null }}
         filled={{ current: null }}
         draft={emptyDraft()}
         picture={null}
+        units={[]}
+        onDraft={() => {}}
         onEdit={() => {}}
         onCancel={() => {}}
       />
@@ -58,10 +60,12 @@ describe("ImportReview", () => {
     );
     const html = await renderWithRouter(() => (
       <ImportReview
-        read={{ draft: emptyDraft(), facts: { knownDefinitions: new Set(), matched: {} }, note: null, duplicate: null }}
+        read={{ draft: emptyDraft(), knownDefinitions: new Set(), note: null, duplicate: null }}
         filled={{ current: null }}
         draft={draft}
         picture={null}
+        units={[]}
+        onDraft={() => {}}
         onEdit={() => {}}
         onCancel={() => {}}
       />

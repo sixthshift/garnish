@@ -12,7 +12,7 @@ import type { ImportedCheck } from "./reviewFlows";
 import { SourceChooser } from "./SourceChooser";
 import { StageBack } from "./SourceStage";
 import { UrlSource } from "./UrlSource";
-import { type ImportReading, useRecipeSource } from "./useRecipeSource";
+import { type ImportReading, type ReadingStage, useRecipeSource } from "./useRecipeSource";
 
 export type RecipeSourceProps = {
   units: readonly Unit[];
@@ -42,7 +42,7 @@ export type RecipeSourceProps = {
   /** Override the read of a text (tests): a paste, or the words of a page with no recipe data. Otherwise `importFromText` does it. */
   loadText?: (text: string) => Promise<ImportedRecipe>;
   /** Override the model's reading of the whole recipe (tests); otherwise `interpretImport` does it. */
-  loadReading?: (recipe: ScrapedRecipe) => Promise<ImportReading>;
+  loadReading?: (recipe: ScrapedRecipe, onStage: (stage: ReadingStage) => void) => Promise<ImportReading>;
   /**
    * The definition standing for a recipe already here under `name`, for a
    * Tandoor export's nested recipes; null when no such recipe is here yet.

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import aiSettings from "../../db/models/ai/repo";
 import { AI_USES } from "../../server/ai/client";
+import { underWay } from "../../server/ai/houseStyle";
 import ai from "../../server/ai/provider";
 import { apiProvider, endpointUrl } from "../../server/ai/provider/api";
 import { notFoundMiddleware } from "../../server/core/fn";
@@ -15,6 +16,12 @@ import { notFoundMiddleware } from "../../server/core/fn";
 export const aiAvailable = createServerFn({ method: "GET" })
   .middleware([notFoundMiddleware])
   .handler(() => ({ available: ai.configured() }));
+
+/** What the model is doing to a saved recipe in the background, null when nothing: the recipe page says so and waits for it. */
+export const recipeUnderWay = createServerFn({ method: "GET" })
+  .middleware([notFoundMiddleware])
+  .validator(z.object({ id: z.string().min(1) }))
+  .handler(({ data }) => underWay(data.id));
 
 /** The AI tab's configuration: the endpoint, the models, and the end of the key — never the key. Read each time, as `aiAvailable` is. */
 export const getAiStatus = createServerFn({ method: "GET" })

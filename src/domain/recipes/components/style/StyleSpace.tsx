@@ -16,6 +16,10 @@ import { type StyleChoices, useStyleSpace } from "./useStyleSpace";
 export type StyleSpaceProps = {
   /** The recipe as it stands: a saved one, or an import before it is saved. */
   recipe: StyleSource;
+  /** The same recipe with its ingredient lines as changed since the form was filled, for the rewrite alone. */
+  corrected?: StyleSource;
+  /** Asked to change an ingredient line of the rewrite, by its place in the recipe, with the note it now has. Left out, the lines are not for changing here. */
+  onEditLine?: (row: number, note: string) => void;
   /** One restyle over that recipe. Its signal aborts when the space is left. */
   run: (left: AbortSignal) => Promise<StyleAnswer>;
   /**
@@ -52,6 +56,8 @@ export type StyleSpaceProps = {
  */
 export function StyleSpace({
   recipe,
+  corrected,
+  onEditLine,
   run,
   onSave,
   saveLabels,
@@ -64,7 +70,7 @@ export function StyleSpace({
   resume,
   onChoices,
 }: StyleSpaceProps) {
-  const style = useStyleSpace({ recipe, run, idle, onSkip, resume, onChoices });
+  const style = useStyleSpace({ recipe, corrected, run, idle, onSkip, resume, onChoices });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { author, rewrite, lines, rewriteLines, running } = style;
@@ -139,6 +145,7 @@ export function StyleSpace({
               editing={style.editing}
               onChoose={style.choose}
               onEdit={style.setEditing}
+              onEditLine={onEditLine}
               onDraft={(key, step) => {
                 setSaveError(null);
                 style.editStep(key, step);

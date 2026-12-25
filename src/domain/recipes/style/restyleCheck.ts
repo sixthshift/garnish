@@ -109,6 +109,8 @@ export const formFindingSchema = z.object({
   fix: z.string().trim(),
   /** The form's step it is on, by its number through the recipe; 0 for none. */
   step: z.number().int().min(0),
+  /** The form's ingredient line it is on, by its number through the form's parts; 0 for none. */
+  line: z.number().int().min(0).default(0),
 });
 export type FormFinding = z.infer<typeof formFindingSchema>;
 
@@ -133,9 +135,10 @@ export function structuralFindings(original: readonly OriginalPart[], restyled: 
       problem: "An ingredient line is missing, or is there twice.",
       fix: "Place every ingredient line exactly once, by its number.",
       step: 0,
+      line: 0,
     });
   if (original.some((part) => part.steps.length > 0) && !restyled.some((part) => part.steps.some((step) => step.text.trim() !== "")))
-    found.push({ kind: "lost", quote: "", problem: "The whole method is missing.", fix: "Fill in every step of the author's method.", step: 0 });
+    found.push({ kind: "lost", quote: "", problem: "The whole method is missing.", fix: "Fill in every step of the author's method.", step: 0, line: 0 });
   let n = 0;
   for (const step of restyled.flatMap((part) => part.steps)) {
     n += 1;
@@ -146,6 +149,7 @@ export function structuralFindings(original: readonly OriginalPart[], restyled: 
         problem: "This step says nothing to do.",
         fix: "Give it its actions, or join it to the step it belongs to.",
         step: n,
+        line: 0,
       });
     const stray = (step.actions ?? []).flatMap((action) => action.uses).find(({ row }) => row < 0 || row >= count);
     if (stray !== undefined)
@@ -155,6 +159,7 @@ export function structuralFindings(original: readonly OriginalPart[], restyled: 
         problem: `This step uses ingredient ${stray.row + 1}, which the recipe does not have.`,
         fix: "Name the line by its number in the recipe, or leave it out.",
         step: n,
+        line: 0,
       });
   }
   return found;

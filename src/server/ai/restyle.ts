@@ -220,7 +220,7 @@ export async function checkForm(
   } catch (cause) {
     if (!(cause instanceof AiError)) throw cause;
     const missing = unfound.map(
-      (number): FormFinding => ({ kind: "lost", quote: number, problem: `“${number}” was not found.`, fix: "Put it back.", step: 0 })
+      (number): FormFinding => ({ kind: "lost", quote: number, problem: `“${number}” was not found.`, fix: "Put it back.", step: 0, line: 0 })
     );
     return { ok: false, findings: [...shape, ...missing], unread: cause.message };
   }

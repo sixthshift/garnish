@@ -13,6 +13,7 @@ import { callerGone } from "../../server/core/caller";
 import diagnostics, { type DiagnosticReport } from "../../server/core/diagnostics";
 import { notFoundMiddleware } from "../../server/core/fn";
 import { importer, importerWhile } from "../../server/import/importer";
+import { staged, stageOf } from "../../server/import/stages";
 
 export const ImportFromUrlInput = z.object({ url: z.string().trim().min(1) });
 
@@ -87,7 +88,11 @@ export const importFromText = createServerFn({ method: "POST" })
   .validator(ImportFromTextInput)
   .handler(async ({ data }) => importerWhile(callerGone()).import({ kind: "text", text: data.text, sourceUrl: data.sourceUrl }));
 
-export const InterpretImportInput = z.object({ recipe: ReadRecipeSchema });
+export const InterpretImportInput = z.object({
+  recipe: ReadRecipeSchema,
+  /** An id the screen made up, to ask `importStage` by while it waits. */
+  wait: z.uuid(),
+});
 
 /**
  * A read recipe whole, as the import's model reads it: its lines, what it is,
@@ -100,8 +105,14 @@ export const interpretImport = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Interpreted<Unit, IngredientDefinitionRow>> => {
     const recipe = normaliseScraped(data.recipe);
     const household = { units: units.list(), definitions: definitions.list() as IngredientDefinitionRow[], tags: tags.list().map((tag) => tag.name) };
-    const result = await interpret(recipe, household, { ai: whileWanted(serverAi, callerGone()) });
+    const ai = whileWanted(serverAi, callerGone());
+    const result = await staged(data.wait, (onStage) => interpret(recipe, household, { ai, onStage }));
     const flagged = refusedCheckReport(recipe.name, serverAi.model("import"), result.form);
     if (flagged) diagnostics.record(flagged);
     return result;
   });
+
+/** Where an `interpretImport` under way has got to; null before it starts and once it is over. */
+export const importStage = createServerFn({ method: "GET" })
+  .validator(z.object({ wait: z.uuid() }))
+  .handler(({ data }) => stageOf(data.wait));

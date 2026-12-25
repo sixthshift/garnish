@@ -96,9 +96,11 @@ const sourceProps = { units: [], onChoose: () => {}, onDraft: () => {}, loadDefi
 test("Back from Review asks before it drops the import", async () => {
   const stage = await renderStage(
     <ImportReview
+      units={[]}
+      onDraft={() => {}}
       draft={draft}
       picture={null}
-      read={{ draft: emptyDraft(), facts: { knownDefinitions: new Set(), matched: {} }, note: null, duplicate: null }}
+      read={{ draft: emptyDraft(), knownDefinitions: new Set(), note: null, duplicate: null }}
       filled={{ current: null }}
       onEdit={() => {}}
       onCancel={() => {}}

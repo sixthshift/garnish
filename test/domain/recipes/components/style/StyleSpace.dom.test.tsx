@@ -70,7 +70,10 @@ test("runs on arrival, and starts on the house style even with a finding, which 
   expect(screen.getByRole("radio", { name: /As written/ })).not.toBeChecked();
   const house = screen.getByTestId("style-rewrite");
   expect(within(house).getByText("Heat the wok")).toBeInTheDocument();
-  expect(within(house).getByTestId("style-finding")).toHaveTextContent("Step 2: The garlic is no longer cooked until fragrant.");
+  // On the step it is about, not above the recipe.
+  const flagged = within(house).getAllByTestId("style-step")[1]!;
+  expect(within(flagged).getByTestId("style-finding")).toHaveTextContent("The garlic is no longer cooked until fragrant.");
+  expect(within(house).getAllByTestId("style-finding")).toHaveLength(1);
   expect(within(house).getByText("2 steps · 1 to check")).toBeInTheDocument();
   expect(within(screen.getByTestId("style-original")).getByText("Add the garlic and cook for a minute or two until fragrant.")).toBeInTheDocument();
   expect(screen.getByTestId("style-save")).toHaveTextContent("Save in house style");
@@ -234,7 +237,7 @@ test("a flagged laid-out rewrite still starts on the house style, and choosing A
   render(<StyleSpace recipe={{ parts }} run={async () => styleAnswer(laidOut, { findings: [LOST] })} onSave={onSave} saveLabels={LABELS} />);
   const compare = await screen.findByTestId("style-compare");
   expect(compare).toHaveAttribute("data-choice", "rewrite");
-  expect(screen.getByTestId("style-finding")).toHaveTextContent("Step 2: The garlic is no longer cooked until fragrant.");
+  expect(screen.getByTestId("style-finding")).toHaveTextContent("The garlic is no longer cooked until fragrant.");
   await user.click(screen.getByRole("radio", { name: /As written/ }));
   await user.click(screen.getByTestId("style-save"));
   await waitFor(() => expect(onSave).toHaveBeenCalledWith(null));
@@ -290,7 +293,7 @@ test("a revised rewrite says so, and a finding goes once its step is edited", as
   );
   const house = await screen.findByTestId("style-rewrite");
   expect(within(house).getByTestId("style-rewrite-notes")).toHaveTextContent("Checked, and rewritten twice more to fix what was found.");
-  expect(within(house).getByTestId("style-finding")).toHaveTextContent("Step 3: The wok is set aside with no word of why.");
+  expect(within(house).getByTestId("style-finding")).toHaveTextContent("The wok is set aside with no word of why.");
 
   await user.click(within(house).getByRole("button", { name: "Edit step 3" }));
   const field = screen.getByLabelText("Step 3 text");

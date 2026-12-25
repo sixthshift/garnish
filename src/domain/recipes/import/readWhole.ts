@@ -44,7 +44,7 @@ function withLines(recipe: ScrapedRecipe, from: readonly number[]): ScrapedRecip
 }
 
 /** What a whole reading says of a recipe's lines and what it is; the method it came with is the caller's. */
-export type InterpretedRows<U, F> = { rows: ReviewRow<U, F>[]; changed: number[]; from: number[]; description: Description };
+export type InterpretedRows<U, F> = { rows: ReviewRow<U, F>[]; from: number[]; description: Description };
 
 /** The line Review shows when the model could not read the recipe. */
 export const INTERPRET_NOTE = "Couldn't read this with the model. Look over its amounts and ingredients, and set its course, cuisine and tags yourself.";
@@ -70,8 +70,6 @@ export type WholeRead<U, F, I = never> = {
   imported: ImportedRecipe;
   /** The recipe's lines, each as the model put it right or else as the rules read it, in part order. */
   rows: ReviewRow<U, F>[];
-  /** The rows the model read otherwise than the rules did, by their place in `rows`. */
-  settled: number[];
   /** What the model said the dish is; null when it was not asked or could not say. */
   description: Description | null;
   /** The whole reading, when it was asked for and answered. */
@@ -99,12 +97,12 @@ export async function readWhole<U extends UnitCandidate, F extends DefinitionCan
     if (read !== null) imported = { ...read, url: imported.url, pageText: imported.pageText };
   }
   const rows = reviewRows(ingredientLines(imported.recipe), steps.vocabulary);
-  const byTheRules = { imported, rows, settled: [], description: null, interpreted: null, notes: [] };
+  const byTheRules = { imported, rows, description: null, interpreted: null, notes: [] };
   if (!steps.aiAvailable || !steps.interpret || (imported.from !== "schema" && imported.from !== "ai")) return byTheRules;
 
   steps.onStep?.("interpret", imported);
   const whole = await wait(steps.interpret(imported.recipe));
   if (whole === null) return { ...byTheRules, notes: [INTERPRET_NOTE] };
   const recipe = withLines(imported.recipe, whole.from);
-  return { imported: { ...imported, recipe }, rows: whole.rows, settled: whole.changed, description: whole.description, interpreted: whole, notes: [] };
+  return { imported: { ...imported, recipe }, rows: whole.rows, description: whole.description, interpreted: whole, notes: [] };
 }

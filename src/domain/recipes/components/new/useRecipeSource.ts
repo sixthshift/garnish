@@ -1,9 +1,10 @@
 // The source stage of /recipes/new: reading a recipe, then handing it to Review, or to Check with no model.
 
 import { useEffect, useRef, useState } from "react";
-import { importFromPage, importFromText, importFromUrl, interpretImport } from "../../../../api/rpc/import";
+import { importFromPage, importFromText, importFromUrl, importStage, interpretImport } from "../../../../api/rpc/import";
 import { listDefinitions } from "../../../../api/rpc/ingredientDefinitions";
 import { messageFrom } from "../../../../lib/errors";
+import { randomUuid } from "../../../../lib/id";
 import { emptyDraft, type IngredientReview } from "../../draft";
 import { type FileRecipe, type ImportedRecipe, type InterpretedRows, looksLikeHtml, postImportFile, readWhole, type ScrapedRecipe } from "../../import";
 import type { IngredientDefinitionRow, Unit } from "../../reference";
@@ -14,8 +15,14 @@ import type { RecipeSourceProps } from "./RecipeSource";
 import { checkFromRead, reviewOfUpload } from "./reviewFlows";
 import { useSentPage } from "./useSentPage";
 
-/** What the reader waits on: a page got and read, the model's reading of a page with no recipe data, its reading of the whole recipe, and, with no model, the ingredients matched to the household's definitions. */
-export type ImportPhase = "get" | "read" | "interpret" | "match";
+/** What the reader waits on: a page got and read, the model's reading of a page with no recipe data, its reading of the whole recipe, the check of that against the page, what it found put right and checked again, and, with no model, the ingredients matched to the household's definitions. */
+export type ImportPhase = "get" | "read" | "interpret" | "check" | "fix" | "recheck" | "match";
+
+/** The stages of the model's reading of a whole recipe, as the server tells them. */
+export type ReadingStage = Extract<ImportPhase, "interpret" | "check" | "fix" | "recheck">;
+
+/** How often the wait asks how far the reading has got. */
+const ASK_EVERY_MS = 1500;
 
 /** What a read has found so far, shown while the rest of it runs: the recipe card fills in from its lines. */
 export type ImportPreview = {
@@ -39,7 +46,8 @@ export type ImportProgress = {
   from: "page" | "text" | "file";
   phase: ImportPhase;
   found: ImportPreview | null;
-  startedAt: number /** Whether the page had no recipe data, so the model reads its text. */;
+  startedAt: number;
+  /** Whether the page had no recipe data, so the model reads its text. */
   stub?: boolean;
 };
 
@@ -72,6 +80,25 @@ type ReadExtras = {
   /** What the read was made from, when it was not a page's readable text: the text pasted. */
   sourceText?: string;
 };
+
+/** The whole reading, with where it has got to asked for beside it: the answer comes in one piece, minutes later. */
+async function readWithStages(recipe: ScrapedRecipe, onStage: (stage: ReadingStage) => void, signal: AbortSignal): Promise<ImportReading> {
+  const wait = randomUuid();
+  let over = false;
+  const asking = setInterval(() => {
+    // A failed ask leaves the wait at the stage it says.
+    void importStage({ data: { wait } }).then(
+      (stage) => !over && stage !== null && onStage(stage),
+      () => {}
+    );
+  }, ASK_EVERY_MS);
+  try {
+    return await interpretImport({ data: { recipe, wait }, signal });
+  } finally {
+    over = true;
+    clearInterval(asking);
+  }
+}
 
 export function useRecipeSource(props: RecipeSourceProps) {
   const { units, tags, source, onChoose, onDraft, findDuplicate, findDuplicateByName, loadDefinitions, load, loadPage, loadFile, linkSubRecipeDefinition } =
@@ -117,8 +144,8 @@ export function useRecipeSource(props: RecipeSourceProps) {
   const fetchDefinitions = loadDefinitions ?? (() => listDefinitions({ data: {} }));
 
   /** The recipe as the model reads it whole, or null when it could not: the rules' reading then stands, and a note says so. */
-  const interpret = (recipe: ScrapedRecipe): Promise<ImportReading | null> =>
-    (loadReading ? loadReading(recipe) : interpretImport({ data: { recipe }, signal: questions.current.signal })).catch(() => null);
+  const interpret = (recipe: ScrapedRecipe, onStage: (stage: ReadingStage) => void): Promise<ImportReading | null> =>
+    (loadReading ? loadReading(recipe, onStage) : readWithStages(recipe, onStage, questions.current.signal)).catch(() => null);
 
   /** A model's step that Skip may end: its answer, or `SKIPPED` when Skip ended it first. */
   const skippableStep = async <T>(step: Promise<T>): Promise<T | typeof SKIPPED> => {
@@ -151,7 +178,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
       vocabulary: { units, definitions },
       read: (body) => reader(body, fetched.url).catch(() => null),
       // A read already left asks nothing more of the model.
-      interpret: (recipe) => (current() ? interpret(recipe) : Promise.resolve(null)),
+      interpret: (recipe) => (current() ? interpret(recipe, (phase) => current() && setProgress((now) => now && { ...now, phase })) : Promise.resolve(null)),
       onStep: (phase, found) => {
         if (current()) setProgress((now) => now && { ...now, phase, stub: now.stub || phase === "read", found: previewOf(found) });
       },
@@ -165,7 +192,6 @@ export function useRecipeSource(props: RecipeSourceProps) {
     const check = await checkFromRead({
       imported: found,
       rows: extras.rows ?? read.rows,
-      settled: read.settled,
       definitions,
       unasked: aiAvailable,
       rowSteps: extras.rowSteps ?? null,
@@ -268,7 +294,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
         draft: { ...emptyDraft(), sourceUrl: pasteFrom },
         imageUrl: null,
         pending: {},
-        facts: { knownDefinitions: new Set(), matched: {} },
+        knownDefinitions: new Set(),
         note: PASTE_NOTE,
         duplicate: null,
         pastedText: text.trim(),

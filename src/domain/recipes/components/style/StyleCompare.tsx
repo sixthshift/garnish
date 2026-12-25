@@ -5,15 +5,16 @@ import { SectionTitle } from "@sixthshift/design-system/section-title";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { cn } from "@sixthshift/design-system/utils";
 import { type CSSProperties, useId, useState } from "react";
+import { PencilIcon } from "../../../../components/ui/icons";
 import { Markdown } from "../../../../components/ui/Markdown";
 import { useLayout } from "../../../../lib/useLayout";
 import { formProblem, printable } from "../../draft";
-import type { FormFinding, RestyledPart, RestyledRecipe, RestyledStep } from "../../style";
+import type { RestyledPart, RestyledRecipe, RestyledStep } from "../../style";
 import { StepFormEditor } from "../form/StepFormEditor";
 import { Keeping } from "../recipe/Keeping";
 import { MethodLead } from "../recipe/MethodLead";
 import { StepWords } from "../recipe/StepWords";
-import { type Choice, findingMessage, partHeading, stepKey } from "./styleSession";
+import { type Choice, findingMessage, type PlacedFinding, partHeading, stepKey } from "./styleSession";
 
 /**
  * A step of the rewrite edited in place: in the form, its lines, as the editor
@@ -48,17 +49,47 @@ function StepEditing({ n, step, onDraft, onDone }: { n: number; step: RestyledSt
   );
 }
 
+/** What the check found on one step or line, said there. */
+function Findings({ found }: { found: readonly PlacedFinding[] }) {
+  return found.map(({ kind, quote, problem }) => (
+    <Message key={`${kind}:${quote}:${problem}`} intent="warning" size="sm" data-testid="style-finding">
+      {problem}
+    </Message>
+  ));
+}
+
+/** An ingredient line of the rewrite, pressed to change it. */
+function EditableLine({ line, note, onEdit }: { line: string; note: string; onEdit: () => void }) {
+  return (
+    <button
+      type="button"
+      className="-mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-2 rounded-md px-1.5 py-0.5 text-left hover:bg-bg-subtle-hovered focus-visible:outline-2 focus-visible:outline-border-brand pointer-coarse:min-h-11"
+      aria-label={`Edit ${line}`}
+      onClick={onEdit}
+    >
+      <span className="min-w-0 flex-1">
+        {line}
+        {note !== "" && <span className="text-fg-subtle">, {note}</span>}
+      </span>
+      <span className="shrink-0 text-fg-subtle" aria-hidden="true">
+        <PencilIcon size={14} />
+      </span>
+    </button>
+  );
+}
+
 /** One step: its number, its words as the recipe page draws them, and on the version being saved, if it is the rewrite, an Edit that opens it. */
 function Step(props: {
   n: number;
   step: RestyledStep;
   editable: boolean;
   editing: boolean;
+  findings: readonly PlacedFinding[];
   onEdit: () => void;
   onDraft: (step: RestyledStep) => void;
   onDone: () => void;
 }) {
-  const { n, step, editable, editing } = props;
+  const { n, step, editable, editing, findings } = props;
   const support = step.actions ? "" : step.summary.trim();
   // A line left empty is not drawn; Save says so.
   const drawn = step.actions ? { ...step, actions: printable(step.actions) } : step;
@@ -77,6 +108,7 @@ function Step(props: {
             {support !== "" && <Markdown source={support} className="text-sm text-fg-subtle" />}
           </div>
         )}
+        <Findings found={findings} />
         {editable && !editing && (
           <div>
             <Button type="button" size="sm" variant="ghost" intent="neutral" aria-label={`Edit step ${n}`} onClick={props.onEdit}>
@@ -96,6 +128,10 @@ export type RecipeVersionProps = {
   /** Whether its steps can be edited: the rewrite, while it is the one being saved. */
   editable?: boolean;
   editing?: string | null;
+  /** What the check found, each drawn at its step or line. */
+  findings?: readonly PlacedFinding[];
+  /** Asked to change a line, by its place in the recipe; its note is the one shown. */
+  onEditLine?: (row: number, note: string) => void;
   onEdit?: (key: string | null) => void;
   onDraft?: (key: string, step: RestyledStep) => void;
 };
@@ -105,8 +141,10 @@ export type RecipeVersionProps = {
  * before the first step, each part's heading, its ingredient lines with their
  * notes and its steps numbered through the recipe, and how it keeps.
  */
-export function RecipeVersion({ recipe, lines, editable = false, editing = null, onEdit, onDraft }: RecipeVersionProps) {
+export function RecipeVersion({ recipe, lines, editable = false, editing = null, findings = [], onEditLine, onEdit, onDraft }: RecipeVersionProps) {
   let n = 0;
+  const onRow = (row: number) => findings.filter(({ at }) => at !== null && "row" in at && at.row === row);
+  const onStep = (key: string) => findings.filter(({ at }) => at !== null && "step" in at && at.step === key);
   return (
     <div className="flex flex-col gap-5">
       <MethodLead recipe={recipe} />
@@ -123,9 +161,16 @@ export function RecipeVersion({ recipe, lines, editable = false, editing = null,
                 {part.rows.map((row, i) => {
                   const note = (part.notes[i] ?? "").trim();
                   return (
-                    <li key={row} className="text-sm leading-snug">
-                      <span>{lines[row] ?? ""}</span>
-                      {note !== "" && <span className="text-fg-subtle">, {note}</span>}
+                    <li key={row} className="flex flex-col gap-1.5 text-sm leading-snug">
+                      {editable && onEditLine ? (
+                        <EditableLine line={lines[row] ?? ""} note={note} onEdit={() => onEditLine(row, note)} />
+                      ) : (
+                        <span>
+                          {lines[row] ?? ""}
+                          {note !== "" && <span className="text-fg-subtle">, {note}</span>}
+                        </span>
+                      )}
+                      <Findings found={onRow(row)} />
                     </li>
                   );
                 })}
@@ -143,6 +188,7 @@ export function RecipeVersion({ recipe, lines, editable = false, editing = null,
                       step={step}
                       editable={editable}
                       editing={editable && editing === key}
+                      findings={onStep(key)}
                       onEdit={() => onEdit?.(key)}
                       onDraft={(edit) => onDraft?.(key, edit)}
                       onDone={() => onEdit?.(null)}
@@ -182,7 +228,7 @@ export type StyleCompareProps = {
   /** The same lines as the rewrite has them, in metric. */
   rewriteLines: readonly string[];
   choice: Choice;
-  findings: readonly FormFinding[];
+  findings: readonly PlacedFinding[];
   /** Why the rewrite could not be read against the original; null when it was. */
   unread?: string | null;
   /** Whether the rewrite laid the recipe out in new parts. */
@@ -193,13 +239,16 @@ export type StyleCompareProps = {
   onChoose: (choice: Choice) => void;
   onEdit: (key: string | null) => void;
   onDraft: (key: string, step: RestyledStep) => void;
+  /** Asked to change an ingredient line of the rewrite; left out where the lines are not for changing. */
+  onEditLine?: (row: number, note: string) => void;
 };
 
 /**
  * The two versions of the recipe side by side, the author's and the house
  * style's, and the one to save chosen whole by its heading. The house style's comes first on a phone, where they stack, and on the
- * right on a desktop, where the eye ends. What the check found heads the
- * house style's version; it never chooses for the household.
+ * right on a desktop, where the eye ends. What the check found is said on the
+ * step or line it is about, and what is about no one place heads the
+ * version; it never chooses for the household.
  */
 export function StyleCompare(props: StyleCompareProps) {
   const {
@@ -217,6 +266,7 @@ export function StyleCompare(props: StyleCompareProps) {
     onChoose,
     onEdit,
     onDraft,
+    onEditLine,
   } = props;
   const layout = useLayout();
   const name = useId();
@@ -275,16 +325,20 @@ export function StyleCompare(props: StyleCompareProps) {
                 </Message>
               )}
               {isRewrite &&
-                findings.map((finding) => (
-                  <Message key={`${finding.kind}:${finding.step}:${finding.quote}:${finding.problem}`} intent="warning" size="sm" data-testid="style-finding">
-                    {findingMessage(finding)}
-                  </Message>
-                ))}
+                findings
+                  .filter(({ at }) => at === null)
+                  .map((finding) => (
+                    <Message key={`${finding.kind}:${finding.step}:${finding.quote}:${finding.problem}`} intent="warning" size="sm" data-testid="style-finding">
+                      {findingMessage(finding)}
+                    </Message>
+                  ))}
               <RecipeVersion
                 recipe={version}
                 lines={isRewrite ? rewriteLines : lines}
                 editable={isRewrite && chosen}
                 editing={editing}
+                findings={isRewrite ? findings : []}
+                onEditLine={onEditLine}
                 onEdit={onEdit}
                 onDraft={onDraft}
               />

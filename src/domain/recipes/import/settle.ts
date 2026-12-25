@@ -213,8 +213,7 @@ function cooksNumber(value: number): number {
 }
 
 /**
- * The rows with each line as the model put it right, and which of them that
- * changed: what a person should look at first. `bare` is the same lines read
+ * The rows with each line as the model put it right. `bare` is the same lines read
  * against no definitions, so that every word but the amount and unit is there: where
  * the rules had the amount right, the words the definition's name did not use become
  * the note, and nothing can go missing. Where they had it wrong those words
@@ -227,9 +226,8 @@ export function settleRows<U extends UnitCandidate, F extends DefinitionCandidat
   rows: readonly ReviewRow<U, F>[],
   bare: readonly ReviewRow<U, F>[],
   settled: readonly SettledLine<U, F>[]
-): { rows: ReviewRow<U, F>[]; changed: number[]; from: number[] } {
+): { rows: ReviewRow<U, F>[]; from: number[] } {
   const byLine = Map.groupBy(settled, (entry) => entry.line);
-  const changed: number[] = [];
   const next: ReviewRow<U, F>[] = [];
   const from: number[] = [];
   const read = (row: ReviewRow<U, F>, line: number, said: SettledLine<U, F> | undefined, split: boolean): ReviewRow<U, F> => {
@@ -237,7 +235,6 @@ export function settleRows<U extends UnitCandidate, F extends DefinitionCandidat
     if (said === undefined || words === undefined) return row;
     if (said.definition === null) {
       // The rules had no definition either: it stays its own text, and nobody is asked to make one of it.
-      if (row.definition.kind !== "none") changed.push(next.length);
       return { ...row, definition: { kind: "none" }, definitionText: "" };
     }
     const unit: ReviewRow<U, F>["unit"] = said.unit === null ? { kind: "none" } : { kind: "existing", row: said.unit };
@@ -248,7 +245,6 @@ export function settleRows<U extends UnitCandidate, F extends DefinitionCandidat
       sameAmount(said.quantityMax, row.quantityMax) &&
       (row.unit.kind === "existing" ? row.unit.row.name : null) === (said.unit?.name ?? null);
     if (measured && nameOf(said.definition) === nameOf(row.definition)) return row;
-    changed.push(next.length);
     const names =
       said.definition.kind === "existing"
         ? [said.definition.row.name, said.definition.row.pluralName ?? "", ...said.definition.row.aliases]
@@ -277,5 +273,5 @@ export function settleRows<U extends UnitCandidate, F extends DefinitionCandidat
       from.push(line);
     }
   });
-  return { rows: next, changed, from };
+  return { rows: next, from };
 }

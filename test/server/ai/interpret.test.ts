@@ -123,13 +123,23 @@ describe("interpret", () => {
     expect(form.check).toEqual({ ok: true, findings: [], unread: null });
   });
 
+  test("whoever waits is told each stage, the correction and its check only when something was found", async () => {
+    const stages = async (findings: object[][]) => {
+      const told: string[] = [];
+      await interpret(SLAW, HOUSE, { ai: model([answer(), answer()], findings), onStage: (stage) => told.push(stage) });
+      return told;
+    };
+    expect(await stages([])).toEqual(["interpret", "check"]);
+    expect(await stages([[finding("The salt is gone.")]])).toEqual(["interpret", "check", "fix", "recheck"]);
+  });
+
   test("the reader is shown the author's own lines, and the result in metric with the author's figure behind it", async () => {
     const ai = model([answer()]);
     await interpret(SLAW, HOUSE, { ai });
     const [author, rewrite] = ai.calls[1]!.prompt.split("=== THE REWRITE ===");
     expect(author).toContain("- 1/4 cup salt plus 1 tbsp for the slaw");
     expect(author).toContain("Melt the butter at 350F.");
-    expect(rewrite).toContain("- 230 g butter (author's 8 ounce)");
+    expect(rewrite).toContain("Line 1: 230 g butter (author's 8 ounce)");
     expect(rewrite).toContain("- Melt the butter at 177°C (author's 350°F).");
   });
 

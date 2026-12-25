@@ -154,10 +154,18 @@ test("an import is saved in the house style, drawn as a form, and restored to th
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(`${name} loaf`);
   await page.getByRole("button", { name: "Done", exact: true }).first().click();
   await expect(house).toContainText("You'll need: a Dutch oven");
+  // An amount put right in the finished recipe: the author's side keeps the page's, and the form is not filled again.
+  await house.getByRole("button", { name: "Edit 500 g plain flour" }).click();
+  const line = page.getByRole("dialog", { name: "Edit ingredient" });
+  await line.getByRole("textbox", { name: /quantity/i }).fill("550");
+  await line.getByRole("button", { name: "Save" }).click();
+  await expect(house.getByRole("button", { name: "Edit 550 g plain flour" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "As written" })).toContainText("500 g plain flour");
   await page.getByRole("button", { name: "Save recipe" }).click();
 
   // The recipe page draws the same form.
   await expect(page.getByRole("heading", { level: 1, name: `${name} loaf` })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Ingredients", exact: true }).first()).toContainText("550");
   await page.getByRole("tab", { name: /^Method/ }).click();
   await expect(page.getByRole("note")).toContainText("Start ahead: leave the dough on the bench, 12–18 hours.");
   await expect(page.getByText("Be careful, the pot is very hot.")).toBeVisible();

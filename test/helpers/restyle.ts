@@ -53,7 +53,7 @@ export function answeredPart(name: string, lines: readonly [number, string][], .
 
 /** One thing the reader found, of the kind and on the step a test cares about. */
 export function finding(problem: string, extra: Partial<FormFinding> = {}): FormFinding {
-  return { kind: "lost", quote: "", problem, fix: "Put it back.", step: 0, ...extra };
+  return { kind: "lost", quote: "", problem, fix: "Put it back.", step: 0, line: 0, ...extra };
 }
 
 /** `parts` as the server answers a restyle with them, and what the second reading found, nothing unless given. */

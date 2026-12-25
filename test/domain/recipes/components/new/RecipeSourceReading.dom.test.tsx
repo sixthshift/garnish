@@ -1,13 +1,13 @@
 // One read before Review: with a model, the source stage holds until the whole
 // recipe is read, its lines, what it is and its method in the form; Skip ends the
 // wait, and a model that could not answer is a quiet line. A page with no recipe data is first read by the model.
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { STUB_NOTE } from "../../../../../src/domain/recipes/components/new/importSummary";
 import { RecipeSource } from "../../../../../src/domain/recipes/components/new/RecipeSource";
 import type { ImportedCheck } from "../../../../../src/domain/recipes/components/new/reviewFlows";
-import type { ImportReading } from "../../../../../src/domain/recipes/components/new/useRecipeSource";
+import type { ImportReading, ReadingStage } from "../../../../../src/domain/recipes/components/new/useRecipeSource";
 import { type ImportedRecipe, INTERPRET_NOTE, type ScrapedRecipe } from "../../../../../src/domain/recipes/import";
 import { reviewRows } from "../../../../../src/domain/recipes/ingredient";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
@@ -55,7 +55,6 @@ const TART: ImportReading = {
     { ...flour!, definition: { kind: "create", name: "plain flour" }, definitionText: "" },
     { ...sugar!, definition: { kind: "existing", row: SUGAR }, definitionText: "" },
   ],
-  changed: [0, 1],
   from: [0, 1],
   description: { facets: { ...noFacets(), course: ["dessert"], method: ["oven"] }, tags: ["Baking"] },
   form: FORM,
@@ -88,23 +87,41 @@ test("nothing opens until the recipe is read whole, and then with its ingredient
   const reading = slowReading();
   const onDraft = vi.fn();
   await renderInRouter(<RecipeSource {...props(onDraft, reading.loadReading)} />);
-  await waitFor(() => expect(reading.loadReading).toHaveBeenCalledWith(rulesRecipe));
-  expect(screen.getByRole("status")).toHaveTextContent("Putting it in your format…");
+  await waitFor(() => expect(reading.loadReading).toHaveBeenCalledWith(rulesRecipe, expect.any(Function)));
+  expect(screen.getByRole("status")).toHaveTextContent("Reading the recipe…");
   expect(screen.getByTestId("import-found")).toHaveTextContent("2 ingredients · 2 steps");
   expect(onDraft).not.toHaveBeenCalled();
 
   reading.answer(TART);
   await waitFor(() => expect(onDraft).toHaveBeenCalledTimes(1));
-  const { draft, note, form, skipped, facts, pending } = checkOf(onDraft);
+  const { draft, note, form, skipped, knownDefinitions, pending } = checkOf(onDraft);
   expect(draft.facets).toEqual(TART.description.facets);
   expect(draft.tags.map((tag) => tag.name)).toEqual(["Baking"]);
   expect(draft.parts.map((part) => part.name)).toEqual([""]);
   const rows = draft.parts[0]!.ingredients;
   expect(rows.map((row) => row.definition?.name)).toEqual(["plain flour", "caster sugar"]);
-  // What the model tied is remembered for Review to say, and nothing is left for Check to ask.
-  expect(facts.matched).toEqual({ [rows[0]!.id!]: rows[0]!.definition!.id, [rows[1]!.id!]: SUGAR.id });
+  // What the household had is remembered, for Review to say what is new, and nothing is left for Check to ask.
+  expect([...knownDefinitions]).toEqual([SUGAR.id]);
   expect(pending).toEqual({});
   expect({ note, form, skipped }).toEqual({ note: null, form: FORM, skipped: false });
+});
+
+test("the wait says where the reading has got to, as it is told", async () => {
+  let tell: (stage: ReadingStage) => void = () => {};
+  const loadReading = (_: ScrapedRecipe, onStage: (stage: ReadingStage) => void) => {
+    tell = onStage;
+    return new Promise<ImportReading>(() => {});
+  };
+  await renderInRouter(<RecipeSource {...props(vi.fn())} loadReading={loadReading} />);
+  await screen.findByText("Reading the recipe…");
+  for (const [stage, said] of [
+    ["check", "Checking it against the original…"],
+    ["fix", "Fixing what it found…"],
+    ["recheck", "Checking it once more…"],
+  ] as const) {
+    act(() => tell(stage));
+    expect(screen.getByRole("status")).toHaveTextContent(said);
+  }
 });
 
 test("a model that cannot answer leaves the rules' reading and nothing set, and a note says so", async () => {

@@ -9,6 +9,8 @@ import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { DraftPreview } from "../../../../src/domain/recipes/components/editor/DraftPreview";
 import { draftFromRecipe } from "../../../../src/domain/recipes/draft";
 import type { RecipeInput } from "../../../../src/domain/recipes/recipe";
+import { styleInBackground } from "../../../../src/server/ai/houseStyle";
+import { fakeAi } from "../../../helpers/ai";
 import { elementHtml, renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
 
@@ -139,4 +141,22 @@ test("the editor's preview shows the same: the lead, the warning's line, the tip
   expect(html).toContain('data-line="warning"');
   expect(count(html, "Every peek adds 20 minutes.")).toBe(1);
   expect(elementHtml(html, "keeping")).toMatch(/<h3[^>]*>Keeping<\/h3>/);
+});
+
+test("a recipe an assistant's import is still being read into says so on both layouts, and not under a cook", async () => {
+  const recipe = await callServerFn(createRecipe, { ...LOAF, name: "Loaf being read" });
+  const path = `/recipes/${recipe.slug}`;
+  expect(await renderRoute(path)).not.toContain("Still being read");
+  let finish: (value: { styled: false; reason: string }) => void = () => {};
+  const done = new Promise<{ styled: false; reason: string }>((resolve) => {
+    finish = resolve;
+  });
+  styleInBackground(
+    recipe.id,
+    fakeAi(async () => ""),
+    { read: () => done }
+  );
+  expect(await renderRoute(path)).toContain("Still being read");
+  expect(await renderRoute(`${path}?cooking=true`)).not.toContain("Still being read");
+  finish({ styled: false, reason: "The rewrite lost" });
 });

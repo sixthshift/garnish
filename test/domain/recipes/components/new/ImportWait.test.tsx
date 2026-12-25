@@ -44,18 +44,22 @@ describe("previewOf", () => {
 
 describe("ImportWait", () => {
   test("a page names the reading of the whole recipe only when a model is there to do it", () => {
-    expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable />))).toContain("Getting the page Putting it in your format");
+    expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable />))).toContain(
+      "Getting the page Reading the recipe Checking it against the original"
+    );
     expect(text(renderToString(<ImportWait progress={progress({})} aiAvailable={false} />))).toContain("Getting the page Matching your ingredients");
   });
 
   test("a page with no recipe data names the read of it", () => {
     expect(text(renderToString(<ImportWait progress={progress({ phase: "read", stub: true })} aiAvailable onSkip={() => {}} />))).toContain(
-      "Getting the page (done) Reading the recipe Putting it in your format"
+      "Getting the page (done) Finding the recipe on the page Reading the recipe Checking it against the original"
     );
   });
 
   test("a paste is read whole too; a file, which says what it is itself, is not", () => {
-    expect(text(renderToString(<ImportWait progress={progress({ from: "text" })} aiAvailable />))).toContain("Reading your text Putting it in your format");
+    expect(text(renderToString(<ImportWait progress={progress({ from: "text" })} aiAvailable />))).toContain(
+      "Reading your text Reading the recipe Checking it against the original"
+    );
     expect(text(renderToString(<ImportWait progress={progress({ from: "file" })} aiAvailable />))).toContain("Reading the file Matching your ingredients");
   });
 
@@ -84,11 +88,24 @@ describe("ImportWait", () => {
       stepLines: ["Mix and bake."],
     };
     const html = renderToString(<ImportWait progress={progress({ phase: "interpret", found })} aiAvailable onSkip={() => {}} />);
-    expect(html).toContain("Putting it in your format…");
+    expect(html).toContain("Reading the recipe…");
     expect(html).toMatch(/data-state="done"[^>]*>.*Getting the page/);
     expect(html).toContain('data-boil="hard"');
     expect(text(html)).toContain("recipetineats.com · 8 ingredients · 1 step");
     expect(html).toContain("Skip, and keep the author’s words");
+  });
+
+  test("the check has its own step, and what it finds a step more, checked again before it ends", () => {
+    const at = (phase: ImportProgress["phase"]) => renderToString(<ImportWait progress={progress({ phase })} aiAvailable onSkip={() => {}} />);
+    expect(at("check")).toContain("Checking it against the original…");
+    expect(at("check")).not.toContain("Fixing what it found");
+    expect(at("fix")).toContain("Fixing what it found…");
+    expect(at("recheck")).toContain("Checking it once more…");
+    for (const phase of ["check", "fix", "recheck"] as const) {
+      expect(at(phase)).toContain("Skip, and keep the author’s words");
+      expect(at(phase)).toContain('data-boil="hard"');
+    }
+    expect(text(at("recheck"))).toContain("Checking it against the original (done) Fixing what it found");
   });
 
   test("getting the page simmers over a card of shimmering bars, with nothing found and no Skip yet", () => {

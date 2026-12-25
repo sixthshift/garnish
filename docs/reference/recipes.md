@@ -183,6 +183,7 @@ What it holds the form to:
 | `problem` | One sentence, shown to the household after its step's number |
 | `fix` | One sentence, sent back with the form |
 | `step` | The form's step by its number through the recipe, or 0. Editing that step on the page removes the finding (`findingsLeft`) |
+| `line` | The form's ingredient line by its number through the form's parts (`Line 3:` in the prompt), or 0. Changing that line on an import's Review removes the finding |
 
 What code adds:
 
@@ -196,7 +197,7 @@ A form with something serious found in it is recorded as a warning in `diagnosti
 
 ### The Style page
 
-- `src/domain/recipes/components/style/` (`StyleSpace`, `StyleCompare`, `useStyleSpace`, `styleSession.ts`). It starts the run on arrival and shows **As written** (**As it is now** for a recipe restyled before) and **In your house style** side by side, stacked on a phone with the house style first. A radio heading on each chooses the version to save, the whole recipe at once. It always starts on the house style. The findings head that card, or **Not checked against the original**, and the footer repeats what is serious (`saveWarning`).
+- `src/domain/recipes/components/style/` (`StyleSpace`, `StyleCompare`, `useStyleSpace`, `styleSession.ts`). It starts the run on arrival and shows **As written** (**As it is now** for a recipe restyled before) and **In your house style** side by side, stacked on a phone with the house style first. A radio heading on each chooses the version to save, the whole recipe at once. It always starts on the house style. A finding is drawn on its step or ingredient line, and one about neither heads that card, as does **Not checked against the original** (`findingsLeft`). The footer repeats what is serious (`saveWarning`).
 - Both versions are drawn with the recipe page's own `MethodLead`, `StepWords` and `Keeping`.
 - While the house style is chosen, each step has **Edit**: `StepFormEditor` for a form, a text box for a step in words. Save is refused while a line is empty: "Step 2, line 1: say what to do, or remove the line."
 - Save reads **Save in house style**. For the other version it reads **Save as written** on an import, **Keep as written** on a saved recipe, or **Keep as it is** on one restyled before. A form that changes nothing, or a run that failed, shows the recipe once.

@@ -167,8 +167,6 @@ export function amendPrompt(
 export type ReadRows<U, F> = {
   /** Every ingredient, as the answer has it or, where that does not stand, as the rules read its line. */
   rows: ReviewRow<U, F>[];
-  /** The rows read otherwise than the rules did, by their place. */
-  changed: number[];
   /** Which of the author's lines each row came of. */
   from: number[];
   /** The author's own figure for each row whose amount was put in metric on the way in. */
@@ -196,7 +194,7 @@ export function rowsOf<U extends UnitCandidate, F extends DefinitionCandidate>(
   const asked = ruled.map(({ originalText }, i) => ({ line: i, text: originalText }));
   // A measure named by number in a line's note is the author's figure again: the line keeps the author's words.
   const inWords = ingredients.map((entry) => ({ ...entry, note: withMeasures(entry.note, form.measures, undefined, asGiven) }));
-  const { rows, changed, from } = settleRows(ruled, bare, standingLines(inWords, asked, { units, definitions }));
+  const { rows, from } = settleRows(ruled, bare, standingLines(inWords, asked, { units, definitions }));
 
   const rowOf = new Map<number, number>();
   // A line's own number is its first row, whether or not its entry stood.
@@ -229,7 +227,7 @@ export function rowsOf<U extends UnitCandidate, F extends DefinitionCandidate>(
       actions: step.actions.map((action) => ({ ...action, uses: action.uses.map(({ line, portion }) => ({ line: numbered(line), portion })) })),
     })),
   }));
-  return { rows, changed, from, given, form: { ...form, parts }, description: dishOf(dish, tags, recipe) };
+  return { rows, from, given, form: { ...form, parts }, description: dishOf(dish, tags, recipe) };
 }
 
 const IMPERIAL = /^(?:ounce|pound|fluid ounce|(?:british )?pint|quart|gallon)$/;

@@ -13,14 +13,15 @@ const author = {
   lists: ["Keeps 3 days."],
 };
 
-test("both versions are sent whole, each with its steps numbered through the recipe, so a finding can name one", () => {
+test("both versions are sent whole, each with its steps numbered through the recipe, and the rewrite's lines too, so a finding can name one", () => {
   const prompt = formCheckPrompt(author, { ...author, lists: [] }, []);
   const [, mine, theirs] = prompt.split(/=== THE (?:AUTHOR'S VERSION|REWRITE) ===/);
   for (const version of [mine!, theirs!]) {
-    expect(version).toContain("INGREDIENTS (Marinade)\n- 2 tbsp soy sauce");
     expect(version).toContain("Step 1.\nMarinate 3 hours at least.");
     expect(version).toContain("Step 2.\nRoast at 160°C.\n(Cover if it chars.)");
   }
+  expect(mine).toContain("INGREDIENTS (Marinade)\n- 2 tbsp soy sauce");
+  expect(theirs).toContain("INGREDIENTS (Marinade)\nLine 1: 2 tbsp soy sauce");
   expect(mine).toContain("- Keeps 3 days.");
   expect(theirs).not.toContain("Keeps 3 days.");
 });

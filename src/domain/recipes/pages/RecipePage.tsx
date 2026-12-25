@@ -41,6 +41,7 @@ import { ScaleControl } from "../components/recipe/ScaleControl";
 import { clearCook } from "../components/recipe/saveCook";
 import { TimelineList } from "../components/recipe/Timeline";
 import { TimerStrip } from "../components/recipe/TimerStrip";
+import { UnderWayNote } from "../components/recipe/UnderWayNote";
 import { adjustmentMarks, isStale, withAdjustments } from "../cooking";
 import { formatIngredient } from "../ingredient";
 import { mergeIngredients, scaledForServings, withChoices } from "../recipe";
@@ -59,7 +60,7 @@ const route = getRouteApi("/recipes/$slug/");
  * review. The session behind it is the loader's.
  */
 export function RecipePage() {
-  const { recipe: stored, timeline, subRecipes, aiAvailable, session } = route.useLoaderData();
+  const { recipe: stored, timeline, subRecipes, aiAvailable, session, underWay } = route.useLoaderData();
   const search = route.useSearch();
   const cooking = search.cooking === true;
   // Resumed with no servings or choices in the address, cooking takes the ones the session began at.
@@ -151,6 +152,9 @@ export function RecipePage() {
       {!summary && recipe.parts.map((part) => <PartIngredients key={part.id} part={part} recipeId={recipe.id} scaled={scaled} />)}
     </>
   );
+
+  // Not while cooking: the recipe must not change under a cook.
+  const working = !cooking && underWay !== null && <UnderWayNote recipeId={stored.id} initial={underWay} />;
 
   const ingredients = (
     <>
@@ -322,7 +326,12 @@ export function RecipePage() {
     <>
       <RecipeSpread
         recipe={recipe}
-        header={header}
+        header={
+          <>
+            {header}
+            {working}
+          </>
+        }
         ingredients={ingredients}
         method={
           <>
@@ -348,6 +357,7 @@ export function RecipePage() {
         onRate={(rating) => void rate(rating)}
         actions={(className) => <RecipeActions recipe={recipe} aiAvailable={aiAvailable} className={className} />}
         servings={requested}
+        notice={working}
         ingredients={ingredients}
         method={
           <>

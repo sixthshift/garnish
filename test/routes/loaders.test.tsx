@@ -16,6 +16,7 @@ import recipes from "../../src/db/models/recipe/repo";
 import type { DefinitionLink } from "../../src/domain/library/library";
 import type { AutoPlan, StoredPlanRule } from "../../src/domain/plan/planner";
 import type { FacetCount } from "../../src/domain/recipes/components/facets/facetSearch";
+import type { UnderWay } from "../../src/domain/recipes/components/recipe/UnderWayNote";
 import type { CookSession } from "../../src/domain/recipes/cooking";
 import { nextServings, noFacets, type Recipe, type RecipeSummary, type ShelfCounts, type SubRecipe, type TimelineEvent } from "../../src/domain/recipes/recipe";
 import type { Aisle, DefinitionPack, IngredientDefinitionRow, IngredientDefinitionSummary, Tag, TagUsage, Unit } from "../../src/domain/recipes/reference";
@@ -852,6 +853,7 @@ describe("loader data types match the domain schemas", () => {
       subRecipes: SubRecipe[];
       aiAvailable: boolean;
       session: CookSession | null;
+      underWay: UnderWay | null;
     }>();
     expectTypeOf<(typeof EditRoute)["types"]["loaderData"]>().toEqualTypeOf<{ recipe: Recipe; units: Unit[]; tags: Tag[] }>();
     expectTypeOf<(typeof NewRoute)["types"]["loaderData"]>().toEqualTypeOf<{ units: Unit[]; tags: Tag[]; aiAvailable: boolean }>();

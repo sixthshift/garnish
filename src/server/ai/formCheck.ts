@@ -23,13 +23,14 @@ export const FORM_CHECK_JSON_SCHEMA = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["kind", "quote", "problem", "fix", "step"],
+        required: ["kind", "quote", "problem", "fix", "step", "line"],
         properties: {
           kind: { type: "string", enum: [...FINDING_KINDS] },
           quote: { type: "string" },
           problem: { type: "string" },
           fix: { type: "string" },
           step: { type: "integer" },
+          line: { type: "integer" },
         },
       },
     },
@@ -72,27 +73,31 @@ export function withGivenFigures({ parts, lists }: ReadableRecipe): ReadableReci
 /** Each place in a form that names a measure the answer did not give, so the page would say "{3}". Pure. */
 export function unplacedMeasures(form: RestyledRecipe): FormFinding[] {
   const steps = form.parts.flatMap((part) => part.steps);
-  const found = (text: string, step: number): FormFinding[] =>
+  const found = (text: string, step: number, line = 0): FormFinding[] =>
     [...text.matchAll(/\{[^{}]*\}/g)].map(([place]) => ({
       kind: "lost",
       quote: place,
       problem: `A measure is missing where it says ${place}.`,
       fix: "Give it in `measures` under that number, or write it in the words if it is metric.",
       step,
+      line,
     }));
   return [
     ...steps.flatMap((step, i) => found([step.title, step.text, step.summary].join("\n"), i + 1)),
-    ...found([...form.parts.flatMap((part) => part.notes), ...form.equipment, ...form.keeping].join("\n"), 0),
+    ...form.parts.flatMap((part) => part.notes).flatMap((note, i) => found(note, 0, i + 1)),
+    ...found([...form.equipment, ...form.keeping].join("\n"), 0),
   ];
 }
 
-/** A version as the reader sees it, its steps numbered through the recipe. Pure. */
-function recipeText({ parts, lists }: ReadableRecipe): string[] {
+/** A version as the reader sees it, its steps numbered through the recipe, and its ingredient lines too when they are to be pointed at. Pure. */
+function recipeText({ parts, lists }: ReadableRecipe, numbered = false): string[] {
   let n = 0;
-  const list = (heading: string, lines: readonly string[]) => (lines.length === 0 ? [] : ["", heading, ...lines.map((line) => `- ${line}`)]);
+  let row = 0;
+  const list = (heading: string, lines: readonly string[], mark = () => "-") =>
+    lines.length === 0 ? [] : ["", heading, ...lines.map((line) => `${mark()} ${line}`)];
   return [
     ...parts.flatMap((part) => [
-      ...list(`INGREDIENTS${part.name === "" ? "" : ` (${part.name})`}`, part.ingredients),
+      ...list(`INGREDIENTS${part.name === "" ? "" : ` (${part.name})`}`, part.ingredients, numbered ? () => `Line ${++row}:` : undefined),
       ...(part.steps.length === 0 ? [] : ["", `METHOD${part.name === "" ? "" : ` (${part.name})`}`]),
       ...part.steps.flatMap((step) => [
         `Step ${++n}.${step.title === "" ? "" : ` ${step.title}`}`,
@@ -135,6 +140,7 @@ export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, un
     "- `problem`: one plain sentence for the household, saying what differs.",
     "- `fix`: one plain sentence saying what the rewrite should say instead.",
     "- `step`: the number of the rewrite's step it is on, or 0.",
+    '- `line`: the number of the rewrite\'s ingredient line it is on, or 0. The numbers after "Line" are only for this, not part of the rewrite.',
     "Do not report a doubt. Report what you can point to in both versions.",
     ...(unfound.length === 0
       ? []
@@ -147,7 +153,7 @@ export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, un
     ...recipeText(author),
     "",
     "=== THE REWRITE ===",
-    ...recipeText(form),
+    ...recipeText(form, true),
     "",
     "Answer with the JSON only.",
   ].join("\n");

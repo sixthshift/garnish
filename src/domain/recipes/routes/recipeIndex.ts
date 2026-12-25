@@ -1,10 +1,11 @@
 import { createRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { aiAvailable } from "../../../api/rpc/ai";
+import { aiAvailable, recipeUnderWay } from "../../../api/rpc/ai";
 import { getCooking } from "../../../api/rpc/cooking";
 import { getRecipe, subRecipesOf } from "../../../api/rpc/recipes";
 import { listTimeline } from "../../../api/rpc/timeline";
 import { lazyPage } from "../../../lib/lazyPage";
+import type { UnderWay } from "../components/recipe/UnderWayNote";
 import type { CookSession } from "../cooking";
 import type { Recipe, SubRecipe, TimelineEvent } from "../recipe";
 import { recipe } from "./recipe";
@@ -24,7 +25,14 @@ export const RecipeViewSearch = z.object({
  * request at all. The cooking session comes too: the
  * page offers to resume it, and draws it while cooking.
  */
-export type RecipeViewData = { recipe: Recipe; timeline: TimelineEvent[]; subRecipes: SubRecipe[]; aiAvailable: boolean; session: CookSession | null };
+export type RecipeViewData = {
+  recipe: Recipe;
+  timeline: TimelineEvent[];
+  subRecipes: SubRecipe[];
+  aiAvailable: boolean;
+  session: CookSession | null;
+  underWay: UnderWay | null;
+};
 
 export const recipeIndex = createRoute({
   getParentRoute: () => recipe,
@@ -39,14 +47,16 @@ export const recipeIndex = createRoute({
     // Whether a model is configured is asked here rather than in the menu, so
     // "Restyle steps" is either there or it is not. A failed ask is
     // "no model": everything else on the page still works.
-    const [timeline, subRecipes, ai, session] = await Promise.all([
+    const [timeline, subRecipes, ai, session, underWay] = await Promise.all([
       listTimeline({ data: { recipeId: recipe.id } }),
       subRecipesOf({ data: { id: recipe.id } }),
       aiAvailable().catch(() => ({ available: false })),
       // A failed read is "not cooking": the page still works.
       getCooking({ data: { recipeId: recipe.id } }).catch(() => null),
+      // Whether the model is still at it; a failed read is "no".
+      recipeUnderWay({ data: { id: recipe.id } }).catch(() => null),
     ]);
-    return { recipe, timeline, subRecipes, aiAvailable: ai.available, session };
+    return { recipe, timeline, subRecipes, aiAvailable: ai.available, session, underWay };
   },
   // The tab says which recipe you are on, not which app: with a dozen open,
   // every one of them reading "Garnish" tells you nothing. This wins over the

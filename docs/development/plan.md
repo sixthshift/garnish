@@ -273,6 +273,16 @@ The owner's design: a first pass over the whole recipe, garnish's sums, and a fr
 - [x] **M65.1 The code, the database and the screens.** `IngredientDefinition` is an ingredient defined once and `Ingredient` a recipe's line; the household and an assistant read "ingredient". Migration 058, `images/ingredients/`, and the addresses and connector fields with it.
 - [x] **M65.2 The prompts.** The models are asked for and answer `ingredient` and `newIngredient`, and a cooking swap's `newIngredient`.
 
+## M66 Review and the wait match the two passes
+
+Jason, 26 December 2026: the import's screens should match how it now works. The author's recipe and the finished one stay side by side, because that is how he sees what changed.
+
+- [x] **M66.1 A finding is marked where it is.** The reader names the ingredient line as well as the step (`line`).
+- [x] **M66.2 An ingredient is put right on Review.** It changes the finished recipe alone and asks the model nothing; the same correction in the editor no longer fills the form again.
+- [x] **M66.3 "Read for you" is gone.** It compared the model with the rules, which no longer read an import that has a model.
+- [x] **M66.4 The wait names its stages**, as the server tells them.
+- [x] **M66.5 A recipe still being read says so on its page**, and is swapped for the finished one.
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
@@ -382,3 +392,4 @@ date        task   result  commit   model  notes
 2026-12-25  M63    done    (this)   opus   Live on Opus: a brisket, a pie, a coffee cake, a fruit loaf, a Japanese stew and a real chilli page, each in 30 to 105 s with its corrections, all passing at the end. Sonnet reads the pie the same; Haiku runs past its three minutes on it, and Review then asks for the method alone. Left: a food named in Japanese is kept as text
 2026-12-26  M64    done    (this)   opus   Live over the connector on Opus: a pie and a real chilli page, answered in 2 and 5 s, read, reviewed and saved in 107 and 171 s with both asked at once. A server restart in that time loses the reading and leaves the page's words
 2026-12-26  M65    done    (this)   opus   Old and new prompts side by side on stand-in models, three awkward recipes: amounts, units and ingredients agree but for two odd lines on the small model ("salt and white pepper" taken as salt and pepper, and a joke line). The small model now notes a stray "each" on a line split by EACH. Not yet run on the household's own provider.
+2026-12-26  M66    done    (this)   opus   Driven on a phone and a desktop against a slow fake model: every stage shown, each finding at its line or step, a line put right with nothing more asked. The reader's new `line` tried on one stand-in model with three planted mistakes, all found and placed. Not yet run on the household's own provider

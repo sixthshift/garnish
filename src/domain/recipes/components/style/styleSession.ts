@@ -37,6 +37,9 @@ export type StyleAnswer = RestyledRecipe & {
   revisions?: readonly { problems: readonly string[]; taken: boolean }[];
 };
 
+/** A finding and where the page shows it: on a step (`stepKey`), on an ingredient line by its place in the recipe, or, null, on the whole. */
+export type PlacedFinding = FormFinding & { at: { step: string } | { row: number } | null };
+
 /** Which version of the recipe the household is saving. */
 export type Choice = "rewrite" | "original";
 
@@ -96,26 +99,53 @@ export function sameStep(a: RestyledStep, b: RestyledStep): boolean {
   return a.title.trim() === b.title.trim() && a.text.trim() === b.text.trim() && a.summary.trim() === b.summary.trim() && form(a) === form(b);
 }
 
+/**
+ * The places of the ingredient lines a person has changed since the form was
+ * filled: `now` is the recipe's parts as they stand, the same lines as `filled`. Pure.
+ */
+export function linesChanged(filled: readonly StyleSourcePart[], now: readonly StyleSourcePart[]): ReadonlySet<number> {
+  const rows = now.flatMap((part) => part.ingredients);
+  return new Set(filled.flatMap((part) => part.ingredients).flatMap((row, i) => (JSON.stringify(row) === JSON.stringify(rows[i]) ? [] : [i])));
+}
+
+/** The answer with the note of each line a person has changed as they left it, not as the form has it. Pure. */
+export function withChangedNotes(answer: StyleAnswer, now: readonly StyleSourcePart[], changed: ReadonlySet<number>): StyleAnswer {
+  if (changed.size === 0) return answer;
+  const rows = now.flatMap((part) => part.ingredients);
+  const parts = answer.parts.map((part) => ({
+    ...part,
+    notes: part.notes.map((note, i) => (changed.has(part.rows[i]!) ? (rows[part.rows[i]!]?.note ?? "") : note)),
+  }));
+  return { ...answer, parts };
+}
+
 /** A finding as the house style's version says it: the step it is on, then what differs. Pure. */
 export function findingMessage({ step, problem }: FormFinding): string {
   return step > 0 ? `Step ${step}: ${problem}` : problem;
 }
 
 /**
- * What is still to look at: the findings but those on a step the household has
- * since edited, which is its answer to them. An edit is not read again, since
- * what a person writes is theirs to decide. Pure.
+ * What is still to look at, each where it is: the findings but those on a step
+ * or an ingredient line the household has since edited, which is its answer to
+ * them. An edit is not read again, since what a person writes is theirs to
+ * decide. One that names no step or line there is, is about the whole. Pure.
  */
-export function findingsLeft(answer: StyleAnswer, edits: StepEdits): FormFinding[] {
+export function findingsLeft(answer: StyleAnswer, edits: StepEdits, changed: ReadonlySet<number> = new Set()): PlacedFinding[] {
   const keys = answer.parts.flatMap((part, p) => part.steps.map((_, s) => stepKey(p, s)));
-  return answer.check.findings.filter(({ step }) => !(keys[step - 1]! in edits));
+  const rows = answer.parts.flatMap((part) => part.rows);
+  return answer.check.findings.flatMap((finding) => {
+    const key = keys[finding.step - 1];
+    const row = rows[finding.line - 1];
+    if ((key !== undefined && key in edits) || (row !== undefined && changed.has(row))) return [];
+    return [{ ...finding, at: key !== undefined ? { step: key } : row !== undefined ? { row } : null }];
+  });
 }
 
 /** What saving the rewrite as it stands would lose, change or add, for beside Save; null when nothing. Pure. */
 export function saveWarning(findings: readonly FormFinding[]): string | null {
   const serious = findings.filter(isSerious);
   if (serious.length === 0) return null;
-  return serious.length === 1 ? findingMessage(serious[0]!) : `This differs from the original in ${serious.length} places. They are listed above it.`;
+  return serious.length === 1 ? findingMessage(serious[0]!) : `This differs from the original in ${serious.length} places. Each is marked in the recipe.`;
 }
 
 /** A step of the rewrite as edited, if it was: one still in the form with the words it now prints, which is what the check reads. Pure. */

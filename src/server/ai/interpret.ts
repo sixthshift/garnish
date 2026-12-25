@@ -23,13 +23,14 @@ import { inMetric, type StylablePart } from "./restylePrompt";
 /** A whole recipe as the model read it: its rows, what the dish is, and the method in the form, read against the author's. */
 export type Interpreted<U, F> = {
   rows: ReviewRow<U, F>[];
-  /** The rows read otherwise than the rules did, by their place in `rows`. */
-  changed: number[];
   /** Which of the author's lines each row came of. */
   from: number[];
   description: Description;
   form: RestyleResult;
 };
+
+/** Where a reading has got to, for whoever waits: the first reading, the check of it, and, when that finds something, what it found put right and checked again. */
+export type InterpretStage = "interpret" | "check" | "fix" | "recheck";
 
 /** The rows as the restyle reads a recipe's: grouped by the author's parts, each row with its definition's name. A line of no definition is its own words. Pure. */
 function stylableParts<U extends UnitCandidate, F extends DefinitionCandidate>(
@@ -71,7 +72,7 @@ function stylableParts<U extends UnitCandidate, F extends DefinitionCandidate>(
 export async function interpret<U extends UnitCandidate, F extends DefinitionCandidate>(
   recipe: ScrapedRecipe,
   household: Household<U, F>,
-  { ai, model = ai.model("import"), now = Date.now }: { ai: AiClient; model?: string; now?: () => number }
+  { ai, model = ai.model("import"), now = Date.now, onStage }: { ai: AiClient; model?: string; now?: () => number; onStage?: (stage: InterpretStage) => void }
 ): Promise<Interpreted<U, F>> {
   if (!interpretFits(recipe, household)) throw new AiError("failed", "That recipe is too long to read in one go.");
   const started = now();
@@ -83,7 +84,8 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
     lists: [],
   };
 
-  const read = async (answer: InterpretAnswer) => {
+  const read = async (answer: InterpretAnswer, stage: InterpretStage) => {
+    onStage?.(stage);
     const { form: words, given, ...lines } = rowsOf(answer, recipe, household);
     const parts = stylableParts(recipe, lines.rows, lines.from);
     const form = placed(parts, inMetric(words));
@@ -112,9 +114,13 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
     return { answer, lines, form, check };
   };
 
-  const { best, revisions } = await corrected(await read(parseInterpretAnswer(await fill(interpretPrompt(recipe, household), "interpret"))), {
-    revise: async ({ answer }, problems, timeoutMs) =>
-      read(parseInterpretAnswer(await fill(amendPrompt(recipe, household, { answer, problems }), "interpret-amend", timeoutMs))),
+  onStage?.("interpret");
+  const first = parseInterpretAnswer(await fill(interpretPrompt(recipe, household), "interpret"));
+  const { best, revisions } = await corrected(await read(first, "check"), {
+    revise: async ({ answer }, problems, timeoutMs) => {
+      onStage?.("fix");
+      return read(parseInterpretAnswer(await fill(amendPrompt(recipe, household, { answer, problems }), "interpret-amend", timeoutMs)), "recheck");
+    },
     left: () => RESTYLE_BUDGET_MS - (now() - started),
   });
   return { ...best.lines, form: { ...best.form, check: best.check, ...(revisions.length > 0 && { revisions }) } };

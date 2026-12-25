@@ -77,6 +77,8 @@ export function NewRecipePage() {
           picture={imported.picture}
           read={imported.check}
           filled={filled}
+          units={units}
+          onDraft={(draft) => setImported({ ...imported, draft })}
           onEdit={() => setImported({ ...imported, stage: "edit", reviewed: true })}
           onCancel={discard}
         />

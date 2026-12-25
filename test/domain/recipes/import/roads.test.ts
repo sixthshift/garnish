@@ -105,7 +105,6 @@ const reading = (recipe: ScrapedRecipe, definitions: readonly (readonly [number,
   const rows = definitions.map(([line, name], i): Row => ({ ...ruled[line]!, key: String(i), definition: { kind: "create", name } }));
   return {
     rows,
-    changed: rows.map((_, i) => i),
     from: definitions.map(([line]) => line),
     description: { facets: { ...noFacets(), course: ["main" as const] }, tags: [] },
   };
@@ -148,7 +147,6 @@ async function road(kind: "url" | "page" | "text", behaviour: Behaviour) {
   return {
     parts: read.imported.recipe.parts,
     definitions: read.rows.map((row) => row.definition.kind),
-    settled: read.settled,
     notes: read.notes,
     asked: asked.length,
     calls: model.calls.length,
@@ -165,8 +163,8 @@ describe.each(behaviours)("the same page by every road, with $name", (behaviour)
     // One question over the whole recipe, and nothing else.
     expect(byAddress).toMatchObject({ asked: behaviour.aiAvailable ? 1 : 0, calls: 0 });
     if (behaviour.name === "a valid answer")
-      expect(byAddress).toMatchObject({ definitions: ["create", "create"], settled: [0, 1], notes: [], said: { facets: { course: ["main"] } } });
-    else expect(byAddress).toMatchObject({ definitions: ["existing", "none"], settled: [], notes: behaviour.aiAvailable ? [INTERPRET_NOTE] : [], said: null });
+      expect(byAddress).toMatchObject({ definitions: ["create", "create"], notes: [], said: { facets: { course: ["main"] } } });
+    else expect(byAddress).toMatchObject({ definitions: ["existing", "none"], notes: behaviour.aiAvailable ? [INTERPRET_NOTE] : [], said: null });
   });
 });
 
@@ -185,7 +183,7 @@ test("a wait ended early leaves the page as the rules read it, and an answer aft
   });
   late();
   await new Promise((resolve) => setTimeout(resolve, 0));
-  expect(read).toMatchObject({ settled: [], description: null, interpreted: null, notes: [INTERPRET_NOTE] });
+  expect(read).toMatchObject({ description: null, interpreted: null, notes: [INTERPRET_NOTE] });
   expect(read.rows).toHaveLength(2);
 });
 
@@ -225,7 +223,6 @@ describe("an American page", () => {
       [lines[1], "egg"],
       [lines[1], "egg yolk"],
     ]);
-    expect(read.settled).toEqual([0, 1, 2, 3]);
     expect(new Set(read.rows.map(({ key }) => key)).size).toBe(4);
   });
 

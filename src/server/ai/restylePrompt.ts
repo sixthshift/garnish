@@ -474,8 +474,10 @@ export function recipeLines({ parts, equipment = [], keeping = [] }: PromptRecip
 /** What was found in a form as the list its correction works through: what changes the dish first, then what only reads badly. Pure. */
 export function revisionProblems(findings: readonly FormFinding[]): string[] {
   const inOrder = [...findings.filter(isSerious), ...findings.filter((finding) => !isSerious(finding))];
-  return inOrder.map(({ quote, problem, fix, step }) =>
-    [step > 0 ? `Step ${step}:` : "", problem, quote === "" ? "" : `The words: “${quote}”.`, fix].filter((piece) => piece !== "").join(" ")
+  return inOrder.map(({ quote, problem, fix, step, line }) =>
+    [step > 0 ? `Step ${step}:` : line > 0 ? "An ingredient line:" : "", problem, quote === "" ? "" : `The words: “${quote}”.`, fix]
+      .filter((piece) => piece !== "")
+      .join(" ")
   );
 }
 

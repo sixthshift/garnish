@@ -72,12 +72,16 @@ describe("what the reading found", () => {
     expect(findingMessage(whole)).toBe("The keeping is gone.");
     expect(saveWarning([badly])).toBeNull();
     expect(saveWarning([LOST, badly])).toBe("Step 2: The garlic's cue is gone.");
-    expect(saveWarning([LOST, whole])).toBe("This differs from the original in 2 places. They are listed above it.");
+    expect(saveWarning([LOST, whole])).toBe("This differs from the original in 2 places. Each is marked in the recipe.");
   });
 
   test("editing a step answers what was found on it, and nothing else", () => {
-    expect(findingsLeft(answer, {})).toEqual([LOST, badly, whole]);
-    expect(findingsLeft(answer, { [stepKey(0, 1)]: restyledStep("Fry the garlic until fragrant.") })).toEqual([badly, whole]);
+    expect(findingsLeft(answer, {})).toEqual([
+      { ...LOST, at: { step: stepKey(0, 1) } },
+      { ...badly, at: { step: stepKey(0, 0) } },
+      { ...whole, at: null },
+    ]);
+    expect(findingsLeft(answer, { [stepKey(0, 1)]: restyledStep("Fry the garlic until fragrant.") })).toMatchObject([badly, whole]);
   });
 });
 

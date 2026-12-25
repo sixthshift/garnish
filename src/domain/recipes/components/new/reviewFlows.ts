@@ -5,7 +5,6 @@ import { type Description, type FileRecipe, type ImportedRecipe, type MealieReci
 import { noFacets } from "../../recipe";
 import type { IngredientDefinitionRow, Tag, Unit } from "../../reference";
 import type { StyleAnswer } from "../style/styleSession";
-import type { ReadFacts } from "./decided";
 import type { DuplicateBy } from "./importSummary";
 
 /**
@@ -58,8 +57,8 @@ export type ImportedCheck = {
   note: string | null;
   /** A recipe already here from the same address or under the same name. */
   duplicate: { name: string; slug: string; by: DuplicateBy } | null;
-  /** What Review needs to tell what Garnish decided. */
-  facts: ReadFacts;
+  /** The household's definitions when it was read, by id, for Review to tell a new one by. */
+  knownDefinitions: ReadonlySet<string>;
   /** The method in the form, as the model read it with the rest; null when it did not. */
   form?: StyleAnswer | null;
   /** Whether the household skipped the model's reading, so that Review asks for no form either. */
@@ -75,8 +74,6 @@ export type ReadToCheck = {
   rows: readonly IngredientReview[];
   rowSteps: number[] | null;
   subRecipes: readonly string[];
-  /** The rows a model read otherwise than the rules did, by their place in `rows`. */
-  settled?: readonly number[];
   /** The household's definitions, to tell a new one by. */
   definitions?: readonly IngredientDefinitionRow[];
   /** Whether the read goes to Review, where no line is asked about one by one, rather than to Check. */
@@ -101,13 +98,12 @@ export async function checkFromRead({
   rows,
   rowSteps,
   subRecipes,
-  settled = [],
   definitions = [],
   unasked = false,
   tags = [],
   description = null,
   linkSubRecipeDefinition,
-}: ReadToCheck): Promise<Pick<ImportedCheck, "draft" | "pending" | "facts">> {
+}: ReadToCheck): Promise<Pick<ImportedCheck, "draft" | "pending" | "knownDefinitions">> {
   const own = imported.from === "mealie" || imported.from === "tandoor";
   const said = own
     ? { tags: imported.recipe.tags, facets: imported.recipe.facets }
@@ -120,7 +116,7 @@ export async function checkFromRead({
     if (definition !== null) linked.set(name.toLowerCase(), definition);
   }
   const mealie = imported.from === "mealie" ? (imported.recipe as MealieRecipe) : null;
-  const { draft, pending, rowIds } = importDraft({
+  const { draft, pending } = importDraft({
     scraped: { ...imported.recipe, ...said },
     sourceUrl: imported.url,
     rows,
@@ -131,12 +127,5 @@ export async function checkFromRead({
     rating: mealie?.rating ?? null,
     keepUnitWords: unasked,
   });
-  const matched = Object.fromEntries(
-    settled.flatMap((line) => {
-      const id = rowIds[line];
-      const definition = draft.parts.flatMap((part) => part.ingredients).find((row) => row.id === id)?.definition;
-      return id && definition ? [[id, definition.id]] : [];
-    })
-  );
-  return { draft, pending, facts: { knownDefinitions: new Set(definitions.map((definition) => definition.id)), matched } };
+  return { draft, pending, knownDefinitions: new Set(definitions.map((definition) => definition.id)) };
 }
