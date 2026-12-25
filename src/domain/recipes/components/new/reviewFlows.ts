@@ -4,6 +4,7 @@ import { type IngredientReview, importDraft, type PendingLines, type RecipeDraft
 import { type Description, type FileRecipe, type ImportedRecipe, type MealieRecipe, review } from "../../import";
 import { noFacets } from "../../recipe";
 import type { FoodRow, Tag, Unit } from "../../reference";
+import type { StyleAnswer } from "../style/styleSession";
 import type { ReadFacts } from "./decided";
 import type { DuplicateBy } from "./importSummary";
 
@@ -59,6 +60,10 @@ export type ImportedCheck = {
   duplicate: { name: string; slug: string; by: DuplicateBy } | null;
   /** What Review needs to tell what Garnish decided. */
   facts: ReadFacts;
+  /** The method in the form, as the model read it with the rest; null when it did not. */
+  form?: StyleAnswer | null;
+  /** Whether the household skipped the model's reading, so that Review asks for no form either. */
+  skipped?: boolean;
   /** Plain text pasted with no model to read it, for the household to sort on Check. */
   pastedText?: string;
   /** What the read was made from, as text, for a desktop's Check to show beside the editor; absent for a file. */

@@ -35,6 +35,8 @@ export type StyleSpaceProps = {
   skipLabel?: string;
   /** Told that the way past was taken, so the run can be stopped. */
   onSkip?: () => void;
+  /** Open on the recipe as written, with nothing run: the household has already said to skip it. */
+  idle?: boolean;
   /** What is shown above the versions once the run is over: what an import decided by itself. */
   above?: ReactNode;
   /** The edits and the choice made here before, and where to tell them, for a space that is left and come back to. */
@@ -57,11 +59,12 @@ export function StyleSpace({
   secondary,
   skipLabel,
   onSkip,
+  idle,
   above,
   resume,
   onChoices,
 }: StyleSpaceProps) {
-  const style = useStyleSpace({ recipe, run, onSkip, resume, onChoices });
+  const style = useStyleSpace({ recipe, run, idle, onSkip, resume, onChoices });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const { author, rewrite, lines, rewriteLines, running } = style;

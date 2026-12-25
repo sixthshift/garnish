@@ -13,9 +13,10 @@ test.use({ baseURL: MODEL_BASE_URL });
 const PROVE = "Leave the dough on the bench for 12 to 18 hours.";
 const BAKE = "Bake in a Dutch oven for 30 minutes. Be careful, the pot is very hot. Keeps for 3 days.";
 
-/** The form a good model fills for that loaf; read as the other questions' answers, no line misread and nothing lost. */
+/** The form a good model fills for that loaf; read as the other questions' answers, no line said otherwise and nothing lost. */
 const REPLY = {
-  lines: [],
+  ingredients: [],
+  measures: [],
   findings: [],
   equipment: ["a Dutch oven"],
   keeping: ["Keeps for 3 days."],
@@ -178,19 +179,25 @@ test("an import is saved in the house style, drawn as a form, and restored to th
   await expect(page.getByRole("region", { name: "Keeping" })).toHaveCount(0);
 });
 
-test("Skip and Cancel call off the questions nobody waits for, so a provider that answers one at a time is free for the next", async ({ page, open }) => {
+test("Skip and Back call off the questions nobody waits for, so a provider that answers one at a time is free for the next", async ({ page, open }) => {
   await setUpTheModel(page, open);
   await open("/recipes/new");
   await page.getByRole("textbox", { name: "Import from a web page" }).fill(`${web}/loaf?name=${encodeURIComponent(unique("Held loaf"))}`);
   await page.getByRole("button", { name: "Import", exact: true }).click();
-  // What the dish is gets no answer; Skip ends the wait and the question.
-  await expect.poll(() => held.asked).toEqual(["description"]);
+  // The recipe gets no answer; Skip ends the wait and the question, and Review opens on the author's words with nothing more asked.
+  await expect.poll(() => held.asked).toEqual(["interpret"]);
   await page.getByRole("button", { name: /^Skip/ }).click();
   await expect.poll(() => held.calledOff).toBe(1);
+  await expect(page.getByRole("button", { name: "Save as written" })).toBeEnabled();
+  await expect(page.getByText(PROVE)).toBeVisible();
 
-  // Nor does the form; Cancel ends that.
-  await expect.poll(() => held.asked).toEqual(["description", "restyle"]);
   await page.getByRole("button", { name: "Cancel" }).click();
   await page.getByRole("button", { name: "Discard" }).click();
+
+  // Back, while the next one is read, ends its question too.
+  await page.getByRole("textbox", { name: "Import from a web page" }).fill(`${web}/loaf?name=${encodeURIComponent(unique("Held loaf"))}`);
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await expect.poll(() => held.asked).toEqual(["interpret", "interpret"]);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect.poll(() => held.calledOff).toBe(2);
 });

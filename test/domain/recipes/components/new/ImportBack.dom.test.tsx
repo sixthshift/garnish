@@ -11,7 +11,7 @@ import { expect, test, vi } from "vitest";
 import { RecipeForm } from "../../../../../src/domain/recipes/components/editor/RecipeForm";
 import { ImportReview } from "../../../../../src/domain/recipes/components/new/ImportReview";
 import { RecipeSource } from "../../../../../src/domain/recipes/components/new/RecipeSource";
-import { draftFromInput } from "../../../../../src/domain/recipes/draft";
+import { draftFromInput, emptyDraft } from "../../../../../src/domain/recipes/draft";
 import type { ImportedRecipe } from "../../../../../src/domain/recipes/import";
 import { noFacets, recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
 import { memoryStorage as memory } from "../../../../helpers/storage";
@@ -98,7 +98,7 @@ test("Back from Review asks before it drops the import", async () => {
     <ImportReview
       draft={draft}
       picture={null}
-      read={{ facts: { knownFoods: new Set(), matched: {} }, note: null, duplicate: null }}
+      read={{ draft: emptyDraft(), facts: { knownFoods: new Set(), matched: {} }, note: null, duplicate: null }}
       filled={{ current: null }}
       onEdit={() => {}}
       onCancel={() => {}}

@@ -24,13 +24,27 @@ An assistant can find a page and ask for it to be imported. Garnish reads the pa
 
 Until December 2026 an import with a model had two stops, Check for the lines and Style for the method, and asked the model about parts twice. It first sorted the page's lines under their headings, held to an exact copy of every line. Then the form laid the parts out again. In imports of two real pages the sort changed nothing and took 12 and 21 seconds, so it went. On a carrot cake whose data has no headings, the form alone made one part with the icing as a step of its own, where the page's heading would have made a second part. That is the cost of dropping the sort: the form reads the recipe's lines and never the page's headings.
 
-Check went for a different reason. The household expected to review a finished recipe, not to confirm that a page had been read. Its real work was settling what each line says, so a model now does that, and what it decided is listed above the recipe where the household is already looking. It is shown every line beside the rules' reading and corrects the wrong ones, amounts included. An earlier version asked only for the food and kept the rules' amount, and that was worse than no answer: "1,500 g flour" had been safe as unread text, and became one flour. Measured on 25 December 2026 on three models of different sizes, the readings were:
+Check went for a different reason. The household expected to review a finished recipe, not to confirm that a page had been read. Its real work was settling what each line says, so a model now does that, and what it decided is listed above the recipe where the household is already looking. At first that was a question of its own: the model was shown every line beside the rules' reading and corrected the wrong ones, amounts included. An earlier version asked only for the food and kept the rules' amount, and that was worse than no answer: "1,500 g flour" had been safe as unread text, and became one flour. Measured on 25 December 2026 on three models of different sizes, the readings were:
 
 | Lines | Rules alone | Large, middle, small model |
 |---|---|---|
 | 60 of the household's foods, in the words around them a recipe uses | 36 | 60, 60, 60 |
 | 24 with a trap ("5 cloves", "onion or garlic powder") | 19 | 24, 24, 23 |
 | 32 with an awkward amount ("a cup and a half", "2 x 400g tins", "1,5 kg", French, Spanish) | 5 | 30, 30, 31 |
+
+## The whole recipe, twice
+
+The lines, the kind of dish and the method were three questions only because they were built at three times. The household asked why the first pass wasn't the whole recipe and the second a review of all of it, and there was no good reason. Now one question reads the whole recipe and a fresh one reviews the whole result. The method tells the model what a line alone doesn't, and the review can catch a misread ingredient, which nothing did before.
+
+On the same recipes with the same model, the two ways took as long, about fifty seconds. The one question sent the tablespoon of salt in "1/4 c. kosher salt plus 1 tbsp for the slaw" to the slaw, where the separate one had added the two together. The review caught "2 dessertspoons marmalade" read as 2, and sent back a teaspoon of sugar that had been dropped.
+
+Three choices inside it:
+
+- **Garnish converts before the review, and the reviewer is shown both figures.** After the review would be easier to compare, but some lines go wrong only once converted: "325F/170C" became two different Celsius figures. So the reviewer reads the line that will be cooked from, with the author's figure behind it.
+- **The reviewer doesn't make the correction.** What it finds goes back to be fixed in a new question, and the result is reviewed again. A reviewer that made its own changes would leave them unread.
+- **A correction isn't blamed for old faults.** A reviewer notices different things on a second look. Counting those against the correction alone once threw away a right fix, so a fault that was there before counts against both versions.
+
+The connector still asks the two small questions and fills the form afterwards. An assistant's call may give up after a minute, and the one question takes about that long.
 
 The rules' reading stands where the model says nothing, and is all there is for a household with no model, which still has Check.
 

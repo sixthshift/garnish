@@ -20,7 +20,7 @@ const rpc = vi.hoisted(() => ({
 vi.mock("../../../../../src/api/rpc/recipes", async (importOriginal) => ({ ...(await importOriginal<object>()), createRecipe: rpc.createRecipe }));
 
 type Stage = Partial<ImportReviewProps> & { draft: ImportReviewProps["draft"] };
-const read: ImportReviewProps["read"] = { facts: { knownFoods: new Set(), matched: {} }, note: null, duplicate: null };
+const read: ImportReviewProps["read"] = { draft: emptyDraft(), facts: { knownFoods: new Set(), matched: {} }, note: null, duplicate: null };
 
 async function renderStage(props: Stage) {
   const rootRoute = createRootRoute({
@@ -113,6 +113,30 @@ test("the house style is saved over the author's recipe with its actions, equipm
   expect(data.doc.parts[0].steps[0].text).toBe("Toast the peanuts.");
   expect(data).toMatchObject({ parts: [{ steps: [{ ...toast, text: "", summary: "" }] }], equipment: ["a wok"], keeping: ["Serves 4."] });
   expect(rpc.createRecipe).not.toHaveBeenCalled();
+});
+
+test("an import read whole opens finished, with nothing more asked, until its method is edited", async () => {
+  const toast = formedStep("Toast the peanuts", restyledAction("Toast the peanuts", { during: "stirring" }));
+  const answer = styleAnswer([{ name: "", rows: [], notes: [], steps: [toast] }]);
+  model.restyleDraft.mockClear();
+  model.restyleDraft.mockImplementation(async () => answer);
+  const whole = { ...read, draft: valid, form: answer };
+  const opened = await renderStage({ draft: valid, read: whole });
+  expect(await screen.findByRole("button", { name: "Save recipe" })).toBeInTheDocument();
+  expect(model.restyleDraft).not.toHaveBeenCalled();
+  opened.unmount();
+
+  const changed = { ...valid, parts: valid.parts.map((part) => ({ ...part, steps: part.steps.map((step) => ({ ...step, text: "Toast the cashews." })) })) };
+  await renderStage({ draft: changed, read: whole });
+  await waitFor(() => expect(model.restyleDraft).toHaveBeenCalledOnce());
+});
+
+test("an import whose reading was skipped opens on the author's words, and asks for nothing", async () => {
+  model.restyleDraft.mockClear();
+  await renderStage({ draft: valid, read: { ...read, draft: valid, skipped: true } });
+  expect(await screen.findByRole("button", { name: "Save as written" })).toBeEnabled();
+  expect(screen.getByText("Toast the peanuts.")).toBeInTheDocument();
+  expect(model.restyleDraft).not.toHaveBeenCalled();
 });
 
 test("back from the editor the form and the steps edited here are as they were, and it is filled again only when the method changed", async () => {

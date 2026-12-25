@@ -2,29 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { listFoods } from "../../../../api/rpc/foods";
-import { describeImport, importFromPage, importFromText, importFromUrl, type SettledImportLine, settleImport } from "../../../../api/rpc/import";
+import { importFromPage, importFromText, importFromUrl, interpretImport } from "../../../../api/rpc/import";
 import { messageFrom } from "../../../../lib/errors";
 import { emptyDraft, type IngredientReview } from "../../draft";
-import {
-  type AskedLine,
-  type Description,
-  type FileRecipe,
-  type ImportedRecipe,
-  looksLikeHtml,
-  postImportFile,
-  readWhole,
-  type ScrapedRecipe,
-  type SettledLine,
-} from "../../import";
+import { type FileRecipe, type ImportedRecipe, type InterpretedRows, looksLikeHtml, postImportFile, readWhole, type ScrapedRecipe } from "../../import";
 import type { FoodRow, Unit } from "../../reference";
+import type { StyleAnswer } from "../style/styleSession";
 import type { SentPage } from "./bookmarklet";
 import { type DuplicateBy, PASTE_NOTE, STUB_NOTE } from "./importSummary";
 import type { RecipeSourceProps } from "./RecipeSource";
 import { checkFromRead, reviewOfUpload } from "./reviewFlows";
 import { useSentPage } from "./useSentPage";
 
-/** What the reader waits on: a page got and read, the model's reading of a page with no recipe data, its questions of what the dish and its foods are, and, with no model, the ingredients matched to the household's foods. */
-export type ImportPhase = "get" | "read" | "describe" | "match";
+/** What the reader waits on: a page got and read, the model's reading of a page with no recipe data, its reading of the whole recipe, and, with no model, the ingredients matched to the household's foods. */
+export type ImportPhase = "get" | "read" | "interpret" | "match";
 
 /** What a read has found so far, shown while the rest of it runs: the recipe card fills in from its lines. */
 export type ImportPreview = {
@@ -37,6 +28,11 @@ export type ImportPreview = {
   ingredientLines: string[];
   stepLines: string[];
 };
+
+/** What the model makes of a whole recipe, as `interpretImport` answers it. */
+export type ImportReading = InterpretedRows<Unit, FoodRow> & { form: StyleAnswer };
+
+const SKIPPED = Symbol("skipped");
 
 /** A read in flight: what it was made from, where it has got to, what it has found, and when it began. */
 export type ImportProgress = {
@@ -79,7 +75,7 @@ type ReadExtras = {
 
 export function useRecipeSource(props: RecipeSourceProps) {
   const { units, tags, source, onChoose, onDraft, findDuplicate, findDuplicateByName, loadFoods, load, loadPage, loadFile, linkSubRecipeFood } = props;
-  const { aiAvailable = false, loadText, loadDescription, loadSettlement, initialUrl = null } = props;
+  const { aiAvailable = false, loadText, loadReading, initialUrl = null } = props;
   const [url, setUrl] = useState(initialUrl ?? "");
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -92,6 +88,8 @@ export function useRecipeSource(props: RecipeSourceProps) {
   const [skippable, setSkippable] = useState(false);
   // Skip's way into that step: resolving it ends the wait without the step's answer.
   const skipWait = useRef<(() => void) | null>(null);
+  // Whether Skip ended a step of this read: Review then leaves the method as the author wrote it.
+  const wasSkipped = useRef(false);
   // Which read is current: a read that is left (Back, a new address) must not land later.
   const readToken = useRef(0);
   // The current read's questions: aborted by whatever ends the wait for them, so the provider is free for the next.
@@ -117,37 +115,16 @@ export function useRecipeSource(props: RecipeSourceProps) {
 
   const fetchFoods = loadFoods ?? (() => listFoods({ data: {} }));
 
-  /** What the model says the recipe is, or null when it could not say: nothing is then set, and a note says so. */
-  const describe = (recipe: ScrapedRecipe): Promise<Description | null> =>
-    (loadDescription ? loadDescription(recipe) : describeImport({ data: { recipe }, signal: questions.current.signal })).catch(() => null);
+  /** The recipe as the model reads it whole, or null when it could not: the rules' reading then stands, and a note says so. */
+  const interpret = (recipe: ScrapedRecipe): Promise<ImportReading | null> =>
+    (loadReading ? loadReading(recipe) : interpretImport({ data: { recipe }, signal: questions.current.signal })).catch(() => null);
 
-  /**
-   * How the lines the rules read wrong should read, as the model says, or null
-   * when it could not say: the rows then stay as the rules read them, and a
-   * note says so. A line whose food or unit this page's lists lack (one added
-   * since it loaded) is left out.
-   */
-  const settle = async (lines: AskedLine[], foods: readonly FoodRow[]): Promise<SettledLine<Unit, FoodRow>[] | null> => {
-    try {
-      const settled: SettledImportLine[] = await (loadSettlement ? loadSettlement(lines) : settleImport({ data: { lines }, signal: questions.current.signal }));
-      const byId = new Map(foods.map((food) => [food.id, food]));
-      const unitById = new Map(units.map((unit) => [unit.id, unit]));
-      return settled.flatMap(({ food, unit, ...line }): SettledLine<Unit, FoodRow>[] => {
-        const measured = unit === null ? null : unitById.get(unit);
-        const row = food?.kind === "existing" ? byId.get(food.id) : null;
-        if (measured === undefined || row === undefined) return [];
-        return [{ ...line, unit: measured, food: food?.kind === "existing" ? { kind: "existing", row: row! } : food }];
-      });
-    } catch {
-      return null;
-    }
-  };
-
-  /** A model's step that Skip may end: its answer, or null when Skip ended it first. */
-  const skippableStep = async <T>(step: Promise<T>): Promise<T | null> => {
-    const skipped = new Promise<null>((resolve) => {
+  /** A model's step that Skip may end: its answer, or `SKIPPED` when Skip ended it first. */
+  const skippableStep = async <T>(step: Promise<T>): Promise<T | typeof SKIPPED> => {
+    const skipped = new Promise<typeof SKIPPED>((resolve) => {
       skipWait.current = () => {
-        resolve(null);
+        wasSkipped.current = true;
+        resolve(SKIPPED);
         questions.current.abort();
       };
     });
@@ -173,12 +150,14 @@ export function useRecipeSource(props: RecipeSourceProps) {
       vocabulary: { units, foods },
       read: (body) => reader(body, fetched.url).catch(() => null),
       // A read already left asks nothing more of the model.
-      describe: (recipe) => (current() ? describe(recipe) : Promise.resolve(null)),
-      settle: (lines) => (current() ? settle(lines, foods) : Promise.resolve(null)),
+      interpret: (recipe) => (current() ? interpret(recipe) : Promise.resolve(null)),
       onStep: (phase, found) => {
         if (current()) setProgress((now) => now && { ...now, phase, stub: now.stub || phase === "read", found: previewOf(found) });
       },
-      wait: (step) => (current() ? skippableStep(step) : Promise.resolve(null)),
+      wait: async (step) => {
+        const answer = current() ? await skippableStep(step) : null;
+        return answer === SKIPPED ? null : answer;
+      },
     });
     if (!current()) return;
     const found = read.imported;
@@ -207,6 +186,9 @@ export function useRecipeSource(props: RecipeSourceProps) {
       imageUrl: found.recipe.image,
       note: notes.length > 0 ? notes.join(" ") : null,
       duplicate: duplicate === null ? null : { ...duplicate, by: extras.by },
+      form: read.interpreted?.form ?? null,
+      // A page the household then typed in itself was never read, so its form is still to ask for.
+      skipped: wasSkipped.current && found.from !== "stub",
     });
   };
 
@@ -236,6 +218,7 @@ export function useRecipeSource(props: RecipeSourceProps) {
     questions.current = new AbortController();
     setBusy(true);
     setError(null);
+    wasSkipped.current = false;
     setProgress({ from, phase: "get", found: null, startedAt: Date.now() });
     try {
       await work(current);

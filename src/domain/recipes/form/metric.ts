@@ -1,6 +1,7 @@
 // The arithmetic of putting a measure in metric, and nothing else: which words are a measure, and of what, is said by whoever
-// calls it. A model marks its measures (`markedInMetric`), a row has its unit (`metricAmount`), and with no model the
+// calls it. A model lists its measures in fields (`withMeasures`), a row has its unit (`metricAmount`), and with no model the
 // import's rules find them in the text (`import/houseLines.ts`). Rounded as a cook would round.
+import { z } from "zod";
 
 /** A number as recipes write it: "3", "1.5", "1/2", "½", "1 1/2", "1-1/2", "1½". */
 export const NUMBER = String.raw`\d+(?:\.\d+)?(?:(?:\s+|-)\d+\/\d+|\s*[½⅓⅔¼¾⅛⅜⅝⅞])?|\d+\/\d+|[½⅓⅔¼¾⅛⅜⅝⅞]`;
@@ -95,103 +96,84 @@ export function metricAmount(quantity: number | null, quantityMax: number | null
   };
 }
 
-/** How a marked measure may spell its unit. */
-const SPELLINGS: [ImperialUnit, RegExp][] = [
-  ["fluid ounce", /^fl(?:uid|\.)?[\s-]*(?:oz|ounces?)$/],
-  ["ounce", /^(?:oz|ounces?)$/],
-  ["pound", /^(?:lbs?|pounds?)$/],
-  ["british pint", /^british pints?$/],
-  ["pint", /^(?:pts?|pints?)$/],
-  ["quart", /^(?:qts?|quarts?)$/],
-  ["gallon", /^(?:gals?|gallons?)$/],
-  ["inch", /^(?:in|inch|inches|["”″])$/],
-  ["fahrenheit", /^(?:°|º|degrees?)?\s*f(?:ahrenheit)?$/],
-];
-const unitCalled = (word: string) => SPELLINGS.find(([, spelling]) => spelling.test(word.trim().toLowerCase().replace(/\.$/, "")))?.[0] ?? null;
+/** What a measure in a step's words can be in. */
+export const MEASURE_UNITS = ["fahrenheit", "inch", "ounce", "pound", "pound and ounce", "fluid ounce", "pint", "british pint", "quart", "gallon"] as const;
 
-/** Every spelling of a unit, for finding one inside a mark; the longest first, so "fl oz" is not "oz". */
-const UNIT = String.raw`(?:fl(?:uid|\.)?[\s-]*(?:oz|ounces?)|oz|ounces?|lbs?|pounds?|(?:british )?pints?|pts?|qts?|quarts?|gals?|gallons?|inch(?:es)?|in|["”″]|(?:(?:°|º|degrees?)\s*)?f(?:ahrenheit)?)(?![\p{L}])\.?`;
-/** A figure with its unit, which only the last of several has to say: "9-inch x 13-inch", "8- or 9-inch". */
-const FIGURE = String.raw`(${NUMBER})[\s-]*?(${UNIT})?`;
-const LAST = String.raw`(${NUMBER})[\s-]*(${UNIT})`;
-/** What may stand round a measure inside its mark, and is kept: "about 2 inches", "1 inch thick". */
-const mark = (measure: string) => new RegExp(String.raw`^(\p{L}[\p{L} ]*\s)?${measure}(\s\p{L}[\p{L} ]*)?$`, "iu");
-const A_NUMBER = /^\d+(?:\.\d+)?$/;
-const CHANGE = /^(?:change of (.+)|(.+) change)$/i;
-const TWO_UNITS = mark(String.raw`(${NUMBER})[\s-]*(?:lbs?|pounds?)\.?,?\s*(?:and\s+)?(${NUMBER})[\s-]*(?:oz|ounces?)\.?`);
-const SIDES = mark(String.raw`${FIGURE}[\s-]*(?:x|×|by)[\s-]*(?:${FIGURE}[\s-]*(?:x|×|by)[\s-]*)?${LAST}`);
-const RANGE = mark(String.raw`${FIGURE}[\s-]*(-|–|\bto\b|\bor\b)\s*${LAST}`);
-const ONE = mark(LAST);
-
-/** One marked measure in metric, or null when it is not a measure this can read. */
-function markInMetric(written: string): string | null {
-  // "1⁄2" and "1,000" are numbers too, and ℉ is one sign for two.
-  const text = written
-    .replace(/⁄/g, "/")
-    .replace(/(\d),(?=\d{3}\b)/g, "$1")
-    .replace(/℉/g, "°F");
-  const change = CHANGE.exec(text);
-  if (change) {
-    const by = /^(.+?)(?:\s*(?:-|–|to|or)\s*([\d.]+))?\s*(?:°|º|degrees?)?\s*f(?:ahrenheit)?$/i.exec(change[1] ?? change[2]!);
-    const [low, high] = [by?.[1], by?.[2]].map((side) =>
-      side !== undefined && A_NUMBER.test(side.replace(/\s*(?:°|º|degrees?)?\s*f?$/i, "")) ? Number.parseFloat(side) : null
-    );
-    if (low == null || (by![2] !== undefined && high == null)) return null;
-    return high == null ? degreesApart(low) : `${degreesApart(low).replace("°C", "")}–${degreesApart(high)}`;
-  }
-  const kept = (measure: string, before = "", after = "") => `${before}${measure}${after}`;
-  const two = TWO_UNITS.exec(text);
-  if (two) return kept(poundsAndOunces(numberOf(two[2]!), numberOf(two[3]!)), two[1], two[4]);
-  const sides = SIDES.exec(text);
-  if (sides) {
-    const [, before, first, , second, , last, unit, after] = sides;
-    if (unitCalled(unit!) !== "inch") return null;
-    return kept(sidesInMetric([first, second, last].filter((side) => side !== undefined).map(numberOf)), before, after);
-  }
-  // Before a range, since "1-1/2 lb" is one number.
-  const one = ONE.exec(text);
-  const unit = one && unitCalled(one[3]!);
-  if (one && unit) return kept(IN_METRIC[unit](numberOf(one[2]!)), one[1], one[4]);
-  const range = RANGE.exec(text);
-  if (!range) return null;
-  const [, before, low, lowUnit, joint, high, highUnit, after] = range;
-  const [ends, shared] = [[numberOf(low!), numberOf(high!)] as const, unitCalled(highUnit!)];
-  if (!shared || (lowUnit !== undefined && unitCalled(lowUnit) !== shared) || ends[0] >= ends[1]) return null;
-  return kept(bothInMetric(shared, ...ends, joint!.toLowerCase() === "or"), before, after);
-}
-
-const METRIC_FIGURE = String.raw`\d+(?:\.\d+)?\s*(?:°\s*)?(?:C|cm|mm|kg|g|ml|l)\b`;
-/** A mark with the author's own metric figure beside it, "{325°F}/170°C" or "170°C ({325°F})". */
-const BEFORE_ITS_TWIN = new RegExp(String.raw`\{([^{}]*)\}(?:\s*/\s*(${METRIC_FIGURE})|\s*\((${METRIC_FIGURE})\))`, "gi");
-const AFTER_ITS_TWIN = new RegExp(String.raw`(${METRIC_FIGURE})(?:\s*/\s*\{([^{}]*)\}|\s*\(\{([^{}]*)\}\))`, "gi");
-
-/** Whether two metric figures are one amount, rounded by two people: 10°C apart, or a fifth. */
-function near(a: string, b: string): boolean {
-  const [one, other] = [a, b].map((figure) => ({ value: Number.parseFloat(figure), unit: figure.replace(/[\d.\s°]/g, "").toLowerCase() }));
-  if (one!.unit !== other!.unit) return false;
-  return one!.unit === "c" ? Math.abs(one!.value - other!.value) <= 10 : Math.abs(one!.value / other!.value - 1) <= 0.2;
-}
-
-/** `text` without each mark that says again what the author gave in metric beside it: their figure is the one to keep. Pure. */
-function withoutTwins(text: string): string {
-  const twin = (written: string, metric: string) => near(markInMetric(written.trim()) ?? "", metric);
-  return text
-    .replace(BEFORE_ITS_TWIN, (match, written: string, a?: string, b?: string) => (twin(written, (a ?? b)!) ? (a ?? b)! : match))
-    .replace(AFTER_ITS_TWIN, (match, metric: string, a?: string, b?: string) => (twin((a ?? b)!, metric) ? metric : match));
-}
+/** What a measure's amounts are to each other: one figure, the ends of a range, a choice of two, the sides of a tin, or a rise or fall. */
+export const MEASURE_KINDS = ["exact", "range", "choice", "size", "change"] as const;
 
 /**
- * `text` with every measure marked in braces put in metric: "Heat the oven to
- * {350°F}" is "Heat the oven to 177°C". The one who wrote it marked what is a
- * measure and in what unit, so nothing is guessed: what is not marked is left,
- * and a mark that cannot be read loses its braces and stays as it was written.
- * "An {8 inch} tin" is "a 20.5 cm tin": the article is the new number's. Pure.
+ * One measure of a step's words, as the model captured it: the author's
+ * figures, untouched, in fields. The words say where it goes by its `id`
+ * ("Heat the oven to {1}"), so nothing reads a measure out of prose.
  */
-export function markedInMetric(text: string): string {
-  return withoutTwins(text).replace(/(?:\b(an?)(\s+))?\{([^{}]*)\}/gi, (_, article: string | undefined, gap: string | undefined, written: string) => {
-    const metric = markInMetric(written.trim());
-    if (article === undefined) return metric ?? written;
-    if (metric === null || !/^\d/.test(metric)) return `${article}${gap}${metric ?? written}`;
-    return `${article[0]}${/^(?:8|1[18](?!\d))/.test(metric) ? "n" : ""}${gap}${metric}`;
+export const measureSchema = z.object({
+  id: z.number().int(),
+  kind: z.enum(MEASURE_KINDS),
+  amounts: z.array(z.number()).min(1).max(3),
+  unit: z.enum(MEASURE_UNITS),
+});
+export type Measure = z.infer<typeof measureSchema>;
+
+const two = (amounts: readonly number[]) => amounts.length === 2;
+
+/** The measure in metric, as text; null when its fields do not make one, such as a tin's sides in pounds. Pure. */
+function inMetric({ kind, amounts, unit }: Measure): string | null {
+  const [first, second] = amounts as [number, number?];
+  if (unit === "pound and ounce") return kind === "exact" && two(amounts) ? poundsAndOunces(first, second!) : null;
+  if (kind === "size") return unit === "inch" && amounts.length > 1 ? sidesInMetric(amounts) : null;
+  if (amounts.length > 2) return null;
+  if (kind === "change") {
+    if (unit !== "fahrenheit") return null;
+    return second === undefined ? degreesApart(first) : `${degreesApart(first).replace("°C", "")}–${degreesApart(second)}`;
+  }
+  if (second === undefined) return IN_METRIC[unit](first);
+  if (kind === "exact" || (kind === "range" && first >= second)) return null;
+  return bothInMetric(unit, first, second, kind === "choice");
+}
+
+const SHORT: Record<(typeof MEASURE_UNITS)[number], string> = {
+  fahrenheit: "°F",
+  inch: " inch",
+  ounce: " oz",
+  pound: " lb",
+  "pound and ounce": "",
+  "fluid ounce": " fl oz",
+  pint: " pint",
+  "british pint": " british pint",
+  quart: " quart",
+  gallon: " gallon",
+};
+
+/** The measure as the author gave it, for a reader comparing the two: "350°F", "9 x 13 inch". Pure. */
+export function asGiven({ kind, amounts, unit }: Measure): string {
+  const figures = amounts.map((amount) => String(Math.round(amount * 1000) / 1000));
+  if (unit === "pound and ounce") return figures.map((figure, i) => `${figure} ${i === 0 ? "lb" : "oz"}`).join(" ");
+  const joint = { exact: " ", range: "–", choice: " or ", size: " x ", change: "–" }[kind];
+  return `${kind === "change" ? "a change of " : ""}${figures.join(joint)}${SHORT[unit]}`;
+}
+
+/** A place in the words for a measure, with the article before it. */
+const PLACE = /(?:\b(an?)(\s+))?\{(\d+)\}/gi;
+
+/**
+ * `text` with each measure it names by number put in metric: "Heat the oven to
+ * {1}" is "Heat the oven to 177°C". One whose fields make no measure is as it
+ * was given, and a number the list lacks is left in its braces, to be found.
+ * "An {2} tin" is "a 20.5 cm tin": the article is the new number's. `after`
+ * is what to put behind each one, and `as` how each is said. Pure.
+ */
+export function withMeasures(
+  text: string,
+  measures: readonly Measure[],
+  after: (measure: Measure) => string = () => "",
+  as: (measure: Measure) => string | null = inMetric
+): string {
+  return text.replace(PLACE, (place, article: string | undefined, gap: string | undefined, id: string) => {
+    const measure = measures.find((one) => one.id === Number(id));
+    if (measure === undefined) return place;
+    const metric = as(measure) ?? asGiven(measure);
+    const said = `${metric}${after(measure)}`;
+    return article === undefined ? said : `${article[0]}${/^(?:8|1[18](?!\d))/.test(metric) ? "n" : ""}${gap}${said}`;
   });
 }

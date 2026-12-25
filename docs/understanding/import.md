@@ -1,6 +1,6 @@
 # Importing a recipe
 
-Garnish reads a recipe page with fixed rules. Most recipe sites carry a hidden, machine-readable copy of the recipe for search engines, and that copy is what Garnish takes. A model, when one is set up, does the rest from the page's own words: it says what kind of dish this is, puts right the ingredient lines the rules misread, and puts the recipe in the house style, which is in metric. Without a model, fixed rules convert imperial amounts. Each answer is checked, and then a person reviews the finished recipe once.
+Garnish reads a recipe page with fixed rules. Most recipe sites carry a hidden, machine-readable copy of the recipe for search engines, and that copy is what Garnish takes. A model, when one is set up, does the rest in two passes. The first reads the author's whole recipe and gives the whole of it back in the household's format: its ingredients, its method and what kind of dish it is. Garnish converts the measures to metric. The second pass is a fresh question that compares the result with the author's words and sends back what is wrong. Then a person reviews the finished recipe once. Without a model, fixed rules read the lines and convert imperial amounts.
 
 On the import screen nothing is saved until someone presses **Save**. An assistant importing through the MCP connector has nobody to review it, so its import is saved as soon as it passes Garnish's checks.
 
@@ -25,11 +25,14 @@ fetch the page ──(refused, or no recipe found)──▶ open it in a headles
       ▼                                                   ▼
 read the hidden recipe data with rules  ◀─────────────────┘
       │
-      ├──▶ model: what kind of dish is it?        ──▶ keep only values on the lists
-      ├──▶ model: how does each misread line read?   ──▶ keep only the household's foods and units, or the line's own words
-      │
       ▼
-model: put the method in the form, marking each imperial measure ──▶ code: put those in metric ──▶ model, reading it back: anything lost, changed or added?
+model: the whole recipe in the household's format, its measures as the author gave them  ◀──┐
+      │                                                                                     │ what was wrong,
+      ▼                                                                                     │ up to three times
+code: keep only the household's foods, units and labels; put the measures in metric        │
+      │                                                                                     │
+      ▼                                                                                     │
+model, asked afresh: does this say what the author's recipe says?  ──(no)───────────────────┘
       │
       ▼
 Review (the finished recipe beside the author's) ──▶ Save
@@ -55,7 +58,7 @@ For char siu, everything lands in the recipe's main body, the unnamed part. A pa
 
 ### Ounces, inches and °F
 
-With a model, nothing rewrites the page before the model reads it. `2 lb pork shoulder` and *Roast at 400°F* reach it as the author wrote them, and the second reading compares the form with those same words. The work is then divided. The model says what each measure is, because that takes understanding: "bake at 425 degrees" on an American page is Fahrenheit, "9x13" is a tin's two sides, and "drop the temperature by 25 degrees" is a change and not a temperature. Garnish does the sums, because a model can get them wrong. So the house style's version reads `910 g pork shoulder` and *204°C*, and **As written** still reads `2 lb` and *400°F*.
+With a model, nothing rewrites the page before the model reads it. `2 lb pork shoulder` and *Roast at 400°F* reach it as the author wrote them, and the second reading compares the form with those same words. The work is then divided. The model says what each measure is, because that takes understanding: "bake at 425 degrees" on an American page is Fahrenheit, "9x13" is a tin's two sides, and "drop the temperature by 25 degrees" is a change and not a temperature. It writes each one down in fields, the author's figure and its unit, and the sentence says only where it goes. Garnish does the sums, because a model can get them wrong. So the house style's version reads `910 g pork shoulder` and *204°C*, and **As written** still reads `2 lb` and *400°F*.
 
 The author's version is the one with ounces in it, wherever it is shown: on Review, in a recipe saved as written, and after a [Restore](restyle.md). Only a pint, a quart, a gallon or a fluid ounce of an ingredient is in millilitres from the start, unless the household has that unit, because a line needs a unit to be scaled and shopped for. The page's line is kept with it.
 
@@ -69,7 +72,7 @@ Many WordPress recipe sites use one plugin, WP Recipe Maker, whose markup does s
 
 ### Who decides the parts
 
-The page's reading keeps the parts the page gave, and a page that gave none is one part. The model decides the final parts when it fills the form, because that is when it reads the whole method and can see what is made on its own. For char siu it puts the hoisin, maltose and soy under *Marinade*. Garnish used to ask a model to sort the lines into parts before that, and the form then laid them out again ([why it stopped](../design/import.md#one-model-stage-one-review)).
+The page's reading keeps the parts the page gave, and a page that gave none is one part. The model decides the final parts, because it reads the whole method and can see what is made on its own. For char siu it puts the hoisin, maltose and soy under *Marinade*. Garnish used to ask a model to sort the lines into parts before that, and the form then laid them out again ([why it stopped](../design/import.md#one-model-stage-one-review)).
 
 A recipe saved as its author wrote it keeps the page's own parts.
 
@@ -77,13 +80,13 @@ A recipe saved as its author wrote it keeps the page's own parts.
 
 A recipe's facets (course, meal, cuisine, diet, main ingredient, method, season) and its tags drive the library's filters and the planner. A page's own labels are a poor guide to them. A site may label every recipe "Western", and its keywords are written for search engines. So an import never takes facets or tags from a page's words.
 
-With a model, Garnish asks what the dish is. It sends the whole recipe and the household's tag names, with the site's labels as a hint only, and asks for each layer from its fixed list and for any of the household's tags the recipe's own words support, quoting those words. A value not on its layer's list is dropped. A tag the household doesn't have is dropped, and so is one whose quote isn't in the recipe. Week (weeknight or weekend) is never asked, because only the household knows how it cooks a dish. For char siu the model might answer course *main*, cuisine *chinese*, main ingredient *pork* and method *oven*. Review shows them above the recipe, so a wrong one is seen before it is saved.
+With a model, the first pass also says what the dish is. It has the household's tag names and, as a hint only, the site's labels, and it answers each layer from its fixed list, with any of the household's tags the recipe's own words support, quoting those words. A value not on its layer's list is dropped. A tag the household doesn't have is dropped, and so is one whose quote isn't in the recipe. Week (weeknight or weekend) is never asked, because only the household knows how it cooks a dish. For char siu the model might answer course *main*, cuisine *chinese*, main ingredient *pork* and method *oven*. Review shows them above the recipe, so a wrong one is seen before it is saved.
 
-If the model can't answer, every layer stays empty and Review says *Couldn't work out its course, cuisine and tags. Set them yourself.* With no model, every layer and tag starts empty. An import never creates or offers a tag.
+The second pass doesn't check these labels, so look them over. With no model, every layer and tag starts empty. An import never creates or offers a tag.
 
 ### How each line reads
 
-The rules read every line first, into an amount, a unit, a food and a note. They match words, so they misread a good many. The model is then shown each line with the rules' reading beside it, and the names of the household's units and foods, and answers only for the lines that were read wrong. For those it gives the whole reading.
+The rules read every line into an amount, a unit, a food and a note. They match words, so they misread a good many. The model reads every line too, with the names of the household's units and foods, and with the method in front of it. Where the two differ, the model's reading is taken.
 
 | The page says | The rules read | The model puts it right |
 |---|---|---|
@@ -95,20 +98,20 @@ The rules read every line first, into an amount, a unit, a food and a note. They
 
 Every answer is held to something Garnish can check. The model copies out the line it means, and an answer whose copy doesn't match is dropped, so a slip in counting can't put a food on the next line. A food or a unit must be on the household's list. A new food must be one to four words of the line, and not a unit or a joining word: "2 tbsp rock sugar" can make *rock sugar* and can't make *caster sugar*. Where the rules had the amount right, the note is every word the food's name didn't use. Where they didn't, the model writes the note, and only in the line's own words. The line as the page had it is always kept beside the reading.
 
-That can't tell whether a reading is *right*, so Review lists every line the model read differently, as it was and as it now reads. If the model can't answer, the rules' readings stay and Review says so. With no model they are the only ones.
+That can't tell whether a reading is *right*. The second pass looks at that: it sees the author's own line beside the reading, so a spoon that was dropped or an amount ten times too big is sent back. Review also lists every line the model read differently, as it was and as it now reads. With no model the rules' readings are the only ones.
 
-While the model works on this and on the kind of dish, the screen offers **Skip, and set these yourself**. Whatever had been answered by then is kept. The question still out is called off.
+While the model works, which takes a minute or so, the screen offers **Skip, and keep the author’s words**. The question is then called off, and Review opens on the rules' reading with the method as written. If the model can't answer, Review says *Couldn't read this with the model. Look over its amounts and foods, and set its course, cuisine and tags yourself.* It then tries the method alone, which is a smaller question.
 
 ### Review
 
-With a model, the import has one stop before saving. The method is put in the house style as Review opens, which takes most of the wait ([House style and restyle](restyle.md)). Then the screen shows two things.
+With a model, the import has one stop before saving, and it opens finished. The screen shows two things.
 
 - **What Garnish decided by itself**, above the recipe: what kind of dish it is, the foods it will add to the household's list, the lines a model read differently, and the lines that name no food. A recipe already here from the same address is linked.
 - **The finished recipe beside the author's**, with anything the second reading found marked. A step can be edited in place, and either version can be the one saved.
 
-**Save recipe** keeps the finished one. **Edit details** opens the recipe editor on the import, to change its name, picture, tags, ingredients or the author's steps. **Done** there comes back to Review. The form is filled again only if the ingredients or the steps changed, since it is made from them, and steps edited on Review then start over. **Back** in the editor drops what was changed there.
+**Save recipe** keeps the finished one. **Edit details** opens the recipe editor on the import, to change its name, picture, tags, ingredients or the author's steps. **Done** there comes back to Review. If the ingredients or the steps changed there, the method alone is put in the house style again over them ([House style and restyle](restyle.md)), and steps edited on Review start over. **Back** in the editor drops what was changed there.
 
-**Skip, keep the author's words** ends the wait for the form and shows the recipe as written, to be saved like that.
+**Skip, keep the author's words** ends that wait and shows the recipe as written, to be saved like that.
 
 A word the household has no unit for doesn't stop the line: "2 large eggs" is two eggs, with *large* in the note.
 
@@ -139,7 +142,7 @@ Every way in ends on the same Review, or the same Check with no model, except tw
 
 ### Paste the recipe
 
-If the pasted text is a page's HTML (someone used view-source on a site that blocks the fetch), it is read exactly as a fetched page is: the same rules, the page's own groups and the same questions to the model. Markup the rules can make nothing of is read by the model. Plain prose can only be read by a model: it is asked to copy lines verbatim, to write the list a cookbook would where the text only names things as it goes ("a third of a cup of flour" becomes "1/3 cup flour"), and never to invent a line, a time or a quantity, but there is nothing to check its answer against. Review, where every line is in front of the household, is the safeguard. With no model, prose isn't sent anywhere. Check opens on an empty recipe with the pasted text in the ingredient box.
+If the pasted text is a page's HTML (someone used view-source on a site that blocks the fetch), it is read exactly as a fetched page is: the same rules, the page's own groups and the same two passes. Markup the rules can make nothing of is read by the model. Plain prose can only be read by a model: it is asked to copy lines verbatim, to write the list a cookbook would where the text only names things as it goes ("a third of a cup of flour" becomes "1/3 cup flour"), and never to invent a line, a time or a quantity, but there is nothing to check its answer against. Review, where every line is in front of the household, is the safeguard. With no model, prose isn't sent anywhere. Check opens on an empty recipe with the pasted text in the ingredient box.
 
 ### A file from Mealie or Tandoor
 
@@ -147,7 +150,7 @@ If the pasted text is a page's HTML (someone used view-source on a site that blo
 
 ### An assistant, through the MCP connector
 
-`import_recipe` runs the screen's sequence up to the form: the fetch, the browser, the rules, the page's own groups, and the model's two questions. Layers the assistant sends with the address replace the model's. Then, with nobody to review it, it saves. No unit is ever made, and beyond the foods the model named, a food is made only for a line that reads plainly ([how that is decided](ingredients.md#what-if-a-word-isnt-a-unit-or-a-food)). Anything else is kept as its own text. A page imported before, from the same address, is not saved again. The lines Garnish couldn't tie to a food go back to the assistant to settle, and Garnish then puts the method in the house style in the background. That is saved without anyone looking, if the second reading finds nothing lost, changed or added. A page with only a stub isn't saved without a model. With a model, the model reads the page's text and that reading is saved, with nothing to check it against. [The MCP connector](mcp.md) covers the connector.
+`import_recipe` gets the page as the screen does, with the fetch, the browser, the rules and the page's own groups. It doesn't ask for the whole recipe in one pass, because an assistant's call can't wait a minute for the answer. It asks two smaller questions instead, which take seconds: which lines the rules misread, and what the dish is. Layers the assistant sends with the address replace the model's. Then, with nobody to review it, it saves. No unit is ever made, and beyond the foods the model named, a food is made only for a line that reads plainly ([how that is decided](ingredients.md#what-if-a-word-isnt-a-unit-or-a-food)). Anything else is kept as its own text. A page imported before, from the same address, is not saved again. The lines Garnish couldn't tie to a food go back to the assistant to settle, and Garnish then puts the method in the house style in the background. That is saved without anyone looking, if the second reading finds nothing lost, changed or added. A page with only a stub isn't saved without a model. With a model, the model reads the page's text and that reading is saved, with nothing to check it against. [The MCP connector](mcp.md) covers the connector.
 
 ## Can an import reach the household's own network?
 

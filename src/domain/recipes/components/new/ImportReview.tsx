@@ -27,7 +27,7 @@ export type ImportReviewProps = {
   draft: RecipeDraft;
   picture: RecipePicture;
   /** What was true of the read, and what it has to say. */
-  read: Pick<ImportedCheck, "facts" | "note" | "duplicate">;
+  read: Pick<ImportedCheck, "facts" | "note" | "duplicate" | "draft" | "form" | "skipped">;
   /** Where the filled form is kept across a visit to the editor. */
   filled: RefObject<FilledForm | null>;
   /** To the editor, on the draft. */
@@ -43,8 +43,9 @@ export type ImportReviewProps = {
 
 /**
  * An import's one review, with a model: what Garnish decided, and the finished
- * recipe beside the author's, before anything is stored. The method is put in
- * the form on arrival. Save creates the recipe: in the form, with the author's words kept for Restore, or as
+ * recipe beside the author's, before anything is stored. The import read it
+ * whole, method and all, so it opens finished; only an import edited since has
+ * its method put in the form again, over the lines as edited. Save creates the recipe: in the form, with the author's words kept for Restore, or as
  * the author wrote it when nothing was taken.
  */
 export function ImportReview({ draft, picture, read, filled, onEdit, onCancel }: ImportReviewProps) {
@@ -95,7 +96,9 @@ export function ImportReview({ draft, picture, read, filled, onEdit, onCancel }:
     // One being filled for lines since edited is no use to anybody, and may hold the provider up.
     filled.current?.run.abort();
     const run = new AbortController();
-    const form: FilledForm = { from, answer: restyleDraft({ data: { doc }, signal: run.signal }), run };
+    // The import was read with its method in the form; only lines or steps edited since need it filled again.
+    const whole = draft === read.draft ? read.form : null;
+    const form: FilledForm = { from, answer: whole ? Promise.resolve(whole) : restyleDraft({ data: { doc }, signal: run.signal }), run };
     filled.current = form;
     // A failed one is not: Try again asks again.
     form.answer.catch(() => {
@@ -121,6 +124,7 @@ export function ImportReview({ draft, picture, read, filled, onEdit, onCancel }:
       <StyleSpace
         recipe={doc}
         run={fill}
+        idle={read.skipped}
         resume={filled.current?.from === from ? filled.current.choices : undefined}
         onChoices={(choices) => {
           if (filled.current?.from === from) filled.current.choices = choices;

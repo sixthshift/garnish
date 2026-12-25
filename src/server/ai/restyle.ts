@@ -23,7 +23,16 @@ import { required } from "../core/errors";
 import { notFoundMiddleware } from "../core/fn";
 import { checkRecipeImages, recipeImageRefs, releaseImages } from "../core/imageRefs";
 import { type AiClient, AiError, askModel, whileWanted } from "./client";
-import { FORM_CHECK_JSON_SCHEMA, FORM_CHECK_TIMEOUT_MS, formCheckPrompt, parseFormCheck } from "./formCheck";
+import {
+  FORM_CHECK_JSON_SCHEMA,
+  FORM_CHECK_TIMEOUT_MS,
+  formCheckPrompt,
+  givenBehind,
+  parseFormCheck,
+  type ReadableRecipe,
+  unplacedMeasures,
+  withGivenFigures,
+} from "./formCheck";
 // This and the diagnostics import above are referenced only inside handlers,
 // so Start drops both from the client build: the provider reads the model choices from the database,
 // and it and diagnostics bring bun:sqlite, which throws in a browser.
@@ -66,7 +75,7 @@ function checkedParts(parts: readonly StylablePart[]): OriginalPart[] {
 export type StylableRecipe = { parts: readonly StylablePart[] } & Partial<RestyledLists>;
 
 /** What a form is held to: the author's recipe as the check reads it, and the equipment and keeping lines it already has. */
-type HeldTo = { parts: OriginalPart[]; lines: string[] };
+export type HeldTo = { parts: OriginalPart[]; lines: string[] };
 
 /**
  * What a form of `recipe` is held to: the author's parts where there are
@@ -157,43 +166,56 @@ export function checkWeight({ findings, unread }: RestyleCheck): number {
   return serious * 100 + (findings.length - serious);
 }
 
+/** An ingredient line with its note after it. */
+const noted = (line: string, note: string) => (note.trim() === "" ? line : `${line}, ${note}`);
+
+/** What a form is read against: the author's version as the reader is shown it, and as code looks its numbers up in. */
+export type ReadAgainst = {
+  author: ReadableRecipe;
+  heldTo: HeldTo;
+  /** The recipe's ingredient lines as the form has them, by row. */
+  lines: readonly string[];
+  /** The same lines as the reader is shown them, where that is not the same. */
+  shown?: readonly string[];
+};
+
+/** An ingredient row's line as a restyle saves it, in metric, without its note. Pure. */
+export const lineInMetric = (row: StylablePart["ingredients"][number]) =>
+  formatIngredient({ ...inHouseUnits(row), food: row.food, originalText: row.originalText, note: "" }).trim() || row.originalText;
+
 /**
  * The verdict on a form: a second question to the model, which did not see the
- * form being written, over the author's recipe and the form as it prints. Code
+ * form being written, over the author's recipe and the form as it prints. Each
+ * converted measure is shown with the author's figure behind it, so that the
+ * reader compares like with like and still sees what will be cooked from. Code
  * adds what is wrong with the form's shape, and hands the reader the numbers it
  * could not find. A reader that cannot answer leaves the form unread, which is
  * not a pass: the numbers are then shown as they are, for a person to look at.
  */
-async function checkForm(recipe: StylableRecipe, heldTo: HeldTo, form: RestyledRecipe, ask: (prompt: string) => Promise<string>): Promise<RestyleCheck> {
-  const shape = structuralFindings(heldTo.parts, form.parts);
-  // The form's lines are as a restyle saves them, in metric; the author's stay in what the author gave.
-  const lines = recipe.parts.flatMap((part) =>
-    part.ingredients.map(
-      (row) => formatIngredient({ ...inHouseUnits(row), food: row.food, originalText: row.originalText, note: "" }).trim() || row.originalText
-    )
-  );
+export async function checkForm(
+  { author, heldTo, lines, shown = lines }: ReadAgainst,
+  form: RestyledRecipe,
+  /** The same form with the author's figure behind each converted one. */
+  annotated: RestyledRecipe,
+  ask: (prompt: string) => Promise<string>
+): Promise<RestyleCheck> {
+  const shape = [...structuralFindings(heldTo.parts, form.parts), ...unplacedMeasures(form)];
   const unfound = unfoundNumbers(heldTo.parts, form, heldTo.lines, lines);
-  const noted = (line: string, note: string) => (note.trim() === "" ? line : `${line}, ${note}`);
-  const words = ({ title = "", text, summary = "" }: { title?: string; text: string; summary?: string }) => ({ title, text, summary });
-  const author = {
-    parts: heldTo.parts.map((part) => ({
-      name: part.name,
-      ingredients: part.ingredients.map((row) => noted(row.line ?? "", row.note ?? "")),
-      steps: part.steps.map(words),
-    })),
-    lists: heldTo.lines,
-  };
   const printed = {
-    parts: form.parts.map((part) => ({
+    parts: annotated.parts.map((part) => ({
       name: part.name,
-      ingredients: part.rows.map((row, i) => noted(lines[row] ?? "", part.notes[i] ?? "")),
+      ingredients: part.rows.map((row, i) => noted(shown[row] ?? "", part.notes[i] ?? "")),
       // As the page draws them, each note under its own line: gathered at the step's end, as `summary` has them, a tip reads as too late.
-      steps: part.steps.map((step) => (step.actions?.length ? { title: step.title, text: printedLines(step.actions).join("\n"), summary: "" } : words(step))),
+      steps: part.steps.map((step) =>
+        step.actions?.length
+          ? { title: step.title, text: printedLines(step.actions).join("\n"), summary: "" }
+          : { title: step.title, text: step.text, summary: step.summary }
+      ),
     })),
-    lists: [...form.equipment, ...form.keeping],
+    lists: [...annotated.equipment, ...annotated.keeping],
   };
   try {
-    const findings = [...shape, ...parseFormCheck(await ask(formCheckPrompt(author, printed, unfound)))];
+    const findings = [...shape, ...parseFormCheck(await ask(formCheckPrompt(author, withGivenFigures(printed), unfound)))];
     return { ok: !findings.some(isSerious), findings, unread: null };
   } catch (cause) {
     if (!(cause instanceof AiError)) throw cause;
@@ -204,12 +226,79 @@ async function checkForm(recipe: StylableRecipe, heldTo: HeldTo, form: RestyledR
   }
 }
 
+/** The author's version of a recipe whose lines are already read, as the reader is shown it. Pure. */
+function readableAuthor(heldTo: HeldTo): ReadableRecipe {
+  return {
+    parts: heldTo.parts.map((part) => ({
+      name: part.name,
+      ingredients: part.ingredients.map((row) => noted(row.line ?? "", row.note ?? "")),
+      steps: part.steps.map(({ title = "", text, summary = "" }) => ({ title, text, summary })),
+    })),
+    lists: heldTo.lines,
+  };
+}
+
+/**
+ * What a reading of a correction found that `before` says as well: words the
+ * reader quotes from the form, and passed over the first time. A correction is
+ * not the worse for them. What it quotes from the author cannot be looked for
+ * so, and counts against the correction alone. Pure.
+ */
+export function overlooked(before: RestyledRecipe, findings: readonly FormFinding[]): FormFinding[] {
+  const plain = (text: string) =>
+    text
+      .replace(/ \(author's [^)]*\)/g, "")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const said = [
+    ...before.parts.flatMap((part) => [...part.notes, ...part.steps.flatMap(({ title, text, summary }) => [title, text, summary])]),
+    ...before.equipment,
+    ...before.keeping,
+  ].map((text) => ` ${plain(text)} `);
+  return findings.filter(({ kind, quote }) => {
+    const words = plain(quote);
+    return (kind === "added" || kind === "reading") && words !== "" && said.some((text) => text.includes(` ${words} `));
+  });
+}
+
+/**
+ * `first`, corrected while the reader finds something lost, changed or added:
+ * sent back with the list and read again, each correction kept only if it is
+ * better, what was `overlooked` in the one before held against both, up to `MAX_REVISIONS` times and while there is time. What only reads
+ * badly is corrected with the rest but is not worth a minute's wait by itself.
+ */
+export async function corrected<R extends { check: RestyleCheck; form: RestyledRecipe }>(
+  first: R,
+  { revise, left }: { revise: (from: R, problems: string[], timeoutMs: number) => Promise<R>; left: () => number }
+): Promise<{ best: R; revisions: RestyleRevision[] }> {
+  let best = first;
+  const revisions: RestyleRevision[] = [];
+  while (best.check.findings.some(isSerious) && best.check.unread === null && revisions.length < MAX_REVISIONS) {
+    const problems = revisionProblems(best.check.findings);
+    if (left() < LEAST_REVISION_MS) {
+      revisions.push({ problems, taken: false, failed: "No time left to send it back again." });
+      break;
+    }
+    let revised: R;
+    try {
+      revised = await revise(best, problems, Math.min(RESTYLE_TIMEOUT_MS, left()));
+    } catch (cause) {
+      revisions.push({ problems, taken: false, failed: cause instanceof Error ? cause.message : String(cause) });
+      break;
+    }
+    const before = { ...best.check, findings: [...best.check.findings, ...overlooked(best.form, revised.check.findings)] };
+    const better = checkWeight(revised.check) < checkWeight(before);
+    revisions.push({ problems, taken: better, ...(revised.check.unread !== null && { failed: revised.check.unread }) });
+    if (!better) break;
+    best = revised;
+  }
+  return { best, revisions };
+}
+
 /**
  * One restyle: the form filled, then read against the author's recipe
- * (`checkForm`); and while the reader finds something lost, changed or added,
- * the form sent back with the list and read again, each correction kept only if
- * it is better, up to `MAX_REVISIONS` times. What only reads badly is
- * corrected with the rest but is not worth a minute's wait by itself. The
+ * (`checkForm`) and `corrected`. The
  * result is returned whether or not it passed, because a finding is something
  * the household is shown, not an error. Every part is sent, so the model reads
  * the whole recipe, ingredients included, whichever part holds them.
@@ -235,45 +324,33 @@ export async function runRestyle(
     return { parts, equipment: [...equipment], keeping: [...keeping], check: { ok: true, findings: [], unread: null } };
   }
   const shown = { parts: promptParts(recipe.parts), equipment, keeping };
-  const left = () => RESTYLE_BUDGET_MS - (now() - started);
   const fill = (prompt: string, schemaName: string, timeoutMs = RESTYLE_TIMEOUT_MS) =>
     askModel(ai, { prompt, schema: RESTYLE_JSON_SCHEMA, schemaName, model, timeoutMs });
-  const read = async (answer: RestyleAnswer): Promise<RestyleResult> => {
-    // `answered` keeps its marks, so a correction is asked for over what the model wrote.
-    const metric = inMetric(answer);
-    const form = { ...metric, parts: placeLines(recipe.parts, metric.parts) };
-    const ask = (prompt: string) => askModel(ai, { prompt, schema: FORM_CHECK_JSON_SCHEMA, schemaName: "form-check", model, timeoutMs: FORM_CHECK_TIMEOUT_MS });
-    return { ...form, check: await checkForm(recipe, heldTo, form, ask) };
+  const against: ReadAgainst = {
+    author: readableAuthor(heldTo),
+    heldTo,
+    lines: recipe.parts.flatMap((part) => part.ingredients.map(lineInMetric)),
+  };
+  const ask = (prompt: string) => askModel(ai, { prompt, schema: FORM_CHECK_JSON_SCHEMA, schemaName: "form-check", model, timeoutMs: FORM_CHECK_TIMEOUT_MS });
+  const read = async (answer: RestyleAnswer) => {
+    // `answer` keeps the author's measures, so a correction is asked for over what the model wrote.
+    const form = placed(recipe.parts, inMetric(answer));
+    return { answer, form, check: await checkForm(against, form, placed(recipe.parts, inMetric(answer, givenBehind)), ask) };
   };
 
-  let answered = parseRestyleAnswer(await fill(restylePrompt(shown), "restyle"));
-  let best = await read(answered);
-  const revisions: RestyleRevision[] = [];
-  while (best.check.findings.some(isSerious) && best.check.unread === null && revisions.length < MAX_REVISIONS) {
-    const problems = revisionProblems(best.check.findings);
-    if (left() < LEAST_REVISION_MS) {
-      revisions.push({ problems, taken: false, failed: "No time left to send it back again." });
-      break;
-    }
-    let next: RestyleAnswer;
-    let revised: RestyleResult;
-    try {
-      next = parseRestyleAnswer(
-        await fill(revisePrompt({ recipe: shown, answer: answered, problems }), "restyle-revise", Math.min(RESTYLE_TIMEOUT_MS, left()))
-      );
-      revised = await read(next);
-    } catch (cause) {
-      revisions.push({ problems, taken: false, failed: cause instanceof Error ? cause.message : String(cause) });
-      break;
-    }
-    const better = checkWeight(revised.check) < checkWeight(best.check);
-    revisions.push({ problems, taken: better, ...(revised.check.unread !== null && { failed: revised.check.unread }) });
-    if (!better) break;
-    answered = next;
-    best = revised;
-  }
-  return revisions.length === 0 ? best : { ...best, revisions };
+  const { best, revisions } = await corrected(await read(parseRestyleAnswer(await fill(restylePrompt(shown), "restyle"))), {
+    revise: async ({ answer }, problems, timeoutMs) =>
+      read(parseRestyleAnswer(await fill(revisePrompt({ recipe: shown, answer, problems }), "restyle-revise", timeoutMs))),
+    left: () => RESTYLE_BUDGET_MS - (now() - started),
+  });
+  return { ...best.form, check: best.check, ...(revisions.length > 0 && { revisions }) };
 }
+
+/** The words of an answer as the recipe's rows and printed steps. */
+export const placed = (parts: readonly StylablePart[], words: Omit<RestyleAnswer, "measures">): RestyledRecipe => ({
+  ...words,
+  parts: placeLines(parts, words.parts),
+});
 
 /**
  * A form the reader found something serious in, as a warning for Settings ›

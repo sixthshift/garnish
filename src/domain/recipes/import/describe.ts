@@ -110,6 +110,11 @@ export function describedRecipe(recipe: ScrapedRecipe, { labels = true }: { labe
  * to be noticed to be taken off. Pure.
  */
 export function describePrompt(recipe: ScrapedRecipe, knownTags: readonly string[]): string {
+  return [...dishRules(knownTags), "- Answer with the JSON only.", "", "RECIPE:", describedRecipe(recipe)].join("\n");
+}
+
+/** What the dish is asked about, layer by layer, then the household's tags. Pure. */
+export function dishRules(knownTags: readonly string[]): string[] {
   return [
     "Say what kind of dish the recipe below is, by choosing from fixed lists, and answer with JSON matching the schema. Each field is a list, and any list may be empty. Leave a list empty rather than guess: a wrong answer is worse than none.",
     "",
@@ -118,16 +123,12 @@ export function describePrompt(recipe: ScrapedRecipe, knownTags: readonly string
     knownTags.length > 0
       ? `- \`tags\`: the household's own tags that the recipe itself plainly says, each copied exactly from this list: ${knownTags.join(", ")}. With each, \`quote\` is the words of the recipe below that say it, copied exactly (a few words from its name, description, times, a line or a step). A tag needs such words: a tag naming what the dish is (a curry, pasta) when the recipe names it; quick only when the times line shows prep and cook together at 30 minutes or less; make ahead, freezer or lunchbox only when the recipe says it keeps, freezes or can be made ahead. No words in the recipe say who a dish is for or when the household eats it (kids, weeknight, entertaining), so those are not chosen unless the recipe says them outright. Most recipes have one tag or none.`
       : "- `tags`: always an empty list.",
-    "- Answer with the JSON only.",
-    "",
-    "RECIPE:",
-    describedRecipe(recipe),
-  ].join("\n");
+  ];
 }
 
 /** The answer as parsed before the lists are applied: strings, so one unknown value drops alone rather than failing the answer. */
 const layerAnswer = z.array(z.string()).default([]);
-const AnswerSchema = z.object({
+export const dishAnswerSchema = z.object({
   course: layerAnswer,
   meal: layerAnswer,
   cuisine: layerAnswer,
@@ -158,15 +159,20 @@ function quoteKey(text: string): string {
  * Throws `ImportError` when the answer is not the JSON asked for. Pure.
  */
 export function parseDescription(content: string, knownTags: readonly string[], recipe: ScrapedRecipe): Description {
-  const read = readJsonAnswer(content, AnswerSchema, "description", "nothing was chosen");
+  const read = readJsonAnswer(content, dishAnswerSchema, "description", "nothing was chosen");
   if (!read.ok) throw new ImportError("malformed", read.message);
+  return dishOf(read.value, knownTags, recipe);
+}
+
+/** What stands of the answer: the values on the lists, and the tags the recipe's own words say. Pure. */
+export function dishOf(answer: z.output<typeof dishAnswerSchema>, knownTags: readonly string[], recipe: ScrapedRecipe): Description {
   const facets = Object.fromEntries(
-    DESCRIBED_LAYERS.map((layer) => [layer, read.value[layer].filter((value) => (FACET_VALUES[layer] as readonly string[]).includes(value))])
+    DESCRIBED_LAYERS.map((layer) => [layer, answer[layer].filter((value) => (FACET_VALUES[layer] as readonly string[]).includes(value))])
   );
   const byKey = new Map(knownTags.map((name) => [tagKey(name), name]));
   // A tag stands only on whole words the recipe itself has, not the site's labels: the model's word for it is not enough.
   const said = ` ${quoteKey(describedRecipe(recipe, { labels: false }))} `;
-  const grounded = read.value.tags.filter(({ quote }) => {
+  const grounded = answer.tags.filter(({ quote }) => {
     const key = quoteKey(quote);
     return key.length >= MIN_QUOTE && said.includes(` ${key} `);
   });

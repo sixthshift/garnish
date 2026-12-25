@@ -110,8 +110,8 @@ function fakeFetch(status: number, body: unknown) {
 }
 
 /** A model's whole answer as the JSON it sends; `findings` makes the same answer, read as the second question's, one that found nothing. */
-const answer = (parts: readonly AnsweredPart[], lists: { equipment?: string[]; keeping?: string[] } = {}) =>
-  JSON.stringify({ parts, equipment: [], keeping: [], ...lists, findings: [] });
+const answer = (parts: readonly AnsweredPart[], lists: { equipment?: string[]; keeping?: string[]; measures?: object[] } = {}) =>
+  JSON.stringify({ parts, equipment: [], keeping: [], measures: [], ...lists, findings: [] });
 
 /** The syrup's part filled in right. */
 const SYRUP = answeredPart(
@@ -813,7 +813,7 @@ describe("runRestyle", () => {
     expect(rewrite).toContain("- a rack\n- Makes 24.");
   });
 
-  test("the model reads ounces and °F, marks them, and code puts them in metric; the reader sees the author's beside it", async () => {
+  test("the model captures inches and °F as they are given, code puts them in metric, and the reader sees both", async () => {
     const ounce = { id: "o", name: "ounce", pluralName: "ounces", abbreviation: "oz", useAbbreviation: true, fraction: false, portion: false };
     const base = await saved();
     const recipe = {
@@ -827,16 +827,15 @@ describe("runRestyle", () => {
       ],
     } as unknown as Recipe;
     const ai = formAi(
-      answer(
-        [
-          answeredPart(
-            "",
-            [[1, "in {1/2 inch} cubes"]],
-            ["Bake", act("Bake in a {9 x 13 inch} tin", { heat: "{350°F}", uses: [{ line: 1, portion: "{4 oz}" }] })]
-          ),
+      answer([answeredPart("", [[1, "in {1} cubes"]], ["Bake", act("Bake in a {2} tin", { heat: "{3}", uses: [{ line: 1, portion: "{4}" }] })])], {
+        equipment: ["a {2} tin"],
+        measures: [
+          { id: 1, kind: "exact", amounts: [0.5], unit: "inch" },
+          { id: 2, kind: "size", amounts: [9, 13], unit: "inch" },
+          { id: 3, kind: "exact", amounts: [350], unit: "fahrenheit" },
+          { id: 4, kind: "exact", amounts: [4], unit: "ounce" },
         ],
-        { equipment: ["a {9 x 13 inch} tin"] }
-      )
+      })
     );
     const result = await runRestyle(recipe, { ai });
     const [asked, read] = ai.calls.map(({ prompt }) => prompt);
@@ -848,8 +847,32 @@ describe("runRestyle", () => {
     const [author, rewrite] = read!.split("=== THE REWRITE ===");
     expect(author).toContain("- 8 oz butter");
     expect(author).toContain("at 350F");
-    expect(rewrite).toContain("- 230 g butter");
+    expect(rewrite).toContain("- 230 g butter, in 13 mm (author's 0.5 inch) cubes");
+    expect(rewrite).toContain("Bake in a 23 x 33 cm (author's 9 x 13 inch) tin at 177°C (author's 350°F).");
     expect(read).not.toContain("could not find these numbers");
+  });
+
+  test("a measure the answer names and does not give is found, and sent back", async () => {
+    const bake = (measures: object[]) =>
+      answer(
+        [
+          answeredPart(
+            "",
+            [
+              [1, ""],
+              [2, ""],
+            ],
+            ["Bake", act("Bake", { heat: "{1}" })]
+          ),
+          answeredPart("Golden syrup mixture", [[3, ""]]),
+        ],
+        { measures }
+      );
+    const ai = formAi([bake([]), bake([{ id: 1, kind: "exact", amounts: [350], unit: "fahrenheit" }])]);
+    const result = await runRestyle(await saved(), { ai });
+    expect(ai.calls[2]!.prompt).toContain("A measure is missing where it says {1}.");
+    expect(result.parts[0]!.steps[0]!.text).toBe("- Bake at 177°C.");
+    expect(result.check.ok).toBe(true);
   });
 
   test("the runner's own failures come through untouched", async () => {

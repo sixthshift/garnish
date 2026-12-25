@@ -10,7 +10,7 @@ import type { ImportPhase, ImportPreview, ImportProgress } from "./useRecipeSour
 
 export type ImportWaitProps = {
   progress: ImportProgress;
-  /** Whether a model is there to work out the dish and its foods: the list names that step only then. */
+  /** Whether a model is there to read the whole recipe: the list names that step only then. */
   aiAvailable: boolean;
   /** End the model's step and go on without it: offered only while one runs. */
   onSkip?: () => void;
@@ -19,7 +19,7 @@ export type ImportWaitProps = {
 /** What Skip says while each of a model's steps runs: what the household then does itself. */
 const SKIP_LABELS: Partial<Record<ImportPhase, string>> = {
   read: "Skip, and type it in yourself",
-  describe: "Skip, and set these yourself",
+  interpret: "Skip, and keep the author’s words",
 };
 
 /** The steps a read goes through, by what it was made from, each with its name in the list and as the headline while it runs. */
@@ -28,7 +28,7 @@ function stepsFor({ from, stub }: ImportProgress, aiAvailable: boolean): { phase
   return [
     { phase: "get", label: first },
     ...(stub ? [{ phase: "read" as const, label: "Reading the recipe" }] : []),
-    from !== "file" && aiAvailable ? { phase: "describe", label: "Working out the dish and its foods" } : { phase: "match", label: "Matching your foods" },
+    from !== "file" && aiAvailable ? { phase: "interpret", label: "Putting it in your format" } : { phase: "match", label: "Matching your foods" },
   ];
 }
 
@@ -49,7 +49,7 @@ export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
     steps.findIndex((step) => step.phase === progress.phase)
   );
   // The long wait: a model's step, or its whole read of a paste.
-  const boil = progress.phase === "read" || progress.phase === "describe" || (progress.from === "text" && progress.phase === "get" && aiAvailable);
+  const boil = progress.phase === "read" || progress.phase === "interpret" || (progress.from === "text" && progress.phase === "get" && aiAvailable);
 
   return (
     // One column held to the page's width on a phone (`minmax(0,1fr)`): a grid's track otherwise grows to its longest unbreakable line.
@@ -61,7 +61,7 @@ export function ImportWait({ progress, aiAvailable, onSkip }: ImportWaitProps) {
             {`${steps[at]!.label}…`}
           </h2>
           <Muted as="p" className="text-sm tabular-nums">
-            {boil ? "This can take up to a minute." : "\u00a0"}
+            {boil ? "This can take a minute or two." : "\u00a0"}
             {seconds >= 3 && <span> {seconds} s</span>}
           </Muted>
         </div>

@@ -1,0 +1,225 @@
+// An import read whole: one question over the author's recipe, garnish's sums, and a fresh reading of the whole result
+// against the author's own words, whose findings go back, an ingredient's as much as a step's. The model is faked.
+import { describe, expect, test } from "vitest";
+import type { ScrapedRecipe } from "../../../src/domain/recipes/import";
+import { noFacets } from "../../../src/domain/recipes/recipe";
+import { DEFAULT_UNITS } from "../../../src/domain/recipes/reference";
+import { AiError } from "../../../src/server/ai/client";
+import { interpret } from "../../../src/server/ai/interpret";
+import { interpretJsonSchema, parseInterpretAnswer, rowsOf } from "../../../src/server/ai/interpretPrompt";
+import { fakeAi } from "../../helpers/ai";
+import { answeredAction as act, answeredPart, finding } from "../../helpers/restyle";
+
+const food = (name: string) => ({ id: name, name, pluralName: null, aliases: [] as string[] });
+const HOUSE = {
+  units: DEFAULT_UNITS.map((unit) => ({ ...unit, id: unit.name })),
+  foods: ["butter", "salt", "cabbage", "egg", "egg yolk"].map(food),
+  tags: ["Quick"],
+} as unknown as Parameters<typeof interpret>[1];
+
+const SLAW: ScrapedRecipe = {
+  name: "Quick buttered slaw",
+  description: "",
+  image: null,
+  servings: 4,
+  yieldText: "",
+  prepMinutes: null,
+  cookMinutes: null,
+  tags: [],
+  facets: noFacets(),
+  parts: [
+    {
+      name: "",
+      ingredients: ["8 oz butter", "1/4 cup salt plus 1 tbsp for the slaw", "1 cabbage"],
+      steps: ["Melt the butter at 350F.", "Toss with the salt."],
+    },
+  ],
+};
+
+const entry = (id: number, line: number, amount: number, unit: string, food: string, more: object = {}) => ({
+  id,
+  line,
+  text: SLAW.parts[0]!.ingredients[line - 1]!,
+  amount,
+  amountMax: 0,
+  unit,
+  food,
+  newFood: "",
+  note: "",
+  ...more,
+});
+/** The slaw's salt is a line of two ingredients: the first keeps its number, the second is 4, the next after the last line. */
+const INGREDIENTS = [entry(1, 1, 8, "ounce", "butter"), entry(2, 2, 0.25, "cup", "salt"), entry(4, 2, 1, "tablespoon", "salt"), entry(3, 3, 1, "", "cabbage")];
+const DISH = {
+  course: ["side"],
+  meal: [],
+  cuisine: [],
+  diet: [],
+  mainIngredient: [],
+  method: [],
+  season: [],
+  tags: [{ tag: "quick", quote: "Quick buttered slaw" }],
+};
+const answer = (over: object = {}) =>
+  JSON.stringify({
+    ingredients: INGREDIENTS,
+    parts: [
+      answeredPart(
+        "",
+        [
+          [1, ""],
+          [2, ""],
+        ],
+        ["Melt the butter", act("Melt the butter", { heat: "{1}", uses: [{ line: 1, portion: "" }] })]
+      ),
+      answeredPart(
+        "Slaw",
+        [
+          [3, "shredded"],
+          [4, ""],
+        ],
+        ["Toss", act("Toss the cabbage with the salt", { uses: [{ line: 4, portion: "" }] })]
+      ),
+    ],
+    equipment: [],
+    keeping: [],
+    measures: [{ id: 1, kind: "exact", amounts: [350], unit: "fahrenheit" }],
+    dish: DISH,
+    ...over,
+  });
+
+/** A model that gives `answers` in turn, and reads each with `findings` in turn. */
+function model(answers: string[], findings: object[][] = []) {
+  const [left, read] = [[...answers], [...findings]];
+  return fakeAi(async ({ schemaName }) => (schemaName === "form-check" ? JSON.stringify({ findings: read.shift() ?? [] }) : left.shift()!));
+}
+
+describe("interpret", () => {
+  test("one question holds the author's whole recipe and the household's lists, and its answer is the whole recipe", async () => {
+    const ai = model([answer()]);
+    const { rows, from, description, form } = await interpret(SLAW, HOUSE, { ai });
+    expect(ai.calls.map(({ schemaName }) => schemaName)).toEqual(["interpret", "form-check"]);
+    const { prompt } = ai.calls[0]!;
+    for (const said of ["#1 8 oz butter", "#2 1/4 cup salt plus 1 tbsp for the slaw", "1. Melt the butter at 350F.", "egg yolk", "tablespoon", "Quick"])
+      expect(prompt).toContain(said);
+
+    expect(rows.map(({ quantity, unit, food }) => [quantity, unit.kind === "existing" && unit.row.name, food.kind === "existing" && food.row.name])).toEqual([
+      [8, "ounce", "butter"],
+      [0.25, "cup", "salt"],
+      [1, "tablespoon", "salt"],
+      [1, false, "cabbage"],
+    ]);
+    expect(from).toEqual([0, 1, 1, 2]);
+    expect(description).toMatchObject({ facets: { course: ["side"] }, tags: ["Quick"] });
+    // The form's ingredients are the rows by place, each of the split line's in the part it belongs to.
+    expect(form.parts.map(({ rows }) => rows)).toEqual([
+      [0, 1],
+      [3, 2],
+    ]);
+    expect(form.parts[1]!.steps[0]!.actions![0]!.uses).toEqual([{ row: 2, portion: "" }]);
+    expect(form.parts[0]!.steps[0]!.text).toBe("- Melt the butter at 177°C.");
+    expect(form.check).toEqual({ ok: true, findings: [], unread: null });
+  });
+
+  test("the reader is shown the author's own lines, and the result in metric with the author's figure behind it", async () => {
+    const ai = model([answer()]);
+    await interpret(SLAW, HOUSE, { ai });
+    const [author, rewrite] = ai.calls[1]!.prompt.split("=== THE REWRITE ===");
+    expect(author).toContain("- 1/4 cup salt plus 1 tbsp for the slaw");
+    expect(author).toContain("Melt the butter at 350F.");
+    expect(rewrite).toContain("- 230 g butter (author's 8 ounce)");
+    expect(rewrite).toContain("- Melt the butter at 177°C (author's 350°F).");
+  });
+
+  test("an ingredient read wrong is sent back with the rest, and the correction is taken and read again", async () => {
+    const wrong = answer({ ingredients: [entry(1, 1, 80, "ounce", "butter"), ...INGREDIENTS.slice(1)] });
+    const ai = model([wrong, answer()], [[finding("The butter is ten times too much.", { kind: "changed", quote: "8 oz butter" })]]);
+    const { rows, form } = await interpret(SLAW, HOUSE, { ai });
+    expect(ai.calls.map(({ schemaName }) => schemaName)).toEqual(["interpret", "form-check", "interpret-amend", "form-check"]);
+    const { prompt } = ai.calls[2]!;
+    expect(prompt).toContain("- The butter is ten times too much. The words: “8 oz butter”.");
+    expect(prompt).toContain('"amount":80');
+    expect(prompt).toContain("#1 8 oz butter");
+    expect(rows[0]!.quantity).toBe(8);
+    expect(form.check.ok).toBe(true);
+    expect(form.revisions).toMatchObject([{ taken: true }]);
+  });
+
+  test("a correction no better than the first is dropped, its lines with it, and what was found is shown", async () => {
+    const worse = answer({ ingredients: [entry(1, 1, 800, "ounce", "butter"), ...INGREDIENTS.slice(1)] });
+    const found = [finding("The salt is not the author's.", { kind: "changed" })];
+    const { rows, form } = await interpret(SLAW, HOUSE, { ai: model([answer(), worse], [found, [...found, ...found]]) });
+    expect(rows[0]!.quantity).toBe(8);
+    expect(form.check.findings).toHaveLength(1);
+    expect(form.revisions).toMatchObject([{ taken: false }]);
+  });
+
+  test("a fault the reader passed over the first time is held against both, so the correction that kept it is still taken", async () => {
+    const keep = { keeping: ["Keeps for 3 days."] };
+    const wrong = answer({ ...keep, ingredients: [entry(1, 1, 80, "ounce", "butter"), ...INGREDIENTS.slice(1)] });
+    const late = finding("The author never says how long it keeps.", { kind: "added", quote: "Keeps for 3 days." });
+    const ai = model([wrong, answer(keep), answer()], [[finding("Too much butter.", { kind: "changed" })], [late, { ...late, quote: "for 3 days" }]]);
+    const { rows, form } = await interpret(SLAW, HOUSE, { ai });
+    expect(form.revisions).toMatchObject([{ taken: true }, { taken: true }]);
+    expect(rows[0]!.quantity).toBe(8);
+    expect(form).toMatchObject({ keeping: [], check: { ok: true } });
+  });
+
+  test("a reader that cannot answer leaves the recipe read and says it was not checked", async () => {
+    const ai = fakeAi(async ({ schemaName }) => {
+      if (schemaName === "form-check") throw new AiError("timeout", "The model took too long to answer.");
+      return answer();
+    });
+    const { rows, form } = await interpret(SLAW, HOUSE, { ai });
+    expect(rows).toHaveLength(4);
+    expect(form.check).toMatchObject({ ok: false, unread: "The model took too long to answer." });
+  });
+
+  test("a recipe too long for one question is refused before it is asked", async () => {
+    const ai = model([answer()]);
+    const long = { ...SLAW, parts: [{ ...SLAW.parts[0]!, steps: ["Stir. ".repeat(50_000)] }] };
+    await expect(interpret(long, HOUSE, { ai })).rejects.toThrow(/too long/);
+    expect(ai.calls).toHaveLength(0);
+  });
+});
+
+describe("rowsOf", () => {
+  const read = (over: object) => rowsOf(parseInterpretAnswer(answer(over)), SLAW, HOUSE);
+
+  test("an entry that does not stand leaves its line as the rules read it, and the form still finds it", () => {
+    const { rows, form } = read({ ingredients: [entry(1, 1, 8, "ounce", "truffle"), ...INGREDIENTS.slice(1)] });
+    expect(rows[0]!.food).toMatchObject({ kind: "existing", row: { name: "butter" } });
+    expect(form.parts[0]!.ingredients[0]!.line).toBe(1);
+  });
+
+  test("a split that does not stand is one row, in the first place the form puts it", () => {
+    const { rows, form } = read({ ingredients: [INGREDIENTS[0], INGREDIENTS[1], entry(4, 2, 1, "tablespoon", "truffle"), INGREDIENTS[3]] });
+    expect(rows).toHaveLength(3);
+    expect(form.parts.map(({ ingredients }) => ingredients.map(({ line }) => line))).toEqual([[1, 2], [3]]);
+    expect(form.parts[1]!.steps[0]!.actions[0]!.uses).toEqual([{ line: 2, portion: "" }]);
+  });
+
+  test("a line left out is the rules' reading, and a measure named in a line's note is said as the author gave it", () => {
+    const { rows } = read({ ingredients: [entry(1, 1, 7, "ounce", "butter", { note: "{1}" })] });
+    expect(rows).toHaveLength(3);
+    expect(rows[0]!.note).not.toContain("{");
+  });
+
+  test("a dish that cannot be read costs its labels and not the recipe; what is not an answer is refused", () => {
+    expect(read({ dish: "a slaw" }).description).toEqual({ facets: noFacets(), tags: [] });
+    expect(() => parseInterpretAnswer("It is a slaw.")).toThrow(AiError);
+  });
+});
+
+test("the schema names every property and requires each, as structured output wants", () => {
+  const strict = (node: unknown): void => {
+    if (node === null || typeof node !== "object") return;
+    const { type, properties, required, additionalProperties } = node as Record<string, unknown>;
+    if (type === "object") {
+      expect(additionalProperties).toBe(false);
+      expect([...(required as string[])].sort()).toEqual(Object.keys(properties as object).sort());
+    }
+    Object.values(node).forEach(strict);
+  };
+  strict(interpretJsonSchema());
+});

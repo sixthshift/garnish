@@ -10,6 +10,8 @@ export type UseStyleSpaceOptions = {
   recipe: StyleSource;
   /** One restyle over that recipe. Its signal aborts when the space is left. */
   run: (left: AbortSignal) => Promise<StyleAnswer>;
+  /** Start with nothing run. */
+  idle?: boolean;
   /** Told that Skip ended the wait. */
   onSkip?: () => void;
   /** What was edited and chosen here before, over the same answer: the space opens on it. */
@@ -21,13 +23,13 @@ export type UseStyleSpaceOptions = {
 /** What the household did to the rewrite: the steps it edited, and which version it is keeping. */
 export type StyleChoices = { edits: StepEdits; chosen: Choice };
 
-export function useStyleSpace({ recipe, run, onSkip, resume, onChoices }: UseStyleSpaceOptions) {
+export function useStyleSpace({ recipe, run, idle = false, onSkip, resume, onChoices }: UseStyleSpaceOptions) {
   const [answer, setAnswer] = useState<StyleAnswer | null>(null);
   // Always from the rewrite: what the reading found is shown with it for the household to weigh, and never quietly puts the
   // recipe as written in its place.
   const [chosen, setChosen] = useState<Choice>(resume?.chosen ?? "rewrite");
   const [edits, setEdits] = useState<StepEdits>(resume?.edits ?? {});
-  const [running, setRunning] = useState(true);
+  const [running, setRunning] = useState(!idle);
   /** When the run began, for the wait's count. */
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export function useStyleSpace({ recipe, run, onSkip, resume, onChoices }: UseSty
   // The run starts on arrival: the space is where the rewrite is looked at, so there is nothing to press first.
   // biome-ignore lint/correctness/useExhaustiveDependencies: arriving is the trigger; the run is fixed for the life of the space.
   useEffect(() => {
-    void start(true);
+    if (!idle) void start(true);
     return () => {
       wanted.current += 1;
       leaving.current?.abort();

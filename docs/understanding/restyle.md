@@ -16,7 +16,7 @@ A step in the house style has a label and a list of lines, one line for each thi
 
 Three things stand outside the steps. **Start ahead** is a banner above the method when something has to wait an hour or more. **You'll need** names special gear, such as a Dutch oven. **Keeping**, after the last step, says how the food stores, how long it keeps and how much it makes.
 
-The words are fixed too. An ingredient goes by the household's own name for the food, a stove's heat is low, medium-low, medium, medium-high or high, and the kitchen words are Australian. Measures are metric. Where the author gave both systems and the two agree, only the metric one is printed. Where the author gave only ounces, inches or °F, the model marks the measure and Garnish converts it, in the steps and in the ingredient lines.
+The words are fixed too. An ingredient goes by the household's own name for the food, a stove's heat is low, medium-low, medium, medium-high or high, and the kitchen words are Australian. Measures are metric. Where the author gave both systems and the two agree, only the metric one is printed. Where the author gave only ounces, inches or °F, the model writes down the author's figure and Garnish converts it, in the steps and in the ingredient lines.
 
 A step that hasn't been through the restyle is a step in words, and Garnish shows it as it was written. One recipe can hold both kinds. Recipes you had before stay in words until each one is restyled, and with no model set up every recipe does. [Why the method is a form](../design/recipes.md#why-the-method-is-a-form) has the reasons.
 
@@ -155,6 +155,6 @@ The side-by-side cards are there for that. Look hardest at what a cook can't rec
 
 The form is always in English, whatever language the author wrote in, because Garnish joins its boxes with English words. The author's version stays as it was.
 
-A restyle changes an amount in one way only: it puts it in metric. A recipe typed in the editor with "3 pounds" becomes 1.4 kg when it is put in the house style, and Restore brings the pounds back, unless you have changed that amount since. The numbers are rounded as a cook would round them, so 350°F is 177°C and 8 oz is 230 g. The second reading knows a program did the sums and looks only for a measure that was misunderstood.
+A restyle changes an amount in one way only: it puts it in metric. A recipe typed in the editor with "3 pounds" becomes 1.4 kg when it is put in the house style, and Restore brings the pounds back, unless you have changed that amount since. The numbers are rounded as a cook would round them, so 350°F is 177°C and 8 oz is 230 g. The second reading is shown both, "177°C (author's 350°F)", so it compares the author's figure with the author's and reads the line as you will.
 
 [Checks for contributors](../development/checks.md#house-style)

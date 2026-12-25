@@ -1,5 +1,4 @@
-import type { SettledImportLine } from "../../../../api/rpc/import";
-import type { AskedLine, Description, FileRecipe, ImportedRecipe, ScrapedRecipe } from "../../import";
+import type { FileRecipe, ImportedRecipe, ScrapedRecipe } from "../../import";
 import type { FoodRow, Tag, Unit } from "../../reference";
 import { DISCARD_PASTE, useImportGuard } from "../editor/DiscardImport";
 import { BrowserSource } from "./BrowserSource";
@@ -13,7 +12,7 @@ import type { ImportedCheck } from "./reviewFlows";
 import { SourceChooser } from "./SourceChooser";
 import { StageBack } from "./SourceStage";
 import { UrlSource } from "./UrlSource";
-import { useRecipeSource } from "./useRecipeSource";
+import { type ImportReading, useRecipeSource } from "./useRecipeSource";
 
 export type RecipeSourceProps = {
   units: readonly Unit[];
@@ -42,10 +41,8 @@ export type RecipeSourceProps = {
   aiAvailable?: boolean;
   /** Override the read of a text (tests): a paste, or the words of a page with no recipe data. Otherwise `importFromText` does it. */
   loadText?: (text: string) => Promise<ImportedRecipe>;
-  /** Override the model's reading of what the recipe is (tests); otherwise `describeImport` does it. */
-  loadDescription?: (recipe: ScrapedRecipe) => Promise<Description>;
-  /** Override the model's correction of how the lines read (tests); otherwise `settleImport` does it. */
-  loadSettlement?: (lines: AskedLine[]) => Promise<SettledImportLine[]>;
+  /** Override the model's reading of the whole recipe (tests); otherwise `interpretImport` does it. */
+  loadReading?: (recipe: ScrapedRecipe) => Promise<ImportReading>;
   /**
    * The food standing for a recipe already here under `name`, for a
    * Tandoor export's nested recipes; null when no such recipe is here yet.

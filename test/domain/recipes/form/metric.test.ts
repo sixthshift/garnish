@@ -1,57 +1,48 @@
-// The arithmetic of metric: a measure a model marked in braces, and a row's own amount. Finding a measure in plain text is
-// the import rules' job (test/domain/recipes/import/houseLines.test.ts), and nothing here does it.
+// Measures put in metric: the ones a model captured in fields and named in the words by number, and an ingredient's amount.
+
 import { describe, expect, test } from "vitest";
-import { markedInMetric, metricAmount } from "../../../../src/domain/recipes/form";
+import { asGiven, type Measure, measureSchema, metricAmount, withMeasures } from "../../../../src/domain/recipes/form";
 
-describe("markedInMetric", () => {
-  test.each([
-    ["Heat the oven to {350°F}", "Heat the oven to 177°C"],
-    ["{350 F}", "177°C"],
-    ["{350 degrees F}", "177°C"],
-    ["cut into {1/2 inch} dice", "cut into 13 mm dice"],
-    ["{1 1/2-inch} pieces", "4 cm pieces"],
-    ["{½ in.} slices", "13 mm slices"],
-    ["two {8 inch} tins", "two 20.5 cm tins"],
-    ["Add {8 oz} of the butter", "Add 230 g of the butter"],
-    ["{8 fl oz}", "240 ml"],
-    ["{1 lb 2 oz}", "510 g"],
-    ["{2-3 lb}", "910 g–1.4 kg"],
-    ["{2–2 1/2 oz}", "55–70 g"],
-    ["{8 or 9 inch}", "20.5 or 23 cm"],
-    ["{350 to 375°F}", "177–191°C"],
-    ["a {9 x 13 inch} tin", "a 23 x 33 cm tin"],
-    ["a {9×5×3 inch} tin", "a 23 x 12.5 x 7.5 cm tin"],
-    ["Lower the oven by {change of 25°F}", "Lower the oven by 14°C"],
-    ["{1 quart} stock", "950 ml stock"],
-    ["{350°F-375°F}", "177–191°C"],
-    ["a {9 by 13 inch} tin", "a 23 x 33 cm tin"],
-    ['{9" x 13"}', "23 x 33 cm"],
-    ["{9-inch x 13-inch}", "23 x 33 cm"],
-    ["{8- or 9-inch}", "20.5 or 23 cm"],
-    ["{3- to 4-quart}", "2.8–3.8 l"],
-    ["{about 2 inches}", "about 5 cm"],
-    ["{1 inch thick}", "2.5 cm thick"],
-    ["{1 pound and 2 ounces}", "510 g"],
-    ["{12 fluid oz}", "350 ml"],
-    ["{25°F change}", "14°C"],
-    ["{1-1/2 lb}", "680 g"],
-    ["{change of 25 to 50°F}", "14–28°C"],
-    ["{change of 25°F-50°F}", "14–28°C"],
-    ["gas 3/{325°F}/170°C", "gas 3/170°C"],
-    ["170C ({325°F})", "170C"],
-    ["{8 oz} (225 g) butter", "225 g butter"],
-    ["{350°F}/220°C", "177°C/220°C"],
-    ["{1 inch}/170 g", "2.5 cm/170 g"],
-    ["{1/2 british pint}", "280 ml"],
-    ["An {8 inch} tin", "A 20.5 cm tin"],
-    ["a {3 1/4 inch} ring", "an 8.5 cm ring"],
-    ["an {11 oz} jar", "a 310 g jar"],
-    ["{1⁄2 inch}", "13 mm"],
-  ])("%s is %s", (marked, metric) => expect(markedInMetric(marked)).toBe(metric));
+const measure = (kind: Measure["kind"], amounts: number[], unit: Measure["unit"], id = 1): Measure => ({ id, kind, amounts, unit });
 
-  test("what is not marked is left, and a mark that cannot be read stays in its own words", () => {
-    for (const text of ["Bake at 350°F", "2 cups", "a 9 x 13 inch tin"]) expect(markedInMetric(text)).toBe(text);
-    expect(markedInMetric("{2 cups} of {a handful} at {gas 4}, {} {9 x 13}")).toBe("2 cups of a handful at gas 4,  9 x 13");
+describe("withMeasures", () => {
+  test.each<[string, Measure, string, string]>([
+    ["Heat the oven to {1}", measure("exact", [350], "fahrenheit"), "Heat the oven to 177°C", "350°F"],
+    ["cut into {1} dice", measure("exact", [0.5], "inch"), "cut into 13 mm dice", "0.5 inch"],
+    ["Add {1} of the butter", measure("exact", [8], "ounce"), "Add 230 g of the butter", "8 oz"],
+    ["{1}", measure("exact", [1, 2], "pound and ounce"), "510 g", "1 lb 2 oz"],
+    ["{1}", measure("exact", [8], "fluid ounce"), "240 ml", "8 fl oz"],
+    ["{1}", measure("exact", [0.5], "british pint"), "280 ml", "0.5 british pint"],
+    ["{1} stock", measure("exact", [1], "quart"), "950 ml stock", "1 quart"],
+    ["{1}", measure("range", [2, 3], "pound"), "910 g–1.4 kg", "2–3 lb"],
+    ["{1}", measure("range", [350, 375], "fahrenheit"), "177–191°C", "350–375°F"],
+    ["a {1} tin", measure("choice", [8, 9], "inch"), "a 20.5 or 23 cm tin", "8 or 9 inch"],
+    ["a {1} tin", measure("size", [9, 13], "inch"), "a 23 x 33 cm tin", "9 x 13 inch"],
+    ["a {1} tin", measure("size", [9, 5, 3], "inch"), "a 23 x 12.5 x 7.5 cm tin", "9 x 5 x 3 inch"],
+    ["Lower the oven by {1}", measure("change", [25], "fahrenheit"), "Lower the oven by 14°C", "a change of 25°F"],
+    ["by {1}", measure("change", [25, 50], "fahrenheit"), "by 14–28°C", "a change of 25–50°F"],
+    ["An {1} tin", measure("exact", [8], "inch"), "A 20.5 cm tin", "8 inch"],
+    ["a {1} ring", measure("exact", [3.25], "inch"), "an 8.5 cm ring", "3.25 inch"],
+  ])("%s of %j is %s", (text, one, metric, given) => {
+    expect(withMeasures(text, [one])).toBe(metric);
+    expect(asGiven(one)).toBe(given);
+  });
+
+  test("each place takes the measure of its own number, and one named twice is said twice", () => {
+    const measures = [measure("exact", [8], "inch", 1), measure("exact", [350], "fahrenheit", 12)];
+    expect(withMeasures("two {1} tins at {12}, or one {1} tin", measures)).toBe("two 20.5 cm tins at 177°C, or one 20.5 cm tin");
+  });
+
+  test("fields that make no measure are said as the author gave them, and a number not on the list stays to be found", () => {
+    expect(withMeasures("{1}", [measure("size", [9, 13], "pound")])).toBe("9 x 13 lb");
+    expect(withMeasures("{1}", [measure("range", [3, 2], "pound")])).toBe("3–2 lb");
+    expect(withMeasures("Bake at {4}", [measure("exact", [350], "fahrenheit")])).toBe("Bake at {4}");
+    expect(withMeasures("Bake at 350°F", [])).toBe("Bake at 350°F");
+  });
+
+  test("a unit or a kind there is no arithmetic for is refused", () => {
+    expect(measureSchema.safeParse({ id: 1, kind: "exact", amounts: [2], unit: "cup" }).success).toBe(false);
+    expect(measureSchema.safeParse({ id: 1, kind: "exact", amounts: [], unit: "inch" }).success).toBe(false);
   });
 });
 

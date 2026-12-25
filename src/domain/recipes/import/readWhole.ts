@@ -44,26 +44,37 @@ function withLines(recipe: ScrapedRecipe, from: readonly number[]): ScrapedRecip
   };
 }
 
+/** What a whole reading says of a recipe's lines and what it is; the method it came with is the caller's. */
+export type InterpretedRows<U, F> = { rows: ReviewRow<U, F>[]; changed: number[]; from: number[]; description: Description };
+
+/** The line Review shows when the model could not read the recipe. */
+export const INTERPRET_NOTE = "Couldn't read this with the model. Look over its amounts and foods, and set its course, cuisine and tags yourself.";
+
 /** The model's questions about a read, as `readWhole` runs them. Each answers null when the model could not. */
-export type ReadSteps<U extends UnitCandidate, F extends FoodCandidate> = {
+export type ReadSteps<U extends UnitCandidate, F extends FoodCandidate, I extends InterpretedRows<U, F> = InterpretedRows<U, F>> = {
   /** Whether a model is set up; without one nothing is asked. */
   aiAvailable: boolean;
   /** The household's units and foods, for placing a card's steps and reading the lines. */
   vocabulary: { units: readonly U[]; foods: readonly F[] };
   /** The recipe in a page's text, for a page with no recipe data. */
   read: (text: string) => Promise<ImportedRecipe | null>;
+  /**
+   * The whole recipe in one question, its method in the form (`I`): what the screen asks. The connector asks the two
+   * smaller ones instead, because an assistant's call cannot wait for this one, and fills the form after it has answered.
+   */
+  interpret?: (recipe: ScrapedRecipe) => Promise<I | null>;
   /** What the dish is. */
-  describe: (recipe: ScrapedRecipe) => Promise<Description | null>;
+  describe?: (recipe: ScrapedRecipe) => Promise<Description | null>;
   /** How each line the rules read wrong should read. */
-  settle: (lines: AskedLine[]) => Promise<SettledLine<U, F>[] | null>;
+  settle?: (lines: AskedLine[]) => Promise<SettledLine<U, F>[] | null>;
   /** Told as each wait on the model starts, with the read so far: the screen shows it. */
-  onStep?: (step: "read" | "describe", found: ImportedRecipe) => void;
+  onStep?: (step: "read" | "interpret", found: ImportedRecipe) => void;
   /** Wraps each wait on the model: the screen's Skip ends one early with null. Default: the answer itself. */
   wait?: <T>(step: Promise<T>) => Promise<T | null>;
 };
 
 /** A read as it reaches Review, Check or an unattended save. */
-export type WholeRead<U, F> = {
+export type WholeRead<U, F, I = never> = {
   imported: ImportedRecipe;
   /** The recipe's lines, each as the model put it right or else as the rules read it, in part order. */
   rows: ReviewRow<U, F>[];
@@ -71,6 +82,8 @@ export type WholeRead<U, F> = {
   settled: number[];
   /** What the model said the dish is; null when it was not asked or could not say. */
   description: Description | null;
+  /** The whole reading, when it was asked for and answered. */
+  interpreted: I | null;
   /** What a question that got no answer (Skip included) leaves to the household, in words. */
   notes: string[];
 };
@@ -82,7 +95,10 @@ export type WholeRead<U, F> = {
  * early keeps whichever had been answered. Another app's export states its own
  * layers and foods, and a stub has nothing in it, so neither is asked about.
  */
-export async function readWhole<U extends UnitCandidate, F extends FoodCandidate>(fetched: ImportedRecipe, steps: ReadSteps<U, F>): Promise<WholeRead<U, F>> {
+export async function readWhole<U extends UnitCandidate, F extends FoodCandidate, I extends InterpretedRows<U, F> = InterpretedRows<U, F>>(
+  fetched: ImportedRecipe,
+  steps: ReadSteps<U, F, I>
+): Promise<WholeRead<U, F, I>> {
   const wait = steps.wait ?? (<T>(step: Promise<T>) => step);
   // With a model the form decides which part each step belongs to; without one, the foods a step names do.
   let imported = steps.aiAvailable ? fetched : withPlacedSteps(byRules(fetched), steps.vocabulary);
@@ -93,18 +109,25 @@ export async function readWhole<U extends UnitCandidate, F extends FoodCandidate
     if (read !== null) imported = { ...read, url: imported.url, pageText: imported.pageText };
   }
   const rows = reviewRows(ingredientLines(imported.recipe), steps.vocabulary);
-  if (!steps.aiAvailable || (imported.from !== "schema" && imported.from !== "ai")) return { imported, rows, settled: [], description: null, notes: [] };
+  if (!steps.aiAvailable || (imported.from !== "schema" && imported.from !== "ai"))
+    return { imported, rows, settled: [], description: null, interpreted: null, notes: [] };
 
-  steps.onStep?.("describe", imported);
+  steps.onStep?.("interpret", imported);
+  if (steps.interpret) {
+    const whole = await wait(steps.interpret(imported.recipe));
+    if (whole === null) return { imported, rows, settled: [], description: null, interpreted: null, notes: [INTERPRET_NOTE] };
+    const recipe = withLines(imported.recipe, whole.from);
+    return { imported: { ...imported, recipe }, rows: whole.rows, settled: whole.changed, description: whole.description, interpreted: whole, notes: [] };
+  }
   const lines = linesToSettle(rows);
   const answers: { description: Description | null; settled: SettledLine<U, F>[] | null } = { description: null, settled: lines.length === 0 ? [] : null };
   await wait(
     Promise.all([
-      steps.describe(imported.recipe).then((said) => {
+      steps.describe?.(imported.recipe).then((said) => {
         answers.description = said;
       }),
       lines.length > 0 &&
-        steps.settle(lines).then((said) => {
+        steps.settle?.(lines).then((said) => {
           answers.settled = said;
         }),
     ])
@@ -118,6 +141,7 @@ export async function readWhole<U extends UnitCandidate, F extends FoodCandidate
     rows: matched.rows,
     settled: matched.changed,
     description,
+    interpreted: null,
     notes: [description === null ? DESCRIBE_NOTE : null, settled === null ? SETTLE_NOTE : null].filter((line): line is string => line !== null),
   };
 }
