@@ -177,6 +177,8 @@ export type ReadAgainst = {
   lines: readonly string[];
   /** The same lines as the reader is shown them, where that is not the same. */
   shown?: readonly string[];
+  /** What each line can be made with instead, as the reader is shown it after the line's note. */
+  swaps?: readonly string[];
   /** What the recipe is said to be, a label each, where that was read with it. */
   labels?: readonly string[];
 };
@@ -195,18 +197,23 @@ export const lineInMetric = (row: StylablePart["ingredients"][number]) =>
  * not a pass: the numbers are then shown as they are, for a person to look at.
  */
 export async function checkForm(
-  { author, heldTo, lines, shown = lines, labels = [] }: ReadAgainst,
+  { author, heldTo, lines, shown = lines, swaps = [], labels = [] }: ReadAgainst,
   form: RestyledRecipe,
   /** The same form with the author's figure behind each converted one. */
   annotated: RestyledRecipe,
   ask: (prompt: string) => Promise<string>
 ): Promise<RestyleCheck & { wrongLabels?: string[] }> {
   const shape = [...structuralFindings(heldTo.parts, form.parts), ...unplacedMeasures(form)];
-  const unfound = unfoundNumbers(heldTo.parts, form, heldTo.lines, lines);
+  const unfound = unfoundNumbers(
+    heldTo.parts,
+    form,
+    heldTo.lines,
+    lines.map((line, row) => line + (swaps[row] ?? ""))
+  );
   const printed = {
     parts: annotated.parts.map((part) => ({
       name: part.name,
-      ingredients: part.rows.map((row, i) => noted(shown[row] ?? "", part.notes[i] ?? "")),
+      ingredients: part.rows.map((row, i) => noted(shown[row] ?? "", part.notes[i] ?? "") + (swaps[row] ?? "")),
       // As the page draws them, each note under its own line: gathered at the step's end, as `summary` has them, a tip reads as too late.
       steps: part.steps.map((step) =>
         step.actions?.length
@@ -350,7 +357,7 @@ export async function runRestyle(
 }
 
 /** The words of an answer as the recipe's rows and printed steps. */
-export const placed = (parts: readonly StylablePart[], words: Omit<RestyleAnswer, "measures">): RestyledRecipe => ({
+export const placed = (parts: readonly StylablePart[], words: RestyleAnswer): RestyledRecipe => ({
   ...words,
   parts: placeLines(parts, words.parts),
 });

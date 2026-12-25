@@ -13,19 +13,30 @@ test.use({ baseURL: MODEL_BASE_URL });
 const PROVE = "Leave the dough on the bench for 12 to 18 hours.";
 const BAKE = "Bake in a Dutch oven for 30 minutes. Be careful, the pot is very hot. Keeps for 3 days.";
 
-/** The form a good model fills for that loaf; read as the other questions' answers, its one line read and nothing lost. */
+/** The form a good model fills for that loaf; it answers an import, a restyle and a reading alike, its one line read and nothing lost. */
 const REPLY = {
-  ingredients: [{ id: 1, line: 1, text: "500 g plain flour", amount: 500, amountMax: 0, unit: "gram", ingredient: "", newIngredient: "plain flour", note: "" }],
-  measures: [],
   findings: [],
   equipment: ["a Dutch oven"],
   keeping: ["Keeps for 3 days."],
   parts: [
     {
       name: "",
-      ingredients: [{ line: 1, note: "" }],
+      ingredients: [
+        {
+          id: 1,
+          line: 1,
+          text: "500 g plain flour",
+          amount: 500,
+          amountMax: 0,
+          unit: "gram",
+          ingredient: "plain flour",
+          isNew: true,
+          note: "",
+          alternatives: [{ items: [{ amount: 0, unit: "", ingredient: "spelt flour", isNew: true }], note: "" }],
+        },
+      ],
       steps: [
-        { title: "Prove the dough", actions: [{ say: "Leave the dough on the bench", time: "12 to 18 hours", wait: "hands-off", uses: [{ line: 1 }] }] },
+        { title: "Prove the dough", actions: [{ say: "Leave the dough on the bench", time: "12 to 18 hours", wait: "hands-off", uses: [{ id: 1, line: 1 }] }] },
         {
           title: "Bake the loaf",
           actions: [{ say: "Bake in the Dutch oven", time: "30 minutes", notes: [{ kind: "warning", text: "Be careful, the pot is very hot" }] }],
@@ -147,6 +158,8 @@ test("an import is saved in the house style, drawn as a form, and restored to th
   await expect(house).toContainText("You'll need: a Dutch oven");
   await expect(house.getByRole("listitem").filter({ hasText: /^Warning: Be careful, the pot is very hot\.$/ })).toBeVisible();
   await expect(house.getByRole("region", { name: "Keeping" })).toContainText("Keeps for 3 days.");
+  // What the author says can be used instead is on its ingredient, at the same amount.
+  await expect(house).toContainText("or 500 g spelt flour");
   await expect(house).not.toContainText("to check");
   await expect(page.getByRole("region", { name: "As written" })).toContainText(PROVE);
   // To the editor for the name and back: the form is still there.
@@ -166,6 +179,7 @@ test("an import is saved in the house style, drawn as a form, and restored to th
   // The recipe page draws the same form.
   await expect(page.getByRole("heading", { level: 1, name: `${name} loaf` })).toBeVisible();
   await expect(page.getByRole("list", { name: "Ingredients", exact: true }).first()).toContainText("550");
+  await expect(page.getByTestId("ingredient-alternatives").first()).toHaveText("or 550 g spelt flour");
   await page.getByRole("tab", { name: /^Method/ }).click();
   await expect(page.getByRole("note")).toContainText("Start ahead: leave the dough on the bench, 12–18 hours.");
   await expect(page.getByText("Be careful, the pot is very hot.")).toBeVisible();

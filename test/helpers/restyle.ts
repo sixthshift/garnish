@@ -51,6 +51,18 @@ export function answeredPart(name: string, lines: readonly [number, string][], .
   };
 }
 
+/** The same as an import's answer has it: each ingredient read in the part that uses it, and an action's `line` there the ingredient's `id`. */
+export function interpretedPart(name: string, ingredients: readonly object[], ...steps: Parameters<typeof answeredPart>[2][]) {
+  return {
+    name,
+    ingredients,
+    steps: steps.map(([title, ...actions]) => ({
+      title,
+      actions: actions.map((action) => ({ ...action, uses: action.uses.map(({ line, portion }) => ({ id: line, portion })) })),
+    })),
+  };
+}
+
 /** One thing the reader found, of the kind and on the step a test cares about. */
 export function finding(problem: string, extra: Partial<FormFinding> = {}): FormFinding {
   return { kind: "lost", quote: "", problem, fix: "Put it back.", step: 0, line: 0, ...extra };

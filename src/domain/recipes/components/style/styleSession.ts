@@ -3,6 +3,7 @@
 import { formProblem, printable } from "../../draft";
 import { printStep, type StepAction } from "../../form";
 import { formatIngredient } from "../../ingredient";
+import { type Alternative, alternativeText } from "../../recipe";
 import {
   type FormFinding,
   inHouseUnits,
@@ -20,7 +21,7 @@ import {
 /** A part as the space is given it: a saved recipe's, or an import's before it is saved, whose rows may have no ids yet. */
 export type StyleSourcePart = {
   name: string;
-  ingredients: readonly (Parameters<typeof formatIngredient>[0] & { id?: string })[];
+  ingredients: readonly (Parameters<typeof formatIngredient>[0] & { id?: string; alternatives?: readonly Alternative[] })[];
   steps: readonly { title?: string; text: string; summary?: string; actions?: readonly StepAction[] | null }[];
 };
 
@@ -89,6 +90,16 @@ export function stepKey(part: number, step: number): string {
 export function linesOf(parts: readonly StyleSourcePart[], version: Choice = "original"): string[] {
   return parts.flatMap((part) =>
     part.ingredients.map((row) => formatIngredient({ ...row, ...(version === "rewrite" && inHouseUnits(row)), note: "" }).trim() || row.originalText)
+  );
+}
+
+/** What each of those lines can be made with instead, as the recipe page says it: "or 250 ml milk and 1 tbsp lemon juice · for baking". Pure. */
+export function swapsOf(parts: readonly StyleSourcePart[], version: Choice = "original"): string[][] {
+  return parts.flatMap((part) =>
+    part.ingredients.map((row) => {
+      const line = { ...row, ...(version === "rewrite" && inHouseUnits(row)) } as Parameters<typeof alternativeText>[0];
+      return (row.alternatives ?? []).map((alt) => `or ${alternativeText(line, alt)}${alt.note === "" ? "" : ` · ${alt.note}`}`);
+    })
   );
 }
 

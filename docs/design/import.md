@@ -56,6 +56,14 @@ The rules' reading is all there is when the model can't answer, and for a househ
 
 What this gives up is speed to the first screen. The rules' reading used to open at once, and the finished recipe takes half a minute or more.
 
+## What the model is told
+
+The import's question had grown to about four thousand words by the end of December 2026, before the household's lists and the recipe. Each fault found had added a rule. It was written again in about thirteen hundred, with one worked recipe in place of most of the rules, and the ingredients answered inside the parts that use them, so nothing is said twice.
+
+On the household's own model, the old question on a real chilli page took 107 seconds, was corrected once and still left two raw lines. The new one took 52 seconds and passed first time. Five other recipes passed first time too, in 25 to 44 seconds. The one failure on the way was a format too strict to hold "8 x 4 or 9 x 5 inch", which is why measures are now written in the sentence, in braces, and read leniently.
+
+The reviewer had also been taking out good advice. "Don't skip the stock cubes" is in the chilli page's introduction, which only the first pass was shown, so the reviewer called it made up. It now sees the introduction.
+
 ## Restyling is a different promise
 
 A restyle deliberately changes wording and regroups steps, sorting the author's sentences into a form that Garnish prints. An exact text comparison would reject the work the cook asked for. Instead, the model reads the two versions side by side and says what was lost, changed or added. Dropping “if the sauce is too thick” can change the dish even if every quantity survives, which is why [a model and not a word match does it](recipes.md#who-checks-the-form). The [house style walkthrough](../understanding/restyle.md) covers what that reading can miss and how the cook compares versions.

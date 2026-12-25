@@ -291,6 +291,14 @@ Jason, 26 December 2026, on the live chilli import: what matters in a line is th
 - [x] **M67.2 Labels are reviewed.** A tag needs no quote; the second reader sees the labels and strikes out the wrong ones.
 - [x] **M67.3 "As written" is the page's own words** on an import's Review.
 
+## M68 The question is short, and a swap is an alternative
+
+Asked for by the household after reading the prompt itself. Why: [What the model is told](../design/import.md#what-the-model-is-told).
+
+- [x] **M68.1 One short question,** shared by the import and the restyle, with one worked recipe.
+- [x] **M68.2 The author's swaps are the ingredient's alternatives,** seen on Review and by the second reader.
+- [x] **M68.3 The second reader sees the introduction,** so a tip from it is not taken out.
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
@@ -401,4 +409,5 @@ date        task   result  commit   model  notes
 2026-12-26  M64    done    (this)   opus   Live over the connector on Opus: a pie and a real chilli page, answered in 2 and 5 s, read, reviewed and saved in 107 and 171 s with both asked at once. A server restart in that time loses the reading and leaves the page's words
 2026-12-26  M65    done    (this)   opus   Old and new prompts side by side on stand-in models, three awkward recipes: amounts, units and ingredients agree but for two odd lines on the small model ("salt and white pepper" taken as salt and pepper, and a joke line). The small model now notes a stray "each" on a line split by EACH. Run once on the household's own provider the same day: 105 s, one correction, one remark left.
 2026-12-26  M66    done    (this)   opus   Driven on a phone and a desktop against a slow fake model: every stage shown, each finding at its line or step, a line put right with nothing more asked. The reader's new `line` tried on one stand-in model with three planted mistakes, all found and placed. Run once on the household's own provider the same day: 105 s, one correction, one remark left
-2026-12-26  M67    done    (this)   opus   Stand-in models over the real prompts: a French and Japanese gratin (every line named in English) and a page of traps ("crushed" kept, "(Note 1)" dropped, eggs and yolks split, the site's false Vegetarian ignored), no faults on either; a reviewer found both planted ingredient mistakes and all three planted labels, and nothing else. Not yet run on the household's own provider. Left: a line of several ingredients with no amounts is one ingredient or raw text
+2026-12-26  M67    done    (this)   opus   Stand-in models over the real prompts: a French and Japanese gratin (every line named in English) and a page of traps ("crushed" kept, "(Note 1)" dropped, eggs and yolks split, the site's false Vegetarian ignored), no faults on either; a reviewer found both planted ingredient mistakes and all three planted labels, and nothing else. Run on the household's own provider under M68. Left: a line of several ingredients with no amounts is one ingredient or raw text
+2026-12-26  M68    done    (this)   opus   The prompts written again and shared by the import and the restyle (restylePrompt.ts), ingredients inside the parts, measures in braces, the author's swaps as alternatives, the introduction shown to the reader. On the household's own provider: two real pages, three trap recipes and one of swaps, 25 to 52 s each, all passed with no correction; a restyle of the pie 38 s, no correction. The old prompt had needed 107 and 97 s and a correction on the chilli and the pie. Not run on another model since the rewrite. Left: `vite build` sometimes finishes and never exits

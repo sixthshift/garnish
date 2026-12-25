@@ -31,11 +31,11 @@ describe("the question", () => {
   test("gives each layer's values and the household's tags to choose from", () => {
     const prompt = dishRules(KNOWN).join("\n");
     expect(prompt).toContain("Quick, Curry, Kids, Make ahead");
-    expect(prompt).toContain("Values: main, soup,");
+    expect(prompt).toContain("course: main, soup,");
   });
 
   test("a household with no tags is asked for none", () => {
-    expect(dishRules([]).join("\n")).toContain("`tags`: always an empty list.");
+    expect(dishRules([]).join("\n")).toContain("tags: always an empty list.");
   });
 });
 

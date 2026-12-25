@@ -13,6 +13,7 @@ import {
   type StyleSource,
   saveWarning,
   stepKey,
+  swapsOf,
   unfinishedLine,
 } from "../../../../../src/domain/recipes/components/style/styleSession";
 import type { RestyledPart, RestyledStep } from "../../../../../src/domain/recipes/style";
@@ -116,6 +117,26 @@ describe("what is saved", () => {
     expect(linesOf(source.parts, "rewrite")).toEqual(["230 g garlic"]);
     expect(changesAnything(source, asWritten(source))).toBe(true);
     expect(changesAnything(original(), asWritten(original()))).toBe(false);
+  });
+
+  test("what a line can be made with instead is said at its amount, in metric in the rewrite, with the author's word on it", () => {
+    const ounce = { name: "ounce", pluralName: "ounces", abbreviation: "oz", useAbbreviation: true, fraction: false, portion: false };
+    const swap = (note: string) => ({
+      basisQuantity: null,
+      basisUnit: null,
+      planPicks: false,
+      note,
+      items: [{ quantity: null, unit: null, definition: { name: "leek", pluralName: null } }],
+    });
+    const row = {
+      ...garlic,
+      quantity: 8,
+      unit: ounce,
+      alternatives: [swap(""), swap("milder")],
+    } as unknown as StyleSource["parts"][number]["ingredients"][number];
+    const parts = [{ ...original().parts[0]!, ingredients: [row, garlic] }];
+    expect(swapsOf(parts)).toEqual([["or 8 oz leek", "or 8 oz leek · milder"], []]);
+    expect(swapsOf(parts, "rewrite")[0]).toEqual(["or 230 g leek", "or 230 g leek · milder"]);
   });
 
   test("an import's lines are shown in the page's own words, one read as several said once and one said twice said twice", () => {

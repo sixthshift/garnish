@@ -3,7 +3,7 @@
 // it answers is checked against those lists, and anything not on them is dropped.
 
 import { z } from "zod";
-import { FACET_LABELS, FACET_VALUES, type FacetLayer, type Facets, facetsSchema, LAYER_NAMES } from "../recipe";
+import { FACET_VALUES, type FacetLayer, type Facets, facetsSchema, LAYER_NAMES } from "../recipe";
 import { tagKey } from "../reference";
 
 /** What the model says the recipe is: facets from the lists, and tags the household already has, under its spelling. */
@@ -42,27 +42,14 @@ export function describeJsonSchema() {
   } as const;
 }
 
-/** What each layer asks, in the words the model is given. */
-const LAYER_RULES: { readonly [L in DescribedLayer]: string } = {
-  course:
-    "what it is in a meal. A dish eaten as the centre of a meal is a main; a soup or a salad that is a meal on its own may be soup or salad as well as main. A sweet soup is a dessert, not a soup. Baking is a baked good eaten as such (bread, a cake, biscuits, a slice), not a dish that only uses a bought bread or is finished in the oven. A building block made to go into or onto another dish is that block (sauce for a dressing or a sauce, condiment for a pickle, jam or chutney, spice-mix for a rub or marinade, stock for a stock or broth base, dough for pastry or a dough), not a main.",
-  meal: "the times of day it suits. Most mains are dinner, and lunch as well only when it suits a lunch (a salad, a sandwich, soup). A side or a starter takes the meal it is served with, usually dinner. Breakfast only for a breakfast dish. Empty for a building block, a dessert or a snack.",
-  cuisine:
-    'where the dish is from, judged from the dish itself. A site\'s own label is a hint, not an answer: many label every recipe "Western" or "American" whatever it is. Empty when it belongs to no one cuisine (a plain roast vegetable, chocolate chip cookies may be american).',
-  diet: "who can eat it as written, checking every ingredient. Vegetarian only with no meat, fish or seafood anywhere, including fish sauce, oyster sauce, shrimp paste, anchovies, Worcestershire sauce, gelatine and meat or fish stock. Vegan only as well with no dairy, egg or honey. Pescatarian only for a dish with fish or seafood and no meat. Gluten-free only when no ingredient holds wheat, barley, rye or ordinary oats, including soy sauce, plain flour, stock cubes, beer and bread; when unsure, leave it out. Dairy-free only with no milk, butter, cream, cheese, yoghurt or ghee. Nut-free only with no nut of any kind. A wrong diet is worse than none: say one only when every line is plainly clear of it.",
-  mainIngredient:
-    "what the dish is built around: its protein, or what a meatless dish is built on. Usually one, two only when both carry it equally. Never something used for seasoning, a stock, a garnish or a sauce ingredient (fish sauce does not make it seafood; chicken stock does not make it chicken).",
-  method:
-    "the appliance the method itself cooks it in: oven, stovetop, bbq (a barbecue or chargrill), slow-cooker, pressure-cooker, air-fryer, or no-cook when nothing is heated. Every one the steps use for real cooking. Not an alternative the recipe only mentions in a tip or a note, and not an oven used only to keep something warm.",
-  season:
-    "the seasons it is best in, only when the dish is plainly of one: a hearty braise or soup is autumn and winter, a cold salad or a barbecue summer. Empty for a dish eaten all year, which is most.",
+/** What a layer's values alone do not say, in the words the model is given. */
+const LAYER_RULES: { readonly [L in DescribedLayer]?: string } = {
+  course: "Something made to go into another dish is that (sauce, condiment, spice-mix, stock, dough), not a main.",
+  diet: "Only when every ingredient plainly allows it: mind fish sauce, stock, soy sauce and beer.",
+  mainIngredient: "What it is built around, not what seasons it.",
+  method: "What it is really cooked with.",
+  season: "Only for a dish plainly of one.",
 };
-
-/** Each layer's allowed values with their labels, for the prompt. */
-function layerList(layer: DescribedLayer): string {
-  const labels = FACET_LABELS[layer] as Record<string, string>;
-  return FACET_VALUES[layer].map((value) => (labels[value] && labels[value].toLowerCase() !== value ? `${value} (${labels[value]})` : value)).join(", ");
-}
 
 /**
  * What the dish is asked about, layer by layer, then the household's tags. The
@@ -71,13 +58,11 @@ function layerList(layer: DescribedLayer): string {
  */
 export function dishRules(knownTags: readonly string[]): string[] {
   return [
-    "Say what kind of dish the recipe below is, by choosing from fixed lists, and answer with JSON matching the schema. Each field is a list, and any list may be empty. Leave a list empty rather than guess: a wrong answer is worse than none.",
-    "",
-    ...DESCRIBED_LAYERS.flatMap((layer) => [`- \`${layer}\` (${LAYER_NAMES[layer]}): ${LAYER_RULES[layer]}`, `  Values: ${layerList(layer)}.`]),
-    "",
+    "- dish: what kind of dish it is, judged from the recipe and not from the site's labels. Any list may be empty, and an empty one is better than a wrong one.",
+    ...DESCRIBED_LAYERS.map((layer) => `    ${layer}: ${FACET_VALUES[layer].join(", ")}.${LAYER_RULES[layer] === undefined ? "" : ` ${LAYER_RULES[layer]}`}`),
     knownTags.length > 0
-      ? `- \`tags\`: which of the household's own tags fit this recipe, each copied exactly from this list: ${knownTags.join(", ")}. Judge it from the whole recipe, and leave out one you would only be guessing at. Who a dish is for and when the household eats it (kids, weeknight, entertaining) are the household's to say, so choose those only when the recipe says so itself. Most recipes have one tag or none.`
-      : "- `tags`: always an empty list.",
+      ? `    tags: any of the household's own that fit, copied exactly: ${knownTags.join(", ")}. Who it is for and when it is eaten are the household's to say, unless the author does.`
+      : "    tags: always an empty list.",
   ];
 }
 

@@ -58,7 +58,7 @@ For char siu, everything lands in the recipe's main body, the unnamed part. A pa
 
 ### Ounces, inches and °F
 
-With a model, nothing rewrites the page before the model reads it. `2 lb pork shoulder` and *Roast at 400°F* reach it as the author wrote them, and the second reading compares the form with those same words. The work is then divided. The model says what each measure is, because that takes understanding: "bake at 425 degrees" on an American page is Fahrenheit, "9x13" is a tin's two sides, and "drop the temperature by 25 degrees" is a change and not a temperature. It writes each one down in fields, the author's figure and its unit, and the sentence says only where it goes. Garnish does the sums, because a model can get them wrong. So the house style's version reads `910 g pork shoulder` and *204°C*, and **As written** still reads `2 lb` and *400°F*.
+With a model, nothing rewrites the page before the model reads it. `2 lb pork shoulder` and *Roast at 400°F* reach it as the author wrote them, and the second reading compares the form with those same words. The work is then divided. The model says what each measure is, because that takes understanding: "bake at 425 degrees" on an American page is Fahrenheit, "9x13" is a tin's two sides, and "drop the temperature by 25 degrees" is a change and not a temperature. It writes the author's figure and its unit in braces where they go in the sentence, and Garnish does the sums, because a model can get them wrong. So the house style's version reads `910 g pork shoulder` and *204°C*, and **As written** still reads `2 lb` and *400°F*.
 
 The author's version is the one with ounces in it, wherever it is shown: on Review, in a recipe saved as written, and after a [Restore](restyle.md). Only a pint, a quart, a gallon or a fluid ounce of an ingredient is in millilitres from the start, unless the household has that unit, because a line needs a unit to be scaled and shopped for. The page's line is kept with it.
 
@@ -69,6 +69,12 @@ With no model, fixed rules do this as the page is read. They convert an imperial
 ### When the page groups its own ingredients
 
 Many WordPress recipe sites use one plugin, WP Recipe Maker, whose markup does show ingredient groups. Garnish lays those groups over the hidden lines, but only when the counts agree and the names line up. If the card groups the ingredients and not the method, and no model is set up to decide the parts, each step is moved to the part whose ingredients it names. Moving steps uses the household's list of ingredients to see which ones a step names.
+
+### What can be used instead
+
+A swap the author offers is kept as an alternative of its ingredient, not as words in the note. "2 tsp garlic powder (or onion powder)" is garlic powder, with onion powder under it as *or 2 tsp onion powder*. An alternative can be several ingredients together, such as milk and lemon juice for buttermilk, and it scales with the servings ([Scaling, sub-recipes and choices](scaling.md)). When the author says to serve with rice, corn chips or tortillas, the rice is the ingredient and the others are its alternatives, so only the rice goes on the shopping list.
+
+The model records only what the author offers. A swap that names no particular ingredient, such as "or other beans", stays in the note. The meal plan doesn't choose between imported alternatives until the household lets it, in the recipe editor. With no model, a swap stays in the note.
 
 ### Who decides the parts
 
@@ -93,12 +99,12 @@ With a model, the first pass reads every line into an amount, a unit, an ingredi
 | 680 g lean, skin-on pork belly | 680 g of an ingredient called "lean" | 680 g pork belly, *lean, skin-on* |
 | a third of a cup flour | 1, and no ingredient | ⅓ cup flour |
 | 1,500 g flour | 1, and no ingredient | 1500 g flour |
-| 1/4 tsp onion or garlic powder | ¼ tsp onion | ¼ tsp onion powder |
+| 1/4 tsp onion or garlic powder | ¼ tsp onion | ¼ tsp onion powder, or garlic powder instead |
 | 100 g de beurre doux | 100 g, and no ingredient | 100 g unsalted butter |
 
 Garnish takes the model's reading as it is given, and does three things to it. It converts ounces and pounds. It links each ingredient and unit to the household's own by name. And it looks for slips it can see without understanding the recipe: a line with no reading, a reading over another line's words, or an ingredient said to be on the household's list that isn't. A slip goes back to the model to be put right. If it is still there afterwards, Review marks the line. Garnish never puts its own reading there instead.
 
-Whether a reading is *right* is for the second pass. It sees the author's own line beside the reading, so a spoon that was dropped or an amount ten times too big is sent back. The page's own line is always kept beside the reading.
+Whether a reading is *right* is for the second pass. It sees the author's own line beside the reading, and the page's introduction, where authors often put their best tips, so a spoon that was dropped or an amount ten times too big is sent back. The page's own line is always kept beside the reading.
 
 While the model works, which takes a minute to three, the screen names what it is doing: **Reading the recipe**, **Checking it against the original** and, only when that finds something, **Fixing what it found** and **Checking it once more**. It also offers **Skip, and keep the author’s words**. The question is then called off, and Review opens on the rules' reading with the method as written. If the model can't answer, Review says *Couldn't read this with the model. Look over its amounts and ingredients, and set its course, cuisine and tags yourself.* It then tries the method alone, which is a smaller question.
 

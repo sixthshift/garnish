@@ -38,7 +38,7 @@ test("the schema wants every slot of a line, so a provider that honours it canno
 describe("what the model says is what the row is", () => {
   test("the note is the model's, whatever of the line it left out and in whatever words", () => {
     const { commits, faults } = read(["800g / 28 oz can crushed tomato (Note 1)", "1 cebolla picada"], {
-      1: { amount: 800, unit: "gram", newIngredient: "canned tomatoes", note: "crushed" },
+      1: { amount: 800, unit: "gram", ingredient: "canned tomatoes", isNew: true, note: "crushed" },
       2: { amount: 1, ingredient: "onion", note: "chopped" },
     });
     expect(commits).toMatchObject([
@@ -52,17 +52,20 @@ describe("what the model says is what the row is", () => {
     expect(nameOf("belly", { ingredient: "Pork Belly" })).toBe("pork belly");
     expect(nameOf("2 oignons", { ingredient: "onions" })).toBe("onion");
     expect(nameOf("scallion", { ingredient: "scallion" })).toBe("spring onion");
-    expect(nameOf("honey", { newIngredient: "honey" })).toBe("honey");
+    expect(nameOf("honey", { ingredient: "honey", isNew: true })).toBe("honey");
   });
 
   test("a new ingredient is named as the model names it, translated or longer than four words", () => {
-    expect(nameOf("しらたき1袋", { newIngredient: "Shirataki  noodles" })).toBe("new shirataki noodles");
-    expect(nameOf("1 jar of the sauce", { newIngredient: "black bean and garlic stir-fry sauce" })).toBe("new black bean and garlic stir-fry sauce");
+    expect(nameOf("しらたき1袋", { ingredient: "Shirataki  noodles", isNew: true })).toBe("new shirataki noodles");
+    expect(nameOf("1 jar of the sauce", { ingredient: "black bean and garlic stir-fry sauce", isNew: true })).toBe("new black bean and garlic stir-fry sauce");
   });
 
   test("a line of several ingredients is a row for each, amounts or none", () => {
     const { commits, from, entries, faults } = read(["Rice, honey", "2 tbsp honey"], {
-      1: [{ newIngredient: "rice" }, { ingredient: "honey", note: "to serve" }],
+      1: [
+        { ingredient: "rice", isNew: true },
+        { ingredient: "honey", note: "to serve" },
+      ],
       2: { amount: 2, unit: "tablespoon", ingredient: "honey" },
     });
     expect(commits).toMatchObject([
@@ -106,6 +109,64 @@ describe("the sums and the lists", () => {
   test("a unit the household lacks leads the note", () => {
     const { commits } = read(["1,5 punnets onions, peeled"], { 1: { amount: 1.5, unit: "punnets", ingredient: "onion", note: "peeled" } });
     expect(commits[0]).toMatchObject({ quantity: 1.5, unit: null, note: "punnets, peeled" });
+  });
+});
+
+describe("what an ingredient can be swapped for", () => {
+  const item = (ingredient: string, amount = 0, unit = "", isNew = false) => ({ amount, unit, ingredient, isNew });
+  const swaps = (reading: Reading) => {
+    const { commits, faults } = read(["2 tbsp honey, or something else"], { 1: { amount: 2, unit: "tablespoon", ingredient: "honey", ...reading } });
+    return { alternatives: commits[0]!.alternatives, faults };
+  };
+
+  test("each choice is an alternative, of one ingredient or of several together, and one with no amount takes the line's", () => {
+    const { alternatives, faults } = swaps({
+      alternatives: [
+        { items: [item("maple syrup", 0, "", true)], note: "" },
+        { items: [item("scallion", 1), item("onion", 0.3333, "cup")], note: "for baking" },
+      ],
+    });
+    expect(alternatives).toMatchObject([
+      { note: "", items: [{ quantity: null, unit: null, definition: { kind: "create", name: "maple syrup" } }] },
+      {
+        note: "for baking",
+        items: [
+          { quantity: 1, unit: null, definition: { row: { name: "spring onion" } } },
+          { quantity: 1 / 3, unit: { name: "cup" }, definition: { row: { name: "onion" } } },
+        ],
+      },
+    ]);
+    expect(faults).toEqual([]);
+  });
+
+  test("its ounces are grams at once, since a save converts only the line's own, and a unit the household lacks is in its note", () => {
+    expect(swaps({ alternatives: [{ items: [item("onion", 8, "ounce")], note: "" }] }).alternatives).toMatchObject([
+      { items: [{ quantity: 230, unit: { name: "gram" } }] },
+    ]);
+    expect(swaps({ alternatives: [{ items: [item("onion", 2, "punnets")], note: "sliced {0.5 inch} thick" }] }).alternatives).toMatchObject([
+      { note: "punnets, sliced 13 mm thick", items: [{ quantity: 2, unit: null }] },
+    ]);
+  });
+
+  test("the ingredient itself under another name is no alternative to it, nor is one that names nothing", () => {
+    expect(
+      swaps({
+        alternatives: [
+          { items: [item("Honey")], note: "" },
+          { items: [], note: "anything sweet" },
+          { items: [item("onion"), item("")], note: "" },
+        ],
+      })
+    ).toEqual({
+      alternatives: undefined,
+      faults: [],
+    });
+  });
+
+  test("one said to be the household's that is not goes back like any other", () => {
+    expect(swaps({ alternatives: [{ items: [item("treacle")], note: "" }] }).faults).toMatchObject([
+      { row: 0, problem: "“treacle” is not one of your ingredients." },
+    ]);
   });
 });
 

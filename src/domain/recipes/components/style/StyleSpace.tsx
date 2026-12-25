@@ -140,6 +140,7 @@ export function StyleSpace({
               rewrite={rewrite}
               lines={style.beside.lines}
               rewriteLines={rewriteLines}
+              swaps={style.swaps}
               choice={choice}
               findings={style.findings}
               unread={style.unread}
@@ -156,7 +157,7 @@ export function StyleSpace({
             />
           ) : (
             <Card variant="elevated" size="sm" className="mx-auto w-full max-w-2xl" data-testid="style-original">
-              <RecipeVersion recipe={author} lines={lines} />
+              <RecipeVersion recipe={author} lines={lines} swaps={style.swaps.original} />
             </Card>
           )}
         </>

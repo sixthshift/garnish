@@ -1,7 +1,6 @@
 // The arithmetic of putting a measure in metric, and nothing else: which words are a measure, and of what, is said by whoever
-// calls it. A model lists its measures in fields (`withMeasures`), a row has its unit (`metricAmount`), and with no model the
+// calls it. A model puts its measures in braces (`withMeasures`), a row has its unit (`metricAmount`), and with no model the
 // import's rules find them in the text (`import/houseLines.ts`). Rounded as a cook would round.
-import { z } from "zod";
 
 /** A number as recipes write it: "3", "1.5", "1/2", "½", "1 1/2", "1-1/2", "1½". */
 export const NUMBER = String.raw`\d+(?:\.\d+)?(?:(?:\s+|-)\d+\/\d+|\s*[½⅓⅔¼¾⅛⅜⅝⅞])?|\d+\/\d+|[½⅓⅔¼¾⅛⅜⅝⅞]`;
@@ -96,24 +95,61 @@ export function metricAmount(quantity: number | null, quantityMax: number | null
   };
 }
 
-/** What a measure in a step's words can be in. */
-export const MEASURE_UNITS = ["fahrenheit", "inch", "ounce", "pound", "pound and ounce", "fluid ounce", "pint", "british pint", "quart", "gallon"] as const;
-
-/** What a measure's amounts are to each other: one figure, the ends of a range, a choice of two, the sides of a tin, or a rise or fall. */
-export const MEASURE_KINDS = ["exact", "range", "choice", "size", "change"] as const;
+/** What a measure in a step's words can be in, and the ways a model spells it. */
+const SPELLINGS = {
+  fahrenheit: ["°f", "f", "degrees fahrenheit", "degrees f"],
+  inch: ["inches", "in", '"'],
+  ounce: ["ounces", "oz"],
+  pound: ["pounds", "lb", "lbs"],
+  "fluid ounce": ["fluid ounces", "fl oz"],
+  "british pint": ["british pints"],
+  pint: ["pints"],
+  quart: ["quarts"],
+  gallon: ["gallons"],
+} as const satisfies Record<ImperialUnit, readonly string[]>;
 
 /**
- * One measure of a step's words, as the model captured it: the author's
- * figures, untouched, in fields. The words say where it goes by its `id`
- * ("Heat the oven to {1}"), so nothing reads a measure out of prose.
+ * One measure of a step's words: the author's figures, untouched, and what
+ * they are to each other: one figure, the ends of a range, a choice of two,
+ * the sides of a tin, or a rise or fall.
  */
-export const measureSchema = z.object({
-  id: z.number().int(),
-  kind: z.enum(MEASURE_KINDS),
-  amounts: z.array(z.number()).min(1).max(3),
-  unit: z.enum(MEASURE_UNITS),
-});
-export type Measure = z.infer<typeof measureSchema>;
+export type Measure = { kind: "exact" | "range" | "choice" | "size" | "change"; amounts: number[]; unit: ImperialUnit | "pound and ounce" };
+
+const UNIT_OF = new Map<string, ImperialUnit>(
+  (Object.entries(SPELLINGS) as [ImperialUnit, readonly string[]][]).flatMap(([unit, others]) => [unit, ...others].map((name) => [name, unit] as const))
+);
+const FIGURES = new RegExp(String.raw`^(change\s+(?:of\s+)?)?((?:${NUMBER})(?:.*?[\d½⅓⅔¼¾⅛⅜⅝⅞])?)[\s-]*([^\d]+)$`, "i");
+const POUNDS_AND_OUNCES = new RegExp(String.raw`^(${NUMBER})\s*(?:pounds?|lbs?)(?:\s+and)?\s+(${NUMBER})\s*(?:ounces?|oz)$`, "i");
+const ONE = new RegExp(`^(?:${NUMBER})$`);
+const RANGE = new RegExp(String.raw`^(${NUMBER})\s*(?:-|–|to)\s*(${NUMBER})$`);
+
+/**
+ * What stands between two braces as the measures it names, joined by "or":
+ * "350 fahrenheit", "2-3 pound", "8 or 9 inch", "9 x 13 inch", "8 x 4 or 9 x 5
+ * inch", "1 pound 2 ounce", "change 25 fahrenheit". Null for anything else. Pure.
+ */
+export function measuresIn(inside: string): Measure[] | null {
+  const text = inside.trim();
+  const both = POUNDS_AND_OUNCES.exec(text);
+  if (both) return [{ kind: "exact", amounts: [numberOf(both[1]!), numberOf(both[2]!)], unit: "pound and ounce" }];
+  const [, change, figures, name] = FIGURES.exec(text) ?? [];
+  const unit = name === undefined ? undefined : UNIT_OF.get(name.trim().toLowerCase());
+  if (figures === undefined || unit === undefined) return null;
+  const options = figures.split(/\s+or\s+/i).map((option): Measure | null => {
+    const one = option.trim();
+    if (ONE.test(one)) return { kind: change ? "change" : "exact", amounts: [numberOf(one)], unit };
+    const range = RANGE.exec(one);
+    if (range) return { kind: change ? "change" : "range", amounts: [numberOf(range[1]!), numberOf(range[2]!)], unit };
+    const sides = one.split(/\s*[x×]\s*/i);
+    return !change && (sides.length === 2 || sides.length === 3) && sides.every((side) => ONE.test(side))
+      ? { kind: "size", amounts: sides.map(numberOf), unit }
+      : null;
+  });
+  const read = options.flatMap((option) => option ?? []);
+  if (read.length < options.length) return null;
+  if (read.length === 2 && read.every(({ kind }) => kind === "exact")) return [{ kind: "choice", amounts: read.flatMap(({ amounts }) => amounts), unit }];
+  return read;
+}
 
 const two = (amounts: readonly number[]) => amounts.length === 2;
 
@@ -132,7 +168,7 @@ function inMetric({ kind, amounts, unit }: Measure): string | null {
   return bothInMetric(unit, first, second, kind === "choice");
 }
 
-const SHORT: Record<(typeof MEASURE_UNITS)[number], string> = {
+const SHORT: Record<Measure["unit"], string> = {
   fahrenheit: "°F",
   inch: " inch",
   ounce: " oz",
@@ -153,27 +189,22 @@ export function asGiven({ kind, amounts, unit }: Measure): string {
   return `${kind === "change" ? "a change of " : ""}${figures.join(joint)}${SHORT[unit]}`;
 }
 
-/** A place in the words for a measure, with the article before it. */
-const PLACE = /(?:\b(an?)(\s+))?\{(\d+)\}/gi;
+/** A place in the words that holds a measure, with the article before it. */
+const PLACE = /(?:\b(an?)(\s+))?\{([^{}]*)\}/gi;
 
 /**
- * `text` with each measure it names by number put in metric: "Heat the oven to
- * {1}" is "Heat the oven to 177°C". One whose fields make no measure is as it
- * was given, and a number the list lacks is left in its braces, to be found.
- * "An {2} tin" is "a 20.5 cm tin": the article is the new number's. `after`
- * is what to put behind each one, and `as` how each is said. Pure.
+ * `text` with each measure in braces put in metric: "Heat the oven to {350
+ * fahrenheit}" is "Heat the oven to 177°C". One there is no arithmetic for is
+ * as the author gave it, and braces that hold no measure are left, to be
+ * found. "An {8 inch} tin" is "a 20.5 cm tin": the article is the new
+ * number's. `after` is what to put behind each one, and `as` how each is said. Pure.
  */
-export function withMeasures(
-  text: string,
-  measures: readonly Measure[],
-  after: (measure: Measure) => string = () => "",
-  as: (measure: Measure) => string | null = inMetric
-): string {
-  return text.replace(PLACE, (place, article: string | undefined, gap: string | undefined, id: string) => {
-    const measure = measures.find((one) => one.id === Number(id));
-    if (measure === undefined) return place;
-    const metric = as(measure) ?? asGiven(measure);
-    const said = `${metric}${after(measure)}`;
+export function withMeasures(text: string, after: (given: string) => string = () => "", as: (measure: Measure) => string | null = inMetric): string {
+  return text.replace(PLACE, (place, article: string | undefined, gap: string | undefined, inside: string) => {
+    const measures = measuresIn(inside);
+    if (measures === null) return place;
+    const metric = measures.map((measure) => as(measure) ?? asGiven(measure)).join(" or ");
+    const said = `${metric}${after(measures.map(asGiven).join(" or "))}`;
     return article === undefined ? said : `${article[0]}${/^(?:8|1[18](?!\d))/.test(metric) ? "n" : ""}${gap}${said}`;
   });
 }

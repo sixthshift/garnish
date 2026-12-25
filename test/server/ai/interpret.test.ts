@@ -6,9 +6,9 @@ import { noFacets } from "../../../src/domain/recipes/recipe";
 import { DEFAULT_UNITS } from "../../../src/domain/recipes/reference";
 import { AiError } from "../../../src/server/ai/client";
 import { interpret } from "../../../src/server/ai/interpret";
-import { interpretJsonSchema, parseInterpretAnswer, rowsOf } from "../../../src/server/ai/interpretPrompt";
+import { INTERPRET_EXAMPLE, interpretJsonSchema, parseInterpretAnswer, rowsOf } from "../../../src/server/ai/interpretPrompt";
 import { fakeAi } from "../../helpers/ai";
-import { answeredAction as act, answeredPart, finding } from "../../helpers/restyle";
+import { answeredAction as act, finding, interpretedPart } from "../../helpers/restyle";
 
 const definition = (name: string) => ({ id: name, name, pluralName: null, aliases: [] as string[] });
 const HOUSE = {
@@ -44,12 +44,16 @@ const entry = (id: number, line: number, amount: number, unit: string, ingredien
   amountMax: 0,
   unit,
   ingredient,
-  newIngredient: "",
+  isNew: false,
   note: "",
+  alternatives: [],
   ...more,
 });
-/** The slaw's salt is a line of two ingredients: the first keeps its number, the second is 4, the next after the last line. */
-const INGREDIENTS = [entry(1, 1, 8, "ounce", "butter"), entry(2, 2, 0.25, "cup", "salt"), entry(4, 2, 1, "tablespoon", "salt"), entry(3, 3, 1, "", "cabbage")];
+/** The slaw's salt is a line of two ingredients, used in two places. */
+const BUTTER = entry(1, 1, 8, "ounce", "butter");
+const SALT = entry(2, 2, 0.25, "cup", "salt");
+const CABBAGE = entry(3, 3, 1, "", "cabbage", { note: "shredded" });
+const MORE_SALT = entry(4, 2, 1, "tablespoon", "salt");
 const DISH = {
   course: ["side"],
   meal: [],
@@ -60,30 +64,14 @@ const DISH = {
   season: [],
   tags: ["quick"],
 };
-const answer = (over: object = {}) =>
+const answer = ({ base = [BUTTER, SALT], slaw = [CABBAGE, MORE_SALT], ...over }: { base?: object[]; slaw?: object[] } & Record<string, unknown> = {}) =>
   JSON.stringify({
-    ingredients: INGREDIENTS,
     parts: [
-      answeredPart(
-        "",
-        [
-          [1, ""],
-          [2, ""],
-        ],
-        ["Melt the butter", act("Melt the butter", { heat: "{1}", uses: [{ line: 1, portion: "" }] })]
-      ),
-      answeredPart(
-        "Slaw",
-        [
-          [3, "shredded"],
-          [4, ""],
-        ],
-        ["Toss", act("Toss the cabbage with the salt", { uses: [{ line: 4, portion: "" }] })]
-      ),
+      interpretedPart("", base, ["Melt the butter", act("Melt the butter", { heat: "{350 fahrenheit}", uses: [{ line: 1, portion: "" }] })]),
+      interpretedPart("Slaw", slaw, ["Toss", act("Toss the cabbage with the salt", { uses: [{ line: 4, portion: "" }] })]),
     ],
     equipment: [],
     keeping: [],
-    measures: [{ id: 1, kind: "exact", amounts: [350], unit: "fahrenheit" }],
     dish: DISH,
     ...over,
   });
@@ -144,7 +132,7 @@ describe("interpret", () => {
   });
 
   test("an ingredient read wrong is sent back with the rest, and the correction is taken and read again", async () => {
-    const wrong = answer({ ingredients: [entry(1, 1, 80, "ounce", "butter"), ...INGREDIENTS.slice(1)] });
+    const wrong = answer({ base: [entry(1, 1, 80, "ounce", "butter"), SALT] });
     const ai = model([wrong, answer()], [[finding("The butter is ten times too much.", { kind: "changed", quote: "8 oz butter" })]]);
     const { rows, form } = await interpret(SLAW, HOUSE, { ai });
     expect(ai.calls.map(({ schemaName }) => schemaName)).toEqual(["interpret", "form-check", "interpret-amend", "form-check"]);
@@ -158,7 +146,7 @@ describe("interpret", () => {
   });
 
   test("a line the answer left out goes back to be read, with nothing wrong found by the reader", async () => {
-    const ai = model([answer({ ingredients: INGREDIENTS.slice(1) }), answer()]);
+    const ai = model([answer({ base: [SALT] }), answer()]);
     const { rows, form } = await interpret(SLAW, HOUSE, { ai });
     expect(ai.calls[2]!.prompt).toContain("- An ingredient line: This line was not read. The words: “8 oz butter”.");
     expect(rows[0]).toMatchObject({ quantity: 8, definition: { row: { name: "butter" } } });
@@ -166,10 +154,10 @@ describe("interpret", () => {
   });
 
   test("one still left out is shown on its line, and nothing is read in its place", async () => {
-    const left = answer({ ingredients: INGREDIENTS.filter(({ line }) => line !== 3) });
+    const left = answer({ slaw: [MORE_SALT] });
     const { rows, form } = await interpret(SLAW, HOUSE, { ai: model([left, left]) });
     expect(rows[3]!.definition).toEqual({ kind: "none" });
-    // The cabbage is the form's third line.
+    // The cabbage is put back where the author had it, the form's third line.
     expect(form.check).toMatchObject({ ok: false, findings: [{ problem: "This line was not read.", line: 3 }] });
   });
 
@@ -185,8 +173,27 @@ describe("interpret", () => {
     expect(form.check.ok).toBe(true);
   });
 
+  test("the reader is shown the author's introduction, so a tip taken from it is not called made up", async () => {
+    const ai = model([answer()]);
+    await interpret({ ...SLAW, description: "Do not skip the salt!" }, HOUSE, { ai });
+    const [author, rewrite] = ai.calls[1]!.prompt.split("=== THE REWRITE ===");
+    expect(author).toContain("INTRODUCTION\nDo not skip the salt!");
+    expect(rewrite).not.toContain("INTRODUCTION");
+  });
+
+  test("a swap is on its ingredient, and the reader is shown it there in metric", async () => {
+    const items = [
+      { amount: 4, unit: "ounce", ingredient: "salt", isNew: false },
+      { amount: 1, unit: "tablespoon", ingredient: "lemon juice", isNew: true },
+    ];
+    const ai = model([answer({ base: [{ ...BUTTER, note: "cubed", alternatives: [{ items, note: "for a sharper slaw" }] }, SALT] })]);
+    const { rows } = await interpret(SLAW, HOUSE, { ai });
+    expect(rows[0]!.alternatives).toMatchObject([{ note: "for a sharper slaw", items: [{ quantity: 110 }, { definition: { name: "lemon juice" } }] }]);
+    expect(ai.calls[1]!.prompt).toContain("Line 1: 230 g butter (author's 8 ounce), cubed (or 110 g salt and 1 tbsp lemon juice: for a sharper slaw)");
+  });
+
   test("a correction no better than the first is dropped, its lines with it, and what was found is shown", async () => {
-    const worse = answer({ ingredients: [entry(1, 1, 800, "ounce", "butter"), ...INGREDIENTS.slice(1)] });
+    const worse = answer({ base: [entry(1, 1, 800, "ounce", "butter"), SALT] });
     const found = [finding("The salt is not the author's.", { kind: "changed" })];
     const { rows, form } = await interpret(SLAW, HOUSE, { ai: model([answer(), worse], [found, [...found, ...found]]) });
     expect(rows[0]!.quantity).toBe(8);
@@ -196,7 +203,7 @@ describe("interpret", () => {
 
   test("a fault the reader passed over the first time is held against both, so the correction that kept it is still taken", async () => {
     const keep = { keeping: ["Keeps for 3 days."] };
-    const wrong = answer({ ...keep, ingredients: [entry(1, 1, 80, "ounce", "butter"), ...INGREDIENTS.slice(1)] });
+    const wrong = answer({ ...keep, base: [entry(1, 1, 80, "ounce", "butter"), SALT] });
     const late = finding("The author never says how long it keeps.", { kind: "added", quote: "Keeps for 3 days." });
     const ai = model([wrong, answer(keep), answer()], [[finding("Too much butter.", { kind: "changed" })], [late, { ...late, quote: "for 3 days" }]]);
     const { rows, form } = await interpret(SLAW, HOUSE, { ai });
@@ -224,34 +231,45 @@ describe("interpret", () => {
 });
 
 describe("rowsOf", () => {
-  const read = (over: object) => rowsOf(parseInterpretAnswer(answer(over)), SLAW, HOUSE);
+  const read = (over: Parameters<typeof answer>[0]) => rowsOf(parseInterpretAnswer(answer(over)), SLAW, HOUSE);
 
-  test("an entry left out leaves its line as its own text, and the form still finds it", () => {
-    const { rows, form, faults } = read({ ingredients: INGREDIENTS.slice(1) });
+  test("an entry left out leaves its line as its own text, and is a fault", () => {
+    const { rows, faults } = read({ base: [SALT] });
     expect(rows[0]).toMatchObject({ definition: { kind: "none" }, quantity: null, originalText: "8 oz butter" });
-    expect(form.parts[0]!.ingredients[0]!.line).toBe(1);
     expect(faults).toMatchObject([{ row: 0, quote: "8 oz butter" }]);
   });
 
-  test("of two entries given one number, the form's is the one whose line it is", () => {
-    const { form } = read({
-      ingredients: [entry(3, 1, 8, "ounce", "butter"), entry(2, 2, 0.25, "cup", "salt"), entry(4, 2, 1, "tablespoon", "salt"), INGREDIENTS[3]],
-    });
+  test("of two entries given one number, a step means the first, and both stay where they were put", () => {
+    const { form } = read({ slaw: [MORE_SALT, { ...CABBAGE, id: 4 }] });
     expect(form.parts.map(({ ingredients }) => ingredients.map(({ line }) => line))).toEqual([
       [1, 2],
-      [4, 3],
+      [3, 4],
     ]);
+    expect(form.parts[1]!.steps[0]!.actions[0]!.uses).toEqual([{ line: 3, portion: "" }]);
   });
 
-  test("a measure named in a line's note is said as the author gave it", () => {
-    const { rows } = read({ ingredients: [entry(1, 1, 7, "ounce", "butter", { note: "at {1}" }), ...INGREDIENTS.slice(1)] });
-    expect(rows[0]!.note).toBe("at 350°F");
+  test("an ingredient's one note is the form's, its measure still to convert, and the row's, as the author gave it", () => {
+    const { rows, form } = read({
+      base: [
+        { ...BUTTER, note: "in {1 inch} cubes" },
+        { ...SALT, unit: "punnets", note: "" },
+      ],
+    });
+    expect(rows.slice(0, 2).map(({ note }) => note)).toEqual(["in 1 inch cubes", "punnets"]);
+    expect(form.parts[0]!.ingredients).toEqual([
+      { line: 1, note: "in {1 inch} cubes" },
+      { line: 2, note: "punnets" },
+    ]);
   });
 
   test("a dish that cannot be read costs its labels and not the recipe; what is not an answer is refused", () => {
     expect(read({ dish: "a slaw" }).description).toEqual({ facets: noFacets(), tags: [] });
     expect(() => parseInterpretAnswer("It is a slaw.")).toThrow(AiError);
   });
+});
+
+test("the worked recipe is an answer: every box there, every line of its author's read, nothing at fault", () => {
+  expect(parseInterpretAnswer(JSON.stringify(INTERPRET_EXAMPLE))).toEqual(INTERPRET_EXAMPLE);
 });
 
 test("the schema names every property and requires each, as structured output wants", () => {

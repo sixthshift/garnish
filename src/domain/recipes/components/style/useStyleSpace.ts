@@ -15,6 +15,7 @@ import {
   type StepEdits,
   type StyleAnswer,
   type StyleSource,
+  swapsOf,
   withChangedNotes,
 } from "./styleSession";
 
@@ -95,6 +96,11 @@ export function useStyleSpace({ recipe, corrected = recipe, fromPage = false, ru
   const lines = useMemo(() => linesOf(recipe.parts), [recipe]);
   const beside = useMemo(() => (fromPage ? inPageWords(author, recipe.parts, lines) : { author, lines }), [fromPage, author, recipe, lines]);
   const rewriteLines = useMemo(() => linesOf(corrected.parts, "rewrite"), [corrected]);
+  // Beside an import's rewrite the page's own words say what can be used instead.
+  const swaps = useMemo(
+    () => ({ original: fromPage ? [] : swapsOf(recipe.parts), rewrite: swapsOf(corrected.parts, "rewrite") }),
+    [fromPage, recipe, corrected]
+  );
   const linesEdited = useMemo(() => linesChanged(recipe.parts, corrected.parts), [recipe, corrected]);
   // The rewrite as it would be saved, edited steps and all: what is drawn and written is this one value.
   const rewrite: RestyledRecipe | null = useMemo(
@@ -109,6 +115,8 @@ export function useStyleSpace({ recipe, corrected = recipe, fromPage = false, ru
     /** The recipe's ingredient lines, which both versions name by number, and as the rewrite has them, in metric. */
     lines,
     rewriteLines,
+    /** What each line can be made with instead, in either version. */
+    swaps,
     /** The author's version as it is shown beside the rewrite. */
     beside,
     /** What a second reading found in the rewrite and no edit has answered. */

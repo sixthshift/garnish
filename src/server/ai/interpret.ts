@@ -3,7 +3,7 @@
 // with the same reader and the same corrections.
 
 import { type Description, type LineFault, labelsOf, type ScrapedRecipe, withoutLabels } from "../../domain/recipes/import";
-import type { DefinitionCandidate, ReviewRow, UnitCandidate } from "../../domain/recipes/ingredient";
+import type { DefinitionCandidate, ReviewRow, RowAlternative, UnitCandidate } from "../../domain/recipes/ingredient";
 import type { FormFinding, RestyleCheck, RestyledPart } from "../../domain/recipes/style";
 import { type AiClient, AiError, askModel } from "./client";
 import { FORM_CHECK_JSON_SCHEMA, FORM_CHECK_TIMEOUT_MS, givenBehind, LABELLED_CHECK_JSON_SCHEMA } from "./formCheck";
@@ -62,6 +62,20 @@ function stylableParts<U extends UnitCandidate, F extends DefinitionCandidate>(
   });
 }
 
+/** What a row can be made with instead, as the reader is shown it after the line: " (or 1 cup milk and 1 tbsp lemon juice: for baking)". Pure. */
+function swapsOf<U extends UnitCandidate, F extends DefinitionCandidate>({ alternatives = [] }: ReviewRow<U, F>): string {
+  const item = ({ quantity, unit, definition }: RowAlternative<U, F>["items"][number]) =>
+    lineInMetric({
+      quantity,
+      quantityMax: null,
+      unit,
+      definition: definition.kind === "existing" ? definition.row : definition.kind === "create" ? { name: definition.name, pluralName: null } : null,
+      note: "",
+      originalText: "",
+    } as unknown as StylablePart["ingredients"][number]);
+  return alternatives.map(({ items, note }) => ` (or ${items.map(item).join(" and ")}${note === "" ? "" : `: ${note}`})`).join("");
+}
+
 /** What a lookup found wrong with the lines, as the reader's own findings are given: each on the form's line that holds its row. Pure. */
 function faultFindings(faults: readonly LineFault[], parts: readonly RestyledPart[]): FormFinding[] {
   const inForm = parts.flatMap((part) => part.rows);
@@ -87,6 +101,7 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
   const author = {
     parts: recipe.parts.map((part) => ({ ...part, steps: part.steps.map((text) => ({ title: "", text, summary: "" })) })),
     lists: [],
+    introduction: recipe.description,
   };
 
   const read = async (answer: InterpretAnswer, stage: InterpretStage) => {
@@ -96,6 +111,7 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
     const parts = stylableParts(recipe, lines.rows, lines.from);
     const form = placed(parts, inMetric(words));
     const metric = parts.flatMap((part) => part.ingredients.map(lineInMetric));
+    const swaps = lines.rows.map(swapsOf);
     const ask = (prompt: string) =>
       askModel(ai, {
         prompt,
@@ -120,6 +136,7 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
               },
               lines: metric,
               shown: metric.map((line, row) => (given[row] == null ? line : `${line} (author's ${given[row]})`)),
+              swaps,
               labels,
             },
             form,

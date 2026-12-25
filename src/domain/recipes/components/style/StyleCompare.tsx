@@ -125,6 +125,8 @@ export type RecipeVersionProps = {
   recipe: RestyledRecipe;
   /** Every ingredient line of the recipe, which its parts name by number. */
   lines: readonly string[];
+  /** What each line can be made with instead, by the same number. */
+  swaps?: readonly (readonly string[])[];
   /** Whether its steps can be edited: the rewrite, while it is the one being saved. */
   editable?: boolean;
   editing?: string | null;
@@ -141,7 +143,7 @@ export type RecipeVersionProps = {
  * before the first step, each part's heading, its ingredient lines with their
  * notes and its steps numbered through the recipe, and how it keeps.
  */
-export function RecipeVersion({ recipe, lines, editable = false, editing = null, findings = [], onEditLine, onEdit, onDraft }: RecipeVersionProps) {
+export function RecipeVersion({ recipe, lines, swaps = [], editable = false, editing = null, findings = [], onEditLine, onEdit, onDraft }: RecipeVersionProps) {
   let n = 0;
   const onRow = (row: number) => findings.filter(({ at }) => at !== null && "row" in at && at.row === row);
   const onStep = (key: string) => findings.filter(({ at }) => at !== null && "step" in at && at.step === key);
@@ -168,6 +170,13 @@ export function RecipeVersion({ recipe, lines, editable = false, editing = null,
                         <span>
                           {lines[row] ?? ""}
                           {note !== "" && <span className="text-fg-subtle">, {note}</span>}
+                        </span>
+                      )}
+                      {(swaps[row] ?? []).length > 0 && (
+                        <span className="flex flex-col text-fg-subtle">
+                          {swaps[row]!.map((swap) => (
+                            <span key={swap}>{swap}</span>
+                          ))}
                         </span>
                       )}
                       <Findings found={onRow(row)} />
@@ -227,6 +236,8 @@ export type StyleCompareProps = {
   lines: readonly string[];
   /** The same lines as the rewrite has them, in metric. */
   rewriteLines: readonly string[];
+  /** What each line can be made with instead, in either version. */
+  swaps?: Readonly<Record<Choice, readonly (readonly string[])[]>>;
   choice: Choice;
   findings: readonly PlacedFinding[];
   /** Why the rewrite could not be read against the original; null when it was. */
@@ -257,6 +268,7 @@ export function StyleCompare(props: StyleCompareProps) {
     rewrite,
     lines,
     rewriteLines,
+    swaps,
     choice,
     findings,
     unread = null,
@@ -335,6 +347,7 @@ export function StyleCompare(props: StyleCompareProps) {
               <RecipeVersion
                 recipe={version}
                 lines={isRewrite ? rewriteLines : lines}
+                swaps={swaps?.[side]}
                 editable={isRewrite && chosen}
                 editing={editing}
                 findings={isRewrite ? findings : []}

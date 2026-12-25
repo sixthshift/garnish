@@ -35,6 +35,15 @@ export function reviewedIngredient(
     note: commit.note,
     unit: resolveUnit(commit.unit, createdUnits),
     definition,
+    ...(commit.alternatives !== undefined && {
+      // One with an ingredient that could not be made is no way to make the line.
+      alternatives: commit.alternatives.flatMap(({ note, items }) => {
+        const made = items.flatMap((item) => resolveDefinition(item.definition, createdDefinitions) ?? []);
+        return made.length < items.length
+          ? []
+          : [{ note, items: items.map((item, i) => ({ quantity: item.quantity, unit: item.unit, definition: made[i]! })) }];
+      }),
+    }),
   };
 }
 

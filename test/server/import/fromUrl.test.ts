@@ -15,7 +15,7 @@ import { styling } from "../../../src/server/ai/houseStyle";
 import { importFromUrl } from "../../../src/server/import/fromUrl";
 import { buildMcpServer } from "../../../src/server/mcp/tools";
 import { fakeAi, useChosenModels } from "../../helpers/ai";
-import { answeredAction, answeredPart, finding } from "../../helpers/restyle";
+import { answeredAction, answeredPart, finding, interpretedPart } from "../../helpers/restyle";
 import { useTempDataDir } from "../../helpers/server";
 import { correctedLine } from "../../helpers/settle";
 
@@ -220,40 +220,36 @@ const AMERICAN_PAGE = SCHEMA_PAGE.replace("1 kg pork", "2 lb pork")
   .replace("2 tbsp hoisin sauce", "2 tbsp each hoisin sauce and honey")
   .replace("200°C", "400°F");
 
-const said = (id: number, line: number, text: string, amount: number, unit: string, newIngredient: string, note = "") => ({
+const said = (id: number, line: number, text: string, amount: number, unit: string, ingredient: string, note = "") => ({
   id,
-  ...correctedLine(line, text, { amount, unit, newIngredient, note }),
+  ...correctedLine(line, text, { amount, unit, ingredient, isNew: true, note }),
 });
 const HOISIN = "2 tbsp each hoisin sauce and honey";
 /** The whole recipe as a model answers it. */
 const READ = {
-  ingredients: [
-    said(1, 1, "2 lb pork shoulder, cut into strips", 2, "pound", "pork shoulder", "cut into strips"),
-    said(2, 2, "3 tbsp maltose", 3, "tablespoon", "maltose"),
-    said(3, 3, HOISIN, 2, "tablespoon", "hoisin sauce"),
-    said(4, 3, HOISIN, 2, "tablespoon", "honey"),
-  ],
   parts: [
-    answeredPart(
+    interpretedPart(
       "Marinade",
-      [
-        [3, ""],
-        [4, ""],
-      ],
+      [said(3, 3, HOISIN, 2, "tablespoon", "hoisin sauce"), said(4, 3, HOISIN, 2, "tablespoon", "honey")],
       ["Mix the marinade", answeredAction("Mix the hoisin sauce with the honey", { uses: [{ line: 3 }, { line: 4 }] })]
     ),
-    answeredPart(
+    interpretedPart(
       "Pork",
       [
-        [1, "cut into strips"],
-        [2, ""],
+        said(1, 1, "2 lb pork shoulder, cut into strips", 2, "pound", "pork shoulder", "cut into strips"),
+        {
+          ...said(2, 2, "3 tbsp maltose", 3, "tablespoon", "maltose"),
+          alternatives: [{ items: [{ amount: 0, unit: "", ingredient: "golden syrup", isNew: true }], note: "" }],
+        },
       ],
-      ["Roast the pork", answeredAction("Roast the pork shoulder", { heat: "{1}", during: "basting with the maltose", uses: [{ line: 1 }, { line: 2 }] })]
+      [
+        "Roast the pork",
+        answeredAction("Roast the pork shoulder", { heat: "{400 fahrenheit}", during: "basting with the maltose", uses: [{ line: 1 }, { line: 2 }] }),
+      ]
     ),
   ],
   equipment: ["a roasting rack"],
   keeping: [],
-  measures: [{ id: 1, kind: "exact", amounts: [400], unit: "fahrenheit" }],
   dish: {
     course: ["main"],
     meal: ["dinner"],
@@ -295,6 +291,9 @@ test("import_recipe answers at once with the page's own words, and garnish then 
   expect(await styling(id)).toMatchObject({ styled: true });
   expect(ai.calls.map((asked) => asked.schemaName)).toEqual(["interpret", "form-check"]);
   const stored = recipes.getById(id)!;
+  expect(stored.parts[1]!.ingredients[1]!.alternatives).toMatchObject([
+    { planPicks: false, items: [{ quantity: null, definition: { name: "golden syrup" } }] },
+  ]);
   expect(stored.parts.map((part) => [part.name, part.ingredients.map((row) => [row.quantity, row.unit?.name, row.definition?.name])])).toEqual([
     [
       "Marinade",
@@ -414,9 +413,13 @@ test("a page with no recipe data is read out of its text first, then whole", asy
   const text = JSON.stringify({ name: "Char siu", parts: [{ name: "", ingredients: ["3 tbsp maltose"], steps: ["Warm the maltose."] }] });
   const whole = {
     ...READ,
-    ingredients: [said(1, 1, "3 tbsp maltose", 3, "tablespoon", "maltose")],
-    parts: [answeredPart("", [[1, ""]], ["Warm the maltose", answeredAction("Warm the maltose", { uses: [{ line: 1 }] })])],
-    measures: [],
+    parts: [
+      interpretedPart(
+        "",
+        [said(1, 1, "3 tbsp maltose", 3, "tablespoon", "maltose")],
+        ["Warm the maltose", answeredAction("Warm the maltose", { uses: [{ line: 1 }] })]
+      ),
+    ],
   };
   const client = await connector(new Importer({ fetchPage: page(STUB_PAGE), model: async () => text }), reader([], undefined, whole));
   const { id } = body(await call(client, "import_recipe", { url: URL_ })).recipe;

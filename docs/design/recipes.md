@@ -87,7 +87,7 @@ What this costs is a second wait, of six to fifteen seconds with the provider to
 
 **A recipe with no model stays in words.** Sorting a paragraph into boxes takes reading, and there is no rule that does it safely. A step in words is therefore not a failure or a stage on the way. It is drawn as it always was, and the two kinds can sit in one recipe ([Judgement to the model, facts to code](principles.md)).
 
-**The model is trusted with nothing it could break.** It names ingredient lines by number, so it can't change an amount. A fixed line at the head of the prompt says that nothing the recipe tells you may be lost, and a second reading looks for what was lost ([A recipe keeps what its author said](principles.md)). The prompt is code because each of its rules is one the printer or the parser depends on. When every model gets a form wrong in the same way, the prompt is at fault, and a bigger model isn't the fix. A change to it is tried on two models first ([Trying the AI on real recipes](../development/local.md#trying-the-ai-on-real-recipes)).
+**The model is trusted with nothing it could break.** It names ingredient lines by number, so it can't change an amount. The head of the prompt says that everything that matters to the cooking is kept and nothing is invented, and a second reading looks for what was lost ([A recipe keeps what its author said](principles.md)). The prompt is code because each of its rules is one the printer or the parser depends on. When every model gets a form wrong in the same way, the prompt is at fault, and a bigger model isn't the fix. A change to it is tried on two models first ([Trying the AI on real recipes](../development/local.md#trying-the-ai-on-real-recipes)).
 
 ### What isn't settled
 

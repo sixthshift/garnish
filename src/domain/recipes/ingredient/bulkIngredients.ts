@@ -7,6 +7,12 @@ import type { UnitCandidate } from "./parseUnit";
 /** What a reviewer decided about one slot: leave it unresolved, use an existing row, or create one by name. */
 export type Choice<T> = { kind: "none" } | { kind: "existing"; row: T } | { kind: "create"; name: string };
 
+/** Something a line can be made with instead, as a reading of the author's words has it: what goes in together, each with its amount, null for the line's own. */
+export type RowAlternative<U, F> = { note: string; items: { quantity: number | null; unit: U | null; definition: Choice<F> }[] };
+
+/** The same on the way into the draft. */
+export type CommitAlternative<U, F> = { note: string; items: { quantity: number | null; unit: U | null; definition: CommitRef<F> }[] };
+
 /**
  * One pasted line, parsed and awaiting review. `unitText`/`definitionText` carry the
  * text the parser could not resolve — the name a `create` would use — and are
@@ -25,6 +31,8 @@ export type ReviewRow<U, F> = {
   definitionText: string;
   unit: Choice<U>;
   definition: Choice<F>;
+  /** What the author says can go in instead; only a model's reading has any. */
+  alternatives?: RowAlternative<U, F>[];
 };
 
 /** A resolved slot on the way into the draft, or null for "no row here". */
@@ -40,6 +48,7 @@ export type RowCommit<U, F> = {
   note: string;
   unit: CommitRef<U>;
   definition: CommitRef<F>;
+  alternatives?: CommitAlternative<U, F>[];
 };
 
 /** How a row reads in the review list: resolved, waiting on a decision, or committing as text only. */
@@ -102,6 +111,9 @@ export function rowCommit<U, F>(row: ReviewRow<U, F>): RowCommit<U, F> {
     note: unit === null ? keptWord(row.unitText, row.note) : row.note,
     unit,
     definition,
+    ...(row.alternatives !== undefined && {
+      alternatives: row.alternatives.map(({ note, items }) => ({ note, items: items.map((item) => ({ ...item, definition: commitRef(item.definition) })) })),
+    }),
   };
 }
 
@@ -141,6 +153,8 @@ export function pendingCreations<U, F>(rows: readonly ReviewRow<U, F>[]): { defi
     const commit = rowCommit(row);
     if (commit.definition?.kind === "create") definitions.push(commit.definition.name);
     if (commit.unit?.kind === "create") units.push(commit.unit.name);
+    for (const { definition } of (commit.alternatives ?? []).flatMap(({ items }) => items))
+      if (definition?.kind === "create") definitions.push(definition.name);
   }
   return { definitions: distinct(definitions), units: distinct(units) };
 }

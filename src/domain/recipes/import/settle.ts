@@ -5,51 +5,61 @@
 // the rules' reading in its place. The lines are the page's own, ounces and all: a line of two ingredients is split here, because the model says it is two.
 
 import { z } from "zod";
-import { IMPERIAL_AMOUNTS, metricAmount } from "../form";
-import { type DefinitionCandidate, keptWord, type ReviewRow, type UnitCandidate } from "../ingredient";
+import { IMPERIAL_AMOUNTS, metricAmount, withMeasures } from "../form";
+import { type Choice, type DefinitionCandidate, keptWord, type ReviewRow, type RowAlternative, type UnitCandidate } from "../ingredient";
 
-/** One line's reading, as the answer's schema asks for it. */
-export const LINE_JSON_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["line", "text", "amount", "amountMax", "unit", "ingredient", "newIngredient", "note"],
-  properties: {
-    line: { type: "integer" },
-    text: { type: "string" },
-    amount: { type: "number" },
-    amountMax: { type: "number" },
-    unit: { type: "string" },
-    ingredient: { type: "string" },
-    newIngredient: { type: "string" },
-    note: { type: "string" },
+const strict = <const P extends Record<string, object>>(properties: P) =>
+  ({ type: "object", additionalProperties: false, required: Object.keys(properties), properties }) as const;
+
+/** One ingredient's reading, as the answer's schema asks for it. */
+export const LINE_JSON_SCHEMA = strict({
+  line: { type: "integer" },
+  text: { type: "string" },
+  amount: { type: "number" },
+  amountMax: { type: "number" },
+  unit: { type: "string" },
+  ingredient: { type: "string" },
+  isNew: { type: "boolean" },
+  note: { type: "string" },
+  alternatives: {
+    type: "array",
+    items: strict({
+      items: {
+        type: "array",
+        items: strict({ amount: { type: "number" }, unit: { type: "string" }, ingredient: { type: "string" }, isNew: { type: "boolean" } }),
+      },
+      note: { type: "string" },
+    }),
   },
-} as const;
+});
 
 /** What a right reading of a line is, box by box. */
 export const LINE_RULES: readonly string[] = [
-  "- `line` is the line's number, and `text` its words, copied exactly.",
-  '- `amount`: how much, as a number, whatever way the line says it: "a third of a cup" is 0.3333, "one and a half" and "1-1/2" are 1.5, "a dozen" is 12, "1,5 kg" is 1.5 and "1,500 g" is 1500. 0 when the line gives none ("salt, to taste"). `amountMax` is the top of a range ("3 to 4" is 3 and 4), else 0.',
-  '    For a pack, give what is in all of them where the line says it: "2 x 400 g tins" is 800 gram, "1 stick (8 tablespoons) butter" is 8 tablespoon. Two measures of one ingredient that together make one amount are added up in the first\'s unit ("1 cup + 2 tbsp flour" is 1.125 cup, "1 lb 2 oz" is 1.125 pound). Where a line gives one amount in two systems, use the metric one. Where it gives only ounces or pounds, answer in them: a program converts them, so never do it yourself.',
-  `- \`unit\`: copied exactly from the household's units below, or one of these, which the program converts: ${IMPERIAL_AMOUNTS.join(", ")}. Ounces of a drink or another liquid are fluid ounces, whatever the line calls them ("2 (12-ounce) bottles beer" is 24 fluid ounce), and a pint in a British, Irish or Australian recipe is a british pint. "" when the line has none, or none of them fits. Never a size ("large") and never the ingredient itself.`,
-  '- `ingredient`: the household\'s ingredient this line is, copied exactly from the list below. Choose one when the line is that ingredient under another name, in another language, or with words around it: a cut, a size, a brand, a state or a preparation ("lean, skin-on pork belly" is pork belly; "extra honey" is honey; "beurre doux" is unsalted butter). Read the whole line, not only its first word: onion powder is not onion, and beef stock is not beef. Never choose an ingredient that is only similar. Where more than one fits, choose the most particular: chicken thigh before chicken. A line that offers a choice is its first one, read in full ("chicken or beef stock cube" is a chicken stock cube), or the next one when only that is on the list.',
-  '- `newIngredient`: only when the household has no such ingredient, and then `ingredient` is "". The name a cook here would look for it by in a shop, in English, lower case, singular and short, with no amount, unit, size, brand, state or preparation: "rock sugar", "instant noodle".',
-  '- Leave both empty for a line that is not one ingredient to buy: a heading, an instruction, or two ingredients at once that the list does not have together ("salt and pepper").',
-  '- A line that is two or more ingredients, each with an amount of its own, needs an entry for each, all with the same `line` and `text`, in the line\'s order: "1 large egg + 1 egg yolk" is one egg and one egg yolk, and "1/2 tsp EACH thyme and oregano" is 0.5 teaspoon thyme and 0.5 teaspoon oregano. One ingredient given in two amounts for two uses needs two entries as well, so that each can go where it is used: "1/2 cup sugar plus 2 tbsp for the topping" is 0.5 cup sugar and 2 tablespoon sugar. Each entry\'s `note` is what the line says of that one, and of all of them.',
-  '- `note`: what else the line says that matters to a cook of this recipe, said plainly: how it is prepared, its size, its kind ("crushed" of a can of tomatoes), what it can be swapped for, the weight of each when the amount is a count. The method helps you judge. Leave out what tells the cook nothing: a pointer to a note ("Note 1"), the same amount in another system, the ingredient under another of its names. Never the amount, unit or ingredient again. "" when there is nothing.',
+  "- line, text: the author's line it came from, by its number and copied exactly.",
+  '- amount, amountMax: how much, as numbers, in total: "2 (12-ounce) bottles beer" is 24 fluid ounce, "1 stick butter" is 4 ounce. amountMax is the top of a range. 0 for none.',
+  `- unit: one of the household's units, or ${IMPERIAL_AMOUNTS.join(", ")}. "" for none.`,
+  '- ingredient: the household\'s own name where its list has this ingredient, copied exactly, whatever the author calls it. Pick the closest match only if a cook would happily use it here. Otherwise set isNew and give the short name it is sold under. "" for a line that is no ingredient, such as a heading.',
+  '- alternatives: what the author says can be used in its place, one entry for each choice, in the line or in the method. Its items are what goes in together instead: "or onion powder" is one item, "or 1 cup milk + 1 tbsp lemon juice" is two. An item\'s amount replaces the whole of the ingredient\'s; give 0 and "" when it is the same amount. When the cook is to choose one of several ("rice, corn chips or tortillas"), the first is the ingredient and the others are its alternatives; things that can go on together, such as toppings, are an ingredient each. Only the author\'s choices, never your own. One too vague to buy ("or other beans") goes in note.',
+  '- note: whatever else matters about it here: preparation, size, kind, "optional". An alternative\'s own note is what the author says of that swap, in a few words, and no step says it again.',
 ];
 
-/** One line, or one ingredient of it, as the model reads it. */
+const nameSchema = { ingredient: z.string(), isNew: z.boolean().default(false) };
+
+/** One ingredient, as the model reads it. */
 export const lineAnswerSchema = z.object({
   line: z.number().int(),
   text: z.string(),
   amount: z.number().min(0),
   amountMax: z.number().min(0),
   unit: z.string(),
-  ingredient: z.string(),
-  newIngredient: z.string(),
+  ...nameSchema,
   note: z.string(),
+  alternatives: z
+    .array(z.object({ items: z.array(z.object({ amount: z.number().min(0), unit: z.string(), ...nameSchema })), note: z.string().default("") }))
+    .default([]),
 });
 export type LineAnswer = z.infer<typeof lineAnswerSchema>;
+type NamedAnswer = Pick<LineAnswer, "ingredient" | "isNew">;
 
 /** One entry of the answer: a reading, and the number the form calls its ingredient by. */
 export type ReadEntry = LineAnswer & { id: number };
@@ -103,12 +113,49 @@ function textRow<U, F>(originalText: string): Omit<ReviewRow<U, F>, "key"> {
   return { originalText, quantity: null, quantityMax: null, fixed: false, note: "", unitText: "", definitionText: "", unit: none, definition: none };
 }
 
-/** The household's ingredient an entry means, or the new one it names; null when it names none. `known` is false for one said to be the household's that is not. Pure. */
-function ingredientOf<F extends DefinitionCandidate>({ ingredient, newIngredient }: LineAnswer, definitions: readonly F[]) {
-  const row = named(ingredient, definitions) ?? named(newIngredient, definitions);
+/** The household's ingredient an answer means, or the new one it names; null when it names none. `known` is false for one said to be the household's that is not. Pure. */
+function ingredientOf<F extends DefinitionCandidate>({ ingredient, isNew }: NamedAnswer, definitions: readonly F[]) {
+  const row = named(ingredient, definitions);
   if (row !== null) return { definition: { kind: "existing", row } as const, known: true };
-  const name = spelt(newIngredient) || spelt(ingredient);
-  return { definition: name === "" ? null : ({ kind: "create", name } as const), known: spelt(ingredient) === "" || spelt(newIngredient) !== "" };
+  const name = spelt(ingredient);
+  return { definition: name === "" ? null : ({ kind: "create", name } as const), known: name === "" || isNew };
+}
+
+/** An amount in the household's units, a measure it has no unit for put in metric; `unit` null when neither has one. `always` puts every imperial one in metric. Pure. */
+function amountIn<U extends UnitCandidate>(amount: number, amountMax: number, unitName: string, units: readonly U[], always = false) {
+  const given = { quantity: amount > 0 ? amount : null, quantityMax: amountMax > amount && amount > 0 ? amountMax : null };
+  const own = named(unitName, units);
+  // A pint has no row here to be in, so it is millilitres from the start.
+  const metric = own === null || always ? metricAmount(given.quantity, given.quantityMax, unitName) : null;
+  const inMetric = metric === null ? null : named(metric.unit, units);
+  const { quantity, quantityMax } = metric !== null && inMetric !== null ? metric : given;
+  return {
+    quantity: quantity === null ? null : cooksNumber(quantity),
+    quantityMax: quantityMax === null ? null : cooksNumber(quantityMax),
+    unit: inMetric ?? own,
+  };
+}
+
+/** What an entry can be made with instead: each swap whose every item names an ingredient, but for one that is only the entry's own under another name. Its ounces are metric at once, since a save converts the line's alone. Pure. */
+function alternativesOf<U extends UnitCandidate, F extends DefinitionCandidate>(
+  { alternatives }: LineAnswer,
+  own: Choice<F>,
+  { units, definitions }: { units: readonly U[]; definitions: readonly F[] }
+): RowAlternative<U, F>[] {
+  const same = (a: Choice<F>, b: Choice<F>) =>
+    (a.kind === "existing" && b.kind === "existing" && a.row === b.row) || (a.kind === "create" && b.kind === "create" && a.name === b.name);
+  return alternatives.flatMap(({ items, note }) => {
+    let said = note.trim();
+    const made = items.flatMap((item) => {
+      const { definition } = ingredientOf(item, definitions);
+      if (definition === null) return [];
+      const { quantity, unit } = amountIn(item.amount, 0, item.unit, units, true);
+      if (quantity !== null && unit === null) said = keptWord(item.unit, said);
+      return [{ quantity, unit: quantity === null ? null : unit, definition }];
+    });
+    if (made.length === 0 || made.length < items.length || (made.length === 1 && same(made[0]!.definition, own))) return [];
+    return [{ note: withMeasures(said), items: made }];
+  });
 }
 
 /**
@@ -149,42 +196,36 @@ export function readLines<U extends UnitCandidate, F extends DefinitionCandidate
         row: rows.length,
         quote: text,
         problem: slipped ? "This line was read as another one." : "This line was not read.",
-        fix: `Give line ${line + 1} its entry in \`ingredients\`, with this line's own words in \`text\`.`,
+        fix: `Give line ${line + 1} its entry among the ingredients, with this line's own words in \`text\`.`,
       });
       add(textRow(text), line, null);
       return;
     }
     for (const entry of own) {
-      const { definition, known } = ingredientOf(entry, definitions);
-      if (!known)
-        faults.push({
-          row: rows.length,
-          quote: text,
-          problem: `“${entry.ingredient.trim()}” is not one of your ingredients.`,
-          fix: "Copy the household's ingredient exactly from its list, or name it in `newIngredient` when the list does not have it.",
-        });
+      const { definition } = ingredientOf(entry, definitions);
+      for (const name of [entry, ...entry.alternatives.flatMap(({ items }) => items)])
+        if (!ingredientOf(name, definitions).known)
+          faults.push({
+            row: rows.length,
+            quote: text,
+            problem: `“${name.ingredient.trim()}” is not one of your ingredients.`,
+            fix: "Copy the household's ingredient exactly from its list, or set `isNew` when the list does not have it.",
+          });
       if (definition === null) {
         add(textRow(text), line, entry);
         continue;
       }
-      const given = {
-        quantity: entry.amount > 0 ? entry.amount : null,
-        quantityMax: entry.amountMax > entry.amount && entry.amount > 0 ? entry.amountMax : null,
-      };
-      const own = named(entry.unit, units);
-      // A pint has no row here to be in, so it is millilitres from the start.
-      const metric = own === null ? metricAmount(given.quantity, given.quantityMax, entry.unit) : null;
-      const inMetric = metric === null ? null : named(metric.unit, units);
-      const { quantity, quantityMax } = metric !== null && inMetric !== null ? metric : given;
-      const unit = own ?? inMetric;
+      const { quantity, quantityMax, unit } = amountIn(entry.amount, entry.amountMax, entry.unit, units);
+      const alternatives = alternativesOf<U, F>(entry, definition, { units, definitions });
       add(
         {
           ...textRow<U, F>(text),
-          quantity: quantity === null ? null : cooksNumber(quantity),
-          quantityMax: quantityMax === null ? null : cooksNumber(quantityMax),
+          quantity,
+          quantityMax,
           unit: unit === null ? { kind: "none" } : { kind: "existing", row: unit },
           definition,
           note: unit === null ? keptWord(entry.unit, entry.note.trim()) : entry.note.trim(),
+          ...(alternatives.length > 0 && { alternatives }),
         },
         line,
         entry

@@ -3,7 +3,6 @@
 // model answers it (docs/design/recipes.md). Code only looks for the numbers, and says which it cannot find.
 
 import { z } from "zod";
-import { asGiven, type Measure } from "../../domain/recipes/form";
 import { FINDING_KINDS, type FormFinding, formFindingSchema, type RestyledRecipe } from "../../domain/recipes/style";
 import { readJsonAnswer } from "../../lib/ai";
 import { AiError } from "./client";
@@ -49,6 +48,8 @@ export type ReadableRecipe = {
   parts: readonly { name: string; ingredients: readonly string[]; steps: readonly { title: string; text: string; summary: string }[] }[];
   /** Its equipment and keeping lines. */
   lists: readonly string[];
+  /** What the author says of the dish before the recipe. */
+  introduction?: string;
 };
 
 // The author's figure rides behind a converted one as characters no recipe has, so that the printer, which rewrites
@@ -58,8 +59,8 @@ const CLOSE = "\uE001";
 const HIDDEN_FROM = 0xe100;
 
 /** The author's figure for a measure, to go unseen behind the converted one until the line is printed. Pure. */
-export const givenBehind = (measure: Measure) =>
-  `${OPEN}${[...asGiven(measure)].map((letter) => String.fromCodePoint(HIDDEN_FROM + letter.codePointAt(0)!)).join("")}${CLOSE}`;
+export const givenBehind = (given: string) =>
+  `${OPEN}${[...given].map((letter) => String.fromCodePoint(HIDDEN_FROM + letter.codePointAt(0)!)).join("")}${CLOSE}`;
 
 const HIDDEN = new RegExp(`${OPEN}([^${CLOSE}]*)${CLOSE}`, "gu");
 const shownGiven = (text: string) =>
@@ -77,15 +78,15 @@ export function withGivenFigures({ parts, lists }: ReadableRecipe): ReadableReci
   };
 }
 
-/** Each place in a form that names a measure the answer did not give, so the page would say "{3}". Pure. */
+/** Each place in a form whose braces hold no measure, so the page would show them. Pure. */
 export function unplacedMeasures(form: RestyledRecipe): FormFinding[] {
   const steps = form.parts.flatMap((part) => part.steps);
   const found = (text: string, step: number, line = 0): FormFinding[] =>
     [...text.matchAll(/\{[^{}]*\}/g)].map(([place]) => ({
       kind: "lost",
       quote: place,
-      problem: `A measure is missing where it says ${place}.`,
-      fix: "Give it in `measures` under that number, or write it in the words if it is metric.",
+      problem: `${place} is not a measure that can be converted.`,
+      fix: "Give one figure and its unit in the braces, such as {350 fahrenheit}, or leave the braces out if it is metric.",
       step,
       line,
     }));
@@ -97,12 +98,13 @@ export function unplacedMeasures(form: RestyledRecipe): FormFinding[] {
 }
 
 /** A version as the reader sees it, its steps numbered through the recipe, and its ingredient lines too when they are to be pointed at. Pure. */
-function recipeText({ parts, lists }: ReadableRecipe, numbered = false): string[] {
+function recipeText({ parts, lists, introduction = "" }: ReadableRecipe, numbered = false): string[] {
   let n = 0;
   let row = 0;
   const list = (heading: string, lines: readonly string[], mark = () => "-") =>
     lines.length === 0 ? [] : ["", heading, ...lines.map((line) => `${mark()} ${line}`)];
   return [
+    ...(introduction.trim() === "" ? [] : ["", "INTRODUCTION", introduction.trim()]),
     ...parts.flatMap((part) => [
       ...list(`INGREDIENTS${part.name === "" ? "" : ` (${part.name})`}`, part.ingredients, numbered ? () => `Line ${++row}:` : undefined),
       ...(part.steps.length === 0 ? [] : ["", `METHOD${part.name === "" ? "" : ` (${part.name})`}`]),
@@ -137,6 +139,8 @@ export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, un
     "- A measure the author gave in °F, inches, ounces, pounds or pints given in metric instead, rounded as a cook would (350°F as 177°C, 8 oz as 230 g, 9 x 13 inches as 23 x 33 cm), or the metric one alone where the author gave both. A program does the sums, so do not check them. \"(author's 350°F)\" after a measure is not part of the rewrite: it is the figure the program was given. Check that figure against the author's version, and that the line reads well with the metric one.",
     '- Cutting and peeling said in the ingredient lines or in a first step that prepares the ingredients; a list called "the marinade ingredients" named one by one; an optional ingredient marked "optional" on its line.',
     "- An ingredient line sorted into an amount, a unit, the household's own name for the ingredient, and a note; one line of several ingredients said as several; a pack given as what is in it. The household buys one kind of some things, so its ingredient may be more particular than the author's word (a packet of yeast as instant dried yeast, cream as thickened cream). A wrong amount or unit, or an ingredient a cook would not use for that line, is a finding.",
+    '- What an ingredient can be swapped for, said after its line as "(or …)" instead of in a note or a step. A swap the author never offered, or one that is really another ingredient the dish needs, is a finding.',
+    "- Anything of the author's INTRODUCTION left out: the page keeps it as it is. A tip in the rewrite that comes from it is the author's, not added.",
     "- The rewrite being in English when the author's version is not. Compare what the two say.",
     "- Something said anywhere in the rewrite: in a step, an ingredient line, the equipment or the keeping.",
     "- Greetings, chat and pointers to notes left out. What any cook does without being told, such as serving the dish.",
