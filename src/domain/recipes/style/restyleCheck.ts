@@ -167,13 +167,19 @@ export function structuralFindings(original: readonly OriginalPart[], restyled: 
  * found in either. A lookup only: whether one that is missing matters is the
  * reader's to say. `held` is the equipment and keeping the author's recipe has. Pure.
  */
-export function unfoundNumbers(original: readonly OriginalPart[], restyled: RestyledRecipe, held: readonly string[] = []): string[] {
+export function unfoundNumbers(
+  original: readonly OriginalPart[],
+  restyled: RestyledRecipe,
+  held: readonly string[] = [],
+  /** The recipe's ingredient lines as the form prints them. */
+  printed: readonly string[] = []
+): string[] {
   const said = (steps: readonly { title?: string; text: string; summary?: string }[]) =>
     steps.flatMap((step) => [step.title ?? "", step.text, step.summary ?? ""]);
   const rows = original.flatMap((part) => part.ingredients);
   const lines = rows.map((row) => row.line ?? row.originalText ?? "");
   const before = [...original.flatMap((part) => said(part.steps)), ...rows.map((row) => row.note ?? ""), ...held, ...lines];
-  const after = [...restyled.parts.flatMap((part) => [...said(part.steps), ...part.notes]), ...restyled.equipment, ...restyled.keeping, ...lines];
+  const after = [...restyled.parts.flatMap((part) => [...said(part.steps), ...part.notes]), ...restyled.equipment, ...restyled.keeping, ...lines, ...printed];
   return factDiff(
     before,
     after,

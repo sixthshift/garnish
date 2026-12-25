@@ -1,7 +1,7 @@
 // Recipe repository against :memory: with the real migration: round-trip of a
 // full document, update replacing children, delete cascading, list filters.
 import type { Database } from "bun:sqlite";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { type RecipeRepository, recipeRepository } from "../../src/db/models/recipe/repo";
 import { printStep } from "../../src/domain/recipes/form";
 import { noFacets, type RecipeInput, recipeInputSchema, recipeSchema, recipeSummarySchema } from "../../src/domain/recipes/recipe";
@@ -834,6 +834,50 @@ test("a restyled step links the rows it names in other parts too", () => {
   const created = repo.create(recipeInputSchema.parse(fullDoc));
   const after = repo.ref(created.id).restyle([restyled[0]!, restyled[1]!, restyledPart("", ["Toss the spaghetti through the butter and serve."], [])])!;
   expect(after.parts[2]!.steps[0]!.ingredientIds).toEqual([ids.ing1, ids.ing3]);
+});
+
+describe("a recipe in ounces", () => {
+  const ounce = { ...gram, id: "0a0a0a0a-0a0a-4a0a-8a0a-0a0a0a0a0a0a", name: "ounce", pluralName: "ounces", abbreviation: "oz" };
+  /** `fullDoc` with its butter in ounces; grams come with the spaghetti. */
+  const american = () => {
+    const doc = structuredClone(fullDoc);
+    doc.parts![1]!.ingredients![0] = { ...doc.parts![1]!.ingredients![0]!, quantity: 8, unit: ounce, originalText: "8 oz cold butter" };
+    return repo.create(recipeInputSchema.parse(doc));
+  };
+  const butterOf = (recipe: ReturnType<typeof american> | null) => {
+    const row = recipe!.parts.flatMap((part) => part.ingredients).find(({ id }) => id === ids.ing3)!;
+    return `${row.quantity} ${row.unit!.name}`;
+  };
+
+  test("a restyle puts it in grams and Restore gives the ounces back, whichever restyle it was", () => {
+    const created = american();
+    const after = repo.ref(created.id).restyle(restyled)!;
+    expect(butterOf(after)).toBe("230 gram");
+    expect(after.parts[1]!.ingredients[0]!.originalText).toBe("8 oz cold butter");
+    // A second one has nothing to convert, and forgets nothing.
+    repo.ref(created.id).restyle(restyled);
+    const back = repo.ref(created.id).restore()!;
+    expect(back.parts.map((part) => part.ingredients)).toEqual(created.parts.map((part) => part.ingredients));
+  });
+
+  test("an amount changed since the restyle is the household's, and Restore leaves it", () => {
+    const created = american();
+    const after = repo.ref(created.id).restyle(restyled)!;
+    after.parts[1]!.ingredients[0]!.quantity = 300;
+    repo.ref(created.id).replace(recipeInputSchema.parse(after));
+    expect(butterOf(repo.ref(created.id).restore())).toBe("300 gram");
+  });
+
+  test("one restyled before amounts were converted is converted by the next, and restored", () => {
+    const created = american();
+    repo.ref(created.id).restyle(restyled);
+    // As that version left it: the ounces still on the row, and no amounts kept.
+    const old = kept()!.map(({ name, rows, notes, steps }) => ({ name, rows, notes, steps }));
+    db.run("UPDATE recipe SET source_parts = ?", [JSON.stringify(old)]);
+    db.run("UPDATE ingredient SET quantity = 8, unit_id = (SELECT id FROM unit WHERE name = 'ounce') WHERE id = ?", [ids.ing3]);
+    expect(butterOf(repo.ref(created.id).restyle(restyled))).toBe("230 gram");
+    expect(butterOf(repo.ref(created.id).restore())).toBe("8 ounce");
+  });
 });
 
 test("a restyle may lay the recipe out afresh: rows move between parts and keep their ids, and a part left over goes", () => {

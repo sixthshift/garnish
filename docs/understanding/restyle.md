@@ -16,13 +16,13 @@ A step in the house style has a label and a list of lines, one line for each thi
 
 Three things stand outside the steps. **Start ahead** is a banner above the method when something has to wait an hour or more. **You'll need** names special gear, such as a Dutch oven. **Keeping**, after the last step, says how the food stores, how long it keeps and how much it makes.
 
-The words are fixed too. An ingredient goes by the household's own name for the food, a stove's heat is low, medium-low, medium, medium-high or high, and the kitchen words are Australian. Where the author gave a measure in both systems and the two agree, only the metric one is printed.
+The words are fixed too. An ingredient goes by the household's own name for the food, a stove's heat is low, medium-low, medium, medium-high or high, and the kitchen words are Australian. Measures are metric. Where the author gave both systems and the two agree, only the metric one is printed. Where the author gave only ounces, inches or °F, the model marks the measure and Garnish converts it, in the steps and in the ingredient lines.
 
 A step that hasn't been through the restyle is a step in words, and Garnish shows it as it was written. One recipe can hold both kinds. Recipes you had before stay in words until each one is restyled, and with no model set up every recipe does. [Why the method is a form](../design/recipes.md#why-the-method-is-a-form) has the reasons.
 
 ## One recipe, from import to restore
 
-A household member imports a slow-roasted lamb shoulder from a blog. The import converts first: an imperial amount with no metric twin beside it becomes metric, and a line joining two ingredients with "+" becomes two, so `4 1/2 pounds lamb shoulder, bone in` arrives as `2 kg lamb shoulder, bone in`. The conversion happens at import because the restyle may never change a quantity. They save the recipe as written:
+A household member imports a slow-roasted lamb shoulder from a blog. It is an Australian blog, so its amounts are already metric. They save the recipe as written:
 
 ```
 2 kg lamb shoulder, bone in
@@ -155,6 +155,6 @@ The side-by-side cards are there for that. Look hardest at what a cook can't rec
 
 The form is always in English, whatever language the author wrote in, because Garnish joins its boxes with English words. The author's version stays as it was.
 
-The restyle never converts a measure. A recipe typed in the editor with "3 pounds" keeps it, because converting is the import's job, done once on arrival.
+A restyle changes an amount in one way only: it puts it in metric. A recipe typed in the editor with "3 pounds" becomes 1.4 kg when it is put in the house style, and Restore brings the pounds back, unless you have changed that amount since. The numbers are rounded as a cook would round them, so 350°F is 177°C and 8 oz is 230 g. The second reading knows a program did the sums and looks only for a measure that was misunderstood.
 
 [Checks for contributors](../development/checks.md#house-style)

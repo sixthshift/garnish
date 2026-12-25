@@ -95,6 +95,10 @@ describe("unfoundNumbers", () => {
     const cutTo = (say: string) => [{ name: "", rows: [], notes: [], steps: [formedStep("Cut", restyledAction(say))] }];
     expect(unfound(step("Cut the beef into 2-inch/5cm pieces."), cutTo("Cut the beef into 2-inch/5cm pieces"))).toEqual([]);
     expect(unfound(step("Cut the beef into 2-inch pieces."), cutTo("Cut the beef into pieces"))).toEqual(["2-inch"]);
+    // Converted by the program, it is there; converted to something else, it is not.
+    expect(unfound(step("Cut the beef into 2-inch pieces."), cutTo("Cut the beef into 5 cm pieces"))).toEqual([]);
+    expect(unfound(step("Bake at 350°F."), cutTo("Bake at 177°C"))).toEqual([]);
+    expect(unfound(step("Bake at 350°F."), cutTo("Bake at 220°C"))).toEqual(["350°F"]);
   });
 
   test("a time the author said again without its unit is found in the time in full, and a count is not", () => {

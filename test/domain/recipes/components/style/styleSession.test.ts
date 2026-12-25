@@ -7,6 +7,7 @@ import {
   findingMessage,
   findingsLeft,
   forSaving,
+  linesOf,
   type StyleAnswer,
   type StyleSource,
   saveWarning,
@@ -101,6 +102,15 @@ describe("what is saved", () => {
     expect(back.parts[0]).toMatchObject({ rows: [0], notes: ["smashed and sliced"] });
     expect(changesAnything(original(), back)).toBe(false);
     expect(changesAnything(original(), assemble(original(), answerFor(droppingCondition()), {}))).toBe(true);
+  });
+
+  test("a line in ounces is the author's as written and in metric in the rewrite, which is a change", () => {
+    const ounce = { name: "ounce", pluralName: "ounces", abbreviation: "oz", useAbbreviation: true, fraction: false, portion: false };
+    const source: StyleSource = { parts: [{ ...original().parts[0]!, ingredients: [{ ...garlic, quantity: 8, unit: ounce }] }] };
+    expect(linesOf(source.parts)).toEqual(["8 oz garlic"]);
+    expect(linesOf(source.parts, "rewrite")).toEqual(["230 g garlic"]);
+    expect(changesAnything(source, asWritten(source))).toBe(true);
+    expect(changesAnything(original(), asWritten(original()))).toBe(false);
   });
 
   test("a part the rewrite gave no steps keeps the author's", () => {

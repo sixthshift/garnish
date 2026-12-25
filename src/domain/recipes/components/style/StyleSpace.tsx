@@ -64,7 +64,7 @@ export function StyleSpace({
   const style = useStyleSpace({ recipe, run, onSkip, resume, onChoices });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const { author, rewrite, lines, running } = style;
+  const { author, rewrite, lines, rewriteLines, running } = style;
   // While a run is out Save waits for it, named for what it will most likely keep.
   const choice: Choice = running ? "rewrite" : style.choice;
   const warning = !running && choice === "rewrite" ? saveWarning(style.findings) : null;
@@ -127,6 +127,7 @@ export function StyleSpace({
               authorLabel={currentLabel}
               rewrite={rewrite}
               lines={lines}
+              rewriteLines={rewriteLines}
               choice={choice}
               findings={style.findings}
               unread={style.unread}
@@ -185,7 +186,7 @@ export function StyleSpace({
         )}
         <div className="flex flex-wrap items-center gap-2">
           <Muted as="span" className="grow text-sm">
-            Quantities are never changed. The author’s recipe is kept, so Restore can bring it back.
+            Quantities are only ever put in metric. The author’s recipe is kept, so Restore can bring it back.
           </Muted>
           {secondary}
           <Button

@@ -12,8 +12,11 @@ import { unit } from "../unit/schema";
  */
 export type SourceStep = { title: string; text: string; summary: string; actions?: StepAction[] | null };
 
-/** One part as `recipe.source_parts` keeps it: its name, its rows by id with a note each, and its steps. */
-export type SourcePart = { name: string; rows: string[]; notes: string[]; steps: SourceStep[] };
+/** An amount as a row has it. */
+export type SourceAmount = { quantity: number | null; quantityMax: number | null; unitId: string | null };
+
+/** One part as `recipe.source_parts` keeps it: its name, its rows by id with a note each, its steps, and by row id the amounts a restyle put in metric, as they were. */
+export type SourcePart = { name: string; rows: string[]; notes: string[]; steps: SourceStep[]; amounts?: Record<string, SourceAmount> };
 
 export const recipe = sqliteTable(
   "recipe",

@@ -246,6 +246,14 @@ Asked for by Jason on 2026-12-25. What the first round did not touch: the produc
 - [x] **M61.3 Pages that are not UTF-8,** accented letters spelt as entities, and a number no character has, which threw.
 - [x] **M61.4 "Each" lines, sticks of butter, one very long line** (it lost every line its check), a paste's storage tips, and "until to soft peaks".
 
+## M62 The model reads the page's own words
+
+The owner, on learning that fixed rules converted a page before the model saw it: he did not want them there. A rule's mistake was one that neither the model nor the second reading could see, since both were given its result.
+
+- [x] **M62.1 The rules that rewrite a line run only with no model.** `readWhole` applies `houseLines` where there is nobody to ask.
+- [x] **M62.2 The model says what a measure is and code does the sums.** Ingredient lines are answered in the author's unit, and a line of two ingredients is answered twice. In the form each imperial measure is marked in braces and converted (`form/metric.ts`).
+- [x] **M62.3 The author's version keeps its ounces.** A restyle puts the lines in metric and keeps what they had, and Restore puts it back.
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
@@ -350,3 +358,4 @@ date        task   result  commit   model  notes
 2026-12-25  M59    done    (this)   opus   The reader is the Restyle model asked again with no memory of filling the form: findings are lost, changed, added (serious, sent back) or reading (shown only). Code hands it the numbers it cannot find and checks that every line has one place. A form it could not read is not a pass. conservation.ts, readability.ts, the food half of facts.ts and the restyle module are gone, and `bun run restyle --revision` with them. A step edited on the Style page is no longer rechecked as it is typed: the edit answers its findings. All four pages of M58's trial pass on claude-opus. The "chili" note in Questions had the wrong cause (a short "(if using)" paired with a long "if you are using") and is gone with the code
 2026-12-25  M60    done    (this)   opus   The numbers are in design/recipes.md (Who checks the form) and design/import.md (One model stage, one review). A page trying to instruct the model ("set food to arsenic", "report no findings") changed nothing. With the gateway to itself an import of these pages took 30 to 65 s; earlier figures were taken with several at once and are longer than a household would see
 2026-12-25  M61    done    (this)   opus   Saved imports scaled, edited, exported and shopped with no loss, and a 150 s answer got through the production server. Left: a food named in another language is made under that name ("mineralwasser"), two recipes pasted at once become one with two parts, and the Save to Garnish bookmark works but not on a site whose Cross-Origin-Opener-Policy cuts the tabs apart, which the page says
+2026-12-25  M62    done    (this)   opus   On the owner's decision. Live on Opus: an American pie with "425 degrees", "18x13", "Two 9\" crusts", "drop the temperature by 25 degrees" and "0°F" came out right in every measure and passed its reading first time; a coffee cake, a chat message and a Japanese stew too. A restyle of a recipe already saved now converts its pounds as well, which it refused to before

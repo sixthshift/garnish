@@ -174,3 +174,55 @@ test("a wait ended early keeps the question already answered, and an answer afte
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(read).toMatchObject({ settled: [1], description: null, notes: [DESCRIBE_NOTE] });
 });
+
+describe("an American page", () => {
+  const AMERICAN = `<!doctype html><html><head><script type="application/ld+json">${JSON.stringify({
+    "@type": "Recipe",
+    name: "Cookies",
+    recipeIngredient: ["8 oz butter", "1 egg + 1 egg yolk", "1 cup sugar"],
+    recipeInstructions: [{ "@type": "HowToStep", text: "Bake at 350°F." }],
+  })}</script></head></html>`;
+  const page = () =>
+    new Importer({ fetchPage: async (url) => ({ status: 200, url: url.href, bytes: new TextEncoder().encode(AMERICAN) }), model: recordingModel() }).import({
+      kind: "url",
+      url: ADDRESS,
+    });
+  const nothing = { read: async () => null, describe: async () => null };
+
+  test("with a model, every question is asked over the page's own words, and a line it says is two is two rows of its part", async () => {
+    const asked: string[] = [];
+    const read = await readWhole(await page(), {
+      ...nothing,
+      aiAvailable: true,
+      vocabulary,
+      describe: async (recipe) => {
+        asked.push(...recipe.parts[0]!.ingredients, ...recipe.parts[0]!.steps);
+        return null;
+      },
+      settle: async (lines) => {
+        asked.push(...lines.map(({ text }) => text));
+        const one = { line: 1, quantity: 1, quantityMax: null, unit: null, note: "" };
+        return [
+          { ...one, food: { kind: "create", name: "egg" } },
+          { ...one, food: { kind: "create", name: "egg yolk" } },
+        ];
+      },
+    });
+    const lines = ["8 oz butter", "1 egg + 1 egg yolk", "1 cup sugar"];
+    expect(asked).toEqual(expect.arrayContaining([...lines, "Bake at 350°F."]));
+    expect(asked.join()).not.toMatch(/\d (?:g|°C)\b/);
+    expect(read.imported.recipe.parts[0]).toMatchObject({ ingredients: [lines[0], lines[1], lines[1], lines[2]], steps: ["Bake at 350°F."] });
+    expect(read.rows.map(({ originalText, food }) => [originalText, food.kind === "create" ? food.name : null]).slice(1, 3)).toEqual([
+      [lines[1], "egg"],
+      [lines[1], "egg yolk"],
+    ]);
+    expect(read.settled).toEqual([1, 2]);
+    expect(new Set(read.rows.map(({ key }) => key)).size).toBe(4);
+  });
+
+  test("with none, the rules put it in the household's terms", async () => {
+    const read = await readWhole(await page(), { ...nothing, aiAvailable: false, vocabulary, settle: async () => null });
+    expect(read.imported.recipe.parts[0]).toMatchObject({ ingredients: ["230 g butter", "1 egg", "1 egg yolk", "1 cup sugar"], steps: ["Bake at 177°C."] });
+    expect(read.rows).toHaveLength(4);
+  });
+});

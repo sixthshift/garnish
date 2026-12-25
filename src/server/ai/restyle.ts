@@ -6,6 +6,7 @@ import { formatIngredient } from "../../domain/recipes/ingredient";
 import { type Recipe, recipeInputSchema } from "../../domain/recipes/recipe";
 import {
   type FormFinding,
+  inHouseUnits,
   isSerious,
   type OriginalPart,
   type RestyleCheck,
@@ -28,6 +29,7 @@ import { FORM_CHECK_JSON_SCHEMA, FORM_CHECK_TIMEOUT_MS, formCheckPrompt, parseFo
 // and it and diagnostics bring bun:sqlite, which throws in a browser.
 import serverAi from "./provider";
 import {
+  inMetric,
   parseRestyleAnswer,
   partsWithSteps,
   placeLines,
@@ -164,9 +166,14 @@ export function checkWeight({ findings, unread }: RestyleCheck): number {
  */
 async function checkForm(recipe: StylableRecipe, heldTo: HeldTo, form: RestyledRecipe, ask: (prompt: string) => Promise<string>): Promise<RestyleCheck> {
   const shape = structuralFindings(heldTo.parts, form.parts);
-  const unfound = unfoundNumbers(heldTo.parts, form, heldTo.lines);
+  // The form's lines are as a restyle saves them, in metric; the author's stay in what the author gave.
+  const lines = recipe.parts.flatMap((part) =>
+    part.ingredients.map(
+      (row) => formatIngredient({ ...inHouseUnits(row), food: row.food, originalText: row.originalText, note: "" }).trim() || row.originalText
+    )
+  );
+  const unfound = unfoundNumbers(heldTo.parts, form, heldTo.lines, lines);
   const noted = (line: string, note: string) => (note.trim() === "" ? line : `${line}, ${note}`);
-  const lines = checkedParts(recipe.parts).flatMap((part) => part.ingredients.map((row) => row.line ?? ""));
   const words = ({ title = "", text, summary = "" }: { title?: string; text: string; summary?: string }) => ({ title, text, summary });
   const author = {
     parts: heldTo.parts.map((part) => ({
@@ -232,7 +239,9 @@ export async function runRestyle(
   const fill = (prompt: string, schemaName: string, timeoutMs = RESTYLE_TIMEOUT_MS) =>
     askModel(ai, { prompt, schema: RESTYLE_JSON_SCHEMA, schemaName, model, timeoutMs });
   const read = async (answer: RestyleAnswer): Promise<RestyleResult> => {
-    const form = { ...answer, parts: placeLines(recipe.parts, answer.parts) };
+    // `answered` keeps its marks, so a correction is asked for over what the model wrote.
+    const metric = inMetric(answer);
+    const form = { ...metric, parts: placeLines(recipe.parts, metric.parts) };
     const ask = (prompt: string) => askModel(ai, { prompt, schema: FORM_CHECK_JSON_SCHEMA, schemaName: "form-check", model, timeoutMs: FORM_CHECK_TIMEOUT_MS });
     return { ...form, check: await checkForm(recipe, heldTo, form, ask) };
   };

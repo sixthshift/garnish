@@ -1,6 +1,6 @@
 # Importing a recipe
 
-Garnish reads a recipe page with fixed rules. Most recipe sites carry a hidden, machine-readable copy of the recipe for search engines, and that copy is what Garnish takes. Garnish then puts the lines in the household's terms itself, converting imperial amounts to metric by arithmetic. A model, when one is set up, does the rest: it says what kind of dish this is, puts right the ingredient lines the rules misread, and puts the method in the house style. Each answer is checked, and then a person reviews the finished recipe once.
+Garnish reads a recipe page with fixed rules. Most recipe sites carry a hidden, machine-readable copy of the recipe for search engines, and that copy is what Garnish takes. A model, when one is set up, does the rest from the page's own words: it says what kind of dish this is, puts right the ingredient lines the rules misread, and puts the recipe in the house style, which is in metric. Without a model, fixed rules convert imperial amounts. Each answer is checked, and then a person reviews the finished recipe once.
 
 On the import screen nothing is saved until someone presses **Save**. An assistant importing through the MCP connector has nobody to review it, so its import is saved as soon as it passes Garnish's checks.
 
@@ -25,14 +25,11 @@ fetch the page ──(refused, or no recipe found)──▶ open it in a headles
       ▼                                                   ▼
 read the hidden recipe data with rules  ◀─────────────────┘
       │
-      ▼
-convert imperial amounts and split joined lines
-      │
       ├──▶ model: what kind of dish is it?        ──▶ keep only values on the lists
       ├──▶ model: how does each misread line read?   ──▶ keep only the household's foods and units, or the line's own words
       │
       ▼
-model: put the method in the form ──▶ model, reading it back: anything lost, changed or added?
+model: put the method in the form, marking each imperial measure ──▶ code: put those in metric ──▶ model, reading it back: anything lost, changed or added?
       │
       ▼
 Review (the finished recipe beside the author's) ──▶ Save
@@ -56,9 +53,15 @@ The rules also keep the page's readable text, with its headings marked. They don
 
 For char siu, everything lands in the recipe's main body, the unnamed part. A page that groups its method into sections (`HowToSection`) gives named parts already.
 
-### Putting it in the household's terms
+### Ounces, inches and °F
 
-Before the result leaves the importer, imperial amounts with no metric version written beside them are converted and rounded as a cook would. `2 lb pork shoulder` becomes `910 g pork shoulder`, and *Roast at 400°F* becomes *Roast at 204°C*. A line such as "1 large egg + 1 egg yolk" is split into two lines, and so is "1/2 tsp each salt and pepper". A line it can't be sure of is left as it is, because nothing later compares the recipe with the page: "1 cup plus 2 tablespoons flour" is one amount, and stays one line. Cups and spoons are left alone, and so is an amount already written beside its metric twin ("1 lb / 500 g"). This is arithmetic, so it happens with or without a model. The readable text is not converted, because it is the page as it was.
+With a model, nothing rewrites the page before the model reads it. `2 lb pork shoulder` and *Roast at 400°F* reach it as the author wrote them, and the second reading compares the form with those same words. The work is then divided. The model says what each measure is, because that takes understanding: "bake at 425 degrees" on an American page is Fahrenheit, "9x13" is a tin's two sides, and "drop the temperature by 25 degrees" is a change and not a temperature. Garnish does the sums, because a model can get them wrong. So the house style's version reads `910 g pork shoulder` and *204°C*, and **As written** still reads `2 lb` and *400°F*.
+
+The author's version is the one with ounces in it, wherever it is shown: on Review, in a recipe saved as written, and after a [Restore](restyle.md). Only a pint, a quart, a gallon or a fluid ounce of an ingredient is in millilitres from the start, unless the household has that unit, because a line needs a unit to be scaled and shopped for. The page's line is kept with it.
+
+A line that is two ingredients, such as "1 large egg + 1 egg yolk" or "1/2 tsp each thyme and oregano", becomes a line for each, because the model says it is two. "1 cup plus 2 tablespoons flour" is one amount and stays one line.
+
+With no model, fixed rules do this as the page is read. They convert an imperial amount that has no metric version beside it and split a joined line. They match patterns, so a line they can't be sure of is left as it is. Cups and spoons are left alone either way.
 
 ### When the page groups its own ingredients
 
@@ -94,7 +97,7 @@ Every answer is held to something Garnish can check. The model copies out the li
 
 That can't tell whether a reading is *right*, so Review lists every line the model read differently, as it was and as it now reads. If the model can't answer, the rules' readings stay and Review says so. With no model they are the only ones.
 
-While the model works on this and on the kind of dish, the screen offers **Skip, and set these yourself**. Whatever had been answered by then is kept. The request already sent is not cancelled, and its answer is ignored when it arrives.
+While the model works on this and on the kind of dish, the screen offers **Skip, and set these yourself**. Whatever had been answered by then is kept. The question still out is called off.
 
 ### Review
 

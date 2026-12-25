@@ -5,6 +5,7 @@ import { printStep, type StepAction } from "../../form";
 import { formatIngredient } from "../../ingredient";
 import {
   type FormFinding,
+  inHouseUnits,
   isSerious,
   keepsLayout,
   type RestyleCheck,
@@ -80,10 +81,12 @@ export function stepKey(part: number, step: number): string {
 /**
  * Every ingredient line of the recipe in order, which both versions name by
  * number: without its note, since the note is what the restyle may rewrite and
- * is shown on its own. Pure.
+ * is shown on its own. The rewrite's are in metric, as saving it makes them. Pure.
  */
-export function linesOf(parts: readonly StyleSourcePart[]): string[] {
-  return parts.flatMap((part) => part.ingredients.map((row) => formatIngredient({ ...row, note: "" }).trim() || row.originalText));
+export function linesOf(parts: readonly StyleSourcePart[], version: Choice = "original"): string[] {
+  return parts.flatMap((part) =>
+    part.ingredients.map((row) => formatIngredient({ ...row, ...(version === "rewrite" && inHouseUnits(row)), note: "" }).trim() || row.originalText)
+  );
 }
 
 /** Whether two steps are one and the same: the same words, printed from the same actions where they have any, so there is nothing to choose between. Pure. */
@@ -147,9 +150,10 @@ export function assemble(source: StyleSource, answer: StyleAnswer, edits: StepEd
   return { parts, equipment, keeping };
 }
 
-/** Whether `next` says anything the recipe as it stands does not, its equipment and keeping included: false when there is nothing to write. Pure. */
+/** Whether `next` says anything the recipe as it stands does not, its equipment and keeping and the units of its lines included: false when there is nothing to write. Pure. */
 export function changesAnything(source: StyleSource, next: RestyledRecipe): boolean {
   if (!keepsLayout(source.parts, next.parts)) return true;
+  if (linesOf(source.parts).join("\n") !== linesOf(source.parts, "rewrite").join("\n")) return true;
   const now = asWritten(source);
   const differ = (a: readonly string[], b: readonly string[]) => a.length !== b.length || a.some((line, i) => line.trim() !== b[i]!.trim());
   if (differ(now.equipment, next.equipment) || differ(now.keeping, next.keeping)) return true;

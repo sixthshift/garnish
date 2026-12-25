@@ -364,7 +364,8 @@ export function elidedUnits(prose: readonly string[]): Map<string, Set<string>> 
  * are one. An imperial figure written beside its metric twin is not missing: it
  * is the same quantity said twice, and the printer drops it on purpose. Nor is
  * a number said again without its unit (`elidedUnits`) that the rewrite says
- * with it. `measured` is each ingredient line with its note, which are one text
+ * with it, nor an imperial figure the rewrite gives in metric, since the form
+ * is printed so. `measured` is each ingredient line with its note, which are one text
  * to an author pairing figures. Pure.
  */
 export function factDiff(original: readonly string[], restyled: readonly string[], measured: readonly string[] = []): string[] {
@@ -372,8 +373,15 @@ export function factDiff(original: readonly string[], restyled: readonly string[
   const paired = new Set([...pairedImperial(original), ...pairedImperial(measured, { line: true })]);
   const elided = elidedUnits(original);
   const spans = factSpans(original);
+  const metric = restyled.flatMap((text) => measuresOf(figuresOf(text))).filter(({ unit }) => !IMPERIAL_UNITS.has(unit));
+  const converted = new Set(
+    original
+      .flatMap((text) => measuresOf(figuresOf(text)))
+      .filter((measure) => IMPERIAL_UNITS.has(measure.unit) && metric.some((twin) => agrees(twin, measure)))
+      .flatMap((measure) => measure.facts)
+  );
   const missing = [...new Set(factsOf(original))].filter(
-    (fact) => !has.has(fact) && !paired.has(fact) && ![...(elided.get(fact) ?? [])].some((full) => has.has(full))
+    (fact) => !has.has(fact) && !paired.has(fact) && !converted.has(fact) && ![...(elided.get(fact) ?? [])].some((full) => has.has(full))
   );
   return [...new Set(missing.map((fact) => spans.get(fact) ?? fact))];
 }

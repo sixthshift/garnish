@@ -179,6 +179,8 @@ export type StyleCompareProps = {
   authorLabel: string;
   rewrite: RestyledRecipe;
   lines: readonly string[];
+  /** The same lines as the rewrite has them, in metric. */
+  rewriteLines: readonly string[];
   choice: Choice;
   findings: readonly FormFinding[];
   /** Why the rewrite could not be read against the original; null when it was. */
@@ -200,7 +202,22 @@ export type StyleCompareProps = {
  * house style's version; it never chooses for the household.
  */
 export function StyleCompare(props: StyleCompareProps) {
-  const { author, authorLabel, rewrite, lines, choice, findings, unread = null, rebuilt, revised = 0, editing, onChoose, onEdit, onDraft } = props;
+  const {
+    author,
+    authorLabel,
+    rewrite,
+    lines,
+    rewriteLines,
+    choice,
+    findings,
+    unread = null,
+    rebuilt,
+    revised = 0,
+    editing,
+    onChoose,
+    onEdit,
+    onDraft,
+  } = props;
   const layout = useLayout();
   const name = useId();
   const sides: Choice[] = layout === "desktop" ? ["original", "rewrite"] : ["rewrite", "original"];
@@ -263,7 +280,14 @@ export function StyleCompare(props: StyleCompareProps) {
                     {findingMessage(finding)}
                   </Message>
                 ))}
-              <RecipeVersion recipe={version} lines={lines} editable={isRewrite && chosen} editing={editing} onEdit={onEdit} onDraft={onDraft} />
+              <RecipeVersion
+                recipe={version}
+                lines={isRewrite ? rewriteLines : lines}
+                editable={isRewrite && chosen}
+                editing={editing}
+                onEdit={onEdit}
+                onDraft={onDraft}
+              />
             </div>
           </section>
         );

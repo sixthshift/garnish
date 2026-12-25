@@ -1,8 +1,11 @@
 // What happens to a read before anything is saved: the steps a page's own groups already place, a page with no recipe
-// data read by the model, then its two questions, asked together: what the dish is, and how each ingredient line reads. How the recipe falls into parts is not asked here: the form decides it (docs/design/import.md). The import
+// data read by the model, then its two questions, asked together: what the dish is, and how each ingredient line reads.
+// The model is always given the page's own words: the rules that rewrite a line (`houseLines.ts`) run only where there is no model.
+// How the recipe falls into parts is not asked here: the form decides it (docs/design/import.md). The import
 // screen runs this before Review, with its wait and Skip as hooks, and the MCP connector's import_recipe before saving.
 import { type FoodCandidate, type ReviewRow, reviewRows, type UnitCandidate } from "../ingredient";
 import { DESCRIBE_NOTE, type Description } from "./describe";
+import { houseLines } from "./houseLines";
 import { placeSteps } from "./placeSteps";
 import type { ImportedRecipe } from "./result";
 import { ingredientLines } from "./scraped/parts";
@@ -18,6 +21,27 @@ export function withPlacedSteps<U extends UnitCandidate, F extends FoodCandidate
   vocabulary: { units: readonly U[]; foods: readonly F[] }
 ): ImportedRecipe {
   return found.stepsToPlace ? { ...found, recipe: placeSteps(found.recipe, vocabulary) } : found;
+}
+
+/** A read nobody will ask a model about, its lines in the household's terms by the rules. Another app's export is the household's own, and stays. Pure. */
+function byRules(found: ImportedRecipe): ImportedRecipe {
+  return found.from === "schema" ? { ...found, recipe: houseLines(found.recipe) } : found;
+}
+
+/** The recipe with a line said again for each row it became, since a row is matched to its part by its place. `from` is each row's line. Pure. */
+function withLines(recipe: ScrapedRecipe, from: readonly number[]): ScrapedRecipe {
+  let first = 0;
+  return {
+    ...recipe,
+    parts: recipe.parts.map((part) => {
+      const start = first;
+      first += part.ingredients.length;
+      return {
+        ...part,
+        ingredients: from.filter((line) => line >= start && line < start + part.ingredients.length).map((line) => part.ingredients[line - start]!),
+      };
+    }),
+  };
 }
 
 /** The model's questions about a read, as `readWhole` runs them. Each answers null when the model could not. */
@@ -61,7 +85,7 @@ export type WholeRead<U, F> = {
 export async function readWhole<U extends UnitCandidate, F extends FoodCandidate>(fetched: ImportedRecipe, steps: ReadSteps<U, F>): Promise<WholeRead<U, F>> {
   const wait = steps.wait ?? (<T>(step: Promise<T>) => step);
   // With a model the form decides which part each step belongs to; without one, the foods a step names do.
-  let imported = steps.aiAvailable ? fetched : withPlacedSteps(fetched, steps.vocabulary);
+  let imported = steps.aiAvailable ? fetched : withPlacedSteps(byRules(fetched), steps.vocabulary);
   if (steps.aiAvailable && imported.from === "stub" && imported.pageText.trim() !== "") {
     steps.onStep?.("read", imported);
     const read = await wait(steps.read(imported.pageText));
@@ -90,7 +114,7 @@ export async function readWhole<U extends UnitCandidate, F extends FoodCandidate
   const bare = reviewRows<U, F>(ingredientLines(imported.recipe), { units: steps.vocabulary.units, foods: [] });
   const matched = settleRows(rows, bare, settled ?? []);
   return {
-    imported,
+    imported: { ...imported, recipe: withLines(imported.recipe, matched.from) },
     rows: matched.rows,
     settled: matched.changed,
     description,

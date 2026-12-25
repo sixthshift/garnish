@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type ActionWords, printStep, stepActionSchema, stepLines, tidy } from "../../domain/recipes/form";
+import { type ActionWords, markedInMetric, printStep, stepActionSchema, stepLines, tidy } from "../../domain/recipes/form";
 import { formatIngredient } from "../../domain/recipes/ingredient";
 import type { ParsedRecipeInput } from "../../domain/recipes/recipe";
 import { type FormFinding, isSerious, type RestyledLists, type RestyledPart, rowsInPlace } from "../../domain/recipes/style";
@@ -250,7 +250,7 @@ export function placeLines(original: readonly StylablePart[], answered: readonly
  * still turned "add sugar if the sauce is sour" into "add sugar".
  */
 export const FIXED_RESTYLE_LINE =
-  "Temperatures, times and quantities keep their values: never converted, rounded or dropped. Nothing else the recipe tells you may be lost either: every instruction, condition, cue, warning, shortcut, storage note and description of how to do something must still be there afterwards, including any in brackets at the end of a step. Reword and regroup freely; do not drop.";
+  "Temperatures, times and quantities keep the author's own values: you never convert, round or drop one. Nothing else the recipe tells you may be lost either: every instruction, condition, cue, warning, shortcut, storage note and description of how to do something must still be there afterwards, including any in brackets at the end of a step. Reword and regroup freely; do not drop.";
 
 /** How a part is headed in the prompt. The unnamed part is the main body and says so. Pure. */
 function partHeading(name: string): string {
@@ -328,6 +328,9 @@ export const FORM_INSTRUCTIONS = [
   '- Nothing invented. A box the author did not fill is "". Never supply a heat, a cue, a time, a reason or advice the author did not give, however sensible.',
   '- Nothing dropped. Every instruction, number, cue, condition, warning, reason, tip, substitution and alternative goes in some box. Only words that tell a cook nothing may go: greetings, encouragement, the author\'s life and blog, a bare pointer such as "(Note 3)".',
   '- Copy every number, time, temperature and measure exactly as the author wrote it, in both systems where the author gave both ("5cm/2 inch", "200C / 400F"). The program tidies how they are written.',
+  "- The page is in metric, and the program does the sums. Your part is to say what is a measure: wherever you write one the author gave only in °F, inches, ounces, pounds, fluid ounces, pints, quarts or gallons, in any box, note, `portion`, ingredient note, equipment or keeping line, put the number and its unit in braces, and change nothing in it.",
+  '    One measure, a range or a choice: {350°F}, {1/2 inch}, {8 oz}, {2-3 lb}, {8 or 9 inch}. Two units together: {1 lb 2 oz}. A size, all its sides at once: {9 x 13 inch}. A rise or fall in temperature, which is not a temperature: "Lower the oven by {change of 25°F}".',
+  '    Work out what a bare number means and mark that: "Bake at 350" in an American recipe is {350°F}; "two 8" tins" is "two {8 inch} tins"; "a 28-oz can" is "a {28 oz} can". Only the measure goes inside: not "about", not how many. Never mark cups, spoons, times, counts, anything already metric, or an amount the author also gave in metric.',
   "",
   "THE BOXES OF AN ACTION",
   'An action is one thing the cook does, with its own heat, cue and time. "Add the ginger and cook 10 seconds. Turn the heat to high, add the garlic and toss for 10 seconds" is two actions.',
@@ -380,6 +383,19 @@ export const FORM_INSTRUCTIONS = [
 
 const OPENING =
   "Below is one recipe as its author wrote it. Sort it into the form described here, and answer with JSON matching the schema. A cook following the form must get the author's result: the same dish, the same stages in the same order, the same cues, waits and warnings.";
+
+/** `value` with `change` over every text in it. Pure. */
+function eachText<T>(value: T, change: (text: string) => string): T {
+  if (typeof value === "string") return change(value) as T;
+  if (Array.isArray(value)) return value.map((item) => eachText(item, change)) as T;
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, eachText(item, change)])) as T;
+}
+
+/** The answer with each measure the model marked put in metric (`markedInMetric`), wherever in it it was marked. Pure. */
+export function inMetric(answer: RestyleAnswer): RestyleAnswer {
+  return eachText(answer, markedInMetric);
+}
 
 /** A recipe as the prompts show it: its parts, and the equipment and keeping it already has. */
 export type PromptRecipe = { parts: readonly PromptPart[] } & Partial<RestyledLists>;
@@ -444,7 +460,7 @@ export function revisePrompt({ recipe, answer, problems }: { recipe: PromptRecip
     "THE ORIGINAL RECIPE:",
     ...recipeLines(recipe),
     "",
-    "THE FORM (ingredient lines by their number above):",
+    "THE FORM (ingredient lines by their number above; the editor read each measure in braces already put in metric):",
     JSON.stringify(answer),
     "",
     "Answer with the JSON only.",

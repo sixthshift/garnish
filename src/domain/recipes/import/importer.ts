@@ -3,7 +3,6 @@ import type { FoodCandidate, UnitCandidate } from "../ingredient";
 import { DESCRIBE_TIMEOUT_MS, type Description, describeFits, describeJsonSchema, describePrompt, parseDescription } from "./describe";
 import { ImportError } from "./errors";
 import { extractRecipe } from "./extract";
-import { houseLines } from "./houseLines";
 import { MAX_AI_TEXT, parseAiAnswer, readPrompt, SCRAPED_JSON_SCHEMA } from "./model";
 import { decodedPage } from "./page/charset";
 import { looksLikeHtml, readableText } from "./page/text";
@@ -93,11 +92,11 @@ export class Importer {
   async import(source: Source): Promise<ImportedRecipe | FileRecipe[]> {
     switch (source.kind) {
       case "url":
-        return inHouseTerms(await this.fromUrl(source.url));
+        return this.fromUrl(source.url);
       case "text":
-        return inHouseTerms(await this.read(source.text, source.sourceUrl ?? ""));
+        return this.read(source.text, source.sourceUrl ?? "");
       case "page":
-        return inHouseTerms(this.fromPage(source.html, source.url));
+        return this.fromPage(source.html, source.url);
       case "file":
         return readExport(source.file);
     }
@@ -267,13 +266,4 @@ export class Importer {
     const content = await this.ask({ prompt: readPrompt(text), schema: SCRAPED_JSON_SCHEMA, schemaName: "recipe", timeoutMs: READ_TIMEOUT_MS });
     return { from: "ai", url: sourceUrl, recipe: parseAiAnswer(content), pageText };
   }
-}
-
-/**
- * The result with its lines in the household's terms:
- * imperial amounts without a metric twin converted and "1 egg + 1 yolk" split,
- * so what is reviewed is what will be saved.
- */
-function inHouseTerms(result: ImportedRecipe): ImportedRecipe {
-  return { ...result, recipe: houseLines(result.recipe) };
 }

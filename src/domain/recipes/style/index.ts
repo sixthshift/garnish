@@ -1,3 +1,4 @@
+export { inHouseUnits } from "./houseRows";
 export type { FormFinding, OriginalPart, RestyleCheck, RestyledAction, RestyledLists, RestyledPart, RestyledRecipe, RestyledStep } from "./restyleCheck";
 export {
   FINDING_KINDS,

@@ -172,7 +172,7 @@ describe("the prompt", () => {
   test("opens with the task and the fixed line, and ends with the recipe", () => {
     const prompt = restylePrompt({ parts });
     expect(prompt.split("\n")[1]).toBe(FIXED_RESTYLE_LINE);
-    expect(FIXED_RESTYLE_LINE).toMatch(/never converted, rounded or dropped/);
+    expect(FIXED_RESTYLE_LINE).toMatch(/you never convert, round or drop one/);
     expect(prompt.indexOf(FORM_INSTRUCTIONS)).toBeGreaterThan(prompt.indexOf(FIXED_RESTYLE_LINE));
     expect(prompt.indexOf("RECIPE:")).toBeGreaterThan(prompt.indexOf(FORM_INSTRUCTIONS));
   });
@@ -811,6 +811,45 @@ describe("runRestyle", () => {
     const [author, rewrite] = ai.calls[1]!.prompt.split("=== THE REWRITE ===");
     expect(author).toContain("- a biscuit tin\n- Keeps for 14 days.");
     expect(rewrite).toContain("- a rack\n- Makes 24.");
+  });
+
+  test("the model reads ounces and °F, marks them, and code puts them in metric; the reader sees the author's beside it", async () => {
+    const ounce = { id: "o", name: "ounce", pluralName: "ounces", abbreviation: "oz", useAbbreviation: true, fraction: false, portion: false };
+    const base = await saved();
+    const recipe = {
+      ...base,
+      parts: [
+        {
+          ...base.parts[0]!,
+          ingredients: [{ ...base.parts[0]!.ingredients[0]!, quantity: 8, unit: ounce, originalText: "8 oz butter" }],
+          steps: [{ ...base.parts[0]!.steps[0]!, text: "Bake in a 9x13-inch pan at 350F." }],
+        },
+      ],
+    } as unknown as Recipe;
+    const ai = formAi(
+      answer(
+        [
+          answeredPart(
+            "",
+            [[1, "in {1/2 inch} cubes"]],
+            ["Bake", act("Bake in a {9 x 13 inch} tin", { heat: "{350°F}", uses: [{ line: 1, portion: "{4 oz}" }] })]
+          ),
+        ],
+        { equipment: ["a {9 x 13 inch} tin"] }
+      )
+    );
+    const result = await runRestyle(recipe, { ai });
+    const [asked, read] = ai.calls.map(({ prompt }) => prompt);
+    expect(asked).toContain("8 oz butter");
+    expect(asked).toContain("Bake in a 9x13-inch pan at 350F.");
+    expect(result.parts[0]).toMatchObject({ notes: ["in 13 mm cubes"], steps: [{ actions: [{ heat: "177°C", uses: [{ row: 0, portion: "110 g" }] }] }] });
+    expect(result.parts[0]!.steps[0]!.text).toContain("Bake in a 23 x 33 cm tin");
+    expect(result.equipment).toEqual(["a 23 x 33 cm tin"]);
+    const [author, rewrite] = read!.split("=== THE REWRITE ===");
+    expect(author).toContain("- 8 oz butter");
+    expect(author).toContain("at 350F");
+    expect(rewrite).toContain("- 230 g butter");
+    expect(read).not.toContain("could not find these numbers");
   });
 
   test("the runner's own failures come through untouched", async () => {

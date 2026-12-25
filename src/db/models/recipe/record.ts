@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { metricAmount } from "../../../domain/recipes/form";
 import { type Facets, type ParsedRecipeInput, printedWords, type Recipe, type SubRecipe, storedWords, suggestLinks } from "../../../domain/recipes/recipe";
 import { placesEveryRow, type RestyledLists, type RestyledPart } from "../../../domain/recipes/style";
 import { Conflict } from "../../../server/core/errors";
@@ -7,8 +8,9 @@ import { nowUtc } from "../columns";
 import type { FoodRepository } from "../food/repo";
 import { food } from "../food/schema";
 import type { ReferenceReader } from "../references";
+import { unit } from "../unit/schema";
 import { writeFacets } from "./facets";
-import { ingredient, part, recipe, type SourcePart, type SourceStep, step, stepIngredient } from "./schema";
+import { ingredient, part, recipe, type SourceAmount, type SourcePart, type SourceStep, step, stepIngredient } from "./schema";
 import { insertStep, readSteps } from "./steps";
 
 /** What the repository lends a record: its handle and the document read and write it already knows how to do. */
@@ -50,7 +52,15 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
     const parts = tx.select({ id: part.id, name: part.name }).from(part).where(eq(part.recipeId, id)).orderBy(asc(part.position)).all();
     // A restyle numbers its ingredients in this order across all parts.
     const rows = tx
-      .select({ id: ingredient.id, partId: ingredient.partId, note: ingredient.note, foodId: ingredient.foodId })
+      .select({
+        id: ingredient.id,
+        partId: ingredient.partId,
+        note: ingredient.note,
+        foodId: ingredient.foodId,
+        quantity: ingredient.quantity,
+        quantityMax: ingredient.quantityMax,
+        unitId: ingredient.unitId,
+      })
       .from(ingredient)
       .innerJoin(part, eq(part.id, ingredient.partId))
       .where(eq(part.recipeId, id))
@@ -73,6 +83,42 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         steps: (steps.get(id) ?? []).map(({ title, text, summary, actions }) => ({ title, text, summary, ...(actions && { actions }) })),
       };
     });
+  }
+
+  /** An amount as a restyle writes it, in metric; null for one that is metric or no measure, or whose metric unit the household has taken away. */
+  function inMetric(tx: Executor, { quantity, quantityMax, unitId }: SourceAmount): SourceAmount | null {
+    const named = unitId === null ? undefined : tx.select({ name: unit.name }).from(unit).where(eq(unit.id, unitId)).get();
+    const metric = named && metricAmount(quantity, quantityMax, named.name);
+    const to = metric && tx.select({ id: unit.id }).from(unit).where(sql`lower(${unit.name}) = ${metric.unit}`).get();
+    return metric && to ? { quantity: metric.quantity, quantityMax: metric.quantityMax, unitId: to.id } : null;
+  }
+
+  /**
+   * Every row in an imperial unit put in metric, and the author's layout with
+   * the amounts those rows had, which is what `restore` puts back. A row added
+   * since the layout was kept goes under its last part.
+   */
+  function putInMetric(tx: Executor, rows: Snapshot["rows"], kept: readonly SourcePart[]): SourcePart[] {
+    const layout = kept.map((entry) => ({ ...entry, amounts: { ...entry.amounts } }));
+    for (const { id: rowId, quantity, quantityMax, unitId } of rows) {
+      const metric = inMetric(tx, { quantity, quantityMax, unitId });
+      if (metric === null) continue;
+      tx.update(ingredient).set(metric).where(eq(ingredient.id, rowId)).run();
+      const home = layout.find((entry) => entry.rows.includes(rowId)) ?? layout.at(-1);
+      if (home) home.amounts[rowId] = { quantity, quantityMax, unitId };
+    }
+    return layout.map(({ amounts, ...entry }) => (Object.keys(amounts).length === 0 ? entry : { ...entry, amounts }));
+  }
+
+  /** The author's amounts put back, but on a row whose amount has been changed since the restyle, which is the household's. */
+  function putBack(tx: Executor, rows: Snapshot["rows"], kept: readonly SourcePart[]): void {
+    const now = new Map(rows.map((row) => [row.id, row]));
+    for (const [rowId, amount] of kept.flatMap((entry) => Object.entries(entry.amounts ?? {}))) {
+      const row = now.get(rowId);
+      const metric = inMetric(tx, amount);
+      if (row && metric && row.quantity === metric.quantity && row.quantityMax === metric.quantityMax && row.unitId === metric.unitId)
+        tx.update(ingredient).set(amount).where(eq(ingredient.id, rowId)).run();
+    }
   }
 
   /** The author's layout as `source_parts` keeps it, each step with the words it reads as; null when nothing is kept. */
@@ -287,7 +333,8 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
      * The first restyle keeps the recipe as it stands in `source_parts`, and
      * its equipment and keeping in `source_lists`; a later one leaves what is
      * there, so "the original" stays the author's rather than becoming the
-     * last rewrite.
+     * last rewrite. A row in ounces or another imperial unit is put in metric,
+     * as the form's words are, and the amount it had is kept with the layout.
      */
     restyle(parts: readonly RestyledPart[], lists?: RestyledLists, expectedUpdatedAt?: string): Recipe | null {
       const current = rowById(id);
@@ -299,11 +346,11 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
         if (!placesEveryRow(rows.length, parts)) {
           throw new Error(`The restyle does not place each of the recipe's ${rows.length} ingredient rows exactly once, so nothing was changed`);
         }
-        if (current.sourceParts === null)
-          tx.update(recipe)
-            .set({ sourceParts: withSteps(currentLayout(before), (s) => (s.actions ? { ...s, text: "", summary: "" } : s)) })
-            .where(eq(recipe.id, id))
-            .run();
+        const author = current.sourceParts ?? withSteps(currentLayout(before), (s) => (s.actions ? { ...s, text: "", summary: "" } : s));
+        tx.update(recipe)
+          .set({ sourceParts: putInMetric(tx, rows, author) })
+          .where(eq(recipe.id, id))
+          .run();
         if (current.sourceLists === null)
           tx.update(recipe)
             .set({ sourceLists: { equipment: current.equipment, keeping: current.keeping } })
@@ -351,7 +398,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
 
     /**
      * Put the author's recipe back: the parts as `source_parts` kept them,
-     * their rows, notes and steps; the column goes back to NULL and the stamp
+     * their rows, notes and steps, and the amounts a restyle put in metric; the column goes back to NULL and the stamp
      * is cleared, so the page stops saying "Restyled" and a later restyle
      * starts from the original again. A row the recipe no longer has is
      * skipped; a part added since, under a new name and holding only new rows,
@@ -391,6 +438,7 @@ export function recipeRecord({ dz, foods, rowById, getById, references, slugFor,
             home.notes.push(row.note);
           }
           layOut(tx, before, layout);
+          putBack(tx, rows, kept);
         }
         tx.update(recipe)
           .set({ ...current.sourceLists, sourceParts: null, sourceLists: null, restyledAt: null, updatedAt: nowUtc })

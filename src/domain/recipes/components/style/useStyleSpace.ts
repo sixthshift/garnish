@@ -74,6 +74,7 @@ export function useStyleSpace({ recipe, run, onSkip, resume, onChoices }: UseSty
 
   const author = useMemo(() => asWritten(recipe), [recipe]);
   const lines = useMemo(() => linesOf(recipe.parts), [recipe]);
+  const rewriteLines = useMemo(() => linesOf(recipe.parts, "rewrite"), [recipe]);
   // The rewrite as it would be saved, edited steps and all: what is drawn and written is this one value.
   const rewrite: RestyledRecipe | null = useMemo(() => (answer ? assemble(recipe, answer, edits) : null), [recipe, answer, edits]);
   const changed = rewrite !== null && changesAnything(recipe, rewrite);
@@ -81,8 +82,9 @@ export function useStyleSpace({ recipe, run, onSkip, resume, onChoices }: UseSty
   return {
     author,
     rewrite,
-    /** The recipe's ingredient lines, which both versions name by number. */
+    /** The recipe's ingredient lines, which both versions name by number, and as the rewrite has them, in metric. */
     lines,
+    rewriteLines,
     /** What a second reading found in the rewrite and no edit has answered. */
     findings: answer ? findingsLeft(answer, edits) : [],
     /** Why the rewrite was not read against the original; null when it was. */

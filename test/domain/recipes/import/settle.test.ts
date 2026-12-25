@@ -175,6 +175,47 @@ describe("the rows it leaves", () => {
     expect(commits[0]).toMatchObject({ quantity: 1.5, unit: null, note: "punnets, peeled" });
   });
 
+  const EGGS = "1 large egg + 2 spring onions, at room temperature";
+
+  test("a line that is two ingredients is a row for each, with what was said of each", () => {
+    const read = reviewRows([EGGS, "2 tbsp soy sauce"], vocabulary);
+    const entries = [
+      correctedLine(1, EGGS, { amount: 1, newFood: "egg", note: "large, at room temperature" }),
+      correctedLine(1, EGGS, { amount: 2, food: "spring onion", note: "at room temperature" }),
+    ];
+    const split = (lines: unknown[]) =>
+      settleRows(read, bare([EGGS, "2 tbsp soy sauce"]), parseSettlement(JSON.stringify({ lines }), linesToSettle(read), vocabulary));
+    const { rows: after, changed, from } = split(entries);
+    expect(after.map(rowCommit)).toMatchObject([
+      { quantity: 1, food: { name: "egg" }, note: "large, at room temperature", originalText: EGGS },
+      { quantity: 2, food: { row: { name: "spring onion" } }, note: "at room temperature", originalText: EGGS },
+      { quantity: 2, food: { row: { name: "soy sauce" } } },
+    ]);
+    expect([changed, from]).toEqual([
+      [0, 1],
+      [0, 0, 1],
+    ]);
+    // Said twice the same is once; and half of a split is no split, since the other half would be lost.
+    expect(split([entries[0], entries[0]]).rows).toHaveLength(2);
+    expect(split([entries[0], correctedLine(1, EGGS, { amount: 1, food: "bacon" })])).toMatchObject({ rows: read, changed: [] });
+  });
+
+  test("ounces stay ounces where the household has them, and a volume no row can hold is converted", () => {
+    const withMetric = { units: [...VOCABULARY.units, unit("ounce", "oz"), unit("millilitre", "ml")], foods: FOODS };
+    const lines = ["eight ounces honey", "a pint of soy sauce"];
+    const read = reviewRows(lines, withMetric);
+    const content = JSON.stringify({
+      lines: [
+        correctedLine(1, lines[0]!, { amount: 8, unit: "ounce", food: "honey" }),
+        correctedLine(2, lines[1]!, { amount: 1, unit: "pint", food: "soy sauce" }),
+      ],
+    });
+    expect(parseSettlement(content, linesToSettle(read), withMetric)).toMatchObject([
+      { quantity: 8, unit: { name: "ounce" } },
+      { quantity: 470, unit: { name: "millilitre" } },
+    ]);
+  });
+
   test("a line of no food is its own text, whether or not the rules had found one, and nobody is asked to make one", () => {
     const { rows: after, changed } = put(["honey glaze:", "salt and pepper, to taste"], { 1: {}, 2: {} });
     for (const row of after) expect(row).toMatchObject({ food: { kind: "none" }, foodText: "" });
