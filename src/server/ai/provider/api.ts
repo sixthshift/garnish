@@ -61,15 +61,15 @@ export function keyEnding(apiKey: string): string | null {
 }
 
 /**
- * The request body, in one place: one user turn, the schema as structured
- * output, and no creativity at all. Pure.
+ * The request body, in one place: one user turn, and the schema as structured
+ * output. No `temperature`: Claude 4.7 and later refuse a request that sets it
+ * below 1, and every answer is checked whatever it was. Pure.
  */
 export function chatRequestBody(prompt: string, model: string, schema: object, schemaName: string): Record<string, unknown> {
   return {
     model,
     messages: [{ role: "user", content: prompt }],
     response_format: { type: "json_schema", json_schema: { name: schemaName, schema, strict: true } },
-    temperature: 0,
   };
 }
 

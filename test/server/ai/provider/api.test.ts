@@ -117,12 +117,12 @@ describe("the configuration", () => {
 });
 
 describe("the request", () => {
-  test("is one user turn, the schema as structured output, and no creativity", () => {
+  test("is one user turn and the schema as structured output, with no temperature", () => {
     const body = chatRequestBody("PROMPT", "gemini-x", SCHEMA, "test");
     expect(body.model).toBe("gemini-x");
     expect(body.messages).toEqual([{ role: "user", content: "PROMPT" }]);
     expect(body.response_format).toEqual({ type: "json_schema", json_schema: { name: "test", schema: SCHEMA, strict: true } });
-    expect(body.temperature).toBe(0);
+    expect(body).not.toHaveProperty("temperature");
   });
 
   test("the deadline is a minute", () => {
