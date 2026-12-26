@@ -148,11 +148,12 @@ describe("what an ingredient can be swapped for", () => {
     ]);
   });
 
-  test("the ingredient itself under another name is no alternative to it, nor is one that names nothing", () => {
+  test("the ingredient itself, said again, is no alternative to it, nor is one that names nothing", () => {
     expect(
       swaps({
         alternatives: [
           { items: [item("Honey")], note: "" },
+          { items: [item("honey", 2, "tablespoon")], note: "" },
           { items: [], note: "anything sweet" },
           { items: [item("onion"), item("")], note: "" },
         ],
@@ -161,6 +162,20 @@ describe("what an ingredient can be swapped for", () => {
       alternatives: undefined,
       faults: [],
     });
+  });
+
+  test("the same ingredient in another amount or of another kind is an alternative, as 2 small onions are for a large one", () => {
+    expect(
+      swaps({
+        alternatives: [
+          { items: [item("honey", 1, "tablespoon")], note: "" },
+          { items: [item("honey")], note: "set" },
+        ],
+      }).alternatives
+    ).toMatchObject([
+      { note: "", items: [{ quantity: 1, unit: { name: "tablespoon" }, definition: { row: { name: "honey" } } }] },
+      { note: "set", items: [{ quantity: null, definition: { row: { name: "honey" } } }] },
+    ]);
   });
 
   test("one said to be the household's that is not goes back like any other", () => {

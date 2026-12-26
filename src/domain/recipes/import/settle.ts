@@ -136,14 +136,15 @@ function amountIn<U extends UnitCandidate>(amount: number, amountMax: number, un
   };
 }
 
-/** What an entry can be made with instead: each swap whose every item names an ingredient, but for one that is only the entry's own under another name. Its ounces are metric at once, since a save converts the line's alone. Pure. */
+/** What an entry can be made with instead: each swap whose every item names an ingredient, but for one that only says the entry again: its own ingredient, in no other amount and with no note. The same ingredient can be a swap, as 2 small onions are for a large one. Its ounces are metric at once, since a save converts the line's alone. Pure. */
 function alternativesOf<U extends UnitCandidate, F extends DefinitionCandidate>(
-  { alternatives }: LineAnswer,
+  { alternatives, amount, unit: measure }: LineAnswer,
   own: Choice<F>,
   { units, definitions }: { units: readonly U[]; definitions: readonly F[] }
 ): RowAlternative<U, F>[] {
   const same = (a: Choice<F>, b: Choice<F>) =>
     (a.kind === "existing" && b.kind === "existing" && a.row === b.row) || (a.kind === "create" && b.kind === "create" && a.name === b.name);
+  const sameAmount = (item: LineAnswer["alternatives"][number]["items"][number]) => item.amount === 0 || (item.amount === amount && item.unit === measure);
   return alternatives.flatMap(({ items, note }) => {
     let said = note.trim();
     const made = items.flatMap((item) => {
@@ -153,7 +154,8 @@ function alternativesOf<U extends UnitCandidate, F extends DefinitionCandidate>(
       if (quantity !== null && unit === null) said = keptWord(item.unit, said);
       return [{ quantity, unit: quantity === null ? null : unit, definition }];
     });
-    if (made.length === 0 || made.length < items.length || (made.length === 1 && same(made[0]!.definition, own))) return [];
+    if (made.length === 0 || made.length < items.length) return [];
+    if (made.length === 1 && said === "" && same(made[0]!.definition, own) && sameAmount(items[0]!)) return [];
     return [{ note: withMeasures(said), items: made }];
   });
 }

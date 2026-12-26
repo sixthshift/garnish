@@ -72,7 +72,7 @@ Many WordPress recipe sites use one plugin, WP Recipe Maker, whose markup does s
 
 ### What can be used instead
 
-A swap the author offers is kept as an alternative of its ingredient, not as words in the note. "2 tsp garlic powder (or onion powder)" is garlic powder, with onion powder under it as *or 2 tsp onion powder*. An alternative can be several ingredients together, such as milk and lemon juice for buttermilk, and it scales with the servings ([Scaling, sub-recipes and choices](scaling.md)). When the author says to serve with rice, corn chips or tortillas, the rice is the ingredient and the others are its alternatives, so only the rice goes on the shopping list.
+A swap the author offers is kept as an alternative of its ingredient, not as words in the note. "2 tsp garlic powder (or onion powder)" is garlic powder, with onion powder under it as *or 2 tsp onion powder*. An alternative can be several ingredients together, such as milk and lemon juice for buttermilk, and it scales with the servings ([Scaling, sub-recipes and choices](scaling.md)). It can also be the same ingredient in another size or amount: "1 large onion (or 2 small)" keeps *or 2 onions · small*. When the author says to serve with rice, corn chips or tortillas, the rice is the ingredient and the others are its alternatives, so only the rice goes on the shopping list.
 
 The model records only what the author offers. A swap that names no particular ingredient, such as "or other beans", stays in the note. The meal plan doesn't choose between imported alternatives until the household lets it, in the recipe editor. With no model, a swap stays in the note.
 
