@@ -1,13 +1,13 @@
 // Home on a desktop: the day as tiles across the
 // width. The database is shared with the other specs, so this asserts on what
 // it adds itself and on the tiles' shape, not on what else is planned.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, DESKTOP, expect, expectFits, test, unique } from "./fixtures";
 
-test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+test.use(DESKTOP);
 
 test("Home is tiles: the week across the top, tonight, the list, and the newest recipe opening in the side panel", async ({ page, open }) => {
   const name = unique("Bento Soup");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["1 leek"], steps: ["Sweat the leek."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["1 leek"], steps: ["Sweat the leek."] });
 
   await open("/");
   await expect(page.getByRole("heading", { level: 1, name: /^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day$/ })).toBeVisible();
@@ -19,7 +19,7 @@ test("Home is tiles: the week across the top, tonight, the list, and the newest 
   await expect(page.getByRole("region", { name: "Tonight" })).toBeVisible();
 
   // The page fills the width and nothing runs past it.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   const recent = page.getByRole("region", { name: "Recently added" });
   await expect(recent.getByRole("link", { name: "Import a recipe" })).toHaveAttribute("href", "/recipes/new");

@@ -21,7 +21,7 @@ test("the tab bar holds the six places and the sprig, and Settings is reached fr
 
 test("“<recipe> tonight” from the sprig puts the recipe on today's plan", async ({ page, open }) => {
   const name = unique("Phone Ragu");
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g beef chuck"], steps: ["Braise the beef."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["500 g beef chuck"], steps: ["Braise the beef."] });
 
   await open("/shopping");
   await page.getByRole("button", { name: "Plan, add or find" }).click();
@@ -52,7 +52,7 @@ test("a line that is not a recipe goes on the shopping list with Enter", async (
 
 test("cooking has no tab bar, so no +", async ({ page, open }) => {
   const name = unique("Phone Cook");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["1 egg"], steps: ["Boil the egg."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["1 egg"], steps: ["Boil the egg."] });
   await open(`${new URL(page.url()).pathname}?cooking=true`);
   await expect(page.getByRole("button", { name: "Plan, add or find" })).toHaveCount(0);
 });

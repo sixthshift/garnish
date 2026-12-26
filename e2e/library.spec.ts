@@ -1,16 +1,16 @@
 // The library on a phone: reached from the tab bar,
 // searched, a family's cut map pressed through to a cut, and the household's
 // recipes made with it found through its definitions.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, expect, expectFits, test, unique } from "./fixtures";
 
 test("the library is a place on the tab bar: search, a cut map to press, and the recipes made with the cut", async ({ page, open }) => {
   const name = unique("Library Ragu");
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["600 g chuck steak"], steps: ["Braise the beef."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["600 g chuck steak"], steps: ["Braise the beef."] });
 
   await open("/");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Library" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "A cook's education" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   await page.getByRole("textbox", { name: "Search the library" }).fill("gravy");
   await page.getByRole("link", { name: /^Shin/ }).click();
@@ -26,7 +26,7 @@ test("the library is a place on the tab bar: search, a cut map to press, and the
   await expect(page.getByRole("heading", { level: 1, name: "Chuck" })).toBeVisible();
   const yours = page.getByRole("region", { name: "Your recipes" });
   await expect(yours.getByRole("link", { name })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   await page.getByRole("navigation", { name: "Where this is" }).getByRole("link", { name: "Beef" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Beef" })).toBeVisible();
@@ -38,7 +38,7 @@ test("the contents open a chapter, a chapter its articles in order, and a lesson
   await page.getByRole("link", { name: /Chapter 5: Meat/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: /Meat/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Start with / })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
   await page.getByRole("link", { name: /^5\.\d+\s*Beef\b/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Beef" })).toBeVisible();
   await page.goBack();
@@ -49,7 +49,7 @@ test("the contents open a chapter, a chapter its articles in order, and a lesson
   await open("/library/braising");
   await expect(page.getByText("Lesson 3.13")).toBeVisible();
   await expect(page.getByRole("heading", { name: "At a glance" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
   await page
     .getByRole("navigation", { name: "Read on" })
     .getByRole("link", { name: /Stewing/ })

@@ -2,11 +2,11 @@
 // photos found from the search at the foot, the collections as chips and the
 // filters in a sheet; then the recipe with Ingredients and Method as tabs and
 // Start cooking, the shopping list and the plan held under the thumb.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, expect, saveChanges, test, unique } from "./fixtures";
 
 test("the library: search at the foot, collections as chips, the order and a count in the filters sheet", async ({ page, open }) => {
   const name = unique("Phone Pho");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["200 g rice noodles"], steps: ["Pour the broth over."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["200 g rice noodles"], steps: ["Pour the broth over."] });
 
   await open("/recipes");
   const grid = page.getByRole("list", { name: "Recipes" });
@@ -45,10 +45,10 @@ test("the library: search at the foot, collections as chips, the order and a cou
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 });
 
-test("the recipe page: two tabs held at the top, and Start cooking, the list and the plan under the thumb", async ({ page, open }) => {
+test("the recipe page: two tabs held at the top, and Start cooking, the list and the plan under the thumb", async ({ page }) => {
   const name = unique("Phone Dal");
   // Definitions no other spec plans: it goes on this week, and plan.spec's list would merge its lines.
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["200 g mung beans", "1 shallot"], steps: ["Rinse the beans.", "Simmer until soft."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["200 g mung beans", "1 shallot"], steps: ["Rinse the beans.", "Simmer until soft."] });
 
   // Ingredients first; the method's tab names how many steps.
   const ingredients = page.getByRole("tab", { name: "Ingredients" });
@@ -83,7 +83,7 @@ test("the recipe page: two tabs held at the top, and Start cooking, the list and
 
 test("the ⋯ menu over the photo opens above the page, so Delete can be pressed", async ({ page, open }) => {
   const name = unique("Phone Photo Soup");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["1 leek"], steps: ["Sweat the leek."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["1 leek"], steps: ["Sweat the leek."] });
 
   // A photo, so the page draws its sticky photo with the menu on it.
   await open(`${new URL(page.url()).pathname}/edit`);
@@ -92,7 +92,7 @@ test("the ⋯ menu over the photo opens above the page, so Delete can be pressed
   // A 1×1 PNG.
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
   await (await chooser).setFiles({ name: "soup.png", mimeType: "image/png", buffer: png });
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await saveChanges(page);
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expect(page.getByTestId("recipe-photo")).toBeVisible();
 

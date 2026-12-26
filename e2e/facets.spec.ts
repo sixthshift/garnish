@@ -2,9 +2,9 @@
 // shown as chips, and a chip is the library narrowed to that value.
 import { createRecipe, expect, test, unique } from "./fixtures";
 
-test("a recipe's course and cuisine are set from its page, and a chip opens the library narrowed to it", async ({ page, open }) => {
+test("a recipe's course and cuisine are set from its page, and a chip opens the library narrowed to it", async ({ page }) => {
   const name = unique("Facet Kottu");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["2 godhamba roti"], steps: ["Chop and fry."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["2 godhamba roti"], steps: ["Chop and fry."] });
 
   await page.getByRole("button", { name: "Add course, cuisine and more" }).click();
   const sheet = page.getByTestId("facet-sheet");

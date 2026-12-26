@@ -2,14 +2,14 @@
 // the library in three panes (filters, the wall, the side panel) that the
 // arrow keys flip through, and the recipe page as a spread whose steps light
 // up their ingredients.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, DESKTOP, expect, expectFits, test, unique } from "./fixtures";
 
-test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+test.use(DESKTOP);
 
 test("the library is three panes: the filters column filters the wall, a card opens beside it, and the keys flip", async ({ page, open }) => {
   const stem = unique("Pane");
   const names = [`${stem} Apple`, `${stem} Banana`, `${stem} Cherry`];
-  for (const name of names) await createRecipe(page, open, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
+  for (const name of names) await createRecipe(page, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
 
   await open("/recipes?sort=name&dir=asc");
   const filters = page.getByRole("complementary", { name: "Filters" });
@@ -17,7 +17,7 @@ test("the library is three panes: the filters column filters the wall, a card op
   await filters.getByRole("textbox", { name: "Search recipes" }).fill(stem);
   const wall = page.getByRole("list", { name: "Recipes" });
   await expect(wall.getByRole("link")).toHaveCount(3);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   await wall.getByRole("link", { name: new RegExp(names[0]!) }).click();
   const panel = page.getByRole("complementary", { name: "Recipe" });
@@ -46,9 +46,9 @@ test("the library is three panes: the filters column filters the wall, a card op
   expect(new URL(page.url()).pathname).toMatch(/^\/recipes\/[^/]+$/);
 });
 
-test("the recipe page is a spread: the ingredients beside the method, and a step lights up what it uses", async ({ page, open }) => {
+test("the recipe page is a spread: the ingredients beside the method, and a step lights up what it uses", async ({ page }) => {
   const name = unique("Spread Rice");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["200 g rice", "2 eggs"], steps: ["Rinse the rice.", "Fry the eggs."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["200 g rice", "2 eggs"], steps: ["Rinse the rice.", "Fry the eggs."] });
 
   const ingredients = page.getByTestId("ingredients-column");
   const method = page.getByTestId("method-column");
@@ -58,7 +58,7 @@ test("the recipe page is a spread: the ingredients beside the method, and a step
   expect(list!.x + list!.width).toBeLessThanOrEqual(steps!.x + 1);
   expect(Math.abs(list!.y - steps!.y)).toBeLessThan(2);
   expect(await ingredients.evaluate((element) => getComputedStyle(element).overflowY)).toBe("auto");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   // Whatever the editor linked, the lighting agrees with what each step card lists as its own rows,
   // so the link is on the page with nothing pointed at.

@@ -2,7 +2,7 @@
 // grouped list whose places open at `?section=`, Definitions filed by letter with
 // rows that swipe left to delete and open in a sheet; cooking the recipe
 // page with Note and Finish under the thumb.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, expect, expectFits, test, unique } from "./fixtures";
 
 test("Settings is one grouped list: a place opens as its own screen, and ‹ Settings and Back return to it", async ({ page, open }) => {
   await open("/settings");
@@ -20,7 +20,7 @@ test("Settings is one grouped list: a place opens as its own screen, and ‹ Set
   await expect(page.getByRole("heading", { level: 1, name: "Appearance" })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   // A place that does not exist is the list, not an error.
   await open("/settings?section=nowhere");
@@ -71,9 +71,9 @@ test("Ingredients: an ingredient opens in a sheet whose aisle saves on a tap, an
   await expect(row).toHaveCount(0);
 });
 
-test("cooking on a phone: the method first, Note and Finish under the thumb, and the review", async ({ page, open }) => {
+test("cooking on a phone: the method first, Note and Finish under the thumb, and the review", async ({ page }) => {
   const name = unique("Phone Rice");
-  await createRecipe(page, open, {
+  await createRecipe(page, {
     name,
     servings: 2,
     ingredients: ["200 g rice"],
@@ -108,5 +108,5 @@ test("cooking on a phone: the method first, Note and Finish under the thumb, and
 
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("cook-bar").getByRole("link", { name: "Start cooking" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 });

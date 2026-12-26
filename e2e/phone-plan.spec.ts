@@ -2,16 +2,19 @@
 // stays open for the next, an entry swiped right to the next day by a finger
 // (touch, through the browser's own touch events), one taken off from its
 // menu, the header's day buttons, and the page opening at today.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, expect, expectFits, swipe, test, unique } from "./fixtures";
 
-// A Monday far enough ahead that no other spec plans it.
+// A week no other spec plans, and the browser's clock at its Tuesday: only a day not yet gone can be swiped on to the next.
 const WEEK = "2027-05-03";
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-05-04T09:00:00"));
+});
 
 test("two recipes added from the sheet, which stays open; one swiped to the next day, the other removed from its menu", async ({ page, open }) => {
   const dal = unique("Phone Dal");
   const rice = unique("Phone Rice");
-  await createRecipe(page, open, { name: dal, servings: 4, ingredients: ["200 g yellow split peas"], steps: ["Simmer."] });
-  await createRecipe(page, open, { name: rice, servings: 4, ingredients: ["300 g rice"], steps: ["Steam."] });
+  await createRecipe(page, { name: dal, servings: 4, ingredients: ["200 g yellow split peas"], steps: ["Simmer."] });
+  await createRecipe(page, { name: rice, servings: 4, ingredients: ["300 g rice"], steps: ["Steam."] });
 
   await open(`/plan?week=${WEEK}`);
   const week = page.getByRole("list", { name: /^Week of/ });
@@ -37,15 +40,7 @@ test("two recipes added from the sheet, which stays open; one swiped to the next
 
   // A finger drags the dal's card to the right, past the line: it goes to Wednesday.
   const card = tuesday.getByTestId("plan-entry").filter({ hasText: dal });
-  const box = await card.boundingBox();
-  if (box === null) throw new Error("the card has no box");
-  const y = box.y + box.height / 2;
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x: number) =>
-    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
-  await touch("touchStart", box.x + 20);
-  for (let x = box.x + 30; x <= box.x + 200; x += 20) await touch("touchMove", x);
-  await touch("touchEnd", box.x + 200);
+  await swipe(page, card, 180);
   await expect(wednesday.getByRole("link", { name: dal })).toBeVisible();
   await expect(tuesday.getByRole("link", { name: dal })).toHaveCount(0);
 
@@ -68,7 +63,7 @@ test("the header holds the week's day buttons as the page scrolls, and one bring
   const stripBox = await strip.boundingBox();
   const dayBox = await sunday.boundingBox();
   expect(stripBox && dayBox && stripBox.y + stripBox.height <= dayBox.y).toBe(true);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 });
 
 test("this week opens at today, its button filled", async ({ page, open }) => {

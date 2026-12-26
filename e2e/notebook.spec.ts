@@ -3,23 +3,8 @@
 // to edit, swiped left to delete and brought back by the toast's Undo; the
 // sprig jots one from anywhere; and a note written with no network is kept on
 // the phone and lands when it is back.
-import type { Locator, Page } from "@playwright/test";
-import { expect, test, unique } from "./fixtures";
-
-/** A finger's swipe across `row`, through the browser's own touch input, as phone-shopping.spec.ts does. */
-async function swipe(page: Page, row: Locator, dx: number) {
-  await row.evaluate((el) => el.scrollIntoView({ block: "center" }));
-  const box = (await row.boundingBox())!;
-  const y = Math.round(box.y + box.height / 2);
-  const x = Math.round(box.x + box.width / 2 - dx / 2);
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", at: number) =>
-    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: at, y }] });
-  await touch("touchStart", x);
-  for (let step = 1; step <= 10; step++) await touch("touchMove", Math.round(x + (dx * step) / 10));
-  await touch("touchEnd", x + dx);
-  await cdp.detach();
-}
+import type { Page } from "@playwright/test";
+import { DESKTOP, expect, expectFits, swipe, test, unique } from "./fixtures";
 
 const notes = (page: Page) => page.getByRole("list", { name: "Notes" }).getByTestId("note");
 
@@ -28,7 +13,7 @@ test("a note is jotted, edited, swiped away and brought back, and keeps its link
   await open("/");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Notebook" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Notebook" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   await page.getByRole("textbox", { name: "New note" }).fill(`${text}\nhttps://thewoksoflife.com/red-braised-pork-belly/`);
   await page.getByRole("button", { name: "Add note" }).click();
@@ -99,7 +84,7 @@ test("a note written with no network is kept on the phone and lands when it is b
 });
 
 test.describe("on a desktop", () => {
-  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+  test.use(DESKTOP);
 
   test("the box down the left and the notes in columns across the width", async ({ page, open }) => {
     const text = unique("Ask the butcher for pork belly");

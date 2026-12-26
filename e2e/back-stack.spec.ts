@@ -4,7 +4,7 @@
 // it, a change of view replaces its card, and an open sheet is a card of its
 // own that Back closes.
 import type { Page } from "@playwright/test";
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, DESKTOP, expect, saveChanges, test, unique } from "./fixtures";
 
 const path = (url: string) => new URL(url).pathname;
 
@@ -13,7 +13,7 @@ const below = (page: Page) => page.evaluate(() => (history.state as { __TSR_inde
 
 test("a place in the tab bar is the bottom of the pile: nothing under it, and Back only once deeper", async ({ page, open }) => {
   const name = unique("Back Pie");
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g beef chuck"], steps: ["Bake the pie."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["500 g beef chuck"], steps: ["Bake the pie."] });
 
   await open("/");
   const bar = page.getByRole("navigation", { name: "Main" });
@@ -42,14 +42,14 @@ test("a place in the tab bar is the bottom of the pile: nothing under it, and Ba
 
 test("Save from the editor: Back goes where the edit began, not into the editor", async ({ page, open }) => {
   const name = unique("Back Tart");
-  await createRecipe(page, open, { name, servings: 6, ingredients: ["200 g plain flour"], steps: ["Rub in the butter."] });
+  await createRecipe(page, { name, servings: 6, ingredients: ["200 g plain flour"], steps: ["Rub in the butter."] });
 
   await open("/recipes");
   await page.getByRole("link", { name }).first().click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await page.getByRole("link", { name: "Edit" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill(`${name} again`);
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await saveChanges(page);
   await expect(page.getByRole("heading", { level: 1, name: `${name} again` })).toBeVisible();
 
   await page.goBack();
@@ -77,9 +77,9 @@ test("Back closes the sprig's sheet and stays on the page", async ({ page, open 
   expect(path(page.url())).toBe("/plan");
 });
 
-test("in an editor with unsaved changes, Back closes a sheet without asking to discard, and so does its Done", async ({ page, open }) => {
+test("in an editor with unsaved changes, Back closes a sheet without asking to discard, and so does its Done", async ({ page }) => {
   const name = unique("Back Curry");
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g chicken thigh"], steps: ["Simmer it."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["500 g chicken thigh"], steps: ["Simmer it."] });
   await page.getByRole("link", { name: "Edit" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill(`${name} again`);
   const sheet = page.getByRole("dialog", { name: "Ingredient 1 alternatives" });
@@ -130,7 +130,7 @@ test("the week arrows change the view, not the place: no card goes on however ma
 
 test("a filter set in the phone's filters sheet and closed by its own button sticks: a reload and a Back from a recipe keep it", async ({ page, open }) => {
   const name = unique("Sticky Filter Stew");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
   await open("/recipes");
   await page.getByRole("button", { name: "Filters" }).click();
   const sheet = page.getByRole("dialog", { name: "Filters" });
@@ -150,7 +150,7 @@ test("a filter set in the phone's filters sheet and closed by its own button sti
 });
 
 test.describe("on a desktop", () => {
-  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+  test.use(DESKTOP);
 
   test("the top bar's places are the bottom of the pile too", async ({ page, open }) => {
     await open("/library");
@@ -166,7 +166,7 @@ test.describe("on a desktop", () => {
   test("closing the side panel keeps what changed in the list while it was open", async ({ page, open }) => {
     const stem = unique("Panel Keep");
     for (const name of [`${stem} Apple`, `${stem} Banana`])
-      await createRecipe(page, open, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
+      await createRecipe(page, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
     await open("/recipes?sort=name&dir=asc");
     const wall = page.getByRole("list", { name: "Recipes" });
     await wall.getByRole("link", { name: new RegExp(`${stem} Apple`) }).click();

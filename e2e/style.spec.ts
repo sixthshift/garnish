@@ -124,7 +124,7 @@ test("a Style page whose recipe was changed elsewhere is refused, and run again 
   await setUpTheModel(page, open);
 
   const name = unique("Changed loaf");
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g plain flour"], steps: [PROVE, BAKE] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["500 g plain flour"], steps: [PROVE, BAKE] });
   const recipe = new URL(page.url()).pathname;
 
   await page.getByRole("button", { name: "Recipe actions" }).click();

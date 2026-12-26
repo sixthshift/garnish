@@ -12,6 +12,7 @@ const pages: Array<{ path: string; heading: string | RegExp }> = [
   { path: "/plan", heading: "Plan" },
   { path: "/plan/fill", heading: "Plan the week" },
   { path: "/shopping", heading: "Shopping" },
+  { path: "/library", heading: "A cook's education" },
   { path: "/notebook", heading: "Notebook" },
   { path: "/settings", heading: "Settings" },
 ];
@@ -33,7 +34,7 @@ test("an old link to the grid at / goes on to /recipes", async ({ page, open }) 
 // The recipe's own pages need a recipe; one is typed in, then each is loaded cold.
 test("a recipe's pages load", async ({ page, open }) => {
   const name = unique("Smoke Toast");
-  await createRecipe(page, open, { name, servings: 1, ingredients: ["2 slices bread"], steps: ["Toast the bread."] });
+  await createRecipe(page, { name, servings: 1, ingredients: ["2 slices bread"], steps: ["Toast the bread."] });
   const recipe = new URL(page.url()).pathname;
 
   for (const path of [recipe, `${recipe}/edit`, `${recipe}?cooking=true`, `${recipe}/review`, `${recipe}/style`]) {

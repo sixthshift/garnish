@@ -1,9 +1,9 @@
 // A desktop's Settings and cooking from the recipe page: the places as a
 // menu down the left, Definitions an editable grid with a details pane and a bar for
 // ticked rows; cooking the recipe page folded into one header line.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, DESKTOP, expect, expectFits, test, unique } from "./fixtures";
 
-test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+test.use(DESKTOP);
 
 test("Settings is a menu down the left, and a press shows that place beside it", async ({ page, open }) => {
   await open("/settings");
@@ -18,7 +18,7 @@ test("Settings is a menu down the left, and a press shows that place beside it",
   await menu.getByRole("button", { name: /^Appearance/ }).click();
   await expect(page.locator('[data-section="appearance"]')).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Units" })).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 });
 
 test("Ingredients: a cell edits in place, a row opens its details, and the bar deletes what is ticked", async ({ page, open }) => {
@@ -68,9 +68,9 @@ test("Ingredients: a cell edits in place, a row opens its details, and the bar d
   await expect(bar).toHaveCount(0);
 });
 
-test("cooking folds the page into one line, ticking a step moves Now on, and Finish logs the cook with what was noted", async ({ page, open }) => {
+test("cooking folds the page into one line, ticking a step moves Now on, and Finish logs the cook with what was noted", async ({ page }) => {
   const name = unique("Desk Rice");
-  await createRecipe(page, open, {
+  await createRecipe(page, {
     name,
     servings: 2,
     ingredients: ["200 g rice"],
@@ -105,5 +105,5 @@ test("cooking folds the page into one line, ticking a step moves Now on, and Fin
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page).toHaveURL(new RegExp(`${recipe}$`));
   await expect(page.getByRole("link", { name: "Start cooking" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 });

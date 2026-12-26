@@ -2,7 +2,7 @@
 // Ingredients and Method as its two tabs; each ingredient line shows how it was
 // read as it is typed, Preview shows the recipe as it will be saved, and on an
 // import's Check a step opens beside the page it came from.
-import { expect, test, unique } from "./fixtures";
+import { expect, expectFits, test, unique } from "./fixtures";
 
 test("a recipe typed by hand reads each line as it is typed, and Preview shows it as it will be saved", async ({ page, open }) => {
   const name = unique("Phone Dal");
@@ -33,7 +33,7 @@ test("a recipe typed by hand reads each line as it is typed, and Preview shows i
   await expect(preview.getByRole("region", { name: "Method" })).toContainText("Simmer until soft.");
   await expect(page.getByRole("textbox", { name: "Name" })).toBeHidden();
   // Nothing on the phone runs wider than the screen.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   await page.getByRole("button", { name: "Preview" }).click();
   await expect(page.getByRole("textbox", { name: "Name" })).toHaveValue(name);

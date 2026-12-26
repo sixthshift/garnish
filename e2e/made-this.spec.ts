@@ -2,9 +2,9 @@
 // en-AU, typed day first, and the history shows it.
 import { createRecipe, expect, test, unique } from "./fixtures";
 
-test("a cook's date is typed day first and shows in the history", async ({ page, open }) => {
+test("a cook's date is typed day first and shows in the history", async ({ page }) => {
   const name = unique("Cook Log Dal");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["200 g red lentils"], steps: ["Simmer."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["200 g red lentils"], steps: ["Simmer."] });
 
   // On a phone the button closes the method, under its own tab.
   await page.getByRole("tab", { name: "Method · 1 step" }).click();

@@ -4,46 +4,38 @@
 // as the lines they are. It goes in through the editor's JSON, the one screen
 // that takes a form whole.
 import type { Page } from "@playwright/test";
-import { expect, test, unique } from "./fixtures";
+import { createFromJson, DESKTOP, expect, expectFits, saveChanges, test, unique } from "./fixtures";
 
-async function createLoaf(page: Page, open: (path: string) => Promise<void>, name: string) {
-  await open("/recipes/new?source=manual");
-  await page.getByRole("button", { name: "Editor actions" }).click();
-  await page.getByRole("menuitem", { name: "Edit as JSON" }).click();
-  await page.getByRole("textbox", { name: "Recipe JSON" }).fill(
-    JSON.stringify({
-      name,
-      recipeServings: 4,
-      equipment: ["a Dutch oven", "baking paper"],
-      keeping: ["Keeps 3 days in a tin."],
-      parts: [
-        {
-          name: "",
-          steps: [
-            { title: "Prove", actions: [{ say: "Leave the dough on the bench", time: "12 to 18 hours", wait: "hands-off" }] },
-            { title: "Shape", text: "Shape it gently." },
-            {
-              title: "Bake",
-              actions: [
-                {
-                  say: "Bake the loaf",
-                  time: "30 minutes",
-                  notes: [
-                    { kind: "warning", text: "The pot is very hot." },
-                    { kind: "tip", text: "Every peek adds 20 minutes." },
-                  ],
-                },
-                { say: "Cool the loaf" },
-              ],
-            },
-          ],
-        },
-      ],
-    })
-  );
-  await page.getByRole("button", { name: "Apply" }).click();
-  await page.getByRole("button", { name: "Create recipe" }).click();
-  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+async function createLoaf(page: Page, name: string) {
+  await createFromJson(page, {
+    name,
+    recipeServings: 4,
+    equipment: ["a Dutch oven", "baking paper"],
+    keeping: ["Keeps 3 days in a tin."],
+    parts: [
+      {
+        name: "",
+        steps: [
+          { title: "Prove", actions: [{ say: "Leave the dough on the bench", time: "12 to 18 hours", wait: "hands-off" }] },
+          { title: "Shape", text: "Shape it gently." },
+          {
+            title: "Bake",
+            actions: [
+              {
+                say: "Bake the loaf",
+                time: "30 minutes",
+                notes: [
+                  { kind: "warning", text: "The pot is very hot." },
+                  { kind: "tip", text: "Every peek adds 20 minutes." },
+                ],
+              },
+              { say: "Cool the loaf" },
+            ],
+          },
+        ],
+      },
+    ],
+  });
 }
 
 async function expectForm(page: Page) {
@@ -64,7 +56,7 @@ async function expectForm(page: Page) {
   const keeping = page.getByRole("region", { name: "Keeping" });
   await expect(keeping.getByRole("heading", { name: "Keeping" })).toBeVisible();
   await expect(keeping).toContainText("Keeps 3 days in a tin.");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 }
 
 /** In the editor, already on the method: the bake's heat and a second warning, then the shaping, which is in words; saved, and read on the page. */
@@ -80,7 +72,7 @@ async function editLoaf(page: Page, close: "Done" | "Close") {
   await method.getByRole("button", { name: "Add equipment" }).click();
   await expect(method.getByRole("textbox", { name: "Equipment item 3" })).toBeFocused();
   await page.keyboard.type("a bread knife");
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await saveChanges(page);
 }
 
 async function expectEdited(page: Page) {
@@ -95,38 +87,34 @@ async function expectEdited(page: Page) {
   await expect(page.getByText("You'll need: a Dutch oven, baking paper, a bread knife")).toBeVisible();
 }
 
-test("on a phone a step's form is edited a line at a time, in a sheet, and the recipe page shows the edit", async ({ page, open }) => {
-  await createLoaf(page, open, unique("Phone Edited Loaf"));
-  await open(`${new URL(page.url()).pathname}/edit`);
+test("on a phone the form is read, cooked from, and edited a line at a time in a sheet", async ({ page, open }) => {
+  await createLoaf(page, unique("Phone Loaf"));
+  const recipe = new URL(page.url()).pathname;
+  await page.getByRole("tab", { name: "Method · 3 steps" }).click();
+  await expectForm(page);
+  await page.getByRole("link", { name: "Start cooking" }).click();
+  await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
+  await expectForm(page);
+
+  await open(`${recipe}/edit`);
   await page.getByRole("tab", { name: /^Method/ }).click();
   await editLoaf(page, "Done");
   await page.getByRole("tab", { name: "Method · 3 steps" }).click();
   await expectEdited(page);
 });
 
-test("a phone's recipe page draws the form, read and cooked from", async ({ page, open }) => {
-  await createLoaf(page, open, unique("Phone Loaf"));
-  await page.getByRole("tab", { name: "Method · 3 steps" }).click();
-  await expectForm(page);
-  await page.getByRole("link", { name: "Start cooking" }).click();
-  await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
-  await expectForm(page);
-});
-
 test.describe("at a desktop's size", () => {
-  test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+  test.use(DESKTOP);
 
-  test("a desktop's recipe page draws the form, read and cooked from", async ({ page, open }) => {
-    await createLoaf(page, open, unique("Desktop Loaf"));
+  test("on a desktop the form is read, cooked from, and edited in place in the method's column", async ({ page, open }) => {
+    await createLoaf(page, unique("Desktop Loaf"));
+    const recipe = new URL(page.url()).pathname;
     await expectForm(page);
     await page.getByRole("link", { name: "Start cooking" }).click();
     await expect(page.getByRole("link", { name: "Finish" })).toBeVisible();
     await expectForm(page);
-  });
 
-  test("on a desktop a step's form is edited in place in the method's column, and the recipe page shows the edit", async ({ page, open }) => {
-    await createLoaf(page, open, unique("Desktop Edited Loaf"));
-    await open(`${new URL(page.url()).pathname}/edit`);
+    await open(`${recipe}/edit`);
     await editLoaf(page, "Close");
     await expectEdited(page);
   });

@@ -1,8 +1,12 @@
 // Home on a phone: tonight filling the screen, the week
-// as a strip, the shopping card, and Settings behind a gear. The database is
-// shared with the other specs, so this asserts on what it adds itself and on
-// the page's shape, not on what else is planned.
-import { createRecipe, expect, test, unique } from "./fixtures";
+// as a strip, the shopping card, and Settings behind a gear. The browser's clock
+// stands at a Wednesday in a week no other spec plans, so tonight starts empty
+// and there are days to come whatever day it runs.
+import { createRecipe, expect, expectFits, test, unique } from "./fixtures";
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2030-01-09T09:00:00"));
+});
 
 test("Home is tonight, the week as a strip, the list a tap away, and Settings behind the gear", async ({ page, open }) => {
   await open("/");
@@ -16,7 +20,7 @@ test("Home is tonight, the week as a strip, the list a tap away, and Settings be
   await expect(week.locator('[aria-current="date"]')).toBeInViewport();
 
   // The strip scrolls inside itself; the page never runs sideways.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   await expect(page.getByRole("link", { name: /^(Start|Open the list)$/ })).toHaveAttribute("href", "/shopping");
 
@@ -26,19 +30,19 @@ test("Home is tonight, the week as a strip, the list a tap away, and Settings be
 
 test("tonight is planned or swapped from Home, through the plan's own add sheet", async ({ page, open }) => {
   const name = unique("Swap Soup");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["1 leek"], steps: ["Sweat the leek."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["1 leek"], steps: ["Sweat the leek."] });
 
   await open("/");
   const tonight = page.getByRole("region", { name: "Tonight" });
-  // Another spec may have planned today already: either way the sheet opens for today.
-  const plan = tonight.getByRole("button", { name: "Plan tonight" });
-  await ((await plan.isVisible()) ? plan : tonight.getByRole("button", { name: "Swap" })).click();
+  await tonight.getByRole("button", { name: "Plan tonight" }).click();
 
   const sheet = page.getByRole("dialog");
   // Marked as the dinner, so it is the one Home calls tonight's whatever else today holds; a swap keeps the meal.
   await sheet.getByRole("button", { name: "Dinner" }).click();
   await sheet.getByRole("combobox").fill(name.split(" ").slice(-1)[0] ?? name);
   await sheet.getByRole("option", { name: new RegExp(name) }).click();
+  // The sheet stays open for the next add; Done closes it.
+  await sheet.getByRole("button", { name: "Done" }).click();
   await expect(sheet).toBeHidden();
 
   await expect(tonight.getByText(name)).toBeVisible();
@@ -60,9 +64,6 @@ test("an empty day to come is planned from its + in the strip", async ({ page, o
   await open("/");
   const week = page.getByRole("region", { name: "This week" });
   const empty = week.getByRole("button", { name: /^Plan / });
-  // Late in the week the other specs may have filled every day left.
-  test.skip((await empty.count()) === 0, "no empty day left this week");
-
   const day = (await empty.first().getAttribute("aria-label"))?.replace(/^Plan /, "") ?? "";
   await empty.first().click();
   const sheet = page.getByRole("dialog", { name: day });

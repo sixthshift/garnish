@@ -1,9 +1,9 @@
 // A desktop's layout: from 1024px the top bar and no
 // tab bar, every page at a laptop's size with nothing wider than the screen.
 import type { Page } from "@playwright/test";
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, DESKTOP, expect, expectFits, test, unique } from "./fixtures";
 
-test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+test.use(DESKTOP);
 
 const pages: Array<{ path: string; heading: string | RegExp }> = [
   { path: "/", heading: /^(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day$/ },
@@ -12,6 +12,8 @@ const pages: Array<{ path: string; heading: string | RegExp }> = [
   { path: "/plan", heading: "Plan" },
   { path: "/plan/fill", heading: "Plan the week" },
   { path: "/shopping", heading: "Shopping" },
+  { path: "/library", heading: "A cook's education" },
+  { path: "/notebook", heading: "Notebook" },
   { path: "/settings", heading: "Settings" },
 ];
 
@@ -23,7 +25,7 @@ for (const { path, heading } of pages) {
     await expect(nav).toHaveCount(1);
     expect(await nav.evaluate((element) => element.closest("header") !== null)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.dataset.layout)).toBe("desktop");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expectFits(page);
   });
 }
 
@@ -40,7 +42,7 @@ test("narrowing the window past the line swaps the top bar for the tab bar", asy
 
 test("a recipe opens beside the library in the side panel; Back closes it, and Open the recipe goes to its page", async ({ page, open }) => {
   const name = unique("Panel Soup");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
+  await createRecipe(page, { name, servings: 2, ingredients: ["1 onion"], steps: ["Soften the onion."] });
 
   await open(`/recipes?q=${encodeURIComponent(name)}`);
   await page.getByRole("link", { name: new RegExp(name) }).click();
@@ -49,7 +51,7 @@ test("a recipe opens beside the library in the side panel; Back closes it, and O
   await expect(panel).toContainText("Soften the onion.");
   await expect(page.getByRole("heading", { level: 1, name: "Recipes" })).toBeVisible();
   expect(new URL(page.url()).pathname).toBe("/recipes");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   await page.goBack();
   await expect(panel).toHaveCount(0);
@@ -78,9 +80,9 @@ const TALL_STEPS = Array.from(
   (_, i) => `Step ${i + 1}: stir the plain flour for a good long while, then stir it again until it is ready for the next step.`
 );
 
-test("a recipe's spread, and the same recipe cooking, are a screen tall and no taller", async ({ page, open }) => {
+test("a recipe's spread, and the same recipe cooking, are a screen tall and no taller", async ({ page }) => {
   const name = unique("Tall spread");
-  await createRecipe(page, open, { name, servings: 2, ingredients: ["200 g plain flour"], steps: TALL_STEPS });
+  await createRecipe(page, { name, servings: 2, ingredients: ["200 g plain flour"], steps: TALL_STEPS });
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   await expectScreenTall(page);
   await page.getByRole("link", { name: "Start cooking" }).click();

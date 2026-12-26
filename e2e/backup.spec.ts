@@ -1,14 +1,14 @@
 // A backup downloaded and restored: what was there when it was taken comes
 // back, and what was added after it is gone (a restore replaces, it never
 // merges — CLAUDE.md). This replaces the whole database,
-// which is why the config runs one worker.
+// one reason each worker has its own.
 import { join } from "node:path";
 import { createRecipe, expect, test, unique } from "./fixtures";
 
 test("a restored backup replaces everything with what it held", async ({ page, open }, testInfo) => {
   const kept = unique("Backed Up Soup");
   const lost = unique("After The Backup Salad");
-  await createRecipe(page, open, { name: kept, servings: 2, ingredients: ["1 l stock"], steps: ["Heat."] });
+  await createRecipe(page, { name: kept, servings: 2, ingredients: ["1 l stock"], steps: ["Heat."] });
 
   await open("/settings");
   await page.getByRole("link", { name: /^Backup/ }).click();
@@ -17,7 +17,7 @@ test("a restored backup replaces everything with what it held", async ({ page, o
   const zip = join(testInfo.outputDir, download.suggestedFilename());
   await download.saveAs(zip);
 
-  await createRecipe(page, open, { name: lost, servings: 2, ingredients: ["1 cos lettuce"], steps: ["Toss."] });
+  await createRecipe(page, { name: lost, servings: 2, ingredients: ["1 cos lettuce"], steps: ["Toss."] });
 
   await open("/settings");
   await page.getByRole("link", { name: /^Backup/ }).click();

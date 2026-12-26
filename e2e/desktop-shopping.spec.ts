@@ -1,20 +1,20 @@
 // Shopping on a desktop: what is to buy in cards by aisle, meal or day, with
 // the trolley a tick lands in and the cupboard beside them.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, DESKTOP, expect, expectFits, reload, test, unique } from "./fixtures";
 
-test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+test.use(DESKTOP);
 
 test("the list reads by aisle, meal and day, and a tick in one lands in the trolley for all", async ({ page, open }) => {
   const name = unique("Walk Dal");
   // Definitions no other spec lists: the specs share one list, and a line here would merge into theirs.
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["100 g walnuts", "1 parsnip"], steps: ["Simmer."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["100 g walnuts", "1 parsnip"], steps: ["Simmer."] });
   await page.getByRole("button", { name: "Add to shopping list" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "added" })).toBeVisible();
 
   await open("/shopping");
   await expect(page.getByRole("heading", { level: 1, name: "Shopping" })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
   const parsnip = page.getByRole("region", { name: "Fruit & veg" }).getByRole("checkbox", { name: "1 parsnip" });
   await expect(parsnip).toBeVisible();
   // Behind the amount: the dish that asked for it, a link to its recipe.
@@ -40,6 +40,6 @@ test("the list reads by aisle, meal and day, and a tick in one lands in the trol
   await expect(card.getByRole("checkbox", { name: "100 g walnuts" })).toBeVisible();
 
   // Stored, not just drawn.
-  await page.reload({ waitUntil: "networkidle" });
+  await reload(page);
   await expect(trolley.getByRole("checkbox", { name: "1 parsnip" })).toBeChecked();
 });

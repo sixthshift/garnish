@@ -14,7 +14,7 @@ function farMonday(): string {
 
 test("the rules plan a week; a night off and back; the week is added to the plan", async ({ page, open }) => {
   const name = unique("Fill Ragu");
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g beef mince"], steps: ["Simmer."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["500 g beef mince"], steps: ["Simmer."] });
   const monday = farMonday();
 
   await open(`/plan/fill?week=${monday}`);
@@ -43,7 +43,7 @@ test("the rules plan a week; a night off and back; the week is added to the plan
 test("a night's reasons open how the rules judged it: each rule's name and points", async ({ page, open }) => {
   // Two of its own, so there is always another to compare, whatever ran before.
   for (const dish of ["Compare Dal", "Compare Soup"]) {
-    await createRecipe(page, open, { name: unique(dish), servings: 4, ingredients: ["1 brown onion"], steps: ["Cook."] });
+    await createRecipe(page, { name: unique(dish), servings: 4, ingredients: ["1 brown onion"], steps: ["Cook."] });
   }
   await open(`/plan/fill?week=${farMonday()}`);
   // Anywhere on the row: here the day's name, pressed where it is drawn.

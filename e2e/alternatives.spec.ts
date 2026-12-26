@@ -7,7 +7,7 @@ test("a line's alternatives show under it, the plan picks among the ticked ones,
   const name = unique("Any Stir-fry");
   const tofu = unique("firm tofu").toLowerCase();
   const tempeh = unique("tempeh").toLowerCase();
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g chicken thigh"], steps: ["Stir-fry it."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["500 g chicken thigh"], steps: ["Stir-fry it."] });
   const ingredients = page.getByRole("list", { name: "Ingredients" });
 
   // The editor: tofu at 400 g, which the plan picks; tempeh, which it does not.

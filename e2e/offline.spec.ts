@@ -5,7 +5,7 @@
 // cannot load says it needs one. The
 // shopping list's and the notebook's queues, which keep a change made on an
 // open page, have their own specs.
-import { createRecipe, expect, test } from "./fixtures";
+import { createRecipe, DESKTOP, expect, test } from "./fixtures";
 
 test("the worker registers and keeps nothing", async ({ page, open }) => {
   await open("/recipes");
@@ -33,8 +33,8 @@ test.describe("with no connection", () => {
     await expect(strip).toHaveCount(0, { timeout: 5_000 });
   });
 
-  test("a page seen since the app opened shows what it had; one never seen says it needs a connection", async ({ page, context, open }) => {
-    await createRecipe(page, open, { name: "Offline lemon tart", servings: 8, ingredients: ["3 lemons"], steps: ["Zest the lemons."] });
+  test("a page seen since the app opened shows what it had; one never seen says it needs a connection", async ({ page, context }) => {
+    await createRecipe(page, { name: "Offline lemon tart", servings: 8, ingredients: ["3 lemons"], steps: ["Zest the lemons."] });
     const nav = page.getByRole("navigation", { name: "Main" });
     // Seen online, moving through the app as a person would.
     await nav.getByRole("link", { name: "Recipes" }).click();
@@ -120,26 +120,17 @@ test.describe("with no connection", () => {
     await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toHaveCount(0);
     await expect(page).toHaveURL(/\/$/);
 
-    // A place's root has nothing under it, so it offers no Go back.
+    // A place's root has nothing under it, so it offers no Go back; the bar says offline there too.
     await nav.getByRole("link", { name: "Plan" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toBeVisible();
+    await expect(nav.getByRole("status")).toContainText("Offline");
     await expect(page.getByRole("button", { name: "Go back" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { level: 1, name: "This page needs a connection" })).toBeVisible();
     await context.setOffline(false);
     await expect(page.getByRole("heading", { level: 1, name: "Plan" })).toBeVisible();
   });
 
-  test("moving to another page says it needs a connection", async ({ page, context, open }) => {
-    await open("/recipes");
-    await context.setOffline(true);
-    await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Shopping" }).click();
-    await expect(page.getByText("This page needs a connection")).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Main" }).getByRole("status")).toContainText("Offline");
-    await context.setOffline(false);
-  });
-
   test.describe("on a desktop", () => {
-    test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+    test.use(DESKTOP);
 
     test("the top bar says offline beside Settings", async ({ page, context, open }) => {
       await open("/recipes");

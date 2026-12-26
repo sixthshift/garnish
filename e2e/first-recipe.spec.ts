@@ -3,7 +3,7 @@
 // page is corrected with it. Other specs have made recipes by the time this
 // runs, so it takes the page's own branch for a collection with recipes in it,
 // **+ New**, rather than the empty collection's **Add your first recipe**.
-import { expect, test, unique } from "./fixtures";
+import { expect, reload, test, unique } from "./fixtures";
 
 test("add and cook your first recipe, as the getting-started page says", async ({ page, open }) => {
   const name = unique("Garlic butter mushrooms");
@@ -40,7 +40,7 @@ test("add and cook your first recipe, as the getting-started page says", async (
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
 
   // Reloaded while connected, it is all still there.
-  await page.reload({ waitUntil: "networkidle" });
+  await reload(page);
   await expect(page.getByRole("button", { name: "Serves 2" })).toBeVisible();
   const list = page.getByRole("list", { name: "Ingredients" });
   await expect(list.getByRole("listitem")).toHaveCount(3);

@@ -267,7 +267,7 @@ A new screen picks its move: a link to go deeper, a `replace` to change the view
 - `test/app/layout.test.ts` checks the line, the head script, that no `.ts`, `.tsx` or `.css` under `src/` uses `md:` or `lg:`, and that no import crosses between `mobile/` and `desktop/`. A failure names the file and the class or import.
 - `test/routes/shell.dom.test.tsx` resizes the window both ways and checks that the page is the same element afterwards.
 - A node test draws a route under either layout with `renderRoute(path, "desktop")` (`test/helpers/routes.tsx`); the default is a phone's, as the server would draw. A DOM test runs in a phone's window, 390 × 844 (`vite.config.ts`), and `atDesktop()` (`test/helpers/layout.ts`) widens it to 1440 and sets `data-layout`.
-- e2e runs a phone by default. `e2e/desktop.spec.ts` loads every page at 1440, and most areas have an `e2e/phone-<area>.spec.ts`, an `e2e/desktop-<area>.spec.ts`, or both. The specs run one at a time against one server and database (`workers: 1`, `e2e/playwright.config.ts`), so a spec uses ingredients no other spec plans.
+- e2e runs a phone by default. `e2e/desktop.spec.ts` loads every page at 1440, and most areas have an `e2e/phone-<area>.spec.ts`, an `e2e/desktop-<area>.spec.ts`, or both. Each worker has its own server and database, but the files it runs share them (`e2e/playwright.config.ts`), so a spec uses ingredients no other spec plans.
 - No test can catch a part that draws both layouts and hides one with CSS. Review has to.
 
 ## The look

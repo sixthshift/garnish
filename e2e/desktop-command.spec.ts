@@ -1,8 +1,8 @@
 // A desktop's command bar: a recipe's name and a day,
 // typed anywhere, puts it on that day's plan; anything else goes on the list.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, DESKTOP, expect, test, unique } from "./fixtures";
 
-test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+test.use(DESKTOP);
 
 /** `YYYY-MM-DD` of a local date, as the household's "today" is. */
 function iso(at: Date): string {
@@ -21,7 +21,7 @@ function nextTuesday(): { date: string; monday: string } {
 
 test("“<recipe> tue” puts the recipe on Tuesday's plan", async ({ page, open }) => {
   const name = unique("Command Ragu");
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["500 g beef chuck"], steps: ["Braise the beef."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["500 g beef chuck"], steps: ["Braise the beef."] });
 
   await open("/shopping");
   await page.keyboard.press("Control+k");

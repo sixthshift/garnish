@@ -1,9 +1,9 @@
 // The editor on a desktop: the recipe page's three
 // columns, each thing changed where the page shows it; on an import's Check,
 // the text it read in the method's column.
-import { expect, test, unique } from "./fixtures";
+import { DESKTOP, expect, expectFits, test, unique } from "./fixtures";
 
-test.use({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false });
+test.use(DESKTOP);
 
 test("a recipe typed by hand is written in the page's three columns, and saves to the page it mirrors", async ({ page, open }) => {
   const name = unique("Columns Tart");
@@ -39,7 +39,7 @@ test("a recipe typed by hand is written in the page's three columns, and saves t
   await expect(method.getByRole("textbox", { name: "Step 1" })).toHaveValue("Rub in the butter.");
 
   // A screen tall, no wider than the window: each column scrolls on its own.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expectFits(page);
 
   await page.getByRole("button", { name: "Create recipe" }).click();
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();

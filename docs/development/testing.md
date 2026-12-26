@@ -102,18 +102,20 @@ The connector is tested in vitest alone, from the pure pieces up to a client con
 
 ## E2E
 
-`e2e/playwright.config.ts` builds the app, starts `.output/server/index.mjs` on a free port over an empty `DATA_DIR` (`$TMPDIR/garnish-e2e`, left in place after a run so a failure's database can be opened), and drives it in Chromium as a Pixel 7. The server is started with `--no-env-file`, and its database starts empty, so the specs see the app without a model whatever the developer's `.env` and database hold. It never reuses a running server.
+`e2e/playwright.config.ts` builds the app once and drives it in Chromium as a Pixel 7. Up to four files run at once, each worker over a server and an empty database of its own (`$TMPDIR/garnish-e2e/worker-0` and so on, left in place after a run so a failure's database can be opened). So the backup spec, which restores and replaces everything, disturbs nobody. The servers are started with `--no-env-file`, so the specs see the app without a model whatever the developer's `.env` and database hold. A run never reuses a running server and fixes no port, so it can go beside the dev server. Two runs at once can't share a machine: each empties those folders.
 
-A second server runs the same build on another free port over its own empty `DATA_DIR` (`$TMPDIR/garnish-e2e-model`), for the specs that need a model. Such a spec sets `test.use({ baseURL: MODEL_BASE_URL })` (from `playwright.config.ts`), starts a fake model on a free port that answers with whatever the spec gives it, and enters that address and a made-up key in Settings › AI model, as `setUpTheModel` in `style.spec.ts` does. The provider lives in the second server's database, so the first server never has one. `style.spec.ts` is the one that does. No port is fixed, so a run can go beside the dev server.
+One more server, over `$TMPDIR/garnish-e2e/model`, is for the specs that need a model. Such a spec sets `test.use({ baseURL: MODEL_BASE_URL })` (from `playwright.config.ts`), starts a fake model on a free port that answers with whatever the spec gives it, and enters that address and a made-up key in Settings › AI model, as `setUpTheModel` in `style.spec.ts` does. `style.spec.ts` is the only one.
 
 Every spec imports from `e2e/fixtures.ts`, not `@playwright/test`:
 
-- `page` fails the test on any uncaught error or console error. Every journey is also a check that nothing on its way threw. A test that expects one names it: `test.use({ allowedErrors: [/status of 404/] })`.
-- `open(path)` navigates and waits for a quiet network: the server sends the shell, and the browser draws the page once its chunk and loader data arrive. Navigate with `open`, not `page.goto`; `typing.spec.ts` is the exception, since typing early is what it tests.
-- `createRecipe(page, open, recipe)` types a recipe in through the editor and resolves on its page — the setup most journeys need.
-- `unique(name)` suffixes a name. The specs share one database, so each makes what it reads unique.
+- `page` fails the test on any uncaught error or console error, on any page of its context. Every journey is also a check that nothing on its way threw. A test that expects one names it: `test.use({ allowedErrors: [/status of 404/] })`.
+- `open(path)` navigates and waits for the shell's spinner to go: the page's chunk and its loader's data are in. Navigate with `open`, not `page.goto`; `typing.spec.ts` is the exception, since typing early is what it tests. `reload(page)` is the same for loading the page again.
+- `createRecipe(page, recipe)` types a recipe in through the editor and resolves on its page, the setup most journeys need. `createFromJson` takes a whole document, for a form or a note link.
+- `saveChanges(page)` saves an edit and waits for the recipe's page. The editor's tabs have the same names as the page's, so a press made too soon lands in the editor.
+- `test.use(DESKTOP)` runs a file or a `describe` at a desktop's size, and `desk` is a second screen of that size beside a phone's. `swipe`, `expectFits` and `listRecipe` are there too.
+- `unique(name)` suffixes a name. The files a worker runs share its database, so each makes what it reads unique.
 
-The specs run on one worker, in one database: the backup spec restores, which replaces everything. Select by role and accessible name (`getByRole("button", { name: "Create recipe" })`), never by class or test id; a selector that cannot find its element by name is usually an accessibility bug.
+A spec about today or this week pins the browser's clock to a week of its own (`page.clock.setFixedTime`, as `phone-home.spec.ts` does), so it asserts the same thing on a Sunday. Dates the server stamps are still the real ones. Select by role and accessible name (`getByRole("button", { name: "Create recipe" })`), never by class or test id; a selector that cannot find its element by name is usually an accessibility bug.
 
 What belongs here, and what does not:
 

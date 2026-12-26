@@ -1,10 +1,10 @@
 // A recipe planned for the week and the week sent to the shopping list: the
 // plan, its search, and the list's aggregation into aisles.
-import { createRecipe, expect, test, unique } from "./fixtures";
+import { createRecipe, expect, reload, test, unique } from "./fixtures";
 
 test("a planned week becomes a shopping list sorted into aisles", async ({ page, open }) => {
   const name = unique("Plan Dal");
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["200 g red lentils", "1 onion"], steps: ["Simmer."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["200 g red lentils", "1 onion"], steps: ["Simmer."] });
 
   // Monday, so the spec does not depend on what day it runs.
   await open("/plan");
@@ -35,7 +35,7 @@ test("a planned week becomes a shopping list sorted into aisles", async ({ page,
   const trolley = page.getByRole("dialog", { name: "In the trolley" });
   await page.getByRole("button", { name: /in the trolley/ }).click();
   await expect(trolley.getByRole("checkbox", { name: "1 onion" })).toBeChecked();
-  await page.reload({ waitUntil: "networkidle" });
+  await reload(page);
   await page.getByRole("button", { name: /in the trolley/ }).click();
   await expect(trolley.getByRole("checkbox", { name: "1 onion" })).toBeChecked();
 });
@@ -43,8 +43,8 @@ test("a planned week becomes a shopping list sorted into aisles", async ({ page,
 test("the list shows each planned dish its own share of an ingredient they share, and one tick is for both", async ({ page, open }) => {
   const dal = unique("Meal Dal");
   const soup = unique("Meal Soup");
-  await createRecipe(page, open, { name: dal, servings: 4, ingredients: ["200 g red lentils", "1 onion"], steps: ["Simmer."] });
-  await createRecipe(page, open, { name: soup, servings: 4, ingredients: ["100 g red lentils", "1 carrot"], steps: ["Simmer."] });
+  await createRecipe(page, { name: dal, servings: 4, ingredients: ["200 g red lentils", "1 onion"], steps: ["Simmer."] });
+  await createRecipe(page, { name: soup, servings: 4, ingredients: ["100 g red lentils", "1 carrot"], steps: ["Simmer."] });
 
   await open("/plan");
   for (const [day, name] of [
@@ -94,7 +94,7 @@ test("the list shows each planned dish its own share of an ingredient they share
 test("a line is rounded up to the sizes its ingredient is sold in, and its dish links back to the recipe", async ({ page, open }) => {
   const name = unique("Pack Bake");
   // Butter comes in 250 g and 500 g from the starter sizes.
-  await createRecipe(page, open, { name, servings: 4, ingredients: ["150 g butter", "300 g red lentils"], steps: ["Bake."] });
+  await createRecipe(page, { name, servings: 4, ingredients: ["150 g butter", "300 g red lentils"], steps: ["Bake."] });
 
   await open("/plan");
   await page
