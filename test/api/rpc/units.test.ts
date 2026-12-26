@@ -55,14 +55,6 @@ test("delete returns the removed row and the list no longer has it", async () =>
   expect(await callServerFn(listUnits, { q: "smidgen" })).toEqual([]);
 });
 
-test("findOrCreate returns the case-insensitive match, else a new row", async () => {
-  const [gram] = await callServerFn(listUnits, { q: "gram" });
-  expect(unitRepo.findOrCreate(" GRAM ")).toEqual(gram);
-  const knob = unitRepo.findOrCreate("knob");
-  expect(knob.name).toBe("knob");
-  expect(await callServerFn(listUnits, {})).toHaveLength(DEFAULT_UNITS.length + 1);
-});
-
 test("validation rejects a blank name, a negative quantity and wrong types", async () => {
   expect(() => newUnit({ name: "" })).toThrow(/too_small|at least 1/);
   expect(() => newUnit({ name: "x", standardQuantity: -1 })).toThrow(/too_small|>=0/);

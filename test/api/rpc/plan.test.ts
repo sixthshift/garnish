@@ -4,10 +4,10 @@
 import { isNotFound } from "@tanstack/react-router";
 import { expect, test } from "vitest";
 import { addPlanEntry, addPlanWeekToShopping, listPlanWeek, movePlanEntry, removePlanEntry, updatePlanEntry } from "../../../src/api/rpc/plan";
-import { createRecipe, deleteRecipe } from "../../../src/api/rpc/recipes";
+import { createRecipe } from "../../../src/api/rpc/recipes";
 import { listShoppingItems } from "../../../src/api/rpc/shopping";
 import unitRepo from "../../../src/db/models/unit/repo";
-import { dayLabel, planDaySchema } from "../../../src/domain/plan/plan";
+import { dayLabel } from "../../../src/domain/plan/plan";
 import type { RecipeInput } from "../../../src/domain/recipes/recipe";
 import type { NotFoundData } from "../../../src/server/core/fn";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
@@ -31,14 +31,6 @@ async function labels(monday = MONDAY): Promise<string[][]> {
   const week = await callServerFn(listPlanWeek, { monday });
   return week.map((day) => day.entries.map((e) => e.recipe?.name ?? e.text));
 }
-
-test("the week starts as seven empty days", async () => {
-  const week = await callServerFn(listPlanWeek, { monday: MONDAY });
-  expect(week).toHaveLength(7);
-  expect(week.map((d) => d.date)[0]).toBe(MONDAY);
-  expect(week.map((d) => d.date)[6]).toBe("2026-09-20");
-  expect(week.every((d) => planDaySchema.safeParse(d).success)).toBe(true);
-});
 
 test("listPlanWeek rejects a monday that is not a date", async () => {
   await expect(callServerFn(listPlanWeek, { monday: "next week" } as never)).rejects.toThrow();
@@ -116,17 +108,6 @@ test("removePlanEntry deletes one entry and misses on an unknown id", async () =
   expect(await callServerFn(removePlanEntry, { id: one.id })).toEqual({ id: one.id });
   expect(await labels()).toEqual([["Two"], [], [], [], [], [], []]);
   await notFoundData(callServerFn(removePlanEntry, { id: one.id }));
-});
-
-test("deleting a planned recipe leaves the day's entry behind", async () => {
-  const recipe = await newRecipe();
-  const entry = await callServerFn(addPlanEntry, { date: MONDAY, recipeId: recipe.id, text: "Lemon tart" });
-
-  await callServerFn(deleteRecipe, { id: recipe.id });
-
-  const week = await callServerFn(listPlanWeek, { monday: MONDAY });
-  expect(week[0]!.entries).toHaveLength(1);
-  expect(week[0]!.entries[0]).toMatchObject({ id: entry.id, recipe: null, text: "Lemon tart" });
 });
 
 // --- addPlanWeekToShopping (M33.3) --------------------------------------------

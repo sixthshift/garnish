@@ -56,8 +56,6 @@ import { paragraphs } from "../../../../../src/domain/recipes/ingredient";
 import { callServerFn, useTempDataDir } from "../../../../helpers/server";
 import { action } from "../../form/fixtures";
 
-useTempDataDir();
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 /** Two parts — Dough with three steps, the unnamed main body with two — and two titled notes, built with the helpers. */
@@ -494,6 +492,8 @@ describe("Text-first steps (M27.3)", () => {
 });
 
 describe("Check: saved step and note order matches the draft", () => {
+  useTempDataDir();
+
   test("create, read back, move a step and a note, update, read back", async () => {
     const draft = focaccia();
     const parsed = validateDraft(draft);

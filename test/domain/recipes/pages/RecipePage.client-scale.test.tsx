@@ -84,23 +84,19 @@ function amountsInDoc(doc: Recipe): string[] {
 }
 
 describe("the page scales the stored document the way the server would", () => {
-  for (const servings of [3, 7, 8, 2.5]) {
-    test(`?servings=${servings} shows the amounts getRecipe({ servings: ${servings} }) returns`, async () => {
-      await seedTart();
-      const fromServer = await callServerFn(getRecipe, { slug: "lemon-tart", servings });
-      const html = await renderRoute(`/recipes/lemon-tart?servings=${servings}`);
-      expect(amountsInHtml(html)).toEqual(amountsInDoc(fromServer));
-      expect(html).toContain(`Serves ${Number(servings.toFixed(2))}`);
-    });
-
-    test(`cooking at ?servings=${servings} shows the same amounts as the server's document`, async () => {
-      await seedTart();
-      const fromServer = await callServerFn(getRecipe, { slug: "lemon-tart", servings });
-      const html = await renderRoute(`/recipes/lemon-tart?servings=${servings}&cooking=true`);
-      expect(amountsInHtml(html)).toEqual(amountsInDoc(fromServer));
-      expect(html).toContain('data-testid="cooking-header"');
-    });
-  }
+  // Both sides scale with one function (test/domain/recipes/recipe has its
+  // arithmetic); these are that the page calls it, up, down and while cooking.
+  test.each([
+    { servings: 7, cooking: false },
+    { servings: 2.5, cooking: false },
+    { servings: 3, cooking: true },
+  ])("at $servings servings (cooking: $cooking) it shows the amounts getRecipe returns", async ({ servings, cooking }) => {
+    await seedTart();
+    const fromServer = await callServerFn(getRecipe, { slug: "lemon-tart", servings });
+    const html = await renderRoute(`/recipes/lemon-tart?servings=${servings}${cooking ? "&cooking=true" : ""}`);
+    expect(amountsInHtml(html)).toEqual(amountsInDoc(fromServer));
+    expect(html).toContain(cooking ? 'data-testid="cooking-header"' : `Serves ${servings}`);
+  });
 
   test("no servings param renders the stored amounts, unscaled and unmarked", async () => {
     await seedTart();

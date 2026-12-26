@@ -5,7 +5,7 @@ import { isNotFound } from "@tanstack/react-router";
 import { expect, test } from "vitest";
 import { createAisle } from "../../../src/api/rpc/aisles";
 import { createDefinition } from "../../../src/api/rpc/ingredientDefinitions";
-import { createRecipe, deleteRecipe } from "../../../src/api/rpc/recipes";
+import { createRecipe } from "../../../src/api/rpc/recipes";
 import {
   addMergedShoppingItems,
   addShoppingItems,
@@ -71,21 +71,6 @@ test("addShoppingItems stores an ingredient line with its unit, aisle and source
   expect(item!.definition?.aisle?.name).toBe("Baking");
   expect(item!.unit?.id).toBe(unit.id);
   expect(item!.sources[0]).toMatchObject({ recipeId: recipe.id, recipeName: "Lemon tart", partName: "Pastry" });
-});
-
-test("a line's source outlives the recipe it came from", async () => {
-  const recipe = await callServerFn(createRecipe, {
-    name: "Lemon tart",
-    parts: [{ name: "", ingredients: [], steps: [] }],
-  } as RecipeInput);
-  await callServerFn(addShoppingItems, {
-    items: [{ text: "Butter", sources: [{ recipeId: recipe.id, recipeName: "Lemon tart", partName: "Pastry" }] }],
-  });
-
-  await callServerFn(deleteRecipe, { id: recipe.id });
-
-  const [item] = await callServerFn(listShoppingItems);
-  expect(item!.sources[0]).toMatchObject({ recipeId: null, recipeName: "Lemon tart", partName: "Pastry" });
 });
 
 test("addShoppingItems rejects a line with neither an ingredient nor text", async () => {

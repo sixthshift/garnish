@@ -50,8 +50,6 @@ import { LayoutContext } from "../../../../../src/lib/useLayout";
 import { makeDefinition, makeDefinitionRow, makeUnit } from "../../../../helpers/recipe";
 import { callServerFn, useTempDataDir } from "../../../../helpers/server";
 
-useTempDataDir();
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const gram = makeUnit("gram");
@@ -554,6 +552,8 @@ describe("Text-first ingredients (M27.2)", () => {
 });
 
 describe("Check: null quantity and text-only rows save", () => {
+  useTempDataDir();
+
   test("three rows round-trip through createRecipe and getRecipe, and the new ingredient is created", async () => {
     let draft: RecipeDraft = { ...emptyDraft(), name: "Seasoned toast" };
     draft = addIngredient(draft, 0);
@@ -853,6 +853,8 @@ describe("parsedRowPatch", () => {
 });
 
 describe("Check: parsing a saved row (M17.6)", () => {
+  useTempDataDir();
+
   test("a matched parse fills the draft row and leaves originalText intact", () => {
     const draft = textOnlyDraft("200 g flour, sifted");
     const before = draft.parts[0]!.ingredients[0]!;

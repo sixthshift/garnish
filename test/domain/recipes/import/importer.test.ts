@@ -304,15 +304,11 @@ describe('import({ kind: "text" })', () => {
     expect(imported.recipe.name).toBe("Anzac biscuits");
     expect(run.calls).toHaveLength(1);
     expect(run.calls[0]!.timeoutMs).toBe(READ_TIMEOUT_MS);
-    expect(run.calls[0]!.prompt).toContain("Anzac biscuits");
+    // The words go as they were typed, line by line.
+    expect(run.calls[0]!.prompt).toContain("Anzac biscuits\n1 cup plain flour");
     // The importer says what shape the answer must take; the port is told, not trusted to know.
     expect(run.calls[0]!.schema).toBe(SCRAPED_JSON_SCHEMA);
     expect(run.calls[0]!.schemaName).toBe("recipe");
-  });
-
-  test("a fenced answer is read the same way", async () => {
-    const imported = await reading(fakeModel(`\`\`\`json\n${answer}\n\`\`\``)).import({ kind: "text", text: "text" });
-    expect(imported.recipe.name).toBe("Anzac biscuits");
   });
 
   test("garbage is malformed, and nothing about it looks like a recipe", async () => {
@@ -326,7 +322,9 @@ describe('import({ kind: "text" })', () => {
 
   test("markup the rules make nothing of goes to the model as its readable text, and that text is kept as the page", async () => {
     const run = fakeModel(answer);
-    const imported = await reading(run).import({ kind: "text", text: BARE_PAGE });
+    const imported = await reading(run).import({ kind: "text", text: BARE_PAGE.replace("</body>", "<script>var x = 1;</script></body>") });
+    expect(imported.from).toBe("ai");
+    expect(run.calls[0]!.prompt).not.toContain("var x");
     expect(run.calls[0]!.prompt).toContain("Prose.");
     expect(run.calls[0]!.prompt).not.toContain("<body>");
     // Check shows it beside the editor, so what the model read is not lost (it was "" before).
@@ -400,13 +398,6 @@ describe("a pasted page's HTML", () => {
     expect(imported).toEqual(ruled);
   });
 
-  test("prose is untouched by the split and still goes straight to the model", async () => {
-    const run = fakeModel(answer);
-    const imported = await reading(run).import({ kind: "text", text: "Anzac biscuits\n1 cup plain flour\nMix and bake." });
-    expect(imported.from).toBe("ai");
-    expect(run.calls[0]!.prompt).toContain("Anzac biscuits\n1 cup plain flour");
-  });
-
   test("the same page with its ld+json cut out is a stub, and the model then reads its text", async () => {
     const run = fakeModel(answer);
     const importer = reading(run);
@@ -428,17 +419,6 @@ describe("a pasted page's HTML", () => {
     expect(imported.from).toBe("stub");
     expect(imported.recipe.name).not.toBe("");
     expect(imported.pageText).not.toBe("");
-  });
-
-  test("markup the rules can make nothing of still reaches the model, as readable text", async () => {
-    const run = fakeModel(answer);
-    const imported = await reading(run).import({
-      kind: "text",
-      text: "<!doctype html><html><body><p>1 cup plain flour</p><script>var x = 1;</script></body></html>",
-    });
-    expect(imported.from).toBe("ai");
-    expect(run.calls[0]!.prompt).toContain("1 cup plain flour");
-    expect(run.calls[0]!.prompt).not.toContain("var x");
   });
 });
 

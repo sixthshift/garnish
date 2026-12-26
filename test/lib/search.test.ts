@@ -1,8 +1,8 @@
-// Pure key-handling helpers behind the plan add sheet's recipe search: how
-// the arrow keys move the highlight and how a selected index maps onto a
-// result list.
+// What a search is made of: its words, how the arrow keys move the highlight
+// in the plan add sheet's results and how a selected index maps onto them, and
+// the value a search leaves in the address.
 import { describe, expect, test } from "vitest";
-import { clampSelection, foldText, matchesSearch, nextSearchIndex, searchStem, searchTerms, selectedResult } from "../../src/lib/search";
+import { clampSelection, foldText, matchesSearch, nextSearchIndex, searchParam, searchStem, searchTerms, selectedResult } from "../../src/lib/search";
 
 describe("the words of a search", () => {
   test("fold case and accents in any script", () => {
@@ -89,5 +89,15 @@ describe("clampSelection", () => {
 
   test("an empty list clamps to 0", () => {
     expect(clampSelection(2, 0)).toBe(0);
+  });
+});
+
+describe("searchParam", () => {
+  test("keeps a trimmed value and drops blanks so the URL stays clean", () => {
+    expect(searchParam("flat")).toBe("flat");
+    expect(searchParam("  flat ")).toBe("flat");
+    expect(searchParam("")).toBeUndefined();
+    expect(searchParam("   ")).toBeUndefined();
+    expect(searchParam(undefined)).toBeUndefined();
   });
 });

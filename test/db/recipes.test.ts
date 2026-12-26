@@ -303,6 +303,7 @@ test("a failing write leaves the previous recipe intact", () => {
 test("remove cascades to every child and leaves references", () => {
   const created = repo.create(recipeInputSchema.parse(fullDoc));
   repo.create(recipeInputSchema.parse(minimal("Other", { tags: [weeknight] })));
+  db.run("UPDATE ingredient_definition SET recipe_id = ? WHERE name = 'butter'", [created.id]);
 
   expect(repo.remove(created.id)).toBe(true);
   expect(repo.remove(created.id)).toBe(false);
@@ -318,6 +319,8 @@ test("remove cascades to every child and leaves references", () => {
   expect(count("ingredient_definition")).toBe(2);
   expect(count("aisle")).toBe(1);
   expect(count("tag")).toBe(2);
+  // An ingredient the recipe made is only an ingredient now.
+  expect(db.query<{ recipe_id: string | null }, []>("SELECT recipe_id FROM ingredient_definition WHERE name = 'butter'").get()).toEqual({ recipe_id: null });
 });
 
 test("list returns summaries filtered by name substring and by tag slug", () => {

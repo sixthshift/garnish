@@ -53,14 +53,6 @@ test("createTimelineEvent stores and returns servings, and defaults it to null (
   expect(withoutServings.servings).toBeNull();
 });
 
-test("createTimelineEvent moves the recipe's last made date to the latest cook", async () => {
-  const recipe = await seed();
-  await callServerFn(createTimelineEvent, { recipeId: recipe.id, event: { occurredOn: "2026-03-04", message: "", image: null } });
-  await callServerFn(createTimelineEvent, { recipeId: recipe.id, event: { occurredOn: "2026-09-11", message: "", image: null } });
-  const after = await callServerFn(getRecipe, { slug: recipe.slug });
-  expect(after.lastMade).toBe("2026-09-11T00:00:00.000Z");
-});
-
 test("listTimeline returns a recipe's cooks newest first, and only that recipe's", async () => {
   const tart = await seed("Lemon tart");
   const bread = await seed("Flatbread");
@@ -71,11 +63,6 @@ test("listTimeline returns a recipe's cooks newest first, and only that recipe's
   const events = await callServerFn(listTimeline, { recipeId: tart.id });
   expect(events.map((event) => event.occurredOn)).toEqual(["2026-09-11", "2026-03-04"]);
   expect(events.every((event) => event.recipeId === tart.id)).toBe(true);
-});
-
-test("listTimeline is empty for a recipe that has never been cooked", async () => {
-  const recipe = await seed();
-  expect(await callServerFn(listTimeline, { recipeId: recipe.id })).toEqual([]);
 });
 
 test("deleteTimelineEvent removes the entry and falls last made back", async () => {

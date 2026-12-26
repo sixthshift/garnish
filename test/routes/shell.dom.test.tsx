@@ -37,10 +37,15 @@ test("a fullscreen route draws the outlet without either nav", async () => {
   expect(screen.queryAllByRole("navigation", { name: "Main" })).toHaveLength(0);
 });
 
-test.each(["/recipe?cooking=true"])("%s is fullscreen too, and the page keeps its bars without it", async (path) => {
-  shellAt(path);
+test("a recipe being cooked is fullscreen too, and keeps its bars when it is not", async () => {
+  const cooking = shellAt("/recipe?cooking=true");
   expect(await screen.findByRole("heading", { name: "/recipe" })).toBeInTheDocument();
   expect(screen.queryAllByRole("navigation", { name: "Main" })).toHaveLength(0);
+  cooking.unmount();
+
+  shellAt("/recipe");
+  expect(await screen.findByRole("heading", { name: "/recipe" })).toBeInTheDocument();
+  expect(screen.getAllByRole("navigation", { name: "Main" })).toHaveLength(1);
 });
 
 test("a phone gets the tab bar alone, at the screen's foot", async () => {
@@ -78,19 +83,10 @@ test("on a phone, Settings is no place in the tab bar, so nothing there is marke
   expect(screen.queryAllByRole("link", { current: "page" })).toEqual([]);
 });
 
-test("crossing the line swaps the layout and keeps the page", async () => {
-  shellAt("/");
-  await screen.findByRole("heading", { name: "/" });
-  expect(screen.getByRole("navigation", { name: "Main" }).closest("header")).toBeNull();
-  resizeTo(1440);
-  await waitFor(() => expect(screen.getByRole("navigation", { name: "Main" }).closest("header")).not.toBeNull());
-  expect(screen.getByRole("heading", { name: "/" })).toBeInTheDocument();
-  resizeTo(390);
-});
-
-test("crossing the line keeps the page mounted: the same element, not a fresh one", async () => {
+test("crossing the line swaps the layout and keeps the page mounted: the same element, not a fresh one", async () => {
   shellAt("/");
   const before = await screen.findByRole("heading", { name: "/" });
+  expect(screen.getByRole("navigation", { name: "Main" }).closest("header")).toBeNull();
   resizeTo(1440);
   await waitFor(() => expect(screen.getByRole("navigation", { name: "Main" }).closest("header")).not.toBeNull());
   expect(screen.getByRole("heading", { name: "/" })).toBe(before);
@@ -135,10 +131,12 @@ test("the real routes carry the flags the shell reads", async () => {
   const recipe = (await import("../../src/domain/recipes/routes/recipeIndex")).recipeIndex.options.staticData;
   const edit = (await import("../../src/domain/recipes/routes/edit")).recipeEdit.options.staticData;
   const fresh = (await import("../../src/domain/recipes/routes/new")).recipeNew.options.staticData;
+  const style = (await import("../../src/domain/recipes/routes/style")).recipeStyle.options.staticData;
   const cooking = recipe?.fullscreen as (search: Record<string, unknown>) => boolean;
   expect(cooking({ cooking: true })).toBe(true);
   expect(cooking({})).toBe(false);
   expect(edit?.hideNav).toBe(true);
+  expect(style?.hideNav).toBe(true);
   const hideNew = fresh?.hideNav as (search: Record<string, unknown>) => boolean;
   expect(hideNew({ source: "manual" })).toBe(true);
   expect(hideNew({})).toBe(false);

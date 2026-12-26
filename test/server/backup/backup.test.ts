@@ -93,7 +93,7 @@ describe("taking a backup", () => {
     expect((await takeBackup(repo, dir, FIRST)).bytes).toEqual((await takeBackup(repo, dir, FIRST)).bytes);
   });
 
-  test("an image the database names but the disk lacks is left out and counted", async () => {
+  test("an image the database names but the disk lacks is left out, counted and listed in the zip", async () => {
     const { dir, db } = await sampleHousehold();
     rmSync(join(dir, `images/steps/${IDS.step}.png`));
     const taken = await takeBackup(backupRepository(db), dir, FIRST);
@@ -101,6 +101,7 @@ describe("taking a backup", () => {
     expect(json.recipes[0]!.parts[0]!.steps[0]!.image).toBeNull();
     expect(files.has(`images/steps/${IDS.step}.png`)).toBe(false);
     expect(taken.missingImages).toEqual([`images/steps/${IDS.step}.png`]);
+    expect(new TextDecoder().decode(files.get(MISSING_IMAGES_FILE)!)).toBe(`images/steps/${IDS.step}.png\n`);
     expect((await readBackup(taken.bytes)).ok).toBe(true);
   });
 });
@@ -353,19 +354,6 @@ describe("what is refused, leaving everything as it was", () => {
 });
 
 describe("what a restore leaves behind", () => {
-  test("a missing photo is listed in the zip, so the gap is seen", async () => {
-    const { dir, db } = await sampleHousehold();
-    rmSync(join(dir, `images/steps/${IDS.step}.png`));
-    const { files } = await unpack((await takeBackup(backupRepository(db), dir, FIRST)).bytes);
-    expect(new TextDecoder().decode(files.get(MISSING_IMAGES_FILE)!)).toBe(`images/steps/${IDS.step}.png\n`);
-  });
-
-  test("no list when nothing is missing", async () => {
-    const { dir, db } = await sampleHousehold();
-    const { files } = await unpack((await takeBackup(backupRepository(db), dir, FIRST)).bytes);
-    expect(files.has(MISSING_IMAGES_FILE)).toBe(false);
-  });
-
   test("with no images folder, an empty one is still kept beside the snapshot, so undoing by hand works", async () => {
     const a = await sampleHousehold();
     const backup = await takeBackup(backupRepository(a.db), a.dir, FIRST);

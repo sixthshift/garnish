@@ -10,7 +10,7 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import { addPlanEntry, listPlanWeek } from "../../../../src/api/rpc/plan";
+import { addPlanEntry } from "../../../../src/api/rpc/plan";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { nextMeal } from "../../../../src/domain/plan/components/week/MealPicker";
 import { foundLine, PLAN_RESULT_LIMIT, PlanAddForm } from "../../../../src/domain/plan/components/week/PlanAddForm";
@@ -187,11 +187,6 @@ describe("an entry of each kind", () => {
     expect(elementHtml(html, "plan-entry")).not.toContain("plan-entry-meal");
   });
 
-  test("a recipe entry with its own servings says so", async () => {
-    const html = await render(weekOf([entry(TODAY, { recipe: tart, text: tart.name, servings: 6 })]));
-    expect(elementHtml(html, "plan-entry")).toContain("serves 6");
-  });
-
   test("a plain line is text, with no image and no link", async () => {
     const html = await render(weekOf([entry("2026-09-18", { text: "Leftovers" })]));
     const row = elementHtml(html, "plan-entry");
@@ -246,17 +241,6 @@ describe("the add sheet's form", () => {
     // Nothing typed, so no results list yet, and a word on what the box takes.
     expect(html).not.toContain('role="listbox"');
     expect(html).toContain("leftovers");
-  });
-
-  test("the box is a collapsed combobox while nothing is typed, and the status says nothing (queue 2 G2)", () => {
-    const html = renderToString(<PlanAddForm date={MONDAY} onAddText={noop} onAddRecipe={noop} />);
-    const input = html.slice(html.indexOf("<input"), html.indexOf(">", html.indexOf("<input")));
-    expect(input).toContain('role="combobox"');
-    expect(input).toContain('aria-autocomplete="list"');
-    expect(input).toContain('aria-expanded="false"');
-    expect(input).not.toContain("aria-controls");
-    expect(input).not.toContain("aria-activedescendant");
-    expect(elementHtml(html, "plan-add-status")).toContain('role="status"');
   });
 
   test("the status line counts what a search found, and says when it draws fewer", () => {
@@ -332,15 +316,6 @@ describe("/plan", () => {
     expect(html).not.toContain("Before the week");
     expect(html).not.toContain("Beyond next week");
     expect(html.match(/data-testid="plan-entry"/g)).toHaveLength(3);
-  });
-
-  test("adding a recipe copies its name onto the entry", async () => {
-    const recipe = await callServerFn(createRecipe, { name: "Lemon tart", parts: [{ name: "", ingredients: [], steps: [] }] });
-    // What the page's onAddRecipe sends.
-    await callServerFn(addPlanEntry, { date: MONDAY, recipeId: recipe.id, text: recipe.name });
-    const [monday] = await callServerFn(listPlanWeek, { monday: MONDAY });
-    expect(monday?.entries[0]?.text).toBe("Lemon tart");
-    expect(monday?.entries[0]?.recipe?.slug).toBe(recipe.slug);
   });
 });
 

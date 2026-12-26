@@ -4,26 +4,15 @@
 // `useMutate`.
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { renderToString } from "react-dom/server";
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { CookPhotoError, clearCook, saveCook, saveCookAndClear } from "../../../../../src/domain/recipes/components/recipe/saveCook";
-import { saveQuickEdit } from "../../../../../src/domain/recipes/components/recipe/saveQuickEdit";
 import { TimelineList } from "../../../../../src/domain/recipes/components/recipe/Timeline";
 import { offersSaveAsNote, withNoteFromCook } from "../../../../../src/domain/recipes/components/recipe/timelineNotes";
-import type { Recipe, TimelineEvent } from "../../../../../src/domain/recipes/recipe";
+import type { TimelineEvent } from "../../../../../src/domain/recipes/recipe";
 import { getTicks, setIngredientTicked } from "../../../../../src/lib/ticks";
 import { getTimers, startTimer } from "../../../../../src/lib/timers";
 import { makeRecipe, makeStep } from "../../../../helpers/recipe";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
-
-// `updateRecipe` is the only server call `saveQuickEdit` makes; kept here so
-// the "save as note" test can compare what was sent with the stored document.
-const sent = vi.hoisted(() => [] as Array<{ data: { id: string; doc: unknown } }>);
-vi.mock("../../../../../src/api/rpc/recipes", () => ({
-  updateRecipe: (args: { data: { id: string; doc: unknown } }) => {
-    sent.push(args);
-    return Promise.resolve({});
-  },
-}));
 
 const recipeId = "11111111-1111-4111-8111-111111111111";
 
@@ -260,24 +249,5 @@ describe("offersSaveAsNote", () => {
     expect(offersSaveAsNote(event(), true)).toBe(true);
     expect(offersSaveAsNote(event({ message: "   " }), true)).toBe(false);
     expect(offersSaveAsNote(event(), false)).toBe(false);
-  });
-});
-
-describe("saving a comment as a note", () => {
-  beforeEach(() => {
-    sent.length = 0;
-  });
-
-  test("sends the stored document plus one note through updateRecipe", async () => {
-    await saveQuickEdit(withNoteFromCook(stored, event()), (write) => write(), stored.updatedAt);
-
-    expect(sent).toHaveLength(1);
-    expect(sent[0]!.data.id).toBe(stored.id);
-    const doc = sent[0]!.data.doc as Recipe;
-    expect(doc.notes).toHaveLength(2);
-    expect(doc.notes[0]).toEqual(stored.notes[0]);
-    expect(doc.notes[1]!.title).toBe("Made 11 Sept 2026");
-    expect(doc.notes[1]!.text).toBe("Crispier at 220.");
-    expect(doc.parts).toEqual(stored.parts);
   });
 });

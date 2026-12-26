@@ -129,23 +129,12 @@ describe("parseYield", () => {
   });
 });
 
-describe("parseKeywords", () => {
-  test("a comma-separated string splits, each in the tag rule's sentence case", () => {
-    expect(parseKeywords("quick, vegetarian ,  weeknight")).toEqual(["Quick", "Vegetarian", "Weeknight"]);
-  });
-
-  test("a list is taken as written, and nested commas still split", () => {
-    expect(parseKeywords(["quick", "vegetarian, easy"])).toEqual(["Quick", "Vegetarian", "Easy"]);
-  });
-
-  test("blanks and case-insensitive duplicates are dropped", () => {
-    expect(parseKeywords(["Quick", "quick", "", "  "])).toEqual(["Quick"]);
-    expect(parseKeywords(undefined)).toEqual([]);
-  });
-
-  test("an object with a name is read", () => {
-    expect(parseKeywords([{ "@type": "Thing", name: "quick" }])).toEqual(["Quick"]);
-  });
+// How a list is split, spelled and deduplicated is the tag rule's (test/domain/recipes/reference/tagName.test.ts).
+test("parseKeywords reads a string, a list, named objects or nothing", () => {
+  expect(parseKeywords("quick, vegetarian ,  weeknight")).toEqual(["Quick", "Vegetarian", "Weeknight"]);
+  expect(parseKeywords(["quick", "vegetarian, easy", "Quick", ""])).toEqual(["Quick", "Vegetarian", "Easy"]);
+  expect(parseKeywords([{ "@type": "Thing", name: "quick" }])).toEqual(["Quick"]);
+  expect(parseKeywords(undefined)).toEqual([]);
 });
 
 describe("partsFromInstructions", () => {

@@ -1,7 +1,7 @@
 // The tap rule, pressed through StepCard at both sizes (critique #5): a tap
 // starts an idle timer, pauses a running one with its time held, resumes a
 // paused one from that time, and only restarts one that is done. The node
-// suite asserts the chip's markup and `timerChipAction`.
+// suite asserts the chip's markup and which callback each state calls.
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { StepCard } from "../../../../../src/domain/recipes/components/recipe/StepCard";

@@ -103,7 +103,7 @@ describe("looksLikeHtml", () => {
 });
 
 test("a script body holding markup in a string does not swallow the page", () => {
-  const html = `<html><body><script>var icon = '<svg viewBox="0 0 1 1"><path d="M0"/></svg>';</script><p>Visible</p><style>.a{content:"<header>"}</style><h2>Method</h2></body></html>`;
+  const html = `<html><body><script>var icon = '<svg viewBox="0 0 1 1"><path d="M0"/></svg>'; var link = '<a title="' + icon;</script><p>Visible</p><style>.a{content:"<header>"}</style><h2>Method</h2></body></html>`;
   expect(readableText(html)).toBe("Visible\n# Method");
 });
 

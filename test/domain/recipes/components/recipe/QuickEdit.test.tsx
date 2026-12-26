@@ -43,6 +43,7 @@ const FILLING_STEP = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2";
 
 const stored = makeRecipe({
   recipeServings: 4,
+  notes: [{ id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", title: "Tip", text: "Chill it." }],
   parts: [
     {
       id: PASTRY,

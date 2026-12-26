@@ -177,12 +177,14 @@ test("remove deletes one entry and answers false for an unknown id", () => {
 
 test("deleting the recipe leaves the day's entry, with no recipe on it", () => {
   const recipe = seedRecipe();
-  const entry = repo.add(parse({ date: MONDAY, recipeId: recipe.id, servings: 4 }));
+  const entry = repo.add(parse({ date: MONDAY, recipeId: recipe.id, text: "Lemon tart", servings: 4 }));
 
   recipeRepository(db).remove(recipe.id);
 
   const after = repo.get(entry.id);
-  expect(after).toMatchObject({ id: entry.id, date: MONDAY, recipe: null, servings: 4 });
+  expect(after).toMatchObject({ id: entry.id, date: MONDAY, recipe: null, text: "Lemon tart", servings: 4 });
+  // The stored link is gone too: one left dangling would read back the same.
+  expect(db.query<{ recipe_id: string | null }, []>("SELECT recipe_id FROM meal_plan_entry").get()).toEqual({ recipe_id: null });
   expect(repo.week(MONDAY)[0]!.entries).toHaveLength(1);
 });
 

@@ -244,7 +244,7 @@ test("setConversions writes this ingredient's rows only, and is null for an unkn
 });
 
 test("the table refuses a repeated pair of units, and a deleted ingredient or unit takes its conversions", () => {
-  const { cup, gram } = seedUnits();
+  const { cup, gram, ml } = seedUnits();
   const flour = repo.create({ name: "flour", conversions: [{ unitId: cup.id, quantity: 1, toUnitId: gram.id, toQuantity: 125 }] });
 
   expect(() =>
@@ -256,6 +256,17 @@ test("the table refuses a repeated pair of units, and a deleted ingredient or un
 
   unitRepository(db).remove(gram.id);
   expect(repo.get(flour.id)!.conversions).toEqual([]);
+
+  // Either unit, and the ingredient itself: no row is left behind.
+  const rows = () => db.query<{ n: number }, []>("SELECT count(*) AS n FROM definition_conversion").get()!.n;
+  const toMl = [{ unitId: cup.id, quantity: 1, toUnitId: ml.id, toQuantity: 250 }];
+  repo.setConversions(flour.id, toMl);
+  repo.create({ name: "sugar", conversions: toMl });
+  expect(rows()).toBe(2);
+  repo.remove(flour.id);
+  expect(rows()).toBe(1);
+  unitRepository(db).remove(cup.id);
+  expect(rows()).toBe(0);
 });
 
 test("usage counts each recipe once per ingredient, and leaves out ingredients no recipe uses", () => {

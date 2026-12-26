@@ -1,8 +1,6 @@
-// Sample recipes (dev only): three documents through the repository, idempotent by slug,
-// and visible through the listRecipes server function.
+// Sample recipes (dev only): three documents through the repository, idempotent by slug.
 import type { Database } from "bun:sqlite";
 import { beforeEach, expect, test } from "vitest";
-import { listRecipes } from "../../../src/api/rpc/recipes";
 import { definitionRef, unitRef } from "../../../src/db/dev/references";
 import { parseSampleArgs, seedSample } from "../../../src/db/dev/sample";
 import { SAMPLE_RECIPES } from "../../../src/db/dev/sampleRecipes";
@@ -10,11 +8,7 @@ import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { timelineRepository } from "../../../src/db/models/timeline/repo";
 import { DEFAULT_UNITS } from "../../../src/db/seed/units";
 import { recipeInputSchema, recipeSchema } from "../../../src/domain/recipes/recipe";
-import { getDb } from "../../../src/server/core/db";
 import { migratedDb, stockedDb } from "../../helpers/db";
-import { callServerFn, useTempDataDir } from "../../helpers/server";
-
-useTempDataDir();
 
 let db: Database;
 beforeEach(async () => {
@@ -182,13 +176,6 @@ test("works without the units seed, creating the units it names", async () => {
     useAbbreviation: true,
   });
   bare.close();
-});
-
-test("listRecipes shows the three sample recipes", async () => {
-  seedSample(getDb());
-  const listed = await callServerFn(listRecipes, {});
-  expect(listed.map((r) => r.name).sort()).toEqual(["Anzac Biscuits", "Lemon Tart", "Roast Pumpkin Soup with Garlic Croutons"]);
-  expect((await callServerFn(listRecipes, { tag: "baking" })).map((r) => r.slug).sort()).toEqual(["anzac-biscuits", "lemon-tart"]);
 });
 
 test("dev:sample takes no arguments", () => {

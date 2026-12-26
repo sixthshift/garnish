@@ -39,7 +39,9 @@ test("names collide case-insensitively; findOrCreate returns the match", () => {
   expect(() => repo.create({ name: "GRAM" })).toThrow(/UNIQUE/);
   expect(repo.findOrCreate("gram")).toEqual(gram);
   expect(repo.findOrCreate(" GRAM ")).toEqual(gram);
-  expect(repo.findOrCreate("cup").id).not.toBe(gram.id);
+  const cup = repo.findOrCreate("cup");
+  expect(cup.name).toBe("cup");
+  expect(cup.id).not.toBe(gram.id);
   expect(repo.list()).toHaveLength(2);
 });
 

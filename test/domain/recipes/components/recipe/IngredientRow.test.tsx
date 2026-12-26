@@ -159,15 +159,9 @@ describe("an ingredient made by a recipe", () => {
     const cup = { ...gram, id: "55555555-5555-4555-8555-555555555555", name: "cup", abbreviation: "cup", useAbbreviation: false };
     const html = await renderRow(ingredient({ quantity: 1, unit: cup, definition: pastry }), [pastryRecipe]);
     expect(html).toContain('data-testid="sub-recipe-link"');
+    expect(html).toContain('href="/recipes/sweet-pastry"');
     expect(html).not.toContain('data-testid="sub-recipe-hint"');
     expect(html).not.toContain("Make ");
-  });
-
-  // With cook mode gone, the definition's own link opens the child at the
-  // servings this line needs of it.
-  test("the ingredient's link opens the child at the servings the line needs", async () => {
-    const html = await renderRow(ingredient({ quantity: 250, unit: gram, definition: pastry }), [pastryRecipe]);
-    expect(html).toContain('href="/recipes/sweet-pastry?servings=2"');
   });
 
   test("an ingredient whose recipe the page did not fetch is an ordinary bold row", async () => {

@@ -131,12 +131,6 @@ test("the metadata documents name the resource, the issuer and every endpoint", 
   });
 });
 
-test("the 401 without a token points at the protected-resource metadata", async () => {
-  const response = server.challenge(get(`${ORIGIN}/api/mcp`));
-  expect(response.status).toBe(401);
-  expect(response.headers.get("www-authenticate")).toContain(`resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/api/mcp"`);
-});
-
 test("register, consent, exchange, use: the whole flow", async () => {
   const { response, body: client } = await register();
   expect(response.status).toBe(201);

@@ -22,10 +22,9 @@ afterEach(() => {
   delete (globalThis as { window?: unknown }).window;
 });
 
-/** A pastry recipe yielding 500 g at 4 servings, made into a definition, used 250 g at a time by a tart. */
-async function seedTartOverPastry(quantity: number, unitName: string) {
+/** A pastry recipe yielding 500 g at 4 servings, made into a definition, of which a tart takes 250 g. */
+async function seedTartOverPastry() {
   const gram = unitRepo.findOrCreate("gram");
-  const unit = unitName === "gram" ? gram : unitRepo.findOrCreate(unitName);
   const pastry = await callServerFn(createRecipe, {
     name: "Sweet pastry",
     recipeServings: 4,
@@ -40,31 +39,22 @@ async function seedTartOverPastry(quantity: number, unitName: string) {
     parts: [
       {
         name: "",
-        ingredients: [{ quantity, unit, definition: { id: definition.id, name: definition.name } }],
+        ingredients: [{ quantity: 250, unit: gram, definition: { id: definition.id, name: definition.name } }],
         steps: [{ text: "Line the tin." }],
       },
     ],
   });
 }
 
-test("an ingredient made by a recipe links to it and says how many servings to make", async () => {
-  await seedTartOverPastry(250, "gram");
+test("an ingredient made by a recipe links to it and says how many servings to make, at the page's own scale", async () => {
+  await seedTartOverPastry();
   const html = await renderRoute("/recipes/lemon-tart");
   expect(html).toContain('data-sub-recipe="true"');
   expect(html).toContain('href="/recipes/sweet-pastry?servings=2"');
   expect(html).toContain("Make 2 servings");
-});
 
-test("the hint follows the page's scale, because the row is scaled before it is derived", async () => {
-  await seedTartOverPastry(250, "gram");
-  const html = await renderRoute("/recipes/lemon-tart?servings=16");
-  expect(html).toContain('href="/recipes/sweet-pastry?servings=4"');
-  expect(html).toContain("Make 4 servings");
-});
-
-test("an amount the child's yield cannot be related to keeps the link and drops the hint", async () => {
-  await seedTartOverPastry(1, "cup");
-  const html = await renderRoute("/recipes/lemon-tart");
-  expect(html).toContain('href="/recipes/sweet-pastry"');
-  expect(html).not.toContain('data-testid="sub-recipe-hint"');
+  // The row is scaled before the hint is derived.
+  const doubled = await renderRoute("/recipes/lemon-tart?servings=16");
+  expect(doubled).toContain('href="/recipes/sweet-pastry?servings=4"');
+  expect(doubled).toContain("Make 4 servings");
 });

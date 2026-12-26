@@ -25,6 +25,7 @@ test("names collide case-insensitively; findOrCreate returns the match", () => {
   const weeknight = repo.create({ name: "Weeknight" });
   expect(() => repo.create({ name: "weeknight" })).toThrow(/UNIQUE/);
   expect(repo.findOrCreate("WEEKNIGHT")).toEqual(weeknight);
+  expect(repo.findOrCreate(" WEEKNIGHT ")).toEqual(weeknight);
   expect(repo.findOrCreate("Dessert")).toMatchObject({ name: "Dessert", slug: "dessert" });
   expect(repo.list()).toHaveLength(2);
 });

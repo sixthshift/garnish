@@ -24,7 +24,6 @@ import type { recipeEdit as EditRoute } from "../../src/domain/recipes/routes/ed
 import type { recipeNew as NewRoute } from "../../src/domain/recipes/routes/new";
 import type { RecipeViewData, recipeIndex as ViewRoute } from "../../src/domain/recipes/routes/recipeIndex";
 import type { recipesIndex as IndexRoute, RecipeListData } from "../../src/domain/recipes/routes/recipesIndex";
-import { searchParam } from "../../src/lib/search";
 import type { AiStatus } from "../../src/server/ai/client";
 import { connectAi } from "../helpers/ai";
 import { elementHtml, renderRoute, testRouter } from "../helpers/routes";
@@ -91,7 +90,7 @@ describe("/recipes (list)", () => {
     expect(html).toContain("Favourites only"); // the rest of the filter bar still renders
   });
 
-  test("renders a card per recipe: name, link, tags, image or placeholder", async () => {
+  test("renders a card per recipe: name, link, tags, image or placeholder, and the defaults with nothing stored or asked for", async () => {
     await seed("Flatbread", { tags: [weeknight], image: "flatbread.jpg" });
     await seed("Pancakes");
     await seed("Lemon tart", { image: "lemon tart.webp" });
@@ -121,9 +120,17 @@ describe("/recipes (list)", () => {
     expect(filters).toContain(">Tags<");
     expect(filters).not.toContain(">All<");
     expect(filters).toMatch(/data-state="off"[^>]*><span[^>]*>Weeknight<\/span><span[^>]*>1<\/span>/);
+    // With nothing stored or asked for: a phone has the photo grid and no view toggle (M12.2); a desktop the
+    // grid, which is the wall, the newest-created order and the dice (M12.4).
+    expect(phone).not.toContain("data-card-mode");
+    expect(phone).not.toContain('aria-label="Grid view"');
+    expect(html).not.toContain('data-card-mode="list"');
+    expect(html).toMatch(/aria-label="Grid view"[^>]*aria-checked="true"/);
+    expect(html).toContain("Sort: Newest created");
+    expect(html).toContain('aria-label="Open a random recipe"');
   });
 
-  test("q and tag search params filter the list", async () => {
+  test("q and tag search params filter the list, and the search box and the tag show them", async () => {
     await seed("Flatbread", { tags: [weeknight] });
     await seed("Pancakes");
     let html = await renderRoute("/recipes?q=flat", "desktop");
@@ -131,7 +138,12 @@ describe("/recipes (list)", () => {
     expect(html).toContain("Flatbread");
     expect(html).not.toContain("Pancakes");
 
+    expect(html).toContain("<search>"); // the search landmark, as an element rather than a role
+    expect(html).toContain('value="flat"');
+
     html = await renderRoute("/recipes?tag=weeknight", "desktop");
+    // The legacy singular `tag` param still selects its chip (M12.3 folds it into `tags`).
+    expect(html).toMatch(/data-state="on"[^>]*><span[^>]*>Weeknight/);
     expect(html).toContain("Flatbread");
     expect(html).not.toContain("Pancakes");
 
@@ -139,15 +151,6 @@ describe("/recipes (list)", () => {
     expect(html).toContain("No recipes match that search.");
     expect(html).not.toContain("No recipes yet.");
     expect(html).toContain('href="/recipes"'); // clear filters
-  });
-
-  test("the search box and active tag reflect the URL", async () => {
-    await seed("Flatbread", { tags: [weeknight] });
-    const html = await renderRoute("/recipes?q=flat&tag=weeknight", "desktop");
-    expect(html).toContain("<search>"); // the search landmark, as an element rather than a role
-    expect(html).toContain('value="flat"');
-    // The legacy singular `tag` param still selects its chip (M12.3 folds it into `tags`).
-    expect(html).toMatch(/data-state="on"[^>]*><span[^>]*>Weeknight/);
   });
 
   test("tags[], match, ingredients[] and favourite search params filter the list and render as selected", async () => {
@@ -215,18 +218,6 @@ describe("/recipes (list)", () => {
       delete (globalThis as { window?: unknown }).window;
     });
 
-    test("a phone has the photo grid and no view toggle; a desktop defaults to a grid, which is the wall", async () => {
-      await seed("Flatbread");
-      const phone = await renderRoute("/recipes");
-      expect(phone).toContain('data-testid="photo-grid"');
-      expect(phone).not.toContain("data-card-mode");
-      expect(phone).not.toContain('aria-label="Grid view"');
-      const html = await renderRoute("/recipes", "desktop");
-      expect(html).toContain('data-testid="photo-wall"');
-      expect(html).not.toContain('data-card-mode="list"');
-      expect(html).toMatch(/aria-label="Grid view"[^>]*aria-checked="true"/);
-    });
-
     test("a stored list preference renders every card in list mode", async () => {
       await seed("Flatbread");
       await seed("Pancakes");
@@ -242,14 +233,7 @@ describe("/recipes (list)", () => {
     });
   });
 
-  describe("sort and dice (M12.4)", () => {
-    test("defaults to the newest-created sort, and the dice button renders", async () => {
-      await seed("Flatbread");
-      const html = await renderRoute("/recipes", "desktop");
-      expect(html).toContain("Sort: Newest created");
-      expect(html).toContain('aria-label="Open a random recipe"');
-    });
-
+  describe("sort (M12.4)", () => {
     test("sort and dir search params change the sort menu's trigger and the recipe order", async () => {
       await seed("Banana cake");
       await seed("Apple pie");
@@ -274,30 +258,7 @@ describe("/recipes (list)", () => {
   });
 });
 
-describe("searchParam", () => {
-  test("keeps a trimmed value and drops blanks so the URL stays clean", () => {
-    expect(searchParam("flat")).toBe("flat");
-    expect(searchParam("  flat ")).toBe("flat");
-    expect(searchParam("")).toBeUndefined();
-    expect(searchParam("   ")).toBeUndefined();
-    expect(searchParam(undefined)).toBeUndefined();
-  });
-});
-
 describe("/recipes/$slug (view)", () => {
-  test("renders the recipe by slug", async () => {
-    await seed("Lemon tart", { servings: 6 });
-    const html = await renderRoute("/recipes/lemon-tart");
-    expect(html).toContain("Lemon tart");
-    expect(html).toContain("Serves 6");
-  });
-
-  test("servings search param scales the document", async () => {
-    await seed("Lemon tart", { servings: 6 });
-    const html = await renderRoute("/recipes/lemon-tart?servings=3");
-    expect(html).toContain("Serves 3");
-  });
-
   test("a malformed servings value fails validation and renders the error view", async () => {
     await seed("Lemon tart", { servings: 6 });
     for (const bad of ["lots", "-2"]) {
@@ -589,6 +550,9 @@ describe("/recipes/$slug/edit", () => {
     const wide = await renderRoute("/recipes/lemon-tart/edit", "desktop");
     expect(wide).not.toContain('data-testid="save-bar"');
     expect(elementHtml(wide, "editor-toolbar")).toContain(">Save changes<");
+    // Delete is in the recipe page's action menu, not here (M11.6).
+    expect(html).not.toContain("Delete recipe");
+    expect(html).not.toContain("Delete Lemon tart?");
     // Nothing is dirty on open, so neither bar says so.
     expect(html).not.toContain("Unsaved changes");
   });
@@ -656,15 +620,6 @@ describe("/recipes/$slug/edit", () => {
     expect(html).toContain('href="/recipes/lemon-tart?servings=8"'); // cancel
   });
 
-  // M11.6 moved Delete out of the editor and into the view page's action menu.
-  test("does not host Delete: it lives in the recipe view's action menu", async () => {
-    await seed("Lemon tart");
-    const html = await renderRoute("/recipes/lemon-tart/edit");
-    expect(html).not.toContain('aria-label="Delete recipe"');
-    expect(html).not.toContain("Delete recipe");
-    expect(html).not.toContain("Delete Lemon tart?");
-  });
-
   // M5.6 Check: delete one of two recipes and it is gone from the list and by slug.
   test("a deleted recipe is gone from the list and its slug is not found", async () => {
     const tart = await seed("Lemon tart");
@@ -699,13 +654,6 @@ describe("/recipes/new", () => {
     expect(html).not.toContain('aria-label="New recipe"'); // the form is not mounted yet
   });
 
-  test("?source=url opens the address field", async () => {
-    const html = await renderRoute("/recipes/new?source=url");
-    expect(html).toContain('data-source-stage="url"');
-    expect(html).toContain('aria-label="Recipe address"');
-    expect(html).not.toContain('aria-label="New recipe"');
-  });
-
   test("a share is redirected onto the URL stage, whichever field held the address", async () => {
     // Android's share puts the browser's URL in `text`. Without a `document`
     // the router takes itself for a server and hands the redirect back for a
@@ -731,6 +679,7 @@ describe("/recipes/new", () => {
     const html = await renderRoute("/recipes/new?source=url&url=https%3A%2F%2Fexample.test%2Fanzac");
     expect(html).toContain('data-source-stage="url"');
     expect(html).toMatch(/aria-label="Recipe address"[^>]*value="https:\/\/example\.test\/anzac"/);
+    expect(html).not.toContain('aria-label="New recipe"'); // the form is not mounted yet
     // The read itself starts in an effect, which a string render never runs: RecipeSourceShare.dom.test.tsx presses that.
   });
 
@@ -787,8 +736,9 @@ describe("/settings", () => {
     expect(html).not.toContain('aria-label="Search ingredients"');
   });
 
-  test("?section=ingredients is the phone's Ingredients: the search held at the top, the letters, and the alphabet down the side", async () => {
+  test("?section=ingredients is the phone's Ingredients: the search held at the top, the letters, the alphabet down the side, and a menu a row", async () => {
     await callServerFn(createDefinition, { name: "Apple" });
+    await callServerFn(createDefinition, { name: "Salt", checkIn: "never", aliases: ["sea salt"] });
     await callServerFn(createDefinition, { name: "Zucchini" });
     const definitions = await callServerFn(listDefinitions, {});
     const html = await renderRoute("/settings?section=ingredients");
@@ -802,6 +752,14 @@ describe("/settings", () => {
     // A letter with definitions jumps; one without is greyed and pressed in vain.
     expect(html).toMatch(/<button type="button" aria-label="Jump to Z"/);
     expect(html).toMatch(/<button type="button" disabled="" aria-label="Jump to Q"/);
+    expect(html).toContain('aria-label="Actions for Apple"');
+    expect(html).toContain('aria-label="Actions for Salt"');
+    // A staple says so under its name, beside its aliases.
+    expect(html).toMatch(/always in the house<\/span>(<!-- -->)? · (<!-- -->)?sea salt/);
+    // The edit sheet, delete confirm and merge dialog all start closed.
+    expect(html).not.toContain("Merge into");
+    expect(html).not.toContain("Always in the cupboard");
+    expect(html).not.toContain("will be deleted");
   });
 
   test("another place opens on its own screen, back to the list; a place that does not exist is the list", async () => {
@@ -812,20 +770,6 @@ describe("/settings", () => {
     expect(SettingsSearch.parse({ section: "nowhere" })).toEqual({ section: undefined });
     // The style's place is gone: an old link to it is the list.
     expect(SettingsSearch.parse({ section: "style" })).toEqual({ section: undefined });
-  });
-
-  test("each ingredient row opens its sheet and has one actions menu, and no dialog is open by default", async () => {
-    await callServerFn(createDefinition, { name: "Butter" });
-    await callServerFn(createDefinition, { name: "Salt", checkIn: "never", aliases: ["sea salt"] });
-    const html = await renderRoute("/settings?section=ingredients");
-    expect(html).toContain('aria-label="Actions for Butter"');
-    expect(html).toContain('aria-label="Actions for Salt"');
-    // A staple says so under its name, beside its aliases.
-    expect(html).toMatch(/always in the house<\/span>(<!-- -->)? · (<!-- -->)?sea salt/);
-    // The edit sheet, delete confirm and merge dialog all start closed.
-    expect(html).not.toContain("Merge into");
-    expect(html).not.toContain("Always in the cupboard");
-    expect(html).not.toContain("will be deleted");
   });
 });
 

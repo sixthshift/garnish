@@ -1,5 +1,6 @@
 // The confirm before a restore (M40.5): what it replaces beside what is here,
-// and Restore held back until the household ticks that it understands.
+// and what it leaves out. Restore held back until the box is ticked is
+// RestoreSheet.dom.test.tsx's.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { RestoreSheetContent, replacementLines } from "../../../../../src/app/features/settings/components/RestoreSheet";
@@ -41,10 +42,5 @@ describe("RestoreSheetContent", () => {
     );
     expect(old(1)).toContain("This backup also holds a house style statement.");
     expect(html).not.toContain("statement");
-  });
-
-  test("Restore is disabled until the box is ticked", () => {
-    expect(html).toContain("I understand this replaces everything");
-    expect(html).toMatch(/<button[^>]*data-testid="restore-confirm"[^>]*disabled=""|<button[^>]*disabled=""[^>]*data-testid="restore-confirm"/);
   });
 });

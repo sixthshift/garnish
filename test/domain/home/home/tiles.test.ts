@@ -54,10 +54,14 @@ test("a recipe made exactly a fortnight ago has been a while", () => {
 test("sinceMadeLabel says how long in the largest unit that reads naturally, as the plan's shelf does", () => {
   expect(sinceMadeLabel(null, TODAY)).toBe("Not made yet");
   expect(sinceMadeLabel(made("2026-09-16"), TODAY)).toBe("Today");
+  expect(sinceMadeLabel(made("2026-09-15"), TODAY)).toBe("Yesterday");
   expect(sinceMadeLabel(made("2026-09-12"), TODAY)).toBe("4 days ago");
+  expect(sinceMadeLabel(made("2026-09-06"), TODAY)).toBe("10 days ago");
   expect(sinceMadeLabel(made("2026-08-19"), TODAY)).toBe("4 weeks ago");
   expect(sinceMadeLabel(made("2026-06-16"), TODAY)).toBe("3 months ago");
+  expect(sinceMadeLabel(made("2026-03-16"), TODAY)).toBe("6 months ago");
   expect(sinceMadeLabel(made("2025-09-01"), TODAY)).toBe("A year ago");
+  expect(sinceMadeLabel(made("2023-09-16"), TODAY)).toBe("3 years ago");
   expect(sinceMadeLabel(made("2023-09-01"), TODAY)).toBe("3 years ago");
   // A cook logged later in the day than "today" began is today, never in the future.
   expect(sinceMadeLabel("2026-09-16T20:00:00.000Z", TODAY)).toBe("Today");

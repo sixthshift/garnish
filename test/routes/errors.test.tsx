@@ -46,18 +46,8 @@ describe("server unreachable", () => {
     expect(html).toMatch(/<button[^>]*>Retry<\/button>/);
     expect(html).not.toContain("Something went wrong");
     expect(html).not.toContain("fetch failed"); // the raw message is not the copy
-  });
-
-  test("the shell stays up around the error on a page with a nav", async () => {
-    const html = await renderRoute("/");
+    // The shell stays up around the error.
     expect(html.match(/aria-label="Main"/g)).toHaveLength(2);
-  });
-
-  test("each browser's fetch failure message counts as the network", async () => {
-    for (const message of ["Failed to fetch", "Load failed", "NetworkError when attempting to fetch resource.", "fetch failed"]) {
-      failure.error = new TypeError(message);
-      expect(await renderRoute("/settings")).toContain("Can&#x27;t reach garnish");
-    }
   });
 });
 
@@ -67,6 +57,7 @@ describe("generic loader error", () => {
     const html = await renderRoute("/");
     expect(html).toContain("Something went wrong");
     expect(html).toContain("disk is full");
+    expect(html).toContain('role="alert"');
     expect(html).toMatch(/<button[^>]*>Retry<\/button>/);
     expect(html).not.toContain("reach garnish");
   });

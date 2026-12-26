@@ -45,13 +45,6 @@ test("delete returns the removed row and the list no longer has it", async () =>
   expect(await callServerFn(listTags, {})).toEqual([]);
 });
 
-test("findOrCreate returns the case-insensitive match, else a new row", async () => {
-  const vegan = newTag({ name: "Vegan" });
-  expect(tagRepo.findOrCreate(" VEGAN ")).toEqual(vegan);
-  expect(tagRepo.findOrCreate("Baking")).toMatchObject({ name: "Baking", slug: "baking" });
-  expect(await callServerFn(listTags, {})).toHaveLength(2);
-});
-
 test("validation rejects a blank name and a missing id", async () => {
   expect(() => newTag({ name: "" })).toThrow(/too_small|at least 1/);
   await expect(callServerFn(updateTag, { name: "x" } as never)).rejects.toThrow(/expected string/);

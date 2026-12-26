@@ -4,7 +4,7 @@
 // (src/lib/timers.ts `chipTimerId`) and looks its timer up.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test, vi } from "vitest";
-import { TimerChip, timerChipAction } from "../../../../../src/domain/recipes/components/recipe/TimerChip";
+import { TimerChip } from "../../../../../src/domain/recipes/components/recipe/TimerChip";
 
 describe("TimerChip", () => {
   test("shows the matched text and carries the duration as data attributes", () => {
@@ -89,14 +89,5 @@ describe("tapping a chip", () => {
     expect(paused.onResume).toHaveBeenCalledTimes(1);
     expect(paused.onStart).not.toHaveBeenCalled();
     expect(tap({ text: "Done", done: true }).onStart).toHaveBeenCalledWith(1200, "20 minutes");
-  });
-});
-
-describe("timerChipAction", () => {
-  test("is the tap rule", () => {
-    expect(timerChipAction(undefined)).toBe("start");
-    expect(timerChipAction({ text: "1:56", done: false })).toBe("pause");
-    expect(timerChipAction({ text: "1:56", done: false, paused: true })).toBe("resume");
-    expect(timerChipAction({ text: "Done", done: true })).toBe("restart");
   });
 });

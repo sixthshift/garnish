@@ -201,24 +201,18 @@ test("setFavourite flips the flag and round-trips through listRecipes; an unknow
   expect(data).toEqual({ entity: "recipe", id: ids.missing, message: `recipe ${ids.missing} not found` });
 });
 
-test("setFacets sets and clears the week, listRecipes filters by it", async () => {
-  const created = await callServerFn(createRecipe, doc());
-  const weekend = { ...noFacets(), week: ["weekend" as const] };
-  await expect(callServerFn(setFacets, { id: created.id, facets: weekend })).resolves.toEqual({ id: created.id, facets: weekend });
-  expect((await callServerFn(listRecipes, { facets: { week: ["weekend"] } })).map((r) => r.id)).toEqual([created.id]);
-  expect(await callServerFn(listRecipes, { facets: { week: ["weeknight"] } })).toEqual([]);
-  await callServerFn(setFacets, { id: created.id, facets: noFacets() });
-  expect((await callServerFn(getRecipe, { slug: created.slug })).facets.week).toEqual([]);
-});
-
-test("setFacets replaces every layer, listRecipes filters by them; an unknown id maps to notFound", async () => {
+test("setFacets replaces and clears every layer, listRecipes filters by them; an unknown id maps to notFound", async () => {
   const created = await callServerFn(createRecipe, doc());
   const facets = { ...noFacets(), course: ["main" as const], cuisine: ["thai" as const] };
   await expect(callServerFn(setFacets, { id: created.id, facets })).resolves.toEqual({ id: created.id, facets });
   expect((await callServerFn(getRecipe, { slug: created.slug })).facets).toEqual(facets);
   expect((await callServerFn(listRecipes, { facets: { ...noFacets(), course: ["main", "side"] } })).map((r) => r.id)).toEqual([created.id]);
-  expect(await callServerFn(listRecipes, { facets: { ...noFacets(), course: ["sauce"] } })).toEqual([]);
+  // A layer left out of the filter asks nothing.
+  expect((await callServerFn(listRecipes, { facets: { course: ["main"] } })).map((r) => r.id)).toEqual([created.id]);
+  expect(await callServerFn(listRecipes, { facets: { course: ["sauce"] } })).toEqual([]);
   await expect(callServerFn(recipeFacetCounts, undefined)).resolves.toEqual(expect.arrayContaining([{ layer: "course", value: "main", count: 1 }]));
+  await callServerFn(setFacets, { id: created.id, facets: noFacets() });
+  expect((await callServerFn(getRecipe, { slug: created.slug })).facets).toEqual(noFacets());
 
   const data = await notFoundData(callServerFn(setFacets, { id: ids.missing, facets: noFacets() }));
   expect(data).toEqual({ entity: "recipe", id: ids.missing, message: `recipe ${ids.missing} not found` });

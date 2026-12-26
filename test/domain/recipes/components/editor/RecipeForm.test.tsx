@@ -30,8 +30,6 @@ vi.mock("../../../../../src/api/rpc/ingredientDefinitions", local);
 vi.mock("../../../../../src/api/rpc/aisles", local);
 vi.mock("../../../../../src/api/rpc/timeline", local);
 
-useTempDataDir();
-
 const weeknight = { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "Weeknight", slug: "weeknight" };
 const gram = makeUnit("gram");
 
@@ -192,6 +190,8 @@ describe("parseAmount and parseMinutes", () => {
 });
 
 describe("Check: the form's default document round-trips", () => {
+  useTempDataDir();
+
   test("emptyDraft plus a name creates a recipe with one component and reads back by slug", async () => {
     const created = await callServerFn(createRecipe, { ...emptyDraft(), name: "Toast" });
     expect(created.slug).toBe("toast");
@@ -276,6 +276,8 @@ describe("isDirty", () => {
 // The order is the phone's recipe page (a route renders as a phone here): the photo, the name, the
 // description, the times, the servings, then what it is.
 describe("the head of the form", () => {
+  useTempDataDir();
+
   const head = (html: string) =>
     ['data-placeholder="image"', 'name="name"', 'name="description"', 'name="prepTime"', 'aria-label="Servings"', "Add course, cuisine and more"].map(
       (needle) => html.indexOf(needle)
@@ -381,6 +383,12 @@ describe("the JSON toggle menu", () => {
     expect(html).toContain('data-testid="menu-trigger"');
     expect(html).not.toContain('role="menuitem"');
     expect(html).not.toContain('data-testid="json-toggle"');
+    expect(html).not.toContain("Back to form");
+    // The fields are what shows, not the JSON.
+    expect(html).toMatch(/<textarea[^>]*name="name"/);
+    expect(html).not.toContain('data-testid="json-view"');
+    expect(html).not.toContain('aria-label="Recipe JSON"');
+    expect(html).not.toContain('data-testid="json-error"');
   });
 
   test("open, the one item reads Edit as JSON while the form is showing", async () => {

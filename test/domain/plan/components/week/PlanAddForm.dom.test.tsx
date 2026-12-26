@@ -126,15 +126,6 @@ test("a result that appears under a resting pointer is not highlighted, so Enter
   expect(onAddRecipe).not.toHaveBeenCalled();
 });
 
-test("moving the pointer over a result does highlight it", async () => {
-  const user = userEvent.setup();
-  const { input } = await renderForm();
-  await user.type(input, "tart");
-  const option = await screen.findByRole("option", { name: /Lemon tart/ });
-  fireEvent.mouseMove(option);
-  expect(option).toHaveAttribute("aria-selected", "true");
-});
-
 test("the box is the results' combobox: activedescendant follows the highlight and is absent while none is (queue 2 G2)", async () => {
   const user = userEvent.setup();
   const { onAddText, input } = await renderForm();
@@ -144,6 +135,7 @@ test("the box is the results' combobox: activedescendant follows the highlight a
   expect(input).toHaveAttribute("aria-expanded", "false");
   expect(input).not.toHaveAttribute("aria-controls");
   expect(input).not.toHaveAttribute("aria-activedescendant");
+  expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
   // Results shown, nothing highlighted (critique #15c): expanded, still no active option.
   await user.type(input, "tart");
@@ -165,8 +157,9 @@ test("the box is the results' combobox: activedescendant follows the highlight a
   await user.keyboard("{ArrowUp}");
   expect(input).not.toHaveAttribute("aria-activedescendant");
 
-  // A pointer move over the option points the input at it too.
+  // A pointer moved over the option highlights it, and points the input at it too.
   fireEvent.mouseMove(option);
+  expect(option).toHaveAttribute("aria-selected", "true");
   expect(input).toHaveAttribute("aria-activedescendant", option.id);
 
   // The note line is not an option: Enter with nothing highlighted still adds it.

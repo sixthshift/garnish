@@ -69,14 +69,10 @@ describe("the shelf", () => {
     expect(openingTab(null)).toBe("weeknight");
   });
 
-  test("madeAgo says how long since, in the unit that reads easiest", () => {
+  test("madeAgo says made and how long since, or says never (the units are home/tiles.test.ts's)", () => {
     const today = "2026-09-16";
     expect(madeAgo(null, today)).toBe("never made");
     expect(madeAgo("2026-09-16T08:00:00.000Z", today)).toBe("made today");
-    expect(madeAgo("2026-09-15T08:00:00.000Z", today)).toBe("made yesterday");
-    expect(madeAgo("2026-09-06T08:00:00.000Z", today)).toBe("made 10 days ago");
     expect(madeAgo("2026-08-19T08:00:00.000Z", today)).toBe("made 4 weeks ago");
-    expect(madeAgo("2026-03-16T08:00:00.000Z", today)).toBe("made 6 months ago");
-    expect(madeAgo("2023-09-16T08:00:00.000Z", today)).toBe("made 3 years ago");
   });
 });

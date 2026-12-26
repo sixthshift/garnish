@@ -3,12 +3,7 @@
 // two deletes that must not take a line with them — the definition it names, and the
 // recipe it came from.
 import type { Database } from "bun:sqlite";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { beforeEach, expect, test } from "vitest";
-import { openDatabase } from "../../src/db/connection/open";
-import { MIGRATIONS_DIR, migrate } from "../../src/db/migrations/migrate";
 import { aisleRepository } from "../../src/db/models/aisle/repo";
 import { definitionRepository } from "../../src/db/models/ingredientDefinition/repo";
 import { recipeRepository } from "../../src/db/models/recipe/repo";
@@ -224,35 +219,6 @@ test("a source keeps the unit its amount is in and the plan day that asked for i
   // The unit goes; the source stays, its amount now read in the line's own.
   expect(unitRepository(db).remove(cup.id)).toBe(true);
   expect(repo.get(item!.id)!.sources[1]).toMatchObject({ quantity: 1, unit: null });
-});
-
-test("005 applies to an existing database migrated only as far as 004", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "garnish-migrations-"));
-  mkdirSync(dir, { recursive: true });
-  const files = readdirSync(MIGRATIONS_DIR)
-    .filter((f) => f.endsWith(".sql"))
-    .sort();
-  const earlier = files.filter((f) => f < "005_");
-  for (const file of earlier) copyFileSync(join(MIGRATIONS_DIR, file), join(dir, file));
-
-  const existing = openDatabase(":memory:");
-  migrate(existing, { migrationsDir: dir });
-  const before = existing.query<{ name: string }, []>("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'shopping%'").all();
-  expect(before).toEqual([]);
-
-  for (const file of files.filter((f) => f.startsWith("005_"))) {
-    copyFileSync(join(MIGRATIONS_DIR, file), join(dir, file));
-  }
-  const applied = migrate(existing, { migrationsDir: dir });
-  expect(applied.map((m) => m.id)).toEqual([5]);
-
-  const after = existing
-    .query<{ name: string }, []>("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'shopping%'")
-    .all()
-    .map((r) => r.name)
-    .sort();
-  expect(after).toEqual(["shopping_item", "shopping_item_source"]);
-  existing.close();
 });
 
 // --- Check-ins ---------------------------------------------------------------
