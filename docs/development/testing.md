@@ -19,17 +19,21 @@ To run one vitest file, name it: `bun run test test/server/import/fromUrl.test.t
 
 | Layer | Runs | Proves | Where | Command |
 |---|---|---|---|---|
-| Unit | vitest, `node` project | a function, a repository, a component's markup | `test/` mirroring `src/` | `bun run test` |
-| Integration | vitest, `node` and `dom` projects | the pieces together in-process: server functions on a real migrated database, a page through the real route tree and its loaders, a component driven by a click | `test/` mirroring `src/` | `bun run test` |
+| Unit | vitest, `shared` and `node` projects | a function, a repository, a component's markup | `test/` mirroring `src/` | `bun run test` |
+| Integration | vitest, all three projects | the pieces together in-process: server functions on a real migrated database, a page through the real route tree and its loaders, a component driven by a click | `test/` mirroring `src/` | `bun run test` |
 | E2E | Playwright, Chromium, a phone viewport | the build itself: the production bundle, served the way the image serves it, in a real browser | `e2e/` | `bun run e2e` |
 
 Unit and integration tests share a runner, a folder and a command, so the table can't choose between them on its own. What separates them is how much of Garnish a test starts. A unit test calls one function, or one repository over a database it made itself. An integration test goes in the way the app does: through a server function's real handler, or a page through the route tree.
+
+A test sits where the file it tests does: `src/db/models/tag/repo.ts` is tested by `test/db/models/tag/repo.test.ts`. A rule over many files has its own place (`test/modules.test.ts`, `test/styles/`, `test/docker/`), and so does what every route does (`test/routes/`). When a file grows a second subject, give that subject its own file, as `list`, `facets` and `restyle` have beside the recipe repository's `repo.test.ts`.
+
+What more than one test needs is in `test/helpers/`. Take a recipe, a line, a step, a unit or an ingredient from `test/helpers/recipe.ts` and say only what the test is about, as in `makeIngredient({ quantity: 250, unit: makeUnit("gram") })`. The rest comes from the schemas' own defaults, so a new field with a default changes no test. A form's actions are in `form.ts`, a photo's bytes in `images.ts`, web storage in `storage.ts`, and the source files a rule reads in `source.ts`.
 
 ### A new field, layer by layer
 
 Take the change in [Adding a field to a recipe](local.md#adding-a-field-to-a-recipe): a new optional field on a recipe. Each test below fails for a different mistake, and none of them catches every mistake.
 
-- The repository, as a unit test in `test/db/recipes.test.ts`, over `recipeRepository(migratedDb())`. Save a document with a value that isn't the default and read it back. This fails if `recipeValues()` drops the field on the way in. The existing "create round-trips a full document" would not catch that: it checks that what comes back parses as a recipe, not that it matches what was saved.
+- The repository, as a unit test in `test/db/models/recipe/repo.test.ts`, over `recipeRepository(migratedDb())`. Save a document with a value that isn't the default and read it back. This fails if `recipeValues()` drops the field on the way in. The existing "create round-trips a full document" would not catch that: it checks that what comes back parses as a recipe, not that it matches what was saved.
 - The pure functions that rebuild a document, as unit tests. `test/domain/recipes/recipe/duplicate.test.ts` checks the copy with `toMatchObject` and names each field a copy keeps, so the new field passes unnoticed until you name it there. In `test/server/mcp/recipeDocument.test.ts`, follow "the week is read, set, and kept by an update that does not send it": an `update_recipe` that leaves the field out must keep it.
 - The server function, as an integration test in `test/api/rpc/recipes.test.ts`. With `useTempDataDir()` at the top of the file, `callServerFn(createRecipe, …)` and then `callServerFn(getRecipe, { slug })` take the field through the input's zod validation and a real database, as the editor's save does.
 - The backup, in `test/server/backup/backup.test.ts`. "what the repository is given it reads back unchanged" writes `sampleBackup()` (`test/helpers/backup.ts`) with the backup repository's `replace()` and expects `read()` to give back the same thing. Once the field is in `backupRecipeSchema`, `tsc` asks for a value in `sampleBackup()`. Give it one that isn't the default: with the default, the test passes even when `replace()` never writes the field. This test cannot fail for a field that never reached `backupRecipeSchema` at all. `test/app/features/settings/model/backup/columns.test.ts` catches that one: it fails on a column that is neither in the format nor left out with a reason ([Checks by feature › Backup and restore](checks.md#backup-and-restore)).
@@ -48,7 +52,7 @@ beforeEach(() => {
 });
 ```
 
-A store over web storage (ticks, timers, preferences, the outbox, the editor's draft) takes `memoryStorage()` (`test/helpers/storage.ts`), whose `map` the test can look into.
+A store over web storage (ticks, timers, preferences, the outbox, the editor's draft) takes `memoryStorage()` (`test/helpers/storage.ts`), whose `map` the test can look into, or `throwingStorage()` for a browser that has blocked it.
 
 A generated file is held to its source by a test: `test/domain/library/library/index.test.ts` fails when the library's index (`src/domain/library/library/content/index.gen.ts`) no longer matches the content, and `bun run library:index` writes it again.
 
@@ -76,16 +80,16 @@ Server routes are called through their handlers, `handlersOf(route).POST(...)` (
 Pages render through the real route tree with their loaders: `renderRoute(path)` from `test/helpers/routes.tsx`, or `testRouter(path)` to navigate before rendering. The loaders' server functions are made to run in-process with `runLocally`:
 
 ```ts
-const local = async (importOriginal) => {
+const local = vi.hoisted(() => async (importOriginal) => {
   const { runLocally } = await import("../../helpers/server");
   return runLocally(await importOriginal());
-};
+});
 vi.mock("../../../src/api/rpc/plan", local);
 ```
 
 Interactions are driven, not read. A file named `*.dom.test.tsx` runs in the `dom` project — happy-dom, Testing Library, `user-event`, `jest-dom` — and `renderInRouter` (`test/helpers/dom.tsx`) mounts a component with enough router for a `Link`. Name a file `.dom.test.tsx` only when it presses something; a DOM for a file that only checks markup costs the whole suite.
 
-Contracts on text the app does not run — the Dockerfile, the compose file, the workflow, the PWA manifest, the module boundaries (`test/modules.test.ts`), the schema against its migrations (`test/db/drift.test.ts`) — are asserted as tests too, so a change to one says what it breaks.
+Contracts on text the app does not run — the Dockerfile, the compose file, the workflow, the PWA manifest, the module boundaries (`test/modules.test.ts`), the schema against its migrations (`test/db/migrations/drift.test.ts`) — are asserted as tests too, so a change to one says what it breaks.
 
 ## The MCP connector
 
@@ -98,7 +102,7 @@ The connector is tested in vitest alone, from the pure pieces up to a client con
 | `test/server/mcp/oauth/pieces.test.ts` | The pure functions: origins, PKCE, reading a pairing code, matching a redirect. |
 | `test/server/mcp/endpoint.test.ts` | The tools over a real migrated database, with a key handed over directly instead of earned: scopes hide tools; create, find, change, shop for and delete; a bad write refused. |
 | `test/server/mcp/recipeDocument.test.ts` | The recipe a model writes: lines parsed, new ingredients, named ingredients, unchanged rows kept whole, facets merged by layer. |
-| `test/db/mcp.test.ts` | The repository: cascades, a refresh token spent once, the pairing-code race, sweeping. |
+| `test/db/models/mcp/repo.test.ts` | The repository: cascades, a refresh token spent once, the pairing-code race, sweeping. |
 
 ## E2E
 

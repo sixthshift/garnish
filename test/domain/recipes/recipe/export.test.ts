@@ -5,8 +5,8 @@ import { expect, test } from "vitest";
 import { draftFromJson } from "../../../../src/domain/recipes/draft";
 import { printStep } from "../../../../src/domain/recipes/form";
 import { exportedRecipe, imageUrl } from "../../../../src/domain/recipes/recipe/export";
+import { action } from "../../../helpers/form";
 import { makeRecipe } from "../../../helpers/recipe";
-import { action } from "../form/fixtures";
 
 const recipe = makeRecipe({
   id: "11111111-1111-4111-8111-111111111111",

@@ -16,9 +16,9 @@ import { printStep } from "../../../src/domain/recipes/form";
 import { readZip, writeZip } from "../../../src/lib/zip";
 import { readBackup, restoreBackup } from "../../../src/server/backup/restore";
 import { takeBackup } from "../../../src/server/backup/take";
-import { action } from "../../domain/recipes/form/fixtures";
 import { IDS, sampleBackup } from "../../helpers/backup";
 import { type Household, useHouseholds } from "../../helpers/db";
+import { action } from "../../helpers/form";
 import { PNG_BYTES } from "../../helpers/zip";
 
 const dataDir = useHouseholds();

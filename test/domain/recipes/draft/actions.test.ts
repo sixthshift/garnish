@@ -34,8 +34,8 @@ import {
   withSteps,
 } from "../../../../src/domain/recipes/draft";
 import { printStep } from "../../../../src/domain/recipes/form";
+import { action, FORMS } from "../../../helpers/form";
 import { memoryStorage } from "../../../helpers/storage";
-import { action, FORMS } from "../form/fixtures";
 
 const ONION = "11111111-1111-4111-8111-111111111111";
 const BEEF = "22222222-2222-4222-8222-222222222222";

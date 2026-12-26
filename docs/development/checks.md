@@ -11,7 +11,7 @@ Choose the feature you are changing. Follow its walkthrough to see what the hous
 The whole-recipe save is the boundary. A change that lets part of a recipe be written separately has to answer what happens to the links and ids it touches, and to the conflict check. Keep these true:
 
 - A save from the app never silently overwrites a newer one ([Nothing fails silently](../design/principles.md)). `test/api/rpc/recipes.test.ts` saves from a page loaded before another save and expects the refusal, and checks that a logged cook's date survives the editor's save. An assistant's edit through the MCP connector is deliberately not checked: its edits are adjustments made along the way, and the latest stands ([The recipe and its editor](../understanding/recipe.md#what-if-someone-else-saved-first)). `test/server/mcp/endpoint.test.ts` ("an assistant's change is built on the recipe as stored…") checks that an `update_recipe` starts from the recipe as stored, so a field it leaves out keeps an app edit made since the assistant read it.
-- Ids sent are ids kept, so links, ticks and choices survive an edit. `test/db/recipes.test.ts` covers the round trip, the slug rules, cross-part links and the dropped link, and a failing write that leaves the previous recipe intact.
+- Ids sent are ids kept, so links, ticks and choices survive an edit. `test/db/models/recipe/repo.test.ts` covers the round trip, the slug rules, cross-part links and the dropped link, and a failing write that leaves the previous recipe intact.
 - A line keeps what was typed ([A recipe keeps what its author said](../design/principles.md)): `original_text` is always stored.
 
 Duplicating is covered by `test/api/rpc/recipesDuplicate.test.ts`, and the editor's model by `test/domain/recipes/draft/`. The model is `src/domain/recipes/draft/`, the screens are `src/domain/recipes/components/editor/`, the server functions are `src/api/rpc/recipes.ts`, and the write is `src/db/models/recipe/repo.ts` and `record.ts`.
@@ -45,8 +45,8 @@ The parser and the writer are in `src/domain/recipes/ingredient/`. [Changing the
 
 The household's names win. A change that rewrites an ingredient, unit or aisle from a recipe save, an import or a re-run of the seed breaks that. A change to the seed must be a new batch so it applies once ([The household decides](../design/principles.md)).
 
-- `test/db/definitions.test.ts`: merge, rename (aliases and notes), the name clash, delete, and `findOrCreate` by plural and alias.
-- `test/db/units.test.ts`, `test/db/aisles.test.ts` and `test/db/tags.test.ts`: the same for the other three lists.
+- `test/db/models/ingredientDefinition/repo.test.ts`: merge, rename (aliases and notes), the name clash, delete, and `findOrCreate` by plural and alias.
+- `test/db/models/unit/repo.test.ts`, `test/db/models/aisle/repo.test.ts` and `test/db/models/tag/repo.test.ts`: the same for the other three lists.
 - `test/db/seed/`: the batches, applied once and leaving the household's edits alone.
 - `test/domain/recipes/import/unattended.test.ts`: what a save nobody reviews may create.
 
@@ -102,7 +102,7 @@ A third holds the form itself: a step has its words or its actions, never both. 
 - `test/domain/recipes/form/`: the print, `tidy` and **Start ahead**, over four real recipes' forms in `fixtures/`. A change to the look starts here.
 - `test/domain/recipes/recipe/recipe.test.ts` and `test/domain/recipes/draft/actions.test.ts`: when words win over a form, and editing a form.
 - `test/domain/recipes/style/restyleCheck.test.ts`: what code can say of a form, its numbers and its shape. `test/server/ai/formCheck.test.ts`: the question put to the reader and how its answer is read. `test/server/ai/restyle.test.ts`: what follows from a finding. No test says how well a model reads: change `formCheckPrompt` only after planting mistakes in real forms and counting what is caught ([Who checks the form](../design/recipes.md#who-checks-the-form)).
-- `test/server/ai/restyle.test.ts`: the prompt, revisions, the save and the restore, against a real database with a fake model.
+- `test/server/ai/restylePrompt.test.ts`: the prompt, the answer's schema and placing each line. `test/server/ai/restyle.test.ts`: revisions, the save and the restore, against a real database with a fake model.
 - `test/db/recipes.test.ts`: the repository's restyle and restore, including the refusal and which steps keep their photos.
 - `test/server/import/fromUrl.test.ts`: an assistant's import saved at once and read whole in the background, a flagged method not saved, and a change made meanwhile winning.
 - `test/server/mcp/refill.test.ts`: an assistant's reworded step saved in its words, then the form filled again; and the background pass running again, or not, after each kind of save made while it runs.
@@ -168,7 +168,7 @@ The list stores exact amounts and rounds only when drawing ([Each fact has one h
 - The merge rule is `mergeIntoList` in `src/domain/shopping/shopping/merge.ts`, and how a line reads is `shoppingAmount` in `groups.ts`. Both are pinned by `test/domain/shopping/shopping/shopping.test.ts`.
 - Packs are `packsFor` in `packs.ts`, pinned by `packs.test.ts` beside it.
 - What the page draws, one entry an ingredient in one place, and its slices are `entries.ts`, pinned by `entries.test.ts`. `ShoppingList.dom.test.tsx` presses both layouts.
-- **I'm out**, **I have all of these** and taking a meal off are `tick`, `have` and `takeOffMeals` in `src/db/models/shopping/repo.ts`, pinned by `test/db/shopping.test.ts`. A tick stamps the ingredient's date and an untick has to put it back.
+- **I'm out**, **I have all of these** and taking a meal off are `tick`, `have` and `takeOffMeals` in `src/db/models/shopping/repo.ts`, pinned by `test/db/models/shopping/repo.test.ts`. A tick stamps the ingredient's date and an untick has to put it back.
 - The offline queue is `src/lib/outbox.ts`. `test/lib/outbox.test.ts` covers coalescing, refusals and the restore generation, and `e2e/phone-shopping.spec.ts` ticks a line offline and checks it lands.
 - A planned week is `addWeekToShopping` in `src/server/plan/shopping.ts`. `test/api/rpc/plan.test.ts` checks that each meal goes on once and that **Add again** adds them all.
 
@@ -188,9 +188,9 @@ The buttons themselves are in [Find your way around Garnish](../guides/kitchen.m
 
 [Walkthrough](../understanding/timeline.md)
 
-Last made is derived. Keep the cook log as the one thing that sets it ([Each fact has one home](../design/principles.md)). A change that lets a recipe save or an import write last made directly would let a stale page undo a logged cook. The log and the recalculation are in `src/db/models/timeline/repo.ts`, checked by `test/db/timeline.test.ts` and `test/api/rpc/timeline.test.ts`. The order of saving the entry and then the photo, and the retry that doesn't log twice, are in `src/domain/recipes/components/recipe/saveCook.ts`.
+Last made is derived. Keep the cook log as the one thing that sets it ([Each fact has one home](../design/principles.md)). A change that lets a recipe save or an import write last made directly would let a stale page undo a logged cook. The log and the recalculation are in `src/db/models/timeline/repo.ts`, checked by `test/db/models/timeline/repo.test.ts` and `test/api/rpc/timeline.test.ts`. The order of saving the entry and then the photo, and the retry that doesn't log twice, are in `src/domain/recipes/components/recipe/saveCook.ts`.
 
-Photos must never be lost while a row names them, and a name must never reach outside its folder. Upload checks and serving are in `src/server/api/images.ts`, tested by `test/domain/recipes/routes/api/timelineImages.test.ts` and its neighbours for recipe and step photos. Deleting files that no row names is `src/server/core/imageRefs.ts`, tested by `test/server/core/imageRefs.test.ts`.
+Photos must never be lost while a row names them, and a name must never reach outside its folder. Upload checks and serving are in `src/server/api/images.ts`, tested by `test/domain/recipes/routes/api/images.test.ts`, one table over a recipe's, a step's and a cook's photo. Deleting files that no row names is `src/server/core/imageRefs.ts`, tested by `test/server/core/imageRefs.test.ts`.
 
 ## Library
 
@@ -225,7 +225,7 @@ See also the [backup guide](../guides/backup.md) for taking, restoring and undoi
 
 [Guide](../guides/notebook.md) · [Reference](../reference/notebook.md)
 
-The later edit wins by the devices' stamps, whichever arrives last, and a write sent twice changes nothing. `saveNote` in `src/db/models/notebook/repo.ts` holds both, checked by `test/db/notebook.test.ts`, which sends the older edit last and expects the later one to stand. The same file checks that **Undo** keeps a note's place and that deleting a note already gone is not an error.
+The later edit wins by the devices' stamps, whichever arrives last, and a write sent twice changes nothing. `saveNote` in `src/db/models/notebook/repo.ts` holds both, checked by `test/db/models/notebook/repo.test.ts`, which sends the older edit last and expects the later one to stand. The same file checks that **Undo** keeps a note's place and that deleting a note already gone is not an error.
 
 The queue on the device (`src/domain/notebook/components/notebookQueue.ts`) must never send a change made before a restore. `test/domain/notebook/components/notebookQueue.test.ts` holds every restore-generation case: a new number drops the queue unsent, the same number sends, an unreadable number keeps the queue, and the shopping list's record can't hide a restore from the notebook. `useNotebookQueue.dom.test.tsx` beside it checks the drop on the page's mount and that two flushes finding one restore give one notice. In a browser, `e2e/backup.spec.ts` restores while an edit waits on an offline phone and expects the edit dropped, and `e2e/notebook.spec.ts` writes a note offline and watches it land.
 

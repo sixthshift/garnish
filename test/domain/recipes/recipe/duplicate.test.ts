@@ -5,8 +5,8 @@ import { printStep } from "../../../../src/domain/recipes/form";
 import { noFacets, storedWords } from "../../../../src/domain/recipes/recipe";
 import { copyName, duplicateInput } from "../../../../src/domain/recipes/recipe/duplicate";
 import { type Recipe, recipeInputSchema } from "../../../../src/domain/recipes/recipe/recipe";
+import { action } from "../../../helpers/form";
 import { makeIngredient, makeStep } from "../../../helpers/recipe";
-import { action } from "../form/fixtures";
 
 const id = () => crypto.randomUUID();
 

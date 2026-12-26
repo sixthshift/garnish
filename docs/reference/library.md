@@ -97,7 +97,7 @@ It prints the entries by kind, then the lessons and their practice recipes. `bun
 | `test/domain/library/library/index.test.ts` | the index is current and loadable, as above |
 | `test/domain/library/pages/LibraryPages.test.tsx` | every page through the real routes; every member of a family with a cut map is on it, numbered or in its key, shaded as its group |
 | `test/server/import/practice.test.ts` | saving a practice recipe, and the second save |
-| `test/db/libraryLinks.test.ts` | the `definition_library` repository |
+| `test/db/models/library/repo.test.ts` | the `definition_library` repository |
 | `e2e/library.spec.ts`, `e2e/desktop-library.spec.ts` | phone and desktop in a real browser |
 
 ## Reading type and layout

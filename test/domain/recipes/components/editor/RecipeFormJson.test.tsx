@@ -4,8 +4,8 @@ import { describe, expect, test } from "vitest";
 import { draftFromInput, draftFromJson, draftFromRecipe, draftToJson, emptyDraft, type RecipeDraft } from "../../../../../src/domain/recipes/draft";
 import { printStep } from "../../../../../src/domain/recipes/form";
 import { noFacets, type Recipe, recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
+import { action } from "../../../../helpers/form";
 import { makeIngredient, makeStep, makeUnit } from "../../../../helpers/recipe";
-import { action } from "../../form/fixtures";
 
 const gram = makeUnit("gram");
 

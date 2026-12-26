@@ -18,7 +18,7 @@ import type { AutoPlan, StoredPlanRule } from "../../src/domain/plan/planner";
 import type { FacetCount } from "../../src/domain/recipes/components/facets/facetSearch";
 import type { UnderWay } from "../../src/domain/recipes/components/recipe/UnderWayNote";
 import type { CookSession } from "../../src/domain/recipes/cooking";
-import { nextServings, noFacets, type Recipe, type RecipeSummary, type ShelfCounts, type SubRecipe, type TimelineEvent } from "../../src/domain/recipes/recipe";
+import { noFacets, type Recipe, type RecipeSummary, type ShelfCounts, type SubRecipe, type TimelineEvent } from "../../src/domain/recipes/recipe";
 import type { Aisle, DefinitionPack, IngredientDefinitionRow, IngredientDefinitionSummary, Tag, TagUsage, Unit } from "../../src/domain/recipes/reference";
 import type { recipeEdit as EditRoute } from "../../src/domain/recipes/routes/edit";
 import type { recipeNew as NewRoute } from "../../src/domain/recipes/routes/new";
@@ -448,18 +448,6 @@ describe("/recipes/$slug (view)", () => {
     expect(await renderRoute("/recipes/blank", "desktop")).toContain('data-empty="tags"');
     expect(html).not.toContain('aria-label="Ingredients"');
     expect(html).not.toContain('aria-label="Steps"');
-  });
-});
-
-describe("nextServings", () => {
-  test("steps by one, snapping a fraction to the whole number on the side it is heading, never below 1", () => {
-    expect(nextServings(4, 1)).toBe(5);
-    expect(nextServings(4, -1)).toBe(3);
-    expect(nextServings(2.5, 1)).toBe(3);
-    expect(nextServings(2.5, -1)).toBe(2);
-    expect(nextServings(1, -1)).toBe(1);
-    expect(nextServings(0.5, -1)).toBe(1);
-    expect(nextServings(0.5, 1)).toBe(1);
   });
 });
 

@@ -3,8 +3,8 @@ import { describe, expect, test } from "vitest";
 import { AssistantError, assistantPrompt, offerToAdjustment, parseAssistantAnswer, recipeForPrompt } from "../../../../src/domain/recipes/cooking";
 import { printStep } from "../../../../src/domain/recipes/form";
 import type { Recipe } from "../../../../src/domain/recipes/recipe";
+import { action } from "../../../helpers/form";
 import { makeDefinition, makeUnit, uid } from "../../../helpers/recipe";
-import { action } from "../form/fixtures";
 
 const definition = (name: string) => makeDefinition(name, { id: uid(70 + name.length) });
 const BEEF = uid(1);

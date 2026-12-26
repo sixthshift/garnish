@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { printStep, stepLines } from "../../../../src/domain/recipes/form";
 import { durationsIn } from "../../../../src/domain/recipes/recipe";
 import { parseMarkdown } from "../../../../src/lib/markdown";
-import { action, FORMS } from "./fixtures";
+import { action, FORMS } from "../../../helpers/form";
 
 /** One action's line, without its bullet. */
 const line = (fields: Record<string, unknown>) => printStep([action(fields)]).text.replace(/^- /, "");

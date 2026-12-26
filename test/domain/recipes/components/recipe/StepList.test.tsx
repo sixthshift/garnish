@@ -1,5 +1,5 @@
 // StepList: the ordering around the cards. Everything a single step renders
-// is `StepCard`'s (test/components/StepCard.test.tsx); what is checked here is
+// is `StepCard`'s (StepCard.test.tsx); what is checked here is
 // that the list numbers its steps, labels itself, and hands each card the
 // part's rows so a link resolves.
 import { renderToString } from "react-dom/server";

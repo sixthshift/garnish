@@ -14,9 +14,9 @@ import type { Recipe, Step } from "../../../../../src/domain/recipes/recipe";
 import type { IngredientDefinition } from "../../../../../src/domain/recipes/reference";
 import type { StorageLike } from "../../../../../src/lib/storage";
 import { setIngredientTicked, setStepTicked } from "../../../../../src/lib/ticks";
+import { action } from "../../../../helpers/form";
 import { makeDefinition, makeIngredient, makeRecipe, makeStep } from "../../../../helpers/recipe";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
-import { action } from "../../form/fixtures";
 
 const RECIPE_ID = "11111111-1111-4111-8111-111111111111";
 const STEP_ID = "33333333-3333-4333-8333-333333333333";

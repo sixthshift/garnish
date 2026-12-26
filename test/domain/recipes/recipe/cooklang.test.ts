@@ -12,8 +12,8 @@ import { cooklangStepText, toCooklang } from "../../../../src/domain/recipes/rec
 import type { Ingredient, Recipe } from "../../../../src/domain/recipes/recipe/recipe";
 import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
 import { migratedDb } from "../../../helpers/db";
+import { action } from "../../../helpers/form";
 import { makeDefinition, makeIngredient, makeRecipe, makeStep, makeUnit } from "../../../helpers/recipe";
-import { action } from "../form/fixtures";
 
 const FIXTURES = join(import.meta.dirname, "..", "..", "..", "fixtures", "cooklang");
 

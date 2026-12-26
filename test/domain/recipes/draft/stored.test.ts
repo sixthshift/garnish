@@ -14,8 +14,8 @@ import {
   putDraft,
 } from "../../../../src/domain/recipes/draft/stored";
 import { printStep } from "../../../../src/domain/recipes/form";
+import { action } from "../../../helpers/form";
 import { memoryStorage, throwingStorage } from "../../../helpers/storage";
-import { action } from "../form/fixtures";
 
 const recipeId = "11111111-1111-4111-8111-111111111111";
 

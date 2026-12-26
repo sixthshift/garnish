@@ -1,10 +1,10 @@
 // The third source: an uploaded Mealie (M34.3) or Tandoor (M34.4) export.
-// Static render only (no jsdom in this project's vitest config), so the markup
+// Static render only, so the markup
 // is checked with `renderToString` and the draft by calling `draftFromScraped`
 // directly.
 //
-// The task's Check that a `title` becomes a part is in
-// test/domain/importMealie.test.ts; this file follows that part through the
+// The task's Check that a `title` becomes a part is the
+// Mealie reader's, under test/domain/recipes/import; this file follows that part through the
 // review and into the draft, where its rows must land on the part they came
 // from rather than all on the main body.
 import { readFileSync } from "node:fs";

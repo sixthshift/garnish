@@ -5,7 +5,7 @@ import { adjustCooking, discardCooking, finishCooking, getCooking, noteCooking, 
 import { createRecipe, deleteRecipe } from "../../../src/api/rpc/recipes";
 import type { fitsRecipe } from "../../../src/domain/recipes/cooking";
 import type { RecipeInput } from "../../../src/domain/recipes/recipe";
-import { action } from "../../domain/recipes/form/fixtures";
+import { action } from "../../helpers/form";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
 useTempDataDir();

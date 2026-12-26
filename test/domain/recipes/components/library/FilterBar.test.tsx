@@ -1,8 +1,7 @@
 // The recipe list's filter bar (M12.3): tag chips (any/all switch), the definition
-// picker (SearchInput with picker()), and the favourites toggle. Static render only
-// (no jsdom in this project's vitest config), so these check markup and
-// selected state, not click behaviour — the pure helpers behind the
-// callbacks are covered in test/domain/recipeFilters.test.ts.
+// picker (SearchInput with picker()), and the favourites toggle. Static render only,
+// so these check markup and selected state; the pure helpers behind the
+// callbacks are covered in test/domain/recipes/recipe/filters.test.ts.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { FilterBar } from "../../../../../src/domain/recipes/components/library/FilterBar";

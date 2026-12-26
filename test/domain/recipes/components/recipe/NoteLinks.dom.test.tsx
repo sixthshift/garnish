@@ -11,8 +11,8 @@ import { PartSteps } from "../../../../../src/domain/recipes/components/recipe/P
 import { emptyDraft, newStep, previewRecipe, withSteps } from "../../../../../src/domain/recipes/draft";
 import type { Recipe } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
+import { action } from "../../../../helpers/form";
 import { resizeTo } from "../../../../helpers/layout";
-import { action } from "../../form/fixtures";
 
 afterEach(() => resizeTo(390));
 

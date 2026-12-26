@@ -1,6 +1,6 @@
 // The shopping list's outbox (M31.5): the pure queue, the stored queue and the
 // controller over it. No DOM anywhere — the hook's wiring is the route's, and
-// the render side is covered in test/routes/shopping.test.tsx.
+// the render side is covered in test/domain/shopping/pages/ShoppingPage.test.tsx.
 import { describe, expect, test, vi } from "vitest";
 import type { ShoppingItem } from "../../src/domain/shopping/shopping";
 import {

@@ -4,8 +4,8 @@ import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { printStep } from "../../../src/domain/recipes/form";
 import { recipeInputSchema, recipeSchema } from "../../../src/domain/recipes/recipe";
 import { createRecipeSchema, documentFromMcp, parseDocument, recipeForMcp, updateRecipeSchema } from "../../../src/server/mcp/recipeDocument";
-import { action } from "../../domain/recipes/form/fixtures";
 import { migratedDb } from "../../helpers/db";
+import { action } from "../../helpers/form";
 import { makeDefinitionRow, makeUnit } from "../../helpers/recipe";
 
 const unit = (id: string, name: string, abbreviation: string) => makeUnit(name, { id, abbreviation, useAbbreviation: true, fraction: false });

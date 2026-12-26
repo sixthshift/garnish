@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { StepFormEditor } from "../../../../../src/domain/recipes/components/form/StepFormEditor";
 import { formedEdit, type StepEdit } from "../../../../../src/domain/recipes/draft";
 import type { StepAction } from "../../../../../src/domain/recipes/form";
+import { action } from "../../../../helpers/form";
 import { resizeTo } from "../../../../helpers/layout";
-import { action } from "../../form/fixtures";
 
 const ROW = "11111111-1111-4111-8111-111111111111";
 const sear = action({ say: "Sear the beef", heat: "high", uses: [{ ingredientId: ROW, portion: "half" }] });

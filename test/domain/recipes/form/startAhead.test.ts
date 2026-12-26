@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { startAhead } from "../../../../src/domain/recipes/form";
 import { leastMinutes, mostMinutes } from "../../../../src/domain/recipes/form/startAhead";
-import { action, FORMS } from "./fixtures";
+import { action, FORMS } from "../../../helpers/form";
 
 describe("leastMinutes", () => {
   test.each([

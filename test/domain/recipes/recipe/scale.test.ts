@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { type Recipe, recipeSchema } from "../../../../src/domain/recipes/recipe/recipe";
-import { ScaleError, scaledForServings, scaleRecipe } from "../../../../src/domain/recipes/recipe/scale";
+import { nextServings, ScaleError, scaledForServings, scaleRecipe } from "../../../../src/domain/recipes/recipe/scale";
 import { makeIngredient } from "../../../helpers/recipe";
 
 const ids = {
@@ -174,5 +174,17 @@ describe("a range scales at both ends", () => {
   test("halving halves both", () => {
     const rows = scaleRecipe(ranged(), 2).parts[0]!.ingredients;
     expect([rows[0]!.quantity, rows[0]!.quantityMax]).toEqual([2.5, 3]);
+  });
+});
+
+describe("nextServings", () => {
+  test("steps by one, snapping a fraction to the whole number on the side it is heading, never below 1", () => {
+    expect(nextServings(4, 1)).toBe(5);
+    expect(nextServings(4, -1)).toBe(3);
+    expect(nextServings(2.5, 1)).toBe(3);
+    expect(nextServings(2.5, -1)).toBe(2);
+    expect(nextServings(1, -1)).toBe(1);
+    expect(nextServings(0.5, -1)).toBe(1);
+    expect(nextServings(0.5, 1)).toBe(1);
   });
 });

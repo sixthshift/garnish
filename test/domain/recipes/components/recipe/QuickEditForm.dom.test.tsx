@@ -7,8 +7,8 @@ import { QuickEditProvider } from "../../../../../src/domain/recipes/components/
 import { StepCard } from "../../../../../src/domain/recipes/components/recipe/StepCard";
 import { emptyDraft, newStep, previewRecipe, withSteps } from "../../../../../src/domain/recipes/draft";
 import { renderInRouter } from "../../../../helpers/dom";
+import { action } from "../../../../helpers/form";
 import { resizeTo } from "../../../../helpers/layout";
-import { action } from "../../form/fixtures";
 
 const updateRecipe = vi.hoisted(() => vi.fn());
 vi.mock("../../../../../src/api/rpc/recipes", async (original) => ({ ...(await original<object>()), updateRecipe }));

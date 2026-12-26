@@ -9,7 +9,7 @@ import {
   timelineEventInputSchema,
   timelineEventSchema,
 } from "../../../../src/domain/recipes/recipe/recipe";
-import { action, FORMS } from "../form/fixtures";
+import { action, FORMS } from "../../../helpers/form";
 
 const ids = {
   recipe: "11111111-1111-4111-8111-111111111111",

@@ -9,9 +9,9 @@ import { RecipeForm } from "../../../../../src/domain/recipes/components/editor/
 import { draftFromRecipe, emptyDraft, newStep, previewRecipe, withSteps } from "../../../../../src/domain/recipes/draft";
 import type { ParsedRecipeInput } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
+import { action } from "../../../../helpers/form";
 import { resizeTo } from "../../../../helpers/layout";
 import { memoryStorage } from "../../../../helpers/storage";
-import { action } from "../../form/fixtures";
 
 const updateRecipe = vi.hoisted(() => vi.fn());
 vi.mock("../../../../../src/api/rpc/recipes", async (original) => ({ ...(await original<object>()), updateRecipe }));

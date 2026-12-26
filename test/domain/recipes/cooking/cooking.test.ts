@@ -18,8 +18,8 @@ import {
 } from "../../../../src/domain/recipes/cooking";
 import { printStep } from "../../../../src/domain/recipes/form";
 import { type Recipe, storedWords } from "../../../../src/domain/recipes/recipe";
+import { action } from "../../../helpers/form";
 import { makeDefinition, makeUnit, uid } from "../../../helpers/recipe";
-import { action } from "../form/fixtures";
 
 const definition = (n: number, name: string) => makeDefinition(name, { id: uid(n) });
 const unit = (n: number, name: string) => makeUnit(name, { id: uid(n) });

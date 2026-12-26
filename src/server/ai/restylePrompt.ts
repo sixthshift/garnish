@@ -60,7 +60,7 @@ export function formJsonSchema<const I extends object, const R extends Record<st
  * A restyle's answer. An ingredient is answered by its line's number and a
  * note, never by its words: the model may move a line to another part and say
  * how it is prepared, but has nothing to rewrite its amount, unit or
- * definition with. `test/server/ai/restyle.test.ts` holds it to the zod schema.
+ * definition with. `test/server/ai/restylePrompt.test.ts` holds it to the zod schema.
  */
 export const RESTYLE_JSON_SCHEMA = formJsonSchema(strict({ line: { type: "integer" }, note: text }), { line: { type: "integer" } });
 
