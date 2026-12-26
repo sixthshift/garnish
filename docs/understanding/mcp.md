@@ -76,7 +76,7 @@ If a refresh token that was already replaced turns up again, Garnish allows it f
 
 1. When it connected, the assistant received Garnish's instructions. They tell it to look for a recipe the household already has, and to bring a page in with `import_recipe` rather than retyping it.
 2. It calls `import_recipe` with the address.
-3. Garnish imports the page as the import screen does. It reads the page's recipe data and matches each line to one of the household's ingredients. Garnish's own model, if one is chosen, says what kind of dish it is and puts right the ingredient lines that were misread. With nobody there to review it, it never makes a unit, and makes an ingredient only where the model named one in the line's own words or the line reads plainly. Any other line is kept as its own text. [Importing a recipe](import.md#an-assistant-through-the-mcp-connector) explains the reading.
+3. Garnish gets the page and saves the recipe at once in the page's own words. A line that plainly names one of the household's ingredients is linked to it. If a model is set up, it reads the whole recipe after this, as described below. With none, fixed rules read the lines. They never make a unit, and make an ingredient only from a line that reads plainly. Any other line is kept as its own text.
 4. The answer goes back to the assistant, which tells you what happened.
 
 The answer ends one of four ways:
@@ -146,7 +146,7 @@ Nothing in Garnish stops a request to the app itself, to Settings or to `/api/ba
 
 These limits are known:
 
-- A connected assistant with write can make Garnish fetch an address on your home network, such as your router's admin page, by asking it to import that address. [Can an import reach the household's own network?](import.md#can-an-import-reach-the-households-own-network) explains what comes back.
+- A connected assistant with write can make Garnish fetch an address on your home network, such as your router's admin page, by asking it to import that address. [Reference › Import](../reference/import.md#addresses-the-server-fetches) says what comes back.
 - The client-id check looks the name up, then the fetch looks it up again. A hostile name server could answer differently the second time. Exploiting it needs an attacker's domain and someone at home opening the consent page for it, and Garnish reads at most 16 KB from the answer.
 - The rate limits are kept in memory, so a restart resets them.
 

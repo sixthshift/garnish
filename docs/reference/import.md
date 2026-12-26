@@ -61,7 +61,7 @@ In order. [Importing a recipe](../understanding/import.md) follows one page thro
 | Fetch | Fence |
 |---|---|
 | The picture (`fetchImage`, `fetchImageBytes` in `src/server/import/imageFetch.ts`) | http(s) only. Every address the host resolves to is checked first; loopback, unspecified, private, link-local, CGNAT, unique-local, multicast and reserved space, IPv4-mapped and NAT64 addresses are refused (`isInternalAddress`), so a picture on the household's own network is refused too. Redirects followed by hand and each rechecked. Size checked against Content-Length and again while reading. PNG, JPEG, WebP or GIF by sniffing. Not covered: DNS rebinding, since the fetch resolves the name again. |
-| The page (`fetch.ts`) and the headless browser (`render.ts`) | None. Any http(s) address is requested, and redirects are followed wherever they lead. Through MCP `import_recipe`, which faces the internet, a connected client can make the server request addresses on the household's network. |
+| The page (`fetch.ts`) and the headless browser (`render.ts`) | None. Any http(s) address is requested, and redirects are followed wherever they lead. Through MCP `import_recipe`, which faces the internet, a connected client can make the server request addresses on the household's network, such as a router's admin page or `http://localhost`. The client learns whether the address answered and with what status. If the page has a title or recipe data, the answer or the saved recipe carries it, and with a model, so does its reading of the page's text. This is a current limit. |
 
 ## Error messages
 

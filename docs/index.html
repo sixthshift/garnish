@@ -73,6 +73,45 @@
                 a.setAttribute("href", a.getAttribute("href").replace(/([?&]id=)(\d)/, "$1_$2"));
               }
             }),
+          // A ```mermaid block is a diagram, as it is on GitHub. The library is fetched only by a page that has one,
+          // and without it the block stays as its text. The colours of a box's kind are in handbook.css.
+          (hook) =>
+            hook.doneEach(async () => {
+              const blocks = [...document.querySelectorAll(".markdown-section code.lang-mermaid")];
+              if (blocks.length === 0) return;
+              const { default: mermaid } = await import("https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs");
+              const style = getComputedStyle(document.documentElement);
+              const [ink, line, side, surface] = ["--ink", "--quiet", "--side", "--surface"].map((name) => style.getPropertyValue(name).trim());
+              mermaid.initialize({
+                startOnLoad: false,
+                theme: "base",
+                flowchart: { wrappingWidth: 340 },
+                themeVariables: {
+                  fontFamily: "Inter, system-ui, sans-serif",
+                  fontSize: "15px",
+                  primaryColor: side,
+                  primaryTextColor: ink,
+                  primaryBorderColor: line,
+                  lineColor: line,
+                  textColor: ink,
+                  edgeLabelBackground: surface,
+                  actorBkg: side,
+                  actorTextColor: ink,
+                  signalTextColor: ink,
+                  noteBkgColor: style.getPropertyValue("--tint").trim(),
+                  noteTextColor: ink,
+                  noteBorderColor: style.getPropertyValue("--teal").trim(),
+                },
+              });
+              await document.fonts.ready;
+              for (const [i, code] of blocks.entries()) {
+                const { svg } = await mermaid.render(`diagram-${i}`, code.textContent);
+                const figure = document.createElement("div");
+                figure.className = "diagram";
+                figure.innerHTML = svg;
+                code.closest("pre").replaceWith(figure);
+              }
+            }),
         ],
       };
     </script>

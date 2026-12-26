@@ -98,7 +98,7 @@ With delete, a recipe the assistant deletes may not be in any backup. Garnish ba
 
 With write, an assistant's changes are adjustments made along the way, and the latest one stands. It isn't refused when someone has saved the recipe in the app meanwhile, as the editor would be. If it sends back the recipe's parts, an edit you made since it read them is lost ([how an assistant edits](../understanding/mcp.md#why-does-an-assistant-write-lines-not-ids)).
 
-With write, an assistant can also ask Garnish to import a recipe from an address on your home network, such as your router's admin page, and Garnish fetches it from inside your network. A web page the assistant is reading could steer it into asking. Grant write only to an assistant you trust with that ([what comes back](../understanding/import.md#can-an-import-reach-the-households-own-network)).
+With write, an assistant can also ask Garnish to import a recipe from an address on your home network, such as your router's admin page, and Garnish fetches it from inside your network. A web page the assistant is reading could steer it into asking. Grant write only to an assistant you trust with that ([what comes back](../reference/import.md#addresses-the-server-fetches)).
 
 ## Disconnect
 

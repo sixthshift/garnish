@@ -261,6 +261,40 @@ body:has(#garnish-handbook) .sidebar-nav a[href="#/README"] {
   border-color: var(--line);
 }
 
+/* A diagram's boxes by whose work they are: Garnish's own, a model's, a person's.
+   Mermaid's own rules carry an id, so these borrow one's weight: `:is(#_, …)` counts as its heaviest name. */
+.diagram {
+  margin: 1.6rem 0;
+  overflow-x: auto;
+}
+.diagram svg {
+  display: block;
+  margin: 0 auto;
+}
+:is(#_, .diagram) tspan[font-weight="bold"] {
+  font-weight: 650;
+}
+:is(#_, .diagram) .code > rect {
+  fill: var(--tint);
+  stroke: var(--teal);
+}
+:is(#_, .diagram) .model > rect {
+  fill: color-mix(in srgb, var(--rust) 14%, var(--surface));
+  stroke: var(--rust);
+}
+:is(#_, .diagram) .person > rect {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 2px;
+}
+
+/* On a phone a wide diagram keeps a size that can be read, and scrolls. */
+@media (max-width: 768px) {
+  .diagram svg {
+    min-width: 30rem;
+  }
+}
+
 /* The three onboarding steps stay a numbered list in Markdown. */
 #garnish-handbook ~ #getting-started + ol {
   list-style: none;

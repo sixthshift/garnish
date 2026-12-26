@@ -85,7 +85,7 @@ Use `bun run test`, never `bun test`, which is a different runner. `bun run form
 bun run docs
 ```
 
-This serves `docs/` on http://localhost:9981 (`DOCS_PORT` changes it) through [Docsify](https://docsify.js.org), with a sidebar and search. Nothing is built, so an edit shows on refresh. The sidebar is `docs/_sidebar.md`, and it is the handbook's navigation: a new page needs a line there, or nobody browsing will find it. Nothing checks that every page is listed.
+This serves `docs/` on http://localhost:9981 (`DOCS_PORT` changes it) through [Docsify](https://docsify.js.org), with a sidebar and search. Nothing is built, so an edit shows on refresh. A fenced `mermaid` block is drawn as a diagram, here and on GitHub. The sidebar is `docs/_sidebar.md`, and it is the handbook's navigation: a new page needs a line there, or nobody browsing will find it. Nothing checks that every page is listed.
 
 ## Run from a build
 

@@ -240,8 +240,10 @@ export function RecipeVersion({
             {notes.map((note, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: the notes, in order; the list is only ever replaced.
               <div key={i} className="flex flex-col gap-1">
-                <NoteNumber id={note.id} className="self-start" />
-                {note.title.trim() !== "" && <span className="font-semibold">{note.title}</span>}
+                <span className="flex items-baseline gap-2 font-semibold">
+                  <NoteNumber id={note.id} />
+                  {note.title}
+                </span>
                 <p className="whitespace-pre-line">{note.text}</p>
               </div>
             ))}
