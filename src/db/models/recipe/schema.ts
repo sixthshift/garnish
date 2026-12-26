@@ -132,6 +132,8 @@ export const ingredient = sqliteTable(
     fixed: integer("fixed", { mode: "boolean" }).notNull().default(false),
     /** The upper bound of a range, "5–6 tbsp". NULL: no range. Above `quantity`. */
     quantityMax: real("quantity_max"),
+    /** The recipe's notes the line points at, by id. NULL: none. */
+    noteIds: text("note_ids", { mode: "json" }).$type<string[]>(),
   },
   (t) => [
     unique().on(t.partId, t.position),

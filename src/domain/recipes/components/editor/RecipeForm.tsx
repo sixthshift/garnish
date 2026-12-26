@@ -8,6 +8,7 @@ import { useLayout } from "../../../../lib/useLayout";
 import type { PendingLines, RecipeDraft } from "../../draft";
 import type { Tag, Unit } from "../../reference";
 import { SCROLL_COLUMN } from "../desktop/scrollColumn";
+import { RecipeNotesProvider } from "../recipe/NoteLinks";
 import { DiscardImportDialog } from "./DiscardImport";
 import { DraftNotice } from "./DraftNotice";
 import { usePictureUrl } from "./DraftPreview";
@@ -192,7 +193,9 @@ export function RecipeForm({
       aria-label={existing ? "Edit recipe" : "New recipe"}
     >
       <ImportCheckContext.Provider value={form.check}>
-        <PastedTextContext.Provider value={importCheck?.pastedText}>{body}</PastedTextContext.Provider>
+        <PastedTextContext.Provider value={importCheck?.pastedText}>
+          <RecipeNotesProvider recipe={draft}>{body}</RecipeNotesProvider>
+        </PastedTextContext.Provider>
       </ImportCheckContext.Provider>
 
       {blocker.status === "blocked" && isImport && (

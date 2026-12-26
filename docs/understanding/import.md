@@ -89,7 +89,7 @@ With a model, the notes are part of the recipe it reads, and it puts each thing 
 | How to store, reheat or make ahead | **Keeping** |
 | Anything else: which cut to buy, a variation | **Notes**, with a short title |
 
-So a note that is left is one worth turning to. The second reading has the author's notes beside the result and reports anything that got lost on the way.
+A note that is left is one worth turning to. If it is about one ingredient or one thing you do, that line points at it with a number, in place of the author's "(Note 1)" ([how the numbers work](recipe.md#pointing-at-a-note)). One about the whole dish has no number. The second reading has the author's notes beside the result and reports anything that got lost on the way.
 
 Review shows both: the author's side has the notes whole, and the finished recipe has what is left of them. **Save as written** keeps them whole, and so does a finished recipe whose notes you changed in the editor first. [Restore](restyle.md#getting-the-original-back) brings them back. With no model, they are saved whole, as one note.
 

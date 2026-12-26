@@ -188,12 +188,31 @@ describe("interpret", () => {
     const ai = model([answer({ notes: [left, { title: "Empty", text: " " }] })]);
     const { form } = await interpret({ ...SLAW, notes }, HOUSE, { ai });
     expect(ai.calls[0]!.prompt).toContain("THE AUTHOR'S NOTES:\n1. Savoy works too.\n2. Chill it below 40F.");
-    expect(form.notes).toEqual([{ title: "Which cabbage", text: "Pick a heavy one, about 910 g." }]);
+    expect(form.notes).toEqual([{ id: expect.any(String), title: "Which cabbage", text: "Pick a heavy one, about 910 g.", rows: [] }]);
     const [author, rewrite] = ai.calls[1]!.prompt.split("=== THE REWRITE ===");
     expect(author).toContain("NOTES\n- 1. Savoy works too.");
     expect(rewrite).toContain("NOTES\n- Which cabbage: Pick a heavy one, about 910 g (author's 2 lb).");
     // The figure in a note that went nowhere is one the reader is told to look for.
     expect(author).toMatch(/could not find these numbers.*40/);
+  });
+
+  test("an ingredient and an action point at the notes left by the number the answer gave each, and at none it did not leave", async () => {
+    const notes = [
+      { id: 7, title: "Which cabbage", text: "Pick a heavy one." },
+      { id: 3, title: "Serving", text: "It is good with fish." },
+    ];
+    const parts = [
+      interpretedPart("", [BUTTER, SALT], ["Melt", act("Melt the butter")]),
+      interpretedPart("Slaw", [{ ...CABBAGE, seeNotes: [7] }, MORE_SALT], ["Toss", act("Toss the cabbage", { seeNotes: [3, 7, 99] }), act("Serve")]),
+    ];
+    const { rows, form } = await interpret({ ...SLAW, notes: [{ title: "", text: "Notes." }] }, HOUSE, { ai: model([answer({ parts, notes })]) });
+    const [cabbage, serving] = form.notes!;
+    // By row: the cabbage is the recipe's last, whichever part it is answered in.
+    expect(rows[3]).toMatchObject({ definition: { row: { name: "cabbage" } } });
+    expect([cabbage!.rows, serving!.rows]).toEqual([[3], []]);
+    const [toss, serve] = form.parts[1]!.steps[0]!.actions!;
+    expect(toss!.noteIds).toEqual([serving!.id, cabbage!.id]);
+    expect(serve).not.toHaveProperty("noteIds");
   });
 
   test("a swap is on its ingredient, and the reader is shown it there in metric", async () => {

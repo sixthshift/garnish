@@ -61,13 +61,16 @@ function printAction(action: ActionWords): string {
   return sentence(line);
 }
 
-/** One line of a step: an action, or a warning or another note about the action before it. `note` is which kind of note. */
-export type StepLine = { kind: "action" | "warning"; text: string } | { kind: "note"; note: Exclude<ActionNote["kind"], "warning">; text: string };
+/** One line of a step: an action, with the recipe's notes it points at, or a warning or another note about the action before it. `note` is which kind of note. */
+export type StepLine =
+  | { kind: "action"; text: string; noteIds?: string[] }
+  | { kind: "warning"; text: string }
+  | { kind: "note"; note: Exclude<ActionNote["kind"], "warning">; text: string };
 
 /** The step's lines in order: each action, then its notes a line each, as they were written. Pure. */
 export function stepLines(actions: readonly ActionWords[]): StepLine[] {
   return actions.flatMap((action) => [
-    { kind: "action" as const, text: printAction(action) },
+    { kind: "action" as const, text: printAction(action), ...(action.noteIds?.length && { noteIds: action.noteIds }) },
     ...action.notes.map(({ kind, text }) =>
       kind === "warning"
         ? // A warning is emphasised throughout, so bold of its own would end it early.

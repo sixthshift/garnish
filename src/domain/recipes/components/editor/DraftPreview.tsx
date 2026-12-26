@@ -9,6 +9,7 @@ import { formatIngredient, inflectIngredient, yieldLine } from "../../ingredient
 import { alternativeText, type Ingredient, type Part, type Step } from "../../recipe";
 import { Keeping } from "../recipe/Keeping";
 import { MethodLead } from "../recipe/MethodLead";
+import { NoteMarks, NoteNumber } from "../recipe/NoteLinks";
 import { StatIcon } from "../recipe/StatIcon";
 import { StepWords } from "../recipe/StepWords";
 import { timeStats } from "../recipe/timeStats";
@@ -143,6 +144,7 @@ export function DraftPreview({ draft, image }: DraftPreviewProps) {
             <SectionTitle as="h3">Notes</SectionTitle>
             {recipe.notes.map((note) => (
               <div key={note.id} className="flex flex-col gap-1">
+                <NoteNumber id={note.id} className="self-start" />
                 {note.title.trim() !== "" && <p className="font-medium text-fg-strong">{note.title}</p>}
                 <p className="max-w-[65ch] whitespace-pre-line text-fg-normal">{note.text}</p>
               </div>
@@ -190,6 +192,7 @@ function PreviewIngredient({ ingredient }: { ingredient: Ingredient }) {
             fixed
           </Muted>
         )}
+        <NoteMarks noteIds={ingredient.noteIds} />
       </span>
       {note !== "" && (
         <Muted as="span" className="text-sm">

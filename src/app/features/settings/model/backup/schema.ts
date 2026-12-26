@@ -149,6 +149,8 @@ export const backupIngredientSchema = z
     fixed: z.boolean().default(false),
     // Absent from a backup made before alternatives existed.
     alternatives: z.array(backupAlternativeSchema).default([]),
+    // The recipe's notes it points at. Absent when it points at none, and from a backup made before links.
+    noteIds: z.array(id).optional(),
   })
   .refine((row) => row.quantityMax === null || (row.quantity !== null && row.quantityMax > row.quantity), {
     message: "a range's upper amount is above its lower one",

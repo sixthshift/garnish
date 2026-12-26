@@ -51,6 +51,8 @@ const ingredientFields = {
   fixed: z.boolean().default(false), // has an amount, does not scale (Cooklang `=`)
   /** What can be used instead of this line's definition, in order; its own definition is the default. */
   alternatives: z.array(alternativeSchema).default([]),
+  /** The recipe's notes this line points at, by id (`noteNumbers`). Absent is none; an id that is no note of the recipe is dropped on save. */
+  noteIds: z.array(id).optional(),
 };
 
 const stepFields = {

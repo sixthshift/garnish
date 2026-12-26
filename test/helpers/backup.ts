@@ -134,6 +134,7 @@ export function sampleBackup(): Backup {
                 note: "melted",
                 originalText: "200 g butter, melted",
                 fixed: false,
+                noteIds: [IDS.note],
                 alternatives: [
                   {
                     basisQuantity: null,

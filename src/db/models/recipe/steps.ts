@@ -1,5 +1,5 @@
 import { asc, eq } from "drizzle-orm";
-import { printedWords, type Step, storedWords } from "../../../domain/recipes/recipe";
+import { linksTo, printedWords, type Step, storedWords } from "../../../domain/recipes/recipe";
 import type { Executor } from "../../connection/client";
 import { part, step, stepIngredient } from "./schema";
 
@@ -7,12 +7,13 @@ import { part, step, stepIngredient } from "./schema";
  * Write one step, however it came: a saved document, a restyle's layout or a
  * restored backup. Here its words or its actions are kept, never both
  * (`storedWords`), and an action's use of a row that is not among the
- * recipe's `rows` is dropped, as a link to one is.
+ * recipe's `rows` is dropped, as a link to one is, and so is its link to a
+ * note that is not among its `notes`.
  */
 export function insertStep(
   tx: Executor,
   row: Omit<Step, "ingredientIds"> & { partId: string; position: number },
-  rows: Pick<ReadonlySet<string>, "has">
+  { rows, notes }: { rows: Pick<ReadonlySet<string>, "has">; notes: Pick<ReadonlySet<string>, "has"> }
 ): void {
   const { text, summary, actions } = storedWords(row);
   tx.insert(step)
@@ -24,7 +25,12 @@ export function insertStep(
       text,
       summary,
       image: row.image,
-      actions: actions?.map((action) => ({ ...action, uses: action.uses.filter((use) => rows.has(use.ingredientId)) })) ?? null,
+      actions:
+        actions?.map(({ noteIds, ...action }) => ({
+          ...action,
+          uses: action.uses.filter((use) => rows.has(use.ingredientId)),
+          ...linksTo(noteIds, (id) => notes.has(id)),
+        })) ?? null,
     })
     .run();
 }

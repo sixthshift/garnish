@@ -17,7 +17,7 @@ recipe_tag          recipe_id, tag_id
 recipe_facet        recipe_id, layer, value
 part                id, recipe_id, position, name
 ingredient          id, part_id, position, quantity?, unit_id?, definition_id?,
-                    note, original_text, fixed, quantity_max?
+                    note, original_text, fixed, quantity_max?, note_ids? (JSON)
 step                id, part_id, position, title, text, summary, image?, actions? (JSON)
 step_ingredient     step_id, ingredient_id, position
 alternative         id, ingredient_id, position, basis_quantity?, basis_unit_id?, note, plan_picks
@@ -95,6 +95,7 @@ The document the API reads and writes (`src/domain/recipes/recipe/recipe.ts`: `r
 - Steps link ingredients many to many, **across the whole recipe**. A link naming a row outside the recipe, or a repeat, is dropped on save rather than failing it, so the repository writes every part's rows before any step. The matcher (`suggestLinks`) tries the step's own part first, so an ingredient listed in two parts goes to the step's own row. A link carries the whole row: splitting one amount across steps takes two rows.
 - `quantity` null means no amount ("salt, to taste"). `fixed` true means the amount doesn't scale (one egg for the egg wash), written with Cooklang's leading `=`. `quantity_max` is a range's upper bound, above `quantity` (a `CHECK` refuses one that doesn't rise); null is a single amount. It scales with `quantity`, and the shopping list and a sub-recipe's servings take it.
 - `step.actions` is the step in the house style, NULL for one in words. A step with actions stores `''` in `text` and `summary`. An action's `uses` names ingredient rows by id inside the JSON, so the database doesn't enforce it: a use of a row the recipe lacks is dropped on save.
+- `ingredient.note_ids`, and `noteIds` on an action, are the ids of the recipe's notes the line points at; NULL or absent is none. The database doesn't enforce them either: every write of a recipe or its notes keeps only the ids of notes it has. A note's number is never stored (`noteNumbers`).
 - `recipe.equipment` and `recipe.keeping` are JSON lists of strings, `[]` by default. `source_parts` and `source_lists` keep the recipe's parts, and those two lists, as they stood before its first restyle, and the author's notes where an import shared them out. Both are NULL until then and after a restore of the original ([The save and the restore](recipes.md#the-save-and-the-restore)).
 - `definition_id` and `unit_id` are nullable, so a line that is only text still saves. `original_text` is always kept.
 - `servings` and `yield_quantity` are numbers and scale. `yield_text` is for display. `yield_unit_id` lets a parent recipe ask for "150 ml of this".

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { type ActionWords, printStep, stepActionSchema, stepLines, tidy, withMeasures } from "../../domain/recipes/form";
 import { formatIngredient } from "../../domain/recipes/ingredient";
-import type { ParsedRecipeInput } from "../../domain/recipes/recipe";
-import { type FormFinding, isSerious, type RestyledLists, type RestyledPart, rowsInPlace } from "../../domain/recipes/style";
+import { linksTo, type ParsedRecipeInput } from "../../domain/recipes/recipe";
+import { type FormFinding, isSerious, noteLine, type RestyledLists, type RestyledPart, rowsInPlace } from "../../domain/recipes/style";
 import { readJsonAnswer } from "../../lib/ai";
 import { AiError } from "./client";
 
@@ -38,6 +38,7 @@ export function formJsonSchema<const I extends object, const R extends Record<st
                 repeat: text,
                 wait: { type: "string", enum: ["none", "active", "hands-off"] },
                 uses: listOf(strict({ ...ref, portion: text })),
+                seeNotes: listOf({ type: "integer" }),
                 notes: listOf(
                   strict({
                     kind: { type: "string", enum: ["warning", "reason", "expect", "recovery", "tip", "substitution", "alternative", "storage"] },
@@ -65,9 +66,10 @@ export const RESTYLE_JSON_SCHEMA = formJsonSchema(strict({ line: { type: "intege
 
 const storedNotes = stepActionSchema.shape.notes.unwrap();
 
-/** One action as the model answers it: the stored action, its ingredients by line number. A note left empty says nothing and is dropped. */
-export const AnsweredActionSchema = stepActionSchema.extend({
+/** One action as the model answers it: the stored action, its ingredients by line number and the notes it points at by theirs. A note left empty says nothing and is dropped. */
+export const AnsweredActionSchema = stepActionSchema.omit({ noteIds: true }).extend({
   uses: z.array(z.object({ line: z.number().int(), portion: z.string().default("") })).default([]),
+  seeNotes: z.array(z.number().int()).optional(),
   notes: z.preprocess(
     (notes) => (Array.isArray(notes) ? notes.filter((note) => typeof note?.text !== "string" || note.text.trim() !== "") : notes),
     storedNotes.default([])
@@ -133,9 +135,22 @@ export function definitionMarker(name: string): string {
  * line, which leaves out the note it is stored with, so the note is put after
  * it: the answer writes every note afresh, and one it was never shown is one it
  * would blank. A row with a definition carries `(ingredient: …)` after
- * it: the name an action calls the ingredient by. Pure.
+ * it: the name an action calls the ingredient by. An action that points at one
+ * of the recipe's `notes` says which after it. Pure.
  */
-export function promptParts(parts: readonly StylablePart[]): PromptPart[] {
+export function promptParts(parts: readonly StylablePart[], notes: readonly { id?: string }[] = []): PromptPart[] {
+  const numbers = new Map(notes.map((note, i) => [note.id, i + 1]));
+  /** "Add the corn. (see note 2)", for an action that points at notes. */
+  const marked = (step: StylablePart["steps"][number]) =>
+    step.actions?.some((action) => action.noteIds?.length)
+      ? step.actions
+          .map((action) => {
+            const see = (action.noteIds ?? []).flatMap((id) => numbers.get(id) ?? []);
+            const [first = "", ...rest] = printStep([action]).text.split("\n");
+            return [see.length === 0 ? first : `${first} (see note ${see.join(", ")})`, ...rest].join("\n");
+          })
+          .join("\n")
+      : step.text;
   return parts.map((part) => ({
     name: part.name,
     ingredients: part.ingredients.map((row) => {
@@ -145,7 +160,7 @@ export function promptParts(parts: readonly StylablePart[]): PromptPart[] {
       const line = read.toLowerCase().includes(note.toLowerCase()) ? read : `${read}, ${note}`;
       return row.definition ? `${line} ${definitionMarker(row.definition.name)}` : line;
     }),
-    steps: part.steps.map((step) => ({ title: step.title, text: step.text, summary: step.summary })),
+    steps: part.steps.map((step) => ({ title: step.title, text: marked(step), summary: step.summary })),
   }));
 }
 
@@ -165,10 +180,11 @@ export function partsWithSteps<P extends { steps: readonly unknown[] }>(parts: r
  * answer: `malformed`, and nothing is changed. An action's `uses` are turned
  * into rows the same way, but one the recipe does not have is left for the
  * check to report, since no line depends on it. A note is tidied as the
- * printer tidies a step ("¼-inch/6mm" is "6 mm"). Each step also carries the
+ * printer tidies a step ("¼-inch/6mm" is "6 mm"). `recipeNotes` are what an action's
+ * `seeNotes` counts, from 1, and it points at them by id. Each step also carries the
  * words its actions print, which is what the second reading and the screens read. Pure.
  */
-export function placeLines(original: readonly StylablePart[], answered: readonly AnsweredPart[]): RestyledPart[] {
+export function placeLines(original: readonly StylablePart[], answered: readonly AnsweredPart[], recipeNotes: readonly { id?: string }[] = []): RestyledPart[] {
   const inPlace = rowsInPlace(original);
   const count = inPlace.flat().length;
   const seen = new Set<number>();
@@ -187,7 +203,14 @@ export function placeLines(original: readonly StylablePart[], answered: readonly
     const steps = part.steps.map(({ title, actions }) => ({
       title,
       ...printStep(actions),
-      actions: actions.map(({ uses, ...action }) => ({ ...action, uses: uses.map(({ line, portion }) => ({ row: line - 1, portion })) })),
+      actions: actions.map(({ uses, seeNotes = [], ...action }) => ({
+        ...action,
+        uses: uses.map(({ line, portion }) => ({ row: line - 1, portion })),
+        ...linksTo(
+          seeNotes.map((n) => recipeNotes[n - 1]?.id ?? ""),
+          Boolean
+        ),
+      })),
     }));
     return { name: part.name, rows, notes, steps };
   });
@@ -228,6 +251,7 @@ const exampleAction = (filled: Partial<z.infer<typeof AnsweredActionSchema>> & {
   repeat: filled.repeat ?? "",
   wait: filled.wait ?? "none",
   uses: filled.uses ?? [],
+  seeNotes: filled.seeNotes ?? [],
   notes: filled.notes ?? [],
 });
 
@@ -314,9 +338,9 @@ export const PURPOSE = [
  * model that knows its clause will be joined to a heat and a time leaves them
  * out of the clause. A rule is said once. `uses` is how an action names an
  * ingredient, `naming` what the steps call it, and `where` opens the sentence
- * that says which words braces are for.
+ * that says which words braces are for. `see` is which notes an action points at.
  */
-export const formRules = ({ uses, naming, where = "Put" }: { uses: string; naming: string; where?: string }) =>
+export const formRules = ({ uses, see, naming, where = "Put" }: { uses: string; see: string; naming: string; where?: string }) =>
   [
     "STEPS",
     'A step is one stage of the cooking, up to the point where the cook has to wait, and its title says what it achieves. If anything needs cutting, soaking or softening first, the first step is "Prepare the ingredients".',
@@ -332,6 +356,7 @@ export const formRules = ({ uses, naming, where = "Put" }: { uses: string; namin
     '- repeat: how it is done in rounds: "in 2 batches".',
     '- wait: "active" when the cook waits and watches, "hands-off" when they can walk away, else "none". A long hands-off wait is an action of its own, since Garnish warns the cook to start ahead.',
     `- uses: ${uses}, with the portion if not all of it.`,
+    `- seeNotes: ${see}. Usually none.`,
     "- notes: what the author says about the action that is not something to do, in whole sentences: a reason, what to expect, a recovery, a tip, a substitution, an alternative, storage, or a warning. An option stays an option.",
     "",
     "MEASURES",
@@ -365,6 +390,7 @@ export const FORM_INSTRUCTIONS = [
   "",
   formRules({
     uses: "the numbers of the ingredient lines it uses",
+    see: "the numbers of the recipe's notes that its words are marked with, as (see note 2)",
     naming: "In the steps, call each ingredient by the name marked `(ingredient: …)` after its line, whatever the author calls it.",
   }),
   "",
@@ -396,7 +422,7 @@ export function inMetric(answer: RestyleAnswer, after?: (given: string) => strin
     ...words,
     equipment: words.equipment.map(tidy),
     keeping: words.keeping.map(tidy),
-    ...(words.notes && { notes: words.notes.map(({ title, text }) => ({ title, text: tidy(text) })) }),
+    ...(words.notes && { notes: words.notes.map((note) => ({ ...note, text: tidy(note.text) })) }),
   };
 }
 
@@ -428,7 +454,7 @@ export function restylePrompt(recipe: PromptRecipe): string {
 }
 
 /** The recipe as the prompts show it: part by part, its ingredient lines numbered through the recipe, its steps numbered within the part, then the equipment and keeping it already has. Pure. */
-export function recipeLines({ parts, equipment = [], keeping = [] }: PromptRecipe): string[] {
+export function recipeLines({ parts, equipment = [], keeping = [], notes = [] }: PromptRecipe): string[] {
   const lines: string[] = [];
   let line = 0;
   for (const part of parts) {
@@ -439,6 +465,7 @@ export function recipeLines({ parts, equipment = [], keeping = [] }: PromptRecip
     if (part.steps.length === 0) lines.push("(none)");
     else for (const [index, step] of part.steps.entries()) lines.push(`${index + 1}. ${promptStep(step)}`);
   }
+  if (notes.length > 0) lines.push("", "THE RECIPE'S NOTES (they stay as they are):", ...notes.map((note, i) => `${i + 1}. ${noteLine(note)}`));
   if (equipment.length > 0) lines.push("", "EQUIPMENT (already noted, every line stays):", ...equipment.map((item) => `- ${item}`));
   if (keeping.length > 0) lines.push("", "KEEPING (already noted, every line stays):", ...keeping.map((item) => `- ${item}`));
   return lines;

@@ -49,6 +49,8 @@ export const stepActionSchema = z.object({
   /** The ingredient rows it uses; `portion` is the part of the row ("1 tbsp"), '' for all of it. */
   uses: z.array(z.object({ ingredientId: z.uuid(), portion: text })).default([]),
   notes: z.array(actionNoteSchema).default([]),
+  /** The recipe's notes worth turning to at this action, by id (`noteNumbers`). Absent is none. */
+  noteIds: z.array(z.uuid()).optional(),
 });
 /** One action of a step. A step's form is `StepAction[]`. */
 export type StepAction = z.infer<typeof stepActionSchema>;

@@ -14,6 +14,7 @@ import {
   DIETS,
   type Facets,
   type Ingredient,
+  linksTo,
   MAIN_INGREDIENTS,
   MEAL_TIMES,
   METHODS,
@@ -53,6 +54,10 @@ const ingredientInput = z.union([
       .describe(
         'The household ingredient this line is, by a name list_ingredients gives, when the line alone would be read as another ingredient or as a new one: "white peppercorns" for "½ tbsp white peppercorns". Leave it out to let garnish read the line.'
       ),
+    noteIds: z
+      .array(z.uuid())
+      .optional()
+      .describe("The recipe's notes this line points the cook to, by their ids from get_recipe; [] for none. Leave it out to keep those it has"),
   }),
 ]);
 
@@ -147,9 +152,9 @@ export type McpRecipe = {
   parts: {
     id: string;
     name: string;
-    /** `options`: the definitions the line can be made with instead, by name, when it has any the plan picks between; add_to_shopping_list's `choose` takes them. */
-    ingredients: { id: string; text: string; ingredient: string | null; options?: string[] }[];
-    steps: { id: string; title: string; text: string; summary: string; uses: string[]; hasPhoto: boolean }[];
+    /** `noteIds`, here and on a step: the recipe's notes it points the cook to. `options`: the definitions the line can be made with instead, by name, when it has any the plan picks between; add_to_shopping_list's `choose` takes them. */
+    ingredients: { id: string; text: string; ingredient: string | null; options?: string[]; noteIds?: string[] }[];
+    steps: { id: string; title: string; text: string; summary: string; uses: string[]; noteIds?: string[]; hasPhoto: boolean }[];
   }[];
   notes: { id: string; title: string; text: string }[];
 };
@@ -188,6 +193,7 @@ export function recipeForMcp(doc: Recipe): McpRecipe {
           text: formatIngredient(ingredient),
           ingredient: ingredient.definition?.name ?? null,
           ...(options.length > 0 && { options }),
+          ...(ingredient.noteIds && { noteIds: ingredient.noteIds }),
         };
       }),
       steps: part.steps.map((step) => ({
@@ -196,6 +202,10 @@ export function recipeForMcp(doc: Recipe): McpRecipe {
         text: step.text,
         summary: step.summary,
         uses: step.ingredientIds,
+        ...linksTo(
+          step.actions?.flatMap((action) => action.noteIds ?? []),
+          Boolean
+        ),
         hasPhoto: step.image !== null,
       })),
     })),
@@ -304,7 +314,9 @@ export function documentFromMcp(
     const line = lineOf(entry);
     const named = typeof entry === "string" || entry.ingredient === undefined ? null : namedDefinition(entry.ingredient);
     const keep = (typeof entry === "string" || !entry.id ? undefined : currentIngredients.get(entry.id)) ?? match;
-    if (keep && formatIngredient(keep) === line && (named === null || keep.definition?.id === named.id)) return keep;
+    const noteIds = (typeof entry === "string" ? undefined : entry.noteIds) ?? keep?.noteIds;
+    if (keep && formatIngredient(keep) === line && (named === null || keep.definition?.id === named.id))
+      return noteIds === keep.noteIds ? keep : { ...keep, noteIds };
 
     const parsed = named === null ? parseIngredient(line, vocabulary) : readAs(line, named);
     const id = keep?.id ?? crypto.randomUUID();
@@ -319,6 +331,7 @@ export function documentFromMcp(
       originalText: line,
       fixed: parsed.fixed,
       alternatives: keep?.alternatives ?? [],
+      noteIds,
     };
     if (parsed.definition) return { ...base, definition: definitionReference(parsed.definition) };
 
@@ -442,10 +455,21 @@ export function documentFromMcp(
     equipment: current?.equipment ?? [],
     keeping: current?.keeping ?? [],
     tags: input.tags !== undefined ? tagsFromNames(input.tags, vocabulary.tags) : (current?.tags ?? []),
-    notes: input.notes !== undefined ? input.notes.map((note) => ({ id: note.id, title: note.title, text: note.text })) : (current?.notes ?? []),
+    notes: input.notes !== undefined ? notesFrom(input.notes, current?.notes ?? []) : (current?.notes ?? []),
     parts: input.parts !== undefined ? partsFrom(input.parts) : (current?.parts ?? []),
   };
   return { doc, report };
+}
+
+/** The notes a write leaves. One sent without its id is known by its title or its words, so that what points at it still does. Pure. */
+function notesFrom(sent: readonly z.output<typeof noteInput>[], current: Recipe["notes"]): NonNullable<RecipeInput["notes"]> {
+  const free = new Map(current.map((note) => [note.id, note]));
+  for (const { id } of sent) if (id !== undefined) free.delete(id);
+  return sent.map(({ id, title, text }) => {
+    const same = id === undefined ? [...free.values()].find((note) => note.text === text || (title.trim() !== "" && note.title === title)) : undefined;
+    if (same) free.delete(same.id);
+    return { id: id ?? same?.id, title, text };
+  });
 }
 
 /** The facets a write leaves: each layer sent replaces that layer of `current`, each left out keeps it. Pure. */

@@ -1,5 +1,6 @@
 // One ingredient list across a recipe's parts, merged by definition and unit; a fixed or null-quantity line never merges.
 
+import { linksTo } from "./noteLinks";
 import type { Ingredient, Part } from "./recipe";
 
 /** Merge identity: same definition (or, lacking one, the same raw text) and the same unit. */
@@ -13,6 +14,7 @@ function mergeKey(ingredient: Ingredient): string {
  * One flat ingredient list for the whole recipe: every part's ingredients, in
  * order, merged by definition and unit with quantities summed. A range sums at
  * both ends, a single amount counting as its own upper bound: 1–2 and 1 is 2–3.
+ * A merged line points at the notes of every line in it.
  * `fixed` and null-quantity lines never merge, even with a matching definition and
  * unit, and appear once per occurrence. Pure; the input is not mutated.
  */
@@ -42,6 +44,7 @@ export function mergeIngredients(recipe: { parts: ReadonlyArray<Pick<Part, "ingr
         existing.quantityMax = (existing.quantityMax ?? before) + (ingredient.quantityMax ?? quantity);
       }
       existing.quantity = before + quantity;
+      Object.assign(existing, linksTo([...(existing.noteIds ?? []), ...(ingredient.noteIds ?? [])], Boolean));
       if (existing.note.trim() !== note.trim()) existing.note = "";
     }
   }

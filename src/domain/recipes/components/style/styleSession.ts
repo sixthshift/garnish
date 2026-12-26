@@ -263,6 +263,6 @@ export function forSaving({ parts, equipment, keeping, notes }: RestyledRecipe) 
     })),
     equipment: [...equipment],
     keeping: [...keeping],
-    ...(notes && { notes: notes.map(({ title, text }) => ({ title, text })) }),
+    ...(notes && { notes: notes.map(({ rows, ...note }) => ({ ...note, ...(rows && { rows: [...rows] }) })) }),
   };
 }

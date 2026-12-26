@@ -95,7 +95,7 @@ describe("duplicateInput", () => {
   });
 
   test("gives every child a new id, or none, so the insert cannot collide", () => {
-    expect(copy.notes?.every((note) => note.id === undefined)).toBe(true);
+    expect(copy.notes!.map((note) => note.id)).toEqual([expect.not.stringMatching(tart.notes[0]!.id)]);
     expect(copy.parts.every((component) => component.id === undefined)).toBe(true);
     const old = new Set(tart.parts.flatMap((part) => [...part.ingredients.map((row) => row.id), ...part.steps.map((step) => step.id)]));
     const fresh = copy.parts.flatMap((part) => [...(part.ingredients ?? []).map((row) => row.id), ...(part.steps ?? []).map((step) => step.id)]);
@@ -132,6 +132,21 @@ describe("duplicateInput", () => {
     expect(made).toMatchObject({ equipment: ["a tart tin"], keeping: ["Three days in the fridge"] });
   });
 
+  test("points the copy's lines and actions at the copy's own notes", () => {
+    const [pastry] = tart.parts;
+    const noteIds = [tart.notes[0]!.id];
+    const made = duplicateInput({
+      ...tart,
+      parts: [
+        { ...pastry!, ingredients: [{ ...pastry!.ingredients[0]!, noteIds }], steps: [{ ...pastry!.steps[0]!, actions: [action({ say: "Chill", noteIds })] }] },
+      ],
+    });
+    const own = [made.notes![0]!.id];
+    expect(own).not.toEqual(noteIds);
+    expect(made.parts[0]!.ingredients![0]!.noteIds).toEqual(own);
+    expect(made.parts[0]!.steps![0]!.actions![0]!.noteIds).toEqual(own);
+  });
+
   test("resets what records what happened to the original", () => {
     expect(copy.lastMade).toBeNull();
     expect(copy.favourite).toBe(false);
@@ -149,7 +164,7 @@ describe("duplicateInput", () => {
       sourceUrl: "https://example.test/tart",
     });
     expect(copy.tags).toEqual(tart.tags);
-    expect(copy.notes).toEqual([{ title: "Tip", text: "Chill the pastry." }]);
+    expect(copy.notes).toEqual([{ id: expect.any(String), title: "Tip", text: "Chill the pastry." }]);
     expect(copy.parts[0]?.name).toBe("Pastry");
     expect(copy.parts[0]?.ingredients?.[0]).toMatchObject({ quantity: 200, note: "sifted", originalText: "200 g flour", fixed: true });
     expect(copy.parts[0]?.steps?.map((step) => step.text)).toEqual(["Rub in the butter."]);

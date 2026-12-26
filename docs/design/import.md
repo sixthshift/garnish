@@ -72,6 +72,8 @@ They could have been kept as the author grouped them. The household chose to hav
 
 What is left of the notes belongs to the finished method, not to the recipe as it was read. A method that is refused, skipped or restored therefore has the author's notes whole again, with no rule of its own.
 
+The author's own numbers go. They count notes that have since been shared out, so "(Note 3)" would point at the wrong one. A line keeps the id of the note it points at, and the number is counted when the recipe is drawn. A stored number would have to be corrected in every line each time a note moved.
+
 Finding the notes on a page is by plugin and not by a heading that says "Notes", for the reason [the ingredient groups](#separate-the-words-from-the-layout) are: one plugin's markup is the same on many sites. Each one was checked against real pages before it was added.
 
 ## Restyling is a different promise

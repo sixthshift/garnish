@@ -10,6 +10,7 @@ import { formatIngredient, inflectIngredient } from "../../ingredient";
 import { alternativeText, type Ingredient, subRecipeHint, subRecipeScale } from "../../recipe";
 import { useCooking } from "../cooking/CookingContext";
 import { TonightMark } from "../cooking/TonightMark";
+import { NoteButtons } from "./NoteLinks";
 import { LIT, useIngredientLink } from "./StepLinks";
 import { useQuickEditIngredient } from "./useQuickEdit";
 
@@ -133,6 +134,8 @@ export function IngredientRow({ recipeId, ingredient, scaled = false, partId }: 
           {alternativeLines}
         </button>
       )}
+      {/* Beside the row's button, not in it. Its touch square overhangs the row, as the pencil's does. */}
+      <NoteButtons noteIds={ingredient.noteIds} className="mt-0.5 shrink-0 pointer-coarse:-my-2.5" />
       {quickEdit}
     </li>
   );

@@ -23,6 +23,7 @@ function rowOf(row: DraftIngredient, id: string): Ingredient {
     originalText: row.originalText ?? "",
     fixed: row.fixed ?? false,
     alternatives: (row.alternatives ?? []) as Alternative[],
+    ...(row.noteIds?.length && { noteIds: row.noteIds }),
   };
 }
 

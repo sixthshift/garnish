@@ -1422,3 +1422,52 @@ test("deleting a recipe takes its facets", () => {
   repo.remove(created.id);
   expect(db.query("SELECT count(*) AS n FROM recipe_facet").get()).toEqual({ n: 0 });
 });
+
+// --- What points at a note (M69.2) --------------------------------------------
+
+/** Butter Pasta in the form, its butter and its boiling pointing at its one note, and at one it does not have. */
+function notedDoc(): RecipeInput {
+  const doc = formDoc();
+  const noteIds = [NOWHERE, ids.note, ids.note];
+  doc.parts[1]!.ingredients![0]!.noteIds = noteIds;
+  doc.parts[0]!.steps![0]!.actions = [{ ...boil[0]!, noteIds }, boil[1]!];
+  return doc;
+}
+const pointers = (recipe: ReturnType<typeof repo.getById>) => ({
+  rows: recipe!.parts.flatMap((part) => part.ingredients.map((row) => row.noteIds ?? [])),
+  actions: recipe!.parts.flatMap((part) => part.steps.flatMap((step) => (step.actions ?? []).map((each) => each.noteIds ?? []))),
+});
+
+test("a line and an action keep their links to the recipe's notes, once each, and lose one with its note", () => {
+  const created = repo.create(recipeInputSchema.parse(notedDoc()));
+  expect(pointers(created)).toEqual({ rows: [[], [], [ids.note]], actions: [[ids.note], [], []] });
+  expect(recipeSchema.parse(created)).toEqual(created);
+  expect(repo.ref(created.id).replace(recipeInputSchema.parse(created))!.parts).toEqual(created.parts);
+
+  const without = repo.ref(created.id).replace(recipeInputSchema.parse({ ...created, notes: [] }));
+  expect(pointers(without)).toEqual({ rows: [[], [], []], actions: [[], [], []] });
+});
+
+test("an import's form points its rows and actions at the notes it left; Restore brings the author's notes and no link to those", () => {
+  const created = repo.create(recipeInputSchema.parse(fullDoc));
+  const left = { id: "abababab-abab-4bab-8bab-abababababab", title: "The butter", text: "Cold is best.", rows: [2, 40] };
+  const steps = [{ title: "", text: "", summary: "", actions: [{ ...melt[0]!, uses: [], noteIds: [left.id, ids.note] }] }];
+  const parts = [{ name: "", rows: [0, 1, 2], notes: ["", "", ""], steps }];
+  const styled = repo.ref(created.id).restyle(parts, { equipment: [], keeping: [], notes: [left] });
+  expect(styled!.notes).toEqual([{ id: left.id, title: left.title, text: left.text }]);
+  // The author's own note is no longer the recipe's, so the action's link to it is not kept.
+  expect(pointers(styled)).toEqual({ rows: [[], [], [left.id]], actions: [[left.id]] });
+
+  const restored = repo.ref(created.id).restore();
+  expect(restored!.notes).toEqual(fullDoc.notes);
+  expect(pointers(restored)).toEqual({ rows: [[], [], []], actions: [] });
+});
+
+test("an ordinary restyle leaves the notes, and the lines pointing at them", () => {
+  const created = repo.create(recipeInputSchema.parse(notedDoc()));
+  const steps = [{ title: "", text: "", summary: "", actions: [{ ...melt[0]!, uses: [], noteIds: [ids.note] }] }];
+  const styled = repo.ref(created.id).restyle([{ name: "", rows: [0, 1, 2], notes: ["", "", ""], steps }], { equipment: [], keeping: [] });
+  expect(pointers(styled)).toEqual({ rows: [[], [], [ids.note]], actions: [[ids.note]] });
+  // Restore puts back the author's own form, which pointed at it too.
+  expect(pointers(repo.ref(created.id).restore())).toEqual({ rows: [[], [], [ids.note]], actions: [[ids.note], [], []] });
+});

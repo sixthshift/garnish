@@ -6,6 +6,7 @@ import { TextInput } from "@sixthshift/design-system/text-input";
 import { Textarea } from "@sixthshift/design-system/textarea";
 import { ReorderList } from "../../../../components/ui/ReorderList";
 import { addNote, type FieldErrors, type RecipeDraft, removeNote, updateNote } from "../../draft";
+import { NoteNumber } from "../recipe/NoteLinks";
 import { EditorSectionHeader } from "./EditorSectionHeader";
 
 // --- Pure helpers -----------------------------------------------------------
@@ -56,6 +57,7 @@ export function NotesEditor({ draft, onChange, errors = {}, disabled }: NotesEdi
               const textError = errors[`notes.${ni}.text`];
               return (
                 <div className="flex flex-col gap-2 border-border-subtle @2xl:border-l-2 @2xl:pl-3" data-note={ni}>
+                  <NoteNumber id={note.id} className="self-start" />
                   <TextInput
                     name={`notes.${ni}.title`}
                     aria-label={`${label} title`}

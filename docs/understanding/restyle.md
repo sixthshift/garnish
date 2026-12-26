@@ -112,7 +112,7 @@ The lamb had four steps and still has four, so each photo stays at its number. T
 
 Once a recipe is restyled, its Style page offers **Restore original steps**. Restoring asks no model, so it's offered with or without one. Without a model, the recipe's ⋯ menu shows **Restore original steps** in place of **Restyle steps**. Restore puts back the author's part names, lines, notes, steps, equipment and keeping from the kept copy, by the same rule for keeping a step's photo, then clears the copy and the "Restyled" mark. Anything you changed in the steps since the restyle goes with it. A line deleted since the restyle stays deleted, and a line added since stays in the recipe.
 
-If an import [shared out the author's notes](import.md#the-authors-notes) among the recipe, Restore brings them back whole, ahead of any note you have added since. Any other recipe's notes are never touched by a restyle or a restore.
+If an import [shared out the author's notes](import.md#the-authors-notes) among the recipe, Restore brings them back whole, ahead of any note you have added since. Any other recipe's notes are never touched by a restyle or a restore. What an ingredient points at stays too, and a restyle asks the model to point its new lines at the notes the old ones did.
 
 After a backup is restored, a restyled recipe has nothing to restore. The backup carried its steps in the house style and not the kept original ([reference › Backup](../reference/backup.md#what-a-backup-leaves-out)).
 

@@ -9,10 +9,11 @@ import { PencilIcon } from "../../../../components/ui/icons";
 import { Markdown } from "../../../../components/ui/Markdown";
 import { useLayout } from "../../../../lib/useLayout";
 import { formProblem, printable } from "../../draft";
-import type { NoteWords, RestyledPart, RestyledRecipe, RestyledStep } from "../../style";
+import type { LeftNote, RestyledPart, RestyledRecipe, RestyledStep } from "../../style";
 import { StepFormEditor } from "../form/StepFormEditor";
 import { Keeping } from "../recipe/Keeping";
 import { MethodLead } from "../recipe/MethodLead";
+import { NoteMarks, NoteNumber, RecipeNotesProvider } from "../recipe/NoteLinks";
 import { StepWords } from "../recipe/StepWords";
 import { type Choice, findingMessage, type PlacedFinding, partHeading, stepKey } from "./styleSession";
 
@@ -59,7 +60,7 @@ function Findings({ found }: { found: readonly PlacedFinding[] }) {
 }
 
 /** An ingredient line of the rewrite, pressed to change it. */
-function EditableLine({ line, note, onEdit }: { line: string; note: string; onEdit: () => void }) {
+function EditableLine({ line, note, noteIds, onEdit }: { line: string; note: string; noteIds: readonly string[]; onEdit: () => void }) {
   return (
     <button
       type="button"
@@ -70,6 +71,7 @@ function EditableLine({ line, note, onEdit }: { line: string; note: string; onEd
       <span className="min-w-0 flex-1">
         {line}
         {note !== "" && <span className="text-fg-subtle">, {note}</span>}
+        <NoteMarks noteIds={noteIds} />
       </span>
       <span className="shrink-0 text-fg-subtle" aria-hidden="true">
         <PencilIcon size={14} />
@@ -128,7 +130,7 @@ export type RecipeVersionProps = {
   /** What each line can be made with instead, by the same number. */
   swaps?: readonly (readonly string[])[];
   /** The notes under it. */
-  notes?: readonly NoteWords[];
+  notes?: readonly LeftNote[];
   /** Whether its steps can be edited: the rewrite, while it is the one being saved. */
   editable?: boolean;
   editing?: string | null;
@@ -159,84 +161,94 @@ export function RecipeVersion({
   onDraft,
 }: RecipeVersionProps) {
   let n = 0;
+  /** The notes the row in each place points at, which the notes themselves say. */
+  const seen = (row: number) => notes.flatMap(({ id, rows }) => (id !== undefined && rows?.includes(row) ? [id] : []));
+  const linked = {
+    notes,
+    parts: recipe.parts.map((part) => ({ ingredients: part.rows.map((row) => ({ noteIds: seen(row) })), steps: part.steps })),
+  };
   const onRow = (row: number) => findings.filter(({ at }) => at !== null && "row" in at && at.row === row);
   const onStep = (key: string) => findings.filter(({ at }) => at !== null && "step" in at && at.step === key);
   return (
-    <div className="flex flex-col gap-5">
-      <MethodLead recipe={recipe} />
-      {recipe.parts.map((part, p) => {
-        // A part with nothing in it, the main body once every line sits under a heading, is not shown.
-        if (part.rows.length === 0 && part.steps.length === 0) return null;
-        const heading = partHeading(part.name);
-        return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the parts, in order; the list is only ever replaced.
-          <section key={p} className="flex flex-col gap-2" aria-label={heading}>
-            <SectionTitle as="h3">{heading}</SectionTitle>
-            {part.rows.length > 0 && (
-              <ul className="flex flex-col gap-1.5 rounded-lg bg-bg-subtle px-3 py-2.5" aria-label={`${heading} ingredients`}>
-                {part.rows.map((row, i) => {
-                  const note = (part.notes[i] ?? "").trim();
-                  return (
-                    <li key={row} className="flex flex-col gap-1.5 text-sm leading-snug">
-                      {editable && onEditLine ? (
-                        <EditableLine line={lines[row] ?? ""} note={note} onEdit={() => onEditLine(row, note)} />
-                      ) : (
-                        <span>
-                          {lines[row] ?? ""}
-                          {note !== "" && <span className="text-fg-subtle">, {note}</span>}
-                        </span>
-                      )}
-                      {(swaps[row] ?? []).length > 0 && (
-                        <span className="flex flex-col text-fg-subtle">
-                          {swaps[row]!.map((swap) => (
-                            <span key={swap}>{swap}</span>
-                          ))}
-                        </span>
-                      )}
-                      <Findings found={onRow(row)} />
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {part.steps.length > 0 && (
-              <ol className="flex flex-col divide-y divide-border-subtle" aria-label={`${heading} steps`}>
-                {part.steps.map((step, s) => {
-                  n += 1;
-                  const key = stepKey(p, s);
-                  return (
-                    <Step
-                      key={key}
-                      n={n}
-                      step={step}
-                      editable={editable}
-                      editing={editable && editing === key}
-                      findings={onStep(key)}
-                      onEdit={() => onEdit?.(key)}
-                      onDraft={(edit) => onDraft?.(key, edit)}
-                      onDone={() => onEdit?.(null)}
-                    />
-                  );
-                })}
-              </ol>
-            )}
+    <RecipeNotesProvider recipe={linked}>
+      <div className="flex flex-col gap-5">
+        <MethodLead recipe={recipe} />
+        {recipe.parts.map((part, p) => {
+          // A part with nothing in it, the main body once every line sits under a heading, is not shown.
+          if (part.rows.length === 0 && part.steps.length === 0) return null;
+          const heading = partHeading(part.name);
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the parts, in order; the list is only ever replaced.
+            <section key={p} className="flex flex-col gap-2" aria-label={heading}>
+              <SectionTitle as="h3">{heading}</SectionTitle>
+              {part.rows.length > 0 && (
+                <ul className="flex flex-col gap-1.5 rounded-lg bg-bg-subtle px-3 py-2.5" aria-label={`${heading} ingredients`}>
+                  {part.rows.map((row, i) => {
+                    const note = (part.notes[i] ?? "").trim();
+                    return (
+                      <li key={row} className="flex flex-col gap-1.5 text-sm leading-snug">
+                        {editable && onEditLine ? (
+                          <EditableLine line={lines[row] ?? ""} note={note} noteIds={seen(row)} onEdit={() => onEditLine(row, note)} />
+                        ) : (
+                          <span>
+                            {lines[row] ?? ""}
+                            {note !== "" && <span className="text-fg-subtle">, {note}</span>}
+                            <NoteMarks noteIds={seen(row)} />
+                          </span>
+                        )}
+                        {(swaps[row] ?? []).length > 0 && (
+                          <span className="flex flex-col text-fg-subtle">
+                            {swaps[row]!.map((swap) => (
+                              <span key={swap}>{swap}</span>
+                            ))}
+                          </span>
+                        )}
+                        <Findings found={onRow(row)} />
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {part.steps.length > 0 && (
+                <ol className="flex flex-col divide-y divide-border-subtle" aria-label={`${heading} steps`}>
+                  {part.steps.map((step, s) => {
+                    n += 1;
+                    const key = stepKey(p, s);
+                    return (
+                      <Step
+                        key={key}
+                        n={n}
+                        step={step}
+                        editable={editable}
+                        editing={editable && editing === key}
+                        findings={onStep(key)}
+                        onEdit={() => onEdit?.(key)}
+                        onDraft={(edit) => onDraft?.(key, edit)}
+                        onDone={() => onEdit?.(null)}
+                      />
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
+          );
+        })}
+        <Keeping lines={recipe.keeping} plain />
+        {notes.length > 0 && (
+          <section className="flex flex-col gap-3" aria-label="Notes">
+            <SectionTitle as="h3">Notes</SectionTitle>
+            {notes.map((note, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the notes, in order; the list is only ever replaced.
+              <div key={i} className="flex flex-col gap-1">
+                <NoteNumber id={note.id} className="self-start" />
+                {note.title.trim() !== "" && <span className="font-semibold">{note.title}</span>}
+                <p className="whitespace-pre-line">{note.text}</p>
+              </div>
+            ))}
           </section>
-        );
-      })}
-      <Keeping lines={recipe.keeping} plain />
-      {notes.length > 0 && (
-        <section className="flex flex-col gap-3" aria-label="Notes">
-          <SectionTitle as="h3">Notes</SectionTitle>
-          {notes.map((note, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the notes, in order; the list is only ever replaced.
-            <div key={i} className="flex flex-col gap-1">
-              {note.title.trim() !== "" && <span className="font-semibold">{note.title}</span>}
-              <p className="whitespace-pre-line">{note.text}</p>
-            </div>
-          ))}
-        </section>
-      )}
-    </div>
+        )}
+      </div>
+    </RecipeNotesProvider>
   );
 }
 
@@ -265,7 +277,7 @@ export type StyleCompareProps = {
   /** What each line can be made with instead, in either version. */
   swaps?: Readonly<Record<Choice, readonly (readonly string[])[]>>;
   /** The recipe's notes, in either version. */
-  notes?: Readonly<Record<Choice, readonly NoteWords[]>>;
+  notes?: Readonly<Record<Choice, readonly LeftNote[]>>;
   choice: Choice;
   findings: readonly PlacedFinding[];
   /** Why the rewrite could not be read against the original; null when it was. */

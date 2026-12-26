@@ -214,7 +214,7 @@ export function buildMcpServer(caller: Pick<Caller, "scopes">, deps: McpDeps = s
       {
         title: "Read a recipe",
         description:
-          "One recipe whole: its parts, each ingredient line with the household's ingredient it was matched to, its steps with the ingredient ids they use, its notes, the special gear it needs (equipment) and how it keeps (keeping: storing, reheating, making ahead, how much it makes). A step garnish has put in the house style reads as a list, one action a line, a warning in bold; garnish takes the gear and the keeping out of the steps when it does that, so look for them in those two lists. Both are for reading: a write cannot set them.",
+          "One recipe whole: its parts, each ingredient line with the household's ingredient it was matched to, its steps with the ingredient ids they use, its notes (an ingredient or a step may point at some, by noteIds), the special gear it needs (equipment) and how it keeps (keeping: storing, reheating, making ahead, how much it makes). A step garnish has put in the house style reads as a list, one action a line, a warning in bold; garnish takes the gear and the keeping out of the steps when it does that, so look for them in those two lists. Both are for reading: a write cannot set them.",
         inputSchema: { recipe: z.string().describe("The recipe's id or slug, from search_recipes") },
         annotations: READ,
       },

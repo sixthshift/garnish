@@ -1,6 +1,7 @@
 export { inHouseUnits } from "./houseRows";
 export type {
   FormFinding,
+  LeftNote,
   NoteWords,
   OriginalPart,
   RestyleCheck,

@@ -11,6 +11,7 @@ import { durationsIn, type Ingredient, type Step } from "../../recipe";
 import { timerAgainNote, useCooking } from "../cooking/CookingContext";
 import { TonightMark } from "../cooking/TonightMark";
 import { IngredientRow } from "./IngredientRow";
+import { NoteButtons } from "./NoteLinks";
 import { LIT, useStepLink } from "./StepLinks";
 import { StepWords } from "./StepWords";
 import { TimerChip } from "./TimerChip";
@@ -125,6 +126,7 @@ export function StepCard({ recipeId, step, position, ingredients = [], partId }:
                 <StepWords step={step} collapsed={done} />
                 {mark !== undefined && !done && <TonightMark mark={mark} />}
               </button>
+              {!done && <NoteButtons noteIds={step.actions?.flatMap((action) => action.noteIds ?? [])} named className="flex-col items-start pl-5" />}
               {/* The supporting line is not an instruction — recovery, reassurance,
                   why a time is a range — so it reads quieter and outside the toggle,
                   and a ticked step gives it back with the rest of the detail. */}

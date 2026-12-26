@@ -376,3 +376,38 @@ test("a form step whose lines are gone is linked by its words again, and never l
 test("parseDocument says what is wrong", () => {
   expect(() => parseDocument({ name: "", parts: [] })).toThrow(/parts/);
 });
+
+test("what a line and a step point at is read by note id; a line's can be set, and is kept when left out or its note is sent again without an id", () => {
+  const repo = recipeRepository(migratedDb());
+  const [tip, serve] = ["00000000-0000-4000-8000-0000000000d1", "00000000-0000-4000-8000-0000000000d2"] as const;
+  const stored = repo.create(
+    recipeInputSchema.parse({
+      name: "Onions",
+      notes: [
+        { id: tip, title: "Which onions", text: "Thin ones." },
+        { id: serve, title: "", text: "Good with fish." },
+      ],
+      parts: [
+        {
+          name: "",
+          ingredients: [{ originalText: "2 spring onions", noteIds: [tip] }],
+          steps: [{ actions: [action({ say: "Slice", noteIds: [tip] }), action({ say: "Serve", noteIds: [serve, tip] })] }],
+        },
+      ],
+    })
+  );
+  const read = recipeForMcp(stored);
+  const [row] = read.parts[0]!.ingredients;
+  expect(row!.noteIds).toEqual([tip]);
+  expect(read.parts[0]!.steps[0]!.noteIds).toEqual([tip, serve]);
+
+  const write = (input: object) => parseDocument(documentFromMcp(updateRecipeSchema.parse(input), vocabulary, stored).doc);
+  const rowOf = (entry: object | string) => write({ parts: [{ ingredients: [entry], steps: [] }] }).parts[0]!.ingredients[0]!.noteIds;
+  expect(rowOf(row!.text)).toEqual([tip]);
+  expect(rowOf({ id: row!.id, text: "3 spring onions" })).toEqual([tip]);
+  expect(rowOf({ id: row!.id, text: row!.text, noteIds: [serve] })).toEqual([serve]);
+  expect(rowOf({ id: row!.id, text: row!.text, noteIds: [] })).toEqual([]);
+
+  const again = write({ notes: [{ text: "Good with fish." }, { title: "Which onions", text: "Fat ones." }, { text: "New." }] });
+  expect(again.notes.map((note) => note.id)).toEqual([serve, tip, undefined]);
+});

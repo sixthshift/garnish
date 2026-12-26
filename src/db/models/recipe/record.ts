@@ -1,6 +1,15 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { metricAmount } from "../../../domain/recipes/form";
-import { type Facets, type ParsedRecipeInput, printedWords, type Recipe, type SubRecipe, storedWords, suggestLinks } from "../../../domain/recipes/recipe";
+import {
+  type Facets,
+  linksTo,
+  type ParsedRecipeInput,
+  printedWords,
+  type Recipe,
+  type SubRecipe,
+  storedWords,
+  suggestLinks,
+} from "../../../domain/recipes/recipe";
 import { placesEveryRow, type RestyledLists, type RestyledPart } from "../../../domain/recipes/style";
 import { Conflict } from "../../../server/core/errors";
 import type { Db, Executor } from "../../connection/client";
@@ -94,14 +103,23 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
       .orderBy(asc(recipeNote.position))
       .all();
 
-  /** `notes` as the recipe's, in place of those it had. */
-  function writeNotes(tx: Executor, notes: ReturnType<typeof notesOf>): void {
+  /**
+   * `notes` as the recipe's, in place of those it had. A line keeps its links to
+   * those still here, and gains the notes `linkedBy` gives it, by its id.
+   */
+  function writeNotes(tx: Executor, notes: ReturnType<typeof notesOf>, linkedBy: ReadonlyMap<string, readonly string[]> = new Map()): void {
     tx.delete(recipeNote).where(eq(recipeNote.recipeId, id)).run();
     notes.forEach((note, position) => {
       tx.insert(recipeNote)
         .values({ ...note, recipeId: id, position })
         .run();
     });
+    const here = new Set(notes.map((note) => note.id));
+    const rows = tx.select({ id: ingredient.id, noteIds: ingredient.noteIds }).from(ingredient).where(inArray(ingredient.partId, ownParts())).all();
+    for (const row of rows) {
+      const { noteIds = null } = linksTo([...(row.noteIds ?? []), ...(linkedBy.get(row.id) ?? [])], (noteId) => here.has(noteId));
+      tx.update(ingredient).set({ noteIds }).where(eq(ingredient.id, row.id)).run();
+    }
   }
 
   /** An amount as a restyle writes it, in metric; null for one that is metric or no measure, or whose metric unit the household has taken away. */
@@ -237,6 +255,7 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
       return null;
     };
 
+    const notes = new Set(notesOf(tx).map((note) => note.id));
     layout.forEach((entry, position) => {
       const partId = partIds[position]!;
       // The linker reads the label and the supporting line with the text: a row
@@ -269,7 +288,7 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
             image: kept?.image ?? null,
             actions: written.actions ?? kept?.actions ?? null,
           },
-          definitionByIngredient
+          { rows: definitionByIngredient, notes }
         );
         const used = written.actions && [...new Set(written.actions.flatMap((action) => action.uses.map((use) => use.ingredientId)))];
         const links = (kept?.links ?? used ?? s.ingredientIds).filter((ingredientId) => definitionByIngredient.has(ingredientId));
@@ -345,7 +364,7 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
      * than guessing where a row was meant to go. A step's actions name the rows
      * they use the same way, and a use of a row there is not is dropped. The
      * recipe's equipment and keeping become `lists`'; without them they stay.
-     * `lists.notes` are what an import left of the author's notes, which are kept whole in `source_lists`.
+     * `lists.notes` are what an import left of the author's notes, which are kept whole in `source_lists`, each with the rows that point at it.
      * With `expectedUpdatedAt`, the stamp of the copy the parts were made from, a
      * recipe saved since is refused as `replace` refuses one, since its rows may
      * have moved. Null when the id is unknown.
@@ -374,12 +393,15 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
         // A part with no ingredients has no row to tell a restore whose it is, so each one this restyle leaves is named,
         // but for one the household had made that way itself.
         const { equipment, keeping } = current.sourceLists ?? current;
-        const left = lists?.notes?.map(({ title, text }) => ({ id: crypto.randomUUID(), title, text }));
+        const left = lists?.notes?.map(({ id: noteId = crypto.randomUUID(), title, text }) => ({ id: noteId, title, text }));
         const kept = current.sourceLists;
         const authorNotes = left
           ? { notes: kept?.notes ?? notesOf(tx), leftNotes: left.map((note) => note.id) }
           : { notes: kept?.notes, leftNotes: kept?.leftNotes };
-        if (left) writeNotes(tx, left);
+        if (left) {
+          const links = lists!.notes!.flatMap(({ rows: at = [] }, i) => at.flatMap((row) => (rows[row] ? [[rows[row].id, left[i]!.id] as const] : [])));
+          writeNotes(tx, left, new Map(rows.map((row) => [row.id, links.flatMap(([rowId, noteId]) => (rowId === row.id ? [noteId] : []))])));
+        }
         const earlier = current.sourceLists?.madeParts ?? [];
         const holding = new Set(rows.map((row) => row.partId));
         const theirs = new Set(before.parts.filter(({ id, name }) => !holding.has(id) && !earlier.includes(name)).map(({ name }) => name.trim().toLowerCase()));
@@ -446,6 +468,11 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
       const kept = keptParts(current);
       const lists = current.sourceLists;
       dz.transaction((tx) => {
+        // The author's notes whole again, then those the household has added since. Before the steps, whose links are held to them.
+        if (lists?.notes) {
+          const theirs = new Set([...lists.notes.map((note) => note.id), ...(lists.leftNotes ?? [])]);
+          writeNotes(tx, [...lists.notes, ...notesOf(tx).filter((note) => !theirs.has(note.id))]);
+        }
         if (kept !== null && kept.length > 0) {
           const before = snapshot(tx);
           const { rows } = before;
@@ -475,11 +502,6 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
           }
           layOut(tx, before, layout);
           putBack(tx, rows, kept);
-        }
-        // The author's notes whole again, then those the household has added since.
-        if (lists?.notes) {
-          const theirs = new Set([...lists.notes.map((note) => note.id), ...(lists.leftNotes ?? [])]);
-          writeNotes(tx, [...lists.notes, ...notesOf(tx).filter((note) => !theirs.has(note.id))]);
         }
         tx.update(recipe)
           .set({

@@ -2,12 +2,13 @@ import { cn } from "@sixthshift/design-system/utils";
 import { WarningIcon } from "../../../../components/ui/icons";
 import { InlineMarkdown, Markdown } from "../../../../components/ui/Markdown";
 import { type ActionWords, stepLines } from "../../form";
+import { NoteMarks } from "./NoteLinks";
 
 /**
  * What a step says to do, on the page and in the editor's preview and the Style page. A step with
  * a form is drawn from its actions, a line each with its notes under it, so a
  * warning is known for one rather than guessed from bold, and its supporting
- * line has nothing left to say; a step in words is its markdown. `collapsed` is one line of it, for a step that is done.
+ * line has nothing left to say; a step in words is its markdown. A line that points at the recipe's notes ends in their numbers. `collapsed` is one line of it, for a step that is done.
  */
 export function StepWords({
   step,
@@ -38,18 +39,21 @@ export function StepWords({
               <InlineMarkdown source={line.text} />
             </li>
           );
-        return line.kind === "warning" ? (
-          // The mark stands where the bullet would, so the line is a warning without its colour too.
-          // biome-ignore lint/suspicious/noArrayIndexKey: printed lines are positional and carry no id; all are drawn again when the actions change.
-          <li key={index} className="relative list-none font-medium text-fg-warning" data-line="warning">
-            <WarningIcon size={14} className="absolute top-[0.3em] -left-5" />
-            <span className="sr-only">Warning: </span>
-            <InlineMarkdown source={line.text} />
-          </li>
-        ) : (
+        if (line.kind === "warning")
+          return (
+            // The mark stands where the bullet would, so the line is a warning without its colour too.
+            // biome-ignore lint/suspicious/noArrayIndexKey: printed lines are positional and carry no id; all are drawn again when the actions change.
+            <li key={index} className="relative list-none font-medium text-fg-warning" data-line="warning">
+              <WarningIcon size={14} className="absolute top-[0.3em] -left-5" />
+              <span className="sr-only">Warning: </span>
+              <InlineMarkdown source={line.text} />
+            </li>
+          );
+        return (
           // biome-ignore lint/suspicious/noArrayIndexKey: as above.
           <li key={index} data-line="action">
             <InlineMarkdown source={line.text} />
+            <NoteMarks noteIds={line.noteIds} />
           </li>
         );
       })}

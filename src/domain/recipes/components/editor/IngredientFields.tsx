@@ -4,6 +4,7 @@ import { TextInput } from "@sixthshift/design-system/text-input";
 import type { KeyboardEvent, ReactNode } from "react";
 import type { DraftIngredient, FieldErrors } from "../../draft";
 import type { IngredientDefinitionRow, Unit } from "../../reference";
+import { NotePicker } from "../recipe/NoteLinks";
 import { amountFields } from "./ingredientAmountFields";
 import { type ParseAction, parseAction } from "./ingredientReview";
 
@@ -104,12 +105,15 @@ export function IngredientFields(props: IngredientFieldsProps) {
     />
   );
 
+  const notePicker = <NotePicker noteIds={ingredient.noteIds} onChange={(noteIds) => props.onPatch({ noteIds })} disabled={disabled} />;
+
   if (textOnly) {
     return (
       <div className="flex flex-col gap-2">
         {textField}
         {controls !== undefined && <div className="flex flex-wrap items-center gap-2">{controls}</div>}
         {parse !== undefined && parseAction(parse, label, units, disabled)}
+        {notePicker}
       </div>
     );
   }
@@ -134,6 +138,7 @@ export function IngredientFields(props: IngredientFieldsProps) {
         />
         {controls}
       </div>
+      {notePicker}
       {originalLine}
     </div>
   );

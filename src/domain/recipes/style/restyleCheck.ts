@@ -37,14 +37,20 @@ export type RestyledAction = z.infer<typeof restyledActionSchema>;
  */
 export type RestyledStep = { title: string; text: string; summary: string; actions?: RestyledAction[] | null };
 
-/** A recipe's note without its id: a title, '' when it has none, and its words. */
+/** A recipe's note: a title, '' when it has none, and its words. */
 export type NoteWords = { title: string; text: string };
+
+/**
+ * A note an import left. `id` is what the actions that point at it name (`noteIds`), and what it is saved under; `rows` are
+ * the ingredient rows that point at it, by their place in the recipe, since they have no ids yet.
+ */
+export type LeftNote = NoteWords & { id?: string; rows?: readonly number[] };
 
 /**
  * What the restyle says of the recipe as a whole: the special gear it needs, and how it keeps, a line each. `notes` is
  * what is left of the author's notes once an import has put the rest where it is needed; without it the recipe's notes stay as they are.
  */
-export type RestyledLists = { equipment: readonly string[]; keeping: readonly string[]; notes?: readonly NoteWords[] };
+export type RestyledLists = { equipment: readonly string[]; keeping: readonly string[]; notes?: readonly LeftNote[] };
 
 /** A note on one line: "Make ahead: Marinate the lamb in the morning." Pure. */
 export const noteLine = ({ title, text }: NoteWords): string => [title, text].filter((words) => words.trim() !== "").join(": ");

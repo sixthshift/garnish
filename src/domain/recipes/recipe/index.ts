@@ -32,6 +32,7 @@ export type { TagMatch } from "./filters";
 export { selectedTags, tagMatchSchema } from "./filters";
 export { daysSinceMade, sinceMade } from "./made";
 export { mergeIngredients } from "./mergeIngredients";
+export { linksTo, noteNumbers } from "./noteLinks";
 export type { Alternative, Ingredient, ParsedRecipeInput, Part, Recipe, RecipeInput, RecipeNote, Step, TimelineEvent, TimelineEventInput } from "./recipe";
 export {
   alternativeSchema,

@@ -336,13 +336,16 @@ export async function runRestyle(
     const parts = recipe.parts.map((part, p) => ({ name: part.name, rows: inPlace[p]!, notes: part.ingredients.map((row) => row.note), steps: [] }));
     return { parts, equipment: [...equipment], keeping: [...keeping], check: { ok: true, findings: [], unread: null } };
   }
-  const shown = { parts: promptParts(recipe.parts), equipment, keeping };
+  // Its notes are shown only when a step points at one: the new steps then point at the same.
+  const own = recipe.notes ?? [];
+  const pointed = recipe.parts.some((part) => part.steps.some((step) => step.actions?.some((action) => action.noteIds?.length)));
+  const shown = { parts: promptParts(recipe.parts, own), equipment, keeping, ...(pointed && { notes: own }) };
   const fill = (prompt: string, schemaName: string, timeoutMs = RESTYLE_TIMEOUT_MS) =>
     askModel(ai, { prompt, schema: RESTYLE_JSON_SCHEMA, schemaName, model, timeoutMs });
   // Once an import has put some of the author's notes in the steps, the reader needs them, and what is left of them, to know
   // where a tip came from. Any other recipe's notes are left alone, so they are no part of the question.
   const sorted = author?.lists?.notes;
-  const notes = sorted && { notes: recipe.notes ?? [] };
+  const notes = sorted && { notes: own };
   const against: ReadAgainst = {
     author: { ...readableAuthor(heldTo), notes: sorted?.map(noteLine) },
     heldTo,
@@ -351,8 +354,12 @@ export async function runRestyle(
   const ask = (prompt: string) => askModel(ai, { prompt, schema: FORM_CHECK_JSON_SCHEMA, schemaName: "form-check", model, timeoutMs: FORM_CHECK_TIMEOUT_MS });
   const read = async (answer: RestyleAnswer) => {
     // `answer` keeps the author's measures, so a correction is asked for over what the model wrote.
-    const form = placed(recipe.parts, inMetric(answer));
-    return { answer, form, check: await checkForm(against, { ...form, ...notes }, { ...placed(recipe.parts, inMetric(answer, givenBehind)), ...notes }, ask) };
+    const form = placed(recipe.parts, inMetric(answer), own);
+    return {
+      answer,
+      form,
+      check: await checkForm(against, { ...form, ...notes }, { ...placed(recipe.parts, inMetric(answer, givenBehind), own), ...notes }, ask),
+    };
   };
 
   const { best, revisions } = await corrected(await read(parseRestyleAnswer(await fill(restylePrompt(shown), "restyle"))), {
@@ -363,10 +370,10 @@ export async function runRestyle(
   return { ...best.form, check: best.check, ...(revisions.length > 0 && { revisions }) };
 }
 
-/** The words of an answer as the recipe's rows and printed steps. */
-export const placed = (parts: readonly StylablePart[], words: RestyleAnswer): RestyledRecipe => ({
+/** The words of an answer as the recipe's rows and printed steps. `notes` are what its actions point at: those it leaves, or the recipe's own. */
+export const placed = (parts: readonly StylablePart[], words: RestyleAnswer, notes: RestyledLists["notes"] = words.notes): RestyledRecipe => ({
   ...words,
-  parts: placeLines(parts, words.parts),
+  parts: placeLines(parts, words.parts, notes),
 });
 
 /**
@@ -477,7 +484,18 @@ export const ApplyRestyleInput = z.object({
   equipment: z.array(z.string()).default([]),
   keeping: z.array(z.string()).default([]),
   /** What an import left of the author's notes, in their place; without it the recipe's notes stay. */
-  notes: z.array(z.object({ title: z.string().default(""), text: z.string().default("") })).optional(),
+  notes: z
+    .array(
+      z.object({
+        /** What the actions that point at it name. */
+        id: z.uuid().optional(),
+        title: z.string().default(""),
+        text: z.string().default(""),
+        /** The rows that point at it, by their place as `parts` has them. */
+        rows: z.array(z.number().int().min(0)).optional(),
+      })
+    )
+    .optional(),
 });
 
 /**

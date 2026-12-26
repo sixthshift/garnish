@@ -4,7 +4,7 @@ import { asc, count, eq, isNotNull, max, sql } from "drizzle-orm";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import type { Backup, BackupCounts, BackupRecipe } from "../../../app/features/settings/model/backup";
 import { backupFileName, type ImageKind, imageFileOf, imagePath } from "../../../app/features/settings/model/backup";
-import { printedWords } from "../../../domain/recipes/recipe";
+import { linksTo, printedWords } from "../../../domain/recipes/recipe";
 import { lazy } from "../../../lib/lazy";
 import { uniqueBackupPath } from "../../../server/core/backups";
 import { getDb } from "../../../server/core/db";
@@ -106,6 +106,7 @@ export function backupRepository(db: Database) {
           note: i.note,
           originalText: i.originalText,
           fixed: i.fixed,
+          ...(i.noteIds && { noteIds: i.noteIds }),
           alternatives: alternatives.get(i.id) ?? [],
         })),
         steps: (steps.get(p.id) ?? []).map((s) => ({
@@ -396,6 +397,7 @@ export function backupRepository(db: Database) {
             .run();
           for (const tagId of r.tagIds) tx.insert(recipeTag).values({ recipeId: r.id, tagId }).run();
           writeFacets(tx, r.id, r.facets);
+          const notes = new Set(r.notes.map((note) => note.id));
           r.notes.forEach((note, position) => {
             tx.insert(recipeNote)
               .values({ ...note, recipeId: r.id, position })
@@ -404,9 +406,9 @@ export function backupRepository(db: Database) {
           // Every part's rows before any step: a step may link a row of another part.
           r.parts.forEach((p, partPosition) => {
             tx.insert(part).values({ id: p.id, recipeId: r.id, position: partPosition, name: p.name }).run();
-            p.ingredients.forEach(({ alternatives, ...i }, position) => {
+            p.ingredients.forEach(({ alternatives, noteIds, ...i }, position) => {
               tx.insert(ingredient)
-                .values({ ...i, partId: p.id, position })
+                .values({ ...i, ...linksTo(noteIds, (id) => notes.has(id)), partId: p.id, position })
                 .run();
               insertAlternatives(tx, i.id, alternatives);
             });
@@ -418,7 +420,7 @@ export function backupRepository(db: Database) {
               // backup. They are left behind rather than compared: a printer changed since
               // would read them as an edit, and the restore would lose the form.
               const words = s.actions?.length ? { text: "", summary: "" } : {};
-              insertStep(tx, { ...s, ...words, image: fileOf("step", image), partId: p.id, position }, rows);
+              insertStep(tx, { ...s, ...words, image: fileOf("step", image), partId: p.id, position }, { rows, notes });
               ingredientIds.forEach((ingredientId, linkPosition) => {
                 tx.insert(stepIngredient).values({ stepId: s.id, ingredientId, position: linkPosition }).run();
               });

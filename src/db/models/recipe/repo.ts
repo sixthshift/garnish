@@ -4,6 +4,7 @@ import {
   type Alternative,
   type Facets,
   type Ingredient,
+  linksTo,
   type ParsedRecipeInput,
   type Part,
   type Recipe,
@@ -208,6 +209,7 @@ export function recipeRepository(db: Database) {
         note: ingredient.note,
         originalText: ingredient.originalText,
         fixed: ingredient.fixed,
+        noteIds: ingredient.noteIds,
       })
       .from(ingredient)
       .innerJoin(part, eq(part.id, ingredient.partId))
@@ -235,6 +237,7 @@ export function recipeRepository(db: Database) {
         originalText: i.originalText,
         fixed: i.fixed,
         alternatives: (alternatives.get(i.id) ?? []).flatMap((stored) => alternativeDocument(stored, refs)),
+        ...(i.noteIds && { noteIds: i.noteIds }),
       });
       ingredientsByPart.set(i.partId, list);
     }
@@ -351,10 +354,11 @@ export function recipeRepository(db: Database) {
         .run();
     }
 
+    const notes = new Set<string>();
     doc.notes.forEach((note, position) => {
-      tx.insert(recipeNote)
-        .values({ id: note.id ?? crypto.randomUUID(), recipeId, position, title: note.title, text: note.text })
-        .run();
+      const noteId = note.id ?? crypto.randomUUID();
+      notes.add(noteId);
+      tx.insert(recipeNote).values({ id: noteId, recipeId, position, title: note.title, text: note.text }).run();
     });
 
     // Every part and its ingredients first, then the steps: a step may link a
@@ -380,6 +384,7 @@ export function recipeRepository(db: Database) {
             note: line.note,
             originalText: line.originalText,
             fixed: line.fixed,
+            ...linksTo(line.noteIds, (id) => notes.has(id)),
           })
           .run();
         // The line's alternatives; the old ones went with the parts' cascade.
@@ -408,7 +413,7 @@ export function recipeRepository(db: Database) {
       const partId = partIds[position]!;
       p.steps.forEach((s, i) => {
         const stepId = s.id ?? crypto.randomUUID();
-        insertStep(tx, { ...s, id: stepId, partId, position: i }, linkable);
+        insertStep(tx, { ...s, id: stepId, partId, position: i }, { rows: linkable, notes });
         const seen = new Set<string>();
         for (const ingredientId of s.ingredientIds) {
           if (!linkable.has(ingredientId) || seen.has(ingredientId)) continue;

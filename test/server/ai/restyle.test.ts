@@ -44,6 +44,7 @@ import {
   restylePrompt,
   revisionProblems,
 } from "../../../src/server/ai/restylePrompt";
+import { action } from "../../domain/recipes/form/fixtures";
 import { connectAi, fakeAi, useChosenModels } from "../../helpers/ai";
 import { answeredAction as act, answeredPart, finding, formAi, formedStep, restyledAction } from "../../helpers/restyle";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
@@ -846,6 +847,32 @@ describe("runRestyle", () => {
     expect(author).toContain("NOTES\n- Use a dark tin. Rest it 7 minutes.");
     expect(rewrite).toContain("NOTES\n- Tin: Use a dark one.");
     for (const version of await reads(null)) expect(version).not.toContain("NOTES\n");
+  });
+
+  test("a step's link to a note is shown to the model on its line, and the new step points where the answer says; with no link the notes are not shown", async () => {
+    const [tin, oven] = [crypto.randomUUID(), crypto.randomUUID()];
+    const base = await saved();
+    const notes = [
+      { id: tin, title: "Tin", text: "Use a dark one." },
+      { id: oven, title: "", text: "Every oven differs." },
+    ];
+    const linked = (noteIds?: string[]) => {
+      const [body, syrup] = base.parts;
+      return {
+        ...base,
+        notes,
+        parts: [{ ...body!, steps: [{ ...body!.steps[2]!, actions: [action({ say: "Bake", noteIds }), action({ say: "Cool" })] }] }, syrup!],
+      };
+    };
+    const ai = formAi(answer([answeredPart("", BODY_LINES, ["Bake", act("Bake", { seeNotes: [2, 9] }), act("Cool")]), SYRUP]));
+    const result = await runRestyle(linked([oven]), { ai });
+    expect(ai.calls[0]!.prompt).toContain("- Bake. (see note 2)\n- Cool.");
+    expect(ai.calls[0]!.prompt).toContain("1. Tin: Use a dark one.\n2. Every oven differs.");
+    expect(result.parts[0]!.steps[0]!.actions!.map((each) => each.noteIds)).toEqual([[oven], undefined]);
+
+    const none = formAi(GOOD_JSON);
+    await runRestyle(linked(), { ai: none });
+    expect(none.calls[0]!.prompt).not.toContain("Use a dark one.");
   });
 
   test("braces that hold no measure are found, and sent back", async () => {

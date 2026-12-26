@@ -11,6 +11,7 @@ import { Disclosure } from "../../../../components/ui/Disclosure";
 import { Cross, WarningIcon } from "../../../../components/ui/icons";
 import { addActionNote, removeActionNote, updateAction, updateActionNote } from "../../draft";
 import { type ActionNote, type ActionWords, HEATS, NOTE_NAMES } from "../../form";
+import { NotePicker } from "../recipe/NoteLinks";
 
 type Wait = ActionWords["wait"];
 
@@ -107,6 +108,7 @@ export function ActionFields<A extends ActionWords>({ actions, at, onChange, che
       </div>
 
       <NoteFields actions={actions} at={at} onChange={onChange} checked={checked} disabled={disabled} />
+      <NotePicker noteIds={action.noteIds} onChange={(noteIds) => patch({ noteIds })} disabled={disabled} />
 
       <Disclosure title="More" hint="meanwhile, only if, repeat, waiting" defaultOpen={moreOpen}>
         <FormField label="Meanwhile">{box("during", "e.g. stirring now and then")}</FormField>

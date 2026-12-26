@@ -21,8 +21,17 @@ Recipe: name, servings, times, source, photo, facets, tags, notes, equipment, ke
 - A step has an optional short label ("Make the sauce") and what to do, held one of two ways. A step in words has its text and an optional supporting line for what isn't an instruction: why, what to expect, what to do if it goes wrong. A step in the house style has a list of lines, one for each thing done, with the heat, the cue, the time and any warning or tip in boxes of their own. Steps you type are in words. A restyle turns them into lines ([House style and restyle](restyle.md)).
 - Equipment is the special gear the recipe needs, and keeping is how it stores, how long it keeps and how much it makes. The page shows them as **You'll need** above the method and **Keeping** after it.
 - A step's links say which ingredient lines it uses. They put "200 g button mushrooms" beside the step that fries them. A step can link a line from any part, so a "Prepare the ingredients" step in the main body can link the garlic listed under the sauce. The part a line belongs to still decides where it is listed and bought.
+- Notes are what is worth reading about the whole recipe: which corn to buy, how to vary it. An ingredient line, or a line of a step in the house style, can point at one or more of them ([below](#pointing-at-a-note)). A warning or tip about one thing the cook does isn't one of these; it sits under that line of the step.
 - Facets say what the recipe is, in eight layers of fixed values: course, meal, week, cuisine, diet, main ingredient, method and season. Tags are free labels for whatever fits no facet.
 - Photos are files on disk. The recipe holds only the file name.
+
+### Pointing at a note
+
+A line that points at a note shows a small number, and so does the note. Press the number on an ingredient, or the note's name under a step, and the note opens there: in a sheet on a phone, beside the number on a desktop, and while cooking too. The full list stays below the method.
+
+Nobody types a number. The recipe keeps which note a line points at, and Garnish counts the notes that something points at, in their order, each time it draws the recipe. So moving a note renumbers the lines with it, and deleting one takes its number off them. A note that nothing points at has no number.
+
+An import sets these itself when it has a model ([Importing](import.md#the-authors-notes)). To set one by hand, open the ingredient or the step's line in the editor and tick the note under **Points to a note**. A step in words has no lines to point from, so only its ingredients can. Turning a step into plain text loses what its lines pointed at.
 
 ## Typing one in
 

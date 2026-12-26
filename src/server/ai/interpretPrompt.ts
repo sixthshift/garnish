@@ -48,8 +48,8 @@ const NOTES_JSON_SCHEMA = {
   items: {
     type: "object",
     additionalProperties: false,
-    required: ["title", "text"],
-    properties: { title: { type: "string" }, text: { type: "string" } },
+    required: ["id", "title", "text"],
+    properties: { id: { type: "integer" }, title: { type: "string" }, text: { type: "string" } },
   },
 } as const;
 
@@ -57,7 +57,10 @@ const NOTES_JSON_SCHEMA = {
 export function interpretJsonSchema() {
   const id = { type: "integer" } as const;
   const { required, properties, ...line } = LINE_JSON_SCHEMA;
-  const form = formJsonSchema({ ...line, required: ["id", ...required], properties: { id, ...properties } } as const, { id });
+  const form = formJsonSchema(
+    { ...line, required: ["id", ...required, "seeNotes"], properties: { id, ...properties, seeNotes: { type: "array", items: id } } } as const,
+    { id }
+  );
   return {
     ...form,
     required: [...form.required, "notes", "dish"],
@@ -65,7 +68,7 @@ export function interpretJsonSchema() {
   } as const;
 }
 
-const EntrySchema = lineAnswerSchema.extend({ id: z.number().int() });
+const EntrySchema = lineAnswerSchema.extend({ id: z.number().int(), seeNotes: z.array(z.number().int()).default([]) });
 const AnswerSchema = z.object({
   parts: z
     .array(
@@ -87,7 +90,7 @@ const AnswerSchema = z.object({
   equipment: answeredLines,
   keeping: answeredLines,
   notes: z
-    .array(z.object({ title: z.string().trim().default(""), text: z.string().trim().default("") }))
+    .array(z.object({ id: z.number().int().optional(), title: z.string().trim().default(""), text: z.string().trim().default("") }))
     .default([])
     .transform((notes) => notes.filter(({ text }) => text !== "")),
   // A dish that cannot be read costs its labels, not the recipe.
@@ -128,7 +131,7 @@ const EXAMPLE_LINES = [
 /** Its notes, one of each kind there is a rule for: to the ingredients, to keeping, and left a note. */
 const EXAMPLE_NOTES =
   "1. Corn - get the kind canned in water, NOT creamed corn, it makes the batter way too wet. 2. These freeze well for a month! Reheat in the oven. 3. Oil - peanut oil works too.";
-const exampleEntry = (id: number, line: number, ingredient: string, more: Partial<LineAnswer> = {}) => ({
+const exampleEntry = (id: number, line: number, ingredient: string, more: Partial<LineAnswer & { seeNotes: number[] }> = {}) => ({
   id,
   line,
   text: EXAMPLE_LINES[line - 1]!,
@@ -139,6 +142,7 @@ const exampleEntry = (id: number, line: number, ingredient: string, more: Partia
   isNew: false,
   note: EXAMPLE.read[id - 1]![1]!,
   alternatives: [],
+  seeNotes: [] as number[],
   ...more,
 });
 export const INTERPRET_EXAMPLE = {
@@ -146,7 +150,7 @@ export const INTERPRET_EXAMPLE = {
     {
       name: "",
       ingredients: [
-        exampleEntry(1, 1, "canned corn", { amount: 225, unit: "gram", isNew: true }),
+        exampleEntry(1, 1, "canned corn", { amount: 225, unit: "gram", isNew: true, seeNotes: [1] }),
         exampleEntry(2, 2, "plain flour", { amount: 1, unit: "cup" }),
         exampleEntry(3, 3, "egg", { amount: 1 }),
         exampleEntry(4, 3, "egg yolk", { amount: 1 }),
@@ -167,7 +171,7 @@ export const INTERPRET_EXAMPLE = {
   ],
   equipment: [],
   keeping: ["The fritters freeze for 1 month. Reheat them in the oven."],
-  notes: [{ title: "Choosing the corn", text: "Use corn canned in water, not creamed corn, which makes the batter too wet." }],
+  notes: [{ id: 1, title: "Choosing the corn", text: "Use corn canned in water, not creamed corn, which makes the batter too wet." }],
   dish: {
     course: ["side"],
     meal: [],
@@ -195,7 +199,7 @@ export function interpretFits(recipe: ScrapedRecipe, household: Household<UnitCa
 
 /** Where the author's notes go. Each thing they say is said once, where the cook needs it, so that a note left is one worth turning to. */
 const NOTES_RULE =
-  "- notes: the author's notes are part of the recipe, so share out what they say to where a cook needs it. A swap for an ingredient goes in its alternatives, what bears on one action in that action's notes, and storing, reheating or making ahead in keeping. Only what has no such place stays here, such as how to choose an ingredient or a variation of the dish: an entry for each, with a title of a few words and the rest in whole sentences. Say each thing once. Leave out links, adverts and nutrition.";
+  "- notes: the author's notes are part of the recipe, so share out what they say to where a cook needs it. A swap for an ingredient goes in its alternatives, what bears on one action in that action's notes, and storing, reheating or making ahead in keeping. Only what has no such place stays here, such as how to choose an ingredient or a variation of the dish: an entry for each, with an id of your own from 1, a title of a few words and the rest in whole sentences. Where one is about a single ingredient or action, that one points at it: put its id in the ingredient's or the action's seeNotes, and nowhere else. Say each thing once. Leave out links, adverts and nutrition.";
 
 /** What the model is asked: the whole recipe in, the whole recipe out. The household's lists and the recipe come last, so that everything before them is the same every time. Pure. */
 export function interpretPrompt(recipe: ScrapedRecipe, household: Household<UnitCandidate, DefinitionCandidate>): string {
@@ -211,6 +215,7 @@ export function interpretPrompt(recipe: ScrapedRecipe, household: Household<Unit
     "",
     formRules({
       uses: "the ids of the ingredients it uses",
+      see: "the ids of the notes you leave (see below) that are about this action",
       naming: "In the steps, call each ingredient by the name you gave it, and leave a swap to the ingredient's alternatives.",
       where: "In an ingredient's amount, just give the author's amount and unit. Anywhere else, put",
     }),
@@ -264,10 +269,11 @@ export type ReadRows<U, F> = {
  * the model's reading, looked up in the household's lists (`readLines`), and
  * each is in the form where the answer has it, under its row's number. Its one
  * note is the form's, with its measures still in braces, and the row's, as the
- * author gave them. Pure.
+ * author gave them. A note left gets the id it will be saved under, which is
+ * what points at it from then on. Pure apart from those ids.
  */
 export function rowsOf<U extends UnitCandidate, F extends DefinitionCandidate>(
-  { dish, ...answer }: InterpretAnswer,
+  { dish, notes: left, ...answer }: InterpretAnswer,
   recipe: ScrapedRecipe,
   { units, definitions, tags }: Household<U, F>
 ): ReadRows<U, F> {
@@ -286,14 +292,28 @@ export function rowsOf<U extends UnitCandidate, F extends DefinitionCandidate>(
     }),
     steps: part.steps.map((step) => ({
       ...step,
-      actions: step.actions.map((action) => ({ ...action, uses: action.uses.map(({ id, portion }) => ({ line: (byId.get(id) ?? -1) + 1, portion })) })),
+      actions: step.actions.map(({ seeNotes = [], ...action }) => ({
+        ...action,
+        uses: action.uses.map(({ id, portion }) => ({ line: (byId.get(id) ?? -1) + 1, portion })),
+        // By place, as `placeLines` counts them.
+        seeNotes: seeNotes.flatMap((id) => {
+          const at = left.findIndex((note) => note.id === id);
+          return at === -1 ? [] : [at + 1];
+        }),
+      })),
     })),
+  }));
+  const notes = left.map(({ id, title, text }) => ({
+    id: crypto.randomUUID(),
+    title,
+    text,
+    rows: entries.flatMap((entry, row) => (id !== undefined && inPart.flat().some((own) => own === entry && own.seeNotes.includes(id)) ? [row] : [])),
   }));
   return {
     rows: rows.map((row) => ({ ...row, note: withMeasures(row.note, undefined, asGiven) })),
     from,
     given: entries.map((entry) => (entry === null ? null : imperialFigure(entry))),
-    form: { ...answer, parts },
+    form: { ...answer, notes, parts },
     description: dishOf(dish, tags),
     faults,
   };

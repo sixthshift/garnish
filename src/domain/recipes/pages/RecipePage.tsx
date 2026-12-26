@@ -32,6 +32,7 @@ import { IngredientModeToggle } from "../components/recipe/IngredientModeToggle"
 import { Keeping } from "../components/recipe/Keeping";
 import { MadeThisButton } from "../components/recipe/MadeThisButton";
 import { MethodLead } from "../components/recipe/MethodLead";
+import { NoteNumber, RecipeNotesProvider } from "../components/recipe/NoteLinks";
 import { PartSteps } from "../components/recipe/PartSteps";
 import { IngredientsToolbar, QuickEditProvider } from "../components/recipe/QuickEditContext";
 import { RecipeActions } from "../components/recipe/RecipeActions";
@@ -210,11 +211,21 @@ export function RecipePage() {
   const notes = recipe.notes.length > 0 && (
     <section className="flex flex-col gap-3" aria-label="Notes" data-testid="recipe-notes">
       <SectionTitle as="h2">Notes</SectionTitle>
-      {recipe.notes.map((note) => (
-        <Card variant="elevated" key={note.id} title={note.title.trim() !== "" ? note.title : undefined}>
-          <p className="whitespace-pre-line">{note.text}</p>
-        </Card>
-      ))}
+      {recipe.notes.map((note) => {
+        // The number leads the note: its title, or its words where it has none.
+        const lead = (words: string) => (
+          <span className="flex items-baseline gap-2">
+            <NoteNumber id={note.id} />
+            <span className="min-w-0 flex-1 whitespace-pre-line">{words}</span>
+          </span>
+        );
+        const title = note.title.trim();
+        return (
+          <Card variant="elevated" key={note.id} title={title === "" ? undefined : lead(title)}>
+            {title === "" ? lead(note.text) : <p className="whitespace-pre-line">{note.text}</p>}
+          </Card>
+        );
+      })}
     </section>
   );
 
@@ -384,7 +395,9 @@ export function RecipePage() {
   return (
     <QuickEditProvider recipe={stored}>
       <SubRecipesProvider subRecipes={subRecipes}>
-        <CookingProvider value={cookingValue}>{cooking ? cookingPage : page}</CookingProvider>
+        <RecipeNotesProvider recipe={recipe}>
+          <CookingProvider value={cookingValue}>{cooking ? cookingPage : page}</CookingProvider>
+        </RecipeNotesProvider>
       </SubRecipesProvider>
     </QuickEditProvider>
   );
