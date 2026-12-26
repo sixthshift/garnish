@@ -4,7 +4,7 @@
 import { expect, test, vi } from "vitest";
 import { bookmarklet, PAGE, READY, RECEIVER_PATH, sentPage } from "../../../../../src/domain/recipes/components/new/bookmarklet";
 
-const GARNISH = "http://garnish.lan:9988";
+const GARNISH = "http://garnish.lan:9980";
 
 /** Run the bookmark's code in a fake recipe tab. */
 function press(code: string, opened: { postMessage: ReturnType<typeof vi.fn> } | null) {

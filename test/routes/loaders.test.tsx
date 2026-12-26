@@ -51,7 +51,7 @@ vi.mock("../../src/api/rpc/mcp", local);
 // Run locally there is no request in flight; Settings › Assistants builds its address from one, so it gets the LAN's.
 vi.mock("@tanstack/react-start/server", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  getRequest: () => new Request("http://192.168.1.5:9988/settings"),
+  getRequest: () => new Request("http://192.168.1.5:9980/settings"),
 }));
 vi.mock("../../src/api/rpc/import", local);
 

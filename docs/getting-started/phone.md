@@ -6,7 +6,7 @@ Join your home Wi-Fi and open the same server you used to [save the mushrooms](f
 
 If you opened Garnish at `localhost` on your computer, that address won’t work on your phone. Each device uses `localhost` to mean itself.
 
-1. Use the local address of the computer running Docker. [Open the collection](install.md#open-the-collection) says where to find it. For example, if it’s `192.168.1.20` and you kept the default port, open `http://192.168.1.20:9988` in the phone’s browser.
+1. Use the local address of the computer running Docker. [Open the collection](install.md#open-the-collection) says where to find it. For example, if it’s `192.168.1.20` and you kept the default port, open `http://192.168.1.20:9980` in the phone’s browser.
 2. Tap **Recipes → Garlic butter mushrooms**. Look for **250 g** of mushrooms and **Method · 3 steps**.
 3. Tap **Start cooking**, or **Resume cooking** if you already started on the computer. Tap **5 minutes** in step two when you’re ready to start the timer.
 
@@ -16,7 +16,7 @@ If the address works on the computer but the phone can’t connect, try that exa
 
 ## What HTTPS adds
 
-Over the plain address, `http://192.168.1.20:9988`, you can read recipes, cook, plan and shop. Browsers keep a few features for secure addresses, meaning HTTPS, or `localhost` on the computer itself. Over plain HTTP, Garnish does without them, and some fail without a word:
+Over the plain address, `http://192.168.1.20:9980`, you can read recipes, cook, plan and shop. Browsers keep a few features for secure addresses, meaning HTTPS, or `localhost` on the computer itself. Over plain HTTP, Garnish does without them, and some fail without a word:
 
 | Needs HTTPS | Over plain HTTP |
 |---|---|
@@ -33,11 +33,11 @@ If you already have a private HTTPS address for Garnish, open it on your phone a
 
 Otherwise, use a reverse proxy, a service that accepts HTTPS from the phone and passes requests to Garnish. Keep it private to your network. Changing `http` to `https` in the original address won’t add this service.
 
-For example, if you run [Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy) directly on the computer running Docker, add this to its Caddyfile. Replace the example address with that computer’s local address and adjust port 9988 if you changed it.
+For example, if you run [Caddy](https://caddyserver.com/docs/quick-starts/reverse-proxy) directly on the computer running Docker, add this to its Caddyfile. Replace the example address with that computer’s local address and adjust port 9980 if you changed it.
 
 ```text
 192.168.1.20 {
-    reverse_proxy 127.0.0.1:9988
+    reverse_proxy 127.0.0.1:9980
 }
 ```
 

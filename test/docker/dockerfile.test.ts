@@ -87,10 +87,10 @@ describe("runtime contract", () => {
     expect(lines).toContainEqual(expect.stringMatching(/^VOLUME\s+\/data$/));
   });
 
-  test("listens on 9988 on every interface", () => {
-    expect(lines).toContainEqual(expect.stringMatching(/^ENV\s.*\bPORT=9988\b/));
+  test("listens on 9980 on every interface", () => {
+    expect(lines).toContainEqual(expect.stringMatching(/^ENV\s.*\bPORT=9980\b/));
     expect(lines).toContainEqual(expect.stringMatching(/^ENV\s.*\bHOST=0\.0\.0\.0\b/));
-    expect(lines).toContainEqual(expect.stringMatching(/^EXPOSE\s+9988$/));
+    expect(lines).toContainEqual(expect.stringMatching(/^EXPOSE\s+9980$/));
   });
 
   test("runs without the JIT, for memory", () => {

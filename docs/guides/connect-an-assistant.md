@@ -15,7 +15,7 @@ Before you start, you need Garnish running at home, a tunnel service with a publ
 
 > Garnish has no sign-in. Whatever the tunnel forwards, anyone on the internet who knows the address can use. A tunnel that forwards everything still lets the assistant connect, so nothing tells you it's wrong, but it also puts the whole app online: Settings with its pairing code, `/api/backup.zip` with every recipe, and `/api/restore`, which replaces the household's data. Forward only the connector's paths.
 
-1. Point the tunnel at Garnish's address on your network, such as `http://192.168.1.20:9988`, and forward only these paths:
+1. Point the tunnel at Garnish's address on your network, such as `http://192.168.1.20:9980`, and forward only these paths:
 
    ```
    /api/mcp
@@ -74,10 +74,10 @@ To check the connection, ask the assistant something only Garnish knows, such as
 
 ## Connect from your own network
 
-A desktop client at home, such as Claude Code, can use the address Settings › Assistants shows under **Address** when you open it at home, such as `http://192.168.1.20:9988/api/mcp`. If `GARNISH_PUBLIC_URL` is set, Settings shows the public address instead, and that's the one to use.
+A desktop client at home, such as Claude Code, can use the address Settings › Assistants shows under **Address** when you open it at home, such as `http://192.168.1.20:9980/api/mcp`. If `GARNISH_PUBLIC_URL` is set, Settings shows the public address instead, and that's the one to use.
 
 ```bash
-claude mcp add --transport http garnish http://192.168.1.20:9988/api/mcp
+claude mcp add --transport http garnish http://192.168.1.20:9980/api/mcp
 ```
 
 Then run `/mcp` in Claude Code and choose Garnish to sign in. The same consent page opens in your browser. Continue from step 3 above.

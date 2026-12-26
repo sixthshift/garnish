@@ -15,7 +15,7 @@ services:
   garnish:
     image: ghcr.io/sixthshift/garnish:latest
     ports:
-      - "9988:9988"
+      - "9980:9980"
     volumes:
       - ${GARNISH_DATA_DIR:-./data}:/data
     environment:
@@ -34,13 +34,13 @@ The first command downloads Garnish and starts it in the background. In the seco
 
 ## Open the collection
 
-On the computer running Docker, open [http://localhost:9988](http://localhost:9988). If you’re running Garnish on a server without a screen, use another computer on the same network. To find the server’s local address, look for it in your router’s list of connected devices, or in that computer’s own network settings. If its address is `192.168.1.20`, open `http://192.168.1.20:9988`.
+On the computer running Docker, open [http://localhost:9980](http://localhost:9980). If you’re running Garnish on a server without a screen, use another computer on the same network. To find the server’s local address, look for it in your router’s list of connected devices, or in that computer’s own network settings. If its address is `192.168.1.20`, open `http://192.168.1.20:9980`.
 
 Choose **Recipes**. On a fresh installation you’ll see **No recipes yet** and **Add your first recipe**. Keep that browser tab open.
 
 ## If it won’t open
 
-- **Docker says the port is already in use.** Change `"9988:9988"` to `"9989:9988"` in the file. Run `docker compose up -d` again and use port `9989` in every browser, including your phone. The second number stays the same because Garnish still listens on 9988 inside the container.
+- **Docker says the port is already in use.** Change `"9980:9980"` to `"9989:9980"` in the file. Run `docker compose up -d` again and use port `9989` in every browser, including your phone. The second number stays the same because Garnish still listens on 9980 inside the container.
 - **The service is unhealthy or restarting.** Run `docker compose logs garnish` in the same folder. If the log says Garnish can’t open the database, check that the data folder is writable and the disk has space. After correcting the problem, check the service again. [Garnish won’t start](../guides/maintenance.md#garnish-wont-start) lists the usual reasons.
 - **The browser connects but the app won’t load.** Add `/api/health` to the server address. A working server returns `"ok": true` along with its version. If you see `"ok": false`, read the `error` field for the startup failure.
 

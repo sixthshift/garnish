@@ -33,7 +33,7 @@ All of these go under `environment:` in `docker-compose.yml`, or in `.env` when 
 | Variable | Value in the image | What it does |
 |---|---|---|
 | `DATA_DIR` | `/data` | As above. The compose files set it again. |
-| `PORT` | `9988` | The port the server listens on inside the container, and the one the health check calls. Outside Docker it also defaults to 9988. |
+| `PORT` | `9980` | The port the server listens on inside the container, and the one the health check calls. Outside Docker it also defaults to 9980. |
 | `HOST` | `0.0.0.0` | Listens on every network the container has, not only its own loopback. |
 | `NODE_ENV` | `production` | Marks a production server. `bun run dev:seed`, which wipes the database, refuses to run under it. |
 | `BUN_JSC_useJIT` | `0` | Turns off Bun's just-in-time compiler, which roughly halves the server's memory ([why](../design/shipping.md#the-jit-is-off)). |
@@ -62,6 +62,6 @@ The connector needs no variable. It builds its addresses from each request: the 
 
 `GARNISH_PUBLIC_URL` replaces that with one fixed origin. Set it only when your tunnel doesn't send `X-Forwarded-Proto: https`. It must be an https origin with nothing after the host (http is accepted only for `localhost` and `127.0.0.1`). A value that fails is ignored, and Settings › Assistants shows a warning, **GARNISH_PUBLIC_URL is not used**, with the reason.
 
-Once it is set, Garnish answers every client as that address, and Settings › Assistants shows that address. A client at home pointed at `http://192.168.1.20:9988/api/mcp` can't sign in: the client itself may stop with a message that the protected resource doesn't match the address it expected, or Garnish refuses it with `invalid_target`. Give every client the public address. To keep the LAN address working for clients at home, leave the variable unset and make the tunnel send the header.
+Once it is set, Garnish answers every client as that address, and Settings › Assistants shows that address. A client at home pointed at `http://192.168.1.20:9980/api/mcp` can't sign in: the client itself may stop with a message that the protected resource doesn't match the address it expected, or Garnish refuses it with `invalid_target`. Give every client the public address. To keep the LAN address working for clients at home, leave the variable unset and make the tunnel send the header.
 
 Setting up the tunnel, connecting an assistant and disconnecting it are in [Connect an assistant](../guides/connect-an-assistant.md).

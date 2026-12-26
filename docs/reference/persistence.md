@@ -59,7 +59,7 @@ Everything Docker is in `docker/`. The compose file there is the canonical way t
 
 - Build stage, `oven/bun:1.4.2`: `bun install --frozen-lockfile`, then `bun run build`. `GARNISH_COMMIT` is an `ARG`/`ENV` declared after the install, so a new commit keeps the install layer cached.
 - Runtime stage, `oven/bun:1.4.2-slim`: `.output/` and `chromium-headless-shell` from apt (about 200 MB). The Bun version must match `.devcontainer/Dockerfile` and be 1.4 or newer.
-- `VOLUME /data`, `EXPOSE 9988`, `CMD ["bun", "run", ".output/server/index.mjs"]`. Runs as root.
+- `VOLUME /data`, `EXPOSE 9980`, `CMD ["bun", "run", ".output/server/index.mjs"]`. Runs as root.
 - `HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3`, fetching `/api/health` with Bun itself, since the slim image has no curl. Docker marks the container unhealthy but doesn't restart it.
 - `docker/Dockerfile.dockerignore`, which BuildKit reads because it's named after the Dockerfile, leaves out `node_modules`, `.output`, `data`, `.git`, `test`, `docs`, `src/db/dev`, `.nitro`, `.tanstack`, `.vite`, `.devcontainer`, `*.db` files and their sidecars, `docker` and `.github`.
 
@@ -68,7 +68,7 @@ Everything Docker is in `docker/`. The compose file there is the canonical way t
 `docker/docker-compose.yml`, held by `test/docker/compose.test.ts`:
 
 - one service, `garnish`, on `image: ${GARNISH_IMAGE:-ghcr.io/sixthshift/garnish:latest}`, with no `build:` line
-- port `9988:9988`
+- port `9980:9980`
 - `${GARNISH_DATA_DIR:-./data}` bind-mounted at `/data`. `./data` is relative to the compose file's folder
 - `restart: unless-stopped`
 - `DATA_DIR: /data`, and each household variable passed through as `${NAME:-}`, empty when the host hasn't set it

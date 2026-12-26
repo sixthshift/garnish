@@ -27,7 +27,7 @@ bun install
 bun run dev
 ```
 
-The dev server listens on http://localhost:9988 on every interface, so it's reachable from outside a container. 9988 is Garnish's port everywhere: dev, `bun run start` and the image. In VS Code, the `dev` task (Terminal › Run Build Task) runs the same command in its own panel.
+The dev server listens on http://localhost:9980 on every interface, so it's reachable from outside a container. 9980 is Garnish's port everywhere: dev, `bun run start` and the image. In VS Code, the `dev` task (Terminal › Run Build Task) runs the same command in its own panel.
 
 The first request that needs the server opens the database. In a fresh checkout, Garnish creates `./data/garnish.db`, applies the migrations and adds the default units and starter ingredients. Open **Recipes** to see the empty collection. Stopping and starting the dev server keeps your recipes.
 
@@ -85,11 +85,11 @@ Use `bun run test`, never `bun test`, which is a different runner. `bun run form
 bun run docs
 ```
 
-This serves `docs/` on http://localhost:9990 (`DOCS_PORT` changes it) through [Docsify](https://docsify.js.org), with a sidebar and search. Nothing is built, so an edit shows on refresh. The sidebar is `docs/_sidebar.md`, and it is the handbook's navigation: a new page needs a line there, or nobody browsing will find it. Nothing checks that every page is listed.
+This serves `docs/` on http://localhost:9981 (`DOCS_PORT` changes it) through [Docsify](https://docsify.js.org), with a sidebar and search. Nothing is built, so an edit shows on refresh. The sidebar is `docs/_sidebar.md`, and it is the handbook's navigation: a new page needs a line there, or nobody browsing will find it. Nothing checks that every page is listed.
 
 ## Run from a build
 
-Build, then start the production server on http://localhost:9988:
+Build, then start the production server on http://localhost:9980:
 
 ```bash
 bun run build
@@ -99,13 +99,13 @@ bun run start
 Two variables matter here:
 
 - `DATA_DIR`: where `garnish.db`, `images/` and `backups/` live. Defaults to `./data`, created if missing. Every command on this page that touches data reads it: `start`, `seed`, `migrate`, `backup`, `restore` and the labs.
-- `PORT`: the production server's port, read by `bun run start` alone. Defaults to 9988.
+- `PORT`: the production server's port, read by `bun run start` alone. Defaults to 9980.
 
 ```bash
 DATA_DIR=/srv/garnish PORT=8080 bun run start
 ```
 
-`curl http://localhost:9988/api/health` answers `{"ok":true,"version":…,"commit":…}` once the server has started. Outside a workflow build, the version is `package.json`'s and the commit is your checkout's. The first request opens the database. If that fails, the answer is a `503` with `ok: false` and the reason ([What if the new version can't start?](../design/shipping.md#what-if-the-new-version-cant-start)).
+`curl http://localhost:9980/api/health` answers `{"ok":true,"version":…,"commit":…}` once the server has started. Outside a workflow build, the version is `package.json`'s and the commit is your checkout's. The first request opens the database. If that fails, the answer is a `503` with `ok: false` and the reason ([What if the new version can't start?](../design/shipping.md#what-if-the-new-version-cant-start)).
 
 When an existing database has a migration pending, the server, `bun run migrate`, `backup` and `restore` first copy it to `backups/garnish-pre-migrate-<from>-to-<to>-<time>.db`, keeping the newest five. An older checkout refuses a database a newer one migrated, and its message names that copy.
 
@@ -261,18 +261,18 @@ How the connector works, from the first `401` to a tool call, is [The MCP connec
 
 ### Trying it by hand
 
-With Garnish running on 9988 (`bun run dev`, or `bun run start` after a build), the two discovery documents need no key, and the endpoint without one answers the `401` that starts OAuth:
+With Garnish running on 9980 (`bun run dev`, or `bun run start` after a build), the two discovery documents need no key, and the endpoint without one answers the `401` that starts OAuth:
 
 ```bash
-curl -s localhost:9988/.well-known/oauth-protected-resource/api/mcp | jq
-curl -s localhost:9988/.well-known/oauth-authorization-server | jq
-curl -si -X POST localhost:9988/api/mcp -H 'content-type: application/json' -d '{}' | head -5
+curl -s localhost:9980/.well-known/oauth-protected-resource/api/mcp | jq
+curl -s localhost:9980/.well-known/oauth-authorization-server | jq
+curl -si -X POST localhost:9980/api/mcp -H 'content-type: application/json' -d '{}' | head -5
 ```
 
 To go all the way through with a real client:
 
 ```bash
-claude mcp add --transport http garnish-local http://localhost:9988/api/mcp
+claude mcp add --transport http garnish-local http://localhost:9980/api/mcp
 # then, in Claude Code: /mcp → garnish-local → Authenticate
 # a browser opens the consent page; the pairing code is in Settings › Assistants
 ```
@@ -292,7 +292,7 @@ A client keeps the tool list it was given, so a new tool shows once the assistan
 
 ## The dev container
 
-`.devcontainer/` lets you develop with only Docker on the host. Its `Dockerfile` is Debian slim with git, Node 22 for tools that need it, Bun at the same version as the image (`test/docker/dockerfile.test.ts` checks the pin), and the same `chromium-headless-shell` the image carries, so the import's browser fallback works in dev. `docker-compose.dev.yml` mounts the repository at `/workspace`, keeps `node_modules` in a volume of its own, and publishes 9988 for the dev server. `post-start.sh` runs on every start to refresh tools, and never fails the start. Nothing in the dev container ships: `.devcontainer` is excluded from the image's build context.
+`.devcontainer/` lets you develop with only Docker on the host. Its `Dockerfile` is Debian slim with git, Node 22 for tools that need it, Bun at the same version as the image (`test/docker/dockerfile.test.ts` checks the pin), and the same `chromium-headless-shell` the image carries, so the import's browser fallback works in dev. `docker-compose.dev.yml` mounts the repository at `/workspace`, keeps `node_modules` in a volume of its own, and publishes 9980 for the dev server and 9981 for the docs. `post-start.sh` runs on every start to refresh tools, and never fails the start. Nothing in the dev container ships: `.devcontainer` is excluded from the image's build context.
 
 ## Building the image
 

@@ -46,7 +46,7 @@ Some clients first register by posting their name and callback address. Others s
 
 ### Where does `https://garnish.example` come from?
 
-From the request. Garnish builds every address in those answers from the address the request arrived at, and says https when the tunnel reports that the visitor used https. A request through the tunnel is answered with the tunnel's address. A desktop client at home, such as Claude Code, pointed at `http://192.168.1.10:9988/api/mcp`, is answered with that address.
+From the request. Garnish builds every address in those answers from the address the request arrived at, and says https when the tunnel reports that the visitor used https. A request through the tunnel is answered with the tunnel's address. A desktop client at home, such as Claude Code, pointed at `http://192.168.1.10:9980/api/mcp`, is answered with that address.
 
 If the tunnel doesn't report https, the household sets `GARNISH_PUBLIC_URL`, and then Garnish answers every request with that one address. A client at home then has to use the public address too. Given the home address, it is told the resource is `https://garnish.example/api/mcp`, which doesn't match the address it was given, so its sign-in fails with `invalid_target` or the client's own mismatch error.
 

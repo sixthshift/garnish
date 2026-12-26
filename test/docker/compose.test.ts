@@ -1,5 +1,5 @@
 // docker/docker-compose.yml is text, so its contract is asserted here: one
-// `garnish` service pulling the published image, on port 9988 with the host
+// `garnish` service pulling the published image, on port 9980 with the host
 // data folder (GARNISH_DATA_DIR, default ./data) bind-mounted at
 // DATA_DIR=/data and no AI variable. Docker itself is not run under vitest.
 import { readFileSync } from "node:fs";
@@ -55,9 +55,9 @@ describe("compose file", () => {
     expect(garnish.build).toBeUndefined();
   });
 
-  test("publishes 9988, the Dockerfile's EXPOSE", () => {
-    expect(garnish.ports).toEqual(["9988:9988"]);
-    expect(dockerfile).toMatch(/^EXPOSE\s+9988$/m);
+  test("publishes 9980, the Dockerfile's EXPOSE", () => {
+    expect(garnish.ports).toEqual(["9980:9980"]);
+    expect(dockerfile).toMatch(/^EXPOSE\s+9980$/m);
   });
 
   test("bind-mounts the host data folder at /data, ./data unless GARNISH_DATA_DIR says otherwise", () => {

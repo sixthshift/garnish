@@ -4,7 +4,7 @@ A backup is the whole household in one zip file. Restoring one puts Garnish back
 
 Garnish doesn't take backups on a schedule. Download one yourself, keep it on another machine, and take a fresh one before you update or restore.
 
-Run the commands below on the computer running Garnish, in the folder that holds `docker-compose.yml`. They use the [default port](../getting-started/install.md), 9988.
+Run the commands below on the computer running Garnish, in the folder that holds `docker-compose.yml`. They use the [default port](../getting-started/install.md), 9980.
 
 ## Where your data lives
 
@@ -17,7 +17,7 @@ Open **Settings › Backup** and press **Download backup**. Your browser saves a
 From the command line, this does the same:
 
 ```bash
-curl -fo garnish-backup.zip http://localhost:9988/api/backup.zip
+curl -fo garnish-backup.zip http://localhost:9980/api/backup.zip
 ```
 
 The backup holds everything the household made: recipes and their photos, ingredients, units, aisles and tags, the cook log, the meal plan, the shopping list, the notebook and the planner's rules. It leaves out the server's settings, which a restore keeps: the AI provider's key and the models chosen, assistants connected through MCP, timer alerts and Diagnostics. It also leaves out work in progress, which a restore empties: a cook in progress and a suggested week not yet added. A restyled recipe is backed up with its steps as they stand, so after a restore it no longer offers its original steps back. A backup taken when Garnish still had house style statements restores without them, and the confirm sheet says so. The [backup reference](../reference/backup.md#what-a-backup-leaves-out) has the full list.
@@ -26,7 +26,7 @@ If a photo's file has gone missing from the data folder, the backup leaves that 
 
 ### One recipe
 
-Exporting one recipe is different from a backup. The recipe's ⋯ menu has **Download JSON**, **Download Cooklang** and **Copy as Cooklang**. The same files are at `http://localhost:9988/api/recipes/<slug>.json` and `.cook`, where the slug is the last part of the recipe's address. An export is a copy to keep or share. Garnish can't read its own exported files back in, and editing one doesn't change the recipe in Garnish. You can't restore one recipe on its own: see [A recipe was deleted](#a-recipe-was-deleted).
+Exporting one recipe is different from a backup. The recipe's ⋯ menu has **Download JSON**, **Download Cooklang** and **Copy as Cooklang**. The same files are at `http://localhost:9980/api/recipes/<slug>.json` and `.cook`, where the slug is the last part of the recipe's address. An export is a copy to keep or share. Garnish can't read its own exported files back in, and editing one doesn't change the recipe in Garnish. You can't restore one recipe on its own: see [A recipe was deleted](#a-recipe-was-deleted).
 
 ## Copies Garnish keeps by itself
 
@@ -56,13 +56,13 @@ If the file fails the check, Garnish says **That backup can't be restored. Nothi
 From the command line, check the file first:
 
 ```bash
-curl --fail-with-body -F file=@garnish-backup.zip 'http://localhost:9988/api/restore?check=1'
+curl --fail-with-body -F file=@garnish-backup.zip 'http://localhost:9980/api/restore?check=1'
 ```
 
 It answers with what the backup holds (`backup`) beside what Garnish holds now (`current`) and changes nothing. To restore:
 
 ```bash
-curl --fail-with-body -F file=@garnish-backup.zip http://localhost:9988/api/restore
+curl --fail-with-body -F file=@garnish-backup.zip http://localhost:9980/api/restore
 ```
 
 A restore that worked answers with `"snapshot"`, the name of the copy it kept. A refused file answers with `"problems"` and changes nothing. Use `--fail-with-body` rather than `-f`, which hides the problems.
@@ -86,8 +86,8 @@ If an assistant connected through MCP deleted it, Garnish took a backup of the w
 
 ```bash
 ls data/backups
-curl --fail-with-body -F file=@data/backups/garnish-before-mcp-20261220-071500.zip 'http://localhost:9988/api/restore?check=1'
-curl --fail-with-body -F file=@data/backups/garnish-before-mcp-20261220-071500.zip http://localhost:9988/api/restore
+curl --fail-with-body -F file=@data/backups/garnish-before-mcp-20261220-071500.zip 'http://localhost:9980/api/restore?check=1'
+curl --fail-with-body -F file=@data/backups/garnish-before-mcp-20261220-071500.zip http://localhost:9980/api/restore
 ```
 
 Replace `data/` with your `GARNISH_DATA_DIR` if you set one, and the time with your file's. Alternatively, copy the zip to your computer the way you usually copy files off that machine, and follow [Restore](#restore) from step 1.

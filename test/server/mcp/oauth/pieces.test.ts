@@ -20,17 +20,17 @@ test("publicOrigin: unset is nothing to report; an origin, with or without its s
   expect(publicOrigin({ GARNISH_PUBLIC_URL: "  " })).toEqual({ origin: null, problem: null });
   for (const url of ["https://g.example", "https://g.example/"])
     expect(publicOrigin({ GARNISH_PUBLIC_URL: url })).toEqual({ origin: "https://g.example", problem: null });
-  expect(publicOrigin({ GARNISH_PUBLIC_URL: "http://localhost:9988" }).origin).toBe("http://localhost:9988");
+  expect(publicOrigin({ GARNISH_PUBLIC_URL: "http://localhost:9980" }).origin).toBe("http://localhost:9980");
 });
 
 const reached = (url: string, headers: Record<string, string> = {}) => new Request(url, { headers });
 
 test.each([
-  ["the LAN address typed", reached("http://192.168.1.5:9988/api/mcp"), "http://192.168.1.5:9988"],
-  ["localhost", reached("http://localhost:9988/api/mcp"), "http://localhost:9988"],
+  ["the LAN address typed", reached("http://192.168.1.5:9980/api/mcp"), "http://192.168.1.5:9980"],
+  ["localhost", reached("http://localhost:9980/api/mcp"), "http://localhost:9980"],
   [
     "a tunnel saying https",
-    reached("http://localhost:9988/api/mcp", { host: "garnish.example.com", "x-forwarded-proto": "https" }),
+    reached("http://localhost:9980/api/mcp", { host: "garnish.example.com", "x-forwarded-proto": "https" }),
     "https://garnish.example.com",
   ],
   [
@@ -39,17 +39,17 @@ test.each([
     "https://g.example",
   ],
   ["https on its default port", reached("http://x/api/mcp", { host: "g.example:443", "x-forwarded-proto": "https" }), "https://g.example"],
-  ["a host that is not a host", reached("http://localhost:9988/api/mcp", { host: "evil.example/path@x" }), "http://localhost:9988"],
-  ["a protocol that is not one", reached("http://localhost:9988/api/mcp", { "x-forwarded-proto": "javascript" }), "http://localhost:9988"],
+  ["a host that is not a host", reached("http://localhost:9980/api/mcp", { host: "evil.example/path@x" }), "http://localhost:9980"],
+  ["a protocol that is not one", reached("http://localhost:9980/api/mcp", { "x-forwarded-proto": "javascript" }), "http://localhost:9980"],
 ])("requestOrigin: %s", (_, request, origin) => {
   expect(requestOrigin(request)).toBe(origin);
 });
 
 test("mcpSettings: GARNISH_PUBLIC_URL when it is sound, else the origin the request reached", () => {
-  const request = reached("http://192.168.1.5:9988/api/mcp");
-  expect(mcpSettings(request, {})).toEqual({ issuer: "http://192.168.1.5:9988", resource: "http://192.168.1.5:9988/api/mcp" });
+  const request = reached("http://192.168.1.5:9980/api/mcp");
+  expect(mcpSettings(request, {})).toEqual({ issuer: "http://192.168.1.5:9980", resource: "http://192.168.1.5:9980/api/mcp" });
   expect(mcpSettings(request, { GARNISH_PUBLIC_URL: "https://g.example" })).toEqual({ issuer: "https://g.example", resource: "https://g.example/api/mcp" });
-  expect(mcpSettings(request, { GARNISH_PUBLIC_URL: "nonsense" }).issuer).toBe("http://192.168.1.5:9988");
+  expect(mcpSettings(request, { GARNISH_PUBLIC_URL: "nonsense" }).issuer).toBe("http://192.168.1.5:9980");
 });
 
 test("parseScope keeps known scopes in order, and nothing asked is everything", () => {

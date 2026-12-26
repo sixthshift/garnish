@@ -20,7 +20,7 @@ There are no accounts: everyone on your network shares one library, and anyone w
 
 ## Handbook
 
-[Browse the handbook](docs/README.md) or run `bun run docs` from a checkout with Bun and open [the searchable edition](http://localhost:9990).
+[Browse the handbook](docs/README.md) or run `bun run docs` from a checkout with Bun and open [the searchable edition](http://localhost:9981).
 
 - [Find your way around](docs/guides/kitchen.md) · [Configuration](docs/reference/configuration.md) · [Turn on AI](docs/guides/turn-on-ai.md) · [Connect an assistant](docs/guides/connect-an-assistant.md)
 - [Back up and restore](docs/guides/backup.md) · [Updates and troubleshooting](docs/guides/maintenance.md)

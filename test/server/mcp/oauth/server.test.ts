@@ -97,22 +97,22 @@ const bearer = (token: string) => new Request(`${ORIGIN}/api/mcp`, { method: "PO
 const get = (url: string, headers: Record<string, string> = {}) => new Request(url, { headers });
 
 test("the addresses follow the request: the LAN gets the LAN's, a tunnel the public one, GARNISH_PUBLIC_URL wins", async () => {
-  const lan = (await server.authorizationServer(get("http://192.168.1.5:9988/.well-known/oauth-authorization-server")).json()) as Record<string, string>;
-  expect(lan).toMatchObject({ issuer: "http://192.168.1.5:9988", token_endpoint: "http://192.168.1.5:9988/api/oauth/token" });
-  const tunnel = get("http://localhost:9988/.well-known/oauth-protected-resource/api/mcp", { host: "garnish.example.com", "x-forwarded-proto": "https" });
+  const lan = (await server.authorizationServer(get("http://192.168.1.5:9980/.well-known/oauth-authorization-server")).json()) as Record<string, string>;
+  expect(lan).toMatchObject({ issuer: "http://192.168.1.5:9980", token_endpoint: "http://192.168.1.5:9980/api/oauth/token" });
+  const tunnel = get("http://localhost:9980/.well-known/oauth-protected-resource/api/mcp", { host: "garnish.example.com", "x-forwarded-proto": "https" });
   expect(await server.protectedResource(tunnel).json()).toMatchObject({
     resource: "https://garnish.example.com/api/mcp",
     authorization_servers: ["https://garnish.example.com"],
   });
   env = { GARNISH_PUBLIC_URL: "https://pinned.example" };
-  expect(await server.protectedResource(get("http://192.168.1.5:9988/x")).json()).toMatchObject({ resource: "https://pinned.example/api/mcp" });
+  expect(await server.protectedResource(get("http://192.168.1.5:9980/x")).json()).toMatchObject({ resource: "https://pinned.example/api/mcp" });
 });
 
 test("a token works only at the address it was issued for", async () => {
   const { body: client } = await register();
   const { body: tokens } = await exchange(client.client_id!, await codeFor(client.client_id!));
   expect(server.authenticate(bearer(tokens.access_token!))).not.toBeNull();
-  const elsewhere = new Request("http://192.168.1.5:9988/api/mcp", { method: "POST", headers: { authorization: `Bearer ${tokens.access_token}` } });
+  const elsewhere = new Request("http://192.168.1.5:9980/api/mcp", { method: "POST", headers: { authorization: `Bearer ${tokens.access_token}` } });
   expect(server.authenticate(elsewhere)).toBeNull();
 });
 

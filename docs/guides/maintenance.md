@@ -17,7 +17,7 @@ The log has the same problems Diagnostics shows, plus a line for each AI call an
 
 ## Garnish won't start
 
-`docker compose ps` shows the service as **unhealthy** or **restarting**, and the browser shows `garnish could not start:` followed by the reason. Open `http://localhost:9988/api/health` to see the same reason in its `error` field.
+`docker compose ps` shows the service as **unhealthy** or **restarting**, and the browser shows `garnish could not start:` followed by the reason. Open `http://localhost:9980/api/health` to see the same reason in its `error` field.
 
 While the start keeps failing, Garnish tries again at most every 10 seconds as requests arrive. After five failures in a row it stops, and Docker starts it again. With nobody using Garnish, that shows as the container restarting about every two and a half minutes. The exact sequence is in [Start and health](../reference/persistence.md#start-and-health).
 
@@ -31,7 +31,14 @@ When it has recovered, `docker compose ps` shows **healthy** and `/api/health` a
 
 ## Updating
 
-1. Note the version you're running. It's at the foot of **Settings**, such as `Garnish 1.13.3 (…)`, and in the `version` field of `http://localhost:9988/api/health`. Rolling back needs that number.
+If you're updating from version 1.13.7 or earlier, change the port in `docker-compose.yml` before you start the new version. Garnish used to listen on 9988 and now listens on 9980. With the old line the container shows **healthy**, but no browser can reach it.
+
+- To keep the address you have, replace `"9988:9988"` with `"9988:9980"`. Phones, bookmarks, tunnels and assistants carry on as they are. Where this handbook says port 9980, use 9988.
+- To use the new address, replace it with `"9980:9980"`, and change the port everywhere you open or connect to Garnish.
+
+If you roll back to one of those versions later, put `"9988:9988"` back.
+
+1. Note the version you're running. It's at the foot of **Settings**, such as `Garnish 1.13.3 (…)`, and in the `version` field of `http://localhost:9980/api/health`. Rolling back needs that number.
 2. [Download a backup](backup.md#backup).
 3. Fetch the new version and start it:
 

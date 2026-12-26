@@ -44,7 +44,7 @@ Say you add an entry on pot-roasting. Run these from the repository root.
    - The same file runs `contentsProblems`: an entry that no chapter reaches, directly or through a family above it, fails with "pot-roasting: not in the contents". So does a slug in the contents twice, or an entry written as a different kind from the one planned. It also requires every planned article to be written, and every ingredient's names to belong to it alone.
    - `index.test.ts` fails while the index is behind the content.
    - If the entry is a cut on a family with a map, `test/domain/library/pages/LibraryPages.test.tsx` requires it on the map, as a numbered region or a line in the key.
-5. Read it in the app. `bun run dev` serves Garnish on http://localhost:9988. Open `/library/pot-roasting` and check what no test can: an unsupported piece of Markdown (a link, a `###` heading) shows as literal text, and the article's number and **Previous** and **Next** follow from where you put it in `CONTENTS`.
+5. Read it in the app. `bun run dev` serves Garnish on http://localhost:9980. Open `/library/pot-roasting` and check what no test can: an unsupported piece of Markdown (a link, a `###` heading) shows as literal text, and the article's number and **Previous** and **Next** follow from where you put it in `CONTENTS`.
 
 A new content file is added to `CONTENT_FILES` in `content/index.ts` and to `CONTENT_BY_FILE` in `content/all.ts`, then the index is regenerated. `index.test.ts` fails if a file in the folder is missing from `CONTENT_FILES`.
 

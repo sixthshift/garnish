@@ -50,9 +50,8 @@ Forwarded ports:
 
 | Port | What |
 |---|---|
-| 9988 | Garnish dev server (`bun run dev`). With the machine-wide Traefik (`LocalWorkspace/devproxy`) running, also http://garnish.localhost on port 80, via the `traefik.*` labels in `docker-compose.dev.yml` |
-| 5173 | Vite dev server — only if a separate Vite server is ever added; Bun's HTML-import bundler doesn't need it |
-| 4983 | Drizzle Studio — forwarded on request; drizzle isn't a dependency yet, and `drizzle-kit` is **not** installed globally (the skill installs it only alongside the Postgres block) |
+| 9980 | Garnish dev server (`bun run dev`). With the machine-wide Traefik (`LocalWorkspace/devproxy`) running, also http://garnish.localhost on port 80, via the `traefik.*` labels in `docker-compose.dev.yml` |
+| 9981 | The docs (`bun run docs`) |
 
 ## Volumes and persistence
 
@@ -61,10 +60,6 @@ Forwarded ports:
 - `garnish-node-modules` → `/workspace/node_modules` — container-private so Linux and macOS native binaries don't collide
 
 No `postgres-data` or `dind-storage` — neither sidecar is in use. Note that the SQLite file lives on the workspace bind mount, so it persists on the host and is **not** covered by a container volume.
-
-## Departures from standard
-
-- **Port 4983 forwarded without the Postgres/drizzle block.** Requested explicitly. The port is published but nothing listens on it until drizzle is added; `drizzle-kit` is not installed, since the skill scopes that to the Postgres block.
 
 ## Troubleshooting
 

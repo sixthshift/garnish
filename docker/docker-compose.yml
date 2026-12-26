@@ -11,7 +11,7 @@ services:
   garnish:
     image: ${GARNISH_IMAGE:-ghcr.io/sixthshift/garnish:latest}
     ports:
-      - "9988:9988"
+      - "9980:9980"
     volumes:
       # garnish.db, images/ and backups/ all live here. GARNISH_DATA_DIR sets the host folder (default ./data).
       - ${GARNISH_DATA_DIR:-./data}:/data

@@ -4,7 +4,7 @@
 import { resolve, sep } from "node:path";
 
 const root = resolve(import.meta.dir, "../docs");
-const port = Number(process.env.DOCS_PORT ?? 9990);
+const port = Number(process.env.DOCS_PORT ?? 9981);
 
 const server = Bun.serve({
   port,

@@ -6,7 +6,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { Page } from "@playwright/test";
 import { createRecipe, expect, test, unique } from "./fixtures";
-import { MODEL_BASE_URL, MODEL_PORT } from "./playwright.config";
+import { MODEL_BASE_URL } from "./playwright.config";
 
 test.use({ baseURL: MODEL_BASE_URL });
 
@@ -50,8 +50,12 @@ let servers: Server[] = [];
 /** The questions about a recipe called "Held", which get no answer, and how many of them were called off. */
 let held: { asked: string[]; calledOff: number };
 let web = "";
+/** The fake model's address, typed into Settings › AI model. */
+let endpoint = "";
 
-const listen = (server: Server, port: number) => new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+/** Starts it on a free port, and answers with its address. */
+const listen = (server: Server) =>
+  new Promise<string>((resolve) => server.listen(0, "127.0.0.1", () => resolve(`http://127.0.0.1:${(server.address() as AddressInfo).port}`)));
 
 test.beforeAll(async () => {
   held = { asked: [], calledOff: 0 };
@@ -83,9 +87,8 @@ test.beforeAll(async () => {
     response.end(`<!doctype html><title>Loaf</title><script type="application/ld+json">${JSON.stringify(recipe)}</script><h1>Loaf</h1>`);
   });
   servers = [model, pages];
-  await listen(model, MODEL_PORT);
-  await listen(pages, 0);
-  web = `http://127.0.0.1:${(pages.address() as AddressInfo).port}`;
+  endpoint = await listen(model);
+  web = await listen(pages);
 });
 
 test.afterAll(async () => {
@@ -105,7 +108,7 @@ async function setUpTheModel(page: Page, open: (path: string) => Promise<void>) 
   await expect(page.getByRole("heading", { name: "Provider" })).toBeVisible();
   const change = page.getByRole("button", { name: "Change", exact: true });
   if (await change.isVisible()) await change.click();
-  await page.getByRole("textbox", { name: "Endpoint" }).fill(`http://127.0.0.1:${MODEL_PORT}`);
+  await page.getByRole("textbox", { name: "Endpoint" }).fill(endpoint);
   await page.getByLabel("API key").fill("a-made-up-key-7k3q");
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   // The key is never shown back: only that one is set, and how it ends.

@@ -194,13 +194,13 @@ describe("McpTab render", () => {
 
   test("a LAN address says it is for clients on the network; a wrong GARNISH_PUBLIC_URL says why it is not used", async () => {
     const status = {
-      url: "http://192.168.1.5:9988/api/mcp",
+      url: "http://192.168.1.5:9980/api/mcp",
       problem: "GARNISH_PUBLIC_URL is not an address: x",
       pairingCode: "K7QF-M2XP-9RTD",
       connections: [],
     };
     const html = await renderWithRouter(() => <McpTab status={status} />);
-    expect(html).toContain("http://192.168.1.5:9988/api/mcp");
+    expect(html).toContain("http://192.168.1.5:9980/api/mcp");
     expect(html).toContain("right for clients on this network");
     expect(html).toContain("GARNISH_PUBLIC_URL is not an address: x");
     expect(html).toContain("Pairing code");

@@ -51,17 +51,17 @@ RUN apt-get update \
 ENV DATA_DIR=/data \
     CHROMIUM_PATH=/usr/bin/chromium-headless-shell \
     NODE_ENV=production \
-    PORT=9988 \
+    PORT=9980 \
     HOST=0.0.0.0 \
     BUN_JSC_useJIT=0
 
 # garnish.db, images/ and backups/ all live here. Runs as root, like Mealie's
 # default, so a bind-mounted host directory works without ownership setup.
 VOLUME /data
-EXPOSE 9988
+EXPOSE 9980
 
 # The slim image has no curl; Bun's own fetch probes the liveness route.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD ["bun", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 9988) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+  CMD ["bun", "-e", "fetch('http://127.0.0.1:' + (process.env.PORT || 9980) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
 CMD ["bun", "run", ".output/server/index.mjs"]

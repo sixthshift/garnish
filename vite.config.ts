@@ -33,9 +33,9 @@ function commit(): string {
 
 export default defineConfig({
   define: { __GARNISH_VERSION__: JSON.stringify(version), __GARNISH_COMMIT__: JSON.stringify(commit()) },
-  // 9988 is garnish's port everywhere — dev, `bun run start` and the image. strictPort fails loud rather than hopping to a
+  // 9980 is garnish's port everywhere — dev, `bun run start` and the image. strictPort fails loud rather than hopping to a
   // port the devcontainer does not publish.
-  server: { port: 9988, strictPort: true },
+  server: { port: 9980, strictPort: true },
   plugins: [
     tanstackStart({
       spa: { enabled: true },
