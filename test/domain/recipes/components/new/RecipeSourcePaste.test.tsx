@@ -89,6 +89,7 @@ describe("an AI answer through the review", () => {
     cookMinutes: null,
     tags: [],
     facets: noFacets(),
+    notes: [],
     parts: [
       { name: "", ingredients: ["125 g flour"], steps: ["Mix."] },
       { name: "Syrup", ingredients: [], steps: ["Melt."] },

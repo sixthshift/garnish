@@ -323,6 +323,42 @@ test("import_recipe answers at once with the page's own words, and garnish then 
   expect(restored.parts[0]!.ingredients[0]).toMatchObject({ quantity: 2, unit: { name: "pound" } });
 });
 
+const NOTED = "1. Use shoulder, not loin. 2. Freezes for 3 months.";
+const LEFT = { title: "The cut", text: "Use shoulder, not loin." };
+/** The page with notes under its recipe, and a model that leaves one of them. */
+const noted = (found: object[] = [], wait?: Promise<unknown>) => {
+  const html = AMERICAN_PAGE.replace("<body>", `<body><div class="wprm-recipe-notes">${NOTED}</div>`);
+  const ai = reader(found, wait, { ...READ, keeping: ["Freezes for 3 months."], notes: [LEFT] });
+  return connector(new Importer({ fetchPage: page(html), model: noModel }), ai);
+};
+const notesOf = (id: string) => recipes.getById(id)!.notes.map(({ title, text }) => ({ title, text }));
+
+test("the page's notes are saved whole, then shared out by the reading; Restore brings them back", async () => {
+  const { id } = body(await call(await noted(), "import_recipe", { url: URL_ })).recipe;
+  expect(notesOf(id)).toEqual([{ title: "", text: NOTED }]);
+  expect(await styling(id)).toMatchObject({ styled: true });
+  expect(notesOf(id)).toEqual([LEFT]);
+  expect(recipes.getById(id)!.keeping).toEqual(["Freezes for 3 months."]);
+  recipes.ref(id).restore();
+  expect(notesOf(id)).toEqual([{ title: "", text: NOTED }]);
+});
+
+test("the notes stay whole when the method is not saved, or when one was written meanwhile", async () => {
+  const refused = body(await call(await noted([finding("The marinade is gone.")]), "import_recipe", { url: URL_ })).recipe.id;
+  await styling(refused);
+  expect(notesOf(refused)).toEqual([{ title: "", text: NOTED }]);
+  recipes.remove(refused);
+
+  let finish: (value?: unknown) => void = () => {};
+  const { id } = body(await call(await noted([], new Promise((resolve) => (finish = resolve))), "import_recipe", { url: URL_ })).recipe;
+  const before = recipes.getById(id)!;
+  const own = { title: "Ours", text: "Half the maltose." };
+  recipes.ref(id).replace(recipeInputSchema.parse({ ...before, notes: [...before.notes, own] }));
+  finish();
+  expect(await styling(id)).toMatchObject({ styled: true });
+  expect(notesOf(id)).toEqual([{ title: "", text: NOTED }, own]);
+});
+
 test("a method the review still objects to is not saved: the lines and the labels are, over the author's steps", async () => {
   const client = await american(reader([finding("The overnight marinade is gone.")]));
   const { id } = body(await call(client, "import_recipe", { url: URL_ })).recipe;

@@ -4,6 +4,9 @@ import type { Facets } from "../../recipe";
 export type ScrapedPart = { name: string; ingredients: string[]; steps: string[] };
 
 /** A schema.org Recipe as this app's fields. Text only — no ids, nothing resolved. */
+/** One of the author's notes, under the recipe: a title where it has one, and its words. */
+export type ScrapedNote = { title: string; text: string };
+
 export type ScrapedRecipe = {
   name: string;
   description: string;
@@ -21,4 +24,6 @@ export type ScrapedRecipe = {
   facets: Facets;
   /** At least one part; the unnamed one is the main body. Each owns its ingredient lines, for `parseIngredient`, and its steps. */
   parts: ScrapedPart[];
+  /** The author's notes under the recipe, in their own words; empty when there are none or the source does not say. */
+  notes: ScrapedNote[];
 };

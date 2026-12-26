@@ -28,6 +28,8 @@ export const ScrapedPartSchema = z.object({
   steps: z.array(z.string()).default([]),
 });
 
+const ScrapedNoteSchema = z.object({ title: z.string().default(""), text: z.string().default("") });
+
 export const ScrapedRecipeSchema = z.object({
   name: z.string(),
   description: z.string().default(""),
@@ -38,6 +40,7 @@ export const ScrapedRecipeSchema = z.object({
   cookMinutes: z.number().nullable().default(null),
   tags: z.array(z.string()).default([]),
   parts: z.array(ScrapedPartSchema).default([]),
+  notes: z.array(ScrapedNoteSchema).default([]),
 });
 
 /**
@@ -74,5 +77,6 @@ export function normaliseScraped(parsed: z.output<typeof ReadRecipeSchema>): Scr
     // carried stay.
     facets: parsed.facets ?? noFacets(),
     parts,
+    notes: parsed.notes.map((note) => ({ title: note.title.trim(), text: note.text.trim() })).filter((note) => note.title !== "" || note.text !== ""),
   };
 }

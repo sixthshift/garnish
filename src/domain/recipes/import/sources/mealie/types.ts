@@ -24,14 +24,13 @@ export type MealiePart = ScrapedPart & { rows: MealieIngredient[] };
 
 /**
  * A Mealie recipe as this app's fields. A `ScrapedRecipe` with the structure
- * Mealie actually has — parts that own their rows, plus the notes, rating and
+ * Mealie actually has — parts that own their rows, plus the rating and
  * source it carries — so it lands on the same review step a scraped page does.
  */
 export type MealieRecipe = Omit<ScrapedRecipe, "parts"> & {
   /** Which export this came out of, so the review and the draft can tell. */
   source: "mealie";
   parts: MealiePart[];
-  notes: { title: string; text: string }[];
   rating: number | null;
   /** Mealie's `orgURL`; "" when the recipe was typed in rather than imported. */
   sourceUrl: string;

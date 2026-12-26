@@ -67,6 +67,7 @@ const scraped: ScrapedRecipe = {
   cookMinutes: null,
   tags: [],
   facets: noFacets(),
+  notes: [],
   parts: [{ name: "", ingredients: ["200 g flour", "100 g quince paste", "2 tbsp verjuice"], steps: ["Rub in.", "Bake."] }],
 };
 

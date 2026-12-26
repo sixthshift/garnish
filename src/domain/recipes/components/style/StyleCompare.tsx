@@ -9,7 +9,7 @@ import { PencilIcon } from "../../../../components/ui/icons";
 import { Markdown } from "../../../../components/ui/Markdown";
 import { useLayout } from "../../../../lib/useLayout";
 import { formProblem, printable } from "../../draft";
-import type { RestyledPart, RestyledRecipe, RestyledStep } from "../../style";
+import type { NoteWords, RestyledPart, RestyledRecipe, RestyledStep } from "../../style";
 import { StepFormEditor } from "../form/StepFormEditor";
 import { Keeping } from "../recipe/Keeping";
 import { MethodLead } from "../recipe/MethodLead";
@@ -127,6 +127,8 @@ export type RecipeVersionProps = {
   lines: readonly string[];
   /** What each line can be made with instead, by the same number. */
   swaps?: readonly (readonly string[])[];
+  /** The notes under it. */
+  notes?: readonly NoteWords[];
   /** Whether its steps can be edited: the rewrite, while it is the one being saved. */
   editable?: boolean;
   editing?: string | null;
@@ -141,9 +143,21 @@ export type RecipeVersionProps = {
 /**
  * A recipe as it will read, in the recipe page's own pieces: what to know
  * before the first step, each part's heading, its ingredient lines with their
- * notes and its steps numbered through the recipe, and how it keeps.
+ * notes and its steps numbered through the recipe, how it keeps, and the
+ * recipe's own notes.
  */
-export function RecipeVersion({ recipe, lines, swaps = [], editable = false, editing = null, findings = [], onEditLine, onEdit, onDraft }: RecipeVersionProps) {
+export function RecipeVersion({
+  recipe,
+  lines,
+  swaps = [],
+  notes = [],
+  editable = false,
+  editing = null,
+  findings = [],
+  onEditLine,
+  onEdit,
+  onDraft,
+}: RecipeVersionProps) {
   let n = 0;
   const onRow = (row: number) => findings.filter(({ at }) => at !== null && "row" in at && at.row === row);
   const onStep = (key: string) => findings.filter(({ at }) => at !== null && "step" in at && at.step === key);
@@ -210,6 +224,18 @@ export function RecipeVersion({ recipe, lines, swaps = [], editable = false, edi
         );
       })}
       <Keeping lines={recipe.keeping} plain />
+      {notes.length > 0 && (
+        <section className="flex flex-col gap-3" aria-label="Notes">
+          <SectionTitle as="h3">Notes</SectionTitle>
+          {notes.map((note, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the notes, in order; the list is only ever replaced.
+            <div key={i} className="flex flex-col gap-1">
+              {note.title.trim() !== "" && <span className="font-semibold">{note.title}</span>}
+              <p className="whitespace-pre-line">{note.text}</p>
+            </div>
+          ))}
+        </section>
+      )}
     </div>
   );
 }
@@ -238,6 +264,8 @@ export type StyleCompareProps = {
   rewriteLines: readonly string[];
   /** What each line can be made with instead, in either version. */
   swaps?: Readonly<Record<Choice, readonly (readonly string[])[]>>;
+  /** The recipe's notes, in either version. */
+  notes?: Readonly<Record<Choice, readonly NoteWords[]>>;
   choice: Choice;
   findings: readonly PlacedFinding[];
   /** Why the rewrite could not be read against the original; null when it was. */
@@ -269,6 +297,7 @@ export function StyleCompare(props: StyleCompareProps) {
     lines,
     rewriteLines,
     swaps,
+    notes,
     choice,
     findings,
     unread = null,
@@ -348,6 +377,7 @@ export function StyleCompare(props: StyleCompareProps) {
                 recipe={version}
                 lines={isRewrite ? rewriteLines : lines}
                 swaps={swaps?.[side]}
+                notes={notes?.[side]}
                 editable={isRewrite && chosen}
                 editing={editing}
                 findings={isRewrite ? findings : []}

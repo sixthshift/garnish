@@ -97,7 +97,6 @@ describe("the draft", () => {
       commits: rows.map(rowCommit),
       createdDefinitions: new Map(),
       createdUnits: new Map(),
-      notes: source.notes,
       rating: source.rating,
     });
 

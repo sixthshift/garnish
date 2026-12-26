@@ -16,7 +16,7 @@ import { type StyleChoices, useStyleSpace } from "./useStyleSpace";
 export type StyleSpaceProps = {
   /** The recipe as it stands: a saved one, or an import before it is saved. */
   recipe: StyleSource;
-  /** The same recipe with its ingredient lines as changed since the form was filled, for the rewrite alone. */
+  /** The same recipe with its ingredient lines, for the rewrite alone, and its notes as changed since the form was filled. */
   corrected?: StyleSource;
   /** Asked to change an ingredient line of the rewrite, by its place in the recipe, with the note it now has. Left out, the lines are not for changing here. */
   onEditLine?: (row: number, note: string) => void;
@@ -141,6 +141,7 @@ export function StyleSpace({
               lines={style.beside.lines}
               rewriteLines={rewriteLines}
               swaps={style.swaps}
+              notes={style.notes}
               choice={choice}
               findings={style.findings}
               unread={style.unread}
@@ -157,7 +158,7 @@ export function StyleSpace({
             />
           ) : (
             <Card variant="elevated" size="sm" className="mx-auto w-full max-w-2xl" data-testid="style-original">
-              <RecipeVersion recipe={author} lines={lines} swaps={style.swaps.original} />
+              <RecipeVersion recipe={author} lines={lines} swaps={style.swaps.original} notes={style.notes.original} />
             </Card>
           )}
         </>

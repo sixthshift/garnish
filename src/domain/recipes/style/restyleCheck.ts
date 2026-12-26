@@ -37,10 +37,19 @@ export type RestyledAction = z.infer<typeof restyledActionSchema>;
  */
 export type RestyledStep = { title: string; text: string; summary: string; actions?: RestyledAction[] | null };
 
-/** What the restyle says of the recipe as a whole: the special gear it needs, and how it keeps, a line each. */
-export type RestyledLists = { equipment: readonly string[]; keeping: readonly string[] };
+/** A recipe's note without its id: a title, '' when it has none, and its words. */
+export type NoteWords = { title: string; text: string };
 
-/** A recipe in the form as it would be saved: its parts, and its equipment and keeping. */
+/**
+ * What the restyle says of the recipe as a whole: the special gear it needs, and how it keeps, a line each. `notes` is
+ * what is left of the author's notes once an import has put the rest where it is needed; without it the recipe's notes stay as they are.
+ */
+export type RestyledLists = { equipment: readonly string[]; keeping: readonly string[]; notes?: readonly NoteWords[] };
+
+/** A note on one line: "Make ahead: Marinate the lamb in the morning." Pure. */
+export const noteLine = ({ title, text }: NoteWords): string => [title, text].filter((words) => words.trim() !== "").join(": ");
+
+/** A recipe in the form as it would be saved: its parts, and what is said of the whole. */
 export type RestyledRecipe = { parts: RestyledPart[] } & RestyledLists;
 
 /**
@@ -170,7 +179,7 @@ export function structuralFindings(original: readonly OriginalPart[], restyled: 
  * them. An ingredient line's own amount cannot change, so it counts for both;
  * its note is written afresh and does not. A figure said in both systems is
  * found in either. A lookup only: whether one that is missing matters is the
- * reader's to say. `held` is the equipment and keeping the author's recipe has. Pure.
+ * reader's to say. `held` is the equipment, keeping and notes the author's recipe has. Pure.
  */
 export function unfoundNumbers(
   original: readonly OriginalPart[],
@@ -184,7 +193,14 @@ export function unfoundNumbers(
   const rows = original.flatMap((part) => part.ingredients);
   const lines = rows.map((row) => row.line ?? row.originalText ?? "");
   const before = [...original.flatMap((part) => said(part.steps)), ...rows.map((row) => row.note ?? ""), ...held, ...lines];
-  const after = [...restyled.parts.flatMap((part) => [...said(part.steps), ...part.notes]), ...restyled.equipment, ...restyled.keeping, ...lines, ...printed];
+  const after = [
+    ...restyled.parts.flatMap((part) => [...said(part.steps), ...part.notes]),
+    ...restyled.equipment,
+    ...restyled.keeping,
+    ...(restyled.notes ?? []).map(noteLine),
+    ...lines,
+    ...printed,
+  ];
   return factDiff(
     before,
     after,

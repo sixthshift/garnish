@@ -76,6 +76,23 @@ A swap the author offers is kept as an alternative of its ingredient, not as wor
 
 The model records only what the author offers. A swap that names no particular ingredient, such as "or other beans", stays in the note. The meal plan doesn't choose between imported alternatives until the household lets it, in the recipe editor. With no model, a swap stays in the note.
 
+### The author's notes
+
+Many recipes end with notes, and their lines point at them: "2 tsp garam masala (Note 1)". The hidden recipe data has no place for notes, so Garnish reads them from the page itself. It can do that for the two recipe plugins whose markup it knows, WP Recipe Maker and Tasty Recipes. On a page with recipe data from anything else, the notes are missed. A page with no recipe data, or a pasted recipe, is read whole by the model, notes included.
+
+With a model, the notes are part of the recipe it reads, and it puts each thing they say where a cook needs it:
+
+| The note says | It goes to |
+|---|---|
+| Something to use instead | the ingredient's alternatives |
+| A tip or a warning about one thing you do | under that line of the step |
+| How to store, reheat or make ahead | **Keeping** |
+| Anything else: which cut to buy, a variation | **Notes**, with a short title |
+
+So a note that is left is one worth turning to. The second reading has the author's notes beside the result and reports anything that got lost on the way.
+
+Review shows both: the author's side has the notes whole, and the finished recipe has what is left of them. **Save as written** keeps them whole, and so does a finished recipe whose notes you changed in the editor first. [Restore](restyle.md#getting-the-original-back) brings them back. With no model, they are saved whole, as one note.
+
 ### Who decides the parts
 
 The page's reading keeps the parts the page gave, and a page that gave none is one part. The model decides the final parts, because it reads the whole method and can see what is made on its own. For char siu it puts the hoisin, maltose and soy under *Marinade*. Garnish used to ask a model to sort the lines into parts before that, and the form then laid them out again ([why it stopped](../design/import.md#one-model-stage-one-review)).

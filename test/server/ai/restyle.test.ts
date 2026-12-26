@@ -822,6 +822,32 @@ describe("runRestyle", () => {
     expect(read).not.toContain("could not find these numbers");
   });
 
+  test("a recipe whose author's notes an import shared out is held to them as well, and its own are left alone", async () => {
+    const recipe = { ...(await saved()), notes: [{ id: "n", title: "Tin", text: "Use a dark one." }] };
+    const lists = { equipment: [], keeping: [], notes: [{ title: "", text: "Use a dark tin. Rest it 7 minutes." }] };
+    const rewritten = answer([
+      answeredPart(
+        "",
+        [
+          [1, ""],
+          [2, ""],
+        ],
+        ["Bake", act("Bake")]
+      ),
+      SYRUP,
+    ]);
+    const reads = async (author: Parameters<typeof runRestyle>[1]["author"]) => {
+      const ai = formAi(rewritten);
+      const result = await runRestyle(recipe, { ai, author });
+      expect(result).not.toHaveProperty("notes");
+      return ai.calls.find(({ schemaName }) => schemaName === "form-check")!.prompt.split("=== THE REWRITE ===");
+    };
+    const [author, rewrite] = await reads({ parts: recipe.parts, lists });
+    expect(author).toContain("NOTES\n- Use a dark tin. Rest it 7 minutes.");
+    expect(rewrite).toContain("NOTES\n- Tin: Use a dark one.");
+    for (const version of await reads(null)) expect(version).not.toContain("NOTES\n");
+  });
+
   test("braces that hold no measure are found, and sent back", async () => {
     const bake = (heat: string) =>
       answer([

@@ -86,6 +86,7 @@ const found: ImportedRecipe = {
     cookMinutes: null,
     tags: [],
     facets: noFacets(),
+    notes: [],
     parts: [{ name: "", ingredients: ["200 g flour"], steps: ["Mix."] }],
   },
 };

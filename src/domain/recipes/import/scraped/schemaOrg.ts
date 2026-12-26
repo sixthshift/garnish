@@ -156,5 +156,7 @@ export function scrapedFromSchema(node: JsonLdNode): ScrapedRecipe {
     // says what the recipe is, or the household does.
     facets: noFacets(),
     parts,
+    // schema.org has no field for them: `recipeNotes` reads the card.
+    notes: [],
   };
 }

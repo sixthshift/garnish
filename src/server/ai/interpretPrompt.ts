@@ -21,6 +21,7 @@ import {
   type ScrapedRecipe,
 } from "../../domain/recipes/import";
 import type { DefinitionCandidate, ReviewRow, UnitCandidate } from "../../domain/recipes/ingredient";
+import { noteLine } from "../../domain/recipes/style";
 import { readJsonAnswer } from "../../lib/ai";
 import { AiError } from "./client";
 import {
@@ -42,12 +43,26 @@ import {
 /** The household's own lists, which an answer chooses from. */
 export type Household<U extends UnitCandidate, F extends DefinitionCandidate> = { units: readonly U[]; definitions: readonly F[]; tags: readonly string[] };
 
+const NOTES_JSON_SCHEMA = {
+  type: "array",
+  items: {
+    type: "object",
+    additionalProperties: false,
+    required: ["title", "text"],
+    properties: { title: { type: "string" }, text: { type: "string" } },
+  },
+} as const;
+
 /** The answer's shape for the request's `response_format`: the form, each ingredient read in the part that uses it, and the dish last. */
 export function interpretJsonSchema() {
   const id = { type: "integer" } as const;
   const { required, properties, ...line } = LINE_JSON_SCHEMA;
   const form = formJsonSchema({ ...line, required: ["id", ...required], properties: { id, ...properties } } as const, { id });
-  return { ...form, required: [...form.required, "dish"], properties: { ...form.properties, dish: describeJsonSchema() } } as const;
+  return {
+    ...form,
+    required: [...form.required, "notes", "dish"],
+    properties: { ...form.properties, notes: NOTES_JSON_SCHEMA, dish: describeJsonSchema() },
+  } as const;
 }
 
 const EntrySchema = lineAnswerSchema.extend({ id: z.number().int() });
@@ -71,6 +86,10 @@ const AnswerSchema = z.object({
     .default([]),
   equipment: answeredLines,
   keeping: answeredLines,
+  notes: z
+    .array(z.object({ title: z.string().trim().default(""), text: z.string().trim().default("") }))
+    .default([])
+    .transform((notes) => notes.filter(({ text }) => text !== "")),
   // A dish that cannot be read costs its labels, not the recipe.
   dish: dishAnswerSchema.catch(() => dishAnswerSchema.parse({})),
 });
@@ -94,6 +113,7 @@ function authorLines(recipe: ScrapedRecipe): string[] {
     ...times,
     ...(recipe.tags.length === 0 ? [] : [`The site's own labels: ${recipe.tags.join(", ")}`]),
     ...recipeLines({ parts }),
+    ...(recipe.notes.length === 0 ? [] : ["", "THE AUTHOR'S NOTES:", ...recipe.notes.map(noteLine)]),
   ];
 }
 
@@ -105,6 +125,9 @@ const EXAMPLE_LINES = [
   "3 tbsp corn oil (or peanut oil)",
   "Salt & pepper, to taste",
 ];
+/** Its notes, one of each kind there is a rule for: to the ingredients, to keeping, and left a note. */
+const EXAMPLE_NOTES =
+  "1. Corn - get the kind canned in water, NOT creamed corn, it makes the batter way too wet. 2. These freeze well for a month! Reheat in the oven. 3. Oil - peanut oil works too.";
 const exampleEntry = (id: number, line: number, ingredient: string, more: Partial<LineAnswer> = {}) => ({
   id,
   line,
@@ -143,7 +166,8 @@ export const INTERPRET_EXAMPLE = {
     },
   ],
   equipment: [],
-  keeping: [],
+  keeping: ["The fritters freeze for 1 month. Reheat them in the oven."],
+  notes: [{ title: "Choosing the corn", text: "Use corn canned in water, not creamed corn, which makes the batter too wet." }],
   dish: {
     course: ["side"],
     meal: [],
@@ -169,6 +193,10 @@ export function interpretFits(recipe: ScrapedRecipe, household: Household<UnitCa
   return [...authorLines(recipe), ...householdLines(household), ...household.tags].join("\n").length <= MAX_AI_TEXT;
 }
 
+/** Where the author's notes go. Each thing they say is said once, where the cook needs it, so that a note left is one worth turning to. */
+const NOTES_RULE =
+  "- notes: the author's notes are part of the recipe, so share out what they say to where a cook needs it. A swap for an ingredient goes in its alternatives, what bears on one action in that action's notes, and storing, reheating or making ahead in keeping. Only what has no such place stays here, such as how to choose an ingredient or a variation of the dish: an entry for each, with a title of a few words and the rest in whole sentences. Say each thing once. Leave out links, adverts and nutrition.";
+
 /** What the model is asked: the whole recipe in, the whole recipe out. The household's lists and the recipe come last, so that everything before them is the same every time. Pure. */
 export function interpretPrompt(recipe: ScrapedRecipe, household: Household<UnitCandidate, DefinitionCandidate>): string {
   return [
@@ -186,12 +214,14 @@ export function interpretPrompt(recipe: ScrapedRecipe, household: Household<Unit
       naming: "In the steps, call each ingredient by the name you gave it, and leave a swap to the ingredient's alternatives.",
       where: "In an ingredient's amount, just give the author's amount and unit. Anywhere else, put",
     }),
+    NOTES_RULE,
     ...dishRules(household.tags),
     "",
     "EXAMPLE",
     "The author's recipe:",
     ...EXAMPLE_LINES.map((line, i) => `#${i + 1} ${line}`),
     EXAMPLE.method,
+    `The author's notes: ${EXAMPLE_NOTES}`,
     "The answer:",
     JSON.stringify(INTERPRET_EXAMPLE),
     EXAMPLE_PRINTS,

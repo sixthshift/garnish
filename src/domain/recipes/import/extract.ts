@@ -5,6 +5,7 @@ import { type JsonLdNode, recipeNodeFromHtml } from "./page/jsonLd";
 import { recipeNodeFromMicrodata } from "./page/microdata";
 import { openGraphStub } from "./page/openGraph";
 import { ingredientGroups, withIngredientGroups } from "./page/recipeCard";
+import { recipeNotes } from "./page/recipeNotes";
 import { readableText } from "./page/text";
 import type { ImportedRecipe } from "./result";
 import { hasContent } from "./scraped/schema";
@@ -24,6 +25,7 @@ export function scrapedFromStub(stub: { name: string; description: string; image
     tags: [],
     facets: noFacets(),
     parts: [{ name: "", ingredients: [], steps: [] }],
+    notes: [],
   };
 }
 
@@ -50,7 +52,7 @@ export function extractRecipe(html: string, url: string): ImportedRecipe | null 
   for (const read of readers) {
     const node = read(html);
     if (node === null) continue;
-    const recipe = scrapedFromSchema(node);
+    const recipe = { ...scrapedFromSchema(node), notes: recipeNotes(html) };
     // A Recipe node with nothing in it is an SEO shell, not a recipe.
     if (!hasContent(recipe)) continue;
     // A recipe card's ingredient groups, which the JSON-LD has nowhere to say.

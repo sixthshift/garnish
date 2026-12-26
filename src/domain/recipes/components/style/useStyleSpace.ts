@@ -15,6 +15,7 @@ import {
   type StepEdits,
   type StyleAnswer,
   type StyleSource,
+  sameNotes,
   swapsOf,
   withChangedNotes,
 } from "./styleSession";
@@ -22,7 +23,7 @@ import {
 export type UseStyleSpaceOptions = {
   /** The recipe as it stands: a saved one, or an import before it is saved. */
   recipe: StyleSource;
-  /** The same recipe with its ingredient lines as changed since the form was filled, which only the rewrite takes; `recipe` when none were. */
+  /** The same recipe with its ingredient lines and its notes as changed since the form was filled; `recipe` when none were. The author's side keeps its lines. */
   corrected?: StyleSource;
   /** Whether the recipe was just read from a page, so that beside the rewrite its lines are the page's own words. */
   fromPage?: boolean;
@@ -102,10 +103,12 @@ export function useStyleSpace({ recipe, corrected = recipe, fromPage = false, ru
     [fromPage, recipe, corrected]
   );
   const linesEdited = useMemo(() => linesChanged(recipe.parts, corrected.parts), [recipe, corrected]);
+  // Notes the household has changed since are kept as they left them, not as the reading shared them out.
+  const sorted = useMemo(() => (answer && !sameNotes(recipe.notes, corrected.notes) ? { ...answer, notes: undefined } : answer), [answer, recipe, corrected]);
   // The rewrite as it would be saved, edited steps and all: what is drawn and written is this one value.
   const rewrite: RestyledRecipe | null = useMemo(
-    () => (answer ? assemble(recipe, withChangedNotes(answer, corrected.parts, linesEdited), edits) : null),
-    [recipe, corrected, linesEdited, answer, edits]
+    () => (sorted ? assemble(recipe, withChangedNotes(sorted, corrected.parts, linesEdited), edits) : null),
+    [recipe, corrected, linesEdited, sorted, edits]
   );
   const changed = rewrite !== null && (linesEdited.size > 0 || changesAnything(recipe, rewrite));
 
@@ -117,6 +120,8 @@ export function useStyleSpace({ recipe, corrected = recipe, fromPage = false, ru
     rewriteLines,
     /** What each line can be made with instead, in either version. */
     swaps,
+    /** The recipe's notes in either version. A saved recipe's stay as they are whichever is chosen, so they are not shown. */
+    notes: { original: fromPage ? (corrected.notes ?? []) : [], rewrite: fromPage ? (rewrite?.notes ?? corrected.notes ?? []) : [] },
     /** The author's version as it is shown beside the rewrite. */
     beside,
     /** What a second reading found in the rewrite and no edit has answered. */

@@ -3,7 +3,7 @@
 // model answers it (docs/design/recipes.md). Code only looks for the numbers, and says which it cannot find.
 
 import { z } from "zod";
-import { FINDING_KINDS, type FormFinding, formFindingSchema, type RestyledRecipe } from "../../domain/recipes/style";
+import { FINDING_KINDS, type FormFinding, formFindingSchema, noteLine, type RestyledRecipe } from "../../domain/recipes/style";
 import { readJsonAnswer } from "../../lib/ai";
 import { AiError } from "./client";
 
@@ -48,6 +48,8 @@ export type ReadableRecipe = {
   parts: readonly { name: string; ingredients: readonly string[]; steps: readonly { title: string; text: string; summary: string }[] }[];
   /** Its equipment and keeping lines. */
   lists: readonly string[];
+  /** Its notes, a line each. */
+  notes?: readonly string[];
   /** What the author says of the dish before the recipe. */
   introduction?: string;
 };
@@ -67,7 +69,7 @@ const shownGiven = (text: string) =>
   text.replace(HIDDEN, (_, given: string) => ` (author's ${[...given].map((letter) => String.fromCodePoint(letter.codePointAt(0)! - HIDDEN_FROM)).join("")})`);
 
 /** A printed form with each figure `givenBehind` a converted one said after it: "177°C (author's 350°F)". Pure. */
-export function withGivenFigures({ parts, lists }: ReadableRecipe): ReadableRecipe {
+export function withGivenFigures({ parts, lists, notes = [] }: ReadableRecipe): ReadableRecipe {
   return {
     parts: parts.map((part) => ({
       name: part.name,
@@ -75,6 +77,7 @@ export function withGivenFigures({ parts, lists }: ReadableRecipe): ReadableReci
       steps: part.steps.map(({ title, text, summary }) => ({ title: shownGiven(title), text: shownGiven(text), summary: shownGiven(summary) })),
     })),
     lists: lists.map(shownGiven),
+    notes: notes.map(shownGiven),
   };
 }
 
@@ -93,12 +96,12 @@ export function unplacedMeasures(form: RestyledRecipe): FormFinding[] {
   return [
     ...steps.flatMap((step, i) => found([step.title, step.text, step.summary].join("\n"), i + 1)),
     ...form.parts.flatMap((part) => part.notes).flatMap((note, i) => found(note, 0, i + 1)),
-    ...found([...form.equipment, ...form.keeping].join("\n"), 0),
+    ...found([...form.equipment, ...form.keeping, ...(form.notes ?? []).map(noteLine)].join("\n"), 0),
   ];
 }
 
 /** A version as the reader sees it, its steps numbered through the recipe, and its ingredient lines too when they are to be pointed at. Pure. */
-function recipeText({ parts, lists, introduction = "" }: ReadableRecipe, numbered = false): string[] {
+function recipeText({ parts, lists, notes = [], introduction = "" }: ReadableRecipe, numbered = false): string[] {
   let n = 0;
   let row = 0;
   const list = (heading: string, lines: readonly string[], mark = () => "-") =>
@@ -115,6 +118,7 @@ function recipeText({ parts, lists, introduction = "" }: ReadableRecipe, numbere
       ]),
     ]),
     ...list("EQUIPMENT AND KEEPING", lists),
+    ...list("NOTES", notes),
   ];
 }
 
@@ -142,7 +146,7 @@ export function formCheckPrompt(author: ReadableRecipe, form: ReadableRecipe, un
     '- What an ingredient can be swapped for, said after its line as "(or …)" instead of in a note or a step. A swap the author never offered, or one that is really another ingredient the dish needs, is a finding.',
     "- Anything of the author's INTRODUCTION left out: the page keeps it as it is. A tip in the rewrite that comes from it is the author's, not added.",
     "- The rewrite being in English when the author's version is not. Compare what the two say.",
-    "- Something said anywhere in the rewrite: in a step, an ingredient line, the equipment or the keeping.",
+    "- Something said anywhere in the rewrite: in a step, an ingredient line, the equipment, the keeping or the notes. The author's notes are shared out among them on purpose, and their numbers and titles go.",
     "- Greetings, chat and pointers to notes left out. What any cook does without being told, such as serving the dish.",
     '- A time and a cue for one action printed one after the other ("until golden, 45 minutes"): the format writes "45 minutes or until golden" so.',
     '- An order the author left open. Work the author does "meanwhile" may come before or after, if the rewrite still says so.',

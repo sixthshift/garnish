@@ -24,9 +24,16 @@ import type { ImportedCheck } from "./reviewFlows";
 /**
  * The form filled for a method and what was done to it, kept while the import
  * is edited: it is filled again only when the method or which lines there are
- * changed. `parts` are the import's when it was filled, which the author's side goes on showing.
+ * changed. `parts` are the import's when it was filled, which the author's side goes on showing, and `notes` its notes then, to tell whether the household has changed them.
  */
-export type FilledForm = { from: string; parts: ParsedRecipeInput["parts"]; answer: Promise<StyleAnswer>; choices?: StyleChoices; run: AbortController };
+export type FilledForm = {
+  from: string;
+  parts: ParsedRecipeInput["parts"];
+  notes: ParsedRecipeInput["notes"];
+  answer: Promise<StyleAnswer>;
+  choices?: StyleChoices;
+  run: AbortController;
+};
 
 export type ImportReviewProps = {
   /** The import as it was read, or as the editor left it. */
@@ -111,6 +118,7 @@ export function ImportReview({ draft, picture, read, filled, units, onDraft, onE
   const from = JSON.stringify([doc.parts.map((part) => [part.name, part.ingredients.map(({ id }) => id), part.steps]), doc.equipment, doc.keeping]);
   // The author's side: the lines as they were when the form was filled. With no form there is one version, and it is the draft.
   const authorParts = filled.current?.from === from ? filled.current.parts : checked.data.parts;
+  const filledNotes = filled.current?.from === from ? filled.current.notes : checked.data.notes;
   const fill = () => {
     if (filled.current?.from === from) return filled.current.answer;
     // One being filled for lines since edited is no use to anybody, and may hold the provider up.
@@ -121,6 +129,7 @@ export function ImportReview({ draft, picture, read, filled, units, onDraft, onE
     const form: FilledForm = {
       from,
       parts: checked.data.parts,
+      notes: checked.data.notes,
       answer: whole ? Promise.resolve(whole) : restyleDraft({ data: { doc }, signal: run.signal }),
       run,
     };
@@ -170,7 +179,7 @@ export function ImportReview({ draft, picture, read, filled, units, onDraft, onE
   return (
     <>
       <StyleSpace
-        recipe={inWords(authorParts)}
+        recipe={{ ...inWords(authorParts), notes: filledNotes }}
         corrected={doc}
         onEditLine={editLine}
         fromPage

@@ -53,6 +53,7 @@ const scraped: ScrapedRecipe = {
   cookMinutes: 15,
   tags: ["baking"],
   facets: noFacets(),
+  notes: [],
   parts: [
     { name: "", ingredients: ["200 g flour", "100 g almond meal"], steps: ["Heat the oven."] },
     { name: "Icing", ingredients: [], steps: ["Whisk.", "Pour."] },

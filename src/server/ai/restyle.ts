@@ -8,6 +8,7 @@ import {
   type FormFinding,
   inHouseUnits,
   isSerious,
+  noteLine,
   type OriginalPart,
   type RestyleCheck,
   type RestyledLists,
@@ -207,7 +208,7 @@ export async function checkForm(
   const unfound = unfoundNumbers(
     heldTo.parts,
     form,
-    heldTo.lines,
+    [...heldTo.lines, ...(author.notes ?? [])],
     lines.map((line, row) => line + (swaps[row] ?? ""))
   );
   const printed = {
@@ -222,6 +223,7 @@ export async function checkForm(
       ),
     })),
     lists: [...annotated.equipment, ...annotated.keeping],
+    notes: annotated.notes?.map(noteLine),
   };
   try {
     const said = parseFormCheck(await ask(formCheckPrompt(author, withGivenFigures(printed), unfound, labels)));
@@ -265,6 +267,7 @@ export function overlooked(before: RestyledRecipe, findings: readonly FormFindin
     ...before.parts.flatMap((part) => [...part.notes, ...part.steps.flatMap(({ title, text, summary }) => [title, text, summary])]),
     ...before.equipment,
     ...before.keeping,
+    ...(before.notes ?? []).map(noteLine),
   ].map((text) => ` ${plain(text)} `);
   return findings.filter(({ kind, quote }) => {
     const words = plain(quote);
@@ -336,8 +339,12 @@ export async function runRestyle(
   const shown = { parts: promptParts(recipe.parts), equipment, keeping };
   const fill = (prompt: string, schemaName: string, timeoutMs = RESTYLE_TIMEOUT_MS) =>
     askModel(ai, { prompt, schema: RESTYLE_JSON_SCHEMA, schemaName, model, timeoutMs });
+  // Once an import has put some of the author's notes in the steps, the reader needs them, and what is left of them, to know
+  // where a tip came from. Any other recipe's notes are left alone, so they are no part of the question.
+  const sorted = author?.lists?.notes;
+  const notes = sorted && { notes: recipe.notes ?? [] };
   const against: ReadAgainst = {
-    author: readableAuthor(heldTo),
+    author: { ...readableAuthor(heldTo), notes: sorted?.map(noteLine) },
     heldTo,
     lines: recipe.parts.flatMap((part) => part.ingredients.map(lineInMetric)),
   };
@@ -345,7 +352,7 @@ export async function runRestyle(
   const read = async (answer: RestyleAnswer) => {
     // `answer` keeps the author's measures, so a correction is asked for over what the model wrote.
     const form = placed(recipe.parts, inMetric(answer));
-    return { answer, form, check: await checkForm(against, form, placed(recipe.parts, inMetric(answer, givenBehind)), ask) };
+    return { answer, form, check: await checkForm(against, { ...form, ...notes }, { ...placed(recipe.parts, inMetric(answer, givenBehind)), ...notes }, ask) };
   };
 
   const { best, revisions } = await corrected(await read(parseRestyleAnswer(await fill(restylePrompt(shown), "restyle"))), {
@@ -469,6 +476,8 @@ export const ApplyRestyleInput = z.object({
   /** The recipe's equipment and keeping, which replace what it had. */
   equipment: z.array(z.string()).default([]),
   keeping: z.array(z.string()).default([]),
+  /** What an import left of the author's notes, in their place; without it the recipe's notes stay. */
+  notes: z.array(z.object({ title: z.string().default(""), text: z.string().default("") })).optional(),
 });
 
 /**
@@ -495,6 +504,7 @@ export const CreateRestyledRecipeInput = z.object({
   parts: ApplyRestyleInput.shape.parts,
   equipment: ApplyRestyleInput.shape.equipment,
   keeping: ApplyRestyleInput.shape.keeping,
+  notes: ApplyRestyleInput.shape.notes,
 });
 
 /**

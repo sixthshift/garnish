@@ -71,7 +71,6 @@ export type ImportDraftOptions = {
   rowSteps?: readonly number[] | null;
   /** Definitions standing for recipes already here, by lowercased name. */
   linked?: ReadonlyMap<string, IngredientDefinitionRow>;
-  notes?: readonly { title: string; text: string }[];
   rating?: number | null;
   /** Nobody is asked line by line: a word read as a unit the library lacks ("large") stays in the note of a line whose definition is known, where Check would hold the line as text and ask. */
   keepUnitWords?: boolean;
@@ -86,7 +85,7 @@ export type ImportDraftOptions = {
  * id, in the rows' order. Pure apart from the ids.
  */
 export function importDraft(options: ImportDraftOptions): { draft: RecipeDraft; pending: PendingLines; rowIds: string[] } {
-  const { scraped, sourceUrl, rows, knownTags = [], rowSteps = null, linked, notes, rating, keepUnitWords = false } = options;
+  const { scraped, sourceUrl, rows, knownTags = [], rowSteps = null, linked, rating, keepUnitWords = false } = options;
   const undecided = rows.map((row) => rowStatus(row) === "review" && !(keepUnitWords && row.definition.kind !== "none"));
   const made = placeholders(
     rows.filter((_, index) => !undecided[index]),
@@ -101,7 +100,6 @@ export function importDraft(options: ImportDraftOptions): { draft: RecipeDraft; 
     createdUnits: made.units,
     knownTags,
     rowSteps: rowSteps ?? undefined,
-    notes,
     rating,
   });
   // The draft's rows are the review's rows in the same order, part after part.

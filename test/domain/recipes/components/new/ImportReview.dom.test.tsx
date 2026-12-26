@@ -118,6 +118,37 @@ test("the house style is saved over the author's recipe with its actions, equipm
   expect(rpc.createRecipe).not.toHaveBeenCalled();
 });
 
+test("the finished recipe has the notes the reading left, the author's side theirs whole, and notes changed in the editor win over both", async () => {
+  const toast = formedStep("Toast the peanuts", restyledAction("Toast the peanuts", { during: "stirring" }));
+  const left = [{ title: "Which peanuts", text: "Raw ones." }];
+  const answer = { ...styleAnswer([{ name: "", rows: [], notes: [], steps: [toast] }]), notes: left };
+  const noted = { ...valid, notes: [{ id: "88888888-8888-4888-8888-888888888888", title: "", text: "1. Raw peanuts. 2. Freezes well." }] };
+  const filled: { current: FilledForm | null } = { current: null };
+  const stage = { read: { ...read, draft: noted, form: answer }, filled };
+  model.restyleDraft.mockClear();
+  model.createRestyledRecipe.mockClear();
+  model.createRestyledRecipe.mockResolvedValue({ id: "99999999-9999-4999-8999-999999999999", slug: "kung-pao-chicken" });
+  const user = userEvent.setup();
+  const opened = await renderStage({ draft: noted, ...stage });
+  const notesOf = async (side: string) => within(await screen.findByTestId(side)).getByRole("region", { name: "Notes" });
+  expect(await notesOf("style-rewrite")).toHaveTextContent("NotesWhich peanutsRaw ones.");
+  expect(await notesOf("style-original")).toHaveTextContent("1. Raw peanuts. 2. Freezes well.");
+  await user.click(screen.getByRole("button", { name: "Save recipe" }));
+  await waitFor(() => expect(model.createRestyledRecipe).toHaveBeenCalledOnce());
+  expect(model.createRestyledRecipe.mock.calls[0]![0].data).toMatchObject({ doc: { notes: [{ text: "1. Raw peanuts. 2. Freezes well." }] }, notes: left });
+  opened.unmount();
+
+  // The form is kept, since the method is the same; the household's notes are saved as they left them.
+  await renderStage({ draft: { ...noted, notes: [{ ...noted.notes[0]!, text: "Buy raw peanuts." }] }, ...stage });
+  expect(await notesOf("style-rewrite")).toHaveTextContent("Buy raw peanuts.");
+  await user.click(screen.getByRole("button", { name: "Save recipe" }));
+  await waitFor(() => expect(model.createRestyledRecipe).toHaveBeenCalledTimes(2));
+  const { data } = model.createRestyledRecipe.mock.calls[1]![0];
+  expect(data.doc.notes[0].text).toBe("Buy raw peanuts.");
+  expect(data).not.toHaveProperty("notes");
+  expect(model.restyleDraft).not.toHaveBeenCalled();
+});
+
 test("an import read whole opens finished, with nothing more asked, until its method is edited", async () => {
   const toast = formedStep("Toast the peanuts", restyledAction("Toast the peanuts", { during: "stirring" }));
   const answer = styleAnswer([{ name: "", rows: [], notes: [], steps: [toast] }]);

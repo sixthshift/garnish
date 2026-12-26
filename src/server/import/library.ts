@@ -100,7 +100,6 @@ export async function importLibrary(found: readonly FileRecipe[]): Promise<Libra
           rowSteps: reviewed.rowSteps,
           subRecipeNames: reviewed.subRecipeNames,
           definitionForRecipeNamed,
-          notes: mealie?.notes,
           rating: mealie?.rating ?? null,
         },
         vocabulary

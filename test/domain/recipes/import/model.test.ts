@@ -77,6 +77,7 @@ describe("parseAiAnswer", () => {
       tags: [],
       facets: noFacets(),
       parts: [{ name: "", ingredients: ["bread"], steps: [] }],
+      notes: [],
     });
   });
 

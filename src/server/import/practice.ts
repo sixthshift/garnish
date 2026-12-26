@@ -40,6 +40,7 @@ export async function savePractice(slug: string, index: number): Promise<Practic
     tags: [],
     facets: noFacets(),
     parts: [{ name: "", ingredients: [...practice.ingredients], steps: [...practice.steps] }],
+    notes: [],
   };
   const vocabulary = currentVocabulary();
   const rows = reviewRows(review.ingredientLines(scraped), vocabulary);

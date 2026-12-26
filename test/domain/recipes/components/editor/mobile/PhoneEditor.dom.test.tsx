@@ -53,6 +53,7 @@ const scraped: ScrapedRecipe = {
   cookMinutes: null,
   tags: [],
   facets: noFacets(),
+  notes: [],
   // "150 g" names no definition at all, so the read keeps it as written without asking.
   parts: [{ name: "", ingredients: ["200 g flour", "100 g quince paste", "150 g"], steps: ["Rub the flour in.", "Bake until golden."] }],
 };

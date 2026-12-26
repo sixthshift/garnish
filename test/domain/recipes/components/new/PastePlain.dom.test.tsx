@@ -34,6 +34,7 @@ const read: ImportedRecipe = {
     cookMinutes: null,
     tags: [],
     facets: noFacets(),
+    notes: [],
     parts: [{ name: "", ingredients: ["1 cup plain flour"], steps: ["Mix."] }],
   },
 };

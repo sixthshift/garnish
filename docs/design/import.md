@@ -64,6 +64,16 @@ On the household's own model, the old question on a real chilli page took 107 se
 
 The reviewer had also been taking out good advice. "Don't skip the stock cubes" is in the chilli page's introduction, which only the first pass was shown, so the reviewer called it made up. It now sees the introduction.
 
+### Where the author's notes go
+
+The notes under a recipe were dropped until 26 December 2026. The recipe data has no field for them, and the model was told to take out "(Note 3)", which by then pointed at nothing.
+
+They could have been kept as the author grouped them. The household chose to have them shared out, because Garnish already has better places for most of what they say. A swap belongs with its ingredient, where scaling and the shopping list can use it, and a warning has to be read before the cook acts. What it costs is that the notes no longer match the page's, and that a model may put something in the wrong place. The second reading is given the author's notes for that reason, and the original is kept.
+
+What is left of the notes belongs to the finished method, not to the recipe as it was read. A method that is refused, skipped or restored therefore has the author's notes whole again, with no rule of its own.
+
+Finding the notes on a page is by plugin and not by a heading that says "Notes", for the reason [the ingredient groups](#separate-the-words-from-the-layout) are: one plugin's markup is the same on many sites. Each one was checked against real pages before it was added.
+
 ## Restyling is a different promise
 
 A restyle deliberately changes wording and regroups steps, sorting the author's sentences into a form that Garnish prints. An exact text comparison would reject the work the cook asked for. Instead, the model reads the two versions side by side and says what was lost, changed or added. Dropping “if the sauce is too thick” can change the dish even if every quantity survives, which is why [a model and not a word match does it](recipes.md#who-checks-the-form). The [house style walkthrough](../understanding/restyle.md) covers what that reading can miss and how the cook compares versions.

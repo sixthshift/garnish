@@ -10,7 +10,7 @@ import { ingredientDefinition } from "../ingredientDefinition/schema";
 import type { ReferenceReader } from "../references";
 import { unit } from "../unit/schema";
 import { writeFacets } from "./facets";
-import { ingredient, part, recipe, type SourceAmount, type SourcePart, type SourceStep, step, stepIngredient } from "./schema";
+import { ingredient, part, recipe, recipeNote, type SourceAmount, type SourcePart, type SourceStep, step, stepIngredient } from "./schema";
 import { insertStep, readSteps } from "./steps";
 
 /** What the repository lends a record: its handle and the document read and write it already knows how to do. */
@@ -82,6 +82,25 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
         notes: own.map((r) => r.note),
         steps: (steps.get(id) ?? []).map(({ title, text, summary, actions }) => ({ title, text, summary, ...(actions && { actions }) })),
       };
+    });
+  }
+
+  /** The recipe's notes, in order. */
+  const notesOf = (tx: Executor) =>
+    tx
+      .select({ id: recipeNote.id, title: recipeNote.title, text: recipeNote.text })
+      .from(recipeNote)
+      .where(eq(recipeNote.recipeId, id))
+      .orderBy(asc(recipeNote.position))
+      .all();
+
+  /** `notes` as the recipe's, in place of those it had. */
+  function writeNotes(tx: Executor, notes: ReturnType<typeof notesOf>): void {
+    tx.delete(recipeNote).where(eq(recipeNote.recipeId, id)).run();
+    notes.forEach((note, position) => {
+      tx.insert(recipeNote)
+        .values({ ...note, recipeId: id, position })
+        .run();
     });
   }
 
@@ -326,6 +345,7 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
      * than guessing where a row was meant to go. A step's actions name the rows
      * they use the same way, and a use of a row there is not is dropped. The
      * recipe's equipment and keeping become `lists`'; without them they stay.
+     * `lists.notes` are what an import left of the author's notes, which are kept whole in `source_lists`.
      * With `expectedUpdatedAt`, the stamp of the copy the parts were made from, a
      * recipe saved since is refused as `replace` refuses one, since its rows may
      * have moved. Null when the id is unknown.
@@ -354,12 +374,18 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
         // A part with no ingredients has no row to tell a restore whose it is, so each one this restyle leaves is named,
         // but for one the household had made that way itself.
         const { equipment, keeping } = current.sourceLists ?? current;
+        const left = lists?.notes?.map(({ title, text }) => ({ id: crypto.randomUUID(), title, text }));
+        const kept = current.sourceLists;
+        const authorNotes = left
+          ? { notes: kept?.notes ?? notesOf(tx), leftNotes: left.map((note) => note.id) }
+          : { notes: kept?.notes, leftNotes: kept?.leftNotes };
+        if (left) writeNotes(tx, left);
         const earlier = current.sourceLists?.madeParts ?? [];
         const holding = new Set(rows.map((row) => row.partId));
         const theirs = new Set(before.parts.filter(({ id, name }) => !holding.has(id) && !earlier.includes(name)).map(({ name }) => name.trim().toLowerCase()));
         const made = parts.filter(({ name, rows }) => rows.length === 0 && !theirs.has(name.trim().toLowerCase()));
         tx.update(recipe)
-          .set({ sourceLists: { equipment, keeping, madeParts: made.map(({ name }) => name) } })
+          .set({ sourceLists: { equipment, keeping, madeParts: made.map(({ name }) => name), ...authorNotes } })
           .where(eq(recipe.id, id))
           .run();
         layOut(
@@ -410,7 +436,7 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
      * skipped; a part added since, under a new name and holding only new rows,
      * stays as it is at the end; and any other row added since goes to the
      * author's part of its part's name, or to the last. The equipment and
-     * keeping go back to what they were before the restyle, and stay as they
+     * keeping go back to what they were before the restyle, and so do the author's notes an import shared out, before any added since; they stay as they
      * are for a recipe restyled before they were kept. Null when the id is
      * unknown; harmless when nothing was restyled.
      */
@@ -449,6 +475,11 @@ export function recipeRecord({ dz, definitions, rowById, getById, references, sl
           }
           layOut(tx, before, layout);
           putBack(tx, rows, kept);
+        }
+        // The author's notes whole again, then those the household has added since.
+        if (lists?.notes) {
+          const theirs = new Set([...lists.notes.map((note) => note.id), ...(lists.leftNotes ?? [])]);
+          writeNotes(tx, [...lists.notes, ...notesOf(tx).filter((note) => !theirs.has(note.id))]);
         }
         tx.update(recipe)
           .set({

@@ -101,7 +101,8 @@ export const RestyleAnswerSchema = z.object({
 });
 
 export type AnsweredPart = z.infer<typeof AnsweredPartSchema>;
-export type RestyleAnswer = z.infer<typeof RestyleAnswerSchema>;
+/** The form as answered. Only an import is asked for `notes`: a restyle leaves the recipe's alone. */
+export type RestyleAnswer = z.infer<typeof RestyleAnswerSchema> & Pick<RestyledLists, "notes">;
 
 /** A part the restyle can read: a saved one, or one of an unsaved draft's, whose rows have no ids yet. */
 export type StylablePart = ParsedRecipeInput["parts"][number];
@@ -391,7 +392,12 @@ function eachText<T>(value: T, change: (text: string) => string): T {
 /** The answer with each measure in its words put in metric (`withMeasures`), and its own lines then tidied as the printer tidies a step; `after` is what to put behind each measure. Pure. */
 export function inMetric(answer: RestyleAnswer, after?: (given: string) => string): RestyleAnswer {
   const words = eachText(answer, (said) => withMeasures(said, after));
-  return { ...words, equipment: words.equipment.map(tidy), keeping: words.keeping.map(tidy) };
+  return {
+    ...words,
+    equipment: words.equipment.map(tidy),
+    keeping: words.keeping.map(tidy),
+    ...(words.notes && { notes: words.notes.map(({ title, text }) => ({ title, text: tidy(text) })) }),
+  };
 }
 
 /** A recipe as the prompts show it: its parts, and the equipment and keeping it already has. */

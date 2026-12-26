@@ -9,6 +9,7 @@ import {
   inHouseUnits,
   isSerious,
   keepsLayout,
+  type NoteWords,
   type RestyleCheck,
   type RestyledAction,
   type RestyledPart,
@@ -26,7 +27,12 @@ export type StyleSourcePart = {
 };
 
 /** The recipe as it stands, in its author's words or, restyled before, in the form. */
-export type StyleSource = { parts: readonly StyleSourcePart[]; equipment?: readonly string[]; keeping?: readonly string[] };
+export type StyleSource = {
+  parts: readonly StyleSourcePart[];
+  equipment?: readonly string[];
+  keeping?: readonly string[];
+  notes?: readonly NoteWords[];
+};
 
 /**
  * What the restyle answers, as `restyleSteps` and `restyleDraft` return it:
@@ -203,18 +209,24 @@ export function unfinishedLine(recipe: RestyledRecipe): string | null {
 
 /**
  * What Save would write of the rewrite: its parts, any step
- * edited here as edited, with its equipment and keeping. A rewrite that kept the layout keeps each
+ * edited here as edited, with its equipment and keeping and, from an import, what it left of the author's notes. A rewrite that kept the layout keeps each
  * part's own name and rows, and a part it gave no steps keeps the author's. Pure.
  */
 export function assemble(source: StyleSource, answer: StyleAnswer, edits: StepEdits): RestyledRecipe {
-  const { equipment, keeping } = answer;
+  const { equipment, keeping, notes } = answer;
+  const lists = { equipment, keeping, ...(notes && { notes }) };
   const steps = (part: RestyledPart, p: number) => part.steps.map((step, s) => edited(step, edits, stepKey(p, s)));
-  if (!keepsLayout(source.parts, answer.parts)) return { parts: answer.parts.map((part, p) => ({ ...part, steps: steps(part, p) })), equipment, keeping };
+  if (!keepsLayout(source.parts, answer.parts)) return { parts: answer.parts.map((part, p) => ({ ...part, steps: steps(part, p) })), ...lists };
   const parts = asWritten(source).parts.map((part, p) => {
     const rewrite = answer.parts[p]!;
     return { ...part, notes: rewrite.notes, steps: rewrite.steps.length === 0 ? part.steps : steps(rewrite, p) };
   });
-  return { parts, equipment, keeping };
+  return { parts, ...lists };
+}
+
+/** Whether two sets of notes say the same, whatever their ids. Pure. */
+export function sameNotes(a: readonly NoteWords[] = [], b: readonly NoteWords[] = []): boolean {
+  return a.length === b.length && a.every(({ title, text }, i) => title === b[i]!.title && text === b[i]!.text);
 }
 
 /** Whether `next` says anything the recipe as it stands does not, its equipment and keeping and the units of its lines included: false when there is nothing to write. Pure. */
@@ -223,6 +235,7 @@ export function changesAnything(source: StyleSource, next: RestyledRecipe): bool
   if (linesOf(source.parts).join("\n") !== linesOf(source.parts, "rewrite").join("\n")) return true;
   const now = asWritten(source);
   const differ = (a: readonly string[], b: readonly string[]) => a.length !== b.length || a.some((line, i) => line.trim() !== b[i]!.trim());
+  if (next.notes && !sameNotes(source.notes, next.notes)) return true;
   if (differ(now.equipment, next.equipment) || differ(now.keeping, next.keeping)) return true;
   return now.parts.some((part, p) => {
     const { steps, notes } = next.parts[p]!;
@@ -240,7 +253,7 @@ export function partHeading(name: string): string {
  * copies, since the answer's lists are read-only. A step in the form is sent without words, as the editor sends one, so that a
  * page left open while the printer changed is not taken for someone retyping every step. Pure.
  */
-export function forSaving({ parts, equipment, keeping }: RestyledRecipe) {
+export function forSaving({ parts, equipment, keeping, notes }: RestyledRecipe) {
   return {
     parts: parts.map((part) => ({
       name: part.name,
@@ -250,5 +263,6 @@ export function forSaving({ parts, equipment, keeping }: RestyledRecipe) {
     })),
     equipment: [...equipment],
     keeping: [...keeping],
+    ...(notes && { notes: notes.map(({ title, text }) => ({ title, text })) }),
   };
 }

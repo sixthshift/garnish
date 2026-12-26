@@ -26,7 +26,7 @@ const touched = (before: Recipe, now: Recipe) =>
 /**
  * Read `found`, the page the recipe `id` was saved from, and write what the
  * model makes of it: the lines with their definitions, the parts, what the dish is,
- * and the method in the form with the author's kept behind it. A line or a step
+ * and the method in the form with the author's kept behind it, their notes shared out in it. A line or a step
  * changed meanwhile wins over the reading, which then leaves only the labels.
  *
  * Null when the model could not answer: the lines are then as a save with no
@@ -74,7 +74,9 @@ export async function readSaved(id: string, found: ImportedRecipe, { ai, given }
     if (form.parts.every((part) => part.steps.length === 0)) return { styled: false, reason: "It has no steps, so there is nothing to put in it." };
     const doubt = refusal(now.name, ai.model("import"), form);
     if (doubt !== null) return { styled: false, reason: doubt };
-    const stored = recipes.ref(id).restyle(form.parts, form);
+    // A note written meanwhile is kept, and the author's with it, rather than what the reading left of them.
+    const noted = JSON.stringify(before.notes) !== JSON.stringify(now.notes);
+    const stored = recipes.ref(id).restyle(form.parts, noted ? { ...form, notes: undefined } : form);
     return stored ? { styled: true, recipe: stored } : { styled: false, reason: "The recipe was deleted while it was being read." };
   } catch (cause) {
     return { styled: false, reason: `What the model read could not be saved: ${cause instanceof Error ? cause.message : String(cause)}` };

@@ -86,12 +86,10 @@ export function draftFromScraped(opts: {
    * `suggestLinks`; only Tandoor's steps know.
    */
   rowSteps?: readonly number[];
-  /** Notes the source carried (Mealie's `notes`). */
-  notes?: readonly { title: string; text: string }[];
   /** A rating the source carried, 1 to 5. */
   rating?: number | null;
 }): RecipeDraft {
-  const { scraped, sourceUrl, commits, createdDefinitions, createdUnits, knownTags = [], rowSteps, notes = [], rating = null } = opts;
+  const { scraped, sourceUrl, commits, createdDefinitions, createdUnits, knownTags = [], rowSteps, rating = null } = opts;
   const rows = commits.map((commit) => reviewedIngredient(commit, createdDefinitions, createdUnits));
 
   const parts: DraftPart[] = scraped.parts.map((part) => ({
@@ -139,7 +137,7 @@ export function draftFromScraped(opts: {
     performTime: scraped.cookMinutes,
     sourceUrl: sourceUrl.trim() === "" ? null : sourceUrl.trim(),
     rating,
-    notes: notes.filter((note) => note.text.trim() !== "" || note.title.trim() !== "").map((note) => ({ title: note.title, text: note.text })),
+    notes: scraped.notes.filter((note) => note.text.trim() !== "" || note.title.trim() !== "").map((note) => ({ title: note.title, text: note.text })),
     tags: tagsFromNames(scraped.tags, knownTags),
     facets: scraped.facets,
     parts: linked.length > 0 ? linked : emptyDraft().parts,

@@ -27,6 +27,7 @@ const rulesRecipe: ScrapedRecipe = {
   cookMinutes: null,
   tags: [],
   facets: noFacets(),
+  notes: [],
   parts: [{ name: "", ingredients: ["200 g flour", "100 g sugar"], steps: ["Rub in.", "Bake."] }],
 };
 const found: ImportedRecipe = { from: "schema", url: SOURCE, recipe: rulesRecipe, pageText: "# Pastry\n200 g flour\n# Filling\n100 g sugar" };

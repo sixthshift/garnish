@@ -264,6 +264,7 @@ describe("scrapedFromSchema", () => {
       tags: ["Biscuits", "Baking"],
       facets: noFacets(),
       parts: [{ name: "", ingredients: ["1 cup plain flour", "125 g butter"], steps: ["Heat the oven to 180C.", "Mix and bake."] }],
+      notes: [],
     });
   });
 
@@ -321,6 +322,7 @@ describe("scrapedFromSchema", () => {
       tags: [],
       facets: noFacets(),
       parts: [{ name: "", ingredients: [], steps: [] }],
+      notes: [],
     });
   });
 
@@ -376,6 +378,7 @@ describe("ScrapedRecipeSchema and normaliseScraped (M34.5)", () => {
       tags: ["biscuits"],
       facets: { ...noFacets(), diet: ["vegetarian"] },
       parts: [{ name: "", ingredients: ["125 g butter"], steps: ["Mix."] }],
+      notes: [{ title: "", text: "Freezes well." }],
     };
     expect(normaliseScraped(ReadRecipeSchema.parse(full))).toEqual(full);
   });
@@ -391,6 +394,7 @@ describe("ScrapedRecipeSchema and normaliseScraped (M34.5)", () => {
       cookMinutes: null,
       tags: [],
       parts: [],
+      notes: [],
     });
     expect(ScrapedRecipeSchema.safeParse({ description: "no name" }).success).toBe(false);
     expect(ScrapedRecipeSchema.safeParse({ name: "Toast", parts: [{ name: "", ingredients: "bread" }] }).success).toBe(false);

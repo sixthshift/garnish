@@ -60,7 +60,6 @@ export type ReadToSave = {
   subRecipeNames?: readonly string[];
   /** The definition that is the recipe of this name, for a row a nested recipe stands for; null when there is none. */
   definitionForRecipeNamed?: (name: string) => IngredientDefinitionRow | null;
-  notes?: readonly { title: string; text: string }[];
   rating?: number | null;
 };
 
@@ -119,7 +118,6 @@ export function documentOfRead(read: ReadToSave, vocabulary: SaveVocabulary): { 
     createdUnits,
     knownTags: known,
     rowSteps: read.rowSteps ?? undefined,
-    notes: read.notes,
     rating: read.rating ?? null,
   });
   const valid = validateDraft(draft);

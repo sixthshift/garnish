@@ -33,6 +33,7 @@ const scraped: ScrapedRecipe = {
   cookMinutes: null,
   tags: [],
   facets: { ...noFacets(), course: ["main"], cuisine: ["chinese"] },
+  notes: [],
   parts: [{ name: "", ingredients: lines, steps: ["Braise."] }],
 };
 const rows = reviewRows(lines, { units: [], definitions: [BELLY, EGG] }).map((row, i) => {

@@ -1288,6 +1288,29 @@ test("a restore puts back the equipment and keeping typed before the first resty
   expect(db.query("SELECT source_parts, source_lists FROM recipe").get()).toEqual({ source_parts: null, source_lists: null });
 });
 
+test("what an import left of the author's notes takes their place, and a restore brings theirs back before any added since", () => {
+  const theirs = [{ title: "", text: "1. Use good butter. 2. Keeps a day." }];
+  const said = (recipe: ReturnType<typeof repo.getById>) => recipe!.notes.map(({ title, text }) => ({ title, text }));
+  const created = repo.create(recipeInputSchema.parse({ ...fullDoc, notes: theirs }));
+  const left = [{ title: "Butter", text: "Use a good one." }];
+  const sorted = repo.ref(created.id).restyle(restyled, { equipment: [], keeping: ["Keeps a day."], notes: left })!;
+  expect(said(sorted)).toEqual(left);
+
+  // A later restyle leaves the notes, and what is kept of the author's.
+  const own = { title: "Made 2026-12-26", text: "More salt." };
+  repo.ref(created.id).replace(recipeInputSchema.parse({ ...sorted, notes: [{ ...sorted.notes[0]!, text: "Use the best." }, own] }));
+  expect(said(repo.ref(created.id).restyle(restyled, { equipment: [], keeping: [] }))).toEqual([{ title: "Butter", text: "Use the best." }, own]);
+  expect(repo.ref(created.id).authorLists()!.notes).toMatchObject(theirs);
+
+  expect(said(repo.ref(created.id).restore())).toEqual([...theirs, own]);
+});
+
+test("a restore leaves the notes of a recipe whose restyle left them", () => {
+  const created = repo.create(recipeInputSchema.parse({ ...fullDoc, notes: [{ title: "Tip", text: "Salt the water." }] }));
+  repo.ref(created.id).restyle(restyled, { equipment: [], keeping: [] });
+  expect(repo.ref(created.id).restore()!.notes).toEqual(created.notes);
+});
+
 test("a recipe restyled before its lists were kept has them left alone by a restore, and kept by its next restyle", () => {
   const created = repo.create(recipeInputSchema.parse(fullDoc));
   const before = repo.ref(created.id).restyle(restyled)!;

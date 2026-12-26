@@ -123,7 +123,6 @@ export async function checkFromRead({
     knownTags: tags,
     rowSteps,
     linked,
-    notes: mealie?.notes,
     rating: mealie?.rating ?? null,
     keepUnitWords: unasked,
   });

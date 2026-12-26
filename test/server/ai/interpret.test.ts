@@ -27,6 +27,7 @@ const SLAW: ScrapedRecipe = {
   cookMinutes: null,
   tags: [],
   facets: noFacets(),
+  notes: [],
   parts: [
     {
       name: "",
@@ -179,6 +180,20 @@ describe("interpret", () => {
     const [author, rewrite] = ai.calls[1]!.prompt.split("=== THE REWRITE ===");
     expect(author).toContain("INTRODUCTION\nDo not skip the salt!");
     expect(rewrite).not.toContain("INTRODUCTION");
+  });
+
+  test("the author's notes are part of the question, and what is left of them of the answer, read against theirs", async () => {
+    const notes = [{ title: "", text: "1. Savoy works too.\n2. Chill it below 40F." }];
+    const left = { title: "Which cabbage", text: "Pick a heavy one, about {2 pound}." };
+    const ai = model([answer({ notes: [left, { title: "Empty", text: " " }] })]);
+    const { form } = await interpret({ ...SLAW, notes }, HOUSE, { ai });
+    expect(ai.calls[0]!.prompt).toContain("THE AUTHOR'S NOTES:\n1. Savoy works too.\n2. Chill it below 40F.");
+    expect(form.notes).toEqual([{ title: "Which cabbage", text: "Pick a heavy one, about 910 g." }]);
+    const [author, rewrite] = ai.calls[1]!.prompt.split("=== THE REWRITE ===");
+    expect(author).toContain("NOTES\n- 1. Savoy works too.");
+    expect(rewrite).toContain("NOTES\n- Which cabbage: Pick a heavy one, about 910 g (author's 2 lb).");
+    // The figure in a note that went nowhere is one the reader is told to look for.
+    expect(author).toMatch(/could not find these numbers.*40/);
   });
 
   test("a swap is on its ingredient, and the reader is shown it there in metric", async () => {

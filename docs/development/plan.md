@@ -299,6 +299,14 @@ Asked for by the household after reading the prompt itself. Why: [What the model
 - [x] **M68.2 The author's swaps are the ingredient's alternatives,** seen on Review and by the second reader.
 - [x] **M68.3 The second reader sees the introduction,** so a tip from it is not taken out.
 
+## M69 A recipe's notes, imported and referred to
+
+Agreed with Jason, 26 December 2026. Imports lost the notes under a recipe, and nothing could point at one. They are shared out to where a cook needs them, and what is left stays a note. Why: [Where the author's notes go](../design/import.md#where-the-authors-notes-go).
+
+- [x] **M69.1 The notes come in.** `recipeNotes` reads them from WP Recipe Maker's and Tasty Recipes' cards; the import's question shares them out and answers `notes`; the second reader sees both; Restore, **Save as written** and a refused form have them whole.
+- [ ] **M69.2 An ingredient or a step line can point at notes.** Stored as links to a note's id, never as typed numbers. The model sets them on import, in place of "(Note 3)", and the editor adds and removes them. Kept through a restyle, a restore, a duplicate and a backup; the connector reads and writes them.
+- [ ] **M69.3 The numbers.** Only a note something points at has one, counted in the notes' order, so a moved note is renumbered. A small number on the ingredient or the step line opens the note there: a sheet on a phone, a popover on a desktop, while cooking too. The list stays under the method.
+
 ## Parked
 
 Written down for Jason to schedule or drop. The loop does not pick these: a milestone here runs only once it is moved under Tasks.
@@ -411,3 +419,4 @@ date        task   result  commit   model  notes
 2026-12-26  M66    done    (this)   opus   Driven on a phone and a desktop against a slow fake model: every stage shown, each finding at its line or step, a line put right with nothing more asked. The reader's new `line` tried on one stand-in model with three planted mistakes, all found and placed. Run once on the household's own provider the same day: 105 s, one correction, one remark left
 2026-12-26  M67    done    (this)   opus   Stand-in models over the real prompts: a French and Japanese gratin (every line named in English) and a page of traps ("crushed" kept, "(Note 1)" dropped, eggs and yolks split, the site's false Vegetarian ignored), no faults on either; a reviewer found both planted ingredient mistakes and all three planted labels, and nothing else. Run on the household's own provider under M68. Left: a line of several ingredients with no amounts is one ingredient or raw text
 2026-12-26  M68    done    (this)   opus   The prompts written again and shared by the import and the restyle (restylePrompt.ts), ingredients inside the parts, measures in braces, the author's swaps as alternatives, the introduction shown to the reader. On the household's own provider: two real pages, three trap recipes and one of swaps, 25 to 52 s each, all passed with no correction; a restyle of the pie 38 s, no correction. The old prompt had needed 107 and 97 s and a correction on the chilli and the pie. Not run on another model since the rewrite. Left: `vite build` sometimes finishes and never exits
+2026-12-26  M69.1  done    (this)   opus   Notes read off seven real pages on two plugins. The real prompt on two stand-in models, Butter Chicken and a taco recipe: swaps, tips and warnings went where they belong; a papadum tip, an Instant Pot version and pickled onions stayed as notes; nothing lost on reading them over. The second reader's prompt was not tried on a model, and nothing was run on the household's own provider

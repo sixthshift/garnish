@@ -4,7 +4,7 @@
 
 import { type Description, type LineFault, labelsOf, type ScrapedRecipe, withoutLabels } from "../../domain/recipes/import";
 import type { DefinitionCandidate, ReviewRow, RowAlternative, UnitCandidate } from "../../domain/recipes/ingredient";
-import type { FormFinding, RestyleCheck, RestyledPart } from "../../domain/recipes/style";
+import { type FormFinding, noteLine, type RestyleCheck, type RestyledPart } from "../../domain/recipes/style";
 import { type AiClient, AiError, askModel } from "./client";
 import { FORM_CHECK_JSON_SCHEMA, FORM_CHECK_TIMEOUT_MS, givenBehind, LABELLED_CHECK_JSON_SCHEMA } from "./formCheck";
 import {
@@ -101,6 +101,7 @@ export async function interpret<U extends UnitCandidate, F extends DefinitionCan
   const author = {
     parts: recipe.parts.map((part) => ({ ...part, steps: part.steps.map((text) => ({ title: "", text, summary: "" })) })),
     lists: [],
+    notes: recipe.notes.map(noteLine),
     introduction: recipe.description,
   };
 
