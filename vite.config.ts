@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { rootRoute } from "@tanstack/virtual-file-routes";
@@ -31,6 +31,18 @@ function commit(): string {
   }
 }
 
+// A test file that replaces a module or a global would leave it replaced for whatever ran next in the same worker.
+const replacesSomething = /\bvi\.(mock|doMock|stubGlobal|stubEnv|useFakeTimers)\(|\bglobalThis\b/;
+
+/**
+ * The node project's files that can share a worker, read once and not again
+ * for each: loading the app is most of what a small test file costs. Any other
+ * file gets a worker of its own, which is always safe.
+ */
+const sharing = testing
+  ? globSync("test/**/*.test.{ts,tsx}").filter((file) => !file.endsWith(".dom.test.tsx") && !replacesSomething.test(readFileSync(file, "utf8")))
+  : [];
+
 export default defineConfig({
   define: { __GARNISH_VERSION__: JSON.stringify(version), __GARNISH_COMMIT__: JSON.stringify(commit()) },
   // 9980 is garnish's port everywhere — dev, `bun run start` and the image. strictPort fails loud rather than hopping to a
@@ -52,19 +64,31 @@ export default defineConfig({
     serviceWorkerPlugin(),
   ],
   test: {
-    // Two projects, told apart by file name. Everything is node — pure domain
+    // Node and dom, told apart by file name. Everything is node — pure domain
     // logic, repositories, server functions, and components through
     // `renderToString` — except `*.dom.test.tsx`, which gets happy-dom and
     // Testing Library so an interaction can be driven rather than read. The
     // design system splits its suite the same way, and for the same reason
     // (its vitest.config.ts): a DOM for every file would cost every file.
+    // Node's files are two projects, the ones that share a worker and the rest.
+    globalSetup: ["./vitest.global.ts"],
     projects: [
+      {
+        extends: true,
+        test: {
+          name: "shared",
+          include: sharing,
+          isolate: false,
+          environment: "node",
+          setupFiles: ["./vitest.env.ts"],
+        },
+      },
       {
         extends: true,
         test: {
           name: "node",
           include: ["test/**/*.test.{ts,tsx}"],
-          exclude: ["test/**/*.dom.test.tsx"],
+          exclude: ["test/**/*.dom.test.tsx", ...sharing],
           environment: "node",
           setupFiles: ["./vitest.env.ts"],
         },

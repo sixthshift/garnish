@@ -12,8 +12,7 @@ import { definitionRepository } from "../../../src/db/models/ingredientDefinitio
 import { planRepository } from "../../../src/db/models/plan/repo";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { timelineRepository } from "../../../src/db/models/timeline/repo";
-import { seed } from "../../../src/db/seed/seed";
-import { migratedDb } from "../../helpers/db";
+import { stockedDb } from "../../helpers/db";
 
 const TODAY = "2026-11-08";
 
@@ -21,8 +20,7 @@ let db: Database;
 let images: string;
 
 beforeEach(() => {
-  db = migratedDb();
-  seed(db);
+  db = stockedDb();
   images = mkdtempSync(join(tmpdir(), "garnish-dev-images-"));
 });
 

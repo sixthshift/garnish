@@ -11,55 +11,31 @@ import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runWithStartContext, type StartStorageContext } from "@tanstack/start-storage-context";
-import { afterEach, beforeEach } from "vitest";
+import { afterEach, beforeEach, inject } from "vitest";
 import { databasePath } from "../../src/db/connection/open";
-import { seedBatchRepository } from "../../src/db/models/seed/repo";
-import { STARTER_BATCH } from "../../src/db/seed/starter";
 import { closeDb } from "../../src/server/core/db";
-import { migratedDb } from "./db";
 
 /**
  * Point DATA_DIR at a fresh temp directory for every test in the file and
  * close the cached database between them. Call at a test file's top level.
  *
- * The database starts as if it had already had the starter definitions
- * (`src/db/seed/starter.ts`) and the household had cleared them, so a test
- * sees only the definitions and aisles it makes itself, and does not pay for seven
- * hundred inserts it never reads. Pass `starterDefinitions: true` for the database a
- * real first start makes.
+ * The database starts as if the household had cleared the starter ingredients
+ * (`src/db/seed/starter.ts`), so a test sees only the ones it makes itself.
+ * `starterDefinitions` starts it as a first start leaves it, and `firstStart`
+ * with no database at all, for a test of making one.
  */
-let template: string | undefined;
-
-/**
- * A migrated database with the starter batch recorded, made once per worker
- * and copied for each test: migrating from scratch costs every test that
- * touches a database far more than a file copy.
- */
-function migratedTemplate(): string {
-  if (template === undefined) {
-    const folder = mkdtempSync(join(tmpdir(), "garnish-template-"));
-    process.once("exit", () => rmSync(folder, { recursive: true, force: true }));
-    const path = join(folder, "template.db");
-    const db = migratedDb();
-    seedBatchRepository(db).record(STARTER_BATCH);
-    db.prepare("VACUUM INTO ?").run(path);
-    db.close();
-    template = path;
-  }
-  return template;
-}
-
-export function useTempDataDir(options: { starterDefinitions?: boolean } = {}): { readonly dir: string } {
+export function useTempDataDir(options: { starterDefinitions?: boolean; firstStart?: boolean } = {}): { readonly dir: string } {
   let dir = "";
   let previous: string | undefined;
-  beforeEach(async () => {
+  beforeEach(() => {
     closeDb();
     previous = process.env.DATA_DIR;
     dir = mkdtempSync(join(tmpdir(), "garnish-test-"));
     process.env.DATA_DIR = dir;
-    if (!options.starterDefinitions) copyFileSync(migratedTemplate(), databasePath(dir));
+    const { cleared, stocked } = inject("templates");
+    if (!options.firstStart) copyFileSync(options.starterDefinitions ? stocked[0] : cleared, databasePath(dir));
   });
-  afterEach(async () => {
+  afterEach(() => {
     closeDb();
     if (previous === undefined) delete process.env.DATA_DIR;
     else process.env.DATA_DIR = previous;

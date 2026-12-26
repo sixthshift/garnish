@@ -7,16 +7,14 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 import { definitionRepository } from "../../../src/db/models/ingredientDefinition/repo";
 import { DEFINITION_PICTURES } from "../../../src/db/seed/definitionPictures";
 import { correctedStarterDefinitions } from "../../../src/db/seed/definitionPlurals";
-import { seed } from "../../../src/db/seed/seed";
 import { giveStarterPictures, picturesDir } from "../../../src/db/seed/starterPictures";
 import { imageDir } from "../../../src/server/core/images";
-import { migratedDb } from "../../helpers/db";
+import { stockedDb } from "../../helpers/db";
 
 let db: Database;
 let dir: string;
 beforeEach(() => {
-  db = migratedDb();
-  seed(db);
+  db = stockedDb();
   dir = mkdtempSync(join(tmpdir(), "garnish-pictures-"));
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));

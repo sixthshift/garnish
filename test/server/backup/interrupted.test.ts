@@ -6,17 +6,14 @@
 // back, and no staging folder is left. A real `restoreBackup`, stopped by a
 // `renameSync` that fails as a cut would.
 import type { Database } from "bun:sqlite";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
-import { databasePath, openDatabase } from "../../../src/db/connection/open";
-import { migrate } from "../../../src/db/migrations/migrate";
 import { type BackupRepository, backupRepository } from "../../../src/db/models/backup/repo";
-import { seed } from "../../../src/db/seed/seed";
 import { generationOfSnapshot, restoreBackup, sweepRestores } from "../../../src/server/backup/restore";
 import { takeBackup } from "../../../src/server/backup/take";
 import { IDS, sampleBackup } from "../../helpers/backup";
+import { useHouseholds } from "../../helpers/db";
 import { PNG_BYTES } from "../../helpers/zip";
 
 /** Where the cut falls: a rename it names fails, as the process dying there would leave it. */
@@ -32,23 +29,11 @@ vi.mock("node:fs", async (importOriginal) => {
   };
 });
 
-const scratch: { dir: string; db: Database }[] = [];
 afterEach(() => {
   cut.at = null;
-  for (const { dir, db } of scratch.splice(0)) {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  }
 });
 
-function dataDir(): { dir: string; db: Database } {
-  const dir = mkdtempSync(join(tmpdir(), "garnish-interrupted-"));
-  const db = openDatabase(databasePath(dir));
-  migrate(db);
-  seed(db);
-  scratch.push({ dir, db });
-  return { dir, db };
-}
+const dataDir = useHouseholds();
 
 async function put(dir: string, path: string, bytes: Uint8Array): Promise<void> {
   mkdirSync(join(dir, path, ".."), { recursive: true });

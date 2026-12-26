@@ -11,7 +11,7 @@ import { bundledMigrations, closeDb, getDb } from "../../../src/server/core/db";
 import { useTempDataDir } from "../../helpers/server";
 
 // A real first start: the file does not exist until getDb makes it, and the starter definitions come with it.
-const temp = useTempDataDir({ starterDefinitions: true });
+const temp = useTempDataDir({ firstStart: true });
 
 test("first getDb creates the file under DATA_DIR, migrates and seeds", async () => {
   expect(existsSync(join(temp.dir, DB_FILE))).toBe(false);

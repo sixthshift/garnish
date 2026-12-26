@@ -8,19 +8,17 @@ import { parseSampleArgs, seedSample } from "../../../src/db/dev/sample";
 import { SAMPLE_RECIPES } from "../../../src/db/dev/sampleRecipes";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { timelineRepository } from "../../../src/db/models/timeline/repo";
-import { seed } from "../../../src/db/seed/seed";
 import { DEFAULT_UNITS } from "../../../src/db/seed/units";
 import { recipeInputSchema, recipeSchema } from "../../../src/domain/recipes/recipe";
 import { getDb } from "../../../src/server/core/db";
-import { migratedDb } from "../../helpers/db";
+import { migratedDb, stockedDb } from "../../helpers/db";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
 useTempDataDir();
 
 let db: Database;
 beforeEach(async () => {
-  db = migratedDb();
-  seed(db);
+  db = stockedDb();
 });
 
 const count = (table: string) => db.query<{ n: number }, []>(`SELECT count(*) AS n FROM ${table}`).get()!.n;

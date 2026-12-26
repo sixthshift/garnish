@@ -8,7 +8,7 @@ Run all four before a commit. CI runs the same four, and no image is built unles
 
 ```bash
 bun run check   # TypeScript, no output files
-bun run test    # vitest: the node and dom projects
+bun run test    # vitest: the shared, node and dom projects
 bun run lint    # Biome, accessibility rules included
 bun run e2e     # Playwright over the production build
 ```
@@ -39,7 +39,7 @@ Take the change in [Adding a field to a recipe](local.md#adding-a-field-to-a-rec
 
 Pure logic gets plain `test`/`expect`, no setup. Most of `test/domain/` and `test/lib/` is this.
 
-A repository is tested over its own handle, the factory it exports for exactly this: an in-memory database, migrated, per test (`migratedDb()`, `test/helpers/db.ts`).
+A repository is tested over its own handle, the factory it exports for exactly this: an in-memory database, migrated, per test (`migratedDb()`, `test/helpers/db.ts`; `stockedDb()` has the starter ingredients too). Migrating one takes long enough to matter thousands of times over, so `vitest.global.ts` makes the databases once before the run and the helpers copy them. Only a test of a migration, of the seeding or of a first start makes its own.
 
 ```ts
 let repo: AisleRepository;
@@ -56,6 +56,10 @@ A component whose test only reads what it renders stays in the `node` project an
 
 A model is never called. `fakeAi` (`test/helpers/ai.ts`) answers from a fixture and records what it was asked; the import's pipeline takes its page fetch and its model as ports, so the whole `Importer` runs with two fakes. The provider's key lives in the database, so `vitest.env.ts` points `DATA_DIR` at an empty folder before each file (and clears `GARNISH_PUBLIC_URL`): a test that forgets `useTempDataDir` gets an empty database, never the developer's own with a real key in it. A test of the server's own client saves a made-up provider with `connectAi` (`test/helpers/ai.ts`) and stubs `fetch`.
 
+### Files that share a worker
+
+Loading the app costs a small test file more than its tests do, so the `node` project's files share workers and load it once. A module replaced with `vi.mock`, or a global set on `globalThis`, would stay replaced for the next file, so `vite.config.ts` looks for those in each file and gives such a file a worker of its own (the project named `node`; the rest are `shared`). There is nothing to declare. What it can't see is anything else left changed: a test that sets an environment variable or fills a module's own cache puts it back.
+
 ## Integration
 
 Server functions run their real handler against a real database in a temp `DATA_DIR`:
@@ -65,7 +69,7 @@ useTempDataDir();                                   // a fresh migrated database
 const recipe = await callServerFn(createRecipe, draft);
 ```
 
-`useTempDataDir({ starterDefinitions: true })` gives the database a real first start makes, starter ingredients and aisles included; without it a test sees only what it creates, on a copy of a database migrated once per worker. Both live in `test/helpers/server.ts`, which explains why `callServerFn` is needed (vitest has no server-function manifest).
+`useTempDataDir({ starterDefinitions: true })` gives the database a real first start makes, starter ingredients and aisles included; without it a test sees only what it creates. Both live in `test/helpers/server.ts`, which explains why `callServerFn` is needed (vitest has no server-function manifest).
 
 Server routes are called through their handlers, `handlersOf(route).POST(...)` (`test/helpers/routes.tsx`), or the Request→Response handler in `src/server/api/` directly.
 

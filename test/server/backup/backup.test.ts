@@ -3,43 +3,25 @@
 // own, back up B, and the two backups match but for when they were taken —
 // images byte for byte. A restore replaces; it never merges.
 import type { Database } from "bun:sqlite";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { BACKUP_JSON, type Backup, MISSING_IMAGES_FILE } from "../../../src/app/features/settings/model/backup";
-import { databasePath, openDatabase } from "../../../src/db/connection/open";
+import { openDatabase } from "../../../src/db/connection/open";
 import { seedSample } from "../../../src/db/dev/sample";
-import { migrate } from "../../../src/db/migrations/migrate";
 import { backupRepository } from "../../../src/db/models/backup/repo";
 import { plannerRepository } from "../../../src/db/models/planner/repo";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
-import { seed } from "../../../src/db/seed/seed";
 import { printStep } from "../../../src/domain/recipes/form";
 import { readZip, writeZip } from "../../../src/lib/zip";
 import { readBackup, restoreBackup } from "../../../src/server/backup/restore";
 import { takeBackup } from "../../../src/server/backup/take";
 import { action } from "../../domain/recipes/form/fixtures";
 import { IDS, sampleBackup } from "../../helpers/backup";
+import { type Household, useHouseholds } from "../../helpers/db";
 import { PNG_BYTES } from "../../helpers/zip";
 
-const scratch: { dir: string; db: Database }[] = [];
-afterEach(() => {
-  for (const { dir, db } of scratch.splice(0)) {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-/** A data directory with a migrated, seeded database, as the server would make it. */
-function dataDir(): { dir: string; db: Database } {
-  const dir = mkdtempSync(join(tmpdir(), "garnish-backup-"));
-  const db = openDatabase(databasePath(dir));
-  migrate(db);
-  seed(db);
-  scratch.push({ dir, db });
-  return { dir, db };
-}
+const dataDir = useHouseholds();
 
 /** Write a file under the data directory. */
 async function put(dir: string, path: string, bytes: Uint8Array): Promise<void> {
@@ -48,7 +30,7 @@ async function put(dir: string, path: string, bytes: Uint8Array): Promise<void> 
 }
 
 /** A data directory holding the sample backup's rows and its three images. */
-async function sampleHousehold(): Promise<{ dir: string; db: Database }> {
+async function sampleHousehold(): Promise<Household> {
   const home = dataDir();
   const { garnish: _, ...body } = sampleBackup();
   backupRepository(home.db).replace(body);

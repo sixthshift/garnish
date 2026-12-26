@@ -47,9 +47,13 @@ test.each([
 test("imageFileName and imageDir", () => {
   expect(imageFileName(id, "webp")).toBe(`${id}.webp`);
   expect(imageDir("recipe", "/srv/garnish")).toBe("/srv/garnish/images");
-  process.env.DATA_DIR = "/srv/other";
-  expect(imageDir("recipe")).toBe("/srv/other/images");
-  delete process.env.DATA_DIR;
+  const own = process.env.DATA_DIR;
+  try {
+    process.env.DATA_DIR = "/srv/other";
+    expect(imageDir("recipe")).toBe("/srv/other/images");
+  } finally {
+    process.env.DATA_DIR = own;
+  }
 });
 
 let dir: string;

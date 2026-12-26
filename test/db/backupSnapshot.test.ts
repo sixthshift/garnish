@@ -1,10 +1,9 @@
 import { Database } from "bun:sqlite";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, inject, test } from "vitest";
 import { openDatabase } from "../../src/db/connection/open";
-import { migrate } from "../../src/db/migrations/migrate";
 import { backupRepository } from "../../src/db/models/backup/repo";
 import { unitRepository } from "../../src/db/models/unit/repo";
 import { backupsDir } from "../../src/server/core/boot";
@@ -25,8 +24,8 @@ function tmp(prefix = "garnish-backup-"): string {
 /** A real on-disk database with the full migration set and one unit row. */
 async function sourceDb(): Promise<{ db: Database; path: string }> {
   const path = join(tmp(), "garnish.db");
+  copyFileSync(inject("templates").migrated, path);
   const db = openDatabase(path);
-  migrate(db);
   unitRepository(db).create({ name: "gram", pluralName: "grams", abbreviation: "g", useAbbreviation: true, fraction: false });
   return { db, path };
 }
