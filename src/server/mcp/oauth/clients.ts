@@ -3,6 +3,7 @@
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { z } from "zod";
+import { isInternalAddress } from "../../../lib/addresses";
 
 /** A client as the consent page and the token endpoint see it, wherever it came from. */
 export type KnownClient = {
@@ -104,34 +105,6 @@ export function clientFromDocument(url: string, document: unknown): { ok: true; 
   };
 }
 
-/** Whether `address` is one an outside caller must not make garnish fetch: this machine, the LAN, link-local. Pure. */
-export function privateAddress(address: string): boolean {
-  if (isIP(address) === 4) {
-    const [a, b] = address.split(".").map(Number) as [number, number];
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168)
-    );
-  }
-  const lower = address.toLowerCase();
-  if (lower.startsWith("::ffff:")) return privateAddress(lower.slice(7));
-  return (
-    lower === "::" ||
-    lower === "::1" ||
-    lower.startsWith("fc") ||
-    lower.startsWith("fd") ||
-    lower.startsWith("fe8") ||
-    lower.startsWith("fe9") ||
-    lower.startsWith("fea") ||
-    lower.startsWith("feb")
-  );
-}
-
 /** Largest metadata document read. */
 export const MAX_DOCUMENT_BYTES = 16 * 1024;
 
@@ -145,7 +118,7 @@ export async function fetchClientDocument(url: string): Promise<unknown> {
   const target = new URL(url);
   if (target.protocol !== "https:" || isIP(target.hostname.replace(/^\[|\]$/g, "")) !== 0) throw new Error("not a public https address");
   const addresses = await lookup(target.hostname, { all: true });
-  if (addresses.length === 0 || addresses.some((entry) => privateAddress(entry.address))) throw new Error("resolves to a private address");
+  if (addresses.length === 0 || addresses.some((entry) => isInternalAddress(entry.address))) throw new Error("resolves to a private address");
   const response = await fetch(target, { redirect: "error", signal: AbortSignal.timeout(5000), headers: { accept: "application/json" } });
   if (!response.ok) throw new Error(`answered ${response.status}`);
   const text = await response.text();

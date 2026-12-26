@@ -2,15 +2,7 @@
 // against a local fixture server, and the server function itself (M13.5).
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { MAX_IMAGE_BYTES } from "../../../src/lib/imageFile";
-import {
-  fetchedImageName,
-  fetchImage,
-  fetchImageBytes,
-  isInternalAddress,
-  parseImageUrl,
-  type Resolver,
-  toBase64,
-} from "../../../src/server/import/imageFetch";
+import { fetchedImageName, fetchImage, fetchImageBytes, parseImageUrl, type Resolver, toBase64 } from "../../../src/server/import/imageFetch";
 import { callServerFn } from "../../helpers/server";
 
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
@@ -161,34 +153,6 @@ describe("fetchImageBytes", () => {
   test("rejects an unreachable host by name", async () => {
     const fetcher = () => Promise.reject(new Error("connect ECONNREFUSED"));
     await expect(fetchImageBytes("https://nowhere.invalid/a.png", fetcher, publicHost)).rejects.toThrow("Could not reach nowhere.invalid");
-  });
-});
-
-describe("isInternalAddress", () => {
-  test.each([
-    "127.0.0.1",
-    "10.0.0.8",
-    "172.16.0.1",
-    "172.31.255.255",
-    "192.168.0.1",
-    "169.254.169.254",
-    "100.64.0.1",
-    "0.0.0.0",
-    "224.0.0.1",
-    "::1",
-    "::",
-    "fe80::1",
-    "fd12:3456::1",
-    "fc00::1",
-    "::ffff:127.0.0.1",
-    "::ffff:7f00:1",
-    "not-an-address",
-  ])("refuses %s", (address) => {
-    expect(isInternalAddress(address)).toBe(true);
-  });
-
-  test.each(["93.184.215.14", "172.32.0.1", "8.8.8.8", "2606:4700:4700::1111", "::ffff:8.8.8.8"])("allows %s", (address) => {
-    expect(isInternalAddress(address)).toBe(false);
   });
 });
 

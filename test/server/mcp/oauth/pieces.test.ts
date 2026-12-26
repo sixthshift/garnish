@@ -1,9 +1,12 @@
 // The OAuth server's pure parts: the settings, the secrets, and who a client is.
 import { createHash } from "node:crypto";
-import { expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { mcpSettings, publicOrigin, requestOrigin } from "../../../../src/server/mcp/config";
-import { clientFromDocument, isMetadataClientId, privateAddress, redirectAllowed, redirectMatches } from "../../../../src/server/mcp/oauth/clients";
+import { clientFromDocument, fetchClientDocument, isMetadataClientId, redirectAllowed, redirectMatches } from "../../../../src/server/mcp/oauth/clients";
 import { parseScope, readPairingCode, samePairingCode, sameSecret, verifyPkce } from "../../../../src/server/mcp/oauth/tokens";
+
+const { lookup } = vi.hoisted(() => ({ lookup: vi.fn() }));
+vi.mock("node:dns/promises", () => ({ lookup, default: { lookup } }));
 
 const PASS = "correct horse battery";
 
@@ -122,18 +125,31 @@ test("clientFromDocument reads a document that names itself, and refuses one tha
   expect(clientFromDocument(url, "nonsense")).toMatchObject({ ok: false });
 });
 
-test.each([
-  ["10.0.0.5", true],
-  ["192.168.1.20", true],
-  ["172.20.0.1", true],
-  ["127.0.0.1", true],
-  ["169.254.169.254", true],
-  ["100.100.1.1", true],
-  ["::1", true],
-  ["fd12::1", true],
-  ["::ffff:192.168.1.1", true],
-  ["160.79.104.10", false],
-  ["2606:4700::1", false],
-])("privateAddress(%j) is %j", (address, expected) => {
-  expect(privateAddress(address)).toBe(expected);
+// The address comes from whoever opened the consent page. Which addresses are the household's own is
+// test/lib/addresses.test.ts; here, that the document's host is asked for and held to it.
+describe("fetchClientDocument", () => {
+  const fetched = vi.fn(async () => Response.json({ client_name: "Notes" }));
+  beforeEach(() => {
+    fetched.mockClear();
+    vi.stubGlobal("fetch", fetched);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test.each(["192.168.1.20", "::ffff:c0a8:114", "64:ff9b::c0a8:114"])("a host that resolves to %s is never fetched", async (address) => {
+    lookup.mockResolvedValue([{ address: "160.79.104.10" }, { address }]);
+    await expect(fetchClientDocument("https://client.example/oauth.json")).rejects.toThrow("resolves to a private address");
+    expect(fetched).not.toHaveBeenCalled();
+  });
+
+  test("a public host's document is read", async () => {
+    lookup.mockResolvedValue([{ address: "160.79.104.10" }]);
+    expect(await fetchClientDocument("https://client.example/oauth.json")).toEqual({ client_name: "Notes" });
+  });
+
+  test.each(["http://client.example/oauth.json", "https://192.168.1.20/oauth.json", "https://[::1]/oauth.json"])("%s is not fetched at all", async (url) => {
+    await expect(fetchClientDocument(url)).rejects.toThrow("not a public https address");
+    expect(fetched).not.toHaveBeenCalled();
+  });
 });

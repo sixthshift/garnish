@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { isAddress, isInternalAddress } from "../../lib/addresses";
 import { IMAGE_TYPES, type ImageExtension, MAX_IMAGE_BYTES, sniffImage } from "../../lib/imageFile";
 
 /** What the server sends back for a fetched URL: enough to rebuild the file client-side. */
@@ -59,9 +60,6 @@ export const IMAGE_TIMEOUT_MS = 15_000;
 /** How many redirects an image may take, each checked as the first address was. */
 const MAX_REDIRECTS = 5;
 
-/** Whether the text is an IPv6 address's shape: hex groups and colons, perhaps ending in a dotted IPv4. Pure. */
-const isIPv6 = (text: string): boolean => text.includes(":") && /^[0-9a-f:]+(?:\d+\.\d+\.\d+\.\d+)?$/i.test(text);
-
 /**
  * The host's addresses through the system resolver; a literal address is its
  * own. The resolver is imported when first asked for, so this module, whose
@@ -69,58 +67,10 @@ const isIPv6 = (text: string): boolean => text.includes(":") && /^[0-9a-f:]+(?:\
  */
 export const resolveHost: Resolver = async (hostname) => {
   const host = hostname.replace(/^\[|\]$/g, "");
-  if (octets(host) !== null || isIPv6(host)) return [host];
+  if (isAddress(host)) return [host];
   const { lookup } = await import("node:dns/promises");
   return (await lookup(host, { all: true, verbatim: true })).map((entry) => entry.address);
 };
-
-/** An IPv4 address as its four octets, or null when it is not one. */
-function octets(address: string): number[] | null {
-  const parts = address.split(".");
-  if (parts.length !== 4) return null;
-  const numbers = parts.map(Number);
-  return numbers.every((n, i) => /^\d{1,3}$/.test(parts[i]!) && n <= 255) ? numbers : null;
-}
-
-/**
- * Whether an address is one an image fetch must not reach: this machine
- * (loopback, unspecified), the local network (private, link-local, carrier
- * NAT, unique-local) or multicast and reserved space. An IPv4 address
- * wrapped in IPv6 is judged as itself. Pure.
- */
-export function isInternalAddress(address: string): boolean {
-  const lower = address
-    .toLowerCase()
-    .replace(/^\[|\]$/g, "")
-    .replace(/%.*$/, "");
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(lower);
-  const v4 = octets(mapped ? mapped[1]! : lower);
-  if (v4 !== null) {
-    const [a, b] = v4 as [number, number, number, number];
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 192 && b === 0 && v4[2] === 0) ||
-      (a === 198 && (b === 18 || b === 19)) ||
-      a >= 224
-    );
-  }
-  if (!isIPv6(lower)) return true; // not an address at all: refuse rather than guess
-  if (lower === "::" || lower === "::1") return true;
-  const head = Number.parseInt(lower.split(":")[0] || "0", 16);
-  return (
-    (head & 0xfe00) === 0xfc00 || // unique-local fc00::/7
-    (head & 0xffc0) === 0xfe80 || // link-local fe80::/10
-    (head & 0xff00) === 0xff00 || // multicast ff00::/8
-    lower.startsWith("::ffff:") || // a mapped address in hex form
-    lower.startsWith("64:ff9b:") // NAT64, which can reach IPv4 private space
-  );
-}
 
 /** Throws unless every address the URL's host resolves to is a public one. */
 async function assertPublic(url: URL, resolve: Resolver): Promise<void> {
