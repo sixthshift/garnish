@@ -5,21 +5,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { StepCard } from "../../../../../src/domain/recipes/components/recipe/StepCard";
-import type { Step } from "../../../../../src/domain/recipes/recipe";
 import { tickTimersNow } from "../../../../../src/lib/useTimers";
+import { makeStep } from "../../../../helpers/recipe";
 
 vi.mock("../../../../../src/api/rpc/push", () => ({ setTimerAlarm: vi.fn(), clearTimerAlarm: vi.fn() }));
 
 const RECIPE_ID = "11111111-1111-4111-8111-111111111111";
-const step: Step = {
-  id: "22222222-2222-4222-8222-222222222222",
-  text: "Simmer for 2 minutes.",
-  title: "",
-  summary: "",
-  ingredientIds: [],
-  image: null,
-  actions: null,
-};
+const step = makeStep("Simmer for 2 minutes.");
 const T0 = Date.UTC(2026, 9, 8, 6, 0, 0);
 
 beforeEach(() => {

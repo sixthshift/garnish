@@ -13,39 +13,13 @@ import { expect, test } from "vitest";
 import { IngredientsToolbar, QuickEditProvider } from "../../../../../src/domain/recipes/components/recipe/QuickEditContext";
 import { RecipeActions } from "../../../../../src/domain/recipes/components/recipe/RecipeActions";
 import { StepCard } from "../../../../../src/domain/recipes/components/recipe/StepCard";
-import type { Recipe } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeRecipe, makeStep } from "../../../../helpers/recipe";
 
 const PART_ID = "66666666-6666-4666-8666-666666666666";
-const step = { id: "33333333-3333-4333-8333-333333333333", title: "", text: "Mix", summary: "", ingredientIds: [], image: null, actions: null };
+const step = makeStep("Mix");
 
-const recipe: Recipe = {
-  id: "77777777-7777-4777-8777-777777777777",
-  slug: "test-recipe",
-  name: "Test recipe",
-  description: "",
-  image: null,
-  rating: null,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
-  recipeServings: 4,
-  recipeYieldQuantity: 0,
-  yieldUnit: null,
-  recipeYield: "",
-  prepTime: null,
-  performTime: null,
-  sourceUrl: null,
-  notes: [],
-  tags: [],
-  parts: [{ id: PART_ID, name: "", ingredients: [], steps: [step] }],
-  restyledAt: null,
-  createdAt: "2026-03-04T02:30:00.000Z",
-  updatedAt: "2026-03-04T02:30:00.000Z",
-};
+const recipe = makeRecipe({ slug: "test-recipe", name: "Test recipe", recipeServings: 4, parts: [{ id: PART_ID, name: "", ingredients: [], steps: [step] }] });
 
 async function renderPage() {
   const heading = createRef<HTMLHeadingElement>();

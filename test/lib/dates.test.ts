@@ -1,9 +1,9 @@
 // Dates as the app shows them: the design system's formatters in en-AU, and
 // the rule that nothing else in the app formats a date by hand.
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { dayOf, formatDateStamp, formatDayMonth, formatDayTime, formatTimeOfDay, LOCALE } from "../../src/lib/dates";
+import { filesUnder, fromRoot } from "../helpers/source";
 
 // 3:04 pm on 11 September 2026 in Sydney; 5:04 am the same day in UTC.
 const at = "2026-09-11T05:04:00.000Z";
@@ -35,16 +35,6 @@ describe("the formatters", () => {
 });
 
 describe("the rule", () => {
-  const root = resolve(import.meta.dirname, "../..");
-  const walk = (dir: string, out: string[] = []): string[] => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      if (statSync(path).isDirectory()) walk(path, out);
-      else if (/\.(ts|tsx)$/.test(name)) out.push(path);
-    }
-    return out;
-  };
-
   // The design system's guide: format through `/date-time`, never by hand.
   // `src/lib/dates.ts` is where garnish does that; the plan's day labels are
   // written out on purpose. The rule reads line by line,
@@ -56,13 +46,13 @@ describe("the rule", () => {
   const allowed =
     "src/app/features/settings/components/tabs/DiagnosticsTab.tsx: {`${new Date(event.occurredAt).toLocaleString(LOCALE)} · Garnish ${event.version}`}";
   test("no date is formatted by hand outside src/lib/dates.ts", () => {
-    const offenders = walk(join(root, "src"))
-      .filter((path) => relative(root, path) !== "src/lib/dates.ts")
+    const offenders = filesUnder("src")
+      .filter((path) => fromRoot(path) !== "src/lib/dates.ts")
       .flatMap((path) =>
         readFileSync(path, "utf8")
           .split("\n")
           .filter((line) => handFormatting.test(line))
-          .map((line) => `${relative(root, path)}: ${line.trim()}`)
+          .map((line) => `${fromRoot(path)}: ${line.trim()}`)
       );
     expect(offenders.filter((line) => line !== allowed)).toEqual([]);
     expect(offenders.filter((line) => line === allowed).length).toBeLessThanOrEqual(1);

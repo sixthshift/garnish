@@ -2,6 +2,7 @@
 // the old one will not load, once, online, and never in a loop.
 import { expect, test, vi } from "vitest";
 import { installStaleBuildReload, STALE_RELOAD_GAP_MS, STALE_RELOAD_KEY, shouldReload } from "../../../src/app/model/staleBuild";
+import { memoryStorage } from "../../helpers/storage";
 
 function fakeWindow(online = true) {
   let listener: (() => void) | null = null;
@@ -17,11 +18,6 @@ function fakeWindow(online = true) {
     },
   };
   return { target, reload, fail: () => listener?.(), listening: () => listener !== null };
-}
-
-function memoryStorage() {
-  const map = new Map<string, string>();
-  return { getItem: (key: string) => map.get(key) ?? null, setItem: (key: string, value: string) => void map.set(key, value), map };
 }
 
 test("shouldReload: online and not just after another reload", () => {

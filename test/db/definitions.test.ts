@@ -4,6 +4,7 @@ import { aisleRepository } from "../../src/db/models/aisle/repo";
 import { type DefinitionRepository, definitionRepository, noteAfterRename } from "../../src/db/models/ingredientDefinition/repo";
 import { unitRepository } from "../../src/db/models/unit/repo";
 import { migratedDb } from "../helpers/db";
+import { makeDefinitionRow } from "../helpers/recipe";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -17,18 +18,7 @@ beforeEach(async () => {
 test("create applies defaults and list returns by name", () => {
   const butter = repo.create({ name: "butter" });
   expect(butter.id).toMatch(UUID);
-  expect(butter).toEqual({
-    id: butter.id,
-    name: "butter",
-    pluralName: null,
-    aliases: [],
-    aisleId: null,
-    recipeId: null,
-    checkIn: null,
-    lastGotAt: null,
-    image: null,
-    conversions: [],
-  });
+  expect(butter).toEqual(makeDefinitionRow("butter", { id: butter.id }));
 
   const dairy = aisleRepository(db).create({ name: "Dairy" });
   const apple = repo.create({ name: " Apple ", pluralName: "apples", aliases: ["granny smith"], aisleId: dairy.id, checkIn: "never", lastGotAt: null });

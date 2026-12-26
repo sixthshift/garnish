@@ -4,19 +4,10 @@ import { describe, expect, test } from "vitest";
 import { draftFromInput, draftFromJson, draftFromRecipe, draftToJson, emptyDraft, type RecipeDraft } from "../../../../../src/domain/recipes/draft";
 import { printStep } from "../../../../../src/domain/recipes/form";
 import { noFacets, type Recipe, recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
+import { makeIngredient, makeStep, makeUnit } from "../../../../helpers/recipe";
 import { action } from "../../form/fixtures";
 
-const gram = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
 const stored: Recipe = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -43,26 +34,14 @@ const stored: Recipe = {
     {
       id: "33333333-3333-4333-8333-333333333333",
       name: "Pastry",
-      ingredients: [
-        {
-          id: "44444444-4444-4444-8444-444444444444",
-          quantity: 200,
-          quantityMax: null,
-          unit: gram,
-          definition: null,
-          note: "flour",
-          originalText: "200 g flour",
-          fixed: true,
-          alternatives: [],
-        },
-      ],
-      steps: [{ id: "55555555-5555-4555-8555-555555555555", text: "Rub in.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+      ingredients: [makeIngredient({ quantity: 200, unit: gram, note: "flour", originalText: "200 g flour", fixed: true })],
+      steps: [makeStep("Rub in.")],
     },
     {
       id: "77777777-7777-4777-8777-777777777777",
       name: "",
       ingredients: [],
-      steps: [{ id: "66666666-6666-4666-8666-666666666666", text: "Bake.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+      steps: [makeStep("Bake.")],
     },
   ],
   restyledAt: null,

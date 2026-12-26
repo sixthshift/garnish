@@ -8,66 +8,25 @@ import { describe, expect, test, vi } from "vitest";
 import { DesktopLayout } from "../../../src/app/desktop/components/DesktopLayout";
 import { PanelSearch } from "../../../src/app/model/panel";
 import { RecipeLink } from "../../../src/components/recipe/RecipeLink";
-import type { Recipe } from "../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../src/domain/recipes/recipe";
 import { atDesktop } from "../../helpers/layout";
+import { makeDefinition, makeIngredient, makeRecipe, makeStep } from "../../helpers/recipe";
 
-const flourDefinition = {
-  id: "definition-flour",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const flour = {
-  id: "ing-flour",
-  quantity: 200,
-  quantityMax: null,
-  unit: null,
-  definition: flourDefinition,
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-};
-const tart: Recipe = {
+const flourDefinition = makeDefinition("flour", { id: "definition-flour" });
+const flour = makeIngredient({ id: "ing-flour", quantity: 200, definition: flourDefinition });
+const tart = makeRecipe({
   id: "recipe-tart",
-  slug: "lemon-tart",
-  name: "Lemon tart",
-  description: "",
-  image: null,
-  rating: null,
-  lastMade: null,
   recipeServings: 4,
-  recipeYieldQuantity: 0,
-  yieldUnit: null,
-  recipeYield: "",
   prepTime: 20,
   performTime: 40,
-  sourceUrl: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
-  notes: [],
-  tags: [],
   parts: [
     {
       id: "part-main",
       name: "",
       ingredients: [flour],
-      steps: [{ id: "step-1", title: "", text: "Rub the butter into the flour.", summary: "", ingredientIds: [], image: null, actions: null }],
+      steps: [makeStep("Rub the butter into the flour.", { id: "step-1" })],
     },
   ],
-  restyledAt: null,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-};
+});
 
 const getRecipe = vi.hoisted(() => vi.fn());
 vi.mock("../../../src/api/rpc/recipes", () => ({ getRecipe, subRecipesOf: async () => [] }));

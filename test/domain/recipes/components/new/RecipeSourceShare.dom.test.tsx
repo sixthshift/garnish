@@ -7,20 +7,10 @@ import { RecipeSource } from "../../../../../src/domain/recipes/components/new/R
 import type { ImportedCheck } from "../../../../../src/domain/recipes/components/new/reviewFlows";
 import type { ImportedRecipe } from "../../../../../src/domain/recipes/import";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
-import type { Unit } from "../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeUnit } from "../../../../helpers/recipe";
 
-const gram: Unit = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
 const SOURCE = "https://example.test/anzac-biscuits";
 

@@ -6,7 +6,7 @@ import { describe, expect, test } from "vitest";
 import { extractRecipe } from "../../../../../src/domain/recipes/import/extract";
 import { ingredientGroups } from "../../../../../src/domain/recipes/import/page/recipeCard";
 import { placeSteps } from "../../../../../src/domain/recipes/import/placeSteps";
-import type { IngredientDefinitionRow, Unit } from "../../../../../src/domain/recipes/reference";
+import { makeDefinitionRow, makeUnit } from "../../../../helpers/recipe";
 
 type Group = { name?: string; heading?: "h4" | "h5"; items: { amount: string; name: string }[] };
 
@@ -44,29 +44,8 @@ function page(recipe: { ingredients: string[]; instructions: unknown[] }, ...car
 const step = (text: string) => ({ "@type": "HowToStep", text });
 const section = (name: string, ...texts: string[]) => ({ "@type": "HowToSection", name, itemListElement: texts.map(step) });
 
-const definition = (id: string, name: string, pluralName: string | null = null): IngredientDefinitionRow => ({
-  id,
-  name,
-  pluralName,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
-const teaspoon: Unit = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "teaspoon",
-  pluralName: "teaspoons",
-  abbreviation: "tsp",
-  useAbbreviation: true,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const definition = (id: string, name: string, pluralName: string | null = null) => makeDefinitionRow(name, { id, pluralName });
+const teaspoon = makeUnit("teaspoon");
 const vocabulary = {
   units: [teaspoon],
   definitions: [

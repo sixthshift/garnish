@@ -2,28 +2,13 @@
 // Tailwind's `md:` and `lg:` are gone, so nothing breaks at a third width the
 // layouts do not know; and what is only a phone's or only a desktop's stays
 // apart, neither importing the other.
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import { DESKTOP_MEDIA, LAYOUT_BOOT_SCRIPT, layoutNow } from "../../src/lib/layout";
+import { filesUnder, relativeSpecifiers, root } from "../helpers/source";
 
-const root = resolve(import.meta.dirname, "..", "..");
-
-function walk(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) walk(path, out);
-    else if (/\.(ts|tsx|css)$/.test(name)) out.push(path);
-  }
-  return out;
-}
-
-const files = walk(join(root, "src"));
-
-/** Relative import specifiers in a file, as test/modules.test.ts reads them. Pure. */
-function relativeSpecifiers(source: string): string[] {
-  return [...source.matchAll(/(?:from\s+|import\s+|import\(\s*)["'](\.\.?\/[^"']+)["']/g)].map((match) => match[1]!);
-}
+const files = filesUnder("src", /\.(tsx?|css)$/);
 
 /** A `md:` or `lg:` variant (or its `max-`), not a container query (`@md:`) nor a token's name (`--radius-md:`). Pure. */
 export function breakpointsIn(source: string): string[] {

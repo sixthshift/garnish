@@ -7,33 +7,12 @@ import { useState } from "react";
 import { expect, test, vi } from "vitest";
 import { IngredientsEditor } from "../../../../../src/domain/recipes/components/editor/IngredientsEditor";
 import { emptyDraft, newIngredient, type RecipeDraft } from "../../../../../src/domain/recipes/draft";
-import type { IngredientDefinitionRow, Unit } from "../../../../../src/domain/recipes/reference";
 import { LayoutContext } from "../../../../../src/lib/useLayout";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeDefinitionRow, makeUnit } from "../../../../helpers/recipe";
 
-const gram: Unit = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
-const flour: IngredientDefinitionRow = {
-  id: "11111111-1111-4111-8111-111111111111",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const gram = makeUnit("gram");
+const flour = makeDefinitionRow("flour");
 
 vi.mock("../../../../../src/api/rpc/ingredientDefinitions", () => ({ listDefinitions: vi.fn(async () => [flour]) }));
 

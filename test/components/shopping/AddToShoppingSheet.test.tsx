@@ -5,50 +5,18 @@ import { describe, expect, test } from "vitest";
 import { SubRecipesProvider } from "../../../src/components/recipe/SubRecipes";
 import { AddToShoppingSheetContent, addToShoppingTitle } from "../../../src/components/shopping/AddToShoppingSheetContent";
 import type { Ingredient, Part, Recipe, SubRecipe } from "../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../src/domain/recipes/recipe";
-import type { IngredientDefinition, Unit } from "../../../src/domain/recipes/reference";
 import { additionsFor, additionsForWithSubRecipes, ingredientText, shoppingGroups } from "../../../src/domain/shopping/shopping";
+import { makeDefinition, makeIngredient, makeRecipe, makeUnit } from "../../helpers/recipe";
 
-const definition = (name: string, onHand = false, recipeId: string | null = null): IngredientDefinition => ({
-  id: `definition-${name}`,
-  name,
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId,
-  checkIn: onHand ? "never" : null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (name: string, onHand = false, recipeId: string | null = null) =>
+  makeDefinition(name, { id: `definition-${name}`, recipeId, checkIn: onHand ? "never" : null });
 
-const gram: Unit = {
-  id: "unit-g",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram", { id: "unit-g" });
 
 let n = 0;
 function ingredient(overrides: Partial<Ingredient> = {}): Ingredient {
   n += 1;
-  return {
-    id: `ing-${n}`,
-    quantity: null,
-    quantityMax: null,
-    unit: null,
-    definition: null,
-    note: "",
-    originalText: "",
-    fixed: false,
-    alternatives: [],
-    ...overrides,
-  };
+  return makeIngredient({ id: `ing-${n}`, ...overrides });
 }
 
 function part(name: string, ingredients: Ingredient[]): Part {
@@ -56,32 +24,7 @@ function part(name: string, ingredients: Ingredient[]): Part {
 }
 
 function recipeWith(parts: Part[], recipeServings = 4): Recipe {
-  return {
-    id: "recipe-1",
-    slug: "lemon-tart",
-    name: "Lemon tart",
-    description: "",
-    image: null,
-    rating: null,
-    lastMade: null,
-    recipeServings,
-    recipeYieldQuantity: 0,
-    yieldUnit: null,
-    recipeYield: "",
-    prepTime: null,
-    performTime: null,
-    sourceUrl: null,
-    favourite: false,
-    facets: noFacets(),
-    equipment: [],
-    keeping: [],
-    notes: [],
-    tags: [],
-    parts,
-    restyledAt: null,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  };
+  return makeRecipe({ id: "recipe-1", recipeServings, parts });
 }
 
 const flour = () => ingredient({ quantity: 400, unit: gram, definition: definition("flour") });

@@ -6,26 +6,17 @@ import { describe, expect, test } from "vitest";
 import type { Ingredient, Step } from "../../../../src/domain/recipes/recipe/recipe";
 import { definitionNames, ingredientsInStep, suggestLinks } from "../../../../src/domain/recipes/recipe/stepIngredients";
 import type { IngredientDefinition } from "../../../../src/domain/recipes/reference";
+import { makeDefinition, makeIngredient } from "../../../helpers/recipe";
 
 let seq = 0;
 const uuid = () => `00000000-0000-4000-8000-${String(seq++).padStart(12, "0")}`;
 
 function definition(name: string, pluralName: string | null = null, aliases: string[] = []): IngredientDefinition {
-  return { id: uuid(), name, pluralName, aliases, aisle: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] };
+  return makeDefinition(name, { id: uuid(), pluralName, aliases });
 }
 
 function ingredient(f: IngredientDefinition | null, originalText = ""): Ingredient {
-  return {
-    id: uuid(),
-    quantity: null,
-    quantityMax: null,
-    unit: null,
-    definition: f,
-    note: "",
-    originalText,
-    fixed: false,
-    alternatives: [],
-  };
+  return makeIngredient({ definition: f, originalText });
 }
 
 const flour = ingredient(definition("flour"));

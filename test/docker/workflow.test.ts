@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { fromImage, instructions } from "./dockerfile.test";
+import { fromImage, instructions } from "../helpers/dockerfile";
 
 const root = join(import.meta.dirname, "..", "..");
 const workflow = Bun.YAML.parse(readFileSync(join(root, ".github", "workflows", "docker.yml"), "utf8")) as Workflow;

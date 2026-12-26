@@ -46,6 +46,7 @@ import {
 } from "../../../src/server/ai/restylePrompt";
 import { action } from "../../domain/recipes/form/fixtures";
 import { connectAi, fakeAi, useChosenModels } from "../../helpers/ai";
+import { makeIngredient, makeStep } from "../../helpers/recipe";
 import { answeredAction as act, answeredPart, finding, formAi, formedStep, restyledAction } from "../../helpers/restyle";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 
@@ -252,30 +253,10 @@ describe("the prompt", () => {
         id: "p",
         name: "",
         ingredients: [
-          {
-            id: "i1",
-            quantity: 125,
-            quantityMax: null,
-            unit: null,
-            definition: { ...definition(ids.butter, "butter"), conversions: [] },
-            note: "",
-            originalText: "",
-            fixed: false,
-            alternatives: [],
-          },
-          {
-            id: "i2",
-            quantity: null,
-            quantityMax: null,
-            unit: null,
-            definition: null,
-            note: "",
-            originalText: "  a pinch of salt  ",
-            fixed: false,
-            alternatives: [],
-          },
+          makeIngredient({ id: "i1", quantity: 125, definition: { ...definition(ids.butter, "butter"), conversions: [] } }),
+          makeIngredient({ id: "i2", originalText: "  a pinch of salt  " }),
         ],
-        steps: [{ id: "s", text: "Melt.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+        steps: [makeStep("Melt.", { id: "s" })],
       },
     ]);
     expect(lines).toEqual([
@@ -325,18 +306,8 @@ describe("placing the lines", () => {
   const part = (name: string, lines: string[], ...texts: string[]) => ({
     id: name,
     name,
-    ingredients: lines.map((note, i) => ({
-      id: `${name}:${i}`,
-      quantity: null,
-      quantityMax: null,
-      unit: null,
-      definition: null,
-      note,
-      originalText: `line ${name} ${i}`,
-      fixed: false,
-      alternatives: [],
-    })),
-    steps: texts.map((text) => ({ id: text, text, title: "", summary: "", ingredientIds: [], image: null, actions: null })),
+    ingredients: lines.map((note, i) => makeIngredient({ id: `${name}:${i}`, note, originalText: `line ${name} ${i}` })),
+    steps: texts.map((text) => makeStep(text, { id: text })),
   });
   // Rows by place: the body holds 0 and 1, Sauce 2, Topping none.
   const body = part("", ["", "sifted"]);

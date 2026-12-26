@@ -13,16 +13,14 @@ import { getTimelineImageRoute as GetRoute, uploadTimelineImageRoute as PostRout
 import { handleGetImage, handleUploadTimelineImage } from "../../../../../src/server/api/images";
 import { getDb } from "../../../../../src/server/core/db";
 import { imageDir } from "../../../../../src/server/core/images";
+import { JPG, PNG } from "../../../../helpers/images";
 import { handlersOf } from "../../../../helpers/routes";
 import { useTempDataDir } from "../../../../helpers/server";
-import { PNG_BYTES } from "../../../../helpers/zip";
 
 const tmp = useTempDataDir();
 
 const missing = "99999999-9999-4999-8999-999999999999";
 // A real 1x1 PNG, so the bytes are what a browser would send.
-const png = PNG_BYTES;
-const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9]);
 
 async function createEvent(): Promise<TimelineEvent> {
   const db = getDb();
@@ -44,14 +42,14 @@ test("a timeline image folder sits under the data directory's images folder", ()
 
 test("upload then GET returns the same bytes, and the event points at the file", async () => {
   const event = await createEvent();
-  const posted = await upload(event.id, png);
+  const posted = await upload(event.id, PNG);
   expect(posted.status).toBe(200);
   expect(await posted.json()).toEqual({ image: `${event.id}.png` });
 
   const got = await handleGetImage("timeline", `${event.id}.png`);
   expect(got.status).toBe(200);
   expect(got.headers.get("content-type")).toBe("image/png");
-  expect(await bytesOf(got)).toEqual(png);
+  expect(await bytesOf(got)).toEqual(PNG);
 
   expect(existsSync(join(tmp.dir, "images", "timeline", `${event.id}.png`))).toBe(true);
   expect(timelineRepository(getDb()).get(event.id)?.image).toBe(`${event.id}.png`);
@@ -59,8 +57,8 @@ test("upload then GET returns the same bytes, and the event points at the file",
 
 test("uploading a different format replaces the file and the stored name", async () => {
   const event = await createEvent();
-  await upload(event.id, png);
-  const replaced = await upload(event.id, jpg, "image", "image/jpeg", "photo.jpg");
+  await upload(event.id, PNG);
+  const replaced = await upload(event.id, JPG, "image", "image/jpeg", "photo.jpg");
   expect(await replaced.json()).toEqual({ image: `${event.id}.jpg` });
 
   expect(readdirSync(join(tmp.dir, "images", "timeline"))).toEqual([`${event.id}.jpg`]);
@@ -70,13 +68,13 @@ test("uploading a different format replaces the file and the stored name", async
 
 test("a timeline photo is not served as a recipe image", async () => {
   const event = await createEvent();
-  await upload(event.id, png);
+  await upload(event.id, PNG);
   expect((await handleGetImage("recipe", `${event.id}.png`)).status).toBe(404);
 });
 
 test("unknown event is 404 and nothing is written", async () => {
-  expect((await upload(missing, png)).status).toBe(404);
-  expect((await upload("not-a-uuid", png)).status).toBe(404);
+  expect((await upload(missing, PNG)).status).toBe(404);
+  expect((await upload("not-a-uuid", PNG)).status).toBe(404);
   expect(existsSync(join(tmp.dir, "images", "timeline"))).toBe(false);
 });
 
@@ -88,7 +86,7 @@ test("routes wire POST and GET to the handlers with their path params", async ()
   expect(handlersOf(GetRoute).POST).toBeUndefined();
 
   const form = new FormData();
-  form.set("image", new Blob([png as unknown as ArrayBuffer], { type: "image/png" }), "photo.png");
+  form.set("image", new Blob([PNG as unknown as ArrayBuffer], { type: "image/png" }), "photo.png");
   const posted = await post({
     request: new Request(`http://localhost/api/timeline/${event.id}/image`, { method: "POST", body: form }),
     params: { id: event.id },
@@ -96,5 +94,5 @@ test("routes wire POST and GET to the handlers with their path params", async ()
   expect(await posted.json()).toEqual({ image: `${event.id}.png` });
 
   const got = await get({ request: new Request(`http://localhost/api/images/timeline/${event.id}.png`), params: { file: `${event.id}.png` } });
-  expect(await bytesOf(got)).toEqual(png);
+  expect(await bytesOf(got)).toEqual(PNG);
 });

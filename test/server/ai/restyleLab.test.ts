@@ -15,6 +15,7 @@ import { type RestyleResult, runRestyle } from "../../../src/server/ai/restyle";
 import { answeredFrom, authorRecipe, LAB_USAGE, onlyPart, parseLabFlags, questionLines, reportLines } from "../../../src/server/ai/restyleLab";
 import { RESTYLE_JSON_SCHEMA } from "../../../src/server/ai/restylePrompt";
 import { takeBackup } from "../../../src/server/backup/take";
+import { makeStep } from "../../helpers/recipe";
 import { finding, formAi, formedStep, restyledAction, restyledPart } from "../../helpers/restyle";
 import { useTempDataDir } from "../../helpers/server";
 
@@ -85,9 +86,7 @@ describe("authorRecipe", () => {
     expect(rebuilt.parts.map((p) => p.name)).toEqual(["Beef", "Pasta"]);
     // A kept row the recipe no longer has is skipped.
     expect(rebuilt.parts.map((p) => p.ingredients.map((r) => [r.id, r.note]))).toEqual([[["i2", ""]], [["i1", "whole"]]]);
-    expect(rebuilt.parts[0]!.steps).toEqual([
-      { id: "author:0:0", title: "", text: "Season beef - pat dry.", summary: "", ingredientIds: [], image: null, actions: null },
-    ]);
+    expect(rebuilt.parts[0]!.steps).toEqual([makeStep("Season beef - pat dry.", { id: "author:0:0" })]);
   });
 });
 

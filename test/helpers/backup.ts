@@ -4,6 +4,7 @@
 
 import type { RestoreCheck } from "../../src/app/features/settings/model/backup";
 import { BACKUP_VERSION, type Backup, type BackupCounts } from "../../src/app/features/settings/model/backup";
+import { makeStep, makeUnit } from "./recipe";
 
 const at = "2026-10-07T09:15:00.000Z";
 
@@ -33,30 +34,7 @@ export function sampleBackup(): Backup {
   return {
     garnish: { format: "garnish-backup", version: BACKUP_VERSION, createdAt: at, appVersion: "1.0.0" },
     aisles: [{ id: IDS.aisle, name: "Dairy", position: 0 }],
-    units: [
-      {
-        id: IDS.gram,
-        name: "gram",
-        pluralName: "grams",
-        abbreviation: "g",
-        useAbbreviation: true,
-        fraction: false,
-        portion: false,
-        standardQuantity: null,
-        standardUnitId: null,
-      },
-      {
-        id: IDS.kilogram,
-        name: "kilogram",
-        pluralName: "kilograms",
-        abbreviation: "kg",
-        useAbbreviation: true,
-        fraction: false,
-        portion: false,
-        standardQuantity: 1000,
-        standardUnitId: IDS.gram,
-      },
-    ],
+    units: [makeUnit("gram", { id: IDS.gram }), makeUnit("kilogram", { id: IDS.kilogram, standardQuantity: 1000, standardUnitId: IDS.gram })],
     tags: [{ id: IDS.tag, name: "Sauces", slug: "sauces" }],
     definitions: [
       {
@@ -153,17 +131,7 @@ export function sampleBackup(): Backup {
                 ],
               },
             ],
-            steps: [
-              {
-                id: IDS.step,
-                title: "",
-                text: "Whisk in the butter.",
-                summary: "",
-                ingredientIds: [IDS.ingredient],
-                image: `images/steps/${IDS.step}.png`,
-                actions: null,
-              },
-            ],
+            steps: [makeStep("Whisk in the butter.", { id: IDS.step, ingredientIds: [IDS.ingredient], image: `images/steps/${IDS.step}.png` })],
           },
         ],
         createdAt: at,

@@ -7,47 +7,16 @@ import { SubRecipesProvider } from "../../../../../src/components/recipe/SubReci
 import { IngredientRow } from "../../../../../src/domain/recipes/components/recipe/IngredientRow";
 import type { Ingredient, SubRecipe } from "../../../../../src/domain/recipes/recipe";
 import { setIngredientTicked } from "../../../../../src/lib/ticks";
+import { makeDefinition, makeIngredient, makeUnit, uid } from "../../../../helpers/recipe";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
 
-const gram = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
-const flour = {
-  id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinition("flour");
 
 const RECIPE_ID = "11111111-1111-4111-8111-111111111111";
 
-const ingredient = (overrides: Partial<Ingredient> = {}): Ingredient => ({
-  id: "22222222-2222-4222-8222-222222222222",
-  quantity: 250,
-  quantityMax: null,
-  unit: gram,
-  definition: flour,
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-  ...overrides,
-});
+const ingredient = (overrides: Partial<Ingredient> = {}) => makeIngredient({ id: uid(1), quantity: 250, unit: gram, definition: flour, ...overrides });
 
 /** A window whose sessionStorage is real (an in-memory StorageLike), so useIngredientTick reads what a test seeds. */
 afterEach(() => {

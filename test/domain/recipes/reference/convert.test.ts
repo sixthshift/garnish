@@ -2,69 +2,21 @@
 // link, chained one hop of each. See src/domain/recipes/reference/convert.ts.
 import { describe, expect, test } from "vitest";
 import { convert } from "../../../../src/domain/recipes/reference/convert";
-import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference/reference";
+import type { IngredientDefinition } from "../../../../src/domain/recipes/reference/reference";
+import { makeDefinition, makeUnit } from "../../../helpers/recipe";
 
-const gram: Unit = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
-const kilogram: Unit = {
-  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-  name: "kilogram",
-  pluralName: "kilograms",
-  abbreviation: "kg",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: 1000,
-  standardUnitId: gram.id,
-};
+const kilogram = makeUnit("kilogram", { standardQuantity: 1000, standardUnitId: gram.id });
 
-const cup: Unit = {
-  id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-  name: "cup",
-  pluralName: "cups",
-  abbreviation: "cup",
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const cup = makeUnit("cup");
 
-const teaspoon: Unit = {
-  id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-  name: "teaspoon",
-  pluralName: "teaspoons",
-  abbreviation: "tsp",
-  useAbbreviation: true,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const teaspoon = makeUnit("teaspoon");
 
 // "1 cup of plain flour is 125 g".
-const flour: IngredientDefinition = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
+const flour = makeDefinition("flour", {
   conversions: [{ id: "ffffffff-ffff-4fff-8fff-ffffffffffff", unitId: cup.id, quantity: 1, toUnitId: gram.id, toQuantity: 125 }],
-};
+});
 
 describe("convert", () => {
   test("direct: an ingredient conversion from unit to toUnit", () => {

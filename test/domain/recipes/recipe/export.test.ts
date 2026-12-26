@@ -4,37 +4,16 @@
 import { expect, test } from "vitest";
 import { draftFromJson } from "../../../../src/domain/recipes/draft";
 import { printStep } from "../../../../src/domain/recipes/form";
-import { noFacets } from "../../../../src/domain/recipes/recipe";
 import { exportedRecipe, imageUrl } from "../../../../src/domain/recipes/recipe/export";
-import type { Recipe } from "../../../../src/domain/recipes/recipe/recipe";
+import { makeRecipe } from "../../../helpers/recipe";
 import { action } from "../form/fixtures";
 
-const recipe: Recipe = {
+const recipe = makeRecipe({
   id: "11111111-1111-4111-8111-111111111111",
-  slug: "lemon-tart",
-  name: "Lemon tart",
-  description: "",
   image: "11111111-1111-4111-8111-111111111111.jpg",
-  rating: null,
-  lastMade: null,
   recipeServings: 8,
-  recipeYieldQuantity: 0,
-  yieldUnit: null,
-  recipeYield: "",
-  prepTime: null,
-  performTime: null,
-  sourceUrl: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
-  notes: [],
-  tags: [],
   parts: [{ id: "22222222-2222-4222-8222-222222222222", name: "", ingredients: [], steps: [] }],
-  restyledAt: null,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-};
+});
 
 test.each([
   ["a stored file name", "abc.jpg", "/api/images/abc.jpg"],

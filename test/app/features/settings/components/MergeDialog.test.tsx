@@ -5,9 +5,10 @@ import { describe, expect, test } from "vitest";
 import { MergeDialogContent } from "../../../../../src/app/features/settings/components/MergeDialog";
 import type { IngredientDefinition } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { mergeTargets } from "../../../../../src/lib/lists";
+import { makeDefinitionRow } from "../../../../helpers/recipe";
 
 function definition(id: string, name: string): IngredientDefinition {
-  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] };
+  return makeDefinitionRow(name, { id });
 }
 
 const butter = definition("f1", "Butter");

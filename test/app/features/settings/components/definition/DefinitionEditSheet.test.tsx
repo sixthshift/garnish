@@ -20,22 +20,12 @@ import {
 import type { IngredientDefinition } from "../../../../../../src/db/models/ingredientDefinition/repo";
 import type { Unit } from "../../../../../../src/db/models/unit/repo";
 import type { Aisle } from "../../../../../../src/domain/recipes/reference";
+import { makeDefinitionRow, makeUnit } from "../../../../../helpers/recipe";
 
 const dairy: Aisle = { id: "a1", name: "Dairy", position: 0 };
 const bakery: Aisle = { id: "a2", name: "Bakery", position: 1 };
 
-const butter: IngredientDefinition = {
-  id: "f1",
-  name: "Butter",
-  pluralName: null,
-  aliases: ["unsalted butter", "salted butter"],
-  aisleId: dairy.id,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const butter = makeDefinitionRow("Butter", { id: "f1", aliases: ["unsalted butter", "salted butter"], aisleId: dairy.id });
 
 describe("parseAliases", () => {
   test("splits on newlines, trims each line and drops blanks", () => {
@@ -53,17 +43,7 @@ describe("aliasesText", () => {
   });
 });
 
-const unit = (id: string, name: string): Unit => ({
-  id,
-  name,
-  pluralName: null,
-  abbreviation: "",
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-});
+const unit = (id: string, name: string) => makeUnit(name, { id });
 
 const cup = unit("u1", "cup");
 const gram = unit("u2", "gram");

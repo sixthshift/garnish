@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { type Recipe, recipeSchema } from "../../../../src/domain/recipes/recipe/recipe";
 import { ScaleError, scaledForServings, scaleRecipe } from "../../../../src/domain/recipes/recipe/scale";
+import { makeIngredient } from "../../../helpers/recipe";
 
 const ids = {
   recipe: "11111111-1111-4111-8111-111111111111",
@@ -154,8 +155,8 @@ describe("a range scales at both ends", () => {
           id: ids.sauce,
           name: "",
           ingredients: [
-            { id: ids.butter, quantity: 5, quantityMax: 6, unit: null, definition: null, note: "", originalText: "", fixed: false, alternatives: [] },
-            { id: ids.bayLeaf, quantity: 1, quantityMax: 2, unit: null, definition: null, note: "", originalText: "", fixed: true, alternatives: [] },
+            makeIngredient({ id: ids.butter, quantity: 5, quantityMax: 6 }),
+            makeIngredient({ id: ids.bayLeaf, quantity: 1, quantityMax: 2, fixed: true }),
           ],
           steps: [],
         },

@@ -12,21 +12,19 @@ import {
   quantityWithout,
   shoppingState,
 } from "../../../../src/domain/shopping/shopping";
+import { makeUnit } from "../../../helpers/recipe";
 import { asked, definition, line } from "../../../helpers/shoppingList";
 
 const TODAY = "2026-12-22";
-const unit = (id: string, name: string, abbreviation: string, extra: Record<string, unknown> = {}) => ({
-  id: `aaaaaaaa-aaaa-4aaa-8aaa-${id.padStart(12, "0")}`,
-  name,
-  pluralName: `${name}s`,
-  abbreviation,
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-  ...extra,
-});
+const unit = (id: string, name: string, abbreviation: string, extra: Record<string, unknown> = {}) =>
+  makeUnit(name, {
+    id: `aaaaaaaa-aaaa-4aaa-8aaa-${id.padStart(12, "0")}`,
+    pluralName: `${name}s`,
+    abbreviation,
+    useAbbreviation: true,
+    fraction: false,
+    ...extra,
+  });
 const gram = unit("1", "gram", "g");
 const kilogram = unit("2", "kilogram", "kg", { standardQuantity: 1000, standardUnitId: gram.id });
 const ml = unit("3", "millilitre", "ml");

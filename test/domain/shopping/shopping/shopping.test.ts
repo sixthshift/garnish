@@ -20,6 +20,7 @@ const mergeIntoList = (items: Parameters<typeof mergeAt>[0], additions: Paramete
 
 import { type ShoppingItem, shoppingItemInputSchema, shoppingItemSchema, shoppingItemSourceSchema } from "../../../../src/domain/shopping/shopping/schema";
 import { amountToBuy, recipeAdditions, subRecipeAdditions } from "../../../../src/domain/shopping/shopping/subRecipe";
+import { makeDefinition, makeIngredient, makeUnit } from "../../../helpers/recipe";
 
 const id = "11111111-1111-4111-8111-111111111111";
 const stamp = "2026-09-13T00:00:00.000Z";
@@ -96,78 +97,14 @@ test("a stored line needs its position, id and timestamps", () => {
 
 // --- mergeIntoList -----------------------------------------------------------
 
-const gram = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
-const cup = {
-  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-  name: "cup",
-  pluralName: "cups",
-  abbreviation: "cup",
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const cup = makeUnit("cup");
 
-const flour = {
-  id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const butter = {
-  id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-  name: "butter",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const garlic = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "garlic",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: "never" as const,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const bayLeaf = {
-  id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
-  name: "bay leaf",
-  pluralName: "bay leaves",
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinition("flour");
+const butter = makeDefinition("butter");
+const garlic = makeDefinition("garlic", { checkIn: "never" as const });
+const bayLeaf = makeDefinition("bay leaf", { pluralName: "bay leaves" });
 
 let nextItemId = 0;
 function existingItem(overrides: Partial<ShoppingItem> = {}): ShoppingItem {
@@ -425,18 +362,7 @@ describe("mergeIntoList", () => {
 const CHILD_ID = "12121212-1212-4212-8212-121212121212";
 
 /** A definition made by the child recipe: "2 cups of pastry" links here. */
-const pastry = {
-  id: "56565656-5656-4565-8565-565656565656",
-  name: "pastry",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: CHILD_ID,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const pastry = makeDefinition("pastry", { recipeId: CHILD_ID });
 
 const sweetPastry: SubRecipe = { id: CHILD_ID, slug: "sweet-pastry", name: "Sweet pastry", recipeServings: 4, recipeYieldQuantity: 500, yieldUnit: gram };
 
@@ -444,18 +370,7 @@ const parentSource: ShoppingAdditionSource = { recipeId: "recipe-tart", recipeNa
 
 /** The parent's row: 250 g of pastry, half of the child's 500 g yield — 2 of its 4 servings. */
 function pastryRow(overrides: Partial<Ingredient> = {}): Ingredient {
-  return {
-    id: "ing-pastry",
-    quantity: 250,
-    quantityMax: null,
-    unit: gram,
-    definition: pastry,
-    note: "",
-    originalText: "",
-    fixed: false,
-    alternatives: [],
-    ...overrides,
-  };
+  return makeIngredient({ id: "ing-pastry", quantity: 250, unit: gram, definition: pastry, ...overrides });
 }
 
 /** The child recipe already scaled to `recipeServings` (as `getRecipe({ servings })` would return it): flour to buy, salt on hand. */

@@ -13,6 +13,7 @@ import type { RecipeSummary } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { shoppingItemSchema } from "../../../../../src/domain/shopping/shopping";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeSummary } from "../../../../helpers/recipe";
 
 const WEDNESDAY = "2026-09-16";
 const SATURDAY = "2026-09-19";
@@ -23,22 +24,7 @@ let n = 0;
 const uuid = () => `11111111-1111-4111-8111-${String(++n).padStart(12, "0")}`;
 
 function summary(name: string, over: Partial<RecipeSummary> = {}): RecipeSummary {
-  return {
-    id: uuid(),
-    slug: name.toLowerCase().replaceAll(" ", "-"),
-    name,
-    image: null,
-    rating: null,
-    prepTime: null,
-    performTime: null,
-    totalTime: null,
-    lastMade: null,
-    favourite: false,
-    facets: noFacets(),
-    tags: [],
-    ingredientPreview: [],
-    ...over,
-  };
+  return makeSummary({ slug: name.toLowerCase().replaceAll(" ", "-"), name, ...over });
 }
 
 const ragu = summary("Beef ragu", { image: "ragu.jpg", totalTime: 230, facets: { ...noFacets(), week: ["weeknight"] }, lastMade: "2026-06-01T00:00:00.000Z" });

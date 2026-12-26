@@ -1,10 +1,10 @@
 // A page whose file will not load offline is the connection's failure, not a
 // deploy to reload over; online it is left as it is, so
 // the page reloads onto the new build. Every route's page goes through it.
-import { Glob } from "bun";
 import { expect, test } from "vitest";
 import { isNetworkError } from "../../src/lib/errors";
 import { pageLoadFailure } from "../../src/lib/lazyPage";
+import { filesUnder, fromRoot } from "../helpers/source";
 
 const missing = new TypeError("Failed to fetch dynamically imported module: /assets/NotebookPage-abc.js");
 
@@ -22,7 +22,7 @@ test("online, the failure is left as it is: a deploy, and the page reloads", () 
 
 test("no route uses lazyRouteComponent but through lazyPage", async () => {
   const offenders: string[] = [];
-  for await (const path of new Glob("src/**/*.{ts,tsx}").scan(".")) {
+  for (const path of filesUnder("src").map(fromRoot)) {
     if (path === "src/lib/lazyPage.ts") continue;
     if ((await Bun.file(path).text()).includes("lazyRouteComponent")) offenders.push(path);
   }

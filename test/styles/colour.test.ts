@@ -2,9 +2,10 @@
 // the source, as AppShell.test does, for the places the rule was broken: brand
 // as the nav's emphasis, red on affordances that open nothing, a scale named
 // for a hue it is not, and a neutral Badge painted in the page's own tone.
-import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "vitest";
+import { filesUnder, fromRoot } from "../helpers/source";
 
 const src = (path: string) => readFileSync(join(import.meta.dirname, "..", "..", "src", path), "utf8");
 const theme = src("styles/theme.css");
@@ -21,15 +22,6 @@ test("the nav's current place takes the toggles' neutral solid fill, not brand",
   const active = shell.match(/const activeClass = "([^"]+)"/)?.[1] ?? "";
   expect(active).toBe("bg-bg-strong text-fg-on-strong");
 });
-
-/** Every `.tsx` under src/, relative to it. */
-function tsxFiles(dir = join(import.meta.dirname, "..", "..", "src")): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return tsxFiles(path);
-    return entry.name.endsWith(".tsx") ? [relative(join(import.meta.dirname, "..", "..", "src"), path)] : [];
-  });
-}
 
 /** True when `source` has a Button or Menu.Item whose props say `intent="danger"`; an arrow function's `=>` in an earlier prop does not end the tag. Pure. */
 export function hasRedAction(source: string): boolean {
@@ -54,7 +46,9 @@ test("red is the confirm's: a danger Button or menu item is a confirm, or a ⋯ 
     "app/features/settings/components/RestoreSheet.tsx": false, // the backup restore's own confirm
     "app/features/settings/components/tabs/AislesTab.tsx": true, // Delete aisle
   };
-  const red = tsxFiles().filter((file) => hasRedAction(src(file)));
+  const red = filesUnder("src", /\.tsx$/)
+    .map((path) => fromRoot(path).slice("src/".length))
+    .filter((file) => hasRedAction(src(file)));
   expect(red.sort()).toEqual(Object.keys(allowed).sort());
   for (const [file, opensConfirm] of Object.entries(allowed)) {
     if (opensConfirm) expect(src(file), file).toMatch(/<(ConfirmDialog|UsageConfirmDialog)\b/);
@@ -79,6 +73,6 @@ test("the Style space's chosen version takes the neutral solid fill on its headi
 });
 
 test("every switch between views is the one Segmented, so the chosen side reads one way", () => {
-  const joined = tsxFiles().filter((file) => /appearance="segmented"/.test(src(file)));
+  const joined = filesUnder("src", /\.tsx$/).filter((file) => /appearance="segmented"/.test(readFileSync(file, "utf8")));
   expect(joined).toEqual([]);
 });

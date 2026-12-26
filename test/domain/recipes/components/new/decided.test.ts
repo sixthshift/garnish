@@ -5,20 +5,9 @@ import { importDraft } from "../../../../../src/domain/recipes/draft";
 import type { ScrapedRecipe } from "../../../../../src/domain/recipes/import";
 import { reviewRows } from "../../../../../src/domain/recipes/ingredient";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
-import type { IngredientDefinitionRow } from "../../../../../src/domain/recipes/reference";
+import { makeDefinitionRow } from "../../../../helpers/recipe";
 
-const definition = (id: string, name: string, pluralName: string | null = null): IngredientDefinitionRow => ({
-  id,
-  name,
-  pluralName,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (id: string, name: string, pluralName: string | null = null) => makeDefinitionRow(name, { id, pluralName });
 const BELLY = definition("11111111-1111-4111-8111-111111111111", "pork belly");
 const EGG = definition("22222222-2222-4222-8222-222222222222", "egg", "eggs");
 

@@ -26,31 +26,18 @@ import type { RecipeSummary } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import type { Aisle, IngredientDefinitionRow, TagUsage, Unit } from "../../../../../src/domain/recipes/reference";
 import { buildLabel } from "../../../../../src/lib/version";
+import { makeDefinitionRow, makeSummary, makeUnit } from "../../../../helpers/recipe";
 
 function summary(id: string, name: string): RecipeSummary {
-  return {
-    id,
-    slug: name.toLowerCase(),
-    name,
-    image: null,
-    rating: null,
-    prepTime: null,
-    performTime: null,
-    totalTime: null,
-    lastMade: null,
-    favourite: false,
-    facets: noFacets(),
-    tags: [],
-    ingredientPreview: [],
-  };
+  return makeSummary({ id, slug: name.toLowerCase(), name });
 }
 
 function definition(id: string, name: string): IngredientDefinitionRow {
-  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [] };
+  return makeDefinitionRow(name, { id });
 }
 
 function unit(id: string, name: string): Unit {
-  return { id, name, pluralName: null, abbreviation: "", useAbbreviation: false, fraction: true, portion: false, standardQuantity: null, standardUnitId: null };
+  return makeUnit(name, { id });
 }
 
 function aisle(id: string, name: string, position: number): Aisle {

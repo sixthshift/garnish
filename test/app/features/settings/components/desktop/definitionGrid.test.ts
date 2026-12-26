@@ -1,19 +1,9 @@
 // The definitions grid's cell text: aliases as a cell types them, and a definition's sizes and conversions as one line.
 import { expect, test } from "vitest";
 import { conversionsText, packsText, parseAliasList } from "../../../../../../src/app/features/settings/components/desktop/definitionGrid";
-import type { Unit } from "../../../../../../src/domain/recipes/reference";
+import { makeUnit } from "../../../../../helpers/recipe";
 
-const unit = (id: string, name: string, abbreviation = ""): Unit => ({
-  id,
-  name,
-  pluralName: null,
-  abbreviation,
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-});
+const unit = (id: string, name: string, abbreviation = "") => makeUnit(name, { id, abbreviation });
 const units = [unit("u-g", "gram", "g"), unit("u-cup", "cup")];
 
 test("aliases part on commas, trimmed, with blanks and repeats (ignoring case) dropped", () => {

@@ -13,16 +13,14 @@ import { getStepImageRoute as GetRoute, uploadStepImageRoute as PostRoute } from
 import { handleGetImage, handleUploadStepImage } from "../../../../../src/server/api/images";
 import { getDb } from "../../../../../src/server/core/db";
 import { imageDir } from "../../../../../src/server/core/images";
+import { JPG, PNG } from "../../../../helpers/images";
 import { handlersOf } from "../../../../helpers/routes";
 import { useTempDataDir } from "../../../../helpers/server";
-import { PNG_BYTES } from "../../../../helpers/zip";
 
 const tmp = useTempDataDir();
 
 const missing = "99999999-9999-4999-8999-999999999999";
 // A real 1x1 PNG, so the bytes are what a browser would send.
-const png = PNG_BYTES;
-const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9]);
 
 /** A one-step recipe, and the id of that step. */
 async function createRecipe(): Promise<Recipe> {
@@ -48,14 +46,14 @@ test("a step's image folder sits under the data directory's images folder", () =
 test("upload then GET returns the same bytes, and the step points at the file", async () => {
   const recipe = await createRecipe();
   const stepId = stepIdOf(recipe);
-  const posted = await upload(recipe, stepId, png);
+  const posted = await upload(recipe, stepId, PNG);
   expect(posted.status).toBe(200);
   expect(await posted.json()).toEqual({ image: `${stepId}.png` });
 
   const got = await handleGetImage("step", `${stepId}.png`);
   expect(got.status).toBe(200);
   expect(got.headers.get("content-type")).toBe("image/png");
-  expect(await bytesOf(got)).toEqual(png);
+  expect(await bytesOf(got)).toEqual(PNG);
 
   expect(existsSync(join(tmp.dir, "images", "steps", `${stepId}.png`))).toBe(true);
   expect((await recipeRepository(getDb()).getById(recipe.id))?.parts[0]!.steps[0]!.image).toBe(`${stepId}.png`);
@@ -64,7 +62,7 @@ test("upload then GET returns the same bytes, and the step points at the file", 
 test("the photo survives a save, because the document carries it", async () => {
   const recipe = await createRecipe();
   const stepId = stepIdOf(recipe);
-  await upload(recipe, stepId, png);
+  await upload(recipe, stepId, PNG);
 
   const repo = recipeRepository(getDb());
   const stored = repo.getById(recipe.id)!;
@@ -76,8 +74,8 @@ test("the photo survives a save, because the document carries it", async () => {
 test("uploading a different format replaces the file and the stored name", async () => {
   const recipe = await createRecipe();
   const stepId = stepIdOf(recipe);
-  await upload(recipe, stepId, png);
-  const replaced = await upload(recipe, stepId, jpg, "image", "image/jpeg", "photo.jpg");
+  await upload(recipe, stepId, PNG);
+  const replaced = await upload(recipe, stepId, JPG, "image", "image/jpeg", "photo.jpg");
   expect(await replaced.json()).toEqual({ image: `${stepId}.jpg` });
 
   expect(readdirSync(join(tmp.dir, "images", "steps"))).toEqual([`${stepId}.jpg`]);
@@ -88,7 +86,7 @@ test("uploading a different format replaces the file and the stored name", async
 test("a step photo is not served as a recipe image or a timeline photo", async () => {
   const recipe = await createRecipe();
   const stepId = stepIdOf(recipe);
-  await upload(recipe, stepId, png);
+  await upload(recipe, stepId, PNG);
   expect((await handleGetImage("recipe", `${stepId}.png`)).status).toBe(404);
   expect((await handleGetImage("timeline", `${stepId}.png`)).status).toBe(404);
 });
@@ -96,10 +94,10 @@ test("a step photo is not served as a recipe image or a timeline photo", async (
 test("a step that was never saved, or is another recipe's, is 404 and nothing is written", async () => {
   const recipe = await createRecipe();
   const other = await createRecipe();
-  expect((await upload(recipe, missing, png)).status).toBe(404);
-  expect((await upload(recipe, "not-a-uuid", png)).status).toBe(404);
-  expect((await upload(missing, stepIdOf(recipe), png)).status).toBe(404);
-  expect((await upload(other, stepIdOf(recipe), png)).status).toBe(404);
+  expect((await upload(recipe, missing, PNG)).status).toBe(404);
+  expect((await upload(recipe, "not-a-uuid", PNG)).status).toBe(404);
+  expect((await upload(missing, stepIdOf(recipe), PNG)).status).toBe(404);
+  expect((await upload(other, stepIdOf(recipe), PNG)).status).toBe(404);
   expect(existsSync(join(tmp.dir, "images", "steps"))).toBe(false);
 });
 
@@ -112,7 +110,7 @@ test("routes wire POST and GET to the handlers with their path params", async ()
   expect(handlersOf(GetRoute).POST).toBeUndefined();
 
   const form = new FormData();
-  form.set("image", new Blob([png as unknown as ArrayBuffer], { type: "image/png" }), "photo.png");
+  form.set("image", new Blob([PNG as unknown as ArrayBuffer], { type: "image/png" }), "photo.png");
   const posted = await post({
     request: new Request(`http://localhost/api/recipes/${recipe.id}/steps/${stepId}/image`, { method: "POST", body: form }),
     params: { id: recipe.id, stepId },
@@ -120,5 +118,5 @@ test("routes wire POST and GET to the handlers with their path params", async ()
   expect(await posted.json()).toEqual({ image: `${stepId}.png` });
 
   const got = await get({ request: new Request(`http://localhost/api/images/steps/${stepId}.png`), params: { file: `${stepId}.png` } });
-  expect(await bytesOf(got)).toEqual(png);
+  expect(await bytesOf(got)).toEqual(PNG);
 });

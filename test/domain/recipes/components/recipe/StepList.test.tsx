@@ -5,9 +5,9 @@
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test } from "vitest";
 import { StepList } from "../../../../../src/domain/recipes/components/recipe/StepList";
-import type { Ingredient, Step } from "../../../../../src/domain/recipes/recipe";
 import type { IngredientDefinition } from "../../../../../src/domain/recipes/reference";
 import type { StorageLike } from "../../../../../src/lib/storage";
+import { makeDefinition, makeIngredient, makeStep } from "../../../../helpers/recipe";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
 
 const RECIPE_ID = "11111111-1111-4111-8111-111111111111";
@@ -16,40 +16,11 @@ const STEP_ID = "33333333-3333-4333-8333-333333333333";
 let seq = 0;
 const uuid = () => `55555555-5555-4555-8555-${String(seq++).padStart(12, "0")}`;
 
-const definition = (name: string, pluralName: string | null = null): IngredientDefinition => ({
-  id: uuid(),
-  name,
-  pluralName,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (name: string, pluralName: string | null = null) => makeDefinition(name, { id: uuid(), pluralName });
 
-const ingredient = (quantity: number | null, f: IngredientDefinition): Ingredient => ({
-  id: uuid(),
-  quantity,
-  quantityMax: null,
-  unit: null,
-  definition: f,
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-});
+const ingredient = (quantity: number | null, f: IngredientDefinition) => makeIngredient({ quantity, definition: f });
 
-const step = (text: string, ingredientIds: string[] = [], id = STEP_ID): Step => ({
-  id,
-  text,
-  title: "",
-  summary: "",
-  ingredientIds,
-  image: null,
-  actions: null,
-});
+const step = (text: string, ingredientIds: string[] = [], id = STEP_ID) => makeStep(text, { id, ingredientIds });
 
 function withStorage(storage: StorageLike) {
   (globalThis as { window?: unknown }).window = { sessionStorage: storage };

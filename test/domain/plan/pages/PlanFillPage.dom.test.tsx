@@ -7,29 +7,16 @@ import { RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { noFacets, type RecipeSummary } from "../../../../src/domain/recipes/recipe";
+import type { RecipeSummary } from "../../../../src/domain/recipes/recipe";
 import type { Layout } from "../../../../src/lib/layout";
 import { LayoutContext } from "../../../../src/lib/useLayout";
+import { makeSummary } from "../../../helpers/recipe";
 import { testRouter } from "../../../helpers/routes";
 
 const MONDAY = "2026-11-02";
 
 function summary(id: string, name: string): RecipeSummary {
-  return {
-    id,
-    slug: name.toLowerCase(),
-    name,
-    image: null,
-    rating: null,
-    prepTime: null,
-    performTime: null,
-    totalTime: null,
-    lastMade: null,
-    favourite: false,
-    facets: noFacets(),
-    tags: [],
-    ingredientPreview: [],
-  };
+  return makeSummary({ id, slug: name.toLowerCase(), name });
 }
 const dal = summary("00000000-0000-4000-8000-000000000001", "Dal");
 const kofta = summary("00000000-0000-4000-8000-000000000002", "Kofta");

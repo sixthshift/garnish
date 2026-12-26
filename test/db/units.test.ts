@@ -4,6 +4,7 @@ import { definitionRepository } from "../../src/db/models/ingredientDefinition/r
 import { type UnitRepository, unitRepository } from "../../src/db/models/unit/repo";
 import { formatAmount } from "../../src/domain/recipes/ingredient";
 import { migratedDb } from "../helpers/db";
+import { makeUnit } from "../helpers/recipe";
 
 let db: Database;
 let repo: UnitRepository;
@@ -14,17 +15,7 @@ beforeEach(async () => {
 
 test("create applies Mealie defaults and list returns by name", () => {
   const cup = repo.create({ name: "cup" });
-  expect(cup).toEqual({
-    id: cup.id,
-    name: "cup",
-    pluralName: null,
-    abbreviation: "",
-    useAbbreviation: false,
-    fraction: true,
-    portion: false,
-    standardQuantity: null,
-    standardUnitId: null,
-  });
+  expect(cup).toEqual(makeUnit("cup", { id: cup.id, pluralName: null, abbreviation: "" }));
 
   const gram = repo.create({ name: "gram", pluralName: "grams", abbreviation: "g", useAbbreviation: true, fraction: false });
   const kilogram = repo.create({

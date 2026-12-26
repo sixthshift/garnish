@@ -15,6 +15,7 @@ import {
 } from "../../../../src/domain/plan/plan/schema";
 import { groupByDay, planWeekAdditions } from "../../../../src/domain/plan/plan/week";
 import { type Recipe, recipeSchema } from "../../../../src/domain/recipes/recipe";
+import { makeDefinition } from "../../../helpers/recipe";
 
 const ids = {
   a: "11111111-1111-4111-8111-111111111111",
@@ -265,42 +266,9 @@ const gram = {
   standardUnitId: null,
 };
 
-const flour = {
-  id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const garlic = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "garlic",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: "never",
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const butter = {
-  id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-  name: "butter",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinition("flour");
+const garlic = makeDefinition("garlic", { checkIn: "never" });
+const butter = makeDefinition("butter");
 
 const planStamp = "2026-09-13T00:00:00.000Z";
 

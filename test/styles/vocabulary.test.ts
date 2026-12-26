@@ -5,10 +5,11 @@
 // `muted` intent, and garnish kept rendering both, unstyled, for ten days. This holds every literal `variant` and `intent` on a
 // design system component against the CSS that defines them: the library's
 // recipes and intent slots, plus garnish's own theme.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, test } from "vitest";
 import { designSystemCss, garnishThemeCss } from "../helpers/designSystem";
+import { filesUnder } from "../helpers/source";
 
 const root = join(import.meta.dirname, "..", "..");
 
@@ -91,14 +92,6 @@ export function literalProps(source: string, components: ReadonlySet<string>): A
   return found;
 }
 
-function walkTsxFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return walkTsxFiles(path);
-    return entry.name.endsWith(".tsx") ? [path] : [];
-  });
-}
-
 describe("styledIntents and styledVariants", () => {
   const css = `
     [data-intent], [data-intent="neutral"] { --intent-fg: black; }
@@ -160,7 +153,7 @@ describe("every variant and intent garnish passes is one the CSS styles", () => 
 
   test("under src/", () => {
     const offenders: string[] = [];
-    for (const file of walkTsxFiles(join(root, "src"))) {
+    for (const file of filesUnder("src", /\.tsx$/)) {
       const source = readFileSync(file, "utf8");
       for (const { component, prop, value } of literalProps(source, designSystemComponents(source))) {
         const where = `${relative(root, file)}: <${component} ${prop}="${value}">`;

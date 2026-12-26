@@ -1,83 +1,20 @@
 import { describe, expect, test } from "vitest";
 import { mergeIngredients } from "../../../../src/domain/recipes/recipe/mergeIngredients";
 import type { Ingredient, Part } from "../../../../src/domain/recipes/recipe/recipe";
+import { makeDefinition, makeIngredient, makeUnit } from "../../../helpers/recipe";
 
-const gram = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
-const cup = {
-  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-  name: "cup",
-  pluralName: "cups",
-  abbreviation: "cup",
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const cup = makeUnit("cup");
 
-const flour = {
-  id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const vanilla = {
-  id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-  name: "vanilla pod",
-  pluralName: "vanilla pods",
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const salt = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "salt",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinition("flour");
+const vanilla = makeDefinition("vanilla pod", { pluralName: "vanilla pods" });
+const salt = makeDefinition("salt");
 
 let nextId = 0;
 function ingredient(overrides: Partial<Ingredient> = {}): Ingredient {
   nextId += 1;
-  return {
-    id: `ingredient-${nextId}`,
-    quantity: null,
-    quantityMax: null,
-    unit: null,
-    definition: null,
-    note: "",
-    originalText: "",
-    fixed: false,
-    alternatives: [],
-    ...overrides,
-  };
+  return makeIngredient({ id: `ingredient-${nextId}`, ...overrides });
 }
 
 function component(ingredients: Ingredient[]): Pick<Part, "ingredients"> {

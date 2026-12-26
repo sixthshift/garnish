@@ -7,6 +7,7 @@ import { printStep, stepActionSchema } from "../../src/domain/recipes/form";
 import { noFacets, type RecipeInput, recipeInputSchema, recipeSchema, recipeSummarySchema } from "../../src/domain/recipes/recipe";
 import { action } from "../domain/recipes/form/fixtures";
 import { migratedDb } from "../helpers/db";
+import { makeDefinition, makeStep, makeSummary, makeUnit } from "../helpers/recipe";
 import { formedStep, restyledAction, restyledPart } from "../helpers/restyle";
 
 let db: Database;
@@ -41,42 +42,10 @@ const ids = {
   step3: "06060606-0606-4606-8606-060606060606",
 };
 
-const gram = {
-  id: ids.g,
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram", { id: ids.g });
 const dairy = { id: ids.dairy, name: "Dairy", position: 0 };
-const butter = {
-  id: ids.butter,
-  name: "butter",
-  pluralName: null,
-  aliases: ["unsalted butter"],
-  aisle: dairy,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const spaghetti = {
-  id: ids.spaghetti,
-  name: "spaghetti",
-  pluralName: "spaghetti",
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const butter = makeDefinition("butter", { id: ids.butter, aliases: ["unsalted butter"], aisle: dairy });
+const spaghetti = makeDefinition("spaghetti", { id: ids.spaghetti, pluralName: "spaghetti" });
 const weeknight = { id: ids.weeknight, name: "Weeknight", slug: "weeknight" };
 const pastaTag = { id: ids.pasta_tag, name: "Pasta", slug: "pasta" };
 
@@ -268,7 +237,7 @@ test("update replaces components, steps, notes and tags in place and keeps id an
   expect(updated.parts[0]!.name).toBe("");
   expect(updated.parts[0]!.ingredients).toHaveLength(1);
   expect(updated.parts[0]!.ingredients[0]!.definition!.name).toBe("Parmesan");
-  expect(updated.parts[0]!.steps).toEqual([{ id: ids.step1, text: "Grate.", title: "", summary: "", ingredientIds: [], image: null, actions: null }]);
+  expect(updated.parts[0]!.steps).toEqual([makeStep("Grate.", { id: ids.step1 })]);
   expect(updated.parts[1]!.steps.map((s) => s.text)).toEqual(["Serve.", "Eat."]);
 
   // Old children are gone from the tables, not just from the document.
@@ -304,10 +273,7 @@ test("a failing write leaves the previous recipe intact", () => {
   const created = repo.create(recipeInputSchema.parse(fullDoc));
   const bad = recipeInputSchema.parse({ ...fullDoc, description: "broken" });
   // Duplicate child id inside one document violates the primary key mid-transaction.
-  bad.parts[0]!.steps = [
-    { id: ids.step1, text: "dup", title: "", summary: "", ingredientIds: [], image: null, actions: null },
-    { id: ids.step1, text: "dup", title: "", summary: "", ingredientIds: [], image: null, actions: null },
-  ];
+  bad.parts[0]!.steps = [makeStep("dup", { id: ids.step1 }), makeStep("dup", { id: ids.step1 })];
 
   expect(() => repo.ref(created.id).replace(bad)).toThrow(/UNIQUE|PRIMARY/);
   expect(repo.get("butter-pasta")).toEqual(created);
@@ -363,36 +329,25 @@ test("list returns summaries filtered by name substring and by tag slug", () => 
   expect(all.map((r) => r.slug).sort()).toEqual(["butter-pasta", "cheese-toast", "pumpkin-soup"]);
   for (const s of all) expect(recipeSummarySchema.parse(s)).toEqual(s);
   const bySlug = Object.fromEntries(all.map((r) => [r.slug, r]));
-  expect(bySlug["butter-pasta"]).toEqual({
-    id: full.id,
-    slug: "butter-pasta",
-    name: "Butter Pasta",
-    image: "butter-pasta.webp",
-    rating: 4.5,
-    prepTime: 5,
-    performTime: 15,
-    totalTime: 20,
-    lastMade: "2026-09-01T08:00:00.000Z",
-    favourite: false,
-    facets: full.facets,
-    tags: full.tags,
-    ingredientPreview: ["200 g spaghetti", "salt, to taste", "50 g butter, cold"],
-  });
-  expect(bySlug["cheese-toast"]).toEqual({
-    id: toast.id,
-    slug: "cheese-toast",
-    name: "Cheese Toast",
-    image: null,
-    rating: null,
-    prepTime: 2,
-    performTime: null,
-    totalTime: 2,
-    lastMade: null,
-    favourite: false,
-    facets: noFacets(),
-    tags: toast.tags,
-    ingredientPreview: [],
-  });
+  expect(bySlug["butter-pasta"]).toEqual(
+    makeSummary({
+      id: full.id,
+      slug: "butter-pasta",
+      name: "Butter Pasta",
+      image: "butter-pasta.webp",
+      rating: 4.5,
+      prepTime: 5,
+      performTime: 15,
+      totalTime: 20,
+      lastMade: "2026-09-01T08:00:00.000Z",
+      facets: full.facets,
+      tags: full.tags,
+      ingredientPreview: ["200 g spaghetti", "salt, to taste", "50 g butter, cold"],
+    })
+  );
+  expect(bySlug["cheese-toast"]).toEqual(
+    makeSummary({ id: toast.id, slug: "cheese-toast", name: "Cheese Toast", prepTime: 2, totalTime: 2, tags: toast.tags })
+  );
   expect(bySlug["pumpkin-soup"]!.rating).toBe(3);
   expect(bySlug["pumpkin-soup"]!.tags).toEqual([]);
 

@@ -47,23 +47,14 @@ import {
 import { pendingCreations, type ReviewRow, reviewRows, rowCommit } from "../../../../../src/domain/recipes/ingredient";
 import type { Layout } from "../../../../../src/lib/layout";
 import { LayoutContext } from "../../../../../src/lib/useLayout";
+import { makeDefinition, makeDefinitionRow, makeUnit } from "../../../../helpers/recipe";
 import { callServerFn, useTempDataDir } from "../../../../helpers/server";
 
 useTempDataDir();
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-const gram = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 const cup = {
   ...gram,
   id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
@@ -187,30 +178,8 @@ describe("newIngredient, isTextOnly, textOnlyPatch", () => {
 
 describe("ingredientReference and unitReference", () => {
   test("a listDefinitions row becomes a document ingredient with a null aisle", () => {
-    const ref = definitionReference({
-      id: gram.id,
-      name: "Flour",
-      pluralName: null,
-      aliases: ["plain flour"],
-      aisleId: "aisle-1",
-      recipeId: null,
-      checkIn: null,
-      lastGotAt: null,
-      image: null,
-      conversions: [],
-    });
-    expect(ref).toEqual({
-      id: gram.id,
-      name: "Flour",
-      pluralName: null,
-      aliases: ["plain flour"],
-      aisle: null,
-      recipeId: null,
-      checkIn: null,
-      lastGotAt: null,
-      image: null,
-      conversions: [],
-    });
+    const ref = definitionReference(makeDefinitionRow("Flour", { id: gram.id, aliases: ["plain flour"], aisleId: "aisle-1" }));
+    expect(ref).toEqual(makeDefinition("Flour", { id: gram.id, aliases: ["plain flour"] }));
   });
 
   test("a name alone becomes a new reference with defaults and a client uuid", () => {
@@ -364,18 +333,7 @@ describe("moveIngredientTo", () => {
 // The bulk-add path after the review step (M17.5): a reviewed line only
 // commits a structured row when its definition resolved, and a declined one falls
 // back to the text-only row bulk add used to produce for every line.
-const flourRow = {
-  id: "11111111-1111-4111-8111-111111111111",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flourRow = makeDefinitionRow("flour");
 
 function reviewOf(line: string): ReviewRow<typeof gram, typeof flourRow> {
   return reviewRows([line], { units, definitions: [flourRow] })[0]!;

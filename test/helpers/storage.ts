@@ -19,3 +19,11 @@ export function memoryStorage(seed: Record<string, string> = {}): MemoryStorage 
     removeItem: (key) => void map.delete(key),
   };
 }
+
+/** A storage whose every access throws, as one a browser has blocked or filled does. */
+export function throwingStorage(): RemovableStorage {
+  const blocked = () => {
+    throw new DOMException("blocked", "SecurityError");
+  };
+  return { getItem: blocked, setItem: blocked, removeItem: blocked };
+}

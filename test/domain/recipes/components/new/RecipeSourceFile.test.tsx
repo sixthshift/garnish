@@ -11,13 +11,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import type { IngredientDefinition as IngredientDefinitionRow } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { FileSource } from "../../../../../src/domain/recipes/components/new/FileSource";
 import { SourceChooser } from "../../../../../src/domain/recipes/components/new/SourceChooser";
 import { draftFromScraped } from "../../../../../src/domain/recipes/draft";
 import { Importer, type MealieRecipe, review, type TandoorRecipe } from "../../../../../src/domain/recipes/import";
 import { rowCommit } from "../../../../../src/domain/recipes/ingredient";
-import type { Unit } from "../../../../../src/domain/recipes/reference";
+import { makeDefinitionRow, makeUnit } from "../../../../helpers/recipe";
 
 const FIXTURE = join(import.meta.dirname, "../../../../fixtures/mealie/lemon-tart.json");
 // Read through the importer, as the upload route does, and cloned per test. Neither port is reached by a file.
@@ -35,29 +34,8 @@ const TANDOOR = (
   })
 )[0] as TandoorRecipe;
 
-const gram: Unit = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
-const flour: IngredientDefinitionRow = {
-  id: "11111111-1111-4111-8111-111111111111",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const gram = makeUnit("gram");
+const flour = makeDefinitionRow("flour");
 const units = [gram];
 const definitions = [flour];
 

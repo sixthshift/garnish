@@ -3,21 +3,10 @@ import { describe, expect, test } from "vitest";
 import { AssistantError, assistantPrompt, offerToAdjustment, parseAssistantAnswer, recipeForPrompt } from "../../../../src/domain/recipes/cooking";
 import { printStep } from "../../../../src/domain/recipes/form";
 import type { Recipe } from "../../../../src/domain/recipes/recipe";
+import { makeDefinition, makeUnit, uid } from "../../../helpers/recipe";
 import { action } from "../form/fixtures";
 
-const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const definition = (name: string) => ({
-  id: uid(70 + name.length),
-  name,
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (name: string) => makeDefinition(name, { id: uid(70 + name.length) });
 const BEEF = uid(1);
 const SALT = uid(2);
 const BAY = uid(3);
@@ -36,17 +25,7 @@ const recipe = {
         {
           id: BEEF,
           quantity: 1000,
-          unit: {
-            id: uid(50),
-            name: "g",
-            pluralName: null,
-            abbreviation: "g",
-            useAbbreviation: true,
-            fraction: false,
-            portion: false,
-            standardQuantity: null,
-            standardUnitId: null,
-          },
+          unit: makeUnit("g", { id: uid(50), abbreviation: "g", useAbbreviation: true, fraction: false }),
           definition: definition("chuck beef"),
           note: "",
           originalText: "",

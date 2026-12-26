@@ -7,27 +7,13 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { PhoneLibrary, type PhoneLibraryProps } from "../../../../../src/domain/recipes/components/library/mobile/PhoneLibrary";
-import type { RecipeSummary } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeSummary } from "../../../../helpers/recipe";
 
 vi.mock("../../../../../src/api/rpc/recipes", () => ({ setFavourite: vi.fn(async () => ({})), setKind: vi.fn(async () => ({})) }));
 
-const summary = (slug: string, name: string, totalTime: number | null, favourite = false): RecipeSummary => ({
-  id: crypto.randomUUID(),
-  slug,
-  name,
-  image: null,
-  rating: null,
-  prepTime: null,
-  performTime: null,
-  totalTime,
-  lastMade: null,
-  favourite,
-  facets: noFacets(),
-  tags: [],
-  ingredientPreview: [],
-});
+const summary = (slug: string, name: string, totalTime: number | null, favourite = false) => makeSummary({ slug, name, totalTime, favourite });
 
 const recipes = [summary("laksa", "Laksa", 45), summary("ragu", "Ragu", 180, true), summary("tart", "Lemon tart", null)];
 const weeknight = { id: crypto.randomUUID(), name: "Weeknight", slug: "weeknight", recipes: 2 };

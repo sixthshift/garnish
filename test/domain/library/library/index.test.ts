@@ -9,6 +9,7 @@ import { library, loadEntry } from "../../../../src/domain/library/library";
 import { CONTENT_FILES } from "../../../../src/domain/library/library/content";
 import { CONTENT, CONTENT_BY_FILE } from "../../../../src/domain/library/library/content/all";
 import { indexSource } from "../../../../src/domain/library/library/indexSource";
+import { filesUnder } from "../../../helpers/source";
 
 const root = resolve(import.meta.dirname, "../../../..");
 const folder = join(root, "src/domain/library/library/content");
@@ -52,11 +53,7 @@ describe("the content files", () => {
   });
 
   test("all of them at once is the tests' and the index's alone: the app never imports it", () => {
-    const walk = (dir: string): string[] =>
-      readdirSync(dir, { withFileTypes: true }).flatMap((each) =>
-        each.isDirectory() ? walk(join(dir, each.name)) : /\.tsx?$/.test(each.name) ? [join(dir, each.name)] : []
-      );
-    const importers = walk(join(root, "src")).filter((file) => /from "[./]*(?:content\/)?all"/.test(readFileSync(file, "utf8")));
+    const importers = filesUnder("src").filter((file) => /from "[./]*(?:content\/)?all"/.test(readFileSync(file, "utf8")));
     expect(importers).toEqual([]);
   });
 });

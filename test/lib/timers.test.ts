@@ -20,20 +20,7 @@ import {
   tickTimers,
   timerDisplay,
 } from "../../src/lib/timers";
-import { memoryStorage } from "../helpers/storage";
-
-/** A plain in-memory Storage-like, for round-trip tests. */
-/** A storage whose every method throws, for the "storage is unavailable" cases. */
-function throwingStorage(): StorageLike {
-  return {
-    getItem: () => {
-      throw new DOMException("blocked", "SecurityError");
-    },
-    setItem: () => {
-      throw new DOMException("blocked", "SecurityError");
-    },
-  };
-}
+import { memoryStorage, throwingStorage } from "../helpers/storage";
 
 const RECIPE = "11111111-1111-4111-8111-111111111111";
 const OTHER_RECIPE = "22222222-2222-4222-8222-222222222222";

@@ -3,34 +3,13 @@ import { expect, test } from "vitest";
 import { recipeRepository } from "../../../src/db/models/recipe/repo";
 import { printStep } from "../../../src/domain/recipes/form";
 import { recipeInputSchema, recipeSchema } from "../../../src/domain/recipes/recipe";
-import type { IngredientDefinitionRow, Unit } from "../../../src/domain/recipes/reference";
 import { createRecipeSchema, documentFromMcp, parseDocument, recipeForMcp, updateRecipeSchema } from "../../../src/server/mcp/recipeDocument";
 import { action } from "../../domain/recipes/form/fixtures";
 import { migratedDb } from "../../helpers/db";
+import { makeDefinitionRow, makeUnit } from "../../helpers/recipe";
 
-const unit = (id: string, name: string, abbreviation: string): Unit => ({
-  id,
-  name,
-  pluralName: null,
-  abbreviation,
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-});
-const definition = (id: string, name: string, pluralName: string | null = null, aliases: string[] = []): IngredientDefinitionRow => ({
-  id,
-  name,
-  pluralName,
-  aliases,
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const unit = (id: string, name: string, abbreviation: string) => makeUnit(name, { id, abbreviation, useAbbreviation: true, fraction: false });
+const definition = (id: string, name: string, pluralName: string | null = null, aliases: string[] = []) => makeDefinitionRow(name, { id, pluralName, aliases });
 
 const GRAM = unit("00000000-0000-4000-8000-0000000000a1", "gram", "g");
 const ONION = definition("00000000-0000-4000-8000-0000000000b1", "spring onion", "spring onions", ["scallion"]);

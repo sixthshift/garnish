@@ -3,45 +3,14 @@
 import { describe, expect, test } from "vitest";
 import { ingredientLines, ingredientsText, recipeUrl } from "../../../../src/domain/recipes/recipe/copy";
 import type { Ingredient } from "../../../../src/domain/recipes/recipe/recipe";
+import { makeDefinition, makeIngredient, makeUnit } from "../../../helpers/recipe";
 
-const definition = (name: string, pluralName: string | null = null) => ({
-  id: crypto.randomUUID(),
-  name,
-  pluralName,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (name: string, pluralName: string | null = null) => makeDefinition(name, { id: crypto.randomUUID(), pluralName });
 
-const unit = (name: string, pluralName: string | null = null) => ({
-  id: crypto.randomUUID(),
-  name,
-  pluralName,
-  abbreviation: "",
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-});
+const unit = (name: string, pluralName: string | null = null) => makeUnit(name, { pluralName, useAbbreviation: false });
 
 function ingredient(overrides: Partial<Ingredient> = {}): Ingredient {
-  return {
-    id: crypto.randomUUID(),
-    quantity: null,
-    quantityMax: null,
-    unit: null,
-    definition: null,
-    note: "",
-    originalText: "",
-    fixed: false,
-    alternatives: [],
-    ...overrides,
-  };
+  return makeIngredient(overrides);
 }
 
 describe("ingredientLines", () => {

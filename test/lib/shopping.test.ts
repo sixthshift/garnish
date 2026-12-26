@@ -1,88 +1,22 @@
 // One "Add to shopping list" tap (M31.3), driven through a fake writer: what
 // the sheet's Add actually sends, and what the toast counts.
 import { describe, expect, test } from "vitest";
-import { noFacets, type Part, type Recipe, scaledForServings } from "../../src/domain/recipes/recipe";
-import type { IngredientDefinition, Unit } from "../../src/domain/recipes/reference";
+import { type Part, scaledForServings } from "../../src/domain/recipes/recipe";
 import { additionsFor, type ShoppingAdditionInput } from "../../src/domain/shopping/shopping";
 import { addedCount, addedMessage, addToShoppingList, type ShoppingWriter } from "../../src/lib/shopping";
+import { makeDefinition, makeIngredient, makeRecipe, makeUnit } from "../helpers/recipe";
 
-const definition = (name: string): IngredientDefinition => ({
-  id: `definition-${name}`,
-  name,
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (name: string) => makeDefinition(name, { id: `definition-${name}` });
 
-const gram: Unit = {
-  id: "unit-g",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram", { id: "unit-g" });
 
 const part = (name: string, ingredients: Part["ingredients"]): Part => ({ id: `part-${name || "main"}`, name, ingredients, steps: [] });
 
-const FLOUR = {
-  id: "ing-flour",
-  quantity: 200,
-  quantityMax: null,
-  unit: gram,
-  definition: definition("flour"),
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-};
-const LEMON = {
-  id: "ing-lemon",
-  quantity: 2,
-  quantityMax: null,
-  unit: null,
-  definition: definition("lemon"),
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-};
+const FLOUR = makeIngredient({ id: "ing-flour", quantity: 200, unit: gram, definition: definition("flour") });
+const LEMON = makeIngredient({ id: "ing-lemon", quantity: 2, definition: definition("lemon") });
 
 /** A 4-serving tart: 200 g flour in the pastry, 2 lemons in the filling. */
-const tart: Recipe = {
-  id: "recipe-tart",
-  slug: "lemon-tart",
-  name: "Lemon tart",
-  description: "",
-  image: null,
-  rating: null,
-  lastMade: null,
-  recipeServings: 4,
-  recipeYieldQuantity: 0,
-  yieldUnit: null,
-  recipeYield: "",
-  prepTime: null,
-  performTime: null,
-  sourceUrl: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
-  notes: [],
-  tags: [],
-  parts: [part("Pastry", [FLOUR]), part("Filling", [LEMON])],
-  restyledAt: null,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-};
+const tart = makeRecipe({ id: "recipe-tart", recipeServings: 4, parts: [part("Pastry", [FLOUR]), part("Filling", [LEMON])] });
 
 function fakeWriter(added = 0) {
   const sent = { calls: 0, additions: [] as ShoppingAdditionInput[] };

@@ -14,24 +14,8 @@ import {
   putDraft,
 } from "../../../../src/domain/recipes/draft/stored";
 import { printStep } from "../../../../src/domain/recipes/form";
-import type { RemovableStorage } from "../../../../src/lib/storage";
-import { memoryStorage } from "../../../helpers/storage";
+import { memoryStorage, throwingStorage } from "../../../helpers/storage";
 import { action } from "../form/fixtures";
-
-/** A storage whose every method throws, for the "storage is unavailable" cases. */
-function throwingStorage(): RemovableStorage {
-  return {
-    getItem: () => {
-      throw new DOMException("blocked", "SecurityError");
-    },
-    setItem: () => {
-      throw new DOMException("blocked", "SecurityError");
-    },
-    removeItem: () => {
-      throw new DOMException("blocked", "SecurityError");
-    },
-  };
-}
 
 const recipeId = "11111111-1111-4111-8111-111111111111";
 

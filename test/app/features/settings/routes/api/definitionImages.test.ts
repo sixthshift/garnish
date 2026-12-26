@@ -6,11 +6,11 @@ import { expect, test } from "vitest";
 import { createDefinition, deleteDefinition, listDefinitions, mergeDefinition, updateDefinition } from "../../../../../../src/api/rpc/ingredientDefinitions";
 import { handleGetImage, handleUploadDefinitionImage } from "../../../../../../src/server/api/images";
 import { imageDir } from "../../../../../../src/server/core/images";
+import { JPG } from "../../../../../helpers/images";
 import { callServerFn, useTempDataDir } from "../../../../../helpers/server";
 import { PNG_BYTES } from "../../../../../helpers/zip";
 
 useTempDataDir();
-const JPG = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9]);
 
 async function upload(id: string, bytes: Uint8Array = PNG_BYTES): Promise<string> {
   const form = new FormData();

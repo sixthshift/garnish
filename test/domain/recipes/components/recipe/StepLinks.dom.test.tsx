@@ -8,39 +8,19 @@ import { describe, expect, test } from "vitest";
 import { PartIngredients } from "../../../../../src/domain/recipes/components/recipe/IngredientList";
 import { PartSteps } from "../../../../../src/domain/recipes/components/recipe/PartSteps";
 import { StepLinksProvider, stepLinkMaps } from "../../../../../src/domain/recipes/components/recipe/StepLinks";
-import type { Ingredient, Part } from "../../../../../src/domain/recipes/recipe";
+import type { Part } from "../../../../../src/domain/recipes/recipe";
+import { makeDefinition, makeIngredient, makeStep } from "../../../../helpers/recipe";
 
-const row = (id: string, name: string): Ingredient => ({
-  id,
-  quantity: 1,
-  quantityMax: null,
-  unit: null,
-  definition: {
-    id: `definition-${id}`,
-    name,
-    pluralName: null,
-    aliases: [],
-    aisle: null,
-    recipeId: null,
-    checkIn: null,
-    lastGotAt: null,
-    image: null,
-    conversions: [],
-  },
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-});
+const row = (id: string, name: string) => makeIngredient({ id, quantity: 1, definition: makeDefinition(name, { id: `definition-${id}` }) });
 
 const part: Part = {
   id: "part",
   name: "",
   ingredients: [row("rice", "rice"), row("egg", "egg"), row("peas", "peas")],
   steps: [
-    { id: "s1", title: "", text: "Scramble the egg.", summary: "", ingredientIds: ["egg"], image: null, actions: null },
-    { id: "s2", title: "", text: "Fry the rice with the egg.", summary: "", ingredientIds: ["rice", "egg"], image: null, actions: null },
-    { id: "s3", title: "", text: "Serve.", summary: "", ingredientIds: [], image: null, actions: null },
+    makeStep("Scramble the egg.", { id: "s1", ingredientIds: ["egg"] }),
+    makeStep("Fry the rice with the egg.", { id: "s2", ingredientIds: ["rice", "egg"] }),
+    makeStep("Serve.", { id: "s3" }),
   ],
 };
 

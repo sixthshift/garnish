@@ -10,33 +10,12 @@ import { emptyDraft, importDraft, type RecipeDraft } from "../../../../../../src
 import type { ScrapedRecipe } from "../../../../../../src/domain/recipes/import";
 import { reviewRows } from "../../../../../../src/domain/recipes/ingredient";
 import { noFacets } from "../../../../../../src/domain/recipes/recipe";
-import type { IngredientDefinitionRow, Unit } from "../../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../../helpers/dom";
+import { makeDefinitionRow, makeUnit } from "../../../../../helpers/recipe";
 import { memoryStorage as memory } from "../../../../../helpers/storage";
 
-const gram: Unit = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
-const flour: IngredientDefinitionRow = {
-  id: "11111111-1111-4111-8111-111111111111",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const gram = makeUnit("gram");
+const flour = makeDefinitionRow("flour", { id: "11111111-1111-4111-8111-111111111111" });
 
 vi.mock("../../../../../../src/api/rpc/ingredientDefinitions", async (importOriginal) => ({
   ...(await importOriginal<object>()),

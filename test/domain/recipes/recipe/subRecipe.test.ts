@@ -4,71 +4,21 @@
 import { describe, expect, test } from "vitest";
 import type { Ingredient } from "../../../../src/domain/recipes/recipe/recipe";
 import { type SubRecipe, subRecipeHint, subRecipeMap, subRecipeScale } from "../../../../src/domain/recipes/recipe/subRecipe";
-import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
+import type { IngredientDefinition } from "../../../../src/domain/recipes/reference";
+import { makeDefinition, makeIngredient, makeUnit } from "../../../helpers/recipe";
 
-const gram: Unit = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
-const kilogram: Unit = {
-  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-  name: "kilogram",
-  pluralName: "kilograms",
-  abbreviation: "kg",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: 1000,
-  standardUnitId: gram.id,
-};
+const kilogram = makeUnit("kilogram", { standardQuantity: 1000, standardUnitId: gram.id });
 
-const cup: Unit = {
-  id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-  name: "cup",
-  pluralName: "cups",
-  abbreviation: "cup",
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const cup = makeUnit("cup");
 
-const litre: Unit = {
-  id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
-  name: "litre",
-  pluralName: "litres",
-  abbreviation: "l",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const litre = makeUnit("litre");
 
 const CHILD_ID = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
 
 /** A pastry definition made by the child recipe, with whatever conversions the case needs. */
-const pastry = (conversions: IngredientDefinition["conversions"] = []): IngredientDefinition => ({
-  id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
-  name: "pastry",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: CHILD_ID,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions,
-});
+const pastry = (conversions: IngredientDefinition["conversions"] = []) => makeDefinition("pastry", { recipeId: CHILD_ID, conversions });
 
 /** "1 cup of pastry is 250 g." */
 const cupToGram: IngredientDefinition["conversions"] = [
@@ -85,18 +35,7 @@ const child = (overrides: Partial<SubRecipe> = {}): SubRecipe => ({
   ...overrides,
 });
 
-const row = (overrides: Partial<Ingredient> = {}): Ingredient => ({
-  id: "22222222-2222-4222-8222-222222222222",
-  quantity: 250,
-  quantityMax: null,
-  unit: gram,
-  definition: pastry(),
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-  ...overrides,
-});
+const row = (overrides: Partial<Ingredient> = {}) => makeIngredient({ quantity: 250, unit: gram, definition: pastry(), ...overrides });
 
 describe("subRecipeScale", () => {
   test("matching units: the amount over the yield, times the child's servings", () => {

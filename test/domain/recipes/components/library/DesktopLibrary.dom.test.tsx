@@ -9,57 +9,24 @@ import { describe, expect, test, vi } from "vitest";
 import { DesktopLayout } from "../../../../../src/app/desktop/components/DesktopLayout";
 import { PanelSearch } from "../../../../../src/app/model/panel";
 import { DesktopLibrary } from "../../../../../src/domain/recipes/components/library/desktop/DesktopLibrary";
-import type { Recipe, RecipeSummary } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
+import type { Recipe } from "../../../../../src/domain/recipes/recipe";
 import { atDesktop } from "../../../../helpers/layout";
+import { makeRecipe, makeSummary } from "../../../../helpers/recipe";
 
-const summary = (slug: string, name: string): RecipeSummary => ({
-  id: crypto.randomUUID(),
-  slug,
-  name,
-  image: null,
-  rating: null,
-  prepTime: null,
-  performTime: null,
-  totalTime: 30,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  tags: [],
-  ingredientPreview: [],
-});
+const summary = (slug: string, name: string) => makeSummary({ slug, name, totalTime: 30 });
 
 const library = [summary("laksa", "Laksa"), summary("ragu", "Ragu"), summary("tart", "Lemon tart")];
 
 const getRecipe = vi.hoisted(() => vi.fn());
 vi.mock("../../../../../src/api/rpc/recipes", () => ({ getRecipe, subRecipesOf: async () => [], setFavourite: vi.fn(), setKind: vi.fn() }));
 getRecipe.mockImplementation(
-  async ({ data }: { data: { slug: string } }): Promise<Recipe> => ({
-    id: crypto.randomUUID(),
-    slug: data.slug,
-    name: library.find((recipe) => recipe.slug === data.slug)?.name ?? data.slug,
-    description: "",
-    image: null,
-    rating: null,
-    lastMade: null,
-    recipeServings: 4,
-    recipeYieldQuantity: 0,
-    yieldUnit: null,
-    recipeYield: "",
-    prepTime: null,
-    performTime: null,
-    sourceUrl: null,
-    favourite: false,
-    facets: noFacets(),
-    equipment: [],
-    keeping: [],
-    notes: [],
-    tags: [],
-    parts: [{ id: crypto.randomUUID(), name: "", ingredients: [], steps: [] }],
-    restyledAt: null,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  })
+  async ({ data }: { data: { slug: string } }): Promise<Recipe> =>
+    makeRecipe({
+      slug: data.slug,
+      name: library.find((recipe) => recipe.slug === data.slug)?.name ?? data.slug,
+      recipeServings: 4,
+      parts: [{ id: crypto.randomUUID(), name: "", ingredients: [], steps: [] }],
+    })
 );
 
 /** The library's panes as the page draws them, with the open recipe read from the address. */

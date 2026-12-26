@@ -21,18 +21,9 @@ import { definitionSearchWords, IngredientReviewRow, suggestDefinitions } from "
 import { amountChip, chipText } from "../../../../../src/domain/recipes/components/editor/reviewChips";
 import { type IngredientReview, isTextOnly, reviewedIngredient } from "../../../../../src/domain/recipes/draft";
 import { pendingCreations, reviewRows, rowCommit, rowStatus } from "../../../../../src/domain/recipes/ingredient";
+import { makeDefinitionRow, makeUnit } from "../../../../helpers/recipe";
 
-const gram = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 const cup = {
   ...gram,
   id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
@@ -45,18 +36,7 @@ const cup = {
 };
 const units = [gram, cup];
 
-const flour = {
-  id: "11111111-1111-4111-8111-111111111111",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinitionRow("flour");
 const definitions = [flour];
 
 /** A mixed paste: a matched line, an unknown definition, and a line with nothing left to resolve. */

@@ -20,22 +20,12 @@ import type { ModelRequest } from "../../../../src/domain/recipes/import/importe
 import { reviewRows } from "../../../../src/domain/recipes/ingredient";
 import { noFacets } from "../../../../src/domain/recipes/recipe";
 import { DEFAULT_UNITS, type IngredientDefinitionRow } from "../../../../src/domain/recipes/reference";
+import { makeDefinitionRow } from "../../../helpers/recipe";
 
 const PAGE = readFileSync(join(import.meta.dirname, "../../../fixtures/importUrl/ingredient-groups-page.html"), "utf8");
 const ADDRESS = "https://example.test/fried-rice";
 
-const definition = (name: string, pluralName: string | null = null): IngredientDefinitionRow => ({
-  id: crypto.randomUUID(),
-  name,
-  pluralName,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (name: string, pluralName: string | null = null) => makeDefinitionRow(name, { id: crypto.randomUUID(), pluralName });
 const units = DEFAULT_UNITS.map((unit) => ({ name: unit.name, pluralName: unit.pluralName ?? null, abbreviation: unit.abbreviation ?? "" }));
 const vocabulary = {
   units,

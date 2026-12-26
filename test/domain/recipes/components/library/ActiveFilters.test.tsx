@@ -3,20 +3,10 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { ActiveFilters, type ActiveFiltersProps, activeFilterCount } from "../../../../../src/domain/recipes/components/library/ActiveFilters";
+import { makeDefinitionRow } from "../../../../helpers/recipe";
 
 const weeknight = { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "Weeknight", slug: "weeknight" };
-const flour = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinitionRow("flour");
 
 function noop() {}
 

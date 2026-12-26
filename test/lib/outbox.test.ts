@@ -20,7 +20,7 @@ import {
   readOutbox,
   writeOutbox,
 } from "../../src/lib/outbox";
-import type { RemovableStorage } from "../../src/lib/storage";
+import { memoryStorage, throwingStorage } from "../helpers/storage";
 
 const at = "2026-09-13T00:00:00.000Z";
 let n = 0;
@@ -47,29 +47,6 @@ function line(id: string, ticked: boolean, position: number): ShoppingItem {
     createdAt: at,
     updatedAt: at,
     sources: [],
-  };
-}
-
-/** A `localStorage` stand-in; `fail` makes every access throw, as a full or locked-down one does. */
-function memoryStorage(fail = false): RemovableStorage & { map: Map<string, string> } {
-  const map = new Map<string, string>();
-  const boom = () => {
-    if (fail) throw new Error("storage is unavailable");
-  };
-  return {
-    map,
-    getItem: (key) => {
-      boom();
-      return map.get(key) ?? null;
-    },
-    setItem: (key, value) => {
-      boom();
-      map.set(key, value);
-    },
-    removeItem: (key) => {
-      boom();
-      map.delete(key);
-    },
   };
 }
 
@@ -308,7 +285,7 @@ describe("the stored queue", () => {
   });
 
   test("a storage that throws reads empty and swallows the write", () => {
-    const storage = memoryStorage(true);
+    const storage = throwingStorage();
     expect(readOutbox(storage)).toEqual([]);
     expect(() => writeOutbox(storage, [entry("a", "tick")])).not.toThrow();
   });

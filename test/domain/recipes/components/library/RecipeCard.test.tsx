@@ -7,26 +7,12 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { capTags, RecipeCard } from "../../../../../src/domain/recipes/components/library/RecipeCard";
 import type { RecipeSummary } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import type { Tag } from "../../../../../src/domain/recipes/reference";
+import { makeSummary } from "../../../../helpers/recipe";
 
 const tag = (n: number): Tag => ({ id: `dddddddd-dddd-4ddd-8ddd-dddddddddd0${n}`, name: `Tag ${n}`, slug: `tag-${n}` });
 
-const base: RecipeSummary = {
-  id: "11111111-1111-4111-8111-111111111111",
-  slug: "lemon-tart",
-  name: "Lemon tart",
-  image: null,
-  rating: null,
-  prepTime: null,
-  performTime: null,
-  totalTime: null,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  tags: [],
-  ingredientPreview: [],
-};
+const base = makeSummary();
 
 /** Render inside a throwaway router, so the card's `Link` resolves. */
 async function render(recipe: RecipeSummary, mode?: "grid" | "list", priority?: boolean): Promise<string> {

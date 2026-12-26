@@ -3,7 +3,6 @@
 // each route's `validateSearch`, and the storage-key table against the keys
 // written in `src/`. Either way round, so a parameter or key added, renamed or
 // dropped in one place and not the other fails here.
-import { Glob } from "bun";
 import { expect, test } from "vitest";
 import type { z } from "zod";
 import { SettingsSearch } from "../../src/app/features/settings/routes/settings";
@@ -15,6 +14,7 @@ import { EditRecipeSearch } from "../../src/domain/recipes/routes/edit";
 import { NewRecipeSearch } from "../../src/domain/recipes/routes/new";
 import { RecipeViewSearch } from "../../src/domain/recipes/routes/recipeIndex";
 import { RecipeListSearch } from "../../src/domain/recipes/routes/recipesIndex";
+import { filesUnder, fromRoot } from "../helpers/source";
 
 const PAGE = await Bun.file("docs/reference/frontend.md").text();
 
@@ -98,7 +98,7 @@ const NOT_STORAGE = new Set([
 /** Every key a `src/` file writes as a literal, with a `${…}` or a trailing `.` read as "anything after". */
 async function sourceKeys(): Promise<Set<string>> {
   const keys = new Set<string>();
-  for await (const path of new Glob("src/**/*.{ts,tsx}").scan(".")) {
+  for (const path of filesUnder("src").map(fromRoot)) {
     // Comments name keys that are gone (`garnish.shoppingView`); only code counts.
     const code = (await Bun.file(path).text()).replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
     for (const match of code.matchAll(/["'`](garnish[.:][A-Za-z0-9_.:-]*)(\$\{)?/g)) {

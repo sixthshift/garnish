@@ -18,33 +18,11 @@ import {
 } from "../../../../src/domain/recipes/cooking";
 import { printStep } from "../../../../src/domain/recipes/form";
 import { type Recipe, storedWords } from "../../../../src/domain/recipes/recipe";
-import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
+import { makeDefinition, makeUnit, uid } from "../../../helpers/recipe";
 import { action } from "../form/fixtures";
 
-const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const definition = (n: number, name: string): IngredientDefinition => ({
-  id: uid(n),
-  name,
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
-const unit = (n: number, name: string): Unit => ({
-  id: uid(n),
-  name,
-  pluralName: null,
-  abbreviation: "",
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-});
+const definition = (n: number, name: string) => makeDefinition(name, { id: uid(n) });
+const unit = (n: number, name: string) => makeUnit(name, { id: uid(n) });
 
 const CUP = unit(50, "cup");
 const CELERY = uid(1);

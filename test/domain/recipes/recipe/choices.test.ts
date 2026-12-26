@@ -15,37 +15,17 @@ import {
   scaleRecipe,
   withChoices,
 } from "../../../../src/domain/recipes/recipe";
-import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
+import type { Unit } from "../../../../src/domain/recipes/reference";
+import { makeDefinition, makeUnit } from "../../../helpers/recipe";
 
-const unit = (id: string, name: string, abbreviation: string, extra: Partial<Unit> = {}): Unit => ({
-  id: `00000000-0000-4000-8000-0000000000${id}`,
-  name,
-  pluralName: null,
-  abbreviation,
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-  ...extra,
-});
+const unit = (id: string, name: string, abbreviation: string, extra: Partial<Unit> = {}) =>
+  makeUnit(name, { id: `00000000-0000-4000-8000-0000000000${id}`, abbreviation, useAbbreviation: true, fraction: false, ...extra });
 const gram = unit("a1", "gram", "g");
 const ml = unit("a2", "millilitre", "ml");
 const cup = unit("a3", "cup", "cup", { pluralName: "cups", useAbbreviation: false, fraction: true, standardQuantity: 250, standardUnitId: ml.id });
 const tbsp = unit("a4", "tablespoon", "tbsp", { fraction: true });
 let n = 0;
-const definition = (name: string): IngredientDefinition => ({
-  id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
-  name,
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (name: string) => makeDefinition(name, { id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 const chicken = definition("chicken thigh");
 const beef = definition("beef strips");
 const prawns = definition("prawns");

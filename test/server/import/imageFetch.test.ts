@@ -3,10 +3,10 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { MAX_IMAGE_BYTES } from "../../../src/lib/imageFile";
 import { fetchedImageName, fetchImage, fetchImageBytes, parseImageUrl, type Resolver, toBase64 } from "../../../src/server/import/imageFetch";
+import { PNG } from "../../helpers/images";
 import { callServerFn } from "../../helpers/server";
 
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
-const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 const gif = ascii("GIF89a-fixture");
 
 // The fixture server is on loopback, which the fetch refuses; these tests stand
@@ -39,7 +39,7 @@ describe("fetchedImageName", () => {
 });
 
 test("toBase64 round-trips through Buffer", () => {
-  expect(toBase64(png)).toBe(Buffer.from(png).toString("base64"));
+  expect(toBase64(PNG)).toBe(Buffer.from(PNG).toString("base64"));
   expect(Uint8Array.from(Buffer.from(toBase64(gif), "base64"))).toEqual(gif);
 });
 
@@ -52,7 +52,7 @@ beforeAll(() => {
     port: 0,
     fetch(request) {
       const { pathname } = new URL(request.url);
-      if (pathname === "/tart.png") return new Response(png, { headers: { "content-type": "image/png" } });
+      if (pathname === "/tart.png") return new Response(PNG, { headers: { "content-type": "image/png" } });
       if (pathname === "/photo") return new Response(gif, { headers: { "content-type": "application/octet-stream" } });
       if (pathname === "/notes.txt") return new Response("just words", { headers: { "content-type": "text/plain" } });
       if (pathname === "/empty") return new Response(new Uint8Array());
@@ -81,9 +81,9 @@ describe("fetchImageBytes", () => {
     const fetched = await fetchImageBytes(`${base}/tart.png`, fetch, publicHost);
     expect(fetched.ext).toBe("png");
     expect(fetched.contentType).toBe("image/png");
-    expect(fetched.size).toBe(png.length);
+    expect(fetched.size).toBe(PNG.length);
     expect(fetched.name).toBe("tart.png");
-    expect(Uint8Array.from(Buffer.from(fetched.base64, "base64"))).toEqual(png);
+    expect(Uint8Array.from(Buffer.from(fetched.base64, "base64"))).toEqual(PNG);
   });
 
   test("sniffs the format rather than trusting the URL or the content type", async () => {
@@ -118,7 +118,7 @@ describe("fetchImageBytes", () => {
     let called = false;
     const fetcher = async () => {
       called = true;
-      return new Response(png);
+      return new Response(PNG);
     };
     await expect(fetchImageBytes(url, fetcher)).rejects.toThrow(`${host} is on a private network`);
     expect(called).toBe(false);
@@ -144,7 +144,7 @@ describe("fetchImageBytes", () => {
     let called = false;
     const fetcher = async () => {
       called = true;
-      return new Response(png);
+      return new Response(PNG);
     };
     await expect(fetchImageBytes("file:///etc/passwd", fetcher)).rejects.toThrow("Enter an http or https image URL");
     expect(called).toBe(false);

@@ -5,11 +5,10 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { DefinitionsGrid } from "../../../../../../src/app/features/settings/components/desktop/DefinitionsGrid";
-import type { RecipeSummary } from "../../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../../src/domain/recipes/recipe";
 import type { Aisle, IngredientDefinitionRow } from "../../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../../helpers/dom";
 import { atDesktop } from "../../../../../helpers/layout";
+import { makeDefinitionRow, makeSummary } from "../../../../../helpers/recipe";
 
 const rpc = vi.hoisted(() => ({
   updateDefinition: vi.fn(async ({ data }: { data: { id: string } }) => data),
@@ -28,7 +27,7 @@ const pantry: Aisle = { id: "aisle-pantry", name: "Pantry", position: 0 };
 const dairy: Aisle = { id: "aisle-dairy", name: "Dairy", position: 1 };
 
 function definition(id: string, name: string, extra: Partial<IngredientDefinitionRow> = {}): IngredientDefinitionRow {
-  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [], ...extra };
+  return makeDefinitionRow(name, { id, ...extra });
 }
 
 const definitions = [
@@ -37,21 +36,7 @@ const definitions = [
   definition("definition-sugar", "sugar", { aisleId: pantry.id }),
 ];
 
-const shortbread: RecipeSummary = {
-  id: "recipe-shortbread",
-  slug: "shortbread",
-  name: "Shortbread",
-  image: null,
-  rating: null,
-  prepTime: null,
-  performTime: null,
-  totalTime: null,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  tags: [],
-  ingredientPreview: [],
-};
+const shortbread = makeSummary({ id: "recipe-shortbread", slug: "shortbread", name: "Shortbread" });
 
 async function grid() {
   return renderInRouter(

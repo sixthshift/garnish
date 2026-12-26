@@ -10,49 +10,25 @@ import { RecipeHeader } from "../../../../../src/domain/recipes/components/recip
 import { RecipeMetaFooter } from "../../../../../src/domain/recipes/components/recipe/RecipeMetaFooter";
 import { timeStats } from "../../../../../src/domain/recipes/components/recipe/timeStats";
 import type { Recipe } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { formatDateStamp } from "../../../../../src/lib/dates";
 import { nextRating } from "../../../../../src/lib/ui/rating";
 import { isLinkable, sourceLabel } from "../../../../../src/lib/urls";
+import { makeRecipe, makeUnit } from "../../../../helpers/recipe";
 
-const gram = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
-const base: Recipe = {
-  id: "11111111-1111-4111-8111-111111111111",
-  slug: "lemon-tart",
-  name: "Lemon tart",
+const base = makeRecipe({
   description: "Sharp and short.",
   image: "lemon tart.webp",
   rating: 4,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
   recipeServings: 4,
   recipeYieldQuantity: 1,
-  yieldUnit: null,
   recipeYield: "tart",
   prepTime: 20,
   performTime: 40,
-  sourceUrl: null,
-  notes: [],
   tags: [{ id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "Weeknight", slug: "weeknight" }],
   parts: [{ id: "22222222-2222-4222-8222-222222222222", name: "", ingredients: [], steps: [] }],
-  restyledAt: null,
-  createdAt: "2026-03-04T02:30:00.000Z",
-  updatedAt: "2026-09-11T02:30:00.000Z",
-};
+});
 
 /** Render the header inside a throwaway router, so its tag `Link`s resolve. */
 async function render(recipe: Recipe, actions?: ReactNode, onRate?: (rating: number) => void, madeCount?: number): Promise<string> {

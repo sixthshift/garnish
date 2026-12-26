@@ -7,10 +7,9 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DefinitionsList, definitionListItems, letterOf } from "../../../../../../src/app/features/settings/components/mobile/DefinitionsList";
-import type { RecipeSummary } from "../../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../../src/domain/recipes/recipe";
 import type { Aisle, IngredientDefinitionRow } from "../../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../../helpers/dom";
+import { makeDefinitionRow, makeSummary } from "../../../../../helpers/recipe";
 
 const rpc = vi.hoisted(() => ({
   updateDefinition: vi.fn(async ({ data }: { data: { id: string } }) => data),
@@ -27,24 +26,10 @@ const pantry: Aisle = { id: "aisle-pantry", name: "Pantry", position: 0 };
 const produce: Aisle = { id: "aisle-produce", name: "Produce", position: 1 };
 
 function definition(id: string, name: string, extra: Partial<IngredientDefinitionRow> = {}): IngredientDefinitionRow {
-  return { id, name, pluralName: null, aliases: [], aisleId: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [], ...extra };
+  return makeDefinitionRow(name, { id, ...extra });
 }
 
-const shortbread: RecipeSummary = {
-  id: "recipe-shortbread",
-  slug: "shortbread",
-  name: "Shortbread",
-  image: null,
-  rating: null,
-  prepTime: null,
-  performTime: null,
-  totalTime: null,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  tags: [],
-  ingredientPreview: [],
-};
+const shortbread = makeSummary({ id: "recipe-shortbread", slug: "shortbread", name: "Shortbread" });
 
 const definitions = [
   definition("definition-apple", "apple", { aisleId: produce.id }),

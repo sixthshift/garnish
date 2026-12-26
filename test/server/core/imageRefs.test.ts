@@ -15,12 +15,11 @@ import { handleUploadImage, MAX_UPLOAD_BYTES } from "../../../src/server/api/ima
 import { takeBackup } from "../../../src/server/backup/take";
 import { getDb } from "../../../src/server/core/db";
 import { imageDir } from "../../../src/server/core/images";
+import { JPG } from "../../helpers/images";
 import { callServerFn, useTempDataDir } from "../../helpers/server";
 import { PNG_BYTES } from "../../helpers/zip";
 
 const tmp = useTempDataDir();
-
-const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9]);
 
 /** A file in `kind`'s folder, named for a fresh id: what an upload leaves. */
 function storedFile(kind: "recipe" | "step" | "timeline", ext = "png"): string {
@@ -174,7 +173,7 @@ describe("duplicate", () => {
     expect(exists("step", copiedStep.image!)).toBe(true);
 
     // A new photo in another format: the original's old file goes, the copy's stays.
-    const replaced = await upload(original.id, jpg, "image/jpeg");
+    const replaced = await upload(original.id, JPG, "image/jpeg");
     expect(await replaced.json()).toEqual({ image: `${original.id}.jpg` });
     expect(exists("recipe", `${original.id}.png`)).toBe(false);
     expect(exists("recipe", copy.image!)).toBe(true);
@@ -186,7 +185,7 @@ describe("duplicate", () => {
     const other = await callServerFn(createRecipe, doc({ name: "Pita" }));
     // As a duplicate made before photos were copied: the same file named by both.
     recipes.ref(other.id).setImage(`${original.id}.png`);
-    await upload(original.id, jpg, "image/jpeg");
+    await upload(original.id, JPG, "image/jpeg");
     expect(exists("recipe", `${original.id}.png`)).toBe(true);
   });
 

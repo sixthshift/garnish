@@ -1,19 +1,9 @@
 import { expect, test } from "vitest";
 import { lastBoughtNote } from "../../../../src/domain/shopping/shopping";
+import { makeDefinition } from "../../../helpers/recipe";
 
 const now = new Date("2026-12-22T10:00:00.000Z");
-const definition = (checkIn: "6m" | "never" | null, lastGotAt: string | null) => ({
-  id: "abababab-abab-4bab-8bab-abababababab",
-  name: "cumin",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn,
-  lastGotAt,
-  image: null,
-  conversions: [],
-});
+const definition = (checkIn: "6m" | "never" | null, lastGotAt: string | null) => makeDefinition("cumin", { checkIn, lastGotAt });
 const note = (lastGotAt: string | null, checkIn: "6m" | "never" | null = "6m", ticked = false) =>
   lastBoughtNote({ definition: definition(checkIn, lastGotAt), ticked }, now);
 

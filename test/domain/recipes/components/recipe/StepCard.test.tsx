@@ -10,11 +10,11 @@ import { QuickEditProvider } from "../../../../../src/domain/recipes/components/
 import { linkedIngredients, StepCard, stepDurations } from "../../../../../src/domain/recipes/components/recipe/StepCard";
 import { withAdjustments } from "../../../../../src/domain/recipes/cooking";
 import { printStep } from "../../../../../src/domain/recipes/form";
-import type { Ingredient, Recipe, Step } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
+import type { Recipe, Step } from "../../../../../src/domain/recipes/recipe";
 import type { IngredientDefinition } from "../../../../../src/domain/recipes/reference";
 import type { StorageLike } from "../../../../../src/lib/storage";
 import { setIngredientTicked, setStepTicked } from "../../../../../src/lib/ticks";
+import { makeDefinition, makeIngredient, makeRecipe, makeStep } from "../../../../helpers/recipe";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
 import { action } from "../../form/fixtures";
 
@@ -24,40 +24,11 @@ const STEP_ID = "33333333-3333-4333-8333-333333333333";
 let seq = 0;
 const uuid = () => `55555555-5555-4555-8555-${String(seq++).padStart(12, "0")}`;
 
-const definition = (name: string, pluralName: string | null = null): IngredientDefinition => ({
-  id: uuid(),
-  name,
-  pluralName,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (name: string, pluralName: string | null = null) => makeDefinition(name, { id: uuid(), pluralName });
 
-const ingredient = (quantity: number | null, f: IngredientDefinition): Ingredient => ({
-  id: uuid(),
-  quantity,
-  quantityMax: null,
-  unit: null,
-  definition: f,
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-});
+const ingredient = (quantity: number | null, f: IngredientDefinition) => makeIngredient({ quantity, definition: f });
 
-const step = (text: string, ingredientIds: string[] = [], id = STEP_ID): Step => ({
-  id,
-  text,
-  title: "",
-  summary: "",
-  ingredientIds,
-  image: null,
-  actions: null,
-});
+const step = (text: string, ingredientIds: string[] = [], id = STEP_ID) => makeStep(text, { id, ingredientIds });
 
 /** An in-memory sessionStorage, so the tick hooks read what a test seeds. */
 function withStorage(storage: StorageLike) {
@@ -249,32 +220,12 @@ describe("StepCard", () => {
 describe("StepCard's quick-edit menu (M29.4)", () => {
   const PART_ID = "66666666-6666-4666-8666-666666666666";
 
-  const recipe: Recipe = {
-    id: "77777777-7777-4777-8777-777777777777",
+  const recipe: Recipe = makeRecipe({
     slug: "test-recipe",
     name: "Test recipe",
-    description: "",
-    image: null,
-    rating: null,
-    lastMade: null,
-    favourite: false,
-    facets: noFacets(),
-    equipment: [],
-    keeping: [],
     recipeServings: 4,
-    recipeYieldQuantity: 0,
-    yieldUnit: null,
-    recipeYield: "",
-    prepTime: null,
-    performTime: null,
-    sourceUrl: null,
-    notes: [],
-    tags: [],
     parts: [{ id: PART_ID, name: "", ingredients: [], steps: [step("Mix")] }],
-    restyledAt: null,
-    createdAt: "2026-03-04T02:30:00.000Z",
-    updatedAt: "2026-03-04T02:30:00.000Z",
-  };
+  });
 
   async function renderInProvider(): Promise<string> {
     const rootRoute = createRootRoute({
@@ -307,15 +258,7 @@ describe("StepCard's quick-edit menu (M29.4)", () => {
 });
 
 describe("the label and the supporting line", () => {
-  const titled = (title: string, summary: string): Step => ({
-    id: STEP_ID,
-    title,
-    text: "Heat 1 tbsp of the olive oil and sear the beef.",
-    summary,
-    ingredientIds: [],
-    image: null,
-    actions: null,
-  });
+  const titled = (title: string, summary: string) => makeStep("Heat 1 tbsp of the olive oil and sear the beef.", { id: STEP_ID, title, summary });
 
   test("a step with a label reads it before its text", () => {
     const html = renderToString(<StepCard recipeId={RECIPE_ID} step={titled("Sear beef", "")} position={1} />);

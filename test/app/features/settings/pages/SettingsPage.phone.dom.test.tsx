@@ -8,6 +8,7 @@ import { expect, test, vi } from "vitest";
 import type { SettingsData } from "../../../../../src/app/features/settings/routes/settings";
 import { SettingsSearch } from "../../../../../src/app/features/settings/routes/settings";
 import { DEFAULT_AUTO_PLAN, DEFAULT_PLAN_RULES } from "../../../../../src/domain/plan/planner";
+import { makeDefinitionRow } from "../../../../helpers/recipe";
 
 vi.mock("../../../../../src/api/rpc/ingredientDefinitions", () => ({
   updateDefinition: vi.fn(),
@@ -19,18 +20,7 @@ vi.mock("../../../../../src/api/rpc/ingredientDefinitions", () => ({
 }));
 vi.mock("../../../../../src/api/rpc/aisles", () => ({ findOrCreateAisle: vi.fn() }));
 
-const definition = (id: string, name: string) => ({
-  id,
-  name,
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const definition = (id: string, name: string) => makeDefinitionRow(name, { id });
 
 const data: SettingsData = {
   aisles: [{ id: "aisle-1", name: "Pantry", position: 0 }],

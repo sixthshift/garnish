@@ -6,39 +6,17 @@
 // stub says so and still reaches the editor, and `sourceUrl` is filled.
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
-import type { IngredientDefinition as IngredientDefinitionRow } from "../../../../../src/db/models/ingredientDefinition/repo";
 import { SourceChooser } from "../../../../../src/domain/recipes/components/new/SourceChooser";
 import { UrlSource } from "../../../../../src/domain/recipes/components/new/UrlSource";
 import { draftFromScraped, isTextOnly } from "../../../../../src/domain/recipes/draft";
 import { review, type ScrapedRecipe } from "../../../../../src/domain/recipes/import";
 import { reviewRows, rowCommit } from "../../../../../src/domain/recipes/ingredient";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
-import type { Unit } from "../../../../../src/domain/recipes/reference";
+import { makeDefinitionRow, makeUnit } from "../../../../helpers/recipe";
 
-const gram: Unit = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 const units = [gram];
-const flour: IngredientDefinitionRow = {
-  id: "11111111-1111-4111-8111-111111111111",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinitionRow("flour");
 const definitions = [flour];
 
 const SOURCE = "https://example.test/anzac-biscuits";

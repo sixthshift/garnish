@@ -7,17 +7,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
+import { filesUnder, relativeSpecifiers, root } from "./helpers/source";
 
-const root = resolve(import.meta.dirname, "..");
-
-function walk(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) walk(path, out);
-    else if (/\.(ts|tsx)$/.test(name) && !name.endsWith(".gen.ts")) out.push(path);
-  }
-  return out;
-}
+/** What a rule here reads: code, less what is generated. */
+const code = /(?<!\.gen)\.tsx?$/;
 
 /**
  * Every folder that declares a surface. Under `src/domain` the top level is the
@@ -59,11 +52,6 @@ export function isServerRoute(path: string): boolean {
   return /^src\/(api\/rest|(domain|app\/features)\/[^/]+\/routes\/api)\/[^/]+\.tsx?$/.test(path);
 }
 
-/** Relative import specifiers in a file, wherever they appear: `from`, a bare `import`, `import()`, `vi.mock`. Pure. */
-export function relativeSpecifiers(source: string): string[] {
-  return [...source.matchAll(/(?:from\s+|import\s+|import\(\s*|vi\.mock\(\s*)["'](\.\.?\/[^"']+)["']/g)].map((match) => match[1]!);
-}
-
 /** The files outside `module` (and outside its test folder) that import a path inside it rather than the module itself. */
 export function deepImportsInto(module: string, files: readonly string[]): { file: string; specifier: string }[] {
   const testFolder = module.replace(/^src\//, "test/");
@@ -80,7 +68,7 @@ export function deepImportsInto(module: string, files: readonly string[]): { fil
 }
 
 describe("domain modules", () => {
-  const files = [...walk(join(root, "src")), ...walk(join(root, "test"))];
+  const files = [...filesUnder("src", code), ...filesUnder("test", code)];
 
   test("import is one", () => {
     expect(modules()).toContain("src/domain/recipes/import");
@@ -103,7 +91,7 @@ describe("domain modules", () => {
 // lib file that imports nothing of the app (id, lists, numbers, dates...) is a
 // library, and a module may use a library.
 describe("layers", () => {
-  const files = walk(join(root, "src"));
+  const files = filesUnder("src", code);
   const logic = modules();
   const inModule = (path: string) => logic.some((module) => path.startsWith(`${module}/`));
   // app/ renders, but for a feature's model/, which is logic (settings' backup format).

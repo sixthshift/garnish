@@ -9,50 +9,31 @@ import { describe, expect, test, vi } from "vitest";
 import { CookBar } from "../../../../../src/domain/recipes/components/mobile/CookBar";
 import { PhoneRecipe, type PhoneRecipeProps } from "../../../../../src/domain/recipes/components/mobile/PhoneRecipe";
 import type { Recipe } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeRecipe, makeStep } from "../../../../helpers/recipe";
 
 vi.mock("../../../../../src/api/rpc/recipes", () => ({ setFavourite: vi.fn(async () => ({})), setKind: vi.fn(async () => ({})) }));
 const addPlanEntry = vi.hoisted(() => vi.fn(async () => ({})));
 vi.mock("../../../../../src/api/rpc/plan", () => ({ addPlanEntry }));
 vi.mock("../../../../../src/api/rpc/shopping", () => ({ addShoppingItems: vi.fn(), listShoppingItems: vi.fn(), mergeShoppingItems: vi.fn() }));
 
-const recipe: Recipe = {
-  id: crypto.randomUUID(),
+const recipe = makeRecipe({
   slug: "laksa",
   name: "Laksa",
-  description: "",
   image: "laksa.jpg",
-  rating: null,
-  lastMade: null,
   recipeServings: 4,
-  recipeYieldQuantity: 0,
-  yieldUnit: null,
-  recipeYield: "",
   prepTime: 15,
   performTime: 30,
-  sourceUrl: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
-  notes: [],
   tags: [{ id: crypto.randomUUID(), name: "Weeknight", slug: "weeknight" }],
   parts: [
     {
       id: crypto.randomUUID(),
       name: "",
       ingredients: [],
-      steps: [
-        { id: crypto.randomUUID(), title: "", summary: "", text: "Fry the paste.", image: null, ingredientIds: [], actions: null },
-        { id: crypto.randomUUID(), title: "", summary: "", text: "Add the stock.", image: null, ingredientIds: [], actions: null },
-      ],
+      steps: [makeStep("Fry the paste."), makeStep("Add the stock.")],
     },
   ],
-  restyledAt: null,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-01T00:00:00.000Z",
-} as Recipe;
+}) as Recipe;
 
 function page(overrides: Partial<PhoneRecipeProps> = {}) {
   return (

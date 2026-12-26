@@ -5,36 +5,15 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
 import { RecipeHeader } from "../../../../../src/domain/recipes/components/recipe/RecipeHeader";
-import type { Recipe } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeRecipe } from "../../../../helpers/recipe";
 
-const unrated: Recipe = {
-  id: "11111111-1111-4111-8111-111111111111",
+const unrated = makeRecipe({
   slug: "chickpea-curry",
   name: "Chickpea curry",
-  description: "",
-  image: null,
-  rating: null,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
   recipeServings: 4,
-  recipeYieldQuantity: 0,
-  yieldUnit: null,
-  recipeYield: "",
-  prepTime: null,
-  performTime: null,
-  sourceUrl: null,
-  notes: [],
-  tags: [],
   parts: [{ id: "22222222-2222-4222-8222-222222222222", name: "", ingredients: [], steps: [] }],
-  restyledAt: null,
-  createdAt: "2026-03-04T02:30:00.000Z",
-  updatedAt: "2026-09-11T02:30:00.000Z",
-};
+});
 
 test("Rate opens the stars, focuses the first, and a star rates", async () => {
   const onRate = vi.fn();

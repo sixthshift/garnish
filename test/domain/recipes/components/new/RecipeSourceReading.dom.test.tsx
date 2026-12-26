@@ -13,6 +13,7 @@ import { reviewRows } from "../../../../../src/domain/recipes/ingredient";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import type { IngredientDefinitionRow } from "../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeDefinitionRow } from "../../../../helpers/recipe";
 import { formedStep, restyledAction, styleAnswer } from "../../../../helpers/restyle";
 
 const SOURCE = "https://recipes.example/lemon-tart";
@@ -33,18 +34,7 @@ const rulesRecipe: ScrapedRecipe = {
 const found: ImportedRecipe = { from: "schema", url: SOURCE, recipe: rulesRecipe, pageText: "# Pastry\n200 g flour\n# Filling\n100 g sugar" };
 const stub: ImportedRecipe = { ...found, from: "stub", recipe: { ...rulesRecipe, parts: [{ name: "", ingredients: [], steps: [] }] } };
 
-const SUGAR: IngredientDefinitionRow = {
-  id: "11111111-1111-4111-8111-111111111111",
-  name: "caster sugar",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const SUGAR = makeDefinitionRow("caster sugar");
 
 /** The method in the form, as the reading brings it. */
 const FORM = styleAnswer([{ name: "", rows: [0, 1], notes: ["", ""], steps: [formedStep("Bake the tart", restyledAction("Bake the tart"))] }]);

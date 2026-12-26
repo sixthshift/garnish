@@ -10,9 +10,9 @@ import { saveQuickEdit } from "../../../../../src/domain/recipes/components/reci
 import { TimelineList } from "../../../../../src/domain/recipes/components/recipe/Timeline";
 import { offersSaveAsNote, withNoteFromCook } from "../../../../../src/domain/recipes/components/recipe/timelineNotes";
 import type { Recipe, TimelineEvent } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { getTicks, setIngredientTicked } from "../../../../../src/lib/ticks";
 import { getTimers, startTimer } from "../../../../../src/lib/timers";
+import { makeRecipe, makeStep } from "../../../../helpers/recipe";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
 
 // `updateRecipe` is the only server call `saveQuickEdit` makes; kept here so
@@ -39,39 +39,19 @@ const event = (overrides: Partial<TimelineEvent> = {}): TimelineEvent => ({
 });
 
 /** A minimal stored recipe, with one note already, so a save-as-note test can tell "appended" from "replaced". */
-const stored: Recipe = {
+const stored = makeRecipe({
   id: recipeId,
-  slug: "lemon-tart",
-  name: "Lemon tart",
-  description: "",
-  image: null,
-  rating: null,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
   recipeServings: 4,
-  recipeYieldQuantity: 0,
-  yieldUnit: null,
-  recipeYield: "",
-  prepTime: null,
-  performTime: null,
-  sourceUrl: null,
   notes: [{ id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", title: "Tip", text: "Chill it." }],
-  tags: [],
   parts: [
     {
       id: "22222222-2222-4222-8222-222222222221",
       name: "",
       ingredients: [],
-      steps: [{ id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1", text: "Mix.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+      steps: [makeStep("Mix.")],
     },
   ],
-  restyledAt: null,
-  createdAt: "2026-03-04T02:30:00.000Z",
-  updatedAt: "2026-03-04T02:30:00.000Z",
-};
+});
 
 async function render(events: TimelineEvent[]): Promise<string> {
   const rootRoute = createRootRoute({ component: () => <TimelineList events={events} /> });

@@ -8,47 +8,25 @@ import { describe, expect, test } from "vitest";
 import { seedSample } from "../../../../src/db/dev/sample";
 import { recipeRepository } from "../../../../src/db/models/recipe/repo";
 import { printStep } from "../../../../src/domain/recipes/form";
-import { noFacets } from "../../../../src/domain/recipes/recipe";
 import { cooklangStepText, toCooklang } from "../../../../src/domain/recipes/recipe/cooklang";
 import type { Ingredient, Recipe } from "../../../../src/domain/recipes/recipe/recipe";
 import type { IngredientDefinition, Unit } from "../../../../src/domain/recipes/reference";
 import { migratedDb } from "../../../helpers/db";
+import { makeDefinition, makeIngredient, makeRecipe, makeStep, makeUnit } from "../../../helpers/recipe";
 import { action } from "../form/fixtures";
 
 const FIXTURES = join(import.meta.dirname, "..", "..", "..", "fixtures", "cooklang");
 
 function unit(name: string, over: Partial<Unit> = {}): Unit {
-  return {
-    id: "u",
-    name,
-    pluralName: null,
-    abbreviation: "",
-    useAbbreviation: false,
-    fraction: true,
-    portion: false,
-    standardQuantity: null,
-    standardUnitId: null,
-    ...over,
-  };
+  return makeUnit(name, { id: "u", ...over });
 }
 
 function definition(name: string, over: Partial<IngredientDefinition> = {}): IngredientDefinition {
-  return { id: "f", name, pluralName: null, aliases: [], aisle: null, recipeId: null, checkIn: null, lastGotAt: null, image: null, conversions: [], ...over };
+  return makeDefinition(name, { id: "f", ...over });
 }
 
 function ingredient(id: string, over: Partial<Ingredient> = {}): Ingredient {
-  return {
-    id,
-    quantity: null,
-    quantityMax: null,
-    unit: null,
-    definition: null,
-    note: "",
-    originalText: "",
-    fixed: false,
-    alternatives: [],
-    ...over,
-  };
+  return makeIngredient({ id, ...over });
 }
 
 describe("cooklangStepText", () => {
@@ -127,34 +105,13 @@ describe("cooklangStepText", () => {
 });
 
 describe("toCooklang", () => {
-  const base: Recipe = {
+  const base: Recipe = makeRecipe({
     id: "r1",
     slug: "test-recipe",
     name: "Test recipe",
-    description: "",
-    image: null,
-    rating: null,
-    lastMade: null,
-    favourite: false,
-    facets: noFacets(),
-    equipment: [],
-    keeping: [],
     recipeServings: 4,
-    recipeYieldQuantity: 0,
-    yieldUnit: null,
-    recipeYield: "",
-    prepTime: null,
-    performTime: null,
-    sourceUrl: null,
-    notes: [],
-    tags: [],
-    parts: [
-      { id: "p1", name: "", ingredients: [], steps: [{ id: "s1", text: "Mix it.", title: "", summary: "", ingredientIds: [], image: null, actions: null }] },
-    ],
-    restyledAt: null,
-    createdAt: "2026-01-01T00:00:00.000Z",
-    updatedAt: "2026-01-01T00:00:00.000Z",
-  };
+    parts: [{ id: "p1", name: "", ingredients: [], steps: [makeStep("Mix it.", { id: "s1" })] }],
+  });
 
   test("the metadata block carries servings, source and tags, only when present", () => {
     expect(toCooklang(base)).toBe(">> title: Test recipe\n>> servings: 4\n\nMix it.\n");
@@ -181,9 +138,9 @@ describe("toCooklang", () => {
           id: "p1",
           name: "Pastry",
           ingredients: [],
-          steps: [{ id: "s1", text: "Rub it together.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+          steps: [makeStep("Rub it together.", { id: "s1" })],
         },
-        { id: "p2", name: "", ingredients: [], steps: [{ id: "s2", text: "Serve.", title: "", summary: "", ingredientIds: [], image: null, actions: null }] },
+        { id: "p2", name: "", ingredients: [], steps: [makeStep("Serve.", { id: "s2" })] },
       ],
     };
     expect(toCooklang(doc)).toBe(">> title: Test recipe\n>> servings: 4\n\n== Pastry ==\n\nRub it together.\n\nServe.\n");
@@ -213,7 +170,7 @@ describe("toCooklang", () => {
           id: "p1",
           name: "",
           ingredients: [],
-          steps: [{ id: "s1", text: "Mix it.", title: "Make the dough", summary: "It will be sticky.", ingredientIds: [], image: null, actions: null }],
+          steps: [makeStep("Mix it.", { id: "s1", title: "Make the dough", summary: "It will be sticky." })],
         },
       ],
     };
@@ -276,7 +233,7 @@ describe("toCooklang", () => {
           id: "p1",
           name: "",
           ingredients: [salt, zest],
-          steps: [{ id: "s1", text: "Mix it.", title: "", summary: "", ingredientIds: ["i2"], image: null, actions: null }],
+          steps: [makeStep("Mix it.", { id: "s1", ingredientIds: ["i2"] })],
         },
       ],
     };

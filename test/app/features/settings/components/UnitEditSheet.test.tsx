@@ -3,18 +3,9 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { UnitEditSheetContent } from "../../../../../src/app/features/settings/components/UnitEditSheet";
 import type { Unit } from "../../../../../src/db/models/unit/repo";
+import { makeUnit } from "../../../../helpers/recipe";
 
-const gram: Unit = {
-  id: "u1",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram", { id: "u1" });
 
 describe("UnitEditSheetContent render", () => {
   const render = (unit: Unit, busy = false) => renderToString(<UnitEditSheetContent unit={unit} busy={busy} onSave={() => {}} onCancel={() => {}} />);

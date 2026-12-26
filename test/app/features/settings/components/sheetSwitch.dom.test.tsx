@@ -10,32 +10,12 @@ import { DefinitionEditSheet } from "../../../../../src/app/features/settings/co
 import { UnitEditSheet } from "../../../../../src/app/features/settings/components/UnitEditSheet";
 import { EditSheet } from "../../../../../src/components/ui/EditSheet";
 import { EditNoteSheet } from "../../../../../src/domain/notebook/components/EditNoteSheet";
-import type { Aisle, IngredientDefinitionRow, Unit } from "../../../../../src/domain/recipes/reference";
+import type { Aisle } from "../../../../../src/domain/recipes/reference";
 import { renderInRouter } from "../../../../helpers/dom";
+import { makeDefinitionRow, makeUnit } from "../../../../helpers/recipe";
 
-const unit = (id: string, name: string): Unit => ({
-  id,
-  name,
-  pluralName: null,
-  abbreviation: "",
-  useAbbreviation: false,
-  fraction: true,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-});
-const definition = (id: string, name: string): IngredientDefinitionRow => ({
-  id,
-  name,
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-});
+const unit = (id: string, name: string) => makeUnit(name, { id, abbreviation: "" });
+const definition = (id: string, name: string) => makeDefinitionRow(name, { id });
 
 /** Two buttons standing for the page's rows, and the sheet for whichever was pressed last. */
 function Page<T extends { id: string; name: string }>({ items, sheet }: { items: readonly T[]; sheet: (item: T) => ReactNode }) {

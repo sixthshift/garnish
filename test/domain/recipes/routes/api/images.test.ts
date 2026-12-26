@@ -8,16 +8,14 @@ import { recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
 import { getImageRoute as GetRoute, uploadImageRoute as PostRoute } from "../../../../../src/domain/recipes/routes/api/images";
 import { handleGetImage, handleUploadImage } from "../../../../../src/server/api/images";
 import { getDb } from "../../../../../src/server/core/db";
+import { JPG, PNG } from "../../../../helpers/images";
 import { handlersOf } from "../../../../helpers/routes";
 import { useTempDataDir } from "../../../../helpers/server";
-import { PNG_BYTES } from "../../../../helpers/zip";
 
 const tmp = useTempDataDir();
 
 const missing = "99999999-9999-4999-8999-999999999999";
 // A real 1x1 PNG, so the bytes are what a browser would send.
-const png = PNG_BYTES;
-const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9]);
 
 async function createRecipe(name = "Flatbread"): Promise<string> {
   const repo = recipeRepository(getDb());
@@ -34,15 +32,15 @@ const bytesOf = async (res: Response) => new Uint8Array(await res.arrayBuffer())
 
 test("upload then GET returns the same bytes with the image content type", async () => {
   const id = await createRecipe();
-  const posted = await upload(id, png);
+  const posted = await upload(id, PNG);
   expect(posted.status).toBe(200);
   expect(await posted.json()).toEqual({ image: `${id}.png` });
 
   const got = await handleGetImage("recipe", `${id}.png`);
   expect(got.status).toBe(200);
   expect(got.headers.get("content-type")).toBe("image/png");
-  expect(got.headers.get("content-length")).toBe(String(png.length));
-  expect(await bytesOf(got)).toEqual(png);
+  expect(got.headers.get("content-length")).toBe(String(PNG.length));
+  expect(await bytesOf(got)).toEqual(PNG);
 
   expect(existsSync(join(tmp.dir, "images", `${id}.png`))).toBe(true);
   expect(recipeRepository(getDb()).getById(id)?.image).toBe(`${id}.png`);
@@ -50,7 +48,7 @@ test("upload then GET returns the same bytes with the image content type", async
 
 test("an unchanged image answers its ETag with a bodiless 304, and a replaced one does not", async () => {
   const id = await createRecipe();
-  await upload(id, png);
+  await upload(id, PNG);
   const get = (etag?: string) =>
     handleGetImage("recipe", `${id}.png`, new Request(`http://localhost/api/images/${id}.png`, { headers: etag ? { "if-none-match": etag } : {} }));
 
@@ -65,7 +63,7 @@ test("an unchanged image answers its ETag with a bodiless 304, and a replaced on
   expect(await again.text()).toBe("");
 
   // A different image under the same name: different size, so a different tag and the new bytes.
-  await upload(id, Uint8Array.from([...png, 0]));
+  await upload(id, Uint8Array.from([...PNG, 0]));
   const replaced = await get(etag ?? "");
   expect(replaced.status).toBe(200);
   expect(replaced.headers.get("etag")).not.toBe(etag);
@@ -73,34 +71,34 @@ test("an unchanged image answers its ETag with a bodiless 304, and a replaced on
 
 test("uploading a different format replaces the file and updates recipe.image", async () => {
   const id = await createRecipe();
-  await upload(id, png);
-  const replaced = await upload(id, jpg, "image", "image/jpeg", "photo.jpg");
+  await upload(id, PNG);
+  const replaced = await upload(id, JPG, "image", "image/jpeg", "photo.jpg");
   expect(await replaced.json()).toEqual({ image: `${id}.jpg` });
 
   expect(readdirSync(join(tmp.dir, "images"))).toEqual([`${id}.jpg`]);
   expect((await handleGetImage("recipe", `${id}.png`)).status).toBe(404);
   const got = await handleGetImage("recipe", `${id}.jpg`);
   expect(got.headers.get("content-type")).toBe("image/jpeg");
-  expect(await bytesOf(got)).toEqual(jpg);
+  expect(await bytesOf(got)).toEqual(JPG);
   expect(recipeRepository(getDb()).getById(id)?.image).toBe(`${id}.jpg`);
 });
 
 test("the format comes from the bytes, not the declared type or file name", async () => {
   const id = await createRecipe();
-  const res = await upload(id, jpg, "image", "image/png", "photo.png");
+  const res = await upload(id, JPG, "image", "image/png", "photo.png");
   expect(await res.json()).toEqual({ image: `${id}.jpg` });
 });
 
 test("unknown recipe is 404 and nothing is written", async () => {
-  const res = await upload(missing, png);
+  const res = await upload(missing, PNG);
   expect(res.status).toBe(404);
   expect(existsSync(join(tmp.dir, "images"))).toBe(false);
-  expect((await upload("not-a-uuid", png)).status).toBe(404);
+  expect((await upload("not-a-uuid", PNG)).status).toBe(404);
 });
 
 test.each([
   ["no file field", (id: string) => upload(id, null)],
-  ["wrong field name", (id: string) => upload(id, png, "photo")],
+  ["wrong field name", (id: string) => upload(id, PNG, "photo")],
   ["empty file", (id: string) => upload(id, new Uint8Array())],
   ["not an image", (id: string) => upload(id, new TextEncoder().encode("<svg/>"), "image", "image/svg+xml", "x.svg")],
   [
@@ -153,10 +151,10 @@ test("routes wire POST and GET to the handlers with their path params", async ()
   expect(handlersOf(GetRoute).POST).toBeUndefined();
 
   const form = new FormData();
-  form.set("image", new Blob([png as unknown as ArrayBuffer], { type: "image/png" }), "photo.png");
+  form.set("image", new Blob([PNG as unknown as ArrayBuffer], { type: "image/png" }), "photo.png");
   const posted = await post({ request: new Request(`http://localhost/api/recipes/${id}/image`, { method: "POST", body: form }), params: { id } });
   expect(await posted.json()).toEqual({ image: `${id}.png` });
 
   const got = await get({ request: new Request(`http://localhost/api/images/${id}.png`), params: { file: `${id}.png` } });
-  expect(await bytesOf(got)).toEqual(png);
+  expect(await bytesOf(got)).toEqual(PNG);
 });

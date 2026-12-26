@@ -5,10 +5,11 @@
 // package.json exports, not a hardcoded path) plus garnish's own
 // src/styles/theme.css, which re-points those tokens and may add new ones.
 // A guessed token now fails the gate instead of painting nothing.
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, test } from "vitest";
 import { designSystemCss, garnishThemeCss } from "../helpers/designSystem";
+import { filesUnder } from "../helpers/source";
 
 const root = join(import.meta.dirname, "..", "..");
 
@@ -54,26 +55,8 @@ export function tokenClasses(source: string): Array<{ className: string; token: 
   return found;
 }
 
-/** Every `.tsx` file under `dir`, recursively. Not pure: reads the tree. */
-function walkTsxFiles(dir: string): string[] {
-  const found: string[] = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      found.push(...walkTsxFiles(path));
-    } else if (entry.name.endsWith(".tsx")) {
-      found.push(path);
-    }
-  }
-  return found;
-}
-
 test("no corner is past the theme's scale: rounded-2xl is not a class here, and paints a square", () => {
-  const files = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-      entry.isDirectory() ? files(join(dir, entry.name)) : /\.tsx?$/.test(entry.name) ? [join(dir, entry.name)] : []
-    );
-  const past = files(join(root, "src")).filter((file) => /\brounded(?:-[a-z]{1,2})?-[2-9]xl\b/.test(readFileSync(file, "utf8")));
+  const past = filesUnder("src").filter((file) => /\brounded(?:-[a-z]{1,2})?-[2-9]xl\b/.test(readFileSync(file, "utf8")));
   expect(past.map((file) => relative(root, file))).toEqual([]);
 });
 
@@ -117,7 +100,7 @@ describe("real tokens only", () => {
 
   test("every bg-bg-*, text-fg- and border-border- class under src/ is backed by a real token", () => {
     const offenders: string[] = [];
-    for (const file of walkTsxFiles(join(root, "src"))) {
+    for (const file of filesUnder("src", /\.tsx$/)) {
       const rel = relative(root, file);
       const source = readFileSync(file, "utf8");
       for (const { className, token } of tokenClasses(source)) {

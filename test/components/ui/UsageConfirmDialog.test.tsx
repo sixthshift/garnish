@@ -3,24 +3,10 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { UsageConfirmDialogContent, usageListLimit, usageNames, usageSummary } from "../../../src/components/ui/UsageConfirmDialog";
 import type { RecipeSummary } from "../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../src/domain/recipes/recipe";
+import { makeSummary } from "../../helpers/recipe";
 
 function summary(name: string): RecipeSummary {
-  return {
-    id: name,
-    slug: name.toLowerCase(),
-    name,
-    image: null,
-    rating: null,
-    prepTime: null,
-    performTime: null,
-    totalTime: null,
-    lastMade: null,
-    favourite: false,
-    facets: noFacets(),
-    tags: [],
-    ingredientPreview: [],
-  };
+  return makeSummary({ id: name, slug: name.toLowerCase(), name });
 }
 
 const effect = "they will keep the line as plain text.";

@@ -5,16 +5,7 @@ import { describe, expect, test, vi } from "vitest";
 import { createNotebookQueue, NOTEBOOK_GENERATION_KEY, NOTEBOOK_QUEUE_KEY } from "../../../../src/domain/notebook/components/notebookQueue";
 import type { NotebookChange } from "../../../../src/domain/notebook/notebook";
 import { createOutbox, OUTBOX_GENERATION_KEY } from "../../../../src/lib/outbox";
-
-function memoryStorage() {
-  const map = new Map<string, string>();
-  return {
-    map,
-    getItem: (key: string) => map.get(key) ?? null,
-    setItem: (key: string, value: string) => void map.set(key, value),
-    removeItem: (key: string) => void map.delete(key),
-  };
-}
+import { memoryStorage } from "../../../helpers/storage";
 
 const save = (id: string, text: string): NotebookChange => ({ kind: "save", id, text, at: "2026-12-09T10:00:00.000Z" });
 

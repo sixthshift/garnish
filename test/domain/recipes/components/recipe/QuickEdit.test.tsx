@@ -9,10 +9,9 @@ import { QuickEditIngredientBody } from "../../../../../src/domain/recipes/compo
 import { QuickEditStepBody } from "../../../../../src/domain/recipes/components/recipe/QuickEditStep";
 import { saveQuickEdit } from "../../../../../src/domain/recipes/components/recipe/saveQuickEdit";
 import { type DraftIngredient, withIngredientReplaced, withStepReplaced } from "../../../../../src/domain/recipes/draft";
-import type { Ingredient, Recipe } from "../../../../../src/domain/recipes/recipe";
-import { noFacets } from "../../../../../src/domain/recipes/recipe";
-import type { Unit } from "../../../../../src/domain/recipes/reference";
+import type { Recipe } from "../../../../../src/domain/recipes/recipe";
 import { getTicks, setIngredientTicked, setStepTicked } from "../../../../../src/lib/ticks";
+import { makeDefinition, makeIngredient, makeRecipe, makeStep, makeUnit } from "../../../../helpers/recipe";
 import { memoryStorage as fakeStorage } from "../../../../helpers/storage";
 
 // `updateRecipe` is the only server call a save makes; the test keeps what it
@@ -28,54 +27,12 @@ vi.mock("../../../../../src/api/rpc/recipes", () => ({
 vi.mock("../../../../../src/api/rpc/units", () => ({ listUnits: () => Promise.resolve([]) }));
 vi.mock("../../../../../src/api/rpc/ingredientDefinitions", () => ({ listDefinitions: () => Promise.resolve([]) }));
 
-const flour = {
-  id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const sugar = {
-  id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
-  name: "sugar",
-  pluralName: null,
-  aliases: [],
-  aisle: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinition("flour");
+const sugar = makeDefinition("sugar");
 
-const gram: Unit = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
-const ingredient = (id: string, definition: typeof flour, quantity: number): Ingredient => ({
-  id,
-  quantity,
-  quantityMax: null,
-  unit: gram,
-  definition,
-  note: "",
-  originalText: "",
-  fixed: false,
-  alternatives: [],
-});
+const ingredient = (id: string, definition: typeof flour, quantity: number) => makeIngredient({ id, quantity, unit: gram, definition });
 
 const PASTRY = "22222222-2222-4222-8222-222222222221";
 const FILLING = "22222222-2222-4222-8222-222222222222";
@@ -84,45 +41,23 @@ const FILLING_SUGAR = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2";
 const PASTRY_STEP = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb1";
 const FILLING_STEP = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2";
 
-const stored: Recipe = {
-  id: "11111111-1111-4111-8111-111111111111",
-  slug: "lemon-tart",
-  name: "Lemon tart",
-  description: "",
-  image: null,
-  rating: null,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
+const stored = makeRecipe({
   recipeServings: 4,
-  recipeYieldQuantity: 0,
-  yieldUnit: null,
-  recipeYield: "",
-  prepTime: null,
-  performTime: null,
-  sourceUrl: null,
-  notes: [],
-  tags: [],
   parts: [
     {
       id: PASTRY,
       name: "Pastry",
       ingredients: [ingredient(PASTRY_FLOUR, flour, 200)],
-      steps: [{ id: PASTRY_STEP, text: "Rub the butter in", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+      steps: [makeStep("Rub the butter in", { id: PASTRY_STEP })],
     },
     {
       id: FILLING,
       name: "Filling",
       ingredients: [ingredient(FILLING_SUGAR, sugar, 100)],
-      steps: [{ id: FILLING_STEP, text: "Whisk **well**", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+      steps: [makeStep("Whisk **well**", { id: FILLING_STEP })],
     },
   ],
-  restyledAt: null,
-  createdAt: "2026-03-04T02:30:00.000Z",
-  updatedAt: "2026-03-04T02:30:00.000Z",
-};
+});
 
 /** Every id in a document, in order: what a quick edit must leave alone. */
 function idsOf(doc: {

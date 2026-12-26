@@ -10,7 +10,8 @@ import { createRecipe, getRecipe } from "../../../../../src/api/rpc/recipes";
 import { RecipeForm, type RecipeFormProps } from "../../../../../src/domain/recipes/components/editor/RecipeForm";
 import { parseAmount, parseMinutes, saveNotice } from "../../../../../src/domain/recipes/components/editor/recipeFormText";
 import { draftFromRecipe, emptyDraft, isDirty, putDraft, tagsFromNames, validateDraft } from "../../../../../src/domain/recipes/draft";
-import { noFacets, type Recipe, recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
+import { recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
+import { makeIngredient, makeRecipe, makeStep, makeUnit } from "../../../../helpers/recipe";
 import { renderRoute } from "../../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../../helpers/server";
 import { memoryStorage } from "../../../../helpers/storage";
@@ -32,69 +33,36 @@ vi.mock("../../../../../src/api/rpc/timeline", local);
 useTempDataDir();
 
 const weeknight = { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "Weeknight", slug: "weeknight" };
-const gram = {
-  id: "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
-  name: "gram",
-  pluralName: "grams",
-  abbreviation: "g",
-  useAbbreviation: true,
-  fraction: false,
-  portion: false,
-  standardQuantity: null,
-  standardUnitId: null,
-};
+const gram = makeUnit("gram");
 
-const stored: Recipe = {
+const stored = makeRecipe({
   id: "11111111-1111-4111-8111-111111111111",
-  slug: "lemon-tart",
-  name: "Lemon tart",
   description: "Sharp.",
   image: "11111111-1111-4111-8111-111111111111.jpg",
   rating: 4,
-  lastMade: null,
-  favourite: false,
-  facets: noFacets(),
-  equipment: [],
-  keeping: [],
   recipeServings: 4,
   recipeYieldQuantity: 1,
   yieldUnit: gram,
   recipeYield: "tart",
   prepTime: 20,
   performTime: 40,
-  sourceUrl: null,
   notes: [{ id: "22222222-2222-4222-8222-222222222222", title: "Storage", text: "Two days." }],
   tags: [weeknight],
   parts: [
     {
       id: "33333333-3333-4333-8333-333333333333",
       name: "Pastry",
-      ingredients: [
-        {
-          id: "44444444-4444-4444-8444-444444444444",
-          quantity: 200,
-          quantityMax: null,
-          unit: gram,
-          definition: null,
-          note: "flour",
-          originalText: "",
-          fixed: false,
-          alternatives: [],
-        },
-      ],
-      steps: [{ id: "55555555-5555-4555-8555-555555555555", text: "Rub in.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+      ingredients: [makeIngredient({ quantity: 200, unit: gram, note: "flour" })],
+      steps: [makeStep("Rub in.")],
     },
     {
       id: "77777777-7777-4777-8777-777777777777",
       name: "",
       ingredients: [],
-      steps: [{ id: "66666666-6666-4666-8666-666666666666", text: "Bake.", title: "", summary: "", ingredientIds: [], image: null, actions: null }],
+      steps: [makeStep("Bake.")],
     },
   ],
-  restyledAt: null,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  updatedAt: "2026-01-02T00:00:00.000Z",
-};
+});
 
 describe("emptyDraft", () => {
   test("is blank apart from one unnamed empty component, and fails validation only on the name", () => {

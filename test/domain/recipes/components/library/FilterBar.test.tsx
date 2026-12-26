@@ -7,33 +7,12 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { FilterBar } from "../../../../../src/domain/recipes/components/library/FilterBar";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
+import { makeDefinitionRow } from "../../../../helpers/recipe";
 
 const weeknight = { id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd", name: "Weeknight", slug: "weeknight", recipes: 6 };
 const pasta = { id: "d2d2d2d2-d2d2-4d2d-8d2d-d2d2d2d2d2d2", name: "Pasta", slug: "pasta", recipes: 2 };
-const flour = {
-  id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  name: "flour",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
-const butter = {
-  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-  name: "butter",
-  pluralName: null,
-  aliases: [],
-  aisleId: null,
-  recipeId: null,
-  checkIn: null,
-  lastGotAt: null,
-  image: null,
-  conversions: [],
-};
+const flour = makeDefinitionRow("flour");
+const butter = makeDefinitionRow("butter");
 
 function noop() {}
 

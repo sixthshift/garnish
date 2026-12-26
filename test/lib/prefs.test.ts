@@ -3,21 +3,7 @@
 // are pressed in test/routes/library/components/ViewModeToggle.dom.test.tsx.
 import { afterEach, describe, expect, test } from "vitest";
 import { defaultViewMode, prefs, readPref, VIEW_MODE_GRID_QUERY, writePref } from "../../src/lib/prefs";
-import type { StorageLike } from "../../src/lib/storage";
-import { memoryStorage } from "../helpers/storage";
-
-/** A plain in-memory Storage-like, for round-trip tests. */
-/** A storage whose every method throws, for the "storage is unavailable" cases. */
-function throwingStorage(): StorageLike {
-  return {
-    getItem: () => {
-      throw new DOMException("blocked", "SecurityError");
-    },
-    setItem: () => {
-      throw new DOMException("blocked", "SecurityError");
-    },
-  };
-}
+import { memoryStorage, throwingStorage } from "../helpers/storage";
 
 describe("the table", () => {
   test("names every preference with its key, its fallback and what it accepts", () => {

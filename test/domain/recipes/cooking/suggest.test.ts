@@ -3,8 +3,8 @@ import { expect, test } from "vitest";
 import { timerAgainNote } from "../../../../src/domain/recipes/components/cooking/CookingContext";
 import { type CookSession, eveningForPrompt, parseSuggestions, SuggestError, suggestPrompt } from "../../../../src/domain/recipes/cooking";
 import type { Recipe } from "../../../../src/domain/recipes/recipe";
+import { makeDefinition, uid } from "../../../helpers/recipe";
 
-const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const CELERY = uid(1);
 const SEAR = uid(10);
 const SLOW = uid(11);
@@ -21,18 +21,7 @@ const recipe = {
           id: CELERY,
           quantity: 1,
           unit: null,
-          definition: {
-            id: uid(60),
-            name: "celery",
-            pluralName: null,
-            aliases: [],
-            aisle: null,
-            recipeId: null,
-            checkIn: null,
-            lastGotAt: null,
-            image: null,
-            conversions: [],
-          },
+          definition: makeDefinition("celery", { id: uid(60) }),
           note: "",
           originalText: "",
           fixed: false,
