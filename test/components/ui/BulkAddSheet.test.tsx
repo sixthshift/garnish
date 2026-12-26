@@ -7,7 +7,6 @@ import { isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { BulkAddFields } from "../../../src/components/ui/bulk/BulkAddFields";
-import { BulkAddSheet } from "../../../src/components/ui/bulk/BulkAddSheet";
 import { BulkInlinePanel } from "../../../src/components/ui/bulk/BulkInlinePanel";
 import { BulkReviewList } from "../../../src/components/ui/bulk/BulkReviewList";
 import { paragraphs, splitOnBlankLines, stripLeadingNumbers, trimLines } from "../../../src/domain/recipes/ingredient";
@@ -95,17 +94,6 @@ describe("BulkAddFields", () => {
   });
 });
 
-describe("BulkAddSheet", () => {
-  // The design system's Sheet mounts its content by calling `show()` from a
-  // `useEffect`, so `open` alone renders nothing under `renderToString` (no
-  // effects run); this matches how the ingredient row's phone sheet is
-  // tested — only ever asserted closed, with its fields covered directly.
-  test("closed, or open before its mount effect has run, renders nothing", () => {
-    expect(renderToString(<BulkAddSheet open={false} onOpenChange={() => {}} itemName="ingredient" onAdd={() => {}} />)).toBe("");
-    expect(renderToString(<BulkAddSheet open onOpenChange={() => {}} itemName="ingredient" onAdd={() => {}} />)).toBe("");
-  });
-});
-
 describe("BulkReviewList", () => {
   const review = {
     rows: (lines: string[]) => lines,
@@ -145,14 +133,6 @@ describe("BulkReviewList", () => {
     });
     elementWithChildren(tree, "row 1").props.onClick();
     expect(next).toEqual(["Salt", "Pepper!"]);
-  });
-});
-
-describe("BulkAddSheet with a review stage", () => {
-  test("closed, or open before its mount effect has run, renders nothing", () => {
-    const review = { rows: (lines: string[]) => lines, keyOf: (row: string) => row, renderRow: (row: string) => <span>{row}</span>, confirm: () => {} };
-    expect(renderToString(<BulkAddSheet<string> open={false} onOpenChange={() => {}} itemName="ingredient" review={review} />)).toBe("");
-    expect(renderToString(<BulkAddSheet<string> open onOpenChange={() => {}} itemName="ingredient" review={review} />)).toBe("");
   });
 });
 

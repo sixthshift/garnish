@@ -334,7 +334,7 @@ describe("/plan", () => {
     expect(html.match(/data-testid="plan-entry"/g)).toHaveLength(3);
   });
 
-  test("adding a recipe copies its name, so the entry survives the recipe", async () => {
+  test("adding a recipe copies its name onto the entry", async () => {
     const recipe = await callServerFn(createRecipe, { name: "Lemon tart", parts: [{ name: "", ingredients: [], steps: [] }] });
     // What the page's onAddRecipe sends.
     await callServerFn(addPlanEntry, { date: MONDAY, recipeId: recipe.id, text: recipe.name });

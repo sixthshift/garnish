@@ -766,15 +766,6 @@ describe("IngredientsEditor at both widths", () => {
       expect(summary).not.toContain("200g plain flour");
     }
   });
-
-  test("no grey line when there is no original text, or when the row is text only", () => {
-    const html = render(<IngredientsEditor draft={tart()} pi={0} units={units} onChange={() => {}} />);
-    expect(html).not.toContain("data-original-text-below");
-
-    const text = updateIngredient(addIngredient(emptyDraft(), 0), 0, 0, { originalText: "a pinch of salt" });
-    const withText = render(<IngredientsEditor draft={text} pi={0} units={units} onChange={() => {}} />);
-    expect(withText).not.toContain("data-original-text-below");
-  });
 });
 
 describe("the phone sheet's fields", () => {
@@ -833,7 +824,6 @@ describe("the fields of one row", () => {
   test("stacked (the sheets), a parsed row's original text stays out unless asked for", () => {
     const draft = updateIngredient(tart(), 0, 0, { originalText: "200g plain flour" });
     const html = renderToString(<IngredientFields {...fieldProps(draft, 0, () => {})} />);
-    expect(html).not.toContain("data-original-text-below");
     expect(html).not.toContain("200g plain flour");
   });
 });

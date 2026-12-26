@@ -626,7 +626,8 @@ describe("runRestyle", () => {
     expect(ai.calls[1]!.prompt).toContain("Bake for 15 minutes until golden.");
     expect(ai.calls[1]!.prompt).toContain("- Bake until golden, 15 minutes.");
     // Nothing written: the recipe still has the steps it was saved with.
-    const again = await saved();
+    const again = (await callServerFn(getRecipe, { slug: recipe.slug }))!;
+    expect(again.restyledAt).toBeNull();
     expect(again.parts[0]!.steps.map((step) => step.text)).toEqual(doc().parts[0]!.steps!.map((step) => step.text));
   });
 

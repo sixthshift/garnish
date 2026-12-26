@@ -150,7 +150,7 @@ describe("IngredientEditSheetContent render", () => {
   test("busy disables the form and Save reads Saving…", () => {
     const html = render(butter, [dairy, bakery], true);
     expect(html).toContain("Saving…");
-    expect(html.match(/disabled/g)?.length).toBeGreaterThan(0);
+    expect(html).toContain('disabled=""');
   });
 });
 

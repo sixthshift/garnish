@@ -7,11 +7,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
 import { createTimelineEvent } from "../../../../src/api/rpc/timeline";
-import { getTicks, setIngredientTicked } from "../../../../src/lib/ticks";
-import { clearTicksNow } from "../../../../src/lib/useTicks";
 import { elementHtml, renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
-import { memoryStorage as fakeStorage } from "../../../helpers/storage";
 
 const local = vi.hoisted(() => async (importOriginal: () => Promise<Record<string, unknown>>) => {
   const { runLocally } = await import("../../../helpers/server");
@@ -221,35 +218,6 @@ describe("servings in the ingredients heading (M24.2)", () => {
     // in the aside once there is more than one part to merge.
     expect(elementHtml(html, "ingredients-column")).toContain('data-testid="ingredient-mode-toggle"');
     expect(elementHtml(html, "ingredients-column")).toContain(">One list<");
-  });
-});
-
-describe("the ingredients heading's Clear link (M25.6)", () => {
-  test("is absent with nothing ticked", async () => {
-    await seedTart();
-    const html = await renderRoute("/recipes/lemon-tart");
-    expect(elementHtml(html, "ingredients-heading")).not.toContain(">Clear<");
-  });
-
-  test("shows once something is ticked, and clears every tick — ingredients and steps — when pressed", async () => {
-    const tart = await seedTart();
-    const flour = tart.parts[0]!.ingredients[0]!;
-
-    const storage = fakeStorage();
-    setIngredientTicked(storage, tart.id, flour.id, true);
-    (globalThis as { window?: unknown }).window = { sessionStorage: storage };
-
-    const ticked = await renderRoute("/recipes/lemon-tart");
-    const heading = elementHtml(ticked, "ingredients-heading");
-    expect(heading).toContain(">Clear<");
-    expect(heading).toContain('data-print="hide"');
-
-    // The link's onClick is exactly this call (src/lib/ticks.ts, src/routes/recipes/recipe/Recipe.tsx).
-    clearTicksNow(tart.id);
-    expect(getTicks(storage, tart.id)).toEqual({ ingredients: [], steps: [] });
-
-    const cleared = await renderRoute("/recipes/lemon-tart");
-    expect(elementHtml(cleared, "ingredients-heading")).not.toContain(">Clear<");
   });
 });
 

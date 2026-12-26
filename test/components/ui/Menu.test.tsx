@@ -83,7 +83,6 @@ describe("Menu", () => {
         {items}
       </Menu>
     );
-    expect(html).toMatch(/text-fg-danger[^>]*>Delete|Delete/);
     expect(html).toContain("text-fg-danger");
   });
 

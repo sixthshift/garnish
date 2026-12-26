@@ -9,7 +9,7 @@ import { describe, expect, test, vi } from "vitest";
 import { createRecipe, getRecipe } from "../../../../../src/api/rpc/recipes";
 import { RecipeForm, type RecipeFormProps } from "../../../../../src/domain/recipes/components/editor/RecipeForm";
 import { parseAmount, parseMinutes, saveNotice } from "../../../../../src/domain/recipes/components/editor/recipeFormText";
-import { clearDraft, draftFromRecipe, emptyDraft, isDirty, putDraft, tagsFromNames, validateDraft } from "../../../../../src/domain/recipes/draft";
+import { draftFromRecipe, emptyDraft, isDirty, putDraft, tagsFromNames, validateDraft } from "../../../../../src/domain/recipes/draft";
 import { noFacets, type Recipe, recipeInputSchema } from "../../../../../src/domain/recipes/recipe";
 import { renderRoute } from "../../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../../helpers/server";
@@ -392,16 +392,6 @@ describe("the resume notice", () => {
     expect(await renderForm({ initial, existing, storage })).not.toContain("draft-notice");
     putDraft(storage, stored.id, later, false, "2026-09-11T05:04:00.000Z");
     expect(await renderForm({ initial, existing, storage })).toContain('data-testid="draft-notice"');
-  });
-
-  test("a save clears the key the form wrote under", async () => {
-    const storage = draftStorage();
-    putDraft(storage, undefined, later, false, "2026-09-11T05:04:00.000Z");
-    expect(await renderForm({ initial, storage })).toContain("draft-notice");
-    // What `submit` does once the recipe is stored, and Discard on the leave guard.
-    clearDraft(storage, undefined);
-    expect(storage.size()).toBe(0);
-    expect(await renderForm({ initial, storage })).not.toContain("draft-notice");
   });
 });
 

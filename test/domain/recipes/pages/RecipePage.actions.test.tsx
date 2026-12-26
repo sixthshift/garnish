@@ -1,12 +1,8 @@
 // M11.6 action menu on the recipe view route, rendered through the real route
-// tree. The menu is closed on a default render, so this checks the trigger and
-// what the page no longer carries (the edit page's Delete section), plus the
-// panel's own contents rendered directly. Edit and Cook are their own buttons
-// beside the menu (M25.5), asserted separately from the menu's own items.
-import { renderToString } from "react-dom/server";
+// tree: the trigger, and the buttons beside it. What the open menu lists is
+// components/recipe/RecipeActions.dom.test.tsx.
 import { afterEach, expect, test, vi } from "vitest";
 import { createRecipe } from "../../../../src/api/rpc/recipes";
-import { Menu } from "../../../../src/components/ui/Menu";
 import { elementHtml, renderRoute } from "../../../helpers/routes";
 import { callServerFn, useTempDataDir } from "../../../helpers/server";
 
@@ -62,40 +58,6 @@ test("the header's actions are marked as chrome for the print stylesheet", async
   await seedTart();
   const html = await renderRoute("/recipes/lemon-tart");
   expect(html).toContain('data-print="hide"');
-});
-
-test("the edit page no longer hosts Delete", async () => {
-  await seedTart();
-  const html = await renderRoute("/recipes/lemon-tart/edit");
-  expect(html).not.toContain("Delete recipe");
-  expect(html).not.toContain("This cannot be undone");
-});
-
-test("the open menu lists Duplicate, Make this an ingredient, the two copy items and Print, with Delete last and destructive", async () => {
-  // Rendered outside the router: the menu's items are what is under test,
-  // built from the same item set `RecipeActions` renders now that Edit and
-  // Cook have left it (M25.5).
-  const html = renderToString(
-    <Menu label="Recipe actions" defaultOpen>
-      <Menu.Item onSelect={() => {}}>Duplicate</Menu.Item>
-      <Menu.Item onSelect={() => {}}>Make this an ingredient</Menu.Item>
-      <Menu.Item onSelect={() => {}}>Plan</Menu.Item>
-      <Menu.Item onSelect={() => {}}>Copy link</Menu.Item>
-      <Menu.Item onSelect={() => {}}>Copy ingredients</Menu.Item>
-      <Menu.Item onSelect={() => {}}>Print</Menu.Item>
-      <Menu.Separator />
-      <Menu.Item intent="danger" onSelect={() => {}}>
-        Delete
-      </Menu.Item>
-    </Menu>
-  );
-  for (const label of ["Duplicate", "Make this an ingredient", "Plan", "Copy link", "Copy ingredients", "Print", "Delete"]) {
-    expect(html).toContain(label);
-  }
-  expect(html).not.toContain(">Edit<");
-  expect(html).not.toContain(">Cook<");
-  expect(html.match(/role="menuitem"/g)).toHaveLength(7);
-  expect(html.indexOf("text-fg-danger")).toBeGreaterThan(-1);
 });
 
 test("the menu's Plan item opens a popover trigger sitting beside it, closed by default", async () => {

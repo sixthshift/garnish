@@ -20,7 +20,7 @@ describe("TimerAlerts", () => {
     expect(html).toContain("Timer alerts");
     expect(html).toContain('data-testid="timer-alerts-switch"');
     expect(html).toContain('aria-checked="false"');
-    expect(html).toMatch(/disabled/);
+    expect(html).toContain('disabled=""');
     expect(html).toContain("home screen");
     expect(html).not.toContain('role="alert"');
   });

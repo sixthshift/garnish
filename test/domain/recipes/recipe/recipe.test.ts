@@ -331,7 +331,7 @@ describe("storedWords and printedWords", () => {
 });
 
 describe("favourite", () => {
-  test("defaults to false on the input and is required on the read shape", () => {
+  test("defaults to false on the input, and takes only a yes or no", () => {
     expect(recipeInputSchema.parse({ name: "Toast", parts: [{}] }).favourite).toBe(false);
     expect(recipeSchema.parse({ ...fullRead, favourite: true }).favourite).toBe(true);
     expect(recipeSchema.safeParse({ ...fullRead, favourite: "yes" }).success).toBe(false);

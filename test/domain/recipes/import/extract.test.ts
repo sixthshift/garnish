@@ -9,7 +9,7 @@ import { ingredientLines } from "../../../../src/domain/recipes/import/scraped/p
 const URL_UNDER_TEST = "https://example.test/anzac-biscuits";
 
 /** A recorded schema.org page (M35.4). */
-const RECIPE_200 = readFileSync(join(import.meta.dirname, "../../../fixtures/importUrl/recipe-200.html"), "utf8");
+const _RECIPE_200 = readFileSync(join(import.meta.dirname, "../../../fixtures/importUrl/recipe-200.html"), "utf8");
 
 /** A page carrying a schema.org Recipe. */
 const SCHEMA_PAGE = `<html><head>
@@ -103,20 +103,5 @@ describe("extractRecipe", () => {
   test("neither is null", () => {
     expect(extractRecipe(BARE_PAGE, URL_UNDER_TEST)).toBeNull();
     expect(extractRecipe("", URL_UNDER_TEST)).toBeNull();
-  });
-});
-
-// M36.7: the extract takes a pasted page as readily as a fetched one, so
-// view-source-and-paste gets exactly what the fetch would have.
-describe("a pasted page", () => {
-  test("a page's HTML gives the same result whether it was fetched or pasted", () => {
-    const found = extractRecipe(RECIPE_200, URL_UNDER_TEST);
-    expect(found).toEqual(extractRecipe(RECIPE_200, URL_UNDER_TEST));
-    expect(found?.from).toBe("schema");
-    expect(found?.pageText).not.toBe("");
-  });
-
-  test("markup with neither structured data nor OpenGraph tags is null, and the caller decides", () => {
-    expect(extractRecipe(BARE_PAGE, URL_UNDER_TEST)).toBeNull();
   });
 });

@@ -221,7 +221,7 @@ describe("AddToShoppingSheetContent render", () => {
     const html = render(recipeWith([part("", [ingredient()])]));
     expect(html).toContain("Nothing to add");
     expect(html).not.toContain('data-testid="shopping-sheet-row"');
-    expect(html).toMatch(/disabled/);
+    expect(html).toContain('disabled=""');
   });
 
   test("while adding, the buttons are disabled", () => {

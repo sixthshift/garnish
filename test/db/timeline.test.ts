@@ -115,9 +115,13 @@ test("two events on one day come back newest-created first", () => {
   const first = repo.create(recipeId, { occurredOn: "2026-09-01", message: "lunch", image: null, servings: null });
   const second = repo.create(recipeId, { occurredOn: "2026-09-01", message: "dinner", image: null, servings: null });
 
-  const order = repo.list(recipeId).map((e) => e.id);
-  expect(order).toHaveLength(2);
-  expect(new Set(order)).toEqual(new Set([first.id, second.id]));
+  // Both were made in the same moment, so the times are set apart by hand, and not in the order the rows went in.
+  const createdAt = (id: string, at: string) => db.run("UPDATE timeline_event SET created_at = ? WHERE id = ?", [at, id]);
+  createdAt(first.id, "2026-09-01T20:00:00.000Z");
+  createdAt(second.id, "2026-09-01T12:00:00.000Z");
+  expect(repo.list(recipeId).map((e) => e.message)).toEqual(["lunch", "dinner"]);
+  createdAt(second.id, "2026-09-01T21:00:00.000Z");
+  expect(repo.list(recipeId).map((e) => e.message)).toEqual(["dinner", "lunch"]);
   expect(lastMade()).toBe("2026-09-01T00:00:00.000Z");
 });
 

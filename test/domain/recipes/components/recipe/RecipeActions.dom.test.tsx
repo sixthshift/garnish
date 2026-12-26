@@ -1,9 +1,9 @@
-// The recipe menu's downloads: the recipe as its JSON document or a Cooklang
-// file, saved from the export routes the server already has.
-import { screen } from "@testing-library/react";
+// The recipe page's action menu, opened: what it lists and in what order, and
+// its downloads, saved from the export routes the server already has.
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, expect, test, vi } from "vitest";
-import { RecipeActions } from "../../../../../src/domain/recipes/components/recipe/RecipeActions";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { RecipeActions, type RecipeActionsProps } from "../../../../../src/domain/recipes/components/recipe/RecipeActions";
 import type { Recipe } from "../../../../../src/domain/recipes/recipe";
 import { noFacets } from "../../../../../src/domain/recipes/recipe";
 import { renderInRouter } from "../../../../helpers/dom";
@@ -37,6 +37,37 @@ const recipe: Recipe = {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+/** Every item in the open menu, in order. */
+async function items(props: Partial<RecipeActionsProps> = {}): Promise<string[]> {
+  await renderInRouter(<RecipeActions recipe={recipe} {...props} />);
+  expect(screen.queryByRole("menuitem")).toBeNull();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Recipe actions" }));
+  return screen.getAllByRole("menuitem").map((item) => item.textContent ?? "");
+}
+
+const BEFORE = ["Duplicate", "Make this an ingredient", "Plan"];
+const AFTER = ["Copy link", "Copy ingredients", "Copy as Cooklang", "Download JSON", "Download Cooklang", "Print", "Delete"];
+
+describe("the open menu", () => {
+  test("lists everything done to a recipe, with Delete last; Edit and Start cooking are buttons on the page, not here", async () => {
+    expect(await items()).toEqual([...BEFORE, ...AFTER]);
+  });
+
+  test("offers Restyle steps with a model", async () => {
+    expect(await items({ aiAvailable: true })).toEqual([...BEFORE, "Restyle steps", ...AFTER]);
+  });
+
+  test("offers the original steps back on a restyled recipe when there is no model", async () => {
+    expect(await items({ recipe: { ...recipe, restyledAt: "2026-04-01T00:00:00.000Z" } })).toEqual([...BEFORE, "Restore original steps", ...AFTER]);
+  });
+
+  test("Delete asks first", async () => {
+    await items();
+    await userEvent.setup().click(screen.getByRole("menuitem", { name: "Delete" }));
+    expect(within(await screen.findByRole("dialog", { name: "Delete recipe" })).getByText(/cannot be undone/)).toBeInTheDocument();
+  });
 });
 
 test.each([
