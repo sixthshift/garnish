@@ -106,6 +106,31 @@ test("cooking on a phone: the method first, Note and Finish under the thumb, and
   await page.keyboard.type("05032026");
   await expect(madeThis.getByRole("spinbutton", { name: "Month" })).toHaveAttribute("aria-valuenow", "3");
 
+  // The date and the servings share a row where there is room and take one each where there is not; neither covers the other.
+  const phone = page.viewportSize() ?? { width: 412, height: 839 };
+  for (const width of [320, 390, phone.width, 1440]) {
+    await page.setViewportSize({ width, height: phone.height });
+    const clear = madeThis.getByRole("button", { name: "Clear date" });
+    const boxes = [madeThis.getByRole("spinbutton", { name: "Year" }), clear, madeThis.getByRole("button", { name: "Decrease Servings" })];
+    const [yearBox, clearBox, lessBox] = await Promise.all(boxes.map((part) => part.boundingBox()));
+    if (!yearBox || !clearBox || !lessBox) throw new Error(`a part of the row is not drawn at ${width}px`);
+    expect(yearBox.x + yearBox.width, `the year clears its button at ${width}px`).toBeLessThanOrEqual(clearBox.x);
+    const beside = clearBox.x + clearBox.width <= lessBox.x;
+    const above = clearBox.y + clearBox.height <= lessBox.y;
+    expect(beside || above, `the date clears the servings at ${width}px`).toBe(true);
+    // Side by side, they are one line: the date's box, the count's and its buttons all as tall and as high as each other.
+    if (beside) {
+      const line = [
+        madeThis.locator(".picker-field"),
+        madeThis.getByRole("textbox", { name: "Servings" }),
+        madeThis.getByRole("button", { name: "Decrease Servings" }),
+      ];
+      const [date, ...rest] = await Promise.all(line.map((part) => part.boundingBox()));
+      for (const box of rest) expect([box?.y, box?.height], `one line at ${width}px`).toEqual([date?.y, date?.height]);
+    }
+  }
+  await page.setViewportSize(phone);
+
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("cook-bar").getByRole("link", { name: "Start cooking" })).toBeVisible();
   await expectFits(page);

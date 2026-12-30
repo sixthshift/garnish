@@ -152,10 +152,12 @@ export function ReviewPage() {
         Made this
       </SectionTitle>
       <Rating value={rating ?? 0} onChange={(value) => setRatingValue(value === 0 ? null : value)} disabled={busy} />
-      <div className="grid grid-cols-2 gap-3">
-        <FormField label="Date" required feedback={error ? { message: error, intent: "danger" } : undefined}>
+      {/* The picker's own least width leaves no room for the servings, so the row sets one, and wraps where even that will not fit. */}
+      <div className="flex flex-wrap gap-3">
+        <FormField className="min-w-44 flex-1" label="Date" required feedback={error ? { message: error, intent: "danger" } : undefined}>
           {/* The design system's picker, in the provider's en-AU: typed day first, its calendar from Monday. */}
           <DatePicker
+            className="min-w-0"
             value={isValidDate(occurredOn) ? (occurredOn as ISODate) : undefined}
             isDisabled={busy}
             onValueChange={(date) => setOccurredOn(date ?? "")}

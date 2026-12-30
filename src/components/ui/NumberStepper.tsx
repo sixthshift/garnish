@@ -16,12 +16,12 @@ export type NumberStepperProps = {
   label?: string;
   id?: string;
   disabled?: boolean;
-  /** `sm`, the default, for a form; `xl` gives each part a 48px target. */
-  size?: "sm" | "xl";
+  /** `md`, the default, is as tall as the fields beside it in a form; `xl` gives each part a 48px target. */
+  size?: "md" | "xl";
   className?: string;
 };
 
-export function NumberStepper({ value, onChange, min, max, step = 1, label, id, disabled, size = "sm", className }: NumberStepperProps) {
+export function NumberStepper({ value, onChange, min, max, step = 1, label, id, disabled, size = "md", className }: NumberStepperProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   // The text while the user is mid-edit; null means "show the committed value".
@@ -38,7 +38,7 @@ export function NumberStepper({ value, onChange, min, max, step = 1, label, id, 
   };
 
   return (
-    <div className={cn("flex flex-col gap-1", className)}>
+    <div className={cn("flex flex-col gap-1.5", className)}>
       {label !== undefined && <Label htmlFor={inputId}>{label}</Label>}
       <fieldset className="flex items-center gap-2" aria-label={label}>
         <Button
