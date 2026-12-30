@@ -1219,7 +1219,8 @@ export const STARTER_DEFINITIONS: readonly StarterDefinition[] = [
   baking("mixed seeds", undefined, ["seed mix", "mixed seed"]),
   baking("semolina", undefined, ["fine semolina", "coarse semolina", "semolina flour"]),
   baking("cornflour", undefined, ["cornstarch", "corn starch", "maize cornflour", "wheaten cornflour", "corn flour"]),
-  baking("tapioca flour", undefined, ["tapioca starch", "arrowroot", "arrowroot powder", "potato starch", "potato flour"]),
+  baking("tapioca flour", undefined, ["tapioca starch", "arrowroot", "arrowroot powder"]),
+  baking("potato starch", undefined, ["potato flour"]),
   baking("baking powder", undefined, ["gluten-free baking powder", "gluten free baking powder", "double-acting baking powder"]),
   baking("bicarbonate of soda", undefined, [
     "bicarb soda",
