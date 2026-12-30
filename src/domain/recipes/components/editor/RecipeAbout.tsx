@@ -12,6 +12,7 @@ import type { FieldErrors, RecipeDraft } from "../../draft";
 import { formatDuration, totalMinutes } from "../../ingredient";
 import type { Tag, Unit } from "../../reference";
 import { FacetField } from "../facets/FacetDetails";
+import { imageFromUrl } from "./importedImage";
 import { NotesEditor } from "./NotesEditor";
 import { feedback, parseAmount, parseMinutes } from "./recipeFormText";
 import { TagField } from "./TagField";
@@ -50,6 +51,7 @@ export function PhotoField({ saving, previewUrl, onPatch, onFile, className }: R
       disabled={saving}
       className={className}
       onSelect={(chosen) => onFile(chosen)}
+      fromUrl={imageFromUrl}
       onRemove={() => {
         onFile(null);
         onPatch({ image: null });

@@ -3,11 +3,12 @@ import { dataUrlFile, fetchedImageFile, uploadRecipeImage } from "../../../../li
 import { fetchImage } from "../../../../server/import/imageFetch";
 
 /**
- * An imported recipe's picture as a file to upload. A `data:` URL is already
- * the bytes — an image out of an uploaded Mealie backup — so it is rebuilt here
+ * The picture at an address, an import's or one given in the editor, as a file
+ * to upload. A `data:` URL is already the bytes (an image out of an uploaded
+ * Mealie backup, or one copied from a page), so it is rebuilt here
  * rather than fetched through the server, which only reads http(s).
  */
-async function imageFromUrl(url: string): Promise<File> {
+export async function imageFromUrl(url: string): Promise<File> {
   return url.trim().startsWith("data:") ? dataUrlFile(url) : fetchedImageFile(await fetchImage({ data: { url } }));
 }
 

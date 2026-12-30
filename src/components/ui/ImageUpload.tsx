@@ -3,6 +3,7 @@ import { cn } from "@sixthshift/design-system/utils";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { recipeImageUrl } from "../../lib/images";
+import { ImageLink } from "./ImageLink";
 
 export type ImageUploadProps = {
   /** Stored image file name, as on the recipe row. */
@@ -10,6 +11,8 @@ export type ImageUploadProps = {
   /** An image that exists only as a remote URL — one an import found, before it has been fetched and stored. Shown when nothing local or stored is. */
   previewUrl?: string | null;
   onSelect: (file: File) => void;
+  /** When given, "Use a link" takes an image by its address: this answers with the file, and `onSelect` gets it. */
+  fromUrl?: (url: string) => Promise<File>;
   /** When given, a "Remove image" button shows while there is an image. */
   onRemove?: () => void;
   disabled?: boolean;
@@ -22,7 +25,7 @@ export type ImageUploadProps = {
   variant?: "stacked" | "hero";
 };
 
-export function ImageUpload({ image, previewUrl, onSelect, onRemove, disabled, className, variant = "stacked" }: ImageUploadProps) {
+export function ImageUpload({ image, previewUrl, onSelect, fromUrl, onRemove, disabled, className, variant = "stacked" }: ImageUploadProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -101,6 +104,7 @@ export function ImageUpload({ image, previewUrl, onSelect, onRemove, disabled, c
         >
           {hasImage ? "Change image" : "Choose image"}
         </Button>
+        {fromUrl !== undefined && <ImageLink fetchImage={fromUrl} onSelect={choose} disabled={disabled} className={cn(hero && FROSTED)} />}
         {/* Neutral (rule 5): nothing is lost until the form it sits in is saved, and Cancel keeps the image. */}
         {hasImage && onRemove !== undefined && (
           <Button

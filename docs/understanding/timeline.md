@@ -61,7 +61,7 @@ Garnish doesn't trust the file's name or the type the browser claims. It reads t
 
 When each kind is sent depends on what it belongs to:
 
-- **A recipe photo** waits on the phone until you save the recipe, because a new recipe has no name to store it under until then. If the photo then fails, the recipe is still saved and the notice says so. An import from a web page fetches the page's picture on the server, with the same checks, and stores it the same way.
+- **A recipe photo** waits on the phone until you save the recipe, because a new recipe has no name to store it under until then. If the photo then fails, the recipe is still saved and the notice says so. In the editor, **Use a link** takes a photo by its address instead of from the phone: paste the address of the image and Garnish fetches it on the server and shows it, to be saved with the recipe. An import from a web page fetches the page's picture the same way. Both get the same checks, and neither fetches from the household's own network.
 - **A step photo** goes up as soon as you pick it, so the step must already have been saved. On a step you've just typed, the editor tells you to save the recipe first. A restyle keeps a photo at the same place in the method when a part has as many steps as before, and otherwise only on a step whose words didn't change ([What Save changes](restyle.md#what-save-changes)).
 - **A cook photo** goes up right after its entry is created, as above.
 

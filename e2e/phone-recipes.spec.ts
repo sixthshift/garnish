@@ -102,3 +102,19 @@ test("the ⋯ menu over the photo opens above the page, so Delete can be pressed
   await page.getByRole("dialog", { name: "Delete recipe" }).getByRole("button", { name: "Delete" }).click();
   await expect(page).toHaveURL(/\/recipes$/);
 });
+
+test("a photo given by its link shows in the editor and is saved with the recipe", async ({ page, open }) => {
+  const name = unique("Linked Photo Soup");
+  await createRecipe(page, { name, servings: 2, ingredients: ["1 leek"], steps: ["Sweat the leek."] });
+  await open(`${new URL(page.url()).pathname}/edit`);
+  await page.getByRole("button", { name: "Use a link" }).click();
+  // The image's own bytes as its address: the server fetches nothing from this machine, where a spec could serve one.
+  const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  await page.getByRole("textbox", { name: "Image link" }).fill(`data:image/png;base64,${png}`);
+  await page.getByRole("button", { name: "Use image" }).click();
+  await expect(page.getByRole("button", { name: "Change image" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Image link" })).toHaveCount(0);
+  await saveChanges(page);
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(page.getByTestId("recipe-photo")).toBeVisible();
+});
