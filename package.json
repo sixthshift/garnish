@@ -25,6 +25,7 @@
     "plan:simulate": "bun run src/server/plan/simulateCli.ts",
     "icons": "bun run scripts/icons.tsx",
     "version:next": "bun run scripts/version.ts",
+    "version:notes": "bun run scripts/version.ts notes",
     "docs": "bun run scripts/docs.ts",
     "library:index": "bun run scripts/libraryIndex.ts"
   },

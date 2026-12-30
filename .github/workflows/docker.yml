@@ -12,9 +12,10 @@
 # `[skip ci]` so the bot's own commit does not start this again — in one atomic
 # push, so a push to main during the run rejects it and nothing is published
 # under a number that main never recorded (that newer push's own run, queued
-# behind this one, ships both). Once the image is published the tag
-# is published as a GitHub release, its notes written by scripts/version.ts
-# from the commits since the last one (GitHub's generator lists pull requests,
+# behind this one, ships both). amd64 and arm64 are built apart, each on its
+# own kind of machine, then joined under the image's tags. Once the image is
+# published the tag is published as a GitHub release, its notes written by
+# scripts/version.ts from the commits since the last one (GitHub's generator lists pull requests,
 # and this repo pushes straight to main), with GitHub's compare link after them.
 # docker/docker-compose.yml pulls the latest tag. test/docker/workflow.test.ts
 # asserts this contract.
@@ -37,9 +38,12 @@ concurrency:
   group: docker-${{ github.ref }}
   cancel-in-progress: false
 
+# Every job has a limit a few times its usual length, so a hang fails the run
+# instead of holding up main's queue for Actions' default six hours.
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -55,6 +59,7 @@ jobs:
   # Beside the test job, not after it, so the gate takes the longer of the two.
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -72,13 +77,22 @@ jobs:
             test-results
           retention-days: 7
 
-  image:
+  # The number, before the image, so it is main's before anything is published
+  # under it. A pull request and a hand-made tag build the version already
+  # committed, so for them this only works out the image's tags and labels.
+  version:
     needs: [test, e2e]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       # The bump commit and its tag go back to main.
       contents: write
-      packages: write
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
+      commit: ${{ steps.commit.outputs.commit }}
+      tags: ${{ steps.meta.outputs.tags }}
+      labels: ${{ steps.meta.outputs.labels }}
+      name: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -87,18 +101,15 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.2
-      # Writes the new version into package.json so the build inlines it, and
-      # outputs it, with the path of the release notes it wrote. Only on a push to main: a pull request and a hand-made tag
-      # build the version already committed.
+      # Writes the new version into package.json so the build inlines it, and outputs it.
       - id: bump
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: bun run version:next
-      # Before the image, so the number is main's before anything is published
-      # under it. One atomic push of both refs: if someone pushed to main
-      # during the run it is rejected whole, the job stops here with nothing
-      # published, and that push's own run ships these commits too. A failed
-      # build after this spends a number on no image, which is harmless; two
-      # images under one number is not.
+      # One atomic push of both refs: if someone pushed to main during the run
+      # it is rejected whole, the run stops here with nothing published, and
+      # that push's own run ships these commits too. A failed build after this
+      # spends a number on no image, which is harmless; two images under one
+      # number is not.
       - name: commit the version and tag it
         if: steps.bump.outputs.version != ''
         env:
@@ -111,17 +122,9 @@ jobs:
           # silently leaves a lightweight tag behind on the runner.
           git tag -a "v$VERSION" -m "garnish v$VERSION"
           git push --atomic origin HEAD:main "refs/tags/v$VERSION"
-      # arm64 is built under emulation so one image runs on an x86 box and an
-      # Apple-silicon Mac alike. If the build proves too slow, a matrix on
-      # native ubuntu-24.04-arm runners is the next step.
-      - uses: docker/setup-qemu-action@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
-        if: github.event_name != 'pull_request'
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      # What the later jobs check out: the release commit, or the commit as pushed when there was no bump.
+      - id: commit
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - id: meta
         uses: docker/metadata-action@v6
         with:
@@ -133,23 +136,90 @@ jobs:
             type=raw,value=${{ steps.bump.outputs.version }},priority=1000,enable=${{ steps.bump.outputs.version != '' }}
             type=semver,pattern={{version}}
             type=sha
+
+  # One image for each processor, each built on a machine of its own kind.
+  # One machine built both until v1.13.11, imitating arm64 with QEMU, and that
+  # hung often enough to hold up releases for hours.
+  build:
+    needs: [version]
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.version.outputs.commit }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/Dockerfile
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/${{ matrix.arch }}
           push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          # 1.2.3-amd64 and 1.2.3-arm64: the parts the image job joins.
+          tags: ghcr.io/${{ github.repository }}:${{ needs.version.outputs.name }}-${{ matrix.arch }}
+          labels: ${{ needs.version.outputs.labels }}
           # Inlined beside the version, so Settings and every error say which commit is running.
           build-args: GARNISH_COMMIT=${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # A cache each, so the two don't write over each other's.
+          cache-from: type=gha,scope=${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.arch }}
+
+  # The two parts under one name, so a server pulls the one that suits it.
+  # Nothing is rebuilt. Only once both have built does `latest` move.
+  image:
+    needs: [version, build]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # The GitHub release.
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.version.outputs.commit }}
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: join the two images under the tags
+        env:
+          PART: ghcr.io/${{ github.repository }}:${{ needs.version.outputs.name }}
+          TAGS: ${{ needs.version.outputs.tags }}
+        run: |
+          args=()
+          while read -r tag; do args+=(-t "$tag"); done <<< "$TAGS"
+          docker buildx imagetools create "${args[@]}" "$PART-amd64" "$PART-arm64"
+      # The notes start from the last release that finished, not the last tag,
+      # so they include the commits of a version whose build failed.
       - name: publish the release
-        if: steps.bump.outputs.version != ''
+        if: needs.version.outputs.version != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.bump.outputs.version }}
-          NOTES: ${{ steps.bump.outputs.notes }}
-        # --generate-notes adds GitHub's compare link after the notes file.
-        run: gh release create "v$VERSION" --title "v$VERSION" --notes-file "$NOTES" --generate-notes --verify-tag
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          last=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // ""')
+          bun run --silent version:notes "$last" > "$RUNNER_TEMP/notes.md"
+          # --generate-notes adds GitHub's compare link after the notes file.
+          gh release create "v$VERSION" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md" \
+            --generate-notes ${last:+--notes-start-tag "$last"} --verify-tag

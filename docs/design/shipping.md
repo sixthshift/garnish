@@ -22,7 +22,7 @@ The release notes come from the same messages, grouped by kind, with housekeepin
 
 Straight after working out the number, the workflow commits the new `package.json`, tags it, and pushes the commit and the tag together in one atomic push, which Git accepts whole or refuses whole. Only then does it build.
 
-The order matters when someone pushes to `main` while a run is going. Only one run goes at a time, so the newer push's run waits behind this one. When this run reaches its push, `main` has moved on, Git refuses the push, and the job stops with nothing published. The newer run then ships both sets of commits under the next number. Publishing first and recording the number afterwards let two different images go out under one number, and an image go out under a number `main` never recorded. The price of the current order is that a build failing after the push spends a number on no image. The releases page then skips a number, which is harmless.
+The order matters when someone pushes to `main` while a run is going. Only one run goes at a time, so the newer push's run waits behind this one. When this run reaches its push, `main` has moved on, Git refuses the push, and the job stops with nothing published. The newer run then ships both sets of commits under the next number. Publishing first and recording the number afterwards let two different images go out under one number, and an image go out under a number `main` never recorded. The price of the current order is that a build failing after the push spends a number on no image. The releases page then skips a number, which is harmless: the next release's notes start from the last one that was published, so they include what the skipped one held.
 
 The release commit is marked `[skip ci]` so that it doesn't start the workflow again.
 
@@ -32,7 +32,7 @@ The image is built in two stages. The first installs the dependencies and builds
 
 The build records the commit it came from beside the version number, and Settings, every error screen and the health check show both. A build of a fix that hasn't been released yet carries the same version number as the last release, so the number alone can't say whether the fix is in what's running. The commit can. The image is built without the repository's history, so the workflow passes the commit in. It is the commit that was pushed, one step before the release commit the tag points at, with the same code.
 
-The container runs as root, as Mealie's does by default, so a host folder mounted as the data folder needs no ownership set up. The image is built for both amd64 and arm64, so the same image runs on an ordinary x86 computer and on an Apple-silicon Mac.
+The container runs as root, as Mealie's does by default, so a host folder mounted as the data folder needs no ownership set up. The image is built for both amd64 and arm64, so the same image runs on an ordinary x86 computer and on an Apple-silicon Mac. Each is built on a GitHub machine of its own kind, and the two are then joined under one name. One machine used to build both by imitating the other processor. That sometimes hung, and because only one run goes at a time, it held up every release behind it. For the same reason each job now has a time limit.
 
 ## The JIT is off
 

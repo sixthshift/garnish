@@ -89,9 +89,13 @@ export function withVersion(packageJson: string, version: string): string {
   return replaced;
 }
 
-/** The commit messages since the last v* tag, or the tip commit alone when there is no tag. */
-async function messagesSinceLastTag(): Promise<string[]> {
-  const tag = (await $`git describe --tags --match "v*" --abbrev=0`.nothrow().quiet()).stdout.toString().trim();
+/** The last v* tag, or "" when there is none. */
+async function lastTag(): Promise<string> {
+  return (await $`git describe --tags --match "v*" --abbrev=0`.nothrow().quiet()).stdout.toString().trim();
+}
+
+/** The commit messages since `tag`, newest first, or the tip commit alone when it is "". */
+async function messagesSince(tag: string): Promise<string[]> {
   const range = tag ? `${tag}..HEAD` : "-1";
   const log = await $`git log ${range} --format=%B%x00`.quiet();
   return log.stdout
@@ -101,17 +105,18 @@ async function messagesSinceLastTag(): Promise<string[]> {
     .filter(Boolean);
 }
 
-if (import.meta.main) {
+// `version.ts notes <tag>` prints the notes for what came after that release.
+// The workflow names the last release that finished, which a failed build can
+// leave behind the last tag. Without arguments, it bumps package.json.
+if (import.meta.main && process.argv[2] === "notes") {
+  process.stdout.write(releaseNotes(await messagesSince(process.argv[3] ?? "")));
+} else if (import.meta.main) {
   const path = new URL("../package.json", import.meta.url).pathname;
   const source = await Bun.file(path).text();
   const current = (JSON.parse(source) as { version?: string }).version ?? "0.0.0";
-  const messages = await messagesSinceLastTag();
-  const version = nextVersion(current, messages);
+  const version = nextVersion(current, await messagesSince(await lastTag()));
   await Bun.write(path, withVersion(source, version));
   console.log(version);
-  // Outside the repo, so the release step's `git commit -am` cannot pick it up.
-  const notes = `${process.env.RUNNER_TEMP ?? "/tmp"}/release-notes.md`;
-  await Bun.write(notes, releaseNotes(messages));
   const output = process.env.GITHUB_OUTPUT;
-  if (output) await appendFile(output, `version=${version}\nnotes=${notes}\n`);
+  if (output) await appendFile(output, `version=${version}\n`);
 }
