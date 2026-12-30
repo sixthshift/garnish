@@ -186,11 +186,13 @@ export function LogoIcon({ size, ground = ICON_GROUND, mark, cornerRadius = ICON
 export function Logo({ size, className, style }: LogoMarkProps) {
   return (
     <span className={`inline-flex items-center gap-2 ${className ?? ""}`} style={style}>
-      <LogoMark size={size} />
+      <LogoMark size={size} decorative />
       {/* The sprig takes currentColor from the caller; the word is always
           fg-strong, so a caller can tint the mark without the name following
-          it into a colour that fails contrast. */}
-      <span className="font-display font-semibold tracking-tight text-fg-strong" style={{ fontSize: size * 0.82, lineHeight: 1 }}>
+          it into a colour that fails contrast. The face's capitals sit high in
+          their line and the name has no descender, so it is let down to the
+          middle of the sprig. */}
+      <span className="relative top-[0.09em] font-display font-semibold tracking-tight text-fg-strong" style={{ fontSize: size * 0.82, lineHeight: 1 }}>
         Garnish
       </span>
     </span>

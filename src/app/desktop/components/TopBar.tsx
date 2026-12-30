@@ -24,8 +24,8 @@ export function TopBar({ className, status = "online" }: { className?: string; s
       data-print="hide"
       className={cn("sticky top-0 z-app-bar flex h-(--top-bar) shrink-0 items-center gap-6 border-b border-border-normal bg-bg-normal px-6", className)}
     >
-      {/* Home, as its place in the bar is: the pile resets under it. */}
-      <Link to="/" className="text-fg-brand" onClick={onPlainClick(() => void toPlace("/"))}>
+      {/* Home, as its place in the bar is: the pile resets under it. A flex box, since a line of text would hold the logo above the bar's middle. */}
+      <Link to="/" className="flex text-fg-brand" onClick={onPlainClick(() => void toPlace("/"))}>
         <Logo size={22} />
       </Link>
       <Nav placement="top" className="flex flex-1 items-center gap-1">
