@@ -3,6 +3,7 @@ import { cn } from "@sixthshift/design-system/utils";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { recipeImageUrl } from "../../lib/images";
+import { useLayout } from "../../lib/useLayout";
 import { ImageLink } from "./ImageLink";
 
 export type ImageUploadProps = {
@@ -28,6 +29,8 @@ export type ImageUploadProps = {
 export function ImageUpload({ image, previewUrl, onSelect, fromUrl, onRemove, disabled, className, variant = "stacked" }: ImageUploadProps) {
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const phone = useLayout() === "mobile";
   const [preview, setPreview] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function ImageUpload({ image, previewUrl, onSelect, fromUrl, onRemove, di
 
   const remove = () => {
     setPreview(null);
-    if (inputRef.current) inputRef.current.value = "";
+    for (const input of [inputRef.current, cameraRef.current]) if (input) input.value = "";
     onRemove?.();
   };
 
@@ -83,7 +86,7 @@ export function ImageUpload({ image, previewUrl, onSelect, fromUrl, onRemove, di
           </svg>
         </div>
       )}
-      <div className={cn("flex flex-wrap items-center gap-2", hero && "absolute right-3 bottom-3 z-10")}>
+      <div className={cn("flex flex-wrap items-center gap-2", hero && "absolute inset-x-3 bottom-3 z-10 justify-end")}>
         <input
           ref={inputRef}
           id={inputId}
@@ -93,6 +96,31 @@ export function ImageUpload({ image, previewUrl, onSelect, fromUrl, onRemove, di
           disabled={disabled}
           onChange={(event) => choose(event.target.files?.[0])}
         />
+        {/* A button of its own: the picker below offers the camera on an iPhone, but not on every Android. */}
+        {phone && (
+          <>
+            <input
+              ref={cameraRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              hidden
+              disabled={disabled}
+              onChange={(event) => choose(event.target.files?.[0])}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              intent="neutral"
+              size="sm"
+              disabled={disabled}
+              className={cn(hero && FROSTED)}
+              onClick={() => cameraRef.current?.click()}
+            >
+              Take photo
+            </Button>
+          </>
+        )}
         <Button
           type="button"
           variant="outline"

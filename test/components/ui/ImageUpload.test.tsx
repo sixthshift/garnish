@@ -1,6 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { ImageUpload, imageSrc } from "../../../src/components/ui/ImageUpload";
+import { LayoutContext } from "../../../src/lib/useLayout";
 
 describe("imageSrc", () => {
   test("a local preview wins over the stored image", () => {
@@ -36,5 +37,18 @@ describe("ImageUpload", () => {
   test("no remove button when onRemove is not given", () => {
     const html = renderToString(<ImageUpload image="abc.jpg" onSelect={() => {}} />);
     expect(html).not.toContain("Remove image");
+  });
+
+  test("a phone can open its camera; a desktop only its files", () => {
+    const at = (layout: "mobile" | "desktop") =>
+      renderToString(
+        <LayoutContext.Provider value={layout}>
+          <ImageUpload onSelect={() => {}} />
+        </LayoutContext.Provider>
+      );
+    expect(at("mobile")).toContain("Take photo");
+    expect(at("mobile")).toMatch(/<input[^>]*capture="environment"/);
+    expect(at("desktop")).not.toContain("Take photo");
+    expect(at("desktop")).not.toContain("capture=");
   });
 });
